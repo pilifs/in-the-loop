@@ -12,31 +12,31 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-07T17:39:15.691Z",
-  "duration_seconds": 784406,
+  "ended": "2026-12-07T17:59:42.801Z",
+  "duration_seconds": 785633,
   "stats": {
     "turns": 70,
-    "api_calls": 2085,
-    "tool_calls": 4292,
-    "tool_errors": 113,
+    "api_calls": 2168,
+    "tool_calls": 4451,
+    "tool_errors": 120,
     "compactions": 5,
     "peak_context_tokens": 551532,
     "usage": {
-      "input_tokens": 7024890,
-      "output_tokens": 931442,
-      "cache_read_input_tokens": 624043264,
+      "input_tokens": 7067378,
+      "output_tokens": 975071,
+      "cache_read_input_tokens": 665479424,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 2251,
-    "exec": 1917,
+    "Bash": 2330,
+    "exec": 1995,
     "wait": 73,
     "apply_patch": 34,
     "sleep": 10,
+    "followup_task": 3,
     "send_message_to_user_async": 3,
     "request_user_input_async": 2,
-    "followup_task": 1,
     "spawn_agent": 1
   },
   "files_touched": [
@@ -143,24 +143,24 @@
     {
       "index": 5,
       "started": "2026-12-07T14:15:46.456Z",
-      "ended": "2026-12-07T17:39:15.691Z",
+      "ended": "2026-12-07T17:59:42.801Z",
       "turns": 4,
-      "api_calls": 325,
+      "api_calls": 408,
       "usage": {
-        "input_tokens": 313817,
-        "output_tokens": 155268,
-        "cache_read_input_tokens": 83083776,
+        "input_tokens": 356305,
+        "output_tokens": 198897,
+        "cache_read_input_tokens": 124519936,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 457913
+      "peak_context_tokens": 536271
     }
   ],
   "log": {
-    "sha256": "25fc6239e047793a973f9b4323656ba2295d20c849468c67102119d04e8d5051",
-    "bytes": 35102970,
-    "lines": 15751,
-    "gzip_bytes": 6887027,
-    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/25fc6239e047793a973f9b4323656ba2295d20c849468c67102119d04e8d5051.jsonl.gz"
+    "sha256": "a3935e64cf0b022af50849fc42357dad4ba664a94f05d87eeff612900a725ab8",
+    "bytes": 36178082,
+    "lines": 16392,
+    "gzip_bytes": 7042474,
+    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/a3935e64cf0b022af50849fc42357dad4ba664a94f05d87eeff612900a725ab8.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -4941,6 +4941,14 @@
       "log_sha256": "e8a61f7b3dee3f90a8c553a88994d881b84eb20ec258f893fa8b31393774c753"
     },
     {
+      "change_id": "rmrlpttwupszvtkvulvntsxunqruttmn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Shadow the queue lifecycle against journal and assembly records",
+      "body": "Record transition guards, versioned types and the session migration before the queue uses them. Compare 669 historical command events, including 427 lifecycle observations, and verify 37 separately recorded project finishes at a pinned revision. Account explicitly for three off-workspace intakes and one later replacement run. The old writer still operates in this slice.",
+      "log_sha256": "25fc6239e047793a973f9b4323656ba2295d20c849468c67102119d04e8d5051"
+    },
+    {
       "change_id": "wqqusnlmvwxrkuyvkprwrkqkyurquuso",
       "commit_id": null,
       "immutable": false,
@@ -4949,12 +4957,28 @@
       "log_sha256": "20ba0cb13019361eaea6a10699f9907066e32e7d5492350c3d7406ac71bc4cd6"
     },
     {
-      "change_id": "rmrlpttwupszvtkvulvntsxunqruttmn",
+      "change_id": "sqxvnnyttulsyzqkutnppmmvnzkwoqxp",
       "commit_id": null,
       "immutable": false,
-      "summary": "Shadow the queue lifecycle against journal and assembly records",
-      "body": "Record transition guards, versioned types and the session migration before the queue uses them. Compare 669 historical command events, including 427 lifecycle observations, and verify 37 separately recorded project finishes at a pinned revision. Account explicitly for three off-workspace intakes and one later replacement run. The old writer still operates in this slice.",
-      "log_sha256": "25fc6239e047793a973f9b4323656ba2295d20c849468c67102119d04e8d5051"
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261207-173201-resolve-115f3a491c55-t3-rxjava-8405-buil: failed: 1 failed step(s) in 1m51s, peak 1.6 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Collected by the watcher of the in-the-loop-concurrency-transfer-10-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "73680267d349e4c21e23d4d1b8b915fa000baa8deba125c143415c8a0ab9569b"
+    },
+    {
+      "change_id": "zqwpkkyxqnvuzxvznzrtosnyvmuvxkox",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 5 job(s)",
+      "body": "Outputs applied for 4 of the 5 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e: passed: 3 passed step(s) in 3m58s, peak 2.0 GiB (estimated 30m00s, 4.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261207-173201-resolve-0d50af0c2848-t4-hadoop-8518-buil: passed: 1 passed step(s) in 9m34s, peak 3.3 GiB (estimated 30m00s, 4.0 GiB); 3 output file(s) changed Applied 3 output(s). 20261207-173201-resolve-1a72b5b98efb-t6-junit-6261-build: passed: 1 passed step(s) in 12m58s, peak 8.0 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261207-173201-resolve-26fb5522f53f-t1-commons-pool-452: passed: 1 passed step(s) in 9m06s, peak 1.7 GiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261207-173201-resolve-646f660b6c32-t5-vertx-6112-build: failed: 1 failed step(s) in 11.1s, peak 785.4 MiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed Collected by the watcher of the in-the-loop-concurrency-transfer-10-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "581ceddca03dd44238fee10d2cc4b699949309be7ead176e1f7f21e32488d6b4"
+    },
+    {
+      "change_id": "wvnwqyzxlrktxkkmxztqpyztxppvuwvv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Write the versioned queue through authorized lifecycle transitions",
+      "body": "Migrate client and kind session history on read, validate durable writes, and recover each transition audit across interrupted writes. A queue hold records its origin. Readers resolve a single committed parent while a merge is in progress. The legacy journal and 37 separately committed project finishes were checked in shadow before switching. Independent review identified and verified corrections to authorization, seals, concurrent withdrawal and torn journal recovery. The workflow replay and selected suites were exercised, including reruns of the changed fixtures.",
+      "log_sha256": "a3935e64cf0b022af50849fc42357dad4ba664a94f05d87eeff612900a725ab8"
     }
   ],
   "logs": {
@@ -5079,9 +5103,9 @@
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/1e4d7e4ef72dce688a5310779c5ab59f04182f263f58322bf8f6891ce0ab0a49.jsonl.gz"
     },
     "20ba0cb13019361eaea6a10699f9907066e32e7d5492350c3d7406ac71bc4cd6": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 34996887,
+      "lines": 15692,
+      "gzip_bytes": 6870276,
       "url": null
     },
     "22d52999c7b395b079cb6f6e470f7c8fc8a5e722f72701b6e3a41a601be739fd": {
@@ -5228,6 +5252,12 @@
       "gzip_bytes": 1920174,
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/56e8f1a2493df295f637c7e375c7476bc9e713beaf6751bb4280e2164c75d19c.jsonl.gz"
     },
+    "581ceddca03dd44238fee10d2cc4b699949309be7ead176e1f7f21e32488d6b4": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
+    },
     "5a11467b2c254880d5103874e1084575568147c80d019c0c02d357fb6c167b67": {
       "bytes": 7318703,
       "lines": 3466,
@@ -5365,6 +5395,12 @@
       "lines": 7680,
       "gzip_bytes": 3154162,
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/73655ca1436833afb81e4a906ee1b643fe97a5c31f6c68bdf3ca1a3502fb42ac.jsonl.gz"
+    },
+    "73680267d349e4c21e23d4d1b8b915fa000baa8deba125c143415c8a0ab9569b": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
     },
     "73729178fb81b090b504ec0444bbc9604903883283468c0a6e58772ee22d2a8c": {
       "bytes": 30475795,
@@ -5592,6 +5628,12 @@
       "bytes": 29639249,
       "lines": 12761,
       "gzip_bytes": 5902656,
+      "url": null
+    },
+    "a3935e64cf0b022af50849fc42357dad4ba664a94f05d87eeff612900a725ab8": {
+      "bytes": 36178082,
+      "lines": 16392,
+      "gzip_bytes": 7042474,
       "url": null
     },
     "a3dcfa8252b6ca9c15574ca3db1182521f888fff360f7fc44dc8db7969bdd6ff": {
@@ -5931,9 +5973,9 @@
       "url": null
     },
     "e8a61f7b3dee3f90a8c553a88994d881b84eb20ec258f893fa8b31393774c753": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 34922999,
+      "lines": 15642,
+      "gzip_bytes": 6857814,
       "url": null
     },
     "e96fd94b0bb117485b7b09a8f72abc3d00addcac76307e9dbd67bbffa14a4496": {

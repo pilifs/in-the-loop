@@ -3,6 +3,10 @@ from __future__ import annotations
 
 import contextlib
 import copy
+import hashlib
+import fcntl
+import uuid
+from datetime import datetime, timezone
 import json
 import os
 import re
@@ -10,7 +14,6 @@ from pathlib import Path
 import sys
 
 import queue_lock as locks
-import queue_merge
 from queue_settings import Problem, effective, load_kinds
 import run_common
 import run_record
@@ -56,11 +59,15 @@ def read(root: Path) -> dict:
     data.pop("kinds", None)
     if (kinds := load_kinds(root)) is not None:
         data["kinds"] = kinds
+    migrate(data)
+    if data.get("hold"):
+        data["hold"] = run_common.portable_value(data["hold"], root)
+    validate(data)
     return data
 
 
 class Landed:
-    """What is committed on the watcher's line: the one parent of the working-copy commit of the checkout the queue
+    """What is committed on the watcher's line: the first parent of the working-copy commit of the checkout the queue
     is kept in, read without a snapshot (--ignore-working-copy). So looking changes nothing, and a file that is only
     in a working copy (the watcher's own, or a run's workspace before it lands) is not there. `commit` is None,
     with `why`, when the line has no such commit."""
@@ -70,12 +77,10 @@ class Landed:
         if not (root / ".jj").exists():
             self.why = "this checkout is no jj repository: nothing is landed in it"
             return
-        r = run_common.jj(root, "log", "--no-graph", "-r", "@-", "-T", 'commit_id ++ "\n"', snapshot=False)
+        r = run_common.jj(root, "log", "--no-graph", "-r", "@", "-T", 'parents.map(|p| p.commit_id()).join("\n")', snapshot=False)
         heads = r.stdout.split()
         if r.returncode != 0 or not heads:
             self.why = f"the line's last commit could not be read: {r.stderr.strip()[-300:] or 'jj named none'}"
-        elif len(heads) > 1:
-            self.why = "the working copy is a merge nobody has committed: the landed line is not one commit"
         else:
             self.commit = heads[0]
 
@@ -124,9 +129,28 @@ def queue_lock(root: Path, what: str | None = None, wait: float | None = None, *
         raise Problem(f"{busy}. Nothing was changed: run the command again") from None
 
 
-def write(root: Path, data: dict):
+def write(root: Path, data: dict, *, before=None, events=()):
+    """Save a validated state and recover its transition audit across a process cut. Caller holds the queue lock."""
+    jobs = str(Path(__file__).resolve().parents[2] / "jobs")
+    if jobs not in sys.path:
+        sys.path.append(jobs)
     import attempts
-    attempts.write_durably(root / QUEUE, data)
+    validate(data)
+    path = root / QUEUE
+    path.parent.mkdir(parents=True, exist_ok=True)
+    recover_audit(root)
+    old = json.loads(path.read_bytes()) if path.exists() else {}
+    if before is None:
+        before = migrate(copy.deepcopy(old)) if old else {"entries": []}
+    rows = run_common.portable_value(audit_rows(before, data, events), root)
+    if rows:
+        journal = root / JOURNAL
+        start = journal.stat() if journal.exists() else None
+        attempts.write_durably(intent(root), {"before": digest(old), "after": digest(data), "rows": rows,
+                                              "offset": start.st_size if start else 0, "inode": start.st_ino if start else None})
+    attempts.write_durably(path, data)
+    if rows:
+        recover_audit(root)
 
 
 @contextlib.contextmanager
@@ -136,9 +160,12 @@ def locked(root: Path, what: str | None = None, *, lock=queue_lock, reader=read)
     command still commits inside it, `prove` (submit_project), so that an entry is in the queue only once its inputs
     are committed: a command behind it waits LOCK_WAIT at most and says who holds the lock."""
     with lock(root, what):
+        recover_audit(root)
         data = reader(root)
-        yield data
-        write(root, data)
+        before = copy.deepcopy(data)
+        with collecting() as events:
+            yield data
+            write(root, data, before=before, events=events)
 
 
 class Working:
@@ -150,6 +177,7 @@ class Working:
         self.lock, self.read = lock, reader
         self.root = root
         with self.lock(root, "reading the queue"):
+            recover_audit(root)
             self.base = self.read(root)
         self.data = copy.deepcopy(self.base)
 
@@ -158,10 +186,13 @@ class Working:
         # The one caller with work that is in no file yet (a landing made, a run started): it waits for the lock
         # until it has it, saying whom it waits for, where every other command gives up after LOCK_WAIT.
         with self.lock(self.root, "saving the queue", wait=float("inf")):
+            recover_audit(self.root)
             theirs = self.read(self.root)
-            merged = queue_merge.merged(self.base, data, theirs)
+            merged = merge_queue(self.base, data, theirs)
             if merged != theirs:
-                write(self.root, merged)
+                write(self.root, merged, before=theirs, events=_PENDING.get() or [])
+            if (events := _PENDING.get()) is not None:
+                events.clear()
         self.base = merged
         fresh = copy.deepcopy(merged)
         data.clear()
@@ -198,6 +229,7 @@ class Rule:
 
 
 RULES = {
+    "bind-run": Rule(ACTIVE | {"awaiting"}, ENGINE),
     "phase-start": Rule(ACTIVE, ENGINE),
     "step-finished": Rule(ACTIVE | {"done"}, ENGINE),
     "retry-land": Rule(ACTIVE, ENGINE),
@@ -210,7 +242,7 @@ RULES = {
     "complete": Rule(ACTIVE, ENGINE),
     "remove": Rule(ALL_STATES | {"dead-letter"}, OPERATORS | ENGINE),
     "reopen": Rule(frozenset({"removed"}), frozenset({"person"})),
-    "dead-letter": Rule(ACTIVE, OPERATORS | ENGINE),
+    "dead-letter": Rule(ACTIVE | {"awaiting"}, OPERATORS | ENGINE),
     "return": Rule(frozenset({"dead-letter"}), OPERATORS | ENGINE),
     "hold": Rule(frozenset({"queue"}), OPERATORS | ENGINE),
     "resume": Rule(frozenset({"queue"}), OPERATORS),
@@ -221,13 +253,14 @@ _PENDING = ContextVar("queue_transition_events", default=None)
 
 def transition(entry: dict, event: str, actor: Actor, reason: str, *, phase=None, step=None, record=None, generation=None, round_id=None, plan=None, seal=None):
     """Apply a named operation to the entry or queue, and stage its audit event for the same durable write."""
+    original = event_subject(entry, event) if _PENDING.get() is not None else None
     rule = RULES.get(event)
     if rule is None or actor not in rule.actors or not reason:
         raise Problem(f"invalid queue transition {event!r} by {actor!r} ({reason!r})")
     state = "queue" if event in ("hold", "resume") else "dead-letter" if entry.get("deadLetter") else entry.get("state")
     if state not in rule.sources:
         raise Problem(f"{entry.get('name', 'queue')}: cannot {event} from {state}")
-    if state != "queue" and (not isinstance(entry.get("done"), list) or not isinstance(entry.get("runs"), dict)):
+    if event not in ("hold", "resume", "remove") and (not isinstance(entry.get("done"), list) or not isinstance(entry.get("runs"), dict)):
         raise Problem("a queue entry requires its completed steps and runs")
     wait = entry.get("awaiting") or {}
     if event in ("round-release", "round-seal", "resume-round", "abandon-round"):
@@ -239,7 +272,13 @@ def transition(entry: dict, event: str, actor: Actor, reason: str, *, phase=None
         raise Problem("a reopening requires the current, withdrawn generation")
     if event == "resume" and actor == "run" and hold_source(entry.get("hold") or {}) == "person":
         raise Problem("a run cannot end a hold set by a person")
-    if event == "phase-start":
+    if event == "bind-run":
+        if phase not in PHASES or not isinstance(record, str) or not record:
+            raise Problem("a run binding requires its phase and run name")
+        if entry["runs"].get(phase) == record:
+            return
+        entry["runs"][phase] = record
+    elif event == "phase-start":
         if phase not in PHASES:
             raise Problem(f"unknown queue phase {phase!r}")
         if state in PHASES and PHASES.index(phase) < PHASES.index(state):
@@ -290,8 +329,12 @@ def transition(entry: dict, event: str, actor: Actor, reason: str, *, phase=None
             return
         entry["awaiting"]["settled"] = record
     elif event == "round-release":
-        if not entry.get("awaiting"):
-            raise Problem("a release requires a waiting parent")
+        status = entry.get("rounds", {}).get(round_id)
+        if not isinstance(status, dict) or status.get("planSha256") != plan:
+            raise Problem("a release requires its declared round record")
+        if status.get("membersOnLine"):
+            return
+        status["membersOnLine"] = True
     elif event in ("resume-round", "abandon-round"):
         if event == "resume-round" and not (entry.get("awaiting") or {}).get("settled"):
             raise Problem("a domain run may resume only after its round is settled")
@@ -323,13 +366,19 @@ def transition(entry: dict, event: str, actor: Actor, reason: str, *, phase=None
         if not entry.pop("hold", None):
             return
     if (events := _PENDING.get()) is not None:
-        events.append({"action": "transition", "event": event, "actor": actor, "reason": reason,
-                       **({"name": entry["name"]} if "name" in entry else {}),
-                       "from": state, "to": ("queue" if state == "queue" else "dead-letter" if entry.get("deadLetter") else entry["state"]),
-                       **({"step": step} if step else {}), **({"round": round_id, "planSha256": plan} if round_id else {}),
-                       **({"sealSha256": seal or record["sealSha256"]} if seal or event == "round-seal" else {}),
-                       **({"generation": entry["generation"]} if entry.get("generation") else {}),
-                       **({"hold": copy.deepcopy(entry.get("hold"))} if state == "queue" else {})})
+        args = {k: v for k, v in {"phase": phase, "step": step, "generation": generation, "round_id": round_id,
+                                  "plan": plan, "seal": seal}.items() if v is not None}
+        if record is not None:
+            if event == "dead-letter":
+                args["record"] = {"blocker": {"kind": (record["blocker"].get("kind") if isinstance(record["blocker"], dict) else "recorded")}}
+            elif event == "round-seal":
+                args["record"] = {"sealSha256": record["sealSha256"]}
+            else:
+                args["record"] = copy.deepcopy(record)
+        events.append({"event": event, "actor": actor, "reason": reason, "name": entry.get("name") if state != "queue" else None,
+                       "input": original, "result": event_subject(entry, event), "args": args})
+
+
 
 
 class QueueRecord(TypedDict, total=False):
@@ -340,6 +389,7 @@ class QueueRecord(TypedDict, total=False):
     defaults: dict
     entries: list
     families: dict
+    flaggedSessions: dict
     hold: dict
     kinds: dict
     landings: dict | int
@@ -359,7 +409,7 @@ class EntryRecord(TypedDict, total=False):
     awaiting: dict
     beside: str
     blockedBefore: dict
-    brief: str
+    brief: str | None
     briefSha256: str
     budgetStop: dict
     caseRules: dict
@@ -609,6 +659,10 @@ def check_record(value, spec, where):
         for key, item in value.items():
             if key in spec["properties"]:
                 check_record(item, spec["properties"][key], where + "." + key)
+    if isinstance(value, dict) and isinstance(spec.get("additionalProperties"), dict):
+        for key, item in value.items():
+            if key not in spec.get("properties", {}):
+                check_record(item, spec["additionalProperties"], where + "." + key)
     if isinstance(value, list) and "items" in spec:
         items = spec["items"]
         if items.get("$ref") == "#/$defs/entry":
@@ -625,10 +679,9 @@ def validate(data: QueueRecord) -> None:
     for placement in ("entries", "deadLetter"):
         for entry in data.get(placement, []):
             name = entry["name"]
-            if not name or entry["state"] != "removed" and name in active:
-                raise Problem(f"queue.{placement}: missing or duplicate live name {name!r}")
-            if entry["state"] != "removed":
-                active.add(name)
+            if not name or name in active:
+                raise Problem(f"queue.{placement}: missing or duplicate entry name {name!r}")
+            active.add(name)
             if (placement == "deadLetter") != bool(entry.get("deadLetter")):
                 raise Problem(f"{name}: dead-letter placement and blocker disagree")
             if entry["state"] == "awaiting" and not (entry.get("awaiting") or {}).get("round"):
@@ -638,3 +691,281 @@ def validate(data: QueueRecord) -> None:
             for phase in PHASES:
                 if phase + "-land" in entry["done"] and phase + "-start" not in entry["done"]:
                     raise Problem(f"{name}: {phase}-land lacks its start")
+
+
+ENTRY_LISTS = ("entries", "deadLetter")
+
+
+def _key(value) -> str:
+    return json.dumps(value, sort_keys=True, separators=(",", ":"))
+
+
+def _plain_list(value) -> bool:
+    return isinstance(value, list)
+
+
+def _merge(base, mine, theirs):
+    if mine == theirs or theirs == base:
+        return mine
+    if mine == base:
+        return theirs
+    if isinstance(mine, dict) and isinstance(theirs, dict):
+        was = base if isinstance(base, dict) else {}
+        out = {}
+        for key in dict.fromkeys([*theirs, *mine]):
+            if key in mine and key in theirs:
+                out[key] = _merge(was.get(key), mine[key], theirs[key])
+            elif key in mine:   # theirs has no such key: it took it away, unless it is new or the handover changed it
+                if key not in was or mine[key] != was[key]:
+                    out[key] = mine[key]
+            elif key not in was or theirs[key] != was[key]:
+                out[key] = theirs[key]
+        return out
+    if _plain_list(mine) and _plain_list(theirs):
+        was = {_key(v) for v in base} if isinstance(base, list) else set()
+        gone = (was - {_key(v) for v in theirs}) | (was - {_key(v) for v in mine})
+        out, seen = [], set()
+        for value in [*mine, *theirs]:
+            k = _key(value)
+            if k not in seen and k not in gone:
+                seen.add(k)
+                out.append(value)
+        return out
+    return mine
+
+
+def _named(doc: dict) -> dict:
+    return {e["name"]: (key, e) for key in ENTRY_LISTS for e in doc.get(key) or []}
+
+
+def _woven(backbone: list[str], other: list[str]) -> list[str]:
+    """BACKBONE with each name only OTHER has put right after the name it followed there (or first)."""
+    out = list(backbone)
+    for i, name in enumerate(other):
+        if name in out:
+            continue
+        before = next((n for n in reversed(other[:i]) if n in out), None)
+        out.insert(out.index(before) + 1 if before is not None else 0, name)
+    return out
+
+
+def merge_queue(base: dict, mine: dict, theirs: dict) -> dict:
+    """The queue with what both sides changed since BASE. It changes none of its arguments."""
+    if theirs == base:
+        return copy.deepcopy(mine)
+    if mine == base:
+        return copy.deepcopy(theirs)
+    rest = lambda doc: {k: v for k, v in doc.items() if k not in ENTRY_LISTS}
+    out = copy.deepcopy(_merge(rest(base), rest(mine), rest(theirs)))
+    # A concurrent hold or release is the operator's current decision.
+    if theirs.get("hold") != base.get("hold") and mine.get("hold") != theirs.get("hold"):
+        if "hold" in theirs:
+            out["hold"] = copy.deepcopy(theirs["hold"])
+        else:
+            out.pop("hold", None)
+    was, ours, others = _named(base), _named(mine), _named(theirs)
+    entries, where = {}, {}
+    for name in dict.fromkeys([*others, *ours]):
+        b, m, t = was.get(name), ours.get(name), others.get(name)
+        if m and t:
+            entry = copy.deepcopy(_merge(b[1] if b else None, m[1], t[1]))
+            removed_there = t[1].get("state") == "removed" and (not b or b[1].get("state") != "removed")
+            if removed_there and entry.get("state") != "removed":
+                transition(entry, "remove", "queue", "concurrent withdrawal")
+                for key in ("disposition",):
+                    if key in t[1]:
+                        entry[key] = t[1][key]
+            where[name] = m[0] if (b is None or m[0] != b[0]) else t[0]
+            # A hold the other side set since the base (a person's `hold NAME`) stands whatever this side did with
+            # the entry meanwhile: it is in the dead-letter list, with the mark that carries the hold.
+            mark = lambda row: (row[1].get("deadLetter") or {}) if row else {}
+            if mark(t).get("hold") and mark(t).get("hold") != mark(b).get("hold"):
+                where[name] = "deadLetter"
+                entry["deadLetter"] = copy.deepcopy({**mark(t), **{k: v for k, v in (entry.get("deadLetter") or {}).items() if k != "hold"},
+                                                     "hold": mark(t)["hold"]})
+        else:
+            entry = copy.deepcopy((m or t)[1])
+            where[name] = (m or t)[0]
+        if entry.get("state") == "removed":
+            where[name] = "entries"  # a removed entry is among the entries, where `reopen` looks for it
+        if where[name] == "entries":
+            entry.pop("deadLetter", None)  # the mark is the list's: an entry that is in the queue has none
+        entries[name] = entry
+    for key in ENTRY_LISTS:
+        here = lambda doc: [e["name"] for e in doc.get(key) or [] if where.get(e["name"]) == key]
+        base_order, my_order, their_order = here(base), here(mine), here(theirs)
+        common = [n for n in base_order if n in their_order]
+        reordered_there = [n for n in their_order if n in common] != common
+        order = _woven(their_order, my_order) if reordered_there else _woven(my_order, their_order)
+        if order or key in mine or key in theirs:
+            out[key] = [entries[name] for name in order]
+    return out
+
+
+JOURNAL = "llm-dlc/loops/queue.jsonl"
+
+
+@contextlib.contextmanager
+def collecting():
+    events = []
+    token = _PENDING.set(events)
+    try:
+        yield events
+    finally:
+        _PENDING.reset(token)
+
+
+def digest(doc):
+    return hashlib.sha256(json.dumps(doc, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+
+def intent(root):
+    return (root / QUEUE).with_suffix(".transition-intent.json")
+
+
+def event_subject(entry, event):
+    if event in ("hold", "resume"):
+        return {"hold": copy.deepcopy(entry["hold"])} if entry.get("hold") else {}
+    row = {k: copy.deepcopy(entry[k]) for k in ("name", "state", "done", "runs", "generation") if k in entry}
+    if entry.get("disposition") == "superseded":
+        row["disposition"] = "superseded"
+    if wait := entry.get("awaiting"):
+        r = (entry.get("rounds") or {}).get(wait["round"]) or {}
+        row["rounds"] = {wait["round"]: {k: r[k] for k in ("planSha256", "membersOnLine") if k in r}}
+        row["awaiting"] = {k: wait[k] for k in ("round", "planSha256", "phase", "run", "since") if k in wait}
+        if wait.get("settled"):
+            row["awaiting"]["settled"] = {"sealSha256": wait["settled"].get("sealSha256")}
+    if entry.get("deadLetter"):
+        blocker = entry["deadLetter"]["blocker"]
+        row["deadLetter"] = {"blocker": {"kind": blocker.get("kind") if isinstance(blocker, dict) else "recorded"}}
+    return row
+
+
+def audit_id():
+    return uuid.uuid4().hex
+
+
+def audit_time():
+    return datetime.now(timezone.utc).isoformat()
+
+
+def audit_view(doc):
+    view = {None: copy.deepcopy(doc.get("hold"))}
+    for place in ("entries", "deadLetter"):
+        for e in doc.get(place, []):
+            row = {k: copy.deepcopy(e[k]) for k in ("state", "done", "runs", "generation") if k in e}
+            row["placement"] = place
+            if waiting := e.get("awaiting"):
+                row["awaiting"] = {k: waiting[k] for k in ("round", "planSha256", "phase", "run") if k in waiting}
+                if waiting.get("settled"):
+                    row["awaiting"]["sealSha256"] = waiting["settled"].get("sealSha256")
+                if (e.get("rounds", {}).get(waiting["round"]) or {}).get("membersOnLine"):
+                    row["awaiting"]["membersOnLine"] = True
+            view[e["name"]] = row
+    return view
+
+
+def audit_rows(before, after, events):
+    """Describe the saved before/after, including concurrent changes; never publish an uncommitted transition."""
+    left, right = audit_view(before), audit_view(after)
+    stamp = audit_time()
+    tx = audit_id()
+    rows = []
+    for name in dict.fromkeys([*left, *right]):
+        a, b = left.get(name), right.get(name)
+        if a == b:
+            continue
+        causes = [{k: v for k, v in op.items() if k != "name"} for op in events if op["name"] == name]
+        if name is not None and a and b and a.get("state") == b.get("state") == "removed":
+            for op in causes:
+                if op["event"] == "dead-letter" and b["placement"] == "entries":
+                    op["supersededBy"] = "concurrent withdrawal"
+        rows.append({"action": "transition", "time": stamp, "name": name, "id": f"{tx}/{len(rows)}",
+                     "before": a, "after": b, "operations": causes})
+    return rows
+
+
+@contextlib.contextmanager
+def journal_file(root):
+    journal = root / JOURNAL
+    journal.parent.mkdir(parents=True, exist_ok=True)
+    with journal.open("a+b") as f:
+        fcntl.flock(f.fileno(), fcntl.LOCK_EX)
+        yield f
+
+
+def append_command(root, record):
+    with journal_file(root) as f:
+        if f.seek(0, os.SEEK_END):
+            f.seek(-1, os.SEEK_END)
+            if f.read(1) != b"\n":
+                pending = intent(root)
+                if not pending.is_file():
+                    raise Problem("cannot append to an incomplete queue journal line")
+                plan = json.loads(pending.read_bytes())
+                f.seek(plan["offset"] if os.fstat(f.fileno()).st_ino == plan["inode"] else 0)
+                complete = set()
+                for line in f:
+                    if line.endswith(b"\n"):
+                        complete.add(json.loads(line).get("id"))
+                        continue
+                    raw = next(((json.dumps(r, ensure_ascii=False) + "\n").encode() for r in plan["rows"] if r["id"] not in complete), None)
+                    if raw is None or not raw.startswith(line):
+                        raise Problem("incomplete queue journal line differs from pending transition")
+                    f.write(raw[len(line):])
+                    break
+        f.write((json.dumps(record) + "\n").encode())
+
+
+def recover_audit(root):
+    """Replay a committed intent once, or discard one whose state write never happened, with the queue lock held."""
+    prepared = intent(root)
+    if not prepared.is_file():
+        return
+    plan = json.loads(prepared.read_bytes())
+    path = root / QUEUE
+    current = digest(json.loads(path.read_bytes()) if path.exists() else {})
+    if current == plan["after"]:
+        journal = root / JOURNAL
+        journal.parent.mkdir(parents=True, exist_ok=True)
+        with journal_file(root) as f:
+            stat = os.fstat(f.fileno())
+            f.seek(plan["offset"] if stat.st_ino == plan["inode"] and stat.st_size >= plan["offset"] else 0)
+            ids = set()
+            pending = {row["id"]: (json.dumps(row, ensure_ascii=False) + "\n").encode() for row in plan["rows"]}
+            for line in f:
+                if not line.endswith(b"\n"):
+                    matches = [(key, raw) for key, raw in pending.items() if key not in ids and raw.startswith(line)]
+                    if not matches:
+                        raise Problem("torn queue journal row does not match the pending transaction")
+                    # Several rows can share a JSON prefix. Complete the first missing one in transaction order.
+                    key, raw = matches[0]
+                    f.write(raw[len(line):])
+                    ids.add(key)
+                    break
+                try:
+                    ids.add(json.loads(line).get("id"))
+                except ValueError as exc:
+                    raise Problem("unreadable queue journal suffix while recovering a transition") from exc
+            for key, raw in pending.items():
+                if key not in ids:
+                    f.write(raw)
+            f.flush()
+            os.fsync(f.fileno())
+    elif current != plan["before"]:
+        raise Problem("queue transition intent matches neither durable state; retain both for recovery")
+    prepared.unlink()
+
+
+def next_step(entry: EntryRecord, steps) -> str | None:
+    return next((step for step in steps if step not in entry["done"]), None)
+
+# Changes to the durable form are also an acceptance contract for the pinned replay harness.
+QUEUE_FORMAT = 1
+
+def new_entry(name: str) -> EntryRecord:
+    return {"name": name, "state": "queued", "done": [], "runs": {}}
+
+
+def bind_run(entry: EntryRecord, phase: str, run: str):
+    transition(entry, "bind-run", "queue", "bind controller record", phase=phase, record=run)

@@ -127,7 +127,7 @@ Served-log verification hashes the decompressed response from the CDN or the val
 
 Before adopting a queue writer, [the history comparison](llm-dlc/tools/queue_history.py) replays recorded commands and resolves the proof dispatcher’s separately recorded finishes against one Git commit. It reports missing evidence and differences.
 
-The [queue state store](llm-dlc/tools/queue_state.py) owns the queue file, its lock and concurrent saves. The [settings reader](llm-dlc/tools/queue_settings.py) resolves per-entry settings across kinds and defaults.
+The [queue state store](llm-dlc/tools/queue_state.py) owns the [versioned queue format](llm-dlc/tools/queue.schema.json), migration, lifecycle and hold transitions, the queue lock and concurrent saves. A prepared transition audit is reconciled with the state actually saved before the next write. The [settings reader](llm-dlc/tools/queue_settings.py) resolves per-entry settings across kinds and defaults.
 
 The run controller, worker view and admission workflow read the same [run record](llm-dlc/tools/run_record.py).
 

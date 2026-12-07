@@ -213,8 +213,8 @@ def last_kind_of(data: dict, client: str) -> str | None:
     alone: what the queue recorded with the session (`lastSessionKinds`), else what its entries show (the last one in
     the queue's order that started a domain run with that client; a Proof Workflow phase has a session of its own and
     is not counted). None when neither says: the session was told by hand, for whatever continues it."""
-    said = (data.get("lastSessionKinds") or {}).get(client)
-    if said or client in (data.get("lastSessionKinds") or {}):
+    said = (queue_state.legacy_sessions(data).get("lastSessionKinds") or {}).get(client)
+    if said or client in (queue_state.legacy_sessions(data).get("lastSessionKinds") or {}):
         return said
     for entry in reversed(data.get("entries") or []):
         if entry.get("project") or "domain-start" not in (entry.get("done") or []):
@@ -226,43 +226,11 @@ def last_kind_of(data: dict, client: str) -> str | None:
 
 
 def previous_session(data: dict, client: str, kind: str | None = None) -> str | None:
-    """The session `session=previous` continues for a domain run of CLIENT: the last one the queue started, or was
-    told of, for that client (`lastSessions`). None when there is none, so the run starts a new session: a Codex brief
-    after a Claude (Fable) run must not be given the Claude session to continue, and the reverse (backlog #10,
-    2026-11-27, when entry 28 had to be pinned to its session by hand). A last session recorded before the queue kept
-    one per client says nothing of its client, so it is refused rather than guessed.
-
-    With KIND (an entry queued under the kinds' settings, SETTINGS_BY) it is the last session of that kind and that
-    client (`lastSessionsByKind`), so a product brief never continues a pull-request campaign's session. A queue from
-    before sessions were kept by kind has one a client: it is continued only when the brief that last ran with the
-    client was of this kind, or when nothing says of which kind it was (`last_kind_of`)."""
-    if kind is not None:
-        by_kind = (data.get("lastSessionsByKind") or {}).get(kind) or {}
-        if client in by_kind:
-            return by_kind[client]
-        if last_kind_of(data, client) not in (None, kind):
-            return None
-    by_client = data.get("lastSessions") or {}
-    if client in by_client:
-        return by_client[client]
-    if data.get("lastSession") and not by_client and not data.get("lastSessionClient"):
-        raise Problem(f"the queue's last session {data['lastSession']} was recorded without its client, so `previous` "
-                      f"cannot tell whether a {client} run may continue it: give the brief `session=new` or a session "
-                      f"id, or record it with `defaults --last-session ID --last-session-client CLIENT`")
-    return None
+    return queue_state.previous_domain(data, client, kind)
 
 
 def record_session(data: dict, client: str, session: str | None, kind: str | None = None) -> None:
-    """Remember SESSION as the last domain session of CLIENT, and as the queue's last session overall; with KIND, as
-    the last session of that kind and client too, and the kind beside the client's (`lastSessionKinds`), which says
-    whose session `lastSessions` holds."""
-    if not session:
-        return
-    data.setdefault("lastSessions", {})[client] = session
-    data["lastSession"], data["lastSessionClient"] = session, client
-    if kind:
-        data.setdefault("lastSessionsByKind", {}).setdefault(kind, {})[client] = session
-        data.setdefault("lastSessionKinds", {})[client] = kind
+    queue_state.remember_domain(data, client, session, kind)
 
 
 def who() -> str:
@@ -345,10 +313,9 @@ def recordable(root: Path, value):
 
 
 def log(root: Path, action: str, name: str | None, **fields) -> None:
-    path = root / LOG
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with open(path, "a") as f:
-        f.write(json.dumps({"time": now(), "action": action, **({"name": name} if name else {}), "by": who(), **recordable(root, fields)}) + "\n")
+    queue_state.append_command(root, {"time": now(), "action": action, **({"name": name} if name else {}),
+                                      "by": who(), **recordable(root, fields)})
+
 
 
 def changed(root: Path, paths: list[str]) -> list[str]:
@@ -828,7 +795,7 @@ def make_entry(root: Path, data: dict, source: Path, name: str | None = None, wh
     kind = "pull-requests" if (generating and not planning) or (not planning and pull_requests(text)) else "product"
     warnings = [f"the brief tells whoever reads it to queue or start it ({where_}): an agent never queues its own brief, so say "
                 f"that to the person, outside the brief" for where_ in self_commissioning(text)]
-    entry = {"name": name, "source": shown(source), "copy": copy, "settings": over, "state": "queued", "done": [],
+    entry = {**queue_state.new_entry(name), "source": shown(source), "copy": copy, "settings": over,
              "runs": {}, "added": now(), "kind": kind, **({"warnings": warnings} if warnings else {}), **extra,
              # Queued while the kinds' file is there: its kind's settings stand between its own and the queue's
              # defaults, as they are when a phase of it starts. An entry without this resolves as it always did.
@@ -1027,7 +994,8 @@ def settle_reported(root: Path) -> list[dict]:
         if any(unstarted(e) for e in data["entries"]):
             landed = Landed(root)
             for entry, same, path in reported_entries(data, landed):
-                entry.update(state="done", ended=now(), disposition="reported",
+                queue_state.transition(entry, "complete", "queue", "already reported")
+                entry.update(ended=now(), disposition="reported",
                              reported={"review": path, "commit": landed.commit, **same, "note": REPORTED_NOTE})
                 entry.pop("problem", None)  # of a start that failed: the log has it, and nothing is left to start
                 settled.append({"name": entry["name"], **entry["reported"]})
@@ -1429,14 +1397,16 @@ def submit_project(root: Path, argument: str, get=None, *, assessment=None, revi
                     "routingSha256":record["routingSha256"],"handoffSha256":project_routing.digest(handover),
                     "handoff":"reuse-handoff" if reuse_from else "source-handoff","newSetupTasks":0,"newProofJobs":0}))
                 if not any(e["name"] == name for e in dead_letter.everywhere(data)):
-                    data["entries"].append({"name": name, "state": "done", "ended": now(), "added": record["submittedAt"],
+                    data["entries"].append({**queue_state.new_entry(name), "ended": now(), "added": record["submittedAt"],
                                             "project": str(directory), "source": str(seed), "copy": str(seed.relative_to(root)),
-                                            "runs": {}, "done": ["classify", handoff_stage, "publish"], "settings": {},
+                                            "settings": {},
                                             "disposition": plan["route"]["kind"], "submission": {"batch": batch_id, "position": position}})
                     log(root, handoff_stage, name, project=str(directory), decision=record["routingSha256"])
                 direct_entry = next(e for e in dead_letter.everywhere(data) if e["name"] == name)
                 direct_entry["generation"] = generation
-                direct_entry["done"] = ["classify", handoff_stage, "publish"]
+                queue_state.transition(direct_entry, "publish-handoff", "queue", "assessment published", step=handoff_stage)
+                if direct_entry["state"] != "done":
+                    queue_state.transition(direct_entry, "complete", "queue", "direct handoff published")
                 if reuse_from:
                     completed_files.append(str(directory))
                 else:
@@ -1517,7 +1487,7 @@ def submit_project(root: Path, argument: str, get=None, *, assessment=None, revi
     batch_path = Path("verification/project-submissions") / batch_id / (proof_line.digest(members) + ".json")
     import immutable
     immutable.publish(root / batch_path, immutable.encoded({"schema": "project-submission/v1", "members": members}))
-    commit(root, [str(batch_path), *completed_files, *([LOG] if completed_files else [])], "Record the revision pairs and input order of a project submission",
+    commit(root, [str(batch_path), *completed_files, LOG], "Record the revision pairs and input order of a project submission",
            "Each input position names its immutable project comparison, including duplicates and unresolved entries.")
     for row in result:
         row["submissionBatch"] = batch_id
@@ -1550,7 +1520,8 @@ def submit_member(root: Path, declaration: dict, member: dict, get=None) -> dict
         if name not in before:
             with locked(root) as data:
                 made = next(e for e in data["entries"] if e["name"] == name)
-                made.update(state="removed", disposition=f"refused: {why}", ended=now())
+                queue_state.transition(made, "remove", "queue", "submission refused")
+                made.update(disposition=f"refused: {why}", ended=now())
         return {"refused": {"why": why}}
     return {"entry": name, "project": entry.get("project"), "revisions": {"parent": row.get("before"), "fix": row.get("after")},
             "new": name not in before}
@@ -2087,7 +2058,7 @@ def step(root: Path, data: dict, entry: dict, s: dict, name: str, finished: bool
         run = entry["runs"].get(kind) or (entry["name"] if kind == "domain" else f"{entry['name']}-{kind}")
         state = run_state(root, run)
         if state != "none":  # started by an earlier `next` that was cut off before it recorded the step
-            entry["runs"][kind] = run
+            queue_state.bind_run(entry, kind, run)
             return None
         released = generator_released(root, entry)
         moved = onto_line(root, s["workspace"])
@@ -2194,8 +2165,8 @@ def step(root: Path, data: dict, entry: dict, s: dict, name: str, finished: bool
                             parent=forked["parent"] if forked else None, forked_at=forked["at"] if forked else None)
         if kind == "domain" and by_kind and not entry.get("agent"):
             session_record.primary(data, began, client, ran["kind"])
-        entry["runs"][kind] = run
-        entry["state"] = kind
+        queue_state.bind_run(entry, kind, run)
+        queue_state.transition(entry, "phase-start", "queue", "controller returned a run", phase=kind)
         entry.setdefault("ranWith", {})[kind] = ran
         if released:
             entry["generatorRun"]["released"] = {"at": now(), "why": released}
@@ -2316,7 +2287,7 @@ def step(root: Path, data: dict, entry: dict, s: dict, name: str, finished: bool
         if back:
             # Counted here, where the return is made: whoever continues the run, it is not sent back a second time.
             proof_line.owe(entry, run, "handoff", refused, legs=legs, at=now())
-            entry["done"].remove("setup-land")
+            queue_state.transition(entry, "retry-land", "queue", "phase owes another landing", step="setup-land")
             return {"project": entry["project"], "setupReturned": run,
                     "next": f"the handoff written when {run} landed is refused ({refused}): the setup run is continued for it, and lands again"}
         return None
@@ -2380,7 +2351,7 @@ def written_brief(root: Path, data: dict, entry: dict) -> None:
     def again(why: str) -> Problem:
         # The run is continued and lands again: its next commits are not on the line yet.
         if "generate-land" in entry["done"]:
-            entry["done"].remove("generate-land")
+            queue_state.transition(entry, "retry-land", "queue", "phase owes another landing", step="generate-land")
         if run:
             single_run.Run(root, run).update(landed=None)
         return Problem(f"{why}: continue the generation run (`single_run.py generate {run}`), and when it has finished, "
@@ -2489,24 +2460,11 @@ def planned(entry: dict) -> bool:
 
 
 def generate_session(data: dict, s: dict) -> str | None:
-    """The session a generation starts in: `previous` continues the last generation of the same kind (a planner never
-    continues the pull-request author's thread, nor the reverse), `new` starts one, and anything else is a session id.
-    The pull-request author's is `lastGenerateSession`, as it was before kinds; other kinds keep theirs by kind."""
-    if s["generateSession"] == "new":
-        return None
-    if s["generateSession"] != "previous":
-        return s["generateSession"]
-    kind = s.get("generateKind", DEFAULTS["generateKind"])
-    return data.get("lastGenerateSession") if kind == "pull-requests" else (data.get("lastGenerateSessions") or {}).get(kind)
+    return queue_state.generation_session(data, s)
 
 
 def record_generate_session(data: dict, s: dict, session: str | None) -> None:
-    """The session a generation ran in, kept for the next generation of its kind."""
-    kind = s.get("generateKind", DEFAULTS["generateKind"])
-    if kind == "pull-requests":
-        data["lastGenerateSession"] = session
-    elif session:
-        data.setdefault("lastGenerateSessions", {})[kind] = session
+    queue_state.remember_generation(data, s, session)
 
 
 def generated_settings(entry: dict) -> dict:
@@ -2546,7 +2504,7 @@ START_STEPS = ("generate-start", "setup-start", "domain-start")
 # only after a landing it made, never twice to the same code, and at most HANDOVER_LIMIT times.
 CODE_ROOT = REPO  # the checkout this code is in: a landing into it changes the code a later step should run
 # What `next` runs, its imports included: the run tools, and the pipeline's modules they load by path.
-OWN_CODE = (("llm-dlc/tools", "*.py"), ("llm-dlc/tools", "*.sh"), ("llm-dlc/tools/sync_commands", "*.py"),
+OWN_CODE = (("llm-dlc/tools", "queue.schema.json"), ("llm-dlc/tools", "*.py"), ("llm-dlc/tools", "*.sh"), ("llm-dlc/tools/sync_commands", "*.py"),
             ("jobs", "*.py"), ("verification", "layout.py"), ("verification", "capture.py"))
 HANDOVER_ENV = "ITL_QUEUE_NEXT_CARRY"  # where the call that handed over left what it had done, for the one it became
 HANDOVER_LIMIT = 8
@@ -2691,8 +2649,9 @@ def worked(root: Path):
     global WORK
     WORK = Working(root)
     try:
-        yield WORK.data
-        WORK.save()
+        with queue_state.collecting():
+            yield WORK.data
+            WORK.save()
     finally:
         WORK = None
 
@@ -2710,11 +2669,8 @@ def doing(what: str) -> None:
 
 
 def line(root: Path) -> str | None:
-    """The landed line's last commit, as the dead-letter list records it."""
-    try:
-        return landing.commit_id(root, "@-")
-    except (run_common.Problem, subprocess.CalledProcessError, OSError):
-        return None
+    """The same committed parent used by the queue's record readers."""
+    return Landed(root).commit
 
 
 def epoch() -> float:
@@ -3299,11 +3255,15 @@ def next_steps(root: Path, finished: bool, carried: dict | None = None, *, ackno
                     stop = "failed"
                     break
                 if stop is not None and name in ("generate-start", "setup-start", "domain-start") and "started" in stop:
-                    entry["done"].append(name)  # the start is the step; the run is what comes after it
+                    phase = name.split("-")[0]
+                    if entry["runs"].get(phase) not in (None, stop["started"]):
+                        raise Problem(f"the controller started {stop['started']} but the entry names another {phase} run")
+                    queue_state.bind_run(entry, phase, stop["started"])
+                    queue_state.transition(entry, "step-finished", "queue", "completed queue step", step=name)  # the start is the step; the run is what comes after it
                     entry.pop("problem", None)
                 if stop is not None:
                     break
-                entry["done"].append(name)
+                queue_state.transition(entry, "step-finished", "queue", "completed queue step", step=name)
                 entry.pop("problem", None)
                 report["steps"].append(f"{entry['name']}: {name}")
                 finished = finished and name not in ("generate-land", "setup-land")  # --finished speaks for the run that had stopped
@@ -3314,7 +3274,7 @@ def next_steps(root: Path, finished: bool, carried: dict | None = None, *, ackno
                 entry.pop("agent")  # it did not begin after all (a hold, a wait, a start that failed): decided when it does
             name = entry["name"]
             if stop is None:
-                entry["state"] = "done"
+                queue_state.transition(entry, "complete", "queue", "workflow complete")
                 entry["ended"] = now()
                 report["done"].append(name)
                 # The forks that served its rounds end with the brief (proving.py: the life `brief`).
@@ -3324,8 +3284,8 @@ def next_steps(root: Path, finished: bool, carried: dict | None = None, *, ackno
                 if ended_:
                     fork_record_refresh(root, data, families.key_of(entry), f"The brief {name} ended, and its forks with it.")
                 if s.get("holdAfter") == "yes" and not data.get("hold"):
-                    data["hold"] = {"since": now(), "by": f"the queue, after {name} (holdAfter=yes)",
-                                    "reason": f"{name} is done: a person looks at it before the next brief starts"}
+                    queue_state.transition(data, "hold", "queue", "holdAfter", record={"since": now(), "by": f"the queue, after {name} (holdAfter=yes)",
+                                    "reason": f"{name} is done: a person looks at it before the next brief starts"})
                     report["heldAfter"] = name
                 made = entry.get("queued")
                 made_at = "right after it" if entry.get("queuedAt") == "next" else "at the end"
@@ -3507,9 +3467,9 @@ def describe(root: Path) -> dict:
         # What each phase's run cost by its own turns, each turn once (session_costs.py): never a session's total.
         costs = {k: {"usd": c["usd"], "turns": c["turns"], **({"unknownTurns": c["unknownTurns"]} if c["unknownTurns"] else {})}
                  for k, v in e.get("runs", {}).items() if (c := single_run.session_costs.spent(single_run.Run(root, v).dir))}
-        due = next((n for n in steps_of(s) if n not in e["done"]), None)
+        due = queue_state.next_step(e, steps_of(s))
         rows.append({"name": e["name"], "workflow": workflow_name(e), "state": e["state"], "source": e["source"], "runs": runs, "nextStep": due,
-                     "family": families.key_of(e),
+                     "family": families.key_of(e), **({"holdAfter": True} if s.get("holdAfter") == "yes" else {}),
                      **({"member": {k: e["member"][k] for k in ("parent", "round", "slot", "arm", "settings", "proving", "label") if k in e["member"]}}
                         if e.get("member") else {}),
                      **({"awaitingRound": e["awaiting"]["round"]} if e.get("awaiting") else {}),
@@ -3541,8 +3501,8 @@ def describe(root: Path) -> dict:
                 (n for n in steps_of(effective(data, e)) if n not in e.get("done", [])), None))) else {}),
             "needsAPerson": single_run.people_needed(root),
             **({"hold": data["hold"]} if data.get("hold") else {}),
-            "lastSession": data.get("lastSession"), "lastSessions": data.get("lastSessions") or {},
-            "lastGenerateSession": data.get("lastGenerateSession"), "defaults": {**DEFAULTS, **data["defaults"]}}
+            "lastSession": queue_state.legacy_sessions(data).get("lastSession"), "lastSessions": queue_state.legacy_sessions(data).get("lastSessions") or {},
+            "lastGenerateSession": queue_state.legacy_sessions(data).get("lastGenerateSession"), "defaults": {**DEFAULTS, **data["defaults"]}}
 
 
 def cmd_report(root: Path) -> list[dict]:
@@ -3589,11 +3549,11 @@ def cmd_sessions(root: Path, *, session: str | None = None, brief: str | None = 
             raise Problem(f"no brief {brief} on the queue or in its log (`brief_queue.py report` lists the briefs)")
         return {"brief": brief, **({"since": since} if since else {}),
                 "sessions": list(dict.fromkeys(r["session"] for r in mine if r["session"])), "worked": mine}
-    last = {f"the last session of {client}": s for client, s in (data.get("lastSessions") or {}).items()}
-    last.update({f"the last session of {kind} and {client}": s for kind, by in (data.get("lastSessionsByKind") or {}).items()
+    last = {f"the last session of {client}": s for client, s in (queue_state.legacy_sessions(data).get("lastSessions") or {}).items()}
+    last.update({f"the last session of {kind} and {client}": s for kind, by in (queue_state.legacy_sessions(data).get("lastSessionsByKind") or {}).items()
                  for client, s in by.items()})
-    if data.get("lastGenerateSession"):
-        last["the brief author's last session"] = data["lastGenerateSession"]
+    if queue_state.legacy_sessions(data).get("lastGenerateSession"):
+        last["the brief author's last session"] = queue_state.legacy_sessions(data)["lastGenerateSession"]
     found = session_record.sessions(session_record.of_session(rows, session) if session else rows, data, last)
     if session and not found:
         raise Problem(f"no run on record worked in a session {session}" + (f" since {since}" if since else ""))
@@ -3693,6 +3653,12 @@ def give_back(root: Path, e: dict) -> None:
         if f"{stage}-start" in e.get("done", []) and f"{stage}-land" not in e.get("done", []) and (run := (e.get("runs") or {}).get(stage)):
             with contextlib.suppress(Exception):
                 proof_line.HostBudget(root).release(run)
+
+
+def actor_role():
+    if single_run.person_at_terminal():
+        return "person"
+    return "run" if run_common.nested_run_refusal("queue controls") else "watcher"
 
 
 def person_only(what: str) -> None:
@@ -3929,7 +3895,7 @@ def cmd_reopen(root: Path, name: str, generation: str | None, dry_run: bool) -> 
             dead_letter.history(e, "withdrawn" if e.get("disposition") == "withdrawn" else "removed", e.get("ended") or at,
                                 note="recorded at the reopening: the queue's log has the removal's own line")
         dead_letter.history(e, "reopened", at, by=who(), line=at_line)
-        e["state"] = report["state"]
+        queue_state.transition(e, "reopen", actor_role(), "operator reopened generation", phase=report["state"], generation=generation)
         was = e.pop("disposition", None)
         for key in ("problem", "retries", "startFailures", "blockedBefore"):
             e.pop(key, None)
@@ -4074,6 +4040,10 @@ def families_text(seen: dict) -> str:
     policy_ = seen["policy"]
     lines.append(f"policy: {policy_['note']}; bauQuantum {policy_['bauQuantum']}, familyPassLimit {policy_['familyPassLimit']}, "
                  f"familyYield {policy_['familyYield']} (`brief_queue.py assembly KEY=VALUE`)")
+    if hold := seen.get("hold"):
+        lines.append(f"queue held by {hold['by']} since {hold['since']}: {hold.get('reason') or ''}")
+    if seen.get("holdAfter"):
+        lines.append("holdAfter=yes: " + ", ".join(seen["holdAfter"]))
     return "\n".join(lines)
 
 
@@ -4266,7 +4236,8 @@ def cli_status(root: Path, args: argparse.Namespace):
                 whose += f", {r['member']['slot']} of round {r['member']['round']} of {r['member']['parent']}"
             if r.get("awaitingRound"):
                 whose += f", waits for its round {r['awaitingRound']}"
-            print(f"{i}. {r['name']} [{r['workflow']}, {r['state']}{whose}] {given}: {runs}; next step {r['nextStep'] or '-'}"
+            armed = " (holdAfter=yes)" if r.get("holdAfter") else ""
+            print(f"{i}. {r['name']}{armed} [{r['workflow']}, {r['state']}{whose}] {given}: {runs}; next step {r['nextStep'] or '-'}"
                   + (f"; cost by its own turns: {spent}" if spent else "")
                   + (f"; {r['waitingFor']}" if r.get("waitingFor") else "")
                   + (f"; {r['waitingOnJobs']['why']} since {r['waitingOnJobs']['since']}" if r.get("waitingOnJobs") else "")
@@ -4344,7 +4315,7 @@ def cli_remove(root: Path, args: argparse.Namespace):
             e["blockedBefore"] = was["blocker"]
             e.pop("retries", None)
         dead_letter.history(e, "withdrawn" if e.get("disposition") == "withdrawn" else "removed", now(), by=who())
-        e["state"] = "removed"
+        queue_state.transition(e, "remove", actor_role(), "entry withdrawn")
     log(root, "remove", args.name, **({"generation": e["generation"]} if e.get("generation") else {}))
     commit(root, [*([saved] if saved else []), LOG],
            "Withdraw one project generation" if saved else f"Take {args.name} off the brief queue",
@@ -4441,15 +4412,12 @@ def cli_defaults(root: Path, args: argparse.Namespace):
                     if args.kind not in brief_kinds(data.get("kinds")):
                         raise Problem(f"--last-session --kind names a kind of brief ({', '.join(brief_kinds(data.get('kinds')))}): "
                                       "a phase of the Proof Workflow starts in a session of its own")
-                    data.setdefault("lastSessionsByKind", {}).setdefault(args.kind, {})[client] = args.last_session
+                    queue_state.remember_domain(data, client, args.last_session, args.kind, specific=True)
                 else:
-                    # Told for the client, whatever the kind: it stands over what each kind had for it.
-                    record_session(data, client, args.last_session)
-                    data.setdefault("lastSessionKinds", {})[client] = None
-                    for sessions in (data.get("lastSessionsByKind") or {}).values():
-                        sessions.pop(client, None)
+                    queue_state.remember_domain(data, client, args.last_session, forget_kinds=True)
             if args.last_generate_session:
-                data["lastGenerateSession"] = args.last_generate_session
+                queue_state.remember_generation(data, {"generateKind": "pull-requests", "generateClient": DEFAULTS["generateClient"]},
+                                                args.last_generate_session)
         log(root, "defaults", None, settings=over, **({"lastSession": args.last_session} if args.last_session else {}),
             **({"lastSessionKind": args.kind} if args.last_session and args.kind else {}),
             **({"lastGenerateSession": args.last_generate_session} if args.last_generate_session else {}))
@@ -4461,10 +4429,10 @@ def cli_defaults(root: Path, args: argparse.Namespace):
         if settled:
             print(f"note: {key} is settled by the kind(s) {', '.join(settled)} for every entry queued since {KINDS} "
                   f"was there: `defaults --kind KIND {key}=...` changes it for them", file=sys.stderr)
-    print(json.dumps({**DEFAULTS, **state["defaults"], "lastSession": state.get("lastSession"),
-                      "lastSessions": state.get("lastSessions") or {},
-                      "lastGenerateSession": state.get("lastGenerateSession"),
-                      **({"lastSessionsByKind": state["lastSessionsByKind"]} if state.get("lastSessionsByKind") else {}),
+    print(json.dumps({**DEFAULTS, **state["defaults"], "lastSession": queue_state.legacy_sessions(state).get("lastSession"),
+                      "lastSessions": queue_state.legacy_sessions(state).get("lastSessions") or {},
+                      "lastGenerateSession": queue_state.legacy_sessions(state).get("lastGenerateSession"),
+                      **({"lastSessionsByKind": queue_state.legacy_sessions(state)["lastSessionsByKind"]} if queue_state.legacy_sessions(state).get("lastSessionsByKind") else {}),
                       **({"kinds": kinds_view(state), "kindsFile": KINDS} if state.get("kinds") else {}),
                       **({"changed": changed_kind} if changed_kind else {})}, indent=1))
 
@@ -4515,9 +4483,7 @@ def cli_hold(root: Path, args: argparse.Namespace):
         return cli_hold_entry(root, args)
     with locked(root) as data:
         was = data.get("hold")
-        data["hold"] = was or {"since": now(), "by": who(), "reason": args.reason}
-        if was and args.reason:
-            data["hold"]["reason"] = args.reason
+        queue_state.transition(data, "hold", actor_role(), "explicit hold", record={"since": now(), "by": who(), "reason": recordable(root, args.reason)})
     if not was:
         log(root, "hold", None, reason=args.reason)
     print(json.dumps({"hold": read(root)["hold"], **({"already": True} if was else {})}, indent=1))
@@ -4629,6 +4595,9 @@ def cli_families(root: Path, args: argparse.Namespace):
         print(json.dumps(seen, indent=1) if args.json else fork_view_text(seen))
     else:
         seen = families.view(home, data, sys.modules[__name__])
+        seen["hold"] = data.get("hold")
+        seen["holdAfter"] = [e["name"] for e in data["entries"] if e["state"] not in ("done", "removed")
+                             and effective(data, e).get("holdAfter") == "yes"]
         for row in seen["families"]:
             if family_forks(data, row["family"]) and (forks_ := fork_view(home, data, row["family"])):
                 row["forks"] = forks_
@@ -4659,7 +4628,8 @@ def cli_resume(root: Path, args: argparse.Namespace):
     if str((read(root).get("hold") or {}).get("by") or "").startswith("a person"):
         person_or_watcher("ending a hold a person set")
     with locked(root) as data:
-        was = data.pop("hold", None)
+        was = data.get("hold")
+        queue_state.transition(data, "resume", actor_role(), "operator resumed queue")
     if was:
         log(root, "resume", None, heldSince=was["since"])
     print(json.dumps({"resumed": bool(was), **({"heldSince": was["since"]} if was else {}),

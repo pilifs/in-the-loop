@@ -237,6 +237,8 @@ jj log -r 'description(substring:"LLM-Trace:")'   # changes that have traces
 
 Plain `jj commit` and `jj describe` also work. The hook adds the `LLM-Trace` lines on the next turn.
 
+The [queue state store and transition table](tools/queue_state.py) define the versioned queue format and the roles allowed to change a brief's lifecycle or the global hold. The [JSON schema](tools/queue.schema.json) describes the durable file. The store migrates legacy input on read and persists version 1 on the next successful write. Reads of a landed file use one ordered committed parent throughout the observation. A concurrent withdrawal keeps its place and a human hold keeps its issuer; an outstanding transition intent is settled under the queue lock before the next save. The watcher drains old writers before landing a format change.
+
 ## Families and rounds
 
 The brief queue works for one **family** of entries at a time, and supports delegating proofs to the Proof Workflow in **rounds** (since 2026-12-05). Product domain work ordinarily stays in one session across implementation and proofs. A parent queue entry with `proofMode=two-pr-fork` delegates assisted evaluations to a brief-lived fork with two open case slots; `proofMode=single-parent` keeps new proofs with the parent. The entry’s mode is frozen at staging for that round. [Selection and defaults](project-proof.md#one-fork-owns-the-proof-work-for-each-pr) Until then the queue took the first unfinished entry, so a brief that asked for proofs could not have them run while it was the open entry before them, and a campaign's brief asked the watcher to requeue it by hand after every round.

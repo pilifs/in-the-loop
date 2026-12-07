@@ -30,7 +30,7 @@ Standard library only.
 """
 from __future__ import annotations
 
-from queue_state import everywhere
+from queue_state import everywhere, transition
 
 import json
 from pathlib import Path
@@ -149,8 +149,8 @@ def put(root: Path, data: dict, entry: dict, blocker: dict, *, commit: str | Non
             "position": {"index": i, "after": entries[i - 1]["name"] if i else None,
                          "before": entries[i + 1]["name"] if i + 1 < len(entries) else None},
             "batch": batch_of(root, data, entry), "hold": hold, "landings": landings(data), "checked": landings(data)}
+    transition(entry, "dead-letter", "queue", "entry set aside", record=mark)
     del entries[i]
-    entry[LIST] = mark
     data.setdefault(LIST, []).append(entry)
     history(entry, "dead-lettered", at, blocker=blocker, commit=commit, **({"hold": hold} if hold else {}))
     return mark
@@ -159,7 +159,8 @@ def put(root: Path, data: dict, entry: dict, blocker: dict, *, commit: str | Non
 def back(data: dict, entry: dict, *, at: str, commit: str | None, why: str) -> dict:
     """Return ENTRY to the queue, where it was: after the entry it followed, else before the one it preceded, else at
     its index. Returns the mark it had."""
-    mark = entry.pop(LIST)
+    mark = entry[LIST]
+    transition(entry, "return", "queue", "entry returned")
     data[LIST] = [e for e in data.get(LIST) or [] if e is not entry]
     entries, place = data["entries"], mark.get("position") or {}
     names = [e["name"] for e in entries]

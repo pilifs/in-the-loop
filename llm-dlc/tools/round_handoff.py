@@ -25,6 +25,8 @@ Standard library only.
 """
 from __future__ import annotations
 
+import queue_state
+
 import contextlib
 import hashlib
 import json
@@ -284,10 +286,8 @@ def await_round(q, root: Path, data: dict, entry: dict, run: str, said: dict) ->
         "decision": declaration["decision"], "policy": declaration["policy"],
         **({"amends": declaration["amends"]} if declaration.get("amends") else {}),
         **({"exclusive": declaration["exclusive"]} if declaration.get("exclusive") else {})}
-    entry["awaiting"] = {"round": round_, "planSha256": declaration["planSha256"], "since": q.now(), "phase": phase, "run": run}
+    queue_state.transition(entry, "await-round", "queue", "landed declaration", record={"round": round_, "planSha256": declaration["planSha256"], "since": q.now(), "phase": phase, "run": run})
     entry.pop("staged")
-    entry["done"] = [d for d in entry["done"] if d not in PARENT_STEPS]
-    entry["state"] = STATE
     try:   # the landed checkpoint goes to develop as at any landing; a refusal is the line's, and holds no round back
         entry["phases"][-1]["checkpoint"] = q.checkpoint(root)["checkpoint"]
     except q.Problem as exc:
@@ -382,7 +382,8 @@ def _release_one(q, root: Path, name: str, round_: str, done: list[dict]) -> Non
                             if made.get("new") and not (child.get("member") or child.get("runs") or child.get("done")):
                                 # The entry this release made for it is nobody's now: it leaves the queue with the
                                 # refusal, as one whose pins differ does (brief_queue.submit_member).
-                                child.update(state="removed", disposition=f"refused: {exc}", ended=q.now())
+                                queue_state.transition(child, "remove", "queue", "round member removed")
+                                child.update(disposition=f"refused: {exc}", ended=q.now())
                             refused, child = {"why": str(exc)}, None
         record = q.recordable(root, rounds.membership_record(declaration, member, child, family=family, outcome=refused, admitted={
             "at": q.now(), "by": q.who(), "line": q.line(root), "epoch": (q.read(root).get("families") or {}).get("epoch"),
@@ -409,7 +410,8 @@ def _release_one(q, root: Path, name: str, round_: str, done: list[dict]) -> Non
              f"under {rounds.folder(name, round_)}/members/, with the queue entry that works it, the view it was "
              f"declared with and what was in force when it was admitted.")
     with q.locked(root) as fresh:
-        rounds.rounds_of(named(q, fresh, name))[round_]["membersOnLine"] = True
+        owner = named(q, fresh, name)
+        queue_state.transition(owner, "round-release", "queue", "membership committed", round_id=round_, plan=declaration["planSha256"])
     _note(q, root, name, held=None)
 
 
@@ -1024,8 +1026,8 @@ def _settle_one(q, root: Path, name: str) -> dict | None:
         mine = named(q, fresh, name)
         if not mine or (mine.get("awaiting") or {}).get("round") != round_:
             return None   # given up while its seal was written (`rounds abandon`): nothing waits for it any more
-        mine["awaiting"]["settled"] = {"sealSha256": receipt["sealSha256"], "results": str(target), "summary": str(summary),
-                                       "at": q.now(), "byOutcome": receipt["denominator"]["byOutcome"]}
+        queue_state.transition(mine, "round-seal", "queue", "receipt committed", round_id=round_, plan=state["planSha256"], record={"sealSha256": receipt["sealSha256"], "results": str(target), "summary": str(summary),
+                                       "at": q.now(), "byOutcome": receipt["denominator"]["byOutcome"]})
         # `setAside`: the entries the seal recorded as set aside (blocked, or held by policy). They stay with this
         # round's record (dead_letter.closed_with_round); a member the seal recorded otherwise does not.
         rounds.rounds_of(mine)[round_].update(state="sealed", sealSha256=receipt["sealSha256"], results=str(target),
@@ -1130,7 +1132,8 @@ def budget_stop(q, root: Path, data: dict, why: str) -> list[str]:
                 continue
             child["budgetStop"] = {"why": why, "at": q.now(), "before": due}
             if not any(e.get("runs") or e.get("done") for _, e in chain):
-                child.update(state="removed", disposition=f"budget-stopped with round {round_} of {parent['name']}", ended=q.now())
+                queue_state.transition(child, "remove", "queue", "round member removed")
+                child.update(disposition=f"budget-stopped with round {round_} of {parent['name']}", ended=q.now())
             stopped.append(child["name"])
     return stopped
 
@@ -1249,13 +1252,12 @@ def resume(q, root: Path, data: dict, entry: dict, s: dict) -> dict:
         began = {"run": target, "fresh": fresh, "session": out.get("session"), "handover": handed}
     target = began["run"]
     after = q.single_run.Run(root, target).read()
-    entry["runs"]["domain"] = target
-    entry["state"] = "domain"   # the queue's handover records the step (`domain-start`) for a start that was made
+    queue_state.bind_run(entry, "domain", target)
+    queue_state.transition(entry, "resume-round", "queue", "returned receipt", round_id=round_, plan=waits["planSha256"], seal=settled["sealSha256"])
     state["resumed"] = {"at": q.now(), "run": target, "leg": len(after.get("legs") or []), "session": after.get("session"),
                         "sealSha256": settled["sealSha256"], **({"sessionChange": began["fresh"]} if began.get("fresh") else {}),
                         **({"recovered": True} if began.get("recovered") else {})}
     entry["lastRound"] = {"round": round_, **settled}
-    entry.pop("awaiting")
     client = after.get("client") or s["client"]
     q.session_record.note(data, after.get("session"), client=client, kind=s["kind"], entry=name, phase="domain", run=target,
                           at=q.now(), workspace=s.get("workspace"))
@@ -1288,11 +1290,12 @@ def abandon(q, root: Path, name: str, reason: str) -> dict:
             if child.get("runs") or child.get("done"):
                 at_work.append(child["name"])
             else:
-                child.update(state="removed", disposition=f"abandoned with round {round_} of {name}: {reason}", ended=q.now())
+                queue_state.transition(child, "remove", "queue", "round member removed")
+                child.update(disposition=f"abandoned with round {round_} of {name}: {reason}", ended=q.now())
                 left.append(child["name"])
         rounds.rounds_of(entry)[round_].update(state="abandoned", abandonedAt=q.now(), reason=reason, withdrawn=left, leftAtWork=at_work)
-        entry.pop("awaiting")
-        entry.update(state="done", ended=q.now(), disposition=f"abandoned while round {round_} was out: {reason}")
+        queue_state.transition(entry, "abandon-round", q.actor_role(), "operator abandoned round", round_id=round_, plan=entry["awaiting"]["planSha256"])
+        entry.update( ended=q.now(), disposition=f"abandoned while round {round_} was out: {reason}")
         ended = proving.parent_ended(data, name, at=q.now())   # its forks are closed with it; one at work is closed when its turn lands (proving.overdue)
         for row in ended:
             q.log(root, "proving-session-ended", name, **row)
@@ -1300,8 +1303,8 @@ def abandon(q, root: Path, name: str, reason: str) -> dict:
             q.fork_record_refresh(root, data, families.key_of(entry), f"The brief {name} was abandoned, and its forks ended with it.")
         if q.effective(data, entry).get("holdAfter") == "yes" and not data.get("hold"):
             # As at its last step (brief_queue.next_steps): it is done, and a person looks before the next brief starts.
-            data["hold"] = {"since": q.now(), "by": f"the queue, after {name} (holdAfter=yes)",
-                            "reason": f"{name} is done (its round {round_} was abandoned): a person looks at it before the next brief starts"}
+            queue_state.transition(data, "hold", "queue", "holdAfter", record={"since": q.now(), "by": f"the queue, after {name} (holdAfter=yes)",
+                            "reason": f"{name} is done (its round {round_} was abandoned): a person looks at it before the next brief starts"})
     q.log(root, "round-abandoned", name, round=round_, reason=reason, withdrawn=left, leftAtWork=at_work)
     q.log(root, "done", name, disposition="abandoned")
     q.commit(root, [q.LOG], f"Abandon round {round_} of {name}", reason)

@@ -1,6 +1,7 @@
 """Bounded dispatch for the contiguous Proof Workflow entries at the head of the watcher's queue."""
 from __future__ import annotations
 
+import queue_state
 import run_record
 
 import contextlib
@@ -937,7 +938,7 @@ class _Admission:
         return continuation
 
     def start_phase(self, entry, row, kind, run, events, settings):
-        remembered = {k: self.data.get(k) for k in ("lastSession", "lastSessions", "lastSessionClient", "lastGenerateSession")}
+        remembered = {k: self.data.get(k) for k in (*queue_state.SESSION_KEYS, "sessionHistory")}
         # Project sessions are exclusive. A product brief resumes its own last session.
         from copy import deepcopy
         remembered = deepcopy(remembered)
@@ -976,7 +977,7 @@ class _Admission:
                     self.data.pop(key, None)
                 else:
                     self.data[key] = value
-        entry["done"].append(row["due"])
+        queue_state.transition(entry, "step-finished", "queue", "project phase started", step=row["due"])
         recorded = event(self.root, entry, "start", kind, run, **events)
         self.api.commit(self.root, [recorded], "Record the admitted project phase",
                    f"{run} owns the {kind} phase of its pinned comparison.")
@@ -1031,7 +1032,8 @@ def admit(root, data, api, budget, *, acknowledge=None, parked=None, resume=None
             s + "-start" in e["done"] and s + "-land" not in e["done"] for s in STAGES) and "domain-land" not in e["done"]]
         if obsolete:
             for e in obsolete:
-                e.update(state="removed", disposition="superseded", ended=api.now())
+                queue_state.transition(e, "remove", "queue", "superseded")
+                e.update(disposition="superseded", ended=api.now())
                 path = event(root, e, "superseded", "queue", e["name"], successor=e["supersededBy"])
                 api.commit(root, [path], "Retain the superseded project generation", e["supersededBy"])
             continue
@@ -1058,10 +1060,11 @@ def admit(root, data, api, budget, *, acknowledge=None, parked=None, resume=None
         if boundary:
             entry, due = boundary
             if due == "complete":
-                entry["state"], entry["ended"] = "done", api.now()
+                queue_state.transition(entry, "complete", "queue", "project complete")
+                entry["ended"] = api.now()
                 report["done"].append(entry["name"])
                 if settings(entry).get("holdAfter") == "yes" and not data.get("hold"):
-                    data["hold"] = {"since": api.now(), "by": entry["name"], "reason": "holdAfter"}
+                    queue_state.transition(data, "hold", "queue", "holdAfter", record={"since": api.now(), "by": entry["name"], "reason": "holdAfter", "source": "holdAfter"})
                 continue
             landing = due.endswith("-land")
             try:
@@ -1083,7 +1086,7 @@ def admit(root, data, api, budget, *, acknowledge=None, parked=None, resume=None
                     # line's sake (a checkpoint the remote refused) is asked again where it is, at the next poll.
                     set_aside(entry, "step", due, due, why)
                 continue
-            entry["done"].append(due)
+            queue_state.transition(entry, "step-finished", "queue", "project step finished", step=due)
             for key in ("problem", "retries"):
                 entry.pop(key, None)
             if landing:

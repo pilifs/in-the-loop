@@ -142,7 +142,7 @@ class Fixture(unittest.TestCase):
         self.a_run(RUN_B, [2.0])
         self.data = {
             "entries": [
-                {"name": PARENT, "state": "running", "rounds": {"4": {"state": "released"}}},
+                {"name": PARENT, "state": "domain", "rounds": {"4": {"state": "released"}}},
                 self.entry(RUN_A, CASE_A, "widget--order-1"), self.entry(RUN_B, CASE_B, "gadget--order-1")],
             "proving": {KEY: {"client": "claude", "family": FAMILY, "workspace": WORKSPACE, "generation": 0, "since": "2026-12-07T10:00:00Z",
                               "session": FORK, "turns": [], "sessions": [self.session(FORK)]}},

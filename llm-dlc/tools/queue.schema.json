@@ -76,7 +76,79 @@
       "type": "object"
     },
     "sessionHistory": {
-      "type": "object"
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "last": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "client": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "session": {
+              "type": "string"
+            }
+          }
+        },
+        "domain": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "byKind": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              },
+              "last": {
+                "type": "string"
+              },
+              "kind": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        },
+        "generate": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "legacy": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "last": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "clients": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
     },
     "sessions": {
       "type": "object"
@@ -87,6 +159,9 @@
     },
     "watchSaid": {
       "type": "string"
+    },
+    "flaggedSessions": {
+      "type": "object"
     }
   },
   "$defs": {
@@ -125,7 +200,10 @@
           "type": "object"
         },
         "brief": {
-          "type": "string"
+          "type": [
+            "string",
+            "null"
+          ]
         },
         "briefSha256": {
           "type": "string"

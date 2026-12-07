@@ -172,7 +172,7 @@ class TheLoop(unittest.TestCase):
         (self.root / brief.with_stem("order-brief-results")).write_text("# The working notes")
         staged = {"round": "2", "declaration": declaration, "planSha256": plan["planSha256"]}
         (self.root / brief_queue.QUEUE).write_text(json.dumps({"entries": [
-            {"name": name, "runs": {"domain": name}, "staged": staged}]}))
+            {"name": name, "state": "domain", "done": ["domain-start"], "runs": {"domain": name}, "staged": staged}]}))
         run = single_run.Run(self.root, name)
         run.update(folder=str(self.root), brief=str(brief), legs=[{"started": "now"}],
                    queue={"entry": name, "phase": "domain", "kind": "product"})

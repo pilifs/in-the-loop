@@ -2,6 +2,9 @@
 import copy
 import json
 from pathlib import Path
+import tempfile
+import sys
+from unittest import mock
 import unittest
 
 import queue_history
@@ -72,6 +75,82 @@ class Lifecycle(unittest.TestCase):
                 q.validate({"version": 1, "defaults": {}, "entries": [entry]})
         with self.assertRaises(q.Problem):
             q.migrate({"version": 2})
+
+
+class DurableQueue(unittest.TestCase):
+    def test_cuts_before_state_after_state_and_after_append_recover_exactly_once(self):
+        sys.path.insert(0, str(Path(q.__file__).resolve().parents[2] / "jobs"))
+        import attempts
+        for cut in ("before state", "after state", "after append"):
+            with self.subTest(cut=cut), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                doc = {"version": 1, "entries": [], "defaults": {}}
+                q.write(root, doc)
+                target = root / q.QUEUE
+                changed = {**doc, "entries": [q.new_entry("sample")]}
+                write, recover, unlink = attempts.write_durably, q.recover_audit, Path.unlink
+                def cut_write(path, data):
+                    if path == target and cut == "before state":
+                        raise InterruptedError(cut)
+                    write(path, data)
+                    if path == target and cut == "after state":
+                        raise InterruptedError(cut)
+                def cut_unlink(path, *args, **kwargs):
+                    if path == q.intent(root) and cut == "after append":
+                        raise InterruptedError(cut)
+                    return unlink(path, *args, **kwargs)
+                with mock.patch.object(attempts, "write_durably", cut_write), mock.patch.object(Path, "unlink", cut_unlink):
+                    with self.assertRaises(InterruptedError):
+                        q.write(root, changed, before=doc)
+                q.recover_audit(root)
+                q.recover_audit(root)
+                self.assertEqual(q.read(root)["entries"], [] if cut == "before state" else changed["entries"])
+                journal = root / q.JOURNAL
+                records = [json.loads(line) for line in journal.read_bytes().splitlines()] if journal.exists() else []
+                self.assertEqual(len(records), int(cut != "before state"))
+                self.assertFalse(q.intent(root).exists())
+
+    def test_another_append_completes_a_torn_audit_row_before_its_command(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            doc = {"version": 1, "entries": [], "defaults": {}}
+            q.write(root, doc)
+            changed = {**doc, "entries": [q.new_entry("sample")]}
+            recover = q.recover_audit
+            with mock.patch.object(q, "recover_audit", side_effect=[None, InterruptedError("killed after write")]):
+                with self.assertRaises(InterruptedError):
+                    q.write(root, changed, before=doc)
+            row = json.loads(q.intent(root).read_bytes())["rows"][0]
+            journal = root / q.JOURNAL
+            journal.parent.mkdir(parents=True, exist_ok=True)
+            journal.write_bytes(json.dumps(row, ensure_ascii=False).encode()[:23])
+            q.append_command(root, {"action": "move", "name": "sample"})
+            recover(root)
+            self.assertEqual([json.loads(l) for l in journal.read_bytes().splitlines()], [row, {"action": "move", "name": "sample"}])
+
+    def test_old_removed_names_cannot_collapse_during_merge(self):
+        gone = {**q.new_entry("sample"), "state": "removed"}
+        with self.assertRaisesRegex(q.Problem, "duplicate"):
+            q.validate({"version": 1, "defaults": {}, "entries": [gone | {"generation": "a"}, gone | {"generation": "b"}]})
+
+    def test_two_parent_read_pins_the_ordered_first_parent_for_every_path(self):
+        import subprocess
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / ".jj").mkdir()
+            with mock.patch.object(q.run_common, "jj", side_effect=[subprocess.CompletedProcess([], 0, "first\nsecond", ""),
+                                                                    subprocess.CompletedProcess([], 0, "{}", "")]) as called:
+                line = q.Landed(root)
+                self.assertEqual(line.commit, "first")
+                self.assertEqual(line.json("file.json"), {})
+            self.assertIn("parents.map", called.call_args_list[0].args[-1])
+            self.assertIn("first", called.call_args_list[1].args)
+            self.assertTrue(all(call.kwargs["snapshot"] is False for call in called.call_args_list))
+
+    def test_unknown_audit_events_and_a_missing_queue_entry_fail_the_shadow_comparison(self):
+        for rows in [[{"action": "transition", "event": "unknown", "from": "queued", "to": "done", "actor": "run"}],
+                     [{"action": "add", "name": "unaccounted"}]]:
+            self.assertTrue(queue_history.replay(rows, {"defaults": {}, "entries": []})["differences"])
 
 
 if __name__ == "__main__":

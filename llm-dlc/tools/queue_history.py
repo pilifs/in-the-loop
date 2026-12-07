@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import copy
 from collections import Counter
 import hashlib
 import subprocess
@@ -21,6 +22,7 @@ INFORMATION = frozenset(("add-source", "defaults", "notes", "set", "failed", "br
 
 
 def replay(rows, snapshot=None, *, root=None):
+    durable, ids = {}, set()
     entries, expected, placements = {}, {}, set()
     additions, witnessed, exceptions = {}, {}, []
     revision = None
@@ -36,6 +38,9 @@ def replay(rows, snapshot=None, *, root=None):
         if action in INFORMATION:
             informational[action] += 1
             continue
+        if action in ("hold", "resume") and None in durable:
+            informational[action] += 1
+            continue
         if action in ("hold", "resume"):
             if action == "resume":
                 if not queue.get("hold"):
@@ -49,9 +54,70 @@ def replay(rows, snapshot=None, *, root=None):
             compared[action] += 1
             continue
         if action == "transition":
-            # Versioned events have their own explicit source and destination, alongside the existing command journal.
-            if row.get("from") not in state.ALL_STATES | {"dead-letter", "queue"} or row.get("to") not in state.ALL_STATES | {"dead-letter", "queue"}:
-                differences.append({"line": line, "event": action, "why": "invalid versioned lifecycle state"})
+            try:
+                key = row["id"]
+                if key in ids or not isinstance(key, str) or not row.get("time"):
+                    raise ValueError("duplicate or invalid transaction identity")
+                ids.add(key)
+                before, after = row["before"], row["after"]
+                if name in durable and before != durable[name]:
+                    raise ValueError("durable state does not follow the previous transaction")
+                for operation in row["operations"]:
+                    item = copy.deepcopy(operation["input"])
+                    state.transition(item, operation["event"], operation["actor"], operation["reason"], **operation["args"])
+                    if state.event_subject(item, operation["event"]) != operation["result"]:
+                        raise ValueError("transition result differs from the declared rule")
+                if before == after:
+                    raise ValueError("unchanged transition in journal")
+                if name is not None:
+                    initial = {"state": "queued", "done": [], "runs": {}, "placement": "entries"}
+                    predicted = copy.deepcopy(before if before is not None else initial)
+                    if after is None or after.get("state") not in state.ALL_STATES:
+                        raise ValueError("invalid durable destination")
+                    # Reapply each committed field change, leaving concurrent changes it did not touch intact.
+                    for op in row["operations"]:
+                        lhs, rhs = op["input"], op["result"]
+                        for field in ("state", "done", "runs"):
+                            if lhs.get(field) != rhs.get(field):
+                                if field == "state" and predicted["state"] == "removed" and op["event"] != "reopen":
+                                    continue
+                                if field == "done":
+                                    for value in set(lhs["done"]) - set(rhs["done"]):
+                                        if value in predicted["done"]:
+                                            predicted["done"].remove(value)
+                                    predicted["done"].extend(v for v in rhs["done"] if v not in lhs["done"] and v not in predicted["done"])
+                                elif field == "runs":
+                                    predicted["runs"].update({k: v for k, v in rhs["runs"].items() if lhs["runs"].get(k) != v})
+                                else:
+                                    predicted[field] = rhs[field]
+                        if op.get("supersededBy"):
+                            if not (op["supersededBy"] == "concurrent withdrawal" and op["event"] == "dead-letter"
+                                    and before["state"] == after["state"] == "removed" and after["placement"] == "entries"):
+                                raise ValueError("unexplained superseded transition")
+                            continue
+                        if op["event"] in ("return", "dead-letter"):
+                            predicted["placement"] = "deadLetter" if op["event"] == "dead-letter" else "entries"
+                        if lhs.get("awaiting") != rhs.get("awaiting") or lhs.get("rounds") != rhs.get("rounds"):
+                            if w := rhs.get("awaiting"):
+                                predicted["awaiting"] = {k:v for k,v in w.items() if k in ("round", "planSha256", "phase", "run")}
+                                if (rhs.get("rounds", {}).get(w["round"]) or {}).get("membersOnLine"):
+                                    predicted["awaiting"]["membersOnLine"] = True
+                                if w.get("settled"):
+                                    predicted["awaiting"]["sealSha256"] = w["settled"]["sealSha256"]
+                            else:
+                                predicted.pop("awaiting", None)
+                    for field in ("state", "done", "runs", "placement", "awaiting"):
+                        if predicted.get(field) != after.get(field):
+                            raise ValueError(f"durable {field} differs from the authorized operations")
+                elif not row["operations"] or row["operations"][-1]["result"].get("hold") != after:
+                    raise ValueError("saved hold differs from the authorized operation")
+                durable[name] = after
+                compared[action] += 1
+            except (KeyError, ValueError, TypeError, state.Problem) as exc:
+                differences.append({"line": line, "event": action, "why": str(exc)})
+            continue
+        if name in durable and action in ("add", "start", "remove", "dead-letter", "release", "unblocked", "done",
+                                          "reported", "await-round", "settled", "round-abandoned", "reopen"):
             informational[action] += 1
             continue
         if not name:
@@ -128,16 +194,23 @@ def replay(rows, snapshot=None, *, root=None):
     gaps = []
     if snapshot is not None:
         snapshot = state.migrate(snapshot)
+        if snapshot.get("hold") and root:
+            snapshot["hold"] = state.run_common.portable_value(snapshot["hold"], root)
         state.validate(snapshot)
         by_name = {e["name"]: e for e in state.everywhere(snapshot)}
-        for missing in sorted(expected.keys() - by_name.keys()):
+        for name, projection in durable.items():
+            if state.audit_view(snapshot).get(name) != projection:
+                differences.append({"name": name, "why": "snapshot differs from its last durable transition"})
+        for missing in sorted(expected.keys() - by_name.keys() - durable.keys()):
             if additions.get(missing) in CALIBRATION_ADDS and expected[missing] == "queued" and not entries[missing]["runs"]:
                 exceptions.append({"name": missing, "why": "VF-094: the submission was made in the run workspace"})
             else:
                 differences.append({"name": missing, "why": "journal entry missing from snapshot"})
-        if (queue.get("hold") or {}).get("since") != (snapshot.get("hold") or {}).get("since"):
+        if None not in durable and (queue.get("hold") or {}).get("since") != (snapshot.get("hold") or {}).get("since"):
             differences.append({"why": "active hold differs from the journal"})
         for e in by_name.values():
+            if e["name"] in durable:
+                continue
             model = entries.get(e["name"], {})
             if e["name"] in entries:
                 if (e["name"] in placements) != bool(e.get("deadLetter")):
