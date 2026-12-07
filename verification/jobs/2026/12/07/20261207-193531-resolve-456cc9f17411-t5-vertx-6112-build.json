@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261207-193531-resolve-456cc9f17411-t5-vertx-6112-build",
+  "title": "Resolve readiness 456cc9f17411: t5-vertx-6112: build the jars, at the fix and at the parent (the task template)",
+  "description": "Makes the operation in verification/readiness/456cc9f17411d487f25e48dba1d2e74621beb7748b841d3a370055f93c99b615.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261206-023956-concurrency-transfer-t5-vertx-6112-landed-ca2a4ce0.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "456cc9f17411d487f25e48dba1d2e74621beb7748b841d3a370055f93c99b615"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261206-023956-concurrency-transfer-t5-vertx-6112-landed-ca2a4ce0"
+    ],
+    "paths": [
+      "verification/readiness/456cc9f17411d487f25e48dba1d2e74621beb7748b841d3a370055f93c99b615.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "t5-vertx-6112",
+  "submitted": {
+    "at": "2026-12-07T19:35:31+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the in-the-loop-concurrency-transfer-10-setup run",
+    "phase": "watcher"
+  },
+  "source": {
+    "revision": "1cff5dbf23179096f67eaf0200549eaaecdabd85"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "30m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/456cc9f17411d487f25e48dba1d2e74621beb7748b841d3a370055f93c99b615.json --receipt verification/readiness/receipts/456cc9f17411d487f25e48dba1d2e74621beb7748b841d3a370055f93c99b615.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/456cc9f17411d487f25e48dba1d2e74621beb7748b841d3a370055f93c99b615.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}

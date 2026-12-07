@@ -1,0 +1,769 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e",
+  "title": "t4-hadoop-8518: landed-tests on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 3 passed step(s) in 3m58s, peak 2.0 GiB (estimated 30m00s, 4.0 GiB); 5 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/06/20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e.json",
+    "sha256": "2a18c9015f0a7bc85509476ae91c191c78c69a0a9468174f1ad7d4d091b211ba",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e",
+      "title": "t4-hadoop-8518: landed-tests on the prepared inputs",
+      "description": "A task of the setup concurrency-transfer-10 (request verification/setups/concurrency-transfer-10/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/0d50af0c2848c8a9d48bf1019a1224e28a9ed3411b9628b9540babf01cef1fde.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "test",
+      "labels": {
+        "setup": [
+          "concurrency-transfer-10"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+      "case": "t4-hadoop-8518",
+      "batch": {
+        "id": "concurrency-transfer-10",
+        "row": "t4-hadoop-8518-landed-tests",
+        "work": "1359275e3ce5896a43bbec38ea054bf173e5d77fe7dde551cd5933698d347921"
+      },
+      "submitted": {
+        "by": "setup agent of llm-dlc/loops/in-the-loop-concurrency-transfer-10-brief.md",
+        "at": "2026-12-06T02:39:56+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "0d50af0c2848c8a9d48bf1019a1224e28a9ed3411b9628b9540babf01cef1fde"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "30m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "fix",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/t4-hadoop-8518.json fix verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 1,
+              "reports": [
+                "verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/reports/fix/**/TEST-*.xml"
+              ]
+            }
+          }
+        },
+        {
+          "name": "parent",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/t4-hadoop-8518.json parent verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests",
+          "phase": "test"
+        },
+        {
+          "name": "transplant",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/t4-hadoop-8518.json transplant verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests",
+          "phase": "test"
+        }
+      ],
+      "stopOnFailure": false,
+      "outputs": [
+        "verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/tests-fix.json",
+        "verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/artifacts-fix.json",
+        "verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/tests-parent.json",
+        "verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/artifacts-parent.json",
+        "verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/tests-transplant.json"
+      ]
+    }
+  },
+  "sourceCommit": "f15dced70a9edf12765c0da2595616e1d72e8229",
+  "runnerRoles": {
+    "source": "f15dced70a9edf12765c0da2595616e1d72e8229",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "2feaf2112d556b0e52da7280653dd2fbf216a745",
+        "digest": "afcda087e13bfc49f1cfb677a08f947a3617b9aa1dcc8c1f5cec533afdbcd7ad",
+        "formatLevel": 5
+      },
+      "inputs": [
+        {
+          "key": "0d50af0c2848c8a9d48bf1019a1224e28a9ed3411b9628b9540babf01cef1fde",
+          "bundleDigest": "c31439a5f347e4100b029dba56635e02ad786eb89420b96a4afc8a53f54b8b7f",
+          "resolvedBy": {
+            "job": "20261207-173201-resolve-0d50af0c2848-t4-hadoop-8518-buil",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "2feaf2112d556b0e52da7280653dd2fbf216a745",
+        "digest": "afcda087e13bfc49f1cfb677a08f947a3617b9aa1dcc8c1f5cec533afdbcd7ad",
+        "formatLevel": 5
+      }
+    }
+  },
+  "startedAt": "2026-12-07T17:47:08+00:00",
+  "finishedAt": "2026-12-07T17:51:27+00:00",
+  "wallSeconds": 259.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 1854806,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "afcda087e13bfc49f1cfb677a08f947a3617b9aa1dcc8c1f5cec533afdbcd7ad",
+      "commit": "2feaf2112d556b0e52da7280653dd2fbf216a745",
+      "formatLevel": 5
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 7200.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 1800.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 2115936256,
+    "wallSeconds": 238.6,
+    "cpuSeconds": 275.4,
+    "memoryOfEstimate": 0.49,
+    "durationOfEstimate": 0.13
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/t4-hadoop-8518.json fix verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 78.592,
+      "cpuSeconds": 90.482,
+      "cpuThrottledSeconds": 16.405,
+      "peakMemoryBytes": 2115936256,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-fix.log",
+        "lines": 625,
+        "bytes": 57266,
+        "sha256": "233eed92db74b67b2e27defd71a753293bdac6dda2dd28a91d0718bc7ef072d2",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "     [exec] ERROR: Please install bats as soon as possible.",
+        "     [exec] ",
+        "     [exec] ",
+        "[INFO] Executed tasks",
+        "[INFO] ",
+        "[INFO] --- jar:2.5:jar (prepare-jar) @ hadoop-common ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e/001-fe4e56/work/verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/.build-t4-hadoop-8518-fix-59mjzt58/tree/hadoop-common-project/",
+        "[INFO] ",
+        "[INFO] --- jar:2.5:test-jar (prepare-test-jar) @ hadoop-common ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e/001-fe4e56/work/verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/.build-t4-hadoop-8518-fix-59mjzt58/tree/hadoop-common-project/",
+        "[INFO] ",
+        "[INFO] --- jar:2.5:jar (default-jar) @ hadoop-common ---",
+        "[INFO] ",
+        "[INFO] --- site:3.9.1:attach-descriptor (attach-descriptor) @ hadoop-common ---",
+        "[INFO] Skipping because packaging 'jar' is not pom.",
+        "[INFO] ",
+        "[INFO] --- dependency:3.8.1:build-classpath (default-cli) @ hadoop-common ---",
+        "[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e/001-fe4e56/work/verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/.build-t4-hadoop-8518-fix-59mjzt58/tree/hadoop-common-",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Reactor Summary for Apache Hadoop Main 3.6.0-SNAPSHOT:",
+        "[INFO] ",
+        "[INFO] Apache Hadoop Main ................................. SUCCESS [  9.403 s]",
+        "[INFO] Apache Hadoop Build Tools .......................... SUCCESS [  7.839 s]",
+        "[INFO] Apache Hadoop Project POM .......................... SUCCESS [  1.738 s]",
+        "[INFO] Apache Hadoop Annotations .......................... SUCCESS [  3.755 s]",
+        "[INFO] Apache Hadoop Project Dist POM ..................... SUCCESS [  0.037 s]",
+        "[INFO] Apache Hadoop Maven Plugins ........................ SUCCESS [  5.206 s]",
+        "[INFO] Apache Hadoop MiniKDC .............................. SUCCESS [  1.664 s]",
+        "[INFO] Apache Hadoop Auth ................................. SUCCESS [  7.444 s]",
+        "[INFO] Apache Hadoop Common ............................... SUCCESS [ 24.666 s]",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  01:09 min",
+        "[INFO] Finished at: 2026-12-07T17:48:44Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"t4-hadoop-8518\", \"decisions\": {\"agentPreload\": {\"agents\": [{\"jar\": \"byte-buddy-agent-1.17.6.jar\", \"sha256\": \"8a80959465bb09848cd41a89301490c55b9d940dc6ec30d8abac0f63b39fd5d0\"}], \"asked\": true, \"jvms\": 1}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its ",
+        "binding control on hadoop-common-3.6.0-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/apache/hadoop/io/erasurecode/rawcoder/CoderUtil.class changed it is not bound",
+        "3 jar(s) kept; changed classes found: 1"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      },
+      "evidence": [
+        {
+          "source": "junit-xml",
+          "reports": 1,
+          "suites": [
+            "org.apache.hadoop.io.erasurecode.rawcoder.TestCoderUtil"
+          ],
+          "executed": 8,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 1
+          },
+          "unmet": []
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/t4-hadoop-8518.json parent verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 80.755,
+      "cpuSeconds": 93.727,
+      "cpuThrottledSeconds": 18.117,
+      "peakMemoryBytes": 2005053440,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-parent.log",
+        "lines": 625,
+        "bytes": 57620,
+        "sha256": "e272ed97a88f832bb1792885ea90fb803f514fc850ecb10963baedbae053e638",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "     [exec] ERROR: Please install bats as soon as possible.",
+        "     [exec] ",
+        "     [exec] ",
+        "[INFO] Executed tasks",
+        "[INFO] ",
+        "[INFO] --- jar:2.5:jar (prepare-jar) @ hadoop-common ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e/001-fe4e56/work/verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/.build-t4-hadoop-8518-parent-sw0ae386/tree/hadoop-common-proje",
+        "[INFO] ",
+        "[INFO] --- jar:2.5:test-jar (prepare-test-jar) @ hadoop-common ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e/001-fe4e56/work/verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/.build-t4-hadoop-8518-parent-sw0ae386/tree/hadoop-common-proje",
+        "[INFO] ",
+        "[INFO] --- jar:2.5:jar (default-jar) @ hadoop-common ---",
+        "[INFO] ",
+        "[INFO] --- site:3.9.1:attach-descriptor (attach-descriptor) @ hadoop-common ---",
+        "[INFO] Skipping because packaging 'jar' is not pom.",
+        "[INFO] ",
+        "[INFO] --- dependency:3.8.1:build-classpath (default-cli) @ hadoop-common ---",
+        "[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e/001-fe4e56/work/verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/.build-t4-hadoop-8518-parent-sw0ae386/tree/hadoop-comm",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Reactor Summary for Apache Hadoop Main 3.6.0-SNAPSHOT:",
+        "[INFO] ",
+        "[INFO] Apache Hadoop Main ................................. SUCCESS [  9.436 s]",
+        "[INFO] Apache Hadoop Build Tools .......................... SUCCESS [  7.721 s]",
+        "[INFO] Apache Hadoop Project POM .......................... SUCCESS [  1.741 s]",
+        "[INFO] Apache Hadoop Annotations .......................... SUCCESS [  3.773 s]",
+        "[INFO] Apache Hadoop Project Dist POM ..................... SUCCESS [  0.065 s]",
+        "[INFO] Apache Hadoop Maven Plugins ........................ SUCCESS [  5.286 s]",
+        "[INFO] Apache Hadoop MiniKDC .............................. SUCCESS [  1.535 s]",
+        "[INFO] Apache Hadoop Auth ................................. SUCCESS [  7.674 s]",
+        "[INFO] Apache Hadoop Common ............................... SUCCESS [ 26.599 s]",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  01:11 min",
+        "[INFO] Finished at: 2026-12-07T17:50:05Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"t4-hadoop-8518\", \"decisions\": {\"agentPreload\": {\"agents\": [{\"jar\": \"byte-buddy-agent-1.17.6.jar\", \"sha256\": \"8a80959465bb09848cd41a89301490c55b9d940dc6ec30d8abac0f63b39fd5d0\"}], \"asked\": true, \"jvms\": 1}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its ",
+        "binding control on hadoop-common-3.6.0-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/apache/hadoop/io/erasurecode/rawcoder/CoderUtil.class changed it is not bound",
+        "3 jar(s) kept; changed classes found: 1"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    },
+    {
+      "index": 3,
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/t4-hadoop-8518.json transplant verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 79.279,
+      "cpuSeconds": 91.174,
+      "cpuThrottledSeconds": 16.263,
+      "peakMemoryBytes": 2105516032,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/3-transplant.log",
+        "lines": 611,
+        "bytes": 55360,
+        "sha256": "ebc6d9a827a93806ba1851493abd6e97e25361859cdae2ee5bdde5ae50b9df20",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "",
+        "main:",
+        "     [exec] ",
+        "     [exec] ",
+        "     [exec] ERROR: bats not installed. Skipping bash tests.",
+        "     [exec] ERROR: Please install bats as soon as possible.",
+        "     [exec] ",
+        "     [exec] ",
+        "[INFO] Executed tasks",
+        "[INFO] ",
+        "[INFO] --- jar:2.5:jar (prepare-jar) @ hadoop-common ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e/001-fe4e56/work/verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/.build-t4-hadoop-8518-transplant-ducz8kfn/tree/hadoop-common-p",
+        "[INFO] ",
+        "[INFO] --- jar:2.5:test-jar (prepare-test-jar) @ hadoop-common ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e/001-fe4e56/work/verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/.build-t4-hadoop-8518-transplant-ducz8kfn/tree/hadoop-common-p",
+        "[INFO] ",
+        "[INFO] --- jar:2.5:jar (default-jar) @ hadoop-common ---",
+        "[INFO] ",
+        "[INFO] --- site:3.9.1:attach-descriptor (attach-descriptor) @ hadoop-common ---",
+        "[INFO] Skipping because packaging 'jar' is not pom.",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Reactor Summary for Apache Hadoop Main 3.6.0-SNAPSHOT:",
+        "[INFO] ",
+        "[INFO] Apache Hadoop Main ................................. SUCCESS [  7.304 s]",
+        "[INFO] Apache Hadoop Build Tools .......................... SUCCESS [  8.229 s]",
+        "[INFO] Apache Hadoop Project POM .......................... SUCCESS [  1.787 s]",
+        "[INFO] Apache Hadoop Annotations .......................... SUCCESS [  3.939 s]",
+        "[INFO] Apache Hadoop Project Dist POM ..................... SUCCESS [  0.038 s]",
+        "[INFO] Apache Hadoop Maven Plugins ........................ SUCCESS [  5.426 s]",
+        "[INFO] Apache Hadoop MiniKDC .............................. SUCCESS [  1.594 s]",
+        "[INFO] Apache Hadoop Auth ................................. SUCCESS [  7.527 s]",
+        "[INFO] Apache Hadoop Common ............................... SUCCESS [ 26.348 s]",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  01:09 min",
+        "[INFO] Finished at: 2026-12-07T17:51:25Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"t4-hadoop-8518\", \"decisions\": {\"agentPreload\": {\"agents\": [{\"jar\": \"byte-buddy-agent-1.17.6.jar\", \"sha256\": \"8a80959465bb09848cd41a89301490c55b9d940dc6ec30d8abac0f63b39fd5d0\"}], \"asked\": true, \"jvms\": 1}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its "
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/tests-fix.json",
+      "change": "added",
+      "bytes": 907,
+      "sha256": "f07e3cad0980c23cbd93d2160e6c5310c9c83f7635903c1dd39bee1438319b0e",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/artifacts-fix.json",
+      "change": "added",
+      "bytes": 402012,
+      "sha256": "fc32f5e9ac73fcdb18ffb50c7f1bde36d2f5f2b772776fbb36d5710b2258c45c",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/tests-parent.json",
+      "change": "added",
+      "bytes": 953,
+      "sha256": "59c996a0ef05d2071a8461c2cc989b14ca8b9846070912e23ff59959328f67d8",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/artifacts-parent.json",
+      "change": "added",
+      "bytes": 402015,
+      "sha256": "22e6395df93cc915beadae597ec7907a3766e08c49d90f4f819c340733d5ef3a",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/tests-transplant.json",
+      "change": "added",
+      "bytes": 890,
+      "sha256": "8faa206de63b3831a9d1ed57c7906a3844c4361c74a790556fcc67962e05d27b",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-07T17:56:56+00:00",
+    "applied": [
+      "verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/tests-fix.json",
+      "verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/artifacts-fix.json",
+      "verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/tests-parent.json",
+      "verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/artifacts-parent.json",
+      "verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/tests-transplant.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "4becd7931bbd151a1cd3509dc70b3bc0c4a3a1a9d2876664b35233a513278d42",
+    "disk": {
+      "resultBytes": 1032192,
+      "retainedBytes": 48934912
+    }
+  },
+  "attempt": {
+    "id": "20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e.001.fe4e56",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e/001-fe4e56",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "0d50af0c2848c8a9d48bf1019a1224e28a9ed3411b9628b9540babf01cef1fde",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e/001-fe4e56/readiness/0d50af0c2848c8a9",
+      "env": "CT10_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e/001-fe4e56/readiness/0d50af0c2848c8a9/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e/001-fe4e56/readiness/0d50af0c2848c8a9/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e/001-fe4e56/readiness/0d50af0c2848c8a9/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml"
+      },
+      "bundleDigest": "c31439a5f347e4100b029dba56635e02ad786eb89420b96a4afc8a53f54b8b7f",
+      "receiptAt": "2026-12-07T17:46:50+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/hadoop.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261207-173201-resolve-0d50af0c2848-t4-hadoop-8518-buil",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 18.4,
+  "declared": [
+    {
+      "path": "verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/tests-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e.001.fe4e56"
+    },
+    {
+      "path": "verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/artifacts-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e.001.fe4e56"
+    },
+    {
+      "path": "verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/tests-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e.001.fe4e56"
+    },
+    {
+      "path": "verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/artifacts-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e.001.fe4e56"
+    },
+    {
+      "path": "verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/tests-transplant.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e.001.fe4e56"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 3,
+      "preparation": 0,
+      "ran": 3,
+      "asExpected": 3,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 140832.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 259.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 18.4,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 238.6,
+      "state": "measured",
+      "ran": 3,
+      "planned": 3
+    },
+    "cpuSeconds": 275.4,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "test": 238.7
+    },
+    "queue": {
+      "writtenAt": "2026-12-07T17:31:11+00:00",
+      "announcedAt": "2026-12-07T17:31:39+00:00",
+      "seenAt": "2026-12-07T17:36:51+00:00",
+      "admittedAt": "2026-12-07T17:47:08+00:00",
+      "startedAt": "2026-12-07T17:47:08+00:00",
+      "runnerAtWorkWhenAnnounced": false,
+      "writtenToAnnounced": {
+        "seconds": 28.0,
+        "state": "measured"
+      },
+      "announcedToSeen": {
+        "seconds": 312.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 617.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 957.0,
+        "state": "measured"
+      },
+      "decisions": [
+        {
+          "state": "waiting",
+          "why": "resolution job 20261207-173201-resolve-0d50af0c2848-t4-hadoop-8518-buil for readiness 0d50af0c2848 has not finished",
+          "at": "2026-12-07T17:36:52+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261207T175127Z-4888012f1010f748",
+      "outputs": "20261207T175127Z-5447594b02e99f73",
+      "diff": "20261207T175127Z-595312787de11ea8"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 574998323200,
+    "peakBytes": 3648036864,
+    "endBytes": 3015417856,
+    "retainedBytes": 48902144,
+    "samples": 18,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}

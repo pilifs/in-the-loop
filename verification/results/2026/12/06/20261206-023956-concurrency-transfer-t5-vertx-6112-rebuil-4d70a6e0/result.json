@@ -1,0 +1,458 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261206-023956-concurrency-transfer-t5-vertx-6112-rebuil-4d70a6e0",
+  "title": "t5-vertx-6112: rebuilt-inputs on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 32.3s, peak 753.8 MiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/06/20261206-023956-concurrency-transfer-t5-vertx-6112-rebuil-4d70a6e0.json",
+    "sha256": "e413e7389f275eec1aa539330fffde078a671079aed65c751b7b64ed6fe45ab5",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261206-023956-concurrency-transfer-t5-vertx-6112-rebuil-4d70a6e0",
+      "title": "t5-vertx-6112: rebuilt-inputs on the prepared inputs",
+      "description": "A task of the setup concurrency-transfer-10 (request verification/setups/concurrency-transfer-10/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/58d362942eea43e4ffd8f7d3052e9ebd99f642aa306e88dca5a8e39511f178cb.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "build",
+      "labels": {
+        "setup": [
+          "concurrency-transfer-10"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level builds",
+      "case": "t5-vertx-6112",
+      "batch": {
+        "id": "concurrency-transfer-10",
+        "row": "t5-vertx-6112-rebuilt-inputs",
+        "work": "4d70a6e00acd8f37c9a71e5c7ebc8e9af679e8fc339b30441969f9241b930217"
+      },
+      "submitted": {
+        "by": "setup agent of llm-dlc/loops/in-the-loop-concurrency-transfer-10-brief.md",
+        "at": "2026-12-06T02:39:56+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "58d362942eea43e4ffd8f7d3052e9ebd99f642aa306e88dca5a8e39511f178cb"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "30m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "rebuild",
+          "run": "REBUILT_TREE_TO=/tmp/rebuilt python3 jobs/rebuild.py verification/setups/concurrency-transfer-10/cases/t5-vertx-6112.rebuild.json verification/setups/concurrency-transfer-10/out/t5-vertx-6112/rebuilt-inputs",
+          "phase": "build"
+        }
+      ],
+      "outputs": [
+        "verification/setups/concurrency-transfer-10/out/t5-vertx-6112/rebuilt-inputs/rebuilt.json"
+      ]
+    }
+  },
+  "sourceCommit": "8b709c285a46483a218d9f0ddb1cb70460e0c560",
+  "runnerRoles": {
+    "source": "8b709c285a46483a218d9f0ddb1cb70460e0c560",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "6cdfdfcf1333c665c4357afe445385f13ceae5c3",
+        "digest": "afcda087e13bfc49f1cfb677a08f947a3617b9aa1dcc8c1f5cec533afdbcd7ad",
+        "formatLevel": 5
+      },
+      "inputs": [
+        {
+          "key": "58d362942eea43e4ffd8f7d3052e9ebd99f642aa306e88dca5a8e39511f178cb",
+          "bundleDigest": "0a52faad37f2a648a7cddba0f46868a20f20323ae5985f1f15abf03dd5ef9a9b",
+          "resolvedBy": {
+            "job": "20261207-192225-resolve-58d362942eea-t5-vertx-6112-rebui",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "6cdfdfcf1333c665c4357afe445385f13ceae5c3",
+        "digest": "afcda087e13bfc49f1cfb677a08f947a3617b9aa1dcc8c1f5cec533afdbcd7ad",
+        "formatLevel": 5
+      }
+    }
+  },
+  "startedAt": "2026-12-07T19:25:49+00:00",
+  "finishedAt": "2026-12-07T19:26:35+00:00",
+  "wallSeconds": 46.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 123944,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "afcda087e13bfc49f1cfb677a08f947a3617b9aa1dcc8c1f5cec533afdbcd7ad",
+      "commit": "6cdfdfcf1333c665c4357afe445385f13ceae5c3",
+      "formatLevel": 5
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 7200.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 1800.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 790380544,
+    "wallSeconds": 32.3,
+    "cpuSeconds": 37.4,
+    "memoryOfEstimate": 0.18,
+    "durationOfEstimate": 0.02
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "rebuild",
+      "run": "REBUILT_TREE_TO=/tmp/rebuilt python3 jobs/rebuild.py verification/setups/concurrency-transfer-10/cases/t5-vertx-6112.rebuild.json verification/setups/concurrency-transfer-10/out/t5-vertx-6112/rebuilt-inputs",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 32.333,
+      "cpuSeconds": 37.434,
+      "cpuThrottledSeconds": 4.763,
+      "peakMemoryBytes": 790380544,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-rebuild.log",
+        "lines": 427,
+        "bytes": 62290,
+        "sha256": "314424425b9ebb3a8c2a72262097245c0ded10ae56b63f5a7ced57380ffb69f6",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[WARNING]  Parameter 'optimize' (user property 'maven.compiler.optimize') is deprecated: This property is a no-op in javac.",
+        "[INFO] Recompiling the module because of changed dependency.",
+        "[INFO] Compiling 51 source files with javac [debug release 11] to target/test-classes",
+        "[INFO] ",
+        "[INFO] --- surefire:3.5.3:test (default-test) @ vertx-codegen-protobuf ---",
+        "[INFO] Tests are skipped.",
+        "[INFO] ",
+        "[INFO] --- jar:3.4.2:jar (default-jar) @ vertx-codegen-protobuf ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t5-vertx-6112-rebuil-4d70a6e0/001-e96a77/work/verification/setups/concurrency-transfer-10/out/t5-vertx-6112/rebuilt-inputs/.rebuild-t5-vertx-6112-o4z8imuw/src/vertx-codegen/vertx-codeg",
+        "[INFO] ",
+        "[INFO] --- source:3.3.1:jar-no-fork (attach-sources) @ vertx-codegen-protobuf ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- source:3.3.1:test-jar-no-fork (attach-sources) @ vertx-codegen-protobuf ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- jar:3.4.2:test-jar (attach-test-jar) @ vertx-codegen-protobuf ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t5-vertx-6112-rebuil-4d70a6e0/001-e96a77/work/verification/setups/concurrency-transfer-10/out/t5-vertx-6112/rebuilt-inputs/.rebuild-t5-vertx-6112-o4z8imuw/src/vertx-codegen/vertx-codeg",
+        "[INFO] ",
+        "[INFO] --- install:3.1.4:install (default-install) @ vertx-codegen-protobuf ---",
+        "[INFO] Installing /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t5-vertx-6112-rebuil-4d70a6e0/001-e96a77/work/verification/setups/concurrency-transfer-10/out/t5-vertx-6112/rebuilt-inputs/.rebuild-t5-vertx-6112-o4z8imuw/src/vertx-codegen/vertx-codegen-",
+        "[INFO] Installing /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t5-vertx-6112-rebuil-4d70a6e0/001-e96a77/work/verification/setups/concurrency-transfer-10/out/t5-vertx-6112/rebuilt-inputs/.rebuild-t5-vertx-6112-o4z8imuw/src/vertx-codegen/vertx-codegen-",
+        "[INFO] Installing /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t5-vertx-6112-rebuil-4d70a6e0/001-e96a77/work/verification/setups/concurrency-transfer-10/out/t5-vertx-6112/rebuilt-inputs/.rebuild-t5-vertx-6112-o4z8imuw/src/vertx-codegen/vertx-codegen-",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Reactor Summary for Vert.x Codegen Parent 5.1.0-SNAPSHOT:",
+        "[INFO] ",
+        "[INFO] Vert.x Codegen Parent .............................. SUCCESS [  0.535 s]",
+        "[INFO] vertx-codegen-api .................................. SUCCESS [  4.104 s]",
+        "[INFO] vertx-codegen-processor ............................ SUCCESS [ 11.456 s]",
+        "[INFO] vertx-codegen-json ................................. SUCCESS [  1.219 s]",
+        "[INFO] vertx-codegen ...................................... SUCCESS [  0.322 s]",
+        "[INFO] vertx-codegen-protobuf ............................. SUCCESS [  5.254 s]",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  24.706 s",
+        "[INFO] Finished at: 2026-12-07T19:26:35Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "vertx-codegen: installed io.vertx:vertx-codegen-api:5.1.0-SNAPSHOT, io.vertx:vertx-codegen-json:5.1.0-SNAPSHOT, io.vertx:vertx-codegen-parent:5.1.0-SNAPSHOT, io.vertx:vertx-codegen-processor:5.1.0-SNAPSHOT, io.vertx:vertx-codegen-protobuf:5.1.0-SNAPSHOT, io.vertx:vertx-codegen:5.1.0-SNAPSHOT",
+        "rebuilt: 24 file(s), 1954036 bytes, tree b2c50939a436bbd094b62b7bb721df0d5aef85101e6b6c63541e1c849a0ab5ac"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "build",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/concurrency-transfer-10/out/t5-vertx-6112/rebuilt-inputs/rebuilt.json",
+      "change": "added",
+      "bytes": 7720,
+      "sha256": "de2f32945ff46fdca420da896cde65faccaa2bbf85729300e14bada5d2ad951d",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-07T19:29:54+00:00",
+    "applied": [
+      "verification/setups/concurrency-transfer-10/out/t5-vertx-6112/rebuilt-inputs/rebuilt.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "bef9f214bfb19568c6aab01ebcb8467fd4e58c71474ec49d448f164ec8964268",
+    "disk": {
+      "resultBytes": 102400,
+      "retainedBytes": 15208448
+    }
+  },
+  "attempt": {
+    "id": "20261206-023956-concurrency-transfer-t5-vertx-6112-rebuil-4d70a6e0.001.e96a77",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t5-vertx-6112-rebuil-4d70a6e0/001-e96a77",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "58d362942eea43e4ffd8f7d3052e9ebd99f642aa306e88dca5a8e39511f178cb",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t5-vertx-6112-rebuil-4d70a6e0/001-e96a77/readiness/58d362942eea43e4",
+      "env": "CT10_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t5-vertx-6112-rebuil-4d70a6e0/001-e96a77/readiness/58d362942eea43e4/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t5-vertx-6112-rebuil-4d70a6e0/001-e96a77/readiness/58d362942eea43e4/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t5-vertx-6112-rebuil-4d70a6e0/001-e96a77/readiness/58d362942eea43e4/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml"
+      },
+      "bundleDigest": "0a52faad37f2a648a7cddba0f46868a20f20323ae5985f1f15abf03dd5ef9a9b",
+      "receiptAt": "2026-12-07T19:25:33+00:00",
+      "level": "builds",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/vert.x.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/java/11.0.33.0+10-tem",
+          "verified": true,
+          "sha256": "aac693f9ff4b4811889541958e14300f106bd582c34c09af55d89a79b777cd42",
+          "files": 488,
+          "bytes": 325799546
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        },
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/vertx-dependencies.git",
+          "verified": false
+        },
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/vertx-codegen.git",
+          "verified": false
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261207-192225-resolve-58d362942eea-t5-vertx-6112-rebui",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 13.6,
+  "declared": [
+    {
+      "path": "verification/setups/concurrency-transfer-10/out/t5-vertx-6112/rebuilt-inputs/rebuilt.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261206-023956-concurrency-transfer-t5-vertx-6112-rebuil-4d70a6e0.001.e96a77"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 146753.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 46.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 13.6,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 32.3,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 37.4,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "build": 32.3
+    },
+    "queue": {
+      "writtenAt": "2026-12-07T19:21:36+00:00",
+      "announcedAt": "2026-12-07T19:22:21+00:00",
+      "seenAt": "2026-12-07T19:23:45+00:00",
+      "admittedAt": "2026-12-07T19:25:49+00:00",
+      "startedAt": "2026-12-07T19:25:49+00:00",
+      "runnerAtWorkWhenAnnounced": false,
+      "writtenToAnnounced": {
+        "seconds": 45.0,
+        "state": "measured"
+      },
+      "announcedToSeen": {
+        "seconds": 84.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 124.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 253.0,
+        "state": "measured"
+      },
+      "decisions": [
+        {
+          "state": "waiting",
+          "why": "resolution job 20261207-192225-resolve-58d362942eea-t5-vertx-6112-rebui for readiness 58d362942eea has not finished",
+          "at": "2026-12-07T19:23:45+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261207T192635Z-4486069ce56cf935",
+      "outputs": "20261207T192635Z-469993e6c6f3c769",
+      "diff": "20261207T192635Z-488955bc343cafdb"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 557038612480,
+    "peakBytes": 3033473024,
+    "endBytes": 2995814400,
+    "retainedBytes": 15187968,
+    "samples": 5,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}

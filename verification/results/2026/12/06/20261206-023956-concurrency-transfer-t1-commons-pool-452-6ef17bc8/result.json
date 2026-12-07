@@ -1,0 +1,769 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261206-023956-concurrency-transfer-t1-commons-pool-452-6ef17bc8",
+  "title": "t1-commons-pool-452: landed-tests on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 3 passed step(s) in 7m28s, peak 734.7 MiB (estimated 30m00s, 4.0 GiB); 5 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/06/20261206-023956-concurrency-transfer-t1-commons-pool-452-6ef17bc8.json",
+    "sha256": "6c2b90109756e2bb8a0fca12399b9fdcb461b716911b146dc8e04df46633af9a",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261206-023956-concurrency-transfer-t1-commons-pool-452-6ef17bc8",
+      "title": "t1-commons-pool-452: landed-tests on the prepared inputs",
+      "description": "A task of the setup concurrency-transfer-10 (request verification/setups/concurrency-transfer-10/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/26fb5522f53f51b6746435e60d66ae712d4f695989a67322a6e60f8159ecd7f1.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "test",
+      "labels": {
+        "setup": [
+          "concurrency-transfer-10"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+      "case": "t1-commons-pool-452",
+      "batch": {
+        "id": "concurrency-transfer-10",
+        "row": "t1-commons-pool-452-landed-tests",
+        "work": "6ef17bc8dbae72760da67fb11752443200ea4b8043e383fbfb92491c8935253c"
+      },
+      "submitted": {
+        "by": "setup agent of llm-dlc/loops/in-the-loop-concurrency-transfer-10-brief.md",
+        "at": "2026-12-06T02:39:56+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "26fb5522f53f51b6746435e60d66ae712d4f695989a67322a6e60f8159ecd7f1"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "30m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "fix",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/t1-commons-pool-452.json fix verification/setups/concurrency-transfer-10/out/t1-commons-pool-452/landed-tests",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 1,
+              "reports": [
+                "verification/setups/concurrency-transfer-10/out/t1-commons-pool-452/landed-tests/reports/fix/**/TEST-*.xml"
+              ]
+            }
+          }
+        },
+        {
+          "name": "parent",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/t1-commons-pool-452.json parent verification/setups/concurrency-transfer-10/out/t1-commons-pool-452/landed-tests",
+          "phase": "test"
+        },
+        {
+          "name": "transplant",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/t1-commons-pool-452.json transplant verification/setups/concurrency-transfer-10/out/t1-commons-pool-452/landed-tests",
+          "phase": "test"
+        }
+      ],
+      "stopOnFailure": false,
+      "outputs": [
+        "verification/setups/concurrency-transfer-10/out/t1-commons-pool-452/landed-tests/tests-fix.json",
+        "verification/setups/concurrency-transfer-10/out/t1-commons-pool-452/landed-tests/artifacts-fix.json",
+        "verification/setups/concurrency-transfer-10/out/t1-commons-pool-452/landed-tests/tests-parent.json",
+        "verification/setups/concurrency-transfer-10/out/t1-commons-pool-452/landed-tests/artifacts-parent.json",
+        "verification/setups/concurrency-transfer-10/out/t1-commons-pool-452/landed-tests/tests-transplant.json"
+      ]
+    }
+  },
+  "sourceCommit": "f15dced70a9edf12765c0da2595616e1d72e8229",
+  "runnerRoles": {
+    "source": "f15dced70a9edf12765c0da2595616e1d72e8229",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "2feaf2112d556b0e52da7280653dd2fbf216a745",
+        "digest": "afcda087e13bfc49f1cfb677a08f947a3617b9aa1dcc8c1f5cec533afdbcd7ad",
+        "formatLevel": 5
+      },
+      "inputs": [
+        {
+          "key": "26fb5522f53f51b6746435e60d66ae712d4f695989a67322a6e60f8159ecd7f1",
+          "bundleDigest": "2f7138a3efb98317dfe7f67d9a5a485d05334c435777e608ec65089c60c7de63",
+          "resolvedBy": {
+            "job": "20261207-173201-resolve-26fb5522f53f-t1-commons-pool-452",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "2feaf2112d556b0e52da7280653dd2fbf216a745",
+        "digest": "afcda087e13bfc49f1cfb677a08f947a3617b9aa1dcc8c1f5cec533afdbcd7ad",
+        "formatLevel": 5
+      }
+    }
+  },
+  "startedAt": "2026-12-07T17:56:56+00:00",
+  "finishedAt": "2026-12-07T18:04:45+00:00",
+  "wallSeconds": 469.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 1854806,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "afcda087e13bfc49f1cfb677a08f947a3617b9aa1dcc8c1f5cec533afdbcd7ad",
+      "commit": "2feaf2112d556b0e52da7280653dd2fbf216a745",
+      "formatLevel": 5
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 7200.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 1800.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 770367488,
+    "wallSeconds": 448.5,
+    "cpuSeconds": 157.4,
+    "memoryOfEstimate": 0.18,
+    "durationOfEstimate": 0.25
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/t1-commons-pool-452.json fix verification/setups/concurrency-transfer-10/out/t1-commons-pool-452/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 152.153,
+      "cpuSeconds": 51.851,
+      "cpuThrottledSeconds": 3.627,
+      "peakMemoryBytes": 770367488,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-fix.log",
+        "lines": 127,
+        "bytes": 15890,
+        "sha256": "f60adf4f1cd89b38bfcd7fbe151c59572f7b127314b8543bba50b4c8663a8aeb",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] ",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.0:jar (default-jar) @ commons-pool2 ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t1-commons-pool-452-6ef17bc8/001-3bfbc7/work/verification/setups/concurrency-transfer-10/out/t1-commons-pool-452/landed-tests/.build-t1-commons-pool-452-fix-7sn30qgz/tree/target/common",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.0:test-jar (default) @ commons-pool2 ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t1-commons-pool-452-6ef17bc8/001-3bfbc7/work/verification/setups/concurrency-transfer-10/out/t1-commons-pool-452/landed-tests/.build-t1-commons-pool-452-fix-7sn30qgz/tree/target/common",
+        "[INFO] ",
+        "[INFO] --- source:3.2.1:jar-no-fork (create-source-jar) @ commons-pool2 ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- source:3.2.1:test-jar-no-fork (create-source-jar) @ commons-pool2 ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- cyclonedx:2.9.1:makeAggregateBom (build-sbom-cyclonedx) @ commons-pool2 ---",
+        "[INFO] Skipping CycloneDX goal",
+        "[INFO] ",
+        "[INFO] --- spdx:1.0.3:createSPDX (build-sbom-spdx) @ commons-pool2 ---",
+        "[INFO] Skipping SPDX",
+        "[INFO] ",
+        "[INFO] --- moditect:1.3.0.Final:add-module-info (add-module-infos) @ commons-pool2 ---",
+        "[INFO] Running jdeps --generate-module-info /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t1-commons-pool-452-6ef17bc8/001-3bfbc7/work/verification/setups/concurrency-transfer-10/out/t1-commons-pool-452/landed-tests/.build-t1-commons-pool-452-fix-7sn3",
+        "writing to /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t1-commons-pool-452-6ef17bc8/001-3bfbc7/work/verification/setups/concurrency-transfer-10/out/t1-commons-pool-452/landed-tests/.build-t1-commons-pool-452-fix-7sn30qgz/tree/target/moditect/org.apa",
+        "[INFO] Created module descriptor at /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t1-commons-pool-452-6ef17bc8/001-3bfbc7/work/verification/setups/concurrency-transfer-10/out/t1-commons-pool-452/landed-tests/.build-t1-commons-pool-452-fix-7sn30qgz/tre",
+        "[INFO] ",
+        "[INFO] --- site:3.21.0:attach-descriptor (attach-descriptor) @ commons-pool2 ---",
+        "[INFO] Skipping because packaging 'jar' is not pom.",
+        "[INFO] ",
+        "[INFO] --- dependency:3.8.1:build-classpath (default-cli) @ commons-pool2 ---",
+        "[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t1-commons-pool-452-6ef17bc8/001-3bfbc7/work/verification/setups/concurrency-transfer-10/out/t1-commons-pool-452/landed-tests/.build-t1-commons-pool-452-fix-7sn30qgz/tree/targe",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  02:29 min",
+        "[INFO] Finished at: 2026-12-07T17:59:47Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"t1-commons-pool-452\", \"decisions\": {\"agentPreload\": {\"agents\": [], \"asked\": true, \"jvms\": 0}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out\", \"jdks\": {\"jdk-21.0.13",
+        "binding control on commons-pool2-2.13.1-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/apache/commons/pool2/impl/GenericObjectPool.class changed it is not bound",
+        "1 jar(s) kept; changed classes found: 1"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      },
+      "evidence": [
+        {
+          "source": "junit-xml",
+          "reports": 1,
+          "suites": [
+            "org.apache.commons.pool2.impl.TestGenericObjectPool"
+          ],
+          "executed": 109,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 1,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 1
+          },
+          "unmet": []
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/t1-commons-pool-452.json parent verification/setups/concurrency-transfer-10/out/t1-commons-pool-452/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 153.06,
+      "cpuSeconds": 53.499,
+      "cpuThrottledSeconds": 4.081,
+      "peakMemoryBytes": 750620672,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-parent.log",
+        "lines": 127,
+        "bytes": 16013,
+        "sha256": "8b69bf50e82b074b2125ff8c3ef5c2139154c52496bb13b3b63dd95f89dd0325",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] ",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.0:jar (default-jar) @ commons-pool2 ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t1-commons-pool-452-6ef17bc8/001-3bfbc7/work/verification/setups/concurrency-transfer-10/out/t1-commons-pool-452/landed-tests/.build-t1-commons-pool-452-parent-sw8snodl/tree/target/com",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.0:test-jar (default) @ commons-pool2 ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t1-commons-pool-452-6ef17bc8/001-3bfbc7/work/verification/setups/concurrency-transfer-10/out/t1-commons-pool-452/landed-tests/.build-t1-commons-pool-452-parent-sw8snodl/tree/target/com",
+        "[INFO] ",
+        "[INFO] --- source:3.2.1:jar-no-fork (create-source-jar) @ commons-pool2 ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- source:3.2.1:test-jar-no-fork (create-source-jar) @ commons-pool2 ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- cyclonedx:2.9.1:makeAggregateBom (build-sbom-cyclonedx) @ commons-pool2 ---",
+        "[INFO] Skipping CycloneDX goal",
+        "[INFO] ",
+        "[INFO] --- spdx:1.0.3:createSPDX (build-sbom-spdx) @ commons-pool2 ---",
+        "[INFO] Skipping SPDX",
+        "[INFO] ",
+        "[INFO] --- moditect:1.3.0.Final:add-module-info (add-module-infos) @ commons-pool2 ---",
+        "[INFO] Running jdeps --generate-module-info /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t1-commons-pool-452-6ef17bc8/001-3bfbc7/work/verification/setups/concurrency-transfer-10/out/t1-commons-pool-452/landed-tests/.build-t1-commons-pool-452-parent-s",
+        "writing to /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t1-commons-pool-452-6ef17bc8/001-3bfbc7/work/verification/setups/concurrency-transfer-10/out/t1-commons-pool-452/landed-tests/.build-t1-commons-pool-452-parent-sw8snodl/tree/target/moditect/org.",
+        "[INFO] Created module descriptor at /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t1-commons-pool-452-6ef17bc8/001-3bfbc7/work/verification/setups/concurrency-transfer-10/out/t1-commons-pool-452/landed-tests/.build-t1-commons-pool-452-parent-sw8snodl/",
+        "[INFO] ",
+        "[INFO] --- site:3.21.0:attach-descriptor (attach-descriptor) @ commons-pool2 ---",
+        "[INFO] Skipping because packaging 'jar' is not pom.",
+        "[INFO] ",
+        "[INFO] --- dependency:3.8.1:build-classpath (default-cli) @ commons-pool2 ---",
+        "[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t1-commons-pool-452-6ef17bc8/001-3bfbc7/work/verification/setups/concurrency-transfer-10/out/t1-commons-pool-452/landed-tests/.build-t1-commons-pool-452-parent-sw8snodl/tree/ta",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  02:30 min",
+        "[INFO] Finished at: 2026-12-07T18:02:21Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"t1-commons-pool-452\", \"decisions\": {\"agentPreload\": {\"agents\": [], \"asked\": true, \"jvms\": 0}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out\", \"jdks\": {\"jdk-21.0.13",
+        "binding control on commons-pool2-2.13.1-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/apache/commons/pool2/impl/GenericObjectPool.class changed it is not bound",
+        "1 jar(s) kept; changed classes found: 1"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    },
+    {
+      "index": 3,
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/t1-commons-pool-452.json transplant verification/setups/concurrency-transfer-10/out/t1-commons-pool-452/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 143.238,
+      "cpuSeconds": 52.092,
+      "cpuThrottledSeconds": 3.769,
+      "peakMemoryBytes": 722124800,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/3-transplant.log",
+        "lines": 156,
+        "bytes": 18207,
+        "sha256": "395d2dbea0b56d4fb2d4935e6249df53f6b65ad9cfe401676e59db93e93d37db",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[ERROR] Tests run: 110, Failures: 2, Errors: 0, Skipped: 1",
+        "[INFO] ",
+        "[ERROR] There are test failures.",
+        "",
+        "See /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t1-commons-pool-452-6ef17bc8/001-3bfbc7/work/verification/setups/concurrency-transfer-10/out/t1-commons-pool-452/landed-tests/.build-t1-commons-pool-452-transplant-j5j6u88z/tree/target/surefire-reports",
+        "See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.0:jar (default-jar) @ commons-pool2 ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t1-commons-pool-452-6ef17bc8/001-3bfbc7/work/verification/setups/concurrency-transfer-10/out/t1-commons-pool-452/landed-tests/.build-t1-commons-pool-452-transplant-j5j6u88z/tree/target",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.0:test-jar (default) @ commons-pool2 ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t1-commons-pool-452-6ef17bc8/001-3bfbc7/work/verification/setups/concurrency-transfer-10/out/t1-commons-pool-452/landed-tests/.build-t1-commons-pool-452-transplant-j5j6u88z/tree/target",
+        "[INFO] ",
+        "[INFO] --- source:3.2.1:jar-no-fork (create-source-jar) @ commons-pool2 ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- source:3.2.1:test-jar-no-fork (create-source-jar) @ commons-pool2 ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- cyclonedx:2.9.1:makeAggregateBom (build-sbom-cyclonedx) @ commons-pool2 ---",
+        "[INFO] Skipping CycloneDX goal",
+        "[INFO] ",
+        "[INFO] --- spdx:1.0.3:createSPDX (build-sbom-spdx) @ commons-pool2 ---",
+        "[INFO] Skipping SPDX",
+        "[INFO] ",
+        "[INFO] --- moditect:1.3.0.Final:add-module-info (add-module-infos) @ commons-pool2 ---",
+        "[INFO] Running jdeps --generate-module-info /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t1-commons-pool-452-6ef17bc8/001-3bfbc7/work/verification/setups/concurrency-transfer-10/out/t1-commons-pool-452/landed-tests/.build-t1-commons-pool-452-transpla",
+        "writing to /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t1-commons-pool-452-6ef17bc8/001-3bfbc7/work/verification/setups/concurrency-transfer-10/out/t1-commons-pool-452/landed-tests/.build-t1-commons-pool-452-transplant-j5j6u88z/tree/target/moditect/",
+        "[INFO] Created module descriptor at /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t1-commons-pool-452-6ef17bc8/001-3bfbc7/work/verification/setups/concurrency-transfer-10/out/t1-commons-pool-452/landed-tests/.build-t1-commons-pool-452-transplant-j5j6u",
+        "[INFO] ",
+        "[INFO] --- site:3.21.0:attach-descriptor (attach-descriptor) @ commons-pool2 ---",
+        "[INFO] Skipping because packaging 'jar' is not pom.",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  02:20 min",
+        "[INFO] Finished at: 2026-12-07T18:04:45Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"t1-commons-pool-452\", \"decisions\": {\"agentPreload\": {\"agents\": [], \"asked\": true, \"jvms\": 0}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out\", \"jdks\": {\"jdk-21.0.13"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/concurrency-transfer-10/out/t1-commons-pool-452/landed-tests/tests-fix.json",
+      "change": "added",
+      "bytes": 686,
+      "sha256": "703a51d31aeb597ff425eb9c53d0bf56521e790f26e6be1798b0f4ffa0becad4",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/concurrency-transfer-10/out/t1-commons-pool-452/landed-tests/artifacts-fix.json",
+      "change": "added",
+      "bytes": 15243,
+      "sha256": "d8213035e0bec0aa366a5a8852dae492a023d32bfcc12abf85601cab95f5f9eb",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/concurrency-transfer-10/out/t1-commons-pool-452/landed-tests/tests-parent.json",
+      "change": "added",
+      "bytes": 734,
+      "sha256": "e6c71b50c040ad5f824ef2a44510806b3424cf94b8634b58419b4beb18704ffc",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/concurrency-transfer-10/out/t1-commons-pool-452/landed-tests/artifacts-parent.json",
+      "change": "added",
+      "bytes": 15246,
+      "sha256": "56d08899a0867ecfbe43c4bfa8cbc3adffea13a54afbc75180b45bbd2a0ddcea",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/concurrency-transfer-10/out/t1-commons-pool-452/landed-tests/tests-transplant.json",
+      "change": "added",
+      "bytes": 834,
+      "sha256": "8c5479f7ef8e4634a52d3057e24a385e3631cbf277839f982e037f3bb0b7a3a7",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-07T18:15:57+00:00",
+    "applied": [
+      "verification/setups/concurrency-transfer-10/out/t1-commons-pool-452/landed-tests/tests-fix.json",
+      "verification/setups/concurrency-transfer-10/out/t1-commons-pool-452/landed-tests/artifacts-fix.json",
+      "verification/setups/concurrency-transfer-10/out/t1-commons-pool-452/landed-tests/tests-parent.json",
+      "verification/setups/concurrency-transfer-10/out/t1-commons-pool-452/landed-tests/artifacts-parent.json",
+      "verification/setups/concurrency-transfer-10/out/t1-commons-pool-452/landed-tests/tests-transplant.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "524cd3f05008a9fc0baf86a80d575a7e90c46178a40b346a59ea4186c2f7f64a",
+    "disk": {
+      "resultBytes": 135168,
+      "retainedBytes": 32227328
+    }
+  },
+  "attempt": {
+    "id": "20261206-023956-concurrency-transfer-t1-commons-pool-452-6ef17bc8.001.3bfbc7",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t1-commons-pool-452-6ef17bc8/001-3bfbc7",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "26fb5522f53f51b6746435e60d66ae712d4f695989a67322a6e60f8159ecd7f1",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t1-commons-pool-452-6ef17bc8/001-3bfbc7/readiness/26fb5522f53f51b6",
+      "env": "CT10_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t1-commons-pool-452-6ef17bc8/001-3bfbc7/readiness/26fb5522f53f51b6/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t1-commons-pool-452-6ef17bc8/001-3bfbc7/readiness/26fb5522f53f51b6/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t1-commons-pool-452-6ef17bc8/001-3bfbc7/readiness/26fb5522f53f51b6/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml"
+      },
+      "bundleDigest": "2f7138a3efb98317dfe7f67d9a5a485d05334c435777e608ec65089c60c7de63",
+      "receiptAt": "2026-12-07T17:56:28+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/commons-pool.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261207-173201-resolve-26fb5522f53f-t1-commons-pool-452",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 19.2,
+  "declared": [
+    {
+      "path": "verification/setups/concurrency-transfer-10/out/t1-commons-pool-452/landed-tests/tests-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261206-023956-concurrency-transfer-t1-commons-pool-452-6ef17bc8.001.3bfbc7"
+    },
+    {
+      "path": "verification/setups/concurrency-transfer-10/out/t1-commons-pool-452/landed-tests/artifacts-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261206-023956-concurrency-transfer-t1-commons-pool-452-6ef17bc8.001.3bfbc7"
+    },
+    {
+      "path": "verification/setups/concurrency-transfer-10/out/t1-commons-pool-452/landed-tests/tests-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261206-023956-concurrency-transfer-t1-commons-pool-452-6ef17bc8.001.3bfbc7"
+    },
+    {
+      "path": "verification/setups/concurrency-transfer-10/out/t1-commons-pool-452/landed-tests/artifacts-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261206-023956-concurrency-transfer-t1-commons-pool-452-6ef17bc8.001.3bfbc7"
+    },
+    {
+      "path": "verification/setups/concurrency-transfer-10/out/t1-commons-pool-452/landed-tests/tests-transplant.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261206-023956-concurrency-transfer-t1-commons-pool-452-6ef17bc8.001.3bfbc7"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 3,
+      "preparation": 0,
+      "ran": 3,
+      "asExpected": 3,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 141420.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 469.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 19.2,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 448.5,
+      "state": "measured",
+      "ran": 3,
+      "planned": 3
+    },
+    "cpuSeconds": 157.4,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "test": 448.5
+    },
+    "queue": {
+      "writtenAt": "2026-12-07T17:31:11+00:00",
+      "announcedAt": "2026-12-07T17:31:39+00:00",
+      "seenAt": "2026-12-07T17:36:51+00:00",
+      "admittedAt": "2026-12-07T17:56:56+00:00",
+      "startedAt": "2026-12-07T17:56:56+00:00",
+      "runnerAtWorkWhenAnnounced": false,
+      "writtenToAnnounced": {
+        "seconds": 28.0,
+        "state": "measured"
+      },
+      "announcedToSeen": {
+        "seconds": 312.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 1205.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 1545.0,
+        "state": "measured"
+      },
+      "decisions": [
+        {
+          "state": "waiting",
+          "why": "resolution job 20261207-173201-resolve-26fb5522f53f-t1-commons-pool-452 for readiness 26fb5522f53f has not finished",
+          "at": "2026-12-07T17:36:52+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261207T180445Z-88896621df772935",
+      "outputs": "20261207T180445Z-918249099cd1632d",
+      "diff": "20261207T180445Z-94666526cb61cc0b"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 564379123712,
+    "peakBytes": 3113574400,
+    "endBytes": 2997874688,
+    "retainedBytes": 32190464,
+    "samples": 23,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}

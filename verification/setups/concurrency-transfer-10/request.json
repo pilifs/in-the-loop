@@ -67,6 +67,16 @@
       "name": "resilience4j",
       "url": "https://github.com/resilience4j/resilience4j.git",
       "mirror": "~/.cache/in-the-loop/git-mirrors/resilience4j.git"
+    },
+    {
+      "name": "vertx-dependencies",
+      "url": "https://github.com/vert-x3/vertx-dependencies.git",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/vertx-dependencies.git"
+    },
+    {
+      "name": "vertx-codegen",
+      "url": "https://github.com/eclipse-vertx/vertx-codegen.git",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/vertx-codegen.git"
     }
   ],
   "operation": {
@@ -94,7 +104,117 @@
       "template": {
         "task": "landed-tests",
         "runtime": true
-      }
+      },
+      "jdk": "jdk-21.0.13-9-LTS",
+      "tools": [
+        "jdk-21.0.13-9-LTS",
+        "maven-3.10.0"
+      ],
+      "operation": {
+        "door": {
+          "tools": [
+            "maven"
+          ]
+        }
+      },
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 3600,
+          "title": "t1-commons-pool-452: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/t1-commons-pool-452.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/t1-commons-pool-452.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/**/TEST-*.xml"
+            ],
+            "min": 1
+          },
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            }
+          ],
+          "resources": {
+            "cpus": 2,
+            "memory": "4G",
+            "duration": "30m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "templateSha256": "c098a2b11fe5609e4950d9521517ba7d5e6b369d49a529058482678a89cf3fc8",
+            "spec": {
+              "path": "verification/setups/concurrency-transfer-10/cases/t1-commons-pool-452.json",
+              "sha256": "1009aed612541292f843786f92573c4bade0fc6a86e84f71193b7edb75688381"
+            },
+            "build": "maven on JDK 21",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "runtime": "the runtime closure of each changed module is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+            "profile": {
+              "repository": "apache/commons-pool",
+              "settings": []
+            }
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/t1-commons-pool-452.json fix verification/setups/concurrency-transfer-10/out/t1-commons-pool-452/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 1,
+                    "reports": [
+                      "verification/setups/concurrency-transfer-10/out/t1-commons-pool-452/landed-tests/reports/fix/**/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/t1-commons-pool-452.json parent verification/setups/concurrency-transfer-10/out/t1-commons-pool-452/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/t1-commons-pool-452.json transplant verification/setups/concurrency-transfer-10/out/t1-commons-pool-452/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/concurrency-transfer-10/out/t1-commons-pool-452/landed-tests/tests-fix.json",
+              "verification/setups/concurrency-transfer-10/out/t1-commons-pool-452/landed-tests/artifacts-fix.json",
+              "verification/setups/concurrency-transfer-10/out/t1-commons-pool-452/landed-tests/tests-parent.json",
+              "verification/setups/concurrency-transfer-10/out/t1-commons-pool-452/landed-tests/artifacts-parent.json",
+              "verification/setups/concurrency-transfer-10/out/t1-commons-pool-452/landed-tests/tests-transplant.json"
+            ]
+          }
+        }
+      ]
     },
     {
       "case": "t2-pulsar-25988",
@@ -107,7 +227,105 @@
       "template": {
         "task": "landed-tests",
         "runtime": true
-      }
+      },
+      "jdk": "jdk-25.0.5-8-LTS",
+      "tools": [
+        "jdk-25.0.5-8-LTS",
+        "gradle-9.5.1"
+      ],
+      "operation": {
+        "door": {
+          "tools": [
+            "gradle"
+          ]
+        }
+      },
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "builds",
+          "independent": true,
+          "timeout": 5400,
+          "title": "t2-pulsar-25988: build the jars, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/t2-pulsar-25988.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/t2-pulsar-25988.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            }
+          ],
+          "resources": {
+            "cpus": 4,
+            "memory": "6G",
+            "duration": "60m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "templateSha256": "c098a2b11fe5609e4950d9521517ba7d5e6b369d49a529058482678a89cf3fc8",
+            "spec": {
+              "path": "verification/setups/concurrency-transfer-10/cases/t2-pulsar-25988.json",
+              "sha256": "e7b3158e29ae97c88552826f00404572dd752365682eb7d99b20a253cafd0ae3"
+            },
+            "build": "gradle on JDK 25",
+            "tests": "none: the landing changed no test class and the case names none, so the task builds and is ready at the level builds",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "gradleHome": "the step's own, kept between a resolution's rounds",
+            "runtime": "the runtime closure of each changed module is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+            "profile": {
+              "repository": "apache/pulsar",
+              "settings": []
+            }
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/t2-pulsar-25988.json fix verification/setups/concurrency-transfer-10/out/t2-pulsar-25988/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/t2-pulsar-25988.json parent verification/setups/concurrency-transfer-10/out/t2-pulsar-25988/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/t2-pulsar-25988.json transplant verification/setups/concurrency-transfer-10/out/t2-pulsar-25988/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/concurrency-transfer-10/out/t2-pulsar-25988/landed-tests/tests-fix.json",
+              "verification/setups/concurrency-transfer-10/out/t2-pulsar-25988/landed-tests/artifacts-fix.json",
+              "verification/setups/concurrency-transfer-10/out/t2-pulsar-25988/landed-tests/tests-parent.json",
+              "verification/setups/concurrency-transfer-10/out/t2-pulsar-25988/landed-tests/artifacts-parent.json",
+              "verification/setups/concurrency-transfer-10/out/t2-pulsar-25988/landed-tests/tests-transplant.json"
+            ]
+          }
+        }
+      ]
     },
     {
       "case": "t3-rxjava-8405",
@@ -120,7 +338,119 @@
       "template": {
         "task": "landed-tests",
         "runtime": true
-      }
+      },
+      "jdk": "jdk-25.0.5-8-LTS",
+      "tools": [
+        "jdk-25.0.5-8-LTS",
+        "jdk-temurin-26",
+        "gradle-9.9.2"
+      ],
+      "operation": {
+        "door": {
+          "tools": [
+            "gradle"
+          ]
+        }
+      },
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 5400,
+          "title": "t3-rxjava-8405: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/t3-rxjava-8405.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/t3-rxjava-8405.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/**/TEST-*.xml"
+            ],
+            "min": 1
+          },
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            }
+          ],
+          "resources": {
+            "cpus": 4,
+            "memory": "6G",
+            "duration": "60m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "templateSha256": "c098a2b11fe5609e4950d9521517ba7d5e6b369d49a529058482678a89cf3fc8",
+            "spec": {
+              "path": "verification/setups/concurrency-transfer-10/cases/t3-rxjava-8405.json",
+              "sha256": "f73b9b89bd3cbd70913f54fa8c49b143ea8ba1369063eacc1d41841ab7049178"
+            },
+            "build": "gradle on JDK 25",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "gradleHome": "the step's own, kept between a resolution's rounds",
+            "runtime": "the runtime closure of each changed module is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+            "profile": {
+              "repository": "reactivex/rxjava",
+              "settings": []
+            }
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/t3-rxjava-8405.json fix verification/setups/concurrency-transfer-10/out/t3-rxjava-8405/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 1,
+                    "reports": [
+                      "verification/setups/concurrency-transfer-10/out/t3-rxjava-8405/landed-tests/reports/fix/**/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/t3-rxjava-8405.json parent verification/setups/concurrency-transfer-10/out/t3-rxjava-8405/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/t3-rxjava-8405.json transplant verification/setups/concurrency-transfer-10/out/t3-rxjava-8405/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/concurrency-transfer-10/out/t3-rxjava-8405/landed-tests/tests-fix.json",
+              "verification/setups/concurrency-transfer-10/out/t3-rxjava-8405/landed-tests/artifacts-fix.json",
+              "verification/setups/concurrency-transfer-10/out/t3-rxjava-8405/landed-tests/tests-parent.json",
+              "verification/setups/concurrency-transfer-10/out/t3-rxjava-8405/landed-tests/artifacts-parent.json",
+              "verification/setups/concurrency-transfer-10/out/t3-rxjava-8405/landed-tests/tests-transplant.json"
+            ]
+          }
+        }
+      ]
     },
     {
       "case": "t4-hadoop-8518",
@@ -133,7 +463,117 @@
       "template": {
         "task": "landed-tests",
         "runtime": true
-      }
+      },
+      "jdk": "jdk-21.0.13-9-LTS",
+      "tools": [
+        "jdk-21.0.13-9-LTS",
+        "maven-3.10.0"
+      ],
+      "operation": {
+        "door": {
+          "tools": [
+            "maven"
+          ]
+        }
+      },
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 3600,
+          "title": "t4-hadoop-8518: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/t4-hadoop-8518.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/t4-hadoop-8518.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/**/TEST-*.xml"
+            ],
+            "min": 1
+          },
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            }
+          ],
+          "resources": {
+            "cpus": 2,
+            "memory": "4G",
+            "duration": "30m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "templateSha256": "c098a2b11fe5609e4950d9521517ba7d5e6b369d49a529058482678a89cf3fc8",
+            "spec": {
+              "path": "verification/setups/concurrency-transfer-10/cases/t4-hadoop-8518.json",
+              "sha256": "de552a59c4bc347cf2c33a9832f88d94173fa7f66e07db5687108348311bacb4"
+            },
+            "build": "maven on JDK 21",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "runtime": "the runtime closure of each changed module is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+            "profile": {
+              "repository": "apache/hadoop",
+              "settings": []
+            }
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/t4-hadoop-8518.json fix verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 1,
+                    "reports": [
+                      "verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/reports/fix/**/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/t4-hadoop-8518.json parent verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/t4-hadoop-8518.json transplant verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/tests-fix.json",
+              "verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/artifacts-fix.json",
+              "verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/tests-parent.json",
+              "verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/artifacts-parent.json",
+              "verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/tests-transplant.json"
+            ]
+          }
+        }
+      ]
     },
     {
       "case": "t5-vertx-6112",
@@ -146,7 +586,208 @@
       "template": {
         "task": "landed-tests",
         "runtime": true
-      }
+      },
+      "jdk": "jdk-21.0.13-9-LTS",
+      "tools": [
+        "jdk-11.0.33-10",
+        "jdk-21.0.13-9-LTS",
+        "maven-3.10.0"
+      ],
+      "operation": {
+        "door": {
+          "tools": [
+            "maven"
+          ]
+        }
+      },
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "builds",
+          "independent": true,
+          "timeout": 3600,
+          "title": "t5-vertx-6112: build the jars, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/t5-vertx-6112.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/t5-vertx-6112.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            }
+          ],
+          "resources": {
+            "cpus": 2,
+            "memory": "4G",
+            "duration": "30m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "templateSha256": "c098a2b11fe5609e4950d9521517ba7d5e6b369d49a529058482678a89cf3fc8",
+            "spec": {
+              "path": "verification/setups/concurrency-transfer-10/cases/t5-vertx-6112.json",
+              "sha256": "9e2f5c6ef7e59c458bc3faeb264766378d48522541f1f0f0138be1b3687e4f8e"
+            },
+            "build": "maven on JDK 21",
+            "tests": "none: the landing changed no test class and the case names none, so the task builds and is ready at the level builds",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "runtime": "the runtime closure of each changed module is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+            "profile": {
+              "repository": "eclipse-vertx/vert.x",
+              "settings": []
+            }
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/t5-vertx-6112.json fix verification/setups/concurrency-transfer-10/out/t5-vertx-6112/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/t5-vertx-6112.json parent verification/setups/concurrency-transfer-10/out/t5-vertx-6112/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/t5-vertx-6112.json transplant verification/setups/concurrency-transfer-10/out/t5-vertx-6112/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/concurrency-transfer-10/out/t5-vertx-6112/landed-tests/tests-fix.json",
+              "verification/setups/concurrency-transfer-10/out/t5-vertx-6112/landed-tests/artifacts-fix.json",
+              "verification/setups/concurrency-transfer-10/out/t5-vertx-6112/landed-tests/tests-parent.json",
+              "verification/setups/concurrency-transfer-10/out/t5-vertx-6112/landed-tests/artifacts-parent.json",
+              "verification/setups/concurrency-transfer-10/out/t5-vertx-6112/landed-tests/tests-transplant.json"
+            ]
+          }
+        },
+        {
+          "name": "rebuilt-inputs",
+          "level": "builds",
+          "timeout": 3600,
+          "tools": [
+            "jdk-21.0.13-9-LTS",
+            "maven-3.10.0"
+          ],
+          "title": "t5-vertx-6112: rebuild its unreleased inputs (vertx-dependencies, vertx-codegen) from their own repositories",
+          "steps": [
+            {
+              "name": "rebuild",
+              "run": "python3 jobs/rebuild.py verification/setups/concurrency-transfer-10/cases/t5-vertx-6112.rebuild.json \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "outputs": [
+            {
+              "path": "rebuilt.json"
+            },
+            {
+              "path": "rebuilt",
+              "tree": true
+            }
+          ],
+          "resources": {
+            "cpus": 2,
+            "memory": "4G",
+            "duration": "30m"
+          },
+          "operation": {
+            "door": {
+              "tools": [
+                "maven"
+              ]
+            }
+          },
+          "describes": {
+            "template": "jobs/rebuild.py",
+            "templateSha256": "0ba0b3ac9dde251a540f7145cca8c1576b1e772ec1e9bcad9631b7ba62a33737",
+            "spec": {
+              "path": "verification/setups/concurrency-transfer-10/cases/t5-vertx-6112.rebuild.json",
+              "sha256": "0e5422d7cca98b9b3f2a1346db1a58575fa172d14424acf201e26bc98b5d8a5a"
+            },
+            "rule": "the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for",
+            "inputs": [
+              {
+                "source": "vertx-dependencies",
+                "branch": "master",
+                "version": "5.1.0-SNAPSHOT",
+                "provides": [
+                  "io.vertx:vertx-dependencies"
+                ],
+                "why": "Vert.x's fix 064ee057242b (vert.x master, 5.1.0-SNAPSHOT) imports io.vertx:vertx-dependencies:${project.version} as its BOM: resolution 646f660b6c32 was withheld at the fetch stage, absent at every repository the request names (concurrency-transfer-10 J12)"
+              },
+              {
+                "source": "vertx-codegen",
+                "branch": "master",
+                "version": "5.1.0-SNAPSHOT",
+                "provides": [
+                  "io.vertx:vertx-codegen",
+                  "io.vertx:vertx-codegen-api",
+                  "io.vertx:vertx-codegen-json"
+                ],
+                "why": "Vert.x's fix 064ee057242b (vert.x master, 5.1.0-SNAPSHOT) compiles vertx-core against vertx-codegen-api and vertx-codegen-json and runs the vertx-codegen processor, at the versions that BOM manages (concurrency-transfer-10 J12)"
+              }
+            ],
+            "is": "a reconstruction: what the inputs' own repositories build at the chosen revisions, not what their project published"
+          },
+          "consumer": {
+            "steps": [
+              {
+                "name": "rebuild",
+                "run": "REBUILT_TREE_TO=/tmp/rebuilt python3 jobs/rebuild.py verification/setups/concurrency-transfer-10/cases/t5-vertx-6112.rebuild.json verification/setups/concurrency-transfer-10/out/t5-vertx-6112/rebuilt-inputs",
+                "phase": "build"
+              }
+            ],
+            "outputs": [
+              "verification/setups/concurrency-transfer-10/out/t5-vertx-6112/rebuilt-inputs/rebuilt.json"
+            ]
+          }
+        }
+      ],
+      "rebuild": [
+        {
+          "source": "vertx-dependencies",
+          "branch": "master",
+          "version": "5.1.0-SNAPSHOT",
+          "provides": [
+            "io.vertx:vertx-dependencies"
+          ],
+          "why": "Vert.x's fix 064ee057242b (vert.x master, 5.1.0-SNAPSHOT) imports io.vertx:vertx-dependencies:${project.version} as its BOM: resolution 646f660b6c32 was withheld at the fetch stage, absent at every repository the request names (concurrency-transfer-10 J12)"
+        },
+        {
+          "source": "vertx-codegen",
+          "branch": "master",
+          "version": "5.1.0-SNAPSHOT",
+          "provides": [
+            "io.vertx:vertx-codegen",
+            "io.vertx:vertx-codegen-api",
+            "io.vertx:vertx-codegen-json"
+          ],
+          "why": "Vert.x's fix 064ee057242b (vert.x master, 5.1.0-SNAPSHOT) compiles vertx-core against vertx-codegen-api and vertx-codegen-json and runs the vertx-codegen processor, at the versions that BOM manages (concurrency-transfer-10 J12)"
+        }
+      ]
     },
     {
       "case": "t6-junit-6261",
@@ -289,7 +930,117 @@
       "template": {
         "task": "landed-tests",
         "runtime": true
-      }
+      },
+      "jdk": "jdk-21.0.13-9-LTS",
+      "tools": [
+        "jdk-21.0.13-9-LTS",
+        "maven-3.10.0"
+      ],
+      "operation": {
+        "door": {
+          "tools": [
+            "maven"
+          ]
+        }
+      },
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 3600,
+          "title": "x1-flink-29386: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/x1-flink-29386.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/x1-flink-29386.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/**/TEST-*.xml"
+            ],
+            "min": 1
+          },
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            }
+          ],
+          "resources": {
+            "cpus": 2,
+            "memory": "4G",
+            "duration": "30m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "templateSha256": "c098a2b11fe5609e4950d9521517ba7d5e6b369d49a529058482678a89cf3fc8",
+            "spec": {
+              "path": "verification/setups/concurrency-transfer-10/cases/x1-flink-29386.json",
+              "sha256": "01fd709a633bd2d4fff242f0566b0d8348a879a92443229d84e2268bed4bef8c"
+            },
+            "build": "maven on JDK 21",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "runtime": "the runtime closure of each changed module is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+            "profile": {
+              "repository": "apache/flink",
+              "settings": []
+            }
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/x1-flink-29386.json fix verification/setups/concurrency-transfer-10/out/x1-flink-29386/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 1,
+                    "reports": [
+                      "verification/setups/concurrency-transfer-10/out/x1-flink-29386/landed-tests/reports/fix/**/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/x1-flink-29386.json parent verification/setups/concurrency-transfer-10/out/x1-flink-29386/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/x1-flink-29386.json transplant verification/setups/concurrency-transfer-10/out/x1-flink-29386/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/concurrency-transfer-10/out/x1-flink-29386/landed-tests/tests-fix.json",
+              "verification/setups/concurrency-transfer-10/out/x1-flink-29386/landed-tests/artifacts-fix.json",
+              "verification/setups/concurrency-transfer-10/out/x1-flink-29386/landed-tests/tests-parent.json",
+              "verification/setups/concurrency-transfer-10/out/x1-flink-29386/landed-tests/artifacts-parent.json",
+              "verification/setups/concurrency-transfer-10/out/x1-flink-29386/landed-tests/tests-transplant.json"
+            ]
+          }
+        }
+      ]
     },
     {
       "case": "x2-lucene-15590",
@@ -302,7 +1053,110 @@
       "template": {
         "task": "landed-tests",
         "runtime": true
-      }
+      },
+      "jdk": "jdk-25.0.5-8-LTS",
+      "tools": [
+        "jdk-17.0.21-9",
+        "jdk-21.0.13-9-LTS",
+        "jdk-25.0.5-8-LTS",
+        "gradle-9.3.1"
+      ],
+      "operation": {
+        "door": {
+          "tools": [
+            "gradle"
+          ]
+        }
+      },
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "builds",
+          "independent": true,
+          "timeout": 5400,
+          "title": "x2-lucene-15590: build the jars, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/x2-lucene-15590.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/x2-lucene-15590.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            }
+          ],
+          "resources": {
+            "cpus": 4,
+            "memory": "6G",
+            "duration": "60m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "templateSha256": "c098a2b11fe5609e4950d9521517ba7d5e6b369d49a529058482678a89cf3fc8",
+            "spec": {
+              "path": "verification/setups/concurrency-transfer-10/cases/x2-lucene-15590.json",
+              "sha256": "10dc21244b1c37c74ac55b17610c5110a8b8c3903fda225eba9bee3d2e8a5186"
+            },
+            "build": "gradle on JDK 25",
+            "tests": "none: the landing changed no test class and the case names none, so the task builds and is ready at the level builds",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "gradleHome": "the step's own, kept between a resolution's rounds",
+            "runtime": "the runtime closure of each changed module is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+            "profile": {
+              "repository": "apache/lucene",
+              "settings": [
+                "gradle-properties-generated",
+                "gradle-tmp-in-tree"
+              ]
+            }
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/x2-lucene-15590.json fix verification/setups/concurrency-transfer-10/out/x2-lucene-15590/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/x2-lucene-15590.json parent verification/setups/concurrency-transfer-10/out/x2-lucene-15590/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/x2-lucene-15590.json transplant verification/setups/concurrency-transfer-10/out/x2-lucene-15590/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/concurrency-transfer-10/out/x2-lucene-15590/landed-tests/tests-fix.json",
+              "verification/setups/concurrency-transfer-10/out/x2-lucene-15590/landed-tests/artifacts-fix.json",
+              "verification/setups/concurrency-transfer-10/out/x2-lucene-15590/landed-tests/tests-parent.json",
+              "verification/setups/concurrency-transfer-10/out/x2-lucene-15590/landed-tests/artifacts-parent.json",
+              "verification/setups/concurrency-transfer-10/out/x2-lucene-15590/landed-tests/tests-transplant.json"
+            ]
+          }
+        }
+      ]
     },
     {
       "case": "x3-ratis-1617",
@@ -315,6 +1169,129 @@
       "template": {
         "task": "landed-tests",
         "runtime": true
+      },
+      "jdk": "jdk-21.0.13-9-LTS",
+      "tools": [
+        "jdk-21.0.13-9-LTS",
+        "maven-3.10.0"
+      ],
+      "operation": {
+        "door": {
+          "tools": [
+            "maven"
+          ]
+        }
+      },
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "builds",
+          "independent": true,
+          "timeout": 3600,
+          "title": "x3-ratis-1617: build the jars, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/x3-ratis-1617.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/x3-ratis-1617.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            }
+          ],
+          "resources": {
+            "cpus": 2,
+            "memory": "4G",
+            "duration": "30m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "templateSha256": "c098a2b11fe5609e4950d9521517ba7d5e6b369d49a529058482678a89cf3fc8",
+            "spec": {
+              "path": "verification/setups/concurrency-transfer-10/cases/x3-ratis-1617.json",
+              "sha256": "a28d2a6ffc6d574a72f572534000fb034385f17f9c108ad5e210bdb207e07d6f"
+            },
+            "build": "maven on JDK 21",
+            "tests": "none: the landing changed no test class and the case names none, so the task builds and is ready at the level builds",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "runtime": "the runtime closure of each changed module is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+            "profile": {
+              "repository": "apache/ratis",
+              "settings": []
+            }
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/x3-ratis-1617.json fix verification/setups/concurrency-transfer-10/out/x3-ratis-1617/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/x3-ratis-1617.json parent verification/setups/concurrency-transfer-10/out/x3-ratis-1617/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/x3-ratis-1617.json transplant verification/setups/concurrency-transfer-10/out/x3-ratis-1617/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/concurrency-transfer-10/out/x3-ratis-1617/landed-tests/tests-fix.json",
+              "verification/setups/concurrency-transfer-10/out/x3-ratis-1617/landed-tests/artifacts-fix.json",
+              "verification/setups/concurrency-transfer-10/out/x3-ratis-1617/landed-tests/tests-parent.json",
+              "verification/setups/concurrency-transfer-10/out/x3-ratis-1617/landed-tests/artifacts-parent.json",
+              "verification/setups/concurrency-transfer-10/out/x3-ratis-1617/landed-tests/tests-transplant.json"
+            ]
+          }
+        }
+      ],
+      "released": {
+        "revision": "parent",
+        "against": "fix",
+        "candidates": [
+          {
+            "coordinates": "org.apache.ratis:ratis-server,ratis-common:3.3.1",
+            "sources": [
+              "https://repo.maven.apache.org/maven2/org/apache/ratis/ratis-server/3.3.1/ratis-server-3.3.1-sources.jar"
+            ],
+            "jar": [
+              "https://repo.maven.apache.org/maven2/org/apache/ratis/ratis-server/3.3.1/ratis-server-3.3.1.jar",
+              "https://repo.maven.apache.org/maven2/org/apache/ratis/ratis-common/3.3.1/ratis-common-3.3.1.jar"
+            ]
+          },
+          {
+            "coordinates": "org.apache.ratis:ratis-server,ratis-common:3.3.0",
+            "sources": [
+              "https://repo.maven.apache.org/maven2/org/apache/ratis/ratis-server/3.3.0/ratis-server-3.3.0-sources.jar"
+            ],
+            "jar": [
+              "https://repo.maven.apache.org/maven2/org/apache/ratis/ratis-server/3.3.0/ratis-server-3.3.0.jar",
+              "https://repo.maven.apache.org/maven2/org/apache/ratis/ratis-common/3.3.0/ratis-common-3.3.0.jar"
+            ]
+          }
+        ]
       }
     },
     {
@@ -329,7 +1306,118 @@
         "task": "landed-tests",
         "runtime": true,
         "jdk": 21
-      }
+      },
+      "jdk": "jdk-21.0.13-9-LTS",
+      "tools": [
+        "jdk-21.0.13-9-LTS",
+        "gradle-9.4.1"
+      ],
+      "operation": {
+        "door": {
+          "tools": [
+            "gradle"
+          ]
+        }
+      },
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 5400,
+          "title": "x4-resilience4j-2506: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/x4-resilience4j-2506.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/x4-resilience4j-2506.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/**/TEST-*.xml"
+            ],
+            "min": 1
+          },
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            }
+          ],
+          "resources": {
+            "cpus": 4,
+            "memory": "6G",
+            "duration": "60m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "templateSha256": "c098a2b11fe5609e4950d9521517ba7d5e6b369d49a529058482678a89cf3fc8",
+            "spec": {
+              "path": "verification/setups/concurrency-transfer-10/cases/x4-resilience4j-2506.json",
+              "sha256": "aa498acd13cae205f4b172891651828eecad7a797e70949dbca64d68fc28f13f"
+            },
+            "build": "gradle on JDK 21",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "gradleHome": "the step's own, kept between a resolution's rounds",
+            "runtime": "the runtime closure of each changed module is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+            "profile": {
+              "repository": "resilience4j/resilience4j",
+              "settings": []
+            }
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/x4-resilience4j-2506.json fix verification/setups/concurrency-transfer-10/out/x4-resilience4j-2506/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 1,
+                    "reports": [
+                      "verification/setups/concurrency-transfer-10/out/x4-resilience4j-2506/landed-tests/reports/fix/**/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/x4-resilience4j-2506.json parent verification/setups/concurrency-transfer-10/out/x4-resilience4j-2506/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/x4-resilience4j-2506.json transplant verification/setups/concurrency-transfer-10/out/x4-resilience4j-2506/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/concurrency-transfer-10/out/x4-resilience4j-2506/landed-tests/tests-fix.json",
+              "verification/setups/concurrency-transfer-10/out/x4-resilience4j-2506/landed-tests/artifacts-fix.json",
+              "verification/setups/concurrency-transfer-10/out/x4-resilience4j-2506/landed-tests/tests-parent.json",
+              "verification/setups/concurrency-transfer-10/out/x4-resilience4j-2506/landed-tests/artifacts-parent.json",
+              "verification/setups/concurrency-transfer-10/out/x4-resilience4j-2506/landed-tests/tests-transplant.json"
+            ]
+          }
+        }
+      ]
     }
   ],
   "tools": [
@@ -363,6 +1451,66 @@
       },
       "as": "downloads/gradle-9.9.0-bin.zip",
       "checksumFile": "~/.cache/in-the-loop/spring-pr-links-o01-o20/dl/gradle/gradle-9.9.0-bin.zip.sha256"
+    },
+    {
+      "id": "maven-3.10.0",
+      "kind": "tree",
+      "path": "~/.sdkman/candidates/maven/3.10.0"
+    },
+    {
+      "id": "gradle-9.5.1",
+      "kind": "gradle-distribution",
+      "version": "9.5.1",
+      "wrapperOf": {
+        "source": "pulsar",
+        "revision": "94de2b6806bbc39bddf9c32bde6755ee3a206716"
+      },
+      "as": "downloads/gradle-9.5.1-bin.zip",
+      "checksumFile": "~/.cache/in-the-loop/spring-pr-links-o01-o20/dl/gradle/gradle-9.5.1-bin.zip.sha256"
+    },
+    {
+      "id": "gradle-9.9.2",
+      "kind": "gradle-distribution",
+      "version": "9.9.2",
+      "wrapperOf": {
+        "source": "RxJava",
+        "revision": "f5ba79bb54c689918fed2345d5ba865a46b07ed4"
+      },
+      "as": "downloads/gradle-9.9.2-bin.zip",
+      "checksumFile": "~/.cache/in-the-loop/spring-boot-pr-links-s01-s50/dl/gradle/gradle-9.9.2-bin.zip.sha256"
+    },
+    {
+      "id": "jdk-11.0.33-10",
+      "kind": "jdk",
+      "path": "~/.sdkman/candidates/java/11.0.33.0+10-tem"
+    },
+    {
+      "id": "gradle-9.3.1",
+      "kind": "gradle-distribution",
+      "version": "9.3.1",
+      "wrapperOf": {
+        "source": "lucene",
+        "revision": "f523b6f890f7143895eaa9b106c4863c5d4a2cc6"
+      },
+      "as": "downloads/gradle-9.3.1-bin.zip"
+    },
+    {
+      "id": "gradle-9.4.1",
+      "kind": "gradle-distribution",
+      "version": "9.4.1",
+      "wrapperOf": {
+        "source": "resilience4j",
+        "revision": "fc5636b379e5d94247fe1ad8d7521241eb26e9ea"
+      },
+      "as": "downloads/gradle-9.4.1-bin.zip",
+      "checksumFile": "~/.cache/in-the-loop/spring-pr-links-p01-p30/dl/gradle/gradle-9.4.1-bin.zip.sha256"
+    },
+    {
+      "id": "jdk-temurin-26",
+      "kind": "jdk-distribution",
+      "vendor": "temurin",
+      "feature": 26,
+      "as": "downloads/jdk-temurin-26.tar.gz"
     }
   ]
 }

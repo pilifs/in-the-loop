@@ -1,0 +1,48 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261206-023956-concurrency-transfer-t5-vertx-6112-rebuil-4d70a6e0",
+  "title": "t5-vertx-6112: rebuilt-inputs on the prepared inputs",
+  "description": "A task of the setup concurrency-transfer-10 (request verification/setups/concurrency-transfer-10/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/58d362942eea43e4ffd8f7d3052e9ebd99f642aa306e88dca5a8e39511f178cb.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "build",
+  "labels": {
+    "setup": [
+      "concurrency-transfer-10"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level builds",
+  "case": "t5-vertx-6112",
+  "batch": {
+    "id": "concurrency-transfer-10",
+    "row": "t5-vertx-6112-rebuilt-inputs",
+    "work": "4d70a6e00acd8f37c9a71e5c7ebc8e9af679e8fc339b30441969f9241b930217"
+  },
+  "submitted": {
+    "by": "setup agent of llm-dlc/loops/in-the-loop-concurrency-transfer-10-brief.md",
+    "at": "2026-12-06T02:39:56+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "58d362942eea43e4ffd8f7d3052e9ebd99f642aa306e88dca5a8e39511f178cb"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "30m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "rebuild",
+      "run": "REBUILT_TREE_TO=/tmp/rebuilt python3 jobs/rebuild.py verification/setups/concurrency-transfer-10/cases/t5-vertx-6112.rebuild.json verification/setups/concurrency-transfer-10/out/t5-vertx-6112/rebuilt-inputs",
+      "phase": "build"
+    }
+  ],
+  "outputs": [
+    "verification/setups/concurrency-transfer-10/out/t5-vertx-6112/rebuilt-inputs/rebuilt.json"
+  ]
+}

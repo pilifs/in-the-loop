@@ -1,0 +1,50 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261206-023956-concurrency-transfer-released-x3-ratis-16-bb7e7276",
+  "title": "Match released inputs for x3-ratis-1617 of the setup concurrency-transfer-10",
+  "description": "A released-input job of the setup request verification/setups/concurrency-transfer-10/request.json (jobs/setup.py), for a case whose pin's build cannot be configured: it compares the git blob id of each changed main source file at the case's revision with the same file in each candidate release's sources artifact, and records a release that holds them all as a released input, with that evidence. A released-input setup is not a build of the revision.",
+  "purpose": "resolve",
+  "labels": {
+    "setup": [
+      "concurrency-transfer-10"
+    ]
+  },
+  "expected": "a candidate release whose sources artifacts hold every changed file of the revision, by git blob id, with a JAR of it to pin",
+  "case": "x3-ratis-1617",
+  "batch": {
+    "id": "concurrency-transfer-10-pin",
+    "row": "released-x3-ratis-1617",
+    "work": "bb7e72765098967bdd89d2402e629c3913f511b45abf9bce3344ef067d8ea20b"
+  },
+  "submitted": {
+    "by": "setup agent of llm-dlc/loops/in-the-loop-concurrency-transfer-10-brief.md",
+    "at": "2026-12-06T02:39:56+00:00"
+  },
+  "needs": [
+    {
+      "job": "20261206-023956-concurrency-transfer-pin-027311b9"
+    }
+  ],
+  "requires": [
+    "git"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "3G",
+    "duration": "60m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "match",
+      "phase": "prepare",
+      "run": "python3 jobs/setup.py released verification/setups/concurrency-transfer-10/request.json --case x3-ratis-1617 --run --out verification/setups/concurrency-transfer-10/released-x3-ratis-1617.json --inputs 66091fb6b953492b9ee0585b0ae2d5c1eb12aee17cbce92c96eef9c1dbce58a2"
+    }
+  ],
+  "outputs": [
+    "verification/setups/concurrency-transfer-10/released-x3-ratis-1617.json"
+  ]
+}

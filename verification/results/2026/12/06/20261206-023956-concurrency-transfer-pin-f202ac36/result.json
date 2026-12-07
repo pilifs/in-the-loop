@@ -1,0 +1,326 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261206-023956-concurrency-transfer-pin-f202ac36",
+  "title": "Pin the inputs of the setup concurrency-transfer-10",
+  "status": "failed",
+  "summary": "failed: 1 failed step(s) in 5.6s, peak 1.2 GiB (estimated 1h00m, 3.0 GiB); 1 output file(s) changed",
+  "attention": [
+    "step 1 (pin) exited 1, expected 0"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/06/20261206-023956-concurrency-transfer-pin-f202ac36.json",
+    "sha256": "bc30f6691b4de0b0a7986e3d75eb5e8ca23705e24478995b08d8a1f5a7c1806a",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261206-023956-concurrency-transfer-pin-f202ac36",
+      "title": "Pin the inputs of the setup concurrency-transfer-10",
+      "description": "The pin job of the setup request verification/setups/concurrency-transfer-10/request.json (jobs/setup.py). It checks that every revision the request names is in this machine's mirror of its repository by its commit id, verifies signatures with the keys the batch's setup retained (one that fails blocks the pin, a missing one and one whose key is not held are recorded), and pins each tool distribution and JDK by its digest. It writes what it found; the input lock is composed from that. A source has no mirror on this machine, so its step may clone one from a source the machine allows.",
+      "purpose": "resolve",
+      "labels": {
+        "setup": [
+          "concurrency-transfer-10"
+        ]
+      },
+      "expected": "every input is pinned: nothing blocks (pins.json says `pinned`, and lists each entry)",
+      "case": "pin",
+      "batch": {
+        "id": "concurrency-transfer-10-pin",
+        "row": "pin",
+        "work": "f202ac36357567ade3044736a9b4a297f0435f7d1d44785205f9a2c3c4b05a3a"
+      },
+      "submitted": {
+        "by": "setup agent of llm-dlc/loops/in-the-loop-concurrency-transfer-10-brief.md",
+        "at": "2026-12-06T02:39:56+00:00"
+      },
+      "requires": [
+        "git"
+      ],
+      "resources": {
+        "cpus": 2,
+        "memory": "3G",
+        "duration": "60m"
+      },
+      "environment": {
+        "network": "fetch"
+      },
+      "steps": [
+        {
+          "name": "pin",
+          "phase": "fetch",
+          "run": "python3 jobs/setup.py pin verification/setups/concurrency-transfer-10/request.json --run --out verification/setups/concurrency-transfer-10/pins.json --inputs ac5e046d2f2ab17e45293c465327982b70c969978a3d2dd473a9ff0e675328ef"
+        }
+      ],
+      "outputs": [
+        "verification/setups/concurrency-transfer-10/pins.json"
+      ],
+      "supersedes": "20261206-023956-concurrency-transfer-pin-08a98dcf"
+    }
+  },
+  "sourceCommit": "a9bbfeec81bc819a77d2277041de8150a059f890",
+  "runnerRoles": {
+    "source": "a9bbfeec81bc819a77d2277041de8150a059f890",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "04ef13e33fa0fd74f18ebb8ca26638ea5f379961",
+        "digest": "afcda087e13bfc49f1cfb677a08f947a3617b9aa1dcc8c1f5cec533afdbcd7ad",
+        "formatLevel": 5
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "04ef13e33fa0fd74f18ebb8ca26638ea5f379961",
+        "digest": "afcda087e13bfc49f1cfb677a08f947a3617b9aa1dcc8c1f5cec533afdbcd7ad",
+        "formatLevel": 5
+      }
+    }
+  },
+  "startedAt": "2026-12-07T18:56:52+00:00",
+  "finishedAt": "2026-12-07T18:57:10+00:00",
+  "wallSeconds": 18.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 4157141,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "afcda087e13bfc49f1cfb677a08f947a3617b9aa1dcc8c1f5cec533afdbcd7ad",
+      "commit": "04ef13e33fa0fd74f18ebb8ca26638ea5f379961",
+      "formatLevel": 5
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 4831838208,
+    "timeoutSeconds": 14400.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 3221225472,
+    "durationSeconds": 3600.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 1258467328,
+    "wallSeconds": 5.6,
+    "cpuSeconds": 3.3,
+    "memoryOfEstimate": 0.39,
+    "durationOfEstimate": 0.0
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "pin",
+      "run": "python3 jobs/setup.py pin verification/setups/concurrency-transfer-10/request.json --run --out verification/setups/concurrency-transfer-10/pins.json --inputs ac5e046d2f2ab17e45293c465327982b70c969978a3d2dd473a9ff0e675328ef",
+      "cwd": ".",
+      "status": "failed",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 14400.0,
+      "cancelled": false,
+      "wallSeconds": 5.613,
+      "cpuSeconds": 3.302,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 1258467328,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-pin.log",
+        "lines": 2,
+        "bytes": 257,
+        "sha256": "8b815b2a0eb12a015db592084358356ee25a3d02e87196a74aad3b659d231ba2",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "blocked: 47 entries",
+        "  blocked: case t5-vertx-6112: no commit of vertx-docgen on master at or before 2026-05-13T15:35:32+00:00 (the commit time of the case's fix) states the version 5.1.0-SNAPSHOT in its root POM; the branch is at eac42e56b637 in the mirror"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "fetch",
+      "network": {
+        "mode": "fetch",
+        "enforced": false
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/concurrency-transfer-10/pins.json",
+      "change": "modified",
+      "bytes": 29280,
+      "sha256": "f0710840c5dbbf2916cef5646cb66ab4340a7f2ce09c8373126a55d8c504847e",
+      "sourceSha256": "8156ac50b61c91773327b08f8bf76a066b11e72866c6b386894e0948502968e4"
+    }
+  ],
+  "collected": {
+    "at": "2026-12-07T18:57:42+00:00",
+    "applied": [],
+    "conflicts": [],
+    "kept": [
+      "verification/setups/concurrency-transfer-10/pins.json"
+    ],
+    "why": "not applied: the job failed",
+    "staged": "9af86dfbdf866bf5b2cba672e0573949d4f9fd17556f2ec38af5ac6b004ca686",
+    "disk": {
+      "resultBytes": 81920,
+      "retainedBytes": 98304
+    }
+  },
+  "attempt": {
+    "id": "20261206-023956-concurrency-transfer-pin-f202ac36.001.0c30ec",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-pin-f202ac36/001-0c30ec",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 12.5,
+  "declared": [
+    {
+      "path": "verification/setups/concurrency-transfer-10/pins.json",
+      "required": true,
+      "state": "modified",
+      "files": {
+        "modified": 1
+      },
+      "producer": "20261206-023956-concurrency-transfer-pin-f202ac36.001.0c30ec"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "failed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 0,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": {
+      "step": 1,
+      "name": "pin",
+      "reason": "exit",
+      "exitCode": 1
+    }
+  },
+  "fulfillment": {
+    "state": "unfulfilled",
+    "unmet": [
+      {
+        "kind": "step",
+        "step": 1,
+        "why": "exit 1, expected 0"
+      }
+    ]
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 145016.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 18.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 12.5,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 5.6,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 3.3,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "fetch": 5.6
+    },
+    "queue": {
+      "writtenAt": "2026-12-07T18:55:50+00:00",
+      "announcedAt": "2026-12-07T18:56:29+00:00",
+      "seenAt": "2026-12-07T18:56:52+00:00",
+      "admittedAt": "2026-12-07T18:56:52+00:00",
+      "startedAt": "2026-12-07T18:56:52+00:00",
+      "runnerAtWorkWhenAnnounced": false,
+      "writtenToAnnounced": {
+        "seconds": 39.0,
+        "state": "measured"
+      },
+      "announcedToSeen": {
+        "seconds": 23.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 62.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261207T185710Z-518298c57e69cd02",
+      "outputs": "20261207T185710Z-541197f86f9bacec",
+      "diff": "20261207T185710Z-5577871969dc3b48",
+      "workdir": "20261207T185715Z-549623e2df7d5e96"
+    }
+  },
+  "workdir": "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-pin-f202ac36/001-0c30ec/work",
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 561349668864,
+    "peakBytes": 2981212160,
+    "endBytes": 2981212160,
+    "retainedBytes": 2981212160,
+    "samples": 3,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}

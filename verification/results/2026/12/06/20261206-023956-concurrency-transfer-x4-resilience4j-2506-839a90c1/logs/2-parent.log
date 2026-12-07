@@ -1,0 +1,272 @@
+case=x4-resilience4j-2506 step=parent revision=fc5636b379e5d94247fe1ad8d7521241eb26e9ea tool=gradle door=http://127.0.0.1:18480/ phase=offline
+jdks: jdk-21.0.13-9-LTS=21.0.13+9-LTS; the build runs on jdk-21.0.13-9-LTS
+main modules: resilience4j-bulkhead resilience4j-reactor; landed test classes at this pin: io.github.resilience4j.bulkhead.BulkheadTest io.github.resilience4j.bulkhead.internal.SemaphoreBulkheadTest io.github.resilience4j.reactor.bulkhead.operator.FluxBulkheadTest io.github.resilience4j.reactor.bulkhead.operator.MonoBulkheadTest; not at this pin: io.github.resilience4j.reactor.bulkhead.operator.BulkheadOperatorQueueingTest
+build: /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-x4-resilience4j-2506-839a90c1/001-f0da4c/work/verification/setups/concurrency-transfer-10/out/x4-resilience4j-2506/landed-tests/.build-x4-resilience4j-2506-parent-o2rg94r9/gradle-dist-9.4.1/gradle-9.4.1/bin/gradle -I /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-x4-resilience4j-2506-839a90c1/001-f0da4c/readiness/8907c68e197d1ef5/itl-readiness.init.gradle -I /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-x4-resilience4j-2506-839a90c1/001-f0da4c/work/verification/setups/concurrency-transfer-10/out/x4-resilience4j-2506/landed-tests/.build-x4-resilience4j-2506-parent-o2rg94r9/preload.init.gradle -I /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-x4-resilience4j-2506-839a90c1/001-f0da4c/work/verification/setups/concurrency-transfer-10/out/x4-resilience4j-2506/landed-tests/.build-x4-resilience4j-2506-parent-o2rg94r9/runtime.init.gradle --no-daemon --console=plain --max-workers=4 --no-build-cache -Dorg.gradle.caching=false --no-configuration-cache --no-scan -Pkotlin.compiler.execution.strategy=in-process -Porg.gradle.java.installations.auto-detect=false -Porg.gradle.java.installations.auto-download=false -Porg.gradle.java.installations.paths=/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem -Dmaven.repo.local=/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-x4-resilience4j-2506-839a90c1/001-f0da4c/work/verification/setups/concurrency-transfer-10/out/x4-resilience4j-2506/landed-tests/.build-x4-resilience4j-2506-parent-o2rg94r9/mavenlocal-empty --continue :resilience4j-bulkhead:test --tests io.github.resilience4j.bulkhead.BulkheadTest --tests io.github.resilience4j.bulkhead.internal.SemaphoreBulkheadTest :resilience4j-reactor:test --tests io.github.resilience4j.reactor.bulkhead.operator.FluxBulkheadTest --tests io.github.resilience4j.reactor.bulkhead.operator.MonoBulkheadTest :resilience4j-bulkhead:jar :resilience4j-reactor:jar :resilience4j-bulkhead:itlRuntimeClasspath :resilience4j-reactor:itlRuntimeClasspath
+
+Welcome to Gradle 9.4.1!
+
+Here are the highlights of this release:
+ - Java 26 support
+ - Non-class-based JVM tests
+ - Enhanced console progress bar
+
+For more details see https://docs.gradle.org/9.4.1/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.4.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Task :resilience4j-core:compileJava
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-x4-resilience4j-2506-839a90c1/001-f0da4c/work/verification/setups/concurrency-transfer-10/out/x4-resilience4j-2506/landed-tests/.build-x4-resilience4j-2506-parent-o2rg94r9/tree/resilience4j-core/src/main/java/io/github/resilience4j/core/ContextPropagator.java:83: warning: [unchecked] unchecked call to accept(T) as a member of the raw type Consumer
+                propagator.copy().accept(value);
+                                        ^
+  where T is a type-variable:
+    T extends Object declared in interface Consumer
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-x4-resilience4j-2506-839a90c1/001-f0da4c/work/verification/setups/concurrency-transfer-10/out/x4-resilience4j-2506/landed-tests/.build-x4-resilience4j-2506-parent-o2rg94r9/tree/resilience4j-core/src/main/java/io/github/resilience4j/core/ContextPropagator.java:86: warning: [unchecked] unchecked call to accept(T) as a member of the raw type Consumer
+                propagator.clear().accept(value);
+                                         ^
+  where T is a type-variable:
+    T extends Object declared in interface Consumer
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-x4-resilience4j-2506-839a90c1/001-f0da4c/work/verification/setups/concurrency-transfer-10/out/x4-resilience4j-2506/landed-tests/.build-x4-resilience4j-2506-parent-o2rg94r9/tree/resilience4j-core/src/main/java/io/github/resilience4j/core/ContextPropagator.java:114: warning: [unchecked] unchecked call to accept(T) as a member of the raw type Consumer
+                values.forEach((p, v) -> p.copy().accept(v));
+                                                        ^
+  where T is a type-variable:
+    T extends Object declared in interface Consumer
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-x4-resilience4j-2506-839a90c1/001-f0da4c/work/verification/setups/concurrency-transfer-10/out/x4-resilience4j-2506/landed-tests/.build-x4-resilience4j-2506-parent-o2rg94r9/tree/resilience4j-core/src/main/java/io/github/resilience4j/core/ContextPropagator.java:117: warning: [unchecked] unchecked call to accept(T) as a member of the raw type Consumer
+                values.forEach((p, v) -> p.clear().accept(v));
+                                                         ^
+  where T is a type-variable:
+    T extends Object declared in interface Consumer
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-x4-resilience4j-2506-839a90c1/001-f0da4c/work/verification/setups/concurrency-transfer-10/out/x4-resilience4j-2506/landed-tests/.build-x4-resilience4j-2506-parent-o2rg94r9/tree/resilience4j-core/src/main/java/io/github/resilience4j/core/ContextPropagator.java:134: warning: [unchecked] unchecked call to accept(T) as a member of the raw type Consumer
+                propagator.copy().accept(value);
+                                        ^
+  where T is a type-variable:
+    T extends Object declared in interface Consumer
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-x4-resilience4j-2506-839a90c1/001-f0da4c/work/verification/setups/concurrency-transfer-10/out/x4-resilience4j-2506/landed-tests/.build-x4-resilience4j-2506-parent-o2rg94r9/tree/resilience4j-core/src/main/java/io/github/resilience4j/core/ContextPropagator.java:137: warning: [unchecked] unchecked call to accept(T) as a member of the raw type Consumer
+                propagator.clear().accept(value);
+                                         ^
+  where T is a type-variable:
+    T extends Object declared in interface Consumer
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-x4-resilience4j-2506-839a90c1/001-f0da4c/work/verification/setups/concurrency-transfer-10/out/x4-resilience4j-2506/landed-tests/.build-x4-resilience4j-2506-parent-o2rg94r9/tree/resilience4j-core/src/main/java/io/github/resilience4j/core/ContextPropagator.java:165: warning: [unchecked] unchecked call to accept(T) as a member of the raw type Consumer
+                values.forEach((p, v) -> p.copy().accept(v));
+                                                        ^
+  where T is a type-variable:
+    T extends Object declared in interface Consumer
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-x4-resilience4j-2506-839a90c1/001-f0da4c/work/verification/setups/concurrency-transfer-10/out/x4-resilience4j-2506/landed-tests/.build-x4-resilience4j-2506-parent-o2rg94r9/tree/resilience4j-core/src/main/java/io/github/resilience4j/core/ContextPropagator.java:168: warning: [unchecked] unchecked call to accept(T) as a member of the raw type Consumer
+                values.forEach((p, v) -> p.clear().accept(v));
+                                                         ^
+  where T is a type-variable:
+    T extends Object declared in interface Consumer
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-x4-resilience4j-2506-839a90c1/001-f0da4c/work/verification/setups/concurrency-transfer-10/out/x4-resilience4j-2506/landed-tests/.build-x4-resilience4j-2506-parent-o2rg94r9/tree/resilience4j-core/src/main/java/io/github/resilience4j/core/ContextPropagator.java:195: warning: [unchecked] unchecked call to accept(T) as a member of the raw type Consumer
+                values.forEach((p, v) -> p.copy().accept(v));
+                                                        ^
+  where T is a type-variable:
+    T extends Object declared in interface Consumer
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-x4-resilience4j-2506-839a90c1/001-f0da4c/work/verification/setups/concurrency-transfer-10/out/x4-resilience4j-2506/landed-tests/.build-x4-resilience4j-2506-parent-o2rg94r9/tree/resilience4j-core/src/main/java/io/github/resilience4j/core/ContextPropagator.java:198: warning: [unchecked] unchecked call to accept(T) as a member of the raw type Consumer
+                values.forEach((p, v) -> p.clear().accept(v));
+                                                         ^
+  where T is a type-variable:
+    T extends Object declared in interface Consumer
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-x4-resilience4j-2506-839a90c1/001-f0da4c/work/verification/setups/concurrency-transfer-10/out/x4-resilience4j-2506/landed-tests/.build-x4-resilience4j-2506-parent-o2rg94r9/tree/resilience4j-core/src/main/java/io/github/resilience4j/core/ContextPropagator.java:216: warning: [unchecked] unchecked call to accept(T) as a member of the raw type Consumer
+                propagator.copy().accept(value);
+                                        ^
+  where T is a type-variable:
+    T extends Object declared in interface Consumer
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-x4-resilience4j-2506-839a90c1/001-f0da4c/work/verification/setups/concurrency-transfer-10/out/x4-resilience4j-2506/landed-tests/.build-x4-resilience4j-2506-parent-o2rg94r9/tree/resilience4j-core/src/main/java/io/github/resilience4j/core/ContextPropagator.java:219: warning: [unchecked] unchecked call to accept(T) as a member of the raw type Consumer
+                propagator.clear().accept(value);
+                                         ^
+  where T is a type-variable:
+    T extends Object declared in interface Consumer
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-x4-resilience4j-2506-839a90c1/001-f0da4c/work/verification/setups/concurrency-transfer-10/out/x4-resilience4j-2506/landed-tests/.build-x4-resilience4j-2506-parent-o2rg94r9/tree/resilience4j-core/src/main/java/io/github/resilience4j/core/CheckedFunctionUtils.java:75: warning: [dep-ann] deprecated item is not annotated with @Deprecated
+    public static <X extends Throwable, T> CheckedSupplier<T> recover(CheckedSupplier<T> supplier,
+                                                              ^
+13 warnings
+
+> Task :resilience4j-bulkhead:compileJava
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-x4-resilience4j-2506-839a90c1/001-f0da4c/work/verification/setups/concurrency-transfer-10/out/x4-resilience4j-2506/landed-tests/.build-x4-resilience4j-2506-parent-o2rg94r9/tree/resilience4j-bulkhead/src/main/java/io/github/resilience4j/bulkhead/ThreadPoolBulkheadConfig.java:130: warning: [unchecked] unchecked conversion
+        private Class<? extends ContextPropagator>[] contextPropagatorClasses = new Class[0];
+                                                                                ^
+  required: Class<? extends ContextPropagator>[]
+  found:    Class[]
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-x4-resilience4j-2506-839a90c1/001-f0da4c/work/verification/setups/concurrency-transfer-10/out/x4-resilience4j-2506/landed-tests/.build-x4-resilience4j-2506-parent-o2rg94r9/tree/resilience4j-bulkhead/src/main/java/io/github/resilience4j/bulkhead/ThreadPoolBulkheadConfig.java:185: warning: [unchecked] Possible heap pollution from parameterized vararg type Class<? extends ContextPropagator>
+            @Nullable Class<? extends ContextPropagator>... contextPropagatorClasses) {
+                                                            ^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-x4-resilience4j-2506-839a90c1/001-f0da4c/work/verification/setups/concurrency-transfer-10/out/x4-resilience4j-2506/landed-tests/.build-x4-resilience4j-2506-parent-o2rg94r9/tree/resilience4j-bulkhead/src/main/java/io/github/resilience4j/bulkhead/ThreadPoolBulkheadConfig.java:188: warning: [unchecked] unchecked conversion
+                : new Class[0];
+                  ^
+  required: Class<? extends ContextPropagator>[]
+  found:    Class[]
+3 warnings
+
+> Task :resilience4j-bulkhead:processResources NO-SOURCE
+> Task :resilience4j-bulkhead:classes
+> Task :resilience4j-core:processResources NO-SOURCE
+> Task :resilience4j-core:classes
+> Task :resilience4j-core:jar
+> Task :resilience4j-bulkhead:jar
+> Task :resilience4j-core:compileTestFixturesJava
+> Task :resilience4j-test:compileJava
+
+> Task :resilience4j-bulkhead:compileTestJava
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-x4-resilience4j-2506-839a90c1/001-f0da4c/work/verification/setups/concurrency-transfer-10/out/x4-resilience4j-2506/landed-tests/.build-x4-resilience4j-2506-parent-o2rg94r9/tree/resilience4j-bulkhead/src/test/java/io/github/resilience4j/bulkhead/ThreadPoolBulkheadConfigTest.java:118: warning: [unchecked] unchecked generic array creation for varargs parameter of type Class<? extends ContextPropagator>[]
+            .contextPropagator(TestCtxPropagator.class)
+                              ^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-x4-resilience4j-2506-839a90c1/001-f0da4c/work/verification/setups/concurrency-transfer-10/out/x4-resilience4j-2506/landed-tests/.build-x4-resilience4j-2506-parent-o2rg94r9/tree/resilience4j-bulkhead/src/test/java/io/github/resilience4j/bulkhead/ThreadPoolBulkheadConfigTest.java:182: warning: [unchecked] unchecked generic array creation for varargs parameter of type Class<? extends ContextPropagator>[]
+            .contextPropagator(TestCtxPropagator2.class)
+                              ^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-x4-resilience4j-2506-839a90c1/001-f0da4c/work/verification/setups/concurrency-transfer-10/out/x4-resilience4j-2506/landed-tests/.build-x4-resilience4j-2506-parent-o2rg94r9/tree/resilience4j-bulkhead/src/test/java/io/github/resilience4j/bulkhead/ThreadPoolBulkheadConfigTest.java:209: warning: [unchecked] unchecked generic array creation for varargs parameter of type Class<? extends ContextPropagator>[]
+            .contextPropagator(TestCtxPropagator2.class)
+                              ^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-x4-resilience4j-2506-839a90c1/001-f0da4c/work/verification/setups/concurrency-transfer-10/out/x4-resilience4j-2506/landed-tests/.build-x4-resilience4j-2506-parent-o2rg94r9/tree/resilience4j-bulkhead/src/test/java/io/github/resilience4j/bulkhead/internal/FixedThreadPoolBulkheadTest.java:58: warning: [unchecked] unchecked generic array creation for varargs parameter of type Class<? extends ContextPropagator>[]
+            .contextPropagator(TestContextPropagators.TestThreadLocalContextPropagatorWithHolder.class)
+                              ^
+4 warnings
+
+> Task :resilience4j-bulkhead:processTestResources NO-SOURCE
+> Task :resilience4j-bulkhead:testClasses
+> Task :resilience4j-core:processTestFixturesResources NO-SOURCE
+> Task :resilience4j-core:testFixturesClasses
+> Task :resilience4j-core:testFixturesJar
+> Task :resilience4j-test:processResources NO-SOURCE
+> Task :resilience4j-test:classes
+> Task :resilience4j-test:jar
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+> Task :resilience4j-bulkhead:test
+> Task :resilience4j-circuitbreaker:compileJava
+> Task :resilience4j-circuitbreaker:processResources NO-SOURCE
+> Task :resilience4j-circuitbreaker:classes
+> Task :resilience4j-circuitbreaker:jar
+> Task :resilience4j-ratelimiter:compileJava
+
+> Task :resilience4j-retry:compileJava
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-x4-resilience4j-2506-839a90c1/001-f0da4c/work/verification/setups/concurrency-transfer-10/out/x4-resilience4j-2506/landed-tests/.build-x4-resilience4j-2506-parent-o2rg94r9/tree/resilience4j-retry/src/main/java/io/github/resilience4j/retry/RetryConfig.java:163: warning: [unchecked] unchecked conversion
+        return consumeResultBeforeRetryAttempt;
+               ^
+  required: BiConsumer<Integer,T>
+  found:    BiConsumer
+  where T is a type-variable:
+    T extends Object declared in method <T>getConsumeResultBeforeRetryAttempt()
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-x4-resilience4j-2506-839a90c1/001-f0da4c/work/verification/setups/concurrency-transfer-10/out/x4-resilience4j-2506/landed-tests/.build-x4-resilience4j-2506-parent-o2rg94r9/tree/resilience4j-retry/src/main/java/io/github/resilience4j/retry/Retry.java:61: warning: [unchecked] unchecked call to RetryImpl(String,RetryConfig,Map<String,String>) as a member of the raw type RetryImpl
+        return new RetryImpl(name, retryConfig, tags);
+               ^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-x4-resilience4j-2506-839a90c1/001-f0da4c/work/verification/setups/concurrency-transfer-10/out/x4-resilience4j-2506/landed-tests/.build-x4-resilience4j-2506-parent-o2rg94r9/tree/resilience4j-retry/src/main/java/io/github/resilience4j/retry/Retry.java:85: warning: [unchecked] unchecked call to RetryImpl(String,RetryConfig,Map<String,String>) as a member of the raw type RetryImpl
+        return new RetryImpl(name, retryConfigSupplier.get(), tags);
+               ^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-x4-resilience4j-2506-839a90c1/001-f0da4c/work/verification/setups/concurrency-transfer-10/out/x4-resilience4j-2506/landed-tests/.build-x4-resilience4j-2506-parent-o2rg94r9/tree/resilience4j-retry/src/main/java/io/github/resilience4j/retry/Retry.java:189: warning: [unchecked] unchecked call to onResult(T) as a member of the raw type Context
+                    final boolean validationOfResult = context.onResult(null);
+                                                                       ^
+  where T is a type-variable:
+    T extends Object declared in interface Context
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-x4-resilience4j-2506-839a90c1/001-f0da4c/work/verification/setups/concurrency-transfer-10/out/x4-resilience4j-2506/landed-tests/.build-x4-resilience4j-2506-parent-o2rg94r9/tree/resilience4j-retry/src/main/java/io/github/resilience4j/retry/Retry.java:265: warning: [unchecked] unchecked call to onResult(T) as a member of the raw type Context
+                    final boolean validationOfResult = context.onResult(null);
+                                                                       ^
+  where T is a type-variable:
+    T extends Object declared in interface Context
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-x4-resilience4j-2506-839a90c1/001-f0da4c/work/verification/setups/concurrency-transfer-10/out/x4-resilience4j-2506/landed-tests/.build-x4-resilience4j-2506-parent-o2rg94r9/tree/resilience4j-retry/src/main/java/io/github/resilience4j/retry/Retry.java:376: warning: [unchecked] unchecked call to onResult(T) as a member of the raw type Context
+                    final boolean validationOfResult = context.onResult(null);
+                                                                       ^
+  where T is a type-variable:
+    T extends Object declared in interface Context
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-x4-resilience4j-2506-839a90c1/001-f0da4c/work/verification/setups/concurrency-transfer-10/out/x4-resilience4j-2506/landed-tests/.build-x4-resilience4j-2506-parent-o2rg94r9/tree/resilience4j-retry/src/main/java/io/github/resilience4j/retry/Retry.java:439: warning: [unchecked] unchecked call to onResult(T) as a member of the raw type Context
+                    final boolean validationOfResult = context.onResult(null);
+                                                                       ^
+  where T is a type-variable:
+    T extends Object declared in interface Context
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-x4-resilience4j-2506-839a90c1/001-f0da4c/work/verification/setups/concurrency-transfer-10/out/x4-resilience4j-2506/landed-tests/.build-x4-resilience4j-2506-parent-o2rg94r9/tree/resilience4j-retry/src/main/java/io/github/resilience4j/retry/internal/RetryImpl.java:115: warning: [unchecked] asyncContext() in RetryImpl implements <T>asyncContext() in Retry
+    public AsyncContext asyncContext() {
+                        ^
+  return type requires unchecked conversion from AsyncContext to AsyncContext<T>
+  where T is a type-variable:
+    T extends Object declared in method <T>asyncContext()
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-x4-resilience4j-2506-839a90c1/001-f0da4c/work/verification/setups/concurrency-transfer-10/out/x4-resilience4j-2506/landed-tests/.build-x4-resilience4j-2506-parent-o2rg94r9/tree/resilience4j-retry/src/main/java/io/github/resilience4j/retry/internal/RetryImpl.java:109: warning: [unchecked] context() in RetryImpl implements <T>context() in Retry
+    public Context context() {
+                   ^
+  return type requires unchecked conversion from Context to Context<T>
+  where T is a type-variable:
+    T extends Object declared in method <T>context()
+9 warnings
+
+> Task :resilience4j-timelimiter:compileJava
+> Task :resilience4j-micrometer:compileJava
+> Task :resilience4j-micrometer:processResources NO-SOURCE
+> Task :resilience4j-micrometer:classes
+> Task :resilience4j-ratelimiter:processResources NO-SOURCE
+> Task :resilience4j-ratelimiter:classes
+> Task :resilience4j-ratelimiter:jar
+> Task :resilience4j-retry:processResources NO-SOURCE
+> Task :resilience4j-retry:classes
+> Task :resilience4j-retry:jar
+> Task :resilience4j-timelimiter:processResources NO-SOURCE
+> Task :resilience4j-timelimiter:classes
+> Task :resilience4j-timelimiter:jar
+> Task :resilience4j-micrometer:jar
+
+> Task :resilience4j-reactor:compileJava
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-x4-resilience4j-2506-839a90c1/001-f0da4c/work/verification/setups/concurrency-transfer-10/out/x4-resilience4j-2506/landed-tests/.build-x4-resilience4j-2506-parent-o2rg94r9/tree/resilience4j-reactor/src/main/java/io/github/resilience4j/reactor/adapter/ReactorAdapter.java:35: warning: [deprecation] DirectProcessor in reactor.core.publisher has been deprecated
+        DirectProcessor<T> directProcessor = DirectProcessor.create();
+        ^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-x4-resilience4j-2506-839a90c1/001-f0da4c/work/verification/setups/concurrency-transfer-10/out/x4-resilience4j-2506/landed-tests/.build-x4-resilience4j-2506-parent-o2rg94r9/tree/resilience4j-reactor/src/main/java/io/github/resilience4j/reactor/adapter/ReactorAdapter.java:35: warning: [deprecation] DirectProcessor in reactor.core.publisher has been deprecated
+        DirectProcessor<T> directProcessor = DirectProcessor.create();
+                                             ^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-x4-resilience4j-2506-839a90c1/001-f0da4c/work/verification/setups/concurrency-transfer-10/out/x4-resilience4j-2506/landed-tests/.build-x4-resilience4j-2506-parent-o2rg94r9/tree/resilience4j-reactor/src/main/java/io/github/resilience4j/reactor/adapter/ReactorAdapter.java:35: warning: [deprecation] <E>create() in DirectProcessor has been deprecated
+        DirectProcessor<T> directProcessor = DirectProcessor.create();
+                                                            ^
+  where E is a type-variable:
+    E extends Object declared in method <E>create()
+3 warnings
+
+> Task :resilience4j-reactor:processResources NO-SOURCE
+> Task :resilience4j-reactor:classes
+> Task :resilience4j-reactor:jar
+> Task :resilience4j-micrometer:compileTestFixturesJava
+> Task :resilience4j-micrometer:processTestFixturesResources NO-SOURCE
+> Task :resilience4j-micrometer:testFixturesClasses
+> Task :resilience4j-micrometer:testFixturesJar
+
+> Task :resilience4j-reactor:compileTestJava
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-x4-resilience4j-2506-839a90c1/001-f0da4c/work/verification/setups/concurrency-transfer-10/out/x4-resilience4j-2506/landed-tests/.build-x4-resilience4j-2506-parent-o2rg94r9/tree/resilience4j-reactor/src/test/java/io/github/resilience4j/reactor/bulkhead/operator/BulkheadSubscriberWhiteboxVerification.java:35: warning: [deprecation] MonoProcessor in reactor.core.publisher has been deprecated
+            Bulkhead.ofDefaults("verification"), MonoProcessor.create(), true) {
+                                                 ^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-x4-resilience4j-2506-839a90c1/001-f0da4c/work/verification/setups/concurrency-transfer-10/out/x4-resilience4j-2506/landed-tests/.build-x4-resilience4j-2506-parent-o2rg94r9/tree/resilience4j-reactor/src/test/java/io/github/resilience4j/reactor/bulkhead/operator/BulkheadSubscriberWhiteboxVerification.java:35: warning: [deprecation] <T>create() in MonoProcessor has been deprecated
+            Bulkhead.ofDefaults("verification"), MonoProcessor.create(), true) {
+                                                              ^
+  where T is a type-variable:
+    T extends Object declared in method <T>create()
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-x4-resilience4j-2506-839a90c1/001-f0da4c/work/verification/setups/concurrency-transfer-10/out/x4-resilience4j-2506/landed-tests/.build-x4-resilience4j-2506-parent-o2rg94r9/tree/resilience4j-reactor/src/test/java/io/github/resilience4j/reactor/ratelimiter/operator/RateLimiterSubscriberWhiteboxVerification.java:34: warning: [deprecation] MonoProcessor in reactor.core.publisher has been deprecated
+        return new RateLimiterSubscriber<Integer>(RateLimiter.ofDefaults("verification"), MonoProcessor.create()) {
+                                                                                          ^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-x4-resilience4j-2506-839a90c1/001-f0da4c/work/verification/setups/concurrency-transfer-10/out/x4-resilience4j-2506/landed-tests/.build-x4-resilience4j-2506-parent-o2rg94r9/tree/resilience4j-reactor/src/test/java/io/github/resilience4j/reactor/ratelimiter/operator/RateLimiterSubscriberWhiteboxVerification.java:34: warning: [deprecation] <T>create() in MonoProcessor has been deprecated
+        return new RateLimiterSubscriber<Integer>(RateLimiter.ofDefaults("verification"), MonoProcessor.create()) {
+                                                                                                       ^
+  where T is a type-variable:
+    T extends Object declared in method <T>create()
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-x4-resilience4j-2506-839a90c1/001-f0da4c/work/verification/setups/concurrency-transfer-10/out/x4-resilience4j-2506/landed-tests/.build-x4-resilience4j-2506-parent-o2rg94r9/tree/resilience4j-reactor/src/test/java/io/github/resilience4j/reactor/circuitbreaker/operator/CircuitBreakerSubscriberWhiteboxVerification.java:35: warning: [deprecation] MonoProcessor in reactor.core.publisher has been deprecated
+            MonoProcessor.create(), false) {
+            ^
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-x4-resilience4j-2506-839a90c1/001-f0da4c/work/verification/setups/concurrency-transfer-10/out/x4-resilience4j-2506/landed-tests/.build-x4-resilience4j-2506-parent-o2rg94r9/tree/resilience4j-reactor/src/test/java/io/github/resilience4j/reactor/circuitbreaker/operator/CircuitBreakerSubscriberWhiteboxVerification.java:35: warning: [deprecation] <T>create() in MonoProcessor has been deprecated
+            MonoProcessor.create(), false) {
+                         ^
+  where T is a type-variable:
+    T extends Object declared in method <T>create()
+6 warnings
+
+> Task :resilience4j-reactor:processTestResources NO-SOURCE
+> Task :resilience4j-reactor:testClasses
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+> Task :resilience4j-reactor:test
+> Task :resilience4j-bulkhead:itlRuntimeClasspath
+> Task :resilience4j-reactor:itlRuntimeClasspath
+
+[Incubating] Problems report is available at: file:///home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-x4-resilience4j-2506-839a90c1/001-f0da4c/work/verification/setups/concurrency-transfer-10/out/x4-resilience4j-2506/landed-tests/.build-x4-resilience4j-2506-parent-o2rg94r9/tree/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.4.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 40s
+28 actionable tasks: 28 executed
+build-exit=0
+{"buildExit": 0, "case": "x4-resilience4j-2506", "decisions": {"agentPreload": {"agents": [{"jar": "byte-buddy-agent-1.15.11.jar", "sha256": "316d2c0795c2a4d4c4756f2e6f9349837c7430ac34e0477ead874d05f5cc19e5"}], "asked": true, "jvms": 2}, "buildOn": "jdk-21.0.13-9-LTS", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "gradleHome": "the step's own, removed with the step", "jdks": {"jdk-21.0.13-9-LTS": {"feature": 21, "implementor": "Eclipse Adoptium", "version": "21.0.13+9-LTS"}}, "notAtThisPin": ["io.github.resilience4j.reactor.bulkhead.operator.BulkheadOperatorQueueingTest"], "parentSide": {"mode": "tests", "ran": 77}, "profile": [], "runtime": {"resilience4j-bulkhead": {"entries": 2, "siblings": ["resilience4j-core-0.1.0-SNAPSHOT.jar"]}, "resilience4j-reactor": {"entries": 16, "siblings": ["resilience4j-bulkhead-0.1.0-SNAPSHOT.jar", "resilience4j-circuitbreaker-0.1.0-SNAPSHOT.jar", "resilience4j-core-0.1.0-SNAPSHOT.jar", "resilience4j-micrometer-0.1.0-SNAPSHOT.jar", "resilience4j-ratelimiter-0.1.0-SNAPSHOT.jar", "resilience4j-retry-0.1.0-SNAPSHOT.jar", "resilience4j-timelimiter-0.1.0-SNAPSHOT.jar"]}}}, "errors": 0, "failing": [], "failures": 0, "landedClasses": ["io.github.resilience4j.bulkhead.BulkheadTest", "io.github.resilience4j.bulkhead.internal.SemaphoreBulkheadTest", "io.github.resilience4j.reactor.bulkhead.operator.FluxBulkheadTest", "io.github.resilience4j.reactor.bulkhead.operator.MonoBulkheadTest"], "reports": 4, "revision": "fc5636b379e5d94247fe1ad8d7521241eb26e9ea", "skipped": 0, "step": "parent", "tests": 77}
+binding control on resilience4j-bulkhead-0.1.0-SNAPSHOT.jar: packed again it is bound at the level of its entries; with io/github/resilience4j/bulkhead/Bulkhead$BulkheadFuture.class changed it is not bound
+8 jar(s) kept; changed classes found: 12

@@ -1,0 +1,879 @@
+case=x3-ratis-1617 step=fix revision=68d21674cc35df1078467ad19fe0975baa55b8cd tool=maven door=http://127.0.0.1:18480/ phase=offline
+jdks: jdk-21.0.13-9-LTS=21.0.13+9-LTS; the build runs on jdk-21.0.13-9-LTS
+main modules: ratis-server; landed test classes at this pin: 
+build: /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/maven-wrapper-3.9.16-75e192fe55dc6b3c/apache-maven-3.9.16/bin/mvn -B -e --no-transfer-progress -pl ratis-server -am --global-toolchains /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/toolchains.xml --toolchains /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/toolchains.xml -Drat.skip=true -Dcheckstyle.skip=true -Dspotbugs.skip=true -Dpmd.skip=true -Dcpd.skip=true -Djapicmp.skip=true -Dmaven.javadoc.skip=true -Djacoco.skip=true -Danimal.sniffer.skip=true -Dcyclonedx.skip=true -Dspdx.skip=true -Denforcer.skip=true -Dspotless.check.skip=true -Dspotless.apply.skip=true -Drevapi.skip=true -Dlicense.skip=true -Dforbiddenapis.skip=true -Dbnd.baseline.skip=true -Dgpg.skip=true -Dmaven.source.skip=true -Dsortpom.skip=true -Dimpsort.skip=true -DskipTests package dependency:build-classpath -DincludeScope=runtime -Dmdep.outputFile=target/itl-runtime-classpath.txt
+[INFO] Error stacktraces are turned on.
+[INFO] Scanning for projects...
+[INFO] ------------------------------------------------------------------------
+[INFO] Detecting the operating system and CPU architecture
+[INFO] ------------------------------------------------------------------------
+[INFO] os.detected.name: linux
+[INFO] os.detected.arch: x86_64
+[INFO] os.detected.bitness: 64
+[INFO] os.detected.version: 7.0
+[INFO] os.detected.version.major: 7
+[INFO] os.detected.version.minor: 0
+[INFO] os.detected.release: ubuntu
+[INFO] os.detected.release.version: 26.04
+[INFO] os.detected.release.like.ubuntu: true
+[INFO] os.detected.release.like.debian: true
+[INFO] os.detected.classifier: linux-x86_64
+[WARNING] This build will only read from the build cache, since the clean lifecycle is not part of the build invocation.
+[WARNING] Unexpected error while contacting Develocity server at https://develocity.apache.org/
+java.net.UnknownHostException: develocity.apache.org: Temporary failure in name resolution
+    at java.net.Inet6AddressImpl.lookupAllHostAddr (Native Method)
+    at java.net.Inet6AddressImpl.lookupAllHostAddr (Inet6AddressImpl.java:52)
+    at java.net.InetAddress$PlatformResolver.lookupByName (InetAddress.java:1211)
+    at java.net.InetAddress.getAddressesFromNameService (InetAddress.java:1828)
+    at java.net.InetAddress$NameServiceAddresses.get (InetAddress.java:1139)
+    at java.net.InetAddress.getAllByName0 (InetAddress.java:1818)
+    at java.net.InetAddress.getAllByName (InetAddress.java:1688)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.conn.SystemDefaultDnsResolver.resolve (SourceFile:45)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.conn.DefaultHttpClientConnectionOperator.connect (SourceFile:112)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.conn.PoolingHttpClientConnectionManager.connect (SourceFile:376)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.execchain.MainClientExec.establishRoute (SourceFile:393)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.execchain.MainClientExec.execute (SourceFile:236)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.execchain.ProtocolExec.execute (SourceFile:186)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.execchain.RetryExec.execute (SourceFile:89)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.execchain.RedirectExec.execute (SourceFile:110)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.client.InternalHttpClient.doExecute (SourceFile:185)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.client.CloseableHttpClient.execute (SourceFile:72)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.client.CloseableHttpClient.execute (SourceFile:221)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.client.CloseableHttpClient.execute (SourceFile:165)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.client.CloseableHttpClient.execute (SourceFile:140)
+    at com.gradle.maven.common.b.k.a (SourceFile:63)
+    at com.gradle.maven.common.b.c.b (SourceFile:66)
+    at com.gradle.maven.common.b.c.a (SourceFile:36)
+    at com.gradle.maven.cache.extension.config.b.a (SourceFile:34)
+    at com.gradle.maven.cache.extension.config.c.a (SourceFile:68)
+    at com.gradle.maven.cache.extension.a.f$1.a (SourceFile:142)
+    at com.gradle.maven.cache.extension.a.f$1.call (SourceFile:139)
+    at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute (SourceFile:210)
+    at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute (SourceFile:205)
+    at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute (SourceFile:67)
+    at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute (SourceFile:60)
+    at org.gradle.internal.operations.DefaultBuildOperationRunner.execute (SourceFile:167)
+    at org.gradle.internal.operations.DefaultBuildOperationRunner.execute (SourceFile:60)
+    at org.gradle.internal.operations.DefaultBuildOperationRunner.call (SourceFile:54)
+    at com.gradle.maven.cache.extension.a.f.d (SourceFile:139)
+    at com.gradle.maven.cache.extension.a.f.a (SourceFile:120)
+    at com.gradle.maven.internal.DevelocityLifecycleManager.a (SourceFile:394)
+    at java.lang.Iterable.forEach (Iterable.java:75)
+    at com.gradle.maven.internal.DevelocityLifecycleManager.b (SourceFile:392)
+    at com.gradle.maven.internal.DevelocityLifecycleManager.c (SourceFile:355)
+    at java.util.stream.ForEachOps$ForEachOp$OfRef.accept (ForEachOps.java:184)
+    at java.util.stream.ReferencePipeline$15$1.accept (ReferencePipeline.java:541)
+    at java.util.stream.IntPipeline$1$1.accept (IntPipeline.java:180)
+    at java.util.stream.Streams$RangeIntSpliterator.forEachRemaining (Streams.java:108)
+    at java.util.Spliterator$OfInt.forEachRemaining (Spliterator.java:712)
+    at java.util.stream.AbstractPipeline.copyInto (AbstractPipeline.java:509)
+    at java.util.stream.AbstractPipeline.wrapAndCopyInto (AbstractPipeline.java:499)
+    at java.util.stream.ForEachOps$ForEachOp.evaluateSequential (ForEachOps.java:151)
+    at java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateSequential (ForEachOps.java:174)
+    at java.util.stream.AbstractPipeline.evaluate (AbstractPipeline.java:234)
+    at java.util.stream.ReferencePipeline.forEach (ReferencePipeline.java:596)
+    at com.gradle.maven.internal.DevelocityLifecycleManager.a (SourceFile:355)
+    at com.gradle.maven.internal.DevelocityLifecycleManager.onEvent (SourceFile:290)
+    at org.apache.maven.eventspy.internal.EventSpyDispatcher.onEvent (EventSpyDispatcher.java:86)
+    at org.apache.maven.eventspy.internal.EventSpyExecutionListener.sessionStarted (EventSpyExecutionListener.java:48)
+    at org.apache.maven.lifecycle.internal.DefaultExecutionEventCatapult.fire (DefaultExecutionEventCatapult.java:54)
+    at org.apache.maven.lifecycle.internal.DefaultExecutionEventCatapult.fire (DefaultExecutionEventCatapult.java:38)
+    at org.apache.maven.lifecycle.internal.LifecycleStarter.execute (LifecycleStarter.java:71)
+    at org.apache.maven.DefaultMaven.doExecute (DefaultMaven.java:261)
+    at org.apache.maven.DefaultMaven.doExecute (DefaultMaven.java:173)
+    at org.apache.maven.DefaultMaven.execute (DefaultMaven.java:101)
+    at org.apache.maven.cli.MavenCli.execute (MavenCli.java:919)
+    at org.apache.maven.cli.MavenCli.doMain (MavenCli.java:285)
+    at org.apache.maven.cli.MavenCli.main (MavenCli.java:207)
+    at jdk.internal.reflect.DirectMethodHandleAccessor.invoke (DirectMethodHandleAccessor.java:103)
+    at java.lang.reflect.Method.invoke (Method.java:580)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.launchEnhanced (Launcher.java:255)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.launch (Launcher.java:201)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.mainWithExitCode (Launcher.java:362)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.main (Launcher.java:314)
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO] 
+[INFO] Apache Ratis                                                       [pom]
+[INFO] Apache Ratis Protocols                                             [jar]
+[INFO] Apache Ratis Common                                                [jar]
+[INFO] Apache Ratis Client                                                [jar]
+[INFO] Apache Ratis Server API                                            [jar]
+[INFO] Apache Ratis Metrics API                                           [jar]
+[INFO] Apache Ratis Metrics Default Implementation                        [jar]
+[INFO] Apache Ratis Server                                                [jar]
+[INFO] 
+[INFO] -----------------------< org.apache.ratis:ratis >-----------------------
+[INFO] Building Apache Ratis 3.3.0-SNAPSHOT                               [1/8]
+[INFO]   from pom.xml
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-maven-version) @ ratis ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-java-version) @ ratis ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- jacoco:0.8.15:prepare-agent (default-prepare-agent) @ ratis ---
+[INFO] Skipping JaCoCo execution because property jacoco.skip is set.
+[INFO] argLine set to empty
+[INFO] 
+[INFO] --- build-helper:3.6.2:add-source (add-source) @ ratis ---
+[INFO] Source directory: /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/target/generated-sources added.
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (bannedImports-finalizers) @ ratis ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- remote-resources:3.3.0:process (process-resource-bundles) @ ratis ---
+[INFO] Preparing remote bundle org.apache.apache.resources:apache-jar-resource-bundle:1.8
+[INFO] Copying 3 resources from 1 bundle.
+[INFO] 
+[INFO] --- hadoops:3.4.3:version-info (version-info) @ ratis ---
+[INFO] SCM: GIT
+[INFO] Computed MD5: e26bdf86e70d71afd461af4c1875d
+[INFO] 
+[INFO] --- dependency:3.11.0:build-classpath (default-cli) @ ratis ---
+[INFO] No dependencies found.
+[INFO] Wrote classpath file '/home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/target/itl-runtime-classpath.txt'.
+[INFO] 
+[INFO] --------------------< org.apache.ratis:ratis-proto >--------------------
+[INFO] Building Apache Ratis Protocols 3.3.0-SNAPSHOT                     [2/8]
+[INFO]   from ratis-proto/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-maven-version) @ ratis-proto ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-java-version) @ ratis-proto ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- jacoco:0.8.15:prepare-agent (default-prepare-agent) @ ratis-proto ---
+[INFO] Skipping JaCoCo execution because property jacoco.skip is set.
+[INFO] argLine set to empty
+[INFO] 
+[INFO] --- build-helper:3.6.2:add-source (add-source) @ ratis-proto ---
+[INFO] Source directory: /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-proto/target/generated-sources added.
+[INFO] 
+[INFO] --- protobuf:0.6.1:compile (compile-protobuf) @ ratis-proto ---
+[INFO] Compiling 6 proto file(s) to /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-proto/target/generated-sources
+[INFO] 
+[INFO] --- protobuf:0.6.1:compile-custom (compile-grpc) @ ratis-proto ---
+[INFO] Compiling 6 proto file(s) to /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-proto/target/generated-sources
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (bannedImports-finalizers) @ ratis-proto ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- replacer:1.5.3:replace (default) @ ratis-proto ---
+[INFO] Replacement run on 19 files.
+[INFO] 
+[INFO] --- remote-resources:3.3.0:process (process-resource-bundles) @ ratis-proto ---
+[INFO] Preparing remote bundle org.apache.apache.resources:apache-jar-resource-bundle:1.8
+[INFO] Copying 3 resources from 1 bundle.
+[INFO] 
+[INFO] --- hadoops:3.4.3:version-info (version-info) @ ratis-proto ---
+[INFO] SCM: GIT
+[INFO] Computed MD5: d41d8cd98f0b24e980998ecf8427e
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ ratis-proto ---
+[INFO] skip non existing resourceDirectory /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-proto/src/main/resources
+[INFO] Copying 1 resource from ../src/main/resources to target/classes
+[INFO] Copying 6 resources from src/main/proto to target/classes
+[INFO] Copying 6 resources from src/main/proto to target/classes
+[INFO] Copying 3 resources from target/maven-shared-archive-resources to target/classes
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ ratis-proto ---
+[INFO] Compiling 19 source files with javac [forked debug release 8] to target/classes
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ ratis-proto ---
+[INFO] skip non existing resourceDirectory /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-proto/src/test/resources
+[INFO] Copying 3 resources from target/maven-shared-archive-resources to target/test-classes
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ ratis-proto ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ ratis-proto ---
+[INFO] Skipped
+[INFO] 
+[INFO] --- jar:3.5.0:test-jar (default) @ ratis-proto ---
+[INFO] Building jar: /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-proto/target/ratis-proto-3.3.0-SNAPSHOT-tests.jar
+[INFO] 
+[INFO] --- jar:3.5.0:jar (default-jar) @ ratis-proto ---
+[INFO] Building jar: /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-proto/target/ratis-proto-3.3.0-SNAPSHOT.jar
+[INFO] 
+[INFO] --- dependency:3.11.0:build-classpath (default-cli) @ ratis-proto ---
+[INFO] Wrote classpath file '/home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-proto/target/itl-runtime-classpath.txt'.
+[INFO] 
+[INFO] -------------------< org.apache.ratis:ratis-common >--------------------
+[INFO] Building Apache Ratis Common 3.3.0-SNAPSHOT                        [3/8]
+[INFO]   from ratis-common/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-maven-version) @ ratis-common ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-java-version) @ ratis-common ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- jacoco:0.8.15:prepare-agent (default-prepare-agent) @ ratis-common ---
+[INFO] Skipping JaCoCo execution because property jacoco.skip is set.
+[INFO] argLine set to empty
+[INFO] 
+[INFO] --- build-helper:3.6.2:add-source (add-source) @ ratis-common ---
+[INFO] Source directory: /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-common/target/generated-sources added.
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (bannedImports-finalizers) @ ratis-common ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- remote-resources:3.3.0:process (process-resource-bundles) @ ratis-common ---
+[INFO] Preparing remote bundle org.apache.apache.resources:apache-jar-resource-bundle:1.8
+[INFO] Copying 3 resources from 1 bundle.
+[INFO] 
+[INFO] --- hadoops:3.4.3:version-info (version-info) @ ratis-common ---
+[INFO] SCM: GIT
+[INFO] Computed MD5: d41d8cd98f0b24e980998ecf8427e
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ ratis-common ---
+[INFO] skip non existing resourceDirectory /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-common/src/main/resources
+[INFO] Copying 1 resource from ../src/main/resources to target/classes
+[INFO] Copying 3 resources from target/maven-shared-archive-resources to target/classes
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ ratis-common ---
+[INFO] Compiling 164 source files with javac [forked debug release 8] to target/classes
+[WARNING] /home/filip/.m2/repository/org/apache/ratis/ratis-thirdparty-misc/1.1.0/ratis-thirdparty-misc-1.1.0.jar(/org/apache/ratis/thirdparty/com/google/common/collect/Interner.class): warning: Cannot find annotation method 'value()' in type 'DoNotMock': class file for com.google.errorprone.annotations.DoNotMock not found
+/home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-common/src/main/java/org/apache/ratis/conf/ConfUtils.java:[177,57] [varargs] Varargs method could cause heap pollution from non-reifiable varargs parameter assertions
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-common/src/main/java/org/apache/ratis/conf/ConfUtils.java:[184,57] [varargs] Varargs method could cause heap pollution from non-reifiable varargs parameter assertions
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-common/src/main/java/org/apache/ratis/conf/ConfUtils.java:[192,85] [varargs] Varargs method could cause heap pollution from non-reifiable varargs parameter assertions
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-common/src/main/java/org/apache/ratis/conf/ConfUtils.java:[199,54] [varargs] Varargs method could cause heap pollution from non-reifiable varargs parameter assertions
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-common/src/main/java/org/apache/ratis/conf/ConfUtils.java:[206,56] [varargs] Varargs method could cause heap pollution from non-reifiable varargs parameter assertions
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-common/src/main/java/org/apache/ratis/conf/ConfUtils.java:[213,54] [varargs] Varargs method could cause heap pollution from non-reifiable varargs parameter assertions
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-common/src/main/java/org/apache/ratis/conf/ConfUtils.java:[220,54] [varargs] Varargs method could cause heap pollution from non-reifiable varargs parameter assertions
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-common/src/main/java/org/apache/ratis/conf/ConfUtils.java:[228,69] [varargs] Varargs method could cause heap pollution from non-reifiable varargs parameter assertions
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-common/src/main/java/org/apache/ratis/conf/ConfUtils.java:[237,70] [varargs] Varargs method could cause heap pollution from non-reifiable varargs parameter assertions
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-common/src/main/java/org/apache/ratis/conf/ConfUtils.java:[247,98] [varargs] Varargs method could cause heap pollution from non-reifiable varargs parameter assertions
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-common/src/main/java/org/apache/ratis/conf/ConfUtils.java:[264,18] [varargs] Varargs method could cause heap pollution from non-reifiable varargs parameter assertions
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-common/src/main/java/org/apache/ratis/conf/ConfUtils.java:[272,51] [varargs] Varargs method could cause heap pollution from non-reifiable varargs parameter assertions
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-common/src/main/java/org/apache/ratis/conf/ConfUtils.java:[292,35] [varargs] Varargs method could cause heap pollution from non-reifiable varargs parameter assertions
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-common/src/main/java/org/apache/ratis/conf/ConfUtils.java:[299,35] [varargs] Varargs method could cause heap pollution from non-reifiable varargs parameter assertions
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-common/src/main/java/org/apache/ratis/conf/ConfUtils.java:[306,32] [varargs] Varargs method could cause heap pollution from non-reifiable varargs parameter assertions
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-common/src/main/java/org/apache/ratis/conf/ConfUtils.java:[313,34] [varargs] Varargs method could cause heap pollution from non-reifiable varargs parameter assertions
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-common/src/main/java/org/apache/ratis/conf/ConfUtils.java:[320,32] [varargs] Varargs method could cause heap pollution from non-reifiable varargs parameter assertions
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-common/src/main/java/org/apache/ratis/conf/ConfUtils.java:[327,32] [varargs] Varargs method could cause heap pollution from non-reifiable varargs parameter assertions
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-common/src/main/java/org/apache/ratis/conf/ConfUtils.java:[335,18] [varargs] Varargs method could cause heap pollution from non-reifiable varargs parameter assertions
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-common/src/main/java/org/apache/ratis/conf/ConfUtils.java:[343,40] [varargs] Varargs method could cause heap pollution from non-reifiable varargs parameter assertions
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-common/src/main/java/org/apache/ratis/conf/ConfUtils.java:[355,18] [varargs] Varargs method could cause heap pollution from non-reifiable varargs parameter assertions
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-common/src/main/java/org/apache/ratis/conf/RaftProperties.java:[107,12] [fallthrough] possible fall-through into case
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-common/src/main/java/org/apache/ratis/util/Daemon.java:[24,13] [this-escape] possible 'this' escape before subclass is fully initialized
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-common/src/main/java/org/apache/ratis/util/Daemon.java:[30,11] [this-escape] possible 'this' escape before subclass is fully initialized
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-common/src/main/java/org/apache/ratis/io/CloseAsync.java:[24,7] [try] auto-closeable resource CloseAsync<REPLY> has a member method close() that could throw InterruptedException
+  where REPLY is a type-variable:
+    REPLY extends Object declared in interface CloseAsync
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-common/src/main/java/org/apache/ratis/io/CorruptedFileException.java:[23,7] [serial] serializable class CorruptedFileException has no definition of serialVersionUID
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-common/src/main/java/org/apache/ratis/protocol/exceptions/AlreadyClosedException.java:[23,7] [serial] serializable class AlreadyClosedException has no definition of serialVersionUID
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-common/src/main/java/org/apache/ratis/protocol/exceptions/NotLeaderException.java:[27,7] [serial] serializable class NotLeaderException has no definition of serialVersionUID
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-common/src/main/java/org/apache/ratis/protocol/exceptions/NotLeaderException.java:[28,25] [serial] non-transient instance field of a serializable class declared with a non-serializable type
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-common/src/main/java/org/apache/ratis/protocol/exceptions/NotLeaderException.java:[30,37] [serial] non-transient instance field of a serializable class declared with a non-serializable type
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-common/src/main/java/org/apache/ratis/protocol/exceptions/NotReplicatedException.java:[25,7] [serial] serializable class NotReplicatedException has no definition of serialVersionUID
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-common/src/main/java/org/apache/ratis/protocol/exceptions/NotReplicatedException.java:[30,38] [serial] non-transient instance field of a serializable class declared with a non-serializable type
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-common/src/main/java/org/apache/ratis/protocol/exceptions/StateMachineException.java:[22,7] [serial] serializable class StateMachineException has no definition of serialVersionUID
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-common/src/main/java/org/apache/ratis/protocol/exceptions/DataStreamException.java:[22,7] [serial] serializable class DataStreamException has no definition of serialVersionUID
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-common/src/main/java/org/apache/ratis/protocol/exceptions/ServerNotReadyException.java:[23,7] [serial] serializable class ServerNotReadyException has no definition of serialVersionUID
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-common/src/main/java/org/apache/ratis/protocol/exceptions/LeaderNotReadyException.java:[30,7] [serial] serializable class LeaderNotReadyException has no definition of serialVersionUID
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-common/src/main/java/org/apache/ratis/protocol/exceptions/LeaderSteppingDownException.java:[20,7] [serial] serializable class LeaderSteppingDownException has no definition of serialVersionUID
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-common/src/main/java/org/apache/ratis/protocol/exceptions/TransferLeadershipException.java:[20,7] [serial] serializable class TransferLeadershipException has no definition of serialVersionUID
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-common/src/main/java/org/apache/ratis/protocol/exceptions/ReadException.java:[23,7] [serial] serializable class ReadException has no definition of serialVersionUID
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-common/src/main/java/org/apache/ratis/protocol/exceptions/ReadIndexException.java:[24,7] [serial] serializable class ReadIndexException has no definition of serialVersionUID
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-common/src/main/java/org/apache/ratis/protocol/exceptions/GroupMismatchException.java:[24,7] [serial] serializable class GroupMismatchException has no definition of serialVersionUID
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-common/src/main/java/org/apache/ratis/protocol/exceptions/RaftRetryFailureException.java:[26,7] [serial] serializable class RaftRetryFailureException has no definition of serialVersionUID
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-common/src/main/java/org/apache/ratis/protocol/exceptions/ReconfigurationInProgressException.java:[20,7] [serial] serializable class ReconfigurationInProgressException has no definition of serialVersionUID
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-common/src/main/java/org/apache/ratis/protocol/exceptions/ReconfigurationTimeoutException.java:[20,7] [serial] serializable class ReconfigurationTimeoutException has no definition of serialVersionUID
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-common/src/main/java/org/apache/ratis/protocol/exceptions/ResourceUnavailableException.java:[23,7] [serial] serializable class ResourceUnavailableException has no definition of serialVersionUID
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-common/src/main/java/org/apache/ratis/protocol/exceptions/SetConfigurationException.java:[20,7] [serial] serializable class SetConfigurationException has no definition of serialVersionUID
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-common/src/main/java/org/apache/ratis/protocol/exceptions/StaleReadException.java:[23,7] [serial] serializable class StaleReadException has no definition of serialVersionUID
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-common/src/main/java/org/apache/ratis/protocol/exceptions/StreamException.java:[23,7] [serial] serializable class StreamException has no definition of serialVersionUID
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-common/src/main/java/org/apache/ratis/util/DataBlockingQueue.java:[55,26] [try] auto-closeable resource auto is never referenced in body of corresponding try statement
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-common/src/main/java/org/apache/ratis/util/DataBlockingQueue.java:[62,26] [try] auto-closeable resource auto is never referenced in body of corresponding try statement
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-common/src/main/java/org/apache/ratis/util/DataBlockingQueue.java:[69,26] [try] auto-closeable resource auto is never referenced in body of corresponding try statement
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-common/src/main/java/org/apache/ratis/util/DataBlockingQueue.java:[78,26] [try] auto-closeable resource auto is never referenced in body of corresponding try statement
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-common/src/main/java/org/apache/ratis/util/DataBlockingQueue.java:[96,26] [try] auto-closeable resource auto is never referenced in body of corresponding try statement
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-common/src/main/java/org/apache/ratis/util/DataBlockingQueue.java:[113,26] [try] auto-closeable resource auto is never referenced in body of corresponding try statement
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-common/src/main/java/org/apache/ratis/util/DataBlockingQueue.java:[124,26] [try] auto-closeable resource auto is never referenced in body of corresponding try statement
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-common/src/main/java/org/apache/ratis/util/DataBlockingQueue.java:[138,26] [try] auto-closeable resource auto is never referenced in body of corresponding try statement
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-common/src/main/java/org/apache/ratis/util/DataBlockingQueue.java:[157,26] [try] auto-closeable resource auto is never referenced in body of corresponding try statement
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-common/src/main/java/org/apache/ratis/util/DataBlockingQueue.java:[168,26] [try] auto-closeable resource auto is never referenced in body of corresponding try statement
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-common/src/main/java/org/apache/ratis/util/NetUtils.java:[197,26] [try] auto-closeable resource ignored is never referenced in body of corresponding try statement
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-common/src/main/java/org/apache/ratis/util/OpenCloseState.java:[27,17] [serial] serializable class OpenTrace has no definition of serialVersionUID
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-common/src/main/java/org/apache/ratis/util/OpenCloseState.java:[33,17] [serial] serializable class CloseTrace has no definition of serialVersionUID
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-common/src/main/java/org/apache/ratis/util/PureJavaCrc32C.java:[80,6] [fallthrough] possible fall-through into case
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-common/src/main/java/org/apache/ratis/util/PureJavaCrc32C.java:[81,6] [fallthrough] possible fall-through into case
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-common/src/main/java/org/apache/ratis/util/PureJavaCrc32C.java:[82,6] [fallthrough] possible fall-through into case
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-common/src/main/java/org/apache/ratis/util/PureJavaCrc32C.java:[83,6] [fallthrough] possible fall-through into case
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-common/src/main/java/org/apache/ratis/util/PureJavaCrc32C.java:[84,6] [fallthrough] possible fall-through into case
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-common/src/main/java/org/apache/ratis/util/PureJavaCrc32C.java:[85,6] [fallthrough] possible fall-through into case
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-common/src/main/java/org/apache/ratis/util/PureJavaCrc32C.java:[39,9] [this-escape] possible 'this' escape before subclass is fully initialized
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-common/src/main/java/org/apache/ratis/util/ResourceSemaphore.java:[31,7] [serial] serializable class ResourceSemaphore has no definition of serialVersionUID
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ ratis-common ---
+[INFO] Copying 2 resources from src/test/resources to target/test-classes
+[INFO] Copying 3 resources from target/maven-shared-archive-resources to target/test-classes
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ ratis-common ---
+[INFO] Compiling 13 source files with javac [forked debug release 8] to target/test-classes
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-common/src/test/java/org/apache/ratis/BaseTest.java:[135,35] [varargs] Varargs method could cause heap pollution from non-reifiable varargs parameter expectedCauseClasses
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-common/src/test/java/org/apache/ratis/util/TestNetUtils.java:[35,50] [deprecation] createLocalServerAddress(int) in NetUtils has been deprecated
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-common/src/test/java/org/apache/ratis/util/TestNetUtils.java:[52,22] [try] auto-closeable resource ignored is never referenced in body of corresponding try statement
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ ratis-common ---
+[INFO] Skipped
+[INFO] 
+[INFO] --- jar:3.5.0:test-jar (default) @ ratis-common ---
+[INFO] Building jar: /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-common/target/ratis-common-3.3.0-SNAPSHOT-tests.jar
+[INFO] 
+[INFO] --- jar:3.5.0:jar (default-jar) @ ratis-common ---
+[INFO] Building jar: /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-common/target/ratis-common-3.3.0-SNAPSHOT.jar
+[INFO] 
+[INFO] --- dependency:3.11.0:build-classpath (default-cli) @ ratis-common ---
+[INFO] Wrote classpath file '/home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-common/target/itl-runtime-classpath.txt'.
+[INFO] 
+[INFO] -------------------< org.apache.ratis:ratis-client >--------------------
+[INFO] Building Apache Ratis Client 3.3.0-SNAPSHOT                        [4/8]
+[INFO]   from ratis-client/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-maven-version) @ ratis-client ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-java-version) @ ratis-client ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- jacoco:0.8.15:prepare-agent (default-prepare-agent) @ ratis-client ---
+[INFO] Skipping JaCoCo execution because property jacoco.skip is set.
+[INFO] argLine set to empty
+[INFO] 
+[INFO] --- build-helper:3.6.2:add-source (add-source) @ ratis-client ---
+[INFO] Source directory: /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-client/target/generated-sources added.
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (bannedImports-finalizers) @ ratis-client ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- remote-resources:3.3.0:process (process-resource-bundles) @ ratis-client ---
+[INFO] Preparing remote bundle org.apache.apache.resources:apache-jar-resource-bundle:1.8
+[INFO] Copying 3 resources from 1 bundle.
+[INFO] 
+[INFO] --- hadoops:3.4.3:version-info (version-info) @ ratis-client ---
+[INFO] SCM: GIT
+[INFO] Computed MD5: d41d8cd98f0b24e980998ecf8427e
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ ratis-client ---
+[INFO] skip non existing resourceDirectory /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-client/src/main/resources
+[INFO] Copying 1 resource from ../src/main/resources to target/classes
+[INFO] Copying 3 resources from target/maven-shared-archive-resources to target/classes
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ ratis-client ---
+[INFO] Compiling 41 source files with javac [forked debug release 8] to target/classes
+[WARNING] /home/filip/.m2/repository/org/apache/ratis/ratis-thirdparty-misc/1.1.0/ratis-thirdparty-misc-1.1.0.jar(/org/apache/ratis/thirdparty/com/google/common/cache/Cache.class): warning: Cannot find annotation method 'value()' in type 'DoNotMock': class file for com.google.errorprone.annotations.DoNotMock not found
+/home/filip/.m2/repository/org/apache/ratis/ratis-thirdparty-misc/1.1.0/ratis-thirdparty-misc-1.1.0.jar(/org/apache/ratis/thirdparty/com/google/common/cache/Cache.class): warning: Cannot find annotation method 'value()' in type 'CompatibleWith': class file for com.google.errorprone.annotations.CompatibleWith not found
+/home/filip/.m2/repository/org/apache/ratis/ratis-thirdparty-misc/1.1.0/ratis-thirdparty-misc-1.1.0.jar(/org/apache/ratis/thirdparty/com/google/common/cache/Cache.class): warning: Cannot find annotation method 'value()' in type 'CompatibleWith'
+/home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-client/src/main/java/org/apache/ratis/client/api/MessageOutputStream.java:[27,7] [try] auto-closeable resource MessageOutputStream has a member method close() that could throw InterruptedException
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-client/src/main/java/org/apache/ratis/client/api/DataStreamOutput.java:[33,7] [try] auto-closeable resource DataStreamOutput has a member method close() that could throw InterruptedException
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-client/src/main/java/org/apache/ratis/client/DataStreamOutputRpc.java:[26,7] [try] auto-closeable resource DataStreamOutputRpc has a member method close() that could throw InterruptedException
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-client/src/main/java/org/apache/ratis/client/impl/RaftClientImpl.java:[82,6] [deprecation] expireAfterAccess(long,TimeUnit) in CacheBuilder has been deprecated
+  where K,V are type-variables:
+    K extends Object declared in class CacheBuilder
+    V extends Object declared in class CacheBuilder
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-client/src/main/java/org/apache/ratis/client/impl/MessageStreamImpl.java:[45,2] [try] auto-closeable resource MessageStreamImpl.MessageOutputStreamImpl has a member method close() that could throw InterruptedException
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-client/src/main/java/org/apache/ratis/client/impl/DataStreamClientImpl.java:[101,15] [try] auto-closeable resource DataStreamClientImpl.DataStreamOutputImpl has a member method close() that could throw InterruptedException
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ ratis-client ---
+[INFO] skip non existing resourceDirectory /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-client/src/test/resources
+[INFO] Copying 3 resources from target/maven-shared-archive-resources to target/test-classes
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ ratis-client ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ ratis-client ---
+[INFO] Skipped
+[INFO] 
+[INFO] --- jar:3.5.0:test-jar (default) @ ratis-client ---
+[INFO] Building jar: /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-client/target/ratis-client-3.3.0-SNAPSHOT-tests.jar
+[INFO] 
+[INFO] --- jar:3.5.0:jar (default-jar) @ ratis-client ---
+[INFO] Building jar: /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-client/target/ratis-client-3.3.0-SNAPSHOT.jar
+[INFO] 
+[INFO] --- dependency:3.11.0:build-classpath (default-cli) @ ratis-client ---
+[INFO] Wrote classpath file '/home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-client/target/itl-runtime-classpath.txt'.
+[INFO] 
+[INFO] -----------------< org.apache.ratis:ratis-server-api >------------------
+[INFO] Building Apache Ratis Server API 3.3.0-SNAPSHOT                    [5/8]
+[INFO]   from ratis-server-api/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-maven-version) @ ratis-server-api ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-java-version) @ ratis-server-api ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- jacoco:0.8.15:prepare-agent (default-prepare-agent) @ ratis-server-api ---
+[INFO] Skipping JaCoCo execution because property jacoco.skip is set.
+[INFO] argLine set to empty
+[INFO] 
+[INFO] --- build-helper:3.6.2:add-source (add-source) @ ratis-server-api ---
+[INFO] Source directory: /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server-api/target/generated-sources added.
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (bannedImports-finalizers) @ ratis-server-api ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- remote-resources:3.3.0:process (process-resource-bundles) @ ratis-server-api ---
+[INFO] Preparing remote bundle org.apache.apache.resources:apache-jar-resource-bundle:1.8
+[INFO] Copying 3 resources from 1 bundle.
+[INFO] 
+[INFO] --- hadoops:3.4.3:version-info (version-info) @ ratis-server-api ---
+[INFO] SCM: GIT
+[INFO] Computed MD5: d41d8cd98f0b24e980998ecf8427e
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ ratis-server-api ---
+[INFO] skip non existing resourceDirectory /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server-api/src/main/resources
+[INFO] Copying 1 resource from ../src/main/resources to target/classes
+[INFO] Copying 3 resources from target/maven-shared-archive-resources to target/classes
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ ratis-server-api ---
+[INFO] Compiling 39 source files with javac [forked debug release 8] to target/classes
+[WARNING] /home/filip/.m2/repository/org/apache/ratis/ratis-thirdparty-misc/1.1.0/ratis-thirdparty-misc-1.1.0.jar(/org/apache/ratis/thirdparty/com/google/common/collect/Iterables.class): warning: Cannot find annotation method 'replacement()' in type 'InlineMe': class file for com.google.errorprone.annotations.InlineMe not found
+/home/filip/.m2/repository/org/apache/ratis/ratis-thirdparty-misc/1.1.0/ratis-thirdparty-misc-1.1.0.jar(/org/apache/ratis/thirdparty/com/google/common/collect/Iterables.class): warning: Cannot find annotation method 'staticImports()' in type 'InlineMe'
+/home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server-api/src/main/java/org/apache/ratis/server/raftlog/RaftLogIOException.java:[25,7] [serial] serializable class RaftLogIOException has no definition of serialVersionUID
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server-api/src/main/java/org/apache/ratis/server/RaftServerRpcWithProxy.java:[42,8] [this-escape] possible 'this' escape before subclass is fully initialized
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ ratis-server-api ---
+[INFO] skip non existing resourceDirectory /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server-api/src/test/resources
+[INFO] Copying 3 resources from target/maven-shared-archive-resources to target/test-classes
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ ratis-server-api ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ ratis-server-api ---
+[INFO] Skipped
+[INFO] 
+[INFO] --- jar:3.5.0:test-jar (default) @ ratis-server-api ---
+[INFO] Building jar: /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server-api/target/ratis-server-api-3.3.0-SNAPSHOT-tests.jar
+[INFO] 
+[INFO] --- jar:3.5.0:jar (default-jar) @ ratis-server-api ---
+[INFO] Building jar: /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server-api/target/ratis-server-api-3.3.0-SNAPSHOT.jar
+[INFO] 
+[INFO] --- dependency:3.11.0:build-classpath (default-cli) @ ratis-server-api ---
+[INFO] Wrote classpath file '/home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server-api/target/itl-runtime-classpath.txt'.
+[INFO] 
+[INFO] -----------------< org.apache.ratis:ratis-metrics-api >-----------------
+[INFO] Building Apache Ratis Metrics API 3.3.0-SNAPSHOT                   [6/8]
+[INFO]   from ratis-metrics-api/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-maven-version) @ ratis-metrics-api ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-java-version) @ ratis-metrics-api ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- jacoco:0.8.15:prepare-agent (default-prepare-agent) @ ratis-metrics-api ---
+[INFO] Skipping JaCoCo execution because property jacoco.skip is set.
+[INFO] argLine set to empty
+[INFO] 
+[INFO] --- build-helper:3.6.2:add-source (add-source) @ ratis-metrics-api ---
+[INFO] Source directory: /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-metrics-api/target/generated-sources added.
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (bannedImports-finalizers) @ ratis-metrics-api ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- remote-resources:3.3.0:process (process-resource-bundles) @ ratis-metrics-api ---
+[INFO] Preparing remote bundle org.apache.apache.resources:apache-jar-resource-bundle:1.8
+[INFO] Copying 3 resources from 1 bundle.
+[INFO] 
+[INFO] --- hadoops:3.4.3:version-info (version-info) @ ratis-metrics-api ---
+[INFO] SCM: GIT
+[INFO] Computed MD5: d41d8cd98f0b24e980998ecf8427e
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ ratis-metrics-api ---
+[INFO] skip non existing resourceDirectory /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-metrics-api/src/main/resources
+[INFO] Copying 1 resource from ../src/main/resources to target/classes
+[INFO] Copying 3 resources from target/maven-shared-archive-resources to target/classes
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ ratis-metrics-api ---
+[INFO] Compiling 7 source files with javac [forked debug release 8] to target/classes
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ ratis-metrics-api ---
+[INFO] skip non existing resourceDirectory /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-metrics-api/src/test/resources
+[INFO] Copying 3 resources from target/maven-shared-archive-resources to target/test-classes
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ ratis-metrics-api ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ ratis-metrics-api ---
+[INFO] Skipped
+[INFO] 
+[INFO] --- jar:3.5.0:test-jar (default) @ ratis-metrics-api ---
+[INFO] Building jar: /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-metrics-api/target/ratis-metrics-api-3.3.0-SNAPSHOT-tests.jar
+[INFO] 
+[INFO] --- jar:3.5.0:jar (default-jar) @ ratis-metrics-api ---
+[INFO] Building jar: /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-metrics-api/target/ratis-metrics-api-3.3.0-SNAPSHOT.jar
+[INFO] 
+[INFO] --- dependency:3.11.0:build-classpath (default-cli) @ ratis-metrics-api ---
+[INFO] Wrote classpath file '/home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-metrics-api/target/itl-runtime-classpath.txt'.
+[INFO] 
+[INFO] ---------------< org.apache.ratis:ratis-metrics-default >---------------
+[INFO] Building Apache Ratis Metrics Default Implementation 3.3.0-SNAPSHOT [7/8]
+[INFO]   from ratis-metrics-default/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-maven-version) @ ratis-metrics-default ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-java-version) @ ratis-metrics-default ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- jacoco:0.8.15:prepare-agent (default-prepare-agent) @ ratis-metrics-default ---
+[INFO] Skipping JaCoCo execution because property jacoco.skip is set.
+[INFO] argLine set to empty
+[INFO] 
+[INFO] --- build-helper:3.6.2:add-source (add-source) @ ratis-metrics-default ---
+[INFO] Source directory: /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-metrics-default/target/generated-sources added.
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (bannedImports-finalizers) @ ratis-metrics-default ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- remote-resources:3.3.0:process (process-resource-bundles) @ ratis-metrics-default ---
+[INFO] Preparing remote bundle org.apache.apache.resources:apache-jar-resource-bundle:1.8
+[INFO] Copying 3 resources from 1 bundle.
+[INFO] 
+[INFO] --- hadoops:3.4.3:version-info (version-info) @ ratis-metrics-default ---
+[INFO] SCM: GIT
+[INFO] Computed MD5: d41d8cd98f0b24e980998ecf8427e
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ ratis-metrics-default ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] Copying 1 resource from ../src/main/resources to target/classes
+[INFO] Copying 3 resources from target/maven-shared-archive-resources to target/classes
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ ratis-metrics-default ---
+[INFO] Compiling 7 source files with javac [forked debug release 8] to target/classes
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-metrics-default/src/main/java/org/apache/ratis/metrics/impl/RatisMetricRegistryImpl.java:[108,27] [rawtypes] found raw type: Gauge
+  missing type arguments for generic class Gauge<T>
+  where T is a type-variable:
+    T extends Object declared in interface Gauge
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ ratis-metrics-default ---
+[INFO] skip non existing resourceDirectory /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-metrics-default/src/test/resources
+[INFO] Copying 3 resources from target/maven-shared-archive-resources to target/test-classes
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ ratis-metrics-default ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ ratis-metrics-default ---
+[INFO] Skipped
+[INFO] 
+[INFO] --- jar:3.5.0:test-jar (default) @ ratis-metrics-default ---
+[INFO] Building jar: /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-metrics-default/target/ratis-metrics-default-3.3.0-SNAPSHOT-tests.jar
+[INFO] 
+[INFO] --- jar:3.5.0:jar (default-jar) @ ratis-metrics-default ---
+[INFO] Building jar: /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-metrics-default/target/ratis-metrics-default-3.3.0-SNAPSHOT.jar
+[INFO] 
+[INFO] --- dependency:3.11.0:build-classpath (default-cli) @ ratis-metrics-default ---
+[INFO] Wrote classpath file '/home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-metrics-default/target/itl-runtime-classpath.txt'.
+[INFO] 
+[INFO] -------------------< org.apache.ratis:ratis-server >--------------------
+[INFO] Building Apache Ratis Server 3.3.0-SNAPSHOT                        [8/8]
+[INFO]   from ratis-server/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-maven-version) @ ratis-server ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-java-version) @ ratis-server ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- jacoco:0.8.15:prepare-agent (default-prepare-agent) @ ratis-server ---
+[INFO] Skipping JaCoCo execution because property jacoco.skip is set.
+[INFO] argLine set to empty
+[INFO] 
+[INFO] --- build-helper:3.6.2:add-source (add-source) @ ratis-server ---
+[INFO] Source directory: /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/target/generated-sources added.
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (bannedImports-finalizers) @ ratis-server ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- remote-resources:3.3.0:process (process-resource-bundles) @ ratis-server ---
+[INFO] Preparing remote bundle org.apache.apache.resources:apache-jar-resource-bundle:1.8
+[INFO] Copying 3 resources from 1 bundle.
+[INFO] 
+[INFO] --- hadoops:3.4.3:version-info (version-info) @ ratis-server ---
+[INFO] SCM: GIT
+[INFO] Computed MD5: d41d8cd98f0b24e980998ecf8427e
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ ratis-server ---
+[INFO] skip non existing resourceDirectory /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/main/resources
+[INFO] Copying 1 resource from ../src/main/resources to target/classes
+[INFO] Copying 3 resources from target/maven-shared-archive-resources to target/classes
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ ratis-server ---
+[INFO] Compiling 75 source files with javac [forked debug release 8] to target/classes
+[WARNING] /home/filip/.m2/repository/org/apache/ratis/ratis-thirdparty-misc/1.1.0/ratis-thirdparty-misc-1.1.0.jar(/org/apache/ratis/thirdparty/com/google/common/cache/Cache.class): warning: Cannot find annotation method 'value()' in type 'DoNotMock': class file for com.google.errorprone.annotations.DoNotMock not found
+/home/filip/.m2/repository/org/apache/ratis/ratis-thirdparty-misc/1.1.0/ratis-thirdparty-misc-1.1.0.jar(/org/apache/ratis/thirdparty/com/google/common/cache/Cache.class): warning: Cannot find annotation method 'value()' in type 'CompatibleWith': class file for com.google.errorprone.annotations.CompatibleWith not found
+/home/filip/.m2/repository/org/apache/ratis/ratis-thirdparty-misc/1.1.0/ratis-thirdparty-misc-1.1.0.jar(/org/apache/ratis/thirdparty/com/google/common/cache/Cache.class): warning: Cannot find annotation method 'value()' in type 'CompatibleWith'
+/home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/main/java/org/apache/ratis/server/impl/LeaderElection.java:[380,23] [try] auto-closeable resource ignored is never referenced in body of corresponding try statement
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/main/java/org/apache/ratis/server/impl/RetryCacheImpl.java:[184,8] [deprecation] expireAfterWrite(long,TimeUnit) in CacheBuilder has been deprecated
+  where K,V are type-variables:
+    K extends Object declared in class CacheBuilder
+    V extends Object declared in class CacheBuilder
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/main/java/org/apache/ratis/server/impl/WriteIndexCache.java:[45,8] [deprecation] expireAfterAccess(long,TimeUnit) in CacheBuilder has been deprecated
+  where K,V are type-variables:
+    K extends Object declared in class CacheBuilder
+    V extends Object declared in class CacheBuilder
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/main/java/org/apache/ratis/server/impl/LeaderStateImpl.java:[1369,44] [deprecation] notifyFollowerSlowness(RoleInfoProto) in LeaderEventApi has been deprecated
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/main/java/org/apache/ratis/server/impl/LeaderTracer.java:[44,29] [try] auto-closeable resource ignored is never referenced in body of corresponding try statement
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/main/java/org/apache/ratis/server/impl/LeaderTracer.java:[55,29] [try] auto-closeable resource ignored is never referenced in body of corresponding try statement
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/main/java/org/apache/ratis/server/impl/LeaderTracer.java:[61,29] [try] auto-closeable resource ignored is never referenced in body of corresponding try statement
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/main/java/org/apache/ratis/server/impl/LeaderTracer.java:[67,29] [try] auto-closeable resource ignored is never referenced in body of corresponding try statement
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/main/java/org/apache/ratis/server/impl/StateMachineUpdater.java:[290,33] [try] auto-closeable resource ignored is never referenced in body of corresponding try statement
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/main/java/org/apache/ratis/server/leader/LogAppenderBase.java:[76,34] [this-escape] possible 'this' escape before subclass is fully initialized
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/main/java/org/apache/ratis/server/metrics/RaftLogMetricsBase.java:[37,61] [this-escape] possible 'this' escape before subclass is fully initialized
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/main/java/org/apache/ratis/server/metrics/RaftLogMetricsBase.java:[38,63] [this-escape] possible 'this' escape before subclass is fully initialized
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/main/java/org/apache/ratis/server/metrics/RaftLogMetricsBase.java:[39,67] [this-escape] possible 'this' escape before subclass is fully initialized
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/main/java/org/apache/ratis/server/metrics/SegmentedRaftLogMetrics.java:[84,51] [this-escape] possible 'this' escape before subclass is fully initialized
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/main/java/org/apache/ratis/server/metrics/SegmentedRaftLogMetrics.java:[85,50] [this-escape] possible 'this' escape before subclass is fully initialized
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/main/java/org/apache/ratis/server/metrics/SegmentedRaftLogMetrics.java:[86,54] [this-escape] possible 'this' escape before subclass is fully initialized
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/main/java/org/apache/ratis/server/metrics/SegmentedRaftLogMetrics.java:[87,58] [this-escape] possible 'this' escape before subclass is fully initialized
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/main/java/org/apache/ratis/server/metrics/SegmentedRaftLogMetrics.java:[89,57] [this-escape] possible 'this' escape before subclass is fully initialized
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/main/java/org/apache/ratis/server/metrics/SegmentedRaftLogMetrics.java:[90,55] [this-escape] possible 'this' escape before subclass is fully initialized
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/main/java/org/apache/ratis/server/metrics/SegmentedRaftLogMetrics.java:[91,57] [this-escape] possible 'this' escape before subclass is fully initialized
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/main/java/org/apache/ratis/server/metrics/SegmentedRaftLogMetrics.java:[92,51] [this-escape] possible 'this' escape before subclass is fully initialized
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/main/java/org/apache/ratis/server/metrics/SegmentedRaftLogMetrics.java:[94,55] [this-escape] possible 'this' escape before subclass is fully initialized
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/main/java/org/apache/ratis/server/metrics/SegmentedRaftLogMetrics.java:[95,55] [this-escape] possible 'this' escape before subclass is fully initialized
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/main/java/org/apache/ratis/server/metrics/SegmentedRaftLogMetrics.java:[96,58] [this-escape] possible 'this' escape before subclass is fully initialized
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/main/java/org/apache/ratis/server/metrics/SegmentedRaftLogMetrics.java:[97,52] [this-escape] possible 'this' escape before subclass is fully initialized
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/main/java/org/apache/ratis/server/metrics/SegmentedRaftLogMetrics.java:[99,73] [this-escape] possible 'this' escape before subclass is fully initialized
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/main/java/org/apache/ratis/server/metrics/SegmentedRaftLogMetrics.java:[101,72] [this-escape] possible 'this' escape before subclass is fully initialized
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/main/java/org/apache/ratis/server/raftlog/RaftLogBase.java:[123,26] [try] auto-closeable resource writeLock is never referenced in body of corresponding try statement
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/main/java/org/apache/ratis/server/raftlog/RaftLogBase.java:[156,26] [try] auto-closeable resource writeLock is never referenced in body of corresponding try statement
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/main/java/org/apache/ratis/server/raftlog/RaftLogBase.java:[175,26] [try] auto-closeable resource writeLock is never referenced in body of corresponding try statement
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/main/java/org/apache/ratis/server/raftlog/RaftLogBase.java:[229,26] [try] auto-closeable resource writeLock is never referenced in body of corresponding try statement
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/main/java/org/apache/ratis/server/raftlog/RaftLogBase.java:[255,26] [try] auto-closeable resource writeLock is never referenced in body of corresponding try statement
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/main/java/org/apache/ratis/server/raftlog/RaftLogBase.java:[76,43] [this-escape] possible 'this' escape before subclass is fully initialized
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/main/java/org/apache/ratis/server/raftlog/RaftLogBase.java:[96,43] [this-escape] possible 'this' escape before subclass is fully initialized
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/main/java/org/apache/ratis/server/raftlog/memory/MemoryRaftLog.java:[105,26] [try] auto-closeable resource readLock is never referenced in body of corresponding try statement
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/main/java/org/apache/ratis/server/raftlog/memory/MemoryRaftLog.java:[118,26] [try] auto-closeable resource readLock is never referenced in body of corresponding try statement
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/main/java/org/apache/ratis/server/raftlog/memory/MemoryRaftLog.java:[126,26] [try] auto-closeable resource readLock is never referenced in body of corresponding try statement
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/main/java/org/apache/ratis/server/raftlog/memory/MemoryRaftLog.java:[143,26] [try] auto-closeable resource writeLock is never referenced in body of corresponding try statement
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/main/java/org/apache/ratis/server/raftlog/memory/MemoryRaftLog.java:[153,27] [try] auto-closeable resource writeLock is never referenced in body of corresponding try statement
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/main/java/org/apache/ratis/server/raftlog/memory/MemoryRaftLog.java:[163,26] [try] auto-closeable resource readLock is never referenced in body of corresponding try statement
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/main/java/org/apache/ratis/server/raftlog/memory/MemoryRaftLog.java:[171,26] [try] auto-closeable resource writeLock is never referenced in body of corresponding try statement
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/main/java/org/apache/ratis/server/raftlog/memory/MemoryRaftLog.java:[189,26] [try] auto-closeable resource writeLock is never referenced in body of corresponding try statement
+[WARNING] /home/filip/.m2/repository/org/apache/ratis/ratis-thirdparty-misc/1.1.0/ratis-thirdparty-misc-1.1.0.jar(/org/apache/ratis/thirdparty/com/google/common/util/concurrent/ListenableFuture.class): warning: Cannot find annotation method 'value()' in type 'DoNotMock'
+/home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/main/java/org/apache/ratis/server/raftlog/segmented/SegmentedRaftLogCache.java:[249,28] [try] auto-closeable resource readLock is never referenced in body of corresponding try statement
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/main/java/org/apache/ratis/server/raftlog/segmented/SegmentedRaftLogCache.java:[259,28] [try] auto-closeable resource readLock is never referenced in body of corresponding try statement
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/main/java/org/apache/ratis/server/raftlog/segmented/SegmentedRaftLogCache.java:[265,28] [try] auto-closeable resource readLock is never referenced in body of corresponding try statement
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/main/java/org/apache/ratis/server/raftlog/segmented/SegmentedRaftLogCache.java:[276,28] [try] auto-closeable resource readLock is never referenced in body of corresponding try statement
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/main/java/org/apache/ratis/server/raftlog/segmented/SegmentedRaftLogCache.java:[299,28] [try] auto-closeable resource writeLock is never referenced in body of corresponding try statement
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/main/java/org/apache/ratis/server/raftlog/segmented/SegmentedRaftLogCache.java:[306,28] [try] auto-closeable resource writeLock is never referenced in body of corresponding try statement
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/main/java/org/apache/ratis/server/raftlog/segmented/SegmentedRaftLogCache.java:[315,28] [try] auto-closeable resource writeLock is never referenced in body of corresponding try statement
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/main/java/org/apache/ratis/server/raftlog/segmented/SegmentedRaftLogCache.java:[365,29] [try] auto-closeable resource writeLock is never referenced in body of corresponding try statement
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/main/java/org/apache/ratis/server/raftlog/segmented/SegmentedRaftLogCache.java:[590,27] [try] auto-closeable resource readLock is never referenced in body of corresponding try statement
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/main/java/org/apache/ratis/server/raftlog/segmented/SegmentedRaftLogCache.java:[600,27] [try] auto-closeable resource readLock is never referenced in body of corresponding try statement
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/main/java/org/apache/ratis/server/raftlog/segmented/SegmentedRaftLogCache.java:[609,27] [try] auto-closeable resource readLock is never referenced in body of corresponding try statement
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/main/java/org/apache/ratis/server/raftlog/segmented/SegmentedRaftLogCache.java:[616,27] [try] auto-closeable resource readLock is never referenced in body of corresponding try statement
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/main/java/org/apache/ratis/server/raftlog/segmented/SegmentedRaftLogCache.java:[675,26] [try] auto-closeable resource readLock is never referenced in body of corresponding try statement
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/main/java/org/apache/ratis/server/raftlog/segmented/CacheInvalidationPolicy.java:[52,28] [try] auto-closeable resource readLock is never referenced in body of corresponding try statement
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/main/java/org/apache/ratis/server/raftlog/segmented/SegmentedRaftLog.java:[262,35] [try] auto-closeable resource ignored is never referenced in body of corresponding try statement
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/main/java/org/apache/ratis/server/raftlog/segmented/SegmentedRaftLog.java:[250,26] [try] auto-closeable resource writeLock is never referenced in body of corresponding try statement
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/main/java/org/apache/ratis/server/raftlog/segmented/SegmentedRaftLog.java:[284,27] [try] auto-closeable resource readLock is never referenced in body of corresponding try statement
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/main/java/org/apache/ratis/server/raftlog/segmented/SegmentedRaftLog.java:[334,29] [try] auto-closeable resource ignored is never referenced in body of corresponding try statement
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/main/java/org/apache/ratis/server/raftlog/segmented/SegmentedRaftLog.java:[347,26] [try] auto-closeable resource readLock is never referenced in body of corresponding try statement
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/main/java/org/apache/ratis/server/raftlog/segmented/SegmentedRaftLog.java:[355,26] [try] auto-closeable resource readLock is never referenced in body of corresponding try statement
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/main/java/org/apache/ratis/server/raftlog/segmented/SegmentedRaftLog.java:[363,26] [try] auto-closeable resource readLock is never referenced in body of corresponding try statement
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/main/java/org/apache/ratis/server/raftlog/segmented/SegmentedRaftLog.java:[371,26] [try] auto-closeable resource writeLock is never referenced in body of corresponding try statement
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/main/java/org/apache/ratis/server/raftlog/segmented/SegmentedRaftLog.java:[384,27] [try] auto-closeable resource writeLock is never referenced in body of corresponding try statement
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/main/java/org/apache/ratis/server/raftlog/segmented/SegmentedRaftLog.java:[403,26] [try] auto-closeable resource writeLock is never referenced in body of corresponding try statement
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/main/java/org/apache/ratis/server/raftlog/segmented/SegmentedRaftLog.java:[469,26] [try] auto-closeable resource writeLock is never referenced in body of corresponding try statement
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/main/java/org/apache/ratis/server/raftlog/segmented/SegmentedRaftLog.java:[536,26] [try] auto-closeable resource writeLock is never referenced in body of corresponding try statement
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/main/java/org/apache/ratis/server/raftlog/segmented/SegmentedRaftLogWorker.java:[497,35] [try] auto-closeable resource ignored is never referenced in body of corresponding try statement
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/main/java/org/apache/ratis/server/raftlog/segmented/SegmentedRaftLogWorker.java:[293,31] [try] auto-closeable resource ignored is never referenced in body of corresponding try statement
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/main/java/org/apache/ratis/server/raftlog/segmented/SegmentedRaftLogWorker.java:[333,42] [try] auto-closeable resource ignored is never referenced in body of corresponding try statement
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/main/java/org/apache/ratis/server/raftlog/segmented/SegmentedRaftLogWorker.java:[389,33] [try] auto-closeable resource ignored is never referenced in body of corresponding try statement
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/main/java/org/apache/ratis/server/raftlog/segmented/SegmentedRaftLogWorker.java:[430,31] [try] auto-closeable resource ignored is never referenced in body of corresponding try statement
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/main/java/org/apache/ratis/server/raftlog/segmented/SegmentedRaftLogOutputStream.java:[68,28] [this-escape] possible 'this' escape before subclass is fully initialized
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/main/java/org/apache/ratis/server/raftlog/segmented/SegmentedRaftLogOutputStream.java:[165,37] [this-escape] previous possible 'this' escape happens here via invocation
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/main/java/org/apache/ratis/server/raftlog/segmented/SegmentedRaftLogReader.java:[210,22] [try] auto-closeable resource ignored is never referenced in body of corresponding try statement
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/main/java/org/apache/ratis/statemachine/impl/BaseStateMachine.java:[66,27] [this-escape] possible 'this' escape before subclass is fully initialized
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ ratis-server ---
+[INFO] skip non existing resourceDirectory /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/test/resources
+[INFO] Copying 3 resources from target/maven-shared-archive-resources to target/test-classes
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ ratis-server ---
+[INFO] Compiling 56 source files with javac [forked debug release 8] to target/test-classes
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/test/java/org/apache/ratis/InstallSnapshotFromLeaderTests.java:[71,45] [this-escape] possible 'this' escape before subclass is fully initialized
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/test/java/org/apache/ratis/statemachine/impl/SimpleStateMachine4Testing.java:[173,89] [this-escape] possible 'this' escape before subclass is fully initialized
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/test/java/org/apache/ratis/RaftTestUtil.java:[574,26] [try] auto-closeable resource readLock is never referenced in body of corresponding try statement
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/test/java/org/apache/ratis/server/impl/DelayLocalExecutionInjection.java:[35,42] [this-escape] possible 'this' escape before subclass is fully initialized
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/test/java/org/apache/ratis/InstallSnapshotNotificationTests.java:[72,45] [this-escape] possible 'this' escape before subclass is fully initialized
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/test/java/org/apache/ratis/LogAppenderTests.java:[151,22] [rawtypes] found raw type: Gauge
+  missing type arguments for generic class Gauge<T>
+  where T is a type-variable:
+    T extends Object declared in interface Gauge
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/test/java/org/apache/ratis/LogAppenderTests.java:[157,6] [rawtypes] found raw type: Gauge
+  missing type arguments for generic class Gauge<T>
+  where T is a type-variable:
+    T extends Object declared in interface Gauge
+[WARNING] [rawtypes] found raw type: Gauge
+[WARNING]   missing type arguments for generic class Gauge<T>
+  where T is a type-variable:
+    T extends Object declared in interface Gauge
+/home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/test/java/org/apache/ratis/LogAppenderTests.java:[70,45] [this-escape] possible 'this' escape before subclass is fully initialized
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/test/java/org/apache/ratis/MessageStreamApiTests.java:[66,28] [try] auto-closeable resource MessageOutputStream has a member method close() that could throw InterruptedException
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/test/java/org/apache/ratis/PendingRequestLeakBaseTest.java:[67,44] [this-escape] possible 'this' escape before subclass is fully initialized
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/test/java/org/apache/ratis/RaftAsyncExceptionTests.java:[50,17] [this-escape] possible 'this' escape before subclass is fully initialized
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/test/java/org/apache/ratis/RaftAsyncTests.java:[220,4] [rawtypes] found raw type: CompletableFuture
+  missing type arguments for generic class CompletableFuture<T>
+  where T is a type-variable:
+    T extends Object declared in class CompletableFuture
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/test/java/org/apache/ratis/RaftAsyncTests.java:[220,38] [rawtypes] found raw type: CompletableFuture
+  missing type arguments for generic class CompletableFuture<T>
+  where T is a type-variable:
+    T extends Object declared in class CompletableFuture
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/test/java/org/apache/ratis/RaftAsyncTests.java:[87,17] [this-escape] possible 'this' escape before subclass is fully initialized
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/test/java/org/apache/ratis/RaftBasicTests.java:[83,63] [this-escape] possible 'this' escape before subclass is fully initialized
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/test/java/org/apache/ratis/RaftExceptionBaseTest.java:[59,70] [this-escape] possible 'this' escape before subclass is fully initialized
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/test/java/org/apache/ratis/RequestLimitAsyncBaseTest.java:[56,44] [this-escape] possible 'this' escape before subclass is fully initialized
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/test/java/org/apache/ratis/TestReConfigProperty.java:[46,17] [this-escape] possible 'this' escape before subclass is fully initialized
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/test/java/org/apache/ratis/server/impl/PreAppendLeaderStepDownTest.java:[69,45] [this-escape] possible 'this' escape before subclass is fully initialized
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/test/java/org/apache/ratis/server/impl/RaftReconfigurationBaseTest.java:[89,59] [this-escape] possible 'this' escape before subclass is fully initialized
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/test/java/org/apache/ratis/server/impl/RaftStateMachineExceptionTests.java:[86,45] [this-escape] possible 'this' escape before subclass is fully initialized
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/test/java/org/apache/ratis/server/impl/TestLogAppenderMetrics.java:[57,4] [rawtypes] found raw type: Gauge
+  missing type arguments for generic class Gauge<T>
+  where T is a type-variable:
+    T extends Object declared in interface Gauge
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/test/java/org/apache/ratis/server/impl/TestLogAppenderMetrics.java:[60,4] [rawtypes] found raw type: Gauge
+  missing type arguments for generic class Gauge<T>
+  where T is a type-variable:
+    T extends Object declared in interface Gauge
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/test/java/org/apache/ratis/server/impl/TestLogAppenderMetrics.java:[63,4] [rawtypes] found raw type: Gauge
+  missing type arguments for generic class Gauge<T>
+  where T is a type-variable:
+    T extends Object declared in interface Gauge
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/test/java/org/apache/ratis/server/impl/TestRetryCacheMetrics.java:[115,24] [rawtypes] found raw type: Gauge
+  missing type arguments for generic class Gauge<T>
+  where T is a type-variable:
+    T extends Object declared in interface Gauge
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/test/java/org/apache/ratis/server/impl/TestRetryCacheMetrics.java:[118,30] [rawtypes] found raw type: Gauge
+  missing type arguments for generic class Gauge<T>
+  where T is a type-variable:
+    T extends Object declared in interface Gauge
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/test/java/org/apache/ratis/server/metrics/ServerMetricsTestUtils.java:[31,9] [rawtypes] found raw type: Gauge
+  missing type arguments for generic class Gauge<T>
+  where T is a type-variable:
+    T extends Object declared in interface Gauge
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/test/java/org/apache/ratis/server/metrics/ServerMetricsTestUtils.java:[32,28] [rawtypes] found raw type: Gauge
+  missing type arguments for generic class Gauge<T>
+  where T is a type-variable:
+    T extends Object declared in interface Gauge
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/test/java/org/apache/ratis/server/metrics/ServerMetricsTestUtils.java:[41,9] [rawtypes] found raw type: Gauge
+  missing type arguments for generic class Gauge<T>
+  where T is a type-variable:
+    T extends Object declared in interface Gauge
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/test/java/org/apache/ratis/server/metrics/ServerMetricsTestUtils.java:[49,28] [rawtypes] found raw type: Gauge
+  missing type arguments for generic class Gauge<T>
+  where T is a type-variable:
+    T extends Object declared in interface Gauge
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/test/java/org/apache/ratis/server/metrics/TestLeaderElectionMetrics.java:[57,28] [rawtypes] found raw type: Gauge
+  missing type arguments for generic class Gauge<T>
+  where T is a type-variable:
+    T extends Object declared in interface Gauge
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/test/java/org/apache/ratis/server/storage/RaftStorageTestUtils.java:[63,26] [try] auto-closeable resource readlock is never referenced in body of corresponding try statement
+[WARNING] /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/src/test/java/org/apache/ratis/statemachine/RaftSnapshotBaseTest.java:[74,42] [this-escape] possible 'this' escape before subclass is fully initialized
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ ratis-server ---
+[INFO] Skipped
+[INFO] 
+[INFO] --- jar:3.5.0:test-jar (default) @ ratis-server ---
+[INFO] Building jar: /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/target/ratis-server-3.3.0-SNAPSHOT-tests.jar
+[INFO] 
+[INFO] --- jar:3.5.0:jar (default-jar) @ ratis-server ---
+[INFO] Building jar: /home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/target/ratis-server-3.3.0-SNAPSHOT.jar
+[INFO] 
+[INFO] --- dependency:3.11.0:build-classpath (default-cli) @ ratis-server ---
+[INFO] Wrote classpath file '/home/filip/code/in-the-loop-setup-orchestration/verification/.state/attempts/20261207-195724-vf128-wrapper-readin-x3-ratis-1617-landed-4506b760/001-6d0c75/work/verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/.build-x3-ratis-1617-fix-joy3qxaq/tree/ratis-server/target/itl-runtime-classpath.txt'.
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for Apache Ratis 3.3.0-SNAPSHOT:
+[INFO] 
+[INFO] Apache Ratis ....................................... SUCCESS [ 20.282 s]
+[INFO] Apache Ratis Protocols ............................. SUCCESS [ 18.226 s]
+[INFO] Apache Ratis Common ................................ SUCCESS [  4.859 s]
+[INFO] Apache Ratis Client ................................ SUCCESS [  1.899 s]
+[INFO] Apache Ratis Server API ............................ SUCCESS [  1.768 s]
+[INFO] Apache Ratis Metrics API ........................... SUCCESS [  1.018 s]
+[INFO] Apache Ratis Metrics Default Implementation ........ SUCCESS [  1.802 s]
+[INFO] Apache Ratis Server ................................ SUCCESS [  5.901 s]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  01:18 min
+[INFO] Finished at: 2026-12-07T20:31:19Z
+[INFO] ------------------------------------------------------------------------
+[INFO] 116 goals, 116 executed
+[WARNING] Unexpected error while contacting Develocity server at https://develocity.apache.org/
+java.net.UnknownHostException: develocity.apache.org: Temporary failure in name resolution
+    at java.net.Inet6AddressImpl.lookupAllHostAddr (Native Method)
+    at java.net.Inet6AddressImpl.lookupAllHostAddr (Inet6AddressImpl.java:52)
+    at java.net.InetAddress$PlatformResolver.lookupByName (InetAddress.java:1211)
+    at java.net.InetAddress.getAddressesFromNameService (InetAddress.java:1828)
+    at java.net.InetAddress$NameServiceAddresses.get (InetAddress.java:1139)
+    at java.net.InetAddress.getAllByName0 (InetAddress.java:1818)
+    at java.net.InetAddress.getAllByName (InetAddress.java:1688)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.conn.SystemDefaultDnsResolver.resolve (SourceFile:45)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.conn.DefaultHttpClientConnectionOperator.connect (SourceFile:112)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.conn.PoolingHttpClientConnectionManager.connect (SourceFile:376)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.execchain.MainClientExec.establishRoute (SourceFile:393)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.execchain.MainClientExec.execute (SourceFile:236)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.execchain.ProtocolExec.execute (SourceFile:186)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.execchain.RetryExec.execute (SourceFile:89)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.execchain.RedirectExec.execute (SourceFile:110)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.client.InternalHttpClient.doExecute (SourceFile:185)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.client.CloseableHttpClient.execute (SourceFile:72)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.client.CloseableHttpClient.execute (SourceFile:221)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.client.CloseableHttpClient.execute (SourceFile:165)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.client.CloseableHttpClient.execute (SourceFile:140)
+    at com.gradle.maven.common.b.k.a (SourceFile:63)
+    at com.gradle.maven.common.b.c.b (SourceFile:66)
+    at com.gradle.maven.common.b.c.a (SourceFile:36)
+    at com.gradle.maven.scan.extension.internal.c.a.a (SourceFile:30)
+    at com.gradle.maven.scan.extension.internal.c.b (SourceFile:389)
+    at com.gradle.maven.scan.extension.MvnBuildScanExtension.d (SourceFile:57)
+    at com.gradle.maven.internal.DevelocityLifecycleManager.lambda$transitionTo$11 (SourceFile:414)
+    at java.lang.Iterable.forEach (Iterable.java:75)
+    at com.gradle.maven.internal.DevelocityLifecycleManager.b (SourceFile:412)
+    at com.gradle.maven.internal.DevelocityLifecycleManager.c (SourceFile:355)
+    at java.util.stream.ForEachOps$ForEachOp$OfRef.accept (ForEachOps.java:184)
+    at java.util.stream.ReferencePipeline$15$1.accept (ReferencePipeline.java:541)
+    at java.util.stream.IntPipeline$1$1.accept (IntPipeline.java:180)
+    at java.util.stream.Streams$RangeIntSpliterator.forEachRemaining (Streams.java:108)
+    at java.util.Spliterator$OfInt.forEachRemaining (Spliterator.java:712)
+    at java.util.stream.AbstractPipeline.copyInto (AbstractPipeline.java:509)
+    at java.util.stream.AbstractPipeline.wrapAndCopyInto (AbstractPipeline.java:499)
+    at java.util.stream.ForEachOps$ForEachOp.evaluateSequential (ForEachOps.java:151)
+    at java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateSequential (ForEachOps.java:174)
+    at java.util.stream.AbstractPipeline.evaluate (AbstractPipeline.java:234)
+    at java.util.stream.ReferencePipeline.forEach (ReferencePipeline.java:596)
+    at com.gradle.maven.internal.DevelocityLifecycleManager.a (SourceFile:355)
+    at com.gradle.maven.internal.DevelocityLifecycleManager.onEvent (SourceFile:298)
+    at org.apache.maven.eventspy.internal.EventSpyDispatcher.onEvent (EventSpyDispatcher.java:86)
+    at org.apache.maven.cli.MavenCli.execute (MavenCli.java:921)
+    at org.apache.maven.cli.MavenCli.doMain (MavenCli.java:285)
+    at org.apache.maven.cli.MavenCli.main (MavenCli.java:207)
+    at jdk.internal.reflect.DirectMethodHandleAccessor.invoke (DirectMethodHandleAccessor.java:103)
+    at java.lang.reflect.Method.invoke (Method.java:580)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.launchEnhanced (Launcher.java:255)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.launch (Launcher.java:201)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.mainWithExitCode (Launcher.java:362)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.main (Launcher.java:314)
+[WARNING] No build scan will be published: Develocity features were not enabled due to an unexpected error while contacting Develocity.
+build-exit=0
+{"buildExit": 0, "case": "x3-ratis-1617", "decisions": {"agentPreload": {"agents": [], "asked": false, "jvms": 0}, "buildOn": "jdk-21.0.13-9-LTS", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "jdks": {"jdk-21.0.13-9-LTS": {"feature": 21, "implementor": "Eclipse Adoptium", "version": "21.0.13+9-LTS"}}, "profile": [], "runtime": {"ratis-server": {"entries": 7, "siblings": ["ratis-client-3.3.0-SNAPSHOT.jar", "ratis-common-3.3.0-SNAPSHOT.jar", "ratis-metrics-api-3.3.0-SNAPSHOT.jar", "ratis-proto-3.3.0-SNAPSHOT.jar", "ratis-server-api-3.3.0-SNAPSHOT.jar"]}}}, "errors": 0, "failing": [], "failures": 0, "landedClasses": [], "reports": 0, "revision": "68d21674cc35df1078467ad19fe0975baa55b8cd", "skipped": 0, "step": "fix", "tests": 0}
+binding control on ratis-server-3.3.0-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/apache/ratis/server/raftlog/segmented/SegmentedRaftLog$1.class changed it is not bound
+6 jar(s) kept; changed classes found: 6

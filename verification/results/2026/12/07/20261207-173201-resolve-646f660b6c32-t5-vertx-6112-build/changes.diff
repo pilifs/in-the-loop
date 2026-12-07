@@ -1,0 +1,452 @@
+--- /dev/null
++++ b/verification/readiness/receipts/646f660b6c324d2963ca28c0930ec7c191e878c221742102a4eccbe1068df5d8.json
+@@ -0,0 +1,449 @@
++{
++  "schema": "itl-readiness-receipt/v1",
++  "key": "646f660b6c324d2963ca28c0930ec7c191e878c221742102a4eccbe1068df5d8",
++  "operation": {
++    "base": {
++      "path": "/usr/share/base-files",
++      "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first, then Maven Central, the Gradle plugin portal, and Central's snapshot repository for a SNAPSHOT parent or BOM a pin may name), and each build tool distribution as a pinned input in the view."
++    },
++    "view": {
++      "env": "CT10_VIEW"
++    },
++    "door": {
++      "tools": [
++        "maven"
++      ]
++    },
++    "schema": "itl-readiness-operation/v1",
++    "title": "t5-vertx-6112: build the jars, at the fix and at the parent (the task template)",
++    "consumer": "t5-vertx-6112",
++    "describes": {
++      "batch": "concurrency-transfer-10",
++      "case": "t5-vertx-6112",
++      "project": "https://github.com/eclipse-vertx/vert.x.git",
++      "pullRequest": "https://github.com/eclipse-vertx/vert.x/pull/6112",
++      "revisions": {
++        "parent": "bbcaea29509111af4e830d6f0635a40f24582312",
++        "fix": "064ee057242bae94eb9268b26045055a7ad179de"
++      },
++      "task": "landed-tests",
++      "jdk": "jdk-21.0.13-9-LTS",
++      "platform": "linux-x86_64",
++      "start": "empty dependency caches, the S batch's mirror first",
++      "template": "jobs/case_task.py",
++      "templateSha256": "c098a2b11fe5609e4950d9521517ba7d5e6b369d49a529058482678a89cf3fc8",
++      "spec": {
++        "path": "verification/setups/concurrency-transfer-10/cases/t5-vertx-6112.json",
++        "sha256": "9e2f5c6ef7e59c458bc3faeb264766378d48522541f1f0f0138be1b3687e4f8e"
++      },
++      "build": "maven on JDK 21",
++      "tests": "none: the landing changed no test class and the case names none, so the task builds and is ready at the level builds",
++      "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
++      "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
++      "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
++      "runtime": "the runtime closure of each changed module is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
++      "profile": {
++        "repository": "eclipse-vertx/vert.x",
++        "settings": []
++      }
++    },
++    "level": "builds",
++    "repositories": [
++      "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
++      "https://repo.maven.apache.org/maven2/",
++      "https://plugins.gradle.org/m2/",
++      "https://central.sonatype.com/repository/maven-snapshots/"
++    ],
++    "reads": [
++      "~/.cache/in-the-loop/git-mirrors/vert.x.git",
++      {
++        "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
++        "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
++      },
++      {
++        "path": "~/.sdkman/candidates/java/11.0.33.0+10-tem",
++        "sha256": "aac693f9ff4b4811889541958e14300f106bd582c34c09af55d89a79b777cd42"
++      },
++      {
++        "path": "~/.sdkman/candidates/maven/3.10.0",
++        "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f"
++      }
++    ],
++    "lock": {
++      "file": "verification/setups/concurrency-transfer-10/input-lock.json",
++      "entries": [
++        "revision:vert.x@064ee057242bae94eb9268b26045055a7ad179de",
++        "revision:vert.x@bbcaea29509111af4e830d6f0635a40f24582312",
++        "tool:jdk-11.0.33-10",
++        "tool:jdk-21.0.13-9-LTS",
++        "tool:maven-3.10.0"
++      ]
++    },
++    "task": {
++      "steps": [
++        {
++          "name": "fix",
++          "run": "python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/t5-vertx-6112.json fix \"$ITL_READINESS_OUT\""
++        },
++        {
++          "name": "parent",
++          "run": "python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/t5-vertx-6112.json parent \"$ITL_READINESS_OUT\""
++        }
++      ],
++      "timeout": 3600,
++      "independent": true
++    },
++    "outputs": [
++      {
++        "path": "tests-fix.json"
++      },
++      {
++        "path": "artifacts-fix.json",
++        "archives": true
++      },
++      {
++        "path": "tests-parent.json"
++      },
++      {
++        "path": "artifacts-parent.json",
++        "archives": true
++      }
++    ],
++    "resources": {
++      "cpus": 2,
++      "memory": "4G",
++      "duration": "30m"
++    }
++  },
++  "level": "builds",
++  "state": "failed",
++  "stage": "fetch",
++  "outcome": "absent",
++  "why": "io.vertx:vertx-dependencies:5.1.0-SNAPSHOT: file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/io/vertx/vertx-dependencies/5.1.0-SNAPSHOT/vertx-dependencies-5.1.0-SNAPSHOT.pom: no such file; https://repo.maven.apache.org/maven2/io/vertx/vertx-dependencies/5.1.0-SNAPSHOT/vertx-dependencies-5.1.0-SNAPSHOT.pom: HTTP 404; https://plugins.gradle.org/m2/io/vertx/vertx-dependencies/5.1.0-SNAPSHOT/vertx-dependencies-5.1.0-SNAPSHOT.pom: HTTP 404; https://central.sonatype.com/repository/maven-snapshots/io/vertx/vertx-dependencies/5.1.0-SNAPSHOT/vertx-dependencies-5.1.0-SNAPSHOT.pom: HTTP 404",
++  "bundle": null,
++  "offline": {
++    "network": {
++      "mode": "none",
++      "enforced": true,
++      "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
++      "probe": {
++        "interfaces": [
++          "lo"
++        ],
++        "connect": "OSError: Network is unreachable",
++        "lookup": "gaierror: Temporary failure in name resolution",
++        "processes": 2,
++        "sockets": []
++      },
++      "alone": {
++        "home": "empty, of this run",
++        "tmp": "empty, of this run",
++        "reads": [
++          "/usr/share/base-files",
++          "/home/filip/.cache/in-the-loop/readiness/staging/646f660b6c324d29-44e9a0d5",
++          "/home/filip/.cache/in-the-loop/git-mirrors/vert.x.git",
++          "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
++          "/home/filip/.sdkman/candidates/java/11.0.33.0+10-tem",
++          "/home/filip/.sdkman/candidates/maven/3.10.0"
++        ],
++        "workTree": "the task's own, as each round leaves it for the next"
++      },
++      "door": {
++        "state": "closed",
++        "address": "http://127.0.0.1:18480/",
++        "probe": {
++          "interfaces": [
++            "lo"
++          ],
++          "door": "closed",
++          "connect": "OSError: Network is unreachable"
++        },
++        "enforced": true
++      }
++    },
++    "steps": [
++      {
++        "name": "fix",
++        "run": "python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/t5-vertx-6112.json fix \"$ITL_READINESS_OUT\"",
++        "exitCode": 1,
++        "seconds": 2.0
++      },
++      {
++        "name": "parent",
++        "run": "python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/t5-vertx-6112.json parent \"$ITL_READINESS_OUT\"",
++        "exitCode": 1,
++        "seconds": 1.8
++      }
++    ],
++    "round": 1,
++    "log": "/home/filip/.cache/in-the-loop/readiness/work/646f660b6c324d29-c02ec85b/consumer-1.log"
++  },
++  "rounds": [
++    {
++      "n": 1,
++      "fetched": [],
++      "missing": [
++        "io.vertx:vertx-dependencies:5.1.0-SNAPSHOT"
++      ],
++      "result": "failed",
++      "offlineSeconds": 3.9,
++      "askedNew": 1,
++      "door": {
++        "paths": 3,
++        "held": 0,
++        "staged": 1,
++        "notFound": 2
++      },
++      "upstream": {
++        "asked": 0,
++        "fetched": 0,
++        "reused": 0,
++        "absent": 0,
++        "outside": []
++      }
++    },
++    {
++      "n": 2,
++      "fetched": [],
++      "missing": [],
++      "result": null,
++      "offlineSeconds": null,
++      "askedNew": 0,
++      "absent": [
++        "io.vertx:vertx-dependencies:5.1.0-SNAPSHOT: file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/io/vertx/vertx-dependencies/5.1.0-SNAPSHOT/vertx-dependencies-5.1.0-SNAPSHOT.pom: no such file; https://repo.maven.apache.org/maven2/io/vertx/vertx-dependencies/5.1.0-SNAPSHOT/vertx-dependencies-5.1.0-SNAPSHOT.pom: HTTP 404; https://plugins.gradle.org/m2/io/vertx/vertx-dependencies/5.1.0-SNAPSHOT/vertx-dependencies-5.1.0-SNAPSHOT.pom: HTTP 404; https://central.sonatype.com/repository/maven-snapshots/io/vertx/vertx-dependencies/5.1.0-SNAPSHOT/vertx-dependencies-5.1.0-SNAPSHOT.pom: HTTP 404"
++      ]
++    }
++  ],
++  "fetch": {
++    "files": 1,
++    "bytes": 21032,
++    "seconds": 0.317,
++    "reused": 0,
++    "reusedBytes": 0,
++    "outside": {
++      "files": 1,
++      "bytes": 21032
++    },
++    "doorAsked": {
++      "questions": 10,
++      "outside": 7
++    },
++    "unlistedMode": "warn",
++    "unlisted": [],
++    "redirects": [
++      {
++        "from": "https://plugins.gradle.org/m2/io/vertx/vertx-dependencies/5.1.0-SNAPSHOT/maven-metadata.xml",
++        "to": "https://repo.maven.apache.org/maven2/io/vertx/vertx-dependencies/5.1.0-SNAPSHOT/maven-metadata.xml",
++        "code": 303
++      },
++      {
++        "from": "https://plugins.gradle.org/m2/io/vertx/vertx-dependencies/5.1.0-SNAPSHOT/vertx-dependencies-5.1.0-SNAPSHOT.pom",
++        "to": "https://repo.maven.apache.org/maven2/io/vertx/vertx-dependencies/5.1.0-SNAPSHOT/vertx-dependencies-5.1.0-SNAPSHOT.pom",
++        "code": 303
++      },
++      {
++        "from": "https://plugins.gradle.org/m2/io/vertx/vertx-dependencies/5.1.0-SNAPSHOT/vertx-dependencies-5.1.0-SNAPSHOT.pom",
++        "to": "https://repo.maven.apache.org/maven2/io/vertx/vertx-dependencies/5.1.0-SNAPSHOT/vertx-dependencies-5.1.0-SNAPSHOT.pom",
++        "code": 303
++      }
++    ]
++  },
++  "base": {
++    "path": "/usr/share/base-files",
++    "without": [],
++    "reconstructed": false,
++    "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first, then Maven Central, the Gradle plugin portal, and Central's snapshot repository for a SNAPSHOT parent or BOM a pin may name), and each build tool distribution as a pinned input in the view."
++  },
++  "reads": [
++    {
++      "path": "~/.cache/in-the-loop/git-mirrors/vert.x.git",
++      "verified": false
++    },
++    {
++      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
++      "verified": true,
++      "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
++      "files": 454,
++      "bytes": 361757417
++    },
++    {
++      "path": "~/.sdkman/candidates/java/11.0.33.0+10-tem",
++      "verified": true,
++      "sha256": "aac693f9ff4b4811889541958e14300f106bd582c34c09af55d89a79b777cd42",
++      "files": 488,
++      "bytes": 325799546
++    },
++    {
++      "path": "~/.sdkman/candidates/maven/3.10.0",
++      "verified": true,
++      "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
++      "files": 113,
++      "bytes": 11784219
++    }
++  ],
++  "resolvedBy": {
++    "job": "20261207-173201-resolve-646f660b6c32-t5-vertx-6112-build",
++    "host": "claude-vm"
++  },
++  "startedAt": "2026-12-07T17:53:58+00:00",
++  "at": "2026-12-07T17:54:09+00:00",
++  "attempts": [],
++  "lock": {
++    "file": "verification/setups/concurrency-transfer-10/input-lock.json",
++    "entries": [
++      "revision:vert.x@064ee057242bae94eb9268b26045055a7ad179de",
++      "revision:vert.x@bbcaea29509111af4e830d6f0635a40f24582312",
++      "tool:jdk-11.0.33-10",
++      "tool:jdk-21.0.13-9-LTS",
++      "tool:maven-3.10.0"
++    ]
++  },
++  "fetchRun": {
++    "exitedZero": false,
++    "seconds": 5.5,
++    "slot": {
++      "slot": 1,
++      "of": 10,
++      "waitedSeconds": 0.0
++    },
++    "steps": [
++      {
++        "name": "fix",
++        "run": "python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/t5-vertx-6112.json fix \"$ITL_READINESS_OUT\"",
++        "exitCode": 1,
++        "seconds": 3.5
++      },
++      {
++        "name": "parent",
++        "run": "python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/t5-vertx-6112.json parent \"$ITL_READINESS_OUT\"",
++        "exitCode": 1,
++        "seconds": 1.8
++      }
++    ],
++    "network": {
++      "mode": "none",
++      "enforced": true,
++      "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
++      "probe": {
++        "interfaces": [
++          "lo"
++        ],
++        "connect": "OSError: Network is unreachable",
++        "lookup": "gaierror: Temporary failure in name resolution",
++        "processes": 2,
++        "sockets": []
++      },
++      "alone": {
++        "home": "empty, of this run",
++        "tmp": "empty, of this run",
++        "reads": [
++          "/usr/share/base-files",
++          "/home/filip/.cache/in-the-loop/readiness/staging/646f660b6c324d29-44e9a0d5",
++          "/home/filip/.cache/in-the-loop/git-mirrors/vert.x.git",
++          "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
++          "/home/filip/.sdkman/candidates/java/11.0.33.0+10-tem",
++          "/home/filip/.sdkman/candidates/maven/3.10.0"
++        ],
++        "workTree": "read as it is: what this run wrote in it went to a folder that was thrown away"
++      },
++      "door": {
++        "state": "open",
++        "address": "http://127.0.0.1:18480/",
++        "probe": {
++          "interfaces": [
++            "lo"
++          ],
++          "door": "open",
++          "connect": "OSError: Network is unreachable"
++        },
++        "enforced": true
++      }
++    },
++    "log": "/home/filip/.cache/in-the-loop/readiness/work/646f660b6c324d29-c02ec85b/consumer-fetch.log",
++    "door": {
++      "requests": 4,
++      "paths": 3,
++      "served": {
++        "held": 0,
++        "staged": 0,
++        "upstream": 1,
++        "unverified": 0
++      },
++      "unverifiable": [],
++      "refused": [],
++      "notFound": 2
++    },
++    "upstream": {
++      "asked": 10,
++      "fetched": 1,
++      "reused": 0,
++      "absent": 9,
++      "outside": [
++        {
++          "url": "https://repo.maven.apache.org/maven2/io/vertx/vertx5-parent/12/vertx5-parent-12.pom",
++          "outcome": "fetched",
++          "bytes": 21032,
++          "seconds": 0.317
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/io/vertx/vertx-dependencies/5.1.0-SNAPSHOT/maven-metadata.xml",
++          "outcome": "absent"
++        },
++        {
++          "url": "https://plugins.gradle.org/m2/io/vertx/vertx-dependencies/5.1.0-SNAPSHOT/maven-metadata.xml",
++          "outcome": "absent"
++        },
++        {
++          "url": "https://central.sonatype.com/repository/maven-snapshots/io/vertx/vertx-dependencies/5.1.0-SNAPSHOT/maven-metadata.xml",
++          "outcome": "absent"
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/io/vertx/vertx-dependencies/5.1.0-SNAPSHOT/vertx-dependencies-5.1.0-SNAPSHOT.pom",
++          "outcome": "absent"
++        },
++        {
++          "url": "https://plugins.gradle.org/m2/io/vertx/vertx-dependencies/5.1.0-SNAPSHOT/vertx-dependencies-5.1.0-SNAPSHOT.pom",
++          "outcome": "absent"
++        },
++        {
++          "url": "https://central.sonatype.com/repository/maven-snapshots/io/vertx/vertx-dependencies/5.1.0-SNAPSHOT/vertx-dependencies-5.1.0-SNAPSHOT.pom",
++          "outcome": "absent"
++        }
++      ]
++    },
++    "fetched": [
++      {
++        "path": "m2/io/vertx/vertx5-parent/12/vertx5-parent-12.pom",
++        "source": "https://repo.maven.apache.org/maven2/io/vertx/vertx5-parent/12/vertx5-parent-12.pom",
++        "bytes": 21032,
++        "verifiedBy": "the repository's sha1",
++        "seconds": 0.317,
++        "phase": "the fetch run"
++      }
++    ]
++  },
++  "starts": {
++    "fetchRun": 1,
++    "offline": 2
++  },
++  "resolution": {
++    "rounds": 2,
++    "fetchRuns": 1,
++    "ceiling": 50,
++    "ceilingFrom": "the resolver's backstop",
++    "askedNew": [
++      1,
++      0
++    ],
++    "stopped": "nothing-new",
++    "why": "round 2 failed and asked for nothing a repository of the operation could still bring"
++  },
++  "disk": {
++    "peakBytes": 237568,
++    "endBytes": 237568,
++    "samples": 2,
++    "seconds": 15.0,
++    "of": "the resolution's work folder and what it staged",
++    "bundleBytes": 0
++  }
++}

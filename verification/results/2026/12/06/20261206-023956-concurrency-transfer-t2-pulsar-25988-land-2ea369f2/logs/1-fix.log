@@ -1,0 +1,98 @@
+case=t2-pulsar-25988 step=fix revision=fbcfacf324ef02c7c6fe639056fc7aa779262767 tool=gradle door=http://127.0.0.1:18480/ phase=offline
+jdks: jdk-25.0.5-8-LTS=25.0.5+8-LTS; the build runs on jdk-25.0.5-8-LTS
+main modules: managed-ledger; landed test classes at this pin: 
+build: /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t2-pulsar-25988-land-2ea369f2/001-d82549/work/verification/setups/concurrency-transfer-10/out/t2-pulsar-25988/landed-tests/.build-t2-pulsar-25988-fix-0yl5tclv/gradle-dist-9.5.1/gradle-9.5.1/bin/gradle -I /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t2-pulsar-25988-land-2ea369f2/001-d82549/readiness/9552c2c0497a46ea/itl-readiness.init.gradle -I /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t2-pulsar-25988-land-2ea369f2/001-d82549/work/verification/setups/concurrency-transfer-10/out/t2-pulsar-25988/landed-tests/.build-t2-pulsar-25988-fix-0yl5tclv/runtime.init.gradle --no-daemon --console=plain --max-workers=4 --no-build-cache -Dorg.gradle.caching=false --no-configuration-cache --no-scan -Pkotlin.compiler.execution.strategy=in-process -Porg.gradle.java.installations.auto-detect=false -Porg.gradle.java.installations.auto-download=false -Porg.gradle.java.installations.paths=/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem -Dmaven.repo.local=/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t2-pulsar-25988-land-2ea369f2/001-d82549/work/verification/setups/concurrency-transfer-10/out/t2-pulsar-25988/landed-tests/.build-t2-pulsar-25988-fix-0yl5tclv/mavenlocal-empty --continue :managed-ledger:jar :managed-ledger:itlRuntimeClasspath
+
+Welcome to Gradle 9.5.1!
+
+Here are the highlights of this release:
+ - Task provenance in reports and failure messages
+ - Type-safe accessors for precompiled Kotlin Settings plugins
+
+For more details see https://docs.gradle.org/9.5.1/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.5.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+Configuration on demand is an incubating feature.
+> Task :build-logic:conventions:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :build-logic:conventions:generateExternalPluginSpecBuilders
+> Task :build-logic:conventions:extractPrecompiledScriptPluginPlugins
+> Task :build-logic:conventions:generateScriptPluginAdapters
+> Task :build-logic:conventions:pluginDescriptors
+> Task :build-logic:conventions:processResources
+> Task :build-logic:conventions:compilePluginsBlocks
+> Task :build-logic:conventions:generatePrecompiledScriptPluginAccessors
+> Task :build-logic:conventions:compileKotlin
+> Task :build-logic:conventions:compileJava NO-SOURCE
+> Task :build-logic:conventions:classes
+> Task :build-logic:conventions:jar
+> Task :managed-ledger:generateLightProto
+> Task :managed-ledger:processResources NO-SOURCE
+> Task :pulsar-client-admin-api:processResources NO-SOURCE
+> Task :pulsar-metadata:processResources
+> Task :pulsar-common:generateLightProto
+> Task :pulsar-common:generatePulsarBuildInfo
+> Task :pulsar-common:processResources
+
+> Task :pulsar-client-api:compileJava
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t2-pulsar-25988-land-2ea369f2/001-d82549/work/verification/setups/concurrency-transfer-10/out/t2-pulsar-25988/landed-tests/.build-t2-pulsar-25988-fix-0yl5tclv/tree/pulsar-client-api/src/main/java/org/apache/pulsar/client/api/ProducerBuilder.java:564: warning: [unchecked] Possible heap pollution from parameterized vararg type ProducerInterceptor<T>
+    ProducerBuilder<T> intercept(ProducerInterceptor<T> ... interceptors);
+                                                            ^
+  where T is a type-variable:
+    T extends Object declared in interface ProducerBuilder
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t2-pulsar-25988-land-2ea369f2/001-d82549/work/verification/setups/concurrency-transfer-10/out/t2-pulsar-25988/landed-tests/.build-t2-pulsar-25988-fix-0yl5tclv/tree/pulsar-client-api/src/main/java/org/apache/pulsar/client/api/ConsumerBuilder.java:640: warning: [unchecked] Possible heap pollution from parameterized vararg type ConsumerInterceptor<T>
+    ConsumerBuilder<T> intercept(ConsumerInterceptor<T> ...interceptors);
+                                                           ^
+  where T is a type-variable:
+    T extends Object declared in interface ConsumerBuilder
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t2-pulsar-25988-land-2ea369f2/001-d82549/work/verification/setups/concurrency-transfer-10/out/t2-pulsar-25988/landed-tests/.build-t2-pulsar-25988-fix-0yl5tclv/tree/pulsar-client-api/src/main/java/org/apache/pulsar/client/api/ReaderBuilder.java:345: warning: [unchecked] Possible heap pollution from parameterized vararg type ReaderInterceptor<T>
+    ReaderBuilder<T> intercept(ReaderInterceptor<T>... interceptors);
+                                                       ^
+  where T is a type-variable:
+    T extends Object declared in interface ReaderBuilder
+3 warnings
+
+> Task :pulsar-opentelemetry:compileJava
+> Task :pulsar-opentelemetry:processResources NO-SOURCE
+> Task :pulsar-opentelemetry:classes
+> Task :pulsar-client-api:processResources
+> Task :pulsar-client-api:classes
+> Task :pulsar-opentelemetry:jar
+> Task :pulsar-client-api:jar
+> Task :pulsar-client-admin-api:compileJava
+> Task :pulsar-client-admin-api:classes
+> Task :pulsar-client-admin-api:jar
+
+> Task :pulsar-common:compileJava
+/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t2-pulsar-25988-land-2ea369f2/001-d82549/work/verification/setups/concurrency-transfer-10/out/t2-pulsar-25988/landed-tests/.build-t2-pulsar-25988-fix-0yl5tclv/tree/pulsar-common/src/main/java/org/apache/pulsar/common/naming/NamespaceName.java:42: warning: [deprecation] expireAfterAccess(long,TimeUnit) in CacheBuilder has been deprecated
+            .expireAfterAccess(30, TimeUnit.MINUTES).build(new CacheLoader<String, NamespaceName>() {
+            ^
+  where K,V are type-variables:
+    K extends Object declared in class CacheBuilder
+    V extends Object declared in class CacheBuilder
+1 warning
+
+> Task :pulsar-common:classes
+> Task :pulsar-common:jar
+> Task :pulsar-metadata:compileJava
+> Task :pulsar-metadata:classes
+> Task :pulsar-metadata:jar
+> Task :managed-ledger:compileJava
+> Task :managed-ledger:classes
+> Task :managed-ledger:jar
+> Task :managed-ledger:itlRuntimeClasspath
+
+[Incubating] Problems report is available at: file:///home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t2-pulsar-25988-land-2ea369f2/001-d82549/work/verification/setups/concurrency-transfer-10/out/t2-pulsar-25988/landed-tests/.build-t2-pulsar-25988-fix-0yl5tclv/tree/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.5.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 1m 25s
+28 actionable tasks: 28 executed
+build-exit=0
+{"buildExit": 0, "case": "t2-pulsar-25988", "decisions": {"agentPreload": {"agents": [], "asked": false, "jvms": 0}, "buildOn": "jdk-25.0.5-8-LTS", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "gradleHome": "the step's own, removed with the step", "jdks": {"jdk-25.0.5-8-LTS": {"feature": 25, "implementor": "Eclipse Adoptium", "version": "25.0.5+8-LTS"}}, "profile": [], "runtime": {"managed-ledger": {"entries": 142, "siblings": ["pulsar-client-admin-api-5.0.0-M1-SNAPSHOT.jar", "pulsar-client-api-5.0.0-M1-SNAPSHOT.jar", "pulsar-common-5.0.0-M1-SNAPSHOT.jar", "pulsar-metadata-5.0.0-M1-SNAPSHOT.jar", "pulsar-opentelemetry-5.0.0-M1-SNAPSHOT.jar"]}}}, "errors": 0, "failing": [], "failures": 0, "landedClasses": [], "reports": 0, "revision": "fbcfacf324ef02c7c6fe639056fc7aa779262767", "skipped": 0, "step": "fix", "tests": 0}
+binding control on managed-ledger-5.0.0-M1-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/apache/bookkeeper/mledger/impl/cache/RangeEntryCacheManagerImpl.class changed it is not bound
+6 jar(s) kept; changed classes found: 1

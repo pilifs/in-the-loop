@@ -1,0 +1,245 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a25188-3441-7590-8ef5-b71aa319c407",
+  "status": "ended",
+  "title": null,
+  "first_prompt": null,
+  "client": {
+    "tool": "codex",
+    "version": "0.174.0"
+  },
+  "models": [
+    "gpt-6.2-astra"
+  ],
+  "started": "2026-12-07T17:23:30.512Z",
+  "ended": "2026-12-07T18:22:54.454Z",
+  "duration_seconds": 3564,
+  "stats": {
+    "turns": 0,
+    "api_calls": 75,
+    "tool_calls": 394,
+    "tool_errors": 1,
+    "compactions": 1,
+    "peak_context_tokens": 500927,
+    "usage": {
+      "input_tokens": 88138,
+      "output_tokens": 19746,
+      "cache_read_input_tokens": 30983552,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "exec": 291,
+    "Bash": 75,
+    "send_message": 15,
+    "sleep": 11,
+    "request_user_input_async": 1,
+    "spawn_agent": 1
+  },
+  "files_touched": [],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-07T17:23:30.512Z",
+      "ended": "2026-12-07T17:23:30.513Z",
+      "turns": 0,
+      "api_calls": 0,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 0
+    },
+    {
+      "index": 1,
+      "started": "2026-12-07T17:23:30.513Z",
+      "ended": "2026-12-07T18:22:54.454Z",
+      "turns": 0,
+      "api_calls": 75,
+      "usage": {
+        "input_tokens": 88138,
+        "output_tokens": 19746,
+        "cache_read_input_tokens": 30983552,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 500927
+    }
+  ],
+  "log": {
+    "sha256": "ab5919c9e3c7889f4220f361d1a9d9f596119ba6fb6cc5f9cd4700808b588f96",
+    "bytes": 3231488,
+    "lines": 1439,
+    "gzip_bytes": 730585,
+    "path": "llm-dlc/traces/01a25188-3441-7590-8ef5-b71aa319c407/logs/ab5919c9e3c7889f4220f361d1a9d9f596119ba6fb6cc5f9cd4700808b588f96.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "sotrmyolumunpzwzxuworllpwykrzrxm",
+      "commit_id": "26bba0c6407ef15858c9daf26a587fd6de9fa3d7",
+      "immutable": true,
+      "summary": "Merge the single-agent run in-the-loop-concurrency-transfer-10-setup into the line",
+      "body": "The single-agent run in-the-loop-concurrency-transfer-10-setup (session 5b875a0a-d9a0-4e64-8893-cda8aed3302d) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "18e44d4261e451e48950ae23967ac5cc6c001fddf820900c2fc17102e26c8250"
+    },
+    {
+      "change_id": "tkktlpwtnmwwylkwsnuupqkxlmwtkvqp",
+      "commit_id": "b4d893b28ca13f30e984f96aed5d1bd310c89865",
+      "immutable": true,
+      "summary": "Make the ten concurrency-transfer-10 tasks ready (verification pending)",
+      "body": "The second pin job of the concurrency-transfer-10 setup (20261206-023956-concurrency-transfer-pin-0bb26033) passed, pinning the tools the case expansion added: Maven 3.10.0, Gradle 9.3.1, 9.4.1, 9.5.1 and 9.9.2, and JDK 11. jobs/setup.py lock composed the input lock again from it (41 entries, no problems). jobs/setup.py tasks then wrote one readiness operation for each case's landed-tests task, six at tests-run (Commons Pool, RxJava, Hadoop, JUnit, Flink, Resilience4j) and four at builds (Pulsar, Vert.x, Lucene, Ratis), submitted as batch concurrency-transfer-10 (ten jobs, 20261206-023956-concurrency-transfer-*). The setup page records the step. Nothing was built or fetched in the session: the jobs do that.",
+      "log_sha256": "ab5919c9e3c7889f4220f361d1a9d9f596119ba6fb6cc5f9cd4700808b588f96"
+    },
+    {
+      "change_id": "ulxvroznvmxyummntorrxoorktvmsuor",
+      "commit_id": "09276d0ab63d1cd5e980fa1fd97f7aa85dc95cce",
+      "immutable": true,
+      "summary": "Queue the resolution of 10 readiness request(s) (verification pending)",
+      "body": "",
+      "log_sha256": "325133e14df164cb9c26e90f2e012fa3965ef032fd83b92edde78f9ababf67ad"
+    },
+    {
+      "change_id": "uxvrrwoukotvxvnnqwnnopmsvqyzqxrp",
+      "commit_id": "4bfcb7cfe7005e952a42aae257fc30ae93752560",
+      "immutable": true,
+      "summary": "Record the watcher's second decision on transfer-10's setup run",
+      "body": "Commits D002 of single-in-the-loop-concurrency-transfer-10-setup to its decision record: the watcher's stop at 17:13Z, when the cycle's only open job (pin job 20261206-023956-concurrency-transfer-pin-0bb26033) had already been collected on the line, so that landing and restarting the run would let it see the result. The answer had been appended to the record in the default working copy but was left uncommitted when the run landed, so the line's rendered decision page listed D002 while its record held only D001, and the setup's commit check reported that as an error. The page already shows D002, so nothing is re-rendered.",
+      "log_sha256": "325133e14df164cb9c26e90f2e012fa3965ef032fd83b92edde78f9ababf67ad"
+    },
+    {
+      "change_id": "wqqusnlmvwxrkuyvkprwrkqkyurquuso",
+      "commit_id": "64f313009c4150c7cb6dad46e96ad87354542d93",
+      "immutable": true,
+      "summary": "Record the watcher's third decision on transfer-10's setup run",
+      "body": "Commits D003 of single-in-the-loop-concurrency-transfer-10-setup to its decision record and page: the watcher's stop at 17:35Z, when all that was left for the setup was to act on its ten readiness jobs (batch concurrency-transfer-10). Committed at once so that the record and the rendered page stay in step on the line.",
+      "log_sha256": "5e09ad5d89d7bf97f1755155c7990b5e465a7337179d0af9d23ed7d43b510a83"
+    },
+    {
+      "change_id": "sqxvnnyttulsyzqkutnppmmvnzkwoqxp",
+      "commit_id": "f4775505561e59e734ddde880f38839d69fa0a6e",
+      "immutable": true,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261207-173201-resolve-115f3a491c55-t3-rxjava-8405-buil: failed: 1 failed step(s) in 1m51s, peak 1.6 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Collected by the watcher of the in-the-loop-concurrency-transfer-10-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "5e09ad5d89d7bf97f1755155c7990b5e465a7337179d0af9d23ed7d43b510a83"
+    },
+    {
+      "change_id": "zqwpkkyxqnvuzxvznzrtosnyvmuvxkox",
+      "commit_id": "4fefcc275eefc65664e305dd72d1df1896e6214a",
+      "immutable": true,
+      "summary": "Record verification results for 5 job(s)",
+      "body": "Outputs applied for 4 of the 5 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e: passed: 3 passed step(s) in 3m58s, peak 2.0 GiB (estimated 30m00s, 4.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261207-173201-resolve-0d50af0c2848-t4-hadoop-8518-buil: passed: 1 passed step(s) in 9m34s, peak 3.3 GiB (estimated 30m00s, 4.0 GiB); 3 output file(s) changed Applied 3 output(s). 20261207-173201-resolve-1a72b5b98efb-t6-junit-6261-build: passed: 1 passed step(s) in 12m58s, peak 8.0 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261207-173201-resolve-26fb5522f53f-t1-commons-pool-452: passed: 1 passed step(s) in 9m06s, peak 1.7 GiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261207-173201-resolve-646f660b6c32-t5-vertx-6112-build: failed: 1 failed step(s) in 11.1s, peak 785.4 MiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed Collected by the watcher of the in-the-loop-concurrency-transfer-10-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "5e09ad5d89d7bf97f1755155c7990b5e465a7337179d0af9d23ed7d43b510a83"
+    },
+    {
+      "change_id": "yrlpoosotrmrwxrqmnuukpnvrmyorzum",
+      "commit_id": "5a8bc797c2fe0c8be0bd0845147256d3a8384c9e",
+      "immutable": true,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261207-173201-resolve-8907c68e197d-x4-resilience4j-250: passed: 1 passed step(s) in 3m06s, peak 2.6 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the in-the-loop-concurrency-transfer-10-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "ab5919c9e3c7889f4220f361d1a9d9f596119ba6fb6cc5f9cd4700808b588f96"
+    },
+    {
+      "change_id": "rlmopttozklxknorymnrptoqrsmwzrnr",
+      "commit_id": "03ea0234dbb8854256c075b6862c6ec2327e200d",
+      "immutable": true,
+      "summary": "Record verification results for 9 job(s)",
+      "body": "Outputs applied for 7 of the 9 job(s); 2 kept under outputs/, not applied (the job didn't pass). 20261206-023956-concurrency-transfer-t1-commons-pool-452-6ef17bc8: passed: 3 passed step(s) in 7m28s, peak 734.7 MiB (estimated 30m00s, 4.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261206-023956-concurrency-transfer-t2-pulsar-25988-land-2ea369f2: passed: 3 passed step(s) in 4m00s, peak 3.4 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261206-023956-concurrency-transfer-t6-junit-6261-landed-2d1a5172: passed: 3 passed step(s) in 9m47s, peak 6.0 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261206-023956-concurrency-transfer-x2-lucene-15590-land-1d3d2d78: passed: 3 passed step(s) in 2m18s, peak 2.3 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261206-023956-concurrency-transfer-x4-resilience4j-2506-839a90c1: passed: 3 passed step(s) in 1m56s, peak 1.5 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261207-173201-resolve-9552c2c0497a-t2-pulsar-25988-bui: passed: 1 passed step(s) in 8m56s, peak 5.9 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261207-173201-resolve-9e0bd7cbd53e-x3-ratis-1617-build: failed: 1 failed step(s) in 31.6s, peak 590.1 MiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed 20261207-173201-resolve-cbd4a2699cf0-x1-flink-29386-buil: failed: 1 failed step(s) in 1m27s, peak 1.1 GiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed 20261207-173201-resolve-ec3cd824651f-x2-lucene-15590-bui: passed: 1 passed step(s) in 4m18s, peak 3.6 GiB (estimated 1h00m, 6.0 GiB); 3 output file(s) changed Applied 3 output(s). Collected by the watcher of the in-the-loop-concurrency-transfer-10-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "ab5919c9e3c7889f4220f361d1a9d9f596119ba6fb6cc5f9cd4700808b588f96"
+    },
+    {
+      "change_id": "yspkruyrsyuqlsqylwsmmqroqorpswvu",
+      "commit_id": "e531dcd29821151c188c37c86372d359dd3d2b02",
+      "immutable": true,
+      "summary": "Merge the single-agent run in-the-loop-concurrency-transfer-10-setup into the line",
+      "body": "The single-agent run in-the-loop-concurrency-transfer-10-setup (session 5b875a0a-d9a0-4e64-8893-cda8aed3302d) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "ab5919c9e3c7889f4220f361d1a9d9f596119ba6fb6cc5f9cd4700808b588f96"
+    },
+    {
+      "change_id": "vopuusxoslrmvmyuyquysqvzxtootwkn",
+      "commit_id": "5595855f429cefb438ba946b34c78b8d564c16a7",
+      "immutable": true,
+      "summary": "Move queue persistence and settings out of the orchestrator",
+      "body": "Share the queue store and validated settings between existing CLI entry points, run records and read-only consumers. The handover keeps its indefinite save lock and observer. The replay and selected tests pass after updating the fork fixture to inject its watcher root at the reader.",
+      "log_sha256": "ab5919c9e3c7889f4220f361d1a9d9f596119ba6fb6cc5f9cd4700808b588f96"
+    },
+    {
+      "change_id": "rmrlpttwupszvtkvulvntsxunqruttmn",
+      "commit_id": "98410e26510d4af27a86370563cc93a8b3ea2c2b",
+      "immutable": true,
+      "summary": "Shadow the queue lifecycle against journal and assembly records",
+      "body": "Record transition guards, versioned types and the session migration before the queue uses them. Compare 669 historical command events, including 427 lifecycle observations, and verify 37 separately recorded project finishes at a pinned revision. Account explicitly for three off-workspace intakes and one later replacement run. The old writer still operates in this slice.",
+      "log_sha256": "ab5919c9e3c7889f4220f361d1a9d9f596119ba6fb6cc5f9cd4700808b588f96"
+    },
+    {
+      "change_id": "wvnwqyzxlrktxkkmxztqpyztxppvuwvv",
+      "commit_id": "0c843892388eae41a1f0e98d9485e72cda1611c7",
+      "immutable": true,
+      "summary": "Write the versioned queue through authorized lifecycle transitions",
+      "body": "Migrate client and kind session history on read, validate durable writes, and recover each transition audit across interrupted writes. A queue hold records its origin. Readers resolve a single committed parent while a merge is in progress. The legacy journal and 37 separately committed project finishes were checked in shadow before switching. Independent review identified and verified corrections to authorization, seals, concurrent withdrawal and torn journal recovery. The workflow replay and selected suites were exercised, including reruns of the changed fixtures.",
+      "log_sha256": "ab5919c9e3c7889f4220f361d1a9d9f596119ba6fb6cc5f9cd4700808b588f96"
+    },
+    {
+      "change_id": "pylmxpwtwspkwyzyuloktqrwnynpwksx",
+      "commit_id": "98c2bbc93e992471645380973721d800b9b6b466",
+      "immutable": true,
+      "summary": "Separate transfer slots from archive reporting",
+      "body": "Share the host-wide budget and measurements with the archive and runner capture. The archive fingerprints its budget implementation, including when selected from another checkout. All 25 command replays and the selected test suites passed after correcting the external archive loader.",
+      "log_sha256": "ab5919c9e3c7889f4220f361d1a9d9f596119ba6fb6cc5f9cd4700808b588f96"
+    },
+    {
+      "change_id": "mtkwpsmwlkkvlqynpxloswqnrvwnqlyt",
+      "commit_id": "5044355afdea621e23cdf61f5ff5bf9085b0e4fe",
+      "immutable": true,
+      "summary": "Keep standalone redaction diagnostics behind the policy owner",
+      "body": "Give detection-store commands and the profiler their configured rules explicitly. Outgoing-question checks request only masked results from the same policy owner via standard input. This retains machine-specific literals, approvals and fail-closed handling without importing the publishing orchestrator into store code.",
+      "log_sha256": "ab5919c9e3c7889f4220f361d1a9d9f596119ba6fb6cc5f9cd4700808b588f96"
+    },
+    {
+      "change_id": "rlqnrzpwtqowkvxzopsuwtzuorlvtzxl",
+      "commit_id": "7865c0095e7b5668542f377385f61858e69f1c7f",
+      "immutable": true,
+      "summary": "Register review qualifiers on their shared evidence interfaces",
+      "body": "Select the registered collector and renderer for each supported shape. Move the pinned evidence, registration logic and frame controls below their consumers. All 25 command replays and selected tests passed after moving the synthetic protocol evidence hook to its consumer.",
+      "log_sha256": "ab5919c9e3c7889f4220f361d1a9d9f596119ba6fb6cc5f9cd4700808b588f96"
+    },
+    {
+      "change_id": "oonptvpryworkknnnlowlorvxrxsmxzk",
+      "commit_id": "409071a901bc72b911c18be2971e36d12c7089f8",
+      "immutable": true,
+      "summary": "Route queue workflows through their stores and pinned landed evidence",
+      "body": "The queue composes project submission, phase rules, blocker reevaluation and nonblocking dispatch. Entry metadata goes through typed store operations, including manual run selection with its actual operator. All queue evidence readers pin an ordered committed parent while a merge is in progress. The architecture tests reject upward imports and out-of-store writes to the queue file and lifecycle.\n\nThe recorded command corpus matched all 25 cases. The 669-row journal and 169-entry snapshot had zero unexplained differences. A scratch migration followed by two new transactions also replayed. The selected tests and a real two-parent jj evidence check passed.",
+      "log_sha256": "ab5919c9e3c7889f4220f361d1a9d9f596119ba6fb6cc5f9cd4700808b588f96"
+    }
+  ],
+  "logs": {
+    "18e44d4261e451e48950ae23967ac5cc6c001fddf820900c2fc17102e26c8250": {
+      "bytes": 2482891,
+      "lines": 1062,
+      "gzip_bytes": 596744,
+      "url": null
+    },
+    "325133e14df164cb9c26e90f2e012fa3965ef032fd83b92edde78f9ababf67ad": {
+      "bytes": 2665365,
+      "lines": 1138,
+      "gzip_bytes": 631406,
+      "url": null
+    },
+    "5e09ad5d89d7bf97f1755155c7990b5e465a7337179d0af9d23ed7d43b510a83": {
+      "bytes": 3137861,
+      "lines": 1372,
+      "gzip_bytes": 717032,
+      "url": null
+    },
+    "ab5919c9e3c7889f4220f361d1a9d9f596119ba6fb6cc5f9cd4700808b588f96": {
+      "bytes": 3231488,
+      "lines": 1439,
+      "gzip_bytes": 730585,
+      "url": null
+    }
+  },
+  "redaction_policy": 10,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop"
+}

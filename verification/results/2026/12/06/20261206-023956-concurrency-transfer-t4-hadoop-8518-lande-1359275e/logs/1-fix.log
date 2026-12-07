@@ -1,0 +1,625 @@
+case=t4-hadoop-8518 step=fix revision=e33eb713c842cd399140b6e9e9c935228f8ad194 tool=maven door=http://127.0.0.1:18480/ phase=offline
+jdks: jdk-21.0.13-9-LTS=21.0.13+9-LTS; the build runs on jdk-21.0.13-9-LTS
+main modules: hadoop-common-project/hadoop-common; landed test classes at this pin: org.apache.hadoop.io.erasurecode.rawcoder.TestCoderUtil
+build: /home/filip/.sdkman/candidates/maven/3.10.0/bin/mvn -B -e --no-transfer-progress -pl hadoop-common-project/hadoop-common -am --global-toolchains /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e/001-fe4e56/work/verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/.build-t4-hadoop-8518-fix-59mjzt58/toolchains.xml --toolchains /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e/001-fe4e56/work/verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/.build-t4-hadoop-8518-fix-59mjzt58/toolchains.xml -Drat.skip=true -Dcheckstyle.skip=true -Dspotbugs.skip=true -Dpmd.skip=true -Dcpd.skip=true -Djapicmp.skip=true -Dmaven.javadoc.skip=true -Djacoco.skip=true -Danimal.sniffer.skip=true -Dcyclonedx.skip=true -Dspdx.skip=true -Denforcer.skip=true -Dspotless.check.skip=true -Dspotless.apply.skip=true -Drevapi.skip=true -Dlicense.skip=true -Dforbiddenapis.skip=true -Dbnd.baseline.skip=true -Dgpg.skip=true -Dmaven.source.skip=true -Dsortpom.skip=true -Dimpsort.skip=true -Dtest=org.apache.hadoop.io.erasurecode.rawcoder.TestCoderUtil,org.apache.hadoop.io.erasurecode.rawcoder.TestCoderUtil$* -Dsurefire.failIfNoSpecifiedTests=false package dependency:build-classpath -DincludeScope=runtime -Dmdep.outputFile=target/itl-runtime-classpath.txt
+NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e/001-fe4e56/work/verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/.build-t4-hadoop-8518-fix-59mjzt58/itl-preload/itl-preload.jar=/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e/001-fe4e56/work/verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/.build-t4-hadoop-8518-fix-59mjzt58/preload.log
+[INFO] Error stacktraces are turned on.
+[INFO] Scanning for projects...
+[INFO] ------------------------------------------------------------------------
+[INFO] Detecting the operating system and CPU architecture
+[INFO] ------------------------------------------------------------------------
+[INFO] os.detected.name: linux
+[INFO] os.detected.arch: x86_64
+[INFO] os.detected.bitness: 64
+[INFO] os.detected.version: 7.0
+[INFO] os.detected.version.major: 7
+[INFO] os.detected.version.minor: 0
+[INFO] os.detected.release: ubuntu
+[INFO] os.detected.release.version: 26.04
+[INFO] os.detected.release.like.ubuntu: true
+[INFO] os.detected.release.like.debian: true
+[INFO] os.detected.classifier: linux-x86_64
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO] 
+[INFO] Apache Hadoop Main                                                 [pom]
+[INFO] Apache Hadoop Build Tools                                          [jar]
+[INFO] Apache Hadoop Project POM                                          [pom]
+[INFO] Apache Hadoop Annotations                                          [jar]
+[INFO] Apache Hadoop Project Dist POM                                     [pom]
+[INFO] Apache Hadoop Maven Plugins                               [maven-plugin]
+[INFO] Apache Hadoop MiniKDC                                              [jar]
+[INFO] Apache Hadoop Auth                                                 [jar]
+[INFO] Apache Hadoop Common                                               [jar]
+[INFO] 
+[INFO] -------------------< org.apache.hadoop:hadoop-main >--------------------
+[INFO] Building Apache Hadoop Main 3.6.0-SNAPSHOT                         [1/9]
+[INFO]   from pom.xml
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] --- enforcer:3.5.0:enforce (default) @ hadoop-main ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.5.0:enforce (enforce-property) @ hadoop-main ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.5.0:enforce (banned-illegal-imports) @ hadoop-main ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- site:3.9.1:attach-descriptor (attach-descriptor) @ hadoop-main ---
+[WARNING] Ignoring checksum policy 'ignore' contributed by repository codehaus.snapshots (http://snapshots.repository.codehaus.org) declared by a remote artifact descriptor: it would downgrade the checksum policy 'warn' of the mirror serving it; set aether.remoteRepositoryManager.rawRepositoryChecksumPolicyDowngrade=true to restore the legacy weakest-wins merge
+[INFO] No site descriptor found: nothing to attach.
+[INFO] 
+[INFO] --- dependency:3.8.1:build-classpath (default-cli) @ hadoop-main ---
+[INFO] No dependencies found.
+[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e/001-fe4e56/work/verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/.build-t4-hadoop-8518-fix-59mjzt58/tree/target/itl-runtime-classpath.txt'.
+[INFO] 
+[INFO] ----------------< org.apache.hadoop:hadoop-build-tools >----------------
+[INFO] Building Apache Hadoop Build Tools 3.6.0-SNAPSHOT                  [2/9]
+[INFO]   from hadoop-build-tools/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.0.1:copy-resources (copy-resources) @ hadoop-build-tools ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Copying 2 resources
+[INFO] 
+[INFO] --- antrun:1.7:run (dummy) @ hadoop-build-tools ---
+[INFO] No ant target defined - SKIPPED
+[INFO] 
+[INFO] --- enforcer:3.5.0:enforce (banned-illegal-imports) @ hadoop-build-tools ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- resources:3.0.1:resources (default-resources) @ hadoop-build-tools ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Copying 2 resources to META-INF
+[INFO] Copying 3 resources
+[INFO] 
+[INFO] --- remote-resources:1.5:bundle (default) @ hadoop-build-tools ---
+[INFO] 
+[INFO] --- compiler:3.10.1:compile (default-compile) @ hadoop-build-tools ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- resources:3.0.1:testResources (default-testResources) @ hadoop-build-tools ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e/001-fe4e56/work/verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/.build-t4-hadoop-8518-fix-59mjzt58/tree/hadoop-build-tools/src/test/resources
+[INFO] 
+[INFO] --- compiler:3.10.1:testCompile (default-testCompile) @ hadoop-build-tools ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- surefire:3.6.0:test (default-test) @ hadoop-build-tools ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- jar:3.5.1:jar (default-jar) @ hadoop-build-tools ---
+[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e/001-fe4e56/work/verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/.build-t4-hadoop-8518-fix-59mjzt58/tree/hadoop-build-tools/target/hadoop-build-tools-3.6.0-SNAPSHOT.jar
+[INFO] 
+[INFO] --- site:3.9.1:attach-descriptor (attach-descriptor) @ hadoop-build-tools ---
+[INFO] Skipping because packaging 'jar' is not pom.
+[INFO] 
+[INFO] --- dependency:3.8.1:build-classpath (default-cli) @ hadoop-build-tools ---
+[INFO] No dependencies found.
+[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e/001-fe4e56/work/verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/.build-t4-hadoop-8518-fix-59mjzt58/tree/hadoop-build-tools/target/itl-runtime-classpath.txt'.
+[INFO] 
+[INFO] ------------------< org.apache.hadoop:hadoop-project >------------------
+[INFO] Building Apache Hadoop Project POM 3.6.0-SNAPSHOT                  [3/9]
+[INFO]   from hadoop-project/pom.xml
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] --- antrun:1.7:run (create-testdirs) @ hadoop-project ---
+[INFO] Executing tasks
+
+main:
+    [mkdir] Created dir: /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e/001-fe4e56/work/verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/.build-t4-hadoop-8518-fix-59mjzt58/tree/hadoop-project/target/test-dir
+[INFO] Executed tasks
+[INFO] 
+[INFO] --- replacer:1.5.3:replace (replace-generated-sources) @ hadoop-project ---
+[INFO] Skipping
+[INFO] 
+[INFO] --- replacer:1.5.3:replace (replace-sources) @ hadoop-project ---
+[INFO] Skipping
+[INFO] 
+[INFO] --- enforcer:3.5.0:enforce (banned-illegal-imports) @ hadoop-project ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- remote-resources:1.5:process (default) @ hadoop-project ---
+[INFO] 
+[INFO] --- replacer:1.5.3:replace (replace-test-sources) @ hadoop-project ---
+[INFO] Skipping
+[INFO] 
+[INFO] --- replacer:1.5.3:replace (replace-generated-test-sources) @ hadoop-project ---
+[INFO] Skipping
+[INFO] 
+[INFO] --- site:3.9.1:attach-descriptor (attach-descriptor) @ hadoop-project ---
+[INFO] Attaching 'src/site/site.xml' site descriptor with classifier 'site'.
+[INFO] 
+[INFO] --- dependency:3.8.1:build-classpath (default-cli) @ hadoop-project ---
+[INFO] No dependencies found.
+[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e/001-fe4e56/work/verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/.build-t4-hadoop-8518-fix-59mjzt58/tree/hadoop-project/target/itl-runtime-classpath.txt'.
+[INFO] 
+[INFO] ----------------< org.apache.hadoop:hadoop-annotations >----------------
+[INFO] Building Apache Hadoop Annotations 3.6.0-SNAPSHOT                  [4/9]
+[INFO]   from hadoop-common-project/hadoop-annotations/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- antrun:1.7:run (create-testdirs) @ hadoop-annotations ---
+[INFO] Executing tasks
+
+main:
+    [mkdir] Created dir: /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e/001-fe4e56/work/verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/.build-t4-hadoop-8518-fix-59mjzt58/tree/hadoop-common-project/hadoop-annotations/target/test-dir
+[INFO] Executed tasks
+[INFO] 
+[INFO] --- replacer:1.5.3:replace (replace-generated-sources) @ hadoop-annotations ---
+[INFO] Skipping
+[INFO] 
+[INFO] --- replacer:1.5.3:replace (replace-sources) @ hadoop-annotations ---
+[INFO] Skipping
+[INFO] 
+[INFO] --- enforcer:3.5.0:enforce (banned-illegal-imports) @ hadoop-annotations ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- remote-resources:1.5:process (default) @ hadoop-annotations ---
+[INFO] 
+[INFO] --- resources:2.6:resources (default-resources) @ hadoop-annotations ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e/001-fe4e56/work/verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/.build-t4-hadoop-8518-fix-59mjzt58/tree/hadoop-common-project/hadoop-annotations/src/main/resources
+[INFO] Copying 2 resources
+[INFO] 
+[INFO] --- compiler:3.10.1:compile (default-compile) @ hadoop-annotations ---
+[INFO] Changes detected - recompiling the module!
+[INFO] Compiling 11 source files to /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e/001-fe4e56/work/verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/.build-t4-hadoop-8518-fix-59mjzt58/tree/hadoop-common-project/hadoop-annotations/target/classes
+[INFO] 
+[INFO] --- replacer:1.5.3:replace (replace-test-sources) @ hadoop-annotations ---
+[INFO] Skipping
+[INFO] 
+[INFO] --- replacer:1.5.3:replace (replace-generated-test-sources) @ hadoop-annotations ---
+[INFO] Skipping
+[INFO] 
+[INFO] --- resources:2.6:testResources (default-testResources) @ hadoop-annotations ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e/001-fe4e56/work/verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/.build-t4-hadoop-8518-fix-59mjzt58/tree/hadoop-common-project/hadoop-annotations/src/test/resources
+[INFO] Copying 2 resources
+[INFO] 
+[INFO] --- compiler:3.10.1:testCompile (default-testCompile) @ hadoop-annotations ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- surefire:3.5.3:test (default-test) @ hadoop-annotations ---
+[INFO] 
+[INFO] --- jar:2.5:jar (default-jar) @ hadoop-annotations ---
+[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e/001-fe4e56/work/verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/.build-t4-hadoop-8518-fix-59mjzt58/tree/hadoop-common-project/hadoop-annotations/target/hadoop-annotations-3.6.0-SNAPSHOT.jar
+[INFO] 
+[INFO] --- site:3.9.1:attach-descriptor (attach-descriptor) @ hadoop-annotations ---
+[INFO] Skipping because packaging 'jar' is not pom.
+[INFO] 
+[INFO] --- dependency:3.8.1:build-classpath (default-cli) @ hadoop-annotations ---
+[INFO] No dependencies found.
+[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e/001-fe4e56/work/verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/.build-t4-hadoop-8518-fix-59mjzt58/tree/hadoop-common-project/hadoop-annotations/target/itl-runtime-classpath.txt'.
+[INFO] 
+[INFO] ---------------< org.apache.hadoop:hadoop-project-dist >----------------
+[INFO] Building Apache Hadoop Project Dist POM 3.6.0-SNAPSHOT             [5/9]
+[INFO]   from hadoop-project-dist/pom.xml
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] --- antrun:1.7:run (create-testdirs) @ hadoop-project-dist ---
+[INFO] Executing tasks
+
+main:
+    [mkdir] Created dir: /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e/001-fe4e56/work/verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/.build-t4-hadoop-8518-fix-59mjzt58/tree/hadoop-project-dist/target/test-dir
+    [mkdir] Created dir: /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e/001-fe4e56/work/verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/.build-t4-hadoop-8518-fix-59mjzt58/tree/hadoop-project-dist/target/test/data
+[INFO] Executed tasks
+[INFO] 
+[INFO] --- replacer:1.5.3:replace (replace-generated-sources) @ hadoop-project-dist ---
+[INFO] Skipping
+[INFO] 
+[INFO] --- replacer:1.5.3:replace (replace-sources) @ hadoop-project-dist ---
+[INFO] Skipping
+[INFO] 
+[INFO] --- enforcer:3.5.0:enforce (banned-illegal-imports) @ hadoop-project-dist ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- remote-resources:1.5:process (default) @ hadoop-project-dist ---
+[INFO] 
+[INFO] --- replacer:1.5.3:replace (replace-test-sources) @ hadoop-project-dist ---
+[INFO] Skipping
+[INFO] 
+[INFO] --- replacer:1.5.3:replace (replace-generated-test-sources) @ hadoop-project-dist ---
+[INFO] Skipping
+[INFO] 
+[INFO] --- jar:2.5:jar (prepare-jar) @ hadoop-project-dist ---
+[WARNING] JAR will be empty - no content was marked for inclusion!
+[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e/001-fe4e56/work/verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/.build-t4-hadoop-8518-fix-59mjzt58/tree/hadoop-project-dist/target/hadoop-project-dist-3.6.0-SNAPSHOT.jar
+[INFO] 
+[INFO] --- jar:2.5:test-jar (prepare-test-jar) @ hadoop-project-dist ---
+[WARNING] JAR will be empty - no content was marked for inclusion!
+[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e/001-fe4e56/work/verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/.build-t4-hadoop-8518-fix-59mjzt58/tree/hadoop-project-dist/target/hadoop-project-dist-3.6.0-SNAPSHOT-tests.jar
+[INFO] 
+[INFO] --- site:3.9.1:attach-descriptor (attach-descriptor) @ hadoop-project-dist ---
+[INFO] No site descriptor found: nothing to attach.
+[INFO] 
+[INFO] --- dependency:3.8.1:build-classpath (default-cli) @ hadoop-project-dist ---
+[INFO] No dependencies found.
+[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e/001-fe4e56/work/verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/.build-t4-hadoop-8518-fix-59mjzt58/tree/hadoop-project-dist/target/itl-runtime-classpath.txt'.
+[INFO] 
+[INFO] ---------------< org.apache.hadoop:hadoop-maven-plugins >---------------
+[INFO] Building Apache Hadoop Maven Plugins 3.6.0-SNAPSHOT                [6/9]
+[INFO]   from hadoop-maven-plugins/pom.xml
+[INFO] ----------------------------[ maven-plugin ]----------------------------
+[INFO] 
+[INFO] --- antrun:1.7:run (create-testdirs) @ hadoop-maven-plugins ---
+[INFO] Executing tasks
+
+main:
+    [mkdir] Created dir: /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e/001-fe4e56/work/verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/.build-t4-hadoop-8518-fix-59mjzt58/tree/hadoop-maven-plugins/target/test-dir
+[INFO] Executed tasks
+[INFO] 
+[INFO] --- replacer:1.5.3:replace (replace-generated-sources) @ hadoop-maven-plugins ---
+[INFO] Skipping
+[INFO] 
+[INFO] --- replacer:1.5.3:replace (replace-sources) @ hadoop-maven-plugins ---
+[INFO] Skipping
+[INFO] 
+[INFO] --- enforcer:3.5.0:enforce (banned-illegal-imports) @ hadoop-maven-plugins ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- remote-resources:1.5:process (default) @ hadoop-maven-plugins ---
+[INFO] 
+[INFO] --- resources:2.6:resources (default-resources) @ hadoop-maven-plugins ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e/001-fe4e56/work/verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/.build-t4-hadoop-8518-fix-59mjzt58/tree/hadoop-maven-plugins/src/main/resources
+[INFO] Copying 2 resources
+[INFO] 
+[INFO] --- compiler:3.10.1:compile (default-compile) @ hadoop-maven-plugins ---
+[INFO] Compiling 11 source files to /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e/001-fe4e56/work/verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/.build-t4-hadoop-8518-fix-59mjzt58/tree/hadoop-maven-plugins/target/classes
+[INFO] 
+[INFO] --- plugin:3.10.2:descriptor (default-descriptor) @ hadoop-maven-plugins ---
+[WARNING] 
+
+Some dependencies of Maven Plugins are expected to be in provided scope.
+Please make sure that dependencies listed below declared in POM
+have set '<scope>provided</scope>' as well.
+
+The following dependencies are in wrong scope:
+ * org.apache.maven:maven-plugin-api:jar:3.9.5:compile
+ * org.apache.maven:maven-model:jar:3.9.5:compile
+ * org.apache.maven:maven-artifact:jar:3.9.5:compile
+ * org.apache.maven:maven-core:jar:3.9.5:compile
+ * org.apache.maven:maven-settings:jar:3.9.5:compile
+ * org.apache.maven:maven-settings-builder:jar:3.9.5:compile
+ * org.apache.maven:maven-builder-support:jar:3.9.5:compile
+ * org.apache.maven:maven-repository-metadata:jar:3.9.5:compile
+ * org.apache.maven:maven-model-builder:jar:3.9.5:compile
+ * org.apache.maven:maven-resolver-provider:jar:3.9.5:compile
+
+
+
+[INFO] Using 'UTF-8' encoding to read mojo source files.
+[INFO] java-annotations mojo extractor found 7 mojo descriptors.
+[INFO] java-javadoc mojo extractor found 0 mojo descriptor.
+[INFO] ant mojo extractor found 0 mojo descriptor.
+[INFO] bsh mojo extractor found 0 mojo descriptor.
+[INFO] 
+[INFO] --- replacer:1.5.3:replace (replace-test-sources) @ hadoop-maven-plugins ---
+[INFO] Skipping
+[INFO] 
+[INFO] --- replacer:1.5.3:replace (replace-generated-test-sources) @ hadoop-maven-plugins ---
+[INFO] Skipping
+[INFO] 
+[INFO] --- resources:2.6:testResources (default-testResources) @ hadoop-maven-plugins ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e/001-fe4e56/work/verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/.build-t4-hadoop-8518-fix-59mjzt58/tree/hadoop-maven-plugins/src/test/resources
+[INFO] Copying 2 resources
+[INFO] 
+[INFO] --- compiler:3.10.1:testCompile (default-testCompile) @ hadoop-maven-plugins ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- surefire:3.5.3:test (default-test) @ hadoop-maven-plugins ---
+[INFO] 
+[INFO] --- jar:2.5:jar (default-jar) @ hadoop-maven-plugins ---
+[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e/001-fe4e56/work/verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/.build-t4-hadoop-8518-fix-59mjzt58/tree/hadoop-maven-plugins/target/hadoop-maven-plugins-3.6.0-SNAPSHOT.jar
+[INFO] 
+[INFO] --- site:3.9.1:attach-descriptor (attach-descriptor) @ hadoop-maven-plugins ---
+[INFO] Skipping because packaging 'maven-plugin' is not pom.
+[INFO] 
+[INFO] --- dependency:3.8.1:build-classpath (default-cli) @ hadoop-maven-plugins ---
+[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e/001-fe4e56/work/verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/.build-t4-hadoop-8518-fix-59mjzt58/tree/hadoop-maven-plugins/target/itl-runtime-classpath.txt'.
+[INFO] 
+[INFO] ------------------< org.apache.hadoop:hadoop-minikdc >------------------
+[INFO] Building Apache Hadoop MiniKDC 3.6.0-SNAPSHOT                      [7/9]
+[INFO]   from hadoop-common-project/hadoop-minikdc/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- antrun:1.7:run (create-testdirs) @ hadoop-minikdc ---
+[INFO] Executing tasks
+
+main:
+    [mkdir] Created dir: /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e/001-fe4e56/work/verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/.build-t4-hadoop-8518-fix-59mjzt58/tree/hadoop-common-project/hadoop-minikdc/target/test-dir
+[INFO] Executed tasks
+[INFO] 
+[INFO] --- replacer:1.5.3:replace (replace-generated-sources) @ hadoop-minikdc ---
+[INFO] Skipping
+[INFO] 
+[INFO] --- replacer:1.5.3:replace (replace-sources) @ hadoop-minikdc ---
+[INFO] Skipping
+[INFO] 
+[INFO] --- enforcer:3.5.0:enforce (banned-illegal-imports) @ hadoop-minikdc ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- remote-resources:1.5:process (default) @ hadoop-minikdc ---
+[INFO] 
+[INFO] --- resources:2.6:resources (default-resources) @ hadoop-minikdc ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Copying 1 resource
+[INFO] Copying 2 resources
+[INFO] 
+[INFO] --- compiler:3.10.1:compile (default-compile) @ hadoop-minikdc ---
+[INFO] Compiling 2 source files to /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e/001-fe4e56/work/verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/.build-t4-hadoop-8518-fix-59mjzt58/tree/hadoop-common-project/hadoop-minikdc/target/classes
+[INFO] 
+[INFO] --- replacer:1.5.3:replace (replace-test-sources) @ hadoop-minikdc ---
+[INFO] Skipping
+[INFO] 
+[INFO] --- replacer:1.5.3:replace (replace-generated-test-sources) @ hadoop-minikdc ---
+[INFO] Skipping
+[INFO] 
+[INFO] --- resources:2.6:testResources (default-testResources) @ hadoop-minikdc ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e/001-fe4e56/work/verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/.build-t4-hadoop-8518-fix-59mjzt58/tree/hadoop-common-project/hadoop-minikdc/src/test/resources
+[INFO] Copying 2 resources
+[INFO] 
+[INFO] --- compiler:3.10.1:testCompile (default-testCompile) @ hadoop-minikdc ---
+[INFO] Compiling 2 source files to /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e/001-fe4e56/work/verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/.build-t4-hadoop-8518-fix-59mjzt58/tree/hadoop-common-project/hadoop-minikdc/target/test-classes
+[INFO] 
+[INFO] --- surefire:3.5.3:test (default-test) @ hadoop-minikdc ---
+[INFO] 
+[INFO] --- jar:2.5:jar (default-jar) @ hadoop-minikdc ---
+[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e/001-fe4e56/work/verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/.build-t4-hadoop-8518-fix-59mjzt58/tree/hadoop-common-project/hadoop-minikdc/target/hadoop-minikdc-3.6.0-SNAPSHOT.jar
+[INFO] 
+[INFO] --- site:3.9.1:attach-descriptor (attach-descriptor) @ hadoop-minikdc ---
+[INFO] Skipping because packaging 'jar' is not pom.
+[INFO] 
+[INFO] --- dependency:3.8.1:build-classpath (default-cli) @ hadoop-minikdc ---
+[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e/001-fe4e56/work/verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/.build-t4-hadoop-8518-fix-59mjzt58/tree/hadoop-common-project/hadoop-minikdc/target/itl-runtime-classpath.txt'.
+[INFO] 
+[INFO] -------------------< org.apache.hadoop:hadoop-auth >--------------------
+[INFO] Building Apache Hadoop Auth 3.6.0-SNAPSHOT                         [8/9]
+[INFO]   from hadoop-common-project/hadoop-auth/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- antrun:1.7:run (create-testdirs) @ hadoop-auth ---
+[INFO] Executing tasks
+
+main:
+    [mkdir] Created dir: /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e/001-fe4e56/work/verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/.build-t4-hadoop-8518-fix-59mjzt58/tree/hadoop-common-project/hadoop-auth/target/test-dir
+[INFO] Executed tasks
+[INFO] 
+[INFO] --- replacer:1.5.3:replace (replace-generated-sources) @ hadoop-auth ---
+[INFO] Skipping
+[INFO] 
+[INFO] --- replacer:1.5.3:replace (replace-sources) @ hadoop-auth ---
+[INFO] Skipping
+[INFO] 
+[INFO] --- enforcer:3.5.0:enforce (banned-illegal-imports) @ hadoop-auth ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- remote-resources:1.5:process (default) @ hadoop-auth ---
+[INFO] 
+[INFO] --- resources:2.6:resources (default-resources) @ hadoop-auth ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e/001-fe4e56/work/verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/.build-t4-hadoop-8518-fix-59mjzt58/tree/hadoop-common-project/hadoop-auth/src/main/resources
+[INFO] Copying 2 resources
+[INFO] 
+[INFO] --- compiler:3.10.1:compile (default-compile) @ hadoop-auth ---
+[INFO] Compiling 34 source files to /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e/001-fe4e56/work/verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/.build-t4-hadoop-8518-fix-59mjzt58/tree/hadoop-common-project/hadoop-auth/target/classes
+[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e/001-fe4e56/work/verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/.build-t4-hadoop-8518-fix-59mjzt58/tree/hadoop-common-project/hadoop-auth/src/main/java/org/apache/hadoop/security/authentication/client/AuthenticatedURL.java: Some input files use or override a deprecated API.
+[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e/001-fe4e56/work/verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/.build-t4-hadoop-8518-fix-59mjzt58/tree/hadoop-common-project/hadoop-auth/src/main/java/org/apache/hadoop/security/authentication/client/AuthenticatedURL.java: Recompile with -Xlint:deprecation for details.
+[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e/001-fe4e56/work/verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/.build-t4-hadoop-8518-fix-59mjzt58/tree/hadoop-common-project/hadoop-auth/src/main/java/org/apache/hadoop/util/PlatformName.java: /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e/001-fe4e56/work/verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/.build-t4-hadoop-8518-fix-59mjzt58/tree/hadoop-common-project/hadoop-auth/src/main/java/org/apache/hadoop/util/PlatformName.java uses or overrides a deprecated API that is marked for removal.
+[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e/001-fe4e56/work/verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/.build-t4-hadoop-8518-fix-59mjzt58/tree/hadoop-common-project/hadoop-auth/src/main/java/org/apache/hadoop/util/PlatformName.java: Recompile with -Xlint:removal for details.
+[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e/001-fe4e56/work/verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/.build-t4-hadoop-8518-fix-59mjzt58/tree/hadoop-common-project/hadoop-auth/src/main/java/org/apache/hadoop/security/authentication/client/KerberosAuthenticator.java: /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e/001-fe4e56/work/verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/.build-t4-hadoop-8518-fix-59mjzt58/tree/hadoop-common-project/hadoop-auth/src/main/java/org/apache/hadoop/security/authentication/client/KerberosAuthenticator.java uses unchecked or unsafe operations.
+[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e/001-fe4e56/work/verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/.build-t4-hadoop-8518-fix-59mjzt58/tree/hadoop-common-project/hadoop-auth/src/main/java/org/apache/hadoop/security/authentication/client/KerberosAuthenticator.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- replacer:1.5.3:replace (replace-test-sources) @ hadoop-auth ---
+[INFO] Skipping
+[INFO] 
+[INFO] --- replacer:1.5.3:replace (replace-generated-test-sources) @ hadoop-auth ---
+[INFO] Skipping
+[INFO] 
+[INFO] --- resources:2.6:testResources (default-testResources) @ hadoop-auth ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e/001-fe4e56/work/verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/.build-t4-hadoop-8518-fix-59mjzt58/tree/hadoop-common-project/hadoop-auth/src/test/resources
+[INFO] Copying 2 resources
+[INFO] 
+[INFO] --- compiler:3.10.1:testCompile (default-testCompile) @ hadoop-auth ---
+[INFO] Compiling 29 source files to /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e/001-fe4e56/work/verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/.build-t4-hadoop-8518-fix-59mjzt58/tree/hadoop-common-project/hadoop-auth/target/test-classes
+[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e/001-fe4e56/work/verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/.build-t4-hadoop-8518-fix-59mjzt58/tree/hadoop-common-project/hadoop-auth/src/test/java/org/apache/hadoop/security/authentication/server/TestAuthenticationFilter.java: /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e/001-fe4e56/work/verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/.build-t4-hadoop-8518-fix-59mjzt58/tree/hadoop-common-project/hadoop-auth/src/test/java/org/apache/hadoop/security/authentication/server/TestAuthenticationFilter.java uses or overrides a deprecated API that is marked for removal.
+[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e/001-fe4e56/work/verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/.build-t4-hadoop-8518-fix-59mjzt58/tree/hadoop-common-project/hadoop-auth/src/test/java/org/apache/hadoop/security/authentication/server/TestAuthenticationFilter.java: Recompile with -Xlint:removal for details.
+[INFO] 
+[INFO] --- surefire:3.5.3:test (default-test) @ hadoop-auth ---
+[INFO] 
+[INFO] >>> source:2.3:jar (default) > generate-sources @ hadoop-auth >>>
+[INFO] 
+[INFO] --- antrun:1.7:run (create-testdirs) @ hadoop-auth ---
+[INFO] Executing tasks
+
+main:
+[INFO] Executed tasks
+[INFO] 
+[INFO] --- replacer:1.5.3:replace (replace-generated-sources) @ hadoop-auth ---
+[INFO] Skipping
+[INFO] 
+[INFO] --- replacer:1.5.3:replace (replace-sources) @ hadoop-auth ---
+[INFO] Skipping
+[INFO] 
+[INFO] <<< source:2.3:jar (default) < generate-sources @ hadoop-auth <<<
+[INFO] 
+[INFO] 
+[INFO] --- source:2.3:jar (default) @ hadoop-auth ---
+[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e/001-fe4e56/work/verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/.build-t4-hadoop-8518-fix-59mjzt58/tree/hadoop-common-project/hadoop-auth/target/hadoop-auth-3.6.0-SNAPSHOT-sources.jar
+[INFO] 
+[INFO] --- jar:2.5:jar (prepare-jar) @ hadoop-auth ---
+[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e/001-fe4e56/work/verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/.build-t4-hadoop-8518-fix-59mjzt58/tree/hadoop-common-project/hadoop-auth/target/hadoop-auth-3.6.0-SNAPSHOT.jar
+[INFO] 
+[INFO] --- jar:2.5:test-jar (prepare-test-jar) @ hadoop-auth ---
+[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e/001-fe4e56/work/verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/.build-t4-hadoop-8518-fix-59mjzt58/tree/hadoop-common-project/hadoop-auth/target/hadoop-auth-3.6.0-SNAPSHOT-tests.jar
+[INFO] 
+[INFO] --- jar:2.5:jar (default-jar) @ hadoop-auth ---
+[INFO] 
+[INFO] --- site:3.9.1:attach-descriptor (attach-descriptor) @ hadoop-auth ---
+[INFO] Skipping because packaging 'jar' is not pom.
+[INFO] 
+[INFO] --- dependency:3.8.1:build-classpath (default-cli) @ hadoop-auth ---
+[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e/001-fe4e56/work/verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/.build-t4-hadoop-8518-fix-59mjzt58/tree/hadoop-common-project/hadoop-auth/target/itl-runtime-classpath.txt'.
+[INFO] 
+[INFO] ------------------< org.apache.hadoop:hadoop-common >-------------------
+[INFO] Building Apache Hadoop Common 3.6.0-SNAPSHOT                       [9/9]
+[INFO]   from hadoop-common-project/hadoop-common/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- antrun:1.7:run (create-testdirs) @ hadoop-common ---
+[INFO] Executing tasks
+
+main:
+    [mkdir] Created dir: /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e/001-fe4e56/work/verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/.build-t4-hadoop-8518-fix-59mjzt58/tree/hadoop-common-project/hadoop-common/target/test-dir
+    [mkdir] Created dir: /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e/001-fe4e56/work/verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/.build-t4-hadoop-8518-fix-59mjzt58/tree/hadoop-common-project/hadoop-common/target/test/data
+[INFO] Executed tasks
+[INFO] 
+[INFO] --- protobuf:0.5.1:compile (src-compile-protoc) @ hadoop-common ---
+[INFO] Compiling 14 proto file(s) to /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e/001-fe4e56/work/verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/.build-t4-hadoop-8518-fix-59mjzt58/tree/hadoop-common-project/hadoop-common/target/generated-sources/java
+[INFO] 
+[INFO] --- replacer:1.5.3:replace (replace-generated-sources) @ hadoop-common ---
+[INFO] Replacement run on 14 files.
+[INFO] 
+[INFO] --- replacer:1.5.3:replace (replace-sources) @ hadoop-common ---
+[INFO] Replacement run on 1224 files.
+[INFO] 
+[INFO] --- build-helper:1.9:add-source (add-source-legacy-protobuf) @ hadoop-common ---
+[INFO] Source directory: /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e/001-fe4e56/work/verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/.build-t4-hadoop-8518-fix-59mjzt58/tree/hadoop-common-project/hadoop-common/src/main/proto2-generated added.
+[INFO] 
+[INFO] --- enforcer:3.5.0:enforce (banned-illegal-imports) @ hadoop-common ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- hadoops:3.6.0-SNAPSHOT:version-info (version-info) @ hadoop-common ---
+[INFO] SCM: GIT
+[INFO] Computed MD5: 9546e8219b60b53e8299cd4a16458e3
+[INFO] 
+[INFO] --- hadoops:3.6.0-SNAPSHOT:resource-gz (resource-gz) @ hadoop-common ---
+[INFO] Compressing /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e/001-fe4e56/work/verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/.build-t4-hadoop-8518-fix-59mjzt58/tree/hadoop-common-project/hadoop-common/src/main/webapps/static/hadoop.css to /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e/001-fe4e56/work/verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/.build-t4-hadoop-8518-fix-59mjzt58/tree/hadoop-common-project/hadoop-common/target/webapps/static/hadoop.css.gz
+[INFO] 
+[INFO] --- remote-resources:1.5:process (default) @ hadoop-common ---
+[INFO] 
+[INFO] --- resources:2.6:resources (default-resources) @ hadoop-common ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Copying 10 resources
+[INFO] Copying 1 resource
+[INFO] Copying 2 resources
+[INFO] 
+[INFO] --- compiler:3.10.1:compile (default-compile) @ hadoop-common ---
+[INFO] Compiling 1244 source files to /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e/001-fe4e56/work/verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/.build-t4-hadoop-8518-fix-59mjzt58/tree/hadoop-common-project/hadoop-common/target/classes
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e/001-fe4e56/work/verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/.build-t4-hadoop-8518-fix-59mjzt58/tree/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/io/nativeio/NativeIO.java:[48,16] sun.misc.Unsafe is internal proprietary API and may be removed in a future release
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e/001-fe4e56/work/verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/.build-t4-hadoop-8518-fix-59mjzt58/tree/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/io/nativeio/NativeIO.java:[901,17] sun.misc.Unsafe is internal proprietary API and may be removed in a future release
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e/001-fe4e56/work/verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/.build-t4-hadoop-8518-fix-59mjzt58/tree/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/io/nativeio/NativeIO.java:[903,7] sun.misc.Unsafe is internal proprietary API and may be removed in a future release
+[WARNING] /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e/001-fe4e56/work/verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/.build-t4-hadoop-8518-fix-59mjzt58/tree/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/io/nativeio/NativeIO.java:[903,24] sun.misc.Unsafe is internal proprietary API and may be removed in a future release
+[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e/001-fe4e56/work/verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/.build-t4-hadoop-8518-fix-59mjzt58/tree/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/conf/Configuration.java: Some input files use or override a deprecated API.
+[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e/001-fe4e56/work/verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/.build-t4-hadoop-8518-fix-59mjzt58/tree/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/conf/Configuration.java: Recompile with -Xlint:deprecation for details.
+[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e/001-fe4e56/work/verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/.build-t4-hadoop-8518-fix-59mjzt58/tree/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/metrics2/impl/MetricsConfig.java: Some input files use or override a deprecated API that is marked for removal.
+[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e/001-fe4e56/work/verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/.build-t4-hadoop-8518-fix-59mjzt58/tree/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/metrics2/impl/MetricsConfig.java: Recompile with -Xlint:removal for details.
+[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e/001-fe4e56/work/verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/.build-t4-hadoop-8518-fix-59mjzt58/tree/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/fs/FileSystem.java: Some input files use unchecked or unsafe operations.
+[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e/001-fe4e56/work/verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/.build-t4-hadoop-8518-fix-59mjzt58/tree/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/fs/FileSystem.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- avro:1.11.5:schema (generate-avro-test-sources) @ hadoop-common ---
+[INFO] 
+[INFO] --- protobuf:0.5.1:test-compile (src-test-compile-protoc) @ hadoop-common ---
+[INFO] Compiling 3 proto file(s) to /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e/001-fe4e56/work/verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/.build-t4-hadoop-8518-fix-59mjzt58/tree/hadoop-common-project/hadoop-common/target/generated-test-sources/java
+[INFO] 
+[INFO] --- replacer:1.5.3:replace (replace-test-sources) @ hadoop-common ---
+[INFO] Replacement run on 763 files.
+[INFO] 
+[INFO] --- build-helper:1.9:add-test-source (add-test-source-legacy-protobuf) @ hadoop-common ---
+[INFO] Test Source directory: /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e/001-fe4e56/work/verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/.build-t4-hadoop-8518-fix-59mjzt58/tree/hadoop-common-project/hadoop-common/src/test/proto2-generated added.
+[INFO] 
+[INFO] --- replacer:1.5.3:replace (replace-generated-test-sources) @ hadoop-common ---
+[INFO] Replacement run on 4 files.
+[INFO] 
+[INFO] --- resources:2.6:testResources (default-testResources) @ hadoop-common ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Copying 35 resources
+[INFO] Copying 2 resources
+[INFO] 
+[INFO] --- antrun:1.7:run (create-log-dir) @ hadoop-common ---
+[INFO] Executing tasks
+
+main:
+   [delete] Deleting directory /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e/001-fe4e56/work/verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/.build-t4-hadoop-8518-fix-59mjzt58/tree/hadoop-common-project/hadoop-common/target/test/data
+    [mkdir] Created dir: /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e/001-fe4e56/work/verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/.build-t4-hadoop-8518-fix-59mjzt58/tree/hadoop-common-project/hadoop-common/target/test/data
+    [mkdir] Created dir: /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e/001-fe4e56/work/verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/.build-t4-hadoop-8518-fix-59mjzt58/tree/hadoop-common-project/hadoop-common/target/log
+     [copy] Copying 8 files to /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e/001-fe4e56/work/verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/.build-t4-hadoop-8518-fix-59mjzt58/tree/hadoop-common-project/hadoop-common/target/test-classes
+[INFO] Executed tasks
+[INFO] 
+[INFO] --- compiler:3.10.1:testCompile (default-testCompile) @ hadoop-common ---
+[INFO] Compiling 770 source files to /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e/001-fe4e56/work/verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/.build-t4-hadoop-8518-fix-59mjzt58/tree/hadoop-common-project/hadoop-common/target/test-classes
+[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e/001-fe4e56/work/verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/.build-t4-hadoop-8518-fix-59mjzt58/tree/hadoop-common-project/hadoop-common/src/test/java/org/apache/hadoop/log/TestLogLevel.java: Some input files use or override a deprecated API.
+[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e/001-fe4e56/work/verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/.build-t4-hadoop-8518-fix-59mjzt58/tree/hadoop-common-project/hadoop-common/src/test/java/org/apache/hadoop/log/TestLogLevel.java: Recompile with -Xlint:deprecation for details.
+[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e/001-fe4e56/work/verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/.build-t4-hadoop-8518-fix-59mjzt58/tree/hadoop-common-project/hadoop-common/src/test/java/org/apache/hadoop/util/TestIdentityHashStore.java: Some input files use or override a deprecated API that is marked for removal.
+[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e/001-fe4e56/work/verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/.build-t4-hadoop-8518-fix-59mjzt58/tree/hadoop-common-project/hadoop-common/src/test/java/org/apache/hadoop/util/TestIdentityHashStore.java: Recompile with -Xlint:removal for details.
+[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e/001-fe4e56/work/verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/.build-t4-hadoop-8518-fix-59mjzt58/tree/hadoop-common-project/hadoop-common/src/test/java/org/apache/hadoop/fs/contract/ContractTestUtils.java: Some input files use unchecked or unsafe operations.
+[INFO] /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e/001-fe4e56/work/verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/.build-t4-hadoop-8518-fix-59mjzt58/tree/hadoop-common-project/hadoop-common/src/test/java/org/apache/hadoop/fs/contract/ContractTestUtils.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- surefire:3.5.3:test (default-test) @ hadoop-common ---
+[INFO] Surefire report directory: /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e/001-fe4e56/work/verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/.build-t4-hadoop-8518-fix-59mjzt58/tree/hadoop-common-project/hadoop-common/target/surefire-reports
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e/001-fe4e56/work/verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/.build-t4-hadoop-8518-fix-59mjzt58/itl-preload/itl-preload.jar=/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e/001-fe4e56/work/verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/.build-t4-hadoop-8518-fix-59mjzt58/preload.log
+[INFO] Running org.apache.hadoop.io.erasurecode.rawcoder.TestCoderUtil
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.087 s -- in org.apache.hadoop.io.erasurecode.rawcoder.TestCoderUtil
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- antrun:1.7:run (common-test-bats-driver) @ hadoop-common ---
+[INFO] Executing tasks
+
+main:
+     [exec] 
+     [exec] 
+     [exec] ERROR: bats not installed. Skipping bash tests.
+     [exec] ERROR: Please install bats as soon as possible.
+     [exec] 
+     [exec] 
+[INFO] Executed tasks
+[INFO] 
+[INFO] --- jar:2.5:jar (prepare-jar) @ hadoop-common ---
+[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e/001-fe4e56/work/verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/.build-t4-hadoop-8518-fix-59mjzt58/tree/hadoop-common-project/hadoop-common/target/hadoop-common-3.6.0-SNAPSHOT.jar
+[INFO] 
+[INFO] --- jar:2.5:test-jar (prepare-test-jar) @ hadoop-common ---
+[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e/001-fe4e56/work/verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/.build-t4-hadoop-8518-fix-59mjzt58/tree/hadoop-common-project/hadoop-common/target/hadoop-common-3.6.0-SNAPSHOT-tests.jar
+[INFO] 
+[INFO] --- jar:2.5:jar (default-jar) @ hadoop-common ---
+[INFO] 
+[INFO] --- site:3.9.1:attach-descriptor (attach-descriptor) @ hadoop-common ---
+[INFO] Skipping because packaging 'jar' is not pom.
+[INFO] 
+[INFO] --- dependency:3.8.1:build-classpath (default-cli) @ hadoop-common ---
+[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e/001-fe4e56/work/verification/setups/concurrency-transfer-10/out/t4-hadoop-8518/landed-tests/.build-t4-hadoop-8518-fix-59mjzt58/tree/hadoop-common-project/hadoop-common/target/itl-runtime-classpath.txt'.
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for Apache Hadoop Main 3.6.0-SNAPSHOT:
+[INFO] 
+[INFO] Apache Hadoop Main ................................. SUCCESS [  9.403 s]
+[INFO] Apache Hadoop Build Tools .......................... SUCCESS [  7.839 s]
+[INFO] Apache Hadoop Project POM .......................... SUCCESS [  1.738 s]
+[INFO] Apache Hadoop Annotations .......................... SUCCESS [  3.755 s]
+[INFO] Apache Hadoop Project Dist POM ..................... SUCCESS [  0.037 s]
+[INFO] Apache Hadoop Maven Plugins ........................ SUCCESS [  5.206 s]
+[INFO] Apache Hadoop MiniKDC .............................. SUCCESS [  1.664 s]
+[INFO] Apache Hadoop Auth ................................. SUCCESS [  7.444 s]
+[INFO] Apache Hadoop Common ............................... SUCCESS [ 24.666 s]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  01:09 min
+[INFO] Finished at: 2026-12-07T17:48:44Z
+[INFO] ------------------------------------------------------------------------
+build-exit=0
+{"buildExit": 0, "case": "t4-hadoop-8518", "decisions": {"agentPreload": {"agents": [{"jar": "byte-buddy-agent-1.17.6.jar", "sha256": "8a80959465bb09848cd41a89301490c55b9d940dc6ec30d8abac0f63b39fd5d0"}], "asked": true, "jvms": 1}, "buildOn": "jdk-21.0.13-9-LTS", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "jdks": {"jdk-21.0.13-9-LTS": {"feature": 21, "implementor": "Eclipse Adoptium", "version": "21.0.13+9-LTS"}}, "profile": [], "runtime": {"hadoop-common-project/hadoop-common": {"entries": 95, "siblings": ["hadoop-annotations-3.6.0-SNAPSHOT.jar", "hadoop-auth-3.6.0-SNAPSHOT.jar"]}}}, "errors": 0, "failing": [], "failures": 0, "landedClasses": ["org.apache.hadoop.io.erasurecode.rawcoder.TestCoderUtil"], "reports": 1, "revision": "e33eb713c842cd399140b6e9e9c935228f8ad194", "skipped": 0, "step": "fix", "tests": 8}
+binding control on hadoop-common-3.6.0-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/apache/hadoop/io/erasurecode/rawcoder/CoderUtil.class changed it is not bound
+3 jar(s) kept; changed classes found: 1
