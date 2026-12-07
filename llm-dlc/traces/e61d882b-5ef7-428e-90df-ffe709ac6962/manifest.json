@@ -12,30 +12,30 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-07T13:01:21.263Z",
-  "duration_seconds": 1729418,
+  "ended": "2026-12-07T13:19:54.703Z",
+  "duration_seconds": 1730531,
   "stats": {
-    "turns": 634,
-    "api_calls": 6910,
-    "tool_calls": 6024,
+    "turns": 636,
+    "api_calls": 6924,
+    "tool_calls": 6041,
     "tool_errors": 50,
     "compactions": 23,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 116151,
-      "output_tokens": 4476592,
-      "cache_read_input_tokens": 2322817696,
-      "cache_creation_input_tokens": 13576137
+      "input_tokens": 116183,
+      "output_tokens": 4500522,
+      "cache_read_input_tokens": 2325905262,
+      "cache_creation_input_tokens": 13626493
     }
   },
   "tools": {
-    "Bash": 5363,
-    "SendMessage": 251,
+    "Bash": 5374,
+    "SendMessage": 252,
     "Edit": 114,
+    "Read": 84,
     "Write": 81,
-    "Read": 80,
     "ToolSearch": 40,
-    "AskUserQuestion": 24,
+    "AskUserQuestion": 25,
     "ListAgents": 16,
     "CronCreate": 13,
     "CronDelete": 11,
@@ -52,7 +52,14 @@
     "/tmp/claude-1001/-home-user-code-in-the-loop/e61d882b-5ef7-428e-90df-ffe709ac6962/scratchpad/chrome-for-testing.apparmor",
     "/tmp/claude-1001/-home-user-code-in-the-loop/e61d882b-5ef7-428e-90df-ffe709ac6962/scratchpad/mcp_smoke.py",
     "/tmp/claude-1001/-home-user-code-in-the-loop/e61d882b-5ef7-428e-90df-ffe709ac6962/scratchpad/spring-setup-watch.md",
+    "llm-dlc/loops/domain-prompt-aspirational-product.md",
+    "llm-dlc/loops/domain-prompt-promotion-design.md",
+    "llm-dlc/loops/guided-java-pr-calibration-10-brief.md",
+    "llm-dlc/loops/product-planning-handoff.md",
+    "llm-dlc/loops/product-planning-template.md",
+    "llm-dlc/loops/verification-intake-fast-follow-10-brief.md",
     "verification/findings.md",
+    "verification/vf-061/README.md",
     "~/.cache/in-the-loop/advisor/agent-started-runs-writeup.md",
     "~/.cache/in-the-loop/advisor/brief-generation-quality-takeaway.md",
     "~/.cache/in-the-loop/advisor/domain-prompt-scaffold-first.md",
@@ -111,14 +118,6 @@
     "~/code/in-the-loop-adopt-logs-sandbox/llm-dlc/operating-notes.md",
     "~/code/in-the-loop-adopt-logs-sandbox/llm-dlc/tools/agent_client.py",
     "~/code/in-the-loop-adopt-logs-sandbox/llm-dlc/tools/sync.py",
-    "~/code/in-the-loop-advisor-notes/llm-dlc/loops/domain-prompt-aspirational-product.md",
-    "~/code/in-the-loop-advisor-notes/llm-dlc/loops/domain-prompt-promotion-design.md",
-    "~/code/in-the-loop-advisor-notes/llm-dlc/loops/guided-java-pr-calibration-10-brief.md",
-    "~/code/in-the-loop-advisor-notes/llm-dlc/loops/product-planning-handoff.md",
-    "~/code/in-the-loop-advisor-notes/llm-dlc/loops/product-planning-template.md",
-    "~/code/in-the-loop-advisor-notes/llm-dlc/loops/verification-intake-fast-follow-10-brief.md",
-    "~/code/in-the-loop-advisor-notes/verification/findings.md",
-    "~/code/in-the-loop-advisor-notes/verification/vf-061/README.md",
     "~/code/in-the-loop-brief-generation/llm-dlc/loops/brief-generation-template.md",
     "~/code/in-the-loop-brief-queue/.claude/skills/single-agent-run/SKILL.md",
     "~/code/in-the-loop-brief-queue/lib/README.md",
@@ -138,6 +137,7 @@
     "~/code/in-the-loop-codex-apps/llm-dlc/tools/agent_client.py",
     "~/code/in-the-loop-project-structure/examples/tools/targets/README.md",
     "~/code/in-the-loop-setup-phase/llm-dlc/loops/setup-agent-template.md",
+    "~/code/in-the-loop/verification/findings.md",
     "~/code/scripts/analysis/guided-java-pr-calibration-10-brief.md",
     "~/code/scripts/analysis/in-the-loop-forked-proving-sessions-brief.md",
     "~/code/scripts/analysis/in-the-loop-merge-intake-fast-follow-brief.md",
@@ -482,24 +482,24 @@
     {
       "index": 23,
       "started": "2026-12-07T10:25:21.207Z",
-      "ended": "2026-12-07T13:01:21.263Z",
-      "turns": 6,
-      "api_calls": 67,
+      "ended": "2026-12-07T13:19:54.703Z",
+      "turns": 8,
+      "api_calls": 81,
       "usage": {
-        "input_tokens": 158,
-        "output_tokens": 39881,
-        "cache_read_input_tokens": 10214287,
-        "cache_creation_input_tokens": 177484
+        "input_tokens": 190,
+        "output_tokens": 63811,
+        "cache_read_input_tokens": 13301853,
+        "cache_creation_input_tokens": 227840
       },
-      "peak_context_tokens": 193252
+      "peak_context_tokens": 243608
     }
   ],
   "log": {
-    "sha256": "a9230d0fc5d75956a54bf77c37febbb06d63243428fd9c4f3d4f855caaef65cb",
-    "bytes": 121870418,
-    "lines": 59052,
-    "gzip_bytes": 20722028,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/a9230d0fc5d75956a54bf77c37febbb06d63243428fd9c4f3d4f855caaef65cb.jsonl.gz"
+    "sha256": "364fca86fdffc729810c8038b011fc9707fc0c8e24fcb1ec879a05904caf9ad2",
+    "bytes": 122285656,
+    "lines": 59210,
+    "gzip_bytes": 20795848,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/364fca86fdffc729810c8038b011fc9707fc0c8e24fcb1ec879a05904caf9ad2.jsonl.gz"
   },
   "subagents": [
     {
@@ -31986,131 +31986,227 @@
     },
     {
       "change_id": "zwtsukokskvlwqmtnnqqslsoyqnnszss",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "9218d8aeee6f88ed60c9fae73545e5a339bc3798",
+      "immutable": true,
       "summary": "Queue a brief to be generated from 1 pull requests: pr-jackson-core-1825-f5629b01bee8",
       "body": "The list of pull requests ~/code/in-the-loop/verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-8/pr-jackson-core-1825-f5629b01bee8-urls.md is copied unchanged to verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-8/pr-jackson-core-1825-f5629b01bee8-urls.md and put on the brief queue (llm-dlc/tools/brief_queue.py), at the end. A brief author (gpt-6.2-astra) writes its brief into llm-dlc/loops/pr-jackson-core-1825-f5629b01bee8-brief.md, and that brief is then queued right after the list, with a setup phase and a domain run as any other.",
       "log_sha256": "26308b556a5e4252db307b45d773bce34c9c7f1db07788859f6fbe9cdb21bea6"
     },
     {
       "change_id": "tskotsylpvnxonnowtlzmmuyoxtnowuz",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "7148268419a89fc9dca5890a02881cefbd754afd",
+      "immutable": true,
       "summary": "Record the revision pairs and input order of a project submission",
       "body": "Each input position names its immutable project comparison, including duplicates and unresolved entries.",
       "log_sha256": "26308b556a5e4252db307b45d773bce34c9c7f1db07788859f6fbe9cdb21bea6"
     },
     {
       "change_id": "tqzwqvqxxytokqktoyrltturquurpyvt",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "15fbab3cc844211d1274ebf46e64cfc73086573c",
+      "immutable": true,
       "summary": "Release round 8 of in-the-loop-concurrency-proof-library",
       "body": "Each membership of round 8 of the brief in-the-loop-concurrency-proof-library (plan ec3d59d5f16f) has its record under llm-dlc/loops/rounds/in-the-loop-concurrency-proof-library/8/members/, with the queue entry that works it, the view it was declared with and what was in force when it was admitted.",
       "log_sha256": "e1df1730fef252704e04207a6442fad907ed6a2301b8475f724eeb0d5645aae4"
     },
     {
       "change_id": "tqsyypkunxkkvvptkvvromwwkyslonss",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "80a5a1537ff4cbef55c355a24dd891781c5f60aa",
+      "immutable": true,
       "summary": "Record the admitted project phase",
       "body": "pr-jackson-core-1825-f5629b01bee8-generate owns the generate phase of its pinned comparison.",
       "log_sha256": "e1df1730fef252704e04207a6442fad907ed6a2301b8475f724eeb0d5645aae4"
     },
     {
       "change_id": "nzwkvnmunqvqpotwppmnssmspwmksqnm",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "f86fc6fe3675efe2135370c8de0c0bf09147deef",
+      "immutable": true,
       "summary": "Let one proof worker own a PR and overlap two assisted cases",
       "body": "A brief-lived parent fork can retain the complete registered proof work for a PR and continue a technical leg within its budget. While a cleanly stopped run awaits jobs, the dispatcher can land its scoped progress and give the same session a second eligible PR. Each run retains its producer identity, receipts, charges and final review. Blind members keep independent sessions.\n\nVerified with all 65 suites selected by test_costs.py run --changed and with the cost inventory lint. The dispatcher regression covers a refused intermediate landing, returning jobs, the two-case limit, one parent return for a batch and recovery of a charged leg after interruption.",
       "log_sha256": "b2ebd5989f13fb6cd4b5955be09b70563d6f93916f665260e83b72b2524eb635"
     },
     {
       "change_id": "vuqknqrqqvwqvyymtoslkooxrvqqsqlr",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "e015ffa101323bc9f3bb35accccc4c24d3e14491",
+      "immutable": true,
       "summary": "Keep product domain implementation and proof work in one session",
       "body": "The product domain first and continuation prompts ask one session to implement, register and queue proofs, follow their receipts and evaluate the result. The agent can overlap independent jobs and recover its place after compaction. Clarify the instructions for separately commissioned rounds and leave brief generation, setup and queue settings in place.\n\nRecord two deferred comparisons in one finding: a second model for another perspective and concurrent domain sessions for routine PR proofs. Rendered both prompts with the concurrency library's resolved settings, checked the finding, and exercised the selected suites, including the round handoff and isolated trace tests.",
       "log_sha256": "b2ebd5989f13fb6cd4b5955be09b70563d6f93916f665260e83b72b2524eb635"
     },
     {
       "change_id": "lzotoumottwyzotqvzwprrqztoppxlws",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "05c0d3160fb535d9036918c4ccec244782f53f64",
+      "immutable": true,
       "summary": "Select single-parent or two-PR fork proofs for each queued brief",
       "body": "Integrate the persistent proof worker and single-session product workflow. The queue selects ownership for each domain leg and freezes it when a round is staged. The concurrency proof library and concurrency transfer study select the brief-lived fork. Other new product briefs use their own session. An explicit per-entry choice overrides the preset.\n\nThe same role instructions reach each model cycle without replacing a person's continuation message. Blind arms retain their own sessions and each PR keeps its producer, costs and receipts. Generation and setup use their existing phase settings.\n\nVerified the selected Python suites, queue setting precedence, the two-case dispatcher, same-session round returns, both loop texts and test cost inventory. Regenerated the merged trace records using the repository writer.",
       "log_sha256": "b2ebd5989f13fb6cd4b5955be09b70563d6f93916f665260e83b72b2524eb635"
     },
     {
       "change_id": "sokqnqpyrolvnlvllluykvyomynzwyly",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "c6757692dcb9b5ef1c60f9eead8eda54caab3c9f",
+      "immutable": true,
       "summary": "Merge the domain-proof-mode line: select single-parent or two-PR fork proofs for each queued brief",
       "body": "Brings change lzotoumottwy (b2566fc89ca8) from the domain-proof-mode workspace onto the default line, with its two parents: c424059dbb02, which lets one proof worker own a PR and overlap two assisted cases, and d8606ad1fc69, which keeps a product brief's implementation and proof work in one session. A queued brief now has a proofMode: single-parent, where one session owns implementation, proof jobs and evaluation (the default for new product briefs), or two-pr-fork, where the parent owns product decisions and one persistent fork owns the assigned PR proofs and can work a second PR while the first awaits jobs. The presets put in-the-loop-concurrency-proof-library and in-the-loop-concurrency-transfer-10 on two-pr-fork from this landing; brief_queue.py set BRIEF proofMode=... overrides. Landed at the user's word (2026-12-07). Conflicts were only in generated trace files and the line's own session manifest, taken from its side and regenerated. test_costs.py run --changed --from the line's tip (tqsyypku): 68 of 68 test files passed, test_round_handoff.py, test_forked_proving.py and verification/test_pipeline.py among them.",
       "log_sha256": "b2ebd5989f13fb6cd4b5955be09b70563d6f93916f665260e83b72b2524eb635"
     },
     {
       "change_id": "vvsywrokmsttruntppylynwywxpwrvxz",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "b76603ae4fbcc56239360c72c6ae8151c5e26f62",
+      "immutable": true,
       "summary": "Record a housekeeping finding: job outputs at the root, and the examples table oldest first",
       "body": "At the user's word (2026-12-07), VF-NEW-root-housekeeping records two things to take on later. The three folders at the repository root, runtime-calibration, runtime-mutant and runtime-upstream, are the outputs of three example-targets runtime jobs of 2026-11-14 and read as parts of the product. The advisor proposes verification/example-targets-runtime/ for them, beside verification's other campaign folders, with a check that warns on a new top-level folder. The table of all examples in examples/README.md lists 001 first; the user wants the newest first, which is a change to examples/tools/build.py's rendering. Nothing is moved or rendered here.",
       "log_sha256": "c9470b73ce7fd6e2f0802adb4cc72e29d0bee6ac4baf4c0b5f308871baae9ebc"
     },
     {
       "change_id": "mwyztopmxzlsoyoryzlqquopylspvrvv",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "a241406d98d584b4e4e7cf997e5fd2755a1a0475",
+      "immutable": true,
       "summary": "Merge the advisor's housekeeping finding on the root's job-output folders and the examples table",
       "body": "Brings change vvsywrokmstt (605f20f63b8a) onto the default line: VF-NEW-root-housekeeping at the top of Open in verification/findings.md, the user's housekeeping for later (the three runtime-* job-output folders at the repository root, and the examples table to list the newest examples first). Nothing is moved or rendered. verification/findings.md conflicted only because the domain-proof-mode line had just added VF-NEW-product-domain-handoffs at the same place; both entries are kept, that one first. The advisor's trace manifest was taken from its side and the generated trace files regenerated.",
       "log_sha256": "b2ebd5989f13fb6cd4b5955be09b70563d6f93916f665260e83b72b2524eb635"
     },
     {
       "change_id": "movxyotryqkyorkokoprrspwxpukxvlr",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "0eed7933a1aaba878f7fe22f0cdb8a34858fef7f",
+      "immutable": true,
       "summary": "Register repeated pool-link histories for Jackson Core #1825",
       "body": "Freeze separate predictions for arbitrary overlap and repeated waves on the repaired recycler. Track each successful installation even when its pool is reused, and distinguish typed callback entry from both public returns. Keep the earlier paired controls and the original limits on three caller histories.\n\nMatched the complete four-file landing to the submitted edits, checked the nine claim rows and 44 plan file digests, and validated the brief and its local links. All 182 selected repository tests passed.",
       "log_sha256": "93a8f9c900cea0844750523dd8a9c1c8e3363b557cb604b88c8723fabef11643"
     },
     {
       "change_id": "stlvmqzpuxzlktmmnzsytutqmxtsxkpn",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "e6c21b270017a4af4824ad0d2c6f60def074fe31",
+      "immutable": true,
       "summary": "Merge the single-agent run pr-jackson-core-1825-f5629b01bee8-generate into the line",
       "body": "The single-agent run pr-jackson-core-1825-f5629b01bee8-generate (session 4bc487be-ce26-4aea-a681-b49f9debd49f) worked in the workspace proof-line-915825297dcba237a8 while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "b2ebd5989f13fb6cd4b5955be09b70563d6f93916f665260e83b72b2524eb635"
     },
     {
       "change_id": "lmquyrspymkzsukutwnxwvqsrwrxmylu",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "225651832e51c88f9e00f2d327721b94aaba19cd",
+      "immutable": true,
       "summary": "Number the findings the landing brought",
       "body": "A finding is written under a provisional id and numbered on the line, where one writer works at a time, so that two sessions never take the same number (llm-dlc/tools/finding_numbers.py): VF-NEW-root-housekeeping is VF-125; VF-NEW-product-domain-handoffs is VF-126. The ids were rewritten in 1 file(s), and verification/finding-ids.json records each, for the commit messages and logs that keep the provisional id.",
       "log_sha256": "93a8f9c900cea0844750523dd8a9c1c8e3363b557cb604b88c8723fabef11643"
     },
     {
       "change_id": "oryoyylxkvvqsxzstnvrmmxrmyyluvkp",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "f2781ddcee43653a614367ff5f51a361b3bae13a",
+      "immutable": true,
       "summary": "Record the completed project phase",
       "body": "pr-jackson-core-1825-f5629b01bee8-generate finished its pinned generate phase.",
       "log_sha256": "93a8f9c900cea0844750523dd8a9c1c8e3363b557cb604b88c8723fabef11643"
     },
     {
       "change_id": "yxqkvrlolsoouzxvksmywzqzmmvssmyt",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "1a69af3b11b093d291faa4e226922fd22ba865b0",
+      "immutable": true,
       "summary": "Queue the brief pr-jackson-core-1825-f5629b01bee8-brief",
       "body": "The brief ~/code/in-the-loop/verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-8/pr-jackson-core-1825-f5629b01bee8-brief.md is copied unchanged to verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-8/pr-jackson-core-1825-f5629b01bee8-brief.md and put on the brief queue (llm-dlc/tools/brief_queue.py), after pr-jackson-core-1825-f5629b01bee8, with its own settings {\"setup\": \"claude-opus-5-5\", \"setupEffort\": \"high\", \"client\": \"codex\", \"model\": \"gpt-6.2-astra\", \"effort\": \"max\", \"generate\": \"none\"}. It was written by the generation run pr-jackson-core-1825-f5629b01bee8-generate from the pull requests of ~/code/in-the-loop/verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-8/pr-jackson-core-1825-f5629b01bee8-urls.md.",
       "log_sha256": "a9230d0fc5d75956a54bf77c37febbb06d63243428fd9c4f3d4f855caaef65cb"
     },
     {
       "change_id": "yonuwlsqxsnulkyzowstlvosyqkukvqs",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "785f8f90d10d24128906e42ea31ef17e2112789a",
+      "immutable": true,
       "summary": "Freeze the generated project brief",
       "body": "The domain handoff uses these exact authored questions.",
       "log_sha256": "a9230d0fc5d75956a54bf77c37febbb06d63243428fd9c4f3d4f855caaef65cb"
+    },
+    {
+      "change_id": "xmpnoyqmlvmzzqwmonlwrpuywmkqnqts",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Render a parent’s staged round handoff from committed records",
+      "body": "A successful await-round records the approved plan digest. The loop matches the current leg, staged plan and committed declaration before writing the pending decision, PR assessments, watcher reason, commit range and notes to its existing summary. The ordinary closing model call still handles final stops and unavailable evidence. Failed compaction keeps its existing exit and reporting path.\n\nVerified with all 65 selected suites and the cost lint. Replayed the eight concurrency-library handoffs from their historical declarations and revisions. Stand-in runs confirmed the successful handoff skipped the model summary while final stop, missing committed evidence and failed compaction retained it.",
+      "log_sha256": "dd98598ec2af1dd993a6f0fc5f86a12b926bf88c9cd31359955e46a252bc811f"
+    },
+    {
+      "change_id": "nwuvkznyvnxwqttlprmtopyxltqotuxk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set up round 8 of Jackson Core #1825 from the existing project request",
+      "body": "The setup phase of pr-jackson-core-1825-f5629b01bee8-brief (assessment pool-link-coverage-8) reuses the Proof Workflow request verification/setups/pr-jackson-core-1825-c5af6af50249/request.json, its immutable pair and its three offline receipts (caller-runtime builds, landed-tests tests-run with 24 tests, rebuilt-inputs builds). setup.py check accepts the request, expand reads it for pool-link-coverage-8 with no change and no plan task lacking, readiness.py entries checks all three receipts (exit 0), and setup.py record --into accounts for every plan task and the pinned Temurin 21.0.13+9-LTS and exits 0. The pinned JDK holds jdk.jdi and jdk.jdwp.agent for the Q19/Q20 breakpoint observer; the brief's other inputs are files already in the repository. No job submitted, nothing waits for the user.",
+      "log_sha256": "f3509a4d372d8054d8b312689fb02e1350d82f3266ca21bb8d39d9bbf02f6771"
+    },
+    {
+      "change_id": "svprvkxxyrrlrtuyrownpsvyoxotvwxp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the admitted project phase",
+      "body": "pr-jackson-core-1825-f5629b01bee8-brief-setup owns the setup phase of its pinned comparison.",
+      "log_sha256": "a9230d0fc5d75956a54bf77c37febbb06d63243428fd9c4f3d4f855caaef65cb"
+    },
+    {
+      "change_id": "opwprnotwwywmqpwxyouszyktolztrqu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the rendering of a parent's staged round handoff from committed records",
+      "body": "Brings change xmpnoyqmlvmz (8f1c84b8dab0, the user's 723e1f1e7256 rewritten with the same patch) from the domain-proof-mode workspace onto the default line. When a parent pauses for await-round, the loop now writes its summary from the matching watcher decision and the committed round declaration (the PR assessments, the pending decision, the commit range and links to the parent's notes) instead of a model summary call; final stops, failed compactions and missing or mismatched evidence still use the model summary. Its author replayed the eight historical concurrency-library handoffs at 0.07-0.09 s each against 41 min 35 s of original summary calls. Landed at the user's word (2026-12-07). The one conflict was the line's own session manifest, taken from its side, and the generated trace files were regenerated. test_costs.py run --changed --from the line's tip (svprvkxx): 65 of 65 test files passed.",
+      "log_sha256": "dd98598ec2af1dd993a6f0fc5f86a12b926bf88c9cd31359955e46a252bc811f"
+    },
+    {
+      "change_id": "tuvonmxxwzlunnwwuqqywloyzmqyllzx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run pr-jackson-core-1825-f5629b01bee8-brief-setup into the line",
+      "body": "The single-agent run pr-jackson-core-1825-f5629b01bee8-brief-setup (session f40f275a-6c7b-45da-ba0e-c22f2f29eb48) worked in the workspace proof-line-915825297dcba237a8 while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "f3509a4d372d8054d8b312689fb02e1350d82f3266ca21bb8d39d9bbf02f6771"
+    },
+    {
+      "change_id": "zsmymsntmplwoypsxtlvzksxmtyxmzls",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the completed project phase",
+      "body": "pr-jackson-core-1825-f5629b01bee8-brief-setup finished its pinned setup phase.",
+      "log_sha256": "f3509a4d372d8054d8b312689fb02e1350d82f3266ca21bb8d39d9bbf02f6771"
+    },
+    {
+      "change_id": "wntompvuovyzttwysynookrosqvzrymu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Put the setup record of pr-jackson-core-1825-f5629b01bee8-brief into its brief",
+      "body": "The setup run pr-jackson-core-1825-f5629b01bee8-brief-setup left a 'Setup record' section in its record (jobs/setup.py writes it, in five fixed sections), and brief_queue.py put it into verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-8/pr-jackson-core-1825-f5629b01bee8-brief.md and ~/code/in-the-loop/verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-8/pr-jackson-core-1825-f5629b01bee8-brief.md, for the domain agent.",
+      "log_sha256": "f3509a4d372d8054d8b312689fb02e1350d82f3266ca21bb8d39d9bbf02f6771"
+    },
+    {
+      "change_id": "xnzytumrmlzrlpvpknxlyvuuywpxsosu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the admitted project phase",
+      "body": "pr-jackson-core-1825-f5629b01bee8-brief owns the domain phase of its pinned comparison.",
+      "log_sha256": "f3509a4d372d8054d8b312689fb02e1350d82f3266ca21bb8d39d9bbf02f6771"
+    },
+    {
+      "change_id": "klnnyntuwzrsustzlztlyyrxmntlkumz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Change the settings of in-the-loop-proof-storage-current-drive on the brief queue",
+      "body": "`brief_queue.py set in-the-loop-proof-storage-current-drive`: {\"client\": \"claude\", \"model\": \"claude-opus-5-5\", \"effort\": \"xhigh\", \"session\": \"new\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
+      "log_sha256": "f3509a4d372d8054d8b312689fb02e1350d82f3266ca21bb8d39d9bbf02f6771"
+    },
+    {
+      "change_id": "krquskqspltlvpkywrlxsvxruonqwmtp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Change the settings of in-the-loop-storage-hardening on the brief queue",
+      "body": "`brief_queue.py set in-the-loop-storage-hardening`: {\"client\": \"claude\", \"model\": \"claude-opus-5-5\", \"effort\": \"xhigh\", \"session\": \"previous\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
+      "log_sha256": "f3509a4d372d8054d8b312689fb02e1350d82f3266ca21bb8d39d9bbf02f6771"
+    },
+    {
+      "change_id": "smtttzvwyllmyxzuxnzuzzmvkqvnmvrz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Change the settings of pr-first-attempt-evidence on the brief queue",
+      "body": "`brief_queue.py set pr-first-attempt-evidence`: {\"effort\": \"xhigh\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
+      "log_sha256": "649b7d1f9c7eaccf80df17d1c2fa06af82206965f13344594ac0ddca1c548056"
+    },
+    {
+      "change_id": "nyttzqxmlnttrqnnvyuvkrmkuxuqxwzz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Order the promotion-log-throughput brief: equivalence first, re-reading before parallelism",
+      "body": "At the user's word (2026-12-07), after the review of llm-dlc's complexity and the move of this brief to Opus 5.5 xhigh, a new section 0 binds the rest. The serial-equivalence comparison is built first and gates every later commit, with the 24 VF-088 withholds as a named control on the real record (none queued or uploaded, each withdrawal's source reported) and e61d882b/50a460f7fcb9 staying public. Re-reading sealed logs after a rules stamp comes before any process pool; only what is still bound is parallelised. The parallel publisher is a module of its own with a narrow interface, so that sync.py grows only at its call site. Staging uses the storage brief's data root. The 6 Gbps link is live (the user), so the fast-link target is validated on it. The source in ~/code/scripts/analysis/ has the same text.",
+      "log_sha256": "364fca86fdffc729810c8038b011fc9707fc0c8e24fcb1ec879a05904caf9ad2"
     }
   ],
   "logs": {
@@ -33167,6 +33263,12 @@
       "lines": 8608,
       "gzip_bytes": 4084133,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/35fef74c09b1f66646a723a77b31bfd004bf741e139013244b49278d23565651.jsonl.gz"
+    },
+    "364fca86fdffc729810c8038b011fc9707fc0c8e24fcb1ec879a05904caf9ad2": {
+      "bytes": 122285656,
+      "lines": 59210,
+      "gzip_bytes": 20795848,
+      "url": null
     },
     "36f47ad57b660854176908ccf7bdf587878d9447bcd7f671095903539369ff1f": {
       "bytes": 85438523,
@@ -34365,6 +34467,12 @@
       "lines": 13560,
       "gzip_bytes": 5707488,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/646c5b362a821aa98f36020ffb72c75b3bbf3f5466411d2c541bf8b606ead2c3.jsonl.gz"
+    },
+    "649b7d1f9c7eaccf80df17d1c2fa06af82206965f13344594ac0ddca1c548056": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
     },
     "649f3fcd9d913eb6c05c859e3e3760ebee0cd1ef49ef904361a939f592b43de6": {
       "bytes": 106560061,
@@ -37162,6 +37270,12 @@
       "gzip_bytes": 4527162,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/dd69fb3c713bd3c1dce385c0c0148dd475b0c4a70eacad12c77caaccff15dd6d.jsonl.gz"
     },
+    "dd98598ec2af1dd993a6f0fc5f86a12b926bf88c9cd31359955e46a252bc811f": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
+    },
     "ddadbfa0870c7b2011cdc490fad80008a87df4b42bb03793dfbeccd0ad6f9b72": {
       "bytes": 78091508,
       "lines": 38399,
@@ -37665,6 +37779,12 @@
       "lines": 2054,
       "gzip_bytes": 1031303,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/f2b5aea72bbcce0cc0c05acd081295bc91f27d67a41cf31aba30734aa84be3a6.jsonl.gz"
+    },
+    "f3509a4d372d8054d8b312689fb02e1350d82f3266ca21bb8d39d9bbf02f6771": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
     },
     "f38ab765edf780fde813c68f7620ef36292d2012a5e4b186685e51266b1e33ba": {
       "bytes": 24581440,
