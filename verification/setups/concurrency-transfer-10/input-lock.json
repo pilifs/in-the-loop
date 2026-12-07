@@ -1,18 +1,18 @@
 {
   "schema": "itl-input-lock/v1",
   "batch": "concurrency-transfer-10",
-  "state": "blocked",
+  "state": "pinned",
   "request": {
     "path": "verification/setups/concurrency-transfer-10/request.json",
-    "inputs": "ac5e046d2f2ab17e45293c465327982b70c969978a3d2dd473a9ff0e675328ef"
+    "inputs": "8c9a4d80ce687b185038c91f43535f091c7cfbedbb0e199c53e066b1ebe4144c"
   },
-  "pinnedAt": "2026-12-07T18:57:10+00:00",
+  "pinnedAt": "2026-12-07T19:10:17+00:00",
   "from": [
     {
       "row": "pin",
-      "job": "20261206-023956-concurrency-transfer-pin-f202ac36",
-      "status": "failed",
-      "sha256": "f0710840c5dbbf2916cef5646cb66ab4340a7f2ce09c8373126a55d8c504847e"
+      "job": "20261206-023956-concurrency-transfer-pin-08368bd0",
+      "status": "passed",
+      "sha256": "3762caadf7ec3bb8815db74b39594201708565c96c1ad14b181e11899a68bb9d"
     }
   ],
   "keys": "~/.cache/in-the-loop/spring-boot-pr-links-s01-s50/keys",
@@ -576,11 +576,7 @@
       "name": "vertx-dependencies",
       "mirror": "~/.cache/in-the-loop/git-mirrors/vertx-dependencies.git",
       "url": "https://github.com/vert-x3/vertx-dependencies.git",
-      "how": "cloned",
-      "unlisted": {
-        "folder": "https://github.com/vert-x3/",
-        "first": "https://github.com/vert-x3/vertx-dependencies.git"
-      }
+      "how": "held"
     },
     {
       "id": "source:vertx-codegen",
@@ -589,18 +585,6 @@
       "mirror": "~/.cache/in-the-loop/git-mirrors/vertx-codegen.git",
       "url": "https://github.com/eclipse-vertx/vertx-codegen.git",
       "how": "held"
-    },
-    {
-      "id": "source:vertx-docgen",
-      "kind": "git-mirror",
-      "name": "vertx-docgen",
-      "mirror": "~/.cache/in-the-loop/git-mirrors/vertx-docgen.git",
-      "url": "https://github.com/vert-x3/vertx-docgen.git",
-      "how": "cloned",
-      "unlisted": {
-        "folder": "https://github.com/vert-x3/",
-        "first": "https://github.com/vert-x3/vertx-docgen.git"
-      }
     },
     {
       "id": "tool:jdk-17.0.21-9",
@@ -850,7 +834,5 @@
       ]
     }
   ],
-  "problems": [
-    "case t5-vertx-6112: no commit of vertx-docgen on master at or before 2026-05-13T15:35:32+00:00 (the commit time of the case's fix) states the version 5.1.0-SNAPSHOT in its root POM; the branch is at eac42e56b637 in the mirror"
-  ]
+  "problems": []
 }

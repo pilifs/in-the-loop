@@ -70,8 +70,14 @@ have). Those two are taken from `vert-x3` instead (J14), and a fourth pin job
 (`20261206-023956-concurrency-transfer-pin-f202ac36`) cloned both, and chose `vertx-dependencies` at
 `03669e5e384e`. It blocked on `vertx-docgen` alone: no commit of its `master` states `5.1.0-SNAPSHOT`, since
 `vertx-docgen` keeps its own version line (0.9.x), and the chosen BOM manages it at the release 0.9.9. So it is
-not rebuilt (J15), and a fifth pin job (`20261206-023956-concurrency-transfer-pin-08368bd0`) pins the narrowed
-request; the lock, the tasks and the record follow it.
+not rebuilt (J15), and a fifth pin job (`20261206-023956-concurrency-transfer-pin-08368bd0`) pinned the narrowed
+request: the lock is pinned with no problems (46 entries). `vertx-dependencies` is at `03669e5e384e` and
+`vertx-codegen` at `81dcd0f8d383`, each the last commit of `master` at or before the fix that states
+`5.1.0-SNAPSHOT`, each pinned by its id alone (neither commit is signed). These inputs are reconstructions from
+their own repositories, not the snapshots Vert.x published. `tasks` then wrote two new operations: RxJava's
+`landed-tests` on Temurin 26 (job `…-t3-rxjava-8405-lande-06aaeb39`, superseding `…-5b3fb761`) and Vert.x's
+`rebuilt-inputs` (job `…-t5-vertx-6112-rebuil-4d70a6e0`). Vert.x's `landed-tests` waits for that rebuild, and
+`tasks` is run again once its receipt is ready.
 
 ## Setup record
 
@@ -91,15 +97,24 @@ Written by `jobs/setup.py record` from `verification/setups/concurrency-transfer
 - x3-ratis-1617: landed-tests at `builds` (parent `456f1ea49c39d2e0eda4358d50bec38b996b1e12`, fix `68d21674cc35df1078467ad19fe0975baa55b8cd`), https://github.com/apache/ratis/pull/1617
 - x4-resilience4j-2506: landed-tests at `tests-run` (parent `fc5636b379e5d94247fe1ad8d7521241eb26e9ea`, fix `7e3ab5252ed380b596e25240f19376a4435570b8`), https://github.com/resilience4j/resilience4j/pull/2506
 - Resolved from, in order: `file://~/.cache/in-the-loop/readiness-gates/s-full-mirror/`, `https://repo.maven.apache.org/maven2/`, `https://plugins.gradle.org/m2/`, `https://central.sonatype.com/repository/maven-snapshots/`.
-- The request is `verification/setups/concurrency-transfer-10/request.json`, asked by setup agent of llm-dlc/loops/in-the-loop-concurrency-transfer-10-brief.md; the input lock is `verification/setups/concurrency-transfer-10/input-lock.json` (not composed, 0 entries).
+- The request is `verification/setups/concurrency-transfer-10/request.json`, asked by setup agent of llm-dlc/loops/in-the-loop-concurrency-transfer-10-brief.md; the input lock is `verification/setups/concurrency-transfer-10/input-lock.json` (pinned, 46 entries).
 
 ### What is ready, at which level, by which receipt
 
-Nothing.
+- t1-commons-pool-452: landed-tests at `tests-run`, by receipt `verification/readiness/receipts/26fb5522f53f51b6746435e60d66ae712d4f695989a67322a6e60f8159ecd7f1.json` (1 fetch run and 1 offline run(s), 213 test(s) executed). Lock entries: `revision:commons-pool@baa9891e9d05664481684c91ca087142c71bfa62`, `revision:commons-pool@e2c3d1f7eefb972c554138867b69e7b43295ae97`, `tool:jdk-21.0.13-9-LTS`, `tool:maven-3.10.0`. Job `20261206-023956-concurrency-transfer-t1-commons-pool-452-6ef17bc8`: passed.
+- t2-pulsar-25988: landed-tests at `builds`, by receipt `verification/readiness/receipts/9552c2c0497a46eadc3fc291f5a2b2cffebcd72faf90f94622b957bb2cc8aecf.json` (1 fetch run and 1 offline run(s)). Lock entries: `revision:pulsar@94de2b6806bbc39bddf9c32bde6755ee3a206716`, `revision:pulsar@fbcfacf324ef02c7c6fe639056fc7aa779262767`, `tool:gradle-9.5.1`, `tool:jdk-25.0.5-8-LTS`. Job `20261206-023956-concurrency-transfer-t2-pulsar-25988-land-2ea369f2`: passed.
+- t4-hadoop-8518: landed-tests at `tests-run`, by receipt `verification/readiness/receipts/0d50af0c2848c8a9d48bf1019a1224e28a9ed3411b9628b9540babf01cef1fde.json` (1 fetch run and 1 offline run(s), 15 test(s) executed). Lock entries: `revision:hadoop@e33eb713c842cd399140b6e9e9c935228f8ad194`, `revision:hadoop@fad73328b212c4b64e0bcc0bb85bc069c2282160`, `tool:jdk-21.0.13-9-LTS`, `tool:maven-3.10.0`. Job `20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e`: passed.
+- t6-junit-6261: landed-tests at `tests-run`, by receipt `verification/readiness/receipts/1a72b5b98efb6ae9ed827770d9b6693a2b4a57f0d5571018f35b096164268c3a.json` (1 fetch run and 1 offline run(s), 154 test(s) executed). Lock entries: `revision:junit-framework@12f007f531867169baefe4483b7d7e5dd15acc77`, `revision:junit-framework@2805ce8946de27fb24add53fd842efcd9efd2940`, `tool:gradle-9.9.0`, `tool:jdk-17.0.21-9`, `tool:jdk-21.0.13-9-LTS`, `tool:jdk-24.0.2-12`, `tool:jdk-25.0.5-8-LTS`. Job `20261206-023956-concurrency-transfer-t6-junit-6261-landed-2d1a5172`: passed.
+- x2-lucene-15590: landed-tests at `builds`, by receipt `verification/readiness/receipts/ec3cd824651f29f6f110a2ec6ac9b27eac94a4cdbf63f832e10d55887a28fcd7.json` (1 fetch run and 1 offline run(s)). Lock entries: `revision:lucene@3b8a0cdbcc6edacfd3ce1305f74c6540183d1ea8`, `revision:lucene@f523b6f890f7143895eaa9b106c4863c5d4a2cc6`, `tool:gradle-9.3.1`, `tool:jdk-17.0.21-9`, `tool:jdk-21.0.13-9-LTS`, `tool:jdk-25.0.5-8-LTS`. Job `20261206-023956-concurrency-transfer-x2-lucene-15590-land-1d3d2d78`: passed.
+- x4-resilience4j-2506: landed-tests at `tests-run`, by receipt `verification/readiness/receipts/8907c68e197d1ef5f6a2e796e74d817a5f734498f62a68f7d6c052ad10d552d4.json` (1 fetch run and 1 offline run(s), 189 test(s) executed). Lock entries: `revision:resilience4j@7e3ab5252ed380b596e25240f19376a4435570b8`, `revision:resilience4j@fc5636b379e5d94247fe1ad8d7521241eb26e9ea`, `tool:gradle-9.4.1`, `tool:jdk-21.0.13-9-LTS`. Job `20261206-023956-concurrency-transfer-x4-resilience4j-2506-839a90c1`: passed.
 
 ### What was withheld, and why
 
-- the pin: the pin job 20261206-023956-concurrency-transfer-pin-08368bd0 has written no verification/setups/concurrency-transfer-10/pins.json yet (it is uncommitted: its file is in the working copy and in no commit of the queue: commit it to queue it): wait for it (`pipeline.py wait --batch concurrency-transfer-10-pin`)
+- t3-rxjava-8405: landed-tests at `tests-run`: not resolved yet
+- t5-vertx-6112: rebuilt-inputs at `builds`: not resolved yet
+- x1-flink-29386: landed-tests at `tests-run`: withheld at the consumer stage (undiagnosed): step fix exited 1 offline and named nothing it lacks: copies of the landed test classes ran no test", "why": "ran-nothing"}, "profile": [], "runtime": {}}, "errors": 0, "failing": [], "failures": 0, "landedClasses": ["org.apache.flink.connector.base.source.reader.fetcher.SplitFetcherManagerTest"], "reports": 0, "revision": "140140a88fbf6e09ae76d37dd8da135c61e6cd1b", "skipped": 0, "step": "parent", "tests": 0} 0 jar(s) kept; changed classes found: 0
+- x3-ratis-1617: landed-tests at `builds`: withheld at the consumer stage (undiagnosed): step fix exited 1 offline and named nothing it lacks: {"mode": "build-only", "said": "the landing changed no test class", "why": "absent"}, "profile": [], "runtime": {}}, "errors": 0, "failing": [], "failures": 0, "landedClasses": [], "reports": 0, "revision": "456f1ea49c39d2e0eda4358d50bec38b996b1e12", "skipped": 0, "step": "parent", "tests": 0} 0 jar(s) kept; changed classes found: 0
+- t5-vertx-6112: landed-tests: its rebuilt inputs are not ready: the task rebuilt-inputs (operation 58d362942eea) is not resolved yet
 
 ### The judgment calls, and by whom
 
@@ -123,6 +138,58 @@ Nothing.
 
 **May rely on:**
 
+- t1-commons-pool-452 landed-tests: ready at `tests-run` by receipt `26fb5522f53f`: the task ran through with no network on the base and the bundle the receipt names, and 213 test(s) executed.
+- t1-commons-pool-452 landed-tests: at the fix, the runtime closure was kept: .: 5 entries. A caller's class path is made from the receipt (`python3 jobs/classpath.py write 26fb5522f53f --module MODULE`), not by hand.
+- t1-commons-pool-452 landed-tests: the job's build of the fix is bound to the build its resolution proved: 1 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).
+- t1-commons-pool-452 landed-tests: at the parent, the runtime closure was kept: .: 5 entries. A caller's class path is made from the receipt (`python3 jobs/classpath.py write 26fb5522f53f --module MODULE`), not by hand.
+- t1-commons-pool-452 landed-tests: the job's build of the parent is bound to the build its resolution proved: 1 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).
+- t2-pulsar-25988 landed-tests: ready at `builds` by receipt `9552c2c0497a`: the task ran through with no network on the base and the bundle the receipt names.
+- t2-pulsar-25988 landed-tests: at the fix, the runtime closure was kept: managed-ledger: 142 entries, with the sibling jar(s) pulsar-client-admin-api-5.0.0-M1-SNAPSHOT.jar, pulsar-client-api-5.0.0-M1-SNAPSHOT.jar, pulsar-common-5.0.0-M1-SNAPSHOT.jar, pulsar-metadata-5.0.0-M1-SNAPSHOT.jar, pulsar-opentelemetry-5.0.0-M1-SNAPSHOT.jar. A caller's class path is made from the receipt (`python3 jobs/classpath.py write 9552c2c0497a --module MODULE`), not by hand.
+- t2-pulsar-25988 landed-tests: the job's build of the fix is bound to the build its resolution proved: 6 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).
+- t2-pulsar-25988 landed-tests: at the parent, the runtime closure was kept: managed-ledger: 142 entries, with the sibling jar(s) pulsar-client-admin-api-5.0.0-M1-SNAPSHOT.jar, pulsar-client-api-5.0.0-M1-SNAPSHOT.jar, pulsar-common-5.0.0-M1-SNAPSHOT.jar, pulsar-metadata-5.0.0-M1-SNAPSHOT.jar, pulsar-opentelemetry-5.0.0-M1-SNAPSHOT.jar. A caller's class path is made from the receipt (`python3 jobs/classpath.py write 9552c2c0497a --module MODULE`), not by hand.
+- t2-pulsar-25988 landed-tests: the job's build of the parent is bound to the build its resolution proved: 6 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).
+- t4-hadoop-8518 landed-tests: ready at `tests-run` by receipt `0d50af0c2848`: the task ran through with no network on the base and the bundle the receipt names, and 15 test(s) executed.
+- t4-hadoop-8518 landed-tests: at the fix, the runtime closure was kept: hadoop-common-project/hadoop-common: 95 entries, with the sibling jar(s) hadoop-annotations-3.6.0-SNAPSHOT.jar, hadoop-auth-3.6.0-SNAPSHOT.jar. A caller's class path is made from the receipt (`python3 jobs/classpath.py write 0d50af0c2848 --module MODULE`), not by hand.
+- t4-hadoop-8518 landed-tests: at the fix, Byte Buddy's agent (byte-buddy-agent-1.17.6.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.
+- t4-hadoop-8518 landed-tests: at the parent, the runtime closure was kept: hadoop-common-project/hadoop-common: 95 entries, with the sibling jar(s) hadoop-annotations-3.6.0-SNAPSHOT.jar, hadoop-auth-3.6.0-SNAPSHOT.jar. A caller's class path is made from the receipt (`python3 jobs/classpath.py write 0d50af0c2848 --module MODULE`), not by hand.
+- t4-hadoop-8518 landed-tests: at the parent, Byte Buddy's agent (byte-buddy-agent-1.17.6.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.
+- t6-junit-6261 landed-tests: ready at `tests-run` by receipt `1a72b5b98efb`: the task ran through with no network on the base and the bundle the receipt names, and 154 test(s) executed.
+- t6-junit-6261 landed-tests: at the fix, the build was offered each JDK as the release it is, checked by the step before anything was built on it: 17.0.21+9, 21.0.13+9-LTS, 24.0.2+12, 25.0.5+8-LTS. None was offered as another version.
+- t6-junit-6261 landed-tests: at the fix, the runtime closure was kept: junit-platform-engine: 2 entries, with the sibling jar(s) junit-platform-commons-6.2.0-SNAPSHOT.jar. A caller's class path is made from the receipt (`python3 jobs/classpath.py write 1a72b5b98efb --module MODULE`), not by hand.
+- t6-junit-6261 landed-tests: at the fix, Byte Buddy's agent (byte-buddy-agent-1.18.16.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.
+- t6-junit-6261 landed-tests: at the parent, the build was offered each JDK as the release it is, checked by the step before anything was built on it: 17.0.21+9, 21.0.13+9-LTS, 24.0.2+12, 25.0.5+8-LTS. None was offered as another version.
+- t6-junit-6261 landed-tests: at the parent, the runtime closure was kept: junit-platform-engine: 2 entries, with the sibling jar(s) junit-platform-commons-6.2.0-SNAPSHOT.jar. A caller's class path is made from the receipt (`python3 jobs/classpath.py write 1a72b5b98efb --module MODULE`), not by hand.
+- t6-junit-6261 landed-tests: at the parent, Byte Buddy's agent (byte-buddy-agent-1.18.16.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.
+- t6-junit-6261 landed-tests: it starts from the build profile of junit-team/junit-framework (no-retries-no-test-selection, isolated-projects-off); each side's record says which of its settings applied to that tree.
+- x2-lucene-15590 landed-tests: ready at `builds` by receipt `ec3cd824651f`: the task ran through with no network on the base and the bundle the receipt names.
+- x2-lucene-15590 landed-tests: at the fix, the build was offered each JDK as the release it is, checked by the step before anything was built on it: 17.0.21+9, 21.0.13+9-LTS, 25.0.5+8-LTS. None was offered as another version.
+- x2-lucene-15590 landed-tests: at the fix, the runtime closure was kept: lucene/core: 0 entries. A caller's class path is made from the receipt (`python3 jobs/classpath.py write ec3cd824651f --module MODULE`), not by hand.
+- x2-lucene-15590 landed-tests: the job's build of the fix is bound to the build its resolution proved: 1 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).
+- x2-lucene-15590 landed-tests: at the parent, the build was offered each JDK as the release it is, checked by the step before anything was built on it: 17.0.21+9, 21.0.13+9-LTS, 25.0.5+8-LTS. None was offered as another version.
+- x2-lucene-15590 landed-tests: at the parent, the runtime closure was kept: lucene/core: 0 entries. A caller's class path is made from the receipt (`python3 jobs/classpath.py write ec3cd824651f --module MODULE`), not by hand.
+- x2-lucene-15590 landed-tests: the job's build of the parent is bound to the build its resolution proved: 1 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).
+- x2-lucene-15590 landed-tests: it starts from the build profile of apache/lucene (gradle-properties-generated, gradle-tmp-in-tree); each side's record says which of its settings applied to that tree.
+- x4-resilience4j-2506 landed-tests: ready at `tests-run` by receipt `8907c68e197d`: the task ran through with no network on the base and the bundle the receipt names, and 189 test(s) executed.
+- x4-resilience4j-2506 landed-tests: at the fix, the runtime closure was kept: resilience4j-bulkhead: 2 entries, with the sibling jar(s) resilience4j-core-0.1.0-SNAPSHOT.jar; resilience4j-reactor: 16 entries, with the sibling jar(s) resilience4j-bulkhead-0.1.0-SNAPSHOT.jar, resilience4j-circuitbreaker-0.1.0-SNAPSHOT.jar, resilience4j-core-0.1.0-SNAPSHOT.jar, resilience4j-micrometer-0.1.0-SNAPSHOT.jar, resilience4j-ratelimiter-0.1.0-SNAPSHOT.jar, resilience4j-retry-0.1.0-SNAPSHOT.jar, resilience4j-timelimiter-0.1.0-SNAPSHOT.jar. A caller's class path is made from the receipt (`python3 jobs/classpath.py write 8907c68e197d --module MODULE`), not by hand.
+- x4-resilience4j-2506 landed-tests: at the fix, Byte Buddy's agent (byte-buddy-agent-1.15.11.jar) was loaded at the start of 2 test JVM(s), by the task template: the build's own argLine was not changed.
+- x4-resilience4j-2506 landed-tests: at the parent, the runtime closure was kept: resilience4j-bulkhead: 2 entries, with the sibling jar(s) resilience4j-core-0.1.0-SNAPSHOT.jar; resilience4j-reactor: 16 entries, with the sibling jar(s) resilience4j-bulkhead-0.1.0-SNAPSHOT.jar, resilience4j-circuitbreaker-0.1.0-SNAPSHOT.jar, resilience4j-core-0.1.0-SNAPSHOT.jar, resilience4j-micrometer-0.1.0-SNAPSHOT.jar, resilience4j-ratelimiter-0.1.0-SNAPSHOT.jar, resilience4j-retry-0.1.0-SNAPSHOT.jar, resilience4j-timelimiter-0.1.0-SNAPSHOT.jar. A caller's class path is made from the receipt (`python3 jobs/classpath.py write 8907c68e197d --module MODULE`), not by hand.
+- x4-resilience4j-2506 landed-tests: at the parent, Byte Buddy's agent (byte-buddy-agent-1.15.11.jar) was loaded at the start of 2 test JVM(s), by the task template: the build's own argLine was not changed.
+- revision `e2c3d1f7eefb972c554138867b69e7b43295ae97` of commons-pool: in the mirror, and its signature verifies (GitHub <noreply@github.com>).
+- revision `94de2b6806bbc39bddf9c32bde6755ee3a206716` of pulsar: in the mirror, and its signature verifies (GitHub <noreply@github.com>).
+- revision `fbcfacf324ef02c7c6fe639056fc7aa779262767` of pulsar: in the mirror, and its signature verifies (GitHub <noreply@github.com>).
+- revision `f5ba79bb54c689918fed2345d5ba865a46b07ed4` of RxJava: in the mirror, and its signature verifies (GitHub <noreply@github.com>).
+- revision `18a771be5b165cd99535cba511d4296016171299` of RxJava: in the mirror, and its signature verifies (GitHub <noreply@github.com>).
+- revision `fad73328b212c4b64e0bcc0bb85bc069c2282160` of hadoop: in the mirror, and its signature verifies (GitHub <noreply@github.com>).
+- revision `e33eb713c842cd399140b6e9e9c935228f8ad194` of hadoop: in the mirror, and its signature verifies (GitHub <noreply@github.com>).
+- revision `bbcaea29509111af4e830d6f0635a40f24582312` of vert.x: in the mirror, and its signature verifies (GitHub <noreply@github.com>).
+- revision `064ee057242bae94eb9268b26045055a7ad179de` of vert.x: in the mirror, and its signature verifies (GitHub <noreply@github.com>).
+- revision `12f007f531867169baefe4483b7d7e5dd15acc77` of junit-framework: in the mirror, and its signature verifies (GitHub <noreply@github.com>).
+- revision `2805ce8946de27fb24add53fd842efcd9efd2940` of junit-framework: in the mirror, and its signature verifies (GitHub <noreply@github.com>).
+- revision `3b8a0cdbcc6edacfd3ce1305f74c6540183d1ea8` of lucene: in the mirror, and its signature verifies (GitHub <noreply@github.com>).
+- revision `456f1ea49c39d2e0eda4358d50bec38b996b1e12` of ratis: in the mirror, and its signature verifies (GitHub <noreply@github.com>).
+- revision `68d21674cc35df1078467ad19fe0975baa55b8cd` of ratis: in the mirror, and its signature verifies (GitHub <noreply@github.com>).
+- revision `fc5636b379e5d94247fe1ad8d7521241eb26e9ea` of resilience4j: in the mirror, and its signature verifies (GitHub <noreply@github.com>).
+- revision `7e3ab5252ed380b596e25240f19376a4435570b8` of resilience4j: in the mirror, and its signature verifies (GitHub <noreply@github.com>).
 - t2-pulsar-25988: Accept the template's builds level for Pulsar (landed-tests with no test class to run), and name no upstream test class in its place. (setup agent (Claude Opus 5.5): The PR changed one production file and added no test, as the brief says. The brief's T2 properties (recording executor, future identity, the induction over eviction epochs) are the domain agent's own observers on RangeEntryCacheManagerImpl, so what setup owes them is both sides built with the managed-ledger module's runtime closure kept; choosing an existing Pulsar test to stand as a regression check would be a design decision the brief leaves to the domain work.)
 - t5-vertx-6112: Accept the template's builds level for Vert.x (the landing changed no test class), and name no upstream test class in its place. (setup agent (Claude Opus 5.5): The brief's T5 property is a stack conservation history the domain agent builds on HybridJacksonPool.StripedLockFreePool itself; the PR brought no regression test to run. Both sides built with vertx-core's runtime closure kept is what a proof needs from setup. The Java 21 v3 variant is compiled in the same module, so the build covers it; whether to bind it is the brief's separate charge.)
 - x2-lucene-15590: Accept the template's builds level for Lucene (no test added by the PR), and name no upstream test class in its place. (setup agent (Claude Opus 5.5): The brief says the PR added no regression test and asks for a serial accounting oracle and a deliberately split update as controls, which the domain agent writes. Setup's part is lucene/core built on both sides with its runtime closure kept on the pinned JDK, where the brief's byte increments are measured.)
@@ -131,4 +198,22 @@ Nothing.
 
 **May not rely on:**
 
-- Nothing of this setup: its inputs are not pinned.
+- t2-pulsar-25988 landed-tests: its parent side is build-only, decided by the task template and not set by hand: the landing changed no test class. No test ran at the parent; the transplant step is what runs the fix's tests on the parent's code.
+- t3-rxjava-8405 landed-tests: no readiness yet (not resolved yet).
+- t4-hadoop-8518 landed-tests: the job's build of the fix is not the build its resolution proved: hadoop-annotations-3.6.0-SNAPSHOT.jar: its entries differ: 1 changed (META-INF/maven/org.apache.hadoop/hadoop-annotations/pom.properties); hadoop-auth-3.6.0-SNAPSHOT.jar: its entries differ: 1 changed (META-INF/maven/org.apache.hadoop/hadoop-auth/pom.properties); hadoop-common-3.6.0-SNAPSHOT.jar: its entries differ: 2 changed (META-INF/maven/org.apache.hadoop/hadoop-common/pom.properties, common-version-info.properties).
+- t4-hadoop-8518 landed-tests: the job's build of the parent is not the build its resolution proved: hadoop-annotations-3.6.0-SNAPSHOT.jar: its entries differ: 1 changed (META-INF/maven/org.apache.hadoop/hadoop-annotations/pom.properties); hadoop-auth-3.6.0-SNAPSHOT.jar: its entries differ: 1 changed (META-INF/maven/org.apache.hadoop/hadoop-auth/pom.properties); hadoop-common-3.6.0-SNAPSHOT.jar: its entries differ: 2 changed (META-INF/maven/org.apache.hadoop/hadoop-common/pom.properties, common-version-info.properties).
+- t5-vertx-6112 rebuilt-inputs: no readiness yet (not resolved yet).
+- t6-junit-6261 landed-tests: the job's build of the fix is not the build its resolution proved: junit-platform-commons-6.2.0-SNAPSHOT.jar: its entries differ: 1 changed (META-INF/MANIFEST.MF); junit-platform-engine-6.2.0-SNAPSHOT.jar: its entries differ: 1 changed (META-INF/MANIFEST.MF).
+- t6-junit-6261 landed-tests: the job's build of the parent is not the build its resolution proved: junit-platform-commons-6.2.0-SNAPSHOT.jar: its entries differ: 1 changed (META-INF/MANIFEST.MF); junit-platform-engine-6.2.0-SNAPSHOT.jar: its entries differ: 1 changed (META-INF/MANIFEST.MF).
+- x1-flink-29386 landed-tests: no readiness at `tests-run` (withheld at the consumer stage, undiagnosed).
+- x2-lucene-15590 landed-tests: its parent side is build-only, decided by the task template and not set by hand: the landing changed no test class. No test ran at the parent; the transplant step is what runs the fix's tests on the parent's code.
+- x3-ratis-1617 landed-tests: no readiness at `builds` (withheld at the consumer stage, undiagnosed).
+- x4-resilience4j-2506 landed-tests: the job's build of the fix is not the build its resolution proved: resilience4j-bulkhead-0.1.0-SNAPSHOT.jar: its entries differ: 1 changed (META-INF/MANIFEST.MF); resilience4j-circuitbreaker-0.1.0-SNAPSHOT.jar: its entries differ: 1 changed (META-INF/MANIFEST.MF); resilience4j-core-0.1.0-SNAPSHOT.jar: its entries differ: 1 changed (META-INF/MANIFEST.MF); resilience4j-micrometer-0.1.0-SNAPSHOT.jar: its entries differ: 1 changed (META-INF/MANIFEST.MF).
+- x4-resilience4j-2506 landed-tests: the job's build of the parent is not the build its resolution proved: resilience4j-bulkhead-0.1.0-SNAPSHOT.jar: its entries differ: 1 changed (META-INF/MANIFEST.MF); resilience4j-circuitbreaker-0.1.0-SNAPSHOT.jar: its entries differ: 1 changed (META-INF/MANIFEST.MF); resilience4j-core-0.1.0-SNAPSHOT.jar: its entries differ: 1 changed (META-INF/MANIFEST.MF); resilience4j-micrometer-0.1.0-SNAPSHOT.jar: its entries differ: 1 changed (META-INF/MANIFEST.MF).
+- t5-vertx-6112 landed-tests: no readiness yet (its rebuilt inputs are not ready: the task rebuilt-inputs (operation 58d362942eea) is not resolved yet).
+- revision `baa9891e9d05664481684c91ca087142c71bfa62` of commons-pool is pinned by its id alone: its signature is not checked (its key is not among the batch's keys, and no key is looked up outside; key `530AA5F25C25011F`).
+- revision `140140a88fbf6e09ae76d37dd8da135c61e6cd1b` of flink is pinned by its id alone: its signature is missing.
+- revision `f63fac7fed3ca011ee0c58958695a0af7697f832` of flink is pinned by its id alone: its signature is missing.
+- revision `f523b6f890f7143895eaa9b106c4863c5d4a2cc6` of lucene is pinned by its id alone: its signature is missing.
+- revision `03669e5e384e193a123d204e5f110c07966e2bb1` of vertx-dependencies is pinned by its id alone: its signature is missing.
+- revision `81dcd0f8d383540eaf6b8bcfeb38d4eb173b444c` of vertx-codegen is pinned by its id alone: its signature is missing.
