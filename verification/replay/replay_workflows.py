@@ -75,6 +75,9 @@ def worker():
     # Launch and restart the run named by the original admission. The process launcher is the boundary.
     import single_run
     started = corpus["start"]["event"]
+    import interrupted_start
+    for outcome in ("uninterrupted", "running", "stopped"):
+        result["setup-start-" + outcome] = interrupted_start.replay(queue, corpus["addedSetupBrief"]["event"], started, invoke, outcome)
     name = started["run"]
     launches = []
     def detach(argv, folder, logfile):
@@ -198,7 +201,7 @@ def verify_sources(checkout):
     def blob(path):
         return subprocess.check_output(["git", "show", f"{rev}:{path}"], cwd=checkout)
     journal = blob(corpus["journal"]).splitlines()
-    for row in [corpus["start"], *(step for case in corpus["queue"] for step in case["steps"] if "event" in step)]:
+    for row in [corpus["addedSetupBrief"], corpus["start"], *(step for case in corpus["queue"] for step in case["steps"] if "event" in step)]:
         if json.loads(journal[row["line"] - 1]) != row["event"]:
             raise SystemExit(f"journal line {row['line']} differs at {rev}")
     landing = corpus["landing"]
