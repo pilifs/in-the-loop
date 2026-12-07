@@ -1,0 +1,365 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261207-113413-check-repeated-prepared-java-offers-and-158649e42d4f",
+  "title": "Check repeated prepared Java offers and reference returns",
+  "status": "passed",
+  "summary": "passed: 2 passed step(s) in 0.6s, peak 34.9 MiB (estimated 15.0s, 256.0 MiB); 2 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/07/20261207-113413-check-repeated-prepared-java-offers-and-158649e42d4f.json",
+    "sha256": "97754b714219e2b95443882be4f928cac3d351684d782b0b32fa5748142077e6",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261207-113413-check-repeated-prepared-java-offers-and-158649e42d4f",
+      "title": "Check repeated prepared Java offers and reference returns",
+      "description": "Reopen the compiled mailbox, its eight JVM control rows, and the independently checked permission model. Explore a cyclic two-actor caller with arbitrary repeated prepared offers and takes, choose any successful installation, and check every reachable instruction edge through the original method returns. Reopen the compressed concrete graph and reject the six registered alterations.",
+      "purpose": "verify",
+      "labels": {
+        "capability": [
+          "B9"
+        ]
+      },
+      "links": {
+        "examples": [
+          "650"
+        ]
+      },
+      "expected": "A repeatable successful offer and take give a closed walk. Every prefix conserves the selected installation and there is at most one non-null return for it, including a new installation of the same pool while another return is pending. Both actors remain enabled at the registered cuts and all six falsifiers are refused.",
+      "case": "in-the-loop-concurrency-proof-library",
+      "submitted": {
+        "at": "2026-12-07T11:34:13+00:00",
+        "session": "01a20c2d-af08-7933-a0ff-b6cdac9c99e4",
+        "run": "single-in-the-loop-concurrency-proof-library"
+      },
+      "resources": {
+        "cpus": 1.0,
+        "memory": "256M",
+        "duration": "15s",
+        "memoryLimit": "768M",
+        "timeout": "2m"
+      },
+      "steps": [
+        {
+          "name": "Check compiled instruction closure and independent model projection",
+          "run": "python3 examples/650-reference-array-atomics/controls/check_mailbox_history.py \"examples/650-reference-array-atomics/records/mailbox-history/$VERIFY_JOB_ID\"",
+          "cwd": ".",
+          "phase": "proof"
+        },
+        {
+          "name": "Reopen the stored states, edge labels, controls and closed walk",
+          "run": "python3 examples/650-reference-array-atomics/controls/check_mailbox_history.py --replay \"examples/650-reference-array-atomics/records/mailbox-history/$VERIFY_JOB_ID\"",
+          "cwd": ".",
+          "phase": "proof"
+        }
+      ],
+      "outputs": [
+        "examples/650-reference-array-atomics/records/mailbox-history"
+      ]
+    }
+  },
+  "sourceCommit": "85c41d98a19d298305a4dcff6b86375d8fa1ef3b",
+  "runnerRoles": {
+    "source": "85c41d98a19d298305a4dcff6b86375d8fa1ef3b",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "a99a814af1d172da55d4b410020a264ff5505b27",
+        "digest": "afcda087e13bfc49f1cfb677a08f947a3617b9aa1dcc8c1f5cec533afdbcd7ad",
+        "formatLevel": 5
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "a99a814af1d172da55d4b410020a264ff5505b27",
+        "digest": "afcda087e13bfc49f1cfb677a08f947a3617b9aa1dcc8c1f5cec533afdbcd7ad",
+        "formatLevel": 5
+      }
+    }
+  },
+  "startedAt": "2026-12-07T11:41:14+00:00",
+  "finishedAt": "2026-12-07T11:41:27+00:00",
+  "wallSeconds": 13.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3497811,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "afcda087e13bfc49f1cfb677a08f947a3617b9aa1dcc8c1f5cec533afdbcd7ad",
+      "commit": "a99a814af1d172da55d4b410020a264ff5505b27",
+      "formatLevel": 5
+    }
+  },
+  "limits": {
+    "cpus": 1.0,
+    "memoryLimitBytes": 805306368,
+    "timeoutSeconds": 120.0
+  },
+  "estimate": {
+    "cpus": 1.0,
+    "memoryBytes": 268435456,
+    "durationSeconds": 15.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 36552704,
+    "wallSeconds": 0.6,
+    "cpuSeconds": 0.5,
+    "memoryOfEstimate": 0.14,
+    "durationOfEstimate": 0.04
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Check compiled instruction closure and independent model projection",
+      "run": "python3 examples/650-reference-array-atomics/controls/check_mailbox_history.py \"examples/650-reference-array-atomics/records/mailbox-history/$VERIFY_JOB_ID\"",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 120.0,
+      "cancelled": false,
+      "wallSeconds": 0.402,
+      "cpuSeconds": 0.354,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 36552704,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-check-compiled-instruction-clo.log",
+        "lines": 1,
+        "bytes": 516,
+        "sha256": "41d8678f52c1e150b35435942ccdb393e01b36d552a10be837a9c84974d8fa65",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "{\"cover\": {\"concreteEdges\": 3872, \"concreteStates\": 1630, \"distinctModelEdges\": 344, \"distinctModelStates\": 144, \"modelStepsByAction\": {\"enter callback\": 396, \"exchange\": 276, \"link A\": 276, \"link B\": 276, \"return\": 396, \"select link A\": 30, \"select link B\": 30}, \"privateEdges\": 2588, \"terminalState"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "proof",
+      "network": {
+        "mode": "host",
+        "enforced": false,
+        "why": "the host's network, as the runner's machine gives it"
+      }
+    },
+    {
+      "index": 2,
+      "name": "Reopen the stored states, edge labels, controls and closed walk",
+      "run": "python3 examples/650-reference-array-atomics/controls/check_mailbox_history.py --replay \"examples/650-reference-array-atomics/records/mailbox-history/$VERIFY_JOB_ID\"",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 120.0,
+      "cancelled": false,
+      "wallSeconds": 0.201,
+      "cpuSeconds": 0.149,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 22786048,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-reopen-the-stored-states-edge.log",
+        "lines": 1,
+        "bytes": 516,
+        "sha256": "41d8678f52c1e150b35435942ccdb393e01b36d552a10be837a9c84974d8fa65",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "{\"cover\": {\"concreteEdges\": 3872, \"concreteStates\": 1630, \"distinctModelEdges\": 344, \"distinctModelStates\": 144, \"modelStepsByAction\": {\"enter callback\": 396, \"exchange\": 276, \"link A\": 276, \"link B\": 276, \"return\": 396, \"select link A\": 30, \"select link B\": 30}, \"privateEdges\": 2588, \"terminalState"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "proof",
+      "network": {
+        "mode": "host",
+        "enforced": false,
+        "why": "the host's network, as the runner's machine gives it"
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "examples/650-reference-array-atomics/records/mailbox-history/20261207-113413-check-repeated-prepared-java-offers-and-158649e42d4f/reachable.json.gz",
+      "change": "added",
+      "bytes": 15035,
+      "sha256": "4a9e970a7ed8c66a863fcbf810df6a44f76532c366749d47d8bee6b77ba5c696",
+      "sourceSha256": null
+    },
+    {
+      "path": "examples/650-reference-array-atomics/records/mailbox-history/20261207-113413-check-repeated-prepared-java-offers-and-158649e42d4f/result.json",
+      "change": "added",
+      "bytes": 4036,
+      "sha256": "83284ddf62a3bf4bd0dc0c2c18c067b0bf5f3edb6586c81ac71398e98ed5220c",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-07T11:42:00+00:00",
+    "applied": [
+      "examples/650-reference-array-atomics/records/mailbox-history/20261207-113413-check-repeated-prepared-java-offers-and-158649e42d4f/reachable.json.gz",
+      "examples/650-reference-array-atomics/records/mailbox-history/20261207-113413-check-repeated-prepared-java-offers-and-158649e42d4f/result.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "1ac26db345c424b410586e0c217ee4f54473678fe25dcd5bac48df46c5811865",
+    "disk": {
+      "resultBytes": 40960,
+      "retainedBytes": 106496
+    }
+  },
+  "attempt": {
+    "id": "20261207-113413-check-repeated-prepared-java-offers-and-158649e42d4f.001.86c1e1",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261207-113413-check-repeated-prepared-java-offers-and-158649e42d4f/001-86c1e1",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 12.3,
+  "declared": [
+    {
+      "path": "examples/650-reference-array-atomics/records/mailbox-history",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 2
+      },
+      "producer": "20261207-113413-check-repeated-prepared-java-offers-and-158649e42d4f.001.86c1e1"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 2,
+      "preparation": 0,
+      "ran": 2,
+      "asExpected": 2,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 421.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 13.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 12.3,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 0.6,
+      "state": "measured",
+      "ran": 2,
+      "planned": 2
+    },
+    "cpuSeconds": 0.5,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "proof": 0.6
+    },
+    "queue": {
+      "writtenAt": null,
+      "announcedAt": "2026-12-07T11:41:27+00:00",
+      "seenAt": "2026-12-07T11:41:14+00:00",
+      "admittedAt": "2026-12-07T11:41:14+00:00",
+      "startedAt": "2026-12-07T11:41:14+00:00",
+      "runnerAtWorkWhenAnnounced": true,
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261207T114127Z-48488763c8bad45e",
+      "outputs": "20261207T114127Z-501301a97a84d4fd",
+      "diff": "20261207T114127Z-521489ccfa140cd2"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 606014197760,
+    "peakBytes": 2963329024,
+    "endBytes": 2963329024,
+    "retainedBytes": 94208,
+    "samples": 3,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}

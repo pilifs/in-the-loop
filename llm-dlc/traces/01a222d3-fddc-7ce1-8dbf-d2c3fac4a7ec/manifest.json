@@ -12,25 +12,25 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-07T11:16:38.447Z",
-  "duration_seconds": 761448,
+  "ended": "2026-12-07T11:35:59.521Z",
+  "duration_seconds": 762609,
   "stats": {
-    "turns": 59,
-    "api_calls": 1285,
-    "tool_calls": 2605,
-    "tool_errors": 61,
-    "compactions": 3,
-    "peak_context_tokens": 549946,
+    "turns": 60,
+    "api_calls": 1365,
+    "tool_calls": 2782,
+    "tool_errors": 68,
+    "compactions": 4,
+    "peak_context_tokens": 550529,
     "usage": {
-      "input_tokens": 6284258,
-      "output_tokens": 582582,
-      "cache_read_input_tokens": 381249920,
+      "input_tokens": 6425693,
+      "output_tokens": 609457,
+      "cache_read_input_tokens": 395824384,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 1349,
-    "exec": 1149,
+    "Bash": 1449,
+    "exec": 1226,
     "wait": 72,
     "apply_patch": 31,
     "send_message_to_user_async": 3,
@@ -108,24 +108,38 @@
     {
       "index": 3,
       "started": "2026-12-05T14:12:29.086Z",
-      "ended": "2026-12-07T11:16:38.447Z",
+      "ended": "2026-12-07T11:21:16.769Z",
       "turns": 10,
-      "api_calls": 171,
+      "api_calls": 183,
       "usage": {
-        "input_tokens": 1160510,
-        "output_tokens": 142899,
-        "cache_read_input_tokens": 59332352,
+        "input_tokens": 1168059,
+        "output_tokens": 151188,
+        "cache_read_input_tokens": 65870336,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 539378
+      "peak_context_tokens": 550529
+    },
+    {
+      "index": 4,
+      "started": "2026-12-07T11:21:16.782Z",
+      "ended": "2026-12-07T11:35:59.521Z",
+      "turns": 1,
+      "api_calls": 68,
+      "usage": {
+        "input_tokens": 133886,
+        "output_tokens": 18586,
+        "cache_read_input_tokens": 8036480,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 159259
     }
   ],
   "log": {
-    "sha256": "dcc9463c42518977b23b7d4c2cdd48acc3e3d755b7c47e244de9d2e4e9f34a7e",
-    "bytes": 23346833,
-    "lines": 9519,
-    "gzip_bytes": 4743973,
-    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/dcc9463c42518977b23b7d4c2cdd48acc3e3d755b7c47e244de9d2e4e9f34a7e.jsonl.gz"
+    "sha256": "0e5cd3f0e99f585a1fe853c20781c9d8eacb3ba65feafeff0ca0d18cdf71199d",
+    "bytes": 25056523,
+    "lines": 10136,
+    "gzip_bytes": 5111858,
+    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/0e5cd3f0e99f585a1fe853c20781c9d8eacb3ba65feafeff0ca0d18cdf71199d.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -4155,35 +4169,51 @@
     },
     {
       "change_id": "mrusrsyrvnwumzpnnkstrzzmsupqvyyz",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "9fdbb749fe6bf5fa14e4c0be4271288ee90c97d1",
+      "immutable": true,
       "summary": "Ask for the next turn for the family in-the-loop-concurrency-proof-libra",
       "body": "`brief_queue.py families next`: the named family gets the next turn that is given. Nothing at work is interrupted.",
       "log_sha256": "34575e4e80a552b1c34bfd65e75fd647e8eb0bebc06260a4d3fd7e14d7387b82"
     },
     {
       "change_id": "rxylztkstvvoqvtsnmsvtvryunrmryxw",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "2d2c11d0549180b4a1cd6c20c4c6722c6ec19b9b",
+      "immutable": true,
       "summary": "Seal round 7 of in-the-loop-concurrency-proof-library",
       "body": "Every membership of round 7 of the brief in-the-loop-concurrency-proof-library has a landed report or a recorded disposition (1 reported). The results receipt llm-dlc/loops/rounds/in-the-loop-concurrency-proof-library/7/results/9f76dda5c91368b8c99a1628bd61bf8d52e0eb63a65a5b5f2f4346d84fa0d232.json is the round's one record of them, and llm-dlc/loops/rounds/in-the-loop-concurrency-proof-library/7/results/9f76dda5c91368b8c99a1628bd61bf8d52e0eb63a65a5b5f2f4346d84fa0d232.md is what the brief's next phase is given.",
       "log_sha256": "b97b48ab8d3a56604e3b61556246d6bd3f7f8a983e163c397b86ad3a4d35cb41"
     },
     {
       "change_id": "xtltutysoxozoywxknpxrsxnzzxvwksw",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "565f2bfe88128694dc45750159b33b4ed9fcd5f8",
+      "immutable": true,
       "summary": "Bring the record of in-the-loop-concurrency-proof-library's forks up to",
       "body": "Round 7 of in-the-loop-concurrency-proof-library was sealed: the record of the family's forks takes the round's facts, and its entries wait for the brief's curation. `llm-dlc/loops/forks/in-the-loop-concurrency-proof-library.md` is the family's record of its past fork sessions: the facts of each are written from the queue's and the runs' records, and a case's story is taken from the file its fork wrote in the case's folder.",
       "log_sha256": "db7255b7bf6176d552d738ffbe44595b39e0ccd9ddab863e3f98c3b42ca0d796"
     },
     {
       "change_id": "lwvzykrunrzwnmuuymxwylrstqxtysmw",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "a99a814af1d172da55d4b410020a264ff5505b27",
+      "immutable": true,
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue.jsonl) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
       "log_sha256": "dcc9463c42518977b23b7d4c2cdd48acc3e3d755b7c47e244de9d2e4e9f34a7e"
+    },
+    {
+      "change_id": "nzwkvnmunqvqpotwppmnssmspwmksqnm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let one proof worker own a PR and overlap two assisted cases",
+      "body": "A brief-lived parent fork can retain the complete registered proof work for a PR and continue a technical leg within its budget. While a cleanly stopped run awaits jobs, the dispatcher can land its scoped progress and give the same session a second eligible PR. Each run retains its producer identity, receipts, charges and final review. Blind members keep independent sessions.\n\nVerified with all 65 suites selected by test_costs.py run --changed and with the cost inventory lint. The dispatcher regression covers a refused intermediate landing, returning jobs, the two-case limit, one parent return for a batch and recovery of a charged leg after interruption.",
+      "log_sha256": "6c773cee94d8625abe1c2336baae565a1472b508de0d9c2d47346dcb85d12a4e"
+    },
+    {
+      "change_id": "zoqlvprmmlqlyvlmtoxvzrklpnzlurps",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261207-113413-check-repeated-prepared-java-offers-and-158649e42d4f: passed: 2 passed step(s) in 0.6s, peak 34.9 MiB (estimated 15.0s, 256.0 MiB); 2 output file(s) changed Applied 2 output(s). Collected by the watcher of the in-the-loop-concurrency-proof-library run, which keeps the queue while the run is under way.",
+      "log_sha256": "0e5cd3f0e99f585a1fe853c20781c9d8eacb3ba65feafeff0ca0d18cdf71199d"
     }
   ],
   "logs": {
@@ -4209,6 +4239,12 @@
       "bytes": 21795740,
       "lines": 8963,
       "gzip_bytes": 4449157,
+      "url": null
+    },
+    "0e5cd3f0e99f585a1fe853c20781c9d8eacb3ba65feafeff0ca0d18cdf71199d": {
+      "bytes": 25056523,
+      "lines": 10136,
+      "gzip_bytes": 5111858,
       "url": null
     },
     "141dbe1492a943a1c9e1e775493236f1c8ea04ee10c631caae80f55bdfe1c081": {
@@ -4426,6 +4462,12 @@
       "lines": 2051,
       "gzip_bytes": 739388,
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/69ad636b04419fecf983a04a69f1dea16299fd8f3e76af39e187e598d599bc10.jsonl.gz"
+    },
+    "6c773cee94d8625abe1c2336baae565a1472b508de0d9c2d47346dcb85d12a4e": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
     },
     "6d7b6763e3ac5402aea98e5995b793cb4f6928efed80421411ba8df66d78b9fe": {
       "bytes": 8774971,
