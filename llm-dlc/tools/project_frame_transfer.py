@@ -1,9 +1,12 @@
-"""Read the qualified two-frame result through the collector and preserve its conditional scope."""
+"""Qualify the collected two-frame interval from a saved exchange (v1) or its original call site (v2)."""
 from collections import Counter
+from dataclasses import asdict
+from io import BytesIO
 from itertools import product
 import json
 import os
 from pathlib import Path
+from zipfile import BadZipFile, ZipFile
 
 from project_evidence import JobOutput, digest, job_setup, load, within
 from project_pr import Problem, folder
@@ -13,6 +16,8 @@ from slot_permission import ACTIONS, State
 
 PROFILE = "compiled-pool-link-transfer/v1"
 SCOPE = "two compiled steps from the registered post-exchange entry, sequentially consistent"
+EXCHANGE_PROFILE = "compiled-pool-link-transfer/v2"
+EXCHANGE_SCOPE = "three compiled steps from the two registered atomic call sites, sequentially consistent"
 
 
 def require(condition, reason):
@@ -31,12 +36,16 @@ def indexed_prefixes(records, paths):
     return indexed
 
 
-def check_marked_cases(packet, dump, question, cover):
-    """Read all actor labels, marks, model projections and deliberate refusals from the collected bytes."""
+def permission_graph(dump, cover):
     model_rows = scalar_states(dump)
     require(slot_permission.check(model_rows) == cover, "the registered permission cover differs from its complete dump")
-    graph = {(r["previous"], r["action"]): State(*(r[k] for k in State._fields))
-             for r in model_rows if r["action"] >= 0}
+    return {(r["previous"], r["action"]): State(*(r[k] for k in State._fields))
+            for r in model_rows if r["action"] >= 0}
+
+
+def check_marked_cases(packet, dump, question, cover):
+    """Read all actor labels, marks, model projections and deliberate refusals from the collected bytes."""
+    graph = permission_graph(dump, cover)
     roles = ("left", "right")
     cases = {(c["releaser"], c["replacement"]): c for c in packet["cases"]}
     require(len(cases) == len(packet["cases"]) == 4 and set(cases) == set(product(roles, ("A", "B"))),
@@ -123,6 +132,151 @@ def unchanged_controls(question, claim, review, job):
                 "unchanged control is open: " + ident)
 
 
+def exchange_rows(case, question, release, occupied, pool):
+    """Follow each edge from its predecessor, retaining even a failed CAS or an empty exchange."""
+    peer = 1 - release
+    orders = ((release, release, peer), (release, peer, release), (peer, release, release))
+    paths = sorted({order[:n] for order in orders for n in range(4)}, key=lambda p: (len(p), p))
+    rows = indexed_prefixes(case["frames"], paths)
+    original = {"identity": "A", "installation": "initial"} if occupied else None
+    fresh = {"identity": pool, "installation": "peer"}
+    release_sites, peer_sites = question["release"], question["link"]
+    for path in paths:
+        current = rows[path]
+        cell, pending, success = original, None, None
+        if path:
+            before = rows[path[:-1]]
+            cell, pending, success = before["cell"], before["pending"], before["peerResult"]
+            if path[-1] == peer:
+                success = int(cell is None)
+                if success:
+                    cell = fresh
+            elif path.count(release) == 1:
+                pending, cell = cell, None
+        steps = path.count(release)
+        pcs = [None, None]
+        pcs[release] = release_sites[("exchange", "store", "exit")[steps]]
+        pcs[peer] = peer_sites["exit" if peer in path else "cas"]
+        enabled = [i for i in range(2) if path + (i,) in rows]
+        require(current["pcs"] == pcs and current["enabled"] == enabled
+                and all(type(i) is int for i in (*current["pcs"], *current["enabled"])),
+                f"wrong exchange PCs or enabled labels at {path}")
+        require(current["pendingLocation"] == ("before exchange", "stack top", "local 1")[steps]
+                and current["cell"] == cell and current["pending"] == pending
+                and type(current["peerResult"]) is type(success) and current["peerResult"] == success,
+                f"wrong returned installation, cell or CAS result at {path}")
+    return rows, paths
+
+
+def check_exchange_cases(packet, dump, question, cover):
+    graph = permission_graph(dump, cover)
+    cases = {(c["releaseActor"], c["occupied"], c["replacement"]): c for c in packet["cases"]}
+    require(len(cases) == len(packet["cases"]) == 8 and set(cases) == set(product((0, 1), (False, True), ("A", "B")))
+            and all(type(r) is int and type(o) is bool for r, o, _ in cases), "wrong exchange case partition")
+    counts = Counter(initialCases=len(cases))
+    outcomes = {(r["initial"], r["firstAtomic"]): r for r in question["outcomes"]}
+    require(len(outcomes) == len(question["outcomes"]) == 4, "incomplete registered caller projections")
+    for (release, occupied, pool), case in cases.items():
+        peer = 1 - release
+        rows, paths = exchange_rows(case, question, release, occupied, pool)
+        for path in (p for p in paths if len(p) == 3):
+            row = rows[path]
+            initial, first = ("A(i)" if occupied else "empty"), ("E" if path[0] == release else "C")
+            pending, cell = row["pending"], row["cell"]
+            saved = "null" if pending is None else {"initial": "A(i)", "peer": "P(j)"}[pending["installation"]]
+            callback = "silent"
+            if pending:
+                name = "A" if pending["installation"] == "initial" else "P"
+                callback = f"{name}(r,{str(cell is not None).lower()})"
+            expected = {"initial": initial, "firstAtomic": first, "peer": bool(row["peerResult"]),
+                        "link": "r" if row["peerResult"] else "IllegalStateException", "local1": saved,
+                        "slot": "P(j)" if cell else "empty", "release": callback, "drain": "P(r,false)" if cell else "silent"}
+            predicted = outcomes.get((initial, first), {})
+            require(type(predicted.get("peer")) is bool and expected == predicted,
+                    "the registered caller projection disagrees with the compiled endpoint")
+        counts.update(completeOrders=3, prefixes=len(paths), labelledEdges=len(paths) - 1)
+        selections = {p["selected"]: p for p in case["permissionChecks"]}
+        require(len(selections) == len(case["permissionChecks"])
+                and set(selections) == ({"initial", "peer"} if occupied else {"peer"}),
+                "missing or repeated installation origin")
+        for selected, projection in selections.items():
+            record = indexed_prefixes(projection["prefixes"], paths)
+            counts.update(selectedInstallationCases=1, completeMarkedOrders=3,
+                          markedPrefixes=len(paths), labelledMarkedEdges=len(paths) - 1)
+            def token(ref):
+                if ref is None:
+                    return 0
+                return {"A": 1, "B": 2}[ref["identity"]] * (-1 if ref["installation"] == selected else 1)
+            for path in paths:
+                row = rows[path]
+                pending = token(row["pending"])
+                chosen = selected == "initial" or row["peerResult"] == 1
+                state = State(token(row["cell"]), pending if release == 0 else 0, pending if release == 1 else 0,
+                              False, False, chosen, 0)
+                require(state.conserved() and type(record[path]["abstractState"]) is int
+                        and record[path]["abstractState"] == state.number(), "wrong projected installation permission")
+                event, label = "entry before exchange", None
+                if path:
+                    actor = path[-1]
+                    predecessor = record[path[:-1]]["abstractState"]
+                    if actor == release and path.count(release) == 2:
+                        event = "stutter"
+                        require(predecessor == state.number(), "the private store changed the permission")
+                    else:
+                        if actor == release:
+                            event = "exchange"
+                        else:
+                            pick = selected == "peer" and row["peerResult"] == 1
+                            event = ("select link " if pick else "link ") + pool
+                        label = actor * len(ACTIONS) + ACTIONS.index(event)
+                        require(graph.get((predecessor, label)) == state, "wrong collected exchange or link edge")
+                require(type(record[path]["label"]) is type(label) and record[path]["label"] == label
+                        and record[path]["event"] == event, "wrong permission label at an exchange prefix")
+        faults = {"missing-peer": f"missing enabled actor {peer} at prefix ()"}
+        if occupied and pool == "A":
+            faults["same-pool-mark"] = (f"prefix {(release, peer, release)}: actor {release} "
+                                        "locals[1].installation: expected initial, found peer")
+        require(case["rejectedControls"] == faults, "different first refusal for an exchange falsifier")
+        counts.update(rejectedOmittedEdges=1, rejectedMarkSubstitutions=int("same-pool-mark" in faults))
+    return dict(counts)
+
+
+def check_return_type(question, binding, handoff, class_archive, observation):
+    """Bind the actual defining loader, class hierarchy and instructions to the original fixed archive."""
+    from targets import frame_transfer, runtime_jar
+    loader = question["loader"]
+    owner, target, pool = question["owner"], loader["interface"], loader["concretePool"]
+    require(digest(class_archive) == binding["returnClassesSha256"]
+            and digest(observation) == binding["loaderObservationSha256"], "different return class or JVM evidence")
+    try:
+        with ZipFile(BytesIO(class_archive)) as archive:
+            names = (owner, target, pool)
+            require(len(archive.infolist()) == len(names) and set(archive.namelist()) == {n + ".class" for n in names},
+                    "different returned-class archive entries")
+            classes = {n: archive.read(n + ".class") for n in names}
+    except BadZipFile as exc:
+        raise Problem("unreadable returned-class archive") from exc
+    task, = (t for t in handoff["tasks"] if t["task"] == question["roles"]["checker"])
+    fixed, = (o["contents"] for o in task["outputs"] if o["contents"]["revision"] == question["revisions"]["fix"])
+    jar, = (j for j in fixed["jars"] if j["sha256"] == binding["launchOrder"]["fix"][0]["sha256"])
+    require(digest(classes[owner]) == binding["classSha256"]["fix"]
+            and all(digest(classes[n]) == jar["members"][n + ".class"] for n in (owner, target))
+            and all(runtime_jar.this_class(classes[n]) == n for n in names)
+            and runtime_jar.class_flags(classes[target]) & 0x0200 and target in runtime_jar.interfaces(classes[pool]),
+            "the original class hierarchy does not bind the narrowed return")
+    expected = [f"{label}={n.replace('/', '.')} {digest(classes[n])}"
+                for label, n in zip(("receiver", "returnType", "poolClass"), names)]
+    expected += ["returnA=A(r,false)", "returnB=B(r,false)", "loader=" + loader["appLoader"],
+                 "distinct=true", "empty=silent"]
+    require(observation.decode().splitlines() == expected, "the original JVM return, loader or class identity differs")
+    release, link = question["release"], question["link"]
+    sites = [frame_transfer.instruction(classes[owner], method["method"], method["descriptor"], method[name])
+             for method, name in ((release, "exchange"), (release, "store"), (release, "exit"), (link, "cas"), (link, "exit"))]
+    require([json.loads(json.dumps(asdict(s))) for s in sites] == binding["classInstructions"]
+            and sites[0].member == (frame_transfer.VH, "getAndSet", frame_transfer.EXCHANGE_ARGS + "L" + target + ";")
+            and sites[0].following == sites[1].pc, "the original exchange or its narrowed return descriptor differs")
+
+
 def check_accessors(binding, registration, question, pinned):
     contract = json.loads(pinned(registration["atomicContract"]))
     original = json.loads(pinned(registration["qualifiedBindings"]))
@@ -151,6 +305,8 @@ def readback(root, pair, review, job, location):
     plan = load(directory / "plan.json")
     qfile = within(directory, plan["route"]["frameQuestion"])
     question = load(qfile)
+    exchange_entry = question["schema"] == EXCHANGE_PROFILE
+    require(exchange_entry or question["schema"] == PROFILE, "unsupported registered frame-transfer question")
     attempts = [r for r in review["attempts"] if r["job"] == job]
     require(len(attempts) == 1, "the frame receipt needs its own collected attempt")
     row, = attempts
@@ -187,10 +343,11 @@ def readback(root, pair, review, job, location):
     rel = str(Path("runs", job, "frame-transfer.json"))
     claim = next(c for c in review["claims"] if c["id"] == question["question"])
     evidence = claim["sides"]["fix"].get("conditionalTransfer", {})
-    require(question["schema"] == PROFILE and packet["schema"] == "conditional-frame-transfer/v1"
+    require(packet["schema"] == ("conditional-frame-transfer/v2" if exchange_entry else "conditional-frame-transfer/v1")
             and packet["job"] == job and packet["sourceCommit"] == source and packet["revisions"] == review["revisions"] == question["revisions"]
             and packet["status"] == evidence.get("status") == "established" and evidence.get("receipt") == rel == claim["sides"]["fix"]["receipt"]
-            and packet["scope"] == evidence.get("scope") == SCOPE and packet["open"] == question["exclusions"]
+            and packet["scope"] == evidence.get("scope") == (EXCHANGE_SCOPE if exchange_entry else SCOPE)
+            and packet["open"] == question["exclusions"]
             and packet["claim"] == claim["id"] and claim["subjectId"] == question["subject"]
             and packet["questionSha256"] == digest(qfile.read_bytes())
             and packet["planSha256"] == review["planSha256"] == question["plan"]["sha256"]
@@ -203,8 +360,32 @@ def readback(root, pair, review, job, location):
             and question["roles"] == {role: env["task"] for role, env in plan["environments"].items()}
             and set(registered["requiresRoles"]) <= set(question["roles"])
             and question["rolesToExchange"] == ["left", "right"]
-            and question["poolIdentity"] == ["same", "distinct"] and question["selectedInstallation"] == ["detached", "fresh"]
+            and question["poolIdentity"] == ["same", "distinct"]
             and packet["entry"] == question["entry"], "the conditional case partition or entry changed")
+    if exchange_entry:
+        require(question["scope"] == EXCHANGE_SCOPE and question["initialSlot"] == ["empty", "occupied A"]
+                and question["selectedInstallation"] == ["initial when occupied", "peer if installed"]
+                and question["orders"] == registered["orders"] == [["E", "S", "C"], ["E", "C", "S"], ["C", "E", "S"]]
+                and question["entryConditions"] == registered["entryConditions"]
+                and question["outcomes"] == registered["outcomes"] and question["falsifiers"] == registered["requiredControls"]
+                and len(question["independentControls"]) >= 2 and reg["executor"] in question["proofInputs"]
+                and all(question["loader"][k] in question["proofInputs"] for k in ("observer", "fixture")),
+                "the registered exchange domain, controls or type evidence differ")
+        commands = [step["run"].split() for step in receipt["job"]["spec"]["steps"] if step.get("phase") == "proof"]
+        require(any(len(argv) == 3 and argv[0] == "python3" and argv[1] in inputs
+                    and Path(argv[1]).is_relative_to(folder(pair)) and argv[2] == packet["questionSha256"]
+                    for argv in commands), "the collector did not run the bound exchange checker")
+        old = reg["finiteCallerEvidence"]
+        previous = json.loads(pinned(old["execution"]))
+        require(packet["historical"] == output("execution.json")["historicalMeasurements"]
+                and packet["historical"]["job"] == previous["job"] and previous["revisions"] == review["revisions"]
+                and packet["historical"]["observations"] == old["observations"]
+                and packet["historical"]["changePlan"] == old["pairedComparisons"]
+                and digest(collected.output(str(base / "observations.json"))) == old["observations"]["sha256"]
+                and digest(collected.output(str(base / "change-plan/result.json"))) == old["pairedComparisons"]["sha256"],
+                "the finite caller comparison differs from its registered first measurement")
+    else:
+        require(question["selectedInstallation"] == ["detached", "fresh"], "the selected installations changed")
     previous_sites = json.loads(pinned(reg["deployment"]["instructionSites"]))
     for side, expected in reg["deployment"]["classSha256"].items():
         require(previous_sites["sides"][side]["classSha256"] == expected
@@ -213,6 +394,17 @@ def readback(root, pair, review, job, location):
             and binding["classSha256"] == reg["deployment"]["classSha256"] and binding["launchOrder"] == reg["deployment"]["launchOrder"]
             and binding["jdk"] == load(directory / "handoff.json")["jdk"], "wrong original deployment")
     check_accessors(binding, reg["deployment"], question, pinned)
+    if exchange_entry:
+        require(question["originalBindings"] == reg["originalBindings"] == registered["originalClass"]["accessorBindings"],
+                "different predecessor accessor evidence")
+        prior = json.loads(pinned(question["originalBindings"]))
+        require(all(binding[k] == prior[k] for k in ("classSha256", "launchOrder", "bootstrapSha256", "jvmCoordinates")),
+                "the repaired runtime differs from the original qualified binding")
+        for mode in ("compareAndSet", "getAndSet"):
+            require(all(binding["accessors"][mode][k] == v for k, v in prior["accessors"][mode].items()),
+                    "the JDK accessor differs from its qualified original instruction")
+        check_return_type(question, binding, load(directory / "handoff.json"),
+                          collected.output(str(base / "return-classes.zip")), collected.output(str(base / "jvm-return-types.txt")))
     sites = {(s["method"], s["descriptor"], s["pc"]): s for s in binding["classInstructions"]}
     require(len(sites) == len(binding["classInstructions"]), "duplicate compiled frame instruction")
     spec_store, spec_cas = question["release"], question["link"]
@@ -237,8 +429,9 @@ def readback(root, pair, review, job, location):
     require(isinstance(first_operation, str) and first_operation, "missing first public-entry operation")
     unchanged_controls(question, claim, review, job)
     cover = json.loads(pinned(packet["model"]))["exploration"]["successorCover"]
-    counts = check_marked_cases(packet, pinned(packet["modelStates"]).decode(), question, cover)
-    return {"claim": claim["id"], "status": "established", "scope": packet["scope"], "entry": packet["entry"],
+    checker = check_exchange_cases if exchange_entry else check_marked_cases
+    counts = checker(packet, pinned(packet["modelStates"]).decode(), question, cover)
+    result = {"claim": claim["id"], "status": "established", "scope": packet["scope"], "entry": packet["entry"],
             "implementationSides": ["fix"], "job": job, "sourceCommit": source, "collectorSha256": row["receiptSha256"],
             "receipt": rel, "receiptSha256": digest(collected.output(str(base / "frame-transfer.json"))),
             "bindings": str(Path("runs", job, "original-bindings.json")), "bindingsSha256": packet["bindingsSha256"],
@@ -246,6 +439,12 @@ def readback(root, pair, review, job, location):
             "publicEntry": {"status": "open", "receipt": os.path.relpath(root / reg["wholeCallerStop"]["path"], directory),
                             "firstOperation": first_operation},
             "wholeCaller": "open", "javaScheduleDenominator": None}
+    if exchange_entry:
+        result.update(profile=EXCHANGE_PROFILE, returnTypeEvidence=str(Path("runs", job, "jvm-return-types.txt")),
+                      returnClasses=str(Path("runs", job, "return-classes.zip")), entryConditions=question["entryConditions"],
+                      remainingPremises=question["exclusions"], callerProjections=question["outcomes"],
+                      projectionOrder=question["continuation"])
+    return result
 
 
 def attach(root, pair, review, view):
@@ -256,7 +455,7 @@ def attach(root, pair, review, view):
     if not config:
         return
     question = load(within(directory, config))
-    if question.get("schema") != PROFILE:
+    if question.get("schema") not in (PROFILE, EXCHANGE_PROFILE):
         raise Problem("unsupported registered frame-transfer question")
     claims = [c for c in review["claims"] if c["id"] == question["question"]]
     require(len(claims) == 1, "the frame question must name one registered claim")
@@ -294,6 +493,37 @@ def render(result):
     if not result:
         return []
     coverage = result["coverage"]
+    if result.get("profile") == EXCHANGE_PROFILE:
+        lines = [
+            f"## Which installation the repaired exchange returns · {result['claim']}", "",
+            "With A already linked, an exchange that goes first saves that installation of A. A later successful "
+            "link creates a fresh installation even if it uses A again. If the peer tries first, its CAS fails and "
+            "the release takes the original A. With an empty slot, the release takes the peer's installation exactly "
+            "when the peer acts first. The release stores the returned reference and its installation in local 1. "
+            f"[Collected proof]({result['receipt']})", "",
+            result["entry"], "",
+            f"The {coverage['initialCases']} initial cases covered all {coverage['completeOrders']} complete orders, "
+            f"{coverage['prefixes']} prefixes and {coverage['labelledEdges']} actor-labelled edges. Selecting installation "
+            f"origins gave {coverage['markedPrefixes']} marked prefixes. The checker rejected all "
+            f"{coverage['rejectedOmittedEdges']} omitted peer-first edges and both same-reference mark substitutions. "
+            f"[Original instructions]({result['bindings']})", "",
+            "The original JVM resolved RecyclerPool in the receiver's defining loader, accepted both recording pools "
+            "and returned the identical recycler once to each. An empty release produced no callback. "
+            f"[Loader and caller observations]({result['returnTypeEvidence']}) · [Bound class files]({result['returnClasses']})", "",
+            "The table gives the compiled endpoints and the predicted callbacks if the peer finishes, the release "
+            "finishes, and the peer then drains the recycler. P is the peer's proposed pool. The marks i and j "
+            "name separate successful links even when P is A.", "",
+            "| Initial slot | First operation | Peer CAS | Release local 1 | Final slot | Predicted release / drain |",
+            "|---|---|---|---|---|---|",
+        ]
+        for row in result["callerProjections"]:
+            first = "exchange" if row["firstAtomic"] == "E" else "peer CAS"
+            lines.append(f"| {row['initial']} | {first} | {str(row['peer']).lower()} | {row['local1']} | "
+                         f"{row['slot']} | {row['release']} / {row['drain']} |")
+        return [*lines, "", "The first instructions beyond the proof are the release's load of local 1 at PC 16 and "
+                "the peer's branch at PC 21. Initialization, safe publication, callback entry and return, reentry "
+                "and weak-memory behavior remain open for the public caller. Its Java schedule count is unknown. "
+                f"{result['publicEntry']['firstOperation']} [First public-entry stop]({result['publicEntry']['receipt']})", ""]
     return [
         f"## Conditional compiled proof · {result['claim']}", "",
         f"The repaired class preserves the detached installation in both orders of the store and peer link. "

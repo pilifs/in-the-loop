@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "01a24c7a-40a7-7dc2-9c9c-94e8faaadf53",
-  "status": "open",
+  "status": "ended",
   "title": null,
   "first_prompt": "You are a fork of the session that works the brief `in-the-loop-concurrency-proof-library` (session `c3caedf3-7925-4cdf-aaa2-f3c5885dabb1`), made to prove the cases of its family `in-the-loop-concurre",
   "client": {
@@ -12,25 +12,25 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-12-06T17:50:10.136Z",
-  "ended": "2026-12-06T18:17:58.767Z",
-  "duration_seconds": 1669,
+  "ended": "2026-12-06T18:23:27.045Z",
+  "duration_seconds": 1997,
   "stats": {
-    "turns": 1,
-    "api_calls": 97,
-    "tool_calls": 223,
-    "tool_errors": 0,
-    "compactions": 1,
-    "peak_context_tokens": 231879,
+    "turns": 2,
+    "api_calls": 112,
+    "tool_calls": 268,
+    "tool_errors": 1,
+    "compactions": 2,
+    "peak_context_tokens": 235069,
     "usage": {
-      "input_tokens": 244182,
-      "output_tokens": 58982,
-      "cache_read_input_tokens": 17061760,
+      "input_tokens": 370465,
+      "output_tokens": 71857,
+      "cache_read_input_tokens": 18979584,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 114,
-    "exec": 96,
+    "Bash": 147,
+    "exec": 108,
     "apply_patch": 13
   },
   "files_touched": [
@@ -61,53 +61,73 @@
     {
       "index": 1,
       "started": "2026-12-06T17:51:04.991Z",
-      "ended": "2026-12-06T18:17:58.767Z",
+      "ended": "2026-12-06T18:19:55.537Z",
       "turns": 1,
-      "api_calls": 96,
+      "api_calls": 102,
       "usage": {
-        "input_tokens": 168877,
-        "output_tokens": 56444,
-        "cache_read_input_tokens": 17048320,
+        "input_tokens": 231083,
+        "output_tokens": 60774,
+        "cache_read_input_tokens": 18387456,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 231879
+      "peak_context_tokens": 235069
+    },
+    {
+      "index": 2,
+      "started": "2026-12-06T18:19:55.545Z",
+      "ended": "2026-12-06T18:23:27.045Z",
+      "turns": 1,
+      "api_calls": 9,
+      "usage": {
+        "input_tokens": 64077,
+        "output_tokens": 8545,
+        "cache_read_input_tokens": 578688,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 83439
     }
   ],
   "log": {
-    "sha256": "81bca5b35d21b11d00f6468140e10715552261f5b8203a9c67fa008e245d6882",
-    "bytes": 2432396,
-    "lines": 823,
-    "gzip_bytes": 541420,
-    "path": "llm-dlc/traces/01a24c7a-40a7-7dc2-9c9c-94e8faaadf53/logs/81bca5b35d21b11d00f6468140e10715552261f5b8203a9c67fa008e245d6882.jsonl.gz"
+    "sha256": "43575f0c36e678ba37f5a362b702554dc87ad931ad1ce93b438fbac603059a81",
+    "bytes": 3268937,
+    "lines": 982,
+    "gzip_bytes": 711636,
+    "path": "llm-dlc/traces/01a24c7a-40a7-7dc2-9c9c-94e8faaadf53/logs/43575f0c36e678ba37f5a362b702554dc87ad931ad1ce93b438fbac603059a81.jsonl.gz"
   },
   "subagents": [],
   "commits": [
     {
       "change_id": "usnoluozrswpkylpnypxnxyyslmwyvlm",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "d5f10ee8e2f1f0fc7fcdfe425892f79fbc5fa27c",
+      "immutable": true,
       "summary": "Check the detached Jackson pool installation (verification pending)",
       "body": "Register the conditional compiled transfer after an exchange and before its local store on Jackson Core #1825. The shared executor keeps each frame private and every enabled actor label. The independent case oracle checks each installation against the collected permission model, including the same-pool mark substitution and a missing peer-first path. Preserve the frozen caller predictions and declare a distinct landed-test role.\n\nVerification job 20261206-165826-pr-jackson-core-1825-review-7dc07aeb checks the original classes, JDK accessors and both orders. It reuses the sealed paired JVM readbacks. All eight affected test suites and cost lint passed before submission.",
       "log_sha256": "d5c179e3fa9a6a107cd1b356d8db8d3eb04ef9cb200d57310a8553bfe59d1854"
     },
     {
       "change_id": "mvmytqkntnlvpsloortslwovulurqvql",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "92cfaf6d4512e8d595f0aa411419980bcb3beaef",
+      "immutable": true,
       "summary": "Publish the Jackson detached-installation review",
       "body": "Jackson Core #1825 preserves the original installation in the releasing frame while a peer installs a fresh owner before or after its local store. The first job passed in 53.7 seconds. Both actor assignments and both pool identities covered 16 marked orders and 40 prefixes. The paired original-JVM change-plan receipts retain their historical digests. Public-entry reachability at thread construction, later callback behavior and memory ordering remain open.\n\nPublish the per-comparison review, its original job outputs, an independently checked frame readback and the fork story. The ordinary publisher retains the local result inside the open public-entry row. A tested integration proposal exposes the conditional grade separately. Both fault controls were rejected, four edited receipts failed readback, all eight affected suites and cost lint passed, and 69 report links resolved.",
       "log_sha256": "fb27817f38843b4f35f893cc84219a8e061d7f871d2ac406da497daa3b77a5e3"
     },
     {
       "change_id": "tvktvukquxnulyznupsvopkkrnpvpkny",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "4010425e9c2072e98df9cf3520aca585c5a70d6d",
+      "immutable": true,
       "summary": "Record unit-test costs for the Jackson transfer checks",
       "body": "Keep six measured unittest observations for the frame semantics and the conditional receipt reader against the committed review tree. All six passed. The local cost projection replaced six estimates, cost lint passed, and all five affected suites passed. The fork story now identifies the redacted snapshot containing the publication readback.",
       "log_sha256": "81bca5b35d21b11d00f6468140e10715552261f5b8203a9c67fa008e245d6882"
     }
   ],
   "logs": {
+    "43575f0c36e678ba37f5a362b702554dc87ad931ad1ce93b438fbac603059a81": {
+      "bytes": 3268937,
+      "lines": 982,
+      "gzip_bytes": 711636,
+      "url": null
+    },
     "81bca5b35d21b11d00f6468140e10715552261f5b8203a9c67fa008e245d6882": {
       "bytes": 2432396,
       "lines": 823,
