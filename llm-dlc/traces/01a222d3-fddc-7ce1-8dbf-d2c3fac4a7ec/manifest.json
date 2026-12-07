@@ -12,25 +12,25 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-07T13:38:26.858Z",
-  "duration_seconds": 769957,
+  "ended": "2026-12-07T13:54:12.906Z",
+  "duration_seconds": 770903,
   "stats": {
     "turns": 66,
-    "api_calls": 1653,
-    "tool_calls": 3372,
-    "tool_errors": 88,
+    "api_calls": 1707,
+    "tool_calls": 3480,
+    "tool_errors": 94,
     "compactions": 4,
     "peak_context_tokens": 550529,
     "usage": {
-      "input_tokens": 6672125,
-      "output_tokens": 720581,
-      "cache_read_input_tokens": 485847296,
+      "input_tokens": 6693504,
+      "output_tokens": 749577,
+      "cache_read_input_tokens": 512638592,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 1755,
-    "exec": 1509,
+    "Bash": 1809,
+    "exec": 1563,
     "wait": 73,
     "apply_patch": 31,
     "send_message_to_user_async": 3,
@@ -122,24 +122,24 @@
     {
       "index": 4,
       "started": "2026-12-07T11:21:16.782Z",
-      "ended": "2026-12-07T13:38:26.858Z",
+      "ended": "2026-12-07T13:54:12.906Z",
       "turns": 7,
-      "api_calls": 356,
+      "api_calls": 410,
       "usage": {
-        "input_tokens": 380318,
-        "output_tokens": 129710,
-        "cache_read_input_tokens": 98059392,
+        "input_tokens": 401697,
+        "output_tokens": 158706,
+        "cache_read_input_tokens": 124850688,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 474037
+      "peak_context_tokens": 517486
     }
   ],
   "log": {
-    "sha256": "187949a3e7c6d99526d173cc03a6610bc07e4239d9659cec7bab70983e2c6f00",
-    "bytes": 29158932,
-    "lines": 12331,
-    "gzip_bytes": 5834116,
-    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/187949a3e7c6d99526d173cc03a6610bc07e4239d9659cec7bab70983e2c6f00.jsonl.gz"
+    "sha256": "9f9a148cbedb62c09696ead409bfa846facd691e0972df9a93c9ed55e92a1ef4",
+    "bytes": 29639249,
+    "lines": 12761,
+    "gzip_bytes": 5902656,
+    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/9f9a148cbedb62c09696ead409bfa846facd691e0972df9a93c9ed55e92a1ef4.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -4520,12 +4520,44 @@
       "log_sha256": "f53d4a7f71bcf9a3f040dfca0524a95ed3513419f17940110b9197d27ff1f601"
     },
     {
+      "change_id": "lomrtxvoosuylmoqwmsllpwxurnzrsxm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Split brief queue CLI dispatch into command handlers",
+      "body": "Keep argument parsing and error handling at the entry point. Each command owns its previous branch, with the existing URL, session-report and per-entry hold routes retaining precedence. The queue state and stage operations are unchanged. Verified against the pinned workflow replay and affected test suites.",
+      "log_sha256": "fc73c0a3549881041970181002ffbd570b16e5485819e840d90aa997543f3b06"
+    },
+    {
+      "change_id": "uusmmvoszolukvxlvvxotszzxvqpzlst",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Replay a complete trace sync and unchanged retry before splitting its commands",
+      "body": "Use a synthetic session inside the disposable namespace to check the persisted manifest and decompressed log digest across a real sync and a retry. Reference observations were captured at 85ea1051ae3a and matched on the candidate. A deliberately swallowed post-commit check failure changed the observed exit status and was rejected. Each queue case now supplies its complete before-state.",
+      "log_sha256": "6d014fc38acf3b60f1311f436b5bf9d577bbb237e96ecdec51d07712661f9197"
+    },
+    {
+      "change_id": "sqsoorsvkvklnoknszzqwnknvqontpyy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Separate the trace CLI command implementations into a package",
+      "body": "Keep sync.py as the executable and stable import surface. Move the 21 command bodies into sync_commands, passing the active module to retain its repositories, caches, client decisions and writer locks. Include the package in trace tool fingerprints and queue code-change detection. Verify with the frozen workflow replay, including a complete sync and retry, and the selected suites.",
+      "log_sha256": "b1346e20a95d0df645465c7e6a700ffba6b824a95e7fcbb8e2e46e8e6d92919c"
+    },
+    {
       "change_id": "mzuzyumswqnunmutsyozkrkpzmsxvxpp",
       "commit_id": null,
       "immutable": false,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261207-123046-pr-jackson-core-1825-review-b22ca629: passed: 1 passed step(s) in 1m23s, peak 947.7 MiB (estimated 4m00s, 4.0 GiB); 16 output file(s) changed Applied 16 output(s). Collected by the watcher of the pr-jackson-core-1825-f5629b01bee8-brief run, which keeps the queue while the run is under way.",
       "log_sha256": "187949a3e7c6d99526d173cc03a6610bc07e4239d9659cec7bab70983e2c6f00"
+    },
+    {
+      "change_id": "qxkkqxruyzyozytqpnztwyxxuqqrnwrk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261207-123046-reopen-both-jackson-cyclic-covers-from-t-59a9afb65366: passed: 1 passed step(s) in 1.0s, peak 49.9 MiB (estimated 20.0s, 512.0 MiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the pr-jackson-core-1825-f5629b01bee8-brief run, which keeps the queue while the run is under way.",
+      "log_sha256": "9f9a148cbedb62c09696ead409bfa846facd691e0972df9a93c9ed55e92a1ef4"
     }
   ],
   "logs": {
@@ -4817,6 +4849,12 @@
       "gzip_bytes": 5053662,
       "url": null
     },
+    "6d014fc38acf3b60f1311f436b5bf9d577bbb237e96ecdec51d07712661f9197": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
+    },
     "6d7b6763e3ac5402aea98e5995b793cb4f6928efed80421411ba8df66d78b9fe": {
       "bytes": 8774971,
       "lines": 4294,
@@ -5033,6 +5071,12 @@
       "gzip_bytes": 1403366,
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/9db4da69edab795f644ddfe548b658a237c07c71bb87617d856777470ada6f57.jsonl.gz"
     },
+    "9f9a148cbedb62c09696ead409bfa846facd691e0972df9a93c9ed55e92a1ef4": {
+      "bytes": 29639249,
+      "lines": 12761,
+      "gzip_bytes": 5902656,
+      "url": null
+    },
     "a3dcfa8252b6ca9c15574ca3db1182521f888fff360f7fc44dc8db7969bdd6ff": {
       "bytes": 18365905,
       "lines": 8084,
@@ -5074,6 +5118,12 @@
       "lines": 5291,
       "gzip_bytes": 1941557,
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/afae1f0712018667a221c7d331d4d82847967a7f36d6133a2eeb06ad2c0f8610.jsonl.gz"
+    },
+    "b1346e20a95d0df645465c7e6a700ffba6b824a95e7fcbb8e2e46e8e6d92919c": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
     },
     "b30e05d61e1ac154ae700713d9bbfda8579dce80172b37383972835c1346a1be": {
       "bytes": 27514766,
@@ -5370,9 +5420,9 @@
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/f3f0db507ff3b7353a1f94a540ba1812acc5fa54c0810303b0d48793e6a62209.jsonl.gz"
     },
     "f53d4a7f71bcf9a3f040dfca0524a95ed3513419f17940110b9197d27ff1f601": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 29066167,
+      "lines": 12252,
+      "gzip_bytes": 5819689,
       "url": null
     },
     "fa16ac25fcb0f4bc76035ef6adab79d127e1373b61395c48f0b67839abf21763": {
@@ -5386,6 +5436,12 @@
       "lines": 6925,
       "gzip_bytes": 2556419,
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/fbb8deb27497d0e49dc76d476bf71a78ac3a8bcd267cb0805d2a40f5e083b364.jsonl.gz"
+    },
+    "fc73c0a3549881041970181002ffbd570b16e5485819e840d90aa997543f3b06": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
     },
     "fcc1fbce8f45af71809cc3d68a9435f1be7b0649aa910b7052395b7a13dc4c20": {
       "bytes": 7676110,

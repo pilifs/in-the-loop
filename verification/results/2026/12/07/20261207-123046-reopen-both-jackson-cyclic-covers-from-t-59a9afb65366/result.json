@@ -1,0 +1,331 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261207-123046-reopen-both-jackson-cyclic-covers-from-t-59a9afb65366",
+  "title": "Reopen both Jackson cyclic covers from their sealed frames",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 1.0s, peak 49.9 MiB (estimated 20.0s, 512.0 MiB); 1 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/07/20261207-123046-reopen-both-jackson-cyclic-covers-from-t-59a9afb65366.json",
+    "sha256": "a3d2e4eddeefd3b8507ee7e7221219f2f319f8c792910a249ac789e2c2f36775",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261207-123046-reopen-both-jackson-cyclic-covers-from-t-59a9afb65366",
+      "title": "Reopen both Jackson cyclic covers from their sealed frames",
+      "description": "Independently reconstruct every reachable state, enabled choice and actor-labelled edge of both repaired domains using the original job's private-frame certificates. Check the two graph digests, installation conservation, both public exits, concrete event counts and the collected TLC relation without launching a JVM.",
+      "purpose": "verify",
+      "workload": "generic",
+      "labels": {
+        "capability": [
+          "target:change-plan"
+        ],
+        "proof-line": [
+          "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-8"
+        ],
+        "proof-generation": [
+          "07f5bf65560b2ce4473ac43ff294515a83a7abfeee3ad05322330a2c8baf55dd"
+        ],
+        "proof-producer": [
+          "pr-jackson-core-1825-f5629b01bee8-brief"
+        ],
+        "proof-family": [
+          "in-the-loop-concurrency-proof-library"
+        ]
+      },
+      "expected": "Both reconstructed cover digests and all state, edge and event counts match the original two proof receipts.",
+      "case": "pr-jackson-core-1825-f5629b01bee8",
+      "submitted": {
+        "at": "2026-12-07T13:51:08+00:00",
+        "session": "01a250a5-e45d-7461-9e68-12a4f8dfe23b",
+        "run": "single-pr-jackson-core-1825-f5629b01bee8-brief"
+      },
+      "requires": [
+        "python3"
+      ],
+      "resources": {
+        "cpus": 1.0,
+        "memory": "512M",
+        "duration": "20s",
+        "timeout": "2m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Reconstruct one typed delivery per successful link in both domains",
+          "run": "python3 verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-8/readback/check_cover.py",
+          "cwd": ".",
+          "phase": "proof"
+        }
+      ],
+      "outputs": [
+        "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-8/runs"
+      ]
+    }
+  },
+  "sourceCommit": "e75460519b896cd1050bfb925cdfe2b386f8d127",
+  "runnerRoles": {
+    "source": "e75460519b896cd1050bfb925cdfe2b386f8d127",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "b2552cd119da59172f188870421630255b720681",
+        "digest": "afcda087e13bfc49f1cfb677a08f947a3617b9aa1dcc8c1f5cec533afdbcd7ad",
+        "formatLevel": 5
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "b2552cd119da59172f188870421630255b720681",
+        "digest": "afcda087e13bfc49f1cfb677a08f947a3617b9aa1dcc8c1f5cec533afdbcd7ad",
+        "formatLevel": 5
+      }
+    }
+  },
+  "startedAt": "2026-12-07T13:52:51+00:00",
+  "finishedAt": "2026-12-07T13:53:05+00:00",
+  "wallSeconds": 14.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2299261,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "afcda087e13bfc49f1cfb677a08f947a3617b9aa1dcc8c1f5cec533afdbcd7ad",
+      "commit": "b2552cd119da59172f188870421630255b720681",
+      "formatLevel": 5
+    }
+  },
+  "limits": {
+    "cpus": 1.0,
+    "memoryLimitBytes": 805306368,
+    "timeoutSeconds": 120.0
+  },
+  "estimate": {
+    "cpus": 1.0,
+    "memoryBytes": 536870912,
+    "durationSeconds": 20.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 52310016,
+    "wallSeconds": 1.0,
+    "cpuSeconds": 0.9,
+    "memoryOfEstimate": 0.1,
+    "durationOfEstimate": 0.05
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Reconstruct one typed delivery per successful link in both domains",
+      "run": "python3 verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-8/readback/check_cover.py",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 120.0,
+      "cancelled": false,
+      "wallSeconds": 1.003,
+      "cpuSeconds": 0.891,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 52310016,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-reconstruct-one-typed-delivery.log",
+        "lines": 1,
+        "bytes": 46,
+        "sha256": "fdf13630c57feeecf6129d7cf15eaa8dc9e42bcfc730cf610ae008bb850444b5",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "{'q17': (90194, 184444), 'q18': (2666, 4932)}"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "proof",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-8/runs/20261207-123046-reopen-both-jackson-cyclic-covers-from-t-59a9afb65366/certified-covers.json",
+      "change": "added",
+      "bytes": 1681,
+      "sha256": "417dc59f8c92e905c6131106ee5af5a942b06be68d57739c11e385d6f1faca46",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-07T13:53:44+00:00",
+    "applied": [
+      "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-8/runs/20261207-123046-reopen-both-jackson-cyclic-covers-from-t-59a9afb65366/certified-covers.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "6df956c8da87158fd152077a3e5bd92f01f4d1abbe1454b30e0cb326b5a74297",
+    "disk": {
+      "resultBytes": 28672,
+      "retainedBytes": 98304
+    }
+  },
+  "attempt": {
+    "id": "20261207-123046-reopen-both-jackson-cyclic-covers-from-t-59a9afb65366.001.5b3203",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261207-123046-reopen-both-jackson-cyclic-covers-from-t-59a9afb65366/001-5b3203",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 12.4,
+  "declared": [
+    {
+      "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-8/runs",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1,
+        "unchanged": 16
+      },
+      "producer": "20261207-123046-reopen-both-jackson-cyclic-covers-from-t-59a9afb65366.001.5b3203"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 103.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 14.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 12.4,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 1.0,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 0.9,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "proof": 1.0
+    },
+    "queue": {
+      "writtenAt": null,
+      "announcedAt": "2026-12-07T13:51:59+00:00",
+      "seenAt": "2026-12-07T13:52:51+00:00",
+      "admittedAt": "2026-12-07T13:52:51+00:00",
+      "startedAt": "2026-12-07T13:52:51+00:00",
+      "runnerAtWorkWhenAnnounced": false,
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": 52.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261207T135305Z-2546276f42b8eb21",
+      "outputs": "20261207T135305Z-27667642ff22824f",
+      "diff": "20261207T135305Z-2935177b6b262396"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 592824688640,
+    "peakBytes": 2965090304,
+    "endBytes": 2965090304,
+    "retainedBytes": 86016,
+    "samples": 3,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}

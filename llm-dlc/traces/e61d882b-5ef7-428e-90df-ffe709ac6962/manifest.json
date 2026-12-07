@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "e61d882b-5ef7-428e-90df-ffe709ac6962",
-  "status": "ended",
+  "status": "open",
   "title": "/run-brief invocation options",
   "first_prompt": "<command-name>/clear</command-name>\n            <command-message>clear</command-message>\n            <command-args></command-args>",
   "client": {
@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-07T13:25:25.927Z",
-  "duration_seconds": 1730862,
+  "ended": "2026-12-07T13:53:40.767Z",
+  "duration_seconds": 1732557,
   "stats": {
-    "turns": 636,
-    "api_calls": 6932,
-    "tool_calls": 6048,
+    "turns": 638,
+    "api_calls": 6943,
+    "tool_calls": 6057,
     "tool_errors": 50,
     "compactions": 23,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 116203,
-      "output_tokens": 4505075,
-      "cache_read_input_tokens": 2327889850,
-      "cache_creation_input_tokens": 13634679
+      "input_tokens": 116229,
+      "output_tokens": 4518907,
+      "cache_read_input_tokens": 2330751637,
+      "cache_creation_input_tokens": 13655547
     }
   },
   "tools": {
-    "Bash": 5379,
+    "Bash": 5388,
     "SendMessage": 254,
     "Edit": 114,
     "Read": 84,
@@ -482,24 +482,24 @@
     {
       "index": 23,
       "started": "2026-12-07T10:25:21.207Z",
-      "ended": "2026-12-07T13:25:25.927Z",
-      "turns": 8,
-      "api_calls": 89,
+      "ended": "2026-12-07T13:53:40.767Z",
+      "turns": 10,
+      "api_calls": 100,
       "usage": {
-        "input_tokens": 210,
-        "output_tokens": 68364,
-        "cache_read_input_tokens": 15286441,
-        "cache_creation_input_tokens": 236026
+        "input_tokens": 236,
+        "output_tokens": 82196,
+        "cache_read_input_tokens": 18148228,
+        "cache_creation_input_tokens": 256894
       },
-      "peak_context_tokens": 252591
+      "peak_context_tokens": 273459
     }
   ],
   "log": {
-    "sha256": "1c13e01418c18a032251e98180d229b4cf3c55d5ed95e54f0ad5c665c2103b42",
-    "bytes": 122397914,
-    "lines": 59286,
-    "gzip_bytes": 20812458,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/1c13e01418c18a032251e98180d229b4cf3c55d5ed95e54f0ad5c665c2103b42.jsonl.gz"
+    "sha256": "f1a0e9ea9d4f8335963910bb063de08ff15636795b4018c00d07b1521c8d7650",
+    "bytes": 122593815,
+    "lines": 59394,
+    "gzip_bytes": 20843635,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/f1a0e9ea9d4f8335963910bb063de08ff15636795b4018c00d07b1521c8d7650.jsonl.gz"
   },
   "subagents": [
     {
@@ -32231,6 +32231,22 @@
       "summary": "Merge the user's revision of the promotion-log-throughput brief: section 0 binds the rest",
       "body": "Brings change nyttzqxmlntt (03fbb644229a) onto the default line. It changes only llm-dlc/loops/in-the-loop-promotion-log-throughput-brief.md (the source in ~/code/scripts/analysis/ carries the same text): a new section 0 binds the rest of the brief. Serial equivalence comes first and gates every later commit, with the 24 VF-088 withholds as a named control; the logs are re-read after a rules stamp before any parallel pool is built; the publisher is its own module, so sync.py grows only at its call site; staging goes under the storage brief's data root; and the 6 Gbps link is live. Approved by the user, written by the advisor. The advisor's trace manifest was taken from its side and the generated trace files regenerated.",
       "log_sha256": "72e10397b99116e67bcb60d9581ce7c9c84d808aa263078481473cd17d5b58b2"
+    },
+    {
+      "change_id": "mzuzyumswqnunmutsyozkrkpzmsxvxpp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261207-123046-pr-jackson-core-1825-review-b22ca629: passed: 1 passed step(s) in 1m23s, peak 947.7 MiB (estimated 4m00s, 4.0 GiB); 16 output file(s) changed Applied 16 output(s). Collected by the watcher of the pr-jackson-core-1825-f5629b01bee8-brief run, which keeps the queue while the run is under way.",
+      "log_sha256": "f1a0e9ea9d4f8335963910bb063de08ff15636795b4018c00d07b1521c8d7650"
+    },
+    {
+      "change_id": "qxkkqxruyzyozytqpnztwyxxuqqrnwrk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261207-123046-reopen-both-jackson-cyclic-covers-from-t-59a9afb65366: passed: 1 passed step(s) in 1.0s, peak 49.9 MiB (estimated 20.0s, 512.0 MiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the pr-jackson-core-1825-f5629b01bee8-brief run, which keeps the queue while the run is under way.",
+      "log_sha256": "f1a0e9ea9d4f8335963910bb063de08ff15636795b4018c00d07b1521c8d7650"
     }
   ],
   "logs": {
@@ -32762,12 +32778,6 @@
       "lines": 14900,
       "gzip_bytes": 6217382,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/1ba24d7b872365f4ffa670c6de24d7d422c677b82d6749d92348b0acad711346.jsonl.gz"
-    },
-    "1c13e01418c18a032251e98180d229b4cf3c55d5ed95e54f0ad5c665c2103b42": {
-      "bytes": 122397914,
-      "lines": 59286,
-      "gzip_bytes": 20812458,
-      "url": null
     },
     "1c1ed6678fa772c8b3d102b1b717380c4fca6ae1638184bebf2f3bbd36f74089": {
       "bytes": 19846863,
@@ -37797,6 +37807,12 @@
       "lines": 37231,
       "gzip_bytes": 12485897,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/f16f668eb8dafc5210bd7f5871e2cfe6edf6a7660d5efa0d040e9132dd4683c8.jsonl.gz"
+    },
+    "f1a0e9ea9d4f8335963910bb063de08ff15636795b4018c00d07b1521c8d7650": {
+      "bytes": 122593815,
+      "lines": 59394,
+      "gzip_bytes": 20843635,
+      "url": null
     },
     "f20a359e21efc6773e457928e3031e6eb0eeaeab93f529d44a1653efc31ebc72": {
       "bytes": 39745580,
