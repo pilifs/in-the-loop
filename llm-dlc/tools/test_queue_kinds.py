@@ -186,6 +186,12 @@ class ABriefRunsWithItsKindsSettings(World):
         self.assertTrue(Path(args[args.index("--prompt-file") + 1]).read_text().startswith("First of aspirational: "))
 
     def test_an_entrys_own_setting_still_wins_and_the_queues_default_stands_under_the_kinds(self):
+        data = brief_queue.read(self.root)
+        data["kinds"]["product"]["proofModes"] = {"named-brief": "two-pr-fork"}
+        named = {"name": "named-brief", "kind": "product", brief_queue.SETTINGS_BY: "kind"}
+        self.assertEqual(brief_queue.resolved(data, named)[0]["proofMode"], "two-pr-fork")
+        self.assertEqual(brief_queue.resolved(data, {**named, "settings": {"proofMode": "single-parent"}})[0]["proofMode"],
+                         "single-parent")
         self.assertEqual(self.queue("defaults", "effort=low", "memory=7G")[0], 0)  # the queue's defaults: under a kind's
         self.add("tool-brief.md", "effort=xhigh", "session=new")
         command, run, args, record = self.next()

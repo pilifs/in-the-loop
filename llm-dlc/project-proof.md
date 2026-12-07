@@ -22,7 +22,9 @@ Setup artifact manifests can include a `members` map of ZIP names to SHA-256s of
 
 ## A brief that delegates rounds
 
-A product brief that needs proofs of pull requests does not run them itself and does not ask to be requeued. Its run is the campaign's evaluator: it commits its work, declares one finite round, and ends its turn. The watcher lands the run, the line produces each review, and the same brief is started again, once, with the round's results. One round is declared at a time, since what a round shows decides the next.
+With `proofMode=single-parent` (the product default), the domain session implements the change and proves its PR examples in the same run. Use the prepared comparison and setup receipts, register claims and controls before measurement, submit jobs, and publish the requested evidence. The session can work on another obligation while those jobs run and return to the first after compaction. Request missing preparation through the setup procedure. Brief writing and setup keep their own handoffs.
+
+For a campaign commissioned to use separate evaluators, the product run is the campaign's evaluator: it commits its work, declares one finite round, and ends its turn. The watcher lands the run, the line produces each review, and the same brief is started again, once, with the round's results. One round is declared at a time, since what a round shows decides the next.
 
 Write the round as a JSON file and stage it from your run's own workspace:
 
@@ -64,6 +66,31 @@ Then commit (the declaration is part of your phase), say in your last message wh
 - **`policy`** `{"budget": "seal"}` returns the round with what it has when the spend limit stops it; the default parks the round until the limit changes. **`exclusive`** `{"through": "5"}` keeps other briefs from a turn until your round 5 is sealed.
 
 What comes back is `results/SEAL.md` and its receipt beside the declaration: every declared position with its outcome and review, each blocker exactly as the line recorded it, any exposure, and the round's cost. A blocked, refused or budget-stopped member is in the denominator, never dropped. A member that is `held-by-policy` (a provider's filter stopped its run) is not a blocked case: nothing repairs or returns it, and it is neither retried nor rerouted. Replace the position with another pull request, or decide without it; don't declare a reassessment of the same material. A member that your round sealed as blocked stays with that round: when you have what unblocks it, declare it again as a `reassessment` that names the slot, which gets a folder and a setup handoff of its own, and never pin a file of the blocked attempt that the line may write again. `reported` means the review is landed for that exact question; read it for what it proved and what it left open. A campaign's whole plan can be checked without starting anything: `python3 llm-dlc/tools/rounds.py forecast FILE` reads a list of rounds and prints their sizes, the unique comparisons, the first-attempt memberships, the evaluator phases and the handoffs. [Records and rules](specification.md#families-and-rounds)
+
+### One fork owns the proof work for each PR
+
+An assisted product batch can give each PR one assessment covering its agreed obligations and let a single fork work through the batch. Declare the pins, controls, permitted shared writes and stopping conditions once. If the proof boundary changes, use `project_plan.py revise` to register the new prediction and control before gathering their evidence. Keep the initial attempts, counterexamples and reproducible blockers in the case. The parent gets the sealed batch when its positions have dispositions.
+
+Select the proof mode on the parent queue entry. Both of these commands apply to a brief already on the queue. The same key works with `add` or as `queue.proofMode` in a new brief’s front matter.
+
+```sh
+python3 llm-dlc/tools/brief_queue.py set BRIEF proofMode=two-pr-fork
+python3 llm-dlc/tools/brief_queue.py set BRIEF proofMode=single-parent
+```
+
+The queue ships named presets for the concurrency proof library and concurrency transfer study in `brief-kinds.json`. An entry’s own setting takes precedence. The product default is `single-parent`. The compatibility setting `as-briefed` uses the brief’s texts and its existing round and family settings. The domain start and continuation texts use the selected mode, including when the brief supplied its own texts. Each domain leg records its mode. The loop appends its instructions to the first and subsequent cycles beside the saved message, including on return from a round. A setting change takes effect at the next queue launch of the parent domain session. A staged or released round keeps its policy across later setting changes. In single-parent mode a new round may observe existing evidence. Staging new delegated proof work requires a different mode.
+
+Two-pr-fork sets the assisted members’ session, lifetime and capacity together. Blind assessments keep separate sessions. For a campaign using `as-briefed`, the equivalent lower-level family settings are:
+
+```sh
+python3 llm-dlc/tools/brief_queue.py families set FAMILY members.domain.session=parent-fork members.domain.forkLife=brief members.domain.openCases=2
+```
+
+New members of a brief-lived parent fork default to two open cases. With `openCases=1` the fork finishes one PR at a time. With `2`, when the first PR's agent has stopped successfully with committed work and outstanding jobs, the dispatcher can give the same session a second authorized case. It first lands the waiting run's committed progress under the ordinary scope and conflict checks. The queue records a job checkpoint and keeps the assessment open. When its jobs return, the dispatcher reacquires the workspace, restores the case's own producer scope and resumes its run. A failed intermediate landing keeps the checkout assigned to its owner. One model turn uses the workspace at a time. Blind arms use their separate sessions.
+
+A worker can take another leg for unfinished technical work within the same assessment. Commit the next action in the case notes and `touch "$ITL_CASE_CONTINUE"` before ending the leg. The request applies to that leg alone and the next technical start goes through the configured admission budget. Job returns use the existing job continuation. A normal finish lands and publishes the case once. Use a new assessment for an independent transfer trial. The parent is needed again for a new campaign decision, an exhausted budget or a blocker outside the delegated scope.
+
+`brief_queue.py status --json` exposes the waiting entry's `jobCheckpoint` with the session, landed commit, leg count and time. Queued switches are decided from current job state and capacity, so an isolated short wait with nobody ready incurs no intermediate landing.
 
 ## Worker handoff
 

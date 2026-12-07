@@ -414,10 +414,11 @@ class TheLoop(unittest.TestCase):
             script.write_text(f"#!/usr/bin/env bash\ntouch {marker}\nexit 7\n" + script.read_text())
         thread = threading.Thread(target=rewrite, daemon=True)
         thread.start()
-        r = self.loop("single-agent", "2")
+        rule = "Delegate this brief’s eligible proof cases to its fork."
+        r = self.loop("single-agent", "2", FEATURE_LOOP_PROOF_GUIDANCE=rule)
         thread.join(5)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-        self.assertEqual(self.texts(), [FIRST, CONTINUE])  # the second cycle ran, on the text the run began with
+        self.assertEqual(self.texts(), [text + "\n\n" + rule for text in (FIRST, CONTINUE)])
         self.assertFalse(marker.exists())
 
     @cost("tool")

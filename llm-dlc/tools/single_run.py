@@ -179,6 +179,10 @@ class Problem(Exception):
 class Run(run_common.Run):
     """A single agent's run: its directory in this checkout, and the watcher's state in it."""
 
+    def continuation(self, data):
+        """One request per leg: an earlier checkpoint can never restart a later leg."""
+        return self.dir / f"continue-case-{len(data.get('legs') or [])}"
+
     def __init__(self, root: Path, name: str):
         if not NAME.fullmatch(name):
             raise Problem(f"a run's name is lower-case letters, digits and dashes, 48 at most: {name!r}")
@@ -326,6 +330,9 @@ def claim_workspace(folder: Path, workspace: str, marker: Path, scope: str, clai
         if at_work:
             raise Problem(f"the proving session's workspace {workspace} is at work for another case (pid {at_work[0]}): a "
                           f"proving session has one turn at a time")
+        changed = run_common.jj(folder, "diff", "-r", "@", "--name-only")
+        if changed.returncode or any(not landing.regenerable(folder, f) for f in changed.stdout.splitlines() if f.strip()):
+            raise Problem(f"cannot hand {workspace} to another PR: its previous turn's work is not known to be clean")
     marker.write_text(scope)
 
 
@@ -387,6 +394,16 @@ def cmd_start(run: Run, a: argparse.Namespace, extra: dict | None = None) -> int
         marker = folder / "verification/.state/assembly-worker"
         marker.parent.mkdir(parents=True, exist_ok=True)
         scope = os.environ.get("ITL_PROOF_SCOPE")
+        if not new and (data.get("queue") or {}).get("openCases"):
+            if data.get("landed") and not scope:
+                raise Problem("this PR checkpoint has landed; the dispatcher reacquires its proving session")
+            original = data["scope"]
+            actual = json.loads(scope) if scope else None
+            if actual is None and marker.is_file():
+                actual = json.loads(marker.read_bytes())
+            actual = actual or {}
+            if any(actual.get(k) != original.get(k) for k in ("case", "generation", "producer")):
+                raise Problem("another case owns this checkout; the dispatcher resumes the PR with its own scope")
         if scope:
             sys.path.append(str(Path(__file__).resolve().parents[2] / "jobs"))
             from assembly_records import identity
@@ -710,6 +727,25 @@ def settle_fork(run: Run) -> None:
     run.update(forkOwes=owes)
 
 
+def proof_guidance(queued: dict) -> str:
+    """Domain ownership for this leg, delivered beside the person's first and continuation messages."""
+    if queued.get("phase") != "domain" or queued.get("kind") == "proof-domain":
+        return ""
+    mode = (queued.get("settings") or {}).get("proofMode")
+    if mode == "single-parent":
+        return ("Own the product implementation, proofs and evaluation in this domain session. Complete the brief’s "
+                "domain tasks yourself, even when it describes several agents. For example, register a claim and "
+                "control, submit the proof job and prepare another case while it runs. Choose the sequence and use "
+                "the receipts to finish every requested review. Commit your next decision and job IDs before compaction. "
+                "Surface any acceptance criterion requiring an independent evaluator.")
+    if mode == "two-pr-fork":
+        return ("Own the product decisions and evaluate the sealed results. Delegate the full registered proof backlog "
+                "for each PR to the brief-lived fork. Group eligible PRs in one round with their controls, allowed "
+                "shared writes and stopping conditions. The fork can take a second PR while the first awaits jobs. "
+                "Keep blind assessments independent. Follow llm-dlc/project-proof.md.")
+    return ""
+
+
 def cmd_loop(run: Run) -> int:
     """The detached process of a run: the loop itself, and afterwards the record of how it ended."""
     data = run.read()
@@ -728,6 +764,11 @@ def cmd_loop(run: Run) -> int:
     env.pop("ITL_SETUP_ROUTING_INDEX",None)
     if routing_index := (data.get("setup") or {}).get("routingIndex"):
         env["ITL_SETUP_ROUTING_INDEX"] = json.dumps(routing_index)
+    if guidance := proof_guidance(data.get("queue") or {}):
+        env["FEATURE_LOOP_PROOF_GUIDANCE"] = guidance
+    env.pop("ITL_CASE_CONTINUE", None)
+    if (data.get("queue") or {}).get("openCases"):
+        env["ITL_CASE_CONTINUE"] = str(run.continuation(data))
     env.update(LOOP_CONDUCTOR=str(run.dir), FEATURE_LOOP_RECORD_AS=run.loop, FEATURE_LOOP_FIRST=str(run.first),
                FEATURE_LOOP_CONTINUE=str(run.message), FEATURE_LOOP_SESSION=data["session"],
                FEATURE_LOOP_MODEL=data["model"], FEATURE_LOOP_EFFORT=data["effort"],

@@ -316,6 +316,10 @@ class AnUnattendedWave(unittest.TestCase):
                 dict(case="verification/projects/p/y/2/pins", name="y", stage="generate", age="1", active=False, why=None, due="generate-start", batch="three")]
         chosen, _ = line.choose(rows, policy, ledger, usage=lambda row=None: line.scope_usage(ledger, policy, (row or {}).get("batch")))
         self.assertEqual(chosen["name"], "y", "batch one has had its start; batch three has not")
+        returning = dict(rows[0], stage="domain", resume=True, due="domain-land")
+        usage = lambda row=None: line.scope_usage(ledger, policy, (row or {}).get("batch"))
+        self.assertEqual(line.choose([returning], policy, ledger, usage=usage)[0], returning)
+        self.assertIsNone(line.choose([dict(returning, ownerContinue=True)], policy, ledger, usage=usage)[0])
         period = line.configured({"limitScope": "period", "limitHours": 1})
         self.assertEqual(line.scope_usage(ledger, period, epoch=7200 + 60), (1, 1200), "only the admission of the last hour")
         self.assertEqual(line.scope_usage(ledger, line.configured({"limitScope": "lifetime"})), (2, 2400))

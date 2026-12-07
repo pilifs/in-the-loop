@@ -3,6 +3,7 @@
  "about": "What a brief of each kind, and each phase of the Proof Workflow, is started with when nothing is given with its entry. The brief queue reads this file each time it reads its queue (llm-dlc/tools/brief_queue.py, KINDS). An entry's settings resolve in this order: its own (`add ... KEY=VALUE`, `set NAME KEY=VALUE`, its front matter), then its kind's (here), then the queue's defaults (`defaults KEY=VALUE`). Change a kind with `python3 llm-dlc/tools/brief_queue.py defaults --kind KIND KEY=VALUE ...`, which checks the change, logs it and commits this file; `defaults` prints every kind with what an entry of it resolves to. The keys are the queue's own. `effort` is the client's reasoning effort: there is no second setting for reasoning. The texts of a kind are the template its `prompt` names (llm-dlc/loops/domain-prompt-NAME.md). An entry queued before this file existed has no kind's settings and resolves as it always did.",
  "kinds": {
   "pull-requests": {
+   "proofModes": {"in-the-loop-concurrency-transfer-10": "two-pr-fork"},
    "for": "A brief that proves pull requests: a list of their links, the brief generated from one, a campaign over such lists. These are the settings every such brief ran with until 2026-12-04, when they were the queue's built-in defaults.",
    "settings": {
     "client": "codex",
@@ -22,6 +23,7 @@
    }
   },
   "product": {
+   "proofModes": {"in-the-loop-concurrency-proof-library": "two-pr-fork"},
    "for": "Work on this repository's own tooling or product. These are the settings typed by hand with each such brief from 2026-12-02 to 2026-12-04 (client, model and setup in ten of ten; effort high in nine, xhigh in one; the session new twice and then the same session eight times, which `previous` now means for this kind).",
    "settings": {
     "client": "claude",
@@ -32,7 +34,8 @@
     "handoverCompactAt": "450k",
     "setup": "none",
     "setupEffort": "high",
-    "prompt": "aspirational-product"
+    "prompt": "aspirational-product",
+    "proofMode": "single-parent"
    }
   },
   "proof-generate": {

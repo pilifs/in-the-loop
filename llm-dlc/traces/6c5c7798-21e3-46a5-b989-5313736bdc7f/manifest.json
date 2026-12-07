@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-07T12:37:14.739Z",
-  "duration_seconds": 1883388,
+  "ended": "2026-12-07T12:54:47.973Z",
+  "duration_seconds": 1884441,
   "stats": {
-    "turns": 3219,
-    "api_calls": 13868,
-    "tool_calls": 12135,
+    "turns": 3221,
+    "api_calls": 13875,
+    "tool_calls": 12142,
     "tool_errors": 128,
     "compactions": 32,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 34540,
-      "output_tokens": 5512457,
-      "cache_read_input_tokens": 4486722933,
-      "cache_creation_input_tokens": 18934896
+      "input_tokens": 34558,
+      "output_tokens": 5515727,
+      "cache_read_input_tokens": 4489213497,
+      "cache_creation_input_tokens": 18941133
     }
   },
   "tools": {
-    "Bash": 11606,
+    "Bash": 11613,
     "SendMessage": 271,
     "Edit": 80,
     "ToolSearch": 40,
@@ -552,24 +552,24 @@
     {
       "index": 32,
       "started": "2026-12-06T20:47:06.517Z",
-      "ended": "2026-12-07T12:37:14.739Z",
-      "turns": 38,
-      "api_calls": 250,
+      "ended": "2026-12-07T12:54:47.973Z",
+      "turns": 40,
+      "api_calls": 257,
       "usage": {
-        "input_tokens": 592,
-        "output_tokens": 97164,
-        "cache_read_input_tokens": 58497966,
-        "cache_creation_input_tokens": 336980
+        "input_tokens": 610,
+        "output_tokens": 100434,
+        "cache_read_input_tokens": 60988530,
+        "cache_creation_input_tokens": 343217
       },
-      "peak_context_tokens": 352950
+      "peak_context_tokens": 359187
     }
   ],
   "log": {
-    "sha256": "58205ac65c172534c149f9812415772cfe82c57057bcb6fe1d2f7e6adc4ceca2",
-    "bytes": 214356627,
-    "lines": 124594,
-    "gzip_bytes": 33874238,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/58205ac65c172534c149f9812415772cfe82c57057bcb6fe1d2f7e6adc4ceca2.jsonl.gz"
+    "sha256": "08ea4978e47a35f853d78620880f50e2d850463c716366c279669f496c1b4c9b",
+    "bytes": 214543353,
+    "lines": 124679,
+    "gzip_bytes": 33908385,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/08ea4978e47a35f853d78620880f50e2d850463c716366c279669f496c1b4c9b.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -35948,6 +35948,38 @@
       "summary": "Record the admitted project phase",
       "body": "pr-jackson-core-1825-f5629b01bee8-generate owns the generate phase of its pinned comparison.",
       "log_sha256": "58205ac65c172534c149f9812415772cfe82c57057bcb6fe1d2f7e6adc4ceca2"
+    },
+    {
+      "change_id": "vuqknqrqqvwqvyymtoslkooxrvqqsqlr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep product domain implementation and proof work in one session",
+      "body": "The product domain first and continuation prompts ask one session to implement, register and queue proofs, follow their receipts and evaluate the result. The agent can overlap independent jobs and recover its place after compaction. Clarify the instructions for separately commissioned rounds and leave brief generation, setup and queue settings in place.\n\nRecord two deferred comparisons in one finding: a second model for another perspective and concurrent domain sessions for routine PR proofs. Rendered both prompts with the concurrency library's resolved settings, checked the finding, and exercised the selected suites, including the round handoff and isolated trace tests.",
+      "log_sha256": "08ea4978e47a35f853d78620880f50e2d850463c716366c279669f496c1b4c9b"
+    },
+    {
+      "change_id": "nzwkvnmunqvqpotwppmnssmspwmksqnm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let one proof worker own a PR and overlap two assisted cases",
+      "body": "A brief-lived parent fork can retain the complete registered proof work for a PR and continue a technical leg within its budget. While a cleanly stopped run awaits jobs, the dispatcher can land its scoped progress and give the same session a second eligible PR. Each run retains its producer identity, receipts, charges and final review. Blind members keep independent sessions.\n\nVerified with all 65 suites selected by test_costs.py run --changed and with the cost inventory lint. The dispatcher regression covers a refused intermediate landing, returning jobs, the two-case limit, one parent return for a batch and recovery of a charged leg after interruption.",
+      "log_sha256": "08ea4978e47a35f853d78620880f50e2d850463c716366c279669f496c1b4c9b"
+    },
+    {
+      "change_id": "lzotoumottwyzotqvzwprrqztoppxlws",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Select single-parent or two-PR fork proofs for each queued brief",
+      "body": "Integrate the persistent proof worker and single-session product workflow. The queue selects ownership for each domain leg and freezes it when a round is staged. The concurrency proof library and concurrency transfer study select the brief-lived fork. Other new product briefs use their own session. An explicit per-entry choice overrides the preset.\n\nThe same role instructions reach each model cycle without replacing a person's continuation message. Blind arms retain their own sessions and each PR keeps its producer, costs and receipts. Generation and setup use their existing phase settings.\n\nVerified the selected Python suites, queue setting precedence, the two-case dispatcher, same-session round returns, both loop texts and test cost inventory. Regenerated the merged trace records using the repository writer.",
+      "log_sha256": "08ea4978e47a35f853d78620880f50e2d850463c716366c279669f496c1b4c9b"
+    },
+    {
+      "change_id": "sokqnqpyrolvnlvllluykvyomynzwyly",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the domain-proof-mode line: select single-parent or two-PR fork proofs for each queued brief",
+      "body": "Brings change lzotoumottwy (b2566fc89ca8) from the domain-proof-mode workspace onto the default line, with its two parents: c424059dbb02, which lets one proof worker own a PR and overlap two assisted cases, and d8606ad1fc69, which keeps a product brief's implementation and proof work in one session. A queued brief now has a proofMode: single-parent, where one session owns implementation, proof jobs and evaluation (the default for new product briefs), or two-pr-fork, where the parent owns product decisions and one persistent fork owns the assigned PR proofs and can work a second PR while the first awaits jobs. The presets put in-the-loop-concurrency-proof-library and in-the-loop-concurrency-transfer-10 on two-pr-fork from this landing; brief_queue.py set BRIEF proofMode=... overrides. Landed at the user's word (2026-12-07). Conflicts were only in generated trace files and the line's own session manifest, taken from its side and regenerated. test_costs.py run --changed --from the line's tip (tqsyypku): 68 of 68 test files passed, test_round_handoff.py, test_forked_proving.py and verification/test_pipeline.py among them.",
+      "log_sha256": "08ea4978e47a35f853d78620880f50e2d850463c716366c279669f496c1b4c9b"
     }
   ],
   "logs": {
@@ -36533,6 +36565,12 @@
       "bytes": 197681499,
       "lines": 116145,
       "gzip_bytes": 30812535,
+      "url": null
+    },
+    "08ea4978e47a35f853d78620880f50e2d850463c716366c279669f496c1b4c9b": {
+      "bytes": 214543353,
+      "lines": 124679,
+      "gzip_bytes": 33908385,
       "url": null
     },
     "08fcdf846963fab6ffdb26fad6bfd4a88e5bab7c3e16d56d5c4ee9ac8c50847c": {
