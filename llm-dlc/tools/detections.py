@@ -43,6 +43,8 @@ import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+import policy_client
+import repo_context
 import redactor
 
 TRACE_LOG = "trace-log"        # a redacted log, published at the CDN by a promotion
@@ -331,9 +333,10 @@ def open_ids(found_ids: dict[str, dict], reviewed, never_reviewed=redactor.NEVER
     return out
 
 
-def main(argv: list[str]) -> int:
-    import sync  # the state folder and the redactor in use
-    store = Detections.beside(sync.Redactor(), sync.STATE)
+def main(argv: list[str], *, redact: redactor.Redactor | None = None, state: Path | None = None) -> int:
+    if redact is None:
+        return policy_client.command("detections", argv)
+    store = Detections.beside(redact, state or repo_context.STATE)
     if argv[:1] == ["status"] and len(argv) == 1:
         print(json.dumps(store.status(), indent=1))
         return 0

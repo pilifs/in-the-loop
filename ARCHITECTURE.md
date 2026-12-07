@@ -127,6 +127,8 @@ Served-log verification hashes the decompressed response from the CDN or the val
 
 Before adopting a queue writer, [the history comparison](llm-dlc/tools/queue_history.py) replays recorded commands and resolves the proof dispatcher’s separately recorded finishes against one Git commit. It reports missing evidence and differences.
 
+Standalone diagnostics ask the trace CLI for its configured policy. The [policy client](llm-dlc/tools/policy_client.py) sends a question on standard input and receives masked findings. Detection-store administration and profiling use the configured redactor in the CLI process.
+
 The [transfer budget](llm-dlc/tools/transfer_budget.py) owns host request slots and measurements. The archive and [reporting commands](llm-dlc/tools/transfers.py) use that primitive.
 
 The [queue state store](llm-dlc/tools/queue_state.py) owns the [versioned queue format](llm-dlc/tools/queue.schema.json), migration, lifecycle and hold transitions, the queue lock and concurrent saves. A prepared transition audit is reconciled with the state actually saved before the next write. The [settings reader](llm-dlc/tools/queue_settings.py) resolves per-entry settings across kinds and defaults.

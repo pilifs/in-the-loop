@@ -12,25 +12,25 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-07T18:10:14.317Z",
-  "duration_seconds": 786264,
+  "ended": "2026-12-07T18:16:52.459Z",
+  "duration_seconds": 786662,
   "stats": {
     "turns": 70,
-    "api_calls": 2203,
-    "tool_calls": 4529,
-    "tool_errors": 123,
+    "api_calls": 2234,
+    "tool_calls": 4592,
+    "tool_errors": 125,
     "compactions": 6,
     "peak_context_tokens": 551532,
     "usage": {
-      "input_tokens": 7161998,
-      "output_tokens": 995615,
-      "cache_read_input_tokens": 675337984,
+      "input_tokens": 7212368,
+      "output_tokens": 1010580,
+      "cache_read_input_tokens": 679508864,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 2373,
-    "exec": 2030,
+    "Bash": 2406,
+    "exec": 2060,
     "wait": 73,
     "apply_patch": 34,
     "sleep": 10,
@@ -157,24 +157,24 @@
     {
       "index": 6,
       "started": "2026-12-07T18:07:23.821Z",
-      "ended": "2026-12-07T18:10:14.317Z",
+      "ended": "2026-12-07T18:16:52.459Z",
       "turns": 0,
-      "api_calls": 21,
+      "api_calls": 52,
       "usage": {
-        "input_tokens": 89370,
-        "output_tokens": 6070,
-        "cache_read_input_tokens": 1703936,
+        "input_tokens": 139740,
+        "output_tokens": 21035,
+        "cache_read_input_tokens": 5874816,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 106955
+      "peak_context_tokens": 169864
     }
   ],
   "log": {
-    "sha256": "cf729f24ad2cec59470d00185b6247b88df924787bed8bea27a122d8b924bbbd",
-    "bytes": 37219714,
-    "lines": 16656,
-    "gzip_bytes": 7273725,
-    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/cf729f24ad2cec59470d00185b6247b88df924787bed8bea27a122d8b924bbbd.jsonl.gz"
+    "sha256": "296070e420e9784ba77aafcc01f59d9f85db0809a35568129f5ffcae9b61d9f9",
+    "bytes": 37848645,
+    "lines": 16883,
+    "gzip_bytes": 7384604,
+    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/296070e420e9784ba77aafcc01f59d9f85db0809a35568129f5ffcae9b61d9f9.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -5009,6 +5009,14 @@
       "summary": "Separate transfer slots from archive reporting",
       "body": "Share the host-wide budget and measurements with the archive and runner capture. The archive fingerprints its budget implementation, including when selected from another checkout. All 25 command replays and the selected test suites passed after correcting the external archive loader.",
       "log_sha256": "cf729f24ad2cec59470d00185b6247b88df924787bed8bea27a122d8b924bbbd"
+    },
+    {
+      "change_id": "mtkwpsmwlkkvlqynpxloswqnrvwnqlyt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep standalone redaction diagnostics behind the policy owner",
+      "body": "Give detection-store commands and the profiler their configured rules explicitly. Outgoing-question checks request only masked results from the same policy owner via standard input. This retains machine-specific literals, approvals and fail-closed handling without importing the publishing orchestrator into store code.",
+      "log_sha256": "296070e420e9784ba77aafcc01f59d9f85db0809a35568129f5ffcae9b61d9f9"
     }
   ],
   "logs": {
@@ -5168,6 +5176,12 @@
       "gzip_bytes": 6440640,
       "url": null
     },
+    "296070e420e9784ba77aafcc01f59d9f85db0809a35568129f5ffcae9b61d9f9": {
+      "bytes": 37848645,
+      "lines": 16883,
+      "gzip_bytes": 7384604,
+      "url": null
+    },
     "2a593415d49f7889410b02fcef674808e4231a7a45541c3598b0d0f154b9e503": {
       "bytes": 5043977,
       "lines": 2511,
@@ -5325,9 +5339,9 @@
       "url": null
     },
     "5dcffa215aace2e392a3fa37df6117f15d6e07a834eb5520f9a4f2dbc9a63b24": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 36218343,
+      "lines": 16414,
+      "gzip_bytes": 7048879,
       "url": null
     },
     "5e4393dd140976026487fa97d0038a8af1e812c178a748b23748967f4a7e5464": {

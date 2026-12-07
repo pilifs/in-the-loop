@@ -334,10 +334,10 @@ class Store(unittest.TestCase):
         out, err = io.StringIO(), io.StringIO()
         with mock.patch.object(sync, "Redactor", lambda: redact), mock.patch.object(sync, "STATE", self.state), \
                 contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
-            self.assertEqual(detections.main(["forget", "--scope", "git-blub"]), 1)
+            self.assertEqual(detections.main(["forget", "--scope", "git-blub"], redact=redact, state=self.state), 1)
             self.assertIn("nothing is kept under 'git-blub'", err.getvalue())
             self.assertIn("git-blob/4/536870912", err.getvalue())
-            self.assertEqual(detections.main(["forget", "--scope", "git-blob"]), 0)
+            self.assertEqual(detections.main(["forget", "--scope", "git-blob"], redact=redact, state=self.state), 0)
         self.assertIn("dropped 2 result(s)", out.getvalue())
         self.assertEqual(sorted(store.status()["scopes"]), ["git-blobs-of-another-kind", detections.TRACE_LOG])
         # A store that cannot be changed is said, not counted as nothing to drop.

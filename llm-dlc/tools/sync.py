@@ -5945,6 +5945,19 @@ def approve_delegated(who: dict, args: list[str]):
 
 
 def run(cmd: str, args: list[str]) -> int:
+    if cmd == "_policy":
+        # Standalone diagnostics can request a verdict; the machine's private policy inputs stay here.
+        if args == ["findings"]:
+            redact = Redactor()
+            text = sys.stdin.buffer.read().decode()
+            print(json.dumps([*redact.leaks(text), *redact.review(text)]))
+            return 0
+        if args[:1] == ["detections"]:
+            return detections.main(args[1:], redact=Redactor(), state=STATE)
+        if args[:1] == ["profile"]:
+            import profile_rules
+            return profile_rules.main(args[1:], policy=Redactor())
+        return 2
     if cmd == "hook":
         cmd_hook()
     elif cmd == "hook-commit":
