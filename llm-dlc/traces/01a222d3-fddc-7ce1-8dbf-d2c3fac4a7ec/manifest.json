@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
-  "status": "ended",
+  "status": "open",
   "title": null,
   "first_prompt": "I'd like you to do some (read-only!) investigation work on my project here so we can better understand a data loss issue that happened. Here's a note from another agent:\n\nThe VF-080 recovery you asked",
   "client": {
@@ -12,25 +12,25 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-06T17:02:57.814Z",
-  "duration_seconds": 695828,
+  "ended": "2026-12-07T04:52:33.535Z",
+  "duration_seconds": 738403,
   "stats": {
-    "turns": 53,
-    "api_calls": 1163,
-    "tool_calls": 2301,
-    "tool_errors": 54,
+    "turns": 54,
+    "api_calls": 1186,
+    "tool_calls": 2373,
+    "tool_errors": 58,
     "compactions": 3,
     "peak_context_tokens": 549946,
     "usage": {
-      "input_tokens": 5513532,
-      "output_tokens": 500028,
-      "cache_read_input_tokens": 329958272,
+      "input_tokens": 5807664,
+      "output_tokens": 518258,
+      "cache_read_input_tokens": 336539136,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 1162,
-    "exec": 1032,
+    "Bash": 1212,
+    "exec": 1054,
     "wait": 72,
     "apply_patch": 31,
     "send_message_to_user_async": 3,
@@ -108,24 +108,24 @@
     {
       "index": 3,
       "started": "2026-12-05T14:12:29.086Z",
-      "ended": "2026-12-06T17:02:57.814Z",
-      "turns": 4,
-      "api_calls": 49,
+      "ended": "2026-12-07T04:52:33.535Z",
+      "turns": 5,
+      "api_calls": 72,
       "usage": {
-        "input_tokens": 389784,
-        "output_tokens": 60345,
-        "cache_read_input_tokens": 8040704,
+        "input_tokens": 683916,
+        "output_tokens": 78575,
+        "cache_read_input_tokens": 14621568,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 251609
+      "peak_context_tokens": 321845
     }
   ],
   "log": {
-    "sha256": "2faf3f916026a960a46c9335e8789188817664fee844269bac75b4e30e1724c3",
-    "bytes": 20003350,
-    "lines": 8503,
-    "gzip_bytes": 4076388,
-    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/2faf3f916026a960a46c9335e8789188817664fee844269bac75b4e30e1724c3.jsonl.gz"
+    "sha256": "62145cf59f15274f0727e95ee044cbc78b18ccc1a66ad2af3b321f6265adf90e",
+    "bytes": 20752531,
+    "lines": 8703,
+    "gzip_bytes": 4224857,
+    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/62145cf59f15274f0727e95ee044cbc78b18ccc1a66ad2af3b321f6265adf90e.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -3800,6 +3800,30 @@
       "summary": "Release round 4 of in-the-loop-concurrency-proof-library",
       "body": "Each membership of round 4 of the brief in-the-loop-concurrency-proof-library (plan 773e78ceb0aa) has its record under llm-dlc/loops/rounds/in-the-loop-concurrency-proof-library/4/members/, with the queue entry that works it, the view it was declared with and what was in force when it was admitted.",
       "log_sha256": "39bbfed1444ff788b350b0ee684e8e7d573ba1c7400292996e090db572121e3d"
+    },
+    {
+      "change_id": "ryozrrqlnrrlnuovlkxwwvposnwqlvkz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Lift the park of the family in-the-loop-concurrency-proof-library",
+      "body": "`brief_queue.py families unpark`: the family in-the-loop-concurrency-proof-library takes its turns again, in the queue's order.",
+      "log_sha256": "62145cf59f15274f0727e95ee044cbc78b18ccc1a66ad2af3b321f6265adf90e"
+    },
+    {
+      "change_id": "kuytxxrwktsnszvvxqqxqyuqqutmmnrn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Ask for the next turn for the family in-the-loop-concurrency-proof-libra",
+      "body": "`brief_queue.py families next`: the named family gets the next turn that is given. Nothing at work is interrupted.",
+      "log_sha256": "62145cf59f15274f0727e95ee044cbc78b18ccc1a66ad2af3b321f6265adf90e"
+    },
+    {
+      "change_id": "vwtwowknowlrozqmsxlyopxrmmpyvnwl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Ask for the next turn for the family in-the-loop-concurrency-proof-libra",
+      "body": "`brief_queue.py families next`: the named family gets the next turn that is given. Nothing at work is interrupted.",
+      "log_sha256": "62145cf59f15274f0727e95ee044cbc78b18ccc1a66ad2af3b321f6265adf90e"
     }
   ],
   "logs": {
@@ -3862,12 +3886,6 @@
       "lines": 2511,
       "gzip_bytes": 918752,
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/2a593415d49f7889410b02fcef674808e4231a7a45541c3598b0d0f154b9e503.jsonl.gz"
-    },
-    "2faf3f916026a960a46c9335e8789188817664fee844269bac75b4e30e1724c3": {
-      "bytes": 20003350,
-      "lines": 8503,
-      "gzip_bytes": 4076388,
-      "url": null
     },
     "30354749de927dc32343417bbd5ec2df0d0f4e246cb5cfbbbafbdbd8f5fd2826": {
       "bytes": 14307708,
@@ -3982,6 +4000,12 @@
       "lines": 7046,
       "gzip_bytes": 2665182,
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/60c2310a199b50e6b64cd4dcf6ae25014fe3fa7e34d41136c122dd0e3f167cb6.jsonl.gz"
+    },
+    "62145cf59f15274f0727e95ee044cbc78b18ccc1a66ad2af3b321f6265adf90e": {
+      "bytes": 20752531,
+      "lines": 8703,
+      "gzip_bytes": 4224857,
+      "url": null
     },
     "69ad636b04419fecf983a04a69f1dea16299fd8f3e76af39e187e598d599bc10": {
       "bytes": 4079969,

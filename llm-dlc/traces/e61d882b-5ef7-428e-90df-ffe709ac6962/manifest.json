@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "e61d882b-5ef7-428e-90df-ffe709ac6962",
-  "status": "ended",
+  "status": "open",
   "title": "/run-brief invocation options",
   "first_prompt": "<command-name>/clear</command-name>\n            <command-message>clear</command-message>\n            <command-args></command-args>",
   "client": {
@@ -12,25 +12,25 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-07T04:25:42.140Z",
-  "duration_seconds": 1698479,
+  "ended": "2026-12-07T04:52:37.748Z",
+  "duration_seconds": 1700094,
   "stats": {
-    "turns": 620,
-    "api_calls": 6764,
-    "tool_calls": 5902,
+    "turns": 624,
+    "api_calls": 6777,
+    "tool_calls": 5911,
     "tool_errors": 46,
     "compactions": 22,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 115783,
-      "output_tokens": 4387553,
-      "cache_read_input_tokens": 2279520862,
-      "cache_creation_input_tokens": 13314158
+      "input_tokens": 115819,
+      "output_tokens": 4395331,
+      "cache_read_input_tokens": 2284553484,
+      "cache_creation_input_tokens": 13328297
     }
   },
   "tools": {
-    "Bash": 5256,
-    "SendMessage": 243,
+    "Bash": 5264,
+    "SendMessage": 244,
     "Edit": 114,
     "Write": 79,
     "Read": 77,
@@ -466,24 +466,24 @@
     {
       "index": 22,
       "started": "2026-12-06T12:27:25.093Z",
-      "ended": "2026-12-07T04:25:42.140Z",
-      "turns": 9,
-      "api_calls": 209,
+      "ended": "2026-12-07T04:52:37.748Z",
+      "turns": 13,
+      "api_calls": 222,
       "usage": {
-        "input_tokens": 530,
-        "output_tokens": 147870,
-        "cache_read_input_tokens": 57325623,
-        "cache_creation_input_tokens": 363202
+        "input_tokens": 566,
+        "output_tokens": 155648,
+        "cache_read_input_tokens": 62358245,
+        "cache_creation_input_tokens": 377341
       },
-      "peak_context_tokens": 380466
+      "peak_context_tokens": 394901
     }
   ],
   "log": {
-    "sha256": "f8d25cd31a86b5d8b3922cf2fb1bf836588e728fc538c6af79789ac23cda3a48",
-    "bytes": 118684204,
-    "lines": 57574,
-    "gzip_bytes": 20111949,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/f8d25cd31a86b5d8b3922cf2fb1bf836588e728fc538c6af79789ac23cda3a48.jsonl.gz"
+    "sha256": "02b2bbf6b4a9516c21c68a348b903faa11a6d80e9127af0ab1e7b4abcae2105e",
+    "bytes": 118931284,
+    "lines": 57701,
+    "gzip_bytes": 20152357,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/02b2bbf6b4a9516c21c68a348b903faa11a6d80e9127af0ab1e7b4abcae2105e.jsonl.gz"
   },
   "subagents": [
     {
@@ -31191,6 +31191,30 @@
       "summary": "Queue a brief to be generated from 1 pull requests: pr-jackson-core-1825-e2749e428842",
       "body": "The list of pull requests ~/code/in-the-loop/verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-5/pr-jackson-core-1825-e2749e428842-urls.md is copied unchanged to verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-5/pr-jackson-core-1825-e2749e428842-urls.md and put on the brief queue (llm-dlc/tools/brief_queue.py), at the end. A brief author (gpt-6.2-astra) writes its brief into llm-dlc/loops/pr-jackson-core-1825-e2749e428842-brief.md, and that brief is then queued right after the list, with a setup phase and a domain run as any other.",
       "log_sha256": "9ba8809e7e21b7244464c458d1f0930e6cf9bdd5bb87c05c98416bf44a575ffa"
+    },
+    {
+      "change_id": "ryozrrqlnrrlnuovlkxwwvposnwqlvkz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Lift the park of the family in-the-loop-concurrency-proof-library",
+      "body": "`brief_queue.py families unpark`: the family in-the-loop-concurrency-proof-library takes its turns again, in the queue's order.",
+      "log_sha256": "02b2bbf6b4a9516c21c68a348b903faa11a6d80e9127af0ab1e7b4abcae2105e"
+    },
+    {
+      "change_id": "kuytxxrwktsnszvvxqqxqyuqqutmmnrn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Ask for the next turn for the family in-the-loop-concurrency-proof-libra",
+      "body": "`brief_queue.py families next`: the named family gets the next turn that is given. Nothing at work is interrupted.",
+      "log_sha256": "02b2bbf6b4a9516c21c68a348b903faa11a6d80e9127af0ab1e7b4abcae2105e"
+    },
+    {
+      "change_id": "vwtwowknowlrozqmsxlyopxrmmpyvnwl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Ask for the next turn for the family in-the-loop-concurrency-proof-libra",
+      "body": "`brief_queue.py families next`: the named family gets the next turn that is given. Nothing at work is interrupted.",
+      "log_sha256": "02b2bbf6b4a9516c21c68a348b903faa11a6d80e9127af0ab1e7b4abcae2105e"
     }
   ],
   "logs": {
@@ -31231,6 +31255,12 @@
       "lines": 38463,
       "gzip_bytes": 12944621,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/020e8614f3dc4a86650efa8afa1fb3f39e7af54f2edad42362dc6888b4c0450a.jsonl.gz"
+    },
+    "02b2bbf6b4a9516c21c68a348b903faa11a6d80e9127af0ab1e7b4abcae2105e": {
+      "bytes": 118931284,
+      "lines": 57701,
+      "gzip_bytes": 20152357,
+      "url": null
     },
     "02d744d8718a4d9d86ab39fb2165ac1db987a5a51ce376ba81df5c9195b421df": {
       "bytes": 48341584,
@@ -36655,12 +36685,6 @@
       "lines": 11646,
       "gzip_bytes": 5024602,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/f8cadb2b29ce902fc3aaa589efd141d3a6a035675ce8cfda8c2b255ade748d11.jsonl.gz"
-    },
-    "f8d25cd31a86b5d8b3922cf2fb1bf836588e728fc538c6af79789ac23cda3a48": {
-      "bytes": 118684204,
-      "lines": 57574,
-      "gzip_bytes": 20111949,
-      "url": null
     },
     "f92768afb1f7a7c216371939aeaaef96de24cc8efcd3141b740dea83e3d3c389": {
       "bytes": 102610358,
