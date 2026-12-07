@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
-  "status": "open",
+  "status": "ended",
   "title": null,
   "first_prompt": "I'd like you to do some (read-only!) investigation work on my project here so we can better understand a data loss issue that happened. Here's a note from another agent:\n\nThe VF-080 recovery you asked",
   "client": {
@@ -4723,60 +4723,12 @@
       "log_sha256": "bfb73d95122d481b489d66f9bfa1aac34480c48243b1ab057737ff82829f18ed"
     },
     {
-      "change_id": "yowqznorqrwyotouzlzxxnmuvwukvlst",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Replay a watcher dying after launch and before the queue write",
-      "body": "Use the ordinary setup captured in the queue journal as the control. In two disposable runs a watcher exits just before its first durable queue write naming the launched run. Poll twice with the loop still running or already stopped, then exercise the move command once it has stopped. Both retries recover one run and one leg. The queue retains the queued state and omits the settings, session index and start event, allowing a move the control refuses.\n\nAll 25 replay cases matched the reference, the refactored line and the sampled default revision. A deliberately broken stopped-run retry produced a second launch and leg and failed the new comparison. The corpus sources and generated script inventory were checked.",
-      "log_sha256": "8251e2abc3e9db59500186ebc0cd24cae1001e29d8aac4bb63daf301efe4fdbc"
-    },
-    {
-      "change_id": "tzpzxxquuovvnuonlprzkqomnpsunvqz",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Extract the trace checkout paths, writes and jj runner",
-      "body": "Keep the public sync entry points and the guard against tests writing real traces. Include the moved implementation in the tool cache fingerprint. The 25 workflow replays and 64 affected suites passed, one after retry.",
-      "log_sha256": "8797abd6186cdb4f61617591099a5aec2a34f7b9bd57208a210df31558f6d206"
-    },
-    {
-      "change_id": "tuypwlrtzwpknqprswlyynmlkpmpqzkr",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Extract the shared Git object reader",
-      "body": "Checkpoint and promotion now read committed objects through git_objects. The checkpoint still refuses an incomplete batch before caching any verdict. Trace checking keeps the incremental reducer and jj fallback for objects Git cannot read. The 25 recorded workflow cases matched, and the relevant checkpoint, publication or decision tests and cache fingerprint tests passed.",
-      "log_sha256": "bfffda2c3403ead97f68f2096eefe453affee6efae9327128ae7ab55ae9a0e12"
-    },
-    {
-      "change_id": "wyzmqpmulmzlxpmrlmwtmrxtszlvmxvu",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Separate served-log fetching and digest verification",
-      "body": "The served_logs interface receives the validated rehearsal location and fetch operation. It keeps full content verification, the transfer budget and the distinctions between missing, mismatched and retryable responses. The 25 recorded workflow cases matched, and the relevant checkpoint, publication or decision tests and cache fingerprint tests passed.",
-      "log_sha256": "291f5e7ea1bf023e0be9e10ac53ce72cc7471a05ec2b3b066d751500588c5f3b"
-    },
-    {
       "change_id": "kprvxmtosuynssymlzunnmwnklwkmnku",
       "commit_id": "4d178108fd12120a26d6626e7485a4b1a52a8cc6",
       "immutable": true,
       "summary": "Record the watcher's decisions on in-the-loop-concurrency-proof-library",
       "body": "The watcher's verdicts on the single-agent run in-the-loop-concurrency-proof-library (llm-dlc/decisions/single-in-the-loop-concurrency-proof-library.jsonl), committed before the run lands, with the brief queue's log.",
       "log_sha256": "125657ad21e76a8f7ce85f1d9933ab52f2f5c46f9f1664125dde25dc644a8e7b"
-    },
-    {
-      "change_id": "wnuzlvmwyulqprolsxrmxvoyotzoksqx",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Extract trace manifests and durable upload receipts",
-      "body": "The trace store owns snapshot paths, manifest overlays and upload receipts. Publication facts and atomic writes enter as explicit dependencies, preserving lazy reads, withdrawals and resealed mappings. The 25 recorded workflow cases matched, and the relevant checkpoint, publication or decision tests and cache fingerprint tests passed.",
-      "log_sha256": "8abcbb99bb6ce02a16d3e21b362dfbbfacba1cadf3af7624770a7ac86a552157"
-    },
-    {
-      "change_id": "ltvyrrnqltoomqxqnwnsxszrzxttzvkr",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Extract the review decision store and terminal checks",
-      "body": "Decision storage, identity and masking, evidence checks, finding aggregation and allow-list commit routing have named inputs. The CLI retains its authorization checks and the existing versioned decision document formats. The 25 recorded workflow cases matched, and the relevant checkpoint, publication or decision tests and cache fingerprint tests passed.",
-      "log_sha256": "8d2034058dad4af7b8bf0823d6d5e5ceb3072f0d0dd188e68d050f6d07c3d129"
     },
     {
       "change_id": "rllpwupqzqrnxzuwlvwnuwykqvmurssk",
@@ -4827,28 +4779,76 @@
       "log_sha256": "09876cf393ac977f23d13926460b7afafd6d7c402093ea439280a5a87e3a0a42"
     },
     {
-      "change_id": "vxvvrunxxwylstptvzoqqvttuwkvvvur",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Bind trace commands to explicit workflow services",
-      "body": "Bind all 21 command implementations with named inputs. Give the checkpoint, release, earlier promotion, rehearsal and delegated review workflows their own typed contracts, including separate readers for publication facts and a publisher for pending logs. Share the no-snapshot jj scope with nested helpers and worker threads. A commit beside a shared working copy scopes its trace target around the nested sync.\n\nAll 25 historical workflow replays and 73 affected test groups passed. Tests exercise promotion and checkpoint through the public CLI, enforce the service bindings and cache fingerprints, and cover interrupted writes, terminal-only decisions, nested no-snapshot calls and shared working copies. The parameter signatures of all 284 original top-level sync functions were compared.",
-      "log_sha256": "6bfd036796b059ec6ff3a863fcf9916431e303bdbd414d9f2af5d6f6e407e22f"
-    },
-    {
       "change_id": "tpxyzroqwnkyuzotkszuywqurzzonxzy",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "d573818caf6820d81a03edad8bbb614b60045698",
+      "immutable": true,
       "summary": "Record what resuming the concurrency proof library needs",
       "body": "At the user's word (2026-12-07), VF-NEW-concurrency-library-resume parks the open gates of in-the-loop-concurrency-proof-library, which closed after round 8, until the efficiency fixes land. It records why the work stopped (per-round overhead), what was established on repaired Jackson Core #1825, what the brief added to the product (the reusable core of rounds 1-3, and the per-shape qualifiers of rounds 4-8), the open gates from the results page with what each needs, and the maintainer question RC-53d7a4ff54. Before any resumption it asks for the efficiency fixes, transfer-10 as the reuse test, and one qualifier interface.",
       "log_sha256": "22d52999c7b395b079cb6f6e470f7c8fc8a5e722f72701b6e3a41a601be739fd"
     },
     {
       "change_id": "lrnnwsupzvnrvmvkolsllvmtsklwvvuu",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "2301c646d19cf35b7f97101c0a8f87a572ee534f",
+      "immutable": true,
       "summary": "Merge the advisor's finding on resuming the concurrency library",
       "body": "Brings change tpxyzroqwnky (cae6cd1da65d) onto the default line: VF-NEW-concurrency-library-resume at the top of Open in verification/findings.md. It records why the library stopped after round 8 (the user's decision of 2026-12-07, ahead of efficiency fixes), what was established on repaired Jackson Core #1825, the reusable extensions and per-shape qualifiers, the open gates from the results page's stopping table, the maintainer question RC-53d7a4ff54, and what must come before a resumption: the efficiency fixes, transfer-10 as the reuse test, and one qualifier interface. Written by the advisor. Its trace manifest was taken from its side and the generated trace files regenerated.",
       "log_sha256": "22d52999c7b395b079cb6f6e470f7c8fc8a5e722f72701b6e3a41a601be739fd"
+    },
+    {
+      "change_id": "yowqznorqrwyotouzlzxxnmuvwukvlst",
+      "commit_id": "9ce13137f9e1bbfb38b25b9a8a750d1180fafd55",
+      "immutable": true,
+      "summary": "Replay a watcher dying after launch and before the queue write",
+      "body": "Use the ordinary setup captured in the queue journal as the control. In two disposable runs a watcher exits just before its first durable queue write naming the launched run. Poll twice with the loop still running or already stopped, then exercise the move command once it has stopped. Both retries recover one run and one leg. The queue retains the queued state and omits the settings, session index and start event, allowing a move the control refuses.\n\nAll 25 replay cases matched the reference, the refactored line and the sampled default revision. A deliberately broken stopped-run retry produced a second launch and leg and failed the new comparison. The corpus sources and generated script inventory were checked.",
+      "log_sha256": "8251e2abc3e9db59500186ebc0cd24cae1001e29d8aac4bb63daf301efe4fdbc"
+    },
+    {
+      "change_id": "tzpzxxquuovvnuonlprzkqomnpsunvqz",
+      "commit_id": "ff8d82f9f5babdfeae21865015b82bab377a722a",
+      "immutable": true,
+      "summary": "Extract the trace checkout paths, writes and jj runner",
+      "body": "Keep the public sync entry points and the guard against tests writing real traces. Include the moved implementation in the tool cache fingerprint. The 25 workflow replays and 64 affected suites passed, one after retry.",
+      "log_sha256": "8797abd6186cdb4f61617591099a5aec2a34f7b9bd57208a210df31558f6d206"
+    },
+    {
+      "change_id": "tuypwlrtzwpknqprswlyynmlkpmpqzkr",
+      "commit_id": "a7037385e939fbada3a6eec88dd08d831b862fbf",
+      "immutable": true,
+      "summary": "Extract the shared Git object reader",
+      "body": "Checkpoint and promotion now read committed objects through git_objects. The checkpoint still refuses an incomplete batch before caching any verdict. Trace checking keeps the incremental reducer and jj fallback for objects Git cannot read. The 25 recorded workflow cases matched, and the relevant checkpoint, publication or decision tests and cache fingerprint tests passed.",
+      "log_sha256": "bfffda2c3403ead97f68f2096eefe453affee6efae9327128ae7ab55ae9a0e12"
+    },
+    {
+      "change_id": "wyzmqpmulmzlxpmrlmwtmrxtszlvmxvu",
+      "commit_id": "b1c61e7c8ca5e703d4d11bca4de25381036d98da",
+      "immutable": true,
+      "summary": "Separate served-log fetching and digest verification",
+      "body": "The served_logs interface receives the validated rehearsal location and fetch operation. It keeps full content verification, the transfer budget and the distinctions between missing, mismatched and retryable responses. The 25 recorded workflow cases matched, and the relevant checkpoint, publication or decision tests and cache fingerprint tests passed.",
+      "log_sha256": "291f5e7ea1bf023e0be9e10ac53ce72cc7471a05ec2b3b066d751500588c5f3b"
+    },
+    {
+      "change_id": "wnuzlvmwyulqprolsxrmxvoyotzoksqx",
+      "commit_id": "a2d31bd442fd3bcbff1ef89e914d8cba2d59e4dc",
+      "immutable": true,
+      "summary": "Extract trace manifests and durable upload receipts",
+      "body": "The trace store owns snapshot paths, manifest overlays and upload receipts. Publication facts and atomic writes enter as explicit dependencies, preserving lazy reads, withdrawals and resealed mappings. The 25 recorded workflow cases matched, and the relevant checkpoint, publication or decision tests and cache fingerprint tests passed.",
+      "log_sha256": "8abcbb99bb6ce02a16d3e21b362dfbbfacba1cadf3af7624770a7ac86a552157"
+    },
+    {
+      "change_id": "ltvyrrnqltoomqxqnwnsxszrzxttzvkr",
+      "commit_id": "faa8c736210140e15ddbf6975535d9d6b1360046",
+      "immutable": true,
+      "summary": "Extract the review decision store and terminal checks",
+      "body": "Decision storage, identity and masking, evidence checks, finding aggregation and allow-list commit routing have named inputs. The CLI retains its authorization checks and the existing versioned decision document formats. The 25 recorded workflow cases matched, and the relevant checkpoint, publication or decision tests and cache fingerprint tests passed.",
+      "log_sha256": "8d2034058dad4af7b8bf0823d6d5e5ceb3072f0d0dd188e68d050f6d07c3d129"
+    },
+    {
+      "change_id": "vxvvrunxxwylstptvzoqqvttuwkvvvur",
+      "commit_id": "6d02afe7dea1236c511ddace5775d2442a96f4a5",
+      "immutable": true,
+      "summary": "Bind trace commands to explicit workflow services",
+      "body": "Bind all 21 command implementations with named inputs. Give the checkpoint, release, earlier promotion, rehearsal and delegated review workflows their own typed contracts, including separate readers for publication facts and a publisher for pending logs. Share the no-snapshot jj scope with nested helpers and worker threads. A commit beside a shared working copy scopes its trace target around the nested sync.\n\nAll 25 historical workflow replays and 73 affected test groups passed. Tests exercise promotion and checkpoint through the public CLI, enforce the service bindings and cache fingerprints, and cover interrupted writes, terminal-only decisions, nested no-snapshot calls and shared working copies. The parameter signatures of all 284 original top-level sync functions were compared.",
+      "log_sha256": "6bfd036796b059ec6ff3a863fcf9916431e303bdbd414d9f2af5d6f6e407e22f"
     }
   ],
   "logs": {
