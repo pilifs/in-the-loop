@@ -1,0 +1,124 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "vf128-wrapper-readiness",
+  "title": "Verify Flink and Ratis readiness with the Maven distributions of their pinned revisions",
+  "created": "2026-12-07T19:57:24+00:00",
+  "submitted": {
+    "by": "setup orchestration acceptance"
+  },
+  "template": {
+    "labels": {
+      "setup": [
+        "vf128-wrapper-readiness"
+      ]
+    }
+  },
+  "rows": [
+    {
+      "row": "x1-flink-29386-landed-tests",
+      "override": {
+        "title": "x1-flink-29386: landed-tests on the prepared inputs",
+        "case": "x1-flink-29386",
+        "description": "A task of the setup vf128-wrapper-readiness (request verification/setups/vf128-wrapper-readiness/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/da5268772a8677bde02c2408bd19298b84a825323899c6cd5266cbe4311f90bc.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "da5268772a8677bde02c2408bd19298b84a825323899c6cd5266cbe4311f90bc"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/vf128-wrapper-readiness/cases/x1-flink-29386.json fix verification/setups/vf128-wrapper-readiness/out/x1-flink-29386/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/vf128-wrapper-readiness/out/x1-flink-29386/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/vf128-wrapper-readiness/cases/x1-flink-29386.json parent verification/setups/vf128-wrapper-readiness/out/x1-flink-29386/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/vf128-wrapper-readiness/cases/x1-flink-29386.json transplant verification/setups/vf128-wrapper-readiness/out/x1-flink-29386/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/vf128-wrapper-readiness/out/x1-flink-29386/landed-tests/tests-fix.json",
+          "verification/setups/vf128-wrapper-readiness/out/x1-flink-29386/landed-tests/artifacts-fix.json",
+          "verification/setups/vf128-wrapper-readiness/out/x1-flink-29386/landed-tests/tests-parent.json",
+          "verification/setups/vf128-wrapper-readiness/out/x1-flink-29386/landed-tests/artifacts-parent.json",
+          "verification/setups/vf128-wrapper-readiness/out/x1-flink-29386/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "30m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "x3-ratis-1617-landed-tests",
+      "override": {
+        "title": "x3-ratis-1617: landed-tests on the prepared inputs",
+        "case": "x3-ratis-1617",
+        "description": "A task of the setup vf128-wrapper-readiness (request verification/setups/vf128-wrapper-readiness/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/4c3f979915840ea3229a85a7fe0f2454bc3846fc7208d41eb9e8d5ad58498c62.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "build",
+        "needs": [
+          {
+            "readiness": "4c3f979915840ea3229a85a7fe0f2454bc3846fc7208d41eb9e8d5ad58498c62"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/vf128-wrapper-readiness/cases/x3-ratis-1617.json fix verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/vf128-wrapper-readiness/cases/x3-ratis-1617.json parent verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/vf128-wrapper-readiness/cases/x3-ratis-1617.json transplant verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/tests-fix.json",
+          "verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/artifacts-fix.json",
+          "verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/tests-parent.json",
+          "verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/artifacts-parent.json",
+          "verification/setups/vf128-wrapper-readiness/out/x3-ratis-1617/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "30m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level builds"
+      }
+    }
+  ]
+}
