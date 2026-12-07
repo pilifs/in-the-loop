@@ -994,7 +994,13 @@ while :; do
   read -r cycle remaining <"$STATE"
   if [[ "$decision" == stop ]]; then
     log "the run ends after cycle $cycle: $run_reason"
-    summarize
+    if [[ "$run_reason" == "the watcher: await-round: "* && -z "$client_error" && -n "${FEATURE_LOOP_LEG:-}" ]] &&
+       handoff=$(python3 llm-dlc/tools/single_run.py --root "$LOOP_CONDUCTOR/../../.." handoff-summary "${PROMPT#single-}" "$FEATURE_LOOP_LEG" "$START"); then
+      note; note "## Summary"; note; note "$handoff"
+      log "wrote the staged round handoff from its records"
+    else
+      summarize
+    fi
     note; note "Ended $(stamp) after $cycle cycle(s): the run was ended there ($run_reason)."
     log "record of the run: $SUMMARY"
     exit 0

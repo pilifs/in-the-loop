@@ -12,25 +12,25 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-07T12:25:17.371Z",
-  "duration_seconds": 765567,
+  "ended": "2026-12-07T12:52:25.715Z",
+  "duration_seconds": 767196,
   "stats": {
-    "turns": 63,
-    "api_calls": 1498,
-    "tool_calls": 3058,
-    "tool_errors": 78,
+    "turns": 65,
+    "api_calls": 1560,
+    "tool_calls": 3178,
+    "tool_errors": 79,
     "compactions": 4,
     "peak_context_tokens": 550529,
     "usage": {
-      "input_tokens": 6530410,
-      "output_tokens": 652622,
-      "cache_read_input_tokens": 426306432,
+      "input_tokens": 6580131,
+      "output_tokens": 675806,
+      "cache_read_input_tokens": 446379392,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 1593,
-    "exec": 1357,
+    "Bash": 1653,
+    "exec": 1417,
     "wait": 73,
     "apply_patch": 31,
     "send_message_to_user_async": 3,
@@ -122,24 +122,24 @@
     {
       "index": 4,
       "started": "2026-12-07T11:21:16.782Z",
-      "ended": "2026-12-07T12:25:17.371Z",
-      "turns": 4,
-      "api_calls": 201,
+      "ended": "2026-12-07T12:52:25.715Z",
+      "turns": 6,
+      "api_calls": 263,
       "usage": {
-        "input_tokens": 238603,
-        "output_tokens": 61751,
-        "cache_read_input_tokens": 38518528,
+        "input_tokens": 288324,
+        "output_tokens": 84935,
+        "cache_read_input_tokens": 58591488,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 289300
+      "peak_context_tokens": 351386
     }
   ],
   "log": {
-    "sha256": "d0b23e8b8e0bdec387f31a85a7f16bf2940bd6e5fd013f43694d496510d4a31f",
-    "bytes": 26798617,
-    "lines": 11187,
-    "gzip_bytes": 5409805,
-    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/d0b23e8b8e0bdec387f31a85a7f16bf2940bd6e5fd013f43694d496510d4a31f.jsonl.gz"
+    "sha256": "b30e05d61e1ac154ae700713d9bbfda8579dce80172b37383972835c1346a1be",
+    "bytes": 27514766,
+    "lines": 11653,
+    "gzip_bytes": 5527331,
+    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/b30e05d61e1ac154ae700713d9bbfda8579dce80172b37383972835c1346a1be.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -4209,8 +4209,8 @@
     },
     {
       "change_id": "zoqlvprmmlqlyvlmtoxvzrklpnzlurps",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "453eb1d0ff51783de400bfe435db3b2d9b38e17e",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261207-113413-check-repeated-prepared-java-offers-and-158649e42d4f: passed: 2 passed step(s) in 0.6s, peak 34.9 MiB (estimated 15.0s, 256.0 MiB); 2 output file(s) changed Applied 2 output(s). Collected by the watcher of the in-the-loop-concurrency-proof-library run, which keeps the queue while the run is under way.",
       "log_sha256": "0e5cd3f0e99f585a1fe853c20781c9d8eacb3ba65feafeff0ca0d18cdf71199d"
@@ -4225,8 +4225,8 @@
     },
     {
       "change_id": "snsvoxzzlsmywwpkpstpnrmzrvqwpslu",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "ece76fb2215a29335ae54e45470def7284895247",
+      "immutable": true,
       "summary": "Stage round 8 of in-the-loop-concurrency-proof-library",
       "body": "The brief in-the-loop-concurrency-proof-library declared its round 8 (1 position(s), 1 membership(s), plan ec3d59d5f16f). It is staged: nothing of it is released until the brief's phase has landed with the declaration.",
       "log_sha256": "b31bf206e393725c151b287ea1ea2cd98072a2ca619883850fb121c3e00e7dd4"
@@ -4238,6 +4238,110 @@
       "summary": "Select single-parent or two-PR fork proofs for each queued brief",
       "body": "Integrate the persistent proof worker and single-session product workflow. The queue selects ownership for each domain leg and freezes it when a round is staged. The concurrency proof library and concurrency transfer study select the brief-lived fork. Other new product briefs use their own session. An explicit per-entry choice overrides the preset.\n\nThe same role instructions reach each model cycle without replacing a person's continuation message. Blind arms retain their own sessions and each PR keeps its producer, costs and receipts. Generation and setup use their existing phase settings.\n\nVerified the selected Python suites, queue setting precedence, the two-case dispatcher, same-session round returns, both loop texts and test cost inventory. Regenerated the merged trace records using the repository writer.",
       "log_sha256": "d0b23e8b8e0bdec387f31a85a7f16bf2940bd6e5fd013f43694d496510d4a31f"
+    },
+    {
+      "change_id": "zmtlstlknqqwqvqpqrzvmqnlnxsoxzvv",
+      "commit_id": "412310a18806905b9b2869c7dd969f699e26a514",
+      "immutable": true,
+      "summary": "Ask for the next turn for the family in-the-loop-concurrency-proof-libra",
+      "body": "`brief_queue.py families next`: the named family gets the next turn that is given. Nothing at work is interrupted.",
+      "log_sha256": "1720be71b2e0b3aa7372356637775a82953f2bbcf7358775ee69b1ecdac31573"
+    },
+    {
+      "change_id": "nwzkvuslrmpouozskzpwqowzxmywrmoy",
+      "commit_id": "29b455ad00b14eb343f7671ff7c1f483cda413bd",
+      "immutable": true,
+      "summary": "Record the watcher's decisions on in-the-loop-concurrency-proof-library",
+      "body": "The watcher's verdicts on the single-agent run in-the-loop-concurrency-proof-library (llm-dlc/decisions/single-in-the-loop-concurrency-proof-library.jsonl), committed before the run lands, with the brief queue's log.",
+      "log_sha256": "8f210c100988beb02a961e764192a52103092c529ed4cca2e062d1e4409c293d"
+    },
+    {
+      "change_id": "zztnlzpxztkmrmovssvpqvpwqkttyvsr",
+      "commit_id": "123086bf5007a31119005f5538657f1eb711e2bd",
+      "immutable": true,
+      "summary": "Curate the two public Jackson release entries",
+      "body": "Record the winning actor, installation and recycler on the repaired class, the silent empty case, and the boundaries at thread construction and typed entry. All eight fork entries are curated.\n\nVerified the seal, original landed review and story digests, all 11 collector outputs, the watcher log and events, and the two named redacted snapshots. All 36 local record links resolve. The changed-test selector found no applicable tests.",
+      "log_sha256": "8f210c100988beb02a961e764192a52103092c529ed4cca2e062d1e4409c293d"
+    },
+    {
+      "change_id": "nlpkqrmrwtzotyzuttumukoqmzupsuvz",
+      "commit_id": "858f50459dd3e31d4ade4e0ae2a4fc17c291eaab",
+      "immutable": true,
+      "summary": "Reopen the two Jackson claims from public release entry",
+      "body": "Rebuild the normal review and per-claim subject rows from the sealed round 7 collector and its complete round 6 predecessor. The first exchanger alone reaches the installed pool on every completed occupied order. Both actors return on empty. Record the two current and three inherited finite controls, exact endpoint, and independent driver stop.\n\nVerified 11 original outputs and the three domains covering 74,572,680 complete orders and 291,844,641 prefixes. Replayed all six altered inputs, both earlier commissioning readers, and checked 658 local links. The 20 affected suites and tier lint passed.",
+      "log_sha256": "8f210c100988beb02a961e764192a52103092c529ed4cca2e062d1e4409c293d"
+    },
+    {
+      "change_id": "zxlnytkonpvkxkznsqztmylrwyssprzw",
+      "commit_id": "8d81450644c54780c9cc47d3a58e7a7427d2477c",
+      "immutable": true,
+      "summary": "Check cyclic slot-permission refinement (verification pending)",
+      "body": "Check initialization and all concrete choices and labelled model steps, including self-loops and return to an idle actor. The mailbox selects any successful installation, keeps both actors enabled and distinguishes the earlier and later installation of the same String at the actual reference return.\n\nJob 20261207-113413-check-repeated-prepared-java-offers-and-158649e42d4f checks the registered intervals, original JVM controls and arbitrary finite prefixes, then reopens its compressed graph. All 49 affected suites, three focused unit tests, tier lint, example 650 validation and four task plans passed before submission.",
+      "log_sha256": "8f210c100988beb02a961e764192a52103092c529ed4cca2e062d1e4409c293d"
+    },
+    {
+      "change_id": "umskyyrvklyrxtlnlrrzwmklrquzksmw",
+      "commit_id": "cd0e90a0b54851f017fe766665f22cd8e23ab9e4",
+      "immutable": true,
+      "summary": "Retain the cyclic mailbox proof and its installation witnesses",
+      "body": "Across arbitrary sequences of prepared calls, at most one take returns the reference from each successful offer. The original compiled intervals reached 1,630 states and all 3,872 edges. The reader recovers the closed call cycle, both choices of selected installation in four relinks, and all eight serial JVM rows for either taking actor. The next Jackson scope keeps arbitrary overlap and repeated quiescent waves separate.\n\nCollector 9325a0e1a8dc passed both steps in 0.6 seconds at 34.9 MiB peak. Verified 13 original inputs and both outputs, all six registered fault trials, three altered output readbacks, and a 55-file export with an empty executable search path. All 111 affected suites, example 650 and the earlier release and fixture readbacks passed.",
+      "log_sha256": "8f210c100988beb02a961e764192a52103092c529ed4cca2e062d1e4409c293d"
+    },
+    {
+      "change_id": "qozzmwkyksrmvouqwvsuuttpkmurornn",
+      "commit_id": "aaf5246cca7fd78b4b8442264cd9bd6f35b546ec",
+      "immutable": true,
+      "summary": "Stage the Jackson repeated-call proof in round eight",
+      "body": "Reassess the sealed two-release result on the original repaired classes. Register arbitrary overlapping public calls and repeated waves with their own claims, independent controls and exits. Bind the successful installation, callback entry and next invocation to a closed graph, or retain the first unmatched original instruction for that domain.\n\nThe official queue staged one reassessment of round seven with plan ec3d59d5f16f. Verified all 16 assets against committed bytes, checked the normalized declaration and all 97 results-page links, and passed all four selected queue suites. All eight fork entries are curated. Round eight waits for the watcher handoff await-round.",
+      "log_sha256": "8f210c100988beb02a961e764192a52103092c529ed4cca2e062d1e4409c293d"
+    },
+    {
+      "change_id": "yqzvuouzrqnlqkmqymszqrtouyzkoqwo",
+      "commit_id": "75e983b4138d9d201616dcc615f7f872d2bb77e7",
+      "immutable": true,
+      "summary": "Merge the single-agent run in-the-loop-concurrency-proof-library into the line",
+      "body": "The single-agent run in-the-loop-concurrency-proof-library (session c3caedf3-7925-4cdf-aaa2-f3c5885dabb1) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "8f210c100988beb02a961e764192a52103092c529ed4cca2e062d1e4409c293d"
+    },
+    {
+      "change_id": "zwtsukokskvlwqmtnnqqslsoyqnnszss",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue a brief to be generated from 1 pull requests: pr-jackson-core-1825-f5629b01bee8",
+      "body": "The list of pull requests ~/code/in-the-loop/verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-8/pr-jackson-core-1825-f5629b01bee8-urls.md is copied unchanged to verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-8/pr-jackson-core-1825-f5629b01bee8-urls.md and put on the brief queue (llm-dlc/tools/brief_queue.py), at the end. A brief author (gpt-6.2-astra) writes its brief into llm-dlc/loops/pr-jackson-core-1825-f5629b01bee8-brief.md, and that brief is then queued right after the list, with a setup phase and a domain run as any other.",
+      "log_sha256": "8f210c100988beb02a961e764192a52103092c529ed4cca2e062d1e4409c293d"
+    },
+    {
+      "change_id": "tskotsylpvnxonnowtlzmmuyoxtnowuz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the revision pairs and input order of a project submission",
+      "body": "Each input position names its immutable project comparison, including duplicates and unresolved entries.",
+      "log_sha256": "ef60caefa71f6d51e49d8693731919625f96bb2dc7970fdf043777b6c5ddd881"
+    },
+    {
+      "change_id": "tqzwqvqxxytokqktoyrltturquurpyvt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Release round 8 of in-the-loop-concurrency-proof-library",
+      "body": "Each membership of round 8 of the brief in-the-loop-concurrency-proof-library (plan ec3d59d5f16f) has its record under llm-dlc/loops/rounds/in-the-loop-concurrency-proof-library/8/members/, with the queue entry that works it, the view it was declared with and what was in force when it was admitted.",
+      "log_sha256": "ef60caefa71f6d51e49d8693731919625f96bb2dc7970fdf043777b6c5ddd881"
+    },
+    {
+      "change_id": "tqsyypkunxkkvvptkvvromwwkyslonss",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the admitted project phase",
+      "body": "pr-jackson-core-1825-f5629b01bee8-generate owns the generate phase of its pinned comparison.",
+      "log_sha256": "36e2ef743b059ce20373035348260894de410736c44c26dfffb3a2017715cb59"
+    },
+    {
+      "change_id": "xmpnoyqmlvmzzqwmonlwrpuywmkqnqts",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Render a parent’s staged round handoff from committed records",
+      "body": "A successful await-round records the approved plan digest. The loop matches the current leg, staged plan and committed declaration before writing the pending decision, PR assessments, watcher reason, commit range and notes to its existing summary. The ordinary closing model call still handles final stops and unavailable evidence. Failed compaction keeps its existing exit and reporting path.\n\nVerified with all 65 selected suites and the cost lint. Replayed the eight concurrency-library handoffs from their historical declarations and revisions. Stand-in runs confirmed the successful handoff skipped the model summary while final stop, missing committed evidence and failed compaction retained it.",
+      "log_sha256": "b30e05d61e1ac154ae700713d9bbfda8579dce80172b37383972835c1346a1be"
     }
   ],
   "logs": {
@@ -4294,6 +4398,12 @@
       "lines": 6933,
       "gzip_bytes": 2557548,
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/16aa1ff88ba1aa88b1069a63ec064d19d378853273c7119d29dbb895413dffe6.jsonl.gz"
+    },
+    "1720be71b2e0b3aa7372356637775a82953f2bbcf7358775ee69b1ecdac31573": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
     },
     "17b6cef9c164acceaa33c7600be3a8060f0b6cc440db3cfd29ac4ca68785fe98": {
       "bytes": 21398659,
@@ -4359,6 +4469,12 @@
       "bytes": 23209127,
       "lines": 9437,
       "gzip_bytes": 4719411,
+      "url": null
+    },
+    "36e2ef743b059ce20373035348260894de410736c44c26dfffb3a2017715cb59": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
       "url": null
     },
     "39bbfed1444ff788b350b0ee684e8e7d573ba1c7400292996e090db572121e3d": {
@@ -4631,6 +4747,12 @@
       "gzip_bytes": 2679580,
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/87691e6871bc7256485fcf55c50305919a59e73a41b8662f09403917ddb36935.jsonl.gz"
     },
+    "8f210c100988beb02a961e764192a52103092c529ed4cca2e062d1e4409c293d": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
+    },
     "913b51c281b83d4f5a40543ac59fb84c687533008f5550b789d3b022180f9a12": {
       "bytes": 23094580,
       "lines": 9368,
@@ -4720,6 +4842,12 @@
       "lines": 5291,
       "gzip_bytes": 1941557,
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/afae1f0712018667a221c7d331d4d82847967a7f36d6133a2eeb06ad2c0f8610.jsonl.gz"
+    },
+    "b30e05d61e1ac154ae700713d9bbfda8579dce80172b37383972835c1346a1be": {
+      "bytes": 27514766,
+      "lines": 11653,
+      "gzip_bytes": 5527331,
+      "url": null
     },
     "b31bf206e393725c151b287ea1ea2cd98072a2ca619883850fb121c3e00e7dd4": {
       "bytes": 25529708,
@@ -4966,6 +5094,12 @@
       "lines": 3769,
       "gzip_bytes": 1519888,
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/eec7b4d9b3da49c57fbd5d369367075cce65b0c11f75ca33d1c0f4366438fcce.jsonl.gz"
+    },
+    "ef60caefa71f6d51e49d8693731919625f96bb2dc7970fdf043777b6c5ddd881": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
     },
     "ef742e9aa276620cecb3384019fd70178aaf095f31d1cd361a125394ce6a314b": {
       "bytes": 6073750,
