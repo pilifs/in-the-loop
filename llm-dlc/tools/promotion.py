@@ -34,6 +34,8 @@ The module is given sync.py's own module object (`s`), since sync.py runs as __m
 """
 from __future__ import annotations
 
+from functools import partial
+import git_objects
 import fcntl
 import gzip
 import hashlib
@@ -1000,7 +1002,7 @@ def make_tag(s, name: str, commit: str, message: str, kept: str | None = None) -
     a reader could take for a record. An earlier try's object is kept when it says the same of the same commit.
     Returns the object's id."""
     if kept:
-        raw = git(s, "cat-file", "tag", kept)
+        raw = git_objects.read(partial(git, s), "tag", kept)
         head, _, body = raw.stdout.decode(errors="replace").partition("\n\n")
         if raw.returncode == 0 and f"object {commit}\n" in head + "\n" and f"\ntag {name}\n" in head + "\n" and body.rstrip("\n") == message.rstrip("\n"):
             return kept
@@ -1704,7 +1706,7 @@ def latest(s, rev: str | None = None) -> dict | None:
                        key=lambda n: n.rsplit("/", 1)[-1])
     if not summaries:
         return None
-    raw = git(s, "cat-file", "blob", f"{commit}:{summaries[-1]}").stdout
+    raw = git_objects.read(partial(git, s), "blob", f"{commit}:{summaries[-1]}").stdout
     try:
         return {"commit": commit, "by": "summary in the tree", "where": summaries[-1], "record": json.loads(raw)}
     except ValueError:

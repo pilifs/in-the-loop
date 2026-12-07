@@ -692,7 +692,7 @@ class Reviewed(Sandbox):
 
         def dying(cmd, **kw):
             proc = real(cmd, **kw)
-            return Cut(proc) if "--batch" in cmd and "stderr" not in kw else proc
+            return Cut(proc) if "--batch" in cmd and kw.get("stderr") is None else proc
         with mock.patch.object(subprocess, "Popen", dying):
             status, out, err = self.run_checkpoint("--rev", "@-")
         self.assertEqual((status, self.remote_ref()), (1, develop))

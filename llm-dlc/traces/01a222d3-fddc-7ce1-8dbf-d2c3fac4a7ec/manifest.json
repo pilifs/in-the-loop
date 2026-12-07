@@ -12,25 +12,25 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-07T15:13:49.135Z",
-  "duration_seconds": 775679,
+  "ended": "2026-12-07T15:15:58.098Z",
+  "duration_seconds": 775808,
   "stats": {
     "turns": 68,
-    "api_calls": 1886,
-    "tool_calls": 3883,
-    "tool_errors": 106,
+    "api_calls": 1895,
+    "tool_calls": 3900,
+    "tool_errors": 107,
     "compactions": 5,
     "peak_context_tokens": 551532,
     "usage": {
-      "input_tokens": 6880855,
-      "output_tokens": 822764,
-      "cache_read_input_tokens": 557207936,
+      "input_tokens": 6885488,
+      "output_tokens": 826528,
+      "cache_read_input_tokens": 559004544,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 2033,
-    "exec": 1734,
+    "Bash": 2042,
+    "exec": 1742,
     "wait": 73,
     "apply_patch": 34,
     "sleep": 5,
@@ -141,24 +141,24 @@
     {
       "index": 5,
       "started": "2026-12-07T14:15:46.456Z",
-      "ended": "2026-12-07T15:13:49.135Z",
+      "ended": "2026-12-07T15:15:58.098Z",
       "turns": 2,
-      "api_calls": 126,
+      "api_calls": 135,
       "usage": {
-        "input_tokens": 169782,
-        "output_tokens": 46590,
-        "cache_read_input_tokens": 16248448,
+        "input_tokens": 174415,
+        "output_tokens": 50354,
+        "cache_read_input_tokens": 18045056,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 221236
+      "peak_context_tokens": 228931
     }
   ],
   "log": {
-    "sha256": "8797abd6186cdb4f61617591099a5aec2a34f7b9bd57208a210df31558f6d206",
-    "bytes": 32305370,
-    "lines": 14139,
-    "gzip_bytes": 6423005,
-    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/8797abd6186cdb4f61617591099a5aec2a34f7b9bd57208a210df31558f6d206.jsonl.gz"
+    "sha256": "bfffda2c3403ead97f68f2096eefe453affee6efae9327128ae7ab55ae9a0e12",
+    "bytes": 32402772,
+    "lines": 14206,
+    "gzip_bytes": 6438375,
+    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/bfffda2c3403ead97f68f2096eefe453affee6efae9327128ae7ab55ae9a0e12.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -4737,6 +4737,14 @@
       "summary": "Extract the trace checkout paths, writes and jj runner",
       "body": "Keep the public sync entry points and the guard against tests writing real traces. Include the moved implementation in the tool cache fingerprint. The 25 workflow replays and 64 affected suites passed, one after retry.",
       "log_sha256": "8797abd6186cdb4f61617591099a5aec2a34f7b9bd57208a210df31558f6d206"
+    },
+    {
+      "change_id": "tuypwlrtzwpknqprswlyynmlkpmpqzkr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Extract the shared Git object reader",
+      "body": "Checkpoint and promotion now read committed objects through git_objects. The checkpoint still refuses an incomplete batch before caching any verdict. Trace checking keeps the incremental reducer and jj fallback for objects Git cannot read. The 25 recorded workflow cases matched, and the relevant checkpoint, publication or decision tests and cache fingerprint tests passed.",
+      "log_sha256": "bfffda2c3403ead97f68f2096eefe453affee6efae9327128ae7ab55ae9a0e12"
     }
   ],
   "logs": {
@@ -5398,6 +5406,12 @@
       "bytes": 29984593,
       "lines": 13134,
       "gzip_bytes": 5950342,
+      "url": null
+    },
+    "bfffda2c3403ead97f68f2096eefe453affee6efae9327128ae7ab55ae9a0e12": {
+      "bytes": 32402772,
+      "lines": 14206,
+      "gzip_bytes": 6438375,
       "url": null
     },
     "c0f49e67657102949a7c05b5640fe301524c3cdff263a2a881b9803c6edb038b": {

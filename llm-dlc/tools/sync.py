@@ -214,6 +214,8 @@ import decisions  # llm-dlc/tools/decisions.py
 import detections  # llm-dlc/tools/detections.py: what a scan found, by the content's digest, for the whole machine
 import codex_rollout  # llm-dlc/tools/codex_rollout.py: Codex sessions, read as Claude Code transcripts
 import loop_stats  # llm-dlc/tools/loop_stats.py
+import git_objects
+from git_objects import git_blob_id
 import repo_context
 from repo_context import (CHANGES, CHANGES_README, DECISIONS, INDEX, JJ, LEGACY_TRACES, LOOP_SUMMARIES, METRICS_ROLLUP,
                          OWN_REPO, OWN_TRACES, PRICING, REPO, SESSION_NOTES, STANDING, STATE, SUMMARY_TEMPLATE, TRACES,
@@ -883,7 +885,7 @@ def tools_digest() -> str:
     if _tools_digest is None:
         h = hashlib.sha256()
         commands = sorted(Path(__file__).with_name("sync_commands").glob("*.py"))
-        for source in (Path(__file__), Path(metrics.__file__), Path(codex_rollout.__file__), Path(repo_context.__file__), *commands):
+        for source in (Path(__file__), Path(metrics.__file__), Path(codex_rollout.__file__), Path(git_objects.__file__), Path(repo_context.__file__), *commands):
             h.update(source.name.encode() + b"\0" + source.read_bytes() + b"\0")
         _tools_digest = h.hexdigest()
     return _tools_digest
@@ -4911,12 +4913,6 @@ ONLY_ON_DEVELOP = "(::remote_bookmarks(exact:develop) ~ ::trunk())"
 LOGS_PUBLISHED = f"(::remote_bookmarks() ~ {ONLY_ON_DEVELOP})"
 
 
-def git_blob_id(data: bytes, length: int) -> str:
-    """The id git gives a file with this content: SHA-1, or SHA-256 in a repository whose object
-    ids have 64 digits."""
-    return hashlib.new("sha1" if length == 40 else "sha256", b"blob %d\0" % len(data) + data).hexdigest()
-
-
 def checked_files(manifests: dict[str, dict]) -> dict[str, Path]:
     """The tracked files that `check` reads and scans, by repo path: what a push may publish."""
     paths = [INDEX, TRACES_README, METRICS_ROLLUP, loops_data_path(), loops_page_path(), REVIEWED, ALLOWLIST]
@@ -5568,69 +5564,7 @@ def cmd_regenerate(args: list[str]) -> int:
 
 
 def tree_files(wanted: list[tuple[str, str]], reduce=None) -> dict[tuple[str, str], bytes | None]:
-    """The content of each (commit SHA, path) in the repository, None where the commit has no such
-    file: what `jj file show -r COMMIT PATH` prints, read for all of them by one `git cat-file
-    --batch` from the colocated git store. A commit git does not have (or no git at all) is read
-    with jj instead.
-
-    The answers are read from git one at a time, and with `reduce` each file's content is replaced by
-    `reduce(content)` as it is read, so a caller that needs one fact of each file holds one file at a time.
-    Until 2026-12-03 the whole answer was held at once, and again in the slices taken from it: `check` asks for
-    the manifest in the tree of every traced commit, a session's manifest grows with each of its commits, and the
-    first check after a change to the tools, which read them all again, took over 14 GB on this repository and was
-    killed in a run's 20 GB (it had been the 211 s of each such commit before that)."""
-    wanted = list(dict.fromkeys(wanted))
-    commits = list(dict.fromkeys(c for c, _ in wanted))
-    out: dict[tuple[str, str], bytes | None] = {}
-    names = [f"{c}^{{commit}}" for c in commits] + [f"{c}:{path}" for c, path in wanted]
-    replies: list[tuple[str | None, object]] = []
-    try:
-        started = time.perf_counter()
-        proc = subprocess.Popen(["git", "-C", str(REPO), "cat-file", "--batch"], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                                stderr=subprocess.DEVNULL)
-
-        def feed() -> None:
-            try:
-                for name in names:
-                    proc.stdin.write(name.encode() + b"\n")
-                proc.stdin.close()
-            except OSError:
-                pass  # git ended: the reader below sees the answers stop
-        threading.Thread(target=feed, daemon=True).start()
-        try:
-            for i in range(len(names)):  # "<oid> <type> <size>\n<content>\n", or "<name> missing\n" and the like
-                header = proc.stdout.readline()
-                if not header.endswith(b"\n"):
-                    break
-                parts = header.rstrip(b"\n").split(b" ")
-                if len(parts) == 3 and re.fullmatch(rb"[0-9a-f]{40,64}", parts[0]) and parts[2].isdigit():
-                    size = int(parts[2])
-                    data = proc.stdout.read(size)
-                    if len(data) != size or proc.stdout.read(1) != b"\n":
-                        break
-                    kind = parts[1].decode()
-                    replies.append((kind, (reduce(data) if reduce is not None else data) if kind == "blob" and i >= len(commits) else None))
-                    del data
-                else:
-                    replies.append((None, None))
-        finally:
-            proc.stdout.close()
-            if proc.wait() != 0:
-                replies = []
-        perf.count("subprocess git cat-file")
-        perf.count("subprocess git cat-file seconds", time.perf_counter() - started)
-    except (OSError, ValueError, subprocess.SubprocessError):
-        replies = []
-    if len(replies) == len(names):
-        present = {c for c, (kind, _) in zip(commits, replies) if kind == "commit"}
-        for (c, path), (kind, data) in zip(wanted, replies[len(commits):]):
-            if c in present:
-                out[c, path] = data if kind == "blob" else None
-    for c, path in wanted:
-        if (c, path) not in out:
-            r = jj("file", "show", "-r", c, path)
-            out[c, path] = (r.stdout.encode() if reduce is None else reduce(r.stdout.encode())) if r.returncode == 0 else None
-    return out
+    return git_objects.tree_files(REPO, jj, wanted, reduce)
 
 
 def check_global_files(manifests: dict[str, dict], redact: Redactor, rendered: bool = True) -> list[str]:

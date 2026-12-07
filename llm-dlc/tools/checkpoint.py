@@ -41,6 +41,8 @@ from __future__ import annotations
 import bz2
 import contextlib
 import fcntl
+from functools import partial
+import git_objects
 import hashlib
 import io
 import json
@@ -117,12 +119,7 @@ def jq(s, *args: str) -> subprocess.CompletedProcess:
 
 
 def git(s, *args: str, data: bytes | None = None, timeout: float = 120) -> subprocess.CompletedProcess:
-    started = time.perf_counter()
-    try:
-        return subprocess.run(["git", "-C", str(s.REPO), *args], input=data, capture_output=True, timeout=timeout)
-    finally:
-        s.perf.count(f"subprocess git {args[0]}")
-        s.perf.count(f"subprocess git {args[0]} seconds", time.perf_counter() - started)
+    return git_objects.git(s.REPO, *args, data=data, timeout=timeout, meter=s.perf)
 
 
 def remote_ref(s, name: str) -> str | None:
@@ -138,7 +135,7 @@ def remote_ref(s, name: str) -> str | None:
 
 
 def have(s, sha: str) -> bool:
-    return git(s, "cat-file", "-e", f"{sha}^{{commit}}").returncode == 0
+    return git_objects.has_commit(partial(git, s), sha)
 
 
 def is_ancestor(s, old: str, new: str) -> bool:
@@ -459,7 +456,7 @@ def known_at_bases(s, redact, path: str, bases: list[str], strict: bool) -> set[
     known: set[tuple[str, str]] = set()
     for base in bases:
         if base:
-            r = git(s, "cat-file", "blob", f"{base}:{path}")
+            r = git_objects.read(partial(git, s), "blob", f"{base}:{path}")
             if r.returncode == 0:
                 known |= findings(s, redact, r.stdout, strict)
     return known
@@ -469,7 +466,7 @@ def carried(s, redact, oid: str, path: str, bases: list[str], strict: bool) -> b
     """Whether everything a blob is refused for is already in the same file at a base (the remote's `develop` or
     `main`): an edit elsewhere in a file that holds a made-up credential, as the redaction tests do, re-issues the
     file whole and exposes nothing that was not public before. A value the base's copy does not hold is new."""
-    new = findings(s, redact, git(s, "cat-file", "blob", oid).stdout, strict)
+    new = findings(s, redact, git_objects.read(partial(git, s), "blob", oid).stdout, strict)
     return bool(new) and new <= known_at_bases(s, redact, path, bases, strict)
 
 
@@ -482,7 +479,7 @@ def outgoing(s, target: str, bases: list[str]) -> tuple[list[str], list[tuple[st
         raise RuntimeError(f"git rev-list: {r.stderr.decode(errors='replace').strip()[:300]}")
     commits = r.stdout.decode().split()
     listed = git(s, "rev-list", "--objects", target, "--not", *exclude, timeout=600)
-    sized = git(s, "cat-file", "--batch-check=%(objecttype) %(objectname) %(objectsize) %(rest)", data=listed.stdout, timeout=600)
+    sized = git_objects.batch_check(partial(git, s), "%(objecttype) %(objectname) %(objectsize) %(rest)", listed.stdout)
     for r in (listed, sized):  # a list cut short would be scanned as the whole
         if r.returncode:
             raise RuntimeError(f"git could not list what the push would expose: {r.stderr.decode(errors='replace').strip()[:300]}")
@@ -495,29 +492,7 @@ def outgoing(s, target: str, bases: list[str]) -> tuple[list[str], list[tuple[st
 
 
 def commit_objects(s, commits: list[str]):
-    """(commit, header, message) of every commit named, from the objects themselves, a page at a time: the lines
-    before the first empty one (tree, parents, author, committer, whatever else was written there) and all that
-    follows it. What a push publishes is the object. `git log --format=%B`, which this read until 2026-12-02, gives
-    a message up to its first NUL and nothing of the header, so text after a NUL, and a credential in an author's
-    name, went out unread. The 5,000 commits a single call was once cut to left a longer range's messages unread."""
-    for at in range(0, len(commits), PAGE):
-        page = commits[at:at + PAGE]
-        r = git(s, "cat-file", "--batch", data="".join(c + "\n" for c in page).encode(), timeout=600)
-        if r.returncode:
-            raise RuntimeError(f"git cat-file: {r.stderr.decode(errors='replace').strip()[:300]}")
-        out, pos = r.stdout, 0
-        for sha in page:
-            end = out.find(b"\n", pos)
-            head = out[pos:end].split() if end >= 0 else []
-            if len(head) != 3 or head[1] != b"commit" or head[0].decode() != sha:
-                raise RuntimeError(f"git gave no commit for {sha[:12]}: the commits a push would expose were not read whole")
-            size = int(head[2])
-            body = out[end + 1:end + 1 + size]
-            if len(body) != size:
-                raise RuntimeError(f"git gave {len(body):,} of the {size:,} bytes of commit {sha[:12]}")
-            pos = end + 1 + size + 1
-            header, _, message = body.partition(b"\n\n")
-            yield sha, header.decode(errors="replace"), message.decode(errors="replace")
+    return git_objects.commit_objects(partial(git, s), commits, PAGE)
 
 
 def messages(s, commits: list[str]):
@@ -572,7 +547,7 @@ def scan(s, redact, commits: list[str], blobs: list[tuple[str, int, str]], targe
         if published(path) and (oid, True) not in by_rule:
             again.setdefault(oid, path)
     if again:
-        sized = git(s, "cat-file", "--batch-check=%(objectname) %(objectsize)", data="".join(oid + "\n" for oid in again).encode(), timeout=600)
+        sized = git_objects.batch_check(partial(git, s), "%(objectname) %(objectsize)", "".join(oid + "\n" for oid in again).encode())
         sizes = dict(line.split(" ")[:2] for line in sized.stdout.decode().splitlines() if not line.endswith("missing"))
         if sized.returncode or set(again) - set(sizes):
             # No answer is not "nothing to read": the blob would be judged by its path alone, and pushed.
@@ -614,32 +589,11 @@ def scan(s, redact, commits: list[str], blobs: list[tuple[str, int, str]], targe
         waiting.append((oid, path, strict))
     if todo:
         with s.perf.phase("scan outgoing blobs"):
-            proc = subprocess.Popen(["git", "-C", str(s.REPO), "cat-file", "--batch"], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
-            import threading
-
-            def feed() -> None:
-                for oid, *_ in todo:
-                    proc.stdin.write(oid.encode() + b"\n")
-                proc.stdin.close()
-            threading.Thread(target=feed, daemon=True).start()
-            fresh, cut = {}, None
-            for oid, size in todo:
-                header = proc.stdout.readline().split()
-                whole = len(header) == 3 and header[0].decode() == oid and header[1] == b"blob"
-                data = proc.stdout.read(int(header[2])) if whole else b""
-                if not whole or len(data) != int(header[2]) or proc.stdout.read(1) != b"\n":
-                    cut = oid
-                    break
+            fresh = {}
+            for oid, size, data in git_objects.blobs(s.REPO, todo):
                 fresh[oid] = detect(s, redact, data)
                 stats["scanned_blobs"] += 1
                 stats["scanned_bytes"] += size
-            proc.stdout.close()
-            ended = proc.wait()
-        if cut or ended:
-            # git died, or gave less than the blob: what was read of it is not the blob, and "nothing found" in a
-            # part of it used to be kept as the blob's verdict for every later checkpoint.
-            raise RuntimeError(f"git ended (exit {ended}) before {'blob ' + cut[:12] if cut else 'the last blob'} was read whole: "
-                               "nothing of this reading is kept")
         verdicts.keep(fresh)
         flagged += [(oid, path, strict) for oid, path, strict in waiting if verdicts.verdict(oid, strict)]
     for oid, path, strict in flagged:
@@ -818,7 +772,7 @@ def reviewable(s, redact, rev: str) -> tuple[dict[str, dict], list[str]]:
     rows: dict[str, dict] = {}
     waivable: set[str] = set()
     for oid, path, strict, problem in refused:
-        new = findings(s, redact, git(s, "cat-file", "blob", oid).stdout, strict) - known_at_bases(s, redact, path, bases, strict)
+        new = findings(s, redact, git_objects.read(partial(git, s), "blob", oid).stdout, strict) - known_at_bases(s, redact, path, bases, strict)
         if any(kind in s.NEVER_REVIEWED or kind in NOT_READ for kind, _ in new):
             continue  # the blob stays refused whatever is accepted: none of its values is offered
         waivable.add(problem)
