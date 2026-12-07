@@ -1,0 +1,310 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261206-023956-concurrency-transfer-pin-08368bd0",
+  "title": "Pin the inputs of the setup concurrency-transfer-10",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 4.4s, peak 1.2 GiB (estimated 1h00m, 3.0 GiB); 1 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/06/20261206-023956-concurrency-transfer-pin-08368bd0.json",
+    "sha256": "c0539f098a323ae11eafa71ebda846902cabc5fd53721edf0f66271b87a939ef",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261206-023956-concurrency-transfer-pin-08368bd0",
+      "title": "Pin the inputs of the setup concurrency-transfer-10",
+      "description": "The pin job of the setup request verification/setups/concurrency-transfer-10/request.json (jobs/setup.py). It checks that every revision the request names is in this machine's mirror of its repository by its commit id, verifies signatures with the keys the batch's setup retained (one that fails blocks the pin, a missing one and one whose key is not held are recorded), and pins each tool distribution and JDK by its digest. It writes what it found; the input lock is composed from that. A source has no mirror on this machine, so its step may clone one from a source the machine allows.",
+      "purpose": "resolve",
+      "labels": {
+        "setup": [
+          "concurrency-transfer-10"
+        ]
+      },
+      "expected": "every input is pinned: nothing blocks (pins.json says `pinned`, and lists each entry)",
+      "case": "pin",
+      "batch": {
+        "id": "concurrency-transfer-10-pin",
+        "row": "pin",
+        "work": "08368bd00cf720355197fc85c917b80abfa7227e3f86cdb778ba5754a380ffae"
+      },
+      "submitted": {
+        "by": "setup agent of llm-dlc/loops/in-the-loop-concurrency-transfer-10-brief.md",
+        "at": "2026-12-06T02:39:56+00:00"
+      },
+      "requires": [
+        "git"
+      ],
+      "resources": {
+        "cpus": 2,
+        "memory": "3G",
+        "duration": "60m"
+      },
+      "environment": {
+        "network": "fetch"
+      },
+      "steps": [
+        {
+          "name": "pin",
+          "phase": "fetch",
+          "run": "python3 jobs/setup.py pin verification/setups/concurrency-transfer-10/request.json --run --out verification/setups/concurrency-transfer-10/pins.json --inputs 8c9a4d80ce687b185038c91f43535f091c7cfbedbb0e199c53e066b1ebe4144c"
+        }
+      ],
+      "outputs": [
+        "verification/setups/concurrency-transfer-10/pins.json"
+      ],
+      "supersedes": "20261206-023956-concurrency-transfer-pin-f202ac36"
+    }
+  },
+  "sourceCommit": "d978a5cd0539be182068b7f97c1304fc8b2384cd",
+  "runnerRoles": {
+    "source": "d978a5cd0539be182068b7f97c1304fc8b2384cd",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "863a5c299f48c1fdf4902fa971f2c7c17942179d",
+        "digest": "afcda087e13bfc49f1cfb677a08f947a3617b9aa1dcc8c1f5cec533afdbcd7ad",
+        "formatLevel": 5
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "863a5c299f48c1fdf4902fa971f2c7c17942179d",
+        "digest": "afcda087e13bfc49f1cfb677a08f947a3617b9aa1dcc8c1f5cec533afdbcd7ad",
+        "formatLevel": 5
+      }
+    }
+  },
+  "startedAt": "2026-12-07T19:10:01+00:00",
+  "finishedAt": "2026-12-07T19:10:18+00:00",
+  "wallSeconds": 17.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 43616,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "afcda087e13bfc49f1cfb677a08f947a3617b9aa1dcc8c1f5cec533afdbcd7ad",
+      "commit": "863a5c299f48c1fdf4902fa971f2c7c17942179d",
+      "formatLevel": 5
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 4831838208,
+    "timeoutSeconds": 14400.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 3221225472,
+    "durationSeconds": 3600.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 1327894528,
+    "wallSeconds": 4.4,
+    "cpuSeconds": 2.4,
+    "memoryOfEstimate": 0.41,
+    "durationOfEstimate": 0.0
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "pin",
+      "run": "python3 jobs/setup.py pin verification/setups/concurrency-transfer-10/request.json --run --out verification/setups/concurrency-transfer-10/pins.json --inputs 8c9a4d80ce687b185038c91f43535f091c7cfbedbb0e199c53e066b1ebe4144c",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 14400.0,
+      "cancelled": false,
+      "wallSeconds": 4.41,
+      "cpuSeconds": 2.375,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 1327894528,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-pin.log",
+        "lines": 1,
+        "bytes": 19,
+        "sha256": "5045ad6b5c5cf9961fbd0296bff6a524a85c744b9aaf3f51a32452d7785623d1",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "pinned: 46 entries"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "fetch",
+      "network": {
+        "mode": "fetch",
+        "enforced": false
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/concurrency-transfer-10/pins.json",
+      "change": "modified",
+      "bytes": 27783,
+      "sha256": "3762caadf7ec3bb8815db74b39594201708565c96c1ad14b181e11899a68bb9d",
+      "sourceSha256": "8156ac50b61c91773327b08f8bf76a066b11e72866c6b386894e0948502968e4"
+    }
+  ],
+  "collected": {
+    "at": "2026-12-07T19:10:48+00:00",
+    "applied": [
+      "verification/setups/concurrency-transfer-10/pins.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "fd6b5679a14331bcea86b44e2c71b7fa88413f9db7957812bdb66113f4cf6978",
+    "disk": {
+      "resultBytes": 32768,
+      "retainedBytes": 98304
+    }
+  },
+  "attempt": {
+    "id": "20261206-023956-concurrency-transfer-pin-08368bd0.001.5b26d9",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261206-023956-concurrency-transfer-pin-08368bd0/001-5b26d9",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 11.9,
+  "declared": [
+    {
+      "path": "verification/setups/concurrency-transfer-10/pins.json",
+      "required": true,
+      "state": "modified",
+      "files": {
+        "modified": 1
+      },
+      "producer": "20261206-023956-concurrency-transfer-pin-08368bd0.001.5b26d9"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 145805.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 17.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 11.9,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 4.4,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 2.4,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "fetch": 4.4
+    },
+    "queue": {
+      "writtenAt": "2026-12-07T19:08:58+00:00",
+      "announcedAt": "2026-12-07T19:09:43+00:00",
+      "seenAt": "2026-12-07T19:10:01+00:00",
+      "admittedAt": "2026-12-07T19:10:01+00:00",
+      "startedAt": "2026-12-07T19:10:01+00:00",
+      "runnerAtWorkWhenAnnounced": false,
+      "writtenToAnnounced": {
+        "seconds": 45.0,
+        "state": "measured"
+      },
+      "announcedToSeen": {
+        "seconds": 18.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 63.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261207T191018Z-232834e8158d981b",
+      "outputs": "20261207T191018Z-253614121bfaf489",
+      "diff": "20261207T191018Z-272857d4a205e526"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 561297281024,
+    "peakBytes": 2981330944,
+    "endBytes": 2981330944,
+    "retainedBytes": 86016,
+    "samples": 3,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}

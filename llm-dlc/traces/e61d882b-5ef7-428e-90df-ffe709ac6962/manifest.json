@@ -32609,6 +32609,14 @@
       "log_sha256": "dfe91e8a1c948c80c93e6dd36006ae33275ffee44c5a1a48bb13228471812549"
     },
     {
+      "change_id": "wxoxukyssluozkvowsklorylqlxkksmr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Pin the Vert.x inputs again from vert-x3 for concurrency-transfer-10 (verification pending)",
+      "body": "Pin job 20261206-023956-concurrency-transfer-pin-08a98dcf pinned Temurin 26 for RxJava and cloned vertx-codegen, but could not clone vertx-dependencies or vertx-docgen from eclipse-vertx: GitHub has no repository there. The request now takes both from https://github.com/vert-x3/ (judgment J14, which corrects the sources J12 named; the decision to rebuild them stands). The blocked input lock that job gave is committed as composed by setup.py lock, and a new pin job, 20261206-023956-concurrency-transfer-pin-f202ac36 (batch concurrency-transfer-10-pin), pins the corrected sources. The setup page says so, and its setup record was written again by setup.py record; it lists nothing as ready until the new pin job's lock exists. setup.py check accepts the request; nothing was fetched inline.",
+      "log_sha256": "990644fbcaf837f85af959e4a7ef905877b2042e88fd5f10db7334f9c3d8bdf4"
+    },
+    {
       "change_id": "xxyzwzsmqlxrurrwokspuwzlzqmzutvz",
       "commit_id": null,
       "immutable": false,
@@ -32625,14 +32633,6 @@
       "log_sha256": "990644fbcaf837f85af959e4a7ef905877b2042e88fd5f10db7334f9c3d8bdf4"
     },
     {
-      "change_id": "wxoxukyssluozkvowsklorylqlxkksmr",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Pin the Vert.x inputs again from vert-x3 for concurrency-transfer-10 (verification pending)",
-      "body": "Pin job 20261206-023956-concurrency-transfer-pin-08a98dcf pinned Temurin 26 for RxJava and cloned vertx-codegen, but could not clone vertx-dependencies or vertx-docgen from eclipse-vertx: GitHub has no repository there. The request now takes both from https://github.com/vert-x3/ (judgment J14, which corrects the sources J12 named; the decision to rebuild them stands). The blocked input lock that job gave is committed as composed by setup.py lock, and a new pin job, 20261206-023956-concurrency-transfer-pin-f202ac36 (batch concurrency-transfer-10-pin), pins the corrected sources. The setup page says so, and its setup record was written again by setup.py record; it lists nothing as ready until the new pin job's lock exists. setup.py check accepts the request; nothing was fetched inline.",
-      "log_sha256": "990644fbcaf837f85af959e4a7ef905877b2042e88fd5f10db7334f9c3d8bdf4"
-    },
-    {
       "change_id": "lqmokkoyolrxruztlryvyrkzmmrxvpkl",
       "commit_id": null,
       "immutable": false,
@@ -32646,6 +32646,14 @@
       "immutable": false,
       "summary": "Open a finding on Maven cases that cannot follow their wrapper, which keeps Flink and Ratis out of transfer-10",
       "body": "Adds VF-NEW-maven-wrapper-and-version-sort at the top of Open in verification/findings.md, at the user's word (2026-12-07): Flink #29386 and Ratis #1617 stay withheld from in-the-loop-concurrency-transfer-10 for this brief, and the cause is recorded to address later. Both cases' readiness resolutions failed while Maven 3.10.0 read their build files (a duplicate plugin declaration in flink-python/pom.xml; the Develocity extension in Ratis), and both projects' Maven wrappers name 3.9.16. Gradle cases are given the distribution their wrapper names, but Maven cases are given one tree from the machine (maven_tree in jobs/template.py), chosen by a name sort under which 3.9.16 sorts after 3.10.0, so installing 3.9.16 would switch every Maven case. The finding says what a fix needs (follow the wrapper with its checksum, compare versions as versions, a cheap test of each) and that the two cases can then be set up again.",
+      "log_sha256": "990644fbcaf837f85af959e4a7ef905877b2042e88fd5f10db7334f9c3d8bdf4"
+    },
+    {
+      "change_id": "lvlszoplnmmprkvppxrtzyzrmqvxrlpm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261206-023956-concurrency-transfer-pin-08368bd0: passed: 1 passed step(s) in 4.4s, peak 1.2 GiB (estimated 1h00m, 3.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the in-the-loop-concurrency-transfer-10-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "990644fbcaf837f85af959e4a7ef905877b2042e88fd5f10db7334f9c3d8bdf4"
     }
   ],
