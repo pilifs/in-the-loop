@@ -1,0 +1,26 @@
+# Hadoop #8518 brief generation
+
+| Input | State | Deliverables |
+|---|---|---|
+| 1 of 1 · [apache/hadoop#8518](https://github.com/apache/hadoop/pull/8518) | written | [Brief](pr-hadoop-8518-014646c519af-brief.md) · [Routing](pr-hadoop-8518-014646c519af-brief.routing.json) · [Earlier work](pr-hadoop-8518-014646c519af-brief.earlier-work.json) · [Frozen plan](../../verification/projects/apache/hadoop/8518/fad73328b212c4b64e0bcc0bb85bc069c2282160-e33eb713c842cd399140b6e9e9c935228f8ad194/plan.json) |
+
+## Checks at authoring time
+
+- Read the handoff, URL list and comparison. Supplied the same one-element array of `url`, `before` and `after` to `brief_queue.py classify` and `earlier_work.py`. Routing matched the frozen decision `905ff423e3b72c5870a8b6b84364604fe2731365eb10647c0ef2461137478811` across both changed files. No unclassified input, requested audit or proposed correction. The lookup found the exact-pair comparison and ready setup, with zero shared-fixture proposals.
+- Checked the Git mirror, PR, Hadoop issue and linked Ozone report. The landing’s only parent is `fad73328b212c4b64e0bcc0bb85bc069c2282160`. Both the two-commit submitted change (recorded target tip to submitted head) and the parent-to-`e33eb713c842cd399140b6e9e9c935228f8ad194` landing diff give SHA-256 `72d6ac66fea369478ff07c8c8b733d7757966d112519a6aa0c6a92a40fb409c1`, 83 additions and 5 removals. Raw diff retained at `~/.cache/in-the-loop/agent-tmp/206defb2-bc85-41fb-a3b6-330598aa978a/8518-complete.diff`. The stack trace comes from Ozone. [PR](https://github.com/apache/hadoop/pull/8518) · [Hadoop issue](https://issues.apache.org/jira/browse/HADOOP-19900) · [Ozone report](https://issues.apache.org/jira/browse/HDDS-15341)
+- Read both versions of the helper and test, the public encoder overloads, heap-buffer offset conversion, RS parity accumulation and module POM at the pins. The helper test observes the waiter before another large call. A passive field read preserves the final capacity. The public heap overload accounts for buffer position and advances the inputs. Zero data and dirty parity give an independent check at every output index. The monitor contract allows either actor to acquire an uncontended monitor first. [Pinned buffer conversion](https://github.com/apache/hadoop/blob/e33eb713c842cd399140b6e9e9c935228f8ad194/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/io/erasurecode/rawcoder/ByteBufferEncodingState.java) · [Java monitor contract](https://docs.oracle.com/javase/specs/jls/se21/html/jls-17.html#jls-17.1)
+- Read the T4 card, frozen registration, request, input lock, receipt, setup record and the three existing test logs. They support 8 of 8 fixed tests passing, 7 of 7 native parent tests passing, and one failure out of 8 transplanted tests on the parent at the waiting caller’s assertion. Checked the compiled member digests against the job inventories. The exact JDK selector resolves all four registered roles to the locked Temurin 21.0.13+9. All product outcomes cited at authoring time come from those records or the linked upstream report. [Setup](../../verification/setups/concurrency-transfer-10/setup-record.json) · [Job result](../../verification/results/2026/12/06/20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e/result.json)
+- The final handoff check accounts for the single URL in order, all eight claim IDs, the case’s two subjects, independent controls and falsifiers, the exact pins and request, the lookup’s reuse sentence and all local source links. The registered-plan reader accepts the plan. `case_material.py check` reports no findings. The changed-file selector selects no tests for these research records.
+
+## Four-rule counts
+
+| Rule | Count |
+|---|---|
+| Variation rows | 1, of which 1 is a reversal. T4.2 changes only which request owns the monitor first. |
+| Orders left open | 1 scheduling choice, shared by T4.7 and T4.8. Java assigns neither independent actor priority. Check the actual event order in each history. All finite ordered fixtures and parity indices have exact expectations. |
+| Observations needing more than ordinary serial public calls | 5 of 7 finite observations. T4.1, T4.2 and T4.3 need the internal return references, controlled order and passive cache read. T4.6 uses the upstream same-package waiting-caller test. T4.8 needs two in-process callers but observes them solely through the public API. Including T4.7’s exhaustive checker gives 6 of 8 rows. No caller fixture needs a database, service or child process. |
+| Remaining defect rows | 0. The plain fast-path read leaves full Java memory-model qualification open. The pinned code supplies no separate landed misbehavior prediction. |
+
+## Questions left open
+
+The exact passive cache tuples and public parity observations are predictions for the two Hadoop pins. One successful public overlap cannot exclude the reported parent failure. Exhaustive original-bytecode SC coverage, the same-route parent witness and its JVM replay, and the first actual unsupported operation remain for verification. The formal domain starts after thread startup and excludes allocation failure. Behavior under the full Java memory model has separate evidence requirements.
