@@ -1,0 +1,83 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "485b4c07-be22-4000-bd06-f30398d686a7",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are the SETUP AGENT for `verification/projects/reactivex/rxjava/8405/f5ba79bb54c689918fed2345d5ba865a46b07ed4-18a771be5b165cd99535cba511d4296016171299/pr-rxjava-8405-92b4b095fdc8-brief.md`. Your r",
+  "client": {
+    "tool": "claude-code",
+    "version": "2.1.339"
+  },
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-08T07:36:48.431Z",
+  "ended": "2026-12-08T07:43:20.568Z",
+  "duration_seconds": 392,
+  "stats": {
+    "turns": 1,
+    "api_calls": 39,
+    "tool_calls": 40,
+    "tool_errors": 1,
+    "compactions": 0,
+    "peak_context_tokens": 149163,
+    "usage": {
+      "input_tokens": 78,
+      "output_tokens": 27818,
+      "cache_read_input_tokens": 4086750,
+      "cache_creation_input_tokens": 137400
+    }
+  },
+  "tools": {
+    "Bash": 39,
+    "Write": 1
+  },
+  "files_touched": [
+    "llm-dlc/loops/pr-rxjava-8405-92b4b095fdc8-brief-setup.md"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-08T07:36:48.431Z",
+      "ended": "2026-12-08T07:43:20.568Z",
+      "turns": 1,
+      "api_calls": 39,
+      "usage": {
+        "input_tokens": 78,
+        "output_tokens": 27818,
+        "cache_read_input_tokens": 4086750,
+        "cache_creation_input_tokens": 137400
+      },
+      "peak_context_tokens": 149163
+    }
+  ],
+  "log": {
+    "sha256": "7197929bb750733abf2168f09e1a487a2458a110ce40fd390b3d3f054c5195cf",
+    "bytes": 1436095,
+    "lines": 409,
+    "gzip_bytes": 290053,
+    "path": "llm-dlc/traces/485b4c07-be22-4000-bd06-f30398d686a7/logs/7197929bb750733abf2168f09e1a487a2458a110ce40fd390b3d3f054c5195cf.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "lxtmzpnylmtxvvpmqoyrqykqnylvwrnt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set up RxJava #8405 from the reused concurrency-transfer-10 request: stopped on the plan's exact JDK 26 pin",
+      "body": "The comparison names verification/setups/concurrency-transfer-10/request.json, case t3-rxjava-8405, with setup.created false. That setup is reused unchanged: lock 079be08e, receipt 4e5175f25385 at tests-run (the landed SubscriptionArbiterIsolatedTest ran 1 test at the fix, the parent side is build-only, and the transplant failed on the parent at round 298). Both sides' rxjava-4.0.0-SNAPSHOT.jar are at the plan's registered digests, with an empty runtime closure. No job was submitted.\n\nNot complete. The plan pins Eclipse Adoptium 26.0.2.1+1 exactly for observation and checker. The lock holds that JDK only as a jdk-distribution, so the handoff (computed in memory as the landing will) binds JDK 25.0.5+8, and the role gate admits none of T3.1-T3.7. hold-jdks unpacked the already pooled, digest-checked archive under ~/.cache/in-the-loop/jdks/jdk-temurin-26 (release 26.0.2.1+1, Eclipse Adoptium), with no fetch. Binding it needs a new pin and task run in a setup folder this phase may not land: neither the shared request's folder nor a job output folder outside runs/ and proposals/. The page gives the remedy for the watcher or user (a supplemental verification/setups/t3-rxjava-8405-jdk26 request, which runtime_setup nominates automatically) and the tool gaps for the integration writer. The setup record section was written by jobs/setup.py record; the shared folder's own record files were restored.",
+      "log_sha256": "7197929bb750733abf2168f09e1a487a2458a110ce40fd390b3d3f054c5195cf"
+    }
+  ],
+  "logs": {
+    "7197929bb750733abf2168f09e1a487a2458a110ce40fd390b3d3f054c5195cf": {
+      "bytes": 1436095,
+      "lines": 409,
+      "gzip_bytes": 290053,
+      "url": null
+    }
+  },
+  "redaction_policy": 10,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-proof-line-986937f88afdbfb947"
+}
