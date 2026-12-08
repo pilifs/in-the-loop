@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
-  "status": "open",
+  "status": "ended",
   "title": "Moonshot loop status",
   "first_prompt": "Inspect the state of the currently running moonshot loop -- share # of turns, tokens used so far, and summarize changes / issues",
   "client": {
@@ -40257,186 +40257,194 @@
     },
     {
       "change_id": "tkqkktynttytqtmzruptvkklzonxyvtz",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "8c31d6362d34b03a1cd632a7b2e796336a08e578",
+      "immutable": true,
       "summary": "Register the Commons Pool #452 schedule scenarios and queue their review job (verification pending)",
       "body": "The reassessment schedule-cover-1 of apache/commons-pool#452 (position t1-commons-pool, round 2 of the concurrency transfer study) asks what the schedule explorer establishes where the frozen library explored nothing: whether every schedule of two addObject() calls on an empty pool with one idle place leaves one idle object on the landed archive, and whether the explorer finds the parent's two-object schedule itself. This commit holds the registration and the queued job; nothing is measured yet.\n\nThree scenario classes, one a claim, run two actors with one addObject() each on the original pool: maxIdle=1 (T1.12), maxIdle=0 (T1.16) and maxIdle=-1 (T1.17). Each warms the call on a throwaway pool, names the idle objects by reference and reads its actors' return flags before it touches the pool. Plan revision 1 pins their digests, the allowed observations and each side's prediction as the frozen plan states them, and replaces the plan's three questions, which are the review's own, by one question for the maintainers. The public caller is the first review's with two histories added for a passivation callback that throws once (T1.18 in a preload, T1.19 in a return). Plan revision 2 gives the three explorations of the parent archive run limits of 3,000, 1,000 and 450 as the job's time bound and registers a diagnostic that is no row. Both revisions were made before any evidence.\n\nWhy the parent is bounded: tried once on the setup's cached archives under the probe's cap, the landed side finished in 7 runs a claim, while on the parent two size() calls on the idle deque's ReentrantLock gave 453 runs in five minutes with five of seven first-level backtrack requests still open, and the one-place scenario gave only the one-object observation in 150 runs. The parent's two-object schedule is one backtrack request away from the first run, and the explorer's depth-first order takes it last. Those probes are a check of the scenarios and no evidence.\n\nJob 20261208-180758-pr-commons-pool-452-review-2d727fd8 (batch pr-commons-pool-452-7e8962975580-proof) rebuilds both archives from the setup's bundle, runs sixteen caller histories on each pin and then the six explorations. Verified so far: the caller and scenarios compile against both original archives; the two new histories gave the registered strings on the cached archives; the job step's schedule part ran in a scratch copy with small limits and each of its six rows passed the publisher's qualification; the tests of what changed pass (3 targets, 59 tests). evidence-notes.md says what to do when the job is back.",
       "log_sha256": "38611aa2d3a2547ecf7a8ebcb27f91ef3284c2fa80c8d43c8ad19efd328ae82b"
     },
     {
       "change_id": "snwmvwsskwrqnumlvpuwtutllnonumxw",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "1d1f24988acb19b494cb4062012574e9c43294d6",
+      "immutable": true,
       "summary": "Propose that a schedule counterexample from a search that stopped short is run a second time",
       "body": "A proposal for the integration writer, kept under the Commons Pool #452 reassessment's proposals/ (60d0625fd3b1, base d38131bc809f): no shared file is changed by this commit. The schedule explorer runs each observation's first schedule a second time only when its search completed, while the review row writes replayed: true for every refuted row and the review says the explorer ran the schedule a second time. A parent exploration that stops at its run limit after reaching an observation outside the allowed ones is such a row; the case's job step runs that schedule twice more itself, so its own review is not affected.\n\nThe proposed change: schedule_explorer.cover makes the second run after a search that stopped short as well, and schedule_cover.verify lets an outside observation of an incomplete exploration refute only when that second run is in the records, leaving the row open otherwise with the observation listed as unrepeated. Verified in a scratch copy of the shared folders outside the checkout: the explorer's tests (15 run, the proof-tier one skipped) and the review row's tests (6) pass with one test changed and two added, and the patched explorer gave a refuted verdict with the replay in its receipt on the unlimited scenario with the cached parent archive at three runs. The case's notes and fork story name the proposal. Job 20261208-180758-pr-commons-pool-452-review-2d727fd8 was running when this was committed.",
       "log_sha256": "38611aa2d3a2547ecf7a8ebcb27f91ef3284c2fa80c8d43c8ad19efd328ae82b"
     },
     {
       "change_id": "zxrllwmtnrnkypxmqpuywnpusormokqp",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "4061ea52f335802adffaf1e807472d327c4e3329",
+      "immutable": true,
       "summary": "Record the setup of Resilience4j #2506 schedule-cover-1",
       "body": "The setup phase of pr-resilience4j-2506-5b07519d9213-brief reuses the request its comparison names (verification/setups/concurrency-transfer-10/request.json, case x4-resilience4j-2506), with its lock 079be08e and receipt 8907c68e197d (landed-tests at tests-run, 189 tests executed) unchanged. No job was submitted and no request, operation or lock was written.\n\nVerified read-only: setup.py check reports no problems. The handoff the landing will write was computed in memory and completes, binding the exact Temurin 21.0.13+9-LTS tree (254e8d04, with jdk.jdi) for all four roles. The environment admission gate on this assessment's plan makes all 20 claims (X4.1-X4.20) eligible, with no role or route stop. The bound SemaphoreBulkhead class members and the runtime record f0ffc2e6 match the brief and plan. The routing sibling (191a6d02) is recorded on the page rather than in the shared request. setup.py record wrote the page's Setup record. The shared batch record it also rewrote was restored, because of the reuse tool gap the page describes for the integration writer.",
       "log_sha256": "e5d5b2513ff5bcd8ce49a906ff7d608c0fdbe5ee92038d2122313147a44c7f10"
     },
     {
       "change_id": "ytuoozoxuxwsopkktyxqonqwqutwpnrp",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "0d0d0ac1d020d485f9d93e0687b90ad9e32cd030",
+      "immutable": true,
       "summary": "Record the admitted project phase",
       "body": "pr-resilience4j-2506-5b07519d9213-brief-setup owns the setup phase of its pinned comparison.",
       "log_sha256": "3bdffe235d0aa6aa1cbe8c635ff60010f143778bd1eb469aec1e0edb0f5939b7"
     },
     {
       "change_id": "wlnwmyrlmqmzpxmxqrytltrwznrroyyt",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "2ae6bfc1323cc168dfdb49da71954c8c403880ac",
+      "immutable": true,
       "summary": "Record the watcher’s decisions and queue log for pr-resilience4j-2506-5b07519d9213-brief-setup",
       "body": "Record the watcher’s progress on the single-agent run pr-resilience4j-2506-5b07519d9213-brief-setup before landing its work.",
       "log_sha256": "34d13a4924e015319fa2a3c8df71b0f322c7af80c492a2f3063f7d9d08c13ce7"
     },
     {
       "change_id": "olvqylovrksouzosvrvxxtlxuxvntqvw",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "b6166badb96fbc88ae6fc6a20e6a25a1cd8b7291",
+      "immutable": true,
       "summary": "Merge the single-agent run pr-resilience4j-2506-5b07519d9213-brief-setup into the line",
       "body": "The single-agent run pr-resilience4j-2506-5b07519d9213-brief-setup (session 0bd32f62-7630-4f8d-8686-046d123c4831) worked in the workspace proof-line-d790aec187eacb0a27 while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "34d13a4924e015319fa2a3c8df71b0f322c7af80c492a2f3063f7d9d08c13ce7"
     },
     {
       "change_id": "lkptnkmyqtnqtuwntvxlkwzqrzlxnptq",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "ebf7213f27267fe1605ecb4f1ff63f37e3f12004",
+      "immutable": true,
       "summary": "Record the completed project phase",
       "body": "pr-resilience4j-2506-5b07519d9213-brief-setup finished its pinned setup phase.",
       "log_sha256": "34d13a4924e015319fa2a3c8df71b0f322c7af80c492a2f3063f7d9d08c13ce7"
     },
     {
       "change_id": "oryvukpylkppnyyxumysllplnpqmzwmm",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "d49eb3bf505d20b1bf7423099261f46770ca345a",
+      "immutable": true,
       "summary": "Put the setup record of pr-resilience4j-2506-5b07519d9213-brief into its brief",
       "body": "The setup run pr-resilience4j-2506-5b07519d9213-brief-setup left a 'Setup record' section in its record (jobs/setup.py writes it, in five fixed sections), and brief_queue.py put it into verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/assessments/schedule-cover-1/pr-resilience4j-2506-5b07519d9213-brief.md and ~/code/in-the-loop/verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/assessments/schedule-cover-1/pr-resilience4j-2506-5b07519d9213-brief.md, for the domain agent.",
       "log_sha256": "e5d5b2513ff5bcd8ce49a906ff7d608c0fdbe5ee92038d2122313147a44c7f10"
     },
     {
       "change_id": "snsvwpywsrxsqtxrxwkvsxzlklwtqyqr",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "63e7b89f7d3d0bb4e7a29f4e803cae21e567321c",
+      "immutable": true,
       "summary": "Record verification results for 2 job(s)",
       "body": "Outputs applied for 2 of the 2 job(s). 20261208-172000-transfer-10-rxjava-j-t3-rxjava-8405-lande-dc3d84f5: passed: 3 passed step(s) in 1m33s, peak 1.9 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261208-180203-resolve-9eac4bba0977-t3-rxjava-8405-buil: passed: 1 passed step(s) in 1m57s, peak 2.9 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the pr-commons-pool-452-7e8962975580-brief run, which keeps the queue while the run is under way.",
       "log_sha256": "e5d5b2513ff5bcd8ce49a906ff7d608c0fdbe5ee92038d2122313147a44c7f10"
     },
     {
       "change_id": "nnmqykrvynlomrwlwwrszkymwtsmmzxx",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "ae3a908c7d8df30c9e5f518c3ee8a5d6a6a09814",
+      "immutable": true,
       "summary": "Merge the single-agent run pr-commons-pool-452-7e8962975580-brief into the line",
       "body": "The single-agent run pr-commons-pool-452-7e8962975580-brief (session ad0032ad-7ef1-4a38-b793-2096de294906) worked in the workspace proof-line-proving-45ad0255b641 while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "38611aa2d3a2547ecf7a8ebcb27f91ef3284c2fa80c8d43c8ad19efd328ae82b"
     },
     {
       "change_id": "llprrsmkzyunyltusxsoszrnvusqrrmm",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "754f016b1f0851d22c89242960ba2fe017aee1f3",
+      "immutable": true,
       "summary": "Bring the script inventory up to the landed scripts",
       "body": "The landing of the workspace proof-line-proving-45ad0255b641 left verification/scripts.md and scripts.json behind the scripts under verification/ (added verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-1/public/adapter/review_idle_place_schedules.py). landing.py rendered them again with `jobs/script_inventory.py --write`, as it does when a landed line has a script the inventory lacks or lacks one it lists (VF-097 item 8), so that jobs/test_script_inventory.py holds on the line without anyone running it by hand.",
       "log_sha256": "38611aa2d3a2547ecf7a8ebcb27f91ef3284c2fa80c8d43c8ad19efd328ae82b"
     },
     {
       "change_id": "oonulstnxukwrvympxvplqyrwrxrlszy",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "27d7c52eef0870f2ea9c6f2e5f41a25f58c663e4",
+      "immutable": true,
       "summary": "Register the Pulsar #25988 schedule scenarios and queue their review job (verification pending)",
       "body": "Reassessment schedule-cover-1 of apache/pulsar#25988 (round 2 of the concurrency transfer study, T2): what the schedule explorer, as landed, establishes on 'two callers of triggerEvictionWhenNeeded() share one eviction'. Plan revision 1, registered before any evidence, pins schedule-cover.json with three case-owned scenarios on the original managed-ledger archives: T2.9, two triggers above the threshold (parent predicted refuted, landing established, parent limit 3,000 runs); T2.12, a new control with two triggers below the threshold (established on both); and T2.13, the same property through two public EntryCache.insert calls, which is expected to stay open because two runs of one schedule take different instructions inside the JDK's ConcurrentSkipListMap. The first review's caller, its nine histories and its runtime manifest are byte-for-byte copies under the assessment's own public/ folder, which the route's asset now names; the sealed first review is not written.\n\nThe job is 20261208-180907-pr-pulsar-25988-5c13-review-476ff335 (batch pr-pulsar-25988-5c13e2602dd2-proof): one step, public/adapter/review_one_eviction_schedules.py, which runs the nine caller histories on both pins and then explores each scenario on each side, keeps the independent checker's summary and an installer check beside each receipt, runs any schedule that ends outside the allowed observations twice more, and writes an open row a side for the induction T2.10.\n\nVerified so far: the tests chosen for the change pass (3 targets, 59 tests). Nothing is measured yet. Capped probes on the setup's cached archives, which are not evidence, showed the landed side of T2.9 complete in 22 runs with only the two allowed observations, the parent reaching both two-job observations within five runs and unfinished at 140, the control complete in one run on each side, and the public-insert scenario stopping at its second or third run; the job step's schedule part was rehearsed in a scratch copy outside the checkout. evidence-notes.md says where the case stands and what the next leg does; fork-story.md is the story so far.",
       "log_sha256": "2c9e8217feaa3f621a5a6c37a9f97a8698d18edfe3c017aacaf576f90a3c090b"
     },
     {
       "change_id": "utzykkzzrpzsqowwnrsvtxnnnqorvxsk",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "ba01a7b0c6df578247911bddba8ccaeb9142913e",
+      "immutable": true,
       "summary": "Record the admitted project phase",
       "body": "pr-pulsar-25988-5c13e2602dd2-brief owns the domain phase of its pinned comparison.",
       "log_sha256": "dfbf8f885416b973867290dabf219df59691e8f71988b811f6963b468b67aa25"
     },
     {
       "change_id": "tslwywmpzlwnqkzmnsqxprrzkuonspqr",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "b25b9a2cae30c39e6c0dd2adf62179e184a788d8",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261208-180758-pr-commons-pool-452-review-2d727fd8: passed: 1 passed step(s) in 36m55s, peak 1.7 GiB (estimated 50m00s, 4.0 GiB); 37 output file(s) changed Applied 37 output(s). Collected by the watcher of the pr-pulsar-25988-5c13e2602dd2-brief run, which keeps the queue while the run is under way.",
       "log_sha256": "dfbf8f885416b973867290dabf219df59691e8f71988b811f6963b468b67aa25"
     },
     {
       "change_id": "yxqmtxmquvnvymmvwxtztpukrqupwvrk",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "a181e7e627202b39afb7391d967f2ab59faadb63",
+      "immutable": true,
       "summary": "Merge the single-agent run pr-pulsar-25988-5c13e2602dd2-brief into the line",
       "body": "The single-agent run pr-pulsar-25988-5c13e2602dd2-brief (session ad0032ad-7ef1-4a38-b793-2096de294906) worked in the workspace proof-line-proving-45ad0255b641 while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "2c9e8217feaa3f621a5a6c37a9f97a8698d18edfe3c017aacaf576f90a3c090b"
     },
     {
       "change_id": "kpkwvkwsltosukvpmslsrrvwozpsulyt",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "a1a117a7b279c1718a272f5016a0df7b78c9ae5e",
+      "immutable": true,
       "summary": "Bring the script inventory up to the landed scripts",
       "body": "The landing of the workspace proof-line-proving-45ad0255b641 left verification/scripts.md and scripts.json behind the scripts under verification/ (added verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/assessments/schedule-cover-1/public/adapter/review_one_eviction_schedules.py). landing.py rendered them again with `jobs/script_inventory.py --write`, as it does when a landed line has a script the inventory lacks or lacks one it lists (VF-097 item 8), so that jobs/test_script_inventory.py holds on the line without anyone running it by hand.",
       "log_sha256": "2c9e8217feaa3f621a5a6c37a9f97a8698d18edfe3c017aacaf576f90a3c090b"
     },
     {
       "change_id": "poqtqxqoqrssyzoytnmkwrrzlzyqmnll",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "964eb8c6471af2696bc37755b97918d9571be7c7",
+      "immutable": true,
       "summary": "Record the continued project phase",
       "body": "pr-commons-pool-452-7e8962975580-brief reads what its jobs returned.",
       "log_sha256": "85353e1ea37ad804403d5b56f4c1cdcd84f8ee4ca263a14a261b60a6dbe1e3e6"
     },
     {
       "change_id": "opnyqnpxxkrnxyoxkpyvsypmtrqysukv",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "f5d88cc984a50b59b8f1fb26a10fde86eddc5819",
+      "immutable": true,
       "summary": "Record the watcher’s decisions and queue log for pr-commons-pool-452-7e8962975580-brief",
       "body": "Record the watcher’s progress on the single-agent run pr-commons-pool-452-7e8962975580-brief before landing its work.",
       "log_sha256": "85353e1ea37ad804403d5b56f4c1cdcd84f8ee4ca263a14a261b60a6dbe1e3e6"
     },
     {
       "change_id": "qulsxtwkrlvrrknvputoxmwuwmosvuqo",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "047d79eb3a811e92cf2face116def3f9994068db",
+      "immutable": true,
       "summary": "Publish the Commons Pool #452 schedule review: the landing is covered, the parent's schedule is not found",
       "body": "Reassessment schedule-cover-1 of apache/commons-pool#452 (round 2 of in-the-loop-concurrency-transfer-10, position t1-commons-pool). Job 20261208-180758-pr-commons-pool-452-review-2d727fd8 passed (36m55s, peak 1.7 GiB) and its result was already on the line; this commit adds the review published from it (review.md, review.json), repaired-attempt.json, what was observed in evidence-notes.md, and the fork story.\n\nWhat the job measured. Sixteen caller histories on each original archive gave 32 observations, all as registered; the two added in this assessment show that a preload whose passivation callback throws leaves its object counted with no loan on both revisions (T1.18), while the same failure on a return frees the place (T1.19). The schedule explorer covered the landed archive completely for all three schedule claims, 7 runs each, accepted by the independent checker: at maxIdle=1 every schedule of two addObject() calls ends with one idle object (T1.12), at 0 with none (T1.16), at -1 with both in creation order (T1.17). On the parent archive the three explorations stopped at their registered run limits: T1.12 is open against its prediction (450 runs, only one object seen), T1.16 is open (3,000 runs), and T1.17 is refuted from its first run for the unlimited property, with the stronger prediction of no creation in any schedule open.\n\nT1 is therefore not a repaired core transfer: the explorer's own search did not reach the parent's two-object schedule. The job step's registered diagnostic, which runs each backtrack request of the first run once, reached two objects at three of sixteen requests; it is no row and no verdict. No second job was queued: the search takes the deepest request first, the one that leads to two objects is behind five deeper ones, and the measured progress (2,610 runs under one such request in T1.16 without finishing it) gives no reason to expect it inside the round's 20,000 runs. Verified by reading the published rows against the job's receipts and summary, and by checking every link of the notes; the tests of what changed chose nothing (the case's files are run by its jobs).",
       "log_sha256": "85353e1ea37ad804403d5b56f4c1cdcd84f8ee4ca263a14a261b60a6dbe1e3e6"
     },
     {
       "change_id": "kpwlqxrmrnvloyxzksuqszkqkstuszmz",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "4ee792abb67e60f519aa113d690b3e83e10488e5",
+      "immutable": true,
       "summary": "Propose that the schedule explorer runs each backtrack request when it is asked",
       "body": "A proposal of the Commons Pool #452 reassessment (schedule-cover-1), kept as a patch under the case's proposals/ (0c8b7c12d102, base d38131bc809f) because the explorer is shared code that round 2 freezes. Nothing shared is edited. In the case's job the explorer's search did not reach the parent's two-object schedule in 450 runs: it finishes everything under the deepest open request first, and the request that leads to two objects is behind five deeper ones. The patch makes search() run each request as soon as a run asks for it, shallowest first, and take that run up when the depth-first order reaches it, so a complete search makes the same runs.\n\nVerified in a scratch copy outside the checkout: the explorer's tests ran 15 with the proof-tier one skipped, all passing, with one test added; on 630 random programs of those tests the changed search made the same 34,964 runs as the unchanged one, with the same completeness and observations; and one capped probe on OnePlaceAdds with the setup's cached parent archive reached created=2 idle=2 fifo=[B,A] at run 7 of 40. None of that is evidence or a row of the review. The case notes, the fork story and repaired-attempt.json name the proposal; it changes the same two files as proposal 60d0625fd3b1 in other functions.",
       "log_sha256": "85353e1ea37ad804403d5b56f4c1cdcd84f8ee4ca263a14a261b60a6dbe1e3e6"
     },
     {
       "change_id": "upvvqvmxkxrusvuwnzsxrtymmqrsqplz",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "e3a9d7dcd4c91b50c42cb0423c063f90162540c2",
+      "immutable": true,
       "summary": "Merge the single-agent run pr-commons-pool-452-7e8962975580-brief into the line",
       "body": "The single-agent run pr-commons-pool-452-7e8962975580-brief (session ad0032ad-7ef1-4a38-b793-2096de294906) worked in the workspace proof-line-proving-45ad0255b641 while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "85353e1ea37ad804403d5b56f4c1cdcd84f8ee4ca263a14a261b60a6dbe1e3e6"
     },
     {
       "change_id": "qqkowmuoprxpqzlvqryxvolloslumkts",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "af469a8953a75c2e5a15ff7d123cf0c0e4355bdc",
+      "immutable": true,
       "summary": "Bring the review candidates up to the landed reviews",
       "body": "The landing brought reviews whose findings verification/review-candidates.md did not list yet, or no longer lists as they are: review_candidates.py rendered it again from every published review (2 candidate(s) new to the page). The page is generated; what was decided about a candidate is in verification/review-candidates.json.",
       "log_sha256": "85353e1ea37ad804403d5b56f4c1cdcd84f8ee4ca263a14a261b60a6dbe1e3e6"
     },
     {
       "change_id": "wrzxzkpuxzqxxzozxwynunpwstoxztuz",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "7feeac7bff6ce3c60f0f56ddabac226bea192367",
+      "immutable": true,
       "summary": "Record the completed project phase",
       "body": "pr-commons-pool-452-7e8962975580-brief finished its pinned domain phase.",
+      "log_sha256": "85353e1ea37ad804403d5b56f4c1cdcd84f8ee4ca263a14a261b60a6dbe1e3e6"
+    },
+    {
+      "change_id": "zkpqxnmkwouvzovnxlxzputqptvlvzku",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the admitted project phase",
+      "body": "pr-hadoop-8518-a4632fba7da9-brief owns the domain phase of its pinned comparison.",
       "log_sha256": "85353e1ea37ad804403d5b56f4c1cdcd84f8ee4ca263a14a261b60a6dbe1e3e6"
     }
   ],
