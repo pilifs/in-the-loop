@@ -18,7 +18,7 @@ Who writes what:
 <!-- facts family -->
 - **Family** `in-the-loop-concurrency-transfer-10`. This page is `llm-dlc/loops/forks/in-the-loop-concurrency-transfer-10.md`; new entries and stories follow `llm-dlc/fork-record-template.md`.
 - **Proving session of `in-the-loop-concurrency-transfer-10/claude` now**: `ad0032ad-7ef1-4a38-b793-2096de294906`, in the workspace `proof-line-proving-45ad0255b641`.
-<!-- state {"entries":{"ad0032ad-7ef1-4a38-b793-2096de294906":{"curated":{"at":"2026-12-08T17:38:55Z","by":"Claude Code session 2dca147d-9441-4ae8-ae79-418de6a68614","rounds":["in-the-loop-concurrency-transfer-10/1"]},"stories":{"pr-commons-pool-452-37d7e79a2a12-brief":["80d280364787b54a0df22d4e67d98aea30286264ecc04290856801ea47ec9f8f","9a2e6ee36227a7707ee7263f141be812c21c37a22202b3468f929b21ce19c8d0"],"pr-hadoop-8518-014646c519af-brief":["d2707bfac53c4195148f8b693fcc3889d937318857265519bd368dba6019e72f"],"pr-junit-framework-6261-eae66ae90e00-brief":["a1dadcd9039ba42db9cd63e6b1bf63a2a10312ad351c2fd2df17fd0b0ae4ee55"],"pr-pulsar-25988-5088fbc04987-brief":["0869f15b8301329338182ed1e2f5602ed01100818ad87085922617a698bb7d7b"],"pr-resilience4j-2506-a7c08dc8d669-brief":["aa9a88c73dad79635e72598163c46460e937488491eee40388126ffa7244da35"],"pr-vert-x-6112-5bcd79abdd40-brief":["17036d78a352b2942ea3983f1019b66bd1e8d4f1e755a11d3139ac85357cdc33"]}}}} -->
+<!-- state {"entries":{"ad0032ad-7ef1-4a38-b793-2096de294906":{"curated":{"at":"2026-12-08T17:38:55Z","by":"Claude Code session 2dca147d-9441-4ae8-ae79-418de6a68614","rounds":["in-the-loop-concurrency-transfer-10/1"]},"stories":{"pr-commons-pool-452-37d7e79a2a12-brief":["80d280364787b54a0df22d4e67d98aea30286264ecc04290856801ea47ec9f8f","9a2e6ee36227a7707ee7263f141be812c21c37a22202b3468f929b21ce19c8d0"],"pr-commons-pool-452-7e8962975580-brief":["e89f2efe9935506ac977b79277f8375decd5fd8618e200416e340c596bedd1a9"],"pr-hadoop-8518-014646c519af-brief":["d2707bfac53c4195148f8b693fcc3889d937318857265519bd368dba6019e72f"],"pr-junit-framework-6261-eae66ae90e00-brief":["a1dadcd9039ba42db9cd63e6b1bf63a2a10312ad351c2fd2df17fd0b0ae4ee55"],"pr-pulsar-25988-5088fbc04987-brief":["0869f15b8301329338182ed1e2f5602ed01100818ad87085922617a698bb7d7b"],"pr-pulsar-25988-5c13e2602dd2-brief":["c0fda1ce1d05788f2a4991c75ad898842ccc214327f4a76bac9e1222f752e024"],"pr-resilience4j-2506-a7c08dc8d669-brief":["aa9a88c73dad79635e72598163c46460e937488491eee40388126ffa7244da35"],"pr-vert-x-6112-5bcd79abdd40-brief":["17036d78a352b2942ea3983f1019b66bd1e8d4f1e755a11d3139ac85357cdc33"]}}}} -->
 <!-- /facts family -->
 
 ## The parent's section
@@ -72,18 +72,20 @@ One entry for each session that worked this family's cases, oldest first.
 
 <!-- facts ad0032ad-7ef1-4a38-b793-2096de294906 -->
 - **Session** `ad0032ad-7ef1-4a38-b793-2096de294906` on claude (model `claude-fable-5-2`, effort xhigh): a fork of the parent session `2dca147d-9441-4ae8-ae79-418de6a68614` (the brief `in-the-loop-concurrency-transfer-10`, its run `in-the-loop-concurrency-transfer-10`), taken 2026-12-08T00:17:23Z; fork life `brief`. Key `in-the-loop-concurrency-transfer-10/claude`.
-- **Rounds**: 1 of `in-the-loop-concurrency-transfer-10`. **Workspace** `proof-line-proving-45ad0255b641`, generation 0. **Began** 2026-12-08T00:17:23Z; not ended: it is its key's session.
-- **Cost**: $173.63 over 52 turn(s) of 6 case run(s).
-- **Case turns**: 6.
+- **Rounds**: 1 of `in-the-loop-concurrency-transfer-10`, 2 of `in-the-loop-concurrency-transfer-10`. **Workspace** `proof-line-proving-45ad0255b641`, generation 0. **Began** 2026-12-08T00:17:23Z; not ended: it is its key's session.
+- **Cost**: $226.68 over 62 turn(s) of 8 case run(s).
+- **Case turns**: 8.
   1. `pr-commons-pool-452-37d7e79a2a12-brief`, begun 2026-12-08T00:17:23Z (round 1, slot `t1-commons-pool--original`): case `verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97`; pull request https://github.com/apache/commons-pool/pull/452; outcome **reported**; landed as `yrmqtpsx`; results `verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/review.md`, `verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/review.json`; its run `pr-commons-pool-452-37d7e79a2a12-brief`: `llm-dlc/loop-summaries/single-pr-commons-pool-452-37d7e79a2a12-brief/loop.log`, `llm-dlc/loop-summaries/single-pr-commons-pool-452-37d7e79a2a12-brief/events.jsonl` (in the watcher's checkout); member record `llm-dlc/loops/rounds/in-the-loop-concurrency-transfer-10/1/members/t1-commons-pool--original.json`; story added (sha256 `9a2e6ee36227`, 2 versions).
   2. `pr-pulsar-25988-5088fbc04987-brief`, begun 2026-12-08T09:14:00Z (round 1, slot `t2-pulsar--original`): case `verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767`; pull request https://github.com/apache/pulsar/pull/25988; outcome **reported**; landed as `rysqqsyz`; results `verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/review.md`, `verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/review.json`; its run `pr-pulsar-25988-5088fbc04987-brief`: `llm-dlc/loop-summaries/single-pr-pulsar-25988-5088fbc04987-brief/loop.log`, `llm-dlc/loop-summaries/single-pr-pulsar-25988-5088fbc04987-brief/events.jsonl` (in the watcher's checkout); member record `llm-dlc/loops/rounds/in-the-loop-concurrency-transfer-10/1/members/t2-pulsar--original.json`; story added (sha256 `0869f15b8301`).
   3. `pr-hadoop-8518-014646c519af-brief`, begun 2026-12-08T12:33:04Z (round 1, slot `t4-hadoop--original`): case `verification/projects/apache/hadoop/8518/fad73328b212c4b64e0bcc0bb85bc069c2282160-e33eb713c842cd399140b6e9e9c935228f8ad194`; pull request https://github.com/apache/hadoop/pull/8518; outcome **reported**; landed as `nxmkwrrv`; results `verification/projects/apache/hadoop/8518/fad73328b212c4b64e0bcc0bb85bc069c2282160-e33eb713c842cd399140b6e9e9c935228f8ad194/review.md`, `verification/projects/apache/hadoop/8518/fad73328b212c4b64e0bcc0bb85bc069c2282160-e33eb713c842cd399140b6e9e9c935228f8ad194/review.json`; its run `pr-hadoop-8518-014646c519af-brief`: `llm-dlc/loop-summaries/single-pr-hadoop-8518-014646c519af-brief/loop.log`, `llm-dlc/loop-summaries/single-pr-hadoop-8518-014646c519af-brief/events.jsonl` (in the watcher's checkout); member record `llm-dlc/loops/rounds/in-the-loop-concurrency-transfer-10/1/members/t4-hadoop--original.json`; story added (sha256 `d2707bfac53c`).
   4. `pr-vert-x-6112-5bcd79abdd40-brief`, begun 2026-12-08T13:50:37Z (round 1, slot `t5-vertx--original`): case `verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de`; pull request https://github.com/eclipse-vertx/vert.x/pull/6112; outcome **reported**; landed as `okopupns`; results `verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/review.md`, `verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/review.json`; its run `pr-vert-x-6112-5bcd79abdd40-brief`: `llm-dlc/loop-summaries/single-pr-vert-x-6112-5bcd79abdd40-brief/loop.log`, `llm-dlc/loop-summaries/single-pr-vert-x-6112-5bcd79abdd40-brief/events.jsonl` (in the watcher's checkout); member record `llm-dlc/loops/rounds/in-the-loop-concurrency-transfer-10/1/members/t5-vertx--original.json`; story added (sha256 `17036d78a352`).
   5. `pr-junit-framework-6261-eae66ae90e00-brief`, begun 2026-12-08T14:33:55Z (round 1, slot `t6-junit--original`): case `verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940`; pull request https://github.com/junit-team/junit-framework/pull/6261; outcome **reported**; landed as `rmxlrqtp`; results `verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/review.md`, `verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/review.json`; its run `pr-junit-framework-6261-eae66ae90e00-brief`: `llm-dlc/loop-summaries/single-pr-junit-framework-6261-eae66ae90e00-brief/loop.log`, `llm-dlc/loop-summaries/single-pr-junit-framework-6261-eae66ae90e00-brief/events.jsonl` (in the watcher's checkout); member record `llm-dlc/loops/rounds/in-the-loop-concurrency-transfer-10/1/members/t6-junit--original.json`; story added (sha256 `a1dadcd9039b`).
   6. `pr-resilience4j-2506-a7c08dc8d669-brief`, begun 2026-12-08T15:47:02Z (round 1, slot `x4-resilience4j--original`): case `verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8`; pull request https://github.com/resilience4j/resilience4j/pull/2506; outcome **reported**; landed as `pxzkrnvv`; results `verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/review.md`, `verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/review.json`; its run `pr-resilience4j-2506-a7c08dc8d669-brief`: `llm-dlc/loop-summaries/single-pr-resilience4j-2506-a7c08dc8d669-brief/loop.log`, `llm-dlc/loop-summaries/single-pr-resilience4j-2506-a7c08dc8d669-brief/events.jsonl` (in the watcher's checkout); member record `llm-dlc/loops/rounds/in-the-loop-concurrency-transfer-10/1/members/x4-resilience4j--original.json`; story added (sha256 `aa9a88c73dad`).
+  7. `pr-commons-pool-452-7e8962975580-brief`, begun 2026-12-08T18:48:46Z (round 2, slot `t1-commons-pool--schedule-cover-1`): case `verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-1`; pull request https://github.com/apache/commons-pool/pull/452, assessment `schedule-cover-1`; outcome **landed, not reported yet**; landed as `upvvqvmx`; results `verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-1/review.md`, `verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-1/review.json`; its run `pr-commons-pool-452-7e8962975580-brief`: `llm-dlc/loop-summaries/single-pr-commons-pool-452-7e8962975580-brief/loop.log`, `llm-dlc/loop-summaries/single-pr-commons-pool-452-7e8962975580-brief/events.jsonl` (in the watcher's checkout); member record `llm-dlc/loops/rounds/in-the-loop-concurrency-transfer-10/2/members/t1-commons-pool--schedule-cover-1.json`; story added (sha256 `e89f2efe9935`).
+  8. `pr-pulsar-25988-5c13e2602dd2-brief`, begun 2026-12-08T19:56:57Z (round 2, slot `t2-pulsar--schedule-cover-1`): case `verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/assessments/schedule-cover-1`; pull request https://github.com/apache/pulsar/pull/25988, assessment `schedule-cover-1`; outcome **at work: its turn has not landed**; landed as `yxqmtxmq`; results none on this line yet; its run `pr-pulsar-25988-5c13e2602dd2-brief`: `llm-dlc/loop-summaries/single-pr-pulsar-25988-5c13e2602dd2-brief/loop.log`, `llm-dlc/loop-summaries/single-pr-pulsar-25988-5c13e2602dd2-brief/events.jsonl` (in the watcher's checkout); member record `llm-dlc/loops/rounds/in-the-loop-concurrency-transfer-10/2/members/t2-pulsar--schedule-cover-1.json`; story added (sha256 `c0fda1ce1d05`).
 - **Deeper**: summary `llm-dlc/traces/ad0032ad-7ef1-4a38-b793-2096de294906/summary.md`; redacted log snapshots `llm-dlc/traces/ad0032ad-7ef1-4a38-b793-2096de294906/logs/` (`python3 llm-dlc/tools/sync.py adopt-logs` brings them when they are missing); round results `llm-dlc/loops/rounds/in-the-loop-concurrency-transfer-10/1/results/8e477b14bb150b3ed90181a0ea592c0c496bb2ef917a1b3c5f80478c14f72125.md`.
 - **Curation**: curated 2026-12-08T17:38:55Z by Claude Code session 2dca147d-9441-4ae8-ae79-418de6a68614, for round 1 of `in-the-loop-concurrency-transfer-10`.
-<!-- state {"client":"claude","curated":{"at":"2026-12-08T17:38:55Z","by":"Claude Code session 2dca147d-9441-4ae8-ae79-418de6a68614","rounds":["in-the-loop-concurrency-transfer-10/1"]},"effort":"xhigh","flagged":false,"model":"claude-fable-5-2","returned":["in-the-loop-concurrency-transfer-10/1"],"rounds":["in-the-loop-concurrency-transfer-10/1"],"source":"queue","stories":{"pr-commons-pool-452-37d7e79a2a12-brief":["80d280364787b54a0df22d4e67d98aea30286264ecc04290856801ea47ec9f8f","9a2e6ee36227a7707ee7263f141be812c21c37a22202b3468f929b21ce19c8d0"],"pr-hadoop-8518-014646c519af-brief":["d2707bfac53c4195148f8b693fcc3889d937318857265519bd368dba6019e72f"],"pr-junit-framework-6261-eae66ae90e00-brief":["a1dadcd9039ba42db9cd63e6b1bf63a2a10312ad351c2fd2df17fd0b0ae4ee55"],"pr-pulsar-25988-5088fbc04987-brief":["0869f15b8301329338182ed1e2f5602ed01100818ad87085922617a698bb7d7b"],"pr-resilience4j-2506-a7c08dc8d669-brief":["aa9a88c73dad79635e72598163c46460e937488491eee40388126ffa7244da35"],"pr-vert-x-6112-5bcd79abdd40-brief":["17036d78a352b2942ea3983f1019b66bd1e8d4f1e755a11d3139ac85357cdc33"]},"workspace":"proof-line-proving-45ad0255b641"} -->
+<!-- state {"client":"claude","curated":{"at":"2026-12-08T17:38:55Z","by":"Claude Code session 2dca147d-9441-4ae8-ae79-418de6a68614","rounds":["in-the-loop-concurrency-transfer-10/1"]},"effort":"xhigh","flagged":false,"model":"claude-fable-5-2","returned":["in-the-loop-concurrency-transfer-10/1"],"rounds":["in-the-loop-concurrency-transfer-10/1","in-the-loop-concurrency-transfer-10/2"],"source":"queue","stories":{"pr-commons-pool-452-37d7e79a2a12-brief":["80d280364787b54a0df22d4e67d98aea30286264ecc04290856801ea47ec9f8f","9a2e6ee36227a7707ee7263f141be812c21c37a22202b3468f929b21ce19c8d0"],"pr-commons-pool-452-7e8962975580-brief":["e89f2efe9935506ac977b79277f8375decd5fd8618e200416e340c596bedd1a9"],"pr-hadoop-8518-014646c519af-brief":["d2707bfac53c4195148f8b693fcc3889d937318857265519bd368dba6019e72f"],"pr-junit-framework-6261-eae66ae90e00-brief":["a1dadcd9039ba42db9cd63e6b1bf63a2a10312ad351c2fd2df17fd0b0ae4ee55"],"pr-pulsar-25988-5088fbc04987-brief":["0869f15b8301329338182ed1e2f5602ed01100818ad87085922617a698bb7d7b"],"pr-pulsar-25988-5c13e2602dd2-brief":["c0fda1ce1d05788f2a4991c75ad898842ccc214327f4a76bac9e1222f752e024"],"pr-resilience4j-2506-a7c08dc8d669-brief":["aa9a88c73dad79635e72598163c46460e937488491eee40388126ffa7244da35"],"pr-vert-x-6112-5bcd79abdd40-brief":["17036d78a352b2942ea3983f1019b66bd1e8d4f1e755a11d3139ac85357cdc33"]},"workspace":"proof-line-proving-45ad0255b641"} -->
 <!-- /facts ad0032ad-7ef1-4a38-b793-2096de294906 -->
 
 Curated by the parent on 2026-12-08, against each case's review, `first-attempt.json` and job records. The six
@@ -100,6 +102,99 @@ next one* above; each story stays whole in its case's `fork-story.md`.
   never registered (a preload whose passivation callback throws leaves its object counted); the maintainer questions
   the reviews list; the two shared-code proposals under the Commons Pool and Vert.x cases' `proposals/` (a publish
   while a job is queued and unseen; class-path entries that are in no bundle).
+
+#### Story of `pr-commons-pool-452-7e8962975580-brief`
+
+*From `verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-1/fork-story.md` (sha256 `e89f2efe9935`), in the fork's own words; the parent corrects and trims it.*
+
+##### What I set out to do, the approach I took, and what worked
+
+T1 again, on the schedule explorer: does it cover every schedule of two `addObject()` calls on the landed archive
+and find the parent's two-object schedule itself. It covers the landing and does not find the parent's schedule.
+
+- One scenario file a claim under `public/scenario/`, pinned by digest in `schedule-cover.json`; the round 1 caller
+  reused whole, with two histories added for the passivation failure (T1.18 observed on both pins).
+- Registered first, tried each exploration once on the setup's cached archives under the probe's cap, registered
+  the parent's run limits from that, then queued one job. The step was rehearsed in a scratch copy with tiny limits
+  and its rows given to `project_schedule_cover.qualify`, so `project-publish` went through at once in leg 2.
+
+##### Major snags
+
+- **The parent side does not finish.** The explorer steps the idle deque's `ReentrantLock` as it is. In the job
+  3,000 runs of `ZeroPlaceAdds` ended under the third of seven requests. Not solved: the parent rows are open at a
+  registered run limit. 25 minutes to see and size. Leg 1 (change `tkqkktynttyt`), heading *Probes* in the notes.
+- **The parent's two-object schedule is one backtrack request from the first run, and the search takes it after
+  five deeper ones.** The job step runs each request of run 0 once as a registered diagnostic that is no row: three
+  of sixteen end in two objects. Left as a tested patch (`proposals/0c8b7c12d102…`): the search runs each request
+  when it is asked. 70 minutes over both legs. Search `first_level` in the job step, and *What was observed* and
+  *The order of the search* in the notes (leg 2).
+- **A counterexample from a search that stopped short is reported as run twice** (`"replayed": true` in
+  `project_schedule_cover.qualify`), though the explorer replays only after a complete search. Worked around in the
+  step, which runs the schedule twice more, and left as a tested patch (`proposals/60d0625fd3b1…`). 40 minutes.
+  Leg 1 (change `snwmvwsskwrq`), search `replay_outside`; the sentence is T1.17's parent row in `review.md`.
+
+##### What to reuse
+
+- `public/scenario/OnePlaceAdds.java`: a factory that names a creation by the actor's thread (`itl-actor-N`) and
+  writes only that actor's fields, so it adds no order between the actors.
+- `public/adapter/review_idle_place_schedules.py`: `explore_one` (receipt, the checker's summary, a second reading
+  against another allowed set), `replay_outside`, `first_level`, and the three parent explorations side by side.
+- Not in the repository, under `~/.cache/in-the-loop/t1-commons-pool-452-sc1/tools/`: `adapter_check.py` (the
+  step in a scratch copy with lower limits) and `repaired_attempt.py` (the record from the job's files).
+
+##### What I would tell the next fork, and open questions
+
+- Before registering a run limit, run the scenario with `--max-runs` small, read the first run's requests with
+  `schedule_explorer.requests`, and group the runs by where their `choices` first leave run 0: that shows how much
+  of the search is done, and whether a larger limit could reach the request you need.
+- A `java.util.concurrent.locks` lock that both actors take is expensive: every state read of a failed acquire is
+  a point of its own. Count the lock's uses on each actor's path before you estimate.
+- Run a capped probe as its own call with `--max-runs`, so that it ends with a receipt. The run records are
+  committed (the publisher reads them again): about 8 kB a run of 750 transitions, compressed.
+- Open: whether a schedule found by the first-level diagnostic counts for anything in round 2's score; whether the
+  explorer should take the look-ahead patch, and bound a search by time with a receipt.
+
+#### Story of `pr-pulsar-25988-5c13e2602dd2-brief`
+
+*From `verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/assessments/schedule-cover-1/fork-story.md` (sha256 `c0fda1ce1d05`), in the fork's own words; the parent corrects and trims it.*
+
+##### What I set out to do, the approach I took, and what worked
+
+T2 in round 2: what the schedule explorer establishes on "two triggers share one eviction" of Pulsar #25988. Leg 1
+registered three scenarios and queued one job; nothing is measured yet. Where things stand: `evidence-notes.md`.
+
+- One job, one step: the first review's nine caller histories unchanged, then one exploration a claim and side.
+- The scenario is one file a claim: the caller's fixture, a recorder that starts nothing, and the two calls.
+- Probing each scenario on the setup's cached archives before registering paid off three times (below).
+
+##### Major snags
+
+- **The explored JVM may hold no thread but the actors, and Pulsar's class path starts two.** The ordered
+  scheduler, and a Log4j scheduler thread from the class path's configuration. Solved in `setup()`: shut both down,
+  then join every thread outside the JVM's own groups and name one that stays. 15 minutes. Leg 1, search
+  `Log4j2-TF-1-Scheduled-1`.
+- **The parent's search is far larger than the landing's** (22 runs against more than 140 in a capped probe); why
+  was not established. Not solved, bounded: a registered parent run limit of 3,000. 20 minutes. Leg 1, search
+  `divergence from the previous run`.
+- **A public insert cannot be explored:** `ConcurrentSkipListMap.doPut` draws index levels at random, so two runs
+  of one schedule differ and the explorer stops. Not solvable in a scenario; registered as T2.13 so the job records
+  the stop. 20 minutes. Leg 1, search `did not repeat the instructions`.
+- **The plan's asset named the sealed first review's folder.** Revision 1 moves it to the assessment's own
+  `public/`, with byte-for-byte copies. 10 minutes. Leg 1, search `r1-public.sha`.
+
+##### What to reuse
+
+- `public/scenario/OneEvictionForTwoTriggers.java`: `settle()` (no thread left alive) and the lock-free readback.
+- `public/adapter/review_one_eviction_schedules.py`: `installer_check` (who entered a method, from the run
+  records) and `not_repeated` (the first instruction at which two runs of one schedule differ).
+- `~/.cache/in-the-loop/t2-pulsar-25988-sc1/tools/`: `probe.py`, `adapter_check.py`, `register.py`, `queue.py`.
+
+##### What I would tell the next fork, and open questions
+
+- Run the scenario once on cached archives before anything else: the first refusal names what `setup()` must end.
+- Count `monitorexit`, not `monitorenter`, when reading lock order from run records.
+- `handoff.json` here is over jj's 1 MiB limit for new files: `sync.py commit` takes it, a plain `jj st` warns.
+- Open: whether the step's two controller runs count as "run twice" when the parent search stops at its limit.
 
 <!-- /entry ad0032ad-7ef1-4a38-b793-2096de294906 -->
 
