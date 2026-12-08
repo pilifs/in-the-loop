@@ -1,0 +1,83 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "7d33a07d-fe38-4328-adc4-5144cac096c5",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are the SETUP AGENT for `verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/pr-resilience4j-2506-a7c08dc8d669-br",
+  "client": {
+    "tool": "claude-code",
+    "version": "2.1.339"
+  },
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-08T11:34:33.274Z",
+  "ended": "2026-12-08T11:37:07.333Z",
+  "duration_seconds": 154,
+  "stats": {
+    "turns": 1,
+    "api_calls": 24,
+    "tool_calls": 25,
+    "tool_errors": 1,
+    "compactions": 0,
+    "peak_context_tokens": 103136,
+    "usage": {
+      "input_tokens": 48,
+      "output_tokens": 11290,
+      "cache_read_input_tokens": 1878828,
+      "cache_creation_input_tokens": 89332
+    }
+  },
+  "tools": {
+    "Bash": 24,
+    "Edit": 1
+  },
+  "files_touched": [
+    "llm-dlc/loops/pr-resilience4j-2506-a7c08dc8d669-brief-setup.md"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-08T11:34:33.274Z",
+      "ended": "2026-12-08T11:37:07.333Z",
+      "turns": 1,
+      "api_calls": 24,
+      "usage": {
+        "input_tokens": 48,
+        "output_tokens": 11290,
+        "cache_read_input_tokens": 1878828,
+        "cache_creation_input_tokens": 89332
+      },
+      "peak_context_tokens": 103136
+    }
+  ],
+  "log": {
+    "sha256": "dce8362f02025d65763779fe8aacede47270194f72a7b12489f2d888d0ffdf8a",
+    "bytes": 957699,
+    "lines": 208,
+    "gzip_bytes": 204314,
+    "path": "llm-dlc/traces/7d33a07d-fe38-4328-adc4-5144cac096c5/logs/dce8362f02025d65763779fe8aacede47270194f72a7b12489f2d888d0ffdf8a.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "wwvvktxxouzoummlqtzwsloqxuyknnro",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the setup of pr-resilience4j-2506-a7c08dc8d669-brief",
+      "body": "The comparison reuses verification/setups/concurrency-transfer-10/request.json, case x4-resilience4j-2506. Its task landed-tests is ready at tests-run by receipt 8907c68e197d: offline run passed, 189 tests at both pins, runtime closures of resilience4j-bulkhead and resilience4j-reactor. The receipt meets every task and JDK pin the plan names: landed-tests under its own name, Temurin 21.0.13+9-LTS with the plan's tree digest. Nothing was pinned or submitted. The page also records the routing index and its digest, and the build-proof subject. The reused case has no comparison field, so setup.py read the request as this phase's own. expand and record rewrote the request's folder, and both changes were restored. judge could not be used, so the judgment is in prose. The setup record section was written by setup.py record --into.",
+      "log_sha256": "dce8362f02025d65763779fe8aacede47270194f72a7b12489f2d888d0ffdf8a"
+    }
+  ],
+  "logs": {
+    "dce8362f02025d65763779fe8aacede47270194f72a7b12489f2d888d0ffdf8a": {
+      "bytes": 957699,
+      "lines": 208,
+      "gzip_bytes": 204314,
+      "url": null
+    }
+  },
+  "redaction_policy": 10,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-proof-line-5fb364080b15210b27"
+}
