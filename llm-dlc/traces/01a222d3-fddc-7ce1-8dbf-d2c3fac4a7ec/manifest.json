@@ -12,25 +12,25 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-08T10:59:27.131Z",
-  "duration_seconds": 846817,
+  "ended": "2026-12-08T11:00:31.409Z",
+  "duration_seconds": 846881,
   "stats": {
     "turns": 81,
-    "api_calls": 3652,
-    "tool_calls": 7293,
+    "api_calls": 3654,
+    "tool_calls": 7296,
     "tool_errors": 184,
     "compactions": 9,
     "peak_context_tokens": 551532,
     "usage": {
-      "input_tokens": 8466013,
-      "output_tokens": 1614165,
-      "cache_read_input_tokens": 1092610048,
+      "input_tokens": 8466502,
+      "output_tokens": 1614448,
+      "cache_read_input_tokens": 1093006848,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 3690,
-    "exec": 3366,
+    "Bash": 3691,
+    "exec": 3368,
     "wait": 164,
     "apply_patch": 48,
     "sleep": 10,
@@ -209,24 +209,24 @@
     {
       "index": 9,
       "started": "2026-12-08T01:27:57.561Z",
-      "ended": "2026-12-08T10:59:27.131Z",
+      "ended": "2026-12-08T11:00:31.409Z",
       "turns": 3,
-      "api_calls": 205,
+      "api_calls": 207,
       "usage": {
-        "input_tokens": 244341,
-        "output_tokens": 54515,
-        "cache_read_input_tokens": 27753728,
+        "input_tokens": 244830,
+        "output_tokens": 54798,
+        "cache_read_input_tokens": 28150528,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 198308
+      "peak_context_tokens": 198792
     }
   ],
   "log": {
-    "sha256": "f27fc1721bbd061edef0818e254275a66fb406de59ba94016f7748bd7a6822c3",
-    "bytes": 56477068,
-    "lines": 27569,
-    "gzip_bytes": 10665726,
-    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/f27fc1721bbd061edef0818e254275a66fb406de59ba94016f7748bd7a6822c3.jsonl.gz"
+    "sha256": "21e0a38e8dd1196d387fd665fbd157a002608c5fad3d926063511cb467b2910b",
+    "bytes": 56486011,
+    "lines": 27582,
+    "gzip_bytes": 10666697,
+    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/21e0a38e8dd1196d387fd665fbd157a002608c5fad3d926063511cb467b2910b.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -6797,6 +6797,14 @@
       "summary": "Record the admitted project phase",
       "body": "pr-resilience4j-2506-a7c08dc8d669-generate owns the generate phase of its pinned comparison.",
       "log_sha256": "f27fc1721bbd061edef0818e254275a66fb406de59ba94016f7748bd7a6822c3"
+    },
+    {
+      "change_id": "okskqwkrpswnsyxtkqpoxzpyulzwsuws",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Hold pr-resilience4j-2506-a7c08dc8d669 in the dead-letter list",
+      "body": "pr-resilience4j-2506-a7c08dc8d669 stays in the brief queue's dead-letter list whatever the line does: Held by the watcher (2026-12-08 ~10:58Z) before its brief generation starts, while the user decides how it is routed: two of the last three generations of transfer-10's round 1 on Codex Astra 6.2 ultra (Flink at 10:51Z, Ratis at 10:54Z) were stopped by the provider's cybersecurity filter (VF-061). Released as soon as the user has decided.. `brief_queue.py release pr-resilience4j-2506-a7c08dc8d669` ends the hold.",
+      "log_sha256": "21e0a38e8dd1196d387fd665fbd157a002608c5fad3d926063511cb467b2910b"
     }
   ],
   "logs": {
@@ -7014,6 +7022,12 @@
       "bytes": 34996887,
       "lines": 15692,
       "gzip_bytes": 6870276,
+      "url": null
+    },
+    "21e0a38e8dd1196d387fd665fbd157a002608c5fad3d926063511cb467b2910b": {
+      "bytes": 56486011,
+      "lines": 27582,
+      "gzip_bytes": 10666697,
       "url": null
     },
     "22d52999c7b395b079cb6f6e470f7c8fc8a5e722f72701b6e3a41a601be739fd": {
