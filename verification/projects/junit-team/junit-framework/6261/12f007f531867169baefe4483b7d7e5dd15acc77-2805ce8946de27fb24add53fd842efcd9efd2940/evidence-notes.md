@@ -7,8 +7,9 @@ Position `t6-junit` of round 1 of `in-the-loop-concurrency-transfer-10`. Parent
 
 ## Where this case stands
 
-Leg 1. Plan revision 1 was registered before any history ran (2026-12-08T15:00:17Z); revision 2 after the second job
-(15:21:48Z, `afterEvidence: true`).
+Done in one leg. The review is published under plan revision 2 from job
+`20261207-224406-pr-junit-framework-6-review-e584a0fc` (passed): 26 of 26 original-JVM observations as registered, and
+T6.8 open on both pins at the frozen library's first stop. `first-attempt.json` is the campaign's row. Three jobs ran:
 
 - **First job, `…-review-8a25fe46`: failed at its own input guard, a `harness` stop.** The step ended in 0.4 s with
   "The job inputs differ from the registered comparison or readiness task": the work key in its command
@@ -17,18 +18,15 @@ Leg 1. Plan revision 1 was registered before any history ran (2026-12-08T15:00:1
   ran and no route was asked.
 - **Corrected attempt, `…-review-7a5f0e13`: passed** (6m00s, peak 6.1 GiB). The same step with the current key;
   nothing of the plan, the caller, the adapter or the comparison had changed. 26 of 26 observations as revision 1
-  registered them, and T6.8 open on both pins at the frozen library's first stop. This is the one corrected attempt
-  the registration allows for a harness stop.
-- **Revision 2 and a third job, `…-review-e584a0fc`: queued.** The review from the second job headed all three
-  `Remaining defect` claims "Changed by the merge": it reads any difference between a defect's two observations as a
-  change. For T6.7 and T6.12 the two pins do differ (the parent waits, the fix throws). For T6.13 they do not: the
-  lines differed only in the supplier's `runner` field, which the parent's class does not declare. Revision 2 leaves
-  that field out of the `two-creators` history on both pins, so T6.13 is registered with one line. The behaviour
-  predicted is unchanged. The caller changed with the line, so every history runs again.
-
-**Next action:** when the batch `pr-junit-framework-6261-eae66ae90e00-proof` shows the third job collected, publish
-the review (`brief_queue.py project-publish URL --revision 2805ce89…`), write `first-attempt.json` and finish these
-notes and `fork-story.md`.
+  registered them, and T6.8 open on both pins. This is the one corrected attempt the registration allows for a
+  harness stop.
+- **Revision 2 and the third job, `…-review-e584a0fc`: passed** (5m54s, peak 6.1 GiB). The review from the second
+  job headed all three `Remaining defect` claims "Changed by the merge": it reads any difference between a defect's
+  two observations as a change. For T6.7 and T6.12 the two pins do differ (the parent waits, the fix throws). For
+  T6.13 they do not: the lines differed only in the supplier's `runner` field, which the parent's class does not
+  declare. Revision 2 (2026-12-08T15:21:48Z, recorded as after evidence) leaves that field out of the `two-creators`
+  history on both pins, so T6.13 has one line. The behaviour predicted did not change, and the third job observed
+  that line on both pins; the other 24 observations are the second job's again, character for character.
 
 ## The change, as the two class files have it
 
@@ -91,12 +89,17 @@ JVM is invoked.
   threw, the one the outer call threw and the one first thrown at the guard carry one label.
 - The loaded read methods are checked against their bytes before a stop is set (opcodes at 1, 4 or 1, 5, 8), which
   also tells the pins apart.
+- A claim that is the same on both pins needs a line that is the same on both. Since revision 2 the `two-creators`
+  history (T6.13) leaves the supplier's own `runner` field out of its stops; the runner `FutureTask` records, which
+  both classes have, stays. On the fix the `task.get` stop lies after the guard, so the line still shows the guard
+  let each actor through.
 
 ## T6.8 and the frozen library
 
-Probed on the setup's cached archives before the job (the job repeats it on its own rebuild). The compiled-interval
-route was asked about every instruction of the methods on the call's path: 12 methods and 190 instructions on the
-parent, 14 and 234 on the fix. It steps 7 and 8 of them.
+Probed on the setup's cached archives before the first job; the second and third jobs repeated it on their own
+rebuilds with the same answers and the same listings. The compiled-interval route was asked about every instruction
+of the methods on the call's path: 12 methods and 190 instructions on the parent, 14 and 234 on the fix. It steps 7
+and 8 of them.
 
 - First registered step in the order the actor executes: `ConcurrentMap.get` at index 5 of `getStoredValue`
   (`jdk-summary`), reached through the entry's `invokevirtual` at index 21. Same on both pins.
@@ -109,7 +112,7 @@ parent, 14 and 234 on the fix. It steps 7 and 8 of them.
 
 No state, no transition, no witness: T6 is not a core transfer in round 1.
 
-## What was done before the job, in order
+## What was done before the first job, in order
 
 1. Read the brief, card, registration, fork record, plan, routing and handoff.
 2. Took both pins' sources from the local mirror and the store classes from the setup's cached archives; their
@@ -123,7 +126,18 @@ No state, no transition, no witness: T6 is not a core transfer in round 1.
 6. Registered plan revision 1 (`afterEvidence: false`).
 7. Harness check on the cached archives: 26 of 26 lines as registered on the first run, 17 s in all. Not evidence: the
    job's own rebuilt archives are. No harness correction was needed.
-8. Wrote the job step and queued the job.
+8. Wrote the job step and queued the job (jj change `oxnstvklzsmt`).
+
+## What was done after the first job, in order
+
+9. The first job failed at the step's input guard. Read its log from the collecting commit, computed the work key
+   again here and found it differed from the one in the command. Ran `project-job` again, checked the new key against
+   the files as they stood, raised the estimate to the setup job's own numbers, and queued the corrected attempt
+   (jj change `qvpxuuvltyqv`).
+10. The corrected attempt passed. Published its review and read its head: T6.13 was listed as changed by the merge.
+11. Registered revision 2 for T6.13's line, changed the caller's notation for that one history, ran the harness check
+    again (26 of 26), ran `project-job` last, and queued the third job (jj change `zuupsupszlrl`).
+12. The third job passed. Published the review, wrote `first-attempt.json`, these notes and `fork-story.md`.
 
 ## Reused, and from where
 
@@ -154,8 +168,56 @@ No state, no transition, no witness: T6 is not a core transfer in round 1.
 - Whether the staged parent wait (T6.1, by its edge on the original classes) counts as the card's parent witness when
   the frozen route produced none.
 
+## What was observed
+
+Third job, on its own rebuild of both pins (each archive differs from the setup job's in `META-INF/MANIFEST.MF` only
+and is bound by `fresh-builds.json`; the store and supplier classes have the plan's digests). In words; the lines are
+in the review and in the job's `observations.json`.
+
+| Claim | Parent `12f007f5` | Fix `2805ce89` |
+|---|---|---|
+| T6.1 creator asks again, `computeIfAbsent` | parked on its own task: blocker T1, unfinished, runner A, sole waiter A, T1's run on A's stack, map holds S1 for K | `PreconditionViolationException` thrown at the guard under `get()`, no `FutureTask.get` before it; the outer call throws the same object; message names A and the key |
+| T6.2 second call after return | V, V, V; fallback 0 | the same |
+| T6.3 unequal key, same hash | K entered, L entered, inner W, outer V | the same |
+| T6.4 second waiter, both orders | B parked on A's task (runner A, waiter B) while A stands in its creator; both then return V | the same; the supplier's runner is A while B waits, null after |
+| T6.5 creator returns, creator throws | V then V; E, then `get` null, then a retry installs V; no runner field | the same public results; runner A inside the creator, null at the result read on both exits |
+| T6.6 older compute, nested `get` | parked on its own task, through `getOrThrow()` | rejected under `getOrThrow()`; the outer call, the next `get` and `remove` throw the same object; the last `get` is null |
+| T6.7 key that cannot be displayed | ordinary use gives V; the nested call parks on its own task | ordinary use gives V; the key's own `IllegalStateException` is thrown from `toString()` under the guard's message supplier and escapes both calls; no precondition violation is thrown |
+| T6.9 the four other pairings | parked on its own task in each | rejected in each: under `get()` for `computeIfAbsent`, under `getOrThrow()` for `getOrComputeIfAbsent` |
+| T6.10 nested call on a child store | parked on the root's task | rejected; the root's call throws the same object |
+| T6.11 two creators deep | parked on K's task while inside L's and K's | the innermost call is rejected; the same object fails L's computation, then K's |
+| T6.12 `put` for the key being computed | the map holds `Value(X)` for K, and A is parked on its displaced task | `put` throws the precondition violation; the outer call throws the same object; `get` returns X |
+| T6.13 two creators, each asks the other's key | A parked on L's task (runner B), B parked on K's task (runner A) | the same line |
+| T6.14 `put` after return | V, then X | the same |
+
+- **Candidates the review sends on:** T6.7 `RC-fea1677984` and T6.12 `RC-7648f054ed` (the two revisions differ),
+  T6.13 `RC-d302482aec` (left in place), and the maintainer question on `put`, `RC-e8af21bd4d`.
+- **T6.8:** open on both pins, `jdk-summary`, `ConcurrentMap.get` at index 5 of `getStoredValue`; 0 states, 0
+  transitions, no witness. Receipts: `runs/…-e584a0fc/pending-value-coverage/{parent,fix}.json`, `first-stop.json`.
+- **Evidence kinds, kept apart:** finite original-JVM observations, 26 of 26; a replay on original Java of the card's
+  parent wait, by its edge (T6.1); no model witness, no exhaustive coverage, no memory-model evidence, no induction.
+
+| Job | Source (jj change) | Plan | Result | Step | Peak |
+|---|---|---|---|---|---|
+| `…-8a25fe46` | `oxnstvklzsmt` | revision 1 | failed, `harness` | 0.4 s | 48 MiB |
+| `…-7a5f0e13` | `qvpxuuvltyqv` | revision 1 | passed | 360.4 s | 6,514,761,728 bytes |
+| `…-e584a0fc` | `zuupsupszlrl` | revision 2 | passed | 353.9 s | 6,522,490,880 bytes |
+
+Nearly all of a passing job's time and memory is the setup task's three Gradle steps, which the worker repeats; the
+frozen-library attempt took 0.8 s a side and 47 MiB.
+
+**Frozen check.** `git diff --stat 4df18de2034a… d19c58dfee1e… -- lib/src lib/python examples/tools/targets` is not
+empty: `examples/tools/targets/test_workflow.py` and `lib/src/jbmc.rs` differ, through `aaad2f75cf` and
+`9a6b7089c4` on the line, not this case. This attempt loads neither. The six publishers are unchanged, and the job
+checked every frozen file it loads against the baseline's digests. Whether the attempt counts as frozen is the
+parent's to say.
+
+**Case-local effort.** Adapter: 2 files, 362 lines. Observer: 2 files, 983 lines. No shared file changed and no
+proposal.
+
 ## Raw listings
 
 Under `~/.cache/in-the-loop/t6-junit-6261/` (not in the repository): `{parent,fix}.Store*.javap.txt`, the two
-sources under `src/`, the probe records under `probe/`. The job keeps its own listing of the four classes beside each
-side's record.
+sources under `src/`, the probe records under `probe/`. Each passing job keeps its own listing of the four classes
+beside each side's record: `runs/JOB/pending-value-coverage/parent.javap.txt` (SHA-256 `13d79c64…`, 849 lines) and
+`fix.javap.txt` (`405ffa42…`, 917 lines), the same in both jobs and in the probe.

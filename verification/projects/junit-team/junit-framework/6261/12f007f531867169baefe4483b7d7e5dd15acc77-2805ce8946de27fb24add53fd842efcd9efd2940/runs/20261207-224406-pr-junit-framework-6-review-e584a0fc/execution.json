@@ -1,0 +1,360 @@
+{
+  "schema": "project-execution/v1",
+  "url": "https://github.com/junit-team/junit-framework/pull/6261",
+  "revisions": {
+    "parent": "12f007f531867169baefe4483b7d7e5dd15acc77",
+    "fix": "2805ce8946de27fb24add53fd842efcd9efd2940"
+  },
+  "job": "20261207-224406-pr-junit-framework-6-review-e584a0fc",
+  "planSha256": "5e3162be6689290f6c25f4f0a8354e0e9676d3d6653a6dcba6a975173131e6f5",
+  "handoffSha256": "c6914e50f6ce83047f5346779d6001675ef2402745a28b4be5f3699d5e121875",
+  "roleAdmission": {
+    "eligible": [
+      "T6.1",
+      "T6.2",
+      "T6.3",
+      "T6.4",
+      "T6.5",
+      "T6.6",
+      "T6.7",
+      "T6.8",
+      "T6.9",
+      "T6.10",
+      "T6.11",
+      "T6.12",
+      "T6.13",
+      "T6.14"
+    ],
+    "blocked": {},
+    "prepared": {
+      "observation": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "jdkId": "tool:jdk-25.0.5-8-LTS",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "resolved": {
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "receiptKey": "1a72b5b98efb6ae9ed827770d9b6693a2b4a57f0d5571018f35b096164268c3a",
+        "jobReceiptSha256": "5ec83609925483bd6e0bb3c12e868a6fc7990683cd625675770126d39b47e118",
+        "revisions": {
+          "parent": "12f007f531867169baefe4483b7d7e5dd15acc77",
+          "fix": "2805ce8946de27fb24add53fd842efcd9efd2940"
+        }
+      },
+      "checker": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "jdkId": "tool:jdk-25.0.5-8-LTS",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "resolved": {
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "receiptKey": "1a72b5b98efb6ae9ed827770d9b6693a2b4a57f0d5571018f35b096164268c3a",
+        "jobReceiptSha256": "5ec83609925483bd6e0bb3c12e868a6fc7990683cd625675770126d39b47e118",
+        "revisions": {
+          "parent": "12f007f531867169baefe4483b7d7e5dd15acc77",
+          "fix": "2805ce8946de27fb24add53fd842efcd9efd2940"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "rows": [
+    {
+      "claim": "T6.1",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "A:creator(K)[S1,no runner field];A:get[S1];A:task.get[T1:NEW,runner=A];A:parked[on=T1:NEW,runner=A,waiters=A,inside=T1,map={K:S1}]|outcome=self-wait|fallback=0"
+      }
+    },
+    {
+      "claim": "T6.2",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "outer=V|second=V|get=V|fallback=0"
+      }
+    },
+    {
+      "claim": "T6.3",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "events=enter(K),enter(L),inner->W,outer->V|get(K)=V|get(L)=W|creators=K:1,L:1"
+      }
+    },
+    {
+      "claim": "T6.4",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "second-waiter-creator-first: A:creator(K)[S1,no runner field];B:get[S1];B:task.get[T1:NEW,runner=A];B:parked[on=T1:NEW,runner=A,waiters=B,inside=none,map={K:S1}];A:getOrThrow[S1];A:task.get[T1:NORMAL];A:get[S1];A:task.get[T1:NORMAL];A:outer[computeIfAbsent(K)->V];A:end;B:get[S1];B:task.get[T1:NORMAL];B:outer[computeIfAbsent(K)->V];B:end;main:read[get(K)->V]|outcome=completed|fallback=0 || second-waiter-waiter-first: A:creator(K)[S1,no runner field];B:get[S1];B:task.get[T1:NEW,runner=A];B:parked[on=T1:NEW,runner=A,waiters=B,inside=none,map={K:S1}];A:getOrThrow[S1];B:get[S1];B:task.get[T1:NORMAL];B:outer[computeIfAbsent(K)->V];B:end;A:task.get[T1:NORMAL];A:get[S1];A:task.get[T1:NORMAL];A:outer[computeIfAbsent(K)->V];A:end;main:read[get(K)->V]|outcome=completed|fallback=0"
+      }
+    },
+    {
+      "claim": "T6.5",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "creator-returns: A:creator(K)[S1,no runner field];A:getOrThrow[S1];A:task.get[T1:NORMAL];A:get[S1];A:task.get[T1:NORMAL];A:outer[computeIfAbsent(K)->V];A:read[get(K)->V];A:end|outcome=completed|fallback=0 || creator-throws: A:creator(K)[S1,no runner field];A:threw[E=CreatorFailure@PendingValueRequests.fail<DeferredSupplier.run];A:getOrThrow[S1];A:task.get[T1:EXCEPTIONAL];A:outer[computeIfAbsent(K) threw E];A:get[S1];A:task.get[T1:EXCEPTIONAL];A:read[get(K)->null];A:get[S1];A:task.get[T1:EXCEPTIONAL];A:get[S1];A:task.get[T1:EXCEPTIONAL];A:creator(K)[S2,no runner field];A:getOrThrow[S2];A:task.get[T2:NORMAL];A:get[S2];A:task.get[T2:NORMAL];A:retry[computeIfAbsent(K)->V];A:read[get(K)->V];A:end|outcome=completed|fallback=0"
+      }
+    },
+    {
+      "claim": "T6.6",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "A:creator(K)[S1,no runner field];A:getOrThrow[S1];A:task.get[T1:NEW,runner=A];A:parked[on=T1:NEW,runner=A,waiters=A,inside=T1,map={K:S1}]|outcome=self-wait|fallback=0"
+      }
+    },
+    {
+      "claim": "T6.7",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "A:getOrThrow[S1];A:task.get[T1:NORMAL];A:get[S1];A:task.get[T1:NORMAL];A:ordinary[computeIfAbsent(U)->V];A:ordinary[get(U)->V];A:creator(U)[S2,no runner field];A:get[S2];A:task.get[T2:NEW,runner=A];A:parked[on=T2:NEW,runner=A,waiters=A,inside=T2,map={U:S2}]|outcome=self-wait|fallback=0"
+      }
+    },
+    {
+      "claim": "T6.9",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "compute-asks-older-compute: A:creator(K)[S1,no runner field];A:get[S1];A:task.get[T1:NEW,runner=A];A:parked[on=T1:NEW,runner=A,waiters=A,inside=T1,map={K:S1}]|outcome=self-wait|fallback=0 || compute-asks-get: A:creator(K)[S1,no runner field];A:get[S1];A:task.get[T1:NEW,runner=A];A:parked[on=T1:NEW,runner=A,waiters=A,inside=T1,map={K:S1}]|outcome=self-wait|fallback=0 || older-compute-asks-compute: A:creator(K)[S1,no runner field];A:getOrThrow[S1];A:task.get[T1:NEW,runner=A];A:parked[on=T1:NEW,runner=A,waiters=A,inside=T1,map={K:S1}]|outcome=self-wait|fallback=0 || older-compute-asks-older-compute: A:creator(K)[S1,no runner field];A:getOrThrow[S1];A:task.get[T1:NEW,runner=A];A:parked[on=T1:NEW,runner=A,waiters=A,inside=T1,map={K:S1}]|outcome=self-wait|fallback=0"
+      }
+    },
+    {
+      "claim": "T6.10",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "A:creator(K)[S1,no runner field];A:get[S1];A:task.get[T1:NEW,runner=A];A:parked[on=T1:NEW,runner=A,waiters=A,inside=T1,map={K:S1}]|outcome=self-wait|fallback=0"
+      }
+    },
+    {
+      "claim": "T6.11",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "A:creator(K)[S1,no runner field];A:creator(L)[S2,no runner field];A:get[S1];A:task.get[T1:NEW,runner=A];A:parked[on=T1:NEW,runner=A,waiters=A,inside=T2+T1,map={K:S1,L:S2}]|outcome=self-wait|fallback=0"
+      }
+    },
+    {
+      "claim": "T6.12",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "A:creator(K)[S1,no runner field];A:get[S1];A:task.get[T1:NEW,runner=A];A:parked[on=T1:NEW,runner=A,waiters=A,inside=T1,map={K:Value(X)}]|outcome=self-wait|fallback=0"
+      }
+    },
+    {
+      "claim": "T6.13",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "A:creator(K)[S1];B:creator(L)[S2];A:get[S2];A:task.get[T2:NEW,runner=B];A:parked[on=T2:NEW,runner=B,waiters=A,inside=T1,map={K:S1,L:S2}];B:get[S1];B:task.get[T1:NEW,runner=A];B:parked[on=T1:NEW,runner=A,waiters=B,inside=T2,map={K:S1,L:S2}]|outcome=wait-cycle|fallback=0"
+      }
+    },
+    {
+      "claim": "T6.14",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "outer=V|put=V|get=X"
+      }
+    },
+    {
+      "claim": "T6.1",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "A:creator(K)[S1,runner=A];A:get[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.get];A:inner[computeIfAbsent(K) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[computeIfAbsent(K) threw e1];A:end|outcome=completed|fallback=0|message(e1)=Thread [<A>] can not get the stored value for [CompositeKey[namespace=extensions, key=K]] while computing it."
+      }
+    },
+    {
+      "claim": "T6.2",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "outer=V|second=V|get=V|fallback=0"
+      }
+    },
+    {
+      "claim": "T6.3",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "events=enter(K),enter(L),inner->W,outer->V|get(K)=V|get(L)=W|creators=K:1,L:1"
+      }
+    },
+    {
+      "claim": "T6.4",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "second-waiter-creator-first: A:creator(K)[S1,runner=A];B:get[S1,runner=A];B:task.get[T1:NEW,runner=A];B:parked[on=T1:NEW,runner=A,waiters=B,inside=none,map={K:S1}];A:getOrThrow[S1,runner=null];A:task.get[T1:NORMAL];A:get[S1,runner=null];A:task.get[T1:NORMAL];A:outer[computeIfAbsent(K)->V];A:end;B:get[S1,runner=null];B:task.get[T1:NORMAL];B:outer[computeIfAbsent(K)->V];B:end;main:read[get(K)->V]|outcome=completed|fallback=0 || second-waiter-waiter-first: A:creator(K)[S1,runner=A];B:get[S1,runner=A];B:task.get[T1:NEW,runner=A];B:parked[on=T1:NEW,runner=A,waiters=B,inside=none,map={K:S1}];A:getOrThrow[S1,runner=null];B:get[S1,runner=null];B:task.get[T1:NORMAL];B:outer[computeIfAbsent(K)->V];B:end;A:task.get[T1:NORMAL];A:get[S1,runner=null];A:task.get[T1:NORMAL];A:outer[computeIfAbsent(K)->V];A:end;main:read[get(K)->V]|outcome=completed|fallback=0"
+      }
+    },
+    {
+      "claim": "T6.5",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "creator-returns: A:creator(K)[S1,runner=A];A:getOrThrow[S1,runner=null];A:task.get[T1:NORMAL];A:get[S1,runner=null];A:task.get[T1:NORMAL];A:outer[computeIfAbsent(K)->V];A:read[get(K)->V];A:end|outcome=completed|fallback=0 || creator-throws: A:creator(K)[S1,runner=A];A:threw[E=CreatorFailure@PendingValueRequests.fail<DeferredSupplier.run];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[computeIfAbsent(K) threw E];A:get[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:read[get(K)->null];A:get[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:get[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:creator(K)[S2,runner=A];A:getOrThrow[S2,runner=null];A:task.get[T2:NORMAL];A:get[S2,runner=null];A:task.get[T2:NORMAL];A:retry[computeIfAbsent(K)->V];A:read[get(K)->V];A:end|outcome=completed|fallback=0"
+      }
+    },
+    {
+      "claim": "T6.6",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "A:creator(K)[S1,runner=A];A:getOrThrow[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.getOrThrow];A:inner[get(K) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[getOrComputeIfAbsent(K) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:read[get(K) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:read[remove(K) threw e1];A:read[get(K)->null];A:end|outcome=completed|fallback=0|message(e1)=Thread [<A>] can not get the stored value for [CompositeKey[namespace=extensions, key=K]] while computing it."
+      }
+    },
+    {
+      "claim": "T6.7",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "A:getOrThrow[S1,runner=null];A:task.get[T1:NORMAL];A:get[S1,runner=null];A:task.get[T1:NORMAL];A:ordinary[computeIfAbsent(U)->V];A:ordinary[get(U)->V];A:creator(U)[S2,runner=A];A:get[S2,runner=A];A:threw[E=IllegalStateException@UndisplayableKey.toString<DeferredSupplier.lambda$rejectSimpleDeadlock$0<Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.get];A:inner[computeIfAbsent(U) threw E];A:getOrThrow[S2,runner=null];A:task.get[T2:EXCEPTIONAL];A:outer[computeIfAbsent(U) threw E];A:end|outcome=completed|fallback=0"
+      }
+    },
+    {
+      "claim": "T6.9",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "compute-asks-older-compute: A:creator(K)[S1,runner=A];A:get[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.get];A:inner[getOrComputeIfAbsent(K) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[computeIfAbsent(K) threw e1];A:end|outcome=completed|fallback=0|message(e1)=Thread [<A>] can not get the stored value for [CompositeKey[namespace=extensions, key=K]] while computing it. || compute-asks-get: A:creator(K)[S1,runner=A];A:get[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.get];A:inner[get(K) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[computeIfAbsent(K) threw e1];A:end|outcome=completed|fallback=0|message(e1)=Thread [<A>] can not get the stored value for [CompositeKey[namespace=extensions, key=K]] while computing it. || older-compute-asks-compute: A:creator(K)[S1,runner=A];A:getOrThrow[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.getOrThrow];A:inner[computeIfAbsent(K) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[getOrComputeIfAbsent(K) threw e1];A:end|outcome=completed|fallback=0|message(e1)=Thread [<A>] can not get the stored value for [CompositeKey[namespace=extensions, key=K]] while computing it. || older-compute-asks-older-compute: A:creator(K)[S1,runner=A];A:getOrThrow[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.getOrThrow];A:inner[getOrComputeIfAbsent(K) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[getOrComputeIfAbsent(K) threw e1];A:end|outcome=completed|fallback=0|message(e1)=Thread [<A>] can not get the stored value for [CompositeKey[namespace=extensions, key=K]] while computing it."
+      }
+    },
+    {
+      "claim": "T6.10",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "A:creator(K)[S1,runner=A];A:get[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.get];A:inner[child.computeIfAbsent(K) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[computeIfAbsent(K) threw e1];A:end|outcome=completed|fallback=0|message(e1)=Thread [<A>] can not get the stored value for [CompositeKey[namespace=extensions, key=K]] while computing it."
+      }
+    },
+    {
+      "claim": "T6.11",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "A:creator(K)[S1,runner=A];A:creator(L)[S2,runner=A];A:get[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.get];A:inner[computeIfAbsent(K) threw e1];A:getOrThrow[S2,runner=null];A:task.get[T2:EXCEPTIONAL];A:inner[computeIfAbsent(L) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[computeIfAbsent(K) threw e1];A:end|outcome=completed|fallback=0|message(e1)=Thread [<A>] can not get the stored value for [CompositeKey[namespace=extensions, key=K]] while computing it."
+      }
+    },
+    {
+      "claim": "T6.12",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "A:creator(K)[S1,runner=A];A:get[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.get];A:inner[put(K,X) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[computeIfAbsent(K) threw e1];A:read[get(K)->X];A:end|outcome=completed|fallback=0|message(e1)=Thread [<A>] can not get the stored value for [CompositeKey[namespace=extensions, key=K]] while computing it."
+      }
+    },
+    {
+      "claim": "T6.13",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "A:creator(K)[S1];B:creator(L)[S2];A:get[S2];A:task.get[T2:NEW,runner=B];A:parked[on=T2:NEW,runner=B,waiters=A,inside=T1,map={K:S1,L:S2}];B:get[S1];B:task.get[T1:NEW,runner=A];B:parked[on=T1:NEW,runner=A,waiters=B,inside=T2,map={K:S1,L:S2}]|outcome=wait-cycle|fallback=0"
+      }
+    },
+    {
+      "claim": "T6.14",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "outer=V|put=V|get=X"
+      }
+    },
+    {
+      "claim": "T6.8",
+      "side": "parent",
+      "kind": "open",
+      "blocker": "First stop, `jdk-summary`: `java/util/concurrent/ConcurrentMap.get:(Ljava/lang/Object;)Ljava/lang/Object;` at bytecode index 5 of `getStoredValue`, the outer call's read of the store's map for the key, which the entry `computeIfAbsent` reaches through its `invokevirtual` at index 21. The frozen compiled-interval route (`examples/tools/targets/frame_transfer.py`) answers \"unsupported frame transfer at getStoredValue PC 5\": it steps a store to a private local and the compare-and-set and exchange of an `Object[]` element through a VarHandle, and no method of `ConcurrentMap`, whose object here is a `ConcurrentHashMap`. Of the 190 instructions of the 12 methods on the call's path it steps 7; from the entry it first refuses bytecode index 0 (`aload_3`). The wait the claim is about is `java/util/concurrent/FutureTask.get:()Ljava/lang/Object;` at index 4 of `DeferredSupplier.get` (`wait`): the library has no blocked actor and no wait-for edge outside its checker's own graphs, and no summary of `FutureTask`. This revision's supplier declares no `rejectSimpleDeadlock` and no runner field: there is no guard to step. The monitor route does not admit the entry (\"counter requires entry descriptor ()I, found (Ljava/lang/Object;Ljava/lang/Object;Ljava/util/function/Function;)Ljava/lang/Object;\"), and the callback binding refuses the method that calls the creator (\"org/junit/platform/engine/support/store/NamespacedHierarchicalStore.lambda$computeIfAbsent$0(Ljava/util/function/Function;Ljava/lang/Object;)Ljava/lang/Object; needs a public, concrete, unsynchronized instance method\"). No path was covered and no witness produced (0 states, 0 transitions).",
+      "receipt": "runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/pending-value-coverage/parent.json"
+    },
+    {
+      "claim": "T6.8",
+      "side": "fix",
+      "kind": "open",
+      "blocker": "First stop, `jdk-summary`: `java/util/concurrent/ConcurrentMap.get:(Ljava/lang/Object;)Ljava/lang/Object;` at bytecode index 5 of `getStoredValue`, the outer call's read of the store's map for the key, which the entry `computeIfAbsent` reaches through its `invokevirtual` at index 21. The frozen compiled-interval route (`examples/tools/targets/frame_transfer.py`) answers \"unsupported frame transfer at getStoredValue PC 5\": it steps a store to a private local and the compare-and-set and exchange of an `Object[]` element through a VarHandle, and no method of `ConcurrentMap`, whose object here is a `ConcurrentHashMap`. Of the 234 instructions of the 14 methods on the call's path it steps 8; from the entry it first refuses bytecode index 0 (`aload_3`). The wait the claim is about is `java/util/concurrent/FutureTask.get:()Ljava/lang/Object;` at index 8 of `DeferredSupplier.get` (`wait`): the library has no blocked actor and no wait-for edge outside its checker's own graphs, and no summary of `FutureTask`. The guard the change adds starts at the `getfield` of the supplier's runner at index 1 of `rejectSimpleDeadlock` (`operation`), and its rejection is `org/junit/platform/commons/util/Preconditions.condition:(ZLjava/util/function/Supplier;)V` at index 21 (`exception`): the throw and its unwinding through the creator have no compiled step. The monitor route does not admit the entry (\"counter requires entry descriptor ()I, found (Ljava/lang/Object;Ljava/lang/Object;Ljava/util/function/Function;)Ljava/lang/Object;\"), and the callback binding refuses the method that calls the creator (\"org/junit/platform/engine/support/store/NamespacedHierarchicalStore.lambda$computeIfAbsent$0(Ljava/util/function/Function;Ljava/lang/Object;)Ljava/lang/Object; needs a public, concrete, unsynchronized instance method\"). No path was covered and no witness produced (0 states, 0 transitions).",
+      "receipt": "runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/pending-value-coverage/fix.json"
+    }
+  ],
+  "freshBuilds": "fresh-builds.json",
+  "measurement": {
+    "schema": "project-measurement/v1",
+    "key": "8b99ff8937bd8ac1fb91caa016d98338c686cf2d85878ce3f529e51d42ebd8aa",
+    "fields": {
+      "plan": "90bccd7a00a4cd34e4f4d1c7e233d7ee42e0c588674700e51a845cd8f8da23c0",
+      "handoff": "92ed2738ad1ef2f739787cd7762d2d0f8f15cdf83eebc0dd97ab7c05e6939758",
+      "jdk": "01388e3c529b7c7315e1337653b56a338777a87bea8b420c83ddef0489d740b1",
+      "orderedClasspaths": "371428fb064078708e1117d60b51c0fdf89b8562aa08db0eccd0ce5e67d9a720",
+      "caller": "7722db68ad93aa8adb648a1166ded6b3bb5512037aec80df2745367993f401fd",
+      "inputs": "90c567373cde0a1dd5b09731a22791a76f686601ee3476caa5f96dfa06e612a1",
+      "runtime": "b22532e57cb5e58a1afc504c8d6a3d0e75e4941ce8b8f7994703ac3327426a04",
+      "classOrigins": "75184de9553f0eb430cfdf725e342e6680b3b6284a4597e6900ba0620102ef51",
+      "measurement": "643cd75532149190d0f6c507c8a41d2df5d4a6e06bd8430a2c959b64cb6f4e09"
+    },
+    "measuredAnew": [
+      {
+        "job": "20261207-224406-pr-junit-framework-6-review-7a5f0e13",
+        "why": "no collected receipt vouches for its execution record: collect the receipt for job 20261207-224406-pr-junit-framework-6-review-7a5f0e13"
+      }
+    ],
+    "records": {
+      "observations.json": "9f9006cf3aaa49b99f3feb3da2632867632cf459fb01b6cee56c34c3d4d9cf8a",
+      "runtime.json": "98d02362fe8b2a7726ea2bf04764b86f595e308647e53c1478ef488afe487524"
+    }
+  },
+  "classpath": {
+    "pins": {
+      "fix": [
+        {
+          "file": "fix/junit-platform-engine-6.2.0-SNAPSHOT.jar",
+          "sha256": "e5689c5cbc8c9a3a29a4c1c9e0e7d86c819d19a632ff304106a8007fa0a98bd1"
+        },
+        {
+          "file": "dependencies/opentest4j-1.3.0.jar",
+          "sha256": "48e2df636cab6563ced64dcdff8abb2355627cb236ef0bf37598682ddf742f1b"
+        },
+        {
+          "file": "fix/junit-platform-commons-6.2.0-SNAPSHOT.jar",
+          "sha256": "7f5556c0f60fbf28d821b5fec2ec66f70f720101998aca7e6b98e6bcea5b9d03"
+        }
+      ],
+      "parent": [
+        {
+          "file": "parent/junit-platform-engine-6.2.0-SNAPSHOT.jar",
+          "sha256": "97e6244f81bbfe897f49b6617a8481f58a167fd10b5a8e99551b4f0a271eae7f"
+        },
+        {
+          "file": "dependencies/opentest4j-1.3.0.jar",
+          "sha256": "48e2df636cab6563ced64dcdff8abb2355627cb236ef0bf37598682ddf742f1b"
+        },
+        {
+          "file": "parent/junit-platform-commons-6.2.0-SNAPSHOT.jar",
+          "sha256": "dbcebb362d8eac05a68d84ac918fff85afce927d86015d851506507ed61027f6"
+        }
+      ]
+    }
+  },
+  "observations": "observations.json",
+  "jdk": "25.0.5",
+  "scheduleCoverage": "first-stop.json"
+}

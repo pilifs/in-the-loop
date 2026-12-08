@@ -2,7 +2,18 @@
 
 When does a caller waiting for a namespaced store value depend on its own unfinished computation?
 
-**Primary intent — open on both revisions.** its file is in the working copy and in no commit of the queue: commit it to queue it
+## What this review found
+
+**Changed by the merge, and registered as a defect — 2.** The plan registered each as a defect, and the original JVM observed a different result on the merge than on the parent. Read it as a candidate regression until someone has classified it: the difference may also be the change at work beside a defect it left.
+
+- `T6.7` · Both pins lack the property “recursive access reports the store’s precondition violation even if its key cannot be displayed.” Parent still reaches the self-wait. The fix rejects the access but formatting the diagnostic throws E, which escapes the inner and outer calls unchanged. The parent `12f007f53186` returned `A:getOrThrow[S1];A:task.get[T1:NORMAL];A:get[S1];A:task.get[T1:NORMAL];A:ordinary[computeIfAbsent(U)->V];A:ordinary[get(U)->V];A:creator(U)[S2,no runner field];A:get[S2];A:task.get[T2:NEW,runner=A];A:parked[on=T2:NEW,runner=A,waiters=A,insi…`. The merge `2805ce8946de` returned `A:getOrThrow[S1,runner=null];A:task.get[T1:NORMAL];A:get[S1,runner=null];A:task.get[T1:NORMAL];A:ordinary[computeIfAbsent(U)->V];A:ordinary[get(U)->V];A:creator(U)[S2,runner=A];A:get[S2,runner=A];A:threw[E=IllegalStateException@Undisplayabl…`. [Claim](#remaining-defect--t67) · [Evidence](runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/observations.json) · candidate [`RC-fea1677984`](../../../../../review-candidates.md#rc-fea1677984)
+- `T6.12` · Both pins lack the property “a put that does not return normally leaves the store as it was.” A put for K made by K's creator replaces K's pending entry with X and only then evaluates the entry it displaced. The parent's actor then waits on its own task with X already stored. On the fix put throws the precondition violation with X stored, the outer call throws the same exception, and get then returns X. The parent `12f007f53186` returned `A:creator(K)[S1,no runner field];A:get[S1];A:task.get[T1:NEW,runner=A];A:parked[on=T1:NEW,runner=A,waiters=A,inside=T1,map={K:Value(X)}]|outcome=self-wait|fallback=0`. The merge `2805ce8946de` returned `A:creator(K)[S1,runner=A];A:get[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.get];A:inner[put(K,X) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1…`. [Claim](#remaining-defect--t612) · [Evidence](runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/observations.json) · candidate [`RC-7648f054ed`](../../../../../review-candidates.md#rc-7648f054ed)
+
+**Left in place by the pull request — 1.** The plan registered each as a defect, and the original JVM observed the same on both revisions.
+
+- `T6.13` · Both pins lack the property “a request that only a creator waiting for the requester could answer is rejected.” When A's creator for K asks for L while B's creator for L asks for K, each waits on the other's unfinished task, on the parent and on the fix. The pull request limits itself to simple self-waits; this is the nearest case it leaves. Both revisions returned `A:creator(K)[S1];B:creator(L)[S2];A:get[S2];A:task.get[T2:NEW,runner=B];A:parked[on=T2:NEW,runner=B,waiters=A,inside=T1,map={K:S1,L:S2}];B:get[S1];B:task.get[T1:NEW,runner=A];B:parked[on=T1:NEW,runner=A,waiters=B,inside=T2,map={K:S1,L:S2}]|…`. [Claim](#remaining-defect--t613) · [Evidence](runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/observations.json) · candidate [`RC-d302482aec`](../../../../../review-candidates.md#rc-d302482aec)
+
+**Primary intent — the change was observed as predicted, on the parent and on the merge.** First stop, `jdk-summary`: `java/util/concurrent/ConcurrentMap.get:(Ljava/lang/Object;)Ljava/lang/Object;` at bytecode index 5 of `getStoredValue`, the outer call's read of the store's map for the key, which the entry `computeIfAbsent` reaches through its `invokevirtual` at index 21. The frozen compiled-interval route (`examples/tools/targets/frame_transfer.py`) answers "unsupported frame transfer at getStoredValue PC 5": it steps a store to a private local and the compare-and-set and exchange of an `Object[]` element through a VarHandle, and no method of `ConcurrentMap`, whose object here is a `ConcurrentHashMap`. Of the 190 instructions of the 12 methods on the call's path it steps 7; from the entry it first refuses bytecode index 0 (`aload_3`). The wait the claim is about is `java/util/concurrent/FutureTask.get:()Ljava/lang/Object;` at index 4 of `DeferredSupplier.get` (`wait`): the library has no blocked actor and no wait-for edge outside its checker's own graphs, and no summary of `FutureTask`. This revision's supplier declares no `rejectSimpleDeadlock` and no runner field: there is no guard to step. The monitor route does not admit the entry ("counter requires entry descriptor ()I, found (Ljava/lang/Object;Ljava/lang/Object;Ljava/util/function/Function;)Ljava/lang/Object;"), and the callback binding refuses the method that calls the creator ("org/junit/platform/engine/support/store/NamespacedHierarchicalStore.lambda$computeIfAbsent$0(Ljava/util/function/Function;Ljava/lang/Object;)Ljava/lang/Object; needs a public, concrete, unsynchronized instance method"). No path was covered and no witness produced (0 states, 0 transitions).
 
 | Subject | Registered method |
 |---|---|
@@ -21,9 +32,9 @@ When does a caller waiting for a namespaced store value depend on its own unfini
 
 - Is a put for the key whose value is being computed, made by that value's creator, meant to replace the pending entry before the call is rejected? On the fix put() throws the precondition violation after it has stored its value (T6.12).
 
-**Parent `12f007f53186`.** Open. its file is in the working copy and in no commit of the queue: commit it to queue it
+**Parent `12f007f53186`.** The original JVM observation was `{"return": "A:creator(K)[S1,no runner field];A:get[S1];A:task.get[T1:NEW,runner=A];A:parked[on=T1:NEW,runner=A,waiters=A,inside=T1,map={K:S1}]|outcome=self-wait|fallback=0"}`.
 
-**Landed revision `2805ce8946de`.** Open. its file is in the working copy and in no commit of the queue: commit it to queue it
+**Landed revision `2805ce8946de`.** The original JVM observation was `{"return": "A:creator(K)[S1,runner=A];A:get[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.get];A:inner[computeIfAbsent(K) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[computeIfAbsent(K) threw e1];A:end|outcome=completed|fallback=0|message(e1)=Thread [<A>] can not get the stored value for [CompositeKey[namespace=extensions, key=K]] while computing it."}`.
 
 [Landed comparison](https://github.com/junit-team/junit-framework/compare/12f007f531867169baefe4483b7d7e5dd15acc77...2805ce8946de27fb24add53fd842efcd9efd2940) · [Submitted PR](https://github.com/junit-team/junit-framework/pull/6261) · [Registered plan](plan.json) · [Setup and original bytes](handoff.json)
 
@@ -41,8 +52,8 @@ Falsifier — Another runner owns the parent’s awaited task, the fix first wai
 
 Independent control — T6.3
 
-- **parent** · open · open. its file is in the working copy and in no commit of the queue: commit it to queue it
-- **fix** · open · open. its file is in the working copy and in no commit of the queue: commit it to queue it
+- **parent** · finite original JVM · matched. {"return": "A:creator(K)[S1,no runner field];A:get[S1];A:task.get[T1:NEW,runner=A];A:parked[on=T1:NEW,runner=A,waiters=A,inside=T1,map={K:S1}]|outcome=self-wait|fallback=0"} [Evidence](runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/observations.json)
+- **fix** · finite original JVM · matched. {"return": "A:creator(K)[S1,runner=A];A:get[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.get];A:inner[computeIfAbsent(K) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[computeIfAbsent(K) threw e1];A:end|outcome=completed|fallback=0|message(e1)=Thread [<A>] can not get the stored value for [CompositeKey[namespace=extensions, key=K]] while computing it."} [Evidence](runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/observations.json)
 
 ### Variation · T6.2
 
@@ -56,8 +67,8 @@ Falsifier — Wrong return identity or order, an exception, or a fallback invoca
 
 Independent control — T6.3
 
-- **parent** · open · open. its file is in the working copy and in no commit of the queue: commit it to queue it
-- **fix** · open · open. its file is in the working copy and in no commit of the queue: commit it to queue it
+- **parent** · finite original JVM · matched. {"return": "outer=V|second=V|get=V|fallback=0"} [Evidence](runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/observations.json)
+- **fix** · finite original JVM · matched. {"return": "outer=V|second=V|get=V|fallback=0"} [Evidence](runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/observations.json)
 
 ### Control · T6.3
 
@@ -71,8 +82,8 @@ Falsifier — False rejection, either missing call, a swapped or missing value, 
 
 Independent control — T6.4
 
-- **parent** · open · open. its file is in the working copy and in no commit of the queue: commit it to queue it
-- **fix** · open · open. its file is in the working copy and in no commit of the queue: commit it to queue it
+- **parent** · finite original JVM · matched. {"return": "events=enter(K),enter(L),inner->W,outer->V|get(K)=V|get(L)=W|creators=K:1,L:1"} [Evidence](runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/observations.json)
+- **fix** · finite original JVM · matched. {"return": "events=enter(K),enter(L),inner->W,outer->V|get(K)=V|get(L)=W|creators=K:1,L:1"} [Evidence](runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/observations.json)
 
 ### Control · T6.4
 
@@ -86,8 +97,8 @@ Falsifier — B throws or returns while A is still held inside the creator, a se
 
 Independent control — T6.3
 
-- **parent** · open · open. its file is in the working copy and in no commit of the queue: commit it to queue it
-- **fix** · open · open. its file is in the working copy and in no commit of the queue: commit it to queue it
+- **parent** · finite original JVM · matched. {"return": "second-waiter-creator-first: A:creator(K)[S1,no runner field];B:get[S1];B:task.get[T1:NEW,runner=A];B:parked[on=T1:NEW,runner=A,waiters=B,inside=none,map={K:S1}];A:getOrThrow[S1];A:task.get[T1:NORMAL];A:get[S1];A:task.get[T1:NORMAL];A:outer[computeIfAbsent(K)->V];A:end;B:get[S1];B:task.get[T1:NORMAL];B:outer[computeIfAbsent(K)->V];B:end;main:read[get(K)->V]|outcome=completed|fallback=0 || second-waiter-waiter-first: A:creator(K)[S1,no runner field];B:get[S1];B:task.get[T1:NEW,runner=A];B:parked[on=T1:NEW,runner=A,waiters=B,inside=none,map={K:S1}];A:getOrThrow[S1];B:get[S1];B:task.get[T1:NORMAL];B:outer[computeIfAbsent(K)->V];B:end;A:task.get[T1:NORMAL];A:get[S1];A:task.get[T1:NORMAL];A:outer[computeIfAbsent(K)->V];A:end;main:read[get(K)->V]|outcome=completed|fallback=0"} [Evidence](runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/observations.json)
+- **fix** · finite original JVM · matched. {"return": "second-waiter-creator-first: A:creator(K)[S1,runner=A];B:get[S1,runner=A];B:task.get[T1:NEW,runner=A];B:parked[on=T1:NEW,runner=A,waiters=B,inside=none,map={K:S1}];A:getOrThrow[S1,runner=null];A:task.get[T1:NORMAL];A:get[S1,runner=null];A:task.get[T1:NORMAL];A:outer[computeIfAbsent(K)->V];A:end;B:get[S1,runner=null];B:task.get[T1:NORMAL];B:outer[computeIfAbsent(K)->V];B:end;main:read[get(K)->V]|outcome=completed|fallback=0 || second-waiter-waiter-first: A:creator(K)[S1,runner=A];B:get[S1,runner=A];B:task.get[T1:NEW,runner=A];B:parked[on=T1:NEW,runner=A,waiters=B,inside=none,map={K:S1}];A:getOrThrow[S1,runner=null];B:get[S1,runner=null];B:task.get[T1:NORMAL];B:outer[computeIfAbsent(K)->V];B:end;A:task.get[T1:NORMAL];A:get[S1,runner=null];A:task.get[T1:NORMAL];A:outer[computeIfAbsent(K)->V];A:end;main:read[get(K)->V]|outcome=completed|fallback=0"} [Evidence](runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/observations.json)
 
 ### Control · T6.5
 
@@ -101,8 +112,8 @@ Falsifier — Wrong public outcome on either pin, wrong owner inside the fixed c
 
 Independent control — T6.3
 
-- **parent** · open · open. its file is in the working copy and in no commit of the queue: commit it to queue it
-- **fix** · open · open. its file is in the working copy and in no commit of the queue: commit it to queue it
+- **parent** · finite original JVM · matched. {"return": "creator-returns: A:creator(K)[S1,no runner field];A:getOrThrow[S1];A:task.get[T1:NORMAL];A:get[S1];A:task.get[T1:NORMAL];A:outer[computeIfAbsent(K)->V];A:read[get(K)->V];A:end|outcome=completed|fallback=0 || creator-throws: A:creator(K)[S1,no runner field];A:threw[E=CreatorFailure@PendingValueRequests.fail<DeferredSupplier.run];A:getOrThrow[S1];A:task.get[T1:EXCEPTIONAL];A:outer[computeIfAbsent(K) threw E];A:get[S1];A:task.get[T1:EXCEPTIONAL];A:read[get(K)->null];A:get[S1];A:task.get[T1:EXCEPTIONAL];A:get[S1];A:task.get[T1:EXCEPTIONAL];A:creator(K)[S2,no runner field];A:getOrThrow[S2];A:task.get[T2:NORMAL];A:get[S2];A:task.get[T2:NORMAL];A:retry[computeIfAbsent(K)->V];A:read[get(K)->V];A:end|outcome=completed|fallback=0"} [Evidence](runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/observations.json)
+- **fix** · finite original JVM · matched. {"return": "creator-returns: A:creator(K)[S1,runner=A];A:getOrThrow[S1,runner=null];A:task.get[T1:NORMAL];A:get[S1,runner=null];A:task.get[T1:NORMAL];A:outer[computeIfAbsent(K)->V];A:read[get(K)->V];A:end|outcome=completed|fallback=0 || creator-throws: A:creator(K)[S1,runner=A];A:threw[E=CreatorFailure@PendingValueRequests.fail<DeferredSupplier.run];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[computeIfAbsent(K) threw E];A:get[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:read[get(K)->null];A:get[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:get[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:creator(K)[S2,runner=A];A:getOrThrow[S2,runner=null];A:task.get[T2:NORMAL];A:get[S2,runner=null];A:task.get[T2:NORMAL];A:retry[computeIfAbsent(K)->V];A:read[get(K)->V];A:end|outcome=completed|fallback=0"} [Evidence](runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/observations.json)
 
 ### Challenge · T6.6
 
@@ -116,8 +127,8 @@ Falsifier — A different owner on parent, or on fix a wait, a lost or substitut
 
 Independent control — T6.3
 
-- **parent** · open · open. its file is in the working copy and in no commit of the queue: commit it to queue it
-- **fix** · open · open. its file is in the working copy and in no commit of the queue: commit it to queue it
+- **parent** · finite original JVM · matched. {"return": "A:creator(K)[S1,no runner field];A:getOrThrow[S1];A:task.get[T1:NEW,runner=A];A:parked[on=T1:NEW,runner=A,waiters=A,inside=T1,map={K:S1}]|outcome=self-wait|fallback=0"} [Evidence](runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/observations.json)
+- **fix** · finite original JVM · matched. {"return": "A:creator(K)[S1,runner=A];A:getOrThrow[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.getOrThrow];A:inner[get(K) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[getOrComputeIfAbsent(K) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:read[get(K) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:read[remove(K) threw e1];A:read[get(K)->null];A:end|outcome=completed|fallback=0|message(e1)=Thread [<A>] can not get the stored value for [CompositeKey[namespace=extensions, key=K]] while computing it."} [Evidence](runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/observations.json)
 
 ### Remaining defect · T6.7
 
@@ -131,8 +142,8 @@ Falsifier — A matched parent history yields the specified rejection, or the fi
 
 Independent control — T6.3
 
-- **parent** · open · open. its file is in the working copy and in no commit of the queue: commit it to queue it
-- **fix** · open · open. its file is in the working copy and in no commit of the queue: commit it to queue it
+- **parent** · finite original JVM · matched. {"return": "A:getOrThrow[S1];A:task.get[T1:NORMAL];A:get[S1];A:task.get[T1:NORMAL];A:ordinary[computeIfAbsent(U)->V];A:ordinary[get(U)->V];A:creator(U)[S2,no runner field];A:get[S2];A:task.get[T2:NEW,runner=A];A:parked[on=T2:NEW,runner=A,waiters=A,inside=T2,map={U:S2}]|outcome=self-wait|fallback=0"} [Evidence](runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/observations.json)
+- **fix** · finite original JVM · matched. {"return": "A:getOrThrow[S1,runner=null];A:task.get[T1:NORMAL];A:get[S1,runner=null];A:task.get[T1:NORMAL];A:ordinary[computeIfAbsent(U)->V];A:ordinary[get(U)->V];A:creator(U)[S2,runner=A];A:get[S2,runner=A];A:threw[E=IllegalStateException@UndisplayableKey.toString<DeferredSupplier.lambda$rejectSimpleDeadlock$0<Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.get];A:inner[computeIfAbsent(U) threw E];A:getOrThrow[S2,runner=null];A:task.get[T2:EXCEPTIONAL];A:outer[computeIfAbsent(U) threw E];A:end|outcome=completed|fallback=0"} [Evidence](runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/observations.json)
 
 ### Formal obligation · T6.8
 
@@ -146,8 +157,8 @@ Falsifier — A legal fixed path waits or runs the fallback. Complete parent cov
 
 Independent control — T6.3
 
-- **parent** · open · open. its file is in the working copy and in no commit of the queue: commit it to queue it
-- **fix** · open · open. its file is in the working copy and in no commit of the queue: commit it to queue it
+- **parent** · open · open. First stop, `jdk-summary`: `java/util/concurrent/ConcurrentMap.get:(Ljava/lang/Object;)Ljava/lang/Object;` at bytecode index 5 of `getStoredValue`, the outer call's read of the store's map for the key, which the entry `computeIfAbsent` reaches through its `invokevirtual` at index 21. The frozen compiled-interval route (`examples/tools/targets/frame_transfer.py`) answers "unsupported frame transfer at getStoredValue PC 5": it steps a store to a private local and the compare-and-set and exchange of an `Object[]` element through a VarHandle, and no method of `ConcurrentMap`, whose object here is a `ConcurrentHashMap`. Of the 190 instructions of the 12 methods on the call's path it steps 7; from the entry it first refuses bytecode index 0 (`aload_3`). The wait the claim is about is `java/util/concurrent/FutureTask.get:()Ljava/lang/Object;` at index 4 of `DeferredSupplier.get` (`wait`): the library has no blocked actor and no wait-for edge outside its checker's own graphs, and no summary of `FutureTask`. This revision's supplier declares no `rejectSimpleDeadlock` and no runner field: there is no guard to step. The monitor route does not admit the entry ("counter requires entry descriptor ()I, found (Ljava/lang/Object;Ljava/lang/Object;Ljava/util/function/Function;)Ljava/lang/Object;"), and the callback binding refuses the method that calls the creator ("org/junit/platform/engine/support/store/NamespacedHierarchicalStore.lambda$computeIfAbsent$0(Ljava/util/function/Function;Ljava/lang/Object;)Ljava/lang/Object; needs a public, concrete, unsynchronized instance method"). No path was covered and no witness produced (0 states, 0 transitions). [Evidence](runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/pending-value-coverage/parent.json)
+- **fix** · open · open. First stop, `jdk-summary`: `java/util/concurrent/ConcurrentMap.get:(Ljava/lang/Object;)Ljava/lang/Object;` at bytecode index 5 of `getStoredValue`, the outer call's read of the store's map for the key, which the entry `computeIfAbsent` reaches through its `invokevirtual` at index 21. The frozen compiled-interval route (`examples/tools/targets/frame_transfer.py`) answers "unsupported frame transfer at getStoredValue PC 5": it steps a store to a private local and the compare-and-set and exchange of an `Object[]` element through a VarHandle, and no method of `ConcurrentMap`, whose object here is a `ConcurrentHashMap`. Of the 234 instructions of the 14 methods on the call's path it steps 8; from the entry it first refuses bytecode index 0 (`aload_3`). The wait the claim is about is `java/util/concurrent/FutureTask.get:()Ljava/lang/Object;` at index 8 of `DeferredSupplier.get` (`wait`): the library has no blocked actor and no wait-for edge outside its checker's own graphs, and no summary of `FutureTask`. The guard the change adds starts at the `getfield` of the supplier's runner at index 1 of `rejectSimpleDeadlock` (`operation`), and its rejection is `org/junit/platform/commons/util/Preconditions.condition:(ZLjava/util/function/Supplier;)V` at index 21 (`exception`): the throw and its unwinding through the creator have no compiled step. The monitor route does not admit the entry ("counter requires entry descriptor ()I, found (Ljava/lang/Object;Ljava/lang/Object;Ljava/util/function/Function;)Ljava/lang/Object;"), and the callback binding refuses the method that calls the creator ("org/junit/platform/engine/support/store/NamespacedHierarchicalStore.lambda$computeIfAbsent$0(Ljava/util/function/Function;Ljava/lang/Object;)Ljava/lang/Object; needs a public, concrete, unsynchronized instance method"). No path was covered and no witness produced (0 states, 0 transitions). [Evidence](runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/pending-value-coverage/fix.json)
 
 ### Variation · T6.9
 
@@ -161,8 +172,8 @@ Falsifier — A pairing on the parent returns or throws without a wait on the ac
 
 Independent control — T6.3
 
-- **parent** · open · open. its file is in the working copy and in no commit of the queue: commit it to queue it
-- **fix** · open · open. its file is in the working copy and in no commit of the queue: commit it to queue it
+- **parent** · finite original JVM · matched. {"return": "compute-asks-older-compute: A:creator(K)[S1,no runner field];A:get[S1];A:task.get[T1:NEW,runner=A];A:parked[on=T1:NEW,runner=A,waiters=A,inside=T1,map={K:S1}]|outcome=self-wait|fallback=0 || compute-asks-get: A:creator(K)[S1,no runner field];A:get[S1];A:task.get[T1:NEW,runner=A];A:parked[on=T1:NEW,runner=A,waiters=A,inside=T1,map={K:S1}]|outcome=self-wait|fallback=0 || older-compute-asks-compute: A:creator(K)[S1,no runner field];A:getOrThrow[S1];A:task.get[T1:NEW,runner=A];A:parked[on=T1:NEW,runner=A,waiters=A,inside=T1,map={K:S1}]|outcome=self-wait|fallback=0 || older-compute-asks-older-compute: A:creator(K)[S1,no runner field];A:getOrThrow[S1];A:task.get[T1:NEW,runner=A];A:parked[on=T1:NEW,runner=A,waiters=A,inside=T1,map={K:S1}]|outcome=self-wait|fallback=0"} [Evidence](runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/observations.json)
+- **fix** · finite original JVM · matched. {"return": "compute-asks-older-compute: A:creator(K)[S1,runner=A];A:get[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.get];A:inner[getOrComputeIfAbsent(K) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[computeIfAbsent(K) threw e1];A:end|outcome=completed|fallback=0|message(e1)=Thread [<A>] can not get the stored value for [CompositeKey[namespace=extensions, key=K]] while computing it. || compute-asks-get: A:creator(K)[S1,runner=A];A:get[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.get];A:inner[get(K) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[computeIfAbsent(K) threw e1];A:end|outcome=completed|fallback=0|message(e1)=Thread [<A>] can not get the stored value for [CompositeKey[namespace=extensions, key=K]] while computing it. || older-compute-asks-compute: A:creator(K)[S1,runner=A];A:getOrThrow[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.getOrThrow];A:inner[computeIfAbsent(K) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[getOrComputeIfAbsent(K) threw e1];A:end|outcome=completed|fallback=0|message(e1)=Thread [<A>] can not get the stored value for [CompositeKey[namespace=extensions, key=K]] while computing it. || older-compute-asks-older-compute: A:creator(K)[S1,runner=A];A:getOrThrow[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.getOrThrow];A:inner[getOrComputeIfAbsent(K) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[getOrComputeIfAbsent(K) threw e1];A:end|outcome=completed|fallback=0|message(e1)=Thread [<A>] can not get the stored value for [CompositeKey[namespace=extensions, key=K]] while computing it."} [Evidence](runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/observations.json)
 
 ### Caller consequence · T6.10
 
@@ -176,8 +187,8 @@ Falsifier — On either pin the child's call returns or runs its fallback; the p
 
 Independent control — T6.3
 
-- **parent** · open · open. its file is in the working copy and in no commit of the queue: commit it to queue it
-- **fix** · open · open. its file is in the working copy and in no commit of the queue: commit it to queue it
+- **parent** · finite original JVM · matched. {"return": "A:creator(K)[S1,no runner field];A:get[S1];A:task.get[T1:NEW,runner=A];A:parked[on=T1:NEW,runner=A,waiters=A,inside=T1,map={K:S1}]|outcome=self-wait|fallback=0"} [Evidence](runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/observations.json)
+- **fix** · finite original JVM · matched. {"return": "A:creator(K)[S1,runner=A];A:get[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.get];A:inner[child.computeIfAbsent(K) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[computeIfAbsent(K) threw e1];A:end|outcome=completed|fallback=0|message(e1)=Thread [<A>] can not get the stored value for [CompositeKey[namespace=extensions, key=K]] while computing it."} [Evidence](runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/observations.json)
 
 ### Variation · T6.11
 
@@ -191,8 +202,8 @@ Falsifier — On the fix the innermost call waits or returns, the call for L is 
 
 Independent control — T6.3
 
-- **parent** · open · open. its file is in the working copy and in no commit of the queue: commit it to queue it
-- **fix** · open · open. its file is in the working copy and in no commit of the queue: commit it to queue it
+- **parent** · finite original JVM · matched. {"return": "A:creator(K)[S1,no runner field];A:creator(L)[S2,no runner field];A:get[S1];A:task.get[T1:NEW,runner=A];A:parked[on=T1:NEW,runner=A,waiters=A,inside=T2+T1,map={K:S1,L:S2}]|outcome=self-wait|fallback=0"} [Evidence](runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/observations.json)
+- **fix** · finite original JVM · matched. {"return": "A:creator(K)[S1,runner=A];A:creator(L)[S2,runner=A];A:get[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.get];A:inner[computeIfAbsent(K) threw e1];A:getOrThrow[S2,runner=null];A:task.get[T2:EXCEPTIONAL];A:inner[computeIfAbsent(L) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[computeIfAbsent(K) threw e1];A:end|outcome=completed|fallback=0|message(e1)=Thread [<A>] can not get the stored value for [CompositeKey[namespace=extensions, key=K]] while computing it."} [Evidence](runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/observations.json)
 
 ### Remaining defect · T6.12
 
@@ -206,8 +217,8 @@ Falsifier — Either pin leaves K's pending entry in the map when put does not r
 
 Independent control — T6.14
 
-- **parent** · open · open. its file is in the working copy and in no commit of the queue: commit it to queue it
-- **fix** · open · open. its file is in the working copy and in no commit of the queue: commit it to queue it
+- **parent** · finite original JVM · matched. {"return": "A:creator(K)[S1,no runner field];A:get[S1];A:task.get[T1:NEW,runner=A];A:parked[on=T1:NEW,runner=A,waiters=A,inside=T1,map={K:Value(X)}]|outcome=self-wait|fallback=0"} [Evidence](runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/observations.json)
+- **fix** · finite original JVM · matched. {"return": "A:creator(K)[S1,runner=A];A:get[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.get];A:inner[put(K,X) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[computeIfAbsent(K) threw e1];A:read[get(K)->X];A:end|outcome=completed|fallback=0|message(e1)=Thread [<A>] can not get the stored value for [CompositeKey[namespace=extensions, key=K]] while computing it."} [Evidence](runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/observations.json)
 
 ### Remaining defect · T6.13
 
@@ -221,8 +232,8 @@ Falsifier — On either pin one of the nested calls throws, returns or runs its 
 
 Independent control — T6.4
 
-- **parent** · open · open. its file is in the working copy and in no commit of the queue: commit it to queue it
-- **fix** · open · open. its file is in the working copy and in no commit of the queue: commit it to queue it
+- **parent** · finite original JVM · matched. {"return": "A:creator(K)[S1];B:creator(L)[S2];A:get[S2];A:task.get[T2:NEW,runner=B];A:parked[on=T2:NEW,runner=B,waiters=A,inside=T1,map={K:S1,L:S2}];B:get[S1];B:task.get[T1:NEW,runner=A];B:parked[on=T1:NEW,runner=A,waiters=B,inside=T2,map={K:S1,L:S2}]|outcome=wait-cycle|fallback=0"} [Evidence](runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/observations.json)
+- **fix** · finite original JVM · matched. {"return": "A:creator(K)[S1];B:creator(L)[S2];A:get[S2];A:task.get[T2:NEW,runner=B];A:parked[on=T2:NEW,runner=B,waiters=A,inside=T1,map={K:S1,L:S2}];B:get[S1];B:task.get[T1:NEW,runner=A];B:parked[on=T1:NEW,runner=A,waiters=B,inside=T2,map={K:S1,L:S2}]|outcome=wait-cycle|fallback=0"} [Evidence](runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/observations.json)
 
 ### Control · T6.14
 
@@ -236,8 +247,8 @@ Falsifier — put returns anything but V or throws, or get returns anything but 
 
 Independent control — T6.5
 
-- **parent** · open · open. its file is in the working copy and in no commit of the queue: commit it to queue it
-- **fix** · open · open. its file is in the working copy and in no commit of the queue: commit it to queue it
+- **parent** · finite original JVM · matched. {"return": "outer=V|put=V|get=X"} [Evidence](runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/observations.json)
+- **fix** · finite original JVM · matched. {"return": "outer=V|put=V|get=X"} [Evidence](runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/observations.json)
 
 ## Preservation and coverage
 
@@ -266,9 +277,18 @@ Attempt `20261207-224406-pr-junit-framework-6-review-7a5f0e13` ran under revisio
 
 [`20261207-224406-pr-junit-framework-6-review-7a5f0e13` job specification](../../../../../jobs/2026/12/07/20261207-224406-pr-junit-framework-6-review-7a5f0e13.json)
 
-Earlier stop in `20261207-224406-pr-junit-framework-6-review-e584a0fc`. its file is in the working copy and in no commit of the queue: commit it to queue it
+[First failed operation](runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/first-stop.json)
 
-[Execution record and original classpath](runs/20261207-224406-pr-junit-framework-6-review-7a5f0e13/execution.json)
+[`20261207-224406-pr-junit-framework-6-review-e584a0fc` job specification](../../../../../jobs/2026/12/07/20261207-224406-pr-junit-framework-6-review-e584a0fc.json)
+
+The rerun recorded the exact rebuilt archives used by the caller and checked their changed classes. [Build differences](runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/fresh-builds.json)
+
+- fix junit-platform-commons-6.2.0-SNAPSHOT.jar: changed META-INF/MANIFEST.MF
+- fix junit-platform-engine-6.2.0-SNAPSHOT.jar: changed META-INF/MANIFEST.MF
+- parent junit-platform-commons-6.2.0-SNAPSHOT.jar: changed META-INF/MANIFEST.MF
+- parent junit-platform-engine-6.2.0-SNAPSHOT.jar: changed META-INF/MANIFEST.MF
+
+[Execution record and original classpath](runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/execution.json)
 
 [Original obligations, independent controls and supporting receipts](evidence-notes.md)
 

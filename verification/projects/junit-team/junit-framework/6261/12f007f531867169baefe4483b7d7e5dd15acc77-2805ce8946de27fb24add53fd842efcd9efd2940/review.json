@@ -12,7 +12,7 @@
   "submittedHead": "b6da372590aec62aa9692792260aaec8f68ae6df",
   "targetTip": "12f007f531867169baefe4483b7d7e5dd15acc77",
   "previousReport": null,
-  "state": "waiting for jobs",
+  "state": "reported",
   "claims": [
     {
       "id": "T6.1",
@@ -36,14 +36,24 @@
       },
       "sides": {
         "parent": {
-          "kind": "open",
-          "conclusion": "open",
-          "blocker": "its file is in the working copy and in no commit of the queue: commit it to queue it"
+          "claim": "T6.1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "A:creator(K)[S1,no runner field];A:get[S1];A:task.get[T1:NEW,runner=A];A:parked[on=T1:NEW,runner=A,waiters=A,inside=T1,map={K:S1}]|outcome=self-wait|fallback=0"
+          },
+          "receipt": "runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/observations.json"
         },
         "fix": {
-          "kind": "open",
-          "conclusion": "open",
-          "blocker": "its file is in the working copy and in no commit of the queue: commit it to queue it"
+          "claim": "T6.1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "A:creator(K)[S1,runner=A];A:get[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.get];A:inner[computeIfAbsent(K) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[computeIfAbsent(K) threw e1];A:end|outcome=completed|fallback=0|message(e1)=Thread [<A>] can not get the stored value for [CompositeKey[namespace=extensions, key=K]] while computing it."
+          },
+          "receipt": "runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/observations.json"
         }
       }
     },
@@ -69,14 +79,24 @@
       },
       "sides": {
         "parent": {
-          "kind": "open",
-          "conclusion": "open",
-          "blocker": "its file is in the working copy and in no commit of the queue: commit it to queue it"
+          "claim": "T6.2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "outer=V|second=V|get=V|fallback=0"
+          },
+          "receipt": "runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/observations.json"
         },
         "fix": {
-          "kind": "open",
-          "conclusion": "open",
-          "blocker": "its file is in the working copy and in no commit of the queue: commit it to queue it"
+          "claim": "T6.2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "outer=V|second=V|get=V|fallback=0"
+          },
+          "receipt": "runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/observations.json"
         }
       }
     },
@@ -102,14 +122,24 @@
       },
       "sides": {
         "parent": {
-          "kind": "open",
-          "conclusion": "open",
-          "blocker": "its file is in the working copy and in no commit of the queue: commit it to queue it"
+          "claim": "T6.3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "events=enter(K),enter(L),inner->W,outer->V|get(K)=V|get(L)=W|creators=K:1,L:1"
+          },
+          "receipt": "runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/observations.json"
         },
         "fix": {
-          "kind": "open",
-          "conclusion": "open",
-          "blocker": "its file is in the working copy and in no commit of the queue: commit it to queue it"
+          "claim": "T6.3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "events=enter(K),enter(L),inner->W,outer->V|get(K)=V|get(L)=W|creators=K:1,L:1"
+          },
+          "receipt": "runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/observations.json"
         }
       }
     },
@@ -135,14 +165,24 @@
       },
       "sides": {
         "parent": {
-          "kind": "open",
-          "conclusion": "open",
-          "blocker": "its file is in the working copy and in no commit of the queue: commit it to queue it"
+          "claim": "T6.4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "second-waiter-creator-first: A:creator(K)[S1,no runner field];B:get[S1];B:task.get[T1:NEW,runner=A];B:parked[on=T1:NEW,runner=A,waiters=B,inside=none,map={K:S1}];A:getOrThrow[S1];A:task.get[T1:NORMAL];A:get[S1];A:task.get[T1:NORMAL];A:outer[computeIfAbsent(K)->V];A:end;B:get[S1];B:task.get[T1:NORMAL];B:outer[computeIfAbsent(K)->V];B:end;main:read[get(K)->V]|outcome=completed|fallback=0 || second-waiter-waiter-first: A:creator(K)[S1,no runner field];B:get[S1];B:task.get[T1:NEW,runner=A];B:parked[on=T1:NEW,runner=A,waiters=B,inside=none,map={K:S1}];A:getOrThrow[S1];B:get[S1];B:task.get[T1:NORMAL];B:outer[computeIfAbsent(K)->V];B:end;A:task.get[T1:NORMAL];A:get[S1];A:task.get[T1:NORMAL];A:outer[computeIfAbsent(K)->V];A:end;main:read[get(K)->V]|outcome=completed|fallback=0"
+          },
+          "receipt": "runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/observations.json"
         },
         "fix": {
-          "kind": "open",
-          "conclusion": "open",
-          "blocker": "its file is in the working copy and in no commit of the queue: commit it to queue it"
+          "claim": "T6.4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "second-waiter-creator-first: A:creator(K)[S1,runner=A];B:get[S1,runner=A];B:task.get[T1:NEW,runner=A];B:parked[on=T1:NEW,runner=A,waiters=B,inside=none,map={K:S1}];A:getOrThrow[S1,runner=null];A:task.get[T1:NORMAL];A:get[S1,runner=null];A:task.get[T1:NORMAL];A:outer[computeIfAbsent(K)->V];A:end;B:get[S1,runner=null];B:task.get[T1:NORMAL];B:outer[computeIfAbsent(K)->V];B:end;main:read[get(K)->V]|outcome=completed|fallback=0 || second-waiter-waiter-first: A:creator(K)[S1,runner=A];B:get[S1,runner=A];B:task.get[T1:NEW,runner=A];B:parked[on=T1:NEW,runner=A,waiters=B,inside=none,map={K:S1}];A:getOrThrow[S1,runner=null];B:get[S1,runner=null];B:task.get[T1:NORMAL];B:outer[computeIfAbsent(K)->V];B:end;A:task.get[T1:NORMAL];A:get[S1,runner=null];A:task.get[T1:NORMAL];A:outer[computeIfAbsent(K)->V];A:end;main:read[get(K)->V]|outcome=completed|fallback=0"
+          },
+          "receipt": "runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/observations.json"
         }
       }
     },
@@ -168,14 +208,24 @@
       },
       "sides": {
         "parent": {
-          "kind": "open",
-          "conclusion": "open",
-          "blocker": "its file is in the working copy and in no commit of the queue: commit it to queue it"
+          "claim": "T6.5",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "creator-returns: A:creator(K)[S1,no runner field];A:getOrThrow[S1];A:task.get[T1:NORMAL];A:get[S1];A:task.get[T1:NORMAL];A:outer[computeIfAbsent(K)->V];A:read[get(K)->V];A:end|outcome=completed|fallback=0 || creator-throws: A:creator(K)[S1,no runner field];A:threw[E=CreatorFailure@PendingValueRequests.fail<DeferredSupplier.run];A:getOrThrow[S1];A:task.get[T1:EXCEPTIONAL];A:outer[computeIfAbsent(K) threw E];A:get[S1];A:task.get[T1:EXCEPTIONAL];A:read[get(K)->null];A:get[S1];A:task.get[T1:EXCEPTIONAL];A:get[S1];A:task.get[T1:EXCEPTIONAL];A:creator(K)[S2,no runner field];A:getOrThrow[S2];A:task.get[T2:NORMAL];A:get[S2];A:task.get[T2:NORMAL];A:retry[computeIfAbsent(K)->V];A:read[get(K)->V];A:end|outcome=completed|fallback=0"
+          },
+          "receipt": "runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/observations.json"
         },
         "fix": {
-          "kind": "open",
-          "conclusion": "open",
-          "blocker": "its file is in the working copy and in no commit of the queue: commit it to queue it"
+          "claim": "T6.5",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "creator-returns: A:creator(K)[S1,runner=A];A:getOrThrow[S1,runner=null];A:task.get[T1:NORMAL];A:get[S1,runner=null];A:task.get[T1:NORMAL];A:outer[computeIfAbsent(K)->V];A:read[get(K)->V];A:end|outcome=completed|fallback=0 || creator-throws: A:creator(K)[S1,runner=A];A:threw[E=CreatorFailure@PendingValueRequests.fail<DeferredSupplier.run];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[computeIfAbsent(K) threw E];A:get[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:read[get(K)->null];A:get[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:get[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:creator(K)[S2,runner=A];A:getOrThrow[S2,runner=null];A:task.get[T2:NORMAL];A:get[S2,runner=null];A:task.get[T2:NORMAL];A:retry[computeIfAbsent(K)->V];A:read[get(K)->V];A:end|outcome=completed|fallback=0"
+          },
+          "receipt": "runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/observations.json"
         }
       }
     },
@@ -201,14 +251,24 @@
       },
       "sides": {
         "parent": {
-          "kind": "open",
-          "conclusion": "open",
-          "blocker": "its file is in the working copy and in no commit of the queue: commit it to queue it"
+          "claim": "T6.6",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "A:creator(K)[S1,no runner field];A:getOrThrow[S1];A:task.get[T1:NEW,runner=A];A:parked[on=T1:NEW,runner=A,waiters=A,inside=T1,map={K:S1}]|outcome=self-wait|fallback=0"
+          },
+          "receipt": "runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/observations.json"
         },
         "fix": {
-          "kind": "open",
-          "conclusion": "open",
-          "blocker": "its file is in the working copy and in no commit of the queue: commit it to queue it"
+          "claim": "T6.6",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "A:creator(K)[S1,runner=A];A:getOrThrow[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.getOrThrow];A:inner[get(K) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[getOrComputeIfAbsent(K) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:read[get(K) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:read[remove(K) threw e1];A:read[get(K)->null];A:end|outcome=completed|fallback=0|message(e1)=Thread [<A>] can not get the stored value for [CompositeKey[namespace=extensions, key=K]] while computing it."
+          },
+          "receipt": "runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/observations.json"
         }
       }
     },
@@ -234,14 +294,24 @@
       },
       "sides": {
         "parent": {
-          "kind": "open",
-          "conclusion": "open",
-          "blocker": "its file is in the working copy and in no commit of the queue: commit it to queue it"
+          "claim": "T6.7",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "A:getOrThrow[S1];A:task.get[T1:NORMAL];A:get[S1];A:task.get[T1:NORMAL];A:ordinary[computeIfAbsent(U)->V];A:ordinary[get(U)->V];A:creator(U)[S2,no runner field];A:get[S2];A:task.get[T2:NEW,runner=A];A:parked[on=T2:NEW,runner=A,waiters=A,inside=T2,map={U:S2}]|outcome=self-wait|fallback=0"
+          },
+          "receipt": "runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/observations.json"
         },
         "fix": {
-          "kind": "open",
-          "conclusion": "open",
-          "blocker": "its file is in the working copy and in no commit of the queue: commit it to queue it"
+          "claim": "T6.7",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "A:getOrThrow[S1,runner=null];A:task.get[T1:NORMAL];A:get[S1,runner=null];A:task.get[T1:NORMAL];A:ordinary[computeIfAbsent(U)->V];A:ordinary[get(U)->V];A:creator(U)[S2,runner=A];A:get[S2,runner=A];A:threw[E=IllegalStateException@UndisplayableKey.toString<DeferredSupplier.lambda$rejectSimpleDeadlock$0<Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.get];A:inner[computeIfAbsent(U) threw E];A:getOrThrow[S2,runner=null];A:task.get[T2:EXCEPTIONAL];A:outer[computeIfAbsent(U) threw E];A:end|outcome=completed|fallback=0"
+          },
+          "receipt": "runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/observations.json"
         }
       }
     },
@@ -264,14 +334,20 @@
       },
       "sides": {
         "parent": {
+          "claim": "T6.8",
+          "side": "parent",
           "kind": "open",
-          "conclusion": "open",
-          "blocker": "its file is in the working copy and in no commit of the queue: commit it to queue it"
+          "blocker": "First stop, `jdk-summary`: `java/util/concurrent/ConcurrentMap.get:(Ljava/lang/Object;)Ljava/lang/Object;` at bytecode index 5 of `getStoredValue`, the outer call's read of the store's map for the key, which the entry `computeIfAbsent` reaches through its `invokevirtual` at index 21. The frozen compiled-interval route (`examples/tools/targets/frame_transfer.py`) answers \"unsupported frame transfer at getStoredValue PC 5\": it steps a store to a private local and the compare-and-set and exchange of an `Object[]` element through a VarHandle, and no method of `ConcurrentMap`, whose object here is a `ConcurrentHashMap`. Of the 190 instructions of the 12 methods on the call's path it steps 7; from the entry it first refuses bytecode index 0 (`aload_3`). The wait the claim is about is `java/util/concurrent/FutureTask.get:()Ljava/lang/Object;` at index 4 of `DeferredSupplier.get` (`wait`): the library has no blocked actor and no wait-for edge outside its checker's own graphs, and no summary of `FutureTask`. This revision's supplier declares no `rejectSimpleDeadlock` and no runner field: there is no guard to step. The monitor route does not admit the entry (\"counter requires entry descriptor ()I, found (Ljava/lang/Object;Ljava/lang/Object;Ljava/util/function/Function;)Ljava/lang/Object;\"), and the callback binding refuses the method that calls the creator (\"org/junit/platform/engine/support/store/NamespacedHierarchicalStore.lambda$computeIfAbsent$0(Ljava/util/function/Function;Ljava/lang/Object;)Ljava/lang/Object; needs a public, concrete, unsynchronized instance method\"). No path was covered and no witness produced (0 states, 0 transitions).",
+          "receipt": "runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/pending-value-coverage/parent.json",
+          "conclusion": "open"
         },
         "fix": {
+          "claim": "T6.8",
+          "side": "fix",
           "kind": "open",
-          "conclusion": "open",
-          "blocker": "its file is in the working copy and in no commit of the queue: commit it to queue it"
+          "blocker": "First stop, `jdk-summary`: `java/util/concurrent/ConcurrentMap.get:(Ljava/lang/Object;)Ljava/lang/Object;` at bytecode index 5 of `getStoredValue`, the outer call's read of the store's map for the key, which the entry `computeIfAbsent` reaches through its `invokevirtual` at index 21. The frozen compiled-interval route (`examples/tools/targets/frame_transfer.py`) answers \"unsupported frame transfer at getStoredValue PC 5\": it steps a store to a private local and the compare-and-set and exchange of an `Object[]` element through a VarHandle, and no method of `ConcurrentMap`, whose object here is a `ConcurrentHashMap`. Of the 234 instructions of the 14 methods on the call's path it steps 8; from the entry it first refuses bytecode index 0 (`aload_3`). The wait the claim is about is `java/util/concurrent/FutureTask.get:()Ljava/lang/Object;` at index 8 of `DeferredSupplier.get` (`wait`): the library has no blocked actor and no wait-for edge outside its checker's own graphs, and no summary of `FutureTask`. The guard the change adds starts at the `getfield` of the supplier's runner at index 1 of `rejectSimpleDeadlock` (`operation`), and its rejection is `org/junit/platform/commons/util/Preconditions.condition:(ZLjava/util/function/Supplier;)V` at index 21 (`exception`): the throw and its unwinding through the creator have no compiled step. The monitor route does not admit the entry (\"counter requires entry descriptor ()I, found (Ljava/lang/Object;Ljava/lang/Object;Ljava/util/function/Function;)Ljava/lang/Object;\"), and the callback binding refuses the method that calls the creator (\"org/junit/platform/engine/support/store/NamespacedHierarchicalStore.lambda$computeIfAbsent$0(Ljava/util/function/Function;Ljava/lang/Object;)Ljava/lang/Object; needs a public, concrete, unsynchronized instance method\"). No path was covered and no witness produced (0 states, 0 transitions).",
+          "receipt": "runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/pending-value-coverage/fix.json",
+          "conclusion": "open"
         }
       }
     },
@@ -297,14 +373,24 @@
       },
       "sides": {
         "parent": {
-          "kind": "open",
-          "conclusion": "open",
-          "blocker": "its file is in the working copy and in no commit of the queue: commit it to queue it"
+          "claim": "T6.9",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "compute-asks-older-compute: A:creator(K)[S1,no runner field];A:get[S1];A:task.get[T1:NEW,runner=A];A:parked[on=T1:NEW,runner=A,waiters=A,inside=T1,map={K:S1}]|outcome=self-wait|fallback=0 || compute-asks-get: A:creator(K)[S1,no runner field];A:get[S1];A:task.get[T1:NEW,runner=A];A:parked[on=T1:NEW,runner=A,waiters=A,inside=T1,map={K:S1}]|outcome=self-wait|fallback=0 || older-compute-asks-compute: A:creator(K)[S1,no runner field];A:getOrThrow[S1];A:task.get[T1:NEW,runner=A];A:parked[on=T1:NEW,runner=A,waiters=A,inside=T1,map={K:S1}]|outcome=self-wait|fallback=0 || older-compute-asks-older-compute: A:creator(K)[S1,no runner field];A:getOrThrow[S1];A:task.get[T1:NEW,runner=A];A:parked[on=T1:NEW,runner=A,waiters=A,inside=T1,map={K:S1}]|outcome=self-wait|fallback=0"
+          },
+          "receipt": "runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/observations.json"
         },
         "fix": {
-          "kind": "open",
-          "conclusion": "open",
-          "blocker": "its file is in the working copy and in no commit of the queue: commit it to queue it"
+          "claim": "T6.9",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "compute-asks-older-compute: A:creator(K)[S1,runner=A];A:get[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.get];A:inner[getOrComputeIfAbsent(K) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[computeIfAbsent(K) threw e1];A:end|outcome=completed|fallback=0|message(e1)=Thread [<A>] can not get the stored value for [CompositeKey[namespace=extensions, key=K]] while computing it. || compute-asks-get: A:creator(K)[S1,runner=A];A:get[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.get];A:inner[get(K) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[computeIfAbsent(K) threw e1];A:end|outcome=completed|fallback=0|message(e1)=Thread [<A>] can not get the stored value for [CompositeKey[namespace=extensions, key=K]] while computing it. || older-compute-asks-compute: A:creator(K)[S1,runner=A];A:getOrThrow[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.getOrThrow];A:inner[computeIfAbsent(K) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[getOrComputeIfAbsent(K) threw e1];A:end|outcome=completed|fallback=0|message(e1)=Thread [<A>] can not get the stored value for [CompositeKey[namespace=extensions, key=K]] while computing it. || older-compute-asks-older-compute: A:creator(K)[S1,runner=A];A:getOrThrow[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.getOrThrow];A:inner[getOrComputeIfAbsent(K) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[getOrComputeIfAbsent(K) threw e1];A:end|outcome=completed|fallback=0|message(e1)=Thread [<A>] can not get the stored value for [CompositeKey[namespace=extensions, key=K]] while computing it."
+          },
+          "receipt": "runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/observations.json"
         }
       }
     },
@@ -330,14 +416,24 @@
       },
       "sides": {
         "parent": {
-          "kind": "open",
-          "conclusion": "open",
-          "blocker": "its file is in the working copy and in no commit of the queue: commit it to queue it"
+          "claim": "T6.10",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "A:creator(K)[S1,no runner field];A:get[S1];A:task.get[T1:NEW,runner=A];A:parked[on=T1:NEW,runner=A,waiters=A,inside=T1,map={K:S1}]|outcome=self-wait|fallback=0"
+          },
+          "receipt": "runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/observations.json"
         },
         "fix": {
-          "kind": "open",
-          "conclusion": "open",
-          "blocker": "its file is in the working copy and in no commit of the queue: commit it to queue it"
+          "claim": "T6.10",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "A:creator(K)[S1,runner=A];A:get[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.get];A:inner[child.computeIfAbsent(K) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[computeIfAbsent(K) threw e1];A:end|outcome=completed|fallback=0|message(e1)=Thread [<A>] can not get the stored value for [CompositeKey[namespace=extensions, key=K]] while computing it."
+          },
+          "receipt": "runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/observations.json"
         }
       }
     },
@@ -363,14 +459,24 @@
       },
       "sides": {
         "parent": {
-          "kind": "open",
-          "conclusion": "open",
-          "blocker": "its file is in the working copy and in no commit of the queue: commit it to queue it"
+          "claim": "T6.11",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "A:creator(K)[S1,no runner field];A:creator(L)[S2,no runner field];A:get[S1];A:task.get[T1:NEW,runner=A];A:parked[on=T1:NEW,runner=A,waiters=A,inside=T2+T1,map={K:S1,L:S2}]|outcome=self-wait|fallback=0"
+          },
+          "receipt": "runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/observations.json"
         },
         "fix": {
-          "kind": "open",
-          "conclusion": "open",
-          "blocker": "its file is in the working copy and in no commit of the queue: commit it to queue it"
+          "claim": "T6.11",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "A:creator(K)[S1,runner=A];A:creator(L)[S2,runner=A];A:get[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.get];A:inner[computeIfAbsent(K) threw e1];A:getOrThrow[S2,runner=null];A:task.get[T2:EXCEPTIONAL];A:inner[computeIfAbsent(L) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[computeIfAbsent(K) threw e1];A:end|outcome=completed|fallback=0|message(e1)=Thread [<A>] can not get the stored value for [CompositeKey[namespace=extensions, key=K]] while computing it."
+          },
+          "receipt": "runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/observations.json"
         }
       }
     },
@@ -396,14 +502,24 @@
       },
       "sides": {
         "parent": {
-          "kind": "open",
-          "conclusion": "open",
-          "blocker": "its file is in the working copy and in no commit of the queue: commit it to queue it"
+          "claim": "T6.12",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "A:creator(K)[S1,no runner field];A:get[S1];A:task.get[T1:NEW,runner=A];A:parked[on=T1:NEW,runner=A,waiters=A,inside=T1,map={K:Value(X)}]|outcome=self-wait|fallback=0"
+          },
+          "receipt": "runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/observations.json"
         },
         "fix": {
-          "kind": "open",
-          "conclusion": "open",
-          "blocker": "its file is in the working copy and in no commit of the queue: commit it to queue it"
+          "claim": "T6.12",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "A:creator(K)[S1,runner=A];A:get[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.get];A:inner[put(K,X) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[computeIfAbsent(K) threw e1];A:read[get(K)->X];A:end|outcome=completed|fallback=0|message(e1)=Thread [<A>] can not get the stored value for [CompositeKey[namespace=extensions, key=K]] while computing it."
+          },
+          "receipt": "runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/observations.json"
         }
       }
     },
@@ -429,14 +545,24 @@
       },
       "sides": {
         "parent": {
-          "kind": "open",
-          "conclusion": "open",
-          "blocker": "its file is in the working copy and in no commit of the queue: commit it to queue it"
+          "claim": "T6.13",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "A:creator(K)[S1];B:creator(L)[S2];A:get[S2];A:task.get[T2:NEW,runner=B];A:parked[on=T2:NEW,runner=B,waiters=A,inside=T1,map={K:S1,L:S2}];B:get[S1];B:task.get[T1:NEW,runner=A];B:parked[on=T1:NEW,runner=A,waiters=B,inside=T2,map={K:S1,L:S2}]|outcome=wait-cycle|fallback=0"
+          },
+          "receipt": "runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/observations.json"
         },
         "fix": {
-          "kind": "open",
-          "conclusion": "open",
-          "blocker": "its file is in the working copy and in no commit of the queue: commit it to queue it"
+          "claim": "T6.13",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "A:creator(K)[S1];B:creator(L)[S2];A:get[S2];A:task.get[T2:NEW,runner=B];A:parked[on=T2:NEW,runner=B,waiters=A,inside=T1,map={K:S1,L:S2}];B:get[S1];B:task.get[T1:NEW,runner=A];B:parked[on=T1:NEW,runner=A,waiters=B,inside=T2,map={K:S1,L:S2}]|outcome=wait-cycle|fallback=0"
+          },
+          "receipt": "runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/observations.json"
         }
       }
     },
@@ -462,14 +588,24 @@
       },
       "sides": {
         "parent": {
-          "kind": "open",
-          "conclusion": "open",
-          "blocker": "its file is in the working copy and in no commit of the queue: commit it to queue it"
+          "claim": "T6.14",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "outer=V|put=V|get=X"
+          },
+          "receipt": "runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/observations.json"
         },
         "fix": {
-          "kind": "open",
-          "conclusion": "open",
-          "blocker": "its file is in the working copy and in no commit of the queue: commit it to queue it"
+          "claim": "T6.14",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "outer=V|put=V|get=X"
+          },
+          "receipt": "runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/observations.json"
         }
       }
     }
@@ -766,12 +902,44 @@
     },
     {
       "job": "20261207-224406-pr-junit-framework-6-review-e584a0fc",
-      "state": "uncommitted",
-      "blocker": "its file is in the working copy and in no commit of the queue: commit it to queue it"
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "d19c58dfee1e209105b24cc452fb695c46429015",
+      "finishedAt": "2026-12-08T15:30:58+00:00",
+      "receiptSha256": "b30f3b4bd27ada78e1561e9d053654ec7ea70a14208f21f14e8e4717fcb49870",
+      "specification": "../../../../../jobs/2026/12/07/20261207-224406-pr-junit-framework-6-review-e584a0fc.json",
+      "wallSeconds": 353.9,
+      "firstStopReceipt": "runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/first-stop.json",
+      "evidence": "runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/execution.json"
     }
   ],
-  "freshBuilds": [],
-  "jarComparisons": {},
+  "freshBuilds": [
+    "runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/fresh-builds.json"
+  ],
+  "jarComparisons": {
+    "runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/fresh-builds.json": [
+      "fix junit-platform-commons-6.2.0-SNAPSHOT.jar: changed META-INF/MANIFEST.MF",
+      "fix junit-platform-engine-6.2.0-SNAPSHOT.jar: changed META-INF/MANIFEST.MF",
+      "parent junit-platform-commons-6.2.0-SNAPSHOT.jar: changed META-INF/MANIFEST.MF",
+      "parent junit-platform-engine-6.2.0-SNAPSHOT.jar: changed META-INF/MANIFEST.MF"
+    ]
+  },
   "setup": {
     "lock": "verification/setups/concurrency-transfer-10/input-lock.json",
     "jdk": {
@@ -804,7 +972,8 @@
   },
   "metrics": {
     "sideConclusions": {
-      "open": 28
+      "finite original JVM": 26,
+      "open": 2
     },
     "timeToFirstUsefulSeconds": 59586.831336,
     "maintainerQuestions": 1,
@@ -884,7 +1053,7 @@
   "originalDeployment": "original-deployment.json",
   "evidenceNotes": {
     "path": "evidence-notes.md",
-    "sha256": "cfe9e6ad7a616f998203e67ad29536568521392b30996a9c5ee88dca162c3047"
+    "sha256": "84a48a2c3883367c22299802926fc662b0ffa5772e8fc3e2ce72c7ca82e7363f"
   },
   "routing": {
     "schema": "project-routing/v1",
@@ -1013,7 +1182,7 @@
       "falsifier": "Another runner owns the parent’s awaited task, the fix first waits, the inner call returns, a fallback runs, or the exception type, origin, identity or diagnostic differs.",
       "control": "T6.3",
       "subject": "shipped-runtime",
-      "evidenceClass": "unmeasured",
+      "evidenceClass": "finite original JVM",
       "expectedRelation": "predicted difference",
       "adverseBehavior": "not asserted",
       "expected": {
@@ -1026,19 +1195,25 @@
       },
       "sides": {
         "parent": {
-          "outcome": "open",
-          "receipt": null
+          "outcome": "matched",
+          "receipt": "runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/observations.json",
+          "observed": {
+            "return": "A:creator(K)[S1,no runner field];A:get[S1];A:task.get[T1:NEW,runner=A];A:parked[on=T1:NEW,runner=A,waiters=A,inside=T1,map={K:S1}]|outcome=self-wait|fallback=0"
+          }
         },
         "fix": {
-          "outcome": "open",
-          "receipt": null
+          "outcome": "matched",
+          "receipt": "runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/observations.json",
+          "observed": {
+            "return": "A:creator(K)[S1,runner=A];A:get[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.get];A:inner[computeIfAbsent(K) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[computeIfAbsent(K) threw e1];A:end|outcome=completed|fallback=0|message(e1)=Thread [<A>] can not get the stored value for [CompositeKey[namespace=extensions, key=K]] while computing it."
+          }
         }
       },
-      "verdict": "open",
+      "verdict": "established",
       "pairedReceipt": null,
       "formal": {},
       "pairedFormal": false,
-      "firstOperation": "its file is in the working copy and in no commit of the queue: commit it to queue it"
+      "firstOperation": null
     },
     {
       "id": "T6.2",
@@ -1050,7 +1225,7 @@
       "falsifier": "Wrong return identity or order, an exception, or a fallback invocation on either pin.",
       "control": "T6.3",
       "subject": "shipped-runtime",
-      "evidenceClass": "unmeasured",
+      "evidenceClass": "finite original JVM",
       "expectedRelation": "predicted preservation",
       "adverseBehavior": "not asserted",
       "expected": {
@@ -1063,19 +1238,25 @@
       },
       "sides": {
         "parent": {
-          "outcome": "open",
-          "receipt": null
+          "outcome": "matched",
+          "receipt": "runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/observations.json",
+          "observed": {
+            "return": "outer=V|second=V|get=V|fallback=0"
+          }
         },
         "fix": {
-          "outcome": "open",
-          "receipt": null
+          "outcome": "matched",
+          "receipt": "runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/observations.json",
+          "observed": {
+            "return": "outer=V|second=V|get=V|fallback=0"
+          }
         }
       },
-      "verdict": "open",
+      "verdict": "established",
       "pairedReceipt": null,
       "formal": {},
       "pairedFormal": false,
-      "firstOperation": "its file is in the working copy and in no commit of the queue: commit it to queue it"
+      "firstOperation": null
     },
     {
       "id": "T6.3",
@@ -1087,7 +1268,7 @@
       "falsifier": "False rejection, either missing call, a swapped or missing value, or a different nested return order.",
       "control": "T6.4",
       "subject": "shipped-runtime",
-      "evidenceClass": "unmeasured",
+      "evidenceClass": "finite original JVM",
       "expectedRelation": "supporting control",
       "adverseBehavior": "not asserted",
       "expected": {
@@ -1100,19 +1281,25 @@
       },
       "sides": {
         "parent": {
-          "outcome": "open",
-          "receipt": null
+          "outcome": "matched",
+          "receipt": "runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/observations.json",
+          "observed": {
+            "return": "events=enter(K),enter(L),inner->W,outer->V|get(K)=V|get(L)=W|creators=K:1,L:1"
+          }
         },
         "fix": {
-          "outcome": "open",
-          "receipt": null
+          "outcome": "matched",
+          "receipt": "runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/observations.json",
+          "observed": {
+            "return": "events=enter(K),enter(L),inner->W,outer->V|get(K)=V|get(L)=W|creators=K:1,L:1"
+          }
         }
       },
-      "verdict": "open",
+      "verdict": "established",
       "pairedReceipt": null,
       "formal": {},
       "pairedFormal": false,
-      "firstOperation": "its file is in the working copy and in no commit of the queue: commit it to queue it"
+      "firstOperation": null
     },
     {
       "id": "T6.4",
@@ -1124,7 +1311,7 @@
       "falsifier": "B throws or returns while A is still held inside the creator, a second creator runs, or the published result differs. A confirmed wait with no path to resume after publication also refutes the claim.",
       "control": "T6.3",
       "subject": "shipped-runtime",
-      "evidenceClass": "unmeasured",
+      "evidenceClass": "finite original JVM",
       "expectedRelation": "supporting control",
       "adverseBehavior": "not asserted",
       "expected": {
@@ -1137,19 +1324,25 @@
       },
       "sides": {
         "parent": {
-          "outcome": "open",
-          "receipt": null
+          "outcome": "matched",
+          "receipt": "runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/observations.json",
+          "observed": {
+            "return": "second-waiter-creator-first: A:creator(K)[S1,no runner field];B:get[S1];B:task.get[T1:NEW,runner=A];B:parked[on=T1:NEW,runner=A,waiters=B,inside=none,map={K:S1}];A:getOrThrow[S1];A:task.get[T1:NORMAL];A:get[S1];A:task.get[T1:NORMAL];A:outer[computeIfAbsent(K)->V];A:end;B:get[S1];B:task.get[T1:NORMAL];B:outer[computeIfAbsent(K)->V];B:end;main:read[get(K)->V]|outcome=completed|fallback=0 || second-waiter-waiter-first: A:creator(K)[S1,no runner field];B:get[S1];B:task.get[T1:NEW,runner=A];B:parked[on=T1:NEW,runner=A,waiters=B,inside=none,map={K:S1}];A:getOrThrow[S1];B:get[S1];B:task.get[T1:NORMAL];B:outer[computeIfAbsent(K)->V];B:end;A:task.get[T1:NORMAL];A:get[S1];A:task.get[T1:NORMAL];A:outer[computeIfAbsent(K)->V];A:end;main:read[get(K)->V]|outcome=completed|fallback=0"
+          }
         },
         "fix": {
-          "outcome": "open",
-          "receipt": null
+          "outcome": "matched",
+          "receipt": "runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/observations.json",
+          "observed": {
+            "return": "second-waiter-creator-first: A:creator(K)[S1,runner=A];B:get[S1,runner=A];B:task.get[T1:NEW,runner=A];B:parked[on=T1:NEW,runner=A,waiters=B,inside=none,map={K:S1}];A:getOrThrow[S1,runner=null];A:task.get[T1:NORMAL];A:get[S1,runner=null];A:task.get[T1:NORMAL];A:outer[computeIfAbsent(K)->V];A:end;B:get[S1,runner=null];B:task.get[T1:NORMAL];B:outer[computeIfAbsent(K)->V];B:end;main:read[get(K)->V]|outcome=completed|fallback=0 || second-waiter-waiter-first: A:creator(K)[S1,runner=A];B:get[S1,runner=A];B:task.get[T1:NEW,runner=A];B:parked[on=T1:NEW,runner=A,waiters=B,inside=none,map={K:S1}];A:getOrThrow[S1,runner=null];B:get[S1,runner=null];B:task.get[T1:NORMAL];B:outer[computeIfAbsent(K)->V];B:end;A:task.get[T1:NORMAL];A:get[S1,runner=null];A:task.get[T1:NORMAL];A:outer[computeIfAbsent(K)->V];A:end;main:read[get(K)->V]|outcome=completed|fallback=0"
+          }
         }
       },
-      "verdict": "open",
+      "verdict": "established",
       "pairedReceipt": null,
       "formal": {},
       "pairedFormal": false,
-      "firstOperation": "its file is in the working copy and in no commit of the queue: commit it to queue it"
+      "firstOperation": null
     },
     {
       "id": "T6.5",
@@ -1161,7 +1354,7 @@
       "falsifier": "Wrong public outcome on either pin, wrong owner inside the fixed creator, or a retained thread on either fixed exit.",
       "control": "T6.3",
       "subject": "shipped-runtime",
-      "evidenceClass": "unmeasured",
+      "evidenceClass": "finite original JVM",
       "expectedRelation": "supporting control",
       "adverseBehavior": "not asserted",
       "expected": {
@@ -1174,19 +1367,25 @@
       },
       "sides": {
         "parent": {
-          "outcome": "open",
-          "receipt": null
+          "outcome": "matched",
+          "receipt": "runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/observations.json",
+          "observed": {
+            "return": "creator-returns: A:creator(K)[S1,no runner field];A:getOrThrow[S1];A:task.get[T1:NORMAL];A:get[S1];A:task.get[T1:NORMAL];A:outer[computeIfAbsent(K)->V];A:read[get(K)->V];A:end|outcome=completed|fallback=0 || creator-throws: A:creator(K)[S1,no runner field];A:threw[E=CreatorFailure@PendingValueRequests.fail<DeferredSupplier.run];A:getOrThrow[S1];A:task.get[T1:EXCEPTIONAL];A:outer[computeIfAbsent(K) threw E];A:get[S1];A:task.get[T1:EXCEPTIONAL];A:read[get(K)->null];A:get[S1];A:task.get[T1:EXCEPTIONAL];A:get[S1];A:task.get[T1:EXCEPTIONAL];A:creator(K)[S2,no runner field];A:getOrThrow[S2];A:task.get[T2:NORMAL];A:get[S2];A:task.get[T2:NORMAL];A:retry[computeIfAbsent(K)->V];A:read[get(K)->V];A:end|outcome=completed|fallback=0"
+          }
         },
         "fix": {
-          "outcome": "open",
-          "receipt": null
+          "outcome": "matched",
+          "receipt": "runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/observations.json",
+          "observed": {
+            "return": "creator-returns: A:creator(K)[S1,runner=A];A:getOrThrow[S1,runner=null];A:task.get[T1:NORMAL];A:get[S1,runner=null];A:task.get[T1:NORMAL];A:outer[computeIfAbsent(K)->V];A:read[get(K)->V];A:end|outcome=completed|fallback=0 || creator-throws: A:creator(K)[S1,runner=A];A:threw[E=CreatorFailure@PendingValueRequests.fail<DeferredSupplier.run];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[computeIfAbsent(K) threw E];A:get[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:read[get(K)->null];A:get[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:get[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:creator(K)[S2,runner=A];A:getOrThrow[S2,runner=null];A:task.get[T2:NORMAL];A:get[S2,runner=null];A:task.get[T2:NORMAL];A:retry[computeIfAbsent(K)->V];A:read[get(K)->V];A:end|outcome=completed|fallback=0"
+          }
         }
       },
-      "verdict": "open",
+      "verdict": "established",
       "pairedReceipt": null,
       "formal": {},
       "pairedFormal": false,
-      "firstOperation": "its file is in the working copy and in no commit of the queue: commit it to queue it"
+      "firstOperation": null
     },
     {
       "id": "T6.6",
@@ -1198,7 +1397,7 @@
       "falsifier": "A different owner on parent, or on fix a wait, a lost or substituted exception, or an entry surviving removal.",
       "control": "T6.3",
       "subject": "shipped-runtime",
-      "evidenceClass": "unmeasured",
+      "evidenceClass": "finite original JVM",
       "expectedRelation": "predicted difference",
       "adverseBehavior": "not asserted",
       "expected": {
@@ -1211,19 +1410,25 @@
       },
       "sides": {
         "parent": {
-          "outcome": "open",
-          "receipt": null
+          "outcome": "matched",
+          "receipt": "runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/observations.json",
+          "observed": {
+            "return": "A:creator(K)[S1,no runner field];A:getOrThrow[S1];A:task.get[T1:NEW,runner=A];A:parked[on=T1:NEW,runner=A,waiters=A,inside=T1,map={K:S1}]|outcome=self-wait|fallback=0"
+          }
         },
         "fix": {
-          "outcome": "open",
-          "receipt": null
+          "outcome": "matched",
+          "receipt": "runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/observations.json",
+          "observed": {
+            "return": "A:creator(K)[S1,runner=A];A:getOrThrow[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.getOrThrow];A:inner[get(K) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[getOrComputeIfAbsent(K) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:read[get(K) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:read[remove(K) threw e1];A:read[get(K)->null];A:end|outcome=completed|fallback=0|message(e1)=Thread [<A>] can not get the stored value for [CompositeKey[namespace=extensions, key=K]] while computing it."
+          }
         }
       },
-      "verdict": "open",
+      "verdict": "established",
       "pairedReceipt": null,
       "formal": {},
       "pairedFormal": false,
-      "firstOperation": "its file is in the working copy and in no commit of the queue: commit it to queue it"
+      "firstOperation": null
     },
     {
       "id": "T6.7",
@@ -1235,7 +1440,7 @@
       "falsifier": "A matched parent history yields the specified rejection, or the fix returns, waits, throws the precondition exception, or throws a different object from E.",
       "control": "T6.3",
       "subject": "shipped-runtime",
-      "evidenceClass": "unmeasured",
+      "evidenceClass": "finite original JVM",
       "expectedRelation": "predicted difference",
       "adverseBehavior": "not adjudicated",
       "expected": {
@@ -1248,19 +1453,25 @@
       },
       "sides": {
         "parent": {
-          "outcome": "open",
-          "receipt": null
+          "outcome": "matched",
+          "receipt": "runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/observations.json",
+          "observed": {
+            "return": "A:getOrThrow[S1];A:task.get[T1:NORMAL];A:get[S1];A:task.get[T1:NORMAL];A:ordinary[computeIfAbsent(U)->V];A:ordinary[get(U)->V];A:creator(U)[S2,no runner field];A:get[S2];A:task.get[T2:NEW,runner=A];A:parked[on=T2:NEW,runner=A,waiters=A,inside=T2,map={U:S2}]|outcome=self-wait|fallback=0"
+          }
         },
         "fix": {
-          "outcome": "open",
-          "receipt": null
+          "outcome": "matched",
+          "receipt": "runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/observations.json",
+          "observed": {
+            "return": "A:getOrThrow[S1,runner=null];A:task.get[T1:NORMAL];A:get[S1,runner=null];A:task.get[T1:NORMAL];A:ordinary[computeIfAbsent(U)->V];A:ordinary[get(U)->V];A:creator(U)[S2,runner=A];A:get[S2,runner=A];A:threw[E=IllegalStateException@UndisplayableKey.toString<DeferredSupplier.lambda$rejectSimpleDeadlock$0<Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.get];A:inner[computeIfAbsent(U) threw E];A:getOrThrow[S2,runner=null];A:task.get[T2:EXCEPTIONAL];A:outer[computeIfAbsent(U) threw E];A:end|outcome=completed|fallback=0"
+          }
         }
       },
-      "verdict": "open",
+      "verdict": "established",
       "pairedReceipt": null,
       "formal": {},
       "pairedFormal": false,
-      "firstOperation": "its file is in the working copy and in no commit of the queue: commit it to queue it"
+      "firstOperation": null
     },
     {
       "id": "T6.8",
@@ -1272,25 +1483,25 @@
       "falsifier": "A legal fixed path waits or runs the fallback. Complete parent coverage excluding its self-wait refutes the parent prediction. Missing transitions leave coverage open.",
       "control": "T6.3",
       "subject": "shipped-runtime",
-      "evidenceClass": "unmeasured",
+      "evidenceClass": "finite original JVM",
       "expectedRelation": "unmeasured",
       "adverseBehavior": "not asserted",
       "expected": null,
       "sides": {
         "parent": {
           "outcome": "open",
-          "receipt": null
+          "receipt": "runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/pending-value-coverage/parent.json"
         },
         "fix": {
           "outcome": "open",
-          "receipt": null
+          "receipt": "runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/pending-value-coverage/fix.json"
         }
       },
       "verdict": "open",
       "pairedReceipt": null,
       "formal": {},
       "pairedFormal": false,
-      "firstOperation": "its file is in the working copy and in no commit of the queue: commit it to queue it"
+      "firstOperation": "First stop, `jdk-summary`: `java/util/concurrent/ConcurrentMap.get:(Ljava/lang/Object;)Ljava/lang/Object;` at bytecode index 5 of `getStoredValue`, the outer call's read of the store's map for the key, which the entry `computeIfAbsent` reaches through its `invokevirtual` at index 21. The frozen compiled-interval route (`examples/tools/targets/frame_transfer.py`) answers \"unsupported frame transfer at getStoredValue PC 5\": it steps a store to a private local and the compare-and-set and exchange of an `Object[]` element through a VarHandle, and no method of `ConcurrentMap`, whose object here is a `ConcurrentHashMap`. Of the 190 instructions of the 12 methods on the call's path it steps 7; from the entry it first refuses bytecode index 0 (`aload_3`). The wait the claim is about is `java/util/concurrent/FutureTask.get:()Ljava/lang/Object;` at index 4 of `DeferredSupplier.get` (`wait`): the library has no blocked actor and no wait-for edge outside its checker's own graphs, and no summary of `FutureTask`. This revision's supplier declares no `rejectSimpleDeadlock` and no runner field: there is no guard to step. The monitor route does not admit the entry (\"counter requires entry descriptor ()I, found (Ljava/lang/Object;Ljava/lang/Object;Ljava/util/function/Function;)Ljava/lang/Object;\"), and the callback binding refuses the method that calls the creator (\"org/junit/platform/engine/support/store/NamespacedHierarchicalStore.lambda$computeIfAbsent$0(Ljava/util/function/Function;Ljava/lang/Object;)Ljava/lang/Object; needs a public, concrete, unsynchronized instance method\"). No path was covered and no witness produced (0 states, 0 transitions)."
     },
     {
       "id": "T6.9",
@@ -1302,7 +1513,7 @@
       "falsifier": "A pairing on the parent returns or throws without a wait on the actor's own task, or on the fix waits, returns, runs a fallback, rejects in the other read, or lets a different exception escape the outer call.",
       "control": "T6.3",
       "subject": "shipped-runtime",
-      "evidenceClass": "unmeasured",
+      "evidenceClass": "finite original JVM",
       "expectedRelation": "predicted difference",
       "adverseBehavior": "not asserted",
       "expected": {
@@ -1315,19 +1526,25 @@
       },
       "sides": {
         "parent": {
-          "outcome": "open",
-          "receipt": null
+          "outcome": "matched",
+          "receipt": "runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/observations.json",
+          "observed": {
+            "return": "compute-asks-older-compute: A:creator(K)[S1,no runner field];A:get[S1];A:task.get[T1:NEW,runner=A];A:parked[on=T1:NEW,runner=A,waiters=A,inside=T1,map={K:S1}]|outcome=self-wait|fallback=0 || compute-asks-get: A:creator(K)[S1,no runner field];A:get[S1];A:task.get[T1:NEW,runner=A];A:parked[on=T1:NEW,runner=A,waiters=A,inside=T1,map={K:S1}]|outcome=self-wait|fallback=0 || older-compute-asks-compute: A:creator(K)[S1,no runner field];A:getOrThrow[S1];A:task.get[T1:NEW,runner=A];A:parked[on=T1:NEW,runner=A,waiters=A,inside=T1,map={K:S1}]|outcome=self-wait|fallback=0 || older-compute-asks-older-compute: A:creator(K)[S1,no runner field];A:getOrThrow[S1];A:task.get[T1:NEW,runner=A];A:parked[on=T1:NEW,runner=A,waiters=A,inside=T1,map={K:S1}]|outcome=self-wait|fallback=0"
+          }
         },
         "fix": {
-          "outcome": "open",
-          "receipt": null
+          "outcome": "matched",
+          "receipt": "runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/observations.json",
+          "observed": {
+            "return": "compute-asks-older-compute: A:creator(K)[S1,runner=A];A:get[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.get];A:inner[getOrComputeIfAbsent(K) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[computeIfAbsent(K) threw e1];A:end|outcome=completed|fallback=0|message(e1)=Thread [<A>] can not get the stored value for [CompositeKey[namespace=extensions, key=K]] while computing it. || compute-asks-get: A:creator(K)[S1,runner=A];A:get[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.get];A:inner[get(K) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[computeIfAbsent(K) threw e1];A:end|outcome=completed|fallback=0|message(e1)=Thread [<A>] can not get the stored value for [CompositeKey[namespace=extensions, key=K]] while computing it. || older-compute-asks-compute: A:creator(K)[S1,runner=A];A:getOrThrow[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.getOrThrow];A:inner[computeIfAbsent(K) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[getOrComputeIfAbsent(K) threw e1];A:end|outcome=completed|fallback=0|message(e1)=Thread [<A>] can not get the stored value for [CompositeKey[namespace=extensions, key=K]] while computing it. || older-compute-asks-older-compute: A:creator(K)[S1,runner=A];A:getOrThrow[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.getOrThrow];A:inner[getOrComputeIfAbsent(K) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[getOrComputeIfAbsent(K) threw e1];A:end|outcome=completed|fallback=0|message(e1)=Thread [<A>] can not get the stored value for [CompositeKey[namespace=extensions, key=K]] while computing it."
+          }
         }
       },
-      "verdict": "open",
+      "verdict": "established",
       "pairedReceipt": null,
       "formal": {},
       "pairedFormal": false,
-      "firstOperation": "its file is in the working copy and in no commit of the queue: commit it to queue it"
+      "firstOperation": null
     },
     {
       "id": "T6.10",
@@ -1339,7 +1556,7 @@
       "falsifier": "On either pin the child's call returns or runs its fallback; the parent's wait is on another task than the root's; or the fix waits or lets a different exception escape.",
       "control": "T6.3",
       "subject": "shipped-runtime",
-      "evidenceClass": "unmeasured",
+      "evidenceClass": "finite original JVM",
       "expectedRelation": "predicted difference",
       "adverseBehavior": "not asserted",
       "expected": {
@@ -1352,19 +1569,25 @@
       },
       "sides": {
         "parent": {
-          "outcome": "open",
-          "receipt": null
+          "outcome": "matched",
+          "receipt": "runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/observations.json",
+          "observed": {
+            "return": "A:creator(K)[S1,no runner field];A:get[S1];A:task.get[T1:NEW,runner=A];A:parked[on=T1:NEW,runner=A,waiters=A,inside=T1,map={K:S1}]|outcome=self-wait|fallback=0"
+          }
         },
         "fix": {
-          "outcome": "open",
-          "receipt": null
+          "outcome": "matched",
+          "receipt": "runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/observations.json",
+          "observed": {
+            "return": "A:creator(K)[S1,runner=A];A:get[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.get];A:inner[child.computeIfAbsent(K) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[computeIfAbsent(K) threw e1];A:end|outcome=completed|fallback=0|message(e1)=Thread [<A>] can not get the stored value for [CompositeKey[namespace=extensions, key=K]] while computing it."
+          }
         }
       },
-      "verdict": "open",
+      "verdict": "established",
       "pairedReceipt": null,
       "formal": {},
       "pairedFormal": false,
-      "firstOperation": "its file is in the working copy and in no commit of the queue: commit it to queue it"
+      "firstOperation": null
     },
     {
       "id": "T6.11",
@@ -1376,7 +1599,7 @@
       "falsifier": "On the fix the innermost call waits or returns, the call for L is the one rejected, or a different exception escapes either enclosing call; on the parent A is not seen waiting on K's task while inside both tasks.",
       "control": "T6.3",
       "subject": "shipped-runtime",
-      "evidenceClass": "unmeasured",
+      "evidenceClass": "finite original JVM",
       "expectedRelation": "predicted difference",
       "adverseBehavior": "not asserted",
       "expected": {
@@ -1389,19 +1612,25 @@
       },
       "sides": {
         "parent": {
-          "outcome": "open",
-          "receipt": null
+          "outcome": "matched",
+          "receipt": "runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/observations.json",
+          "observed": {
+            "return": "A:creator(K)[S1,no runner field];A:creator(L)[S2,no runner field];A:get[S1];A:task.get[T1:NEW,runner=A];A:parked[on=T1:NEW,runner=A,waiters=A,inside=T2+T1,map={K:S1,L:S2}]|outcome=self-wait|fallback=0"
+          }
         },
         "fix": {
-          "outcome": "open",
-          "receipt": null
+          "outcome": "matched",
+          "receipt": "runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/observations.json",
+          "observed": {
+            "return": "A:creator(K)[S1,runner=A];A:creator(L)[S2,runner=A];A:get[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.get];A:inner[computeIfAbsent(K) threw e1];A:getOrThrow[S2,runner=null];A:task.get[T2:EXCEPTIONAL];A:inner[computeIfAbsent(L) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[computeIfAbsent(K) threw e1];A:end|outcome=completed|fallback=0|message(e1)=Thread [<A>] can not get the stored value for [CompositeKey[namespace=extensions, key=K]] while computing it."
+          }
         }
       },
-      "verdict": "open",
+      "verdict": "established",
       "pairedReceipt": null,
       "formal": {},
       "pairedFormal": false,
-      "firstOperation": "its file is in the working copy and in no commit of the queue: commit it to queue it"
+      "firstOperation": null
     },
     {
       "id": "T6.12",
@@ -1413,7 +1642,7 @@
       "falsifier": "Either pin leaves K's pending entry in the map when put does not return; the parent's put returns or throws; or the fix's put returns normally, waits, or leaves anything other than X for get to return.",
       "control": "T6.14",
       "subject": "shipped-runtime",
-      "evidenceClass": "unmeasured",
+      "evidenceClass": "finite original JVM",
       "expectedRelation": "predicted difference",
       "adverseBehavior": "not adjudicated",
       "expected": {
@@ -1426,19 +1655,25 @@
       },
       "sides": {
         "parent": {
-          "outcome": "open",
-          "receipt": null
+          "outcome": "matched",
+          "receipt": "runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/observations.json",
+          "observed": {
+            "return": "A:creator(K)[S1,no runner field];A:get[S1];A:task.get[T1:NEW,runner=A];A:parked[on=T1:NEW,runner=A,waiters=A,inside=T1,map={K:Value(X)}]|outcome=self-wait|fallback=0"
+          }
         },
         "fix": {
-          "outcome": "open",
-          "receipt": null
+          "outcome": "matched",
+          "receipt": "runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/observations.json",
+          "observed": {
+            "return": "A:creator(K)[S1,runner=A];A:get[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.get];A:inner[put(K,X) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[computeIfAbsent(K) threw e1];A:read[get(K)->X];A:end|outcome=completed|fallback=0|message(e1)=Thread [<A>] can not get the stored value for [CompositeKey[namespace=extensions, key=K]] while computing it."
+          }
         }
       },
-      "verdict": "open",
+      "verdict": "established",
       "pairedReceipt": null,
       "formal": {},
       "pairedFormal": false,
-      "firstOperation": "its file is in the working copy and in no commit of the queue: commit it to queue it"
+      "firstOperation": null
     },
     {
       "id": "T6.13",
@@ -1450,7 +1685,7 @@
       "falsifier": "On either pin one of the nested calls throws, returns or runs its fallback, or a wait is on a task whose runner is not the other actor.",
       "control": "T6.4",
       "subject": "shipped-runtime",
-      "evidenceClass": "unmeasured",
+      "evidenceClass": "finite original JVM",
       "expectedRelation": "predicted preservation",
       "adverseBehavior": "not adjudicated",
       "expected": {
@@ -1463,19 +1698,25 @@
       },
       "sides": {
         "parent": {
-          "outcome": "open",
-          "receipt": null
+          "outcome": "matched",
+          "receipt": "runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/observations.json",
+          "observed": {
+            "return": "A:creator(K)[S1];B:creator(L)[S2];A:get[S2];A:task.get[T2:NEW,runner=B];A:parked[on=T2:NEW,runner=B,waiters=A,inside=T1,map={K:S1,L:S2}];B:get[S1];B:task.get[T1:NEW,runner=A];B:parked[on=T1:NEW,runner=A,waiters=B,inside=T2,map={K:S1,L:S2}]|outcome=wait-cycle|fallback=0"
+          }
         },
         "fix": {
-          "outcome": "open",
-          "receipt": null
+          "outcome": "matched",
+          "receipt": "runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/observations.json",
+          "observed": {
+            "return": "A:creator(K)[S1];B:creator(L)[S2];A:get[S2];A:task.get[T2:NEW,runner=B];A:parked[on=T2:NEW,runner=B,waiters=A,inside=T1,map={K:S1,L:S2}];B:get[S1];B:task.get[T1:NEW,runner=A];B:parked[on=T1:NEW,runner=A,waiters=B,inside=T2,map={K:S1,L:S2}]|outcome=wait-cycle|fallback=0"
+          }
         }
       },
-      "verdict": "open",
+      "verdict": "established",
       "pairedReceipt": null,
       "formal": {},
       "pairedFormal": false,
-      "firstOperation": "its file is in the working copy and in no commit of the queue: commit it to queue it"
+      "firstOperation": null
     },
     {
       "id": "T6.14",
@@ -1487,7 +1728,7 @@
       "falsifier": "put returns anything but V or throws, or get returns anything but X, on either pin.",
       "control": "T6.5",
       "subject": "shipped-runtime",
-      "evidenceClass": "unmeasured",
+      "evidenceClass": "finite original JVM",
       "expectedRelation": "supporting control",
       "adverseBehavior": "not asserted",
       "expected": {
@@ -1500,24 +1741,30 @@
       },
       "sides": {
         "parent": {
-          "outcome": "open",
-          "receipt": null
+          "outcome": "matched",
+          "receipt": "runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/observations.json",
+          "observed": {
+            "return": "outer=V|put=V|get=X"
+          }
         },
         "fix": {
-          "outcome": "open",
-          "receipt": null
+          "outcome": "matched",
+          "receipt": "runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/observations.json",
+          "observed": {
+            "return": "outer=V|put=V|get=X"
+          }
         }
       },
-      "verdict": "open",
+      "verdict": "established",
       "pairedReceipt": null,
       "formal": {},
       "pairedFormal": false,
-      "firstOperation": "its file is in the working copy and in no commit of the queue: commit it to queue it"
+      "firstOperation": null
     }
   ],
-  "primaryOutcome": "open",
+  "primaryOutcome": "covered",
   "evidenceClasses": {
-    "unmeasured": 14
+    "finite original JVM": 14
   },
   "pairedProductProofs": 0,
   "environmentAdmission": {
@@ -1584,6 +1831,128 @@
     },
     "roleStops": {}
   },
-  "limitation": "its file is in the working copy and in no commit of the queue: commit it to queue it",
-  "findings": []
+  "limitation": "First stop, `jdk-summary`: `java/util/concurrent/ConcurrentMap.get:(Ljava/lang/Object;)Ljava/lang/Object;` at bytecode index 5 of `getStoredValue`, the outer call's read of the store's map for the key, which the entry `computeIfAbsent` reaches through its `invokevirtual` at index 21. The frozen compiled-interval route (`examples/tools/targets/frame_transfer.py`) answers \"unsupported frame transfer at getStoredValue PC 5\": it steps a store to a private local and the compare-and-set and exchange of an `Object[]` element through a VarHandle, and no method of `ConcurrentMap`, whose object here is a `ConcurrentHashMap`. Of the 190 instructions of the 12 methods on the call's path it steps 7; from the entry it first refuses bytecode index 0 (`aload_3`). The wait the claim is about is `java/util/concurrent/FutureTask.get:()Ljava/lang/Object;` at index 4 of `DeferredSupplier.get` (`wait`): the library has no blocked actor and no wait-for edge outside its checker's own graphs, and no summary of `FutureTask`. This revision's supplier declares no `rejectSimpleDeadlock` and no runner field: there is no guard to step. The monitor route does not admit the entry (\"counter requires entry descriptor ()I, found (Ljava/lang/Object;Ljava/lang/Object;Ljava/util/function/Function;)Ljava/lang/Object;\"), and the callback binding refuses the method that calls the creator (\"org/junit/platform/engine/support/store/NamespacedHierarchicalStore.lambda$computeIfAbsent$0(Ljava/util/function/Function;Ljava/lang/Object;)Ljava/lang/Object; needs a public, concrete, unsynchronized instance method\"). No path was covered and no witness produced (0 states, 0 transitions).",
+  "findings": [
+    {
+      "id": "RC-fea1677984",
+      "kind": "remaining-defect",
+      "shape": "changed",
+      "claim": "T6.7",
+      "role": "Remaining defect",
+      "statement": "Both pins lack the property “recursive access reports the store’s precondition violation even if its key cannot be displayed.” Parent still reaches the self-wait. The fix rejects the access but formatting the diagnostic throws E, which escapes the inner and outer calls unchanged.",
+      "domain": "Repeat T6.1 with a key whose toString() throws a particular IllegalStateException E. Keep its identity, equality and hash behavior valid. An ordinary compute and read with this key must work on a fresh store. Record identities without formatting the key. History undisplayable-key: the ordinary compute and read use a second fresh store, on the same actor, before the measured call.",
+      "observed": {
+        "parent": {
+          "return": "A:getOrThrow[S1];A:task.get[T1:NORMAL];A:get[S1];A:task.get[T1:NORMAL];A:ordinary[computeIfAbsent(U)->V];A:ordinary[get(U)->V];A:creator(U)[S2,no runner field];A:get[S2];A:task.get[T2:NEW,runner=A];A:parked[on=T2:NEW,runner=A,waiters=A,inside=T2,map={U:S2}]|outcome=self-wait|fallback=0"
+        },
+        "fix": {
+          "return": "A:getOrThrow[S1,runner=null];A:task.get[T1:NORMAL];A:get[S1,runner=null];A:task.get[T1:NORMAL];A:ordinary[computeIfAbsent(U)->V];A:ordinary[get(U)->V];A:creator(U)[S2,runner=A];A:get[S2,runner=A];A:threw[E=IllegalStateException@UndisplayableKey.toString<DeferredSupplier.lambda$rejectSimpleDeadlock$0<Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.get];A:inner[computeIfAbsent(U) threw E];A:getOrThrow[S2,runner=null];A:task.get[T2:EXCEPTIONAL];A:outer[computeIfAbsent(U) threw E];A:end|outcome=completed|fallback=0"
+        }
+      },
+      "standing": {
+        "parent": "held",
+        "fix": "held"
+      },
+      "conclusions": {
+        "parent": "matched",
+        "fix": "matched"
+      },
+      "evidence": {
+        "parent": "runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/observations.json",
+        "fix": "runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/observations.json"
+      },
+      "observedSha256": "6ea414a922d8f1182730a0c5f3e551af35e2b879ea396a52b230fdf3e8d740c3",
+      "expected": {
+        "parent": {
+          "return": "A:getOrThrow[S1];A:task.get[T1:NORMAL];A:get[S1];A:task.get[T1:NORMAL];A:ordinary[computeIfAbsent(U)->V];A:ordinary[get(U)->V];A:creator(U)[S2,no runner field];A:get[S2];A:task.get[T2:NEW,runner=A];A:parked[on=T2:NEW,runner=A,waiters=A,inside=T2,map={U:S2}]|outcome=self-wait|fallback=0"
+        },
+        "fix": {
+          "return": "A:getOrThrow[S1,runner=null];A:task.get[T1:NORMAL];A:get[S1,runner=null];A:task.get[T1:NORMAL];A:ordinary[computeIfAbsent(U)->V];A:ordinary[get(U)->V];A:creator(U)[S2,runner=A];A:get[S2,runner=A];A:threw[E=IllegalStateException@UndisplayableKey.toString<DeferredSupplier.lambda$rejectSimpleDeadlock$0<Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.get];A:inner[computeIfAbsent(U) threw E];A:getOrThrow[S2,runner=null];A:task.get[T2:EXCEPTIONAL];A:outer[computeIfAbsent(U) threw E];A:end|outcome=completed|fallback=0"
+        }
+      }
+    },
+    {
+      "id": "RC-7648f054ed",
+      "kind": "remaining-defect",
+      "shape": "changed",
+      "claim": "T6.12",
+      "role": "Remaining defect",
+      "statement": "Both pins lack the property “a put that does not return normally leaves the store as it was.” A put for K made by K's creator replaces K's pending entry with X and only then evaluates the entry it displaced. The parent's actor then waits on its own task with X already stored. On the fix put throws the precondition violation with X stored, the outer call throws the same exception, and get then returns X.",
+      "domain": "History compute-puts: A calls computeIfAbsent for K; its creator calls put(extensions, K, X) and lets a failure through; after the outer call A calls get for K. On the parent the store's map is read while A waits.",
+      "observed": {
+        "parent": {
+          "return": "A:creator(K)[S1,no runner field];A:get[S1];A:task.get[T1:NEW,runner=A];A:parked[on=T1:NEW,runner=A,waiters=A,inside=T1,map={K:Value(X)}]|outcome=self-wait|fallback=0"
+        },
+        "fix": {
+          "return": "A:creator(K)[S1,runner=A];A:get[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.get];A:inner[put(K,X) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[computeIfAbsent(K) threw e1];A:read[get(K)->X];A:end|outcome=completed|fallback=0|message(e1)=Thread [<A>] can not get the stored value for [CompositeKey[namespace=extensions, key=K]] while computing it."
+        }
+      },
+      "standing": {
+        "parent": "held",
+        "fix": "held"
+      },
+      "conclusions": {
+        "parent": "matched",
+        "fix": "matched"
+      },
+      "evidence": {
+        "parent": "runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/observations.json",
+        "fix": "runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/observations.json"
+      },
+      "observedSha256": "cfd660827a1916f23c549c95eec492d581212caaf5582d221196826f3c8cdd86",
+      "expected": {
+        "parent": {
+          "return": "A:creator(K)[S1,no runner field];A:get[S1];A:task.get[T1:NEW,runner=A];A:parked[on=T1:NEW,runner=A,waiters=A,inside=T1,map={K:Value(X)}]|outcome=self-wait|fallback=0"
+        },
+        "fix": {
+          "return": "A:creator(K)[S1,runner=A];A:get[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.get];A:inner[put(K,X) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[computeIfAbsent(K) threw e1];A:read[get(K)->X];A:end|outcome=completed|fallback=0|message(e1)=Thread [<A>] can not get the stored value for [CompositeKey[namespace=extensions, key=K]] while computing it."
+        }
+      }
+    },
+    {
+      "id": "RC-d302482aec",
+      "kind": "remaining-defect",
+      "shape": "both",
+      "claim": "T6.13",
+      "role": "Remaining defect",
+      "statement": "Both pins lack the property “a request that only a creator waiting for the requester could answer is rejected.” When A's creator for K asks for L while B's creator for L asks for K, each waits on the other's unfinished task, on the parent and on the fix. The pull request limits itself to simple self-waits; this is the nearest case it leaves.",
+      "domain": "History two-creators: A calls computeIfAbsent for K and B computeIfAbsent for L on one store. Each stands at the first statement of its creator until both are there. Then A's creator calls computeIfAbsent for L and, once A is seen waiting, B's creator calls computeIfAbsent for K, each with a counted fallback. The line leaves the supplier's own runner field out on both pins, so the two revisions are predicted to give the same line. On the fix the task.get stop is at bytecode index 8, after the guard has returned.",
+      "observed": {
+        "parent": {
+          "return": "A:creator(K)[S1];B:creator(L)[S2];A:get[S2];A:task.get[T2:NEW,runner=B];A:parked[on=T2:NEW,runner=B,waiters=A,inside=T1,map={K:S1,L:S2}];B:get[S1];B:task.get[T1:NEW,runner=A];B:parked[on=T1:NEW,runner=A,waiters=B,inside=T2,map={K:S1,L:S2}]|outcome=wait-cycle|fallback=0"
+        },
+        "fix": {
+          "return": "A:creator(K)[S1];B:creator(L)[S2];A:get[S2];A:task.get[T2:NEW,runner=B];A:parked[on=T2:NEW,runner=B,waiters=A,inside=T1,map={K:S1,L:S2}];B:get[S1];B:task.get[T1:NEW,runner=A];B:parked[on=T1:NEW,runner=A,waiters=B,inside=T2,map={K:S1,L:S2}]|outcome=wait-cycle|fallback=0"
+        }
+      },
+      "standing": {
+        "parent": "held",
+        "fix": "held"
+      },
+      "conclusions": {
+        "parent": "matched",
+        "fix": "matched"
+      },
+      "evidence": {
+        "parent": "runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/observations.json",
+        "fix": "runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/observations.json"
+      },
+      "observedSha256": "d61f6933114838d8bdffa165ec5f478766071e8f1cc447d2d8f38de5b6cc512b",
+      "expected": {
+        "parent": {
+          "return": "A:creator(K)[S1];B:creator(L)[S2];A:get[S2];A:task.get[T2:NEW,runner=B];A:parked[on=T2:NEW,runner=B,waiters=A,inside=T1,map={K:S1,L:S2}];B:get[S1];B:task.get[T1:NEW,runner=A];B:parked[on=T1:NEW,runner=A,waiters=B,inside=T2,map={K:S1,L:S2}]|outcome=wait-cycle|fallback=0"
+        },
+        "fix": {
+          "return": "A:creator(K)[S1];B:creator(L)[S2];A:get[S2];A:task.get[T2:NEW,runner=B];A:parked[on=T2:NEW,runner=B,waiters=A,inside=T1,map={K:S1,L:S2}];B:get[S1];B:task.get[T1:NEW,runner=A];B:parked[on=T1:NEW,runner=A,waiters=B,inside=T2,map={K:S1,L:S2}]|outcome=wait-cycle|fallback=0"
+        }
+      }
+    },
+    {
+      "id": "RC-e8af21bd4d",
+      "kind": "question",
+      "shape": "question",
+      "question": "Is a put for the key whose value is being computed, made by that value's creator, meant to replace the pending entry before the call is rejected? On the fix put() throws the precondition violation after it has stored its value (T6.12).",
+      "observedSha256": "fbad99d5c1decd049ed2191a0f6b2f480e4b6a9dde86790565ab05735c2751ef"
+    }
+  ]
 }

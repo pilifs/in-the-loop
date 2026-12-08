@@ -12,26 +12,26 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-08T00:17:24.462Z",
-  "ended": "2026-12-08T15:24:07.272Z",
-  "duration_seconds": 54403,
+  "ended": "2026-12-08T15:36:17.985Z",
+  "duration_seconds": 55134,
   "stats": {
-    "turns": 61,
-    "api_calls": 714,
-    "tool_calls": 746,
+    "turns": 63,
+    "api_calls": 730,
+    "tool_calls": 760,
     "tool_errors": 9,
     "compactions": 9,
-    "peak_context_tokens": 523672,
+    "peak_context_tokens": 554532,
     "usage": {
-      "input_tokens": 35597,
-      "output_tokens": 1183323,
-      "cache_read_input_tokens": 198259545,
-      "cache_creation_input_tokens": 3194724
+      "input_tokens": 35633,
+      "output_tokens": 1205507,
+      "cache_read_input_tokens": 206829522,
+      "cache_creation_input_tokens": 3225584
     }
   },
   "tools": {
-    "Bash": 620,
+    "Bash": 632,
     "Read": 75,
-    "Write": 48,
+    "Write": 50,
     "Edit": 2,
     "ToolSearch": 1
   },
@@ -65,6 +65,7 @@
     "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/public/caller/Pools.java",
     "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/public/caller/PublicCaller.java",
     "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/evidence-notes.md",
+    "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/fork-story.md",
     "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/public/adapter/pending_value_coverage.py",
     "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/public/adapter/review_pending_value.py",
     "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/public/caller/PendingValueRequests.java",
@@ -209,24 +210,24 @@
     {
       "index": 9,
       "started": "2026-12-08T14:25:58.338Z",
-      "ended": "2026-12-08T15:24:07.272Z",
-      "turns": 8,
-      "api_calls": 121,
+      "ended": "2026-12-08T15:36:17.985Z",
+      "turns": 10,
+      "api_calls": 137,
       "usage": {
-        "input_tokens": 250,
-        "output_tokens": 241072,
-        "cache_read_input_tokens": 43369046,
-        "cache_creation_input_tokens": 508394
+        "input_tokens": 286,
+        "output_tokens": 263256,
+        "cache_read_input_tokens": 51939023,
+        "cache_creation_input_tokens": 539254
       },
-      "peak_context_tokens": 523672
+      "peak_context_tokens": 554532
     }
   ],
   "log": {
-    "sha256": "725012b2125e0b613fddad544b22b93d71e15911164b49205d4237e4bc28e7a0",
-    "bytes": 25539970,
-    "lines": 8377,
-    "gzip_bytes": 4941666,
-    "path": "llm-dlc/traces/ad0032ad-7ef1-4a38-b793-2096de294906/logs/725012b2125e0b613fddad544b22b93d71e15911164b49205d4237e4bc28e7a0.jsonl.gz"
+    "sha256": "e631cc5d93cd6473ba2c652edc4a05d23b8a32b5ed82f0281bdd041b84cc6e9a",
+    "bytes": 25838451,
+    "lines": 8535,
+    "gzip_bytes": 4978196,
+    "path": "llm-dlc/traces/ad0032ad-7ef1-4a38-b793-2096de294906/logs/e631cc5d93cd6473ba2c652edc4a05d23b8a32b5ed82f0281bdd041b84cc6e9a.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -365,6 +366,14 @@
       "summary": "Register one line for the JUnit #6261 two-creator wait on both pins and queue its job (verification pending)",
       "body": "The corrected review job of junit-team/junit-framework #6261, 20261207-224406-pr-junit-framework-6-review-7a5f0e13, passed (6m00s, peak 6.1 GiB): 26 of 26 original-JVM observations came back as plan revision 1 registered them, and T6.8 is open on both pins at the frozen library's first stop, ConcurrentMap.get at bytecode index 5 of getStoredValue (0 states, 0 transitions). Its outputs are laid under the case's runs folder by digest.\n\nThe review published from that job headed all three Remaining defect claims as changed by the merge, because it reads any difference between a defect's two observations as a change. For T6.7 (a key that cannot be displayed) and T6.12 (a put for the key being computed) the two pins do differ: the parent waits on its own task and the fix throws. For T6.13 (two creators that ask for each other's key) they do not: both pins show the same wait cycle, and the two registered lines differed only in the supplier's runner field, which the parent's class does not declare. Plan revision 2, registered after that evidence and recorded as such, leaves the field out of that one history on both pins, so T6.13 has one line. The predicted behaviour is unchanged.\n\nThe caller changed with the line, so every history runs again: job 20261207-224406-pr-junit-framework-6-review-e584a0fc (batch pr-junit-framework-6261-eae66ae90e00-proof), the same step under revision 2. Verified so far: the caller compiles on both pins, a harness check on the setup's cached archives gave 26 of 26 lines as registered (not evidence), the work key in the job's command equals the key computed from the files as committed, and the tests of what changed pass (4 targets, 174 tests). The review is in the state waiting for jobs and lists the three jobs.",
       "log_sha256": "725012b2125e0b613fddad544b22b93d71e15911164b49205d4237e4bc28e7a0"
+    },
+    {
+      "change_id": "pqmpqsxkuvutrvtuuvyopxmvluttswts",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Publish the JUnit #6261 review with the parent's wait on its own task and the fix's rejection observed by identity",
+      "body": "The Proof Workflow review of junit-team/junit-framework #6261 (parent 12f007f53186, fix 2805ce8946de) is published under plan revision 2 from job 20261207-224406-pr-junit-framework-6-review-e584a0fc, which passed (5m54s, peak 6.1 GiB) on its own rebuild of both pins. All 26 original-JVM observations, thirteen histories on each revision, came back as registered.\n\nThe change: a creator that asks the store for the value it is creating is, on the parent, parked in FutureTask.awaitDone of a task that is its own park blocker, is unfinished, names the actor as its runner and as its only waiter, and whose run() is on the actor's own stack. On the fix the nested call throws PreconditionViolationException at the guard before FutureTask.get() is reached, and the outer call throws the same object. That holds through computeIfAbsent (T6.1), the other pairings of the two compute methods and get (T6.6, T6.9), a child store (T6.10) and two creators deep (T6.11). A second thread still waits for the creator and gets its value, in both orders of return (T6.4).\n\nThree registered defects were observed. T6.7: with a key whose toString() throws, the fix's guard throws that exception from its message supplier and no precondition violation is raised. T6.12: a put for the key being computed stores its value and then waits (parent) or throws (fix), and get returns the stored value afterwards. T6.13: two creators that ask for each other's key wait on each other on both revisions, one line on both pins. One question on that put goes to the maintainers. T6.8, the coverage claim, is open on both pins at the frozen library's first stop, ConcurrentMap.get at bytecode index 5 of getStoredValue: 0 states, 0 transitions, so T6 is not a core transfer in round 1.\n\nAlso added: first-attempt.json (the campaign's row, with the three jobs, the one harness correction and the two plan revisions), the finished evidence notes, the third job's outputs under runs/, and fork-story.md. Verified by the job's own records: the rebuilt archives are bound by a fresh-build receipt and the store classes have the plan's digests; the second and third jobs agree on every line but T6.13's, which revision 2 changed; the tests of what changed pass (4 targets, 174 tests).",
+      "log_sha256": "e631cc5d93cd6473ba2c652edc4a05d23b8a32b5ed82f0281bdd041b84cc6e9a"
     }
   ],
   "logs": {
@@ -450,6 +459,12 @@
       "bytes": 3845933,
       "lines": 1026,
       "gzip_bytes": 825420,
+      "url": null
+    },
+    "e631cc5d93cd6473ba2c652edc4a05d23b8a32b5ed82f0281bdd041b84cc6e9a": {
+      "bytes": 25838451,
+      "lines": 8535,
+      "gzip_bytes": 4978196,
       "url": null
     },
     "fe9d5c1d0714f8fc3693934b1f2ae2a5934f2b2eba396b0165fac3b1ac7ca708": {
