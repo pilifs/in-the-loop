@@ -1,0 +1,83 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "fc584fb6-957b-47d8-ae97-7047f866f5f5",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are the SETUP AGENT for `verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-1/pr-commons-poo",
+  "client": {
+    "tool": "claude-code",
+    "version": "2.1.339"
+  },
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-08T18:34:57.938Z",
+  "ended": "2026-12-08T18:37:36.051Z",
+  "duration_seconds": 158,
+  "stats": {
+    "turns": 1,
+    "api_calls": 22,
+    "tool_calls": 23,
+    "tool_errors": 0,
+    "compactions": 0,
+    "peak_context_tokens": 100761,
+    "usage": {
+      "input_tokens": 44,
+      "output_tokens": 10840,
+      "cache_read_input_tokens": 1733455,
+      "cache_creation_input_tokens": 88998
+    }
+  },
+  "tools": {
+    "Bash": 22,
+    "Write": 1
+  },
+  "files_touched": [
+    "llm-dlc/loops/pr-commons-pool-452-7e8962975580-brief-setup.md"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-08T18:34:57.938Z",
+      "ended": "2026-12-08T18:37:36.051Z",
+      "turns": 1,
+      "api_calls": 22,
+      "usage": {
+        "input_tokens": 44,
+        "output_tokens": 10840,
+        "cache_read_input_tokens": 1733455,
+        "cache_creation_input_tokens": 88998
+      },
+      "peak_context_tokens": 100761
+    }
+  ],
+  "log": {
+    "sha256": "ae445b5c8c2d3e914ed8be26e24366ac8e9cd1940b50e41ff431bf8e561b1ea7",
+    "bytes": 955248,
+    "lines": 237,
+    "gzip_bytes": 209511,
+    "path": "llm-dlc/traces/fc584fb6-957b-47d8-ae97-7047f866f5f5/logs/ae445b5c8c2d3e914ed8be26e24366ac8e9cd1940b50e41ff431bf8e561b1ea7.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "xzzprqvkykystzutszwxprworzlppxut",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the setup of pr-commons-pool-452-7e8962975580-brief",
+      "body": "The schedule-cover-1 assessment of apache/commons-pool#452 reuses the concurrency-transfer-10 request, case t1-commons-pool-452, as its comparison record names it (setup.created false). The plan's one task, landed-tests, is ready at tests-run by receipt 26fb5522f53f on Temurin 21.0.13+9 with both sides' jars at the plan's digests, so no job was submitted and the request, lock and receipts are unchanged. Verified without writing: setup.py check reports no problems, the handoff completes on lock 079be08e, and the environment admission admits all 19 claims (T1.1-T1.19) with no role stopped. The page records the decisions and the setup record section; the shared folder's setup-record files, which record rewrote because the case names no comparison, were restored (tool gap noted in the page).",
+      "log_sha256": "ae445b5c8c2d3e914ed8be26e24366ac8e9cd1940b50e41ff431bf8e561b1ea7"
+    }
+  ],
+  "logs": {
+    "ae445b5c8c2d3e914ed8be26e24366ac8e9cd1940b50e41ff431bf8e561b1ea7": {
+      "bytes": 955248,
+      "lines": 237,
+      "gzip_bytes": 209511,
+      "url": null
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-proof-line-4f8189b91ec6cea0d9"
+}
