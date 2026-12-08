@@ -1,0 +1,88 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a2549a-6876-7a00-9309-198a1fa6e0d7",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are the BRIEF AUTHOR for the pull requests listed in `verification/projects/apache/hadoop/8518/fad73328b212c4b64e0bcc0bb85bc069c2282160-e33eb713c842cd399140b6e9e9c935228f8ad194/pr-hadoop-8518-0146",
+  "client": {
+    "tool": "codex",
+    "version": "0.174.0"
+  },
+  "models": [
+    "gpt-6.2-astra"
+  ],
+  "started": "2026-12-08T07:42:16.548Z",
+  "ended": "2026-12-08T07:53:35.282Z",
+  "duration_seconds": 679,
+  "stats": {
+    "turns": 1,
+    "api_calls": 38,
+    "tool_calls": 133,
+    "tool_errors": 3,
+    "compactions": 0,
+    "peak_context_tokens": 136632,
+    "usage": {
+      "input_tokens": 105116,
+      "output_tokens": 22428,
+      "cache_read_input_tokens": 3508352,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "Bash": 99,
+    "exec": 27,
+    "apply_patch": 3,
+    "spawn_agent": 3,
+    "followup_task": 1
+  },
+  "files_touched": [
+    "llm-dlc/loops/pr-hadoop-8518-014646c519af-brief-generation.md",
+    "llm-dlc/loops/pr-hadoop-8518-014646c519af-brief.md",
+    "verification/projects/apache/hadoop/8518/fad73328b212c4b64e0bcc0bb85bc069c2282160-e33eb713c842cd399140b6e9e9c935228f8ad194/plan.json"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-08T07:42:16.548Z",
+      "ended": "2026-12-08T07:53:35.282Z",
+      "turns": 1,
+      "api_calls": 38,
+      "usage": {
+        "input_tokens": 105116,
+        "output_tokens": 22428,
+        "cache_read_input_tokens": 3508352,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 136632
+    }
+  ],
+  "log": {
+    "sha256": "3e92313c8c79b390523d054bd6eb5587760a305b56fadf07fa8c1d136e1bed91",
+    "bytes": 1269881,
+    "lines": 360,
+    "gzip_bytes": 294819,
+    "path": "llm-dlc/traces/01a2549a-6876-7a00-9309-198a1fa6e0d7/logs/3e92313c8c79b390523d054bd6eb5587760a305b56fadf07fa8c1d136e1bed91.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "lvqmpkxrvxwrloksnvqqonrvtmnqmxul",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register the Hadoop 8518 zero-buffer verification brief",
+      "body": "Freeze the complete two-file routing and eight claims for the landed Hadoop comparison. The brief distinguishes the waiting caller’s returned length, the retained cache capacity and the parity visible through the Java encoder. It records the existing setup, the parent transplant result and the limits of the two-caller sequential consistency claim.\n\nCompared the submitted and landed patch digests, validated the plan and its claim IDs, checked the local links and ran the case-material and changed-file checks. No project build or verification job was run during authoring.",
+      "log_sha256": "3e92313c8c79b390523d054bd6eb5587760a305b56fadf07fa8c1d136e1bed91"
+    }
+  ],
+  "logs": {
+    "3e92313c8c79b390523d054bd6eb5587760a305b56fadf07fa8c1d136e1bed91": {
+      "bytes": 1269881,
+      "lines": 360,
+      "gzip_bytes": 294819,
+      "url": null
+    }
+  },
+  "redaction_policy": 10,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-proof-line-c7489cee451a410f39"
+}
