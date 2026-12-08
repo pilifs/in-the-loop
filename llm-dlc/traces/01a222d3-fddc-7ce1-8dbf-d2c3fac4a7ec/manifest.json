@@ -12,26 +12,26 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-08T00:49:00.399Z",
-  "duration_seconds": 810190,
+  "ended": "2026-12-08T00:52:36.985Z",
+  "duration_seconds": 810407,
   "stats": {
     "turns": 77,
-    "api_calls": 3394,
-    "tool_calls": 6827,
+    "api_calls": 3400,
+    "tool_calls": 6839,
     "tool_errors": 177,
     "compactions": 8,
     "peak_context_tokens": 551532,
     "usage": {
-      "input_tokens": 8200768,
-      "output_tokens": 1538545,
-      "cache_read_input_tokens": 1036707200,
+      "input_tokens": 8203007,
+      "output_tokens": 1542090,
+      "cache_read_input_tokens": 1039817344,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 3477,
-    "exec": 3127,
-    "wait": 151,
+    "Bash": 3483,
+    "exec": 3132,
+    "wait": 152,
     "apply_patch": 48,
     "sleep": 10,
     "followup_task": 4,
@@ -195,24 +195,24 @@
     {
       "index": 8,
       "started": "2026-12-07T22:15:00.241Z",
-      "ended": "2026-12-08T00:49:00.399Z",
+      "ended": "2026-12-08T00:52:36.985Z",
       "turns": 1,
-      "api_calls": 516,
+      "api_calls": 522,
       "usage": {
-        "input_tokens": 317123,
-        "output_tokens": 224021,
-        "cache_read_input_tokens": 147080448,
+        "input_tokens": 319362,
+        "output_tokens": 227566,
+        "cache_read_input_tokens": 150190592,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 516891
+      "peak_context_tokens": 519983
     }
   ],
   "log": {
-    "sha256": "605b4a27077f7c75cc7ed75618428e1d1b6fc22c42a4e57b0f1efdfb66fab797",
-    "bytes": 53781893,
-    "lines": 25736,
-    "gzip_bytes": 10181999,
-    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/605b4a27077f7c75cc7ed75618428e1d1b6fc22c42a4e57b0f1efdfb66fab797.jsonl.gz"
+    "sha256": "cdf2cdd3553848d985fc767aa2524a9b4d53b2ac39d056b64d08fe89c30773f6",
+    "bytes": 53836088,
+    "lines": 25800,
+    "gzip_bytes": 10188785,
+    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/cdf2cdd3553848d985fc767aa2524a9b4d53b2ac39d056b64d08fe89c30773f6.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -6159,6 +6159,22 @@
       "summary": "Record the admitted project phase",
       "body": "pr-rxjava-8405-92b4b095fdc8-generate owns the generate phase of its pinned comparison.",
       "log_sha256": "605b4a27077f7c75cc7ed75618428e1d1b6fc22c42a4e57b0f1efdfb66fab797"
+    },
+    {
+      "change_id": "rwktwtwtwltszlsquxoylqlvnrsxrwqv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Share Java fixture classes and make timeout and flaky-test controls reproducible",
+      "body": "The two application-core targets build immutable class trees on demand. Source snapshots, javac and JDK identity, and flags determine the key. Concurrent callers publish once and an interrupted build cannot supply partial classes. The pipeline checks timed progress with scripted observations while retaining real timeout and signal tests. The JBMC fixtures now run with explicit child limits and preserve killed-child coverage.\n\nThe strict guard observed zero writes across all 73 session-tool suites. The full default test groups passed without a retry. The matched Java runs covered 19 variants and 97 byte-identical class files, with 19 cold builds and zero warm builds. The feedback study records timings and decisions for all 56 proof-cost cases still in the default tier. VF-107 is closed. VF-085 retains its historical closure rule.",
+      "log_sha256": "27cdd17f250d217f57350d60c13e6a758972f326b0cd1ecb8f412cf79cd1b24a"
+    },
+    {
+      "change_id": "qwryqvtpmylwwpuuxpzyqyzzoysnrsnl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the watcher’s decisions and queue log for pr-pulsar-25988-5088fbc04987-brief-setup",
+      "body": "Record the watcher’s progress on the single-agent run pr-pulsar-25988-5088fbc04987-brief-setup before landing its work.",
+      "log_sha256": "cdf2cdd3553848d985fc767aa2524a9b4d53b2ac39d056b64d08fe89c30773f6"
     }
   ],
   "logs": {
@@ -6370,6 +6386,12 @@
       "bytes": 22873637,
       "lines": 9247,
       "gzip_bytes": 4663293,
+      "url": null
+    },
+    "27cdd17f250d217f57350d60c13e6a758972f326b0cd1ecb8f412cf79cd1b24a": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
       "url": null
     },
     "291f5e7ea1bf023e0be9e10ac53ce72cc7471a05ec2b3b066d751500588c5f3b": {
@@ -7505,6 +7527,12 @@
       "lines": 4824,
       "gzip_bytes": 1868888,
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/cdb8040bca19c6ca25ad4abe57dc7835429aef42c784444286e36976ac9ad07e.jsonl.gz"
+    },
+    "cdf2cdd3553848d985fc767aa2524a9b4d53b2ac39d056b64d08fe89c30773f6": {
+      "bytes": 53836088,
+      "lines": 25800,
+      "gzip_bytes": 10188785,
+      "url": null
     },
     "ce235a28042e70e7adb2eac40090d5f5ec8b1af8da3f2483f78c993eccc7e664": {
       "bytes": 49858737,
