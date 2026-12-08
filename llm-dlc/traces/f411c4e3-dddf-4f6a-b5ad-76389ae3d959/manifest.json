@@ -1,0 +1,80 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "f411c4e3-dddf-4f6a-b5ad-76389ae3d959",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are the SETUP AGENT for `verification/projects/apache/hadoop/8518/fad73328b212c4b64e0bcc0bb85bc069c2282160-e33eb713c842cd399140b6e9e9c935228f8ad194/assessments/schedule-cover-1/pr-hadoop-8518-a463",
+  "client": {
+    "tool": "claude-code",
+    "version": "2.1.339"
+  },
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-08T18:36:18.818Z",
+  "ended": "2026-12-08T18:40:28.287Z",
+  "duration_seconds": 249,
+  "stats": {
+    "turns": 1,
+    "api_calls": 30,
+    "tool_calls": 31,
+    "tool_errors": 0,
+    "compactions": 0,
+    "peak_context_tokens": 120414,
+    "usage": {
+      "input_tokens": 60,
+      "output_tokens": 14988,
+      "cache_read_input_tokens": 2710782,
+      "cache_creation_input_tokens": 106610
+    }
+  },
+  "tools": {
+    "Bash": 31
+  },
+  "files_touched": [],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-08T18:36:18.818Z",
+      "ended": "2026-12-08T18:40:28.287Z",
+      "turns": 1,
+      "api_calls": 30,
+      "usage": {
+        "input_tokens": 60,
+        "output_tokens": 14988,
+        "cache_read_input_tokens": 2710782,
+        "cache_creation_input_tokens": 106610
+      },
+      "peak_context_tokens": 120414
+    }
+  ],
+  "log": {
+    "sha256": "e46ffc7a52934349fe78dbc0549e7b86f1bd0fed858c7c63ae4d88abfe668265",
+    "bytes": 1189562,
+    "lines": 322,
+    "gzip_bytes": 240914,
+    "path": "llm-dlc/traces/f411c4e3-dddf-4f6a-b5ad-76389ae3d959/logs/e46ffc7a52934349fe78dbc0549e7b86f1bd0fed858c7c63ae4d88abfe668265.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "qzpsqkkmsylpomnyxukltznsqtnzqqvv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set up the schedule-cover-1 assessment of apache/hadoop#8518 from its existing request",
+      "body": "The comparison names the concurrency-transfer-10 request (case t4-hadoop-8518, setup.created false). That request is reused without change: no job, request, operation or lock was written. The plan's one task, landed-tests, is ready under its own name at tests-run by receipt 0d50af0c2848 (15 tests, transplant run, runtime closure of hadoop-common kept, CoderUtil.class at the digests the brief binds), on the pinned Temurin 21.0.13+9-LTS, whose tree also has jdk.jdi and jdwp for the schedule explorer.\n\nVerified read-only: setup.py check reports no problems; the in-memory handoff completes with no refusal on lock 079be08e; the admission gate admits all 14 claims T4.1-T4.14 and stops no role. setup.py record --into wrote the page's Setup record section. Its rewrite of the shared batch record (signature wording only) was restored, as the first assessment did, because the tool does not read this shared request as reused (same tool gap). A first record run read the pin output as missing; a second run, and direct reads of the lock, found it, so the record is from the second run.",
+      "log_sha256": "e46ffc7a52934349fe78dbc0549e7b86f1bd0fed858c7c63ae4d88abfe668265"
+    }
+  ],
+  "logs": {
+    "e46ffc7a52934349fe78dbc0549e7b86f1bd0fed858c7c63ae4d88abfe668265": {
+      "bytes": 1189562,
+      "lines": 322,
+      "gzip_bytes": 240914,
+      "url": null
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-proof-line-3ee7bc9074e4d0421e"
+}

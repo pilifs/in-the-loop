@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "01a256dc-94e4-74a3-8aaf-f0af3d8725eb",
-  "status": "open",
+  "status": "ended",
   "title": null,
   "first_prompt": "You are the BRIEF AUTHOR for the pull requests listed in `verification/projects/apache/hadoop/8518/fad73328b212c4b64e0bcc0bb85bc069c2282160-e33eb713c842cd399140b6e9e9c935228f8ad194/assessments/schedul",
   "client": {
@@ -12,25 +12,25 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-12-08T18:13:46.947Z",
-  "ended": "2026-12-08T18:22:44.674Z",
-  "duration_seconds": 538,
+  "ended": "2026-12-08T18:24:52.574Z",
+  "duration_seconds": 666,
   "stats": {
-    "turns": 1,
-    "api_calls": 40,
-    "tool_calls": 128,
-    "tool_errors": 3,
-    "compactions": 0,
-    "peak_context_tokens": 133782,
+    "turns": 2,
+    "api_calls": 54,
+    "tool_calls": 151,
+    "tool_errors": 5,
+    "compactions": 1,
+    "peak_context_tokens": 137236,
     "usage": {
-      "input_tokens": 105252,
-      "output_tokens": 18468,
-      "cache_read_input_tokens": 3757184,
+      "input_tokens": 152604,
+      "output_tokens": 20927,
+      "cache_read_input_tokens": 5069568,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 84,
-    "exec": 33,
+    "Bash": 96,
+    "exec": 44,
     "apply_patch": 7,
     "spawn_agent": 3,
     "followup_task": 1
@@ -44,37 +44,57 @@
     {
       "index": 0,
       "started": "2026-12-08T18:13:46.947Z",
-      "ended": "2026-12-08T18:22:44.674Z",
+      "ended": "2026-12-08T18:23:53.553Z",
       "turns": 1,
-      "api_calls": 40,
+      "api_calls": 48,
       "usage": {
-        "input_tokens": 105252,
-        "output_tokens": 18468,
-        "cache_read_input_tokens": 3757184,
+        "input_tokens": 108637,
+        "output_tokens": 19189,
+        "cache_read_input_tokens": 4835584,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 133782
+      "peak_context_tokens": 137236
+    },
+    {
+      "index": 1,
+      "started": "2026-12-08T18:23:53.559Z",
+      "ended": "2026-12-08T18:24:52.574Z",
+      "turns": 1,
+      "api_calls": 6,
+      "usage": {
+        "input_tokens": 43967,
+        "output_tokens": 1738,
+        "cache_read_input_tokens": 233984,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 57605
     }
   ],
   "log": {
-    "sha256": "a5b53c1e6a3b3c4b7291d9008fd3507ab91430ca6948c5cca45c7f4558a4f189",
-    "bytes": 1296670,
-    "lines": 363,
-    "gzip_bytes": 296874,
-    "path": "llm-dlc/traces/01a256dc-94e4-74a3-8aaf-f0af3d8725eb/logs/a5b53c1e6a3b3c4b7291d9008fd3507ab91430ca6948c5cca45c7f4558a4f189.jsonl.gz"
+    "sha256": "24b7ab200e75090714cc86f9984aebf767daa5ce2b0a86689d55ce73d1209d00",
+    "bytes": 1825236,
+    "lines": 473,
+    "gzip_bytes": 413393,
+    "path": "llm-dlc/traces/01a256dc-94e4-74a3-8aaf-f0af3d8725eb/logs/24b7ab200e75090714cc86f9984aebf767daa5ce2b0a86689d55ce73d1209d00.jsonl.gz"
   },
   "subagents": [],
   "commits": [
     {
       "change_id": "xusxtumllosruxosmzwptqursrozrykt",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "dfc6281297ab76c5678cfeb9174ca8f843a88739",
+      "immutable": true,
       "summary": "Register Hadoop 8518's two-caller schedule reassessment",
       "body": "Freeze the landed pins, the full two-file routing decision and the earlier Hadoop evidence. Keep the finite encoder observations beside three schedule questions with separate actor results and a passive read of final capacity. The assessment requires an independently checked landing cover and an explorer-discovered parent witness.\n\nThe submitted and landed patches have the same stable patch ID. All fourteen plan rows passed role admission against the existing handoff, eleven finite predictions match the original caller, local evidence links resolve and the material check found no raw listings. The changed-test selector found no applicable tests.",
       "log_sha256": "a5b53c1e6a3b3c4b7291d9008fd3507ab91430ca6948c5cca45c7f4558a4f189"
     }
   ],
   "logs": {
+    "24b7ab200e75090714cc86f9984aebf767daa5ce2b0a86689d55ce73d1209d00": {
+      "bytes": 1825236,
+      "lines": 473,
+      "gzip_bytes": 413393,
+      "url": null
+    },
     "a5b53c1e6a3b3c4b7291d9008fd3507ab91430ca6948c5cca45c7f4558a4f189": {
       "bytes": 1296670,
       "lines": 363,
