@@ -12,25 +12,25 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-08T10:59:15.706Z",
-  "duration_seconds": 846806,
+  "ended": "2026-12-08T10:59:27.131Z",
+  "duration_seconds": 846817,
   "stats": {
     "turns": 81,
-    "api_calls": 3650,
-    "tool_calls": 7290,
+    "api_calls": 3652,
+    "tool_calls": 7293,
     "tool_errors": 184,
     "compactions": 9,
     "peak_context_tokens": 551532,
     "usage": {
-      "input_tokens": 8464943,
-      "output_tokens": 1613802,
-      "cache_read_input_tokens": 1092215168,
+      "input_tokens": 8466013,
+      "output_tokens": 1614165,
+      "cache_read_input_tokens": 1092610048,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 3689,
-    "exec": 3364,
+    "Bash": 3690,
+    "exec": 3366,
     "wait": 164,
     "apply_patch": 48,
     "sleep": 10,
@@ -209,24 +209,24 @@
     {
       "index": 9,
       "started": "2026-12-08T01:27:57.561Z",
-      "ended": "2026-12-08T10:59:15.706Z",
+      "ended": "2026-12-08T10:59:27.131Z",
       "turns": 3,
-      "api_calls": 203,
+      "api_calls": 205,
       "usage": {
-        "input_tokens": 243271,
-        "output_tokens": 54152,
-        "cache_read_input_tokens": 27358848,
+        "input_tokens": 244341,
+        "output_tokens": 54515,
+        "cache_read_input_tokens": 27753728,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 197197
+      "peak_context_tokens": 198308
     }
   ],
   "log": {
-    "sha256": "fe3da14439e1bcc1d77c67ac30ebac5f0b4871c6234596dcc14307204fff5bf6",
-    "bytes": 56465132,
-    "lines": 27556,
-    "gzip_bytes": 10663819,
-    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/fe3da14439e1bcc1d77c67ac30ebac5f0b4871c6234596dcc14307204fff5bf6.jsonl.gz"
+    "sha256": "f27fc1721bbd061edef0818e254275a66fb406de59ba94016f7748bd7a6822c3",
+    "bytes": 56477068,
+    "lines": 27569,
+    "gzip_bytes": 10665726,
+    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/f27fc1721bbd061edef0818e254275a66fb406de59ba94016f7748bd7a6822c3.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -6781,6 +6781,22 @@
       "summary": "Record the filter stop of Ratis's brief generation under VF-061",
       "body": "Ratis #1617's generate run for round 1 of in-the-loop-concurrency-transfer-10 (Codex Astra 6.2 ultra, session 5a29da25) was stopped at 10:54:14Z on 2026-12-08 by the provider's filter, three minutes after Flink's. The watcher set it aside with the provider-filter-stop policy and did not reroute it, as the user's no-fallback policy says; VF-061 records it, with the six generations of the round that completed on the same model.",
       "log_sha256": "fe3da14439e1bcc1d77c67ac30ebac5f0b4871c6234596dcc14307204fff5bf6"
+    },
+    {
+      "change_id": "xsmrqynskykxnksktqlsuzxuorwzossl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Mask hash-shaped URL query values in session logs",
+      "body": "Policy 11 keeps ordinary query values and seven-character Git abbreviations readable. A hash under any HTTP query parameter becomes a permanent marker. The uploader uses the existing successor mapping for older pending logs, checks the final bytes and honors withdrawals. Previously served logs keep their addresses.\n\nAll 64 changed suites passed on the stamped tree, and 25 workflow cases matched. The historical preview found 569 affected pending snapshots including 567 named by commits. A local replay from each of the three affected sessions produced a scrubbed and idempotent successor. The stand-in upload replay covers approvals, cached prefixes, retry, withdrawals and a separate credential that must still block.",
+      "log_sha256": "f27fc1721bbd061edef0818e254275a66fb406de59ba94016f7748bd7a6822c3"
+    },
+    {
+      "change_id": "zptywqpzoxptzxtysmksruwylrmvlpks",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the admitted project phase",
+      "body": "pr-resilience4j-2506-a7c08dc8d669-generate owns the generate phase of its pinned comparison.",
+      "log_sha256": "f27fc1721bbd061edef0818e254275a66fb406de59ba94016f7748bd7a6822c3"
     }
   ],
   "logs": {
@@ -8660,6 +8676,12 @@
       "bytes": 19431905,
       "lines": 8368,
       "gzip_bytes": 3853722,
+      "url": null
+    },
+    "f27fc1721bbd061edef0818e254275a66fb406de59ba94016f7748bd7a6822c3": {
+      "bytes": 56477068,
+      "lines": 27569,
+      "gzip_bytes": 10665726,
       "url": null
     },
     "f2946384458af41ea647975b8402fd33463e3ac088049f49a2a45f2c046cce55": {
