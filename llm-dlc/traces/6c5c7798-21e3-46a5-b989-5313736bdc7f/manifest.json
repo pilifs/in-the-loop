@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
-  "status": "ended",
+  "status": "open",
   "title": "Moonshot loop status",
   "first_prompt": "Inspect the state of the currently running moonshot loop -- share # of turns, tokens used so far, and summarize changes / issues",
   "client": {
@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-08T13:07:29.833Z",
-  "duration_seconds": 1971603,
+  "ended": "2026-12-08T13:36:35.888Z",
+  "duration_seconds": 1973349,
   "stats": {
-    "turns": 3351,
-    "api_calls": 14667,
-    "tool_calls": 12838,
+    "turns": 3353,
+    "api_calls": 14671,
+    "tool_calls": 12841,
     "tool_errors": 133,
     "compactions": 34,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 36454,
-      "output_tokens": 5943592,
-      "cache_read_input_tokens": 4725090327,
-      "cache_creation_input_tokens": 20361404
+      "input_tokens": 36466,
+      "output_tokens": 5945669,
+      "cache_read_input_tokens": 4726785968,
+      "cache_creation_input_tokens": 20364296
     }
   },
   "tools": {
-    "Bash": 12281,
+    "Bash": 12284,
     "SendMessage": 293,
     "Edit": 80,
     "ToolSearch": 41,
@@ -580,24 +580,24 @@
     {
       "index": 34,
       "started": "2026-12-08T00:48:39.868Z",
-      "ended": "2026-12-08T13:07:29.833Z",
-      "turns": 45,
-      "api_calls": 331,
+      "ended": "2026-12-08T13:36:35.888Z",
+      "turns": 47,
+      "api_calls": 335,
       "usage": {
-        "input_tokens": 780,
-        "output_tokens": 186596,
-        "cache_read_input_tokens": 92562916,
-        "cache_creation_input_tokens": 866470
+        "input_tokens": 792,
+        "output_tokens": 188673,
+        "cache_read_input_tokens": 94258557,
+        "cache_creation_input_tokens": 869362
       },
-      "peak_context_tokens": 423649
+      "peak_context_tokens": 426625
     }
   ],
   "log": {
-    "sha256": "5c7b94dbe8502bc332beed5960e8b44767bbc27c2ea334b94068e743852b5a03",
-    "bytes": 230062488,
-    "lines": 133385,
-    "gzip_bytes": 36554977,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/5c7b94dbe8502bc332beed5960e8b44767bbc27c2ea334b94068e743852b5a03.jsonl.gz"
+    "sha256": "cb117b30f99b09ed96141a19a9b46ce98c01a42ad0f80ab28487a5e7771fd28f",
+    "bytes": 230143353,
+    "lines": 133439,
+    "gzip_bytes": 36565109,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/cb117b30f99b09ed96141a19a9b46ce98c01a42ad0f80ab28487a5e7771fd28f.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -39162,12 +39162,28 @@
       "log_sha256": "5c7b94dbe8502bc332beed5960e8b44767bbc27c2ea334b94068e743852b5a03"
     },
     {
+      "change_id": "wxlkmmkpksluulztxyqropppzxwonkqp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Publish the Hadoop #8518 review with the parent's short zero buffer and both encoder failures observed",
+      "body": "The Proof Workflow review of Apache Hadoop #8518 (HADOOP-19900; parent fad73328b212, landing e33eb713c842) is published from its job, 20261207-223657-pr-hadoop-8518-01464-review-16146219, under plan revision 3, and is final for this case. The job passed in 105 s with a peak of 2.0 GiB. All twenty-two original-JVM observations (eleven histories on each revision) match their registered predictions.\n\nWhat the review shows about CoderUtil.getEmptyChunk(int), the shared zero array of the Java erasure coders. With one caller holding the class monitor and a smaller caller waiting on it, the parent ends with the smaller array and the landing keeps the larger one (T4.1). With the larger caller held at the first instruction of its return while the smaller caller's whole call runs, the parent hands the larger caller a 4097-byte array for a request of 8194 and the landing hands it the 8194-byte array (T4.9). Under that schedule the parent's public encode throws from the output reset and leaves the parity output unwritten: ArrayIndexOutOfBoundsException through byte arrays (T4.10) and java.lang.IndexOutOfBoundsException through direct buffers (T4.12); the landing returns zero parity in both. The landed race test, compiled from the pinned blob unchanged, fails at its line 103 on the parent and passes on the landing (T4.6). The reversed order, equal sizes, serial encodes through arrays, heap buffers and direct buffers, and one free-running overlap are the same on both revisions (T4.2 to T4.5, T4.8, T4.11).\n\nT4.7, the two-caller coverage claim given to the concurrency library frozen at 4df18de2034a, is open on both revisions at its first stop: the monitor route does not admit the entry getEmptyChunk(I)[B, with 0 states, 0 transitions and no witness; with admission set aside its stepper refuses the static field read at index 0. first-attempt.json is the campaign's row: T4 is not a core transfer in round 1, and the registration's diff test at the job's source is not empty for two files this attempt does not load. No Remaining defect claim and no maintainer question is registered; the notes say what was considered.\n\nVerified by reading the collected job against the plan: 22 of 22 strings agree with the registered predictions, the class digests in the job's records equal the plan's, the frozen-route records and both disassembly digests equal the probe's, and the copy of the landed test has the routing's blob id. brief_queue.py project-publish reports 22 finite original-JVM sides and 2 open, and binds the final notes by digest. test_costs.py run --changed chose no test for a case's own files.",
+      "log_sha256": "cb117b30f99b09ed96141a19a9b46ce98c01a42ad0f80ab28487a5e7771fd28f"
+    },
+    {
       "change_id": "qtkqxkrvovlswxumpsptmkyrnuwoyssm",
       "commit_id": null,
       "immutable": false,
       "summary": "Merge the single-agent run pr-hadoop-8518-014646c519af-brief into the line",
       "body": "The single-agent run pr-hadoop-8518-014646c519af-brief (session ad0032ad-7ef1-4a38-b793-2096de294906) worked in the workspace proof-line-proving-45ad0255b641 while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "5c7b94dbe8502bc332beed5960e8b44767bbc27c2ea334b94068e743852b5a03"
+    },
+    {
+      "change_id": "nxmkwrrvwzqzmkspolrsrzupsqkzonwx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Change the settings of in-the-loop-proof-storage-current-drive on the brief queue",
+      "body": "`brief_queue.py set in-the-loop-proof-storage-current-drive`: {\"holdAfter\": \"yes\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
+      "log_sha256": "cb117b30f99b09ed96141a19a9b46ce98c01a42ad0f80ab28487a5e7771fd28f"
     }
   ],
   "logs": {
@@ -50747,6 +50763,12 @@
       "lines": 41112,
       "gzip_bytes": 11946104,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/cafbb21fe9855f98d6b2b581ab1c36af97db05a6010618d66b5f561b19019a0c.jsonl.gz"
+    },
+    "cb117b30f99b09ed96141a19a9b46ce98c01a42ad0f80ab28487a5e7771fd28f": {
+      "bytes": 230143353,
+      "lines": 133439,
+      "gzip_bytes": 36565109,
+      "url": null
     },
     "cb120bd7f4748b684d28761d42de1d0e60a19aa2f4b1dfc43066b6fc3a9b09ca": {
       "bytes": 33541224,
