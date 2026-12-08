@@ -22,7 +22,8 @@ and find the parent's two-object schedule itself. Numbers and order of work: `ev
   Leg 1, search `first_level` in the job step.
 - **A counterexample from a search that stopped short is reported as run twice** (`"replayed": true` in
   `project_schedule_cover.qualify`), though the explorer replays only after a complete search. Worked around in the
-  step, which runs the schedule twice more itself. 10 minutes. Leg 1, search `replay_outside`.
+  step, which runs the schedule twice more itself, and left as a tested patch (`proposals/60d0625fd3b1…`). 40
+  minutes with the patch. Leg 1, search `replay_outside`.
 - **A background batch of probes was stopped at its ten-minute limit.** Run a capped probe as its own call, and
   give a long one `--max-runs` so that it ends with a receipt. 10 minutes lost. Leg 1.
 

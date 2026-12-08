@@ -17,7 +17,7 @@ before any evidence. Job `20261208-180758-pr-commons-pool-452-review-2d727fd8` (
 When the job is collected (here or `recorded-elsewhere`), run
 `python3 llm-dlc/tools/brief_queue.py project-publish https://github.com/apache/commons-pool/pull/452 --revision e2c3d1f7eefb972c554138867b69e7b43295ae97 --assessment schedule-cover-1`,
 then write `repaired-attempt.json` from `runs/JOB/schedule-cover-summary.json`, the *What was observed* section
-here, the proposal named under *Open beside the claims*, and finish `fork-story.md`. Change nothing under `public/`
+here, the receipt that shows the limitation named under *Open beside the claims*, and finish `fork-story.md`. Change nothing under `public/`
 before the result is collected: the job's command holds a work key over it.
 
 ## What each claim is checked by
@@ -138,8 +138,16 @@ What the parent probes showed, and why the parent limits are what they are:
   `project_schedule_cover.qualify` writes `"replayed": true` for every refuted row and the review's sentence says the
   explorer ran it a second time. T1.17's parent is such a row (its one observation is outside the allowed set from
   the first run on). The job step runs the schedule twice more with the explorer's controller and records it in
-  `witness-replays.json`, so the sentence is true of this job; the shared code is left as it is. A patch goes under
-  `proposals/` once the job's receipt shows the row.
+  `witness-replays.json`, so the sentence is true of this job; the shared code is left as it is. The change a case
+  would make is proposal
+  [`60d0625fd3b1`](proposals/60d0625fd3b136005d743a121dc86adc6d7c7323a3a5b82a075deab208c874d3/proposal.json), on
+  base `d38131bc809f`: the explorer runs each reached observation's first schedule a second time after a search
+  that stopped short as well, and the checker lets an outside observation of an incomplete exploration refute only
+  when that second run is in the records (otherwise the row stays open, with the observation under `unrepeated`).
+  It was applied to a scratch copy of the shared folders outside the checkout; there the explorer's tests ran 15
+  (the proof-tier one skipped) and the review row's tests 6, all passing, with one test changed and two added, and
+  the patched explorer was tried once on `UnlimitedAdds` with the cached parent archive at three runs (refuted,
+  with the replay in its receipt). The first failed operation and its receipt are added here when the job is back.
 - **The order of the search.** See *Probes*: a schedule one request away from the first run is taken last. What a
   case would change here is shared code; it is described with the job's numbers after the job.
 

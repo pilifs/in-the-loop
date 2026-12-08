@@ -12,24 +12,24 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-08T00:17:24.462Z",
-  "ended": "2026-12-08T19:36:24.026Z",
-  "duration_seconds": 69540,
+  "ended": "2026-12-08T19:43:30.863Z",
+  "duration_seconds": 69966,
   "stats": {
     "turns": 76,
-    "api_calls": 927,
-    "tool_calls": 967,
+    "api_calls": 949,
+    "tool_calls": 989,
     "tool_errors": 11,
     "compactions": 11,
     "peak_context_tokens": 555994,
     "usage": {
-      "input_tokens": 36037,
-      "output_tokens": 1620555,
-      "cache_read_input_tokens": 267840188,
-      "cache_creation_input_tokens": 4207145
+      "input_tokens": 36081,
+      "output_tokens": 1644205,
+      "cache_read_input_tokens": 278805071,
+      "cache_creation_input_tokens": 4254714
     }
   },
   "tools": {
-    "Bash": 806,
+    "Bash": 828,
     "Read": 92,
     "Write": 64,
     "Edit": 2,
@@ -252,24 +252,24 @@
     {
       "index": 11,
       "started": "2026-12-08T16:27:19.203Z",
-      "ended": "2026-12-08T19:36:24.026Z",
+      "ended": "2026-12-08T19:43:30.863Z",
       "turns": 5,
-      "api_calls": 102,
+      "api_calls": 124,
       "usage": {
-        "input_tokens": 206,
-        "output_tokens": 184399,
-        "cache_read_input_tokens": 31192857,
-        "cache_creation_input_tokens": 526517
+        "input_tokens": 250,
+        "output_tokens": 208049,
+        "cache_read_input_tokens": 42157740,
+        "cache_creation_input_tokens": 574086
       },
-      "peak_context_tokens": 475741
+      "peak_context_tokens": 523310
     }
   ],
   "log": {
-    "sha256": "daf761250fb8857afe264d48d035f5656e7af809c224db202c69ee92fae21609",
-    "bytes": 32724774,
-    "lines": 10900,
-    "gzip_bytes": 6269918,
-    "path": "llm-dlc/traces/ad0032ad-7ef1-4a38-b793-2096de294906/logs/daf761250fb8857afe264d48d035f5656e7af809c224db202c69ee92fae21609.jsonl.gz"
+    "sha256": "e798319c723af4e7becc13b3128354f3c9a9ddc775f2737aa90d40028fa63252",
+    "bytes": 33128640,
+    "lines": 11129,
+    "gzip_bytes": 6316360,
+    "path": "llm-dlc/traces/ad0032ad-7ef1-4a38-b793-2096de294906/logs/e798319c723af4e7becc13b3128354f3c9a9ddc775f2737aa90d40028fa63252.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -440,6 +440,14 @@
       "summary": "Register the Commons Pool #452 schedule scenarios and queue their review job (verification pending)",
       "body": "The reassessment schedule-cover-1 of apache/commons-pool#452 (position t1-commons-pool, round 2 of the concurrency transfer study) asks what the schedule explorer establishes where the frozen library explored nothing: whether every schedule of two addObject() calls on an empty pool with one idle place leaves one idle object on the landed archive, and whether the explorer finds the parent's two-object schedule itself. This commit holds the registration and the queued job; nothing is measured yet.\n\nThree scenario classes, one a claim, run two actors with one addObject() each on the original pool: maxIdle=1 (T1.12), maxIdle=0 (T1.16) and maxIdle=-1 (T1.17). Each warms the call on a throwaway pool, names the idle objects by reference and reads its actors' return flags before it touches the pool. Plan revision 1 pins their digests, the allowed observations and each side's prediction as the frozen plan states them, and replaces the plan's three questions, which are the review's own, by one question for the maintainers. The public caller is the first review's with two histories added for a passivation callback that throws once (T1.18 in a preload, T1.19 in a return). Plan revision 2 gives the three explorations of the parent archive run limits of 3,000, 1,000 and 450 as the job's time bound and registers a diagnostic that is no row. Both revisions were made before any evidence.\n\nWhy the parent is bounded: tried once on the setup's cached archives under the probe's cap, the landed side finished in 7 runs a claim, while on the parent two size() calls on the idle deque's ReentrantLock gave 453 runs in five minutes with five of seven first-level backtrack requests still open, and the one-place scenario gave only the one-object observation in 150 runs. The parent's two-object schedule is one backtrack request away from the first run, and the explorer's depth-first order takes it last. Those probes are a check of the scenarios and no evidence.\n\nJob 20261208-180758-pr-commons-pool-452-review-2d727fd8 (batch pr-commons-pool-452-7e8962975580-proof) rebuilds both archives from the setup's bundle, runs sixteen caller histories on each pin and then the six explorations. Verified so far: the caller and scenarios compile against both original archives; the two new histories gave the registered strings on the cached archives; the job step's schedule part ran in a scratch copy with small limits and each of its six rows passed the publisher's qualification; the tests of what changed pass (3 targets, 59 tests). evidence-notes.md says what to do when the job is back.",
       "log_sha256": "daf761250fb8857afe264d48d035f5656e7af809c224db202c69ee92fae21609"
+    },
+    {
+      "change_id": "snwmvwsskwrqnumlvpuwtutllnonumxw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Propose that a schedule counterexample from a search that stopped short is run a second time",
+      "body": "A proposal for the integration writer, kept under the Commons Pool #452 reassessment's proposals/ (60d0625fd3b1, base d38131bc809f): no shared file is changed by this commit. The schedule explorer runs each observation's first schedule a second time only when its search completed, while the review row writes replayed: true for every refuted row and the review says the explorer ran the schedule a second time. A parent exploration that stops at its run limit after reaching an observation outside the allowed ones is such a row; the case's job step runs that schedule twice more itself, so its own review is not affected.\n\nThe proposed change: schedule_explorer.cover makes the second run after a search that stopped short as well, and schedule_cover.verify lets an outside observation of an incomplete exploration refute only when that second run is in the records, leaving the row open otherwise with the observation listed as unrepeated. Verified in a scratch copy of the shared folders outside the checkout: the explorer's tests (15 run, the proof-tier one skipped) and the review row's tests (6) pass with one test changed and two added, and the patched explorer gave a refuted verdict with the replay in its receipt on the unlimited scenario with the cached parent archive at three runs. The case's notes and fork story name the proposal. Job 20261208-180758-pr-commons-pool-452-review-2d727fd8 was running when this was committed.",
+      "log_sha256": "e798319c723af4e7becc13b3128354f3c9a9ddc775f2737aa90d40028fa63252"
     }
   ],
   "logs": {
@@ -549,6 +557,12 @@
       "bytes": 25838451,
       "lines": 8535,
       "gzip_bytes": 4978196,
+      "url": null
+    },
+    "e798319c723af4e7becc13b3128354f3c9a9ddc775f2737aa90d40028fa63252": {
+      "bytes": 33128640,
+      "lines": 11129,
+      "gzip_bytes": 6316360,
       "url": null
     },
     "fe9d5c1d0714f8fc3693934b1f2ae2a5934f2b2eba396b0165fac3b1ac7ca708": {
