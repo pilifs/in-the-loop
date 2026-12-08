@@ -1,0 +1,431 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/eclipse-vertx/vert.x/pull/6112",
+  "revisions": {
+    "parent": "bbcaea29509111af4e830d6f0635a40f24582312",
+    "fix": "064ee057242bae94eb9268b26045055a7ad179de"
+  },
+  "entry": "Each history runs in a JVM of its own on the ordered class path of vertx-core as receipt 456cc9f17411 records it, without the three reconstructed vertx-codegen jars (36 entries: the original multi-release vertx-core archive first). The arguments are the history's name and the binding: ordinary is io.vertx.core.json.jackson.HybridJacksonPool.StripedLockFreePool over Jackson 2's BufferRecycler, v3 is io.vertx.core.json.jackson.v3.HybridJacksonPool.StripedLockFreePool, the Java 21 class of the same archive, over Jackson 3's. Every call of the pool is its public constructor, acquirePooled(), releasePooled(), size() or stackStats(), or HybridJacksonPool.getInstance() for T5.20 and T5.21. Recyclers are compared by reference: A is the first acquired from the empty pool, B the second, fresh a non-null recycler that is neither. acquire= is what the racing or first acquire returned, chain= the recyclers reachable from the head of the stack through each node's link (read by reflection, top first), drain= what the next acquire returned. A directed history runs in a second JVM on the same ordered class path. The first JVM holds its two actors at bytecode indexes of the original methods through the JDK's debugger interface (a breakpoint for one thread); the bytecode is not changed. In releasePooled, P stops at bytecode index 30 (the start of a loop round, with the head it will compare against already read), at the ifeq that follows the return of AtomicReferenceArray.compareAndSet (index 64 on the parent, 70 on the landing: the comparison is done and nothing after it has executed; on the parent the putfield of the new node's link, index 70, is still ahead, on the landing it is behind, index 53), at the instruction that ifeq falls through to when the compare-and-set returned true (67 on the parent, 73 on the landing) and at the one it jumps to when it returned false (74). In acquirePooled, Q stops at 40 (the getfield of the head node's link, about to execute, the head already read), at 49 (its compare-and-set returned true), at 59 (it returned false) and at 24 (it found the head empty). The indexes are the same in both bindings. Before it sets a stop the harness checks the opcodes at those indexes in the bytes of the loaded methods (invokevirtual, ifeq, putfield, getfield, new) and decodes the two branch targets from them; the job keeps each class's listing beside its digest. Each actor first stands at index 0 of its method. The observed line ends with schedule=, every later stop of both actors in the order they were let go, and X-returned for the end of an actor's thread, whose one statement is the call. A stop may carry what the debugger read while the actor stood there: head is the recycler of the node in the head cell (empty for none), expects the recycler of the node the actor read as head, link the recycler of the node that P's new head or Q's read head links to. A history whose stops were not seen in the scripted order gives unobserved(...) and matches no prediction.",
+  "questions": [
+    {
+      "id": "T5.1",
+      "role": "Intent",
+      "args": [
+        "acquire-inside-window",
+        "ordinary"
+      ],
+      "history": "Stop the release of B just after it publishes the new head. Let the racing acquire return, then finish the release. Walk the quiescent chain and acquire again. Schedule: P runs to index 30 and to the ifeq after its compare-and-set and is held there; Q runs from its entry to 40, to 49 and to its return; P runs through its success branch to its return. After both actors' threads have ended the main thread walks the chain from the head cell through each node's link by reflection (chain=, top first), then acquires again (drain=). initial= is the same walk before the actors are let go.",
+      "prediction": "Parent: the acquire returns B, the chain is empty and the next acquire is a fresh recycler: A is lost. Landing: the acquire returns B, the chain is [A] and the next acquire returns A.",
+      "basis": "Only B was acquired during the overlap. A correct stack must still contain A. A link written to an already popped B cannot reinstall A in the head array.",
+      "refutation": "On the witnessed schedule the racing result differs from B, or the true chain or public drain differs from the predicted side. A schedule not seen as scripted gives unobserved(...) and cannot establish the row.",
+      "control": "T5.3",
+      "expected": {
+        "parent": {
+          "return": "initial=[A]|acquire=B|chain=[]|drain=fresh|schedule=P@30[head=A,expects=A];P@64[head=B,link=null];Q@40[head=B,expects=B,link=null];Q@49;Q-returned;P@67;P-returned"
+        },
+        "fix": {
+          "return": "initial=[A]|acquire=B|chain=[A]|drain=A|schedule=P@30[head=A,expects=A];P@70[head=B,link=A];Q@40[head=B,expects=B,link=A];Q@49;Q-returned;P@73;P-returned"
+        }
+      }
+    },
+    {
+      "id": "T5.2",
+      "role": "Variation",
+      "args": [
+        "release-returns-first",
+        "ordinary"
+      ],
+      "history": "Use T5.1 through the identical successful publication stop. Reverse only the order in which the two actors run to return after it. Resume the releasing actor to return, then let the acquiring actor run to return. Schedule: P runs to index 30 and to the ifeq after its compare-and-set, the same stop as T5.1, then through its success branch to its return while Q stands at its entry; Q then runs to 40, to 49 and to its return. After both actors' threads have ended the main thread walks the chain from the head cell through each node's link by reflection (chain=, top first), then acquires again (drain=). initial= is the same walk before the actors are let go.",
+      "prediction": "Both pins: the acquire returns B, the chain is [A] and the next acquire returns A.",
+      "basis": "The previous head A is linked by the time this acquire reads the published head on both sides. B must be first, then A.",
+      "refutation": "With the specified reversal either side fails to return B, leaves a chain other than [A], or drains a different identity.",
+      "control": "T5.4",
+      "expected": {
+        "parent": {
+          "return": "initial=[A]|acquire=B|chain=[A]|drain=A|schedule=P@30[head=A,expects=A];P@64[head=B,link=null];P@67;P-returned;Q@40[head=B,expects=B,link=A];Q@49;Q-returned"
+        },
+        "fix": {
+          "return": "initial=[A]|acquire=B|chain=[A]|drain=A|schedule=P@30[head=A,expects=A];P@70[head=B,link=A];P@73;P-returned;Q@40[head=B,expects=B,link=A];Q@49;Q-returned"
+        }
+      }
+    },
+    {
+      "id": "T5.3",
+      "role": "Control",
+      "args": [
+        "serial-release-then-acquire",
+        "ordinary"
+      ],
+      "history": "Release B to return, then invoke acquire. Acquire again immediately on the same receiver. Use only public calls. P and Q are threads that are running and waiting before the pool is made; Q is let go after P's thread has ended (order=P-returned,Q-called).",
+      "prediction": "Both pins: the acquire returns B and the next acquire returns A.",
+      "basis": "A stack last given B returns B exactly once before the older A.",
+      "refutation": "Either side returns identities other than B then A.",
+      "control": "T5.4",
+      "expected": {
+        "parent": {
+          "return": "acquire=B|drain=A|order=P-returned,Q-called"
+        },
+        "fix": {
+          "return": "acquire=B|drain=A|order=P-returned,Q-called"
+        }
+      }
+    },
+    {
+      "id": "T5.4",
+      "role": "Control",
+      "args": [
+        "serial-acquire-then-release",
+        "ordinary"
+      ],
+      "history": "Acquire to return while only A is pooled, then release B to return. Acquire again on the same receiver. Use only public calls. P and Q are threads that are running and waiting before the pool is made; P is let go after Q's thread has ended (order=Q-returned,P-called).",
+      "prediction": "Both pins: the acquire returns A and the next acquire returns B.",
+      "basis": "A and B are the only recyclers in the fixture and each is the sole available entry at one of the two acquires.",
+      "refutation": "Either side returns identities other than A then B.",
+      "control": "T5.3",
+      "expected": {
+        "parent": {
+          "return": "acquire=A|drain=B|order=Q-returned,P-called"
+        },
+        "fix": {
+          "return": "acquire=A|drain=B|order=Q-returned,P-called"
+        }
+      }
+    },
+    {
+      "id": "T5.5",
+      "role": "Control",
+      "args": [
+        "empty-stack",
+        "ordinary"
+      ],
+      "history": "Keep A checked out by omitting its priming release. Otherwise use the same successful publication stop and actor order as T5.1. Walk and drain. Schedule and readback as in T5.1; the walk before the actors are let go gives initial=[].",
+      "prediction": "Both pins: the acquire returns B, the chain is empty and the next acquire is a fresh recycler.",
+      "basis": "B is the only recycler ever released in this history. After its removal the next acquire must allocate.",
+      "refutation": "Either side returns something other than B, shows a reachable node after the race, or reuses a known identity for the drain.",
+      "control": "T5.3",
+      "expected": {
+        "parent": {
+          "return": "initial=[]|acquire=B|chain=[]|drain=fresh|schedule=P@30[head=empty,expects=null];P@64[head=B,link=null];Q@40[head=B,expects=B,link=null];Q@49;Q-returned;P@67;P-returned"
+        },
+        "fix": {
+          "return": "initial=[]|acquire=B|chain=[]|drain=fresh|schedule=P@30[head=empty,expects=null];P@70[head=B,link=null];Q@40[head=B,expects=B,link=null];Q@49;Q-returned;P@73;P-returned"
+        }
+      }
+    },
+    {
+      "id": "T5.6",
+      "role": "Challenge",
+      "args": [
+        "stale-release-retries",
+        "ordinary"
+      ],
+      "history": "Hold the pusher after reading head A but before its first CAS. Let the acquire pop A to return. Resume the pusher, confirm its CAS expecting A failed and it retried on empty. Drain with two further public acquires. Schedule: P runs to index 30 and is held with A's node as the head it will compare against; Q runs from its entry to 40, to 49 and to its return; P runs to the ifeq after its compare-and-set (the head cell is then empty), to 74 (the comparison failed), to 30 again (the head read again, empty), to the ifeq after its second compare-and-set, through its success branch and to its return. The chain is walked before the two drains.",
+      "prediction": "Both pins: the acquire returns A, the release's first compare-and-set fails and its second succeeds on the empty head, the chain is [B], and the next two acquires return B and a fresh recycler.",
+      "basis": "The retry must use the current empty head as the predecessor. B is the only remaining pooled identity. A cannot be returned again without a release.",
+      "refutation": "The first acquire is not A, the drain differs from B, or the extra drain yields a known identity.",
+      "control": "T5.4",
+      "expected": {
+        "parent": {
+          "return": "initial=[A]|acquire=A|chain=[B]|drain=B|extra=fresh|schedule=P@30[head=A,expects=A];Q@40[head=A,expects=A,link=null];Q@49;Q-returned;P@64[head=empty,link=null];P@74;P@30[head=empty,expects=null];P@64[head=B,link=null];P@67;P-returned"
+        },
+        "fix": {
+          "return": "initial=[A]|acquire=A|chain=[B]|drain=B|extra=fresh|schedule=P@30[head=A,expects=A];Q@40[head=A,expects=A,link=null];Q@49;Q-returned;P@70[head=empty,link=A];P@74;P@30[head=empty,expects=null];P@70[head=B,link=null];P@73;P-returned"
+        }
+      }
+    },
+    {
+      "id": "T5.10",
+      "role": "Remaining defect",
+      "args": [
+        "three-stripes",
+        "ordinary"
+      ],
+      "history": "Use the positively calibrated worker from T5.11 on a fresh StripedLockFreePool(3). Acquire one fresh R, release it, read size and stackStats in that order, then acquire again on the same worker. No concurrent calls. fourth-stripe= is the recycler held by the head of the fourth stack (cell 48 of the head array), read by reflection when the occupancy is read; calibration= is the stackStats() of the separate four-stripe pool that selected the worker.",
+      "prediction": "Both pins: size() is 0 and stackStats() is [0,0,0] while the fourth stack holds R, and the next acquire returns R.",
+      "basis": "The same four-way mask lets this worker store R at physical slot 48. Reading back that exact R independently establishes one pooled recycler at the snapshot. The statistics visit the first three stripe positions.",
+      "refutation": "Either size includes R, the stats show that occupied stripe, or the readback fails to return R on the calibrated worker.",
+      "control": "T5.11",
+      "expected": {
+        "parent": {
+          "return": "calibration=[0,0,0,1]|size=0|stats=[0,0,0]|fourth-stripe=R|drain=R"
+        },
+        "fix": {
+          "return": "calibration=[0,0,0,1]|size=0|stats=[0,0,0]|fourth-stripe=R|drain=R"
+        }
+      }
+    },
+    {
+      "id": "T5.11",
+      "role": "Control",
+      "args": [
+        "four-stripes",
+        "ordinary"
+      ],
+      "history": "On the selected worker and fresh StripedLockFreePool(4), acquire a fresh R, release it, read size then stackStats, then acquire on that worker. Select the worker by positive fourth-stripe calibration before the measured history. fourth-stripe= and calibration= as in T5.10.",
+      "prediction": "Both pins: size() is 1 and stackStats() is [0,0,0,1], and the next acquire returns R.",
+      "basis": "There is exactly one release and no intervening acquire. Fourth-stripe selection and the identity drain establish the occupied slot and count.",
+      "refutation": "After positive calibration either revision reports another size or ordered occupancy vector, or drains a different recycler.",
+      "control": "T5.3",
+      "expected": {
+        "parent": {
+          "return": "calibration=[0,0,0,1]|size=1|stats=[0,0,0,1]|fourth-stripe=R|drain=R"
+        },
+        "fix": {
+          "return": "calibration=[0,0,0,1]|size=1|stats=[0,0,0,1]|fourth-stripe=R|drain=R"
+        }
+      }
+    },
+    {
+      "id": "T5.12",
+      "role": "Second binding",
+      "args": [
+        "acquire-inside-window",
+        "v3"
+      ],
+      "history": "T5.1's history, schedule and readback on the Java 21 binding. The binding is io.vertx.core.json.jackson.v3.HybridJacksonPool.StripedLockFreePool, loaded from META-INF/versions/21 of the same archive, with tools.jackson.core.util.BufferRecycler; the launcher checks that both pool classes came from the registered archive.",
+      "prediction": "On the Java 21 binding. Parent: the acquire returns B, the chain is empty and the next acquire is a fresh recycler: A is lost. Landing: the acquire returns B, the chain is [A] and the next acquire returns A.",
+      "basis": "Only B was acquired during the overlap. A correct stack must still contain A. A link written to an already popped B cannot reinstall A in the head array. The Java 21 class is compiled from its own source file and has its own bytes; its two methods have the same bytecode indexes as the ordinary class's.",
+      "refutation": "On the witnessed schedule the racing result differs from B, or the true chain or public drain differs from the predicted side. A schedule not seen as scripted gives unobserved(...) and cannot establish the row. Or the measured provider is the ordinary class.",
+      "control": "T5.14",
+      "expected": {
+        "parent": {
+          "return": "initial=[A]|acquire=B|chain=[]|drain=fresh|schedule=P@30[head=A,expects=A];P@64[head=B,link=null];Q@40[head=B,expects=B,link=null];Q@49;Q-returned;P@67;P-returned"
+        },
+        "fix": {
+          "return": "initial=[A]|acquire=B|chain=[A]|drain=A|schedule=P@30[head=A,expects=A];P@70[head=B,link=A];Q@40[head=B,expects=B,link=A];Q@49;Q-returned;P@73;P-returned"
+        }
+      }
+    },
+    {
+      "id": "T5.13",
+      "role": "Variation",
+      "args": [
+        "release-returns-first",
+        "v3"
+      ],
+      "history": "T5.2's history, schedule and readback on the Java 21 binding. The binding is io.vertx.core.json.jackson.v3.HybridJacksonPool.StripedLockFreePool, loaded from META-INF/versions/21 of the same archive, with tools.jackson.core.util.BufferRecycler; the launcher checks that both pool classes came from the registered archive.",
+      "prediction": "On the Java 21 binding. Both pins: the acquire returns B, the chain is [A] and the next acquire returns A.",
+      "basis": "The previous head A is linked by the time this acquire reads the published head on both sides. B must be first, then A. The Java 21 class is compiled from its own source file and has its own bytes; its two methods have the same bytecode indexes as the ordinary class's.",
+      "refutation": "With the specified reversal either side fails to return B, leaves a chain other than [A], or drains a different identity. Or the measured provider is the ordinary class.",
+      "control": "T5.15",
+      "expected": {
+        "parent": {
+          "return": "initial=[A]|acquire=B|chain=[A]|drain=A|schedule=P@30[head=A,expects=A];P@64[head=B,link=null];P@67;P-returned;Q@40[head=B,expects=B,link=A];Q@49;Q-returned"
+        },
+        "fix": {
+          "return": "initial=[A]|acquire=B|chain=[A]|drain=A|schedule=P@30[head=A,expects=A];P@70[head=B,link=A];P@73;P-returned;Q@40[head=B,expects=B,link=A];Q@49;Q-returned"
+        }
+      }
+    },
+    {
+      "id": "T5.14",
+      "role": "Control",
+      "args": [
+        "serial-release-then-acquire",
+        "v3"
+      ],
+      "history": "T5.3's history, schedule and readback on the Java 21 binding. The binding is io.vertx.core.json.jackson.v3.HybridJacksonPool.StripedLockFreePool, loaded from META-INF/versions/21 of the same archive, with tools.jackson.core.util.BufferRecycler; the launcher checks that both pool classes came from the registered archive.",
+      "prediction": "On the Java 21 binding. Both pins: the acquire returns B and the next acquire returns A.",
+      "basis": "A stack last given B returns B exactly once before the older A. The Java 21 class is compiled from its own source file and has its own bytes; its two methods have the same bytecode indexes as the ordinary class's.",
+      "refutation": "Either side returns identities other than B then A. Or the measured provider is the ordinary class.",
+      "control": "T5.15",
+      "expected": {
+        "parent": {
+          "return": "acquire=B|drain=A|order=P-returned,Q-called"
+        },
+        "fix": {
+          "return": "acquire=B|drain=A|order=P-returned,Q-called"
+        }
+      }
+    },
+    {
+      "id": "T5.15",
+      "role": "Control",
+      "args": [
+        "serial-acquire-then-release",
+        "v3"
+      ],
+      "history": "T5.4's history, schedule and readback on the Java 21 binding. The binding is io.vertx.core.json.jackson.v3.HybridJacksonPool.StripedLockFreePool, loaded from META-INF/versions/21 of the same archive, with tools.jackson.core.util.BufferRecycler; the launcher checks that both pool classes came from the registered archive.",
+      "prediction": "On the Java 21 binding. Both pins: the acquire returns A and the next acquire returns B.",
+      "basis": "A and B are the only recyclers in the fixture and each is the sole available entry at one of the two acquires. The Java 21 class is compiled from its own source file and has its own bytes; its two methods have the same bytecode indexes as the ordinary class's.",
+      "refutation": "Either side returns identities other than A then B. Or the measured provider is the ordinary class.",
+      "control": "T5.14",
+      "expected": {
+        "parent": {
+          "return": "acquire=A|drain=B|order=Q-returned,P-called"
+        },
+        "fix": {
+          "return": "acquire=A|drain=B|order=Q-returned,P-called"
+        }
+      }
+    },
+    {
+      "id": "T5.16",
+      "role": "Control",
+      "args": [
+        "empty-stack",
+        "v3"
+      ],
+      "history": "T5.5's history, schedule and readback on the Java 21 binding. The binding is io.vertx.core.json.jackson.v3.HybridJacksonPool.StripedLockFreePool, loaded from META-INF/versions/21 of the same archive, with tools.jackson.core.util.BufferRecycler; the launcher checks that both pool classes came from the registered archive.",
+      "prediction": "On the Java 21 binding. Both pins: the acquire returns B, the chain is empty and the next acquire is a fresh recycler.",
+      "basis": "B is the only recycler ever released in this history. After its removal the next acquire must allocate. The Java 21 class is compiled from its own source file and has its own bytes; its two methods have the same bytecode indexes as the ordinary class's.",
+      "refutation": "Either side returns something other than B, shows a reachable node after the race, or reuses a known identity for the drain. Or the measured provider is the ordinary class.",
+      "control": "T5.14",
+      "expected": {
+        "parent": {
+          "return": "initial=[]|acquire=B|chain=[]|drain=fresh|schedule=P@30[head=empty,expects=null];P@64[head=B,link=null];Q@40[head=B,expects=B,link=null];Q@49;Q-returned;P@67;P-returned"
+        },
+        "fix": {
+          "return": "initial=[]|acquire=B|chain=[]|drain=fresh|schedule=P@30[head=empty,expects=null];P@70[head=B,link=null];Q@40[head=B,expects=B,link=null];Q@49;Q-returned;P@73;P-returned"
+        }
+      }
+    },
+    {
+      "id": "T5.17",
+      "role": "Challenge",
+      "args": [
+        "stale-release-retries",
+        "v3"
+      ],
+      "history": "T5.6's history, schedule and readback on the Java 21 binding. The binding is io.vertx.core.json.jackson.v3.HybridJacksonPool.StripedLockFreePool, loaded from META-INF/versions/21 of the same archive, with tools.jackson.core.util.BufferRecycler; the launcher checks that both pool classes came from the registered archive.",
+      "prediction": "On the Java 21 binding. Both pins: the acquire returns A, the release's first compare-and-set fails and its second succeeds on the empty head, the chain is [B], and the next two acquires return B and a fresh recycler.",
+      "basis": "The retry must use the current empty head as the predecessor. B is the only remaining pooled identity. A cannot be returned again without a release. The Java 21 class is compiled from its own source file and has its own bytes; its two methods have the same bytecode indexes as the ordinary class's.",
+      "refutation": "The first acquire is not A, the drain differs from B, or the extra drain yields a known identity. Or the measured provider is the ordinary class.",
+      "control": "T5.15",
+      "expected": {
+        "parent": {
+          "return": "initial=[A]|acquire=A|chain=[B]|drain=B|extra=fresh|schedule=P@30[head=A,expects=A];Q@40[head=A,expects=A,link=null];Q@49;Q-returned;P@64[head=empty,link=null];P@74;P@30[head=empty,expects=null];P@64[head=B,link=null];P@67;P-returned"
+        },
+        "fix": {
+          "return": "initial=[A]|acquire=A|chain=[B]|drain=B|extra=fresh|schedule=P@30[head=A,expects=A];Q@40[head=A,expects=A,link=null];Q@49;Q-returned;P@70[head=empty,link=A];P@74;P@30[head=empty,expects=null];P@70[head=B,link=null];P@73;P-returned"
+        }
+      }
+    },
+    {
+      "id": "T5.18",
+      "role": "Challenge",
+      "args": [
+        "stale-acquire-retries",
+        "ordinary"
+      ],
+      "history": "Fresh StripedLockFreePool(1) holding A, B checked out, P and Q as in T5.1. Schedule: Q runs to index 40 and is held with A's node as the head it will compare against; P runs from its entry through 30, the ifeq after its compare-and-set and its success branch to its return; Q runs to 59 (its comparison failed, the head cell holds B), to 40 again (B's node read as head, linked to A), to 49 and to its return. After both actors' threads have ended the main thread walks the chain from the head cell through each node's link by reflection (chain=, top first), then acquires again (drain=). initial= is the same walk before the actors are let go.",
+      "prediction": "Both pins: the acquire's first compare-and-set fails, its second returns B, the chain is [A] and the next acquire returns A.",
+      "basis": "Q's compare-and-set expects A's node and the head cell holds B's node, which no release reuses, so it must fail on both revisions; the second round reads a head whose release has returned, so its link is stored on both. This is the one branch of acquirePooled no other row takes.",
+      "refutation": "With the schedule seen: Q returns A or a fresh recycler, Q's first comparison is not seen to fail, the chain is not [A], or the drain is not A, on either pin.",
+      "control": "T5.3",
+      "expected": {
+        "parent": {
+          "return": "initial=[A]|acquire=B|chain=[A]|drain=A|schedule=Q@40[head=A,expects=A,link=null];P@30[head=A,expects=A];P@64[head=B,link=null];P@67;P-returned;Q@59[head=B];Q@40[head=B,expects=B,link=A];Q@49;Q-returned"
+        },
+        "fix": {
+          "return": "initial=[A]|acquire=B|chain=[A]|drain=A|schedule=Q@40[head=A,expects=A,link=null];P@30[head=A,expects=A];P@70[head=B,link=A];P@73;P-returned;Q@59[head=B];Q@40[head=B,expects=B,link=A];Q@49;Q-returned"
+        }
+      }
+    },
+    {
+      "id": "T5.19",
+      "role": "Variation",
+      "args": [
+        "link-read-after-store",
+        "ordinary"
+      ],
+      "history": "T5.1's fixture and stop. Schedule: P runs to index 30 and to the ifeq after its compare-and-set and is held; Q runs from its entry to 40 and is held there, B's node read as head and its link about to be read; P runs through its success branch to its return; the link is read again through the debugger while Q still stands at 40; Q runs to 49 and to its return. After both actors' threads have ended the main thread walks the chain from the head cell through each node's link by reflection (chain=, top first), then acquires again (drain=). initial= is the same walk before the actors are let go.",
+      "prediction": "Both pins: the link read after the release's return is A, the acquire returns B, the chain is [A] and the next acquire returns A.",
+      "basis": "Q's compare-and-set installs whatever its getfield at index 40 reads. With P's thread ended the link holds A on both revisions under sequential consistency, so Q installs A's node as head. T5.1 differs from this row only in which side of P's store that one read falls on.",
+      "refutation": "With the schedule seen: on either pin the link read while Q is held after P's return is not A, Q returns another recycler than B, the chain is not [A] or the drain is not A. On the parent the row says nothing about executions the Java memory model permits beyond sequential consistency.",
+      "control": "T5.3",
+      "expected": {
+        "parent": {
+          "return": "initial=[A]|acquire=B|chain=[A]|drain=A|schedule=P@30[head=A,expects=A];P@64[head=B,link=null];Q@40[head=B,expects=B,link=null];P@67;P-returned;Q-held@40[head=B,expects=B,link=A];Q@49;Q-returned"
+        },
+        "fix": {
+          "return": "initial=[A]|acquire=B|chain=[A]|drain=A|schedule=P@30[head=A,expects=A];P@70[head=B,link=A];Q@40[head=B,expects=B,link=A];P@73;P-returned;Q-held@40[head=B,expects=B,link=A];Q@49;Q-returned"
+        }
+      }
+    },
+    {
+      "id": "T5.20",
+      "role": "Caller consequence",
+      "args": [
+        "singleton-acquire-inside-window",
+        "ordinary"
+      ],
+      "history": "A second JVM. One virtual thread V calls getInstance().acquirePooled() twice (A, B) and releasePooled(A), so every call of V selects one stack of the singleton's striped pool, whose stripe count is the JVM's processor count. The platform thread P calls getInstance().releasePooled(B) once. Schedule: P runs to index 30 of the striped pool's releasePooled and to the ifeq after its compare-and-set and is held; the first JVM tells V, V acquires once and says so (V-acquired); P runs through its success branch to its return. V then walks the stack B was released to and acquires again. entry= gives the entry, the kind of the acquiring thread and the simple class name of A.",
+      "prediction": "Parent: the virtual thread's acquire returns B, the chain is empty and its next acquire is a fresh recycler. Landing: it returns B, the chain is [A] and its next acquire returns A.",
+      "basis": "On a virtual thread the singleton delegates acquire and release to one StripedLockFreePool, and a recycler is released to the stack it was acquired from, so the stack and the two methods are those of T5.1 with another stripe count and another way of selecting the stripe. The walk and the drain are independent of V's racing acquire.",
+      "refutation": "With the schedule seen: the acquiring thread is not virtual or A is not the striped pool's recycler class; on the parent the chain is not empty or the drain is not fresh; on the landing the chain is not [A] or the drain is not A; on either pin V's racing acquire is not B.",
+      "control": "T5.21",
+      "expected": {
+        "parent": {
+          "return": "entry=singleton,virtual,VThreadBufferRecycler|initial=[A]|acquire=B|chain=[]|drain=fresh|schedule=P@30[head=A,expects=A];P@64[head=B,link=null];V-acquired;P@67;P-returned"
+        },
+        "fix": {
+          "return": "entry=singleton,virtual,VThreadBufferRecycler|initial=[A]|acquire=B|chain=[A]|drain=A|schedule=P@30[head=A,expects=A];P@70[head=B,link=A];V-acquired;P@73;P-returned"
+        }
+      }
+    },
+    {
+      "id": "T5.21",
+      "role": "Control",
+      "args": [
+        "singleton-serial",
+        "ordinary"
+      ],
+      "history": "One JVM, public calls only. V and P as in T5.20: V acquires A and B and releases A; P releases B and its thread ends; V then acquires twice.",
+      "prediction": "Both pins: the virtual thread's acquires return B and then A.",
+      "basis": "Two completed releases to one stack make the last released recycler the first available. V makes all acquires, so they select the stack B was released to.",
+      "refutation": "Either pin returns other identities than B then A, the acquiring thread is not virtual, or A is not the striped pool's recycler class.",
+      "control": "T5.3",
+      "expected": {
+        "parent": {
+          "return": "entry=singleton,virtual,VThreadBufferRecycler|acquire=B|drain=A|order=P-returned,V-called"
+        },
+        "fix": {
+          "return": "entry=singleton,virtual,VThreadBufferRecycler|acquire=B|drain=A|order=P-returned,V-called"
+        }
+      }
+    },
+    {
+      "id": "T5.22",
+      "role": "Remaining defect",
+      "args": [
+        "three-stripes",
+        "v3"
+      ],
+      "history": "T5.10's history on the Java 21 binding, on a worker calibrated on that binding's own four-stripe pool. The binding is io.vertx.core.json.jackson.v3.HybridJacksonPool.StripedLockFreePool, loaded from META-INF/versions/21 of the same archive, with tools.jackson.core.util.BufferRecycler; the launcher checks that both pool classes came from the registered archive.",
+      "prediction": "On the Java 21 binding. Both pins: size() is 0 and stackStats() is [0,0,0] while the fourth stack holds R, and the next acquire returns R.",
+      "basis": "The Java 21 class has the same constructor, selection mask and stackSizes() as the ordinary class: three requested stripes round up to four stacks, and the occupancy scan visits the first three. The drain independently recovers the one released recycler.",
+      "refutation": "On the calibrated worker either pin's size includes R, its stats show the occupied stack, the fourth stack's head does not hold R, or the drain is not R. Or the measured provider is the ordinary class.",
+      "control": "T5.23",
+      "expected": {
+        "parent": {
+          "return": "calibration=[0,0,0,1]|size=0|stats=[0,0,0]|fourth-stripe=R|drain=R"
+        },
+        "fix": {
+          "return": "calibration=[0,0,0,1]|size=0|stats=[0,0,0]|fourth-stripe=R|drain=R"
+        }
+      }
+    },
+    {
+      "id": "T5.23",
+      "role": "Control",
+      "args": [
+        "four-stripes",
+        "v3"
+      ],
+      "history": "T5.11's history on the Java 21 binding. The binding is io.vertx.core.json.jackson.v3.HybridJacksonPool.StripedLockFreePool, loaded from META-INF/versions/21 of the same archive, with tools.jackson.core.util.BufferRecycler; the launcher checks that both pool classes came from the registered archive.",
+      "prediction": "On the Java 21 binding. Both pins: size() is 1 and stackStats() is [0,0,0,1], and the next acquire returns R.",
+      "basis": "There is exactly one release and no intervening acquire. Fourth-stripe selection and the identity drain establish the occupied slot and count.",
+      "refutation": "After positive calibration either revision reports another size or ordered occupancy vector, or drains a different recycler. Or the measured provider is the ordinary class.",
+      "control": "T5.14",
+      "expected": {
+        "parent": {
+          "return": "calibration=[0,0,0,1]|size=1|stats=[0,0,0,1]|fourth-stripe=R|drain=R"
+        },
+        "fix": {
+          "return": "calibration=[0,0,0,1]|size=1|stats=[0,0,0,1]|fourth-stripe=R|drain=R"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,243 @@
+{
+  "schema": "schedule-cover-question/v1",
+  "claims": [
+    {
+      "claim": "T5.7",
+      "actors": 2,
+      "binding": "ordinary",
+      "provider": "io.vertx.core.json.jackson.HybridJacksonPool$StripedLockFreePool",
+      "scenario": {
+        "class": "BothRecyclersKeptByReleaseAndAcquire",
+        "source": "public/scenario/BothRecyclersKeptByReleaseAndAcquire.java",
+        "sha256": "8adf1fc65c47b7a77fd9bc02eac03e46d0374b3dcb7ff82b13d628e4ac261b81"
+      },
+      "allowed": [
+        "acquired=A chain=[B]",
+        "acquired=B chain=[A]"
+      ],
+      "expected": {
+        "parent": "refuted",
+        "fix": "established"
+      },
+      "observation": "acquired= is what actor 1's acquirePooled() returned (A, B, fresh, or none when it did not return); chain= the recyclers reachable from the head of the one stack through each node's link, top first, read by reflection after both actors; release=not-returned is added when actor 0's releasePooled(B) did not return normally.",
+      "predictedObservations": {
+        "parent": [
+          "acquired=A chain=[B]",
+          "acquired=B chain=[A]",
+          "acquired=B chain=[]"
+        ],
+        "fix": [
+          "acquired=A chain=[B]",
+          "acquired=B chain=[A]"
+        ]
+      },
+      "linkOrder": {
+        "lossObservation": "acquired=B chain=[]",
+        "expected": {
+          "fix": {
+            "linkStoredBeforeEveryAttempt": "every run",
+            "readsOfTheNewNodesLinkBeforeItsStore": "none",
+            "releaseRetryReached": true,
+            "acquireRetryReached": true
+          },
+          "parent": {
+            "linkStoredBeforeEveryAttempt": "no run",
+            "readsOfTheNewNodesLinkBeforeItsStore": "exactly the runs that end in the loss observation",
+            "releaseRetryReached": true,
+            "acquireRetryReached": true
+          }
+        }
+      },
+      "evidenceControls": {
+        "droppedOrder": {
+          "expected": "refused"
+        },
+        "nextPublicAcquires": {
+          "what": "NextAcquiresReturnTheKeptRecycler on each side's archives: the pool, A, B, the two actors and the reading of the chain are BothRecyclersKeptByReleaseAndAcquire's own, and the observer then calls acquirePooled() twice more on the same pool. drain= is what the first of those returned and then= the second; fresh is a recycler that is none of A, B, the racing acquire's return and the drain before it.",
+          "scenario": {
+            "class": "NextAcquiresReturnTheKeptRecycler",
+            "source": "public/scenario/NextAcquiresReturnTheKeptRecycler.java",
+            "sha256": "3ee04c03c05299d0c80d1eb91b85db334127ba0cec693cfa906c87e022bcf4bc"
+          },
+          "expectedObservations": {
+            "fix": [
+              "acquired=A chain=[B] drain=B then=fresh",
+              "acquired=B chain=[A] drain=A then=fresh"
+            ],
+            "parent": [
+              "acquired=A chain=[B] drain=B then=fresh",
+              "acquired=B chain=[A] drain=A then=fresh",
+              "acquired=B chain=[] drain=fresh then=fresh"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "claim": "T5.8",
+      "actors": 2,
+      "binding": "java21",
+      "provider": "io.vertx.core.json.jackson.v3.HybridJacksonPool$StripedLockFreePool",
+      "scenario": {
+        "class": "BothRecyclersKeptByReleaseAndAcquireJava21",
+        "source": "public/scenario/BothRecyclersKeptByReleaseAndAcquireJava21.java",
+        "sha256": "f454d34b5e1539e4cbb9612e76880a9789aab5f8de64069188c5eaff9b2a3edd"
+      },
+      "allowed": [
+        "acquired=A chain=[B]",
+        "acquired=B chain=[A]"
+      ],
+      "expected": {
+        "parent": "refuted",
+        "fix": "established"
+      },
+      "observation": "acquired= is what actor 1's acquirePooled() returned (A, B, fresh, or none when it did not return); chain= the recyclers reachable from the head of the one stack through each node's link, top first, read by reflection after both actors; release=not-returned is added when actor 0's releasePooled(B) did not return normally.",
+      "predictedObservations": {
+        "parent": [
+          "acquired=A chain=[B]",
+          "acquired=B chain=[A]",
+          "acquired=B chain=[]"
+        ],
+        "fix": [
+          "acquired=A chain=[B]",
+          "acquired=B chain=[A]"
+        ]
+      },
+      "linkOrder": {
+        "lossObservation": "acquired=B chain=[]",
+        "expected": {
+          "fix": {
+            "linkStoredBeforeEveryAttempt": "every run",
+            "readsOfTheNewNodesLinkBeforeItsStore": "none",
+            "releaseRetryReached": true,
+            "acquireRetryReached": true
+          },
+          "parent": {
+            "linkStoredBeforeEveryAttempt": "no run",
+            "readsOfTheNewNodesLinkBeforeItsStore": "exactly the runs that end in the loss observation",
+            "releaseRetryReached": true,
+            "acquireRetryReached": true
+          }
+        }
+      },
+      "evidenceControls": {
+        "droppedOrder": {
+          "expected": "refused"
+        },
+        "nextPublicAcquires": {
+          "what": "NextAcquiresReturnTheKeptRecyclerJava21 on each side's archives: the pool, A, B, the two actors and the reading of the chain are BothRecyclersKeptByReleaseAndAcquireJava21's own, and the observer then calls acquirePooled() twice more on the same pool. drain= is what the first of those returned and then= the second; fresh is a recycler that is none of A, B, the racing acquire's return and the drain before it.",
+          "scenario": {
+            "class": "NextAcquiresReturnTheKeptRecyclerJava21",
+            "source": "public/scenario/NextAcquiresReturnTheKeptRecyclerJava21.java",
+            "sha256": "7849d21efcbdce33f9830d93d95d0bf0e4bba258ea58cc2144814e4aca55f0b8"
+          },
+          "expectedObservations": {
+            "fix": [
+              "acquired=A chain=[B] drain=B then=fresh",
+              "acquired=B chain=[A] drain=A then=fresh"
+            ],
+            "parent": [
+              "acquired=A chain=[B] drain=B then=fresh",
+              "acquired=B chain=[A] drain=A then=fresh",
+              "acquired=B chain=[] drain=fresh then=fresh"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "claim": "T5.24",
+      "actors": 2,
+      "binding": "ordinary",
+      "provider": "io.vertx.core.json.jackson.HybridJacksonPool$StripedLockFreePool",
+      "scenario": {
+        "class": "SoleReleaseKeptOrTakenFromEmptyStack",
+        "source": "public/scenario/SoleReleaseKeptOrTakenFromEmptyStack.java",
+        "sha256": "09b2fd80bd23f7c209c0078d3c6c5bb053d936acbf37dfc222fabd684ee14149"
+      },
+      "allowed": [
+        "acquired=fresh chain=[B]",
+        "acquired=B chain=[]"
+      ],
+      "expected": {
+        "parent": "established",
+        "fix": "established"
+      },
+      "observation": "acquired= is what actor 1's acquirePooled() returned (A, B, fresh, or none when it did not return); chain= the recyclers reachable from the head of the one stack through each node's link, top first, read by reflection after both actors; release=not-returned is added when actor 0's releasePooled(B) did not return normally.",
+      "predictedObservations": {
+        "parent": [
+          "acquired=fresh chain=[B]",
+          "acquired=B chain=[]"
+        ],
+        "fix": [
+          "acquired=fresh chain=[B]",
+          "acquired=B chain=[]"
+        ]
+      },
+      "linkOrder": {
+        "lossObservation": "acquired=B chain=[]",
+        "expected": {
+          "fix": {
+            "linkStoredBeforeEveryAttempt": "every run",
+            "readsOfTheNewNodesLinkBeforeItsStore": "none",
+            "releaseRetryReached": false,
+            "acquireRetryReached": false
+          },
+          "parent": {
+            "linkStoredBeforeEveryAttempt": "no run",
+            "readsOfTheNewNodesLinkBeforeItsStore": "some, each ending in the loss observation",
+            "releaseRetryReached": false,
+            "acquireRetryReached": false
+          }
+        }
+      }
+    },
+    {
+      "claim": "T5.25",
+      "actors": 2,
+      "binding": "java21",
+      "provider": "io.vertx.core.json.jackson.v3.HybridJacksonPool$StripedLockFreePool",
+      "scenario": {
+        "class": "SoleReleaseKeptOrTakenFromEmptyStackJava21",
+        "source": "public/scenario/SoleReleaseKeptOrTakenFromEmptyStackJava21.java",
+        "sha256": "7bf8602b37bf1e47abcff5854e45d3a49c18c77736d9ecdb1a160d2245adb35e"
+      },
+      "allowed": [
+        "acquired=fresh chain=[B]",
+        "acquired=B chain=[]"
+      ],
+      "expected": {
+        "parent": "established",
+        "fix": "established"
+      },
+      "observation": "acquired= is what actor 1's acquirePooled() returned (A, B, fresh, or none when it did not return); chain= the recyclers reachable from the head of the one stack through each node's link, top first, read by reflection after both actors; release=not-returned is added when actor 0's releasePooled(B) did not return normally.",
+      "predictedObservations": {
+        "parent": [
+          "acquired=fresh chain=[B]",
+          "acquired=B chain=[]"
+        ],
+        "fix": [
+          "acquired=fresh chain=[B]",
+          "acquired=B chain=[]"
+        ]
+      },
+      "linkOrder": {
+        "lossObservation": "acquired=B chain=[]",
+        "expected": {
+          "fix": {
+            "linkStoredBeforeEveryAttempt": "every run",
+            "readsOfTheNewNodesLinkBeforeItsStore": "none",
+            "releaseRetryReached": false,
+            "acquireRetryReached": false
+          },
+          "parent": {
+            "linkStoredBeforeEveryAttempt": "no run",
+            "readsOfTheNewNodesLinkBeforeItsStore": "some, each ending in the loss observation",
+            "releaseRetryReached": false,
+            "acquireRetryReached": false
+          }
+        }
+      }
+    }
+  ]
+}

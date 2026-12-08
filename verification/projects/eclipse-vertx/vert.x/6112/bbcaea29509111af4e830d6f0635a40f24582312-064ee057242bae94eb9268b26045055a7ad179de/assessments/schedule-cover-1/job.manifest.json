@@ -1,0 +1,53 @@
+{
+ "schema": "itl-job-batch/v1",
+ "batch": "pr-vert-x-6112-16ba7ab77bc6-proof",
+ "created": "2026-12-08T18:10:21.896927+00:00",
+ "title": "Review https://github.com/eclipse-vertx/vert.x/pull/6112 on the pinned landed change",
+ "template": {},
+ "rows": [
+  {
+   "row": "review",
+   "override": {
+    "title": "Every schedule of one release and one acquire on the original Vert.x #6112 recycler pools, with twenty caller histories",
+    "description": "Vert.x #6112 changes StripedLockFreePool.releasePooled, in the ordinary HybridJacksonPool and in its Java 21 twin for Jackson 3, so that a new stack node points at the node below it before a compare-and-set publishes it as the head. This is the job of the review's reassessment `schedule-cover-1`, which asks what the schedule explorer (examples/tools/targets/schedule_explorer.py, as it landed) establishes on the question the first review left open: on the landed archive, does every schedule of one releasePooled(B) and one acquirePooled() on a one-stripe pool that holds A leave A and B each exactly once between the acquire's return and the stack, and does the explorer itself find the parent's schedule in which the acquire takes B and A is no longer reachable. On the parent and the landed vertx-core archives, rebuilt from the setup's bundle and bound to its receipt, the step first runs the twenty registered caller histories of the first review, unchanged, one JVM a side each. It then explores four registered scenarios on the same archives, each two actors with one original call, the head array, its compare-and-set and the nodes' plain fields stepped as they are: the occupied stack on the ordinary class (T5.7) and on the Java 21 class of the multi-release archive (T5.8), and the empty stack on each (T5.24 and T5.25, the controls). Every exploration keeps the explorer's limit of 20,000 runs; capped checks on the setup's cached archives, which are not evidence, finished in under thirty runs each. Beside each receipt the step keeps the independent checker's summary, the pool class and node members it held to the plan's digests, a reading of every run's link store, publication and link read, and two further runs of any schedule that ended outside the allowed observations. Two controls of T5.7's and of T5.8's evidence are recorded and decide nothing: the checker on the records with one order removed, and the claim's scenario followed by two more public acquires, explored on each side. T5.9, the Java memory-model qualification, gets an open row: the explorer runs under sequential consistency only. No class of Vert.x, Jackson or the JDK is replaced, rewritten or summarized.",
+    "purpose": "test",
+    "workload": "generic",
+    "case": "pr-vert-x-6112-16ba7ab77bc6",
+    "labels": {
+     "capability": [
+      "public:jvm",
+      "schedule-coverage:schedule-explorer"
+     ]
+    },
+    "requires": [
+     "java",
+     "javac"
+    ],
+    "needs": [
+     {
+      "readiness": "456cc9f17411d487f25e48dba1d2e74621beb7748b841d3a370055f93c99b615"
+     }
+    ],
+    "environment": {
+     "network": "none"
+    },
+    "resources": {
+     "cpus": 4,
+     "memory": "4G",
+     "duration": "15m"
+    },
+    "steps": [
+     {
+      "name": "Observe twenty recycler-pool histories on both pins and explore every schedule of one release and one acquire on each pool class",
+      "run": "python3 verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/public/adapter/review_recycler_stack_schedules.py 4ed559b910e18a541b2945f075bc7f99fd1df8f018aa8b6da13d59638dfb2866",
+      "phase": "other"
+     }
+    ],
+    "outputs": [
+     "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs"
+    ],
+    "expected": "Forty original-JVM observations (twenty histories on each pin) with their predictions; eight explorations (four claims on each pin) with the explorer's receipt and run records, the independent checker's summary and the link-order check of each; the parent's witness schedule of T5.7 and of T5.8 as lines with their replays; the two controls of each binding's evidence; and an open row a side for T5.9."
+   }
+  }
+ ]
+}
