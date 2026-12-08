@@ -15,9 +15,10 @@ and find the parent's two-object schedule itself. It covers the landing and does
   3,000 runs of `ZeroPlaceAdds` ended under the third of seven requests. Not solved: the parent rows are open at a
   registered run limit. 25 minutes to see and size. Leg 1 (change `tkqkktynttyt`), heading *Probes* in the notes.
 - **The parent's two-object schedule is one backtrack request from the first run, and the search takes it after
-  five deeper ones.** Not solved in the explorer. The job step runs each request of run 0 once as a registered
-  diagnostic that is no row: three of sixteen end in two objects. 30 minutes over both legs. Search `first_level`
-  in the job step, and *What was observed* in the notes (leg 2).
+  five deeper ones.** The job step runs each request of run 0 once as a registered diagnostic that is no row: three
+  of sixteen end in two objects. Left as a tested patch (`proposals/0c8b7c12d102…`): the search runs each request
+  when it is asked. 70 minutes over both legs. Search `first_level` in the job step, and *What was observed* and
+  *The order of the search* in the notes (leg 2).
 - **A counterexample from a search that stopped short is reported as run twice** (`"replayed": true` in
   `project_schedule_cover.qualify`), though the explorer replays only after a complete search. Worked around in the
   step, which runs the schedule twice more, and left as a tested patch (`proposals/60d0625fd3b1…`). 40 minutes.
@@ -42,4 +43,4 @@ and find the parent's two-object schedule itself. It covers the landing and does
 - Run a capped probe as its own call with `--max-runs`, so that it ends with a receipt. The run records are
   committed (the publisher reads them again): about 8 kB a run of 750 transitions, compressed.
 - Open: whether a schedule found by the first-level diagnostic counts for anything in round 2's score; whether the
-  explorer should run each new request once before it descends, or bound a search by time with a receipt.
+  explorer should take the look-ahead patch, and bound a search by time with a receipt.

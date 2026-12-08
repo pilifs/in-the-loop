@@ -152,8 +152,17 @@ What the parent probes showed, and why the parent limits are what they are:
   [`witness-replays.json`](runs/20261208-180758-pr-commons-pool-452-review-2d727fd8/schedule-cover/T1.17/parent/witness-replays.json).
 - **The order of the search.** The search finishes everything under the deepest open request before it takes the
   next, and on the parent the request that leads to two objects is behind five deeper ones. The job's numbers are
-  under *What was observed*. What would change it is shared code (the explorer's `search`), so nothing was edited:
-  it is an open question of [`repaired-attempt.json`](repaired-attempt.json) and of the fork story, not a patch.
+  under *What was observed*. What would change it is shared code, so nothing was edited. The change a case would
+  make is proposal [`0c8b7c12d102`](proposals/0c8b7c12d102f36075efa1d0b487b187e08d44f75f45c1b3940f315645ec21a0/proposal.json), on base `d38131bc809f`: `search` runs each
+  request as soon as a run asks for it, shallowest first, and takes that run up when it reaches the request, so a
+  complete search makes the same runs. It was applied to a scratch copy outside the checkout. There the explorer's
+  tests ran 15 (the proof-tier one skipped), all passing, with one test added. On 630 random programs of those
+  tests the changed search made the same 34,964 runs as the unchanged one, with the same completeness and
+  observations. Tried once on `OnePlaceAdds` with the cached parent archive at 40 runs, it reached
+  `created=2 idle=2 fifo=[B,A]` at run 7 and `fifo=[B]` at run 1. None of this is evidence or a row of the review.
+  The change holds one packed run an open request in memory, and does not itself run a schedule a second time:
+  that is proposal `60d0625fd3b1`, which changes the same two files in other functions, so taking both is a merge
+  by hand.
 
 ## What was observed
 
