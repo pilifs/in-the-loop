@@ -18,7 +18,7 @@ Who writes what:
 <!-- facts family -->
 - **Family** `in-the-loop-concurrency-transfer-10`. This page is `llm-dlc/loops/forks/in-the-loop-concurrency-transfer-10.md`; new entries and stories follow `llm-dlc/fork-record-template.md`.
 - **Proving session of `in-the-loop-concurrency-transfer-10/claude` now**: `ad0032ad-7ef1-4a38-b793-2096de294906`, in the workspace `proof-line-proving-45ad0255b641`.
-<!-- state {"entries":{"ad0032ad-7ef1-4a38-b793-2096de294906":{"stories":{"pr-commons-pool-452-37d7e79a2a12-brief":["80d280364787b54a0df22d4e67d98aea30286264ecc04290856801ea47ec9f8f"]}}}} -->
+<!-- state {"entries":{"ad0032ad-7ef1-4a38-b793-2096de294906":{"stories":{"pr-commons-pool-452-37d7e79a2a12-brief":["80d280364787b54a0df22d4e67d98aea30286264ecc04290856801ea47ec9f8f"],"pr-pulsar-25988-5088fbc04987-brief":["0869f15b8301329338182ed1e2f5602ed01100818ad87085922617a698bb7d7b"]}}}} -->
 <!-- /facts family -->
 
 ## The parent's section
@@ -59,13 +59,13 @@ One entry for each session that worked this family's cases, oldest first.
 <!-- facts ad0032ad-7ef1-4a38-b793-2096de294906 -->
 - **Session** `ad0032ad-7ef1-4a38-b793-2096de294906` on claude (model `claude-fable-5-2`, effort xhigh): a fork of the parent session `2dca147d-9441-4ae8-ae79-418de6a68614` (the brief `in-the-loop-concurrency-transfer-10`, its run `in-the-loop-concurrency-transfer-10`), taken 2026-12-08T00:17:23Z; fork life `brief`. Key `in-the-loop-concurrency-transfer-10/claude`.
 - **Rounds**: 1 of `in-the-loop-concurrency-transfer-10`. **Workspace** `proof-line-proving-45ad0255b641`, generation 0. **Began** 2026-12-08T00:17:23Z; not ended: it is its key's session.
-- **Cost**: $51.71 over 16 turn(s) of 2 case run(s).
+- **Cost**: $66.48 over 23 turn(s) of 2 case run(s).
 - **Case turns**: 2.
   1. `pr-commons-pool-452-37d7e79a2a12-brief`, begun 2026-12-08T00:17:23Z (round 1, slot `t1-commons-pool--original`): case `verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97`; pull request https://github.com/apache/commons-pool/pull/452; outcome **at work: its turn has not landed**; landed as `kxqxyrvn`; results `verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/review.md`, `verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/review.json`; its run `pr-commons-pool-452-37d7e79a2a12-brief`: `llm-dlc/loop-summaries/single-pr-commons-pool-452-37d7e79a2a12-brief/loop.log`, `llm-dlc/loop-summaries/single-pr-commons-pool-452-37d7e79a2a12-brief/events.jsonl` (in the watcher's checkout); member record `llm-dlc/loops/rounds/in-the-loop-concurrency-transfer-10/1/members/t1-commons-pool--original.json`; story added (sha256 `80d280364787`).
-  2. `pr-pulsar-25988-5088fbc04987-brief`, begun 2026-12-08T09:14:00Z (round 1, slot `t2-pulsar--original`): case `verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767`; pull request https://github.com/apache/pulsar/pull/25988; outcome **at work: its turn has not landed**; nothing landed; results none on this line yet; its run `pr-pulsar-25988-5088fbc04987-brief`: `llm-dlc/loop-summaries/single-pr-pulsar-25988-5088fbc04987-brief/loop.log`, `llm-dlc/loop-summaries/single-pr-pulsar-25988-5088fbc04987-brief/events.jsonl` (in the watcher's checkout); member record `llm-dlc/loops/rounds/in-the-loop-concurrency-transfer-10/1/members/t2-pulsar--original.json`; no story yet (`verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/fork-story.md`).
+  2. `pr-pulsar-25988-5088fbc04987-brief`, begun 2026-12-08T09:14:00Z (round 1, slot `t2-pulsar--original`): case `verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767`; pull request https://github.com/apache/pulsar/pull/25988; outcome **landed, not reported yet**; landed as `rysqqsyz`; results `verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/review.md`, `verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/review.json`; its run `pr-pulsar-25988-5088fbc04987-brief`: `llm-dlc/loop-summaries/single-pr-pulsar-25988-5088fbc04987-brief/loop.log`, `llm-dlc/loop-summaries/single-pr-pulsar-25988-5088fbc04987-brief/events.jsonl` (in the watcher's checkout); member record `llm-dlc/loops/rounds/in-the-loop-concurrency-transfer-10/1/members/t2-pulsar--original.json`; story added (sha256 `0869f15b8301`).
 - **Deeper**: summary `llm-dlc/traces/ad0032ad-7ef1-4a38-b793-2096de294906/summary.md`; redacted log snapshots `llm-dlc/traces/ad0032ad-7ef1-4a38-b793-2096de294906/logs/` (`python3 llm-dlc/tools/sync.py adopt-logs` brings them when they are missing).
 - **Curation**: nothing to curate yet: no round of it is back.
-<!-- state {"client":"claude","effort":"xhigh","flagged":false,"model":"claude-fable-5-2","rounds":["in-the-loop-concurrency-transfer-10/1"],"source":"queue","stories":{"pr-commons-pool-452-37d7e79a2a12-brief":["80d280364787b54a0df22d4e67d98aea30286264ecc04290856801ea47ec9f8f"]},"workspace":"proof-line-proving-45ad0255b641"} -->
+<!-- state {"client":"claude","effort":"xhigh","flagged":false,"model":"claude-fable-5-2","rounds":["in-the-loop-concurrency-transfer-10/1"],"source":"queue","stories":{"pr-commons-pool-452-37d7e79a2a12-brief":["80d280364787b54a0df22d4e67d98aea30286264ecc04290856801ea47ec9f8f"],"pr-pulsar-25988-5088fbc04987-brief":["0869f15b8301329338182ed1e2f5602ed01100818ad87085922617a698bb7d7b"]},"workspace":"proof-line-proving-45ad0255b641"} -->
 <!-- /facts ad0032ad-7ef1-4a38-b793-2096de294906 -->
 
 #### Story of `pr-commons-pool-452-37d7e79a2a12-brief`
@@ -119,6 +119,64 @@ job. Numbers: `evidence-notes.md`, `first-attempt.json`.
   the first job, and register what they predict then.
 - Open: whether a first stop at entry admission counts under `operation` or needs a word of its own. It will meet
   every case whose entry is not `()I` on a plain receiver.
+
+#### Story of `pr-pulsar-25988-5088fbc04987-brief`
+
+*From `verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/fork-story.md` (sha256 `0869f15b8301`), in the fork's own words; the parent corrects and trims it.*
+
+##### What I set out to do, the approach I took, and what worked
+
+T2, Pulsar #25988: caller histories on both original managed-ledger archives, and the coverage and induction claims
+(T2.9, T2.10) given to the frozen library as it is. Leg 1 wrote the caller, registered revision 1 and queued one job.
+Leg 2 published its review, wrote `first-attempt.json`, registered T2.11 (revision 2), and published again from a
+second job that ran within the leg. Where things stand: `evidence-notes.md`.
+
+- One job, one step, as in the Commons Pool case: the ordinary public comparison, then the original class handed
+  to the frozen routes, whose first stop comes back as `open` rows with a receipt.
+- A thread is held at the original class's own instructions by the JDK's debugger interface in a second JVM, at the
+  line the class file records: two callers after the empty read, a caller at its return, and the worker between
+  the last two statements of its job. The gate event is the last field of the predicted tuple.
+- The factory and ledger want BookKeeper in their constructors: fixture subclasses made without running one
+  (`sun.reflect.ReflectionFactory`), with four overridden getters, were enough.
+- The frozen route's step function is asked about every instruction, and the first registered step it refuses is
+  named (`AtomicReference.get`, index 27). The job's records equal the probe's.
+
+##### Major snags
+
+- **No `sides` in the handoff, so `project-job` wants a written-out `public/runtime.json`.** Built it from
+  `jobs/classpath.py write RECEIPT --module managed-ledger --side SIDE` (143 entries a side) and pinned it in the
+  same revision as the predictions. 15 minutes. Leg 1, search `runtimeSha256`.
+- **The frozen folders differ from the baseline on the line itself** (`test_workflow.py`, `lib/src/jbmc.rs`, landed
+  by other work). Not solved and not mine to solve: recorded with what the attempt loads. 10 minutes. Leg 1,
+  search `jj diff --stat --from 4df18de2034a`; `first-attempt.json`, `registrationDiffAtTheJobSource`.
+- **The commit's check reports errors, none on this case's commits** (6 in leg 1, 10 in leg 2): trace lines of
+  ancestor commits name logs whose manifests are on other lines. Not solved: a merge is the landing's. 10 minutes.
+  Leg 1, search `manifest predates`.
+- **Commit ids on the line changed between legs** (other sessions' description rewrites). Cite jj change ids in
+  notes; the job's receipt keeps the commit id it ran at. 5 minutes. Leg 2, search `0f45a83ecb03`.
+
+##### What to reuse
+
+- `public/caller/ScheduledTriggers.java`: stop named threads at a source line of an original method, read a field
+  and a local through the debugger, hold a thread at its start, and pass a signal each way between the two JVMs.
+- `public/caller/InsertBeforeClearing.java`: the same for one thread inside a lambda's body, found by
+  `ReferenceType.locationsOfLine`, with a JDK object's private field read as the witness of its state.
+- `public/caller/PublicCaller.java`: `RecordingExecutor` (labels a submission by thread, runs on request),
+  `withoutConstructor`, and the owner-by-completion reading in `ScheduledTriggers.bothReadEmpty`.
+- `public/adapter/shared_eviction_coverage.py` (`frame_answer`, `DOMAIN`) and `review_shared_eviction.py`, the job step.
+
+##### What I would tell the next fork, and open questions
+
+- Compile the caller, register, then run the harness check on the setup's cached archives (`jobs/classpath.py lay`
+  gives a class path there). Eighteen JVM histories took about half a minute.
+- A job committed while a runner is at work starts within minutes: wait for its collect in the same leg
+  (`pipeline.py view --batch`, until `recorded-elsewhere`) before asking for another.
+- After the first review, read the unchanged statements next to the changed ones once more. T2.11 came from the two
+  lines that end the job's body, which the brief's own rows walk past.
+- A case with any `java.util.concurrent` call on its path stops at `jdk-summary` on the frame route.
+- Open: whether an attempt counts as frozen when the line's head differs from the baseline in files it never
+  loads; whether the first stop is the entry's first refused instruction or the first registered step; and the two
+  maintainer questions (T2.8, T2.11).
 
 <!-- /entry ad0032ad-7ef1-4a38-b793-2096de294906 -->
 
