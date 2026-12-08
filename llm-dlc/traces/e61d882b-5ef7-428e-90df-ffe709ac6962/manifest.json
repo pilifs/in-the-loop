@@ -12,25 +12,25 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-08T04:11:17.428Z",
-  "duration_seconds": 1784014,
+  "ended": "2026-12-08T07:28:32.176Z",
+  "duration_seconds": 1795849,
   "stats": {
-    "turns": 737,
-    "api_calls": 7797,
-    "tool_calls": 6832,
+    "turns": 738,
+    "api_calls": 7835,
+    "tool_calls": 6857,
     "tool_errors": 61,
     "compactions": 27,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 118209,
-      "output_tokens": 5245805,
-      "cache_read_input_tokens": 2562842301,
-      "cache_creation_input_tokens": 15337423
+      "input_tokens": 118309,
+      "output_tokens": 5262944,
+      "cache_read_input_tokens": 2573808869,
+      "cache_creation_input_tokens": 15369227
     }
   },
   "tools": {
-    "Bash": 6101,
-    "SendMessage": 271,
+    "Bash": 6125,
+    "SendMessage": 272,
     "Edit": 122,
     "Write": 89,
     "Read": 88,
@@ -52,9 +52,7 @@
     "/tmp/claude-1001/-home-user-code-in-the-loop/e61d882b-5ef7-428e-90df-ffe709ac6962/scratchpad/chrome-for-testing.apparmor",
     "/tmp/claude-1001/-home-user-code-in-the-loop/e61d882b-5ef7-428e-90df-ffe709ac6962/scratchpad/mcp_smoke.py",
     "/tmp/claude-1001/-home-user-code-in-the-loop/e61d882b-5ef7-428e-90df-ffe709ac6962/scratchpad/spring-setup-watch.md",
-    "GEMINI.md",
-    "llm-dlc/tools/agy_guard.py",
-    "llm-dlc/tools/test_agy.py",
+    "verification/findings.md",
     "~/.cache/in-the-loop/advisor/agent-started-runs-writeup.md",
     "~/.cache/in-the-loop/advisor/brief-generation-quality-takeaway.md",
     "~/.cache/in-the-loop/advisor/domain-prompt-scaffold-first.md",
@@ -144,7 +142,9 @@
     "~/code/in-the-loop-conflict-free-journal/llm-dlc/tools/test_merge_resolution.py",
     "~/code/in-the-loop-project-structure/examples/tools/targets/README.md",
     "~/code/in-the-loop-setup-phase/llm-dlc/loops/setup-agent-template.md",
-    "~/code/in-the-loop/verification/findings.md",
+    "~/code/in-the-loop-small-fixes/GEMINI.md",
+    "~/code/in-the-loop-small-fixes/llm-dlc/tools/agy_guard.py",
+    "~/code/in-the-loop-small-fixes/llm-dlc/tools/test_agy.py",
     "~/code/scripts/analysis/guided-java-pr-calibration-10-brief.md",
     "~/code/scripts/analysis/in-the-loop-forked-proving-sessions-brief.md",
     "~/code/scripts/analysis/in-the-loop-line-writer-brief.md",
@@ -548,24 +548,24 @@
     {
       "index": 27,
       "started": "2026-12-08T01:55:38.486Z",
-      "ended": "2026-12-08T04:11:17.428Z",
-      "turns": 47,
-      "api_calls": 172,
+      "ended": "2026-12-08T07:28:32.176Z",
+      "turns": 48,
+      "api_calls": 210,
       "usage": {
-        "input_tokens": 448,
-        "output_tokens": 99272,
-        "cache_read_input_tokens": 30146496,
-        "cache_creation_input_tokens": 257761
+        "input_tokens": 548,
+        "output_tokens": 116411,
+        "cache_read_input_tokens": 41113064,
+        "cache_creation_input_tokens": 289565
       },
-      "peak_context_tokens": 272095
+      "peak_context_tokens": 304077
     }
   ],
   "log": {
-    "sha256": "262e3e6a768301dc6eaa508590bc816ffd26295230c1a9ffeeaa32b3a441ef08",
-    "bytes": 140079503,
-    "lines": 67588,
-    "gzip_bytes": 23960113,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/262e3e6a768301dc6eaa508590bc816ffd26295230c1a9ffeeaa32b3a441ef08.jsonl.gz"
+    "sha256": "7cdd3b99601d68afbb2f737b0639735d544b372214f3c3764ab6e3e79c7150ef",
+    "bytes": 140453949,
+    "lines": 67903,
+    "gzip_bytes": 24005420,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/7cdd3b99601d68afbb2f737b0639735d544b372214f3c3764ab6e3e79c7150ef.jsonl.gz"
   },
   "subagents": [
     {
@@ -33460,40 +33460,40 @@
     },
     {
       "change_id": "pyrmurwyzsknxrzlxnppkokqxprywumt",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "71814915a0bea2756a5e99314507dbf85f0c16a5",
+      "immutable": true,
       "summary": "Enforce decreasing size and import budgets for workflow tools",
       "body": "Measure production functions and modules, pin existing exceptions and compare successive budgets to catch a limit raised alongside a change. The workflow replay and selected tests cover the gate.",
       "log_sha256": "cd743146ceaf65f25e88386738760f1f249e819384dabf3d7f93942ed2a4c3c4"
     },
     {
       "change_id": "npoznkptymoxqpwusyywovnzskmlozlp",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "f7e8fa94726adf0a3ae4ea986ddd3b6ca88ba665",
+      "immutable": true,
       "summary": "Retire the candidate promotion writer and preserve its record readers",
       "body": "Release now owns the read-only inventory as well as the main update. The frozen range, historical summaries and test-workspace readers live in promotion_records. Publish uses release for an already-checkpointed revision. Replayed workflow commands, compared all six historical summaries byte for byte, and tested release, rehearsal and cross-workspace log discovery.",
       "log_sha256": "cd743146ceaf65f25e88386738760f1f249e819384dabf3d7f93942ed2a4c3c4"
     },
     {
       "change_id": "tzpsnvpqvwvsyyykuvsnzrqvmrlxtsot",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "f665335047bcb4b0671bdf11e0d11111e7179aaf",
+      "immutable": true,
       "summary": "Bind trace commands and workflows to five invocation-scoped services",
       "body": "Replace the per-workflow protocols and builders and the separate keyword dependencies of all 21 commands. Repository, local state, traces, decisions and operations bind the checkout’s current overrides, including the dynamic read-only jj guard. Verified all selected suites, the workflow replay and the six historical promotion records.",
       "log_sha256": "cd743146ceaf65f25e88386738760f1f249e819384dabf3d7f93942ed2a4c3c4"
     },
     {
       "change_id": "tymlxqzwvlvpsrvqzluuwnsqwlmwpmrp",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "a627d9088c86f429502094ad51b7e0f8eceb1152",
+      "immutable": true,
       "summary": "Separate trace publishing and guarded CDN transport from sync",
       "body": "Trace rendering, the publication gate and regeneration now share one publisher. The uploader owns immutable writes, read-back verification, withdrawals and transport credentials. The redactor still reads its protected literals independently. The promotion fixture blocks network requests and exercises the same transport binding as a live command.\n\nThe 25 workflow replays and the full scan previews of six sessions matched the previous output byte for byte. All 65 selected suites passed, including the corrected withdrawal fixture, and a separate run of the promotion and rehearsal tests passed all 46. The earlier writer's retirement is indexed and CLAUDE.md directs readers to release show.",
       "log_sha256": "cd743146ceaf65f25e88386738760f1f249e819384dabf3d7f93942ed2a4c3c4"
     },
     {
       "change_id": "nsuurznkxzwntlrwslopuznwylxrqlwy",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "21b35f7b1fefb869f913b74e02d66e4a27888cfb",
+      "immutable": true,
       "summary": "Reconcile the workflow limits with the landed setup loop",
       "body": "The setup landed while the workflow refactor was in progress. Keep its same-cycle waits and recorded decisions. Separate phase landing from dispatch, completed job reporting from polling, and move run message I/O and entry naming to their existing owners. The merged session manifest retains every log digest from both parents.\n\nThe architecture checks, the 25 recorded workflow cases and all 105 selected suites passed on this merge without increasing a single budget.",
       "log_sha256": "cd743146ceaf65f25e88386738760f1f249e819384dabf3d7f93942ed2a4c3c4"
@@ -33628,99 +33628,107 @@
     },
     {
       "change_id": "qvvnuqrpyuoyokxlrqvvtqnktvkrnwuv",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "ea0bfee40db7c431ebe9e100da385fafc43d975f",
+      "immutable": true,
       "summary": "Record the queue's transitions for RxJava's landed generate phase",
       "body": "Four audit lines of llm-dlc/loops/queue.jsonl the queue's own step left uncommitted after landing pr-rxjava-8405-92b4b095fdc8-generate under the hold (01:11Z): the generate phase done, the brief queued. Committed by the watcher so the landings that follow start from a clean working copy.",
       "log_sha256": "a283415e0006c04da5461e4bb1179c94123bec97cca176d65051c9f87c9d283b"
     },
     {
       "change_id": "wxsrvrqporplystxpvkslonpywmmvsrz",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "54d796ec149358d01082b2aeed40e759bcc48215",
+      "immutable": true,
       "summary": "Merge the workflow services refactor: trace publishing and CDN transport out of sync, invocation-scoped services, tool budgets",
       "body": "Brings change nsuurznkxzwn (5ab67e116858) and the four commits beneath it onto the default line, at the user's word (2026-12-07): trace publishing and guarded CDN transport separated from sync.py (llm-dlc/tools/trace_uploader.py owns the R2 credentials, the cache-purge token and the transfer budget; trace_publisher.py renders summaries, indexes and run records and applies the publication gate), trace commands and workflows bound to five invocation-scoped services, the candidate promotion writer retired with its record readers kept, decreasing size and import budgets enforced for workflow tools, and the workflow limits reconciled with the landed setup loop. Five generated files conflicted (llm-dlc/README.md, llm-dlc/index.json, llm-dlc/traces/README.md, llm-dlc/traces/metrics.json and the session manifest of 01a222d3); sync.py regenerate settled all of them, and the manifest holds the union of both sides' log digests (265). verification/scripts.json and scripts.md rewritten with jobs/script_inventory.py --write (260 scripts). Verified on the resolved tree: python3 verification/replay/replay_workflows.py, 25 workflow cases matched; test_costs.py run --changed --from the line's tip (bcc71673), 75 of 75 test files passed. Built in the merge-fixes workspace.\n\nRebased onto the line's tip ea0bfee40db7 (2026-12-08 ~01:15Z, the queue held for the landing): the same five generated files conflicted and sync.py regenerate settled them; 01a222d3's manifest keeps the union of both sides (293 digests); the watcher's own session manifest (6c5c7798) took the tip's side, a superset of the merge's (2372 against 2360, none only in the merge). Verified again on the rebased tree: 25 workflow cases matched; test_costs.py run --changed --from ea0bfee4, 75 test files, all passed (test_performance.py, which failed once while the resolution was still outside the conflicted merge commit and the git reader and jj file show read that commit differently, passed 136 of 136 after the squash).",
       "log_sha256": "d64b11657681f811e8c8dd3e9066cc9a6d5596ce4b6f76f5c998075add05036a"
     },
     {
       "change_id": "kulyzmxzlkywsmntulwkknrxturlrxst",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "32c3b17a6d8801ae804d8929a755be55210d7e55",
+      "immutable": true,
       "summary": "Point the promotion-log-throughput brief at trace_uploader.py and trace_publisher.py",
       "body": "At the user's word (2026-12-07 ~23:30Z), once the workflow services refactor (nsuurznkxzwn) had landed: section 0 of in-the-loop-promotion-log-throughput (queue entry 142) still said the uploader lives in sync.py and told the agent to copy a per-workflow Protocol and builder that the refactor replaced. The bullet now names trace_uploader.py (the CDN transport: immutable writes with read-back verification, withdrawals, the R2 credentials and cache-purge token, the transfer budget) and trace_publisher.py (summaries, indexes, run records, the publication gate) as what the parallel publisher calls and extends, says that the brief's sync.py permalinks are pinned to the incident's release 0d384185 and that Uploader.upload, put_log, upload_jobs and served are now in trace_uploader.py, and has the publisher take its dependencies as the Services record of sync_interfaces.py. The size of sync.py in the same section is corrected from about 7,000 to about 4,800 lines. The brief's source (~/code/scripts/analysis/in-the-loop-promotion-log-throughput-brief.md) was changed identically, so source and copy still match.",
       "log_sha256": "d64b11657681f811e8c8dd3e9066cc9a6d5596ce4b6f76f5c998075add05036a"
     },
     {
       "change_id": "mslmlunzrrsoxsxynzlvkkvuzxmtqnym",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "ed62ab14e6a417139c751a3ecde5257d2ee682bb",
+      "immutable": true,
       "summary": "Write the queue's log a file a line and settle tool files' merge conflicts",
       "body": "Two sessions that logged a queue change at once met as a conflict in llm-dlc/loops/queue.jsonl, which jj (having no merge drivers) left for a person: on 2026-12-07 at 22:14Z transfer-10's round staging and the watcher's `set holdAfter` did, from the same default working copy, and the watcher resolved it by hand. Each new line of the queue's log is now a file of its own, llm-dlc/loops/queue-journal/DAY/STAMP-DIGEST.json (the UTC time to the microsecond, after every name the folder has, then the line's SHA-256 prefix), so two appends add two different files and every merge of them is clean. queue.jsonl stays as frozen history, read first and never written again. queue_state.py is the log's one writer (a line is written beside the queue's state and moved into place, so no snapshot sees part of it; a transition's intent names its files, and an intent from before the change writes only the rows the log lacks) and its one reader (journal_rows, journal_lines, journal_bytes_at for a revision); brief_queue, round_handoff, review_candidates, retired, worker_view, finding_numbers, project_pr (submission_wrote, through the landing), queue_history (no argument: the whole log) and the step-1 replays read through it. A queue command's commit names the folder.\n\nNew llm-dlc/tools/merge_resolution.py owns the conflicts that need no judgment, for a landing and for a merge made by hand: `merge_resolution.py resolve [--dry-run] [--workspace PATH] [--json]` settles the generated trace files (sync.py regenerate; a session's manifest that a rebase left in conflict, which regenerate does not see as two lines', becomes the union of its two sides, and the rest is regenerated), lib/tests/costs.json (rendered again with test_costs.py estimate), the frozen queue.jsonl (both sides' new lines after what they share, in time order), verification/findings.md (each entry's section from the side that changed it; a section changed on both sides is left), the script inventory and the review candidates (rendered again), and lists anything else as real work, untouched, with the commit of each side that last changed it. landing.py takes its existing steps from the module (the conflict listing, submission_sides, the candidates page, the regeneration) with no change in behaviour; the new classes are the command's until the line writer (VF-121) uses them for every merge. The operating notes now say to run it after any hand merge or rebase.\n\nVerified. Acceptance, on real records: (1) the 22:14Z race replayed in a scratch repository with the real log's lines 688 and 689 (the agent's delegate, the watcher's set) from two working copies on one base: appended to queue.jsonl they conflict, as files of their own they merge with no conflict and the log reads both in time order. (2) The merge of the home path allowance as the watcher met it (ca8384f1 rebased onto 3b822164, which left the watcher's manifest 6c5c7798 in conflict), reproduced in a scratch workspace: `resolve` settled it with no conflict left; its manifest lists log 3693ed5297d3, the later snapshot the hand resolution (a9ab5247, the tip's side) dropped and vzrysuls listed again, and the twelve commits of the merge's side; it leaves out 107 earlier uploaded snapshots that no commit names, by trace_publication.union's rule, which every landing's regeneration has applied since 2026-12-03. (3) Two sides editing one line of a .py file: left in conflict, untouched, both sides' commits listed (test_merge_resolution). (4) queue_history.replay of the real log (696 lines) is identical read from the one file and read with the lines after line 0, 400 or 686 written by queue_state as files of their own. (5) test_landing (39), test_shared_working_copy and test_landing_timing pass unchanged but for the queue's commit now naming the folder. The step-1 workflow replays match (25 cases) with the seven commit paths recorded as an intended change in workflow-v1.json; events and states are unchanged. `test_costs.py run --changed` passes; estimate added only this change's rows; lint agrees.",
       "log_sha256": "1f0eca2c0fe7a7b06ee6e28e187494e28f964a4be966dec933c8ea6f16ef98cf"
     },
     {
       "change_id": "mvlllvzsrvykllwrsnwuvqsrnrryvwou",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "590980744aad3b3c9877c24f1b252a46f83cee68",
+      "immutable": true,
       "summary": "Keep published snapshots in merged manifests and settle more landing conflicts by rule",
       "body": "Keep published snapshots when two manifests join. trace_publication.union kept only the logs a commit names (plus the current, the subagents', the withheld and the withdrawn), so a snapshot uploaded and named by no commit lost its manifest entry, the record of its address that a withdrawal looks for, in every merged landing since 2026-12-03: 107 of the watcher's in the replay of that day's refactor merge. A log either side records an address for is now kept too; one never published and named by nothing is still left out. Replayed on the two real sides of that merge, the union lists all 2,341 logs either side listed (it listed 2,234).\n\nA landing settles by rule what needs no judgment beyond the generated trace files: the frozen queue log, the entries of verification/findings.md and lib/tests/costs.json (merge_resolution.settle, LANDING_KINDS), excluding a file another session has uncommitted, names them in the merge's words and in its result (`settledByRule`), and keeps them in the merge; until now each of them took the merge back for a hand merge. When real work is left in conflict as well, the merge is taken back with the settled files put back as the line has them. The user approved the change of landing behaviour on 2026-12-07.\n\nThe audit record of an await-round now carries the awaited round's plan in its input, so it replays to its own result; queue_history.py reads the one row recorded without it (transfer-10's round 1, 2026-12-07 22:26Z, journal line 694) as a historical exception, and the real log replays with no difference (it had one).\n\n`pipeline.py submit` warns of each command a step calls that is on no folder of this machine's PATH (unfound_commands: the words in a command's place, outside quotes and comments; the shell's own words, paths and variables left alone), and writes the job all the same: on 2026-12-06 a step that called `rg`, which agents have in their own shells and this machine does not, failed 127 (backlog #20). jobs/README.md says so.\n\nTwo messages: `test_costs.py python FILE` now says on the console why a file whose import failed ran no tests (only its record had it; it read \"NO TESTS RAN\"), and a rehearsal whose outside checks are cut off after the writer finished records \"the writer finished; the checks from outside it did not\" rather than \"not run\" (P93). Nothing reads either value but people.",
       "log_sha256": "f9e232e439222fa6ad24a96947f4f22578751a697f133e7767b9bf2b67a0d4ee"
     },
     {
       "change_id": "unkrwqxvttpvkzvysuykskmpmzlyqzxp",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "14e66d73c837e6de436eb831bc494ec063422709",
+      "immutable": true,
       "summary": "Merge the workflow services line into the queue journal and small fixes",
       "body": "The queue journal and the small fixes (mslmlunz, mvlllvzs) are merged with the workflow services line (nsuurznk) here, so that they land after it as one line. The one conflict in real work was two adjacent rows of ARCHITECTURE.md, each changed by one side: the workflow services line's row on publication and promotion and this line's row on briefs and landing are both kept as their sides wrote them. The generated trace files were regenerated by merge_resolution.py resolve; it listed ARCHITECTURE.md as real work, with each side's commit.",
       "log_sha256": "cd743146ceaf65f25e88386738760f1f249e819384dabf3d7f93942ed2a4c3c4"
     },
     {
       "change_id": "qopssxlmukxvsmpwpnqzymmyzrltxqup",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "a114eaa227941ee4e42d5ffcdb861bca47be4646",
+      "immutable": true,
       "summary": "Remove the import-layer map and the size budgets, keeping the ownership and page checks",
       "body": "At the user's word (2026-12-08), who prefers a refactor when one is needed to limits on agents, four checks of test_architecture.py are removed with what they read: the layer map of the tools' imports (llm-dlc/tools/import-layers.json: one layer a module, no upward import), its recorded cycles and per-module counts of imports inside functions, which had to equal the code, the size budgets (llm-dlc/tools/size-limits.json: modules over 1,500 lines and functions over 100 lines or 50 branch points, also exact), and the history check that refused any increase of either file for good. Together they made every number a ratchet: a lazy import, a one-line fix to a tracked function, a new long function or a rename of a large one failed the default run, and parallel lines collided on the numbers.\n\nKept: only the queue's store writes the queue file and an entry's lifecycle fields; only the transport, archive and redaction modules read the storage credentials; the front pages' links and anchors resolve; ARCHITECTURE.md names its owners by links. Those two tests moved from the class ImportLayers to Ownership, and lib/tests/costs.json follows (estimate, tag; lint agrees). ARCHITECTURE.md says what the test checks now and what it held until today. Verified: test_architecture.py runs its 6 tests, all passing.",
       "log_sha256": "9e12463a614b3b79b3178096bd4ddd39791f75ace1bee3ba11b42846937a9d3b"
     },
     {
       "change_id": "ovuzolpkrronurvlnvpplypzxnuvqqsw",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "2a870f2568f90a16623ce84e5e6fed9f8a0971c4",
+      "immutable": true,
       "summary": "Add Antigravity CLI (agy) transcript, hooks, guardrails, identity, and pricing",
       "body": "Adds first-class Antigravity CLI (agy) session tracing, safety guardrails, agent identity detection, and Gemini 4 pricing across llm-dlc and jobs/pipeline.py.\n\nAdded:\n- llm-dlc/tools/agy_transcript.py: discovers top-level and subagent agy transcripts under ~/.gemini/antigravity-cli/brain/<id>/ via conversation_summaries.db and projects them 1:1 to Claude Code transcript entries (splitting model/effort suffixes, normalizing tool names/args, tracking Completed At timestamps, and mapping CHECKPOINT to compact_boundary).\n- llm-dlc/tools/agy_guard.py and .agents/hooks.json: PreToolUse safety guard (empty stdout on passthrough per agy 1.5.25 contract; JSON deny on person-only commands/files and secret paths) plus PostToolUse commit-trace and Stop Langfuse hooks.\n- GEMINI.md, .agents/skills.json (excluding orchestrate-run per VF-045 and unused built-ins), .agents/agents/in-the-loop-worker.md, and .agents/agents/in-the-loop.md (no AGENTS.md at repo root to preserve Codex instruction parity).\n\nUpdated:\n- llm-dlc/pricing.json: added published Gemini 4 API Standard Tier list prices (gemini-4-carbon, gemini-4-neon, gemini-4-hydrogen; as_of 2026-12-08).\n- llm-dlc/tools/sync.py, sync_commands/hook.py, sync_commands/hook_commit.py, sync_commands/standing.py, artifacts.py: trace discovery, subagents, transcript_key, camelCase hook payloads preferring transcript_full.jsonl, and tools_digest coverage.\n- llm-dlc/tools/decisions_store.py, run_record.py, prune_workspaces.py, review_candidates.py, queue_state.py, jobs/pipeline.py: recognize ANTIGRAVITY_AGENT / ANTIGRAVITY_CONVERSATION_ID in person_at_terminal, in_agent_session, running_session, submitted_by, asked_by, and who.\n- llm-dlc/tools/import-layers.json: registered agy_guard and agy_transcript in primitives.\n- Updated env-var stripping in existing terminal/session tests (test_artifacts.py, test_ask_codex.py, test_brief_queue.py, test_performance.py, test_phase_outputs.py, test_redact_by_default.py, test_review_candidates.py, test_shared_working_copy.py, jobs/test_delayed_setup.py, verification/test_pipeline.py) so tests run cleanly inside an agy session.\n\nVerified:\n- python3 -B llm-dlc/tools/test_architecture.py (8/8 passed)\n- python3 -B llm-dlc/tools/agent_client.py instructions --client codex (0 problems)\n- python3 -B llm-dlc/tools/test_agent_client.py (37/37) and test_sign_in.py (6/6)\n- All 103 Python test files selected by test_costs.py run --changed passed (including host verification of test_artifacts.py, jobs/test_view.py, jobs/test_formats.py, verification/test_workflow_replay.py, and verification/test_pipeline.py).",
       "log_sha256": "95889b8a69f9423a8f5eb5cbaee436df40c6ae0b59ac470ddaad0935d5fe277e"
     },
     {
       "change_id": "xouwtplpxxwtozknxykpsrsnpqutvmlk",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "b7d5526a30fbb5d5462f7704a8d03c8b9b867dc4",
+      "immutable": true,
       "summary": "Add Antigravity CLI (agy) headless client, loop support, and queue/round parity",
       "body": "Adds headless Antigravity CLI (agy) execution, compaction, forking, loop/cost/stats integration, queue/round parity, and end-to-end stand-in tests.\n\nAdded:\n- llm-dlc/tools/agy_client.py: agy -p stream-json execution, agy acp JSON-RPC compaction and forking, sandbox --settings (read-only toolchains, writable jj/trace state, unsandboxed sync.py/pipeline.py allow rules, deny rules for person-only files/commands and secrets), effort clamping (Carbon -> high, Neon/Hydrogen -> xhigh), and instructions_agy parity checks. Extracted as a primitive imported at top level by agent_client.py so agent_client.py stays standalone for minimal checkout copies and under the 1,500-line module budget with zero new deferred imports.\n- llm-dlc/tools/agy_standin.py: wire-protocol stand-in for agy 1.5.25 (-p stream-json and acp JSON-RPC).\n- llm-dlc/tools/test_agy.py: 12 tests covering agy_transcript, agy_guard, camelCase hooks, agent_client --client agy (run, resume, delta tokens, compact, fork, sign-in errors, instructions), single_run.session_context, feature-loop.sh, and queue/round parity.\n\nUpdated:\n- llm-dlc/tools/agent_client.py: added agy to CLIENTS, AGY_MODELS (claude-fable-5-2 -> gemini-4-carbon, claude-opus-5-5 -> gemini-4-neon), AGY_MAX_EFFORT, agy_log_of (top-level try/import agy_transcript with stdlib fallback), ANTIGRAVITY_* stripping in child_env, Turn/priced_turn/turn_split agy support, and delegation to agy_client.\n- llm-dlc/tools/feature-loop.sh, loop-common.sh, single_run.py, run_common.py, loop_stats.py, tool_time.py, session_costs.py, doctor.py: full --client agy support (Agy conversation record lines, per-turn cost reckoning, run_command tool split, context measurement, fork/compact routing, optional agy doctor check).\n- Queue/round parity: added agy to CLIENTS in delegation.py and rounds.py; updated brief_queue.py (families forks), round_handoff.py (session_there), worker_view.py (logs_of + agy subagents), and fork_record.py (bound conversation resolution, labels, seeding, and explicit unsupported message for ask).\n- llm-dlc/tools/import-layers.json and size-limits.json: registered agy_client (primitives) and agy_standin (orchestrators), and lowered single_run module size limit from 1991 to 1982.\n\nVerified:\n- python3 -B llm-dlc/tools/test_agy.py (12/12 passed)\n- python3 -B llm-dlc/tools/test_architecture.py (8/8 passed)\n- python3 -B llm-dlc/tools/agent_client.py instructions --client agy and --client codex (0 problems)\n- python3 -B llm-dlc/tools/test_agent_client.py (37/37) and test_sign_in.py (6/6)\n- python3 lib/tools/test_costs.py run --changed (68/68 sandbox-compatible test files passed; only test_tier_lint pending Commit 3 cost inventory update for test_agy.py).",
       "log_sha256": "2db981bad57b0eeac86fa77cfb2f34fcadaf519493151be03c2eb737ff3d5f33"
     },
     {
       "change_id": "onzxvqnuoopvqkukklspuxuxypmzknux",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "0139be5a2b448cfa411ac4988e6350dd837c95e9",
+      "immutable": true,
       "summary": "Document Antigravity CLI (agy) support and update test-cost inventory",
       "body": "Update ARCHITECTURE.md (agy client boundary, transcript/guard primitives, session_costs.py, sync.py, families forks), CLAUDE.md (mention GEMINI.md and agy alongside Claude Code and Codex), and llm-dlc/specification.md (agy trace collection, cost accounting, and workflow). Record llm-dlc/tools/test_agy.py tiers in lib/tests/costs.json via test_costs.py estimate.\n\nVerified:\n- python3 lib/tools/test_costs.py lint (pass)\n- python3 -B lib/tools/test_tier_lint.py (12/12 pass)\n- python3 -B llm-dlc/tools/test_architecture.py (8/8 pass)\n- python3 -B llm-dlc/tools/test_agy.py (12/12 pass)\n- python3 -B llm-dlc/tools/test_agent_client.py (37/37) & test_sign_in.py (6/6)\n- python3 -B llm-dlc/tools/agent_client.py instructions --client agy & --client codex (0 problems)",
       "log_sha256": "002d94a6e96112005c7631e200bbf3cce117be4a04137af3489accc5af0eccf1"
     },
     {
       "change_id": "sktqksntnlttqxvymvnrtpqyyxplswtl",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "e135635466894d0a99023bcdcfbf63bc0e0788dc",
+      "immutable": true,
       "summary": "Restore docstrings and comments shortened for removed size limits",
       "body": "Restore the docstrings and comments that had been condensed to fit llm-dlc/tools/size-limits.json (which is deleted on the line being landed), updated to cover Antigravity (agy):\n- llm-dlc/tools/single_run.py: has_session, fork_source, start_client fork/readiness/missing-binding comments (including the 2026-12-06 family parent-client citation), and session_context docstring\n- llm-dlc/tools/artifacts.py: transcript_key and in_agent_session docstrings\n- llm-dlc/tools/sync.py: sid_of, session_transcripts, transcript_of (including the 2026-11-27 merge/Fable note), own_transcript, log_entries, transcript_anywhere, running_session, and hook_export comment\n- llm-dlc/tools/agent_client.py: turn_split and priced_turn docstrings\n\nLeave llm-dlc/tools/size-limits.json and llm-dlc/tools/import-layers.json untouched for the merge that deletes both.\n\nVerified:\n- python3 -B llm-dlc/tools/test_agy.py (12/12)\n- python3 -B llm-dlc/tools/test_single_run.py (48/48)\n- python3 -B llm-dlc/tools/test_agent_client.py (37/37) & test_sign_in.py (6/6)\n- python3 -B llm-dlc/tools/test_performance.py Fingerprints (6/6)\n- llm-dlc/tools/test_artifacts.py on host (58/58)\n- python3 lib/tools/test_costs.py lint (pass)\n- non-size-budget tests in llm-dlc/tools/test_architecture.py (7/7)\n- agent_client.py instructions --client agy & --client codex (0 problems)",
       "log_sha256": "e514bc2c4aacaddaef6809cf20b6952586bd77dc2c3216bc024e8e747de98121"
     },
     {
       "change_id": "qmxknvmlvvowvrqslyvmvmnvymknyuqv",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "eacd794058fdf3ac28584ad99ee56897d034a8f9",
+      "immutable": true,
       "summary": "Hold agy to CLAUDE.md's secrets wording and --skip-tests, and run its hooks from the workspace root",
       "body": "At the user's word, three corrections to the Antigravity (agy) port (sktqksnt). GEMINI.md's secrets rule now uses CLAUDE.md's own wording: the files it lists, the tokens in ~/.config/in-the-loop/, and the key of the finding ids and the record of redacted values in the tools' state folder, never read, printed or named in a command (the earlier text named the key's file and left out the record). GEMINI.md also says --skip-tests REASON is for the user alone, and agy_guard.py now denies sync.py push or release with --skip-tests (test_agy.py adds two denied forms and an allowed release --dry-run).\n\nThe three hook commands in .agents/hooks.json ran python3 ../llm-dlc/tools/..., which reaches the tools only when agy starts a hook inside .agents/; from anywhere else the guard would not run, and agy 1.5.25 fails a PreToolUse hook open. They now resolve the workspace root the way Codex's hooks do, $(jj workspace root || git rev-parse --show-toplevel || pwd), so every workspace runs its own guard and its own sync.py (which finds its checkout from its own location), not the default checkout's. The user chose this over a fixed ~/code/in-the-loop path for that reason.",
       "log_sha256": "262e3e6a768301dc6eaa508590bc816ffd26295230c1a9ffeeaa32b3a441ef08"
+    },
+    {
+      "change_id": "ortvkyrqxvnqqpnuzwxtzwyxqvqynuys",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the continued project phase",
+      "body": "pr-commons-pool-452-37d7e79a2a12-brief reads what its jobs returned.",
+      "log_sha256": "7cdd3b99601d68afbb2f737b0639735d544b372214f3c3764ab6e3e79c7150ef"
     }
   ],
   "logs": {
@@ -36729,6 +36737,12 @@
       "bytes": 122983718,
       "lines": 59630,
       "gzip_bytes": 20898811,
+      "url": null
+    },
+    "7cdd3b99601d68afbb2f737b0639735d544b372214f3c3764ab6e3e79c7150ef": {
+      "bytes": 140453949,
+      "lines": 67903,
+      "gzip_bytes": 24005420,
       "url": null
     },
     "7d14e2d81014b1cb95a2f7a2226a42e4bf7edf1aaf1caf75bc5eaf556d844f1b": {
