@@ -1,0 +1,84 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "1c0bd23f-2337-4f05-8960-d3c666979819",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are the SETUP AGENT for `verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/pr-vert-x-6112-5bcd79abdd40-brief.md`. Yo",
+  "client": {
+    "tool": "claude-code",
+    "version": "2.1.339"
+  },
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-08T09:20:06.458Z",
+  "ended": "2026-12-08T09:22:54.425Z",
+  "duration_seconds": 168,
+  "stats": {
+    "turns": 1,
+    "api_calls": 21,
+    "tool_calls": 23,
+    "tool_errors": 0,
+    "compactions": 0,
+    "peak_context_tokens": 112134,
+    "usage": {
+      "input_tokens": 42,
+      "output_tokens": 10616,
+      "cache_read_input_tokens": 1746534,
+      "cache_creation_input_tokens": 98330
+    }
+  },
+  "tools": {
+    "Bash": 21,
+    "Read": 1,
+    "Write": 1
+  },
+  "files_touched": [
+    "llm-dlc/loops/pr-vert-x-6112-5bcd79abdd40-brief-setup.md"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-08T09:20:06.458Z",
+      "ended": "2026-12-08T09:22:54.425Z",
+      "turns": 1,
+      "api_calls": 21,
+      "usage": {
+        "input_tokens": 42,
+        "output_tokens": 10616,
+        "cache_read_input_tokens": 1746534,
+        "cache_creation_input_tokens": 98330
+      },
+      "peak_context_tokens": 112134
+    }
+  ],
+  "log": {
+    "sha256": "eaccf15a892883ad427ac267d7048eeb97027723aa2852aee19bdf83e2d6f95f",
+    "bytes": 947116,
+    "lines": 192,
+    "gzip_bytes": 205371,
+    "path": "llm-dlc/traces/1c0bd23f-2337-4f05-8960-d3c666979819/logs/eaccf15a892883ad427ac267d7048eeb97027723aa2852aee19bdf83e2d6f95f.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "pqxkmmvrxrxqnkypyqypmzqsnvxzvzzu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the setup of Vert.x #6112's brief, reusing concurrency-transfer-10's t5-vertx-6112",
+      "body": "The comparison names the existing request verification/setups/concurrency-transfer-10/request.json, case t5-vertx-6112, which is reused unchanged: no job, request, operation or lock was written. The plan's one task, landed-tests, is ready at builds by receipt 456cc9f17411 on the rebuilt 5.1.0-SNAPSHOT inputs (receipt 58d362942eea). Both sides' vertx-core-5.1.0-SNAPSHOT.jar match the plan's digests (7ed38a61, 9928b26c), the four StripedLockFreePool class entries match the brief's table, and the kept runtime closure holds jackson-core 2.21.2 and tools.jackson jackson-core 3.1.2. Verified read-only: setup.py check reports no problems, and the handoff computed in memory binds lock 079be08e and Temurin 21.0.13+9-LTS (tree 254e8d04, every role's pin). The admission gate admits all eleven claims T5.1-T5.11 and blocks no role. setup.py record wrote the page's Setup record. Its rewrite of the shared batch record was restored, because the case names no comparison (the tool gap the earlier reuses of this request reported).",
+      "log_sha256": "eaccf15a892883ad427ac267d7048eeb97027723aa2852aee19bdf83e2d6f95f"
+    }
+  ],
+  "logs": {
+    "eaccf15a892883ad427ac267d7048eeb97027723aa2852aee19bdf83e2d6f95f": {
+      "bytes": 947116,
+      "lines": 192,
+      "gzip_bytes": 205371,
+      "url": null
+    }
+  },
+  "redaction_policy": 10,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-proof-line-85cfbc8b51a9eb560d"
+}
