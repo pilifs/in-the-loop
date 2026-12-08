@@ -1,0 +1,705 @@
+{
+  "$schema": "../../schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261208-180950-pr-hadoop-8518-a4632-review-9aea36eb",
+  "title": "Every schedule of two zero-buffer requests on the original Hadoop #8518 archives, with eleven caller histories",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 3m33s, peak 2.3 GiB (estimated 15m00s, 4.0 GiB); 39 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/08/20261208-180950-pr-hadoop-8518-a4632-review-9aea36eb.json",
+    "sha256": "3fc10753acfde9334c5f4fa47d922b25851d9c256de5069a9f43d108d873c315",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261208-180950-pr-hadoop-8518-a4632-review-9aea36eb",
+      "title": "Every schedule of two zero-buffer requests on the original Hadoop #8518 archives, with eleven caller histories",
+      "description": "Apache Hadoop #8518 (HADOOP-19900) changes CoderUtil.getEmptyChunk(int), the shared zero array the Java erasure coders clear their parity output from, so that a caller that waited for the class monitor rechecks the cache before it replaces it and every caller returns the array it checked or allocated. This is the job of the review's reassessment `schedule-cover-1`, which asks what the schedule explorer (examples/tools/targets/schedule_explorer.py, as it landed) establishes on the question the first review left open: on the landed archive, does every schedule of one 8,194-byte and one 4,097-byte request from the 4,096-byte cache give each caller enough bytes and leave the larger capacity, and does the explorer itself find the parent's schedules in which the cache shrinks and the larger caller is handed the smaller array. On the parent and the landed hadoop-common archives, rebuilt from the setup's bundle and bound to its receipt, the step first runs the eleven registered caller histories of the first review, unchanged, one JVM a side each. It then explores three registered scenarios on the same archives, each two actors with one call to the original helper, its class monitor, static field and array allocation stepped as they are: two equal requests (T4.14, a control), the smaller caller owning the class monitor around its call (T4.13, the reversed-order control) and the two unequal requests with no gate (T4.7). Every exploration keeps the explorer's limit of 20,000 runs; capped checks on the setup's cached archives, which are not evidence, finished in under a hundred runs each. Beside each receipt the step keeps the independent checker's summary, a reading of every run's stores into the cache and of the lengths returned, for T4.13 which caller took the monitor first and one directed history, and two further runs of any schedule that ended outside the allowed observations. Three controls of T4.7's evidence are recorded and decide nothing: the checker with the actors' labels swapped, the checker on the records with one order removed, and an exploration of the parent with an observer that calls the helper again before it reads the capacity. No class of Hadoop or the JDK is replaced, rewritten or summarized.",
+      "purpose": "test",
+      "workload": "generic",
+      "labels": {
+        "capability": [
+          "public:jvm",
+          "schedule-coverage:schedule-explorer"
+        ],
+        "proof-line": [
+          "verification/projects/apache/hadoop/8518/fad73328b212c4b64e0bcc0bb85bc069c2282160-e33eb713c842cd399140b6e9e9c935228f8ad194/assessments/schedule-cover-1"
+        ],
+        "proof-generation": [
+          "f91495211fb5bf50e643e1443763bc9ee8e4d9b1f3174fdf7c628648aedae6c6"
+        ],
+        "proof-producer": [
+          "pr-hadoop-8518-a4632fba7da9-brief"
+        ],
+        "proof-family": [
+          "in-the-loop-concurrency-transfer-10"
+        ]
+      },
+      "expected": "Twenty-two original-JVM observations (eleven histories on each pin) with their predictions; six explorations (three claims on each pin) with the explorer's receipt and run records, the independent checker's summary and the store check of each; the parent's two witness schedules of T4.7 as lines with their replays; and the three controls of the evidence.",
+      "case": "pr-hadoop-8518-a4632fba7da9",
+      "batch": {
+        "id": "pr-hadoop-8518-a4632fba7da9-proof",
+        "row": "review",
+        "work": "9aea36eb4a4cf7318e927d17f45c38bf8041821842d985bfb3bfa9f24680a6ea"
+      },
+      "submitted": {
+        "at": "2026-12-08T18:09:50.354027+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "0d50af0c2848c8a9d48bf1019a1224e28a9ed3411b9628b9540babf01cef1fde"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac"
+      ],
+      "resources": {
+        "cpus": 4,
+        "memory": "4G",
+        "duration": "15m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Observe eleven zero-buffer histories on both pins and explore every schedule of two requests to the shared zero array",
+          "run": "python3 verification/projects/apache/hadoop/8518/fad73328b212c4b64e0bcc0bb85bc069c2282160-e33eb713c842cd399140b6e9e9c935228f8ad194/assessments/schedule-cover-1/public/adapter/review_larger_zero_buffer_schedules.py 04fecea9ac226c92f12a56efbb3a1db1ed17ce8c7906f2edd18dab72b2bdb11e",
+          "phase": "other"
+        }
+      ],
+      "outputs": [
+        "verification/projects/apache/hadoop/8518/fad73328b212c4b64e0bcc0bb85bc069c2282160-e33eb713c842cd399140b6e9e9c935228f8ad194/assessments/schedule-cover-1/runs"
+      ]
+    }
+  },
+  "sourceCommit": "08d832e8c76bae9ec3b7ce990a33b80714f42c5f",
+  "runnerRoles": {
+    "source": "08d832e8c76bae9ec3b7ce990a33b80714f42c5f",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "0a9d7a4ce9482ee8b486ad470eac9c285cb57f78",
+        "digest": "d032c2d70fb96d263f138b84ac3ddcbd60ecd8561987d845e6b87bdbc203dac6",
+        "formatLevel": 5
+      },
+      "inputs": [
+        {
+          "key": "0d50af0c2848c8a9d48bf1019a1224e28a9ed3411b9628b9540babf01cef1fde",
+          "bundleDigest": "c31439a5f347e4100b029dba56635e02ad786eb89420b96a4afc8a53f54b8b7f",
+          "resolvedBy": {
+            "job": "20261207-173201-resolve-0d50af0c2848-t4-hadoop-8518-buil",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "0a9d7a4ce9482ee8b486ad470eac9c285cb57f78",
+        "digest": "d032c2d70fb96d263f138b84ac3ddcbd60ecd8561987d845e6b87bdbc203dac6",
+        "formatLevel": 5
+      }
+    }
+  },
+  "startedAt": "2026-12-08T21:34:53+00:00",
+  "finishedAt": "2026-12-08T21:38:40+00:00",
+  "wallSeconds": 227.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 1560978,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "d032c2d70fb96d263f138b84ac3ddcbd60ecd8561987d845e6b87bdbc203dac6",
+      "commit": "0a9d7a4ce9482ee8b486ad470eac9c285cb57f78",
+      "formatLevel": 5
+    }
+  },
+  "limits": {
+    "cpus": 4.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 3600.0
+  },
+  "estimate": {
+    "cpus": 4.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 900.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 2429644800,
+    "wallSeconds": 213.0,
+    "cpuSeconds": 403.0,
+    "memoryOfEstimate": 0.57,
+    "durationOfEstimate": 0.24
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Observe eleven zero-buffer histories on both pins and explore every schedule of two requests to the shared zero array",
+      "run": "python3 verification/projects/apache/hadoop/8518/fad73328b212c4b64e0bcc0bb85bc069c2282160-e33eb713c842cd399140b6e9e9c935228f8ad194/assessments/schedule-cover-1/public/adapter/review_larger_zero_buffer_schedules.py 04fecea9ac226c92f12a56efbb3a1db1ed17ce8c7906f2edd18dab72b2bdb11e",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 3600.0,
+      "cancelled": false,
+      "wallSeconds": 213.019,
+      "cpuSeconds": 403.007,
+      "cpuThrottledSeconds": 3.349,
+      "peakMemoryBytes": 2429644800,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-observe-eleven-zero-buffer-his.log",
+        "lines": 1310,
+        "bytes": 87791,
+        "sha256": "0021366b52806491ffc987a7646cb0bd497fa77716b2d37f15a5380b53d51bae",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "pins fix T4.11 {'return': '8194:inputs=8195,8195;output=1..8195;guards=17,34;all-zero|4097:inputs=4098,4098;output=1..4098;guards=17,34;all-zero'}",
+        "pins fix T4.12 {'return': 'L=8194:all-zero|S=4097:all-zero|final=8194|initial=4096|while-L-held=8194|gate=L-held-before-return'}",
+        "exploring T4.14 (EqualRequestsGetEqualArrays) on the fix archives, at most 20000 runs",
+        "  T4.14 fix: {\"verdict\": \"established\", \"complete\": true, \"runs\": 29, \"transitions\": 608, \"outside\": [], \"firstStop\": null, \"harnessFailure\": null}",
+        "exploring T4.13 (SmallerOwnerLeavesLargerCache) on the fix archives, at most 20000 runs",
+        "  T4.13 fix: {\"verdict\": \"established\", \"complete\": true, \"runs\": 19, \"transitions\": 457, \"outside\": [], \"firstStop\": null, \"harnessFailure\": null}",
+        "exploring T4.7 (LargerCacheKeptByTwoRequests) on the fix archives, at most 20000 runs",
+        "  T4.7 fix: {\"verdict\": \"established\", \"complete\": true, \"runs\": 31, \"transitions\": 666, \"outside\": [], \"firstStop\": null, \"harnessFailure\": null}",
+        "exploring T4.14 (EqualRequestsGetEqualArrays) on the parent archives, at most 20000 runs",
+        "  T4.14 parent: 50 runs, 1115 transitions, 14 s",
+        "  T4.14 parent: {\"verdict\": \"established\", \"complete\": true, \"runs\": 77, \"transitions\": 1721, \"outside\": [], \"firstStop\": null, \"harnessFailure\": null}",
+        "exploring T4.13 (SmallerOwnerLeavesLargerCache) on the parent archives, at most 20000 runs",
+        "  T4.13 parent: {\"verdict\": \"established\", \"complete\": true, \"runs\": 19, \"transitions\": 459, \"outside\": [], \"firstStop\": null, \"harnessFailure\": null}",
+        "exploring T4.7 (LargerCacheKeptByTwoRequests) on the parent archives, at most 20000 runs",
+        "  T4.7 parent: 50 runs, 1117 transitions, 15 s",
+        "  T4.7 parent: {\"verdict\": \"refuted\", \"complete\": true, \"runs\": 85, \"transitions\": 1903, \"outside\": [\"8194,4097,4097 | returned,returned\", \"4097,4097,4097 | returned,returned\"], \"firstStop\": null, \"harnessFailure\": null}",
+        "  evidence controls: {\"swappedLabels\": true, \"droppedOrder\": true, \"repairingRead\": true}",
+        "{",
+        " \"job\": \"20261208-180950-pr-hadoop-8518-a4632-review-9aea36eb\",",
+        " \"rows\": 28,",
+        " \"measurement\": {",
+        "  \"schema\": \"project-measurement/v1\",",
+        "  \"key\": \"8414019e1ded8c3b821f252221b32c3a39a24964376e416eb28246ebf615a9b2\",",
+        "  \"fields\": {",
+        "   \"plan\": \"1cb320ebac09b0dd70a36f1689373b84c4532a282edc88c9733edeb37f227fb8\",",
+        "   \"handoff\": \"033d15cc46961d47a057c0612bb878aee1e56f2322b3c26c09c54a4d181c9ede\",",
+        "   \"jdk\": \"f642a1d96f0205454e4a3b7e54d29c411cafba122776421056f082b22b9e27ee\",",
+        "   \"orderedClasspaths\": \"16bef9e228b1088de59e38be2817a505d0fa633e226f04ff60af00a624f1182f\",",
+        "   \"caller\": \"a957959b7920c83fa2a98b9b9a1e68186e12d407a4acc18af02c91b5faf3ffcf\",",
+        "   \"inputs\": \"33c7cc7d91772437e646a30178d8bcf5e27458a940ec53cee62912291defb0d1\",",
+        "   \"runtime\": \"2527f47c94ace4b0dc6141cdbbdfcc20fe6166153b6ab6fe87f40e2be80f0271\",",
+        "   \"classOrigins\": \"213ff79e5f10ccbdca5dffa2ff59ff82d833627b8e99bdf869ef5b654498ee74\",",
+        "   \"measurement\": \"643cd75532149190d0f6c507c8a41d2df5d4a6e06bd8430a2c959b64cb6f4e09\"",
+        "  },",
+        "  \"records\": {",
+        "   \"observations.json\": \"4f517ec9458f7e31140c8f7474ac7dec5e828a5482671b8bbb7b76458136a814\",",
+        "   \"runtime.json\": \"d5af9d326c38029248b91c0e0a4ed705d5d2f6bf1445efe7caff59171cd4b3b6\"",
+        "  }",
+        " }",
+        "}"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/apache/hadoop/8518/fad73328b212c4b64e0bcc0bb85bc069c2282160-e33eb713c842cd399140b6e9e9c935228f8ad194/assessments/schedule-cover-1/runs/20261208-180950-pr-hadoop-8518-a4632-review-9aea36eb/evidence-controls.json",
+      "change": "added",
+      "bytes": 2930,
+      "sha256": "4fab37e7cb4b6c0712dc81fae6d3a70e1d937ef520b8c17fe5d07fb6997738c7",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/hadoop/8518/fad73328b212c4b64e0bcc0bb85bc069c2282160-e33eb713c842cd399140b6e9e9c935228f8ad194/assessments/schedule-cover-1/runs/20261208-180950-pr-hadoop-8518-a4632-review-9aea36eb/execution.json",
+      "change": "added",
+      "bytes": 45921,
+      "sha256": "ac3f80ab403f3fe9d9dda17f5affaf0f6ab5cad5b23ac69676936a58eedcd81e",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/hadoop/8518/fad73328b212c4b64e0bcc0bb85bc069c2282160-e33eb713c842cd399140b6e9e9c935228f8ad194/assessments/schedule-cover-1/runs/20261208-180950-pr-hadoop-8518-a4632-review-9aea36eb/fresh-builds.json",
+      "change": "added",
+      "bytes": 4420,
+      "sha256": "5bbb9f4f2a8f9df380d2174e118cd30b40bccb48aeb4f0c9c2281ff5e3a4c74b",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/hadoop/8518/fad73328b212c4b64e0bcc0bb85bc069c2282160-e33eb713c842cd399140b6e9e9c935228f8ad194/assessments/schedule-cover-1/runs/20261208-180950-pr-hadoop-8518-a4632-review-9aea36eb/landed-test-by-project-runner.json",
+      "change": "added",
+      "bytes": 849,
+      "sha256": "56966793954afef8a0633a2b4f963dbf83770d296338fa789c6650d1e048f670",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/hadoop/8518/fad73328b212c4b64e0bcc0bb85bc069c2282160-e33eb713c842cd399140b6e9e9c935228f8ad194/assessments/schedule-cover-1/runs/20261208-180950-pr-hadoop-8518-a4632-review-9aea36eb/landed-test-source.json",
+      "change": "added",
+      "bytes": 515,
+      "sha256": "76912819b13caed9f317461d30895aabd4be48896dd48ffca4674f233122283f",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/hadoop/8518/fad73328b212c4b64e0bcc0bb85bc069c2282160-e33eb713c842cd399140b6e9e9c935228f8ad194/assessments/schedule-cover-1/runs/20261208-180950-pr-hadoop-8518-a4632-review-9aea36eb/observations.json",
+      "change": "added",
+      "bytes": 7773,
+      "sha256": "4f517ec9458f7e31140c8f7474ac7dec5e828a5482671b8bbb7b76458136a814",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/hadoop/8518/fad73328b212c4b64e0bcc0bb85bc069c2282160-e33eb713c842cd399140b6e9e9c935228f8ad194/assessments/schedule-cover-1/runs/20261208-180950-pr-hadoop-8518-a4632-review-9aea36eb/runtime.json",
+      "change": "added",
+      "bytes": 22846,
+      "sha256": "d5af9d326c38029248b91c0e0a4ed705d5d2f6bf1445efe7caff59171cd4b3b6",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/hadoop/8518/fad73328b212c4b64e0bcc0bb85bc069c2282160-e33eb713c842cd399140b6e9e9c935228f8ad194/assessments/schedule-cover-1/runs/20261208-180950-pr-hadoop-8518-a4632-review-9aea36eb/schedule-cover/T4.13/fix/check.json",
+      "change": "added",
+      "bytes": 4851,
+      "sha256": "a9f63c6e657ea44c0a93db70ffde27f27eb8d62faea1c1418cae03df69bc9671",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/hadoop/8518/fad73328b212c4b64e0bcc0bb85bc069c2282160-e33eb713c842cd399140b6e9e9c935228f8ad194/assessments/schedule-cover-1/runs/20261208-180950-pr-hadoop-8518-a4632-review-9aea36eb/schedule-cover/T4.13/fix/classpath.json",
+      "change": "added",
+      "bytes": 21297,
+      "sha256": "189eb57c4e23a616649fee796f7ab9709b3f729dc93582ddbb2de01a02e43876",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/hadoop/8518/fad73328b212c4b64e0bcc0bb85bc069c2282160-e33eb713c842cd399140b6e9e9c935228f8ad194/assessments/schedule-cover-1/runs/20261208-180950-pr-hadoop-8518-a4632-review-9aea36eb/schedule-cover/T4.13/fix/directed-history.json",
+      "change": "added",
+      "bytes": 1620,
+      "sha256": "a46987d9d1c40d5252263e22abfb233befdcc36a7fb8d4f214d41c9b1611f358",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/hadoop/8518/fad73328b212c4b64e0bcc0bb85bc069c2282160-e33eb713c842cd399140b6e9e9c935228f8ad194/assessments/schedule-cover-1/runs/20261208-180950-pr-hadoop-8518-a4632-review-9aea36eb/schedule-cover/T4.13/fix/receipt.json",
+      "change": "added",
+      "bytes": 2616,
+      "sha256": "7a8b58a8ad93ebe9c011bef05651d9cd31ccbb00dbbc69d72c8fb89a79178c03",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/hadoop/8518/fad73328b212c4b64e0bcc0bb85bc069c2282160-e33eb713c842cd399140b6e9e9c935228f8ad194/assessments/schedule-cover-1/runs/20261208-180950-pr-hadoop-8518-a4632-review-9aea36eb/schedule-cover/T4.13/fix/runs.jsonl.gz",
+      "change": "added",
+      "bytes": 1781,
+      "sha256": "ad70ff83e2ef479ce784eef1a9ee534c8c4965b58196f3426bb86c44fb27763f",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/hadoop/8518/fad73328b212c4b64e0bcc0bb85bc069c2282160-e33eb713c842cd399140b6e9e9c935228f8ad194/assessments/schedule-cover-1/runs/20261208-180950-pr-hadoop-8518-a4632-review-9aea36eb/schedule-cover/T4.13/parent/check.json",
+      "change": "added",
+      "bytes": 4853,
+      "sha256": "9d072a63020772d9cfb956dd0fc4dc18f3ce23bb51e50af5e5c21489b469e322",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/hadoop/8518/fad73328b212c4b64e0bcc0bb85bc069c2282160-e33eb713c842cd399140b6e9e9c935228f8ad194/assessments/schedule-cover-1/runs/20261208-180950-pr-hadoop-8518-a4632-review-9aea36eb/schedule-cover/T4.13/parent/classpath.json",
+      "change": "added",
+      "bytes": 21306,
+      "sha256": "356b920af297ded421435d016a252589b760e251ff2c1c3bdc8bc8ec9769272e",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/hadoop/8518/fad73328b212c4b64e0bcc0bb85bc069c2282160-e33eb713c842cd399140b6e9e9c935228f8ad194/assessments/schedule-cover-1/runs/20261208-180950-pr-hadoop-8518-a4632-review-9aea36eb/schedule-cover/T4.13/parent/directed-history.json",
+      "change": "added",
+      "bytes": 1623,
+      "sha256": "17e567d1e16744b0cae1f6809a2fae367d3b78706318dbbd5f4f4d36fda3c46c",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/hadoop/8518/fad73328b212c4b64e0bcc0bb85bc069c2282160-e33eb713c842cd399140b6e9e9c935228f8ad194/assessments/schedule-cover-1/runs/20261208-180950-pr-hadoop-8518-a4632-review-9aea36eb/schedule-cover/T4.13/parent/receipt.json",
+      "change": "added",
+      "bytes": 2638,
+      "sha256": "45995fd3342f30fb2e9b105fb1d096f1bb3381ca4fc385bb00aa89163a832d71",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/hadoop/8518/fad73328b212c4b64e0bcc0bb85bc069c2282160-e33eb713c842cd399140b6e9e9c935228f8ad194/assessments/schedule-cover-1/runs/20261208-180950-pr-hadoop-8518-a4632-review-9aea36eb/schedule-cover/T4.13/parent/runs.jsonl.gz",
+      "change": "added",
+      "bytes": 1778,
+      "sha256": "852c9d21d1820ccc817ea819dc4f1b41c3e0dee485d33e5fa71e461560e9bcc4",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/hadoop/8518/fad73328b212c4b64e0bcc0bb85bc069c2282160-e33eb713c842cd399140b6e9e9c935228f8ad194/assessments/schedule-cover-1/runs/20261208-180950-pr-hadoop-8518-a4632-review-9aea36eb/schedule-cover/T4.14/fix/check.json",
+      "change": "added",
+      "bytes": 1770,
+      "sha256": "a1d78d06c80c75fb0bf7379c8d0f99f26e0b9aaa226f5cc5a32bdd0c7e7bc29b",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/hadoop/8518/fad73328b212c4b64e0bcc0bb85bc069c2282160-e33eb713c842cd399140b6e9e9c935228f8ad194/assessments/schedule-cover-1/runs/20261208-180950-pr-hadoop-8518-a4632-review-9aea36eb/schedule-cover/T4.14/fix/classpath.json",
+      "change": "added",
+      "bytes": 21293,
+      "sha256": "64cb26dd8a040820980b1e52f759176f15a7cd1f6564e6612109873dec3d7172",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/hadoop/8518/fad73328b212c4b64e0bcc0bb85bc069c2282160-e33eb713c842cd399140b6e9e9c935228f8ad194/assessments/schedule-cover-1/runs/20261208-180950-pr-hadoop-8518-a4632-review-9aea36eb/schedule-cover/T4.14/fix/receipt.json",
+      "change": "added",
+      "bytes": 1711,
+      "sha256": "76dc9b1a5f053ca8e8bdffdb4d1547d8bd2a0db6cbce91ce5ad98623f7e6d605",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/hadoop/8518/fad73328b212c4b64e0bcc0bb85bc069c2282160-e33eb713c842cd399140b6e9e9c935228f8ad194/assessments/schedule-cover-1/runs/20261208-180950-pr-hadoop-8518-a4632-review-9aea36eb/schedule-cover/T4.14/fix/runs.jsonl.gz",
+      "change": "added",
+      "bytes": 1945,
+      "sha256": "5494589494957a3708ae6b692fef91b7e5a572cacdf1587cfe1a302d1cbef1fd",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/hadoop/8518/fad73328b212c4b64e0bcc0bb85bc069c2282160-e33eb713c842cd399140b6e9e9c935228f8ad194/assessments/schedule-cover-1/runs/20261208-180950-pr-hadoop-8518-a4632-review-9aea36eb/schedule-cover/T4.14/parent/check.json",
+      "change": "added",
+      "bytes": 1836,
+      "sha256": "595d44238025cdb9ce0b82b5f9f2c6399fc7e0a715933aac9e53a99b78e2a02b",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/hadoop/8518/fad73328b212c4b64e0bcc0bb85bc069c2282160-e33eb713c842cd399140b6e9e9c935228f8ad194/assessments/schedule-cover-1/runs/20261208-180950-pr-hadoop-8518-a4632-review-9aea36eb/schedule-cover/T4.14/parent/classpath.json",
+      "change": "added",
+      "bytes": 21302,
+      "sha256": "046012e3b55d4d85043154a0507157ff4ae3d83a1dca758d44f1cf7a95afa5bf",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/hadoop/8518/fad73328b212c4b64e0bcc0bb85bc069c2282160-e33eb713c842cd399140b6e9e9c935228f8ad194/assessments/schedule-cover-1/runs/20261208-180950-pr-hadoop-8518-a4632-review-9aea36eb/schedule-cover/T4.14/parent/receipt.json",
+      "change": "added",
+      "bytes": 1735,
+      "sha256": "1c401f09cc9e81ec0aeb608cd05edc83a2c0c507d64b6167712f38090c6e2437",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/hadoop/8518/fad73328b212c4b64e0bcc0bb85bc069c2282160-e33eb713c842cd399140b6e9e9c935228f8ad194/assessments/schedule-cover-1/runs/20261208-180950-pr-hadoop-8518-a4632-review-9aea36eb/schedule-cover/T4.14/parent/runs.jsonl.gz",
+      "change": "added",
+      "bytes": 3863,
+      "sha256": "2ca3f4615e5de06fc16678d1d3ac8551b34dd825558ace2e2f938a03c920a06c",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/hadoop/8518/fad73328b212c4b64e0bcc0bb85bc069c2282160-e33eb713c842cd399140b6e9e9c935228f8ad194/assessments/schedule-cover-1/runs/20261208-180950-pr-hadoop-8518-a4632-review-9aea36eb/schedule-cover/T4.7/fix/check.json",
+      "change": "added",
+      "bytes": 2026,
+      "sha256": "d751bc728b0afd8e0eb12a15784d2d45cc381f4c7bd5ea5fa8c3aca0bdb458d7",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/hadoop/8518/fad73328b212c4b64e0bcc0bb85bc069c2282160-e33eb713c842cd399140b6e9e9c935228f8ad194/assessments/schedule-cover-1/runs/20261208-180950-pr-hadoop-8518-a4632-review-9aea36eb/schedule-cover/T4.7/fix/classpath.json",
+      "change": "added",
+      "bytes": 21295,
+      "sha256": "def6b64b841513cf6d3e64a489506fbb3fcd41b3625058d8f9e22d0bd76bfc00",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/hadoop/8518/fad73328b212c4b64e0bcc0bb85bc069c2282160-e33eb713c842cd399140b6e9e9c935228f8ad194/assessments/schedule-cover-1/runs/20261208-180950-pr-hadoop-8518-a4632-review-9aea36eb/schedule-cover/T4.7/fix/receipt.json",
+      "change": "added",
+      "bytes": 2528,
+      "sha256": "60d4589761f46383ec2872243d9c7fce17429ae442a302041afbdbf43ac945a1",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/hadoop/8518/fad73328b212c4b64e0bcc0bb85bc069c2282160-e33eb713c842cd399140b6e9e9c935228f8ad194/assessments/schedule-cover-1/runs/20261208-180950-pr-hadoop-8518-a4632-review-9aea36eb/schedule-cover/T4.7/fix/runs.jsonl.gz",
+      "change": "added",
+      "bytes": 2088,
+      "sha256": "9b02852717ad2d95eed9da33e73a83d57460de6337c6ddbd5afb22305430fd03",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/hadoop/8518/fad73328b212c4b64e0bcc0bb85bc069c2282160-e33eb713c842cd399140b6e9e9c935228f8ad194/assessments/schedule-cover-1/runs/20261208-180950-pr-hadoop-8518-a4632-review-9aea36eb/schedule-cover/T4.7/observer-control-parent/classpath.json",
+      "change": "added",
+      "bytes": 21306,
+      "sha256": "d4512144281b03d47446213f50d887272f4e7623062d62387861d80c79bcaebe",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/hadoop/8518/fad73328b212c4b64e0bcc0bb85bc069c2282160-e33eb713c842cd399140b6e9e9c935228f8ad194/assessments/schedule-cover-1/runs/20261208-180950-pr-hadoop-8518-a4632-review-9aea36eb/schedule-cover/T4.7/observer-control-parent/receipt.json",
+      "change": "added",
+      "bytes": 3413,
+      "sha256": "828b2e1fd6c3cafe3d70470c5948127913b708835594b364fdd30603db3c5e60",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/hadoop/8518/fad73328b212c4b64e0bcc0bb85bc069c2282160-e33eb713c842cd399140b6e9e9c935228f8ad194/assessments/schedule-cover-1/runs/20261208-180950-pr-hadoop-8518-a4632-review-9aea36eb/schedule-cover/T4.7/observer-control-parent/runs.jsonl.gz",
+      "change": "added",
+      "bytes": 4320,
+      "sha256": "cbcdf1e6afaef3063e52b08f61f619dac2e77a90f2264b61587a50285b3e5a54",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/hadoop/8518/fad73328b212c4b64e0bcc0bb85bc069c2282160-e33eb713c842cd399140b6e9e9c935228f8ad194/assessments/schedule-cover-1/runs/20261208-180950-pr-hadoop-8518-a4632-review-9aea36eb/schedule-cover/T4.7/parent/check.json",
+      "change": "added",
+      "bytes": 4568,
+      "sha256": "16328726312db686d7d80d8d038aa4849d789cf513212deeebfd264d7c0ccbb8",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/hadoop/8518/fad73328b212c4b64e0bcc0bb85bc069c2282160-e33eb713c842cd399140b6e9e9c935228f8ad194/assessments/schedule-cover-1/runs/20261208-180950-pr-hadoop-8518-a4632-review-9aea36eb/schedule-cover/T4.7/parent/classpath.json",
+      "change": "added",
+      "bytes": 21304,
+      "sha256": "ef832c65a0805fab8737528bd90f08623be630fa4e4bc6068d2de695c0b68dd2",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/hadoop/8518/fad73328b212c4b64e0bcc0bb85bc069c2282160-e33eb713c842cd399140b6e9e9c935228f8ad194/assessments/schedule-cover-1/runs/20261208-180950-pr-hadoop-8518-a4632-review-9aea36eb/schedule-cover/T4.7/parent/receipt.json",
+      "change": "added",
+      "bytes": 4230,
+      "sha256": "e1ea7dd0ecf2bd5708880921aafc8e6de42b943301d5032c26939738b96b7ef4",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/hadoop/8518/fad73328b212c4b64e0bcc0bb85bc069c2282160-e33eb713c842cd399140b6e9e9c935228f8ad194/assessments/schedule-cover-1/runs/20261208-180950-pr-hadoop-8518-a4632-review-9aea36eb/schedule-cover/T4.7/parent/runs.jsonl.gz",
+      "change": "added",
+      "bytes": 4393,
+      "sha256": "553c84050b9d6968565d0262da930afd35bdcef4ae5944c3917507d2559257f3",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/hadoop/8518/fad73328b212c4b64e0bcc0bb85bc069c2282160-e33eb713c842cd399140b6e9e9c935228f8ad194/assessments/schedule-cover-1/runs/20261208-180950-pr-hadoop-8518-a4632-review-9aea36eb/schedule-cover/T4.7/parent/witness-replays.json",
+      "change": "added",
+      "bytes": 1932,
+      "sha256": "0abfcb60125d3ea7e8aa8bc0b32452bed8f52fad83465718837f057dfa96aa7e",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/hadoop/8518/fad73328b212c4b64e0bcc0bb85bc069c2282160-e33eb713c842cd399140b6e9e9c935228f8ad194/assessments/schedule-cover-1/runs/20261208-180950-pr-hadoop-8518-a4632-review-9aea36eb/schedule-cover/T4.7/parent/witness.txt",
+      "change": "added",
+      "bytes": 4148,
+      "sha256": "47b51c5f50f7e2d8e01a2729661f6536014ab3623cb78fa68872c5ab98d1e36f",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/hadoop/8518/fad73328b212c4b64e0bcc0bb85bc069c2282160-e33eb713c842cd399140b6e9e9c935228f8ad194/assessments/schedule-cover-1/runs/20261208-180950-pr-hadoop-8518-a4632-review-9aea36eb/schedule-cover-summary.json",
+      "change": "added",
+      "bytes": 22516,
+      "sha256": "be52fa730df926cb80bbae86a251409f7da39e1d8150b0afbfdff2caca08e0ac",
+      "sourceSha256": null
+    }
+  ],
+  "collected": null,
+  "attempt": {
+    "id": "20261208-180950-pr-hadoop-8518-a4632-review-9aea36eb.001.5f1867",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261208-180950-pr-hadoop-8518-a4632-review-9aea36eb/001-5f1867",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "0d50af0c2848c8a9d48bf1019a1224e28a9ed3411b9628b9540babf01cef1fde",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261208-180950-pr-hadoop-8518-a4632-review-9aea36eb/001-5f1867/readiness/0d50af0c2848c8a9",
+      "env": "CT10_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261208-180950-pr-hadoop-8518-a4632-review-9aea36eb/001-5f1867/readiness/0d50af0c2848c8a9/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261208-180950-pr-hadoop-8518-a4632-review-9aea36eb/001-5f1867/readiness/0d50af0c2848c8a9/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261208-180950-pr-hadoop-8518-a4632-review-9aea36eb/001-5f1867/readiness/0d50af0c2848c8a9/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml"
+      },
+      "bundleDigest": "c31439a5f347e4100b029dba56635e02ad786eb89420b96a4afc8a53f54b8b7f",
+      "receiptAt": "2026-12-07T17:46:50+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/hadoop.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261207-173201-resolve-0d50af0c2848-t4-hadoop-8518-buil",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 14.3,
+  "declared": [
+    {
+      "path": "verification/projects/apache/hadoop/8518/fad73328b212c4b64e0bcc0bb85bc069c2282160-e33eb713c842cd399140b6e9e9c935228f8ad194/assessments/schedule-cover-1/runs",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 39
+      },
+      "producer": "20261208-180950-pr-hadoop-8518-a4632-review-9aea36eb.001.5f1867"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 12302.6,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 227.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 14.3,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 213.0,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 403.0,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 213.0
+    },
+    "queue": {
+      "writtenAt": "2026-12-08T21:32:16+00:00",
+      "announcedAt": "2026-12-08T21:34:24+00:00",
+      "seenAt": "2026-12-08T21:34:52+00:00",
+      "admittedAt": "2026-12-08T21:34:53+00:00",
+      "startedAt": "2026-12-08T21:34:53+00:00",
+      "runnerAtWorkWhenAnnounced": true,
+      "writtenToAnnounced": {
+        "seconds": 128.0,
+        "state": "measured"
+      },
+      "announcedToSeen": {
+        "seconds": 28.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 1.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 157.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261208T213840Z-802661ccd1edb906",
+      "outputs": "20261208T213840Z-8319079a32427378",
+      "diff": "20261208T213840Z-8550905a8238c4eb"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 188060676096,
+    "peakBytes": 3769348096,
+    "endBytes": 3109912576,
+    "retainedBytes": 47984640,
+    "samples": 16,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}

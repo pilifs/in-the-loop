@@ -1,0 +1,629 @@
+{
+  "schema": "hadoop-8518-schedule-summary/v1",
+  "order": [
+    "T4.14/fix",
+    "T4.13/fix",
+    "T4.7/fix",
+    "T4.14/parent",
+    "T4.13/parent",
+    "T4.7/parent"
+  ],
+  "explorations": {
+    "T4.14/fix": {
+      "verdict": "established",
+      "predicted": "established",
+      "complete": true,
+      "runs": 29,
+      "transitions": 608,
+      "instructions": 1718,
+      "longestRun": 22,
+      "terminals": [
+        {
+          "terminal": "4097,4097,4097 | returned,returned",
+          "kind": "complete",
+          "runs": 29,
+          "first": 0
+        }
+      ],
+      "outside": [],
+      "firstStop": null,
+      "runLimit": 20000,
+      "observationsReached": [
+        "4097,4097,4097"
+      ],
+      "observationsPredicted": [
+        "4097,4097,4097"
+      ],
+      "reachedAsPredicted": true,
+      "raceObligations": 91,
+      "ranWhole": {},
+      "clockReads": 0,
+      "replaysInReceipt": 1,
+      "recordsBytes": 1945,
+      "scenarioSha256": "d2dedf3375b3be7e4329ae3410e3aa82858f74cf314246268916e29314248190",
+      "scenarioLines": 40,
+      "explorerSeconds": 9.0,
+      "storeCheck": {
+        "what": "Per explored run: the putstatic transitions on org.apache.hadoop.io.erasurecode.rawcoder.CoderUtil.emptyChunk in order, each read as the size its actor asks for (actor 0: 4097, actor 1: 4097); the observation's first two numbers as what actor 0's and actor 1's own call returned, and its third as the final capacity.",
+        "runsByStoresAndObservation": {
+          "stores=[4097] observation=4097,4097,4097": 29
+        },
+        "runsWithASmallerArrayStoredAfterALarger": {
+          "runs": 0,
+          "first": null
+        },
+        "runsWhereAnActorGotFewerBytesThanItAsked": {
+          "runs": 0,
+          "first": null
+        },
+        "runsWhoseFinalCapacityIsNotTheLastStore": {
+          "runs": 0,
+          "first": null
+        },
+        "runsWithADecreasingStoreAndAFinalCapacityAboveTheSmallerStore": {
+          "runs": 0,
+          "first": null
+        },
+        "runsNotRead": []
+      },
+      "wallSeconds": 9.7,
+      "helperClassSha256": "077ebcb4ac4df9900ab7279b86a591e3a16b0721e57bee8cc09b94af6e420ea0"
+    },
+    "T4.13/fix": {
+      "verdict": "established",
+      "predicted": "established",
+      "complete": true,
+      "runs": 19,
+      "transitions": 457,
+      "instructions": 1360,
+      "longestRun": 25,
+      "terminals": [
+        {
+          "terminal": "4097,8194,8194 | returned,returned",
+          "kind": "complete",
+          "runs": 17,
+          "first": 0
+        },
+        {
+          "terminal": "8194,8194,8194 | returned,returned",
+          "kind": "complete",
+          "runs": 2,
+          "first": 9
+        }
+      ],
+      "outside": [],
+      "firstStop": null,
+      "runLimit": 20000,
+      "observationsReached": [
+        "4097,8194,8194",
+        "8194,8194,8194"
+      ],
+      "observationsPredicted": [
+        "4097,8194,8194",
+        "8194,8194,8194"
+      ],
+      "reachedAsPredicted": true,
+      "raceObligations": 55,
+      "ranWhole": {},
+      "clockReads": 0,
+      "replaysInReceipt": 2,
+      "recordsBytes": 1781,
+      "scenarioSha256": "a03adf3d16ab792ef20386fd8ab54a94bbee628febf5226ba3faeb7f006fd3de",
+      "scenarioLines": 45,
+      "explorerSeconds": 6.8,
+      "storeCheck": {
+        "what": "Per explored run: the putstatic transitions on org.apache.hadoop.io.erasurecode.rawcoder.CoderUtil.emptyChunk in order, each read as the size its actor asks for (actor 0: 4097, actor 1: 8194); the observation's first two numbers as what actor 0's and actor 1's own call returned, and its third as the final capacity.",
+        "runsByStoresAndObservation": {
+          "stores=[4097, 8194] observation=4097,8194,8194": 17,
+          "stores=[8194] observation=8194,8194,8194": 2
+        },
+        "runsWithASmallerArrayStoredAfterALarger": {
+          "runs": 0,
+          "first": null
+        },
+        "runsWhereAnActorGotFewerBytesThanItAsked": {
+          "runs": 0,
+          "first": null
+        },
+        "runsWhoseFinalCapacityIsNotTheLastStore": {
+          "runs": 0,
+          "first": null
+        },
+        "runsWithADecreasingStoreAndAFinalCapacityAboveTheSmallerStore": {
+          "runs": 0,
+          "first": null
+        },
+        "runsNotRead": []
+      },
+      "monitorOrderCheck": {
+        "what": "Per explored run: the first monitorenter that acquired the class monitor in the smaller caller's own frame (actor 0, around its call) and in the larger caller's frame of org.apache.hadoop.io.erasurecode.rawcoder.CoderUtil.getEmptyChunk (actor 1); a monitorenter of actor 1 there that the controller notes as blocked between actor 0's acquisition and its release; and the observation.",
+        "runsByOrderAndObservation": {
+          "first=larger largerBlockedInTheHelper=False beforeTheSmallerCallersCall=False smallerBlockedAtItsOuterMonitor=False observation=8194,8194,8194": 1,
+          "first=larger largerBlockedInTheHelper=False beforeTheSmallerCallersCall=False smallerBlockedAtItsOuterMonitor=True observation=8194,8194,8194": 1,
+          "first=smaller largerBlockedInTheHelper=False beforeTheSmallerCallersCall=False smallerBlockedAtItsOuterMonitor=False observation=4097,8194,8194": 9,
+          "first=smaller largerBlockedInTheHelper=True beforeTheSmallerCallersCall=False smallerBlockedAtItsOuterMonitor=False observation=4097,8194,8194": 8
+        },
+        "contendedSmallerFirstRuns": {
+          "runs": 8,
+          "first": 1
+        },
+        "runsWhoseObservationIsNotTheOneOfTheirOrder": []
+      },
+      "directedHistory": {
+        "what": "One schedule run twice by the explorer's controller: the smaller caller takes the class monitor (one transition), then the larger caller runs until it is blocked on that monitor inside the helper, before the smaller caller has called the helper; the smaller caller then runs to its end and the larger one after it.",
+        "schedule": [
+          0,
+          1
+        ],
+        "expected": "4097,8194,8194",
+        "runs": [
+          {
+            "attempt": 1,
+            "given": [
+              0,
+              1
+            ],
+            "transitions": 25,
+            "kind": "complete",
+            "observation": "4097,8194,8194",
+            "positions": {
+              "smallerTakesTheClassMonitor": 0,
+              "largerBlockedOnItInTheHelper": 4,
+              "smallerFirstInTheHelper": 7,
+              "smallerReleasesTheClassMonitor": 15,
+              "largerEntersTheMonitor": 17
+            },
+            "inTheAskedOrder": true,
+            "choicesSha256": "4b25df793bf3921faa7ec44da689d481a3da4735fb86f0f8df611da5d2a74206"
+          },
+          {
+            "attempt": 2,
+            "given": [
+              0,
+              1
+            ],
+            "transitions": 25,
+            "kind": "complete",
+            "observation": "4097,8194,8194",
+            "positions": {
+              "smallerTakesTheClassMonitor": 0,
+              "largerBlockedOnItInTheHelper": 4,
+              "smallerFirstInTheHelper": 7,
+              "smallerReleasesTheClassMonitor": 15,
+              "largerEntersTheMonitor": 17
+            },
+            "inTheAskedOrder": true,
+            "choicesSha256": "4b25df793bf3921faa7ec44da689d481a3da4735fb86f0f8df611da5d2a74206"
+          }
+        ],
+        "asExpected": true
+      },
+      "wallSeconds": 8.1,
+      "helperClassSha256": "077ebcb4ac4df9900ab7279b86a591e3a16b0721e57bee8cc09b94af6e420ea0"
+    },
+    "T4.7/fix": {
+      "verdict": "established",
+      "predicted": "established",
+      "complete": true,
+      "runs": 31,
+      "transitions": 666,
+      "instructions": 1914,
+      "longestRun": 23,
+      "terminals": [
+        {
+          "terminal": "8194,8194,8194 | returned,returned",
+          "kind": "complete",
+          "runs": 19,
+          "first": 0
+        },
+        {
+          "terminal": "8194,4097,8194 | returned,returned",
+          "kind": "complete",
+          "runs": 12,
+          "first": 5
+        }
+      ],
+      "outside": [],
+      "firstStop": null,
+      "runLimit": 20000,
+      "observationsReached": [
+        "8194,4097,8194",
+        "8194,8194,8194"
+      ],
+      "observationsPredicted": [
+        "8194,4097,8194",
+        "8194,8194,8194"
+      ],
+      "reachedAsPredicted": true,
+      "raceObligations": 97,
+      "ranWhole": {},
+      "clockReads": 0,
+      "replaysInReceipt": 2,
+      "recordsBytes": 2088,
+      "scenarioSha256": "33f117be349a154d841fb8fe860b23955f128af1a99f51392a4f05a9147269c1",
+      "scenarioLines": 43,
+      "explorerSeconds": 9.5,
+      "storeCheck": {
+        "what": "Per explored run: the putstatic transitions on org.apache.hadoop.io.erasurecode.rawcoder.CoderUtil.emptyChunk in order, each read as the size its actor asks for (actor 0: 8194, actor 1: 4097); the observation's first two numbers as what actor 0's and actor 1's own call returned, and its third as the final capacity.",
+        "runsByStoresAndObservation": {
+          "stores=[4097, 8194] observation=8194,4097,8194": 12,
+          "stores=[8194] observation=8194,8194,8194": 19
+        },
+        "runsWithASmallerArrayStoredAfterALarger": {
+          "runs": 0,
+          "first": null
+        },
+        "runsWhereAnActorGotFewerBytesThanItAsked": {
+          "runs": 0,
+          "first": null
+        },
+        "runsWhoseFinalCapacityIsNotTheLastStore": {
+          "runs": 0,
+          "first": null
+        },
+        "runsWithADecreasingStoreAndAFinalCapacityAboveTheSmallerStore": {
+          "runs": 0,
+          "first": null
+        },
+        "runsNotRead": []
+      },
+      "wallSeconds": 10.2,
+      "helperClassSha256": "077ebcb4ac4df9900ab7279b86a591e3a16b0721e57bee8cc09b94af6e420ea0"
+    },
+    "T4.14/parent": {
+      "verdict": "established",
+      "predicted": "established",
+      "complete": true,
+      "runs": 77,
+      "transitions": 1721,
+      "instructions": 3534,
+      "longestRun": 23,
+      "terminals": [
+        {
+          "terminal": "4097,4097,4097 | returned,returned",
+          "kind": "complete",
+          "runs": 77,
+          "first": 0
+        }
+      ],
+      "outside": [],
+      "firstStop": null,
+      "runLimit": 20000,
+      "observationsReached": [
+        "4097,4097,4097"
+      ],
+      "observationsPredicted": [
+        "4097,4097,4097"
+      ],
+      "reachedAsPredicted": true,
+      "raceObligations": 335,
+      "ranWhole": {},
+      "clockReads": 0,
+      "replaysInReceipt": 1,
+      "recordsBytes": 3863,
+      "scenarioSha256": "d2dedf3375b3be7e4329ae3410e3aa82858f74cf314246268916e29314248190",
+      "scenarioLines": 40,
+      "explorerSeconds": 20.3,
+      "storeCheck": {
+        "what": "Per explored run: the putstatic transitions on org.apache.hadoop.io.erasurecode.rawcoder.CoderUtil.emptyChunk in order, each read as the size its actor asks for (actor 0: 4097, actor 1: 4097); the observation's first two numbers as what actor 0's and actor 1's own call returned, and its third as the final capacity.",
+        "runsByStoresAndObservation": {
+          "stores=[4097, 4097] observation=4097,4097,4097": 72,
+          "stores=[4097] observation=4097,4097,4097": 5
+        },
+        "runsWithASmallerArrayStoredAfterALarger": {
+          "runs": 0,
+          "first": null
+        },
+        "runsWhereAnActorGotFewerBytesThanItAsked": {
+          "runs": 0,
+          "first": null
+        },
+        "runsWhoseFinalCapacityIsNotTheLastStore": {
+          "runs": 0,
+          "first": null
+        },
+        "runsWithADecreasingStoreAndAFinalCapacityAboveTheSmallerStore": {
+          "runs": 0,
+          "first": null
+        },
+        "runsNotRead": []
+      },
+      "wallSeconds": 21.0,
+      "helperClassSha256": "d2139cae59269cf48c12edcc4d0ffb895b0f9adc086e4dae923bd4239af824c0"
+    },
+    "T4.13/parent": {
+      "verdict": "established",
+      "predicted": "established",
+      "complete": true,
+      "runs": 19,
+      "transitions": 459,
+      "instructions": 996,
+      "longestRun": 25,
+      "terminals": [
+        {
+          "terminal": "4097,8194,8194 | returned,returned",
+          "kind": "complete",
+          "runs": 17,
+          "first": 0
+        },
+        {
+          "terminal": "8194,8194,8194 | returned,returned",
+          "kind": "complete",
+          "runs": 2,
+          "first": 9
+        }
+      ],
+      "outside": [],
+      "firstStop": null,
+      "runLimit": 20000,
+      "observationsReached": [
+        "4097,8194,8194",
+        "8194,8194,8194"
+      ],
+      "observationsPredicted": [
+        "4097,8194,8194",
+        "8194,8194,8194"
+      ],
+      "reachedAsPredicted": true,
+      "raceObligations": 55,
+      "ranWhole": {},
+      "clockReads": 0,
+      "replaysInReceipt": 2,
+      "recordsBytes": 1778,
+      "scenarioSha256": "a03adf3d16ab792ef20386fd8ab54a94bbee628febf5226ba3faeb7f006fd3de",
+      "scenarioLines": 45,
+      "explorerSeconds": 6.7,
+      "storeCheck": {
+        "what": "Per explored run: the putstatic transitions on org.apache.hadoop.io.erasurecode.rawcoder.CoderUtil.emptyChunk in order, each read as the size its actor asks for (actor 0: 4097, actor 1: 8194); the observation's first two numbers as what actor 0's and actor 1's own call returned, and its third as the final capacity.",
+        "runsByStoresAndObservation": {
+          "stores=[4097, 8194] observation=4097,8194,8194": 17,
+          "stores=[8194] observation=8194,8194,8194": 2
+        },
+        "runsWithASmallerArrayStoredAfterALarger": {
+          "runs": 0,
+          "first": null
+        },
+        "runsWhereAnActorGotFewerBytesThanItAsked": {
+          "runs": 0,
+          "first": null
+        },
+        "runsWhoseFinalCapacityIsNotTheLastStore": {
+          "runs": 0,
+          "first": null
+        },
+        "runsWithADecreasingStoreAndAFinalCapacityAboveTheSmallerStore": {
+          "runs": 0,
+          "first": null
+        },
+        "runsNotRead": []
+      },
+      "monitorOrderCheck": {
+        "what": "Per explored run: the first monitorenter that acquired the class monitor in the smaller caller's own frame (actor 0, around its call) and in the larger caller's frame of org.apache.hadoop.io.erasurecode.rawcoder.CoderUtil.getEmptyChunk (actor 1); a monitorenter of actor 1 there that the controller notes as blocked between actor 0's acquisition and its release; and the observation.",
+        "runsByOrderAndObservation": {
+          "first=larger largerBlockedInTheHelper=False beforeTheSmallerCallersCall=False smallerBlockedAtItsOuterMonitor=False observation=8194,8194,8194": 1,
+          "first=larger largerBlockedInTheHelper=False beforeTheSmallerCallersCall=False smallerBlockedAtItsOuterMonitor=True observation=8194,8194,8194": 1,
+          "first=smaller largerBlockedInTheHelper=False beforeTheSmallerCallersCall=False smallerBlockedAtItsOuterMonitor=False observation=4097,8194,8194": 9,
+          "first=smaller largerBlockedInTheHelper=True beforeTheSmallerCallersCall=False smallerBlockedAtItsOuterMonitor=False observation=4097,8194,8194": 8
+        },
+        "contendedSmallerFirstRuns": {
+          "runs": 8,
+          "first": 1
+        },
+        "runsWhoseObservationIsNotTheOneOfTheirOrder": []
+      },
+      "directedHistory": {
+        "what": "One schedule run twice by the explorer's controller: the smaller caller takes the class monitor (one transition), then the larger caller runs until it is blocked on that monitor inside the helper, before the smaller caller has called the helper; the smaller caller then runs to its end and the larger one after it.",
+        "schedule": [
+          0,
+          1
+        ],
+        "expected": "4097,8194,8194",
+        "runs": [
+          {
+            "attempt": 1,
+            "given": [
+              0,
+              1
+            ],
+            "transitions": 25,
+            "kind": "complete",
+            "observation": "4097,8194,8194",
+            "positions": {
+              "smallerTakesTheClassMonitor": 0,
+              "largerBlockedOnItInTheHelper": 4,
+              "smallerFirstInTheHelper": 7,
+              "smallerReleasesTheClassMonitor": 15,
+              "largerEntersTheMonitor": 17
+            },
+            "inTheAskedOrder": true,
+            "choicesSha256": "4b25df793bf3921faa7ec44da689d481a3da4735fb86f0f8df611da5d2a74206"
+          },
+          {
+            "attempt": 2,
+            "given": [
+              0,
+              1
+            ],
+            "transitions": 25,
+            "kind": "complete",
+            "observation": "4097,8194,8194",
+            "positions": {
+              "smallerTakesTheClassMonitor": 0,
+              "largerBlockedOnItInTheHelper": 4,
+              "smallerFirstInTheHelper": 7,
+              "smallerReleasesTheClassMonitor": 15,
+              "largerEntersTheMonitor": 17
+            },
+            "inTheAskedOrder": true,
+            "choicesSha256": "4b25df793bf3921faa7ec44da689d481a3da4735fb86f0f8df611da5d2a74206"
+          }
+        ],
+        "asExpected": true
+      },
+      "wallSeconds": 7.9,
+      "helperClassSha256": "d2139cae59269cf48c12edcc4d0ffb895b0f9adc086e4dae923bd4239af824c0"
+    },
+    "T4.7/parent": {
+      "verdict": "refuted",
+      "predicted": "refuted",
+      "complete": true,
+      "runs": 85,
+      "transitions": 1903,
+      "instructions": 3915,
+      "longestRun": 23,
+      "terminals": [
+        {
+          "terminal": "8194,8194,8194 | returned,returned",
+          "kind": "complete",
+          "runs": 16,
+          "first": 0
+        },
+        {
+          "terminal": "8194,4097,4097 | returned,returned",
+          "kind": "complete",
+          "runs": 30,
+          "first": 1
+        },
+        {
+          "terminal": "4097,4097,4097 | returned,returned",
+          "kind": "complete",
+          "runs": 15,
+          "first": 2
+        },
+        {
+          "terminal": "8194,4097,8194 | returned,returned",
+          "kind": "complete",
+          "runs": 24,
+          "first": 11
+        }
+      ],
+      "outside": [
+        "8194,4097,4097 | returned,returned",
+        "4097,4097,4097 | returned,returned"
+      ],
+      "firstStop": null,
+      "runLimit": 20000,
+      "observationsReached": [
+        "4097,4097,4097",
+        "8194,4097,4097",
+        "8194,4097,8194",
+        "8194,8194,8194"
+      ],
+      "observationsPredicted": [
+        "4097,4097,4097",
+        "8194,4097,4097",
+        "8194,4097,8194",
+        "8194,8194,8194"
+      ],
+      "reachedAsPredicted": true,
+      "raceObligations": 364,
+      "ranWhole": {},
+      "clockReads": 0,
+      "replaysInReceipt": 4,
+      "recordsBytes": 4393,
+      "scenarioSha256": "33f117be349a154d841fb8fe860b23955f128af1a99f51392a4f05a9147269c1",
+      "scenarioLines": 43,
+      "explorerSeconds": 23.3,
+      "storeCheck": {
+        "what": "Per explored run: the putstatic transitions on org.apache.hadoop.io.erasurecode.rawcoder.CoderUtil.emptyChunk in order, each read as the size its actor asks for (actor 0: 8194, actor 1: 4097); the observation's first two numbers as what actor 0's and actor 1's own call returned, and its third as the final capacity.",
+        "runsByStoresAndObservation": {
+          "stores=[4097, 8194] observation=8194,4097,8194": 24,
+          "stores=[4097, 8194] observation=8194,8194,8194": 12,
+          "stores=[8194, 4097] observation=4097,4097,4097": 15,
+          "stores=[8194, 4097] observation=8194,4097,4097": 30,
+          "stores=[8194] observation=8194,8194,8194": 4
+        },
+        "runsWithASmallerArrayStoredAfterALarger": {
+          "runs": 45,
+          "first": 1
+        },
+        "runsWhereAnActorGotFewerBytesThanItAsked": {
+          "runs": 15,
+          "first": {
+            "run": 2,
+            "actors": [
+              0
+            ],
+            "observation": "4097,4097,4097"
+          }
+        },
+        "runsWhoseFinalCapacityIsNotTheLastStore": {
+          "runs": 0,
+          "first": null
+        },
+        "runsWithADecreasingStoreAndAFinalCapacityAboveTheSmallerStore": {
+          "runs": 0,
+          "first": null
+        },
+        "runsNotRead": []
+      },
+      "witnessReplays": [
+        {
+          "terminal": "8194,4097,4097 | returned,returned",
+          "witnessOf": "shrinkWithoutAShortReturn",
+          "run": 1,
+          "transitions": 23,
+          "runsEndingHere": 30,
+          "scheduleSha256": "21d41789a156a5d2cbd35f214ef7d9f86b3ab24da2fb829072f52422ec656434",
+          "replayedByTheExplorationItself": true,
+          "replaysByThisStep": [
+            {
+              "attempt": 1,
+              "sameChoicesInstructionsAndObservation": true,
+              "observation": "8194,4097,4097",
+              "ends": "returned,returned",
+              "kind": "complete",
+              "transitions": 23,
+              "clockReads": 0
+            },
+            {
+              "attempt": 2,
+              "sameChoicesInstructionsAndObservation": true,
+              "observation": "8194,4097,4097",
+              "ends": "returned,returned",
+              "kind": "complete",
+              "transitions": 23,
+              "clockReads": 0
+            }
+          ]
+        },
+        {
+          "terminal": "4097,4097,4097 | returned,returned",
+          "witnessOf": "shortReturnToTheLargerCaller",
+          "run": 2,
+          "transitions": 23,
+          "runsEndingHere": 15,
+          "scheduleSha256": "fdb912baff02c660b02f89e11b24b207aafc1906393d118dc5bebd3f33647bb5",
+          "replayedByTheExplorationItself": true,
+          "replaysByThisStep": [
+            {
+              "attempt": 1,
+              "sameChoicesInstructionsAndObservation": true,
+              "observation": "4097,4097,4097",
+              "ends": "returned,returned",
+              "kind": "complete",
+              "transitions": 23,
+              "clockReads": 0
+            },
+            {
+              "attempt": 2,
+              "sameChoicesInstructionsAndObservation": true,
+              "observation": "4097,4097,4097",
+              "ends": "returned,returned",
+              "kind": "complete",
+              "transitions": 23,
+              "clockReads": 0
+            }
+          ]
+        }
+      ],
+      "wallSeconds": 25.1,
+      "helperClassSha256": "d2139cae59269cf48c12edcc4d0ffb895b0f9adc086e4dae923bd4239af824c0"
+    }
+  },
+  "evidenceControls": "evidence-controls.json",
+  "evidenceControlsAsExpected": true,
+  "wallSeconds": 106.6,
+  "peakChildProcessKiB": 1336068,
+  "stepLines": 510
+}

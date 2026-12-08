@@ -1,0 +1,53 @@
+{
+  "schema": "hadoop-8518-directed-history/v1",
+  "claim": "T4.13",
+  "side": "fix",
+  "scenario": "SmallerOwnerLeavesLargerCache",
+  "what": "One schedule run twice by the explorer's controller: the smaller caller takes the class monitor (one transition), then the larger caller runs until it is blocked on that monitor inside the helper, before the smaller caller has called the helper; the smaller caller then runs to its end and the larger one after it.",
+  "schedule": [
+    0,
+    1
+  ],
+  "expected": "4097,8194,8194",
+  "runs": [
+    {
+      "attempt": 1,
+      "given": [
+        0,
+        1
+      ],
+      "transitions": 25,
+      "kind": "complete",
+      "observation": "4097,8194,8194",
+      "positions": {
+        "smallerTakesTheClassMonitor": 0,
+        "largerBlockedOnItInTheHelper": 4,
+        "smallerFirstInTheHelper": 7,
+        "smallerReleasesTheClassMonitor": 15,
+        "largerEntersTheMonitor": 17
+      },
+      "inTheAskedOrder": true,
+      "choicesSha256": "4b25df793bf3921faa7ec44da689d481a3da4735fb86f0f8df611da5d2a74206"
+    },
+    {
+      "attempt": 2,
+      "given": [
+        0,
+        1
+      ],
+      "transitions": 25,
+      "kind": "complete",
+      "observation": "4097,8194,8194",
+      "positions": {
+        "smallerTakesTheClassMonitor": 0,
+        "largerBlockedOnItInTheHelper": 4,
+        "smallerFirstInTheHelper": 7,
+        "smallerReleasesTheClassMonitor": 15,
+        "largerEntersTheMonitor": 17
+      },
+      "inTheAskedOrder": true,
+      "choicesSha256": "4b25df793bf3921faa7ec44da689d481a3da4735fb86f0f8df611da5d2a74206"
+    }
+  ],
+  "asExpected": true
+}

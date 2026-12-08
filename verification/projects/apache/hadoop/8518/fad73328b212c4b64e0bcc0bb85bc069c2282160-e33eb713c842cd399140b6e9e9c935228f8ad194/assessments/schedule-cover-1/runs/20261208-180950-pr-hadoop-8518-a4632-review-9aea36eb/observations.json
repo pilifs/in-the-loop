@@ -1,0 +1,204 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "2c819869e15fb5ed7bee593f0cbe0520323bf3b939701aa8dc677dbda37858cd",
+  "runtimeSha256": "d5af9d326c38029248b91c0e0a4ed705d5d2f6bf1445efe7caff59171cd4b3b6",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/DirectedShortReturn.java": "83c0662fdac798008619feb7bf2b9b16282b1cee8777469e0a35ca75da0c694d",
+    "caller/PublicCaller.java": "a0523efd374e894b3e1dceb9df9e38b7c422ec15cffdd7aa9b7f3845b83ccb90",
+    "caller/org/apache/hadoop/io/erasurecode/rawcoder/EmptyChunkCalls.java": "545acf871282591393e23e9cc1d5847cd059f5acc31a2a2fa4c4b4b53fd289f5",
+    "caller/org/apache/hadoop/io/erasurecode/rawcoder/TestCoderUtil.java": "d2a17b76b39b78029fbe5401a9669ef9e8675392ce3db8a6f87b0ed05e7fb729"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "DirectedShortReturn.class": "06870e0d6d839795a1abd42e648380c76f4fd1f4efdf2f5bc93e7b84c9018ac0",
+        "PublicCaller$Actor$Call.class": "e13226371d0c37c7704c1cfe7fb97206556690eacc2ee17729850c15b777dc69",
+        "PublicCaller$Actor.class": "084e278e85f97b9b74036b566e884f73b948be1e3c4c0bfd6bc1bd925d73fc39",
+        "PublicCaller$Encoding.class": "2f66bf94ecac6e821ca7a13030262ced28264306f1fdbd156aab08fa5200ffe7",
+        "PublicCaller.class": "cc5f9e7daf38d0fc19129deb2a8d1f08ca022eb5ab47f0a29563bc1f6ac8c42f",
+        "UpgradeObservation.class": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c",
+        "org/apache/hadoop/io/erasurecode/rawcoder/EmptyChunkCalls.class": "7218775baaa0cb03d2c59a86a4fdd1ec8694cae732c4d704f0b13122af45edfc",
+        "org/apache/hadoop/io/erasurecode/rawcoder/TestCoderUtil.class": "8634de0e6ccbbd81c561b6c89df149f42684d0cb8789bdcf806ebb8fcd9d1539"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "T4.1",
+          "outcome": {
+            "return": "8194,4097,4097|initial=4096|gate=waiter-blocked"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "T4.2",
+          "outcome": {
+            "return": "4097,8194,8194|initial=4096|gate=waiter-blocked"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "T4.3",
+          "outcome": {
+            "return": "4097,4097,4097|initial=4096|gate=waiter-blocked"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "T4.4",
+          "outcome": {
+            "return": "8194:all-zero,4097:all-zero"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "T4.5",
+          "outcome": {
+            "return": "8194:inputs=8195,8195;output=1..8195;guards=17,34;all-zero|4097:inputs=4098,4098;output=1..4098;guards=17,34;all-zero"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "T4.6",
+          "outcome": {
+            "return": "failed at TestCoderUtil.java:103: org.opentest4j.AssertionFailedError: concurrent caller should return the larger chunk already cached ==> expected: <true> but was: <false>"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "T4.8",
+          "outcome": {
+            "return": "L=8194:all-zero|S=4097:all-zero|events=[L.call,S.call,S.return,L.return]|initial=4096|final=8194|nonzero-parity-returns=0|throws-outside-output-reset=0"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "T4.9",
+          "outcome": {
+            "return": "L=4097,S=4097,final=4097|initial=4096|while-L-held=4097|gate=L-held-before-return"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "T4.10",
+          "outcome": {
+            "return": "L=8194:threw java.lang.ArrayIndexOutOfBoundsException at CoderUtil.resetBuffer<CoderUtil.resetOutputBuffers<RSRawEncoder.doEncode<RawErasureEncoder.encode (arraycopy: last source index 8194 out of bounds for byte[4097]);output-untouched|S=4097:all-zero|final=4097|initial=4096|while-L-held=4097|gate=L-held-before-return"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "T4.11",
+          "outcome": {
+            "return": "8194:inputs=8195,8195;output=1..8195;guards=17,34;all-zero|4097:inputs=4098,4098;output=1..4098;guards=17,34;all-zero"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "T4.12",
+          "outcome": {
+            "return": "L=8194:threw java.lang.IndexOutOfBoundsException at CoderUtil.resetBuffer<CoderUtil.resetOutputBuffers<RSRawEncoder.doEncode<RawErasureEncoder.encode (Range [0, 0 + 8194) out of bounds for length 4097);output-untouched|S=4097:all-zero|final=4097|initial=4096|while-L-held=4097|gate=L-held-before-return"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "T4.1",
+          "outcome": {
+            "return": "8194,8194,8194|initial=4096|gate=waiter-blocked"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "T4.2",
+          "outcome": {
+            "return": "4097,8194,8194|initial=4096|gate=waiter-blocked"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "T4.3",
+          "outcome": {
+            "return": "4097,4097,4097|initial=4096|gate=waiter-blocked"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "T4.4",
+          "outcome": {
+            "return": "8194:all-zero,4097:all-zero"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "T4.5",
+          "outcome": {
+            "return": "8194:inputs=8195,8195;output=1..8195;guards=17,34;all-zero|4097:inputs=4098,4098;output=1..4098;guards=17,34;all-zero"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "T4.6",
+          "outcome": {
+            "return": "passed"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "T4.8",
+          "outcome": {
+            "return": "L=8194:all-zero|S=4097:all-zero|events=[L.call,S.call,S.return,L.return]|initial=4096|final=8194|nonzero-parity-returns=0|throws-outside-output-reset=0"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "T4.9",
+          "outcome": {
+            "return": "L=8194,S=8194,final=8194|initial=4096|while-L-held=8194|gate=L-held-before-return"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "T4.10",
+          "outcome": {
+            "return": "L=8194:all-zero|S=4097:all-zero|final=8194|initial=4096|while-L-held=8194|gate=L-held-before-return"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "T4.11",
+          "outcome": {
+            "return": "8194:inputs=8195,8195;output=1..8195;guards=17,34;all-zero|4097:inputs=4098,4098;output=1..4098;guards=17,34;all-zero"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "T4.12",
+          "outcome": {
+            "return": "L=8194:all-zero|S=4097:all-zero|final=8194|initial=4096|while-L-held=8194|gate=L-held-before-return"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "schema": "hadoop-8518-schedule-check/v1",
+  "claim": "T4.7",
+  "side": "fix",
+  "allowed": [
+    "8194,4097,8194",
+    "8194,8194,8194"
+  ],
+  "verdict": "established",
+  "predicted": "established",
+  "complete": true,
+  "runs": 31,
+  "transitions": 666,
+  "instructions": 1914,
+  "longestRun": 23,
+  "terminals": [
+    {
+      "terminal": "8194,8194,8194 | returned,returned",
+      "kind": "complete",
+      "runs": 19,
+      "first": 0
+    },
+    {
+      "terminal": "8194,4097,8194 | returned,returned",
+      "kind": "complete",
+      "runs": 12,
+      "first": 5
+    }
+  ],
+  "outside": [],
+  "firstStop": null,
+  "runLimit": 20000,
+  "observationsReached": [
+    "8194,4097,8194",
+    "8194,8194,8194"
+  ],
+  "observationsPredicted": [
+    "8194,4097,8194",
+    "8194,8194,8194"
+  ],
+  "reachedAsPredicted": true,
+  "raceObligations": 97,
+  "ranWhole": {},
+  "clockReads": 0,
+  "replaysInReceipt": 2,
+  "recordsBytes": 2088,
+  "scenarioSha256": "33f117be349a154d841fb8fe860b23955f128af1a99f51392a4f05a9147269c1",
+  "scenarioLines": 43,
+  "explorerSeconds": 9.5,
+  "storeCheck": {
+    "what": "Per explored run: the putstatic transitions on org.apache.hadoop.io.erasurecode.rawcoder.CoderUtil.emptyChunk in order, each read as the size its actor asks for (actor 0: 8194, actor 1: 4097); the observation's first two numbers as what actor 0's and actor 1's own call returned, and its third as the final capacity.",
+    "runsByStoresAndObservation": {
+      "stores=[4097, 8194] observation=8194,4097,8194": 12,
+      "stores=[8194] observation=8194,8194,8194": 19
+    },
+    "runsWithASmallerArrayStoredAfterALarger": {
+      "runs": 0,
+      "first": null
+    },
+    "runsWhereAnActorGotFewerBytesThanItAsked": {
+      "runs": 0,
+      "first": null
+    },
+    "runsWhoseFinalCapacityIsNotTheLastStore": {
+      "runs": 0,
+      "first": null
+    },
+    "runsWithADecreasingStoreAndAFinalCapacityAboveTheSmallerStore": {
+      "runs": 0,
+      "first": null
+    },
+    "runsNotRead": []
+  },
+  "wallSeconds": 10.2
+}

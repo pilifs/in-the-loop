@@ -1,0 +1,79 @@
+{
+  "schema": "hadoop-8518-evidence-controls/v1",
+  "claim": "T4.7",
+  "decides": "no claim and no row",
+  "controls": {
+    "swappedLabels": {
+      "what": "The independent checker on the landed side's records, with the two actors' lengths exchanged in each allowed observation.",
+      "allowedWithSwappedLabels": [
+        "4097,8194,8194",
+        "8194,8194,8194"
+      ],
+      "verdict": "refuted",
+      "outside": [
+        "8194,4097,8194 | returned,returned"
+      ],
+      "expected": "refuted",
+      "asExpected": true
+    },
+    "droppedOrder": {
+      "what": "The independent checker on the landed side's records without every run that takes the other actor at the first position where a later run leaves the first run, with the receipt's run count, transition count and terminal list made to fit what is left.",
+      "position": 2,
+      "actorOfTheFirstRunThere": 0,
+      "runsDropped": 18,
+      "runsKept": 13,
+      "observationsLeft": [
+        "8194,4097,8194",
+        "8194,8194,8194"
+      ],
+      "refused": "run 5 shows a race at position 2 whose other order (actor 1) no run takes",
+      "verdict": null,
+      "complete": null,
+      "expected": "refused",
+      "asExpected": true
+    },
+    "repairingRead": {
+      "what": "RepairingReadHidesShrunkCache on the parent archives: the actors of T4.7 with an observer that calls the helper for 8,194 bytes once more before it reads the capacity. Each run of T4.7's parent exploration is paired with the run of the same schedule here.",
+      "scenario": {
+        "class": "RepairingReadHidesShrunkCache",
+        "source": "public/scenario/RepairingReadHidesShrunkCache.java",
+        "sha256": "f50ac99c4096953e2641ea78d42423b31f3217cec929f373310fdd8565034050"
+      },
+      "complete": true,
+      "runs": 85,
+      "transitions": 1903,
+      "instructions": 3915,
+      "observationsReached": [
+        "4097,4097,8194",
+        "8194,4097,8194",
+        "8194,8194,8194"
+      ],
+      "expectedObservations": [
+        "4097,4097,8194",
+        "8194,4097,8194",
+        "8194,8194,8194"
+      ],
+      "verdictAgainstT4.7sAllowedObservations": "refuted",
+      "outside": [
+        "4097,4097,8194 | returned,returned"
+      ],
+      "passiveReadThenRepairingReadBySchedule": {
+        "4097,4097,4097 -> 4097,4097,8194": 15,
+        "8194,4097,4097 -> 8194,4097,8194": 30,
+        "8194,4097,8194 -> 8194,4097,8194": 24,
+        "8194,8194,8194 -> 8194,8194,8194": 16
+      },
+      "expectedPairs": [
+        "8194,8194,8194 -> 8194,8194,8194",
+        "8194,4097,8194 -> 8194,4097,8194",
+        "8194,4097,4097 -> 8194,4097,8194",
+        "4097,4097,4097 -> 4097,4097,8194"
+      ],
+      "asExpected": true,
+      "receipt": "runs/20261208-180950-pr-hadoop-8518-a4632-review-9aea36eb/schedule-cover/T4.7/observer-control-parent/receipt.json",
+      "ranWhole": {},
+      "explorerSeconds": 23.7
+    }
+  },
+  "allAsExpected": true
+}

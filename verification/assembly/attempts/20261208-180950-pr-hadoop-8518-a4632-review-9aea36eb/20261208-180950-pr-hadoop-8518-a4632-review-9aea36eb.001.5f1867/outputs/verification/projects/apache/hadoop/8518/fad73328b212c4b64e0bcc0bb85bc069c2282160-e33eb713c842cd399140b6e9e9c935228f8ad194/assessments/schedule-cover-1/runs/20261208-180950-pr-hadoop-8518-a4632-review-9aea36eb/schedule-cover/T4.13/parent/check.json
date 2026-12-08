@@ -1,0 +1,138 @@
+{
+  "schema": "hadoop-8518-schedule-check/v1",
+  "claim": "T4.13",
+  "side": "parent",
+  "allowed": [
+    "4097,8194,8194",
+    "8194,8194,8194"
+  ],
+  "verdict": "established",
+  "predicted": "established",
+  "complete": true,
+  "runs": 19,
+  "transitions": 459,
+  "instructions": 996,
+  "longestRun": 25,
+  "terminals": [
+    {
+      "terminal": "4097,8194,8194 | returned,returned",
+      "kind": "complete",
+      "runs": 17,
+      "first": 0
+    },
+    {
+      "terminal": "8194,8194,8194 | returned,returned",
+      "kind": "complete",
+      "runs": 2,
+      "first": 9
+    }
+  ],
+  "outside": [],
+  "firstStop": null,
+  "runLimit": 20000,
+  "observationsReached": [
+    "4097,8194,8194",
+    "8194,8194,8194"
+  ],
+  "observationsPredicted": [
+    "4097,8194,8194",
+    "8194,8194,8194"
+  ],
+  "reachedAsPredicted": true,
+  "raceObligations": 55,
+  "ranWhole": {},
+  "clockReads": 0,
+  "replaysInReceipt": 2,
+  "recordsBytes": 1778,
+  "scenarioSha256": "a03adf3d16ab792ef20386fd8ab54a94bbee628febf5226ba3faeb7f006fd3de",
+  "scenarioLines": 45,
+  "explorerSeconds": 6.7,
+  "storeCheck": {
+    "what": "Per explored run: the putstatic transitions on org.apache.hadoop.io.erasurecode.rawcoder.CoderUtil.emptyChunk in order, each read as the size its actor asks for (actor 0: 4097, actor 1: 8194); the observation's first two numbers as what actor 0's and actor 1's own call returned, and its third as the final capacity.",
+    "runsByStoresAndObservation": {
+      "stores=[4097, 8194] observation=4097,8194,8194": 17,
+      "stores=[8194] observation=8194,8194,8194": 2
+    },
+    "runsWithASmallerArrayStoredAfterALarger": {
+      "runs": 0,
+      "first": null
+    },
+    "runsWhereAnActorGotFewerBytesThanItAsked": {
+      "runs": 0,
+      "first": null
+    },
+    "runsWhoseFinalCapacityIsNotTheLastStore": {
+      "runs": 0,
+      "first": null
+    },
+    "runsWithADecreasingStoreAndAFinalCapacityAboveTheSmallerStore": {
+      "runs": 0,
+      "first": null
+    },
+    "runsNotRead": []
+  },
+  "monitorOrderCheck": {
+    "what": "Per explored run: the first monitorenter that acquired the class monitor in the smaller caller's own frame (actor 0, around its call) and in the larger caller's frame of org.apache.hadoop.io.erasurecode.rawcoder.CoderUtil.getEmptyChunk (actor 1); a monitorenter of actor 1 there that the controller notes as blocked between actor 0's acquisition and its release; and the observation.",
+    "runsByOrderAndObservation": {
+      "first=larger largerBlockedInTheHelper=False beforeTheSmallerCallersCall=False smallerBlockedAtItsOuterMonitor=False observation=8194,8194,8194": 1,
+      "first=larger largerBlockedInTheHelper=False beforeTheSmallerCallersCall=False smallerBlockedAtItsOuterMonitor=True observation=8194,8194,8194": 1,
+      "first=smaller largerBlockedInTheHelper=False beforeTheSmallerCallersCall=False smallerBlockedAtItsOuterMonitor=False observation=4097,8194,8194": 9,
+      "first=smaller largerBlockedInTheHelper=True beforeTheSmallerCallersCall=False smallerBlockedAtItsOuterMonitor=False observation=4097,8194,8194": 8
+    },
+    "contendedSmallerFirstRuns": {
+      "runs": 8,
+      "first": 1
+    },
+    "runsWhoseObservationIsNotTheOneOfTheirOrder": []
+  },
+  "directedHistory": {
+    "what": "One schedule run twice by the explorer's controller: the smaller caller takes the class monitor (one transition), then the larger caller runs until it is blocked on that monitor inside the helper, before the smaller caller has called the helper; the smaller caller then runs to its end and the larger one after it.",
+    "schedule": [
+      0,
+      1
+    ],
+    "expected": "4097,8194,8194",
+    "runs": [
+      {
+        "attempt": 1,
+        "given": [
+          0,
+          1
+        ],
+        "transitions": 25,
+        "kind": "complete",
+        "observation": "4097,8194,8194",
+        "positions": {
+          "smallerTakesTheClassMonitor": 0,
+          "largerBlockedOnItInTheHelper": 4,
+          "smallerFirstInTheHelper": 7,
+          "smallerReleasesTheClassMonitor": 15,
+          "largerEntersTheMonitor": 17
+        },
+        "inTheAskedOrder": true,
+        "choicesSha256": "4b25df793bf3921faa7ec44da689d481a3da4735fb86f0f8df611da5d2a74206"
+      },
+      {
+        "attempt": 2,
+        "given": [
+          0,
+          1
+        ],
+        "transitions": 25,
+        "kind": "complete",
+        "observation": "4097,8194,8194",
+        "positions": {
+          "smallerTakesTheClassMonitor": 0,
+          "largerBlockedOnItInTheHelper": 4,
+          "smallerFirstInTheHelper": 7,
+          "smallerReleasesTheClassMonitor": 15,
+          "largerEntersTheMonitor": 17
+        },
+        "inTheAskedOrder": true,
+        "choicesSha256": "4b25df793bf3921faa7ec44da689d481a3da4735fb86f0f8df611da5d2a74206"
+      }
+    ],
+    "asExpected": true
+  },
+  "wallSeconds": 7.9
+}
