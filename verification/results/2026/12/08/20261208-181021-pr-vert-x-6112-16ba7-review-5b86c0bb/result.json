@@ -1,0 +1,893 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb",
+  "title": "Every schedule of one release and one acquire on the original Vert.x #6112 recycler pools, with twenty caller histories",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 3m23s, peak 1.1 GiB (estimated 15m00s, 4.0 GiB); 54 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/08/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb.json",
+    "sha256": "0f35d54c446db1a8f23de68693b6aff3d767de21f0cab879550fb7ebb7ba3b15",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb",
+      "title": "Every schedule of one release and one acquire on the original Vert.x #6112 recycler pools, with twenty caller histories",
+      "description": "Vert.x #6112 changes StripedLockFreePool.releasePooled, in the ordinary HybridJacksonPool and in its Java 21 twin for Jackson 3, so that a new stack node points at the node below it before a compare-and-set publishes it as the head. This is the job of the review's reassessment `schedule-cover-1`, which asks what the schedule explorer (examples/tools/targets/schedule_explorer.py, as it landed) establishes on the question the first review left open: on the landed archive, does every schedule of one releasePooled(B) and one acquirePooled() on a one-stripe pool that holds A leave A and B each exactly once between the acquire's return and the stack, and does the explorer itself find the parent's schedule in which the acquire takes B and A is no longer reachable. On the parent and the landed vertx-core archives, rebuilt from the setup's bundle and bound to its receipt, the step first runs the twenty registered caller histories of the first review, unchanged, one JVM a side each. It then explores four registered scenarios on the same archives, each two actors with one original call, the head array, its compare-and-set and the nodes' plain fields stepped as they are: the occupied stack on the ordinary class (T5.7) and on the Java 21 class of the multi-release archive (T5.8), and the empty stack on each (T5.24 and T5.25, the controls). Every exploration keeps the explorer's limit of 20,000 runs; capped checks on the setup's cached archives, which are not evidence, finished in under thirty runs each. Beside each receipt the step keeps the independent checker's summary, the pool class and node members it held to the plan's digests, a reading of every run's link store, publication and link read, and two further runs of any schedule that ended outside the allowed observations. Two controls of T5.7's and of T5.8's evidence are recorded and decide nothing: the checker on the records with one order removed, and the claim's scenario followed by two more public acquires, explored on each side. T5.9, the Java memory-model qualification, gets an open row: the explorer runs under sequential consistency only. No class of Vert.x, Jackson or the JDK is replaced, rewritten or summarized.",
+      "purpose": "test",
+      "workload": "generic",
+      "labels": {
+        "capability": [
+          "public:jvm",
+          "schedule-coverage:schedule-explorer"
+        ],
+        "proof-line": [
+          "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1"
+        ],
+        "proof-generation": [
+          "d5221ffd0a9f19061313264bc04c5a10808f4e1651f93e9806ce59b14af09f45"
+        ],
+        "proof-producer": [
+          "pr-vert-x-6112-16ba7ab77bc6-brief"
+        ],
+        "proof-family": [
+          "in-the-loop-concurrency-transfer-10"
+        ]
+      },
+      "expected": "Forty original-JVM observations (twenty histories on each pin) with their predictions; eight explorations (four claims on each pin) with the explorer's receipt and run records, the independent checker's summary and the link-order check of each; the parent's witness schedule of T5.7 and of T5.8 as lines with their replays; the two controls of each binding's evidence; and an open row a side for T5.9.",
+      "case": "pr-vert-x-6112-16ba7ab77bc6",
+      "batch": {
+        "id": "pr-vert-x-6112-16ba7ab77bc6-proof",
+        "row": "review",
+        "work": "5b86c0bb174e2b95f98819bc4e5a4a73c32faf4f77c5cef24895df60e3d7672c"
+      },
+      "submitted": {
+        "at": "2026-12-08T18:10:21.896927+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "456cc9f17411d487f25e48dba1d2e74621beb7748b841d3a370055f93c99b615"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac"
+      ],
+      "resources": {
+        "cpus": 4,
+        "memory": "4G",
+        "duration": "15m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Observe twenty recycler-pool histories on both pins and explore every schedule of one release and one acquire on each pool class",
+          "run": "python3 verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/public/adapter/review_recycler_stack_schedules.py 4ed559b910e18a541b2945f075bc7f99fd1df8f018aa8b6da13d59638dfb2866",
+          "phase": "other"
+        }
+      ],
+      "outputs": [
+        "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs"
+      ],
+      "format": 4
+    }
+  },
+  "sourceCommit": "c6e6b112b6e0ebf36a71e582ca0ef87dabc99b83",
+  "runnerRoles": {
+    "source": "c6e6b112b6e0ebf36a71e582ca0ef87dabc99b83",
+    "requiredLevel": 4,
+    "capabilities": [
+      "door.held.read"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "73b1c0b5accc751fb8e2becae3644416245621d2",
+        "digest": "d032c2d70fb96d263f138b84ac3ddcbd60ecd8561987d845e6b87bdbc203dac6",
+        "formatLevel": 5
+      },
+      "inputs": [
+        {
+          "key": "456cc9f17411d487f25e48dba1d2e74621beb7748b841d3a370055f93c99b615",
+          "bundleDigest": "cdc8dbf2fc5eb6b41afe5bd68cd69c8caa9e42f96b3fe1e63df07fcbebd383d0",
+          "resolvedBy": {
+            "job": "20261207-193531-resolve-456cc9f17411-t5-vertx-6112-build",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "73b1c0b5accc751fb8e2becae3644416245621d2",
+        "digest": "d032c2d70fb96d263f138b84ac3ddcbd60ecd8561987d845e6b87bdbc203dac6",
+        "formatLevel": 5
+      }
+    }
+  },
+  "startedAt": "2026-12-08T22:21:17+00:00",
+  "finishedAt": "2026-12-08T22:24:55+00:00",
+  "wallSeconds": 218.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2042079,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "d032c2d70fb96d263f138b84ac3ddcbd60ecd8561987d845e6b87bdbc203dac6",
+      "commit": "73b1c0b5accc751fb8e2becae3644416245621d2",
+      "formatLevel": 5
+    }
+  },
+  "limits": {
+    "cpus": 4.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 3600.0
+  },
+  "estimate": {
+    "cpus": 4.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 900.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 1164255232,
+    "wallSeconds": 203.6,
+    "cpuSeconds": 424.2,
+    "memoryOfEstimate": 0.27,
+    "durationOfEstimate": 0.23
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Observe twenty recycler-pool histories on both pins and explore every schedule of one release and one acquire on each pool class",
+      "run": "python3 verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/public/adapter/review_recycler_stack_schedules.py 4ed559b910e18a541b2945f075bc7f99fd1df8f018aa8b6da13d59638dfb2866",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 3600.0,
+      "cancelled": false,
+      "wallSeconds": 203.63,
+      "cpuSeconds": 424.239,
+      "cpuThrottledSeconds": 0.191,
+      "peakMemoryBytes": 1164255232,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-observe-twenty-recycler-pool-h.log",
+        "lines": 896,
+        "bytes": 105155,
+        "sha256": "56d0ce78756512f69b78a27c1ac7ed9acd3e20cd775e16a84800498759f5fe17",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "exploring T5.24 (SoleReleaseKeptOrTakenFromEmptyStack) on the fix archives, at most 20000 runs",
+        "  T5.24 fix: {\"verdict\": \"established\", \"complete\": true, \"runs\": 3, \"transitions\": 575, \"outside\": [], \"firstStop\": null, \"harnessFailure\": null}",
+        "exploring T5.25 (SoleReleaseKeptOrTakenFromEmptyStackJava21) on the fix archives, at most 20000 runs",
+        "  T5.25 fix: {\"verdict\": \"established\", \"complete\": true, \"runs\": 3, \"transitions\": 575, \"outside\": [], \"firstStop\": null, \"harnessFailure\": null}",
+        "exploring T5.7 (BothRecyclersKeptByReleaseAndAcquire) on the fix archives, at most 20000 runs",
+        "  T5.7 fix: {\"verdict\": \"established\", \"complete\": true, \"runs\": 10, \"transitions\": 2553, \"outside\": [], \"firstStop\": null, \"harnessFailure\": null}",
+        "exploring T5.8 (BothRecyclersKeptByReleaseAndAcquireJava21) on the fix archives, at most 20000 runs",
+        "  T5.8 fix: {\"verdict\": \"established\", \"complete\": true, \"runs\": 10, \"transitions\": 2553, \"outside\": [], \"firstStop\": null, \"harnessFailure\": null}",
+        "exploring T5.24 (SoleReleaseKeptOrTakenFromEmptyStack) on the parent archives, at most 20000 runs",
+        "  T5.24 parent: {\"verdict\": \"established\", \"complete\": true, \"runs\": 9, \"transitions\": 1781, \"outside\": [], \"firstStop\": null, \"harnessFailure\": null}",
+        "exploring T5.25 (SoleReleaseKeptOrTakenFromEmptyStackJava21) on the parent archives, at most 20000 runs",
+        "  T5.25 parent: {\"verdict\": \"established\", \"complete\": true, \"runs\": 9, \"transitions\": 1781, \"outside\": [], \"firstStop\": null, \"harnessFailure\": null}",
+        "exploring T5.7 (BothRecyclersKeptByReleaseAndAcquire) on the parent archives, at most 20000 runs",
+        "  T5.7 parent: {\"verdict\": \"refuted\", \"complete\": true, \"runs\": 28, \"transitions\": 6984, \"outside\": [\"acquired=B chain=[] | returned,returned\"], \"firstStop\": null, \"harnessFailure\": null}",
+        "exploring T5.8 (BothRecyclersKeptByReleaseAndAcquireJava21) on the parent archives, at most 20000 runs",
+        "  T5.8 parent: {\"verdict\": \"refuted\", \"complete\": true, \"runs\": 28, \"transitions\": 6984, \"outside\": [\"acquired=B chain=[] | returned,returned\"], \"firstStop\": null, \"harnessFailure\": null}",
+        "  evidence controls: {\"T5.7\": {\"droppedOrder\": true, \"nextPublicAcquires/fix\": true, \"nextPublicAcquires/parent\": true}, \"T5.8\": {\"droppedOrder\": true, \"nextPublicAcquires/fix\": true, \"nextPublicAcquires/parent\": true}}",
+        "{",
+        " \"job\": \"20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb\",",
+        " \"rows\": 50,",
+        " \"measurement\": {",
+        "  \"schema\": \"project-measurement/v1\",",
+        "  \"key\": \"3e79a4cae7de2575e9a3ee09cee4d4ac05461028ae20956c94a02c4253698d9b\",",
+        "  \"fields\": {",
+        "   \"plan\": \"d550dc98e2cffb016edfe3887e96f41eddab727fd3f570d3631b191c0d38d071\",",
+        "   \"handoff\": \"aae85f49b364e2af78f37ffd8be7954fbffc307ac587a807168ed1631ed044a3\",",
+        "   \"jdk\": \"f642a1d96f0205454e4a3b7e54d29c411cafba122776421056f082b22b9e27ee\",",
+        "   \"orderedClasspaths\": \"eef27de6e33f07a4779a68037b43e655b469b6a9490b9495fc4271c3029cb0a8\",",
+        "   \"caller\": \"6857000d1e415c37747fe3ddf323f209ae1c70492a3c1cd9336dce332122bc04\",",
+        "   \"inputs\": \"4e0b7b8503bb4ac630adf8e904cceccbcd41fd8e39f178a36c5413e4e2f7a4f6\",",
+        "   \"runtime\": \"9ae9d5048189a9a064d2ad29da6b49d2dc4f1ffc640ecb6e06d7c9ea56daff3d\",",
+        "   \"classOrigins\": \"b02b4892fea16fffc7f88e4adcfb5a5445c9783156d57a8ea9a44affd0c72642\",",
+        "   \"measurement\": \"643cd75532149190d0f6c507c8a41d2df5d4a6e06bd8430a2c959b64cb6f4e09\"",
+        "  },",
+        "  \"records\": {",
+        "   \"observations.json\": \"1b561891b524cdad0ec4b058b5b0def292b6fb292227cf82a77da792d09a70e8\",",
+        "   \"runtime.json\": \"e621d80ebb4438b457b2f6d154fe02233d04aeeed2c8f2d863d831074d5e4135\"",
+        "  }",
+        " }",
+        "}"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/evidence-controls.json",
+      "change": "added",
+      "bytes": 8349,
+      "sha256": "4bdc4b6a1b6f0b447870e077b8086ce2dd83d016aa44f4403bbe0d9e5f4089e0",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/execution.json",
+      "change": "added",
+      "bytes": 32432,
+      "sha256": "1a5ca69e46df4df60dab7126c4ef96ea1f1fdeedf7752e026e4d226dd2f219bf",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/memory-model-open.json",
+      "change": "added",
+      "bytes": 7929,
+      "sha256": "8317306492324289769195a55dedc40947994d25fca0eb9219c66180298ec808",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/observations.json",
+      "change": "added",
+      "bytes": 13651,
+      "sha256": "1b561891b524cdad0ec4b058b5b0def292b6fb292227cf82a77da792d09a70e8",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/runtime.json",
+      "change": "added",
+      "bytes": 9821,
+      "sha256": "e621d80ebb4438b457b2f6d154fe02233d04aeeed2c8f2d863d831074d5e4135",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.24/fix/check.json",
+      "change": "added",
+      "bytes": 6268,
+      "sha256": "d0c82d6953edae2694fe1fcc00ca9c61ba1b953a29f0beaf2d89285d5e864efb",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.24/fix/classpath.json",
+      "change": "added",
+      "bytes": 8268,
+      "sha256": "0bbae8a216c65606f8b465fd0812e413ffa473d8642101f873b7a90cdd44f139",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.24/fix/receipt.json",
+      "change": "added",
+      "bytes": 9912,
+      "sha256": "ad2ed67687225338bc3cd81102705f6f2d84494eab00a3c05b1f102ddd40e88c",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.24/fix/runs.jsonl.gz",
+      "change": "added",
+      "bytes": 9066,
+      "sha256": "1afddab133fb1041f8c92512df78ea3f1d9c92379ba1da84dbc9d90a2c6548dd",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.24/parent/check.json",
+      "change": "added",
+      "bytes": 6525,
+      "sha256": "1385710dda27cab3864405543db3ceadf2f226a67975f72ca7401bd755a7c3cb",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.24/parent/classpath.json",
+      "change": "added",
+      "bytes": 8274,
+      "sha256": "b90125f181f32b431248ad440e6c979828b7896dfef2801d42992e903af93f41",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.24/parent/receipt.json",
+      "change": "added",
+      "bytes": 9913,
+      "sha256": "fae68a9c372257970b6c080bcca6d6422823cfccecf3e318409dd4dfd58ccc04",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.24/parent/runs.jsonl.gz",
+      "change": "added",
+      "bytes": 18503,
+      "sha256": "d4b6699eaea3f81b3442481d0a500393fd0f19527cacaeaf24735a43d8638616",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.25/fix/check.json",
+      "change": "added",
+      "bytes": 6290,
+      "sha256": "e51c08b89f1a563e24d253f2d44e3f658461c7250df2b038c16b05769709956e",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.25/fix/classpath.json",
+      "change": "added",
+      "bytes": 8280,
+      "sha256": "ac42d3d8615fe82292ec286ee2f5be567f021f6b8331f70365556d31d308aa73",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.25/fix/receipt.json",
+      "change": "added",
+      "bytes": 9918,
+      "sha256": "eceecb84993d2262340cf986cdb943e590e02a2733150f4baac6506df6315c4d",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.25/fix/runs.jsonl.gz",
+      "change": "added",
+      "bytes": 9077,
+      "sha256": "e498d8d8cb3e0c09db1b5843d670e363b5b8d96f8edf90aad250fd4a010aa6e3",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.25/parent/check.json",
+      "change": "added",
+      "bytes": 6547,
+      "sha256": "d8fd0aaf281f72954a220865e37bfb4a7adc8c7a3889ffece83ea28a0741c5bb",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.25/parent/classpath.json",
+      "change": "added",
+      "bytes": 8286,
+      "sha256": "7bd9ed2dc3e2e986aff0e96ec525b7ff105f95db03cd489845fa9443d29d64e2",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.25/parent/receipt.json",
+      "change": "added",
+      "bytes": 9919,
+      "sha256": "13de860b5af920da665d3eaca74ed20b3661a953e4df169f78e5214681dabd61",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.25/parent/runs.jsonl.gz",
+      "change": "added",
+      "bytes": 17993,
+      "sha256": "d02f70526c15149b87b79d854f003c5373b1f679572f1fe7922b5c0e637ea529",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.7/fix/check.json",
+      "change": "added",
+      "bytes": 6929,
+      "sha256": "5b7fea82a1fc6e182469936f3e1d6970a13980cdff8a39e545a32da8452f28d9",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.7/fix/classpath.json",
+      "change": "added",
+      "bytes": 8268,
+      "sha256": "c96c1bfb69cdc06880807922e6465b52e4552a97fb04eb82aeca42465b5031b2",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.7/fix/receipt.json",
+      "change": "added",
+      "bytes": 12570,
+      "sha256": "48382c38bdad2a13d613442701d0a735192d7bb9fd547794654dd60c358d5eda",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.7/fix/runs.jsonl.gz",
+      "change": "added",
+      "bytes": 24013,
+      "sha256": "9dfc4d7df971ecaa6880b3562d568a46bd9c8a951b7f2844b0d957e507703e88",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.7/next-acquires-fix/classpath.json",
+      "change": "added",
+      "bytes": 8425,
+      "sha256": "53c254749fd0f39e7d2596bd29cc8fad5a9e3aa8bfff7993562165a868fd66b9",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.7/next-acquires-fix/receipt.json",
+      "change": "added",
+      "bytes": 12819,
+      "sha256": "0567ff5e5d59b0fc12b246d9db2dcd04f8e1bf009960e6c18db478d6be46b66a",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.7/next-acquires-fix/runs.jsonl.gz",
+      "change": "added",
+      "bytes": 25104,
+      "sha256": "38e392f169bb17181a421ad9090ac2376c19cf0ddd2fe68e3aaa109f4e931b50",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.7/next-acquires-parent/classpath.json",
+      "change": "added",
+      "bytes": 8431,
+      "sha256": "1cc474eda68c8d19ae3923dd2e84fa2eb5645775355d8b75e374a30bbb312364",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.7/next-acquires-parent/receipt.json",
+      "change": "added",
+      "bytes": 17763,
+      "sha256": "37a0291517b8c35014e36377ae4d82cfacb6eb59814b62d9b5e22a4af2575fbb",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.7/next-acquires-parent/runs.jsonl.gz",
+      "change": "added",
+      "bytes": 58614,
+      "sha256": "cdb94abbd9bbbb4c950a0ba4716c03ad1c17db010e8efd394e113e2b07a61c27",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.7/parent/check.json",
+      "change": "added",
+      "bytes": 8518,
+      "sha256": "f9a79f25f312992edda633ba459405d36b7eebd584895ab8f5434a1a2e8b3067",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.7/parent/classpath.json",
+      "change": "added",
+      "bytes": 8274,
+      "sha256": "23583b12cd7ee404f42eed7b76d391af0108885c2dad445db3191209f1f60ac6",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.7/parent/receipt.json",
+      "change": "added",
+      "bytes": 17380,
+      "sha256": "142f59b47e39ea76fff6110d560623cade61bf9eef323e295002a092eea979a7",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.7/parent/runs.jsonl.gz",
+      "change": "added",
+      "bytes": 56488,
+      "sha256": "9a567868670caa08df02cb90235826f7537c040625fe570f8dd630f9a6bc85a3",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.7/parent/witness-replays.json",
+      "change": "added",
+      "bytes": 1008,
+      "sha256": "20e4a5830637e756acc64ed72b5957fb31916caae5fa0e31e1788f155e0d9587",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.7/parent/witness.txt",
+      "change": "added",
+      "bytes": 16634,
+      "sha256": "449bcf673a8f5467859a6bf149274a50232ad1084b130c2d5433b8a779ea9464",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.8/fix/check.json",
+      "change": "added",
+      "bytes": 6941,
+      "sha256": "37b61d3c031eb1da99c036221485909cdf560751028e0e730dd3294d501ff5b2",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.8/fix/classpath.json",
+      "change": "added",
+      "bytes": 8280,
+      "sha256": "4f8494c3a373f8085c38986c700aff1e8d312d76c8796de35c68727771c1889f",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.8/fix/receipt.json",
+      "change": "added",
+      "bytes": 12576,
+      "sha256": "7a493209b10bc5b1d39521be7d4d11d8fe4a493d75822337e567124a10ee9fd5",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.8/fix/runs.jsonl.gz",
+      "change": "added",
+      "bytes": 23715,
+      "sha256": "8a3e97ab1a0bcf62a2edae7c99df95dfd3499371428042a65bfc488c97161bd3",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.8/next-acquires-fix/classpath.json",
+      "change": "added",
+      "bytes": 8443,
+      "sha256": "4c91bb4d4b68875930d0a0459f204a8efca6bd0b78361d6349ede65742f4ca0d",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.8/next-acquires-fix/receipt.json",
+      "change": "added",
+      "bytes": 12825,
+      "sha256": "d2b844eb283f820c4261692a03b1185657d30b406499bbf678ec7a0e4aa67bd9",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.8/next-acquires-fix/runs.jsonl.gz",
+      "change": "added",
+      "bytes": 24790,
+      "sha256": "0eedf1719e481624c60e9edcfbc70eba647a2be89f6752932945022bf034e3ba",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.8/next-acquires-parent/classpath.json",
+      "change": "added",
+      "bytes": 8449,
+      "sha256": "a04cd438fc142f8495f649d037f357ea8495aad3dd57a869a473a9f2ce8888e8",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.8/next-acquires-parent/receipt.json",
+      "change": "added",
+      "bytes": 17769,
+      "sha256": "fad28ab0677503b36cc3795aa047e08d3d663770933f628aaad1608767054716",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.8/next-acquires-parent/runs.jsonl.gz",
+      "change": "added",
+      "bytes": 58002,
+      "sha256": "5d6928468007e4fec0b466b62858dc67670fd092f0606c3517f91b2778a6580c",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.8/parent/check.json",
+      "change": "added",
+      "bytes": 8530,
+      "sha256": "e5565867cc1e1f2fdc174c01c38daa23c9863302a3c4ffc7e5aed507dc340ca9",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.8/parent/classpath.json",
+      "change": "added",
+      "bytes": 8286,
+      "sha256": "db4067537aed785a757de3506aa12e5d5f45fd37d5bb68a6400ea44350153e45",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.8/parent/receipt.json",
+      "change": "added",
+      "bytes": 17386,
+      "sha256": "d02cd86f0b6cbb3b7767f55b35de237d60eda3b60e39bb7b628daa63d708fcf6",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.8/parent/runs.jsonl.gz",
+      "change": "added",
+      "bytes": 55278,
+      "sha256": "7c0a2f8263c53acc3af556601ee0cb00da968143f6c172b0e4e1331b65da2f62",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.8/parent/witness-replays.json",
+      "change": "added",
+      "bytes": 1014,
+      "sha256": "15173bb61c7eab8a7e8cc67a9ea407c9a7671a066a02b816e878d0779eae2b0d",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.8/parent/witness.txt",
+      "change": "added",
+      "bytes": 16601,
+      "sha256": "35658e0cdb274142a5442b5ed7fe0cb123686f14f83d79353d7a3a8081dcacfa",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover-summary.json",
+      "change": "added",
+      "bytes": 60472,
+      "sha256": "451f0f55367e377c67793fe44a5502b689b604ca2548566b43bcc44f94152140",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-08T22:25:43+00:00",
+    "applied": [
+      "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/evidence-controls.json",
+      "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/execution.json",
+      "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/memory-model-open.json",
+      "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/observations.json",
+      "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/runtime.json",
+      "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.24/fix/check.json",
+      "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.24/fix/classpath.json",
+      "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.24/fix/receipt.json",
+      "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.24/fix/runs.jsonl.gz",
+      "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.24/parent/check.json",
+      "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.24/parent/classpath.json",
+      "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.24/parent/receipt.json",
+      "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.24/parent/runs.jsonl.gz",
+      "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.25/fix/check.json",
+      "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.25/fix/classpath.json",
+      "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.25/fix/receipt.json",
+      "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.25/fix/runs.jsonl.gz",
+      "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.25/parent/check.json",
+      "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.25/parent/classpath.json",
+      "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.25/parent/receipt.json",
+      "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.25/parent/runs.jsonl.gz",
+      "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.7/fix/check.json",
+      "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.7/fix/classpath.json",
+      "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.7/fix/receipt.json",
+      "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.7/fix/runs.jsonl.gz",
+      "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.7/next-acquires-fix/classpath.json",
+      "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.7/next-acquires-fix/receipt.json",
+      "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.7/next-acquires-fix/runs.jsonl.gz",
+      "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.7/next-acquires-parent/classpath.json",
+      "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.7/next-acquires-parent/receipt.json",
+      "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.7/next-acquires-parent/runs.jsonl.gz",
+      "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.7/parent/check.json",
+      "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.7/parent/classpath.json",
+      "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.7/parent/receipt.json",
+      "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.7/parent/runs.jsonl.gz",
+      "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.7/parent/witness-replays.json",
+      "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.7/parent/witness.txt",
+      "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.8/fix/check.json",
+      "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.8/fix/classpath.json",
+      "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.8/fix/receipt.json",
+      "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.8/fix/runs.jsonl.gz",
+      "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.8/next-acquires-fix/classpath.json",
+      "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.8/next-acquires-fix/receipt.json",
+      "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.8/next-acquires-fix/runs.jsonl.gz",
+      "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.8/next-acquires-parent/classpath.json",
+      "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.8/next-acquires-parent/receipt.json",
+      "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.8/next-acquires-parent/runs.jsonl.gz",
+      "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.8/parent/check.json",
+      "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.8/parent/classpath.json",
+      "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.8/parent/receipt.json",
+      "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.8/parent/runs.jsonl.gz",
+      "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.8/parent/witness-replays.json",
+      "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.8/parent/witness.txt",
+      "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover-summary.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "e7311a64260ea03199384cf6ecc0ab838f1910e90b4515975cd3b074fcc3a824",
+    "disk": {
+      "resultBytes": 700416,
+      "retainedBytes": 14618624
+    }
+  },
+  "attempt": {
+    "id": "20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb.001.be1c9c",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/001-be1c9c",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "456cc9f17411d487f25e48dba1d2e74621beb7748b841d3a370055f93c99b615",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/001-be1c9c/readiness/456cc9f17411d487",
+      "env": "CT10_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/001-be1c9c/readiness/456cc9f17411d487/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/001-be1c9c/readiness/456cc9f17411d487/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/001-be1c9c/readiness/456cc9f17411d487/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml"
+      },
+      "bundleDigest": "cdc8dbf2fc5eb6b41afe5bd68cd69c8caa9e42f96b3fe1e63df07fcbebd383d0",
+      "receiptAt": "2026-12-07T19:41:18+00:00",
+      "level": "builds",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/vert.x.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/java/11.0.33.0+10-tem",
+          "verified": true,
+          "sha256": "aac693f9ff4b4811889541958e14300f106bd582c34c09af55d89a79b777cd42",
+          "files": 488,
+          "bytes": 325799546
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        },
+        {
+          "path": "/home/filip/.cache/in-the-loop/readiness/produced/6ad8b2673e7d555797d624ebf9e644f2796b957fff79fb21a3a8578c869411aa",
+          "verified": true,
+          "sha256": "6ad8b2673e7d555797d624ebf9e644f2796b957fff79fb21a3a8578c869411aa",
+          "files": 24,
+          "bytes": 1954036
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261207-193531-resolve-456cc9f17411-t5-vertx-6112-build",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 13.2,
+  "declared": [
+    {
+      "path": "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 54
+      },
+      "producer": "20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb.001.be1c9c"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 15055.1,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 218.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 13.2,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 203.6,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 424.2,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 203.6
+    },
+    "queue": {
+      "writtenAt": "2026-12-08T22:18:03+00:00",
+      "announcedAt": "2026-12-08T22:20:26+00:00",
+      "seenAt": "2026-12-08T22:21:17+00:00",
+      "admittedAt": "2026-12-08T22:21:17+00:00",
+      "startedAt": "2026-12-08T22:21:17+00:00",
+      "runnerAtWorkWhenAnnounced": false,
+      "writtenToAnnounced": {
+        "seconds": 143.0,
+        "state": "measured"
+      },
+      "announcedToSeen": {
+        "seconds": 51.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 194.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261208T222455Z-133702c6d5454e2b",
+      "outputs": "20261208T222455Z-1674848e89587b5e",
+      "diff": "20261208T222455Z-191461c858888e1d"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 190769803264,
+    "peakBytes": 3192975360,
+    "endBytes": 3079417856,
+    "retainedBytes": 14573568,
+    "samples": 16,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}

@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "e61d882b-5ef7-428e-90df-ffe709ac6962",
-  "status": "ended",
+  "status": "open",
   "title": "/run-brief invocation options",
   "first_prompt": "<command-name>/clear</command-name>\n            <command-message>clear</command-message>\n            <command-args></command-args>",
   "client": {
@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-08T21:25:54.618Z",
-  "duration_seconds": 1846091,
+  "ended": "2026-12-08T22:26:02.698Z",
+  "duration_seconds": 1849699,
   "stats": {
     "turns": 760,
-    "api_calls": 8178,
-    "tool_calls": 7161,
+    "api_calls": 8185,
+    "tool_calls": 7167,
     "tool_errors": 66,
     "compactions": 28,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 119095,
-      "output_tokens": 5502486,
-      "cache_read_input_tokens": 2683019926,
-      "cache_creation_input_tokens": 15916691
+      "input_tokens": 119113,
+      "output_tokens": 5505500,
+      "cache_read_input_tokens": 2686018791,
+      "cache_creation_input_tokens": 15923399
     }
   },
   "tools": {
-    "Bash": 6403,
+    "Bash": 6409,
     "SendMessage": 279,
     "Edit": 129,
     "Read": 97,
@@ -569,24 +569,24 @@
     {
       "index": 28,
       "started": "2026-12-08T10:20:31.847Z",
-      "ended": "2026-12-08T21:25:54.618Z",
+      "ended": "2026-12-08T22:26:02.698Z",
       "turns": 10,
-      "api_calls": 219,
+      "api_calls": 226,
       "usage": {
-        "input_tokens": 498,
-        "output_tokens": 155457,
-        "cache_read_input_tokens": 62198548,
-        "cache_creation_input_tokens": 410049
+        "input_tokens": 516,
+        "output_tokens": 158471,
+        "cache_read_input_tokens": 65197413,
+        "cache_creation_input_tokens": 416757
       },
-      "peak_context_tokens": 425229
+      "peak_context_tokens": 431937
     }
   ],
   "log": {
-    "sha256": "60e979407e92dbd04242a69f1b86ef5da99b6e7f6316fb0e43a03e72b02f9627",
-    "bytes": 146455294,
-    "lines": 71074,
-    "gzip_bytes": 25030984,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/60e979407e92dbd04242a69f1b86ef5da99b6e7f6316fb0e43a03e72b02f9627.jsonl.gz"
+    "sha256": "9180f8b034c5bca4d60a25642e4ef4a6d1a1cffdb4c0a2009b73c54313d1926c",
+    "bytes": 146679762,
+    "lines": 71135,
+    "gzip_bytes": 25055367,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/9180f8b034c5bca4d60a25642e4ef4a6d1a1cffdb4c0a2009b73c54313d1926c.jsonl.gz"
   },
   "subagents": [
     {
@@ -35414,6 +35414,30 @@
       "summary": "Register the Hadoop #8518 schedule scenarios and queue their review job (verification pending)",
       "body": "Reassessment schedule-cover-1 of apache/hadoop#8518 (round 2 of the concurrency transfer study, T4): what the schedule explorer, as landed, establishes on 'two concurrent callers of CoderUtil.getEmptyChunk(int) each get enough zero bytes and the cache keeps the larger capacity'. Plan revision 1, registered before any evidence, pins schedule-cover.json with three case-owned scenarios on the original hadoop-common archives, each two actors with one call to the original helper from its 4,096-byte cache: T4.7, an 8,194-byte and a 4,097-byte request with no gate (parent predicted refuted, landing established); T4.13, the smaller caller owning the class monitor around its call (established on both); T4.14, two equal requests (established on both). The claims, allowed observations and verdict predictions are the generated plan's, unchanged. The first review's caller, its eleven histories and its runtime manifest are byte-for-byte copies under the assessment's own public/ folder, which the route's asset now names; the sealed first review is not written. The setup handoff was written with brief_queue.py project-setup.\n\nThe job is 20261208-180950-pr-hadoop-8518-a4632-review-9aea36eb (batch pr-hadoop-8518-a4632fba7da9-proof): one step, public/adapter/review_larger_zero_buffer_schedules.py, which runs the eleven caller histories on both pins and then explores each scenario on each side. Beside each receipt it keeps the independent checker's summary, a reading of every run's stores into the cache and of the lengths returned, for T4.13 which caller took the class monitor first and one directed history, and two further runs of any schedule that ends outside the allowed observations. It also records three registered controls of T4.7's evidence that decide no row: the checker with the actors' labels swapped, the checker on the records with one order removed, and an exploration of the parent with an observer that calls the helper again before reading the capacity.\n\nVerified so far: the tests chosen for the change pass (3 targets, 59 tests). Nothing is measured yet. Capped probes on the setup's cached archives, which are not evidence, completed every scenario in under a hundred runs with the predicted observations (the parent side of T4.7 reached both the shrunk cache and the short return to the larger caller); the job step's schedule part was rehearsed in a scratch copy outside the checkout and its six rows passed the publisher's own qualification. evidence-notes.md says where the case stands and what the next leg does; fork-story.md is the story so far.",
       "log_sha256": "60e979407e92dbd04242a69f1b86ef5da99b6e7f6316fb0e43a03e72b02f9627"
+    },
+    {
+      "change_id": "lwxxtzvwquqswyuvyvqwxvypvvpwkqsq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the admitted project phase",
+      "body": "pr-vert-x-6112-16ba7ab77bc6-brief owns the domain phase of its pinned comparison.",
+      "log_sha256": "9180f8b034c5bca4d60a25642e4ef4a6d1a1cffdb4c0a2009b73c54313d1926c"
+    },
+    {
+      "change_id": "pwqprqkpuvlyktmuwxzrysrnmvlzlknz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261208-180907-pr-pulsar-25988-5c13-review-476ff335: passed: 1 passed step(s) in 1h30m, peak 3.6 GiB (estimated 1h00m, 6.0 GiB); 29 output file(s) changed Applied 29 output(s). Collected by the watcher of the pr-vert-x-6112-16ba7ab77bc6-brief run, which keeps the queue while the run is under way.",
+      "log_sha256": "9180f8b034c5bca4d60a25642e4ef4a6d1a1cffdb4c0a2009b73c54313d1926c"
+    },
+    {
+      "change_id": "zlvwqpvymkkvnqzuuqrsxurqxwmxyxno",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb: passed: 1 passed step(s) in 3m23s, peak 1.1 GiB (estimated 15m00s, 4.0 GiB); 54 output file(s) changed Applied 54 output(s). Collected by the watcher of the pr-vert-x-6112-16ba7ab77bc6-brief run, which keeps the queue while the run is under way.",
+      "log_sha256": "9180f8b034c5bca4d60a25642e4ef4a6d1a1cffdb4c0a2009b73c54313d1926c"
     }
   ],
   "logs": {
@@ -39107,6 +39131,12 @@
       "lines": 46698,
       "gzip_bytes": 16160816,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/913b483c139b5bc6b6fd38c2948040350c8fcd6e6083918a68ff90de898fadb2.jsonl.gz"
+    },
+    "9180f8b034c5bca4d60a25642e4ef4a6d1a1cffdb4c0a2009b73c54313d1926c": {
+      "bytes": 146679762,
+      "lines": 71135,
+      "gzip_bytes": 25055367,
+      "url": null
     },
     "91977859118c993826e0779a74fb857a26e7d5c51113c89969d902d19df3213c": {
       "bytes": 77714380,
