@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
-  "status": "ended",
+  "status": "open",
   "title": null,
   "first_prompt": "I'd like you to do some (read-only!) investigation work on my project here so we can better understand a data loss issue that happened. Here's a note from another agent:\n\nThe VF-080 recovery you asked",
   "client": {
@@ -12,37 +12,35 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-08T01:49:43.289Z",
-  "duration_seconds": 813833,
+  "ended": "2026-12-08T10:59:27.131Z",
+  "duration_seconds": 846817,
   "stats": {
-    "turns": 78,
-    "api_calls": 3519,
-    "tool_calls": 7052,
-    "tool_errors": 178,
+    "turns": 81,
+    "api_calls": 3652,
+    "tool_calls": 7293,
+    "tool_errors": 184,
     "compactions": 9,
     "peak_context_tokens": 551532,
     "usage": {
-      "input_tokens": 8298690,
-      "output_tokens": 1573513,
-      "cache_read_input_tokens": 1070723840,
+      "input_tokens": 8466013,
+      "output_tokens": 1614165,
+      "cache_read_input_tokens": 1092610048,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 3580,
-    "exec": 3236,
+    "Bash": 3690,
+    "exec": 3366,
     "wait": 164,
     "apply_patch": 48,
     "sleep": 10,
+    "request_user_input_async": 5,
     "followup_task": 4,
-    "request_user_input_async": 4,
     "send_message_to_user_async": 4,
     "send_message": 1,
     "spawn_agent": 1
   },
   "files_touched": [
-    "llm-dlc/tools/redaction_rules.py",
-    "llm-dlc/tools/test_performance.py",
     "~/.cache/in-the-loop/advisor/product-notes-2026-12-02.md",
     "~/code/in-the-loop-junit6281-contract/verification/experiments/java-pr-fast-follow/audit.py",
     "~/code/in-the-loop-junit6281-contract/verification/findings.md",
@@ -73,6 +71,8 @@
     "~/code/in-the-loop-workflow-replay/verification/replay/workflow-corpus.json",
     "~/code/in-the-loop-workflow-state/llm-dlc/tools/sync.py",
     "~/code/in-the-loop-workflow-state/llm-dlc/tools/test_performance.py",
+    "~/code/in-the-loop/llm-dlc/tools/redaction_rules.py",
+    "~/code/in-the-loop/llm-dlc/tools/test_performance.py",
     "~/code/scripts/analysis/formal-verification-product-opportunities-2026-12-04.md",
     "~/code/scripts/analysis/in-the-loop-promotion-log-throughput-brief.md",
     "~/code/scripts/analysis/in-the-loop-proof-storage-lifecycle-brief.md",
@@ -209,24 +209,24 @@
     {
       "index": 9,
       "started": "2026-12-08T01:27:57.561Z",
-      "ended": "2026-12-08T01:49:43.289Z",
-      "turns": 0,
-      "api_calls": 72,
+      "ended": "2026-12-08T10:59:27.131Z",
+      "turns": 3,
+      "api_calls": 205,
       "usage": {
-        "input_tokens": 77018,
-        "output_tokens": 13863,
-        "cache_read_input_tokens": 5867520,
+        "input_tokens": 244341,
+        "output_tokens": 54515,
+        "cache_read_input_tokens": 27753728,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 98803
+      "peak_context_tokens": 198308
     }
   ],
   "log": {
-    "sha256": "be2d481cabf89b23c1805f79aa6e40c2dc2b2df410e9332b5e3c519145bef347",
-    "bytes": 55166505,
-    "lines": 26602,
-    "gzip_bytes": 10454003,
-    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/be2d481cabf89b23c1805f79aa6e40c2dc2b2df410e9332b5e3c519145bef347.jsonl.gz"
+    "sha256": "f27fc1721bbd061edef0818e254275a66fb406de59ba94016f7748bd7a6822c3",
+    "bytes": 56477068,
+    "lines": 27569,
+    "gzip_bytes": 10665726,
+    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/f27fc1721bbd061edef0818e254275a66fb406de59ba94016f7748bd7a6822c3.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -6333,6 +6333,462 @@
       "summary": "Merge the workflow services line and small-fixes into test-feedback",
       "body": "Keep the candidate promotion writer retired. The shared receipt reader now checks open investigations before using its cached result, and release checks again after a default run. A regression exercises both paths. Keep both specification updates, the submission PATH warning and the Python load-error diagnostic. The resolver regenerated the trace manifest with all 285 distinct digests from the parents.\n\nThe changed run from rwktwtwt passed 176 of 176 targets on the first attempt. The strict write guard passed all 74 files and found no writes left behind. The five guard controls, the promotion gate regression, the PATH and load-error replays, and the test inventory lint passed.",
       "log_sha256": "3d9379f0a35580f1a5b389afc7047ed2733df604cde23c539f9c72882def8930"
+    },
+    {
+      "change_id": "nxypwomllunrwkrmxvxzozzkzqxnypqu",
+      "commit_id": "f25cb13cf2567462fff5a5d576e700ff5ca5ecc1",
+      "immutable": true,
+      "summary": "Queue the one-idle-place histories of Commons Pool #452 (verification pending)",
+      "body": "Apache Commons Pool #452 makes GenericObjectPool.addObject() respect maxIdle when two callers preload at once, and restores preloading when maxIdle is negative. This is the first leg of its review in round 1 of the concurrency transfer study (position t1-commons-pool), a first attempt against the concurrency library frozen at 4df18de2034a. Everything is under verification/projects/apache/commons-pool/452/baa9891e9d05-e2c3d1f7eefb, with the job and its batch.\n\nThe case's caller (public/caller) runs eleven registered histories on the original pool, one a JVM: two overlapping adds with the leader held in its own passivateObject callback, in both actor orders and with last-in-first-out retrieval; serial adds with one, zero and unlimited idle places; the monitors the creating thread holds inside the factory's create() on an add and on a borrow, read with ThreadMXBean beside a sentinel monitor of the fixture; a return nested in a passivation callback; two returns of different loans held past their size decision; and their serial control. The original returnObject has no public callback between its size decision and its insertion, so that history runs in a second JVM held at LinkedBlockingDeque.addLast through the JDK's debugger interface, on unmodified bytecode. Every history reads back the creation count, the idle count and the borrowed references.\n\nFor the two-caller coverage claim (T1.12) the job's adapter gives the frozen monitor route (examples/tools/targets/monitor_histories.py) the original pool class of each pin, with the class, the entry and the receiver's name as its only bindings, and records where the route stops. An inline probe on the setup's own build showed that it refuses GenericObjectPool#addObject()V at entry admission on both pins (its counter model wants an entry of descriptor ()I), so the expected result of this claim is an exact first stop, not a proof. No transition rule, JDK summary or stand-in for the pool was written.\n\nTwo plan revisions are registered. Revision 1, made before any history ran, puts the gate event into the predicted strings of the three gated histories, says how the two overlapping returns are held, and names the frozen route, the binding and the records of T1.12. Revision 2 pins public/runtime.json, the class path of module . as setup receipt 26fb5522f53f records it. Between the two the caller was run once on the setup's cached archives to check its gates, its monitor reading and its debugger hold; all twenty-two strings were the predicted ones. That run is a check of the fixture: the evidence is the job.\n\nJob 20261207-222620-pr-commons-pool-452-review-35898e5b (batch pr-commons-pool-452-37d7e79a2a12-proof, row review) rebuilds both pins from the setup's bundle, runs the twenty-two observations and the frozen route's attempt, and is not collected yet. Verified here: the caller compiles against the landed archive on Temurin 21.0.13, the adapter's coverage step ran on the cached archives, project-job wrote the manifest and the submission's dry run passed, and test_costs.py run --changed passed its 3 chosen test files. The case notes (evidence-notes.md) say what to do when the job is back, and fork-story.md tells the next fork what to reuse.",
+      "log_sha256": "be2d481cabf89b23c1805f79aa6e40c2dc2b2df410e9332b5e3c519145bef347"
+    },
+    {
+      "change_id": "rrzypnzukmmsrzkxwlrlwrrxtvppzxvl",
+      "commit_id": "429fa7d14647316e2dc856549c53f52afcee4c49",
+      "immutable": true,
+      "summary": "Record the first Commons Pool #452 job and queue three further claims (verification pending)",
+      "body": "Second leg of the review of Apache Commons Pool #452 (GenericObjectPool.addObject() and maxIdle under two preloading callers), position t1-commons-pool of round 1 of the concurrency transfer study. Everything is under verification/projects/apache/commons-pool/452/baa9891e9d05-e2c3d1f7eefb, with the new job and its batch.\n\nThe first job, 20261207-222620-pr-commons-pool-452-review-35898e5b, passed (280 s, peak 868 MB). All twenty-two original-JVM observations of T1.1 to T1.11 are the strings plan revision 2 predicts: the parent keeps two idle objects on the three gated overlaps and the landing one, the serial and limit controls behave as documented, the landing calls the factory holding a monitor taken in addObject (T1.7), and both revisions overfill the one idle place through a nested return (T1.8) and through two overlapping returns (T1.9). The coverage claim T1.12 is open on both pins at its first stop, class operation: the frozen monitor route does not admit GenericObjectPool#addObject()V (it wants an entry of descriptor ()I), with 0 states and 0 transitions, so T1 is not a core transfer in this round. first-attempt.json is the row for the campaign's table and evidence-notes.md has the numbers. The job's eight outputs were recorded on the line; they are laid here by digest, unchanged.\n\nPublishing first stopped at 'finite JVM evidence does not match the caller in its job source': the worker writes the question file again with its own indentation before the launcher reads it and the job records that digest, and this case's public/comparison.json had another indentation. The file is rewritten in the worker's form, parses to the same value and now has the recorded digest. The review of the first job, as published under revision 2, is kept as review-under-revision-2.md and .json.\n\nPlan revision 3 then registers three further claims read from the pinned sources, before any of them ran. T1.13 (Remaining defect): preparePool() reaches ensureIdle, which reads the idle size, creates and inserts with no lock and is the same text on both revisions, so two overlapping calls with minIdle=1 are predicted to leave two idle objects on both pins. T1.14 is its serial control. T1.15 (Remaining defect): the landed addObject holds the creation-count monitor across the factory callbacks and create() enters the same monitor, so a second caller's nonblocking borrowObject() is predicted to wait on the landing and to return on the parent. The caller gains the three histories; a run of them on the setup's cached archives after the registration, as a check of the fixture, gave the registered strings.\n\nJob 20261207-222620-pr-commons-pool-452-review-0a76ddb2 (batch pr-commons-pool-452-37d7e79a2a12-proof, row review, superseding the first) measures all fourteen histories on both pins and the frozen route's attempt again, since an attempt concludes only under the plan it ran under; it is not collected yet. review.md is the review under revision 3: it shows the first job as an attempt under revision 2 that contradicts none of that plan's predictions, and every claim waiting for the new job. Verified here: the caller compiles on Temurin 21.0.13, the manifest's dry run passed, and test_costs.py run --changed chose no test for these files.",
+      "log_sha256": "b98715ed96e29cc9fa8093fcdd6e719e11d223349877ce21b73a45c2339fe98c"
+    },
+    {
+      "change_id": "lsxvuzzkklmztzktxtmxlpuvvnztllvz",
+      "commit_id": "6dbbe9e046edef18a1140c8b17fc799a7e49942f",
+      "immutable": true,
+      "summary": "Record that publishing stops on a queued Commons Pool #452 job, with a proposal",
+      "body": "After the commit that queued job 20261207-222620-pr-commons-pool-452-review-0a76ddb2, the review of Apache Commons Pool #452 could not be rendered again: brief_queue.py project-publish ends in a TypeError, because the queue's view gives a job that is queued and not yet seen by a runner no reason (why: null) and project_pr.public_reason passes that to re.sub. The line's tip has the same code. This is a limitation of a shared tool, not of the case, so nothing shared is changed here.\n\nThe case keeps the one-line edit (reason or \"\") as a proposal under its proposals/ folder, in the proof-line-patch/v1 form with its base commit and the new file by digest, for the integration writer. On a temporary copy of the tool the edit let the publication through; the copy and what it rendered were discarded. The case notes name the first failed operation, and say that review.md is as rendered just before the queueing commit. The fork story is brought to its length and first-attempt.json names the proposal.\n\nJob 20261207-222620-pr-commons-pool-452-review-0a76ddb2 is still pending; the next leg publishes from it. test_costs.py run --changed chose no test for these files.",
+      "log_sha256": "b98715ed96e29cc9fa8093fcdd6e719e11d223349877ce21b73a45c2339fe98c"
+    },
+    {
+      "change_id": "kxqxyrvnmtyypmptzronmklpluvtpprz",
+      "commit_id": "6533980e27c5a9c237b9997aff2b03c815ed62a6",
+      "immutable": true,
+      "summary": "Merge the single-agent run pr-commons-pool-452-37d7e79a2a12-brief into the line",
+      "body": "The single-agent run pr-commons-pool-452-37d7e79a2a12-brief (session ad0032ad-7ef1-4a38-b793-2096de294906) worked in the workspace proof-line-proving-45ad0255b641 while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "b98715ed96e29cc9fa8093fcdd6e719e11d223349877ce21b73a45c2339fe98c"
+    },
+    {
+      "change_id": "kprummyvxtyxrsqrtqsrmryrvpstluxm",
+      "commit_id": "fc826189f7619652edd4e710cca081bbc0d70581",
+      "immutable": true,
+      "summary": "Bring the script inventory up to the landed scripts",
+      "body": "The landing of the workspace proof-line-proving-45ad0255b641 left verification/scripts.md and scripts.json behind the scripts under verification/ (added verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/public/adapter/one_idle_place_coverage.py, verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/public/adapter/review_idle_place.py). landing.py rendered them again with `jobs/script_inventory.py --write`, as it does when a landed line has a script the inventory lacks or lacks one it lists (VF-097 item 8), so that jobs/test_script_inventory.py holds on the line without anyone running it by hand.",
+      "log_sha256": "b98715ed96e29cc9fa8093fcdd6e719e11d223349877ce21b73a45c2339fe98c"
+    },
+    {
+      "change_id": "muwkmrmsvnxxptwmwkusmynyrmmuluvn",
+      "commit_id": "1bf2f5744fad08469e4e6b5daa050339ba090971",
+      "immutable": true,
+      "summary": "Record the admitted project phase",
+      "body": "pr-pulsar-25988-5088fbc04987-brief owns the domain phase of its pinned comparison.",
+      "log_sha256": "b98715ed96e29cc9fa8093fcdd6e719e11d223349877ce21b73a45c2339fe98c"
+    },
+    {
+      "change_id": "trwvwpmpwstwwqrknonyklzurqnmwnmu",
+      "commit_id": "09c3358897f6ac887f173976bdbb325e838b068a",
+      "immutable": true,
+      "summary": "Record the setup of the Hadoop #8518 brief: reuse the ready concurrency-transfer-10 setup",
+      "body": "The comparison names the existing request verification/setups/concurrency-transfer-10/request.json, case t4-hadoop-8518 (setup.created: false). Its plan's only task, landed-tests, is ready at tests-run by receipt 0d50af0c2848 (job 20261206-023956-...-1359275e passed: 15 tests, transplant run, 95-entry runtime closure of hadoop-common on both sides, CoderUtil.class at the plan's digests). No job was submitted and nothing was pinned again. The setup record was written by jobs/setup.py record --into; the shared batch's own record, which the tool also rewrote because the reused case names no comparison, was restored unchanged. Checked read-only: the handoff the landing writes completes (lock 079be08e, JDK tool:jdk-21.0.13-9-LTS at tree 254e8d04, every role's pin) and the admission gate admits T4.1-T4.8 with no role stopped. Decisions are on the page in prose, since judge would write into the shared folder.",
+      "log_sha256": "b98715ed96e29cc9fa8093fcdd6e719e11d223349877ce21b73a45c2339fe98c"
+    },
+    {
+      "change_id": "qwnkvlppulkyvunwouxzptztsoxlxztq",
+      "commit_id": "a9dbbf65e549df2bd2676bd1b23e96d65fd65ff4",
+      "immutable": true,
+      "summary": "Record the admitted project phase",
+      "body": "pr-hadoop-8518-014646c519af-brief-setup owns the setup phase of its pinned comparison.",
+      "log_sha256": "b98715ed96e29cc9fa8093fcdd6e719e11d223349877ce21b73a45c2339fe98c"
+    },
+    {
+      "change_id": "vrxuwoqwrzlntorllkwxlptnzrkkqrlr",
+      "commit_id": "95f9ffe14b227539d19504bfba56177362e28361",
+      "immutable": true,
+      "summary": "Record the admitted project phase",
+      "body": "pr-vert-x-6112-5bcd79abdd40-brief-setup owns the setup phase of its pinned comparison.",
+      "log_sha256": "b98715ed96e29cc9fa8093fcdd6e719e11d223349877ce21b73a45c2339fe98c"
+    },
+    {
+      "change_id": "zmnmnssmvrlwozwnulyzsywrypvlsyzl",
+      "commit_id": "5f8315a29cf10c8d1c3c18f8c3ec80a393338e5f",
+      "immutable": true,
+      "summary": "Record the admitted project phase",
+      "body": "pr-junit-framework-6261-eae66ae90e00-generate owns the generate phase of its pinned comparison.",
+      "log_sha256": "b98715ed96e29cc9fa8093fcdd6e719e11d223349877ce21b73a45c2339fe98c"
+    },
+    {
+      "change_id": "pkotpuxmqzuqpntvzwwzorwrunywkrlx",
+      "commit_id": "ee1ba4331bea76b200082e07802e1d49cf95e2e2",
+      "immutable": true,
+      "summary": "Record the watcher’s decisions and queue log for pr-hadoop-8518-014646c519af-brief-setup",
+      "body": "Record the watcher’s progress on the single-agent run pr-hadoop-8518-014646c519af-brief-setup before landing its work.",
+      "log_sha256": "b98715ed96e29cc9fa8093fcdd6e719e11d223349877ce21b73a45c2339fe98c"
+    },
+    {
+      "change_id": "vnslqmktyqzxrzknplwptxrorszzqwtm",
+      "commit_id": "ef680adf984afb14d655f82c8c28f090e8229281",
+      "immutable": true,
+      "summary": "Set the blocked entry pr-hadoop-8518-014646c519af-brief aside",
+      "body": "pr-hadoop-8518-014646c519af-brief is blocked at setup-land: single_run.py land pr-hadoop-8518-014646c519af-brief-setup: single_run.py: the merge is made but its commit reported: the check after commit pqqlpxqoslpm found errors: fix them and commit the fix. It leaves the brief queue for the dead-letter list, with its state, its records and its place, so that the queue reaches what is behind it. After each landing its blocker is asked again against the landed line.",
+      "log_sha256": "b98715ed96e29cc9fa8093fcdd6e719e11d223349877ce21b73a45c2339fe98c"
+    },
+    {
+      "change_id": "ortnqkurqmzlqttryzlwvqktoywvywpv",
+      "commit_id": "a0d000961c02b5dd57dc8d640f8e41eee5eb9e1e",
+      "immutable": true,
+      "summary": "Record the watcher’s decisions and queue log for pr-vert-x-6112-5bcd79abdd40-brief-setup",
+      "body": "Record the watcher’s progress on the single-agent run pr-vert-x-6112-5bcd79abdd40-brief-setup before landing its work.",
+      "log_sha256": "b98715ed96e29cc9fa8093fcdd6e719e11d223349877ce21b73a45c2339fe98c"
+    },
+    {
+      "change_id": "pqxkmmvrxrxqnkypyqypmzqsnvxzvzzu",
+      "commit_id": "ccee710c557bb72ae1e4fcfb1680dbffd4c0c03e",
+      "immutable": true,
+      "summary": "Record the setup of Vert.x #6112's brief, reusing concurrency-transfer-10's t5-vertx-6112",
+      "body": "The comparison names the existing request verification/setups/concurrency-transfer-10/request.json, case t5-vertx-6112, which is reused unchanged: no job, request, operation or lock was written. The plan's one task, landed-tests, is ready at builds by receipt 456cc9f17411 on the rebuilt 5.1.0-SNAPSHOT inputs (receipt 58d362942eea). Both sides' vertx-core-5.1.0-SNAPSHOT.jar match the plan's digests (7ed38a61, 9928b26c), the four StripedLockFreePool class entries match the brief's table, and the kept runtime closure holds jackson-core 2.21.2 and tools.jackson jackson-core 3.1.2. Verified read-only: setup.py check reports no problems, and the handoff computed in memory binds lock 079be08e and Temurin 21.0.13+9-LTS (tree 254e8d04, every role's pin). The admission gate admits all eleven claims T5.1-T5.11 and blocks no role. setup.py record wrote the page's Setup record. Its rewrite of the shared batch record was restored, because the case names no comparison (the tool gap the earlier reuses of this request reported).",
+      "log_sha256": "b98715ed96e29cc9fa8093fcdd6e719e11d223349877ce21b73a45c2339fe98c"
+    },
+    {
+      "change_id": "ywuqvplvuzuqmqyxlxwupyzrqsyynrmm",
+      "commit_id": "9df86d5b24ebc62801f066d2e82a4b45c5cecd97",
+      "immutable": true,
+      "summary": "Merge the single-agent run pr-vert-x-6112-5bcd79abdd40-brief-setup into the line",
+      "body": "The single-agent run pr-vert-x-6112-5bcd79abdd40-brief-setup (session 1c0bd23f-2337-4f05-8960-d3c666979819) worked in the workspace proof-line-85cfbc8b51a9eb560d while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "b98715ed96e29cc9fa8093fcdd6e719e11d223349877ce21b73a45c2339fe98c"
+    },
+    {
+      "change_id": "stzyrzryrxsqqzzoupmumoxtppksuqlo",
+      "commit_id": "a0b18c642c843b5879e6b17c58a1f282e9b76952",
+      "immutable": true,
+      "summary": "Set the blocked entry pr-vert-x-6112-5bcd79abdd40-brief aside",
+      "body": "pr-vert-x-6112-5bcd79abdd40-brief is blocked at setup-land: single_run.py land pr-vert-x-6112-5bcd79abdd40-brief-setup: single_run.py: the merge is made but its commit reported: the check after commit ywuqvplvuzuq found errors: fix them and commit the fix. It leaves the brief queue for the dead-letter list, with its state, its records and its place, so that the queue reaches what is behind it. After each landing its blocker is asked again against the landed line.",
+      "log_sha256": "c8ce11a6a23ed952701b853645508ac3a0b16677f677e369008455b82803e12a"
+    },
+    {
+      "change_id": "lnlpqmnyppymppormmzuzyrquxrqozyz",
+      "commit_id": "7d64955a5dc4d0f315d14999ccfa7107732b0c8f",
+      "immutable": true,
+      "summary": "Record the watcher’s decisions and queue log for pr-junit-framework-6261-eae66ae90e00-generate",
+      "body": "Record the watcher’s progress on the single-agent run pr-junit-framework-6261-eae66ae90e00-generate before landing its work.",
+      "log_sha256": "ae99b7b14ce02cf9894930bbd134e5dce025338843c518fa094f66bee1044e27"
+    },
+    {
+      "change_id": "xklrsvtqylkwyrnxspsnzyrxxkmrkqnx",
+      "commit_id": "c486234cb26efd8b9e74ad5c9a0a1f5f8b873cb6",
+      "immutable": true,
+      "summary": "Register the JUnit store self-wait verification brief",
+      "body": "Classify all three changed files in JUnit Framework #6261 and freeze eight questions on the original engine classes. The brief distinguishes an actor waiting on its own task from a legitimate second waiter, reverses the timing of the second lookup, and predicts a diagnostic failure for a key whose display throws. The paired setup and its test transplant limitation are recorded with the class digests.\n\nThe generation gate recovered all eight questions. Checked links, routing, class inventories, environment pins and the earlier-work requirement. The case-material checks were clear and all 174 selected repository tests passed.",
+      "log_sha256": "ae99b7b14ce02cf9894930bbd134e5dce025338843c518fa094f66bee1044e27"
+    },
+    {
+      "change_id": "zqstvysllszspzvontzwwouomxsmkmlv",
+      "commit_id": "596d0c8c0ceb7b3a8c15eba485aebec79bf7d08c",
+      "immutable": true,
+      "summary": "Merge the single-agent run pr-junit-framework-6261-eae66ae90e00-generate into the line",
+      "body": "The single-agent run pr-junit-framework-6261-eae66ae90e00-generate (session b0811a48-a62f-42b0-bf21-c92bd2b6fb8c) worked in the workspace proof-line-5bcc35fc78dc993528 while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "ae99b7b14ce02cf9894930bbd134e5dce025338843c518fa094f66bee1044e27"
+    },
+    {
+      "change_id": "kuuvnsynwrkrxpyqyxxplsuvnxowstvy",
+      "commit_id": "67cf541b3ffb09a00398c6d98e474a03c7ddcaab",
+      "immutable": true,
+      "summary": "Set the blocked entry pr-junit-framework-6261-eae66ae90e00 aside",
+      "body": "pr-junit-framework-6261-eae66ae90e00 is blocked at generate-land: single_run.py land pr-junit-framework-6261-eae66ae90e00-generate: single_run.py: the merge is made but its commit reported: the check after commit zqstvysllszs found errors: fix them and commit the fix. It leaves the brief queue for the dead-letter list, with its state, its records and its place, so that the queue reaches what is behind it. After each landing its blocker is asked again against the landed line.",
+      "log_sha256": "0f5e16b3c9f7e10d1e613585e67e403dd8ef7a72ad6a09dfb1fef83609abe9ca"
+    },
+    {
+      "change_id": "vxmyzwvxukpokstznryxnltsunpwpwzy",
+      "commit_id": "ce0abd2da4d8ec5aa29c79706fadc7023291ba2e",
+      "immutable": true,
+      "summary": "Record the queue's last journal line before the landing",
+      "body": "One line of llm-dlc/loops/queue-journal the dispatcher wrote at 10:19Z, under the watcher's brief hold, after setting pr-junit-framework-6261-eae66ae90e00 aside; committed so the landing that follows starts from a clean working copy.",
+      "log_sha256": "0f5e16b3c9f7e10d1e613585e67e403dd8ef7a72ad6a09dfb1fef83609abe9ca"
+    },
+    {
+      "change_id": "rlmnvpyousokumlxnylsxxvtrxnmovuk",
+      "commit_id": "6a033cd9e0b0242a08761a789063772b96039c70",
+      "immutable": true,
+      "summary": "Keep archive verification for every verified copy of a trace",
+      "body": "Sealing and checking can read independent read-only copies of the same snapshot. Keep their file identities together under the uncompressed digest and merge concurrent observations. Import existing verification evidence while older workspaces continue writing their own cache.\n\nVerified with the changed test suites, alternating seal and check passes on a stand-in archive, concurrent copies, a same-size corruption, and an appended snapshot. The warm proof-host sample reused both copies of ten watcher snapshots.",
+      "log_sha256": "3fe581c5be1e002626ace323142ffad9f1d4fe4a9f2aeb213eee5f28668dc16a"
+    },
+    {
+      "change_id": "xsyqzvpvolnzrsxyyyupymvwtpuuxmyn",
+      "commit_id": "cb04c19578e2b7b905310015b21f5a5917e9bd4a",
+      "immutable": true,
+      "summary": "Build a test's made-up credential at run time: say so in CLAUDE.md, GEMINI.md and the operating notes",
+      "body": "At the user's word (2026-12-08), the rule that a test's made-up credential is assembled from pieces when it runs, never held in the source as one literal, is now written where every client reads it. It lived only in one Claude Code session's own memory (since 2026-12-01), which Codex, Antigravity and a fresh workspace never see, and Antigravity's first port tripped on it.\n\nCLAUDE.md's secrets bullet and GEMINI.md's copy of it now say that each made-up value is built from pieces at run time and never written as one literal, because the checkpoint refuses a credential-shaped value new to the remote, made up or not, and link to a new operating-notes section, 'A test's made-up credential is built at run time'. That section gives the rule with the two examples in the tree (test_checkpoint.py's signed URL, test_agy.py's OAuth token) and the reason: nothing before the checkpoint reads a test file for such a value, so the refusal comes after the landing, and on 2026-12-01 (three signed-URL fixtures) and 2026-12-08 (agy's fake OAuth token) a landed commit and everything after it had to be rewritten.",
+      "log_sha256": "3fe581c5be1e002626ace323142ffad9f1d4fe4a9f2aeb213eee5f28668dc16a"
+    },
+    {
+      "change_id": "wwqlwruvtnvwvvwvqslynpvmsstxtklm",
+      "commit_id": "4708aedd2e924288fdbedd2f80a9bdca059cdad8",
+      "immutable": true,
+      "summary": "Record the GitHub release download's signed URL in two published logs of session 2e359813 as an open finding for the user",
+      "body": "At the user's word, VF-NEW-github-release-signed-url records where check's two new warnings come from. They are published logs 4e63b53eff6e and 762be10c5e09 of session 2e359813, 'unredacted signed-url, not reviewed'. On 2026-11-01 23:50 UTC that session ran curl -sIL with -w '%{url_effective}' on a GitHub release download of the TLA+ tools jar, and the effective URL after GitHub's redirect to release-assets.githubusercontent.com carried a short-lived Azure SAS query (sig=, jwt=). The snapshots predate the signed-url rule (VF-088, 2026-11-29), and log adoption's audit of published inputs under current rules is what surfaced them on 2026-12-08. A log sealed today masks the value at sealing, so no rule or tool change is needed. The entry names the two decisions check offers, which are the user's alone: add the two prefixes to ACCEPTED_LOGS (VF-088's precedent for expired download credentials of public artifacts), or sync.py unpublish --reason each.",
+      "log_sha256": "3fe581c5be1e002626ace323142ffad9f1d4fe4a9f2aeb213eee5f28668dc16a"
+    },
+    {
+      "change_id": "uqwruntqxtypxorxswqykuwsvlrwnzkk",
+      "commit_id": "677b304b1dbc435da8ff62eca83300cafe581009",
+      "immutable": true,
+      "summary": "Accept session 2e359813's two published logs with GitHub's expired download link, at the user's word",
+      "body": "The user decided on 2026-12-08 to keep the published snapshots 4e63b53eff6e and 762be10c5e09 of session 2e359813 up, as for VF-088's expired download links. Their GitHub release download link (an Azure SAS signature from curl's %{url_effective}, issued on 2026-11-01 for the public TLA+ tools jar and long expired) is flagged by the signed-url rule of 2026-11-29. Both prefixes are added to ACCEPTED_LOGS in sync.py, with a comment saying whose decision and why, so check reports them as a note ('2 published log(s) have findings that were reviewed and accepted'), not a warning. VF-NEW-github-release-signed-url moves to Decided and closed as closed by user decision, and the specification's history note on ACCEPTED_LOGS gains a sentence for the two.",
+      "log_sha256": "3fe581c5be1e002626ace323142ffad9f1d4fe4a9f2aeb213eee5f28668dc16a"
+    },
+    {
+      "change_id": "znvomtuxnurlusmynrumltnwpwntqwyp",
+      "commit_id": "6b74c321c9dd11062f6cea5cc25bebfae4e51272",
+      "immutable": true,
+      "summary": "Merge the made-up-credential rule and the user's decision on two published logs",
+      "body": "Brings three commits the advisor made at the user's word (2026-12-08) in its small-fixes workspace. xsyqzvpvolnz: CLAUDE.md (wording the user approved), GEMINI.md and llm-dlc/operating-notes.md now say that a test's made-up credential is built from pieces at run time and never written as one literal, because the develop checkpoint refuses a credential-shaped value new to the remote, made up or not (2026-12-01's signed-url fixtures; today's fake ya29 token in test_agy.py, which the watcher split before develop's checkpoint at a6ecc50d). wwqlwruvtnvw: verification/findings.md records VF-NEW-github-release-signed-url, the two published logs 4e63b53eff6e and 762be10c5e09 of session 2e359813 that hold a GitHub release download's short-lived Azure SAS query (2026-11-01, a curl -sIL of tla2tools.jar), surfaced by log adoption's audit of published inputs. uqwruntqxtyp: the user decided to keep both logs public, so ACCEPTED_LOGS in llm-dlc/tools/sync.py gains them with the reason, the finding moves to Decided and closed, and specification.md's history note says so. Only e61d882b's manifest conflicted; merge_resolution.py regenerated it with the union of both sides (1062 digests). Verified: test_costs.py run --changed --from 9df86d5b24eb, 67 of 67 test files passed. This supersedes the watcher's earlier merge of the first two commits (ykyxxyvt), which never landed.",
+      "log_sha256": "3fe581c5be1e002626ace323142ffad9f1d4fe4a9f2aeb213eee5f28668dc16a"
+    },
+    {
+      "change_id": "qlwovuqtlosopzlulkwvvxpwktnqwpzn",
+      "commit_id": "92cdf82b3e4fb637dc00b863c213d00da473bab2",
+      "immutable": true,
+      "summary": "Bring Commons Pool's proving session manifest up to the logs the line's commits name",
+      "body": "Since the queue landed pr-commons-pool-452-37d7e79a2a12-brief at 09:37 (changes kprummyvxtyx and kxqxyrvnmtyy), the line's commits pointed at log c493077bc22d of session ad0032ad-7ef1-4a38-b793-2096de294906, which the line's manifest did not list: check reported both as errors, the kind of lag that also refused Hadoop's setup landing. The proving workspace proof-line-proving-45ad0255b641 holds the session's manifest with every log the line's copy has and two more (5e0fb8232d52, c493077bc22d); that copy is taken here, as a merge of that workspace would bring it, and sync.py regenerate renders the generated files. check: 0 errors.",
+      "log_sha256": "3fe581c5be1e002626ace323142ffad9f1d4fe4a9f2aeb213eee5f28668dc16a"
+    },
+    {
+      "change_id": "ruwmrlzswsoppwxrtpvzyvpxtstkntyv",
+      "commit_id": "e2ae6e6eabbeac06dd0c3a2d6d5efe5540cc6dcb",
+      "immutable": true,
+      "summary": "Merge the trace verification fix: keep archive verification for every verified copy of a trace",
+      "body": "Brings rlmnvpyousok (a4afb6229228, the user's trace-verification workspace): the archive keeps a list of verified file identities per digest, concurrent writers keep each other's entries, older workspaces may still write single-identity receipts, and the checked-commit summary and sync.py perf report byte verifications (the counter stays out of commit messages). On the proof host's replay of the 267 watcher snapshots behind the stall, the warm check covered all 534 archive copies in 6.5 ms with no payload reads, where checking both copies had inflated 111.24 GB; its workspace ran 2,117 selected tests, all passed. Landed without a watcher test round at the user's word (2026-12-08: land it with skip tests when ready). Only 01a252e4's manifest conflicted; merge_resolution.py regenerated it with the union of both sides (35 digests).",
+      "log_sha256": "3fe581c5be1e002626ace323142ffad9f1d4fe4a9f2aeb213eee5f28668dc16a"
+    },
+    {
+      "change_id": "nnnnuwyprnxvotltztxyosvnnlmxpknz",
+      "commit_id": "31cc5468e63259cb2bde9e1a56855f0f3a9def93",
+      "immutable": true,
+      "summary": "Number the findings the landing brought",
+      "body": "A finding is written under a provisional id and numbered on the line, where one writer works at a time, so that two sessions never take the same number (llm-dlc/tools/finding_numbers.py): VF-NEW-github-release-signed-url is VF-129. The ids were rewritten in 2 file(s), and verification/finding-ids.json records each, for the commit messages and logs that keep the provisional id.",
+      "log_sha256": "3fe581c5be1e002626ace323142ffad9f1d4fe4a9f2aeb213eee5f28668dc16a"
+    },
+    {
+      "change_id": "rnmyqnrtmxywtkkrozsplxlvkokznqsk",
+      "commit_id": "178422c4d380b54270f2e8c36a08629a3164d359",
+      "immutable": true,
+      "summary": "Release pr-hadoop-8518-014646c519af-brief from its hold in the dead-letter list",
+      "body": "`brief_queue.py release pr-hadoop-8518-014646c519af-brief`: it returns to the brief queue at its place, at the line's 31cc5468e632.",
+      "log_sha256": "267a90e397b3de91aa81e6541446db9cb50d084c2ce6ef3478577ae053dee889"
+    },
+    {
+      "change_id": "qmnpsowlmzvxmznsrqtqomoolrvwnvmv",
+      "commit_id": "57409758dd3a7d4f79d433ad8247701ac01ca400",
+      "immutable": true,
+      "summary": "Release pr-vert-x-6112-5bcd79abdd40-brief from its hold in the dead-letter list",
+      "body": "`brief_queue.py release pr-vert-x-6112-5bcd79abdd40-brief`: it returns to the brief queue at its place, at the line's 178422c4d380.",
+      "log_sha256": "1087bc84c1a7a2558022b47a6e6e63bedb441a4c3081090bb74ded5e5ef41d4b"
+    },
+    {
+      "change_id": "sypryosumlqzxqwkvzkrwpxnnyktqtkt",
+      "commit_id": "90a1b579f0e90766a0b1e2f9ef7d86ac6ec2c88b",
+      "immutable": true,
+      "summary": "Release pr-junit-framework-6261-eae66ae90e00 from its hold in the dead-letter list",
+      "body": "`brief_queue.py release pr-junit-framework-6261-eae66ae90e00`: it returns to the brief queue at its place, at the line's 57409758dd3a.",
+      "log_sha256": "a475218f788f9066aafc4dbd4a1d256cf72de6971cd257b684e55e3bd38a580f"
+    },
+    {
+      "change_id": "mnukzzouwyxlvunlykukvvwzvopmnszp",
+      "commit_id": "bd32ba8519c1d7deb7e66e3a6a33e9533b8585b0",
+      "immutable": true,
+      "summary": "Record the watcher’s decisions and queue log for pr-hadoop-8518-014646c519af-brief-setup",
+      "body": "Record the watcher’s progress on the single-agent run pr-hadoop-8518-014646c519af-brief-setup before landing its work.",
+      "log_sha256": "82efa11a277d348ae3f49019376fbd50f994c903e91db67829079e6f3e399178"
+    },
+    {
+      "change_id": "kspqssrpprsqzqtvumtxxpyxlzwqpxqk",
+      "commit_id": "dd04c3f8e99d021b94f2782eb2986645a3e65f62",
+      "immutable": true,
+      "summary": "Record the completed project phase",
+      "body": "pr-hadoop-8518-014646c519af-brief-setup finished its pinned setup phase.",
+      "log_sha256": "c1cf672416caddbf03e20d17716cf191c955aa6565a27ed0227763347f8edee9"
+    },
+    {
+      "change_id": "pqmsuqrsvqntoqqvsoprsvsrnrsontuw",
+      "commit_id": "8b08752eaee55a16d6d81cf6e86593debc26089d",
+      "immutable": true,
+      "summary": "Put the setup record of pr-hadoop-8518-014646c519af-brief into its brief",
+      "body": "The setup run pr-hadoop-8518-014646c519af-brief-setup left a 'Setup record' section in its record (jobs/setup.py writes it, in five fixed sections), and brief_queue.py put it into verification/projects/apache/hadoop/8518/fad73328b212c4b64e0bcc0bb85bc069c2282160-e33eb713c842cd399140b6e9e9c935228f8ad194/pr-hadoop-8518-014646c519af-brief.md and ~/code/in-the-loop/verification/projects/apache/hadoop/8518/fad73328b212c4b64e0bcc0bb85bc069c2282160-e33eb713c842cd399140b6e9e9c935228f8ad194/pr-hadoop-8518-014646c519af-brief.md, for the domain agent.",
+      "log_sha256": "476a3c6f20e3823707302ce6a52d423ab7c75794034d0c64a2caad43e7a5a5e8"
+    },
+    {
+      "change_id": "szntrxxpyqlqkzqksyutmskuvroyzpoo",
+      "commit_id": "64c5164a90e1c41ac96b69e723902fe3f6001c7e",
+      "immutable": true,
+      "summary": "Record the watcher’s decisions and queue log for pr-junit-framework-6261-eae66ae90e00-generate",
+      "body": "Record the watcher’s progress on the single-agent run pr-junit-framework-6261-eae66ae90e00-generate before landing its work.",
+      "log_sha256": "a000cf3e60ba9d75f9c6eaa546df1841ad98ad4f6137b674c8ceecf0a3f6e8a9"
+    },
+    {
+      "change_id": "rnrortmkmvmxqonqvsrrrmomntqptoms",
+      "commit_id": "f3411bf1202230a86c4553f162bc0e215de0154a",
+      "immutable": true,
+      "summary": "Record the completed project phase",
+      "body": "pr-junit-framework-6261-eae66ae90e00-generate finished its pinned generate phase.",
+      "log_sha256": "3befc37d751379fda1038f4fd22d1ddd076beb57ddf317dc0502c66a0ab89153"
+    },
+    {
+      "change_id": "lwnvysmmnxmmwsvynxrmqklwrrvxnwvz",
+      "commit_id": "9193f2b2e9bc4f392c784687912a9a2de133f734",
+      "immutable": true,
+      "summary": "Queue the brief pr-junit-framework-6261-eae66ae90e00-brief",
+      "body": "The brief ~/code/in-the-loop/verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/pr-junit-framework-6261-eae66ae90e00-brief.md is copied unchanged to verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/pr-junit-framework-6261-eae66ae90e00-brief.md and put on the brief queue (llm-dlc/tools/brief_queue.py), after pr-junit-framework-6261-eae66ae90e00, with its own settings {\"setup\": \"claude-opus-5-5\", \"setupEffort\": \"high\", \"client\": \"claude\", \"model\": \"claude-fable-5-2\", \"effort\": \"xhigh\", \"generate\": \"none\"}. It was written by the generation run pr-junit-framework-6261-eae66ae90e00-generate from the pull requests of ~/code/in-the-loop/verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/pr-junit-framework-6261-eae66ae90e00-urls.md.",
+      "log_sha256": "46e3823abe642ef4d186b22fcc0d44e3574f7278d335df9cbd884715a44522ec"
+    },
+    {
+      "change_id": "qvnknomvnymmnvrmyxsmrsnskmlyvnnn",
+      "commit_id": "5b1af4a27dcf08c3137d566515150ea84a9c1c9c",
+      "immutable": true,
+      "summary": "Freeze the generated project brief",
+      "body": "The domain handoff uses these exact authored questions.",
+      "log_sha256": "66fef3c4869cafe4c33928eb408a71b7ac1363bd7bb141eac81b605aba87b1c8"
+    },
+    {
+      "change_id": "owlwzkszymoyuvwtytvonoqtksprkxzz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the watcher’s decisions and queue log for pr-vert-x-6112-5bcd79abdd40-brief-setup",
+      "body": "Record the watcher’s progress on the single-agent run pr-vert-x-6112-5bcd79abdd40-brief-setup before landing its work.",
+      "log_sha256": "62dee37054b446e13db2fc5e8417e56fc3e3b5513cedc137168e3f6a011972fc"
+    },
+    {
+      "change_id": "wywmxvosvzoutrmswozmxvumksmtukwk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Hold pr-rxjava-8405-92b4b095fdc8-brief in the dead-letter list",
+      "body": "pr-rxjava-8405-92b4b095fdc8-brief stays in the brief queue's dead-letter list whatever the line does: The user, 2026-12-08 ~10:45Z: wait for the repair round on backlog #32. The observation and checker roles need Temurin 26.0.2.1+1 exactly, but the concurrency-transfer-10 lock holds it only as a jdk-distribution, so they are handed the build's JDK 25. The fix (setup.py hold-jdks + expand, or qualify choosing an exact match from the task's held JDKs) rewrites the lock that every case's handoff pins, so it waits for transfer-10's repair round rather than being applied mid-round.. `brief_queue.py release pr-rxjava-8405-92b4b095fdc8-brief` ends the hold.",
+      "log_sha256": "bb26aa8b42d19080ab4d9558d5c1cd3f216a16397b38359f1f2e9b300e8f21ff"
+    },
+    {
+      "change_id": "rkullnmymmtnryztosxxxmtrmoxpxvzv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the completed project phase",
+      "body": "pr-vert-x-6112-5bcd79abdd40-brief-setup finished its pinned setup phase.",
+      "log_sha256": "751d085367c571dbc9ea3ede1e0942f8218cb45f1166f96415daff0328d3877a"
+    },
+    {
+      "change_id": "lklmuxnpwvwzwpvtonmnksxzsrqmsylo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Put the setup record of pr-vert-x-6112-5bcd79abdd40-brief into its brief",
+      "body": "The setup run pr-vert-x-6112-5bcd79abdd40-brief-setup left a 'Setup record' section in its record (jobs/setup.py writes it, in five fixed sections), and brief_queue.py put it into verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/pr-vert-x-6112-5bcd79abdd40-brief.md and ~/code/in-the-loop/verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/pr-vert-x-6112-5bcd79abdd40-brief.md, for the domain agent.",
+      "log_sha256": "8fe8c23a076879cbc2424dc45f5b66e7bfdf360c1eb1125b9ec5e7978d1ced30"
+    },
+    {
+      "change_id": "pskmllkkttrqktpnmvsuvlmzmypwvnsq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the admitted project phase",
+      "body": "pr-junit-framework-6261-eae66ae90e00-brief-setup owns the setup phase of its pinned comparison.",
+      "log_sha256": "a599b13a368090cc26f266fcdfc250f76c5cf0c95c20cfd8e958eb96f27a7535"
+    },
+    {
+      "change_id": "vuwylpmktlxwnlsoxuumkvqqrqtuwpul",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the admitted project phase",
+      "body": "pr-flink-29386-a9843af32b19-generate owns the generate phase of its pinned comparison.",
+      "log_sha256": "c4507f9a2251f564f79049dccae3e371cbde9c61609c68578a6c3c34ca63bc25"
+    },
+    {
+      "change_id": "spoontqoynukqmsppoxmsrtwupmvtwyp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the admitted project phase",
+      "body": "pr-lucene-15590-68817a9f2e62-generate owns the generate phase of its pinned comparison.",
+      "log_sha256": "26ecbaba193f5d9d2d5b8bd556e220e6358110303cc23ceb5120481a875a84eb"
+    },
+    {
+      "change_id": "pllmlyzmtzuuryomzxxznqsrukxzkzqt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the admitted project phase",
+      "body": "pr-ratis-1617-7864e43c1ff1-generate owns the generate phase of its pinned comparison.",
+      "log_sha256": "01b0563dbff7a026c52b7d57f13e2c9a0769011b51ecc62530c7254ae30f0a05"
+    },
+    {
+      "change_id": "yuzwvqpvkvnmkmznylqqotpxtkklyrqm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the queue's journal lines from the resumed round",
+      "body": "Three lines of llm-dlc/loops/queue-journal written after the landing (10:46-10:48Z): the user's hold of pr-rxjava-8405-92b4b095fdc8-brief in the dead-letter list until transfer-10's repair round (backlog #32), and the dispatcher's starts of JUnit's setup and the Flink and Lucene generate runs.",
+      "log_sha256": "e5c59013abd25904eab32de1948713bad5f9985f03d8aabcb6ccd462de8b362e"
+    },
+    {
+      "change_id": "yrqszvxqszzslxornpoqpyluuntznskn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bring the record of in-the-loop-concurrency-transfer-10's forks up to da",
+      "body": "A provider's filter stopped pr-flink-29386-a9843af32b19, and its session is flagged. `llm-dlc/loops/forks/in-the-loop-concurrency-transfer-10.md` is the family's record of its past fork sessions: the facts of each are written from the queue's and the runs' records, and a case's story is taken from the file its fork wrote in the case's folder.",
+      "log_sha256": "0ae0d7f167c4efbedf738fc8b85278ba7607755b1568324c4cc50bc437374891"
+    },
+    {
+      "change_id": "rxptuutzowzsnxsqvtwvoooyswsxsxyv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the setup of the JUnit #6261 brief: reuse the ready concurrency-transfer-10 setup",
+      "body": "The comparison names the existing request verification/setups/concurrency-transfer-10/request.json, case t6-junit-6261 (setup.created: false). Its plan's only task, landed-tests (route setupTask and the observation and checker roles), is ready at tests-run by receipt 1a72b5b98efb (job 20261206-023956-...-2d1a5172 passed: 154 tests across the fix and the parent). Each side's engine jar holds NamespacedHierarchicalStore.class and its DeferredSupplier at the brief's member digests, and the runtime closure of junit-platform-engine (opentest4j 1.3.0, the sibling commons jar) is kept on both sides. No job was submitted and nothing was pinned again. Checked read-only: the handoff the landing writes completes (lock 079be08e, JDK tool:jdk-25.0.5-8-LTS at tree 034f84cf, every role's pin), and the admission gate admits T6.1-T6.8 with no role or route stopped. The setup record was written by jobs/setup.py record --into. The shared batch's own record, which the tool also rewrote because the reused case names no comparison, differed only in signature wording and was restored unchanged. The decisions are on the page in prose, since judge would write into the shared folder.",
+      "log_sha256": "273e423af964192d48ae27f008976a04ee11232ecc0b5875c37bedf542421068"
+    },
+    {
+      "change_id": "lqzvvzvzswvtvnwyluuuymzrlpvnqlrz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run pr-junit-framework-6261-eae66ae90e00-brief-setup into the line",
+      "body": "The single-agent run pr-junit-framework-6261-eae66ae90e00-brief-setup (session 7671d953-c563-4553-8df7-88ddfa8bf021) worked in the workspace proof-line-5bcc35fc78dc993528 while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "273e423af964192d48ae27f008976a04ee11232ecc0b5875c37bedf542421068"
+    },
+    {
+      "change_id": "ztuzmtqtwyuouxoxpxxnoltukmkvrrqk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the filter stop of Flink's brief generation under VF-061",
+      "body": "Flink #29386's generate run for round 1 of in-the-loop-concurrency-transfer-10 (Codex Astra 6.2 ultra, session 98be2026) was stopped at 10:51:52Z on 2026-12-08 by the provider's filter ('flagged for possible cybersecurity risk'). Under the user's no-fallback policy (VF-061) the watcher set the entry aside with the provider-filter-stop policy, did not reroute it, and records the stop in VF-061; the round goes on without Flink's first attempt.",
+      "log_sha256": "87ee655d5fbd02eb6baa40dd0a9057e673ef8abc276b84f5425777ee75bebdca"
+    },
+    {
+      "change_id": "uwzmqnqtxuxnrkxymvznvlrqvrwqnquo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the completed project phase",
+      "body": "pr-junit-framework-6261-eae66ae90e00-brief-setup finished its pinned setup phase.",
+      "log_sha256": "2c322c01b32cc6dacc70e88f2ec7a660ff75dd3fa4a7fe79b88df130a1aa7544"
+    },
+    {
+      "change_id": "ttyoqzkulnklzlvywwxpzruruxokttsr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Hold pr-ratis-1617-7864e43c1ff1 in the dead-letter list",
+      "body": "pr-ratis-1617-7864e43c1ff1 stays in the brief queue's dead-letter list whatever the line does: Ratis #1617's brief generation (pr-ratis-1617-7864e43c1ff1-generate, Codex gpt-6.2-astra ultra, session 5a29da25) stopped at 10:54:14Z on 2026-12-08, in its first cycle: error_during_execution, 'This content was flagged for possible cybersecurity risk', three minutes after Flink's generate stopped the same way. Under the user's no-fallback policy (VF-061) the case is left unfinished and is not rerouted; round 1 of in-the-loop-concurrency-transfer-10 goes on without it.. `brief_queue.py release pr-ratis-1617-7864e43c1ff1` ends the hold.",
+      "log_sha256": "dcf0ceae5e08f07fa628a185a0de8bf80adb57a2a3a6b6c091f367be1362bd90"
+    },
+    {
+      "change_id": "ysnsyolvossorykwvnvyurrnnvykuxxs",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Put the setup record of pr-junit-framework-6261-eae66ae90e00-brief into its brief",
+      "body": "The setup run pr-junit-framework-6261-eae66ae90e00-brief-setup left a 'Setup record' section in its record (jobs/setup.py writes it, in five fixed sections), and brief_queue.py put it into verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/pr-junit-framework-6261-eae66ae90e00-brief.md and ~/code/in-the-loop/verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/pr-junit-framework-6261-eae66ae90e00-brief.md, for the domain agent.",
+      "log_sha256": "b32671ec93fb0c6a74f8fdf9b3e7baab6e22f6fd9123f81336f2820451fb48a5"
+    },
+    {
+      "change_id": "kynruyquxqswxvmulunutwvkwpxkrptw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the filter stop of Ratis's brief generation under VF-061",
+      "body": "Ratis #1617's generate run for round 1 of in-the-loop-concurrency-transfer-10 (Codex Astra 6.2 ultra, session 5a29da25) was stopped at 10:54:14Z on 2026-12-08 by the provider's filter, three minutes after Flink's. The watcher set it aside with the provider-filter-stop policy and did not reroute it, as the user's no-fallback policy says; VF-061 records it, with the six generations of the round that completed on the same model.",
+      "log_sha256": "fe3da14439e1bcc1d77c67ac30ebac5f0b4871c6234596dcc14307204fff5bf6"
+    },
+    {
+      "change_id": "xsmrqynskykxnksktqlsuzxuorwzossl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Mask hash-shaped URL query values in session logs",
+      "body": "Policy 11 keeps ordinary query values and seven-character Git abbreviations readable. A hash under any HTTP query parameter becomes a permanent marker. The uploader uses the existing successor mapping for older pending logs, checks the final bytes and honors withdrawals. Previously served logs keep their addresses.\n\nAll 64 changed suites passed on the stamped tree, and 25 workflow cases matched. The historical preview found 569 affected pending snapshots including 567 named by commits. A local replay from each of the three affected sessions produced a scrubbed and idempotent successor. The stand-in upload replay covers approvals, cached prefixes, retry, withdrawals and a separate credential that must still block.",
+      "log_sha256": "f27fc1721bbd061edef0818e254275a66fb406de59ba94016f7748bd7a6822c3"
     }
   ],
   "logs": {
@@ -6352,6 +6808,12 @@
       "bytes": 49669770,
       "lines": 22809,
       "gzip_bytes": 9510855,
+      "url": null
+    },
+    "01b0563dbff7a026c52b7d57f13e2c9a0769011b51ecc62530c7254ae30f0a05": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
       "url": null
     },
     "03131d2bc637fb8ff32c011357a3e2e341507df3b30e6b97ce46cbdeb3be7341": {
@@ -6378,6 +6840,12 @@
       "gzip_bytes": 6521201,
       "url": null
     },
+    "0ae0d7f167c4efbedf738fc8b85278ba7607755b1568324c4cc50bc437374891": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
+    },
     "0c4b4e083410b08d3f9140567f63ded248a27d49ab2aa5f37b974fe3f7c9a4a6": {
       "bytes": 21795740,
       "lines": 8963,
@@ -6388,6 +6856,18 @@
       "bytes": 25056523,
       "lines": 10136,
       "gzip_bytes": 5111858,
+      "url": null
+    },
+    "0f5e16b3c9f7e10d1e613585e67e403dd8ef7a72ad6a09dfb1fef83609abe9ca": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
+    },
+    "1087bc84c1a7a2558022b47a6e6e63bedb441a4c3081090bb74ded5e5ef41d4b": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
       "url": null
     },
     "10a2a3f3390cdcc6a176664e0691e6bff5887e91c42d534f814e1d7c53ab0ac5": {
@@ -6552,10 +7032,28 @@
       "gzip_bytes": 6887027,
       "url": null
     },
+    "267a90e397b3de91aa81e6541446db9cb50d084c2ce6ef3478577ae053dee889": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
+    },
     "26e74a531ded3ee6ed56d9bebbb001ee68c2b394c502ed598b1163bb48b44f41": {
       "bytes": 22873637,
       "lines": 9247,
       "gzip_bytes": 4663293,
+      "url": null
+    },
+    "26ecbaba193f5d9d2d5b8bd556e220e6358110303cc23ceb5120481a875a84eb": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
+    },
+    "273e423af964192d48ae27f008976a04ee11232ecc0b5875c37bedf542421068": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
       "url": null
     },
     "27cdd17f250d217f57350d60c13e6a758972f326b0cd1ecb8f412cf79cd1b24a": {
@@ -6604,6 +7102,12 @@
       "bytes": 54016823,
       "lines": 26020,
       "gzip_bytes": 10211981,
+      "url": null
+    },
+    "2c322c01b32cc6dacc70e88f2ec7a660ff75dd3fa4a7fe79b88df130a1aa7544": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
       "url": null
     },
     "2c58e81138279f605f9566fd61e69463dd9fddc17745a7594f27d7ee7e1e37bd": {
@@ -6660,6 +7164,12 @@
       "gzip_bytes": 8474706,
       "url": null
     },
+    "3befc37d751379fda1038f4fd22d1ddd076beb57ddf317dc0502c66a0ab89153": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
+    },
     "3cd0934e2d1a682879215b936783019ed01168137fd4576d12cdc372e21d9b0b": {
       "bytes": 40486711,
       "lines": 18249,
@@ -6690,6 +7200,12 @@
       "gzip_bytes": 10442348,
       "url": null
     },
+    "3fe581c5be1e002626ace323142ffad9f1d4fe4a9f2aeb213eee5f28668dc16a": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
+    },
     "4004745d6148472bbab44c1ea83a68de9d979e5d2fd34f8d616eff6a8a6b4792": {
       "bytes": 7296429,
       "lines": 3444,
@@ -6712,6 +7228,18 @@
       "bytes": 43836610,
       "lines": 19216,
       "gzip_bytes": 8512884,
+      "url": null
+    },
+    "46e3823abe642ef4d186b22fcc0d44e3574f7278d335df9cbd884715a44522ec": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
+    },
+    "476a3c6f20e3823707302ce6a52d423ab7c75794034d0c64a2caad43e7a5a5e8": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
       "url": null
     },
     "47ad46f96879c54871313a4073c935f48cf6303b39f612f7aea3234e0e58d5be": {
@@ -6894,6 +7422,12 @@
       "gzip_bytes": 4224857,
       "url": null
     },
+    "62dee37054b446e13db2fc5e8417e56fc3e3b5513cedc137168e3f6a011972fc": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
+    },
     "6310dd7dd38d23d15a59d0bc9de31dc4166f84f3fc16427cd110921552d3a340": {
       "bytes": 49730325,
       "lines": 22889,
@@ -6910,6 +7444,12 @@
       "bytes": 23143278,
       "lines": 9389,
       "gzip_bytes": 4709822,
+      "url": null
+    },
+    "66fef3c4869cafe4c33928eb408a71b7ac1363bd7bb141eac81b605aba87b1c8": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
       "url": null
     },
     "671738580088e853910ba288156145e4303819446a8286a7c44a631d65408f2c": {
@@ -7038,6 +7578,12 @@
       "gzip_bytes": 2947122,
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/74d040b040eedeee73f62cd9aa1089b010a8f9d656670964a28642b87afdcd9a.jsonl.gz"
     },
+    "751d085367c571dbc9ea3ede1e0942f8218cb45f1166f96415daff0328d3877a": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
+    },
     "760ee325683687a31d5601d26c9579c22a9789aefd9f156ba4164cc3ebffd33b": {
       "bytes": 5218338,
       "lines": 2634,
@@ -7152,6 +7698,12 @@
       "gzip_bytes": 6244440,
       "url": null
     },
+    "82efa11a277d348ae3f49019376fbd50f994c903e91db67829079e6f3e399178": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
+    },
     "8359b9e829106433a8b82939d64ea87779d69b2cd34f6b5eee86333d690d58ba": {
       "bytes": 10778065,
       "lines": 5510,
@@ -7200,6 +7752,12 @@
       "gzip_bytes": 6423005,
       "url": null
     },
+    "87ee655d5fbd02eb6baa40dd0a9057e673ef8abc276b84f5425777ee75bebdca": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
+    },
     "8859fac484603f2f12a9eb7f46e24fb016fabd8be6d240c620224892097c9c57": {
       "bytes": 27544157,
       "lines": 11682,
@@ -7246,6 +7804,12 @@
       "bytes": 26856145,
       "lines": 11249,
       "gzip_bytes": 5417524,
+      "url": null
+    },
+    "8fe8c23a076879cbc2424dc45f5b66e7bfdf360c1eb1125b9ec5e7978d1ced30": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
       "url": null
     },
     "905fd87df0b026866e274a1a69717023c70d6c31a1029735d1389fbd02c9d144": {
@@ -7368,6 +7932,12 @@
       "gzip_bytes": 5902656,
       "url": null
     },
+    "a000cf3e60ba9d75f9c6eaa546df1841ad98ad4f6137b674c8ceecf0a3f6e8a9": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
+    },
     "a0e24717196305aac853191eb1ea6583a2b654c2f2af7799abb9b722def045e2": {
       "bytes": 49712325,
       "lines": 22862,
@@ -7409,6 +7979,18 @@
       "lines": 6999,
       "gzip_bytes": 2643142,
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/a4303b0fe019abdb978b7a7864fcbb9eff72b7e699374e90ad8c600ea049859b.jsonl.gz"
+    },
+    "a475218f788f9066aafc4dbd4a1d256cf72de6971cd257b684e55e3bd38a580f": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
+    },
+    "a599b13a368090cc26f266fcdfc250f76c5cf0c95c20cfd8e958eb96f27a7535": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
     },
     "a5c13ec47616c37469de93f3f4a25aa5afce0c0529ad60340e7faaae687e6583": {
       "bytes": 34608738,
@@ -7476,6 +8058,12 @@
       "gzip_bytes": 9517004,
       "url": null
     },
+    "ae99b7b14ce02cf9894930bbd134e5dce025338843c518fa094f66bee1044e27": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
+    },
     "af6f6ede368bfbc0bfe1d08603b27902d38f07aaa050a180ce01db6727782711": {
       "bytes": 10152598,
       "lines": 4937,
@@ -7518,6 +8106,12 @@
       "gzip_bytes": 5206426,
       "url": null
     },
+    "b32671ec93fb0c6a74f8fdf9b3e7baab6e22f6fd9123f81336f2820451fb48a5": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
+    },
     "b426aec2a9e62bd911a25768b09c95fddbbf35ef25798d00420a3e08f0bff735": {
       "bytes": 50882245,
       "lines": 23405,
@@ -7554,10 +8148,22 @@
       "gzip_bytes": 4726836,
       "url": null
     },
+    "b98715ed96e29cc9fa8093fcdd6e719e11d223349877ce21b73a45c2339fe98c": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
+    },
     "b9b0f540289e254ed9ca21171cd323c09c665fd9892a39d1940266141822e27f": {
       "bytes": 20760395,
       "lines": 8710,
       "gzip_bytes": 4226398,
+      "url": null
+    },
+    "bb26aa8b42d19080ab4d9558d5c1cd3f216a16397b38359f1f2e9b300e8f21ff": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
       "url": null
     },
     "bc1a71cb120417e84077c3b102175ecbbafe43a6390c4e9ef8a59ac7a8c72976": {
@@ -7632,6 +8238,12 @@
       "gzip_bytes": 1132653,
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/c1a821eac6e3347063953351946ed1706d51b904b83fd1c04fb725f669e1b3e0.jsonl.gz"
     },
+    "c1cf672416caddbf03e20d17716cf191c955aa6565a27ed0227763347f8edee9": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
+    },
     "c293c9d8175a6fd501e3ca44c4fea4ae65bfaea0982ef003ffc1fcdc18218a1a": {
       "bytes": 38584735,
       "lines": 17343,
@@ -7662,6 +8274,12 @@
       "gzip_bytes": 4305320,
       "url": null
     },
+    "c4507f9a2251f564f79049dccae3e371cbde9c61609c68578a6c3c34ca63bc25": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
+    },
     "c49f8ac344cb9cdf641a3368f856ea3d0d8fc144c289bbe694672b7b43d6d8b1": {
       "bytes": 3968154,
       "lines": 2001,
@@ -7678,6 +8296,12 @@
       "bytes": 53184935,
       "lines": 25196,
       "gzip_bytes": 10101174,
+      "url": null
+    },
+    "c8ce11a6a23ed952701b853645508ac3a0b16677f677e369008455b82803e12a": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
       "url": null
     },
     "c981bc44f8505389341fab44cb1dc9a32999bb83e9b872ae5006d9b82d939cab": {
@@ -7872,6 +8496,12 @@
       "gzip_bytes": 4743973,
       "url": null
     },
+    "dcf0ceae5e08f07fa628a185a0de8bf80adb57a2a3a6b6c091f367be1362bd90": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
+    },
     "dd2162019f21943ecb79da89e18aee1d61b77fe69a21c585679394ae0ae2730b": {
       "bytes": 419843,
       "lines": 69,
@@ -7943,6 +8573,12 @@
       "lines": 5099,
       "gzip_bytes": 1913399,
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/e566e19a0c6a95afd03d0730f590e47c05fa9f99f1ac606047e6e491504e60da.jsonl.gz"
+    },
+    "e5c59013abd25904eab32de1948713bad5f9985f03d8aabcb6ccd462de8b362e": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
     },
     "e62205311d88097c003c2747b38dbe4c31a8542f5cdebc6ff0cdad35b3a92b9c": {
       "bytes": 52197758,
@@ -8034,6 +8670,12 @@
       "gzip_bytes": 3853722,
       "url": null
     },
+    "f27fc1721bbd061edef0818e254275a66fb406de59ba94016f7748bd7a6822c3": {
+      "bytes": 56477068,
+      "lines": 27569,
+      "gzip_bytes": 10665726,
+      "url": null
+    },
     "f2946384458af41ea647975b8402fd33463e3ac088049f49a2a45f2c046cce55": {
       "bytes": 972380,
       "lines": 293,
@@ -8111,9 +8753,15 @@
       "lines": 11729,
       "gzip_bytes": 5576835,
       "url": null
+    },
+    "fe3da14439e1bcc1d77c67ac30ebac5f0b4871c6234596dcc14307204fff5bf6": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
     }
   },
-  "redaction_policy": 10,
+  "redaction_policy": 11,
   "generator": "llm-dlc/tools/sync.py",
   "workspace": "~/code/in-the-loop"
 }

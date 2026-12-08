@@ -432,9 +432,14 @@ class Uploader:
             self.services.state.remember_marked(self.redact, sid)  # the values it marked are kept here, as for a log made now
             digest = sha256(new)
             if digest == sha:
+                if found.get("queryHashes"):
+                    raise RuntimeError(f"refusing to upload log {sha[:12]} of {sid}: URL query hashes remain")
                 return None
             entry = self.scans.hits(sid, digest, new)
-            if not (leaks := self.redact.cached_leaks(entry)):
+            leaks = self.redact.cached_leaks(entry)
+            if entry.get("queryHashes"):
+                leaks.append("url-query-hash")
+            if not leaks:
                 break
             if not restore:  # marking alone takes values out: this cannot be, and nothing unread goes out if it is
                 raise RuntimeError(f"refusing to upload log {sha[:12]} of {sid}: sealed again it would hold unredacted {leaks}")
