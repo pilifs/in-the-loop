@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "e61d882b-5ef7-428e-90df-ffe709ac6962",
-  "status": "ended",
+  "status": "open",
   "title": "/run-brief invocation options",
   "first_prompt": "<command-name>/clear</command-name>\n            <command-message>clear</command-message>\n            <command-args></command-args>",
   "client": {
@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-08T20:25:32.335Z",
-  "duration_seconds": 1842469,
+  "ended": "2026-12-08T21:01:17.708Z",
+  "duration_seconds": 1844614,
   "stats": {
     "turns": 760,
-    "api_calls": 8171,
-    "tool_calls": 7156,
+    "api_calls": 8174,
+    "tool_calls": 7158,
     "tool_errors": 66,
     "compactions": 28,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 119077,
-      "output_tokens": 5497820,
-      "cache_read_input_tokens": 2680080195,
-      "cache_creation_input_tokens": 15908968
+      "input_tokens": 119085,
+      "output_tokens": 5498698,
+      "cache_read_input_tokens": 2681335350,
+      "cache_creation_input_tokens": 15911294
     }
   },
   "tools": {
-    "Bash": 6398,
+    "Bash": 6400,
     "SendMessage": 279,
     "Edit": 129,
     "Read": 97,
@@ -569,24 +569,24 @@
     {
       "index": 28,
       "started": "2026-12-08T10:20:31.847Z",
-      "ended": "2026-12-08T20:25:32.335Z",
+      "ended": "2026-12-08T21:01:17.708Z",
       "turns": 10,
-      "api_calls": 212,
+      "api_calls": 215,
       "usage": {
-        "input_tokens": 480,
-        "output_tokens": 150791,
-        "cache_read_input_tokens": 59258817,
-        "cache_creation_input_tokens": 402326
+        "input_tokens": 488,
+        "output_tokens": 151669,
+        "cache_read_input_tokens": 60513972,
+        "cache_creation_input_tokens": 404652
       },
-      "peak_context_tokens": 417506
+      "peak_context_tokens": 419832
     }
   ],
   "log": {
-    "sha256": "fab127e68ad5be7a503cac9755aa45776a64505327130b92180c764ee86fb4fb",
-    "bytes": 146375388,
-    "lines": 71019,
-    "gzip_bytes": 25020914,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/fab127e68ad5be7a503cac9755aa45776a64505327130b92180c764ee86fb4fb.jsonl.gz"
+    "sha256": "28b25931c002957c29de8ed0d1e83a972ed434d10527ad8168f784c68ea265e5",
+    "bytes": 146406403,
+    "lines": 71044,
+    "gzip_bytes": 25025026,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/28b25931c002957c29de8ed0d1e83a972ed434d10527ad8168f784c68ea265e5.jsonl.gz"
   },
   "subagents": [
     {
@@ -35320,6 +35320,14 @@
       "log_sha256": "1de6aae68e452e461231cded15e85b45682d44539bd3dab5622323b815c71809"
     },
     {
+      "change_id": "oonulstnxukwrvympxvplqyrwrxrlszy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register the Pulsar #25988 schedule scenarios and queue their review job (verification pending)",
+      "body": "Reassessment schedule-cover-1 of apache/pulsar#25988 (round 2 of the concurrency transfer study, T2): what the schedule explorer, as landed, establishes on 'two callers of triggerEvictionWhenNeeded() share one eviction'. Plan revision 1, registered before any evidence, pins schedule-cover.json with three case-owned scenarios on the original managed-ledger archives: T2.9, two triggers above the threshold (parent predicted refuted, landing established, parent limit 3,000 runs); T2.12, a new control with two triggers below the threshold (established on both); and T2.13, the same property through two public EntryCache.insert calls, which is expected to stay open because two runs of one schedule take different instructions inside the JDK's ConcurrentSkipListMap. The first review's caller, its nine histories and its runtime manifest are byte-for-byte copies under the assessment's own public/ folder, which the route's asset now names; the sealed first review is not written.\n\nThe job is 20261208-180907-pr-pulsar-25988-5c13-review-476ff335 (batch pr-pulsar-25988-5c13e2602dd2-proof): one step, public/adapter/review_one_eviction_schedules.py, which runs the nine caller histories on both pins and then explores each scenario on each side, keeps the independent checker's summary and an installer check beside each receipt, runs any schedule that ends outside the allowed observations twice more, and writes an open row a side for the induction T2.10.\n\nVerified so far: the tests chosen for the change pass (3 targets, 59 tests). Nothing is measured yet. Capped probes on the setup's cached archives, which are not evidence, showed the landed side of T2.9 complete in 22 runs with only the two allowed observations, the parent reaching both two-job observations within five runs and unfinished at 140, the control complete in one run on each side, and the public-insert scenario stopping at its second or third run; the job step's schedule part was rehearsed in a scratch copy outside the checkout. evidence-notes.md says where the case stands and what the next leg does; fork-story.md is the story so far.",
+      "log_sha256": "fab127e68ad5be7a503cac9755aa45776a64505327130b92180c764ee86fb4fb"
+    },
+    {
       "change_id": "utzykkzzrpzsqowwnrsvtxnnnqorvxsk",
       "commit_id": null,
       "immutable": false,
@@ -35336,20 +35344,36 @@
       "log_sha256": "1de6aae68e452e461231cded15e85b45682d44539bd3dab5622323b815c71809"
     },
     {
-      "change_id": "oonulstnxukwrvympxvplqyrwrxrlszy",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Register the Pulsar #25988 schedule scenarios and queue their review job (verification pending)",
-      "body": "Reassessment schedule-cover-1 of apache/pulsar#25988 (round 2 of the concurrency transfer study, T2): what the schedule explorer, as landed, establishes on 'two callers of triggerEvictionWhenNeeded() share one eviction'. Plan revision 1, registered before any evidence, pins schedule-cover.json with three case-owned scenarios on the original managed-ledger archives: T2.9, two triggers above the threshold (parent predicted refuted, landing established, parent limit 3,000 runs); T2.12, a new control with two triggers below the threshold (established on both); and T2.13, the same property through two public EntryCache.insert calls, which is expected to stay open because two runs of one schedule take different instructions inside the JDK's ConcurrentSkipListMap. The first review's caller, its nine histories and its runtime manifest are byte-for-byte copies under the assessment's own public/ folder, which the route's asset now names; the sealed first review is not written.\n\nThe job is 20261208-180907-pr-pulsar-25988-5c13-review-476ff335 (batch pr-pulsar-25988-5c13e2602dd2-proof): one step, public/adapter/review_one_eviction_schedules.py, which runs the nine caller histories on both pins and then explores each scenario on each side, keeps the independent checker's summary and an installer check beside each receipt, runs any schedule that ends outside the allowed observations twice more, and writes an open row a side for the induction T2.10.\n\nVerified so far: the tests chosen for the change pass (3 targets, 59 tests). Nothing is measured yet. Capped probes on the setup's cached archives, which are not evidence, showed the landed side of T2.9 complete in 22 runs with only the two allowed observations, the parent reaching both two-job observations within five runs and unfinished at 140, the control complete in one run on each side, and the public-insert scenario stopping at its second or third run; the job step's schedule part was rehearsed in a scratch copy outside the checkout. evidence-notes.md says where the case stands and what the next leg does; fork-story.md is the story so far.",
-      "log_sha256": "fab127e68ad5be7a503cac9755aa45776a64505327130b92180c764ee86fb4fb"
-    },
-    {
       "change_id": "yxqmtxmquvnvymmvwxtztpukrqupwvrk",
       "commit_id": null,
       "immutable": false,
       "summary": "Merge the single-agent run pr-pulsar-25988-5c13e2602dd2-brief into the line",
       "body": "The single-agent run pr-pulsar-25988-5c13e2602dd2-brief (session ad0032ad-7ef1-4a38-b793-2096de294906) worked in the workspace proof-line-proving-45ad0255b641 while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "fab127e68ad5be7a503cac9755aa45776a64505327130b92180c764ee86fb4fb"
+    },
+    {
+      "change_id": "kpkwvkwsltosukvpmslsrrvwozpsulyt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bring the script inventory up to the landed scripts",
+      "body": "The landing of the workspace proof-line-proving-45ad0255b641 left verification/scripts.md and scripts.json behind the scripts under verification/ (added verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/assessments/schedule-cover-1/public/adapter/review_one_eviction_schedules.py). landing.py rendered them again with `jobs/script_inventory.py --write`, as it does when a landed line has a script the inventory lacks or lacks one it lists (VF-097 item 8), so that jobs/test_script_inventory.py holds on the line without anyone running it by hand.",
+      "log_sha256": "28b25931c002957c29de8ed0d1e83a972ed434d10527ad8168f784c68ea265e5"
+    },
+    {
+      "change_id": "poqtqxqoqrssyzoytnmkwrrzlzyqmnll",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the continued project phase",
+      "body": "pr-commons-pool-452-7e8962975580-brief reads what its jobs returned.",
+      "log_sha256": "28b25931c002957c29de8ed0d1e83a972ed434d10527ad8168f784c68ea265e5"
+    },
+    {
+      "change_id": "opnyqnpxxkrnxyoxkpyvsypmtrqysukv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the watcher’s decisions and queue log for pr-commons-pool-452-7e8962975580-brief",
+      "body": "Record the watcher’s progress on the single-agent run pr-commons-pool-452-7e8962975580-brief before landing its work.",
+      "log_sha256": "28b25931c002957c29de8ed0d1e83a972ed434d10527ad8168f784c68ea265e5"
     }
   ],
   "logs": {
@@ -36253,6 +36277,12 @@
       "lines": 7057,
       "gzip_bytes": 3593849,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/28a891cc05c0f6105574303979ad70131b7cb477322c2bdea4cabc694490d3bd.jsonl.gz"
+    },
+    "28b25931c002957c29de8ed0d1e83a972ed434d10527ad8168f784c68ea265e5": {
+      "bytes": 146406403,
+      "lines": 71044,
+      "gzip_bytes": 25025026,
+      "url": null
     },
     "2974d46b7276ab970f774082501a94c38295c645e5b049fbb4aa04d1f1db4503": {
       "bytes": 85315316,

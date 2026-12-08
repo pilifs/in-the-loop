@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-08T20:28:15.898Z",
-  "duration_seconds": 1998049,
+  "ended": "2026-12-08T21:04:41.268Z",
+  "duration_seconds": 2000235,
   "stats": {
-    "turns": 3403,
-    "api_calls": 14852,
-    "tool_calls": 12983,
+    "turns": 3407,
+    "api_calls": 14864,
+    "tool_calls": 12992,
     "tool_errors": 135,
     "compactions": 35,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 36926,
-      "output_tokens": 6007917,
-      "cache_read_input_tokens": 4775427021,
-      "cache_creation_input_tokens": 20603084
+      "input_tokens": 36958,
+      "output_tokens": 6012075,
+      "cache_read_input_tokens": 4778015172,
+      "cache_creation_input_tokens": 20611024
     }
   },
   "tools": {
-    "Bash": 12426,
+    "Bash": 12435,
     "SendMessage": 293,
     "Edit": 80,
     "ToolSearch": 41,
@@ -594,24 +594,24 @@
     {
       "index": 35,
       "started": "2026-12-08T16:17:58.888Z",
-      "ended": "2026-12-08T20:28:15.898Z",
-      "turns": 32,
-      "api_calls": 117,
+      "ended": "2026-12-08T21:04:41.268Z",
+      "turns": 36,
+      "api_calls": 129,
       "usage": {
-        "input_tokens": 296,
-        "output_tokens": 41486,
-        "cache_read_input_tokens": 20009110,
-        "cache_creation_input_tokens": 198470
+        "input_tokens": 328,
+        "output_tokens": 45644,
+        "cache_read_input_tokens": 22597261,
+        "cache_creation_input_tokens": 206410
       },
-      "peak_context_tokens": 212204
+      "peak_context_tokens": 220144
     }
   ],
   "log": {
-    "sha256": "2c9e8217feaa3f621a5a6c37a9f97a8698d18edfe3c017aacaf576f90a3c090b",
-    "bytes": 233773216,
-    "lines": 135472,
-    "gzip_bytes": 37226144,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/2c9e8217feaa3f621a5a6c37a9f97a8698d18edfe3c017aacaf576f90a3c090b.jsonl.gz"
+    "sha256": "85353e1ea37ad804403d5b56f4c1cdcd84f8ee4ca263a14a261b60a6dbe1e3e6",
+    "bytes": 233905388,
+    "lines": 135594,
+    "gzip_bytes": 37239379,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/85353e1ea37ad804403d5b56f4c1cdcd84f8ee4ca263a14a261b60a6dbe1e3e6.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -40344,6 +40344,14 @@
       "log_sha256": "38611aa2d3a2547ecf7a8ebcb27f91ef3284c2fa80c8d43c8ad19efd328ae82b"
     },
     {
+      "change_id": "oonulstnxukwrvympxvplqyrwrxrlszy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register the Pulsar #25988 schedule scenarios and queue their review job (verification pending)",
+      "body": "Reassessment schedule-cover-1 of apache/pulsar#25988 (round 2 of the concurrency transfer study, T2): what the schedule explorer, as landed, establishes on 'two callers of triggerEvictionWhenNeeded() share one eviction'. Plan revision 1, registered before any evidence, pins schedule-cover.json with three case-owned scenarios on the original managed-ledger archives: T2.9, two triggers above the threshold (parent predicted refuted, landing established, parent limit 3,000 runs); T2.12, a new control with two triggers below the threshold (established on both); and T2.13, the same property through two public EntryCache.insert calls, which is expected to stay open because two runs of one schedule take different instructions inside the JDK's ConcurrentSkipListMap. The first review's caller, its nine histories and its runtime manifest are byte-for-byte copies under the assessment's own public/ folder, which the route's asset now names; the sealed first review is not written.\n\nThe job is 20261208-180907-pr-pulsar-25988-5c13-review-476ff335 (batch pr-pulsar-25988-5c13e2602dd2-proof): one step, public/adapter/review_one_eviction_schedules.py, which runs the nine caller histories on both pins and then explores each scenario on each side, keeps the independent checker's summary and an installer check beside each receipt, runs any schedule that ends outside the allowed observations twice more, and writes an open row a side for the induction T2.10.\n\nVerified so far: the tests chosen for the change pass (3 targets, 59 tests). Nothing is measured yet. Capped probes on the setup's cached archives, which are not evidence, showed the landed side of T2.9 complete in 22 runs with only the two allowed observations, the parent reaching both two-job observations within five runs and unfinished at 140, the control complete in one run on each side, and the public-insert scenario stopping at its second or third run; the job step's schedule part was rehearsed in a scratch copy outside the checkout. evidence-notes.md says where the case stands and what the next leg does; fork-story.md is the story so far.",
+      "log_sha256": "2c9e8217feaa3f621a5a6c37a9f97a8698d18edfe3c017aacaf576f90a3c090b"
+    },
+    {
       "change_id": "utzykkzzrpzsqowwnrsvtxnnnqorvxsk",
       "commit_id": null,
       "immutable": false,
@@ -40360,14 +40368,6 @@
       "log_sha256": "dfbf8f885416b973867290dabf219df59691e8f71988b811f6963b468b67aa25"
     },
     {
-      "change_id": "oonulstnxukwrvympxvplqyrwrxrlszy",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Register the Pulsar #25988 schedule scenarios and queue their review job (verification pending)",
-      "body": "Reassessment schedule-cover-1 of apache/pulsar#25988 (round 2 of the concurrency transfer study, T2): what the schedule explorer, as landed, establishes on 'two callers of triggerEvictionWhenNeeded() share one eviction'. Plan revision 1, registered before any evidence, pins schedule-cover.json with three case-owned scenarios on the original managed-ledger archives: T2.9, two triggers above the threshold (parent predicted refuted, landing established, parent limit 3,000 runs); T2.12, a new control with two triggers below the threshold (established on both); and T2.13, the same property through two public EntryCache.insert calls, which is expected to stay open because two runs of one schedule take different instructions inside the JDK's ConcurrentSkipListMap. The first review's caller, its nine histories and its runtime manifest are byte-for-byte copies under the assessment's own public/ folder, which the route's asset now names; the sealed first review is not written.\n\nThe job is 20261208-180907-pr-pulsar-25988-5c13-review-476ff335 (batch pr-pulsar-25988-5c13e2602dd2-proof): one step, public/adapter/review_one_eviction_schedules.py, which runs the nine caller histories on both pins and then explores each scenario on each side, keeps the independent checker's summary and an installer check beside each receipt, runs any schedule that ends outside the allowed observations twice more, and writes an open row a side for the induction T2.10.\n\nVerified so far: the tests chosen for the change pass (3 targets, 59 tests). Nothing is measured yet. Capped probes on the setup's cached archives, which are not evidence, showed the landed side of T2.9 complete in 22 runs with only the two allowed observations, the parent reaching both two-job observations within five runs and unfinished at 140, the control complete in one run on each side, and the public-insert scenario stopping at its second or third run; the job step's schedule part was rehearsed in a scratch copy outside the checkout. evidence-notes.md says where the case stands and what the next leg does; fork-story.md is the story so far.",
-      "log_sha256": "2c9e8217feaa3f621a5a6c37a9f97a8698d18edfe3c017aacaf576f90a3c090b"
-    },
-    {
       "change_id": "yxqmtxmquvnvymmvwxtztpukrqupwvrk",
       "commit_id": null,
       "immutable": false,
@@ -40382,6 +40382,22 @@
       "summary": "Bring the script inventory up to the landed scripts",
       "body": "The landing of the workspace proof-line-proving-45ad0255b641 left verification/scripts.md and scripts.json behind the scripts under verification/ (added verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/assessments/schedule-cover-1/public/adapter/review_one_eviction_schedules.py). landing.py rendered them again with `jobs/script_inventory.py --write`, as it does when a landed line has a script the inventory lacks or lacks one it lists (VF-097 item 8), so that jobs/test_script_inventory.py holds on the line without anyone running it by hand.",
       "log_sha256": "2c9e8217feaa3f621a5a6c37a9f97a8698d18edfe3c017aacaf576f90a3c090b"
+    },
+    {
+      "change_id": "poqtqxqoqrssyzoytnmkwrrzlzyqmnll",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the continued project phase",
+      "body": "pr-commons-pool-452-7e8962975580-brief reads what its jobs returned.",
+      "log_sha256": "85353e1ea37ad804403d5b56f4c1cdcd84f8ee4ca263a14a261b60a6dbe1e3e6"
+    },
+    {
+      "change_id": "opnyqnpxxkrnxyoxkpyvsypmtrqysukv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the watcher’s decisions and queue log for pr-commons-pool-452-7e8962975580-brief",
+      "body": "Record the watcher’s progress on the single-agent run pr-commons-pool-452-7e8962975580-brief before landing its work.",
+      "log_sha256": "85353e1ea37ad804403d5b56f4c1cdcd84f8ee4ca263a14a261b60a6dbe1e3e6"
     }
   ],
   "logs": {
@@ -48129,6 +48145,12 @@
       "lines": 6014,
       "gzip_bytes": 2340147,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/852fb0bebbcbc4398cd6bcf02cb1aaebef3437c24f356417065f711c9bae70c8.jsonl.gz"
+    },
+    "85353e1ea37ad804403d5b56f4c1cdcd84f8ee4ca263a14a261b60a6dbe1e3e6": {
+      "bytes": 233905388,
+      "lines": 135594,
+      "gzip_bytes": 37239379,
+      "url": null
     },
     "853f5d4d928a71453b4c75af3c811aa2376fd45e8b571d83f9d4b478313f2f3e": {
       "bytes": 125308375,
