@@ -132,6 +132,13 @@ six publishers are unchanged. Whether the attempt counts as frozen is the parent
   registered step it refuses is the marker read at index 27 (`jdk-summary`). These notes name the second, since the
   route takes intervals with a supplied entry state, and keep the first on record.
 
+- **The check after this case's first commit (`bd128c612c`) reported 6 errors, all of one kind and none on that
+  commit.** The trace lines of four ancestor commits (`kprummyvxtyx`, `kxqxyrvnmtyy`, and the two landed Commons Pool
+  commits `rrzypnzukmms`, `lsxvuzzkklmz`) name logs of three other sessions whose manifests in this tree do not list
+  them. `python3 llm-dlc/tools/sync.py adopt-logs` answers 0 missing bytes and 6 trace lines with no binding here:
+  the manifests that list them are in the default checkout and in two other proof lines ("land that line"). A
+  merge is the landing's to make, so nothing was changed here.
+
 ## What was observed
 
 To be written from the collected job.

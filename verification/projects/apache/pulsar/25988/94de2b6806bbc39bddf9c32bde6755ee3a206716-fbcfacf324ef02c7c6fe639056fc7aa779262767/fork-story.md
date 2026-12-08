@@ -9,11 +9,10 @@ one job. Where things stand and what to do next: `evidence-notes.md`.
 - The two-caller prefix is held at the method's own instructions by the JDK's debugger interface in a second JVM,
   at the line the class file records. Both pins have a local variable table, so the observer reads each thread's
   local as well as the marker. The gate event is the last field of the predicted tuple.
-- The manager needs a factory and a ledger whose real constructors want BookKeeper. Fixture subclasses made without
-  running a constructor (`sun.reflect.ReflectionFactory`) and four overridden getters were enough.
-- For the frozen route I asked its own step function about every instruction, one at a time, and named the first
-  registered step it refuses. That gives an exact operation (`AtomicReference.get`, index 27) where the route's
-  refusal from the entry is only `aload_0`.
+- The factory and ledger want BookKeeper in their constructors: fixture subclasses made without running one
+  (`sun.reflect.ReflectionFactory`), with four overridden getters, were enough.
+- The frozen route's own step function is asked about every instruction, and the first registered step it refuses
+  is named (`AtomicReference.get`, index 27). Its refusal from the entry is only `aload_0`.
 
 ## Major snags
 
@@ -25,6 +24,9 @@ one job. Where things stand and what to do next: `evidence-notes.md`.
   Leg 1, search `jj diff --stat --from 4df18de2034a`.
 - **Which instruction is the first stop** when a route refuses the very first load. Named the first registered
   step and kept both. Leg 1, search `firstRefusedFromEntry`.
+- **The commit's check reported 6 errors, none on this case's commit**: trace lines of ancestor commits name logs
+  whose manifests are on other lines (`adopt-logs`: 0 missing bytes, 6 without a binding, "land that line"). Not
+  solved here: a merge is the landing's. 10 minutes. Leg 1, search `manifest predates`.
 
 ## What to reuse
 
