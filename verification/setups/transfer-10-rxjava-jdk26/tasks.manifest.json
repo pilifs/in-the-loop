@@ -1,0 +1,75 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "transfer-10-rxjava-jdk26",
+  "title": "Concurrency transfer (10), RxJava #8405 again: the same two pins with Temurin 26.0.2.1+1 named as an installed JDK",
+  "created": "2026-12-08T17:20:00+00:00",
+  "submitted": {
+    "by": "the domain session of llm-dlc/loops/in-the-loop-concurrency-transfer-10-brief.md, after round 1"
+  },
+  "template": {
+    "labels": {
+      "setup": [
+        "transfer-10-rxjava-jdk26"
+      ]
+    }
+  },
+  "rows": [
+    {
+      "row": "t3-rxjava-8405-landed-tests",
+      "override": {
+        "title": "t3-rxjava-8405: landed-tests on the prepared inputs",
+        "case": "t3-rxjava-8405",
+        "description": "A task of the setup transfer-10-rxjava-jdk26 (request verification/setups/transfer-10-rxjava-jdk26/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/9eac4bba0977545e33d7696c1f30bbe6261508bf6a21ae6642c8da2e8f138ce5.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "9eac4bba0977545e33d7696c1f30bbe6261508bf6a21ae6642c8da2e8f138ce5"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/transfer-10-rxjava-jdk26/cases/t3-rxjava-8405.json fix verification/setups/transfer-10-rxjava-jdk26/out/t3-rxjava-8405/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/transfer-10-rxjava-jdk26/out/t3-rxjava-8405/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/transfer-10-rxjava-jdk26/cases/t3-rxjava-8405.json parent verification/setups/transfer-10-rxjava-jdk26/out/t3-rxjava-8405/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/transfer-10-rxjava-jdk26/cases/t3-rxjava-8405.json transplant verification/setups/transfer-10-rxjava-jdk26/out/t3-rxjava-8405/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/transfer-10-rxjava-jdk26/out/t3-rxjava-8405/landed-tests/tests-fix.json",
+          "verification/setups/transfer-10-rxjava-jdk26/out/t3-rxjava-8405/landed-tests/artifacts-fix.json",
+          "verification/setups/transfer-10-rxjava-jdk26/out/t3-rxjava-8405/landed-tests/tests-parent.json",
+          "verification/setups/transfer-10-rxjava-jdk26/out/t3-rxjava-8405/landed-tests/artifacts-parent.json",
+          "verification/setups/transfer-10-rxjava-jdk26/out/t3-rxjava-8405/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "6G",
+          "duration": "60m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    }
+  ]
+}
