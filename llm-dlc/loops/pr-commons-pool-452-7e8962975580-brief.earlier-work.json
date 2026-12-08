@@ -1,0 +1,158 @@
+{
+ "schema": "itl-earlier-work/v1",
+ "pullRequests": 1,
+ "repositories": [
+  {
+   "repository": "apache/commons-pool",
+   "cases": [
+    {
+     "case": "apache/commons-pool#452",
+     "repository": "apache/commons-pool",
+     "number": 452,
+     "url": "https://github.com/apache/commons-pool/pull/452",
+     "before": "baa9891e9d05664481684c91ca087142c71bfa62",
+     "after": "e2c3d1f7eefb972c554138867b69e7b43295ae97",
+     "pinsFrom": "given",
+     "mirror": "commons-pool.git",
+     "changed": {
+      "production": [
+       "src/main/java/org/apache/commons/pool2/impl/GenericObjectPool.java"
+      ],
+      "tests": [
+       "src/test/java/org/apache/commons/pool2/impl/TestGenericObjectPool.java"
+      ],
+      "other": 1
+     },
+     "notCompared": null
+    }
+   ],
+   "examples": [
+    {
+     "example": "414",
+     "folder": "examples/414-commons-pool-idle-validation",
+     "title": "Commons Pool destroys an idle object when validation throws",
+     "symbol": "GenericObjectPool.evict",
+     "url": "https://github.com/apache/commons-pool/pull/85",
+     "revisions": {
+      "parent": "e405182e6eaabc7422dfd6f65511b7883443b1e9",
+      "fix": "1fe14bbb2ea23c98abcfac3019d1daf34568d5ea"
+     },
+     "tags": [
+      "exceptions",
+      "pull-request-review",
+      "resilience"
+     ],
+     "bearsOn": [
+      {
+       "case": "apache/commons-pool#452",
+       "why": "the case changes its symbol's source file, src/main/java/org/apache/commons/pool2/impl/GenericObjectPool.java"
+      }
+     ]
+    }
+   ],
+   "projects": [
+    {
+     "pullRequest": "apache/commons-pool#452",
+     "number": 452,
+     "folder": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97",
+     "title": "Fix regression in fix for POOL-425, fix race in POOL-426.",
+     "before": "baa9891e9d05664481684c91ca087142c71bfa62",
+     "after": "e2c3d1f7eefb972c554138867b69e7b43295ae97",
+     "stoppedAt": null,
+     "review": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/review.md",
+     "hints": null,
+     "setup": {
+      "request": "verification/setups/concurrency-transfer-10/request.json",
+      "case": "t1-commons-pool-452",
+      "record": "verification/setups/concurrency-transfer-10/setup-record.json"
+     },
+     "entry": "Construct a fresh GenericObjectPool with a successful identity-recording factory and GenericObjectPoolConfig. Call addObject(), borrowObject() and returnObject() on the original pool. Read getNumIdle() after the registered calls finish.",
+     "asset": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/public",
+     "runs": [
+      "20261207-222620-pr-commons-pool-452-review-0a76ddb2",
+      "20261207-222620-pr-commons-pool-452-review-35898e5b"
+     ],
+     "assessments": [
+      "schedule-cover-1"
+     ],
+     "inInput": true
+    }
+   ],
+   "hints": [],
+   "setups": [
+    {
+     "batch": "concurrency-transfer-10",
+     "request": "verification/setups/concurrency-transfer-10/request.json",
+     "record": "verification/setups/concurrency-transfer-10/setup-record.json",
+     "title": "Concurrency transfer (10): pinned pairs, landed tests and runtime closures for T1-T6 and X1-X4",
+     "cases": [
+      {
+       "case": "t1-commons-pool-452",
+       "pullRequest": "apache/commons-pool#452",
+       "inInput": true,
+       "revisions": {
+        "parent": "baa9891e9d05664481684c91ca087142c71bfa62",
+        "fix": "e2c3d1f7eefb972c554138867b69e7b43295ae97"
+       },
+       "ready": [
+        {
+         "task": "landed-tests",
+         "level": "tests-run",
+         "receipt": "verification/readiness/receipts/26fb5522f53f51b6746435e60d66ae712d4f695989a67322a6e60f8159ecd7f1.json"
+        }
+       ],
+       "withheld": [],
+       "judgments": []
+      }
+     ],
+     "judgments": []
+    }
+   ],
+   "profile": null,
+   "results": [
+    {
+     "page": "llm-dlc/loops/organic-java-merged-pr-links-brief-results.md",
+     "pullRequests": [
+      85
+     ],
+     "inInput": []
+    }
+   ],
+   "other": [],
+   "sharedFixtures": [
+    {
+     "strength": "same-file",
+     "earlierRecord": true,
+     "cases": [
+      "apache/commons-pool#452"
+     ],
+     "earlier": [
+      {
+       "kind": "example",
+       "example": "414",
+       "path": "examples/414-commons-pool-idle-validation",
+       "revisions": {
+        "parent": "e405182e6eaabc7422dfd6f65511b7883443b1e9",
+        "fix": "1fe14bbb2ea23c98abcfac3019d1daf34568d5ea"
+       },
+       "basis": "its symbol names the class (GenericObjectPool.evict)"
+      }
+     ],
+     "shared": {
+      "productionFiles": [
+       "src/main/java/org/apache/commons/pool2/impl/GenericObjectPool.java"
+      ]
+     },
+     "suggestion": "Start from the earlier record's fixture rather than a new one. Say in the case what it reuses, from which path and at which revision, and what it adds.",
+     "id": "EW-1"
+    }
+   ],
+   "found": true
+  }
+ ],
+ "registry": {
+  "path": "verification/projects/earlier-evidence.json",
+  "problems": []
+ },
+ "askTheRunToRecord": "For each case, record in the results page what earlier evidence or fixture the run reused, from which path and at which revision, or that it reused none."
+}
