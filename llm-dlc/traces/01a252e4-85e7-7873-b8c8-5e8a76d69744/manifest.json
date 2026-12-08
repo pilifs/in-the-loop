@@ -12,25 +12,25 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-12-07T23:44:58.683Z",
-  "ended": "2026-12-08T00:52:13.018Z",
-  "duration_seconds": 4034,
+  "ended": "2026-12-08T00:55:13.591Z",
+  "duration_seconds": 4215,
   "stats": {
     "turns": 1,
-    "api_calls": 218,
-    "tool_calls": 399,
+    "api_calls": 224,
+    "tool_calls": 408,
     "tool_errors": 19,
     "compactions": 0,
-    "peak_context_tokens": 390377,
+    "peak_context_tokens": 394253,
     "usage": {
-      "input_tokens": 303594,
-      "output_tokens": 110350,
-      "cache_read_input_tokens": 58808448,
+      "input_tokens": 306014,
+      "output_tokens": 112173,
+      "cache_read_input_tokens": 61160704,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 215,
-    "Bash": 181,
+    "exec": 221,
+    "Bash": 184,
     "wait": 3
   },
   "files_touched": [],
@@ -38,24 +38,24 @@
     {
       "index": 0,
       "started": "2026-12-07T23:44:58.683Z",
-      "ended": "2026-12-08T00:52:13.018Z",
+      "ended": "2026-12-08T00:55:13.591Z",
       "turns": 1,
-      "api_calls": 218,
+      "api_calls": 224,
       "usage": {
-        "input_tokens": 303594,
-        "output_tokens": 110350,
-        "cache_read_input_tokens": 58808448,
+        "input_tokens": 306014,
+        "output_tokens": 112173,
+        "cache_read_input_tokens": 61160704,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 390377
+      "peak_context_tokens": 394253
     }
   ],
   "log": {
-    "sha256": "99b3c622229f006940d4d2a372636976fc5b119ca2e175c09050515d558c558a",
-    "bytes": 3747485,
-    "lines": 1725,
-    "gzip_bytes": 663510,
-    "path": "llm-dlc/traces/01a252e4-85e7-7873-b8c8-5e8a76d69744/logs/99b3c622229f006940d4d2a372636976fc5b119ca2e175c09050515d558c558a.jsonl.gz"
+    "sha256": "616a8570058c7b20ef7e91b81bdcb93901f3f1fd5652b88399d10812f3be58a5",
+    "bytes": 3782062,
+    "lines": 1768,
+    "gzip_bytes": 667592,
+    "path": "llm-dlc/traces/01a252e4-85e7-7873-b8c8-5e8a76d69744/logs/616a8570058c7b20ef7e91b81bdcb93901f3f1fd5652b88399d10812f3be58a5.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -194,6 +194,30 @@
       "summary": "Record the watcher’s decisions and queue log for pr-pulsar-25988-5088fbc04987-brief-setup",
       "body": "Record the watcher’s progress on the single-agent run pr-pulsar-25988-5088fbc04987-brief-setup before landing its work.",
       "log_sha256": "99b3c622229f006940d4d2a372636976fc5b119ca2e175c09050515d558c558a"
+    },
+    {
+      "change_id": "zslrkrsykoplutwzlvumuzwxklynovqu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the cold migration and warm trace check on the proof host",
+      "body": "The corrected commit checked 889 sessions with zero errors. A repeat landing trace check reused all 889 results in 3.07 seconds with no trace payload activity. Record those measurements beside the ten-workspace replay and its full commit and landing timings. All 21 changed test files passed.",
+      "log_sha256": "616a8570058c7b20ef7e91b81bdcb93901f3f1fd5652b88399d10812f3be58a5"
+    },
+    {
+      "change_id": "umykswnplnymmmxtpunmqtlpvnpkqxnk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set up pulsar#25988 from the existing concurrency-transfer-10 request",
+      "body": "The setup phase of the generated Proof Workflow brief for apache/pulsar#25988 (parent 94de2b68, fix fbcfacf3). The comparison names the existing request verification/setups/concurrency-transfer-10/request.json, case t2-pulsar-25988 (setup.created false), so this setup reuses its input lock and its landed-tests receipt 9552c2c0497a unchanged and submits no job. The plan names only landed-tests, for its route and for its three roles, each pinned to Temurin 25.0.5+8-LTS. That task is ready at builds on that JDK, with the managed-ledger runtime closure kept on both sides. The landing changed no test and no claim needs a project test to run, so builds is enough. Verified read-only: setup.py check passes, and the handoff the landing will write computes in memory (lock 079be08e, the pinned JDK tree, the plan's jar digests). The admission gate admits T2.1-T2.10 with no role blocked. expand and record rewrote the shared request and its batch record, because the shared case names no comparison (the same tool gap the commons-pool #452 setup reported). Those writes were restored and are not committed. The decisions are recorded in the page, not with judge, which would write into the shared folder.",
+      "log_sha256": "616a8570058c7b20ef7e91b81bdcb93901f3f1fd5652b88399d10812f3be58a5"
+    },
+    {
+      "change_id": "lwpnpklsxtlskxmunpymvouswuonoxon",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run pr-pulsar-25988-5088fbc04987-brief-setup into the line",
+      "body": "The single-agent run pr-pulsar-25988-5088fbc04987-brief-setup (session 75027930-473a-4c40-8ac7-039b7f7a3d4d) worked in the workspace proof-line-7e6e0928cac829d041 while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "616a8570058c7b20ef7e91b81bdcb93901f3f1fd5652b88399d10812f3be58a5"
     }
   ],
   "logs": {
@@ -237,6 +261,12 @@
       "bytes": 3268368,
       "lines": 1236,
       "gzip_bytes": 605188,
+      "url": null
+    },
+    "616a8570058c7b20ef7e91b81bdcb93901f3f1fd5652b88399d10812f3be58a5": {
+      "bytes": 3782062,
+      "lines": 1768,
+      "gzip_bytes": 667592,
       "url": null
     },
     "64a04a3c98fe306085b70e49a05e5a642dbdaf7438cbf23869c87a87c03fae78": {

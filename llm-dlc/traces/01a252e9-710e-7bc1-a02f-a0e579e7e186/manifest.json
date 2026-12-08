@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "01a252e9-710e-7bc1-a02f-a0e579e7e186",
-  "status": "open",
+  "status": "ended",
   "title": null,
   "first_prompt": "You are the BRIEF AUTHOR for the pull requests listed in `verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/pr-pulsar-25988-50",
   "client": {
@@ -12,58 +12,73 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-12-07T23:49:20.835Z",
-  "ended": "2026-12-07T23:58:41.689Z",
-  "duration_seconds": 561,
+  "ended": "2026-12-08T00:04:05.306Z",
+  "duration_seconds": 884,
   "stats": {
-    "turns": 1,
-    "api_calls": 46,
-    "tool_calls": 140,
-    "tool_errors": 4,
-    "compactions": 0,
-    "peak_context_tokens": 113592,
+    "turns": 2,
+    "api_calls": 72,
+    "tool_calls": 177,
+    "tool_errors": 5,
+    "compactions": 1,
+    "peak_context_tokens": 117171,
     "usage": {
-      "input_tokens": 83463,
-      "output_tokens": 21590,
-      "cache_read_input_tokens": 3839104,
+      "input_tokens": 126401,
+      "output_tokens": 25392,
+      "cache_read_input_tokens": 5984384,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 97,
-    "exec": 39,
-    "spawn_agent": 3,
-    "followup_task": 1
+    "Bash": 112,
+    "exec": 59,
+    "spawn_agent": 4,
+    "followup_task": 1,
+    "list_agents": 1
   },
   "files_touched": [],
   "context_windows": [
     {
       "index": 0,
       "started": "2026-12-07T23:49:20.835Z",
-      "ended": "2026-12-07T23:58:41.689Z",
+      "ended": "2026-12-08T00:02:43.074Z",
       "turns": 1,
-      "api_calls": 46,
+      "api_calls": 61,
       "usage": {
-        "input_tokens": 83463,
-        "output_tokens": 21590,
-        "cache_read_input_tokens": 3839104,
+        "input_tokens": 86805,
+        "output_tokens": 23409,
+        "cache_read_input_tokens": 5561472,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 113592
+      "peak_context_tokens": 117171
+    },
+    {
+      "index": 1,
+      "started": "2026-12-08T00:02:43.079Z",
+      "ended": "2026-12-08T00:04:05.306Z",
+      "turns": 1,
+      "api_calls": 11,
+      "usage": {
+        "input_tokens": 39596,
+        "output_tokens": 1983,
+        "cache_read_input_tokens": 422912,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 53504
     }
   ],
   "log": {
-    "sha256": "84d826a75fc5f497faa51141b6e478e432ae44d5340ebe94dc0cfeca861d3e4f",
-    "bytes": 1174165,
-    "lines": 386,
-    "gzip_bytes": 251265,
-    "path": "llm-dlc/traces/01a252e9-710e-7bc1-a02f-a0e579e7e186/logs/84d826a75fc5f497faa51141b6e478e432ae44d5340ebe94dc0cfeca861d3e4f.jsonl.gz"
+    "sha256": "a5009c7d02e445ffac307614e6e6f700d1eda1de166c747922e7a9b97b4b3f5a",
+    "bytes": 1741074,
+    "lines": 576,
+    "gzip_bytes": 370039,
+    "path": "llm-dlc/traces/01a252e9-710e-7bc1-a02f-a0e579e7e186/logs/a5009c7d02e445ffac307614e6e6f700d1eda1de166c747922e7a9b97b4b3f5a.jsonl.gz"
   },
   "subagents": [],
   "commits": [
     {
       "change_id": "xwqvprlokvwtmowqmrrkykysuqtsuspv",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "c950076bf43fea2eaeb65f833b5db456815260cc",
+      "immutable": true,
       "summary": "Register the Pulsar #25988 eviction ownership brief",
       "body": "Pin the single-file landing and register ten claims about eviction submissions and completion handles. The brief separates the reversed two-caller race, periodic eviction and threshold changes from the exhaustive schedule and induction obligations.\n\nChecked the submitted edits against the landing, both class digests against the build receipt, and the plan against its routing, setup roles and brief. The case-material check passed and the changed-file selector found no tests. The behavioral predictions await verification.",
       "log_sha256": "84d826a75fc5f497faa51141b6e478e432ae44d5340ebe94dc0cfeca861d3e4f"
@@ -74,6 +89,12 @@
       "bytes": 1174165,
       "lines": 386,
       "gzip_bytes": 251265,
+      "url": null
+    },
+    "a5009c7d02e445ffac307614e6e6f700d1eda1de166c747922e7a9b97b4b3f5a": {
+      "bytes": 1741074,
+      "lines": 576,
+      "gzip_bytes": 370039,
       "url": null
     }
   },
