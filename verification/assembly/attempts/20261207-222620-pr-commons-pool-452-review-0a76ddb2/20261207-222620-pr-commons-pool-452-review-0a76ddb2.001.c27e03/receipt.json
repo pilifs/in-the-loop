@@ -1,0 +1,490 @@
+{
+  "$schema": "../../schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261207-222620-pr-commons-pool-452-review-0a76ddb2",
+  "title": "Three further pool histories, and the first eleven again, on the original Commons Pool #452 archives",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 4m28s, peak 863.2 MiB (estimated 12m00s, 6.0 GiB); 8 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/07/20261207-222620-pr-commons-pool-452-review-0a76ddb2.json",
+    "sha256": "e7029a18e0d50173ede3bece666bbc3b872a3cecf0a168534f24646469a88177",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261207-222620-pr-commons-pool-452-review-0a76ddb2",
+      "title": "Three further pool histories, and the first eleven again, on the original Commons Pool #452 archives",
+      "description": "Apache Commons Pool #452 makes GenericObjectPool.addObject() respect maxIdle when two callers preload at once, and restores preloading when maxIdle is negative. This is the second job of its review. The first (20261207-222620-pr-commons-pool-452-review-35898e5b) observed eleven registered histories on both pins as predicted and recorded where the frozen monitor route stops on addObject. Plan revision 3 then registered three further claims read from the pinned sources: two overlapping preparePool() calls on the one idle place (T1.13), the same calls made serially (T1.14, its control), and a nonblocking borrowObject() made while another caller's addObject() is inside its factory callback (T1.15). On the parent and the landed archive, rebuilt from the setup's bundle and bound to its receipt, this job runs all fourteen caller histories, one a JVM, because an attempt concludes only under the plan it ran under, and gives the frozen monitor route (examples/tools/targets/monitor_histories.py) the original pool class of each pin again for the coverage claim (T1.12), recording its first stop. No transition rule, JDK summary or stand-in for the pool is supplied.",
+      "purpose": "test",
+      "workload": "generic",
+      "labels": {
+        "capability": [
+          "public:jvm",
+          "schedule-coverage:monitor-histories"
+        ],
+        "proof-line": [
+          "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97"
+        ],
+        "proof-generation": [
+          "da7f7b3223cf721934b49600141ac5d9e0e2c78e9d5791cc0d7a85dc579595c3"
+        ],
+        "proof-producer": [
+          "pr-commons-pool-452-37d7e79a2a12-brief"
+        ],
+        "proof-family": [
+          "in-the-loop-concurrency-transfer-10"
+        ]
+      },
+      "expected": "Twenty-eight original-JVM observations (fourteen histories on each pin) with their predictions, and for the coverage claim one record a side of the frozen route's answer at entry admission, with the first instruction its stepper refuses and the disassembly it read.",
+      "case": "pr-commons-pool-452-37d7e79a2a12",
+      "batch": {
+        "id": "pr-commons-pool-452-37d7e79a2a12-proof",
+        "row": "review",
+        "work": "0a76ddb2e3134d5c645a6c5ba351ffd1e5461454a9b3436af72cc489badf1743"
+      },
+      "submitted": {
+        "at": "2026-12-07T22:26:20.049615+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "26fb5522f53f51b6746435e60d66ae712d4f695989a67322a6e60f8159ecd7f1"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac"
+      ],
+      "resources": {
+        "cpus": 3,
+        "memory": "6G",
+        "duration": "12m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Observe fourteen pool histories on both pins and record where the frozen monitor route stops on addObject",
+          "run": "python3 verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/public/adapter/review_idle_place.py a92f5e3c0c6a5928049936af17f5643b1516316cdd2c23503a0b488d0c07c89a",
+          "phase": "other"
+        }
+      ],
+      "outputs": [
+        "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/runs"
+      ],
+      "supersedes": "20261207-222620-pr-commons-pool-452-review-35898e5b"
+    }
+  },
+  "sourceCommit": "429fa7d14647316e2dc856549c53f52afcee4c49",
+  "runnerRoles": {
+    "source": "429fa7d14647316e2dc856549c53f52afcee4c49",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "fab7190d829ea1b30494d9b09c5f6f977e2d40e3",
+        "digest": "d032c2d70fb96d263f138b84ac3ddcbd60ecd8561987d845e6b87bdbc203dac6",
+        "formatLevel": 5
+      },
+      "inputs": [
+        {
+          "key": "26fb5522f53f51b6746435e60d66ae712d4f695989a67322a6e60f8159ecd7f1",
+          "bundleDigest": "2f7138a3efb98317dfe7f67d9a5a485d05334c435777e608ec65089c60c7de63",
+          "resolvedBy": {
+            "job": "20261207-173201-resolve-26fb5522f53f-t1-commons-pool-452",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "fab7190d829ea1b30494d9b09c5f6f977e2d40e3",
+        "digest": "d032c2d70fb96d263f138b84ac3ddcbd60ecd8561987d845e6b87bdbc203dac6",
+        "formatLevel": 5
+      }
+    }
+  },
+  "startedAt": "2026-12-08T10:53:39+00:00",
+  "finishedAt": "2026-12-08T10:58:34+00:00",
+  "wallSeconds": 295.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 1859372,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "d032c2d70fb96d263f138b84ac3ddcbd60ecd8561987d845e6b87bdbc203dac6",
+      "commit": "fab7190d829ea1b30494d9b09c5f6f977e2d40e3",
+      "formatLevel": 5
+    }
+  },
+  "limits": {
+    "cpus": 3.0,
+    "memoryLimitBytes": 9663676416,
+    "timeoutSeconds": 2880.0
+  },
+  "estimate": {
+    "cpus": 3.0,
+    "memoryBytes": 6442450944,
+    "durationSeconds": 720.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 905121792,
+    "wallSeconds": 268.0,
+    "cpuSeconds": 94.6,
+    "memoryOfEstimate": 0.14,
+    "durationOfEstimate": 0.37
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Observe fourteen pool histories on both pins and record where the frozen monitor route stops on addObject",
+      "run": "python3 verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/public/adapter/review_idle_place.py a92f5e3c0c6a5928049936af17f5643b1516316cdd2c23503a0b488d0c07c89a",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 2880.0,
+      "cancelled": false,
+      "wallSeconds": 268.019,
+      "cpuSeconds": 94.593,
+      "cpuThrottledSeconds": 1.133,
+      "peakMemoryBytes": 905121792,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-observe-fourteen-pool-historie.log",
+        "lines": 313,
+        "bytes": 26393,
+        "sha256": "7f4ed730ed8607a53ecc34036bd227f997e040d614a0864316eb386af7974f20",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "pins fix T1.4 {'return': 'created=0|idle=0|borrowed=[]'}",
+        "pins fix T1.5 {'return': 'created=2|idle=2|borrowed=[A,B]'}",
+        "pins fix T1.6 {'return': 'created=1|idle=1|borrowed=[A]|gate=peer-blocked'}",
+        "pins fix T1.7 {'return': 'created=1|idle=1|borrowed=[A]|sentinel=true|addMonitor=true'}",
+        "pins fix T1.8 {'return': 'created=2|idle=2|borrowed=[A,B]'}",
+        "pins fix T1.9 {'return': 'created=2|idle=2|borrowed=[A,B]|gate=both-admitted-at-idle-0'}",
+        "pins fix T1.10 {'return': 'created=2|idle=1|borrowed=[A]|destroyed=[B]'}",
+        "pins fix T1.11 {'return': 'created=1|idle=0|borrowed=[A]|active=1|sentinel=true|addMonitor=false'}",
+        "pins fix T1.13 {'return': 'created=2|idle=2|borrowed=[B,A]|gate=peer-returned'}",
+        "pins fix T1.14 {'return': 'created=1|idle=1|borrowed=[A]'}",
+        "pins fix T1.15 {'return': 'created=2|idle=1|borrowed=[A]|loan=B|gate=borrower-blocked'}",
+        "{",
+        " \"job\": \"20261207-222620-pr-commons-pool-452-review-0a76ddb2\",",
+        " \"rows\": 30,",
+        " \"measurement\": {",
+        "  \"schema\": \"project-measurement/v1\",",
+        "  \"key\": \"3ea151898a8cb440fc08a32e7b7000d11295d729c2438e1237aff5b7f0ea903e\",",
+        "  \"fields\": {",
+        "   \"plan\": \"5311c4a57c5c1571acd8bed6b9cd22b30f614bf8a042176ba6082627726f2a66\",",
+        "   \"handoff\": \"d9185be3b840e49676764c0a55dad889ba2635d84a2c6c5621f81c7e8b7bd21c\",",
+        "   \"jdk\": \"f642a1d96f0205454e4a3b7e54d29c411cafba122776421056f082b22b9e27ee\",",
+        "   \"orderedClasspaths\": \"f8ce867189c116a3bbb71a54726606d8a7e54844bc35895ec398c74d6d9d77c1\",",
+        "   \"caller\": \"a1886bc72320c25d5afd92857e785cd6db1df2a478759f0493d8e66e03e22c26\",",
+        "   \"inputs\": \"675ba1cbb7887eadd631ae69a43fa97d763b5add894c5aa19fe982f3b41f4303\",",
+        "   \"runtime\": \"314d3c6fdc325392f3f992f532d803ad316706a42625d69e0920865c0ce8a8e1\",",
+        "   \"classOrigins\": \"6c9da10ae9aa9ffddf6e36923dbe68eb56b106a57f881e9eeb51e513a0370f99\",",
+        "   \"measurement\": \"643cd75532149190d0f6c507c8a41d2df5d4a6e06bd8430a2c959b64cb6f4e09\"",
+        "  },",
+        "  \"measuredAnew\": [",
+        "   {",
+        "    \"job\": \"20261207-222620-pr-commons-pool-452-review-35898e5b\",",
+        "    \"why\": \"no collected receipt vouches for its execution record: collect the receipt for job 20261207-222620-pr-commons-pool-452-review-35898e5b\"",
+        "   }",
+        "  ],",
+        "  \"records\": {",
+        "   \"observations.json\": \"79bf3f584bc5a653da865e370e236a77cadf1fa132bcb21f06039a891fe53e57\",",
+        "   \"runtime.json\": \"f3eaa1c9046445c0e7fec81fcd8df268983f67e109e5c90d514f1a949c841f67\"",
+        "  }",
+        " }",
+        "}"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/runs/20261207-222620-pr-commons-pool-452-review-0a76ddb2/execution.json",
+      "change": "added",
+      "bytes": 15332,
+      "sha256": "5a157381db968f8a574238613c9ce6dc8b1d46e5a263d32d6566986b7dbe6974",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/runs/20261207-222620-pr-commons-pool-452-review-0a76ddb2/first-stop.json",
+      "change": "added",
+      "bytes": 1299,
+      "sha256": "be0474152953323480f7dcec6c9a26acbe142d25f859321cc26778ba7d2da04e",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/runs/20261207-222620-pr-commons-pool-452-review-0a76ddb2/observations.json",
+      "change": "added",
+      "bytes": 7627,
+      "sha256": "79bf3f584bc5a653da865e370e236a77cadf1fa132bcb21f06039a891fe53e57",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/runs/20261207-222620-pr-commons-pool-452-review-0a76ddb2/one-idle-place-coverage/fix.javap.txt",
+      "change": "added",
+      "bytes": 83078,
+      "sha256": "1bf48a419a47d48cd5f2e7df261ec84848604bffc84c9880f4fb193375af578d",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/runs/20261207-222620-pr-commons-pool-452-review-0a76ddb2/one-idle-place-coverage/fix.json",
+      "change": "added",
+      "bytes": 15134,
+      "sha256": "b5fce920e28e034d56fb4b85056ee9b44da542ff650f033d0b56bb8768e9acb7",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/runs/20261207-222620-pr-commons-pool-452-review-0a76ddb2/one-idle-place-coverage/parent.javap.txt",
+      "change": "added",
+      "bytes": 82489,
+      "sha256": "d53d3572668fba8e56c85903553ccd346b594036e061f367ef1661513177f6f2",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/runs/20261207-222620-pr-commons-pool-452-review-0a76ddb2/one-idle-place-coverage/parent.json",
+      "change": "added",
+      "bytes": 14561,
+      "sha256": "33dc8ef3d311686717fcbcfcc92c20bc91e0a8ae262e2a78452d9e221d86a0ea",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/runs/20261207-222620-pr-commons-pool-452-review-0a76ddb2/runtime.json",
+      "change": "added",
+      "bytes": 1665,
+      "sha256": "f3eaa1c9046445c0e7fec81fcd8df268983f67e109e5c90d514f1a949c841f67",
+      "sourceSha256": null
+    }
+  ],
+  "collected": null,
+  "attempt": {
+    "id": "20261207-222620-pr-commons-pool-452-review-0a76ddb2.001.c27e03",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261207-222620-pr-commons-pool-452-review-0a76ddb2/001-c27e03",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "26fb5522f53f51b6746435e60d66ae712d4f695989a67322a6e60f8159ecd7f1",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261207-222620-pr-commons-pool-452-review-0a76ddb2/001-c27e03/readiness/26fb5522f53f51b6",
+      "env": "CT10_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261207-222620-pr-commons-pool-452-review-0a76ddb2/001-c27e03/readiness/26fb5522f53f51b6/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261207-222620-pr-commons-pool-452-review-0a76ddb2/001-c27e03/readiness/26fb5522f53f51b6/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261207-222620-pr-commons-pool-452-review-0a76ddb2/001-c27e03/readiness/26fb5522f53f51b6/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml"
+      },
+      "bundleDigest": "2f7138a3efb98317dfe7f67d9a5a485d05334c435777e608ec65089c60c7de63",
+      "receiptAt": "2026-12-07T17:56:28+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/commons-pool.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261207-173201-resolve-26fb5522f53f-t1-commons-pool-452",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 27.1,
+  "declared": [
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/runs",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 8,
+        "unchanged": 8
+      },
+      "producer": "20261207-222620-pr-commons-pool-452-review-0a76ddb2.001.c27e03"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 44839.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 295.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 27.1,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 268.0,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 94.6,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 268.0
+    },
+    "queue": {
+      "writtenAt": "2026-12-08T07:39:08+00:00",
+      "announcedAt": "2026-12-08T07:44:03+00:00",
+      "seenAt": "2026-12-08T10:53:38+00:00",
+      "admittedAt": "2026-12-08T10:53:39+00:00",
+      "startedAt": "2026-12-08T10:53:39+00:00",
+      "runnerAtWorkWhenAnnounced": false,
+      "writtenToAnnounced": {
+        "seconds": 295.0,
+        "state": "measured"
+      },
+      "announcedToSeen": {
+        "seconds": 11375.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 1.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 11671.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261208T105834Z-7771038c91bb3ed9",
+      "outputs": "20261208T105834Z-7993651a938ea626",
+      "diff": "20261208T105834Z-81766890afcfa49e"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 179073036288,
+    "peakBytes": 3207794688,
+    "endBytes": 3032576000,
+    "retainedBytes": 32555008,
+    "samples": 19,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}

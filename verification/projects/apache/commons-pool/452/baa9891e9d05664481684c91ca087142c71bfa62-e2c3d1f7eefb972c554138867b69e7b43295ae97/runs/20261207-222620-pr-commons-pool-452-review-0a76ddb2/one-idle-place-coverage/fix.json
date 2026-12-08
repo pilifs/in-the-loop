@@ -1,0 +1,478 @@
+{
+  "schema": "one-idle-place-coverage/v1",
+  "claim": "T1.12",
+  "entry": "org.apache.commons.pool2.impl.GenericObjectPool#addObject()V",
+  "route": "examples/tools/targets/monitor_histories.py",
+  "jarSha256": "76c386250d1724e6366896e1ef0ef90c6c9205e3d1d0808e31af92ce1f08bb60",
+  "classSha256": "e25c756a11338324f1e5a08dcb1c51b34187ee36e7cea79679eda2a2560a0f94",
+  "frozenFiles": {
+    "examples/tools/targets/monitor_histories.py": "d600bfdffe7a44e32223c151225a89d81e238635fa08b5942c82e070d70b8252",
+    "examples/tools/targets/monitor_cover.py": "faa479488ba7e1ae1db10b9def88c26dc352e5628c807625aa5e277daa2430fd",
+    "examples/tools/targets/runtime_jar.py": "3583c96043401fdb1efcac3f0141fb4794ff7e7aa6ff00197daaa47a6443bdcd",
+    "lib/python/proof_coverage.py": "7fd2cab205d611697847d4512f43ed2f4ddbb1c7ad0dbf169400e962522139df",
+    "lib/python/jvm_disassembly.py": "3b719786240728a3d5215a230bf08a8b8c38bcce225512c35e4cf40dc52ea66d"
+  },
+  "class": {
+    "superClass": "org/apache/commons/pool2/impl/BaseGenericObjectPool",
+    "interfaces": [
+      "org/apache/commons/pool2/ObjectPool",
+      "org/apache/commons/pool2/impl/GenericObjectPoolMXBean",
+      "org/apache/commons/pool2/UsageTracking"
+    ],
+    "staticInitializer": false
+  },
+  "entryAdmission": {
+    "counter": {
+      "admitted": false,
+      "reason": "counter requires entry descriptor ()I, found ()V"
+    },
+    "synchronized-map": {
+      "admitted": false,
+      "reason": "synchronized-map requires entry descriptor (Ljava/lang/String;Ljava/lang/String;)Z, found ()V"
+    }
+  },
+  "disassembly": {
+    "file": "fix.javap.txt",
+    "sha256": "1bf48a419a47d48cd5f2e7df261ec84848604bffc84c9880f4fb193375af578d",
+    "lines": 1716
+  },
+  "program": {
+    "construction": {
+      "admitted": false,
+      "reason": "ticket method must access one identified int field of the receiver"
+    },
+    "fieldsOfTheEntry": [
+      "Field createCount:Ljava/util/concurrent/atomic/AtomicLong;",
+      "Field factory:Lorg/apache/commons/pool2/PooledObjectFactory;",
+      "Field makeObjectCountLock:Ljava/lang/Object;"
+    ],
+    "explorationPastAdmission": {
+      "admitted": false,
+      "reason": "worker-0 at PC 1: unrepresented virtual target on the selected exact receiver",
+      "worker": 0,
+      "bytecodeIndex": 1,
+      "instruction": "invokevirtual",
+      "operand": "Method assertOpen:()V",
+      "stepperReason": "unrepresented virtual target on the selected exact receiver"
+    }
+  },
+  "path": {
+    "addObject()V": {
+      "declared": true,
+      "synchronizedMethod": false,
+      "instructions": 54,
+      "exceptionTable": true,
+      "monitors": [
+        {
+          "bytecodeIndex": 22,
+          "instruction": "getfield",
+          "field": "Field makeObjectCountLock:Ljava/lang/Object;"
+        },
+        {
+          "bytecodeIndex": 27,
+          "instruction": "monitorenter"
+        },
+        {
+          "bytecodeIndex": 51,
+          "instruction": "monitorexit"
+        },
+        {
+          "bytecodeIndex": 83,
+          "instruction": "monitorexit"
+        },
+        {
+          "bytecodeIndex": 90,
+          "instruction": "monitorexit"
+        }
+      ],
+      "callsLeavingTheClass": [
+        {
+          "bytecodeIndex": 17,
+          "instruction": "invokespecial",
+          "owner": "java/lang/IllegalStateException",
+          "name": "<init>",
+          "descriptor": "(Ljava/lang/String;)V"
+        },
+        {
+          "bytecodeIndex": 61,
+          "instruction": "invokevirtual",
+          "owner": "java/util/concurrent/atomic/AtomicLong",
+          "name": "get",
+          "descriptor": "()J"
+        }
+      ],
+      "backwardBranches": [],
+      "lastIndex": 94
+    },
+    "create(Ljava/time/Duration;)Lorg/apache/commons/pool2/PooledObject;": {
+      "declared": true,
+      "synchronizedMethod": false,
+      "instructions": 243,
+      "exceptionTable": true,
+      "monitors": [
+        {
+          "bytecodeIndex": 60,
+          "instruction": "getfield",
+          "field": "Field makeObjectCountLock:Ljava/lang/Object;"
+        },
+        {
+          "bytecodeIndex": 66,
+          "instruction": "monitorenter"
+        },
+        {
+          "bytecodeIndex": 112,
+          "instruction": "getfield",
+          "field": "Field makeObjectCountLock:Ljava/lang/Object;"
+        },
+        {
+          "bytecodeIndex": 140,
+          "instruction": "monitorexit"
+        },
+        {
+          "bytecodeIndex": 148,
+          "instruction": "monitorexit"
+        },
+        {
+          "bytecodeIndex": 293,
+          "instruction": "getfield",
+          "field": "Field makeObjectCountLock:Ljava/lang/Object;"
+        },
+        {
+          "bytecodeIndex": 299,
+          "instruction": "monitorenter"
+        },
+        {
+          "bytecodeIndex": 311,
+          "instruction": "getfield",
+          "field": "Field makeObjectCountLock:Ljava/lang/Object;"
+        },
+        {
+          "bytecodeIndex": 319,
+          "instruction": "monitorexit"
+        },
+        {
+          "bytecodeIndex": 327,
+          "instruction": "monitorexit"
+        },
+        {
+          "bytecodeIndex": 335,
+          "instruction": "getfield",
+          "field": "Field makeObjectCountLock:Ljava/lang/Object;"
+        },
+        {
+          "bytecodeIndex": 341,
+          "instruction": "monitorenter"
+        },
+        {
+          "bytecodeIndex": 353,
+          "instruction": "getfield",
+          "field": "Field makeObjectCountLock:Ljava/lang/Object;"
+        },
+        {
+          "bytecodeIndex": 361,
+          "instruction": "monitorexit"
+        },
+        {
+          "bytecodeIndex": 369,
+          "instruction": "monitorexit"
+        },
+        {
+          "bytecodeIndex": 392,
+          "instruction": "getfield",
+          "field": "Field makeObjectCountLock:Ljava/lang/Object;"
+        },
+        {
+          "bytecodeIndex": 398,
+          "instruction": "monitorenter"
+        },
+        {
+          "bytecodeIndex": 410,
+          "instruction": "getfield",
+          "field": "Field makeObjectCountLock:Ljava/lang/Object;"
+        },
+        {
+          "bytecodeIndex": 418,
+          "instruction": "monitorexit"
+        },
+        {
+          "bytecodeIndex": 426,
+          "instruction": "monitorexit"
+        }
+      ],
+      "callsLeavingTheClass": [
+        {
+          "bytecodeIndex": 0,
+          "instruction": "invokestatic",
+          "owner": "java/time/Instant",
+          "name": "now",
+          "descriptor": "()Ljava/time/Instant;"
+        },
+        {
+          "bytecodeIndex": 5,
+          "instruction": "invokevirtual",
+          "owner": "java/time/Duration",
+          "name": "isNegative",
+          "descriptor": "()Z"
+        },
+        {
+          "bytecodeIndex": 35,
+          "instruction": "invokestatic",
+          "owner": "java/time/Instant",
+          "name": "now",
+          "descriptor": "()Ljava/time/Instant;"
+        },
+        {
+          "bytecodeIndex": 54,
+          "instruction": "invokevirtual",
+          "owner": "java/time/Duration",
+          "name": "minus",
+          "descriptor": "(Ljava/time/Duration;)Ljava/time/Duration;"
+        },
+        {
+          "bytecodeIndex": 71,
+          "instruction": "invokevirtual",
+          "owner": "java/util/concurrent/atomic/AtomicLong",
+          "name": "incrementAndGet",
+          "descriptor": "()J"
+        },
+        {
+          "bytecodeIndex": 89,
+          "instruction": "invokevirtual",
+          "owner": "java/util/concurrent/atomic/AtomicLong",
+          "name": "decrementAndGet",
+          "descriptor": "()J"
+        },
+        {
+          "bytecodeIndex": 162,
+          "instruction": "invokevirtual",
+          "owner": "java/time/Duration",
+          "name": "compareTo",
+          "descriptor": "(Ljava/time/Duration;)I"
+        },
+        {
+          "bytecodeIndex": 176,
+          "instruction": "invokevirtual",
+          "owner": "java/time/Duration",
+          "name": "compareTo",
+          "descriptor": "(Ljava/time/Duration;)I"
+        },
+        {
+          "bytecodeIndex": 192,
+          "instruction": "invokevirtual",
+          "owner": "java/lang/Boolean",
+          "name": "booleanValue",
+          "descriptor": "()Z"
+        },
+        {
+          "bytecodeIndex": 204,
+          "instruction": "invokeinterface",
+          "owner": "org/apache/commons/pool2/PooledObjectFactory",
+          "name": "makeObject",
+          "descriptor": "()Lorg/apache/commons/pool2/PooledObject;"
+        },
+        {
+          "bytecodeIndex": 213,
+          "instruction": "invokestatic",
+          "owner": "org/apache/commons/pool2/PooledObject",
+          "name": "isNull",
+          "descriptor": "(Lorg/apache/commons/pool2/PooledObject;)Z"
+        },
+        {
+          "bytecodeIndex": 223,
+          "instruction": "invokevirtual",
+          "owner": "java/util/concurrent/atomic/AtomicLong",
+          "name": "decrementAndGet",
+          "descriptor": "()J"
+        },
+        {
+          "bytecodeIndex": 244,
+          "instruction": "invokeinterface",
+          "owner": "org/apache/commons/pool2/PooledObjectFactory",
+          "name": "getClass",
+          "descriptor": "()Ljava/lang/Class;"
+        },
+        {
+          "bytecodeIndex": 249,
+          "instruction": "invokevirtual",
+          "owner": "java/lang/Class",
+          "name": "getSimpleName",
+          "descriptor": "()Ljava/lang/String;"
+        },
+        {
+          "bytecodeIndex": 253,
+          "instruction": "invokestatic",
+          "owner": "java/lang/String",
+          "name": "format",
+          "descriptor": "(Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;"
+        },
+        {
+          "bytecodeIndex": 256,
+          "instruction": "invokespecial",
+          "owner": "java/lang/NullPointerException",
+          "name": "<init>",
+          "descriptor": "(Ljava/lang/String;)V"
+        },
+        {
+          "bytecodeIndex": 273,
+          "instruction": "invokeinterface",
+          "owner": "org/apache/commons/pool2/PooledObjectFactory",
+          "name": "validateObject",
+          "descriptor": "(Lorg/apache/commons/pool2/PooledObject;)Z"
+        },
+        {
+          "bytecodeIndex": 285,
+          "instruction": "invokevirtual",
+          "owner": "java/util/concurrent/atomic/AtomicLong",
+          "name": "decrementAndGet",
+          "descriptor": "()J"
+        },
+        {
+          "bytecodeIndex": 314,
+          "instruction": "invokevirtual",
+          "owner": "java/lang/Object",
+          "name": "notifyAll",
+          "descriptor": "()V"
+        },
+        {
+          "bytecodeIndex": 356,
+          "instruction": "invokevirtual",
+          "owner": "java/lang/Object",
+          "name": "notifyAll",
+          "descriptor": "()V"
+        },
+        {
+          "bytecodeIndex": 382,
+          "instruction": "invokevirtual",
+          "owner": "java/util/concurrent/atomic/AtomicLong",
+          "name": "decrementAndGet",
+          "descriptor": "()J"
+        },
+        {
+          "bytecodeIndex": 413,
+          "instruction": "invokevirtual",
+          "owner": "java/lang/Object",
+          "name": "notifyAll",
+          "descriptor": "()V"
+        },
+        {
+          "bytecodeIndex": 446,
+          "instruction": "invokevirtual",
+          "owner": "org/apache/commons/pool2/impl/AbandonedConfig",
+          "name": "getLogAbandoned",
+          "descriptor": "()Z"
+        },
+        {
+          "bytecodeIndex": 455,
+          "instruction": "invokeinterface",
+          "owner": "org/apache/commons/pool2/PooledObject",
+          "name": "setLogAbandoned",
+          "descriptor": "(Z)V"
+        },
+        {
+          "bytecodeIndex": 464,
+          "instruction": "invokevirtual",
+          "owner": "org/apache/commons/pool2/impl/AbandonedConfig",
+          "name": "getRequireFullStackTrace",
+          "descriptor": "()Z"
+        },
+        {
+          "bytecodeIndex": 467,
+          "instruction": "invokeinterface",
+          "owner": "org/apache/commons/pool2/PooledObject",
+          "name": "setRequireFullStackTrace",
+          "descriptor": "(Z)V"
+        },
+        {
+          "bytecodeIndex": 476,
+          "instruction": "invokevirtual",
+          "owner": "java/util/concurrent/atomic/AtomicLong",
+          "name": "incrementAndGet",
+          "descriptor": "()J"
+        },
+        {
+          "bytecodeIndex": 486,
+          "instruction": "invokestatic",
+          "owner": "org/apache/commons/pool2/impl/BaseGenericObjectPool$IdentityWrapper",
+          "name": "unwrap",
+          "descriptor": "(Lorg/apache/commons/pool2/PooledObject;)Lorg/apache/commons/pool2/impl/BaseGenericObjectPool$IdentityWrapper;"
+        },
+        {
+          "bytecodeIndex": 491,
+          "instruction": "invokevirtual",
+          "owner": "java/util/concurrent/ConcurrentHashMap",
+          "name": "put",
+          "descriptor": "(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;"
+        }
+      ],
+      "backwardBranches": [
+        {
+          "bytecodeIndex": 187,
+          "to": 43
+        }
+      ],
+      "lastIndex": 497
+    },
+    "addIdleObject(Lorg/apache/commons/pool2/PooledObject;)V": {
+      "declared": true,
+      "synchronizedMethod": false,
+      "instructions": 20,
+      "exceptionTable": false,
+      "monitors": [],
+      "callsLeavingTheClass": [
+        {
+          "bytecodeIndex": 1,
+          "instruction": "invokestatic",
+          "owner": "org/apache/commons/pool2/PooledObject",
+          "name": "nonNull",
+          "descriptor": "(Lorg/apache/commons/pool2/PooledObject;)Z"
+        },
+        {
+          "bytecodeIndex": 12,
+          "instruction": "invokeinterface",
+          "owner": "org/apache/commons/pool2/PooledObjectFactory",
+          "name": "passivateObject",
+          "descriptor": "(Lorg/apache/commons/pool2/PooledObject;)V"
+        },
+        {
+          "bytecodeIndex": 29,
+          "instruction": "invokevirtual",
+          "owner": "org/apache/commons/pool2/impl/LinkedBlockingDeque",
+          "name": "addFirst",
+          "descriptor": "(Ljava/lang/Object;)V"
+        },
+        {
+          "bytecodeIndex": 40,
+          "instruction": "invokevirtual",
+          "owner": "org/apache/commons/pool2/impl/LinkedBlockingDeque",
+          "name": "addLast",
+          "descriptor": "(Ljava/lang/Object;)V"
+        }
+      ],
+      "backwardBranches": [],
+      "lastIndex": 43
+    }
+  },
+  "firstStop": {
+    "class": "operation",
+    "at": "entry admission, before any instruction",
+    "owner": "org.apache.commons.pool2.impl.GenericObjectPool",
+    "method": "addObject()V",
+    "reason": "counter requires entry descriptor ()I, found ()V"
+  },
+  "side": "fix",
+  "revision": "e2c3d1f7eefb972c554138867b69e7b43295ae97",
+  "baseline": "4df18de2034a842f2e8ffde2e9b51dc1af3f67e1",
+  "frozenFilesAtBaseline": {
+    "examples/tools/targets/monitor_histories.py": true,
+    "examples/tools/targets/monitor_cover.py": true,
+    "lib/python/proof_coverage.py": true
+  },
+  "coverage": {
+    "states": 0,
+    "transitions": 0,
+    "schedules": 0,
+    "witness": null
+  },
+  "wallSeconds": 0.242,
+  "peakProcessKiB": 50464
+}

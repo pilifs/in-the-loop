@@ -1,0 +1,32 @@
+{
+  "claim": "T1.12",
+  "operation": "Cover every schedule of two addObject() calls on the original pool class with the frozen monitor route",
+  "sides": {
+    "parent": {
+      "class": "operation",
+      "owner": "org.apache.commons.pool2.impl.GenericObjectPool",
+      "method": "addObject()V",
+      "reason": "counter requires entry descriptor ()I, found ()V",
+      "receipt": "runs/20261207-222620-pr-commons-pool-452-review-0a76ddb2/one-idle-place-coverage/parent.json",
+      "firstRefusedInstruction": {
+        "bytecodeIndex": 1,
+        "instruction": "invokevirtual",
+        "operand": "Method assertOpen:()V",
+        "stepperReason": "unrepresented virtual target on the selected exact receiver"
+      }
+    },
+    "fix": {
+      "class": "operation",
+      "owner": "org.apache.commons.pool2.impl.GenericObjectPool",
+      "method": "addObject()V",
+      "reason": "counter requires entry descriptor ()I, found ()V",
+      "receipt": "runs/20261207-222620-pr-commons-pool-452-review-0a76ddb2/one-idle-place-coverage/fix.json",
+      "firstRefusedInstruction": {
+        "bytecodeIndex": 1,
+        "instruction": "invokevirtual",
+        "operand": "Method assertOpen:()V",
+        "stepperReason": "unrepresented virtual target on the selected exact receiver"
+      }
+    }
+  }
+}

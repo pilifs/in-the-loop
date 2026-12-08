@@ -1,0 +1,313 @@
+case=t1-commons-pool-452 step=fix revision=e2c3d1f7eefb972c554138867b69e7b43295ae97 tool=maven door=http://127.0.0.1:18480/ phase=offline
+jdks: jdk-21.0.13-9-LTS=21.0.13+9-LTS; the build runs on jdk-21.0.13-9-LTS
+main modules: .; landed test classes at this pin: org.apache.commons.pool2.impl.TestGenericObjectPool
+build: /home/filip/.sdkman/candidates/maven/3.10.0/bin/mvn -B -e --no-transfer-progress --global-toolchains /tmp/pool-452-8lrsj_vs/build/.build-t1-commons-pool-452-fix-4ke88l5j/toolchains.xml --toolchains /tmp/pool-452-8lrsj_vs/build/.build-t1-commons-pool-452-fix-4ke88l5j/toolchains.xml -Drat.skip=true -Dcheckstyle.skip=true -Dspotbugs.skip=true -Dpmd.skip=true -Dcpd.skip=true -Djapicmp.skip=true -Dmaven.javadoc.skip=true -Djacoco.skip=true -Danimal.sniffer.skip=true -Dcyclonedx.skip=true -Dspdx.skip=true -Denforcer.skip=true -Dspotless.check.skip=true -Dspotless.apply.skip=true -Drevapi.skip=true -Dlicense.skip=true -Dforbiddenapis.skip=true -Dbnd.baseline.skip=true -Dgpg.skip=true -Dmaven.source.skip=true -Dsortpom.skip=true -Dimpsort.skip=true -Dtest=org.apache.commons.pool2.impl.TestGenericObjectPool,org.apache.commons.pool2.impl.TestGenericObjectPool$* -Dsurefire.failIfNoSpecifiedTests=false package dependency:build-classpath -DincludeScope=runtime -Dmdep.outputFile=target/itl-runtime-classpath.txt
+NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/tmp/pool-452-8lrsj_vs/build/.build-t1-commons-pool-452-fix-4ke88l5j/itl-preload/itl-preload.jar=/tmp/pool-452-8lrsj_vs/build/.build-t1-commons-pool-452-fix-4ke88l5j/preload.log
+[INFO] Error stacktraces are turned on.
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ------------------< org.apache.commons:commons-pool2 >------------------
+[INFO] Building Apache Commons Pool 2.13.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- enforcer:3.5.0:enforce (enforce-maven-version) @ commons-pool2 ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.5.0:enforce (enforce-java-version) @ commons-pool2 ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- apache-rat:0.17:check (rat-check) @ commons-pool2 ---
+[WARNING]  Parameter 'excludes' is deprecated: Deprecated for removal since 0.17: Use <inputExclude> instead.
+[INFO] RAT will not execute since it is configured to be skipped via system property 'rat.skip'.
+[INFO] 
+[INFO] --- artifact:3.6.1:check-buildplan (check-buildplan) @ commons-pool2 ---
+[WARNING] Ignoring checksum policy 'ignore' contributed by repository codehaus.snapshots (http://snapshots.repository.codehaus.org) declared by a remote artifact descriptor: it would downgrade the checksum policy 'warn' of the mirror serving it; set aether.remoteRepositoryManager.rawRepositoryChecksumPolicyDowngrade=true to restore the legacy weakest-wins merge
+[INFO] No known issue in 20 plugins
+[INFO] 
+[INFO] --- build-helper:3.6.1:parse-version (parse-version) @ commons-pool2 ---
+[INFO] 
+[INFO] --- antrun:3.1.0:run (javadoc.resources) @ commons-pool2 ---
+[INFO] Executing tasks
+[INFO]      [copy] Copying 2 files to /tmp/pool-452-8lrsj_vs/build/.build-t1-commons-pool-452-fix-4ke88l5j/tree/target/apidocs/META-INF
+[INFO] Executed tasks
+[INFO] 
+[INFO] --- remote-resources:3.3.0:process (process-resource-bundles) @ commons-pool2 ---
+[INFO] Skipping remote resources execution.
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ commons-pool2 ---
+[INFO] skip non existing resourceDirectory /tmp/pool-452-8lrsj_vs/build/.build-t1-commons-pool-452-fix-4ke88l5j/tree/src/main/resources
+[INFO] Copying 2 resources from  to target/classes/META-INF
+[INFO] 
+[INFO] --- compiler:3.14.1:compile (default-compile) @ commons-pool2 ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 52 source files with javac [debug release 8] to target/classes
+[WARNING] source value 8 is obsolete and will be removed in a future release
+[WARNING] target value 8 is obsolete and will be removed in a future release
+[WARNING] To suppress warnings about obsolete options, use -Xlint:-options.
+[INFO] /tmp/pool-452-8lrsj_vs/build/.build-t1-commons-pool-452-fix-4ke88l5j/tree/src/main/java/org/apache/commons/pool2/impl/DefaultPooledObject.java: /tmp/pool-452-8lrsj_vs/build/.build-t1-commons-pool-452-fix-4ke88l5j/tree/src/main/java/org/apache/commons/pool2/impl/DefaultPooledObject.java uses or overrides a deprecated API.
+[INFO] /tmp/pool-452-8lrsj_vs/build/.build-t1-commons-pool-452-fix-4ke88l5j/tree/src/main/java/org/apache/commons/pool2/impl/DefaultPooledObject.java: Recompile with -Xlint:deprecation for details.
+[INFO] 
+[INFO] --- bundle:6.0.0:manifest (bundle-manifest) @ commons-pool2 ---
+[INFO] No MANIFEST.MF file found, generating manifest.
+[INFO] Writing manifest: /tmp/pool-452-8lrsj_vs/build/.build-t1-commons-pool-452-fix-4ke88l5j/tree/target/osgi/MANIFEST.MF
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ commons-pool2 ---
+[INFO] Copying 2 resources from src/test/resources to target/test-classes
+[INFO] Copying 2 resources from  to target/test-classes/META-INF
+[INFO] 
+[INFO] --- compiler:3.14.1:testCompile (default-testCompile) @ commons-pool2 ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 67 source files with javac [debug release 8] to target/test-classes
+[WARNING] source value 8 is obsolete and will be removed in a future release
+[WARNING] target value 8 is obsolete and will be removed in a future release
+[WARNING] To suppress warnings about obsolete options, use -Xlint:-options.
+[INFO] /tmp/pool-452-8lrsj_vs/build/.build-t1-commons-pool-452-fix-4ke88l5j/tree/src/test/java/org/apache/commons/pool2/ObjectPoolIssue326.java: Some input files use or override a deprecated API.
+[INFO] /tmp/pool-452-8lrsj_vs/build/.build-t1-commons-pool-452-fix-4ke88l5j/tree/src/test/java/org/apache/commons/pool2/ObjectPoolIssue326.java: Recompile with -Xlint:deprecation for details.
+[INFO] /tmp/pool-452-8lrsj_vs/build/.build-t1-commons-pool-452-fix-4ke88l5j/tree/src/test/java/org/apache/commons/pool2/TestPoolUtils.java: Some input files use unchecked or unsafe operations.
+[INFO] /tmp/pool-452-8lrsj_vs/build/.build-t1-commons-pool-452-fix-4ke88l5j/tree/src/test/java/org/apache/commons/pool2/TestPoolUtils.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- jacoco:0.8.14:prepare-agent (prepare-agent) @ commons-pool2 ---
+[INFO] Skipping JaCoCo execution because property jacoco.skip is set.
+[INFO] 
+[INFO] --- surefire:3.5.4:test (default-test) @ commons-pool2 ---
+[INFO] Surefire report directory: /tmp/pool-452-8lrsj_vs/build/.build-t1-commons-pool-452-fix-4ke88l5j/tree/target/surefire-reports
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/tmp/pool-452-8lrsj_vs/build/.build-t1-commons-pool-452-fix-4ke88l5j/itl-preload/itl-preload.jar=/tmp/pool-452-8lrsj_vs/build/.build-t1-commons-pool-452-fix-4ke88l5j/preload.log
+OpenJDK 64-Bit Server VM warning: Ignoring option --illegal-access=permit; support was removed in 17.0
+[INFO] Running org.apache.commons.pool2.impl.TestGenericObjectPool
+[WARNING] Tests run: 110, Failures: 0, Errors: 0, Skipped: 1, Time elapsed: 110.2 s -- in org.apache.commons.pool2.impl.TestGenericObjectPool
+[INFO] 
+[INFO] Results:
+[INFO] 
+[WARNING] Tests run: 110, Failures: 0, Errors: 0, Skipped: 1
+[INFO] 
+[INFO] 
+[INFO] --- jar:3.5.0:jar (default-jar) @ commons-pool2 ---
+[INFO] Building jar: /tmp/pool-452-8lrsj_vs/build/.build-t1-commons-pool-452-fix-4ke88l5j/tree/target/commons-pool2-2.13.1-SNAPSHOT.jar
+[INFO] 
+[INFO] --- jar:3.5.0:test-jar (default) @ commons-pool2 ---
+[INFO] Building jar: /tmp/pool-452-8lrsj_vs/build/.build-t1-commons-pool-452-fix-4ke88l5j/tree/target/commons-pool2-2.13.1-SNAPSHOT-tests.jar
+[INFO] 
+[INFO] --- source:3.2.1:jar-no-fork (create-source-jar) @ commons-pool2 ---
+[INFO] Skipping source per configuration.
+[INFO] 
+[INFO] --- source:3.2.1:test-jar-no-fork (create-source-jar) @ commons-pool2 ---
+[INFO] Skipping source per configuration.
+[INFO] 
+[INFO] --- cyclonedx:2.9.1:makeAggregateBom (build-sbom-cyclonedx) @ commons-pool2 ---
+[INFO] Skipping CycloneDX goal
+[INFO] 
+[INFO] --- spdx:1.0.3:createSPDX (build-sbom-spdx) @ commons-pool2 ---
+[INFO] Skipping SPDX
+[INFO] 
+[INFO] --- moditect:1.3.0.Final:add-module-info (add-module-infos) @ commons-pool2 ---
+[INFO] Running jdeps --generate-module-info /tmp/pool-452-8lrsj_vs/build/.build-t1-commons-pool-452-fix-4ke88l5j/tree/target/moditect --add-modules org.objectweb.asm.tree.analysis,cglib,org.objectweb.asm.tree,org.objectweb.asm.util,org.objectweb.asm --module-path /home/filip/.m2/repository/org/ow2/asm/asm-analysis/9.9/asm-analysis-9.9.jar:/home/filip/.m2/repository/cglib/cglib/3.3.0/cglib-3.3.0.jar:/home/filip/.m2/repository/org/ow2/asm/asm-tree/9.9/asm-tree-9.9.jar:/home/filip/.m2/repository/org/ow2/asm/asm-util/9.9/asm-util-9.9.jar:/home/filip/.m2/repository/org/ow2/asm/asm/7.1/asm-7.1.jar --multi-release=9 /tmp/pool-452-8lrsj_vs/build/.build-t1-commons-pool-452-fix-4ke88l5j/tree/target/commons-pool2-2.13.1-SNAPSHOT.jar
+writing to /tmp/pool-452-8lrsj_vs/build/.build-t1-commons-pool-452-fix-4ke88l5j/tree/target/moditect/org.apache.commons.pool2/versions/9/module-info.java
+[INFO] Created module descriptor at /tmp/pool-452-8lrsj_vs/build/.build-t1-commons-pool-452-fix-4ke88l5j/tree/target/moditect/generated-sources/org.apache.commons.pool2/module-info.java
+[INFO] 
+[INFO] --- site:3.21.0:attach-descriptor (attach-descriptor) @ commons-pool2 ---
+[INFO] Skipping because packaging 'jar' is not pom.
+[INFO] 
+[INFO] --- dependency:3.8.1:build-classpath (default-cli) @ commons-pool2 ---
+[INFO] Wrote classpath file '/tmp/pool-452-8lrsj_vs/build/.build-t1-commons-pool-452-fix-4ke88l5j/tree/target/itl-runtime-classpath.txt'.
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  02:27 min
+[INFO] Finished at: 2026-12-08T10:56:36Z
+[INFO] ------------------------------------------------------------------------
+build-exit=0
+{"buildExit": 0, "case": "t1-commons-pool-452", "decisions": {"agentPreload": {"agents": [], "asked": true, "jvms": 0}, "buildOn": "jdk-21.0.13-9-LTS", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "jdks": {"jdk-21.0.13-9-LTS": {"feature": 21, "implementor": "Eclipse Adoptium", "version": "21.0.13+9-LTS"}}, "profile": [], "runtime": {".": {"entries": 5, "siblings": []}}}, "errors": 0, "failing": [], "failures": 0, "landedClasses": ["org.apache.commons.pool2.impl.TestGenericObjectPool"], "reports": 1, "revision": "e2c3d1f7eefb972c554138867b69e7b43295ae97", "skipped": 1, "step": "fix", "tests": 110}
+binding control on commons-pool2-2.13.1-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/apache/commons/pool2/impl/GenericObjectPool.class changed it is not bound
+1 jar(s) kept; changed classes found: 1
+case=t1-commons-pool-452 step=parent revision=baa9891e9d05664481684c91ca087142c71bfa62 tool=maven door=http://127.0.0.1:18480/ phase=offline
+jdks: jdk-21.0.13-9-LTS=21.0.13+9-LTS; the build runs on jdk-21.0.13-9-LTS
+main modules: .; landed test classes at this pin: org.apache.commons.pool2.impl.TestGenericObjectPool
+build: /home/filip/.sdkman/candidates/maven/3.10.0/bin/mvn -B -e --no-transfer-progress --global-toolchains /tmp/pool-452-8lrsj_vs/build/.build-t1-commons-pool-452-parent-2lzd9ns2/toolchains.xml --toolchains /tmp/pool-452-8lrsj_vs/build/.build-t1-commons-pool-452-parent-2lzd9ns2/toolchains.xml -Drat.skip=true -Dcheckstyle.skip=true -Dspotbugs.skip=true -Dpmd.skip=true -Dcpd.skip=true -Djapicmp.skip=true -Dmaven.javadoc.skip=true -Djacoco.skip=true -Danimal.sniffer.skip=true -Dcyclonedx.skip=true -Dspdx.skip=true -Denforcer.skip=true -Dspotless.check.skip=true -Dspotless.apply.skip=true -Drevapi.skip=true -Dlicense.skip=true -Dforbiddenapis.skip=true -Dbnd.baseline.skip=true -Dgpg.skip=true -Dmaven.source.skip=true -Dsortpom.skip=true -Dimpsort.skip=true -Dtest=org.apache.commons.pool2.impl.TestGenericObjectPool,org.apache.commons.pool2.impl.TestGenericObjectPool$* -Dsurefire.failIfNoSpecifiedTests=false package dependency:build-classpath -DincludeScope=runtime -Dmdep.outputFile=target/itl-runtime-classpath.txt
+NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/tmp/pool-452-8lrsj_vs/build/.build-t1-commons-pool-452-parent-2lzd9ns2/itl-preload/itl-preload.jar=/tmp/pool-452-8lrsj_vs/build/.build-t1-commons-pool-452-parent-2lzd9ns2/preload.log
+[INFO] Error stacktraces are turned on.
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ------------------< org.apache.commons:commons-pool2 >------------------
+[INFO] Building Apache Commons Pool 2.13.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- enforcer:3.5.0:enforce (enforce-maven-version) @ commons-pool2 ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.5.0:enforce (enforce-java-version) @ commons-pool2 ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- apache-rat:0.17:check (rat-check) @ commons-pool2 ---
+[WARNING]  Parameter 'excludes' is deprecated: Deprecated for removal since 0.17: Use <inputExclude> instead.
+[INFO] RAT will not execute since it is configured to be skipped via system property 'rat.skip'.
+[INFO] 
+[INFO] --- artifact:3.6.1:check-buildplan (check-buildplan) @ commons-pool2 ---
+[WARNING] Ignoring checksum policy 'ignore' contributed by repository codehaus.snapshots (http://snapshots.repository.codehaus.org) declared by a remote artifact descriptor: it would downgrade the checksum policy 'warn' of the mirror serving it; set aether.remoteRepositoryManager.rawRepositoryChecksumPolicyDowngrade=true to restore the legacy weakest-wins merge
+[INFO] No known issue in 20 plugins
+[INFO] 
+[INFO] --- build-helper:3.6.1:parse-version (parse-version) @ commons-pool2 ---
+[INFO] 
+[INFO] --- antrun:3.1.0:run (javadoc.resources) @ commons-pool2 ---
+[INFO] Executing tasks
+[INFO]      [copy] Copying 2 files to /tmp/pool-452-8lrsj_vs/build/.build-t1-commons-pool-452-parent-2lzd9ns2/tree/target/apidocs/META-INF
+[INFO] Executed tasks
+[INFO] 
+[INFO] --- remote-resources:3.3.0:process (process-resource-bundles) @ commons-pool2 ---
+[INFO] Skipping remote resources execution.
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ commons-pool2 ---
+[INFO] skip non existing resourceDirectory /tmp/pool-452-8lrsj_vs/build/.build-t1-commons-pool-452-parent-2lzd9ns2/tree/src/main/resources
+[INFO] Copying 2 resources from  to target/classes/META-INF
+[INFO] 
+[INFO] --- compiler:3.14.1:compile (default-compile) @ commons-pool2 ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 52 source files with javac [debug release 8] to target/classes
+[WARNING] source value 8 is obsolete and will be removed in a future release
+[WARNING] target value 8 is obsolete and will be removed in a future release
+[WARNING] To suppress warnings about obsolete options, use -Xlint:-options.
+[INFO] /tmp/pool-452-8lrsj_vs/build/.build-t1-commons-pool-452-parent-2lzd9ns2/tree/src/main/java/org/apache/commons/pool2/impl/DefaultPooledObject.java: /tmp/pool-452-8lrsj_vs/build/.build-t1-commons-pool-452-parent-2lzd9ns2/tree/src/main/java/org/apache/commons/pool2/impl/DefaultPooledObject.java uses or overrides a deprecated API.
+[INFO] /tmp/pool-452-8lrsj_vs/build/.build-t1-commons-pool-452-parent-2lzd9ns2/tree/src/main/java/org/apache/commons/pool2/impl/DefaultPooledObject.java: Recompile with -Xlint:deprecation for details.
+[INFO] 
+[INFO] --- bundle:6.0.0:manifest (bundle-manifest) @ commons-pool2 ---
+[INFO] No MANIFEST.MF file found, generating manifest.
+[INFO] Writing manifest: /tmp/pool-452-8lrsj_vs/build/.build-t1-commons-pool-452-parent-2lzd9ns2/tree/target/osgi/MANIFEST.MF
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ commons-pool2 ---
+[INFO] Copying 2 resources from src/test/resources to target/test-classes
+[INFO] Copying 2 resources from  to target/test-classes/META-INF
+[INFO] 
+[INFO] --- compiler:3.14.1:testCompile (default-testCompile) @ commons-pool2 ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 67 source files with javac [debug release 8] to target/test-classes
+[WARNING] source value 8 is obsolete and will be removed in a future release
+[WARNING] target value 8 is obsolete and will be removed in a future release
+[WARNING] To suppress warnings about obsolete options, use -Xlint:-options.
+[INFO] /tmp/pool-452-8lrsj_vs/build/.build-t1-commons-pool-452-parent-2lzd9ns2/tree/src/test/java/org/apache/commons/pool2/ObjectPoolIssue326.java: Some input files use or override a deprecated API.
+[INFO] /tmp/pool-452-8lrsj_vs/build/.build-t1-commons-pool-452-parent-2lzd9ns2/tree/src/test/java/org/apache/commons/pool2/ObjectPoolIssue326.java: Recompile with -Xlint:deprecation for details.
+[INFO] /tmp/pool-452-8lrsj_vs/build/.build-t1-commons-pool-452-parent-2lzd9ns2/tree/src/test/java/org/apache/commons/pool2/TestPoolUtils.java: Some input files use unchecked or unsafe operations.
+[INFO] /tmp/pool-452-8lrsj_vs/build/.build-t1-commons-pool-452-parent-2lzd9ns2/tree/src/test/java/org/apache/commons/pool2/TestPoolUtils.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- jacoco:0.8.14:prepare-agent (prepare-agent) @ commons-pool2 ---
+[INFO] Skipping JaCoCo execution because property jacoco.skip is set.
+[INFO] 
+[INFO] --- surefire:3.5.4:test (default-test) @ commons-pool2 ---
+[INFO] Surefire report directory: /tmp/pool-452-8lrsj_vs/build/.build-t1-commons-pool-452-parent-2lzd9ns2/tree/target/surefire-reports
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/tmp/pool-452-8lrsj_vs/build/.build-t1-commons-pool-452-parent-2lzd9ns2/itl-preload/itl-preload.jar=/tmp/pool-452-8lrsj_vs/build/.build-t1-commons-pool-452-parent-2lzd9ns2/preload.log
+OpenJDK 64-Bit Server VM warning: Ignoring option --illegal-access=permit; support was removed in 17.0
+[INFO] Running org.apache.commons.pool2.impl.TestGenericObjectPool
+[WARNING] Tests run: 105, Failures: 0, Errors: 0, Skipped: 1, Time elapsed: 100.3 s -- in org.apache.commons.pool2.impl.TestGenericObjectPool
+[INFO] 
+[INFO] Results:
+[INFO] 
+[WARNING] Tests run: 105, Failures: 0, Errors: 0, Skipped: 1
+[INFO] 
+[INFO] 
+[INFO] --- jar:3.5.0:jar (default-jar) @ commons-pool2 ---
+[INFO] Building jar: /tmp/pool-452-8lrsj_vs/build/.build-t1-commons-pool-452-parent-2lzd9ns2/tree/target/commons-pool2-2.13.1-SNAPSHOT.jar
+[INFO] 
+[INFO] --- jar:3.5.0:test-jar (default) @ commons-pool2 ---
+[INFO] Building jar: /tmp/pool-452-8lrsj_vs/build/.build-t1-commons-pool-452-parent-2lzd9ns2/tree/target/commons-pool2-2.13.1-SNAPSHOT-tests.jar
+[INFO] 
+[INFO] --- source:3.2.1:jar-no-fork (create-source-jar) @ commons-pool2 ---
+[INFO] Skipping source per configuration.
+[INFO] 
+[INFO] --- source:3.2.1:test-jar-no-fork (create-source-jar) @ commons-pool2 ---
+[INFO] Skipping source per configuration.
+[INFO] 
+[INFO] --- cyclonedx:2.9.1:makeAggregateBom (build-sbom-cyclonedx) @ commons-pool2 ---
+[INFO] Skipping CycloneDX goal
+[INFO] 
+[INFO] --- spdx:1.0.3:createSPDX (build-sbom-spdx) @ commons-pool2 ---
+[INFO] Skipping SPDX
+[INFO] 
+[INFO] --- moditect:1.3.0.Final:add-module-info (add-module-infos) @ commons-pool2 ---
+[INFO] Running jdeps --generate-module-info /tmp/pool-452-8lrsj_vs/build/.build-t1-commons-pool-452-parent-2lzd9ns2/tree/target/moditect --add-modules org.objectweb.asm.tree.analysis,cglib,org.objectweb.asm.tree,org.objectweb.asm.util,org.objectweb.asm --module-path /home/filip/.m2/repository/org/ow2/asm/asm-analysis/9.9/asm-analysis-9.9.jar:/home/filip/.m2/repository/cglib/cglib/3.3.0/cglib-3.3.0.jar:/home/filip/.m2/repository/org/ow2/asm/asm-tree/9.9/asm-tree-9.9.jar:/home/filip/.m2/repository/org/ow2/asm/asm-util/9.9/asm-util-9.9.jar:/home/filip/.m2/repository/org/ow2/asm/asm/7.1/asm-7.1.jar --multi-release=9 /tmp/pool-452-8lrsj_vs/build/.build-t1-commons-pool-452-parent-2lzd9ns2/tree/target/commons-pool2-2.13.1-SNAPSHOT.jar
+writing to /tmp/pool-452-8lrsj_vs/build/.build-t1-commons-pool-452-parent-2lzd9ns2/tree/target/moditect/org.apache.commons.pool2/versions/9/module-info.java
+[INFO] Created module descriptor at /tmp/pool-452-8lrsj_vs/build/.build-t1-commons-pool-452-parent-2lzd9ns2/tree/target/moditect/generated-sources/org.apache.commons.pool2/module-info.java
+[INFO] 
+[INFO] --- site:3.21.0:attach-descriptor (attach-descriptor) @ commons-pool2 ---
+[INFO] Skipping because packaging 'jar' is not pom.
+[INFO] 
+[INFO] --- dependency:3.8.1:build-classpath (default-cli) @ commons-pool2 ---
+[INFO] Wrote classpath file '/tmp/pool-452-8lrsj_vs/build/.build-t1-commons-pool-452-parent-2lzd9ns2/tree/target/itl-runtime-classpath.txt'.
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  01:47 min
+[INFO] Finished at: 2026-12-08T10:58:25Z
+[INFO] ------------------------------------------------------------------------
+build-exit=0
+{"buildExit": 0, "case": "t1-commons-pool-452", "decisions": {"agentPreload": {"agents": [], "asked": true, "jvms": 0}, "buildOn": "jdk-21.0.13-9-LTS", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "jdks": {"jdk-21.0.13-9-LTS": {"feature": 21, "implementor": "Eclipse Adoptium", "version": "21.0.13+9-LTS"}}, "parentSide": {"mode": "tests", "ran": 104}, "profile": [], "runtime": {".": {"entries": 5, "siblings": []}}}, "errors": 0, "failing": [], "failures": 0, "landedClasses": ["org.apache.commons.pool2.impl.TestGenericObjectPool"], "reports": 1, "revision": "baa9891e9d05664481684c91ca087142c71bfa62", "skipped": 1, "step": "parent", "tests": 105}
+binding control on commons-pool2-2.13.1-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/apache/commons/pool2/impl/GenericObjectPool.class changed it is not bound
+1 jar(s) kept; changed classes found: 1
+Note: /tmp/pool-452-8lrsj_vs/public/caller/PublicCaller.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+pins parent T1.1 {'return': 'created=2|idle=2|borrowed=[B,A]|gate=peer-returned'}
+pins parent T1.2 {'return': 'created=2|idle=2|borrowed=[A,B]|gate=peer-returned'}
+pins parent T1.3 {'return': 'created=1|idle=1|borrowed=[A]'}
+pins parent T1.4 {'return': 'created=0|idle=0|borrowed=[]'}
+pins parent T1.5 {'return': 'created=0|idle=0|borrowed=[]'}
+pins parent T1.6 {'return': 'created=2|idle=2|borrowed=[A,B]|gate=peer-returned'}
+pins parent T1.7 {'return': 'created=1|idle=1|borrowed=[A]|sentinel=true|addMonitor=false'}
+pins parent T1.8 {'return': 'created=2|idle=2|borrowed=[A,B]'}
+pins parent T1.9 {'return': 'created=2|idle=2|borrowed=[A,B]|gate=both-admitted-at-idle-0'}
+pins parent T1.10 {'return': 'created=2|idle=1|borrowed=[A]|destroyed=[B]'}
+pins parent T1.11 {'return': 'created=1|idle=0|borrowed=[A]|active=1|sentinel=true|addMonitor=false'}
+pins parent T1.13 {'return': 'created=2|idle=2|borrowed=[B,A]|gate=peer-returned'}
+pins parent T1.14 {'return': 'created=1|idle=1|borrowed=[A]'}
+pins parent T1.15 {'return': 'created=2|idle=1|borrowed=[A]|loan=B|gate=borrower-returned'}
+pins fix T1.1 {'return': 'created=1|idle=1|borrowed=[A]|gate=peer-blocked'}
+pins fix T1.2 {'return': 'created=1|idle=1|borrowed=[B]|gate=peer-blocked'}
+pins fix T1.3 {'return': 'created=1|idle=1|borrowed=[A]'}
+pins fix T1.4 {'return': 'created=0|idle=0|borrowed=[]'}
+pins fix T1.5 {'return': 'created=2|idle=2|borrowed=[A,B]'}
+pins fix T1.6 {'return': 'created=1|idle=1|borrowed=[A]|gate=peer-blocked'}
+pins fix T1.7 {'return': 'created=1|idle=1|borrowed=[A]|sentinel=true|addMonitor=true'}
+pins fix T1.8 {'return': 'created=2|idle=2|borrowed=[A,B]'}
+pins fix T1.9 {'return': 'created=2|idle=2|borrowed=[A,B]|gate=both-admitted-at-idle-0'}
+pins fix T1.10 {'return': 'created=2|idle=1|borrowed=[A]|destroyed=[B]'}
+pins fix T1.11 {'return': 'created=1|idle=0|borrowed=[A]|active=1|sentinel=true|addMonitor=false'}
+pins fix T1.13 {'return': 'created=2|idle=2|borrowed=[B,A]|gate=peer-returned'}
+pins fix T1.14 {'return': 'created=1|idle=1|borrowed=[A]'}
+pins fix T1.15 {'return': 'created=2|idle=1|borrowed=[A]|loan=B|gate=borrower-blocked'}
+{
+ "job": "20261207-222620-pr-commons-pool-452-review-0a76ddb2",
+ "rows": 30,
+ "measurement": {
+  "schema": "project-measurement/v1",
+  "key": "3ea151898a8cb440fc08a32e7b7000d11295d729c2438e1237aff5b7f0ea903e",
+  "fields": {
+   "plan": "5311c4a57c5c1571acd8bed6b9cd22b30f614bf8a042176ba6082627726f2a66",
+   "handoff": "d9185be3b840e49676764c0a55dad889ba2635d84a2c6c5621f81c7e8b7bd21c",
+   "jdk": "f642a1d96f0205454e4a3b7e54d29c411cafba122776421056f082b22b9e27ee",
+   "orderedClasspaths": "f8ce867189c116a3bbb71a54726606d8a7e54844bc35895ec398c74d6d9d77c1",
+   "caller": "a1886bc72320c25d5afd92857e785cd6db1df2a478759f0493d8e66e03e22c26",
+   "inputs": "675ba1cbb7887eadd631ae69a43fa97d763b5add894c5aa19fe982f3b41f4303",
+   "runtime": "314d3c6fdc325392f3f992f532d803ad316706a42625d69e0920865c0ce8a8e1",
+   "classOrigins": "6c9da10ae9aa9ffddf6e36923dbe68eb56b106a57f881e9eeb51e513a0370f99",
+   "measurement": "643cd75532149190d0f6c507c8a41d2df5d4a6e06bd8430a2c959b64cb6f4e09"
+  },
+  "measuredAnew": [
+   {
+    "job": "20261207-222620-pr-commons-pool-452-review-35898e5b",
+    "why": "no collected receipt vouches for its execution record: collect the receipt for job 20261207-222620-pr-commons-pool-452-review-35898e5b"
+   }
+  ],
+  "records": {
+   "observations.json": "79bf3f584bc5a653da865e370e236a77cadf1fa132bcb21f06039a891fe53e57",
+   "runtime.json": "f3eaa1c9046445c0e7fec81fcd8df268983f67e109e5c90d514f1a949c841f67"
+  }
+ }
+}

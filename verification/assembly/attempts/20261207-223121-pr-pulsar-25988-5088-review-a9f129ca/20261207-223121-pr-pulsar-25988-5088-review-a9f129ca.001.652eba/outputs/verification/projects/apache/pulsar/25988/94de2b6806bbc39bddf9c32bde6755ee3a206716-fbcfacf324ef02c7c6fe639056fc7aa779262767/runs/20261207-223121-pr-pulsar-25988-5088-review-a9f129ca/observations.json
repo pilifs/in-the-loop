@@ -1,0 +1,157 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "c348ad566cffb75998cd9c29ad618b058df1bee76543281b83332ed370cf73b9",
+  "runtimeSha256": "40104b0ed98330ee8ab3b538b58a117ff345d7ff20ef6ca3b4213c82591267a3",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "49cafd34b23c8fe97ed52d87d421d66a933a80d3ba4de01d2ad6a0855c467dde",
+    "caller/ScheduledTriggers.java": "9ac4658ba0d7ed23e579fe7acfbd272161dc3934577c66a020859445ab22598d",
+    "caller/org/apache/bookkeeper/mledger/impl/cache/EvictionTrigger.java": "7a7547816a883216279020797297141693f0f74ace3e175d6922627bf5ed3d2d"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PublicCaller$Factory.class": "1e9c6878c36c94622aaf24228cd188eba899c3d757d825e9c57b5f301367343a",
+        "PublicCaller$Fixture.class": "6bb8bda318d4886febc593d8d8e134e3d3f6c369206ff63b3878c0679e5ac27f",
+        "PublicCaller$Ledger.class": "dbd6e39adf2d855aaa21d5c9d017d18d87fef63baaf8a5681caf95baeab4ddde",
+        "PublicCaller$RecordingExecutor$Job.class": "b8b259b8689485d59ee9a3cd73e0294612d641eb18a88ea2d87ef8afce146f28",
+        "PublicCaller$RecordingExecutor.class": "87f2a287cbc7498da5692c7c6266d79604fa59e9be74cb23754abd9bc57c52d9",
+        "PublicCaller.class": "8b3c60d5fe983f2ab7bba0da8c0085b92290ac63629f540c27a557818c4ada7b",
+        "ScheduledTriggers$Stage.class": "89a43ddf77d93cb9149a588a58cb6357aa6f85ac97f5ea601dffd4cf4b62bba1",
+        "ScheduledTriggers.class": "c16c6ad8da21b64460acf0047141db7bf9de481cf95fdd5cf1b17e8442ec9629",
+        "UpgradeObservation.class": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37",
+        "org/apache/bookkeeper/mledger/impl/cache/EvictionTrigger.class": "ad12ac475b8c3b42e15398dcadf1b27ac08bafee1a21f9cf8bb9604652b7e680"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "T2.1",
+          "outcome": {
+            "return": "present=both|owners=[A,B]|same=false|done=[false,false]|jobs=[A,B]|gate=both-read-empty"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "T2.2",
+          "outcome": {
+            "return": "present=both|owners=[A,B]|same=false|done=[false,false]|jobs=[B,A]|gate=both-read-empty"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "T2.3",
+          "outcome": {
+            "return": "present=false|size=97|jobs=[]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "T2.4",
+          "outcome": {
+            "return": "firstPending=true|firstCompletedNormally=true|sizeAfterWorker=99|freshPending=true|same=false|jobs=[A,B]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "T2.5",
+          "outcome": {
+            "return": "inserted=[true,true]|sizes=[98,99]|jobsAt98=[]|jobsAt99=[Y]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "T2.6",
+          "outcome": {
+            "return": "same=true|completedNormally=true|size=99|jobs=[A]|gate=selected-then-cleared"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "T2.7",
+          "outcome": {
+            "return": "inserted=[true,true]|sizeAfterTimer=100|finalSize=101|thresholdJobsStarted=0|thresholdJobsPending=[A,B]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "T2.8",
+          "outcome": {
+            "return": "secondPresent=false|firstStillPending=true|jobs=[A]|firstCompletedNormallyOnDrain=true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "T2.1",
+          "outcome": {
+            "return": "present=both|owners=[A,A]|same=true|done=[false,false]|jobs=[A]|gate=both-read-empty"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "T2.2",
+          "outcome": {
+            "return": "present=both|owners=[B,B]|same=true|done=[false,false]|jobs=[B]|gate=both-read-empty"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "T2.3",
+          "outcome": {
+            "return": "present=false|size=97|jobs=[]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "T2.4",
+          "outcome": {
+            "return": "firstPending=true|firstCompletedNormally=true|sizeAfterWorker=99|freshPending=true|same=false|jobs=[A,B]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "T2.5",
+          "outcome": {
+            "return": "inserted=[true,true]|sizes=[98,99]|jobsAt98=[]|jobsAt99=[Y]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "T2.6",
+          "outcome": {
+            "return": "same=true|completedNormally=true|size=99|jobs=[A]|gate=selected-then-cleared"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "T2.7",
+          "outcome": {
+            "return": "inserted=[true,true]|sizeAfterTimer=100|finalSize=101|thresholdJobsStarted=0|thresholdJobsPending=[A,B]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "T2.8",
+          "outcome": {
+            "return": "secondPresent=false|firstStillPending=true|jobs=[A]|firstCompletedNormallyOnDrain=true"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}
