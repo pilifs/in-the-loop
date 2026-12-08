@@ -9,19 +9,31 @@ read here, never written. [Round 2](../../../../../../../experiments/concurrency
 
 ## Where this case stands
 
-**Leg 1 (2026-12-08): registered and queued, nothing measured.** Plan revision 1 (20:23:18Z, before any evidence)
-pins `schedule-cover.json`. Job `20261208-180907-pr-pulsar-25988-5c13-review-476ff335` (batch
-`pr-pulsar-25988-5c13e2602dd2-proof`) is queued with this commit. This is job 1 of at most 3.
+**Leg 2 (2026-12-08): the first job is back and its [review](review.md) is published; a second job is queued for
+the parent's search.**
+
+- **Job 1**, `20261208-180907-pr-pulsar-25988-5c13-review-476ff335`, passed in 1h30m at a 3.6 GiB peak, under plan
+  revision 1. The published review is the report of that job. What it measured is under *What was observed*.
+- **Plan revision 2** (22:55:33Z) raises the registered limit of T2.9's exploration on the parent archives from
+  3,000 to 6,000 runs and registers what the second job's search is predicted to show. It was made after job 1's
+  evidence for T2.9 and the record and the review label it so. No prediction, scenario, digest or allowed
+  observation changed.
+- **Job 2**, `20261208-180907-pr-pulsar-25988-5c13-review-f2b94b60` (same batch,
+  `pr-pulsar-25988-5c13e2602dd2-proof`), is queued with this commit: the same step on plan revision 2. It is job 2
+  of at most 3, and the leg that reads it is the third and last.
 
 **Next action on resuming** (reopen this file, `plan.json` and the job's receipt first; change nothing under
 `public/` before the result is collected):
 
-1. `python3 jobs/pipeline.py view --batch pr-pulsar-25988-5c13e2602dd2-proof` and read the job's state.
+1. `python3 jobs/pipeline.py view --batch pr-pulsar-25988-5c13e2602dd2-proof` and read job 2's state.
 2. `python3 llm-dlc/tools/brief_queue.py project-publish https://github.com/apache/pulsar/pull/25988 --revision fbcfacf324ef02c7c6fe639056fc7aa779262767 --assessment schedule-cover-1`.
-3. Write `repaired-attempt.json` from `runs/JOB/schedule-cover-summary.json`, `execution.json`, `review.json` and
-   the job's receipt (fields: the brief's *Round 2 evidence*, last paragraph).
-4. Fill *What was observed* below, put T2.9's parent witness schedule in the review's notes (`witness.txt` beside
-   the receipt), finish `fork-story.md`, run the tests of what changed and commit.
+3. Hold the parent's row against the predictions of revision 2 (`scheduleCoverage.parentSearch` in `plan.json`):
+   complete or not, the number of runs, the observations, `replayedByTheExplorationItself` in
+   `runs/JOB/schedule-cover/T2.9/parent/witness-replays.json`, the installer check.
+4. Bring `repaired-attempt.json`, *What was observed* and `fork-story.md` up to the second job, run the tests of
+   what changed and commit.
+5. If job 2 failed or stopped for a `harness` or `setup` cause: the review of job 1 stands as published. Record the
+   diagnosis; no leg is left to read a third job, so a correction is a blocker for the parent to judge.
 
 ## What each claim is checked by
 
