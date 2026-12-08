@@ -1,0 +1,110 @@
+{
+ "schema": "itl-earlier-work/v1",
+ "pullRequests": 1,
+ "repositories": [
+  {
+   "repository": "apache/hadoop",
+   "cases": [
+    {
+     "case": "apache/hadoop#8518",
+     "repository": "apache/hadoop",
+     "number": 8518,
+     "url": "https://github.com/apache/hadoop/pull/8518",
+     "before": "fad73328b212c4b64e0bcc0bb85bc069c2282160",
+     "after": "e33eb713c842cd399140b6e9e9c935228f8ad194",
+     "pinsFrom": "given",
+     "mirror": "hadoop.git",
+     "changed": {
+      "production": [
+       "hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/io/erasurecode/rawcoder/CoderUtil.java"
+      ],
+      "tests": [
+       "hadoop-common-project/hadoop-common/src/test/java/org/apache/hadoop/io/erasurecode/rawcoder/TestCoderUtil.java"
+      ],
+      "other": 0
+     },
+     "notCompared": null
+    }
+   ],
+   "examples": [],
+   "projects": [
+    {
+     "pullRequest": "apache/hadoop#8518",
+     "number": 8518,
+     "folder": "verification/projects/apache/hadoop/8518/fad73328b212c4b64e0bcc0bb85bc069c2282160-e33eb713c842cd399140b6e9e9c935228f8ad194",
+     "title": "HADOOP-19900. EC write can fail with ArrayIndexOutOfBoundsException due to CoderUtil emptyChunk resize race",
+     "before": "fad73328b212c4b64e0bcc0bb85bc069c2282160",
+     "after": "e33eb713c842cd399140b6e9e9c935228f8ad194",
+     "stoppedAt": null,
+     "review": "verification/projects/apache/hadoop/8518/fad73328b212c4b64e0bcc0bb85bc069c2282160-e33eb713c842cd399140b6e9e9c935228f8ad194/review.md",
+     "hints": null,
+     "setup": {
+      "request": "verification/setups/concurrency-transfer-10/request.json",
+      "case": "t4-hadoop-8518",
+      "record": "verification/setups/concurrency-transfer-10/setup-record.json"
+     },
+     "entry": "Use the public RSRawEncoder with two data units and one parity unit. Use an in-package adapter for the original CoderUtil.getEmptyChunk(int) to retain both returned references, and a passive read for the final capacity.",
+     "asset": "verification/projects/apache/hadoop/8518/fad73328b212c4b64e0bcc0bb85bc069c2282160-e33eb713c842cd399140b6e9e9c935228f8ad194/public",
+     "runs": [
+      "20261207-223657-pr-hadoop-8518-01464-review-16146219"
+     ],
+     "assessments": [
+      "schedule-cover-1"
+     ],
+     "inInput": true
+    }
+   ],
+   "hints": [],
+   "setups": [
+    {
+     "batch": "concurrency-transfer-10",
+     "request": "verification/setups/concurrency-transfer-10/request.json",
+     "record": "verification/setups/concurrency-transfer-10/setup-record.json",
+     "title": "Concurrency transfer (10): pinned pairs, landed tests and runtime closures for T1-T6 and X1-X4",
+     "cases": [
+      {
+       "case": "t4-hadoop-8518",
+       "pullRequest": "apache/hadoop#8518",
+       "inInput": true,
+       "revisions": {
+        "parent": "fad73328b212c4b64e0bcc0bb85bc069c2282160",
+        "fix": "e33eb713c842cd399140b6e9e9c935228f8ad194"
+       },
+       "ready": [
+        {
+         "task": "landed-tests",
+         "level": "tests-run",
+         "receipt": "verification/readiness/receipts/0d50af0c2848c8a9d48bf1019a1224e28a9ed3411b9628b9540babf01cef1fde.json"
+        }
+       ],
+       "withheld": [],
+       "judgments": []
+      }
+     ],
+     "judgments": [
+      {
+       "n": 3,
+       "what": "Five sources (pulsar, hadoop, vert.x, flink, ratis) have no mirror on this machine and the five that do are shallow and lack most pins: pinNetwork fetch lets the pin job clone or fetch each from its GitHub URL. github.com/eclipse-vertx is not on the machine's list; it is named anyway as Vert.x's ow\u2026",
+       "cases": []
+      },
+      {
+       "n": 6,
+       "what": "The pin job is estimated at 2 CPUs, 3G and 60 minutes (pinResources) instead of the default 1 CPU, 1G, 5 minutes.",
+       "cases": []
+      }
+     ]
+    }
+   ],
+   "profile": null,
+   "results": [],
+   "other": [],
+   "sharedFixtures": [],
+   "found": true
+  }
+ ],
+ "registry": {
+  "path": "verification/projects/earlier-evidence.json",
+  "problems": []
+ },
+ "askTheRunToRecord": "For each case, record in the results page what earlier evidence or fixture the run reused, from which path and at which revision, or that it reused none."
+}
