@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
-  "status": "ended",
+  "status": "open",
   "title": "Moonshot loop status",
   "first_prompt": "Inspect the state of the currently running moonshot loop -- share # of turns, tokens used so far, and summarize changes / issues",
   "client": {
@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-08T11:18:31.993Z",
-  "duration_seconds": 1965065,
+  "ended": "2026-12-08T11:35:37.247Z",
+  "duration_seconds": 1966091,
   "stats": {
-    "turns": 3335,
-    "api_calls": 14587,
-    "tool_calls": 12767,
+    "turns": 3336,
+    "api_calls": 14590,
+    "tool_calls": 12772,
     "tool_errors": 131,
     "compactions": 34,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 36260,
-      "output_tokens": 5909118,
-      "cache_read_input_tokens": 4693553795,
-      "cache_creation_input_tokens": 20299486
+      "input_tokens": 36268,
+      "output_tokens": 5910493,
+      "cache_read_input_tokens": 4694640861,
+      "cache_creation_input_tokens": 20301282
     }
   },
   "tools": {
-    "Bash": 12211,
+    "Bash": 12216,
     "SendMessage": 292,
     "Edit": 80,
     "ToolSearch": 41,
@@ -580,24 +580,24 @@
     {
       "index": 34,
       "started": "2026-12-08T00:48:39.868Z",
-      "ended": "2026-12-08T11:18:31.993Z",
-      "turns": 29,
-      "api_calls": 251,
+      "ended": "2026-12-08T11:35:37.247Z",
+      "turns": 30,
+      "api_calls": 254,
       "usage": {
-        "input_tokens": 586,
-        "output_tokens": 152122,
-        "cache_read_input_tokens": 61026384,
-        "cache_creation_input_tokens": 804552
+        "input_tokens": 594,
+        "output_tokens": 153497,
+        "cache_read_input_tokens": 62113450,
+        "cache_creation_input_tokens": 806348
       },
-      "peak_context_tokens": 361731
+      "peak_context_tokens": 363527
     }
   ],
   "log": {
-    "sha256": "62acb632830e408d58d6f4b1df66fa8479684809c65539eb03edf13d5ae5e14e",
-    "bytes": 228892767,
-    "lines": 132519,
-    "gzip_bytes": 36406876,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/62acb632830e408d58d6f4b1df66fa8479684809c65539eb03edf13d5ae5e14e.jsonl.gz"
+    "sha256": "e8c5b8aa1ae1de5dfb8fe419d0886ea90ddcc8d84f17ff1f680a51a51d706642",
+    "bytes": 228937617,
+    "lines": 132553,
+    "gzip_bytes": 36411722,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/e8c5b8aa1ae1de5dfb8fe419d0886ea90ddcc8d84f17ff1f680a51a51d706642.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -38904,6 +38904,14 @@
       "summary": "Record the admitted project phase",
       "body": "pr-resilience4j-2506-a7c08dc8d669-brief-setup owns the setup phase of its pinned comparison.",
       "log_sha256": "62acb632830e408d58d6f4b1df66fa8479684809c65539eb03edf13d5ae5e14e"
+    },
+    {
+      "change_id": "lsutmunoykylqktvmlnunotvtnvrqkzy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the queue's journal lines from Resilience4j's start",
+      "body": "Two lines of llm-dlc/loops/queue-journal the queue step wrote at 11:33:37Z when it landed Resilience4j #2506's brief generation and started its setup (round 1 of in-the-loop-concurrency-transfer-10, after the watcher released the entry's hold once the generation had completed).",
+      "log_sha256": "e8c5b8aa1ae1de5dfb8fe419d0886ea90ddcc8d84f17ff1f680a51a51d706642"
     }
   ],
   "logs": {
@@ -52159,6 +52167,12 @@
       "lines": 62367,
       "gzip_bytes": 16684570,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/e8b506a86dd95393da11a8cb7cf0240d1541eed4a5e292e621c3ad633d4680df.jsonl.gz"
+    },
+    "e8c5b8aa1ae1de5dfb8fe419d0886ea90ddcc8d84f17ff1f680a51a51d706642": {
+      "bytes": 228937617,
+      "lines": 132553,
+      "gzip_bytes": 36411722,
+      "url": null
     },
     "e8e2a9608859bc47b95c11ed57d216c05948da77ec673be9eb1e1b0e37e70e50": {
       "bytes": 124041118,
