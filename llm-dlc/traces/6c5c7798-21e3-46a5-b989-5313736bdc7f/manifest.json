@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-08T10:03:44.590Z",
-  "duration_seconds": 1960578,
+  "ended": "2026-12-08T10:08:20.315Z",
+  "duration_seconds": 1960854,
   "stats": {
     "turns": 3325,
-    "api_calls": 14510,
-    "tool_calls": 12695,
+    "api_calls": 14512,
+    "tool_calls": 12697,
     "tool_errors": 131,
     "compactions": 34,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 36086,
-      "output_tokens": 5866277,
-      "cache_read_input_tokens": 4668391431,
-      "cache_creation_input_tokens": 20230221
+      "input_tokens": 36090,
+      "output_tokens": 5867614,
+      "cache_read_input_tokens": 4668976598,
+      "cache_creation_input_tokens": 20231860
     }
   },
   "tools": {
-    "Bash": 12141,
+    "Bash": 12143,
     "SendMessage": 291,
     "Edit": 80,
     "ToolSearch": 41,
@@ -580,24 +580,24 @@
     {
       "index": 34,
       "started": "2026-12-08T00:48:39.868Z",
-      "ended": "2026-12-08T10:03:44.590Z",
+      "ended": "2026-12-08T10:08:20.315Z",
       "turns": 19,
-      "api_calls": 174,
+      "api_calls": 176,
       "usage": {
-        "input_tokens": 412,
-        "output_tokens": 109281,
-        "cache_read_input_tokens": 35864020,
-        "cache_creation_input_tokens": 735287
+        "input_tokens": 416,
+        "output_tokens": 110618,
+        "cache_read_input_tokens": 36449187,
+        "cache_creation_input_tokens": 736926
       },
-      "peak_context_tokens": 292386
+      "peak_context_tokens": 294023
     }
   ],
   "log": {
-    "sha256": "fc40d7b706d1190e2141e3b675a353f87c4097872530f3f5b7b23a43618967d5",
-    "bytes": 227611450,
-    "lines": 131699,
-    "gzip_bytes": 36223970,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/fc40d7b706d1190e2141e3b675a353f87c4097872530f3f5b7b23a43618967d5.jsonl.gz"
+    "sha256": "a09aa9b7ef4b8a83793b25ce611352e9980d1e67e85ecff80d36811cef9fa40d",
+    "bytes": 227733710,
+    "lines": 131725,
+    "gzip_bytes": 36246387,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/a09aa9b7ef4b8a83793b25ce611352e9980d1e67e85ecff80d36811cef9fa40d.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -38490,12 +38490,44 @@
       "log_sha256": "dc52fa49ff8185a839ba7a1e6688193b7f3af7cfa54548d47148a6acd03eb0cc"
     },
     {
+      "change_id": "uqwruntqxtypxorxswqykuwsvlrwnzkk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Accept session 2e359813's two published logs with GitHub's expired download link, at the user's word",
+      "body": "The user decided on 2026-12-08 to keep the published snapshots 4e63b53eff6e and 762be10c5e09 of session 2e359813 up, as for VF-088's expired download links. Their GitHub release download link (an Azure SAS signature from curl's %{url_effective}, issued on 2026-11-01 for the public TLA+ tools jar and long expired) is flagged by the signed-url rule of 2026-11-29. Both prefixes are added to ACCEPTED_LOGS in sync.py, with a comment saying whose decision and why, so check reports them as a note ('2 published log(s) have findings that were reviewed and accepted'), not a warning. VF-NEW-github-release-signed-url moves to Decided and closed as closed by user decision, and the specification's history note on ACCEPTED_LOGS gains a sentence for the two.",
+      "log_sha256": "945aefd7905698a339bab3634cc73ac6f2d50c7b1f6ed74dc3f7e1bb29dfa3e1"
+    },
+    {
+      "change_id": "znvomtuxnurlusmynrumltnwpwntqwyp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the made-up-credential rule and the user's decision on two published logs",
+      "body": "Brings three commits the advisor made at the user's word (2026-12-08) in its small-fixes workspace. xsyqzvpvolnz: CLAUDE.md (wording the user approved), GEMINI.md and llm-dlc/operating-notes.md now say that a test's made-up credential is built from pieces at run time and never written as one literal, because the develop checkpoint refuses a credential-shaped value new to the remote, made up or not (2026-12-01's signed-url fixtures; today's fake ya29 token in test_agy.py, which the watcher split before develop's checkpoint at a6ecc50d). wwqlwruvtnvw: verification/findings.md records VF-NEW-github-release-signed-url, the two published logs 4e63b53eff6e and 762be10c5e09 of session 2e359813 that hold a GitHub release download's short-lived Azure SAS query (2026-11-01, a curl -sIL of tla2tools.jar), surfaced by log adoption's audit of published inputs. uqwruntqxtyp: the user decided to keep both logs public, so ACCEPTED_LOGS in llm-dlc/tools/sync.py gains them with the reason, the finding moves to Decided and closed, and specification.md's history note says so. Only e61d882b's manifest conflicted; merge_resolution.py regenerated it with the union of both sides (1062 digests). Verified: test_costs.py run --changed --from 9df86d5b24eb, 67 of 67 test files passed. This supersedes the watcher's earlier merge of the first two commits (ykyxxyvt), which never landed.",
+      "log_sha256": "945aefd7905698a339bab3634cc73ac6f2d50c7b1f6ed74dc3f7e1bb29dfa3e1"
+    },
+    {
       "change_id": "lnlpqmnyppymppormmzuzyrquxrqozyz",
       "commit_id": null,
       "immutable": false,
       "summary": "Record the watcher’s decisions and queue log for pr-junit-framework-6261-eae66ae90e00-generate",
       "body": "Record the watcher’s progress on the single-agent run pr-junit-framework-6261-eae66ae90e00-generate before landing its work.",
       "log_sha256": "fc40d7b706d1190e2141e3b675a353f87c4097872530f3f5b7b23a43618967d5"
+    },
+    {
+      "change_id": "xklrsvtqylkwyrnxspsnzyrxxkmrkqnx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register the JUnit store self-wait verification brief",
+      "body": "Classify all three changed files in JUnit Framework #6261 and freeze eight questions on the original engine classes. The brief distinguishes an actor waiting on its own task from a legitimate second waiter, reverses the timing of the second lookup, and predicts a diagnostic failure for a key whose display throws. The paired setup and its test transplant limitation are recorded with the class digests.\n\nThe generation gate recovered all eight questions. Checked links, routing, class inventories, environment pins and the earlier-work requirement. The case-material checks were clear and all 174 selected repository tests passed.",
+      "log_sha256": "a09aa9b7ef4b8a83793b25ce611352e9980d1e67e85ecff80d36811cef9fa40d"
+    },
+    {
+      "change_id": "zqstvysllszspzvontzwwouomxsmkmlv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run pr-junit-framework-6261-eae66ae90e00-generate into the line",
+      "body": "The single-agent run pr-junit-framework-6261-eae66ae90e00-generate (session b0811a48-a62f-42b0-bf21-c92bd2b6fb8c) worked in the workspace proof-line-5bcc35fc78dc993528 while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "a09aa9b7ef4b8a83793b25ce611352e9980d1e67e85ecff80d36811cef9fa40d"
     }
   ],
   "logs": {
@@ -46899,6 +46931,12 @@
       "gzip_bytes": 35319669,
       "url": null
     },
+    "945aefd7905698a339bab3634cc73ac6f2d50c7b1f6ed74dc3f7e1bb29dfa3e1": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
+    },
     "9477e2bc2e1640a446f40025768b49e9d8107ae94ace5063ba80470b37a0d359": {
       "bytes": 106602156,
       "lines": 61048,
@@ -47520,6 +47558,12 @@
       "lines": 88153,
       "gzip_bytes": 22603213,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/a099713d6416947ba0c29a0551217aaefcc092bb3ce8096784d3780f590779d9.jsonl.gz"
+    },
+    "a09aa9b7ef4b8a83793b25ce611352e9980d1e67e85ecff80d36811cef9fa40d": {
+      "bytes": 227733710,
+      "lines": 131725,
+      "gzip_bytes": 36246387,
+      "url": null
     },
     "a0b9ef7d03d6054ced7cac27552f878970683d072aebdafbd6ff2593ffa1fac7": {
       "bytes": 197457037,

@@ -1,0 +1,88 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a254f7-791e-7920-9d3c-caaeb43ec1d9",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are the BRIEF AUTHOR for the pull requests listed in `verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/pr-jun",
+  "client": {
+    "tool": "codex",
+    "version": "0.174.0"
+  },
+  "models": [
+    "gpt-6.2-astra"
+  ],
+  "started": "2026-12-08T09:23:55.423Z",
+  "ended": "2026-12-08T09:36:11.416Z",
+  "duration_seconds": 736,
+  "stats": {
+    "turns": 1,
+    "api_calls": 55,
+    "tool_calls": 154,
+    "tool_errors": 7,
+    "compactions": 0,
+    "peak_context_tokens": 135139,
+    "usage": {
+      "input_tokens": 106731,
+      "output_tokens": 20650,
+      "cache_read_input_tokens": 5410176,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "Bash": 100,
+    "exec": 46,
+    "apply_patch": 4,
+    "spawn_agent": 3,
+    "followup_task": 1
+  },
+  "files_touched": [
+    "llm-dlc/loops/pr-junit-framework-6261-eae66ae90e00-brief-generation.md",
+    "llm-dlc/loops/pr-junit-framework-6261-eae66ae90e00-brief.md",
+    "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/plan.json"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-08T09:23:55.423Z",
+      "ended": "2026-12-08T09:36:11.416Z",
+      "turns": 1,
+      "api_calls": 55,
+      "usage": {
+        "input_tokens": 106731,
+        "output_tokens": 20650,
+        "cache_read_input_tokens": 5410176,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 135139
+    }
+  ],
+  "log": {
+    "sha256": "996172693a35ef472fe58415983361d221d32906bf2ae421d216a9755e0af8de",
+    "bytes": 1313326,
+    "lines": 453,
+    "gzip_bytes": 293221,
+    "path": "llm-dlc/traces/01a254f7-791e-7920-9d3c-caaeb43ec1d9/logs/996172693a35ef472fe58415983361d221d32906bf2ae421d216a9755e0af8de.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "xklrsvtqylkwyrnxspsnzyrxxkmrkqnx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register the JUnit store self-wait verification brief",
+      "body": "Classify all three changed files in JUnit Framework #6261 and freeze eight questions on the original engine classes. The brief distinguishes an actor waiting on its own task from a legitimate second waiter, reverses the timing of the second lookup, and predicts a diagnostic failure for a key whose display throws. The paired setup and its test transplant limitation are recorded with the class digests.\n\nThe generation gate recovered all eight questions. Checked links, routing, class inventories, environment pins and the earlier-work requirement. The case-material checks were clear and all 174 selected repository tests passed.",
+      "log_sha256": "996172693a35ef472fe58415983361d221d32906bf2ae421d216a9755e0af8de"
+    }
+  ],
+  "logs": {
+    "996172693a35ef472fe58415983361d221d32906bf2ae421d216a9755e0af8de": {
+      "bytes": 1313326,
+      "lines": 453,
+      "gzip_bytes": 293221,
+      "url": null
+    }
+  },
+  "redaction_policy": 10,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-proof-line-5bcc35fc78dc993528"
+}

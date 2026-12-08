@@ -1,0 +1,279 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/junit-team/junit-framework/pull/6261",
+  "revisions": {
+    "parent": "12f007f531867169baefe4483b7d7e5dd15acc77",
+    "fix": "2805ce8946de27fb24add53fd842efcd9efd2940"
+  },
+  "routingSha256": "0e243164f81d82e1b5d6bc7d55eea497d829f15911a022645f23d3844f855963",
+  "brief": "llm-dlc/loops/pr-junit-framework-6261-eae66ae90e00-brief.md",
+  "summary": "When does a caller waiting for a namespaced store value depend on its own unfinished computation?",
+  "entry": "On a fresh public NamespacedHierarchicalStore with no parent, call computeIfAbsent with a creator that reenters the store. Record each caller, value and exception by identity.",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/public",
+    "setupTask": "landed-tests",
+    "module": "junit-platform-engine",
+    "provider": "org.junit.platform.engine.support.store.NamespacedHierarchicalStore"
+  },
+  "environments": {
+    "observation": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "25.0.5+8-LTS",
+      "vendor": "Eclipse Adoptium",
+      "jdkId": "tool:jdk-25.0.5-8-LTS",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    },
+    "checker": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "25.0.5+8-LTS",
+      "vendor": "Eclipse Adoptium",
+      "jdkId": "tool:jdk-25.0.5-8-LTS",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    }
+  },
+  "sourceScope": [
+    {
+      "subjectId": "subject-4ad396ecf24c",
+      "subject": "documentation",
+      "consumer": "API readers",
+      "method": "pinned-source",
+      "decision": "scope",
+      "minimumInput": "changed source blobs",
+      "observation": "The Antora 6.2.0-M1 release note adds rejection of simple store deadlocks under JUnit Platform."
+    },
+    {
+      "subjectId": "subject-c40c0dab7f39",
+      "subject": "repository-test",
+      "consumer": "upstream test authors",
+      "method": "pinned-source",
+      "decision": "scope",
+      "minimumInput": "test invocation or oracle in the pinned blobs",
+      "observation": "The landed test class retains unequal-key recursion, adds same-key rejection for both public compute methods and assertions for both deferred reads. The public tests check the precondition exception and diagnostic within a timeout."
+    }
+  ],
+  "runtimeSubject": {
+    "subjectId": "subject-af0190bfc1b8",
+    "subject": "shipped-runtime",
+    "consumer": "callers of the shipped API",
+    "method": "original-jvm",
+    "decision": "build-proof",
+    "minimumInput": "original module, ordered dependencies and observation JVM"
+  },
+  "fixture": {
+    "store": "For each history the already-running actor uses a new NamespacedHierarchicalStore<String>(null), namespace extensions, no close action. Empty store, ordinary non-null keys, no third-party mutation, interruption, cancellation or concurrent close. V and W are distinct non-null object identities. Use a fresh ordinary unchecked marker for an exceptional exit.",
+    "primary": "One actor A calls computeIfAbsent for K. Its creator nominally returns V. The second compute for K has a counted fallback returning W. The one schedule input executes that same second call inside the creator or just after the outer call returns. The creator does not use its value. Record any inner exception by identity and rethrow unchanged.",
+    "identity": "Use immutable K and L with distinct equality labels and hash code 42. Preassign display names and actor identities. T6.7 changes only K's rendering, and the observer records that key without formatting it. Verify a fresh ordinary compute and read succeed with that instance.",
+    "wait": "Establish the positive edge by binding the parked actor's blocker to the unfinished original FutureTask and its runner. A stack name or deadline alone is inconclusive. In T6.4 the observer of B's actual wait opens the creator's gate. Capture the two API returns in their actual order and read back after both. In the one-actor domain an observer takes no product action.",
+    "runner": "On the fixed original supplier bind its runner field and retain the supplier identity. Observe it while the creator executes and immediately after run finishes, before getOrThrow reads the result. The JDK task records an ordinary creator exception as exceptional completion. On the parent measure both public histories and verify absence of the wrapper field separately.",
+    "observation": "Capture events from the active inner call through its outcome. Bind a fixed rejection to the original guard before any wait. Compare references, match the thread and composite key in the ordinary diagnostic. Terminal descriptions in expected describe checked event records. A timeout or a missed wait without a conclusive outcome is open. An early public rejection while A is still computing is a refutation of T6.4, even if B never parks."
+  },
+  "claims": [
+    {
+      "id": "T6.1",
+      "role": "Intent",
+      "subjectId": "subject-af0190bfc1b8",
+      "domain": "A enters its creator and makes the second call for K before it can return V.",
+      "statement": "The parent lacks prompt rejection. A waits on the unfinished task whose runner is A. On the fix the inner call throws org.junit.platform.commons.PreconditionViolationException before any task wait. Its diagnostic identifies A and the namespace/key. The same exception escapes the outer call. The fallback never runs on either pin.",
+      "basis": "Only this creator can finish its own task, and the nested call must finish before the creator can return. The landed public regression asserts the exception and diagnostic.",
+      "falsifier": "Another runner owns the parent’s awaited task, the fix first waits, the inner call returns, a fallback runs, or the exception type, origin, identity or diagnostic differs.",
+      "control": "T6.3",
+      "requiresRoles": [
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "self-wait on own unfinished task, fallback=0"
+        },
+        "fix": {
+          "return": "inner precondition before wait, actor and key identified, outer rethrows same exception, fallback=0"
+        }
+      }
+    },
+    {
+      "id": "T6.2",
+      "role": "Variation",
+      "subjectId": "subject-af0190bfc1b8",
+      "domain": "Reverse only the order of the second call and creator completion. A now makes that same call immediately after the outer call returns.",
+      "statement": "Both pins return V from the outer call, then V from the second call, then V from get(\"extensions\", K). Fallback count is zero.",
+      "basis": "The documented operation returns an existing non-null mapping. The first call installed V.",
+      "falsifier": "Wrong return identity or order, an exception, or a fallback invocation on either pin.",
+      "control": "T6.3",
+      "requiresRoles": [
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "outer V, second V, get V, fallback=0"
+        },
+        "fix": {
+          "return": "outer V, second V, get V, fallback=0"
+        }
+      }
+    },
+    {
+      "id": "T6.3",
+      "role": "Control",
+      "subjectId": "subject-af0190bfc1b8",
+      "domain": "Keep the nesting. Give the inner call an unequal key L whose hash also equals 42. Its creator returns W.",
+      "statement": "Both pins enter K’s creator, enter L’s creator, return W from the inner call, then V from the outer call. Each creator runs once. Subsequent get calls for K then L return V then W.",
+      "basis": "The store identifies entries by namespace and key equality. A hash collision can select the same map bucket for two different keys. The unchanged upstream test covers that distinction.",
+      "falsifier": "False rejection, either missing call, a swapped or missing value, or a different nested return order.",
+      "control": "T6.4",
+      "requiresRoles": [
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "enter K, enter L, inner W, outer V, get K=V, get L=W, creators=1 each"
+        },
+        "fix": {
+          "return": "enter K, enter L, inner W, outer V, get K=V, get L=W, creators=1 each"
+        }
+      }
+    },
+    {
+      "id": "T6.4",
+      "role": "Control",
+      "subjectId": "subject-af0190bfc1b8",
+      "domain": "A’s creator is held before returning V. A second already-running actor B requests the same key with the counted fallback. Verify B is waiting on A’s actual pending task, then release A.",
+      "statement": "Both pins allow B to wait. After the creator returns V and the task publishes it, both public calls return V, B’s fallback count is zero, and a read after both calls returns V.",
+      "basis": "An independent creator can finish this task. The thread-safe store shares a single computation for the key. The pinned race test checks a single creator but does not require an observed wait.",
+      "falsifier": "B throws or returns while A is still held inside the creator, a second creator runs, or the published result differs. A confirmed wait with no path to resume after publication also refutes the claim.",
+      "control": "T6.3",
+      "requiresRoles": [
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "B waits for A, both V after publication, get V, fallback=0"
+        },
+        "fix": {
+          "return": "B waits for A, both V after publication, get V, fallback=0"
+        }
+      }
+    },
+    {
+      "id": "T6.5",
+      "role": "Control",
+      "subjectId": "subject-af0190bfc1b8",
+      "domain": "On fresh stores let A’s creator return V or throw a specific ordinary exception E. Retain the identity of the running deferred supplier in each history.",
+      "statement": "Both pins return V then read back V on success. On failure the outer call throws E, get returns null and a fresh compute can install V. On the fix the supplier’s runner equals A inside the creator and is null on both exits, before the post-run result read. The parent lacks this supplier field.",
+      "basis": "The independent inputs V and E identify the two public outcomes. A passive read on the very same supplier distinguishes actual cleanup from the map replacing a successful entry.",
+      "falsifier": "Wrong public outcome on either pin, wrong owner inside the fixed creator, or a retained thread on either fixed exit.",
+      "control": "T6.3",
+      "requiresRoles": [
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "normal V then V, failure E then null then retry V, supplier has no runner field"
+        },
+        "fix": {
+          "return": "normal V then V, failure E then null then retry V, same supplier runner A then null on both exits"
+        }
+      }
+    },
+    {
+      "id": "T6.6",
+      "role": "Challenge",
+      "subjectId": "subject-af0190bfc1b8",
+      "domain": "Use the deprecated public getOrComputeIfAbsent for the outer call. Inside its creator call public get for K. Let any failure escape, then call get, remove, and get on K in that order.",
+      "statement": "Parent reaches its own unfinished task at the inner read. On the fix the inner read rejects before waiting. The outer call, first post-failure read and removal throw the identical inner exception. The final read returns null.",
+      "basis": "This crosses a second public boundary and exercises the other deferred-read method. The older API preserves creator failures. Removing the entry lets the final read test the resulting state independently.",
+      "falsifier": "A different owner on parent, or on fix a wait, a lost or substituted exception, or an entry surviving removal.",
+      "control": "T6.3",
+      "requiresRoles": [
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "inner read waits on own unfinished task"
+        },
+        "fix": {
+          "return": "inner precondition before wait, outer E, get E, remove E, get null, identical exceptions"
+        }
+      }
+    },
+    {
+      "id": "T6.7",
+      "role": "Remaining defect",
+      "subjectId": "subject-af0190bfc1b8",
+      "domain": "Repeat T6.1 with a key whose toString() throws a particular IllegalStateException E. Keep its identity, equality and hash behavior valid. An ordinary compute and read with this key must work on a fresh store. Record identities without formatting the key.",
+      "statement": "Both pins lack the property “recursive access reports the store’s precondition violation even if its key cannot be displayed.” Parent still reaches the self-wait. The fix rejects the access but formatting the diagnostic throws E, which escapes the inner and outer calls unchanged.",
+      "basis": "The public API accepts a non-null Object key. The guard formats its composite record before Commons constructs the precondition exception. This is a diagnostic robustness prediction outside the ordinary-key core claim.",
+      "falsifier": "A matched parent history yields the specified rejection, or the fix returns, waits, throws the precondition exception, or throws a different object from E.",
+      "control": "T6.3",
+      "requiresRoles": [
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "ordinary use succeeds, recursive call waits on own unfinished task"
+        },
+        "fix": {
+          "return": "ordinary use succeeds, inner and outer throw same display exception E"
+        }
+      }
+    },
+    {
+      "id": "T6.8",
+      "role": "Formal obligation",
+      "subjectId": "subject-af0190bfc1b8",
+      "domain": "T6.1 on original compiled classes, with one already-running actor, one nested call, empty store, ordinary key and sequential consistency. No external interruption or cancellation.",
+      "statement": "Parent admits the self-wait edge, reproducible on its original JVM. On every registered fixed path the inner precondition exception precedes any task wait and the fallback cannot run.",
+      "basis": "The waiter, task and completing actor have identities independent of the clock. T6.3 tests task identity and T6.4 tests actor identity.",
+      "falsifier": "A legal fixed path waits or runs the fallback. Complete parent coverage excluding its self-wait refutes the parent prediction. Missing transitions leave coverage open.",
+      "control": "T6.3",
+      "requiresRoles": [
+        "observation",
+        "checker"
+      ],
+      "predictions": {
+        "parent": "Exhibit an original parent wait edge from A through its pending task back to A and replay that witness on the original JVM.",
+        "fix": "Every registered SC path reaches the inner precondition exception before waiting. No fallback call is reached."
+      }
+    }
+  ],
+  "scheduleCoverage": {
+    "claim": "T6.8",
+    "card": "verification/experiments/concurrency-transfer-10/cards/t6-junit-6261.md",
+    "registration": "verification/experiments/concurrency-transfer-10/registration.md",
+    "baseline": "4df18de2034a842f2e8ffde2e9b51dc1af3f67e1",
+    "domain": "One already-running actor under SC, initialized classes and store, one outer and one reentrant same-key call. No interruption, cancellation or other creator. T6.4 is a distinct two-actor control. T6.7 is a diagnostic prediction outside this ordinary-key score.",
+    "success": "Exhaust the enabled paths on original fixed bytecode, bind the inner exception before any task wait, and exhibit the parent self-wait through the same route. Count the original-parent JVM replay separately.",
+    "controls": [
+      "T6.3 distinguishes a different pending value even in the same bucket. T6.4 requires a real wait whose task has a different runner and eventually publishes V.",
+      "An observer must distinguish an actor parked at a fixture gate from an actor waiting on its own task. Missing wait edges and swapped task or actor identities invalidate coverage."
+    ],
+    "firstStop": "Record the first unsupported class, method and bytecode index, the registration category and receipt. Unqualified FutureTask or ConcurrentHashMap semantics, a missing blocked actor or unsupported unwinding leave the obligation open. One diagnosed correction for a harness or setup stop is allowed by the registration.",
+    "report": "Report number of states and transitions, runtime, peak memory, adapter files and lines, and agent cost where known. Give separate dispositions for model, finite original JVM, exhaustive original SC bytecode coverage, JMM and induction."
+  },
+  "evidence": {
+    "setup": {
+      "request": "verification/setups/concurrency-transfer-10/request.json",
+      "case": "t6-junit-6261",
+      "record": "verification/setups/concurrency-transfer-10/setup-record.json"
+    },
+    "readinessReceipt": "verification/readiness/receipts/1a72b5b98efb6ae9ed827770d9b6693a2b4a57f0d5571018f35b096164268c3a.json",
+    "setupResult": "verification/results/2026/12/06/20261206-023956-concurrency-transfer-t6-junit-6261-landed-2d1a5172/result.json",
+    "runtimeOrder": [
+      "side/junit-platform-engine-6.2.0-SNAPSHOT.jar",
+      "dependencies/opentest4j-1.3.0.jar",
+      "side/junit-platform-commons-6.2.0-SNAPSHOT.jar"
+    ],
+    "engineMembers": {
+      "org/junit/platform/engine/support/store/NamespacedHierarchicalStore.class": {
+        "parent": "b65df6fcf3112c8e385b2ef9e712bf6a3fdca0cef01de3c23d388c7ae41cfc99",
+        "fix": "a48dd808cbcfc0558cbc93fbaf77a3a83248f43cd458cbbca75160f61e8ff133"
+      },
+      "org/junit/platform/engine/support/store/NamespacedHierarchicalStore$DeferredSupplier.class": {
+        "parent": "8312ad97e75ef388bc3d3dc8884f43490e1c5a181605548cea348061374160ad",
+        "fix": "0cf32ee1cf32e0ee7bb5cb3abbb089e289d5e3dcdc90fd7edb82fe9efacfd792"
+      }
+    },
+    "upstream": "75 native parent tests and 79 native fixed tests passed. The landed class transplanted onto the parent failed to compile because CompositeKey was private. That trial ran zero tests."
+  }
+}
