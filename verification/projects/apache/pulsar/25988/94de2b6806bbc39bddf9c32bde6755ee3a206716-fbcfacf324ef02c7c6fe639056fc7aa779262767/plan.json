@@ -14,7 +14,8 @@
     "asset": "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/public",
     "setupTask": "landed-tests",
     "module": "managed-ledger",
-    "provider": "org.apache.bookkeeper.mledger.impl.cache.RangeEntryCacheManagerImpl"
+    "provider": "org.apache.bookkeeper.mledger.impl.cache.RangeEntryCacheManagerImpl",
+    "runtimeSha256": "3ed1a39071bebc7d2ff81a95fb73f51feb3bb246c3698cacd6c1d5b0cf630834"
   },
   "environments": {
     "compile": {
@@ -86,10 +87,10 @@
       ],
       "expected": {
         "parent": {
-          "return": "present=both|owners=[A,B]|same=false|done=[false,false]|jobs=[A,B]"
+          "return": "present=both|owners=[A,B]|same=false|done=[false,false]|jobs=[A,B]|gate=both-read-empty"
         },
         "fix": {
-          "return": "present=both|owners=[A,A]|same=true|done=[false,false]|jobs=[A]"
+          "return": "present=both|owners=[A,A]|same=true|done=[false,false]|jobs=[A]|gate=both-read-empty"
         }
       }
     },
@@ -108,10 +109,10 @@
       ],
       "expected": {
         "parent": {
-          "return": "present=both|owners=[A,B]|same=false|done=[false,false]|jobs=[B,A]"
+          "return": "present=both|owners=[A,B]|same=false|done=[false,false]|jobs=[B,A]|gate=both-read-empty"
         },
         "fix": {
-          "return": "present=both|owners=[B,B]|same=true|done=[false,false]|jobs=[B]"
+          "return": "present=both|owners=[B,B]|same=true|done=[false,false]|jobs=[B]|gate=both-read-empty"
         }
       }
     },
@@ -196,10 +197,10 @@
       ],
       "expected": {
         "parent": {
-          "return": "same=true|completedNormally=true|size=99|jobs=[A]"
+          "return": "same=true|completedNormally=true|size=99|jobs=[A]|gate=selected-then-cleared"
         },
         "fix": {
-          "return": "same=true|completedNormally=true|size=99|jobs=[A]"
+          "return": "same=true|completedNormally=true|size=99|jobs=[A]|gate=selected-then-cleared"
         }
       }
     },
