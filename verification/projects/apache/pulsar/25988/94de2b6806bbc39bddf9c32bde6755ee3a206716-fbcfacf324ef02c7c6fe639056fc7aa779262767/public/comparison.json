@@ -5,7 +5,7 @@
     "parent": "94de2b6806bbc39bddf9c32bde6755ee3a206716",
     "fix": "fbcfacf324ef02c7c6fe639056fc7aa779262767"
   },
-  "entry": "Each history constructs one new RangeEntryCacheManagerImpl with its public constructor, takes the cache of a ledger named t2-ledger with the public getEntryCache, inserts one EntryImpl.create(1, 1, new byte[N]) with the public EntryCache.insert at maximum 200 bytes and watermark 1.0, requires that insert to succeed with size N and nothing queued, and lowers the maximum to 100 with updateCacheSizeAndThreshold, which puts the strict trigger threshold at 98. N is 99, or 97 where a row says so. The factory and the ledger the manager is given are fixture subclasses made without running a constructor: the factory answers the manager's four questions (configuration, metrics receiver, eviction executor, age limit of the periodic pass) and the ledger gives its name. The eviction executor is a recorder: it accepts each execute once, labels it with the name of the submitting thread, and runs an accepted runnable only when the history says so, on one worker thread. jobs=[...] is the recorder's list of accepted threshold jobs by submitting thread, in the order accepted; the periodic pass is not in it. A trigger is the original package-private triggerEvictionWhenNeeded(), called through EvictionTrigger in the manager's package and returned untouched; an insert is the public EntryCache.insert of one byte at a new position. present, same and done compare the two returned optionals and the futures they hold by reference, with positions A then B; owners=[x,y] is, for A's and for B's returned future, the submitting thread of the accepted job whose run completed it. gate=... names the schedule event the observer saw at the original method's own instructions, through the JDK's debugger interface in a second JVM on the same class path. unobserved(...) is a history whose gate, reading or call was not seen.",
+  "entry": "Each history constructs one new RangeEntryCacheManagerImpl with its public constructor, takes the cache of a ledger named t2-ledger with the public getEntryCache, inserts one EntryImpl.create(1, 1, new byte[N]) with the public EntryCache.insert at maximum 200 bytes and watermark 1.0, requires that insert to succeed with size N and nothing queued, and lowers the maximum to 100 with updateCacheSizeAndThreshold, which puts the strict trigger threshold at 98. N is 99, or 97 where a row says so. The factory and the ledger the manager is given are fixture subclasses made without running a constructor: the factory answers the manager's four questions (configuration, metrics receiver, eviction executor, age limit of the periodic pass) and the ledger gives its name. The eviction executor is a recorder: it accepts each execute once, labels it with the name of the submitting thread, and runs an accepted runnable only when the history says so, on one worker thread. jobs=[...] is the recorder's list of accepted threshold jobs by submitting thread, in the order accepted; the periodic pass is not in it. A trigger is the original package-private triggerEvictionWhenNeeded(), called through EvictionTrigger in the manager's package and returned untouched; an insert is the public EntryCache.insert of one byte at a new position. present, same and done compare the two returned optionals and the futures they hold by reference, with positions A then B; owners=[x,y] is, for A's and for B's returned future, the submitting thread of the accepted job whose run completed it. gate=... names the schedule event the observer saw at the original method's own instructions, through the JDK's debugger interface in a second JVM on the same class path. unobserved(...) is a history whose gate, reading or call was not seen. In T2.11, windowHandle says whether the future a trigger returns while the job is held is the one A's trigger returned (same or another) and whether it completed normally, pendingAfterWorker is the recorder's list of accepted threshold jobs that have not started once A's job has ended, and gate=completed-not-cleared is the worker seen stopped between the job's completion of its future and its clearing of the marker, with the marker holding that completed future before and after C's calls.",
   "questions": [
     {
       "id": "T2.1",
@@ -164,6 +164,26 @@
         },
         "fix": {
           "return": "secondPresent=false|firstStillPending=true|jobs=[A]|firstCompletedNormallyOnDrain=true"
+        }
+      }
+    },
+    {
+      "id": "T2.11",
+      "role": "Remaining defect",
+      "args": [
+        "T2.11"
+      ],
+      "history": "Fresh manager at 99 of 100 bytes. Thread A triggers and owns the accepted job. The job runs on the worker thread and is held at the first instruction of the line that clears the marker, after it completed A's future. Thread C inserts one byte publicly, then triggers. The job is released and ends. Thread D inserts one byte publicly at another position.",
+      "prediction": "Both lose the trigger of an insertion that meets a completed, uncleared marker: C's insert returns true at size 100, the executor accepts no job for it, a trigger there returns A's already completed future, and when A's job ends no threshold job is pending at 100 bytes. The same insertion after clearing is accepted, [A,D].",
+      "basis": "The job's body ends with complete(null) and then set(null). Between the two the marker still names the completed future, and both revisions return a non-null marker without submitting. The job has finished its eviction, so no cycle examines the cache after C's insertion. The recorder counts admissions independently of any returned future.",
+      "refutation": "With the worker witnessed between completion and clearing, C's insertion is accepted as a second job, a trigger there returns empty or a future other than A's completed one, threshold work is pending when A's job ends, or D's insertion after clearing is not accepted.",
+      "control": "T2.4",
+      "expected": {
+        "parent": {
+          "return": "inserted=[true,true]|sizeInWindow=100|jobsInWindow=[A]|windowHandle=same-completed|pendingAfterWorker=[]|sizeAfterWorker=100|jobsAfterClearing=[A,D]|gate=completed-not-cleared"
+        },
+        "fix": {
+          "return": "inserted=[true,true]|sizeInWindow=100|jobsInWindow=[A]|windowHandle=same-completed|pendingAfterWorker=[]|sizeAfterWorker=100|jobsAfterClearing=[A,D]|gate=completed-not-cleared"
         }
       }
     }

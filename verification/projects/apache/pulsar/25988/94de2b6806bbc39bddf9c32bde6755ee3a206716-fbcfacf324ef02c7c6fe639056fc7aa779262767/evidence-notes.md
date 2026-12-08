@@ -7,18 +7,23 @@ library frozen at `4df18de2034a`. [Brief](pr-pulsar-25988-5088fbc04987-brief.md)
 
 ## Where this case stands
 
-- **Leg 1 (2026-12-08).** Plan revision 1 is in force (`plan.json`, SHA-256 `5eefefbe29b1…`). One job is queued and has
-  not run: `20261207-223121-pr-pulsar-25988-5088-review-a9f129ca`, batch `pr-pulsar-25988-5088fbc04987-proof`, row
-  `review`. Nothing has been measured. No review is rendered yet.
-- **Next action, for leg 2.** Read `python3 jobs/pipeline.py view --batch pr-pulsar-25988-5088fbc04987-proof`. When the
-  job is collected, run
+- **Leg 1 (2026-12-08).** Plan revision 1, the caller, the frozen-route attempt and the first job
+  (`20261207-223121-pr-pulsar-25988-5088-review-a9f129ca`), committed as change `rkpxowltkntx`.
+- **Leg 2 (2026-12-08).** The first job passed and its review is published and kept as
+  [`review-under-revision-1.md`](review-under-revision-1.md): all sixteen sides of T2.1 to T2.8 as predicted, T2.9 and
+  T2.10 open at the first stop below. The campaign's row is [`first-attempt.json`](first-attempt.json). Plan revision
+  2 then registered one further claim, T2.11, and a second job is queued and has not run:
+  `20261207-223121-pr-pulsar-25988-5088-review-8c9acb04`, batch `pr-pulsar-25988-5088fbc04987-proof`, row `review`.
+  `review.md` on the line is still the review of the first job.
+- **Next action, for leg 3 (the last).** Read `python3 jobs/pipeline.py view --batch pr-pulsar-25988-5088fbc04987-proof`.
+  When the second job is collected, run
   `python3 llm-dlc/tools/brief_queue.py project-publish https://github.com/apache/pulsar/pull/25988 --revision fbcfacf324ef02c7c6fe639056fc7aa779262767`,
-  read `review.md` against the ten claims, write the job's numbers under *What was observed*, write
-  `first-attempt.json` (the campaign's row; the shape is in the Commons Pool case), bring `fork-story.md` up to date
-  and commit. A result on another line is read from its commit by the publisher: no merge is needed.
-- **If the job stops.** A `harness` or `setup` stop gets one diagnosis and one corrected attempt. Any other stop is
-  recorded where it occurred. Publishing while a job is queued and unseen crashes (Commons Pool case, `proposals/`):
-  publish after collection.
+  read `review.md` against the eleven claims (T2.1 to T2.10 must read as in `review-under-revision-1.md`), write
+  T2.11's two sides under *What was observed*, bring `fork-story.md` up to date and commit. `first-attempt.json` does
+  not change. A result on another line is read from its commit by the publisher: no merge is needed.
+- **If the second job stops.** A `harness` or `setup` stop gets one diagnosis; with no leg left for a corrected
+  attempt, T2.11 is then reported open at that stop with its receipt. Any other stop is recorded where it occurred.
+  Publishing while a job is queued and unseen crashes (Commons Pool case, `proposals/`): publish after collection.
 
 ## What each claim is checked by
 
@@ -28,6 +33,7 @@ library frozen at `4df18de2034a`. [Brief](pr-pulsar-25988-5088fbc04987-brief.md)
 | T2.3, T2.4, T2.8 | `PublicCaller`, serial calls through `EvictionTrigger` | package adapter |
 | T2.5, T2.7 | `PublicCaller`, public `EntryCache.insert` only | public |
 | T2.6 | `ScheduledTriggers`, B stopped at the return while A's work runs | package adapter, debugger |
+| T2.11 | `InsertBeforeClearing`, the worker stopped between completion and clearing | public insert, package adapter, debugger |
 | T2.9, T2.10 | `public/adapter/shared_eviction_coverage.py` gives the original class to the frozen routes | frozen library, bindings only |
 
 The recorder's log is the independent count of admissions in every row: it is never derived from a returned future.
@@ -55,6 +61,24 @@ both pins record a local variable table, so the observer also reads each thread'
   B is still at line 152, and B is released.
 - Anything else gives `unobserved(...)`, which matches no prediction on either pin.
 
+## The hold on the worker (T2.11)
+
+The job's body, `lambda$triggerEvictionToMakeSpace$0`, ends with `evictionCompletionFuture.complete(null)` (line 165)
+and `evictionInProgress.set(null)` (line 166), the same lines and indexes on both pins.
+
+| Place | Index, both pins | What the worker standing there has done |
+|---|---|---|
+| `CompletableFuture.complete` | 6 | |
+| line 166, first instruction | 10 | returned from `complete`; has not called `set` |
+| `AtomicReference.set` | 15 | |
+
+- **`gate=completed-not-cleared`.** The worker thread is stopped at index 10. The marker's `value` field is read as a
+  future whose own `result` field is set. The second JVM is told, inserts one byte publicly on thread C, reads the
+  recorder, calls the trigger and says so. The worker is read as still at index 10 and the marker as still that
+  future, and the worker is released.
+- The line's second location (index 28) is the copy of the `finally` block on the exceptional path. It is not armed.
+- The history ends with a public insert on thread D after the job ended: the same insertion outside the window.
+
 ## The fixture
 
 The manager and the cache are made by the original public constructor and `getEntryCache`. The factory and the
@@ -67,8 +91,9 @@ The periodic pass of T2.7 is the manager's public `doCacheEviction()` run on the
 
 ## T2.9, T2.10 and the frozen library
 
-A probe on the setup's cached archives (not evidence; the job records the same under `runs/`) showed where the
-frozen routes stop. Both pins give the same answer for T2.9.
+The first job's records under `runs/20261207-223121-pr-pulsar-25988-5088-review-a9f129ca/shared-eviction-coverage/`
+show where the frozen routes stop, as a probe on the setup's cached archives had before it. Both pins give the same
+answer for T2.9.
 
 - **T2.9, first stop `jdk-summary`:** `java/util/concurrent/atomic/AtomicReference.get:()Ljava/lang/Object;` at
   index 27 of `triggerEvictionWhenNeeded()Ljava/util/Optional;`, the marker read. The compiled-interval route
@@ -87,12 +112,13 @@ frozen routes stop. Both pins give the same answer for T2.9.
   attempt. The parent's two-job schedule is replayed on original Java by T2.1 and T2.2, which is a different kind
   of evidence from a witness obtained by the route.
 
-**The frozen check at this job's source.** `jj diff --stat --from 4df18de2034a --to @-` over `lib/src`, `lib/python`
-and `examples/tools/targets` is not empty on this line: `examples/tools/targets/test_workflow.py` and
-`lib/src/jbmc.rs` changed (`aaad2f75cf`, `9a6b7089c4`, neither this case's). Neither is loaded by this attempt. The
-seven route files the baseline record lists have its digests (the job checks them), and the three helpers it does
-not list (`change_inventory.py`, `runtime_jar.py`, `jvm_disassembly.py`) are unchanged since the baseline commit. The
-six publishers are unchanged. Whether the attempt counts as frozen is the parent's to say.
+**The frozen check at the first job's source.** The registration's command,
+`git diff --stat 4df18de2034a… 0f45a83ecb03… -- lib/src lib/python examples/tools/targets` with the six publishers,
+is not empty: `examples/tools/targets/test_workflow.py` and `lib/src/jbmc.rs` changed (changes `rwktwtwtwlts` and
+`vyvyqyxvtsoq`, neither this case's). Neither is loaded by this attempt. The seven route files the baseline record
+lists had its digests in the job (`frozenFilesAtBaseline` in each side's record), and three helpers it does not
+list (`change_inventory.py`, `runtime_jar.py` and the disassembly reader) are unchanged since the baseline commit.
+The six publishers are unchanged. Whether the attempt counts as frozen is the parent's to say.
 
 ## What was done before the job, in order
 
@@ -104,6 +130,18 @@ six publishers are unchanged. Whether the attempt counts as frozen is the parent
    T2.2 and T2.6, and the pin of `public/runtime.json`. `plan-revisions/1.json` records no evidence seen.
 5. Harness check on the cached archives, after registration: 16 of 16 strings as registered. It is not evidence.
 6. Submitted the job.
+
+Leg 2, in order:
+
+7. The first job was `recorded-elsewhere` (commit `70f7aa559a7a`, not on this line). `project-publish` read it from
+   there, laid its eight outputs under `runs/` by digest and wrote `review.md` and `review.json`, kept as
+   `review-under-revision-1.md` and `.json`.
+8. Wrote `first-attempt.json` from the job's receipt and records.
+9. Wrote `InsertBeforeClearing.java` and compiled it. No history ran.
+10. Registered plan revision 2 at 2026-12-08T11:16:06Z: claim T2.11 and its maintainer question.
+    `plan-revisions/2.json` records that the first job's evidence had been seen; T2.11 changes no earlier claim.
+11. Harness check on the cached archives, after registration: 18 of 18 strings as registered. It is not evidence.
+12. Submitted the second job.
 
 ## Reused, and from where
 
@@ -123,6 +161,11 @@ six publishers are unchanged. Whether the attempt counts as frozen is the parent
   defect as T2.7, one step further.
 - The comment "While the eviction is running we stop inserting entries in the cache" no longer describes
   `insert`. T2.7 already shows both inserts succeed with a job pending.
+- **An eviction that throws** still completes its future normally, since the `finally` block calls `complete(null)`.
+  Nothing in either pin gives a reason to expect `doEvictToWatermarkWhenOverThreshold()` to throw in this domain.
+
+Registered in leg 2 as T2.11, from the same reading: between the job's `complete(null)` and its `set(null)` the
+marker names a completed future, and a trigger that reads it there submits nothing on either pin.
 
 ## Open beside the claims
 
@@ -132,13 +175,43 @@ six publishers are unchanged. Whether the attempt counts as frozen is the parent
   registered step it refuses is the marker read at index 27 (`jdk-summary`). These notes name the second, since the
   route takes intervals with a supplied entry state, and keep the first on record.
 
-- **The check after this case's first commit (`bd128c612c`) reported 6 errors, all of one kind and none on that
-  commit.** The trace lines of four ancestor commits (`kprummyvxtyx`, `kxqxyrvnmtyy`, and the two landed Commons Pool
-  commits `rrzypnzukmms`, `lsxvuzzkklmz`) name logs of three other sessions whose manifests in this tree do not list
-  them. `python3 llm-dlc/tools/sync.py adopt-logs` answers 0 missing bytes and 6 trace lines with no binding here:
-  the manifests that list them are in the default checkout and in two other proof lines ("land that line"). A
+- **Maintainer question (T2.11):** is an insertion above the threshold that meets a completed, not yet cleared marker
+  meant to get no eviction cycle of its own, until the next insertion or periodic pass?
+- **The check after this case's first commit (change `rkpxowltkntx`) reported 6 errors, all of one kind and none on
+  that commit.** The trace lines of four ancestor commits (`kprummyvxtyx`, `kxqxyrvnmtyy`, and the two landed Commons
+  Pool commits `rrzypnzukmms`, `lsxvuzzkklmz`) name logs of three other sessions whose manifests in this tree do not
+  list them. `python3 llm-dlc/tools/sync.py adopt-logs` answers 0 missing bytes and 6 trace lines with no binding
+  here: the manifests that list them are in the default checkout and in two other proof lines ("land that line"). A
   merge is the landing's to make, so nothing was changed here.
 
 ## What was observed
 
-To be written from the collected job.
+**First job, `20261207-223121-pr-pulsar-25988-5088-review-a9f129ca`, plan revision 1.** Passed: one step in 201 s (227 s
+with preparation), 505.5 CPU seconds, peak 3.6 GiB (3,883,343,872 bytes) against an estimate of 20 minutes and 6 GiB.
+It waited 12 h 22 min for a runner. Source: change `rkpxowltkntx` (commit `0f45a83ecb03`).
+
+| Claims | Sides | Observed |
+|---|---|---|
+| T2.1, T2.2 (intent, variation) | 4 | as predicted: two jobs and two futures on the parent in either release order, one job and one shared future on the landing, with `gate=both-read-empty` |
+| T2.3, T2.4, T2.5 (controls) | 6 | as predicted, the same on both pins |
+| T2.6 (challenge) | 2 | as predicted, the same on both pins, with `gate=selected-then-cleared` |
+| T2.7, T2.8 (remaining defects) | 4 | as predicted, the same on both pins: the pull request left both in place |
+| T2.9 (coverage) | 2 | open. First stop `jdk-summary`: `AtomicReference.get` at index 27 of `triggerEvictionWhenNeeded()`. 0 states, 0 transitions, no witness |
+| T2.10 (induction) | 2 | open. First stop `jdk-summary`: `AtomicReference.updateAndGet` at index 47 (parent), `AtomicReference.compareAndSet` at index 54 (landing). No certificate; neither bound removed |
+
+- The frozen route stepped 3 of 37 instructions of the entry on the parent and 3 of 41 on the landing, none of the 8
+  of `triggerEvictionToMakeSpace` and 1 of the 23 of the job's body. Each side's attempt took 0.24 s and 112 MiB.
+- The kinds of evidence, kept apart: sixteen finite observations on the original JVM, of which T2.1 and T2.2 on the
+  parent are a replay of the two-job schedule on original Java. No legal model witness, no exhaustive coverage, no
+  memory-model evidence and no inductive result.
+- The class and archive digests in the job's records equal the plan's and the brief's on both pins.
+
+Raw listings the job kept, by path under `runs/20261207-223121-pr-pulsar-25988-5088-review-a9f129ca/shared-eviction-coverage/`:
+
+| File | SHA-256 | What it shows |
+|---|---|---|
+| `parent.javap.txt` | `d9cdf0d1ec32ab340e2e02e42ae079d93d69e9e65ac7b0c837abcee4f9f88fc7` | the parent's manager class, instruction by instruction (607 lines): `updateAndGet` at index 47 of the entry |
+| `fix.javap.txt` | `fa4cfb3f789a62316768a7cd814787bd9d919e747c03c610ebaba73c938ccf47` | the landing's manager class, instruction by instruction (599 lines): `compareAndSet` at index 54 of the entry |
+
+**Second job, `20261207-223121-pr-pulsar-25988-5088-review-8c9acb04`, plan revision 2.** To be written from the
+collected job: T2.11 on both pins, and T2.1 to T2.10 again.

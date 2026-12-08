@@ -12,26 +12,27 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-08T00:17:24.462Z",
-  "ended": "2026-12-08T09:39:52.760Z",
-  "duration_seconds": 33748,
+  "ended": "2026-12-08T11:21:48.947Z",
+  "duration_seconds": 39864,
   "stats": {
-    "turns": 22,
-    "api_calls": 260,
-    "tool_calls": 280,
+    "turns": 28,
+    "api_calls": 316,
+    "tool_calls": 341,
     "tool_errors": 4,
-    "compactions": 4,
-    "peak_context_tokens": 392330,
+    "compactions": 5,
+    "peak_context_tokens": 394255,
     "usage": {
-      "input_tokens": 34651,
-      "output_tokens": 370332,
-      "cache_read_input_tokens": 63713907,
-      "cache_creation_input_tokens": 1191599
+      "input_tokens": 34767,
+      "output_tokens": 467647,
+      "cache_read_input_tokens": 75328109,
+      "cache_creation_input_tokens": 1534158
     }
   },
   "tools": {
-    "Bash": 239,
-    "Write": 21,
-    "Read": 20
+    "Bash": 289,
+    "Read": 27,
+    "Write": 24,
+    "ToolSearch": 1
   },
   "files_touched": [
     "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/evidence-notes.md",
@@ -42,9 +43,11 @@
     "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/public/caller/OverlappingReturns.java",
     "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/public/caller/PublicCaller.java",
     "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/evidence-notes.md",
+    "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/first-attempt.json",
     "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/fork-story.md",
     "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/public/adapter/review_shared_eviction.py",
     "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/public/adapter/shared_eviction_coverage.py",
+    "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/public/caller/InsertBeforeClearing.java",
     "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/public/caller/PublicCaller.java",
     "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/public/caller/ScheduledTriggers.java",
     "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/public/caller/org/apache/bookkeeper/mledger/impl/cache/EvictionTrigger.java",
@@ -113,63 +116,77 @@
     {
       "index": 4,
       "started": "2026-12-08T07:52:27.742Z",
-      "ended": "2026-12-08T09:39:52.760Z",
-      "turns": 6,
-      "api_calls": 92,
+      "ended": "2026-12-08T09:40:53.465Z",
+      "turns": 7,
+      "api_calls": 94,
       "usage": {
-        "input_tokens": 188,
-        "output_tokens": 143830,
-        "cache_read_input_tokens": 24403517,
-        "cache_creation_input_tokens": 441831
+        "input_tokens": 194,
+        "output_tokens": 145927,
+        "cache_read_input_tokens": 25188594,
+        "cache_creation_input_tokens": 443756
       },
-      "peak_context_tokens": 392330
+      "peak_context_tokens": 394255
+    },
+    {
+      "index": 5,
+      "started": "2026-12-08T09:43:29.176Z",
+      "ended": "2026-12-08T11:21:48.947Z",
+      "turns": 5,
+      "api_calls": 54,
+      "usage": {
+        "input_tokens": 110,
+        "output_tokens": 95218,
+        "cache_read_input_tokens": 10829125,
+        "cache_creation_input_tokens": 340634
+      },
+      "peak_context_tokens": 290005
     }
   ],
   "log": {
-    "sha256": "5e0fb8232d52fd9d1a9c6943f54828be99d41cc1961673e32394f96d169ba89d",
-    "bytes": 9836882,
-    "lines": 3121,
-    "gzip_bytes": 1936479,
-    "path": "llm-dlc/traces/ad0032ad-7ef1-4a38-b793-2096de294906/logs/5e0fb8232d52fd9d1a9c6943f54828be99d41cc1961673e32394f96d169ba89d.jsonl.gz"
+    "sha256": "4c12842113d5408bcfa515a19e98d47708c15c167735a5e89c6260b592079451",
+    "bytes": 12318798,
+    "lines": 3863,
+    "gzip_bytes": 2440979,
+    "path": "llm-dlc/traces/ad0032ad-7ef1-4a38-b793-2096de294906/logs/4c12842113d5408bcfa515a19e98d47708c15c167735a5e89c6260b592079451.jsonl.gz"
   },
   "subagents": [],
   "commits": [
     {
       "change_id": "nxypwomllunrwkrmxvxzozzkzqxnypqu",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "f25cb13cf2567462fff5a5d576e700ff5ca5ecc1",
+      "immutable": true,
       "summary": "Queue the one-idle-place histories of Commons Pool #452 (verification pending)",
       "body": "Apache Commons Pool #452 makes GenericObjectPool.addObject() respect maxIdle when two callers preload at once, and restores preloading when maxIdle is negative. This is the first leg of its review in round 1 of the concurrency transfer study (position t1-commons-pool), a first attempt against the concurrency library frozen at 4df18de2034a. Everything is under verification/projects/apache/commons-pool/452/baa9891e9d05-e2c3d1f7eefb, with the job and its batch.\n\nThe case's caller (public/caller) runs eleven registered histories on the original pool, one a JVM: two overlapping adds with the leader held in its own passivateObject callback, in both actor orders and with last-in-first-out retrieval; serial adds with one, zero and unlimited idle places; the monitors the creating thread holds inside the factory's create() on an add and on a borrow, read with ThreadMXBean beside a sentinel monitor of the fixture; a return nested in a passivation callback; two returns of different loans held past their size decision; and their serial control. The original returnObject has no public callback between its size decision and its insertion, so that history runs in a second JVM held at LinkedBlockingDeque.addLast through the JDK's debugger interface, on unmodified bytecode. Every history reads back the creation count, the idle count and the borrowed references.\n\nFor the two-caller coverage claim (T1.12) the job's adapter gives the frozen monitor route (examples/tools/targets/monitor_histories.py) the original pool class of each pin, with the class, the entry and the receiver's name as its only bindings, and records where the route stops. An inline probe on the setup's own build showed that it refuses GenericObjectPool#addObject()V at entry admission on both pins (its counter model wants an entry of descriptor ()I), so the expected result of this claim is an exact first stop, not a proof. No transition rule, JDK summary or stand-in for the pool was written.\n\nTwo plan revisions are registered. Revision 1, made before any history ran, puts the gate event into the predicted strings of the three gated histories, says how the two overlapping returns are held, and names the frozen route, the binding and the records of T1.12. Revision 2 pins public/runtime.json, the class path of module . as setup receipt 26fb5522f53f records it. Between the two the caller was run once on the setup's cached archives to check its gates, its monitor reading and its debugger hold; all twenty-two strings were the predicted ones. That run is a check of the fixture: the evidence is the job.\n\nJob 20261207-222620-pr-commons-pool-452-review-35898e5b (batch pr-commons-pool-452-37d7e79a2a12-proof, row review) rebuilds both pins from the setup's bundle, runs the twenty-two observations and the frozen route's attempt, and is not collected yet. Verified here: the caller compiles against the landed archive on Temurin 21.0.13, the adapter's coverage step ran on the cached archives, project-job wrote the manifest and the submission's dry run passed, and test_costs.py run --changed passed its 3 chosen test files. The case notes (evidence-notes.md) say what to do when the job is back, and fork-story.md tells the next fork what to reuse.",
       "log_sha256": "d4a43bc0655e66eb1ddc93453fa95e84f8af783baa08dfa18b776fcf6445b542"
     },
     {
       "change_id": "rrzypnzukmmsrzkxwlrlwrrxtvppzxvl",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "429fa7d14647316e2dc856549c53f52afcee4c49",
+      "immutable": true,
       "summary": "Record the first Commons Pool #452 job and queue three further claims (verification pending)",
       "body": "Second leg of the review of Apache Commons Pool #452 (GenericObjectPool.addObject() and maxIdle under two preloading callers), position t1-commons-pool of round 1 of the concurrency transfer study. Everything is under verification/projects/apache/commons-pool/452/baa9891e9d05-e2c3d1f7eefb, with the new job and its batch.\n\nThe first job, 20261207-222620-pr-commons-pool-452-review-35898e5b, passed (280 s, peak 868 MB). All twenty-two original-JVM observations of T1.1 to T1.11 are the strings plan revision 2 predicts: the parent keeps two idle objects on the three gated overlaps and the landing one, the serial and limit controls behave as documented, the landing calls the factory holding a monitor taken in addObject (T1.7), and both revisions overfill the one idle place through a nested return (T1.8) and through two overlapping returns (T1.9). The coverage claim T1.12 is open on both pins at its first stop, class operation: the frozen monitor route does not admit GenericObjectPool#addObject()V (it wants an entry of descriptor ()I), with 0 states and 0 transitions, so T1 is not a core transfer in this round. first-attempt.json is the row for the campaign's table and evidence-notes.md has the numbers. The job's eight outputs were recorded on the line; they are laid here by digest, unchanged.\n\nPublishing first stopped at 'finite JVM evidence does not match the caller in its job source': the worker writes the question file again with its own indentation before the launcher reads it and the job records that digest, and this case's public/comparison.json had another indentation. The file is rewritten in the worker's form, parses to the same value and now has the recorded digest. The review of the first job, as published under revision 2, is kept as review-under-revision-2.md and .json.\n\nPlan revision 3 then registers three further claims read from the pinned sources, before any of them ran. T1.13 (Remaining defect): preparePool() reaches ensureIdle, which reads the idle size, creates and inserts with no lock and is the same text on both revisions, so two overlapping calls with minIdle=1 are predicted to leave two idle objects on both pins. T1.14 is its serial control. T1.15 (Remaining defect): the landed addObject holds the creation-count monitor across the factory callbacks and create() enters the same monitor, so a second caller's nonblocking borrowObject() is predicted to wait on the landing and to return on the parent. The caller gains the three histories; a run of them on the setup's cached archives after the registration, as a check of the fixture, gave the registered strings.\n\nJob 20261207-222620-pr-commons-pool-452-review-0a76ddb2 (batch pr-commons-pool-452-37d7e79a2a12-proof, row review, superseding the first) measures all fourteen histories on both pins and the frozen route's attempt again, since an attempt concludes only under the plan it ran under; it is not collected yet. review.md is the review under revision 3: it shows the first job as an attempt under revision 2 that contradicts none of that plan's predictions, and every claim waiting for the new job. Verified here: the caller compiles on Temurin 21.0.13, the manifest's dry run passed, and test_costs.py run --changed chose no test for these files.",
       "log_sha256": "7618dadf14786de5d53273bc50011a728dc20eaacdd9803dc6f342f262897d16"
     },
     {
       "change_id": "lsxvuzzkklmztzktxtmxlpuvvnztllvz",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "6dbbe9e046edef18a1140c8b17fc799a7e49942f",
+      "immutable": true,
       "summary": "Record that publishing stops on a queued Commons Pool #452 job, with a proposal",
       "body": "After the commit that queued job 20261207-222620-pr-commons-pool-452-review-0a76ddb2, the review of Apache Commons Pool #452 could not be rendered again: brief_queue.py project-publish ends in a TypeError, because the queue's view gives a job that is queued and not yet seen by a runner no reason (why: null) and project_pr.public_reason passes that to re.sub. The line's tip has the same code. This is a limitation of a shared tool, not of the case, so nothing shared is changed here.\n\nThe case keeps the one-line edit (reason or \"\") as a proposal under its proposals/ folder, in the proof-line-patch/v1 form with its base commit and the new file by digest, for the integration writer. On a temporary copy of the tool the edit let the publication through; the copy and what it rendered were discarded. The case notes name the first failed operation, and say that review.md is as rendered just before the queueing commit. The fork story is brought to its length and first-attempt.json names the proposal.\n\nJob 20261207-222620-pr-commons-pool-452-review-0a76ddb2 is still pending; the next leg publishes from it. test_costs.py run --changed chose no test for these files.",
       "log_sha256": "4234c52f51508c969b8d71e13127b74f63c2f49ae76425bf4af0e1b3ec2523d9"
     },
     {
       "change_id": "kxqxyrvnmtyypmptzronmklpluvtpprz",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "6533980e27c5a9c237b9997aff2b03c815ed62a6",
+      "immutable": true,
       "summary": "Merge the single-agent run pr-commons-pool-452-37d7e79a2a12-brief into the line",
       "body": "The single-agent run pr-commons-pool-452-37d7e79a2a12-brief (session ad0032ad-7ef1-4a38-b793-2096de294906) worked in the workspace proof-line-proving-45ad0255b641 while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "c493077bc22dca368292d5bcdf8a74f69948437834df69d1124df642597d54cd"
     },
     {
       "change_id": "kprummyvxtyxrsqrtqsrmryrvpstluxm",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "fc826189f7619652edd4e710cca081bbc0d70581",
+      "immutable": true,
       "summary": "Bring the script inventory up to the landed scripts",
       "body": "The landing of the workspace proof-line-proving-45ad0255b641 left verification/scripts.md and scripts.json behind the scripts under verification/ (added verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/public/adapter/one_idle_place_coverage.py, verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/public/adapter/review_idle_place.py). landing.py rendered them again with `jobs/script_inventory.py --write`, as it does when a landed line has a script the inventory lacks or lacks one it lists (VF-097 item 8), so that jobs/test_script_inventory.py holds on the line without anyone running it by hand.",
       "log_sha256": "c493077bc22dca368292d5bcdf8a74f69948437834df69d1124df642597d54cd"
@@ -189,6 +206,14 @@
       "summary": "Record what the check found on the line under the Pulsar #25988 case",
       "body": "The check after the case's first commit reported six errors of one kind, none on that commit: the trace lines of four ancestor commits of this line name logs of three other sessions whose manifests in this tree do not list them. sync.py adopt-logs finds every log's bytes and says the six bindings are in the default checkout and two other proof lines, which a landing brings together. The case notes and the fork story now say so, with the commands, so that the next leg does not look for the cause in this case. Nothing else changes, and the queued job 20261207-223121-pr-pulsar-25988-5088-review-a9f129ca is unaffected: the notes are not among the files its work key binds.",
       "log_sha256": "5e0fb8232d52fd9d1a9c6943f54828be99d41cc1961673e32394f96d169ba89d"
+    },
+    {
+      "change_id": "zwqovonykqrpkkzzworpnwuquvuukvzx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Publish the first Pulsar #25988 review and queue a lost-trigger claim (verification pending)",
+      "body": "The first job of the Pulsar #25988 case (20261207-223121-pr-pulsar-25988-5088-review-a9f129ca) passed in 3m21s at a peak of 3.6 GiB, and its review is published under the comparison's folder and kept as review-under-revision-1.md. All sixteen sides of the eight caller histories came back as registered: on the parent two callers that both read the marker empty get two futures and two eviction jobs in either release order, on the landing one of each; the controls and the challenge read the same on both pins; and the two registered remaining defects (a second job across the periodic pass, an empty answer after the threshold is raised under a pending job) are observed on both pins.\n\nThe coverage claim (T2.9) and the induction (T2.10) stay open at the first stop the frozen concurrency library gives on the original class, the same on both pins for T2.9: jdk-summary, AtomicReference.get at bytecode index 27 of triggerEvictionWhenNeeded(), with 0 states and 0 transitions; the induction stops at the installation itself (updateAndGet at 47 on the parent, compareAndSet at 54 on the landing). first-attempt.json is the campaign's row for position t2-pulsar: not a core transfer, no certificate, neither bound removed, and the registration's diff test at the job's source is not empty in two files the attempt never loads.\n\nPlan revision 2 registers one further claim, T2.11 (Remaining defect), with a maintainer question, before its history ran: an insertion that arrives after a threshold job completed its future and before it cleared the marker gets no eviction cycle on either pin. The reason is in the job's last two statements, complete(null) then set(null). InsertBeforeClearing.java holds the worker between them through the JDK's debugger interface and reads the recorder. The second job, 20261207-223121-pr-pulsar-25988-5088-review-8c9acb04, measures it and repeats the first eight histories and the frozen-route attempt unchanged; it is queued and has not run.\n\nVerified: python3 lib/tools/test_costs.py run --changed (nothing to run for a case's own files, clean pass); the caller compiles against the landing's class path; a harness check on the setup's cached archives after registration gave the registered string for all 18 histories, which is not evidence.",
+      "log_sha256": "4c12842113d5408bcfa515a19e98d47708c15c167735a5e89c6260b592079451"
     }
   ],
   "logs": {
@@ -196,6 +221,12 @@
       "bytes": 6689949,
       "lines": 2020,
       "gzip_bytes": 1348598,
+      "url": null
+    },
+    "4c12842113d5408bcfa515a19e98d47708c15c167735a5e89c6260b592079451": {
+      "bytes": 12318798,
+      "lines": 3863,
+      "gzip_bytes": 2440979,
       "url": null
     },
     "5e0fb8232d52fd9d1a9c6943f54828be99d41cc1961673e32394f96d169ba89d": {

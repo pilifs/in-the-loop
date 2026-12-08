@@ -1,0 +1,837 @@
+{
+  "schema": "shared-eviction-coverage/v1",
+  "claims": [
+    "T2.9",
+    "T2.10"
+  ],
+  "entry": "org.apache.bookkeeper.mledger.impl.cache.RangeEntryCacheManagerImpl#triggerEvictionWhenNeeded()Ljava/util/Optional;",
+  "jarSha256": "197a3d5245010fae74bdb45090e6481117a15e10b424ef865e2662c5feb54c08",
+  "classSha256": "47a47e064c1bf71c4677283a2027c484d7b3423dc1e1f90e1b4aa2c40cdafea6",
+  "frozenFiles": {
+    "examples/tools/targets/monitor_histories.py": "d600bfdffe7a44e32223c151225a89d81e238635fa08b5942c82e070d70b8252",
+    "examples/tools/targets/frame_transfer.py": "ed6d1dc22186ef5716507b3add30d1325a2fff9aa26dda020701386430946645",
+    "examples/tools/targets/exchange_entry.py": "5766071bf5901024970e2384702cd96b79bf39ce1e1f678b7d4503c9937347f2",
+    "examples/tools/targets/callback_entry.py": "581d051a65b4553b6d81124f7eb8d0dffbff0a0b979a3f2e463cfa80b01feaee",
+    "examples/tools/targets/change_inventory.py": "ed5d0e64e74ad7399ec854dc9cfa88f0a53baed50544a4e82c92461d24f7d903",
+    "examples/tools/targets/runtime_jar.py": "3583c96043401fdb1efcac3f0141fb4794ff7e7aa6ff00197daaa47a6443bdcd",
+    "lib/python/proof_coverage.py": "7fd2cab205d611697847d4512f43ed2f4ddbb1c7ad0dbf169400e962522139df",
+    "lib/python/slot_permission.py": "6d3f60a6decf5103c340391f6e2c225268f47fe54d071c22e8f5089e628184b8",
+    "lib/python/slot_refinement.py": "b044e9bc45e47a9af6ceab3ec4467692e7b0f9871dd29f20538a826238778e7f",
+    "lib/python/jvm_disassembly.py": "3b719786240728a3d5215a230bf08a8b8c38bcce225512c35e4cf40dc52ea66d"
+  },
+  "class": {
+    "superClass": "java/lang/Object",
+    "interfaces": [
+      "org/apache/bookkeeper/mledger/impl/cache/EntryCacheManager"
+    ]
+  },
+  "disassembly": {
+    "file": "parent.javap.txt",
+    "sha256": "d9cdf0d1ec32ab340e2e02e42ae079d93d69e9e65ac7b0c837abcee4f9f88fc7",
+    "lines": 607
+  },
+  "monitorRoute": {
+    "route": "examples/tools/targets/monitor_histories.py",
+    "entryAdmission": {
+      "counter": {
+        "admitted": false,
+        "reason": "counter requires entry descriptor ()I, found ()Ljava/util/Optional;"
+      },
+      "synchronized-map": {
+        "admitted": false,
+        "reason": "synchronized-map requires entry descriptor (Ljava/lang/String;Ljava/lang/String;)Z, found ()Ljava/util/Optional;"
+      }
+    }
+  },
+  "frameRoute": {
+    "route": "examples/tools/targets/frame_transfer.py",
+    "methods": [
+      "triggerEvictionWhenNeeded()Ljava/util/Optional;",
+      "triggerEvictionToMakeSpace(Ljava/util/concurrent/CompletableFuture;)V",
+      "lambda$triggerEvictionToMakeSpace$0(Ljava/util/concurrent/CompletableFuture;)V"
+    ],
+    "steps": {
+      "triggerEvictionWhenNeeded()Ljava/util/Optional;": [
+        {
+          "bytecodeIndex": 0,
+          "opcode": "0x2a",
+          "member": null,
+          "stepped": false,
+          "reason": "unsupported frame transfer at triggerEvictionWhenNeeded PC 0",
+          "instruction": "aload_0",
+          "operand": ""
+        },
+        {
+          "bytecodeIndex": 1,
+          "opcode": "0xb4",
+          "member": [
+            "org/apache/bookkeeper/mledger/impl/cache/RangeEntryCacheManagerImpl",
+            "currentSize",
+            "Ljava/util/concurrent/atomic/AtomicLong;"
+          ],
+          "stepped": false,
+          "reason": "unsupported frame transfer at triggerEvictionWhenNeeded PC 1",
+          "instruction": "getfield",
+          "operand": "Field currentSize:Ljava/util/concurrent/atomic/AtomicLong;"
+        },
+        {
+          "bytecodeIndex": 4,
+          "opcode": "0xb6",
+          "member": [
+            "java/util/concurrent/atomic/AtomicLong",
+            "get",
+            "()J"
+          ],
+          "stepped": false,
+          "reason": "unsupported frame transfer at triggerEvictionWhenNeeded PC 4",
+          "instruction": "invokevirtual",
+          "operand": "Method java/util/concurrent/atomic/AtomicLong.get:()J"
+        },
+        {
+          "bytecodeIndex": 7,
+          "opcode": "0x40",
+          "member": null,
+          "stepped": false,
+          "reason": "unsupported frame transfer at triggerEvictionWhenNeeded PC 7",
+          "instruction": "lstore_1",
+          "operand": ""
+        },
+        {
+          "bytecodeIndex": 8,
+          "opcode": "0x1f",
+          "member": null,
+          "stepped": false,
+          "reason": "unsupported frame transfer at triggerEvictionWhenNeeded PC 8",
+          "instruction": "lload_1",
+          "operand": ""
+        },
+        {
+          "bytecodeIndex": 9,
+          "opcode": "0x2a",
+          "member": null,
+          "stepped": false,
+          "reason": "unsupported frame transfer at triggerEvictionWhenNeeded PC 9",
+          "instruction": "aload_0",
+          "operand": ""
+        },
+        {
+          "bytecodeIndex": 10,
+          "opcode": "0xb4",
+          "member": [
+            "org/apache/bookkeeper/mledger/impl/cache/RangeEntryCacheManagerImpl",
+            "evictionTriggerThreshold",
+            "J"
+          ],
+          "stepped": false,
+          "reason": "unsupported frame transfer at triggerEvictionWhenNeeded PC 10",
+          "instruction": "getfield",
+          "operand": "Field evictionTriggerThreshold:J"
+        },
+        {
+          "bytecodeIndex": 13,
+          "opcode": "0x94",
+          "member": null,
+          "stepped": false,
+          "reason": "unsupported frame transfer at triggerEvictionWhenNeeded PC 13",
+          "instruction": "lcmp",
+          "operand": ""
+        },
+        {
+          "bytecodeIndex": 14,
+          "opcode": "0x9e",
+          "member": null,
+          "stepped": false,
+          "reason": "unsupported frame transfer at triggerEvictionWhenNeeded PC 14",
+          "instruction": "ifle",
+          "operand": "71"
+        },
+        {
+          "bytecodeIndex": 17,
+          "opcode": "0x01",
+          "member": null,
+          "stepped": false,
+          "reason": "unsupported frame transfer at triggerEvictionWhenNeeded PC 17",
+          "instruction": "aconst_null",
+          "operand": ""
+        },
+        {
+          "bytecodeIndex": 18,
+          "opcode": "0x4e",
+          "member": null,
+          "stepped": true,
+          "instruction": "astore_3",
+          "operand": ""
+        },
+        {
+          "bytecodeIndex": 19,
+          "opcode": "0x2d",
+          "member": null,
+          "stepped": false,
+          "reason": "unsupported frame transfer at triggerEvictionWhenNeeded PC 19",
+          "instruction": "aload_3",
+          "operand": ""
+        },
+        {
+          "bytecodeIndex": 20,
+          "opcode": "0xc7",
+          "member": null,
+          "stepped": false,
+          "reason": "unsupported frame transfer at triggerEvictionWhenNeeded PC 20",
+          "instruction": "ifnonnull",
+          "operand": "66"
+        },
+        {
+          "bytecodeIndex": 23,
+          "opcode": "0x2a",
+          "member": null,
+          "stepped": false,
+          "reason": "unsupported frame transfer at triggerEvictionWhenNeeded PC 23",
+          "instruction": "aload_0",
+          "operand": ""
+        },
+        {
+          "bytecodeIndex": 24,
+          "opcode": "0xb4",
+          "member": [
+            "org/apache/bookkeeper/mledger/impl/cache/RangeEntryCacheManagerImpl",
+            "evictionInProgress",
+            "Ljava/util/concurrent/atomic/AtomicReference;"
+          ],
+          "stepped": false,
+          "reason": "unsupported frame transfer at triggerEvictionWhenNeeded PC 24",
+          "instruction": "getfield",
+          "operand": "Field evictionInProgress:Ljava/util/concurrent/atomic/AtomicReference;"
+        },
+        {
+          "bytecodeIndex": 27,
+          "opcode": "0xb6",
+          "member": [
+            "java/util/concurrent/atomic/AtomicReference",
+            "get",
+            "()Ljava/lang/Object;"
+          ],
+          "stepped": false,
+          "reason": "unsupported frame transfer at triggerEvictionWhenNeeded PC 27",
+          "instruction": "invokevirtual",
+          "operand": "Method java/util/concurrent/atomic/AtomicReference.get:()Ljava/lang/Object;"
+        },
+        {
+          "bytecodeIndex": 30,
+          "opcode": "0xc0",
+          "member": null,
+          "stepped": false,
+          "reason": "unsupported frame transfer at triggerEvictionWhenNeeded PC 30",
+          "instruction": "checkcast",
+          "operand": "class java/util/concurrent/CompletableFuture"
+        },
+        {
+          "bytecodeIndex": 33,
+          "opcode": "0x4e",
+          "member": null,
+          "stepped": true,
+          "instruction": "astore_3",
+          "operand": ""
+        },
+        {
+          "bytecodeIndex": 34,
+          "opcode": "0x2d",
+          "member": null,
+          "stepped": false,
+          "reason": "unsupported frame transfer at triggerEvictionWhenNeeded PC 34",
+          "instruction": "aload_3",
+          "operand": ""
+        },
+        {
+          "bytecodeIndex": 35,
+          "opcode": "0xc7",
+          "member": null,
+          "stepped": false,
+          "reason": "unsupported frame transfer at triggerEvictionWhenNeeded PC 35",
+          "instruction": "ifnonnull",
+          "operand": "19"
+        },
+        {
+          "bytecodeIndex": 38,
+          "opcode": "0x2a",
+          "member": null,
+          "stepped": false,
+          "reason": "unsupported frame transfer at triggerEvictionWhenNeeded PC 38",
+          "instruction": "aload_0",
+          "operand": ""
+        },
+        {
+          "bytecodeIndex": 39,
+          "opcode": "0xb4",
+          "member": [
+            "org/apache/bookkeeper/mledger/impl/cache/RangeEntryCacheManagerImpl",
+            "evictionInProgress",
+            "Ljava/util/concurrent/atomic/AtomicReference;"
+          ],
+          "stepped": false,
+          "reason": "unsupported frame transfer at triggerEvictionWhenNeeded PC 39",
+          "instruction": "getfield",
+          "operand": "Field evictionInProgress:Ljava/util/concurrent/atomic/AtomicReference;"
+        },
+        {
+          "bytecodeIndex": 42,
+          "opcode": "0xba",
+          "member": null,
+          "stepped": false,
+          "reason": "unsupported frame transfer at triggerEvictionWhenNeeded PC 42",
+          "instruction": "invokedynamic",
+          "operand": "InvokeDynamic #0:apply:()Ljava/util/function/UnaryOperator;"
+        },
+        {
+          "bytecodeIndex": 47,
+          "opcode": "0xb6",
+          "member": [
+            "java/util/concurrent/atomic/AtomicReference",
+            "updateAndGet",
+            "(Ljava/util/function/UnaryOperator;)Ljava/lang/Object;"
+          ],
+          "stepped": false,
+          "reason": "unsupported frame transfer at triggerEvictionWhenNeeded PC 47",
+          "instruction": "invokevirtual",
+          "operand": "Method java/util/concurrent/atomic/AtomicReference.updateAndGet:(Ljava/util/function/UnaryOperator;)Ljava/lang/Object;"
+        },
+        {
+          "bytecodeIndex": 50,
+          "opcode": "0xc0",
+          "member": null,
+          "stepped": false,
+          "reason": "unsupported frame transfer at triggerEvictionWhenNeeded PC 50",
+          "instruction": "checkcast",
+          "operand": "class java/util/concurrent/CompletableFuture"
+        },
+        {
+          "bytecodeIndex": 53,
+          "opcode": "0x4e",
+          "member": null,
+          "stepped": true,
+          "instruction": "astore_3",
+          "operand": ""
+        },
+        {
+          "bytecodeIndex": 54,
+          "opcode": "0x2d",
+          "member": null,
+          "stepped": false,
+          "reason": "unsupported frame transfer at triggerEvictionWhenNeeded PC 54",
+          "instruction": "aload_3",
+          "operand": ""
+        },
+        {
+          "bytecodeIndex": 55,
+          "opcode": "0xc6",
+          "member": null,
+          "stepped": false,
+          "reason": "unsupported frame transfer at triggerEvictionWhenNeeded PC 55",
+          "instruction": "ifnull",
+          "operand": "19"
+        },
+        {
+          "bytecodeIndex": 58,
+          "opcode": "0x2a",
+          "member": null,
+          "stepped": false,
+          "reason": "unsupported frame transfer at triggerEvictionWhenNeeded PC 58",
+          "instruction": "aload_0",
+          "operand": ""
+        },
+        {
+          "bytecodeIndex": 59,
+          "opcode": "0x2d",
+          "member": null,
+          "stepped": false,
+          "reason": "unsupported frame transfer at triggerEvictionWhenNeeded PC 59",
+          "instruction": "aload_3",
+          "operand": ""
+        },
+        {
+          "bytecodeIndex": 60,
+          "opcode": "0xb6",
+          "member": [
+            "org/apache/bookkeeper/mledger/impl/cache/RangeEntryCacheManagerImpl",
+            "triggerEvictionToMakeSpace",
+            "(Ljava/util/concurrent/CompletableFuture;)V"
+          ],
+          "stepped": false,
+          "reason": "unsupported frame transfer at triggerEvictionWhenNeeded PC 60",
+          "instruction": "invokevirtual",
+          "operand": "Method triggerEvictionToMakeSpace:(Ljava/util/concurrent/CompletableFuture;)V"
+        },
+        {
+          "bytecodeIndex": 63,
+          "opcode": "0xa7",
+          "member": null,
+          "stepped": false,
+          "reason": "unsupported frame transfer at triggerEvictionWhenNeeded PC 63",
+          "instruction": "goto",
+          "operand": "19"
+        },
+        {
+          "bytecodeIndex": 66,
+          "opcode": "0x2d",
+          "member": null,
+          "stepped": false,
+          "reason": "unsupported frame transfer at triggerEvictionWhenNeeded PC 66",
+          "instruction": "aload_3",
+          "operand": ""
+        },
+        {
+          "bytecodeIndex": 67,
+          "opcode": "0xb8",
+          "member": [
+            "java/util/Optional",
+            "of",
+            "(Ljava/lang/Object;)Ljava/util/Optional;"
+          ],
+          "stepped": false,
+          "reason": "unsupported frame transfer at triggerEvictionWhenNeeded PC 67",
+          "instruction": "invokestatic",
+          "operand": "Method java/util/Optional.of:(Ljava/lang/Object;)Ljava/util/Optional;"
+        },
+        {
+          "bytecodeIndex": 70,
+          "opcode": "0xb0",
+          "member": null,
+          "stepped": false,
+          "reason": "unsupported frame transfer at triggerEvictionWhenNeeded PC 70",
+          "instruction": "areturn",
+          "operand": ""
+        },
+        {
+          "bytecodeIndex": 71,
+          "opcode": "0xb8",
+          "member": [
+            "java/util/Optional",
+            "empty",
+            "()Ljava/util/Optional;"
+          ],
+          "stepped": false,
+          "reason": "unsupported frame transfer at triggerEvictionWhenNeeded PC 71",
+          "instruction": "invokestatic",
+          "operand": "Method java/util/Optional.empty:()Ljava/util/Optional;"
+        },
+        {
+          "bytecodeIndex": 74,
+          "opcode": "0xb0",
+          "member": null,
+          "stepped": false,
+          "reason": "unsupported frame transfer at triggerEvictionWhenNeeded PC 74",
+          "instruction": "areturn",
+          "operand": ""
+        }
+      ],
+      "triggerEvictionToMakeSpace(Ljava/util/concurrent/CompletableFuture;)V": [
+        {
+          "bytecodeIndex": 0,
+          "opcode": "0x2a",
+          "member": null,
+          "stepped": false,
+          "reason": "unsupported frame transfer at triggerEvictionToMakeSpace PC 0"
+        },
+        {
+          "bytecodeIndex": 1,
+          "opcode": "0xb4",
+          "member": [
+            "org/apache/bookkeeper/mledger/impl/cache/RangeEntryCacheManagerImpl",
+            "mlFactory",
+            "Lorg/apache/bookkeeper/mledger/impl/ManagedLedgerFactoryImpl;"
+          ],
+          "stepped": false,
+          "reason": "unsupported frame transfer at triggerEvictionToMakeSpace PC 1"
+        },
+        {
+          "bytecodeIndex": 4,
+          "opcode": "0xb6",
+          "member": [
+            "org/apache/bookkeeper/mledger/impl/ManagedLedgerFactoryImpl",
+            "getCacheEvictionExecutor",
+            "()Ljava/util/concurrent/ScheduledExecutorService;"
+          ],
+          "stepped": false,
+          "reason": "unsupported frame transfer at triggerEvictionToMakeSpace PC 4"
+        },
+        {
+          "bytecodeIndex": 7,
+          "opcode": "0x2a",
+          "member": null,
+          "stepped": false,
+          "reason": "unsupported frame transfer at triggerEvictionToMakeSpace PC 7"
+        },
+        {
+          "bytecodeIndex": 8,
+          "opcode": "0x2b",
+          "member": null,
+          "stepped": false,
+          "reason": "unsupported frame transfer at triggerEvictionToMakeSpace PC 8"
+        },
+        {
+          "bytecodeIndex": 9,
+          "opcode": "0xba",
+          "member": null,
+          "stepped": false,
+          "reason": "unsupported frame transfer at triggerEvictionToMakeSpace PC 9"
+        },
+        {
+          "bytecodeIndex": 14,
+          "opcode": "0xb9",
+          "member": [
+            "java/util/concurrent/ScheduledExecutorService",
+            "execute",
+            "(Ljava/lang/Runnable;)V"
+          ],
+          "stepped": false,
+          "reason": "unsupported frame transfer at triggerEvictionToMakeSpace PC 14"
+        },
+        {
+          "bytecodeIndex": 19,
+          "opcode": "0xb1",
+          "member": null,
+          "stepped": false,
+          "reason": "unsupported frame transfer at triggerEvictionToMakeSpace PC 19"
+        }
+      ],
+      "lambda$triggerEvictionToMakeSpace$0(Ljava/util/concurrent/CompletableFuture;)V": [
+        {
+          "bytecodeIndex": 0,
+          "opcode": "0x2a",
+          "member": null,
+          "stepped": false,
+          "reason": "unsupported frame transfer at lambda$triggerEvictionToMakeSpace$0 PC 0"
+        },
+        {
+          "bytecodeIndex": 1,
+          "opcode": "0xb6",
+          "member": [
+            "org/apache/bookkeeper/mledger/impl/cache/RangeEntryCacheManagerImpl",
+            "doEvictToWatermarkWhenOverThreshold",
+            "()V"
+          ],
+          "stepped": false,
+          "reason": "unsupported frame transfer at lambda$triggerEvictionToMakeSpace$0 PC 1"
+        },
+        {
+          "bytecodeIndex": 4,
+          "opcode": "0x2b",
+          "member": null,
+          "stepped": false,
+          "reason": "unsupported frame transfer at lambda$triggerEvictionToMakeSpace$0 PC 4"
+        },
+        {
+          "bytecodeIndex": 5,
+          "opcode": "0x01",
+          "member": null,
+          "stepped": false,
+          "reason": "unsupported frame transfer at lambda$triggerEvictionToMakeSpace$0 PC 5"
+        },
+        {
+          "bytecodeIndex": 6,
+          "opcode": "0xb6",
+          "member": [
+            "java/util/concurrent/CompletableFuture",
+            "complete",
+            "(Ljava/lang/Object;)Z"
+          ],
+          "stepped": false,
+          "reason": "unsupported frame transfer at lambda$triggerEvictionToMakeSpace$0 PC 6"
+        },
+        {
+          "bytecodeIndex": 9,
+          "opcode": "0x57",
+          "member": null,
+          "stepped": false,
+          "reason": "unsupported frame transfer at lambda$triggerEvictionToMakeSpace$0 PC 9"
+        },
+        {
+          "bytecodeIndex": 10,
+          "opcode": "0x2a",
+          "member": null,
+          "stepped": false,
+          "reason": "unsupported frame transfer at lambda$triggerEvictionToMakeSpace$0 PC 10"
+        },
+        {
+          "bytecodeIndex": 11,
+          "opcode": "0xb4",
+          "member": [
+            "org/apache/bookkeeper/mledger/impl/cache/RangeEntryCacheManagerImpl",
+            "evictionInProgress",
+            "Ljava/util/concurrent/atomic/AtomicReference;"
+          ],
+          "stepped": false,
+          "reason": "unsupported frame transfer at lambda$triggerEvictionToMakeSpace$0 PC 11"
+        },
+        {
+          "bytecodeIndex": 14,
+          "opcode": "0x01",
+          "member": null,
+          "stepped": false,
+          "reason": "unsupported frame transfer at lambda$triggerEvictionToMakeSpace$0 PC 14"
+        },
+        {
+          "bytecodeIndex": 15,
+          "opcode": "0xb6",
+          "member": [
+            "java/util/concurrent/atomic/AtomicReference",
+            "set",
+            "(Ljava/lang/Object;)V"
+          ],
+          "stepped": false,
+          "reason": "unsupported frame transfer at lambda$triggerEvictionToMakeSpace$0 PC 15"
+        },
+        {
+          "bytecodeIndex": 18,
+          "opcode": "0xa7",
+          "member": null,
+          "stepped": false,
+          "reason": "unsupported frame transfer at lambda$triggerEvictionToMakeSpace$0 PC 18"
+        },
+        {
+          "bytecodeIndex": 21,
+          "opcode": "0x4d",
+          "member": null,
+          "stepped": true
+        },
+        {
+          "bytecodeIndex": 22,
+          "opcode": "0x2b",
+          "member": null,
+          "stepped": false,
+          "reason": "unsupported frame transfer at lambda$triggerEvictionToMakeSpace$0 PC 22"
+        },
+        {
+          "bytecodeIndex": 23,
+          "opcode": "0x01",
+          "member": null,
+          "stepped": false,
+          "reason": "unsupported frame transfer at lambda$triggerEvictionToMakeSpace$0 PC 23"
+        },
+        {
+          "bytecodeIndex": 24,
+          "opcode": "0xb6",
+          "member": [
+            "java/util/concurrent/CompletableFuture",
+            "complete",
+            "(Ljava/lang/Object;)Z"
+          ],
+          "stepped": false,
+          "reason": "unsupported frame transfer at lambda$triggerEvictionToMakeSpace$0 PC 24"
+        },
+        {
+          "bytecodeIndex": 27,
+          "opcode": "0x57",
+          "member": null,
+          "stepped": false,
+          "reason": "unsupported frame transfer at lambda$triggerEvictionToMakeSpace$0 PC 27"
+        },
+        {
+          "bytecodeIndex": 28,
+          "opcode": "0x2a",
+          "member": null,
+          "stepped": false,
+          "reason": "unsupported frame transfer at lambda$triggerEvictionToMakeSpace$0 PC 28"
+        },
+        {
+          "bytecodeIndex": 29,
+          "opcode": "0xb4",
+          "member": [
+            "org/apache/bookkeeper/mledger/impl/cache/RangeEntryCacheManagerImpl",
+            "evictionInProgress",
+            "Ljava/util/concurrent/atomic/AtomicReference;"
+          ],
+          "stepped": false,
+          "reason": "unsupported frame transfer at lambda$triggerEvictionToMakeSpace$0 PC 29"
+        },
+        {
+          "bytecodeIndex": 32,
+          "opcode": "0x01",
+          "member": null,
+          "stepped": false,
+          "reason": "unsupported frame transfer at lambda$triggerEvictionToMakeSpace$0 PC 32"
+        },
+        {
+          "bytecodeIndex": 33,
+          "opcode": "0xb6",
+          "member": [
+            "java/util/concurrent/atomic/AtomicReference",
+            "set",
+            "(Ljava/lang/Object;)V"
+          ],
+          "stepped": false,
+          "reason": "unsupported frame transfer at lambda$triggerEvictionToMakeSpace$0 PC 33"
+        },
+        {
+          "bytecodeIndex": 36,
+          "opcode": "0x2c",
+          "member": null,
+          "stepped": false,
+          "reason": "unsupported frame transfer at lambda$triggerEvictionToMakeSpace$0 PC 36"
+        },
+        {
+          "bytecodeIndex": 37,
+          "opcode": "0xbf",
+          "member": null,
+          "stepped": false,
+          "reason": "unsupported frame transfer at lambda$triggerEvictionToMakeSpace$0 PC 37"
+        },
+        {
+          "bytecodeIndex": 38,
+          "opcode": "0xb1",
+          "member": null,
+          "stepped": false,
+          "reason": "unsupported frame transfer at lambda$triggerEvictionToMakeSpace$0 PC 38"
+        }
+      ]
+    },
+    "instructions": {
+      "triggerEvictionWhenNeeded()Ljava/util/Optional;": 37,
+      "triggerEvictionToMakeSpace(Ljava/util/concurrent/CompletableFuture;)V": 8,
+      "lambda$triggerEvictionToMakeSpace$0(Ljava/util/concurrent/CompletableFuture;)V": 23
+    },
+    "stepped": {
+      "triggerEvictionWhenNeeded()Ljava/util/Optional;": 3,
+      "triggerEvictionToMakeSpace(Ljava/util/concurrent/CompletableFuture;)V": 0,
+      "lambda$triggerEvictionToMakeSpace$0(Ljava/util/concurrent/CompletableFuture;)V": 1
+    },
+    "firstRefusedFromEntry": {
+      "bytecodeIndex": 0,
+      "instruction": "aload_0",
+      "operand": "",
+      "reason": "unsupported frame transfer at triggerEvictionWhenNeeded PC 0"
+    }
+  },
+  "domainSteps": [
+    {
+      "step": "size read",
+      "method": "triggerEvictionWhenNeeded()Ljava/util/Optional;",
+      "bytecodeIndex": 4,
+      "member": "java/util/concurrent/atomic/AtomicLong.get:()J",
+      "stepped": false,
+      "reason": "unsupported frame transfer at triggerEvictionWhenNeeded PC 4",
+      "class": "jdk-summary"
+    },
+    {
+      "step": "marker read",
+      "method": "triggerEvictionWhenNeeded()Ljava/util/Optional;",
+      "bytecodeIndex": 27,
+      "member": "java/util/concurrent/atomic/AtomicReference.get:()Ljava/lang/Object;",
+      "stepped": false,
+      "reason": "unsupported frame transfer at triggerEvictionWhenNeeded PC 27",
+      "class": "jdk-summary"
+    },
+    {
+      "step": "conditional update",
+      "method": "triggerEvictionWhenNeeded()Ljava/util/Optional;",
+      "bytecodeIndex": 47,
+      "member": "java/util/concurrent/atomic/AtomicReference.updateAndGet:(Ljava/util/function/UnaryOperator;)Ljava/lang/Object;",
+      "stepped": false,
+      "reason": "unsupported frame transfer at triggerEvictionWhenNeeded PC 47",
+      "class": "jdk-summary"
+    },
+    {
+      "step": "return",
+      "method": "triggerEvictionWhenNeeded()Ljava/util/Optional;",
+      "bytecodeIndex": 67,
+      "member": "java/util/Optional.of:(Ljava/lang/Object;)Ljava/util/Optional;",
+      "stepped": false,
+      "reason": "unsupported frame transfer at triggerEvictionWhenNeeded PC 67",
+      "class": "jdk-summary"
+    },
+    {
+      "step": "submission",
+      "method": "triggerEvictionToMakeSpace(Ljava/util/concurrent/CompletableFuture;)V",
+      "bytecodeIndex": 14,
+      "member": "java/util/concurrent/ScheduledExecutorService.execute:(Ljava/lang/Runnable;)V",
+      "stepped": false,
+      "reason": "unsupported frame transfer at triggerEvictionToMakeSpace PC 14",
+      "class": "jdk-summary"
+    },
+    {
+      "step": "completion",
+      "method": "lambda$triggerEvictionToMakeSpace$0(Ljava/util/concurrent/CompletableFuture;)V",
+      "bytecodeIndex": 6,
+      "member": "java/util/concurrent/CompletableFuture.complete:(Ljava/lang/Object;)Z",
+      "stepped": false,
+      "reason": "unsupported frame transfer at lambda$triggerEvictionToMakeSpace$0 PC 6",
+      "class": "jdk-summary"
+    },
+    {
+      "step": "clearing",
+      "method": "lambda$triggerEvictionToMakeSpace$0(Ljava/util/concurrent/CompletableFuture;)V",
+      "bytecodeIndex": 15,
+      "member": "java/util/concurrent/atomic/AtomicReference.set:(Ljava/lang/Object;)V",
+      "stepped": false,
+      "reason": "unsupported frame transfer at lambda$triggerEvictionToMakeSpace$0 PC 15",
+      "class": "jdk-summary"
+    },
+    {
+      "step": "completion",
+      "method": "lambda$triggerEvictionToMakeSpace$0(Ljava/util/concurrent/CompletableFuture;)V",
+      "bytecodeIndex": 24,
+      "member": "java/util/concurrent/CompletableFuture.complete:(Ljava/lang/Object;)Z",
+      "stepped": false,
+      "reason": "unsupported frame transfer at lambda$triggerEvictionToMakeSpace$0 PC 24",
+      "class": "jdk-summary"
+    },
+    {
+      "step": "clearing",
+      "method": "lambda$triggerEvictionToMakeSpace$0(Ljava/util/concurrent/CompletableFuture;)V",
+      "bytecodeIndex": 33,
+      "member": "java/util/concurrent/atomic/AtomicReference.set:(Ljava/lang/Object;)V",
+      "stepped": false,
+      "reason": "unsupported frame transfer at lambda$triggerEvictionToMakeSpace$0 PC 33",
+      "class": "jdk-summary"
+    }
+  ],
+  "publicEntry": {
+    "route": "examples/tools/targets/exchange_entry.py",
+    "admitted": false,
+    "reason": "org/apache/bookkeeper/mledger/impl/cache/RangeEntryCacheManagerImpl.triggerEvictionWhenNeeded()Ljava/util/Optional; needs a public, concrete, unsynchronized instance method",
+    "supplied": {
+      "handle": "evictionInProgress",
+      "array": "evictionInProgress",
+      "index": "evictionInProgress"
+    }
+  },
+  "firstStop": {
+    "T2.9": {
+      "class": "jdk-summary",
+      "owner": "org.apache.bookkeeper.mledger.impl.cache.RangeEntryCacheManagerImpl",
+      "method": "triggerEvictionWhenNeeded()Ljava/util/Optional;",
+      "bytecodeIndex": 27,
+      "member": "java/util/concurrent/atomic/AtomicReference.get:()Ljava/lang/Object;",
+      "step": "marker read",
+      "reason": "unsupported frame transfer at triggerEvictionWhenNeeded PC 27"
+    },
+    "T2.10": {
+      "class": "jdk-summary",
+      "owner": "org.apache.bookkeeper.mledger.impl.cache.RangeEntryCacheManagerImpl",
+      "method": "triggerEvictionWhenNeeded()Ljava/util/Optional;",
+      "bytecodeIndex": 47,
+      "member": "java/util/concurrent/atomic/AtomicReference.updateAndGet:(Ljava/util/function/UnaryOperator;)Ljava/lang/Object;",
+      "step": "conditional update",
+      "reason": "unsupported frame transfer at triggerEvictionWhenNeeded PC 47"
+    }
+  },
+  "coverage": {
+    "states": 0,
+    "transitions": 0,
+    "schedules": 0,
+    "witness": null
+  },
+  "side": "parent",
+  "revision": "94de2b6806bbc39bddf9c32bde6755ee3a206716",
+  "baseline": "4df18de2034a842f2e8ffde2e9b51dc1af3f67e1",
+  "frozenFilesAtBaseline": {
+    "examples/tools/targets/monitor_histories.py": true,
+    "examples/tools/targets/frame_transfer.py": true,
+    "examples/tools/targets/exchange_entry.py": true,
+    "examples/tools/targets/callback_entry.py": true,
+    "lib/python/proof_coverage.py": true,
+    "lib/python/slot_permission.py": true,
+    "lib/python/slot_refinement.py": true
+  },
+  "wallSeconds": 0.236,
+  "peakProcessKiB": 114252
+}

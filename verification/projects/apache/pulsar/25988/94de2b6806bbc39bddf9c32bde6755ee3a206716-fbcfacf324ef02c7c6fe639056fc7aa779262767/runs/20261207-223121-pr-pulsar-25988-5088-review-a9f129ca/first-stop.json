@@ -1,0 +1,56 @@
+{
+  "claims": [
+    {
+      "claim": "T2.9",
+      "operation": "Cover every schedule of two triggerEvictionWhenNeeded() calls on the original manager class with the frozen library",
+      "sides": {
+        "parent": {
+          "class": "jdk-summary",
+          "owner": "org.apache.bookkeeper.mledger.impl.cache.RangeEntryCacheManagerImpl",
+          "method": "triggerEvictionWhenNeeded()Ljava/util/Optional;",
+          "bytecodeIndex": 27,
+          "member": "java/util/concurrent/atomic/AtomicReference.get:()Ljava/lang/Object;",
+          "step": "marker read",
+          "reason": "unsupported frame transfer at triggerEvictionWhenNeeded PC 27",
+          "receipt": "runs/20261207-223121-pr-pulsar-25988-5088-review-a9f129ca/shared-eviction-coverage/parent.json"
+        },
+        "fix": {
+          "class": "jdk-summary",
+          "owner": "org.apache.bookkeeper.mledger.impl.cache.RangeEntryCacheManagerImpl",
+          "method": "triggerEvictionWhenNeeded()Ljava/util/Optional;",
+          "bytecodeIndex": 27,
+          "member": "java/util/concurrent/atomic/AtomicReference.get:()Ljava/lang/Object;",
+          "step": "marker read",
+          "reason": "unsupported frame transfer at triggerEvictionWhenNeeded PC 27",
+          "receipt": "runs/20261207-223121-pr-pulsar-25988-5088-review-a9f129ca/shared-eviction-coverage/fix.json"
+        }
+      }
+    },
+    {
+      "claim": "T2.10",
+      "operation": "Check the per-installation ownership rule on the original steps of an eviction epoch with the frozen library",
+      "sides": {
+        "parent": {
+          "class": "jdk-summary",
+          "owner": "org.apache.bookkeeper.mledger.impl.cache.RangeEntryCacheManagerImpl",
+          "method": "triggerEvictionWhenNeeded()Ljava/util/Optional;",
+          "bytecodeIndex": 47,
+          "member": "java/util/concurrent/atomic/AtomicReference.updateAndGet:(Ljava/util/function/UnaryOperator;)Ljava/lang/Object;",
+          "step": "conditional update",
+          "reason": "unsupported frame transfer at triggerEvictionWhenNeeded PC 47",
+          "receipt": "runs/20261207-223121-pr-pulsar-25988-5088-review-a9f129ca/shared-eviction-coverage/parent.json"
+        },
+        "fix": {
+          "class": "jdk-summary",
+          "owner": "org.apache.bookkeeper.mledger.impl.cache.RangeEntryCacheManagerImpl",
+          "method": "triggerEvictionWhenNeeded()Ljava/util/Optional;",
+          "bytecodeIndex": 54,
+          "member": "java/util/concurrent/atomic/AtomicReference.compareAndSet:(Ljava/lang/Object;Ljava/lang/Object;)Z",
+          "step": "conditional update",
+          "reason": "unsupported frame transfer at triggerEvictionWhenNeeded PC 54",
+          "receipt": "runs/20261207-223121-pr-pulsar-25988-5088-review-a9f129ca/shared-eviction-coverage/fix.json"
+        }
+      }
+    }
+  ]
+}

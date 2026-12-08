@@ -36,6 +36,8 @@ import org.apache.pulsar.metadata.api.extended.MetadataStoreExtended;
  *
  * T2.1, T2.2 and T2.6 need a caller stopped between two instructions of the original method, where the method
  * offers no call to hold on. ScheduledTriggers runs them in a second JVM under the JDK's debugger interface.
+ * T2.11 needs the worker stopped between the last two statements of a threshold job, and InsertBeforeClearing runs
+ * it the same way.
  */
 public class PublicCaller {
     static final long LIMIT_SECONDS = 20;
@@ -50,6 +52,7 @@ public class PublicCaller {
             case "T2.6": return ScheduledTriggers.scheduled("worker-before-return");
             case "T2.7": return periodicPassBetweenInserts();
             case "T2.8": return raisedThreshold();
+            case "T2.11": return InsertBeforeClearing.observed();
             default: throw new IllegalArgumentException("no history " + args[0]);
         }
     }

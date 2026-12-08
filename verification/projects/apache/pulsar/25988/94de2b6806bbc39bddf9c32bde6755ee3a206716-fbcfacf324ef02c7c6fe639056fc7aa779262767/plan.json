@@ -60,7 +60,8 @@
     }
   },
   "questions": [
-    "Does the return documentation promise the in-progress handle even if a configuration change raises the threshold above the current size (T2.8)?"
+    "Does the return documentation promise the in-progress handle even if a configuration change raises the threshold above the current size (T2.8)?",
+    "Is an insertion above the threshold that meets a completed, not yet cleared marker meant to get no eviction cycle of its own, until the next insertion or periodic pass (T2.11)?"
   ],
   "fixture": {
     "cache": "For each history construct a fresh real manager with a fixture ManagedLedgerFactoryImpl supplying the real config, metrics receiver and a recording single-thread ScheduledExecutorService. Supply an OrderedScheduler, no-op telemetry and a named fixture ManagedLedgerImpl. Obtain the real entry cache with getEntryCache. Use distinct positions, default length = payload length and no TTL expiry during a trial.",
@@ -284,6 +285,28 @@
       "predictions": {
         "parent": "The losing update clears the owner while its job is pending; reject that transition in the per-epoch invariant and replay the distinguishing finite history.",
         "fix": "Over arbitrarily many epochs with the registered callers, only the installer submits, the marker is its handle until its cleanup clears it, and a local that observed a non-null handle returns it even across completion and clearing. Require a checked simulation of the original steps and rejection of the parent write. Identify exactly which bound was removed."
+      }
+    },
+    {
+      "id": "T2.11",
+      "role": "Remaining defect",
+      "subjectId": "subject-af0190bfc1b8",
+      "statement": "Both lose the trigger of an insertion that meets a completed, uncleared marker: C's insert returns true at size 100, the executor accepts no job for it, a trigger there returns A's already completed future, and when A's job ends no threshold job is pending at 100 bytes. The same insertion after clearing is accepted, [A,D].",
+      "domain": "A owns a pending job at 99 bytes. Run A's job and hold it after it completed A's future and before it clears the marker. C publicly inserts one byte, then calls the adapter. Let A's job end. D publicly inserts one byte at a new position. No timer.",
+      "basis": "The job's body ends with complete(null) and then set(null). Between the two the marker still names the completed future, and both revisions return a non-null marker without submitting. The job has finished its eviction, so no cycle examines the cache after C's insertion. The recorder counts admissions independently of any returned future.",
+      "falsifier": "With the worker witnessed between completion and clearing, C's insertion is accepted as a second job, a trigger there returns empty or a future other than A's completed one, threshold work is pending when A's job ends, or D's insertion after clearing is not accepted.",
+      "control": "T2.4",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "inserted=[true,true]|sizeInWindow=100|jobsInWindow=[A]|windowHandle=same-completed|pendingAfterWorker=[]|sizeAfterWorker=100|jobsAfterClearing=[A,D]|gate=completed-not-cleared"
+        },
+        "fix": {
+          "return": "inserted=[true,true]|sizeInWindow=100|jobsInWindow=[A]|windowHandle=same-completed|pendingAfterWorker=[]|sizeAfterWorker=100|jobsAfterClearing=[A,D]|gate=completed-not-cleared"
+        }
       }
     }
   ],
