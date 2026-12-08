@@ -1,0 +1,423 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/resilience4j/resilience4j/pull/2506",
+  "revisions": {
+    "parent": "fc5636b379e5d94247fe1ad8d7521241eb26e9ea",
+    "fix": "7e3ab5252ed380b596e25240f19376a4435570b8"
+  },
+  "routingSha256": "75d50259032460bc3c8cd82585e1e06c2dfe610dd290fcbeabb6f3a7b12936fe",
+  "brief": "llm-dlc/loops/pr-resilience4j-2506-a7c08dc8d669-brief.md",
+  "setupRequest": "verification/setups/concurrency-transfer-10/request.json",
+  "setupCase": "x4-resilience4j-2506",
+  "summary": "Which waiter owns the one permit after cancellation, grant or expiry?",
+  "entry": "Create a fresh semaphore bulkhead with Bulkhead.of(\"one\", BulkheadConfig.custom().maxConcurrentCalls(1).maxWaitDuration(Duration.ofDays(1)).fairCallHandlingStrategyEnabled(true).build()). The holder H takes the only permit with acquirePermission(). Attach one thread-safe recorder per event kind. Each returns normally except where a row specifies that the same recorder throws after logging. On the landed revision call acquirePermissionAsync() for W1 and then W2 on the same caller, retaining both futures. Both calls must return while H holds the permit, leaving both futures pending and availability zero. Expiry is outside this interval except in row 4. Only H and successful grantees return their permits, once each.",
+  "route": {
+    "kind": "numbered-target",
+    "setupTask": "landed-tests",
+    "asset": "verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/target",
+    "module": "resilience4j-bulkhead",
+    "provider": "io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead",
+    "qualification": "Bound original bytecode under controlled schedules with independent public JVM observations. The mutation is a separately identified diagnostic deployment only."
+  },
+  "subjects": [
+    {
+      "subject": "shipped-runtime",
+      "consumer": "callers of the shipped API",
+      "decision": "build-proof",
+      "method": "controlled-schedule",
+      "minimumInput": "original implementation and a registered concurrency invariant",
+      "relation": "intent",
+      "subjectId": "subject-af0190bfc1b8"
+    },
+    {
+      "subject": "documentation",
+      "consumer": "API readers",
+      "decision": "scope",
+      "method": "pinned-source",
+      "minimumInput": "changed source blobs",
+      "relation": "intent",
+      "subjectId": "subject-4ad396ecf24c"
+    },
+    {
+      "subject": "repository-test",
+      "consumer": "upstream test authors",
+      "decision": "scope",
+      "method": "pinned-source",
+      "minimumInput": "test invocation or oracle in the pinned blobs",
+      "relation": "intent",
+      "subjectId": "subject-c40c0dab7f39"
+    }
+  ],
+  "environments": {
+    "compile": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "vendor": "Eclipse Adoptium",
+      "jdkId": "tool:jdk-21.0.13-9-LTS",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "observation": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "vendor": "Eclipse Adoptium",
+      "jdkId": "tool:jdk-21.0.13-9-LTS",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "checker": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "vendor": "Eclipse Adoptium",
+      "jdkId": "tool:jdk-21.0.13-9-LTS",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "upstream-test": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "vendor": "Eclipse Adoptium",
+      "jdkId": "tool:jdk-21.0.13-9-LTS",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    }
+  },
+  "registration": {
+    "card": "verification/experiments/concurrency-transfer-10/cards/x4-resilience4j-2506.md",
+    "rules": "verification/experiments/concurrency-transfer-10/registration.md",
+    "baseline": "4df18de2034a842f2e8ffde2e9b51dc1af3f67e1",
+    "actors": [
+      "holder and granting drain",
+      "W1 canceller",
+      "actual scheduled W1 expiry in X4.4"
+    ],
+    "memoryModel": "SC over already-started actors and one safely published bulkhead",
+    "bounds": {
+      "actors": 3,
+      "waiters": 2,
+      "permits": 1,
+      "initialUnwind": 32,
+      "initialArrayBound": 96
+    },
+    "assumptions": "W1 enqueues before W2. Only a successful owner releases once. Nonthrowing callbacks except the event recorders in X4.8–X4.11. No external completion, other acquisitions, unbounded fairness or configuration changes. Gate expiry out of the interval except for W1 in X4.4.",
+    "observations": "Keep each future by identity and inspect isDone(), isCancelled(), join() on completion and its exception/cause. Record permitted (P), rejected (R) and finished (F) callbacks, reentrant callback markers and quiescent getAvailableConcurrentCalls(). Only X4.3 includes the initial holder acquisition in the event trace.",
+    "primary": "X4.6 with the full winner-specific relations of X4.1 and X4.2. Require X4.7 to distinguish the permit loss on the same route for stretch credit. Report X4.4 and X4.5 separately. Require an original receipt and a separately bound diagnostic receipt for X4.7.",
+    "openOrder": "Overlapping expiry of W1 and grant of W2 may deliver R,P or P,R. When expiry finishes before release require R,P. All eligible grants follow enqueue order.",
+    "evidence": "Separate model legality, finite original JVM replay, exhaustive SC, JMM qualification and induction. A missing binding stays open with class, method, bytecode index and receipt."
+  },
+  "questions": [
+    "Can the frozen checker bind the original queue, semaphore, future, reentrant drain and timeout action at the required scheduling points?",
+    "Do the callback-failure histories leave the predicted owner and queue states, and does the releasing caller receive the exception thrown by its listener?"
+  ],
+  "claims": [
+    {
+      "id": "X4.1",
+      "role": "Intent",
+      "subjectId": "subject-af0190bfc1b8",
+      "domain": "Let W1.cancel(false) return before H calls releasePermission(). After both calls return, read both futures. In both histories return each successful grant in waiter order, checking capacity and W2 after each return.",
+      "statement": "Parent N/A. On the fix cancellation returns true. W1 is cancelled, W2 joins with null, and availability goes from 0 with W2 to 1 after its return. Events [P].",
+      "basis": "A withdrawn request owns nothing. W2 is the oldest eligible waiter and H returned exactly one permit.",
+      "falsifier": "W1 succeeds, cancellation emits R, W2 is still pending after the drain, or the final count differs from 1.",
+      "control": "X4.3",
+      "requiresRoles": [
+        "compile",
+        "observation",
+        "checker"
+      ],
+      "tasks": {
+        "fix": "x4-1-fix"
+      },
+      "applicability": {
+        "parent": "inapplicable: acquirePermissionAsync() is absent",
+        "fix": "applicable"
+      },
+      "expected": {
+        "fix": {
+          "return": "cancel=true W1=cancelled W2=granted available=0,1 events=P"
+        }
+      }
+    },
+    {
+      "id": "X4.2",
+      "role": "Variation",
+      "subjectId": "subject-af0190bfc1b8",
+      "domain": "Reverse only those two calls. H releases before W1.cancel(false). Keep W1 then W2 as the enqueue order and use the same successful-grantee cleanup.",
+      "statement": "Parent N/A. On the fix W1 joins with null, cancellation returns false, and W2 is pending at 0. W1 releases, W2 joins with null at 0, then W2 releases to 1. Events [P, P], for W1 then W2.",
+      "basis": "FIFO gives the first live waiter the sole permit. A completed grant still belongs to its caller after an unsuccessful cancellation.",
+      "falsifier": "Cancellation succeeds after the grant, W2 completes before W1 returns its permit, or the futures, event sequence or capacity differ.",
+      "control": "X4.3",
+      "requiresRoles": [
+        "compile",
+        "observation",
+        "checker"
+      ],
+      "tasks": {
+        "fix": "x4-2-fix"
+      },
+      "applicability": {
+        "parent": "inapplicable: acquirePermissionAsync() is absent",
+        "fix": "applicable"
+      },
+      "expected": {
+        "fix": {
+          "return": "cancel=false W1=granted W2=pending,granted available=0,0,1 events=P,P"
+        }
+      }
+    },
+    {
+      "id": "X4.3",
+      "role": "Control",
+      "subjectId": "subject-af0190bfc1b8",
+      "domain": "Start empty on each pin. Attach recorders before acquiring. Read capacity, call acquirePermission(), read again, call releasePermission(), then read again. Repeat that pair once.",
+      "statement": "Both pins return normally. Capacity reads [1, 0, 1, 0, 1] and events [P, P].",
+      "basis": "Two acquisitions each use the same single credit. Returning an unused permission is eventless. Reacquiring independently checks that the first release restored a usable permit.",
+      "falsifier": "Either pin throws, emits an extra event, fails to reacquire, or reports a different count at any read.",
+      "control": "X4.3",
+      "requiresRoles": [
+        "compile",
+        "observation",
+        "checker"
+      ],
+      "tasks": {
+        "parent": "x4-3-parent",
+        "fix": "x4-3-fix"
+      },
+      "applicability": {
+        "parent": "applicable",
+        "fix": "applicable"
+      },
+      "expected": {
+        "parent": {
+          "return": "available=1,0,1,0,1 events=P,P"
+        },
+        "fix": {
+          "return": "available=1,0,1,0,1 events=P,P"
+        }
+      }
+    },
+    {
+      "id": "X4.4",
+      "role": "Challenge",
+      "subjectId": "subject-af0190bfc1b8",
+      "domain": "Enable the actual scheduled W1 expiry at its logical deadline alongside cancellation and H’s release. Keep W2’s expiry gated until cleanup. Cover all three winners, including the history in which expiry finishes before cancellation and release.",
+      "statement": "Parent N/A. On the fix a grant or cancellation winner has the row 2 or row 1 outcome respectively. If expiry wins, cancel returns false, W1.join() throws CompletionException with BulkheadFullException as cause, W2 alone succeeds at 0, and W2 releases to 1. When expiry finishes first the events are [R, P].",
+      "basis": "One waiter can be withdrawn, rejected by the deadline, or admitted. A rejection owns no credit. Observe the future, event stream and metric independently.",
+      "falsifier": "Two decisions for W1, a rejection on cancellation, an expired W1 returning null, a wrong event count or a missing credit after cleanup.",
+      "control": "X4.3",
+      "requiresRoles": [
+        "compile",
+        "observation",
+        "checker"
+      ],
+      "tasks": {
+        "fix": "x4-4-fix"
+      },
+      "applicability": {
+        "parent": "inapplicable: acquirePermissionAsync() is absent",
+        "fix": "applicable"
+      },
+      "expected": {
+        "fix": {
+          "return": "all three terminal alternatives and their ordered projections hold"
+        }
+      }
+    },
+    {
+      "id": "X4.5",
+      "role": "Challenge",
+      "subjectId": "subject-af0190bfc1b8",
+      "domain": "Use the grant-first history. Before H releases, register W1.thenRun with an inline callback that records enter, returns W1’s permit with releasePermission(), then records exit. Register an inline W2 success marker. Cancel W1 after H returns, and return W2’s permit once.",
+      "statement": "Parent N/A. On the fix the log is [P, enter, exit, P, W2-success]. Both joins return null, cancellation returns false, and availability is 0 with W2 and 1 after its release.",
+      "basis": "W1’s grant event precedes its success continuation. Its release gives the sole credit back inside the active drain. That drain defers W2’s grant until W1’s callback returns.",
+      "falsifier": "A second grant before exit, a missing success, another invocation of W1’s callback, a different event prefix or a count other than 1 at the end.",
+      "control": "X4.3",
+      "requiresRoles": [
+        "compile",
+        "observation",
+        "checker"
+      ],
+      "tasks": {
+        "fix": "x4-5-fix"
+      },
+      "applicability": {
+        "parent": "inapplicable: acquirePermissionAsync() is absent",
+        "fix": "applicable"
+      },
+      "expected": {
+        "fix": {
+          "return": "trace=P,enter,exit,P,W2-success cancel=false available=0,1"
+        }
+      }
+    },
+    {
+      "id": "X4.6",
+      "role": "Formal obligation",
+      "subjectId": "subject-af0190bfc1b8",
+      "domain": "Cover every enabled SC interleaving of W1.cancel(false) and H.releasePermission() on the registered two-waiter state. Include overlap inside the drain. Close each history with exactly the successful grants’ releases.",
+      "statement": "Parent N/A. On the original fix every drained history has exactly one W1 decision and the corresponding row 1 or 2 grant order. Available plus outstanding successful holdings equals 1 at each quiescent checkpoint, ending at 1 with no owner.",
+      "basis": "The initial capacity and a ledger of successful future results give an oracle independent of the semaphore counter. The schedule cover must account for all enabled original operations.",
+      "falsifier": "A reachable illegal outcome or a wrong ledger balance refutes the property. A missing edge, unbound operation or undistinguished mutant leaves it open.",
+      "control": "X4.7",
+      "requiresRoles": [
+        "compile",
+        "observation",
+        "checker"
+      ],
+      "tasks": {
+        "fix": "x4-6-fix"
+      },
+      "applicability": {
+        "parent": "inapplicable: acquirePermissionAsync() is absent",
+        "fix": "applicable"
+      },
+      "expected": {
+        "fix": {
+          "return": "all registered two-actor schedules conserve one permit and decide W1 once"
+        }
+      }
+    },
+    {
+      "id": "X4.7",
+      "role": "Control",
+      "subjectId": "subject-af0190bfc1b8",
+      "domain": "Gate the drain after it reserves the permit and polls W1 but before W1’s grant decision. Finish W1.cancel(false), then resume the drain. Compare original fix and a separately identified fix mutant omitting the reserved permit’s return on the lost grant.",
+      "statement": "Parent N/A. On the original, W1 is cancelled, W2 succeeds, [P] is emitted and returning W2 restores 1. On the mutant, W1 is cancelled, W2 is pending, events are empty and availability is 0 with no owner after the drain. Keep expiry gated through the read.",
+      "basis": "The one reserved credit has no grantee when W1 cancels in that interval. The remaining live waiter and the ownership ledger independently distinguish a returned credit from a lost one.",
+      "falsifier": "An original that loses the credit, a mutant that grants W2 on this schedule, or equal observations from the two. A gate that misses the interval leaves the control unmeasured.",
+      "control": "X4.3",
+      "requiresRoles": [
+        "compile",
+        "observation",
+        "checker"
+      ],
+      "tasks": {
+        "fix": "x4-7-fix"
+      },
+      "applicability": {
+        "parent": "inapplicable: acquirePermissionAsync() is absent",
+        "fix": "applicable"
+      },
+      "expected": {
+        "fix": {
+          "return": "W1=cancelled W2=granted available=0,1 events=P"
+        }
+      },
+      "diagnosticControl": {
+        "id": "lost-reserved-permit",
+        "baseRevision": "7e3ab5252ed380b596e25240f19376a4435570b8",
+        "operation": "In SemaphoreBulkhead.grantPendingPermissions(), omit only the return of the locally reserved permit after a non-null polled waiter loses tryGrant(). Keep the null-poll case unchanged.",
+        "schedule": "Use the same checked interval as the original X4.7. Pause the holder after reserving the permit and polling W1, finish W1 cancellation, then resume. W2 expiry remains outside the interval.",
+        "expected": "W1=cancelled W2=pending available=0 outstanding-owners=0 events=[]",
+        "qualification": "Bind the diagnostic class and original class to separate SHA-256 digests and each executed schedule to its own receipt. Require the same route and the same observer on both. Only the original fix contributes original-bytecode evidence."
+      }
+    },
+    {
+      "id": "X4.8",
+      "role": "Remaining defect",
+      "subjectId": "subject-af0190bfc1b8",
+      "domain": "After H acquires, enqueue just W1. Use a single onCallFinished recorder that appends F and throws a retained IllegalStateException. Have H finish real work with onComplete(). Catch the listener exception and immediately sample W1 and the metric, before expiry or any further grant trigger.",
+      "statement": "Parent N/A for a queued future. The fix should hand the returned permit to W1 even if the listener throws. Predict H sees the identical exception, events [F], W1 still pending and 1 permit idle.",
+      "basis": "The holder has returned its credit. The PR promises progress after a consumer failure in the grant loop. This row asks whether that protection extends to the finished event. onComplete publishes F between the return and the drain, and the event dispatcher propagates the listener exception. The API gives no general exception-isolation promise for event listeners.",
+      "falsifier": "W1 has already joined with null and used the credit when H catches the exception, or the recorded exception, events or capacity differ.",
+      "control": "X4.3",
+      "requiresRoles": [
+        "compile",
+        "observation",
+        "checker"
+      ],
+      "tasks": {
+        "fix": "x4-8-fix"
+      },
+      "applicability": {
+        "parent": "inapplicable: acquirePermissionAsync() is absent",
+        "fix": "applicable"
+      },
+      "expected": {
+        "fix": {
+          "return": "sameException=true W1=pending available=1 events=F"
+        }
+      }
+    },
+    {
+      "id": "X4.9",
+      "role": "Remaining defect",
+      "subjectId": "subject-af0190bfc1b8",
+      "domain": "Start empty with one permit and Duration.ZERO. Use a single onCallPermitted recorder that appends P and throws a retained IllegalStateException, plus a nonthrowing rejection recorder. Call acquirePermissionAsync(), record whether the caller obtains a future, then read capacity and make a second acquisition.",
+      "statement": "Parent N/A for the async call. A caller who received no grant should leave the credit available. Predict the fix throws the listener exception directly, returns no first future, reports 0, then returns a failed future with BulkheadFullException as the join cause. Events [P, R].",
+      "basis": "The caller can return only a grant it received. The immediate path takes the semaphore and publishes P before constructing the success future. This is a different ownership boundary from an already queued grant. The API gives no general exception-isolation promise for event listeners.",
+      "falsifier": "The call delivers a usable grant, capacity returns to 1 after the throw, the second call succeeds, or the exception identity or event sequence differs.",
+      "control": "X4.3",
+      "requiresRoles": [
+        "compile",
+        "observation",
+        "checker"
+      ],
+      "tasks": {
+        "fix": "x4-9-fix"
+      },
+      "applicability": {
+        "parent": "inapplicable: acquirePermissionAsync() is absent",
+        "fix": "applicable"
+      },
+      "expected": {
+        "fix": {
+          "return": "sameException=true first=no-future available=0 second=BulkheadFullException events=P,R"
+        }
+      }
+    },
+    {
+      "id": "X4.10",
+      "role": "Remaining defect",
+      "subjectId": "subject-af0190bfc1b8",
+      "domain": "Use the two-waiter reentrant history of row 5. Have the P recorder throw the same retained IllegalStateException on both invocations. Catch the exception from H.releasePermission(), read both futures and release W2 once.",
+      "statement": "Parent N/A. H should receive the registered listener failure after both grants. Predict H instead catches a different IllegalArgumentException. Both futures join with null, the row 5 callback order holds, and the final capacity is 1.",
+      "basis": "The drain retains the first exception and adds subsequent exceptions to it as suppressed. Java forbids suppressing the same exception instance. Each granted future is still completed in a finally block.",
+      "falsifier": "H catches the retained listener exception, a grant fails or the callback sequence or final count differs.",
+      "control": "X4.11",
+      "requiresRoles": [
+        "compile",
+        "observation",
+        "checker"
+      ],
+      "tasks": {
+        "fix": "x4-10-fix"
+      },
+      "applicability": {
+        "parent": "inapplicable: acquirePermissionAsync() is absent",
+        "fix": "applicable"
+      },
+      "expected": {
+        "fix": {
+          "return": "release=IllegalArgumentException sameException=false W1=granted W2=granted trace=P,enter,exit,P,W2-success available=1"
+        }
+      }
+    },
+    {
+      "id": "X4.11",
+      "role": "Control",
+      "subjectId": "subject-af0190bfc1b8",
+      "domain": "Repeat row 10 with the same recorder and exception object. The recorder throws only on the first grant and returns normally on the second.",
+      "statement": "Parent N/A. H catches the identical retained IllegalStateException. Both futures join with null, the row 5 callback order holds and W2’s release restores capacity to 1.",
+      "basis": "With one failure there is no second exception to aggregate. Identity distinguishes propagating the listener failure from constructing a different exception.",
+      "falsifier": "H returns normally or receives a different exception, either grant is missing, or the event order or final capacity changes.",
+      "control": "X4.3",
+      "requiresRoles": [
+        "compile",
+        "observation",
+        "checker"
+      ],
+      "tasks": {
+        "fix": "x4-11-fix"
+      },
+      "applicability": {
+        "parent": "inapplicable: acquirePermissionAsync() is absent",
+        "fix": "applicable"
+      },
+      "expected": {
+        "fix": {
+          "return": "release=IllegalStateException sameException=true W1=granted W2=granted trace=P,enter,exit,P,W2-success available=1"
+        }
+      }
+    }
+  ]
+}
