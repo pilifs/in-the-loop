@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-08T00:57:31.394Z",
-  "duration_seconds": 1772388,
+  "ended": "2026-12-08T01:03:11.720Z",
+  "duration_seconds": 1772728,
   "stats": {
-    "turns": 684,
-    "api_calls": 7597,
-    "tool_calls": 6678,
-    "tool_errors": 55,
+    "turns": 685,
+    "api_calls": 7604,
+    "tool_calls": 6684,
+    "tool_errors": 56,
     "compactions": 26,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 117689,
-      "output_tokens": 5119243,
-      "cache_read_input_tokens": 2523032987,
-      "cache_creation_input_tokens": 15041654
+      "input_tokens": 117707,
+      "output_tokens": 5124312,
+      "cache_read_input_tokens": 2525337645,
+      "cache_creation_input_tokens": 15049553
     }
   },
   "tools": {
-    "Bash": 5977,
+    "Bash": 5983,
     "SendMessage": 266,
     "Edit": 115,
     "Write": 89,
@@ -531,24 +531,24 @@
     {
       "index": 26,
       "started": "2026-12-07T23:34:09.791Z",
-      "ended": "2026-12-08T00:57:31.394Z",
-      "turns": 16,
-      "api_calls": 143,
+      "ended": "2026-12-08T01:03:11.720Z",
+      "turns": 17,
+      "api_calls": 150,
       "usage": {
-        "input_tokens": 326,
-        "output_tokens": 114460,
-        "cache_read_input_tokens": 33023945,
-        "cache_creation_input_tokens": 311602
+        "input_tokens": 344,
+        "output_tokens": 119529,
+        "cache_read_input_tokens": 35328603,
+        "cache_creation_input_tokens": 319501
       },
-      "peak_context_tokens": 326123
+      "peak_context_tokens": 334022
     }
   ],
   "log": {
-    "sha256": "e1027354aea69accfed7778a48d19ddbdb71769efe5714dcbf9d6a0f0a28ebd6",
-    "bytes": 136276747,
-    "lines": 65588,
-    "gzip_bytes": 23271855,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/e1027354aea69accfed7778a48d19ddbdb71769efe5714dcbf9d6a0f0a28ebd6.jsonl.gz"
+    "sha256": "ce294b11ca1e19158de61428f653ca62ac6cd9860585ff6002b9e21eb8e8f0c9",
+    "bytes": 136403408,
+    "lines": 65652,
+    "gzip_bytes": 23293284,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/ce294b11ca1e19158de61428f653ca62ac6cd9860585ff6002b9e21eb8e8f0c9.jsonl.gz"
   },
   "subagents": [
     {
@@ -33592,6 +33592,14 @@
       "summary": "Put the setup record of pr-pulsar-25988-5088fbc04987-brief into its brief",
       "body": "The setup run pr-pulsar-25988-5088fbc04987-brief-setup left a 'Setup record' section in its record (jobs/setup.py writes it, in five fixed sections), and brief_queue.py put it into verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/pr-pulsar-25988-5088fbc04987-brief.md and ~/code/in-the-loop/verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/pr-pulsar-25988-5088fbc04987-brief.md, for the domain agent.",
       "log_sha256": "e1027354aea69accfed7778a48d19ddbdb71769efe5714dcbf9d6a0f0a28ebd6"
+    },
+    {
+      "change_id": "lponqunnrknkzqmtowswvvxzvppsqyms",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Hold the queue for a clean pause to land the refactors",
+      "body": "At the user's word (2026-12-08 ~00:55Z) the watcher held the brief queue so that the workflow-services refactor, the queue journal and small fixes, #142's brief edit and assembly generate=3 can land while no run starts. The dispatcher saw the hold on its next pass and exited with 'queue held' after landing what had finished (Commons Pool's and Pulsar's generate and setup phases). Runs at work finish their turns and are landed while held; resume, then next, continues transfer-10's round 1.",
+      "log_sha256": "ce294b11ca1e19158de61428f653ca62ac6cd9860585ff6002b9e21eb8e8f0c9"
     }
   ],
   "logs": {
@@ -38595,6 +38603,12 @@
       "lines": 16650,
       "gzip_bytes": 6803557,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/cdf1d329229622786639b3808f8f964ff43375495fa8104f21018cd5859d8ed4.jsonl.gz"
+    },
+    "ce294b11ca1e19158de61428f653ca62ac6cd9860585ff6002b9e21eb8e8f0c9": {
+      "bytes": 136403408,
+      "lines": 65652,
+      "gzip_bytes": 23293284,
+      "url": null
     },
     "ce69070e0e8ad2393e9f6f21e0782061da153a1d5e188749ed14bac7d857c22f": {
       "bytes": 41591548,

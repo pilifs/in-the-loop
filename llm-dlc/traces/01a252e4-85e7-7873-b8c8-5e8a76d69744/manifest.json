@@ -12,25 +12,25 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-12-07T23:44:58.683Z",
-  "ended": "2026-12-08T01:01:15.485Z",
-  "duration_seconds": 4577,
+  "ended": "2026-12-08T01:03:36.505Z",
+  "duration_seconds": 4718,
   "stats": {
     "turns": 1,
-    "api_calls": 237,
-    "tool_calls": 432,
+    "api_calls": 243,
+    "tool_calls": 442,
     "tool_errors": 19,
     "compactions": 0,
-    "peak_context_tokens": 411093,
+    "peak_context_tokens": 416165,
     "usage": {
-      "input_tokens": 315814,
-      "output_tokens": 121763,
-      "cache_read_input_tokens": 66391296,
+      "input_tokens": 319176,
+      "output_tokens": 124528,
+      "cache_read_input_tokens": 68872832,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 234,
-    "Bash": 195,
+    "exec": 240,
+    "Bash": 199,
     "wait": 3
   },
   "files_touched": [],
@@ -38,24 +38,24 @@
     {
       "index": 0,
       "started": "2026-12-07T23:44:58.683Z",
-      "ended": "2026-12-08T01:01:15.485Z",
+      "ended": "2026-12-08T01:03:36.505Z",
       "turns": 1,
-      "api_calls": 237,
+      "api_calls": 243,
       "usage": {
-        "input_tokens": 315814,
-        "output_tokens": 121763,
-        "cache_read_input_tokens": 66391296,
+        "input_tokens": 319176,
+        "output_tokens": 124528,
+        "cache_read_input_tokens": 68872832,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 411093
+      "peak_context_tokens": 416165
     }
   ],
   "log": {
-    "sha256": "2d4daca98bc17d07f4d925ebd65b6e29b8d4251db2585a043b1fee4f7b41ff62",
-    "bytes": 3921568,
-    "lines": 1893,
-    "gzip_bytes": 685749,
-    "path": "llm-dlc/traces/01a252e4-85e7-7873-b8c8-5e8a76d69744/logs/2d4daca98bc17d07f4d925ebd65b6e29b8d4251db2585a043b1fee4f7b41ff62.jsonl.gz"
+    "sha256": "149c1efc169096d15018c2b0360d3c789bfebf78ad8658b6620a54dfa3f5bddd",
+    "bytes": 3970205,
+    "lines": 1939,
+    "gzip_bytes": 692730,
+    "path": "llm-dlc/traces/01a252e4-85e7-7873-b8c8-5e8a76d69744/logs/149c1efc169096d15018c2b0360d3c789bfebf78ad8658b6620a54dfa3f5bddd.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -242,9 +242,23 @@
       "summary": "Put the setup record of pr-pulsar-25988-5088fbc04987-brief into its brief",
       "body": "The setup run pr-pulsar-25988-5088fbc04987-brief-setup left a 'Setup record' section in its record (jobs/setup.py writes it, in five fixed sections), and brief_queue.py put it into verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/pr-pulsar-25988-5088fbc04987-brief.md and ~/code/in-the-loop/verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/pr-pulsar-25988-5088fbc04987-brief.md, for the domain agent.",
       "log_sha256": "2d4daca98bc17d07f4d925ebd65b6e29b8d4251db2585a043b1fee4f7b41ff62"
+    },
+    {
+      "change_id": "lponqunnrknkzqmtowswvvxzvppsqyms",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Hold the queue for a clean pause to land the refactors",
+      "body": "At the user's word (2026-12-08 ~00:55Z) the watcher held the brief queue so that the workflow-services refactor, the queue journal and small fixes, #142's brief edit and assembly generate=3 can land while no run starts. The dispatcher saw the hold on its next pass and exited with 'queue held' after landing what had finished (Commons Pool's and Pulsar's generate and setup phases). Runs at work finish their turns and are landed while held; resume, then next, continues transfer-10's round 1.",
+      "log_sha256": "149c1efc169096d15018c2b0360d3c789bfebf78ad8658b6620a54dfa3f5bddd"
     }
   ],
   "logs": {
+    "149c1efc169096d15018c2b0360d3c789bfebf78ad8658b6620a54dfa3f5bddd": {
+      "bytes": 3970205,
+      "lines": 1939,
+      "gzip_bytes": 692730,
+      "url": null
+    },
     "2d4daca98bc17d07f4d925ebd65b6e29b8d4251db2585a043b1fee4f7b41ff62": {
       "bytes": 3921568,
       "lines": 1893,

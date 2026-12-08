@@ -12,26 +12,26 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-08T01:00:22.846Z",
-  "duration_seconds": 810873,
+  "ended": "2026-12-08T01:03:01.971Z",
+  "duration_seconds": 811032,
   "stats": {
     "turns": 77,
-    "api_calls": 3418,
-    "tool_calls": 6863,
+    "api_calls": 3424,
+    "tool_calls": 6872,
     "tool_errors": 177,
     "compactions": 8,
     "peak_context_tokens": 551532,
     "usage": {
-      "input_tokens": 8206696,
-      "output_tokens": 1547273,
-      "cache_read_input_tokens": 1049284480,
+      "input_tokens": 8207585,
+      "output_tokens": 1548471,
+      "cache_read_input_tokens": 1052465280,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 3489,
-    "exec": 3144,
-    "wait": 158,
+    "Bash": 3492,
+    "exec": 3148,
+    "wait": 160,
     "apply_patch": 48,
     "sleep": 10,
     "followup_task": 4,
@@ -195,24 +195,24 @@
     {
       "index": 8,
       "started": "2026-12-07T22:15:00.241Z",
-      "ended": "2026-12-08T01:00:22.846Z",
+      "ended": "2026-12-08T01:03:01.971Z",
       "turns": 1,
-      "api_calls": 540,
+      "api_calls": 546,
       "usage": {
-        "input_tokens": 323051,
-        "output_tokens": 232749,
-        "cache_read_input_tokens": 159657728,
+        "input_tokens": 323940,
+        "output_tokens": 233947,
+        "cache_read_input_tokens": 162838528,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 529517
+      "peak_context_tokens": 531095
     }
   ],
   "log": {
-    "sha256": "9c0313fc904f8531d6ea659426102db4790d137baf1a58b1c3992c7329427904",
-    "bytes": 53920698,
-    "lines": 25914,
-    "gzip_bytes": 10198920,
-    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/9c0313fc904f8531d6ea659426102db4790d137baf1a58b1c3992c7329427904.jsonl.gz"
+    "sha256": "e121c4a30342dd610c5e020d83b5d1456ac2346277b0c9b95aa71196e90758b8",
+    "bytes": 53946648,
+    "lines": 25949,
+    "gzip_bytes": 10201879,
+    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/e121c4a30342dd610c5e020d83b5d1456ac2346277b0c9b95aa71196e90758b8.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -6215,6 +6215,14 @@
       "summary": "Put the setup record of pr-pulsar-25988-5088fbc04987-brief into its brief",
       "body": "The setup run pr-pulsar-25988-5088fbc04987-brief-setup left a 'Setup record' section in its record (jobs/setup.py writes it, in five fixed sections), and brief_queue.py put it into verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/pr-pulsar-25988-5088fbc04987-brief.md and ~/code/in-the-loop/verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/pr-pulsar-25988-5088fbc04987-brief.md, for the domain agent.",
       "log_sha256": "9c0313fc904f8531d6ea659426102db4790d137baf1a58b1c3992c7329427904"
+    },
+    {
+      "change_id": "lponqunnrknkzqmtowswvvxzvppsqyms",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Hold the queue for a clean pause to land the refactors",
+      "body": "At the user's word (2026-12-08 ~00:55Z) the watcher held the brief queue so that the workflow-services refactor, the queue journal and small fixes, #142's brief edit and assembly generate=3 can land while no run starts. The dispatcher saw the hold on its next pass and exited with 'queue held' after landing what had finished (Commons Pool's and Pulsar's generate and setup phases). Runs at work finish their turns and are landed while held; resume, then next, continues transfer-10's round 1.",
+      "log_sha256": "e121c4a30342dd610c5e020d83b5d1456ac2346277b0c9b95aa71196e90758b8"
     }
   ],
   "logs": {
@@ -7753,6 +7761,12 @@
       "lines": 3628,
       "gzip_bytes": 1395266,
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/e0db87ec4a8efb0690a666343d3a6a9ca9113f304c4b57c5465892bb0dcefa38.jsonl.gz"
+    },
+    "e121c4a30342dd610c5e020d83b5d1456ac2346277b0c9b95aa71196e90758b8": {
+      "bytes": 53946648,
+      "lines": 25949,
+      "gzip_bytes": 10201879,
+      "url": null
     },
     "e16cc0b50000a68052f8dacfe977d9e809d0872ce19614a9c8137dca7b16afea": {
       "bytes": 39124836,
