@@ -1,0 +1,83 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a2549f-73f4-7793-b63f-ddef0d51c3ab",
+  "status": "open",
+  "title": null,
+  "first_prompt": null,
+  "client": {
+    "tool": "codex",
+    "version": "0.174.0"
+  },
+  "models": [
+    "gpt-6.2-astra"
+  ],
+  "started": "2026-12-08T07:47:45.791Z",
+  "ended": "2026-12-08T07:48:59.236Z",
+  "duration_seconds": 73,
+  "stats": {
+    "turns": 0,
+    "api_calls": 8,
+    "tool_calls": 24,
+    "tool_errors": 0,
+    "compactions": 0,
+    "peak_context_tokens": 69733,
+    "usage": {
+      "input_tokens": 11208,
+      "output_tokens": 1968,
+      "cache_read_input_tokens": 456576,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "Bash": 12,
+    "exec": 7,
+    "send_message": 3,
+    "spawn_agent": 2
+  },
+  "files_touched": [],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-08T07:47:45.791Z",
+      "ended": "2026-12-08T07:48:59.236Z",
+      "turns": 0,
+      "api_calls": 8,
+      "usage": {
+        "input_tokens": 11208,
+        "output_tokens": 1968,
+        "cache_read_input_tokens": 456576,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 69733
+    }
+  ],
+  "log": {
+    "sha256": "80b0aa90321bfd0ae0c907fbde03d228a8be359d7ff9125afb7227001fc7fb2c",
+    "bytes": 487437,
+    "lines": 91,
+    "gzip_bytes": 115278,
+    "path": "llm-dlc/traces/01a2549f-73f4-7793-b63f-ddef0d51c3ab/logs/80b0aa90321bfd0ae0c907fbde03d228a8be359d7ff9125afb7227001fc7fb2c.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "uwsyrvrosumtwwuqqxuzynvysozxxpmq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register the Vert.x recycler publication comparison",
+      "body": "Pin both Jackson implementations from Vert.x PR 6112. The brief follows the racing acquire and the next public acquire by object identity, reverses the order after publication, and predicts a separate undercount for pools configured with three stripes. The plan registers original-JVM readbacks, exhaustive schedule coverage and the Java memory-model question.\n\nChecked the complete routing and earlier-work lookup, matched the 11 claims to their controls and falsifiers, and verified class and artifact digests against the existing setup. The plan and case-material checks passed. The changed-file selector found no applicable tests.",
+      "log_sha256": "80b0aa90321bfd0ae0c907fbde03d228a8be359d7ff9125afb7227001fc7fb2c"
+    }
+  ],
+  "logs": {
+    "80b0aa90321bfd0ae0c907fbde03d228a8be359d7ff9125afb7227001fc7fb2c": {
+      "bytes": 487437,
+      "lines": 91,
+      "gzip_bytes": 115278,
+      "url": null
+    }
+  },
+  "redaction_policy": 10,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-proof-line-85cfbc8b51a9eb560d"
+}

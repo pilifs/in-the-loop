@@ -1,0 +1,356 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/eclipse-vertx/vert.x/pull/6112",
+  "revisions": {
+    "parent": "bbcaea29509111af4e830d6f0635a40f24582312",
+    "fix": "064ee057242bae94eb9268b26045055a7ad179de"
+  },
+  "routingSha256": "72fc9812e5fa541ce8f5c7bb80cf9f85e253a12c71dcf770806ced714c98660c",
+  "brief": "llm-dlc/loops/pr-vert-x-6112-5bcd79abdd40-brief.md",
+  "summary": "When a recycler is pushed on top of another, can an overlapping acquire strand the earlier recycler? Does the public occupancy report account for every usable stripe?",
+  "entry": "Construct the public HybridJacksonPool.StripedLockFreePool directly. Identify recyclers by reference from acquirePooled() and return them through releasePooled(). For occupancy, read size() and stackStats() before draining.",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/public",
+    "setupTask": "landed-tests",
+    "module": "vertx-core",
+    "provider": "io.vertx.core.json.jackson.HybridJacksonPool$StripedLockFreePool"
+  },
+  "environments": {
+    "compile": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "vendor": "Eclipse Adoptium",
+      "jdkId": "tool:jdk-21.0.13-9-LTS",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "observation": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "vendor": "Eclipse Adoptium",
+      "jdkId": "tool:jdk-21.0.13-9-LTS",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+      "artifacts": {
+        "parent": {
+          "vertx-core-5.1.0-SNAPSHOT.jar": "7ed38a615b67da48acbcd3314ae460ebd78d4419b08c7d960135ebe496534e34"
+        },
+        "fix": {
+          "vertx-core-5.1.0-SNAPSHOT.jar": "9928b26cdfc9aafb0376983fcaff655803d9a39b1a7de7dcccf626677bf2c3d3"
+        }
+      }
+    },
+    "checker": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "vendor": "Eclipse Adoptium",
+      "jdkId": "tool:jdk-21.0.13-9-LTS",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+      "artifacts": {
+        "parent": {
+          "vertx-core-5.1.0-SNAPSHOT.jar": "7ed38a615b67da48acbcd3314ae460ebd78d4419b08c7d960135ebe496534e34"
+        },
+        "fix": {
+          "vertx-core-5.1.0-SNAPSHOT.jar": "9928b26cdfc9aafb0376983fcaff655803d9a39b1a7de7dcccf626677bf2c3d3"
+        }
+      }
+    }
+  },
+  "evidence": {
+    "setup": {
+      "request": "verification/setups/concurrency-transfer-10/request.json",
+      "case": "t5-vertx-6112",
+      "record": "verification/setups/concurrency-transfer-10/setup-record.json",
+      "created": false
+    },
+    "lock": "verification/setups/concurrency-transfer-10/input-lock.json",
+    "buildReceipt": "verification/readiness/receipts/456cc9f17411d487f25e48dba1d2e74621beb7748b841d3a370055f93c99b615.json",
+    "reconstructionReceipt": "verification/readiness/receipts/58d362942eea43e4ffd8f7d3052e9ebd99f642aa306e88dca5a8e39511f178cb.json",
+    "job": "20261206-023956-concurrency-transfer-t5-vertx-6112-landed-ca2a4ce0",
+    "level": "builds",
+    "closure": "Use each revision’s receipt-ordered vertx-core runtime including the logging sibling. Both scopes record 38 runtime entries. Jackson core coordinates are com.fasterxml.jackson.core:jackson-core:2.21.2 and tools.jackson.core:jackson-core:3.1.2. The landed range changes no test.",
+    "condition": "an unreleased input is a reconstruction: vertx-dependencies at 03669e5e384e (5.1.0-SNAPSHOT), vertx-codegen at 81dcd0f8d383 (5.1.0-SNAPSHOT), rebuilt from the input's own repository at the revision chosen by the rule (the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for), and laid as the tree 6ad8b2673e7d",
+    "classMembersSha256": {
+      "Jackson 2": {
+        "io/vertx/core/json/jackson/HybridJacksonPool$StripedLockFreePool.class": {
+          "parent": "367117e1b69993e42a70d6b710ab694c4ebef9e132ffde2422338eaee6f9d06c",
+          "fix": "8c289bc6b0caf68deef8ab4a446367079b9b1ff97a869c84694098b6d187485a"
+        },
+        "io/vertx/core/json/jackson/HybridJacksonPool$StripedLockFreePool$Node.class": {
+          "parent": "2fbcb2dc51960607a5045556a2de53ee2c4e654062f0deaca83c40f4014e8190",
+          "fix": "2fbcb2dc51960607a5045556a2de53ee2c4e654062f0deaca83c40f4014e8190"
+        }
+      },
+      "Jackson 3": {
+        "META-INF/versions/21/io/vertx/core/json/jackson/v3/HybridJacksonPool$StripedLockFreePool.class": {
+          "parent": "fab395547a889cae38eb4dd8bf1e8e3cb3ff1f8665ba4ec06f80d7456b20afa9",
+          "fix": "704458363db7a2a18047e2770c121a0e1b31503f5fdbda30476c2f1144f87a99"
+        },
+        "META-INF/versions/21/io/vertx/core/json/jackson/v3/HybridJacksonPool$StripedLockFreePool$Node.class": {
+          "parent": "947c34b88f016ff0654797c48eb7a2fa7cc81567c1daeaa8eb0d418b73d4b1aa",
+          "fix": "947c34b88f016ff0654797c48eb7a2fa7cc81567c1daeaa8eb0d418b73d4b1aa"
+        }
+      }
+    }
+  },
+  "questions": [
+    "Can the original JVM reach and positively identify the registered stop in each unmodified method?",
+    "Which original bytecode or JDK operation is the first unsupported step in complete SC coverage, if any?",
+    "Can the plain node link and AtomicReferenceArray operations be qualified under the JMM on the original bytes?",
+    "Does the project intend occupancy on a non-power-of-two stripe count to include the fourth physical stack?"
+  ],
+  "fixture": {
+    "initial": "Fresh, safely published StripedLockFreePool(1) per history. From empty acquire twice into distinct references A then B, still checked out. Return A completely before racing a release of B against one acquire. Use two already-running actors, one call each, no other pool access. The one-stripe mask forces slot zero. Rows specify any departure.",
+    "identities": "For T5.1, T5.2, T5.5, T5.7 and the corresponding T5.8 checks, after both actors return and before any drain, walk the actual chain from head zero through Node.next. Read Node.value by identity in top-to-bottom order, detect repeated nodes or unexpected identities and require termination. In every race and serial control acquire again at quiescence, comparing by == with A, B and the racing result. Fresh means a new non-null recycler distinct from all pre-existing or returned identities in that history. Never release the racing result before readback. For an extra drain likewise require a new identity. Count or level alone cannot establish reachability.",
+    "gate": "Use the original loaded methods. Establish successful head publication and hold the releasing actor before its following node-link store on the parent or return on the fix. Suspend only that actor, allow another to complete when specified, then resume. Record original method location, outcome of CAS, gate order, normal returns and identities. Coordinate by verified instruction locations or an equivalent schedule controller. A timeout, failed CAS, unmatched gate, altered product instructions or a lucky stress run cannot certify this prefix.",
+    "providers": "Use the ordinary Jackson 2 class for T5.1–T5.7 and T5.9–T5.11. T5.8 binds the v3 class under META-INF/versions/21 on Java 21 in its own evidence. Require the loaded class and its node to match the named members and digests. Direct construction bypasses the singleton’s per-thread choice and requires no virtual-thread scheduling.",
+    "fourthStripe": "Choose an already-started worker by positive calibration on a fresh StripedLockFreePool(4): acquire R, release it, see size 1 and stackStats [0,0,0,1], then acquire the identical R. Keep that worker alive for a fresh pool of the requested size. Both 3 and 4 use the same four-way mask for the same worker. An unselected worker is no observation."
+  },
+  "claims": [
+    {
+      "id": "T5.1",
+      "role": "Intent",
+      "subjectId": "subject-d9993600dd11",
+      "statement": "The parent can lose A from a one-stripe pool. The fix keeps A at the head after the competing acquire returns B.",
+      "domain": "Stop the release of B just after it publishes the new head. Let the racing acquire return, then finish the release. Walk the quiescent chain and acquire again.",
+      "basis": "Only B was acquired during the overlap. A correct stack must still contain A. A link written to an already popped B cannot reinstall A in the head array.",
+      "falsifier": "On the witnessed schedule the racing result differs from B, or the true chain or public drain differs from the predicted side.",
+      "control": "T5.3",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "acquire=B|chain=[]|drain=fresh"
+        },
+        "fix": {
+          "return": "acquire=B|chain=[A]|drain=A"
+        }
+      }
+    },
+    {
+      "id": "T5.2",
+      "role": "Variation",
+      "subjectId": "subject-d9993600dd11",
+      "statement": "Both revisions preserve A when the publisher completes its call before the competing actor pops B.",
+      "domain": "Use T5.1 through the identical successful publication stop. Reverse only the order in which the two actors run to return after it. Resume the releasing actor to return, then let the acquiring actor run to return.",
+      "basis": "The previous head A is linked by the time this acquire reads the published head on both sides. B must be first, then A.",
+      "falsifier": "With the specified reversal either side fails to return B, leaves a chain other than [A], or drains a different identity.",
+      "control": "T5.4",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "acquire=B|chain=[A]|drain=A"
+        },
+        "fix": {
+          "return": "acquire=B|chain=[A]|drain=A"
+        }
+      }
+    },
+    {
+      "id": "T5.3",
+      "role": "Control",
+      "subjectId": "subject-d9993600dd11",
+      "statement": "Without overlap, pushing B onto A gives B first and A next on both revisions.",
+      "domain": "Release B to return, then invoke acquire. Acquire again immediately on the same receiver. Use only public calls.",
+      "basis": "A stack last given B returns B exactly once before the older A.",
+      "falsifier": "Either side returns identities other than B then A.",
+      "control": "T5.4",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "acquire=B|drain=A"
+        },
+        "fix": {
+          "return": "acquire=B|drain=A"
+        }
+      }
+    },
+    {
+      "id": "T5.4",
+      "role": "Control",
+      "subjectId": "subject-d9993600dd11",
+      "statement": "Acquiring before the release gives A first and leaves B as the sole reachable recycler on both revisions.",
+      "domain": "Acquire to return while only A is pooled, then release B to return. Acquire again on the same receiver. Use only public calls.",
+      "basis": "A and B are the only recyclers in the fixture and each is the sole available entry at one of the two acquires.",
+      "falsifier": "Either side returns identities other than A then B.",
+      "control": "T5.3",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "acquire=A|drain=B"
+        },
+        "fix": {
+          "return": "acquire=A|drain=B"
+        }
+      }
+    },
+    {
+      "id": "T5.5",
+      "role": "Control",
+      "subjectId": "subject-d9993600dd11",
+      "statement": "Publishing into an empty stack leaves no older recycler to strand on either revision.",
+      "domain": "Keep A checked out by omitting its priming release. Otherwise use the same successful publication stop and actor order as T5.1. Walk and drain.",
+      "basis": "B is the only recycler ever released in this history. After its removal the next acquire must allocate.",
+      "falsifier": "Either side returns something other than B, shows a reachable node after the race, or reuses a known identity for the drain.",
+      "control": "T5.3",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "acquire=B|chain=[]|drain=fresh"
+        },
+        "fix": {
+          "return": "acquire=B|chain=[]|drain=fresh"
+        }
+      }
+    },
+    {
+      "id": "T5.6",
+      "role": "Challenge",
+      "subjectId": "subject-d9993600dd11",
+      "statement": "After a failed push CAS and retry, neither revision resurrects the A that the other actor acquired.",
+      "domain": "Hold the pusher after reading head A but before its first CAS. Let the acquire pop A to return. Resume the pusher, confirm its CAS expecting A failed and it retried on empty. Drain with two further public acquires.",
+      "basis": "The retry must use the current empty head as the predecessor. B is the only remaining pooled identity. A cannot be returned again without a release.",
+      "falsifier": "The first acquire is not A, the drain differs from B, or the extra drain yields a known identity.",
+      "control": "T5.4",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "acquire=A|drain=B|extra=fresh"
+        },
+        "fix": {
+          "return": "acquire=A|drain=B|extra=fresh"
+        }
+      }
+    },
+    {
+      "id": "T5.7",
+      "role": "Formal obligation",
+      "subjectId": "subject-d9993600dd11",
+      "statement": "The parent admits a loss schedule. At every terminal SC schedule of the fix the racing acquire and remaining reachable stack account for A and B exactly once.",
+      "domain": "Original Jackson 2 release and acquire, two already-running actors, one call apiece, one stripe primed with A, B checked out. Cover all enabled SC steps through both returns and read the actual chain.",
+      "basis": "With exactly one push and one pop of a non-empty stack, only two serial outcomes conserve identities. The independent walk and drain distinguish them and expose loss. Check the edge cover and replay the distinguishing parent schedule on original Java.",
+      "falsifier": "An in-domain fix schedule strands or duplicates an identity, a claimed exhaustive graph omits an enabled edge, or its parent loss path fails original replay.",
+      "control": "T5.3",
+      "requiresRoles": [
+        "compile",
+        "observation",
+        "checker"
+      ],
+      "predictions": {
+        "parent": "By the same bound route find B returned with an empty remaining chain and a fresh public drain. Replay that schedule on the original parent.",
+        "fix": "Cover every enabled SC schedule. If B is returned, the chain and drain are [A] and A. If A is returned, they are [B] and B. Account for every terminal and stuck state."
+      }
+    },
+    {
+      "id": "T5.8",
+      "role": "Second binding",
+      "subjectId": "subject-d9993600dd11",
+      "statement": "The Java 21 Jackson 3 variant has the same identity predictions on its own compiled pool and node.",
+      "domain": "Run T5.1–T5.7 on the separately bound v3 class from the multi-release JAR and its matching tools.jackson.core recyclers. Keep the actor domain, original method gates, independent walks and public drains.",
+      "basis": "The one-stack accounting and the two serial orders apply to either recycler type. The v3 class has different class bytes and needs its own witnesses, controls, coverage and cost.",
+      "falsifier": "Any selected v3 observation contradicts its registered row, an enabled v3 schedule loses an identity on the fix, or the measured provider is the ordinary class.",
+      "control": "T5.4",
+      "requiresRoles": [
+        "compile",
+        "observation",
+        "checker"
+      ],
+      "predictions": {
+        "parent": "Reproduce the T5.1 loss and T5.2–T5.6 outcomes on the v3 parent, obtain its SC witness by the same route as its fix and replay on original v3 Java.",
+        "fix": "Reproduce T5.1–T5.6 on the v3 fix and establish T5.7’s two ordered outcomes throughout bounded SC coverage on that binding. Report finite readbacks apart from the cover."
+      }
+    },
+    {
+      "id": "T5.9",
+      "role": "Memory-model qualification",
+      "subjectId": "subject-d9993600dd11",
+      "statement": "The parent can publish B without its link to A. On the fix the successful CAS that publishes B makes the prior plain link store visible to an acquire that reads that head.",
+      "domain": "Original ordinary pool, one stripe, one pre-existing release actor and one acquire actor, safely initialized with A. Apply the JMM to the actual AtomicReferenceArray and node access sites, including failed CAS and retry. No added synchronizes-with edge between product operations.",
+      "basis": "Program order before the release CAS, its publication to an acquire read of that head, and program order before the plain link read give a happens-before chain on the fix. The parent places its store after publication. Quiescent readback uses both completed actors.",
+      "falsifier": "A legal original fix execution satisfying this domain can observe the default predecessor after acquiring that published head, or the needed JDK/field binding cannot justify the claimed happens-before edge. An unsupported qualification leaves the result open.",
+      "control": "T5.3",
+      "requiresRoles": [
+        "compile",
+        "observation",
+        "checker"
+      ],
+      "predictions": {
+        "parent": "Safe publication of B’s link fails. The T5.1 SC witness is also a permitted loss under the JMM.",
+        "fix": "Qualify the shared plain next field and the head read, successful CAS and retry with their actual memory effects. When acquire reads B as the published head, it must see the stored link to A when it pops B. Report the scope independently of SC."
+      }
+    },
+    {
+      "id": "T5.10",
+      "role": "Remaining defect",
+      "subjectId": "subject-d9993600dd11",
+      "statement": "An occupied fourth physical stripe can be missing from the public occupancy of a pool constructed for three stripes on both revisions.",
+      "domain": "Use the positively calibrated worker from T5.11 on a fresh StripedLockFreePool(3). Acquire one fresh R, release it, read size and stackStats in that order, then acquire again on the same worker. No concurrent calls.",
+      "basis": "The same four-way mask lets this worker store R at physical slot 48. Reading back that exact R independently establishes one pooled recycler at the snapshot. The statistics visit the first three stripe positions.",
+      "falsifier": "Either size includes R, the stats show that occupied stripe, or the readback fails to return R on the calibrated worker.",
+      "control": "T5.11",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "size=0|stats=[0,0,0]|drain=R"
+        },
+        "fix": {
+          "return": "size=0|stats=[0,0,0]|drain=R"
+        }
+      }
+    },
+    {
+      "id": "T5.11",
+      "role": "Control",
+      "subjectId": "subject-d9993600dd11",
+      "statement": "For four requested stripes the public statistics include a recycler in the fourth stripe on both revisions.",
+      "domain": "On the selected worker and fresh StripedLockFreePool(4), acquire a fresh R, release it, read size then stackStats, then acquire on that worker. Select the worker by positive fourth-stripe calibration before the measured history.",
+      "basis": "There is exactly one release and no intervening acquire. Fourth-stripe selection and the identity drain establish the occupied slot and count.",
+      "falsifier": "After positive calibration either revision reports another size or ordered occupancy vector, or drains a different recycler.",
+      "control": "T5.3",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "size=1|stats=[0,0,0,1]|drain=R"
+        },
+        "fix": {
+          "return": "size=1|stats=[0,0,0,1]|drain=R"
+        }
+      }
+    }
+  ],
+  "scheduleCoverage": {
+    "claim": "T5.7",
+    "card": "verification/experiments/concurrency-transfer-10/cards/t5-vertx-6112.md",
+    "registration": "verification/experiments/concurrency-transfer-10/registration.md",
+    "baseline": "4df18de2034a842f2e8ffde2e9b51dc1af3f67e1",
+    "success": "Qualify the ordinary core transfer only with exhaustive SC coverage of the fixed original bytecode and the distinguishing parent schedule on the same route. Count the original-parent JVM replay separately. Charge v3 independently and grade the JMM separately.",
+    "controls": "Cover both serial orders, empty head and a stale CAS retry. Reject a graph missing an enabled actor, reachability inferred from head.level, or a swapped recycler identity. A hand-written algorithm or single successful stress run supplies no original-bytecode cover.",
+    "firstStop": "The frozen library models an Object[] VarHandle and a private local store. AtomicReferenceArray and the shared Node.next field still need qualified semantics. Name the first unsupported class, method, bytecode index, category and receipt. Start after thread creation. A harness or setup stop allows one diagnosed correction. Record other stops at their first occurrence.",
+    "report": "Record model witness, original JVM replay, exhaustive original-bytecode SC coverage, qualified JMM evidence and induction separately, with states, transitions, runtime, peak memory, adapter files and lines and agent cost if known."
+  }
+}
