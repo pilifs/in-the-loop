@@ -1,0 +1,85 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "0bd32f62-7630-4f8d-8686-046d123c4831",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are the SETUP AGENT for `verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/assessments/schedule-cover-1/pr-resi",
+  "client": {
+    "tool": "claude-code",
+    "version": "2.1.339"
+  },
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-08T19:13:38.406Z",
+  "ended": "2026-12-08T19:16:22.647Z",
+  "duration_seconds": 164,
+  "stats": {
+    "turns": 1,
+    "api_calls": 24,
+    "tool_calls": 27,
+    "tool_errors": 1,
+    "compactions": 0,
+    "peak_context_tokens": 124596,
+    "usage": {
+      "input_tokens": 48,
+      "output_tokens": 11647,
+      "cache_read_input_tokens": 2164764,
+      "cache_creation_input_tokens": 112833
+    }
+  },
+  "tools": {
+    "Bash": 24,
+    "Edit": 1,
+    "Read": 1,
+    "Write": 1
+  },
+  "files_touched": [
+    "llm-dlc/loops/pr-resilience4j-2506-5b07519d9213-brief-setup.md"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-08T19:13:38.406Z",
+      "ended": "2026-12-08T19:16:22.647Z",
+      "turns": 1,
+      "api_calls": 24,
+      "usage": {
+        "input_tokens": 48,
+        "output_tokens": 11647,
+        "cache_read_input_tokens": 2164764,
+        "cache_creation_input_tokens": 112833
+      },
+      "peak_context_tokens": 124596
+    }
+  ],
+  "log": {
+    "sha256": "485d9da10f3b67b28d887e01389363f39a0884ffd7eae3efe331cd0b35ddb264",
+    "bytes": 1058376,
+    "lines": 216,
+    "gzip_bytes": 235576,
+    "path": "llm-dlc/traces/0bd32f62-7630-4f8d-8686-046d123c4831/logs/485d9da10f3b67b28d887e01389363f39a0884ffd7eae3efe331cd0b35ddb264.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "zxrllwmtnrnkypxmqpuywnpusormokqp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the setup of Resilience4j #2506 schedule-cover-1",
+      "body": "The setup phase of pr-resilience4j-2506-5b07519d9213-brief reuses the request its comparison names (verification/setups/concurrency-transfer-10/request.json, case x4-resilience4j-2506), with its lock 079be08e and receipt 8907c68e197d (landed-tests at tests-run, 189 tests executed) unchanged. No job was submitted and no request, operation or lock was written.\n\nVerified read-only: setup.py check reports no problems. The handoff the landing will write was computed in memory and completes, binding the exact Temurin 21.0.13+9-LTS tree (254e8d04, with jdk.jdi) for all four roles. The environment admission gate on this assessment's plan makes all 20 claims (X4.1-X4.20) eligible, with no role or route stop. The bound SemaphoreBulkhead class members and the runtime record f0ffc2e6 match the brief and plan. The routing sibling (191a6d02) is recorded on the page rather than in the shared request. setup.py record wrote the page's Setup record. The shared batch record it also rewrote was restored, because of the reuse tool gap the page describes for the integration writer.",
+      "log_sha256": "485d9da10f3b67b28d887e01389363f39a0884ffd7eae3efe331cd0b35ddb264"
+    }
+  ],
+  "logs": {
+    "485d9da10f3b67b28d887e01389363f39a0884ffd7eae3efe331cd0b35ddb264": {
+      "bytes": 1058376,
+      "lines": 216,
+      "gzip_bytes": 235576,
+      "url": null
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-proof-line-d790aec187eacb0a27"
+}
