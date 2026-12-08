@@ -18,7 +18,7 @@ Who writes what:
 <!-- facts family -->
 - **Family** `in-the-loop-concurrency-transfer-10`. This page is `llm-dlc/loops/forks/in-the-loop-concurrency-transfer-10.md`; new entries and stories follow `llm-dlc/fork-record-template.md`.
 - **Proving session of `in-the-loop-concurrency-transfer-10/claude` now**: `ad0032ad-7ef1-4a38-b793-2096de294906`, in the workspace `proof-line-proving-45ad0255b641`.
-<!-- state {"entries":{"ad0032ad-7ef1-4a38-b793-2096de294906":{"stories":{"pr-commons-pool-452-37d7e79a2a12-brief":["80d280364787b54a0df22d4e67d98aea30286264ecc04290856801ea47ec9f8f","9a2e6ee36227a7707ee7263f141be812c21c37a22202b3468f929b21ce19c8d0"],"pr-pulsar-25988-5088fbc04987-brief":["0869f15b8301329338182ed1e2f5602ed01100818ad87085922617a698bb7d7b"]}}}} -->
+<!-- state {"entries":{"ad0032ad-7ef1-4a38-b793-2096de294906":{"stories":{"pr-commons-pool-452-37d7e79a2a12-brief":["80d280364787b54a0df22d4e67d98aea30286264ecc04290856801ea47ec9f8f","9a2e6ee36227a7707ee7263f141be812c21c37a22202b3468f929b21ce19c8d0"],"pr-hadoop-8518-014646c519af-brief":["d2707bfac53c4195148f8b693fcc3889d937318857265519bd368dba6019e72f"],"pr-pulsar-25988-5088fbc04987-brief":["0869f15b8301329338182ed1e2f5602ed01100818ad87085922617a698bb7d7b"]}}}} -->
 <!-- /facts family -->
 
 ## The parent's section
@@ -59,13 +59,14 @@ One entry for each session that worked this family's cases, oldest first.
 <!-- facts ad0032ad-7ef1-4a38-b793-2096de294906 -->
 - **Session** `ad0032ad-7ef1-4a38-b793-2096de294906` on claude (model `claude-fable-5-2`, effort xhigh): a fork of the parent session `2dca147d-9441-4ae8-ae79-418de6a68614` (the brief `in-the-loop-concurrency-transfer-10`, its run `in-the-loop-concurrency-transfer-10`), taken 2026-12-08T00:17:23Z; fork life `brief`. Key `in-the-loop-concurrency-transfer-10/claude`.
 - **Rounds**: 1 of `in-the-loop-concurrency-transfer-10`. **Workspace** `proof-line-proving-45ad0255b641`, generation 0. **Began** 2026-12-08T00:17:23Z; not ended: it is its key's session.
-- **Cost**: $73.45 over 27 turn(s) of 2 case run(s).
-- **Case turns**: 2.
-  1. `pr-commons-pool-452-37d7e79a2a12-brief`, begun 2026-12-08T00:17:23Z (round 1, slot `t1-commons-pool--original`): case `verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97`; pull request https://github.com/apache/commons-pool/pull/452; outcome **landed, not reported yet**; landed as `yrmqtpsx`; results `verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/review.md`, `verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/review.json`; its run `pr-commons-pool-452-37d7e79a2a12-brief`: `llm-dlc/loop-summaries/single-pr-commons-pool-452-37d7e79a2a12-brief/loop.log`, `llm-dlc/loop-summaries/single-pr-commons-pool-452-37d7e79a2a12-brief/events.jsonl` (in the watcher's checkout); member record `llm-dlc/loops/rounds/in-the-loop-concurrency-transfer-10/1/members/t1-commons-pool--original.json`; story added (sha256 `9a2e6ee36227`, 2 versions).
+- **Cost**: $97.17 over 32 turn(s) of 3 case run(s).
+- **Case turns**: 3.
+  1. `pr-commons-pool-452-37d7e79a2a12-brief`, begun 2026-12-08T00:17:23Z (round 1, slot `t1-commons-pool--original`): case `verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97`; pull request https://github.com/apache/commons-pool/pull/452; outcome **reported**; landed as `yrmqtpsx`; results `verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/review.md`, `verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/review.json`; its run `pr-commons-pool-452-37d7e79a2a12-brief`: `llm-dlc/loop-summaries/single-pr-commons-pool-452-37d7e79a2a12-brief/loop.log`, `llm-dlc/loop-summaries/single-pr-commons-pool-452-37d7e79a2a12-brief/events.jsonl` (in the watcher's checkout); member record `llm-dlc/loops/rounds/in-the-loop-concurrency-transfer-10/1/members/t1-commons-pool--original.json`; story added (sha256 `9a2e6ee36227`, 2 versions).
   2. `pr-pulsar-25988-5088fbc04987-brief`, begun 2026-12-08T09:14:00Z (round 1, slot `t2-pulsar--original`): case `verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767`; pull request https://github.com/apache/pulsar/pull/25988; outcome **reported**; landed as `rysqqsyz`; results `verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/review.md`, `verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/review.json`; its run `pr-pulsar-25988-5088fbc04987-brief`: `llm-dlc/loop-summaries/single-pr-pulsar-25988-5088fbc04987-brief/loop.log`, `llm-dlc/loop-summaries/single-pr-pulsar-25988-5088fbc04987-brief/events.jsonl` (in the watcher's checkout); member record `llm-dlc/loops/rounds/in-the-loop-concurrency-transfer-10/1/members/t2-pulsar--original.json`; story added (sha256 `0869f15b8301`).
+  3. `pr-hadoop-8518-014646c519af-brief`, begun 2026-12-08T12:33:04Z (round 1, slot `t4-hadoop--original`): case `verification/projects/apache/hadoop/8518/fad73328b212c4b64e0bcc0bb85bc069c2282160-e33eb713c842cd399140b6e9e9c935228f8ad194`; pull request https://github.com/apache/hadoop/pull/8518; outcome **landed, not reported yet**; landed as `nxmkwrrv`; results `verification/projects/apache/hadoop/8518/fad73328b212c4b64e0bcc0bb85bc069c2282160-e33eb713c842cd399140b6e9e9c935228f8ad194/review.md`, `verification/projects/apache/hadoop/8518/fad73328b212c4b64e0bcc0bb85bc069c2282160-e33eb713c842cd399140b6e9e9c935228f8ad194/review.json`; its run `pr-hadoop-8518-014646c519af-brief`: `llm-dlc/loop-summaries/single-pr-hadoop-8518-014646c519af-brief/loop.log`, `llm-dlc/loop-summaries/single-pr-hadoop-8518-014646c519af-brief/events.jsonl` (in the watcher's checkout); member record `llm-dlc/loops/rounds/in-the-loop-concurrency-transfer-10/1/members/t4-hadoop--original.json`; story added (sha256 `d2707bfac53c`).
 - **Deeper**: summary `llm-dlc/traces/ad0032ad-7ef1-4a38-b793-2096de294906/summary.md`; redacted log snapshots `llm-dlc/traces/ad0032ad-7ef1-4a38-b793-2096de294906/logs/` (`python3 llm-dlc/tools/sync.py adopt-logs` brings them when they are missing).
 - **Curation**: nothing to curate yet: no round of it is back.
-<!-- state {"client":"claude","effort":"xhigh","flagged":false,"model":"claude-fable-5-2","rounds":["in-the-loop-concurrency-transfer-10/1"],"source":"queue","stories":{"pr-commons-pool-452-37d7e79a2a12-brief":["80d280364787b54a0df22d4e67d98aea30286264ecc04290856801ea47ec9f8f","9a2e6ee36227a7707ee7263f141be812c21c37a22202b3468f929b21ce19c8d0"],"pr-pulsar-25988-5088fbc04987-brief":["0869f15b8301329338182ed1e2f5602ed01100818ad87085922617a698bb7d7b"]},"workspace":"proof-line-proving-45ad0255b641"} -->
+<!-- state {"client":"claude","effort":"xhigh","flagged":false,"model":"claude-fable-5-2","rounds":["in-the-loop-concurrency-transfer-10/1"],"source":"queue","stories":{"pr-commons-pool-452-37d7e79a2a12-brief":["80d280364787b54a0df22d4e67d98aea30286264ecc04290856801ea47ec9f8f","9a2e6ee36227a7707ee7263f141be812c21c37a22202b3468f929b21ce19c8d0"],"pr-hadoop-8518-014646c519af-brief":["d2707bfac53c4195148f8b693fcc3889d937318857265519bd368dba6019e72f"],"pr-pulsar-25988-5088fbc04987-brief":["0869f15b8301329338182ed1e2f5602ed01100818ad87085922617a698bb7d7b"]},"workspace":"proof-line-proving-45ad0255b641"} -->
 <!-- /facts ad0032ad-7ef1-4a38-b793-2096de294906 -->
 
 #### Story of `pr-commons-pool-452-37d7e79a2a12-brief`
@@ -230,6 +231,58 @@ claim (T1.12) given to the frozen library as it is. Numbers: `evidence-notes.md`
 - Open: whether a first stop at entry admission counts under `operation` or needs a word of its own. Whether
   someone registers the passivation prediction in a later round. The two maintainer questions nobody registered
   (T1.13, T1.15), in `evidence-notes.md`.
+
+#### Story of `pr-hadoop-8518-014646c519af-brief`
+
+*From `verification/projects/apache/hadoop/8518/fad73328b212c4b64e0bcc0bb85bc069c2282160-e33eb713c842cd399140b6e9e9c935228f8ad194/fork-story.md` (sha256 `d2707bfac53c`), in the fork's own words; the parent corrects and trims it.*
+
+##### What I set out to do, the approach I took, and what worked
+
+T4, Hadoop #8518, in one leg: caller histories on both original hadoop-common archives, and the two-caller coverage
+claim (T4.7) given to the frozen library as it is. Three plan revisions before any job, then one job, which ran and
+was collected within the leg. Numbers: `evidence-notes.md`, `first-attempt.json`.
+
+- One job, one step, as in the two earlier cases: the ordinary public comparison, then the original class handed to
+  the frozen monitor route, whose first stop comes back as `open` rows with a receipt.
+- Reading the two class files index by index, before the brief's rows, gave the claims the brief lacks: the parent's
+  return reads the static field again after leaving the monitor. Held there through the debugger, the parent hands
+  the larger caller the smaller array (T4.9) and its public encode throws (T4.10, T4.12).
+- A claim with a prose prediction is `open` in a review unless the caller measures it. T4.6 and T4.8 became measured
+  histories: the landed test compiled from the pinned blob with the caller, and `contains` fragments for a row that
+  permits two outcomes.
+
+##### Major snags
+
+- **The debugger reports a thread waiting in `monitorenter` at the next index.** The gate looked for S at 16 and
+  never saw it (`unobserved` four times, no tuple). Solved by taking the thread's status and contended monitor as
+  the gate, registered as revision 2. 15 minutes. Search `last seen: status=3 index=17`.
+- **`public_comparison.upstream_test_inputs` takes a one-folder module path**, so it refuses
+  `hadoop-common-project/hadoop-common/src/test/...`. Solved by keeping the unchanged test file under `public/caller/`
+  and having the job check its git blob id against the routing. 20 minutes. Search `upstreamTestInputs`.
+- **The test needs JUnit, which is outside the runtime scope.** `jobs/classpath.py write ... --extra
+  m2/GROUP/ARTIFACT/VERSION/FILE --why TEXT` appends a jar of the bundle; the path starts with `m2/`. The written
+  `runtime.json` names the jars the task built by the setup job's own inventory digests (the handoff's), not the
+  receipt's, which differ here. 15 minutes. Search `classpath-100.json`.
+
+##### What to reuse
+
+- `public/caller/DirectedShortReturn.java`: hold one thread at a bytecode index of an original static method
+  (`Method.locationOfCodeIndex`), see another wait for a class monitor (`status`, `currentContendedMonitor`,
+  `ownedMonitors`), sequence on thread death, read a static field through the debugger.
+- `public/caller/PublicCaller.java`: `ownerThenWaiter` with `blockedOnHelperMonitor` (class monitor identity by
+  `ThreadMXBean`), `Encoding` (outcome of one public call with the failure's own frames), `landedTest`.
+- `public/adapter/larger_zero_buffer_coverage.py`: `asked_alone` asks the frozen stepper about every instruction of
+  an entry; `review_larger_zero_buffer.py`, the job step, also checks a copied upstream file's blob id.
+
+##### What I would tell the next fork, and open questions
+
+- Disassemble both pins and list every read and store of the shared state by index before reading the brief's rows.
+- Check a JDK message you intend to predict with a snippet that loads no project class, before registering.
+- A harness check after registration costs seconds and found the one harness fault here before any job did.
+- The commit said no runner was at work, and the job still started 40 seconds later: look at
+  `pipeline.py view --batch` once after the commit returns, before ending a leg.
+- Open: the frozen folders differ from the baseline on the line (`test_workflow.py`, `lib/src/jbmc.rs`), as in the
+  Pulsar case; and whether entry admission or the first refused instruction names the first stop.
 
 <!-- /entry ad0032ad-7ef1-4a38-b793-2096de294906 -->
 
