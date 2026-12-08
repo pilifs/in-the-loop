@@ -1,0 +1,54 @@
+{
+  "schema": "schedule-cover-question/v1",
+  "claims": [
+    {
+      "claim": "T6.8",
+      "actors": 1,
+      "scenario": {
+        "class": "OwnValueRequestRejectedBeforeWaiting",
+        "source": "public/scenario/OwnValueRequestRejectedBeforeWaiting.java",
+        "sha256": "d4869c7274fca98102d3b340e74910892befd56b1b6c92922fe0723effc5ebca"
+      },
+      "allowed": [
+        "inner=PVE outer=same fallback=0"
+      ],
+      "expected": {
+        "parent": "refuted",
+        "fix": "established"
+      },
+      "runLimits": {
+        "parent": 20000,
+        "fix": 20000
+      }
+    },
+    {
+      "claim": "T6.15",
+      "actors": 2,
+      "scenario": {
+        "class": "SecondRequesterReceivesTheCreatedValue",
+        "source": "public/scenario/SecondRequesterReceivesTheCreatedValue.java",
+        "sha256": "457f7e6078c778e495c812c6caaaa7edf3b252f895286de12aade781b9acae64"
+      },
+      "allowed": [
+        "A=V B=V get=V creators=1 fallback=0"
+      ],
+      "expected": {
+        "parent": "established",
+        "fix": "established"
+      },
+      "runLimits": {
+        "parent": 20000,
+        "fix": 20000
+      }
+    }
+  ],
+  "withProposedEffect": {
+    "proposal": "6145e5bbbf53a5f266a5f9e2d3b8e4ea37dd671ff58513e0f69ae0fcf393194b",
+    "controllerPath": "examples/tools/targets/java/schedules/ScheduleController.java",
+    "controllerSha256": "3d0400aaee7573431a34b27746feeb70f1bc8b9053ab23ef928cc078423f39b9",
+    "runLimits": {
+      "T6.8": 20000,
+      "T6.15": 60
+    }
+  }
+}
