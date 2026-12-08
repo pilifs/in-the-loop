@@ -34681,64 +34681,64 @@
     },
     {
       "change_id": "qlyrolltyvvvqsqmlxvkzqnkwwkymxqx",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "ab31d1c226d5173dc8e6741ae9293c7144bfa041",
+      "immutable": true,
       "summary": "Record the admitted project phase",
       "body": "pr-junit-framework-6261-eae66ae90e00-brief owns the domain phase of its pinned comparison.",
       "log_sha256": "6c9fc29580b8feb52b43af90a24515ac64f59cc8057d5b609b1291794e2e229f"
     },
     {
       "change_id": "nzttuoksxqllrvvyusqnuqkmqqvzlkow",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "2adae581846620177e4319e20c4887a2511cea2f",
+      "immutable": true,
       "summary": "Record the queue's journal lines from Vert.x's landing and JUnit's start",
       "body": "Lines of llm-dlc/loops/queue-journal the queue wrote when it landed Vert.x #6112's proving work (the case is done) and started JUnit #6261's proving turn, round 1 of in-the-loop-concurrency-transfer-10.",
       "log_sha256": "0ea31d0cc5bbbeacb8721686b5b5b77521ba7c6902e348bb641a13af81353556"
     },
     {
       "change_id": "sxvpkuympymzlvplqmslpslurtwpxmok",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "c57ca5e2626818bb16845f6c7eb7e0e8770d8b00",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 0 of the 1 job(s); 1 declared or produced none. 20261207-224406-pr-junit-framework-6-review-8a25fe46: failed: 1 failed step(s) in 0.4s, peak 48.4 MiB (estimated 20m00s, 6.0 GiB); not fulfilled: required output verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/runs is not there (missing) Collected by the watcher of the pr-junit-framework-6261-eae66ae90e00-brief run, which keeps the queue while the run is under way.",
       "log_sha256": "0ea31d0cc5bbbeacb8721686b5b5b77521ba7c6902e348bb641a13af81353556"
     },
     {
       "change_id": "sxwlrmpsronzxzmkurxppuolxtyptstu",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "1c83f1db2790eb43c8103cf973a88dc719df7dc8",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261207-224406-pr-junit-framework-6-review-7a5f0e13: passed: 1 passed step(s) in 6m00s, peak 6.1 GiB (estimated 30m00s, 8.0 GiB); 9 output file(s) changed Applied 9 output(s). Collected by the watcher of the pr-junit-framework-6261-eae66ae90e00-brief run, which keeps the queue while the run is under way.",
       "log_sha256": "0ea31d0cc5bbbeacb8721686b5b5b77521ba7c6902e348bb641a13af81353556"
     },
     {
       "change_id": "zvpprvlozorwrqmxookuortsoykzkutn",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "d8c133bd16a888bbca4ed9722553eaca1e9c033a",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261207-224406-pr-junit-framework-6-review-e584a0fc: passed: 1 passed step(s) in 5m53s, peak 6.1 GiB (estimated 30m00s, 8.0 GiB); 9 output file(s) changed Applied 9 output(s). Collected by the watcher of the pr-junit-framework-6261-eae66ae90e00-brief run, which keeps the queue while the run is under way.",
       "log_sha256": "06d6abacfe278c2a8e2a4fb38e1099edcbaba39ccdb166a765891096c02fac12"
     },
     {
       "change_id": "oxnstvklzsmtpmtkmxvyykzqmskvwsur",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "932c6604a1e20d8f6308976747dba249d9bfd220",
+      "immutable": true,
       "summary": "Register the JUnit #6261 histories and queue their review job (verification pending)",
       "body": "The Proof Workflow case for junit-team/junit-framework #6261 (parent 12f007f53186, fix 2805ce8946de), position t6-junit of round 1 of the concurrency transfer campaign. The change adds a guard to the two reads of a deferred value in NamespacedHierarchicalStore: a thread that asks for a value it is itself creating gets a PreconditionViolationException, where the parent waits on its own unfinished FutureTask. Plan revision 1 was registered before any history ran. Job 20261207-224406-pr-junit-framework-6-review-8a25fe46 (batch pr-junit-framework-6261-eae66ae90e00-proof) runs thirteen histories on each rebuilt archive and then gives the store's classes to the frozen concurrency library for T6.8.\n\nWhat the plan adds to the brief's eight claims, read from the supplier's two reads and every caller of them in both sources. T6.1 to T6.7 keep their statements and get the exact line of the observer: every entry of DeferredSupplier.get() and getOrThrow(), the FutureTask.get() inside them, the first throw of the exception with the frames under it, each public call's result by identity, and for a wait the task the actor is parked on with that task's runner, wait list and the store's map. T6.9 covers the four other pairings of the two compute methods and get; T6.10 a nested call on a child store; T6.11 a request two creators deep; T6.12 (Remaining defect, with its control T6.14) a put for the key being computed, which stores its value before it waits or throws; T6.13 (Remaining defect) two creators that ask for each other's key. One question for the maintainers is in the plan, on that put.\n\nHow a wait is seen: each such history runs in a second JVM that the caller watches through the JDK's debugger interface (public/caller/PendingValueRequests.java). The original bytecode runs; a stop is a breakpoint for one actor's thread, and a wait is the actor sampled in FutureTask.awaitDone with the task as its park blocker. The adapter public/adapter/pending_value_coverage.py asks the frozen compiled-interval route about every instruction on the call's path and the monitor and callback routes about the entry; on the setup's cached classes it stops at ConcurrentMap.get, index 5 of getStoredValue, on both pins (0 states).\n\nVerified so far: the caller compiles against each pin's laid class path; a harness check on the setup's cached archives returned 26 of 26 lines as registered on its first run (not evidence: the job rebuilds both archives); the tests of what changed pass (7 targets, 233 tests). The job's result decides the rows.",
       "log_sha256": "06d6abacfe278c2a8e2a4fb38e1099edcbaba39ccdb166a765891096c02fac12"
     },
     {
       "change_id": "qvpxuuvltyqvntvruxqukuovyowtolzu",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "228563517f8ff2925e5cc4cb315dcf0b18720200",
+      "immutable": true,
       "summary": "Queue the corrected JUnit #6261 review job after the first refused its own inputs (verification pending)",
       "body": "The first review job of junit-team/junit-framework #6261, 20261207-224406-pr-junit-framework-6-review-8a25fe46, failed in 0.4 s at the step's own input guard (The job inputs differ from the registered comparison or readiness task): the work key in its command had been written before a last wording edit to the step's file, public/adapter/review_pending_value.py, which is one of the key's inputs. No archive was rebuilt, no history ran and the frozen library was not asked. This is a harness stop, and the registration allows one corrected attempt for it.\n\nThe corrected attempt is job 20261207-224406-pr-junit-framework-6-review-7a5f0e13 (batch pr-junit-framework-6261-eae66ae90e00-proof): the same step with the current work key. The plan (revision 1), the caller, the adapter and the comparison are unchanged. Its estimate is raised to 8 GiB and 30 minutes, because the step repeats the setup task's three build steps, which took about ten minutes and 6.0 GiB in the setup job.\n\nThe review published from the first job is kept as the first attempt: every row is open, it lists both jobs, and it is in the state waiting for jobs. The evidence notes say where the case stands and what comes next. Verified: the step's admission checks pass when run here against the registered plan and handoff, and the work key in the new command equals the key computed from the files as committed.",
       "log_sha256": "06d6abacfe278c2a8e2a4fb38e1099edcbaba39ccdb166a765891096c02fac12"
     },
     {
       "change_id": "zuupsupszlrlqwrtqrwwkuovqspovust",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "a16ec6456d449c2e0644e81b29d4596b18bfb1ef",
+      "immutable": true,
       "summary": "Register one line for the JUnit #6261 two-creator wait on both pins and queue its job (verification pending)",
       "body": "The corrected review job of junit-team/junit-framework #6261, 20261207-224406-pr-junit-framework-6-review-7a5f0e13, passed (6m00s, peak 6.1 GiB): 26 of 26 original-JVM observations came back as plan revision 1 registered them, and T6.8 is open on both pins at the frozen library's first stop, ConcurrentMap.get at bytecode index 5 of getStoredValue (0 states, 0 transitions). Its outputs are laid under the case's runs folder by digest.\n\nThe review published from that job headed all three Remaining defect claims as changed by the merge, because it reads any difference between a defect's two observations as a change. For T6.7 (a key that cannot be displayed) and T6.12 (a put for the key being computed) the two pins do differ: the parent waits on its own task and the fix throws. For T6.13 (two creators that ask for each other's key) they do not: both pins show the same wait cycle, and the two registered lines differed only in the supplier's runner field, which the parent's class does not declare. Plan revision 2, registered after that evidence and recorded as such, leaves the field out of that one history on both pins, so T6.13 has one line. The predicted behaviour is unchanged.\n\nThe caller changed with the line, so every history runs again: job 20261207-224406-pr-junit-framework-6-review-e584a0fc (batch pr-junit-framework-6261-eae66ae90e00-proof), the same step under revision 2. Verified so far: the caller compiles on both pins, a harness check on the setup's cached archives gave 26 of 26 lines as registered (not evidence), the work key in the job's command equals the key computed from the files as committed, and the tests of what changed pass (4 targets, 174 tests). The review is in the state waiting for jobs and lists the three jobs.",
       "log_sha256": "06d6abacfe278c2a8e2a4fb38e1099edcbaba39ccdb166a765891096c02fac12"
