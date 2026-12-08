@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
-  "status": "ended",
+  "status": "open",
   "title": "Moonshot loop status",
   "first_prompt": "Inspect the state of the currently running moonshot loop -- share # of turns, tokens used so far, and summarize changes / issues",
   "client": {
@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-08T12:15:20.437Z",
-  "duration_seconds": 1968474,
+  "ended": "2026-12-08T12:50:15.885Z",
+  "duration_seconds": 1970569,
   "stats": {
-    "turns": 3346,
-    "api_calls": 14644,
-    "tool_calls": 12819,
+    "turns": 3348,
+    "api_calls": 14653,
+    "tool_calls": 12827,
     "tool_errors": 133,
     "compactions": 34,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 36396,
-      "output_tokens": 5935205,
-      "cache_read_input_tokens": 4715515988,
-      "cache_creation_input_tokens": 20346634
+      "input_tokens": 36418,
+      "output_tokens": 5938481,
+      "cache_read_input_tokens": 4719220504,
+      "cache_creation_input_tokens": 20352003
     }
   },
   "tools": {
-    "Bash": 12262,
+    "Bash": 12270,
     "SendMessage": 293,
     "Edit": 80,
     "ToolSearch": 41,
@@ -580,24 +580,24 @@
     {
       "index": 34,
       "started": "2026-12-08T00:48:39.868Z",
-      "ended": "2026-12-08T12:15:20.437Z",
-      "turns": 40,
-      "api_calls": 308,
+      "ended": "2026-12-08T12:50:15.885Z",
+      "turns": 42,
+      "api_calls": 317,
       "usage": {
-        "input_tokens": 722,
-        "output_tokens": 178209,
-        "cache_read_input_tokens": 82988577,
-        "cache_creation_input_tokens": 851700
+        "input_tokens": 744,
+        "output_tokens": 181485,
+        "cache_read_input_tokens": 86693093,
+        "cache_creation_input_tokens": 857069
       },
-      "peak_context_tokens": 408879
+      "peak_context_tokens": 414248
     }
   ],
   "log": {
-    "sha256": "6798ab9503ae583eb2f82d8271de5b9f0aae3a7e1a63d24fe2fb659eb792ba00",
-    "bytes": 229709636,
-    "lines": 133140,
-    "gzip_bytes": 36507666,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/6798ab9503ae583eb2f82d8271de5b9f0aae3a7e1a63d24fe2fb659eb792ba00.jsonl.gz"
+    "sha256": "9a71634f924e9c6667b7bf5d0ffb8e9d3b17779ba4a9449821553861aefa0464",
+    "bytes": 229841369,
+    "lines": 133225,
+    "gzip_bytes": 36524891,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/9a71634f924e9c6667b7bf5d0ffb8e9d3b17779ba4a9449821553861aefa0464.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -39042,14 +39042,6 @@
       "log_sha256": "9566f6a3dc18614e5c16a00ada53d736af44c6ab2a2020b2d0c7249992a6b515"
     },
     {
-      "change_id": "urmvpvwxlnpsmvzkyktrmssvlrlyvrrp",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Merge redaction policy 11: mask hash-shaped URL query values in session logs",
-      "body": "Brings xsmrqynskykx (41a0e85d802f, the user's url-query-plan workspace): a hash-shaped value under any HTTP(S) query parameter is masked for good, with no allow-list or restoration path, while seven-character Git abbreviations, ordinary page numbers and filters stay readable. Its author's rollout check: of 1,119 pending snapshots, 569 hold matching values (567 named by commits); one real snapshot from each affected session replayed with identical bytes on a second redaction pass; published logs keep their bytes and URLs. The rules file carries its stamp (generated 2026-12-08T10:51:24Z). Only 01a222d3's manifest conflicted; merge_resolution.py regenerated it with the union of both sides (337 digests). Verified on the merged tree: replay_workflows.py, 25 workflow cases matched; test_costs.py run --changed --from e83c53f8aeee, 65 of 65 test files passed.",
-      "log_sha256": "9566f6a3dc18614e5c16a00ada53d736af44c6ab2a2020b2d0c7249992a6b515"
-    },
-    {
       "change_id": "woutvmyvnknykuqolxlxtxmzxuuvztou",
       "commit_id": "411ba04fc7c30203d2ec91e9ce37f66f743f0971",
       "immutable": true,
@@ -39128,6 +39120,22 @@
       "summary": "Record the admitted project phase",
       "body": "pr-hadoop-8518-014646c519af-brief owns the domain phase of its pinned comparison.",
       "log_sha256": "6798ab9503ae583eb2f82d8271de5b9f0aae3a7e1a63d24fe2fb659eb792ba00"
+    },
+    {
+      "change_id": "urmvpvwxlnpsmvzkyktrmssvlrlyvrrp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge redaction policy 11: mask hash-shaped URL query values in session logs",
+      "body": "Brings xsmrqynskykx (41a0e85d802f, the user's url-query-plan workspace): a hash-shaped value under any HTTP(S) query parameter is masked for good, with no allow-list or restoration path, while seven-character Git abbreviations, ordinary page numbers and filters stay readable. Its author's rollout check: of 1,119 pending snapshots, 569 hold matching values (567 named by commits); one real snapshot from each affected session replayed with identical bytes on a second redaction pass; published logs keep their bytes and URLs. The rules file carries its stamp (generated 2026-12-08T10:51:24Z). Only 01a222d3's manifest conflicted; merge_resolution.py regenerated it with the union of both sides (337 digests). Verified on the merged tree: replay_workflows.py, 25 workflow cases matched; test_costs.py run --changed --from e83c53f8aeee, 65 of 65 test files passed.",
+      "log_sha256": "9566f6a3dc18614e5c16a00ada53d736af44c6ab2a2020b2d0c7249992a6b515"
+    },
+    {
+      "change_id": "nvxtxtxqpppssoqlqmrwzyukqlkpqquz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the queue's journal lines from Hadoop's start",
+      "body": "Lines of llm-dlc/loops/queue-journal the queue wrote 12:32-12:33Z when it landed Pulsar #25988's proving work and started Hadoop #8518's proving turn (round 1 of in-the-loop-concurrency-transfer-10), carried onto redaction policy 11's landing and committed by the watcher.",
+      "log_sha256": "9a71634f924e9c6667b7bf5d0ffb8e9d3b17779ba4a9449821553861aefa0464"
     }
   ],
   "logs": {
@@ -47916,6 +47924,12 @@
       "lines": 38537,
       "gzip_bytes": 11466042,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/9a4cc7a65f77fdba349462a3d07b573e80ae31de550e51245322cdcf3c42335d.jsonl.gz"
+    },
+    "9a71634f924e9c6667b7bf5d0ffb8e9d3b17779ba4a9449821553861aefa0464": {
+      "bytes": 229841369,
+      "lines": 133225,
+      "gzip_bytes": 36524891,
+      "url": null
     },
     "9a7619106e2d61629d7fbdf3c5babcdb89d6c3c1e7b776d1571cbf43ea1758a5": {
       "bytes": 78653753,

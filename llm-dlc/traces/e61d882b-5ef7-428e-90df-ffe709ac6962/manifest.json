@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "e61d882b-5ef7-428e-90df-ffe709ac6962",
-  "status": "open",
+  "status": "ended",
   "title": "/run-brief invocation options",
   "first_prompt": "<command-name>/clear</command-name>\n            <command-message>clear</command-message>\n            <command-args></command-args>",
   "client": {
@@ -581,11 +581,11 @@
     }
   ],
   "log": {
-    "sha256": "de3d3b0eceb060e3e3a88377f768f806b55d8b0e5f7034a32632a0152dee25f2",
-    "bytes": 145159828,
+    "sha256": "1ad4547c93183c64878742debf6a369f9fafd9b48cf9fba1fc25d19881bdac5a",
+    "bytes": 145159873,
     "lines": 70226,
-    "gzip_bytes": 24841763,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/de3d3b0eceb060e3e3a88377f768f806b55d8b0e5f7034a32632a0152dee25f2.jsonl.gz"
+    "gzip_bytes": 24841856,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/1ad4547c93183c64878742debf6a369f9fafd9b48cf9fba1fc25d19881bdac5a.jsonl.gz"
   },
   "subagents": [
     {
@@ -34501,6 +34501,22 @@
       "summary": "Record the admitted project phase",
       "body": "pr-hadoop-8518-014646c519af-brief owns the domain phase of its pinned comparison.",
       "log_sha256": "de3d3b0eceb060e3e3a88377f768f806b55d8b0e5f7034a32632a0152dee25f2"
+    },
+    {
+      "change_id": "xsmrqynskykxnksktqlsuzxuorwzossl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Mask hash-shaped URL query values in session logs",
+      "body": "Policy 11 keeps ordinary query values and seven-character Git abbreviations readable. A hash under any HTTP query parameter becomes a permanent marker. The uploader uses the existing successor mapping for older pending logs, checks the final bytes and honors withdrawals. Previously served logs keep their addresses.\n\nAll 64 changed suites passed on the stamped tree, and 25 workflow cases matched. The historical preview found 569 affected pending snapshots including 567 named by commits. A local replay from each of the three affected sessions produced a scrubbed and idempotent successor. The stand-in upload replay covers approvals, cached prefixes, retry, withdrawals and a separate credential that must still block.",
+      "log_sha256": "1ad4547c93183c64878742debf6a369f9fafd9b48cf9fba1fc25d19881bdac5a"
+    },
+    {
+      "change_id": "urmvpvwxlnpsmvzkyktrmssvlrlyvrrp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge redaction policy 11: mask hash-shaped URL query values in session logs",
+      "body": "Brings xsmrqynskykx (41a0e85d802f, the user's url-query-plan workspace): a hash-shaped value under any HTTP(S) query parameter is masked for good, with no allow-list or restoration path, while seven-character Git abbreviations, ordinary page numbers and filters stay readable. Its author's rollout check: of 1,119 pending snapshots, 569 hold matching values (567 named by commits); one real snapshot from each affected session replayed with identical bytes on a second redaction pass; published logs keep their bytes and URLs. The rules file carries its stamp (generated 2026-12-08T10:51:24Z). Only 01a222d3's manifest conflicted; merge_resolution.py regenerated it with the union of both sides (337 digests). Verified on the merged tree: replay_workflows.py, 25 workflow cases matched; test_costs.py run --changed --from e83c53f8aeee, 65 of 65 test files passed.",
+      "log_sha256": "1ad4547c93183c64878742debf6a369f9fafd9b48cf9fba1fc25d19881bdac5a"
     }
   ],
   "logs": {
@@ -35068,6 +35084,12 @@
       "lines": 32640,
       "gzip_bytes": 11250124,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/1aa17f788548cdd09756753de6cb248d08190b6be0d37ebdf0991d8f3b984950.jsonl.gz"
+    },
+    "1ad4547c93183c64878742debf6a369f9fafd9b48cf9fba1fc25d19881bdac5a": {
+      "bytes": 145159873,
+      "lines": 70226,
+      "gzip_bytes": 24841856,
+      "url": null
     },
     "1b24f2df4fc9daf6fbe62badbd6b79f2e1654e49d9bf8fe6159ee0648796fc7e": {
       "bytes": 81218150,
@@ -41038,7 +41060,7 @@
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/ffdcc3cb0f42fbe14d210a6cd88155e82f774327dd84d847c3147763a90a9a3a.jsonl.gz"
     }
   },
-  "redaction_policy": 10,
+  "redaction_policy": 11,
   "generator": "llm-dlc/tools/sync.py",
   "workspace": "~/code/in-the-loop"
 }

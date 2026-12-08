@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "01a252e4-85e7-7873-b8c8-5e8a76d69744",
-  "status": "ended",
+  "status": "open",
   "title": null,
   "first_prompt": "See brief below to address a major bottleneck in our process. Let's implement now in a new workspace so we can merge soon and unblock work. Ask questions to clarify if needed.\n\n# Fixing fresh-workspac",
   "client": {
@@ -12,8 +12,8 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-12-07T23:44:58.683Z",
-  "ended": "2026-12-08T09:57:12.304Z",
-  "duration_seconds": 36734,
+  "ended": "2026-12-08T12:51:08.442Z",
+  "duration_seconds": 47170,
   "stats": {
     "turns": 6,
     "api_calls": 409,
@@ -53,7 +53,7 @@
     {
       "index": 1,
       "started": "2026-12-08T01:45:30.743Z",
-      "ended": "2026-12-08T09:57:12.304Z",
+      "ended": "2026-12-08T12:51:08.442Z",
       "turns": 4,
       "api_calls": 113,
       "usage": {
@@ -66,11 +66,11 @@
     }
   ],
   "log": {
-    "sha256": "60787d5d9dffe7a25f8cb409f5f264f138afd9b324d775809d1e2d73c204d466",
-    "bytes": 6847140,
-    "lines": 3276,
-    "gzip_bytes": 1221382,
-    "path": "llm-dlc/traces/01a252e4-85e7-7873-b8c8-5e8a76d69744/logs/60787d5d9dffe7a25f8cb409f5f264f138afd9b324d775809d1e2d73c204d466.jsonl.gz"
+    "sha256": "b3201ebd1ac3f4040aa35465345ded09deb5cdd176dab77882d065d8326bdd4c",
+    "bytes": 6849193,
+    "lines": 3277,
+    "gzip_bytes": 1222208,
+    "path": "llm-dlc/traces/01a252e4-85e7-7873-b8c8-5e8a76d69744/logs/b3201ebd1ac3f4040aa35465345ded09deb5cdd176dab77882d065d8326bdd4c.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -521,6 +521,38 @@
       "summary": "Record what the check found on the line under the Pulsar #25988 case",
       "body": "The check after the case's first commit reported six errors of one kind, none on that commit: the trace lines of four ancestor commits of this line name logs of three other sessions whose manifests in this tree do not list them. sync.py adopt-logs finds every log's bytes and says the six bindings are in the default checkout and two other proof lines, which a landing brings together. The case notes and the fork story now say so, with the commands, so that the next leg does not look for the cause in this case. Nothing else changes, and the queued job 20261207-223121-pr-pulsar-25988-5088-review-a9f129ca is unaffected: the notes are not among the files its work key binds.",
       "log_sha256": "60787d5d9dffe7a25f8cb409f5f264f138afd9b324d775809d1e2d73c204d466"
+    },
+    {
+      "change_id": "xsmrqynskykxnksktqlsuzxuorwzossl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Mask hash-shaped URL query values in session logs",
+      "body": "Policy 11 keeps ordinary query values and seven-character Git abbreviations readable. A hash under any HTTP query parameter becomes a permanent marker. The uploader uses the existing successor mapping for older pending logs, checks the final bytes and honors withdrawals. Previously served logs keep their addresses.\n\nAll 64 changed suites passed on the stamped tree, and 25 workflow cases matched. The historical preview found 569 affected pending snapshots including 567 named by commits. A local replay from each of the three affected sessions produced a scrubbed and idempotent successor. The stand-in upload replay covers approvals, cached prefixes, retry, withdrawals and a separate credential that must still block.",
+      "log_sha256": "b3201ebd1ac3f4040aa35465345ded09deb5cdd176dab77882d065d8326bdd4c"
+    },
+    {
+      "change_id": "ysmwrlovsmsmwkqqxxxsmvnmrqxytlps",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the admitted project phase",
+      "body": "pr-hadoop-8518-014646c519af-brief owns the domain phase of its pinned comparison.",
+      "log_sha256": "b3201ebd1ac3f4040aa35465345ded09deb5cdd176dab77882d065d8326bdd4c"
+    },
+    {
+      "change_id": "urmvpvwxlnpsmvzkyktrmssvlrlyvrrp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge redaction policy 11: mask hash-shaped URL query values in session logs",
+      "body": "Brings xsmrqynskykx (41a0e85d802f, the user's url-query-plan workspace): a hash-shaped value under any HTTP(S) query parameter is masked for good, with no allow-list or restoration path, while seven-character Git abbreviations, ordinary page numbers and filters stay readable. Its author's rollout check: of 1,119 pending snapshots, 569 hold matching values (567 named by commits); one real snapshot from each affected session replayed with identical bytes on a second redaction pass; published logs keep their bytes and URLs. The rules file carries its stamp (generated 2026-12-08T10:51:24Z). Only 01a222d3's manifest conflicted; merge_resolution.py regenerated it with the union of both sides (337 digests). Verified on the merged tree: replay_workflows.py, 25 workflow cases matched; test_costs.py run --changed --from e83c53f8aeee, 65 of 65 test files passed.",
+      "log_sha256": "b3201ebd1ac3f4040aa35465345ded09deb5cdd176dab77882d065d8326bdd4c"
+    },
+    {
+      "change_id": "nvxtxtxqpppssoqlqmrwzyukqlkpqquz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the queue's journal lines from Hadoop's start",
+      "body": "Lines of llm-dlc/loops/queue-journal the queue wrote 12:32-12:33Z when it landed Pulsar #25988's proving work and started Hadoop #8518's proving turn (round 1 of in-the-loop-concurrency-transfer-10), carried onto redaction policy 11's landing and committed by the watcher.",
+      "log_sha256": "b3201ebd1ac3f4040aa35465345ded09deb5cdd176dab77882d065d8326bdd4c"
     }
   ],
   "logs": {
@@ -698,6 +730,12 @@
       "gzip_bytes": 608445,
       "url": null
     },
+    "b3201ebd1ac3f4040aa35465345ded09deb5cdd176dab77882d065d8326bdd4c": {
+      "bytes": 6849193,
+      "lines": 3277,
+      "gzip_bytes": 1222208,
+      "url": null
+    },
     "bd8070b0e4b2d040db542875ad9a8dcef903e9ca3b8275b8d6ec9b83a54fd463": {
       "bytes": 6764659,
       "lines": 3186,
@@ -741,7 +779,7 @@
       "url": null
     }
   },
-  "redaction_policy": 10,
+  "redaction_policy": 11,
   "generator": "llm-dlc/tools/sync.py",
   "workspace": "~/code/in-the-loop"
 }
