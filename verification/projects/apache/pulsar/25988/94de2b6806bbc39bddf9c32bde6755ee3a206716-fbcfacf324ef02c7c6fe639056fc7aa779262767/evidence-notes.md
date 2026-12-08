@@ -7,23 +7,19 @@ library frozen at `4df18de2034a`. [Brief](pr-pulsar-25988-5088fbc04987-brief.md)
 
 ## Where this case stands
 
+The review is published and final for this case: [`review.md`](review.md), under plan revision 2. No job is pending
+and no leg is asked for.
+
 - **Leg 1 (2026-12-08).** Plan revision 1, the caller, the frozen-route attempt and the first job
   (`20261207-223121-pr-pulsar-25988-5088-review-a9f129ca`), committed as change `rkpxowltkntx`.
-- **Leg 2 (2026-12-08).** The first job passed and its review is published and kept as
+- **Leg 2 (2026-12-08).** The first job passed and its review is kept as
   [`review-under-revision-1.md`](review-under-revision-1.md): all sixteen sides of T2.1 to T2.8 as predicted, T2.9 and
   T2.10 open at the first stop below. The campaign's row is [`first-attempt.json`](first-attempt.json). Plan revision
-  2 then registered one further claim, T2.11, and a second job is queued and has not run:
-  `20261207-223121-pr-pulsar-25988-5088-review-8c9acb04`, batch `pr-pulsar-25988-5088fbc04987-proof`, row `review`.
-  `review.md` on the line is still the review of the first job.
-- **Next action, for leg 3 (the last).** Read `python3 jobs/pipeline.py view --batch pr-pulsar-25988-5088fbc04987-proof`.
-  When the second job is collected, run
-  `python3 llm-dlc/tools/brief_queue.py project-publish https://github.com/apache/pulsar/pull/25988 --revision fbcfacf324ef02c7c6fe639056fc7aa779262767`,
-  read `review.md` against the eleven claims (T2.1 to T2.10 must read as in `review-under-revision-1.md`), write
-  T2.11's two sides under *What was observed*, bring `fork-story.md` up to date and commit. `first-attempt.json` does
-  not change. A result on another line is read from its commit by the publisher: no merge is needed.
-- **If the second job stops.** A `harness` or `setup` stop gets one diagnosis; with no leg left for a corrected
-  attempt, T2.11 is then reported open at that stop with its receipt. Any other stop is recorded where it occurred.
-  Publishing while a job is queued and unseen crashes (Commons Pool case, `proposals/`): publish after collection.
+  2 then registered one further claim, T2.11, and the second job
+  (`20261207-223121-pr-pulsar-25988-5088-review-8c9acb04`, change `zwqovonykqrp`) ran and was collected within the leg.
+  It observed T2.11 as registered on both pins and repeated the other twenty sides without a difference.
+- **What stays open.** T2.9 and T2.10, at the first stop of the frozen library, with their receipts. Two maintainer
+  questions (T2.8, T2.11). Three remaining defects observed on both pins (T2.7, T2.8, T2.11).
 
 ## What each claim is checked by
 
@@ -141,7 +137,9 @@ Leg 2, in order:
 10. Registered plan revision 2 at 2026-12-08T11:16:06Z: claim T2.11 and its maintainer question.
     `plan-revisions/2.json` records that the first job's evidence had been seen; T2.11 changes no earlier claim.
 11. Harness check on the cached archives, after registration: 18 of 18 strings as registered. It is not evidence.
-12. Submitted the second job.
+12. Submitted the second job and committed (change `zwqovonykqrp`). A runner took it within minutes.
+13. The second job was collected (commit `39b47d147715`, not on this line). `project-publish` read it from there,
+    laid its eight outputs under `runs/` and wrote the review under revision 2.
 
 ## Reused, and from where
 
@@ -182,7 +180,8 @@ marker names a completed future, and a trigger that reads it there submits nothi
   Pool commits `rrzypnzukmms`, `lsxvuzzkklmz`) name logs of three other sessions whose manifests in this tree do not
   list them. `python3 llm-dlc/tools/sync.py adopt-logs` answers 0 missing bytes and 6 trace lines with no binding
   here: the manifests that list them are in the default checkout and in two other proof lines ("land that line"). A
-  merge is the landing's to make, so nothing was changed here.
+  merge is the landing's to make, so nothing was changed here. After leg 2's commit (change `zwqovonykqrp`) the same
+  check reports 10: the same four ancestor commits now also name a log of a fourth session (`b98715ed96e2`).
 
 ## What was observed
 
@@ -213,5 +212,16 @@ Raw listings the job kept, by path under `runs/20261207-223121-pr-pulsar-25988-5
 | `parent.javap.txt` | `d9cdf0d1ec32ab340e2e02e42ae079d93d69e9e65ac7b0c837abcee4f9f88fc7` | the parent's manager class, instruction by instruction (607 lines): `updateAndGet` at index 47 of the entry |
 | `fix.javap.txt` | `fa4cfb3f789a62316768a7cd814787bd9d919e747c03c610ebaba73c938ccf47` | the landing's manager class, instruction by instruction (599 lines): `compareAndSet` at index 54 of the entry |
 
-**Second job, `20261207-223121-pr-pulsar-25988-5088-review-8c9acb04`, plan revision 2.** To be written from the
-collected job: T2.11 on both pins, and T2.1 to T2.10 again.
+**Second job, `20261207-223121-pr-pulsar-25988-5088-review-8c9acb04`, plan revision 2.** Passed: one step in 189 s
+(203 s with preparation), 493.3 CPU seconds, peak 3.4 GiB (3,690,119,168 bytes). Source: change `zwqovonykqrp` (commit
+`debc8870287d`).
+
+| Claims | Sides | Observed |
+|---|---|---|
+| T2.11 (remaining defect) | 2 | as predicted, the same on both pins, with `gate=completed-not-cleared`: C's insert returns true at 100 bytes and the recorder still lists `[A]`; a trigger there returns A's own future, already completed; nothing is pending when A's job ends; D's insert after the clearing is accepted, `[A,D]` |
+| T2.1 to T2.8 | 16 | each side the same string as in the first job |
+| T2.9, T2.10 | 4 | open at the same first stops; `first-stop.json` equals the first job's apart from the job id; 0 states, 0 transitions |
+
+- The pull request left T2.11 in place, as it did T2.7 and T2.8. Whether it is a defect or accepted slack is the
+  maintainer question under *Open beside the claims*: the periodic pass or the next insertion does schedule a cycle.
+- The second job's two listings have the same SHA-256 as the first job's (`d9cdf0d1…` parent, `fa4cfb3f…` landing).

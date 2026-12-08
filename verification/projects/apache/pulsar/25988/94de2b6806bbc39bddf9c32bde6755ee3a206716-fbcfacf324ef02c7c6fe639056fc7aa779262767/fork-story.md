@@ -2,8 +2,8 @@
 
 T2, Pulsar #25988: caller histories on both original managed-ledger archives, and the coverage and induction claims
 (T2.9, T2.10) given to the frozen library as it is. Leg 1 wrote the caller, registered revision 1 and queued one job.
-Leg 2 published its review, wrote `first-attempt.json`, registered T2.11 (revision 2) and queued a second job.
-Where things stand and what leg 3 does: `evidence-notes.md`.
+Leg 2 published its review, wrote `first-attempt.json`, registered T2.11 (revision 2), and published again from a
+second job that ran within the leg. Where things stand: `evidence-notes.md`.
 
 - One job, one step, as in the Commons Pool case: the ordinary public comparison, then the original class handed
   to the frozen routes, whose first stop comes back as `open` rows with a receipt.
@@ -23,9 +23,9 @@ Where things stand and what leg 3 does: `evidence-notes.md`.
 - **The frozen folders differ from the baseline on the line itself** (`test_workflow.py`, `lib/src/jbmc.rs`, landed
   by other work). Not solved and not mine to solve: recorded with what the attempt loads. 10 minutes. Leg 1,
   search `jj diff --stat --from 4df18de2034a`; `first-attempt.json`, `registrationDiffAtTheJobSource`.
-- **The commit's check reports 6 errors, none on this case's commits**: trace lines of ancestor commits name logs
-  whose manifests are on other lines. Not solved: a merge is the landing's. 10 minutes. Leg 1, search
-  `manifest predates`.
+- **The commit's check reports errors, none on this case's commits** (6 in leg 1, 10 in leg 2): trace lines of
+  ancestor commits name logs whose manifests are on other lines. Not solved: a merge is the landing's. 10 minutes.
+  Leg 1, search `manifest predates`.
 - **Commit ids on the line changed between legs** (other sessions' description rewrites). Cite jj change ids in
   notes; the job's receipt keeps the commit id it ran at. 5 minutes. Leg 2, search `0f45a83ecb03`.
 
@@ -43,6 +43,8 @@ Where things stand and what leg 3 does: `evidence-notes.md`.
 
 - Compile the caller, register, then run the harness check on the setup's cached archives (`jobs/classpath.py lay`
   gives a class path there). Eighteen JVM histories took about half a minute.
+- A job committed while a runner is at work starts within minutes: wait for its collect in the same leg
+  (`pipeline.py view --batch`, until `recorded-elsewhere`) before asking for another.
 - After the first review, read the unchanged statements next to the changed ones once more. T2.11 came from the two
   lines that end the job's body, which the brief's own rows walk past.
 - A case with any `java.util.concurrent` call on its path stops at `jdk-summary` on the frame route.

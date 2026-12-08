@@ -12,26 +12,27 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-08T00:17:24.462Z",
-  "ended": "2026-12-08T11:21:48.947Z",
-  "duration_seconds": 39864,
+  "ended": "2026-12-08T11:46:17.079Z",
+  "duration_seconds": 41333,
   "stats": {
-    "turns": 28,
-    "api_calls": 316,
-    "tool_calls": 341,
+    "turns": 31,
+    "api_calls": 336,
+    "tool_calls": 358,
     "tool_errors": 4,
     "compactions": 5,
     "peak_context_tokens": 394255,
     "usage": {
-      "input_tokens": 34767,
-      "output_tokens": 467647,
-      "cache_read_input_tokens": 75328109,
-      "cache_creation_input_tokens": 1534158
+      "input_tokens": 34813,
+      "output_tokens": 481857,
+      "cache_read_input_tokens": 81394699,
+      "cache_creation_input_tokens": 1564811
     }
   },
   "tools": {
-    "Bash": 289,
+    "Bash": 305,
     "Read": 27,
     "Write": 24,
+    "Edit": 1,
     "ToolSearch": 1
   },
   "files_touched": [
@@ -130,24 +131,24 @@
     {
       "index": 5,
       "started": "2026-12-08T09:43:29.176Z",
-      "ended": "2026-12-08T11:21:48.947Z",
-      "turns": 5,
-      "api_calls": 54,
+      "ended": "2026-12-08T11:46:17.079Z",
+      "turns": 8,
+      "api_calls": 74,
       "usage": {
-        "input_tokens": 110,
-        "output_tokens": 95218,
-        "cache_read_input_tokens": 10829125,
-        "cache_creation_input_tokens": 340634
+        "input_tokens": 156,
+        "output_tokens": 109428,
+        "cache_read_input_tokens": 16895715,
+        "cache_creation_input_tokens": 371287
       },
-      "peak_context_tokens": 290005
+      "peak_context_tokens": 320658
     }
   ],
   "log": {
-    "sha256": "4c12842113d5408bcfa515a19e98d47708c15c167735a5e89c6260b592079451",
-    "bytes": 12318798,
-    "lines": 3863,
-    "gzip_bytes": 2440979,
-    "path": "llm-dlc/traces/ad0032ad-7ef1-4a38-b793-2096de294906/logs/4c12842113d5408bcfa515a19e98d47708c15c167735a5e89c6260b592079451.jsonl.gz"
+    "sha256": "a3b150a66b0c847e3ad54d6261d1d72a6b05eaed5bb6d8bc18d36a521dae2572",
+    "bytes": 12615023,
+    "lines": 4058,
+    "gzip_bytes": 2473679,
+    "path": "llm-dlc/traces/ad0032ad-7ef1-4a38-b793-2096de294906/logs/a3b150a66b0c847e3ad54d6261d1d72a6b05eaed5bb6d8bc18d36a521dae2572.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -214,6 +215,14 @@
       "summary": "Publish the first Pulsar #25988 review and queue a lost-trigger claim (verification pending)",
       "body": "The first job of the Pulsar #25988 case (20261207-223121-pr-pulsar-25988-5088-review-a9f129ca) passed in 3m21s at a peak of 3.6 GiB, and its review is published under the comparison's folder and kept as review-under-revision-1.md. All sixteen sides of the eight caller histories came back as registered: on the parent two callers that both read the marker empty get two futures and two eviction jobs in either release order, on the landing one of each; the controls and the challenge read the same on both pins; and the two registered remaining defects (a second job across the periodic pass, an empty answer after the threshold is raised under a pending job) are observed on both pins.\n\nThe coverage claim (T2.9) and the induction (T2.10) stay open at the first stop the frozen concurrency library gives on the original class, the same on both pins for T2.9: jdk-summary, AtomicReference.get at bytecode index 27 of triggerEvictionWhenNeeded(), with 0 states and 0 transitions; the induction stops at the installation itself (updateAndGet at 47 on the parent, compareAndSet at 54 on the landing). first-attempt.json is the campaign's row for position t2-pulsar: not a core transfer, no certificate, neither bound removed, and the registration's diff test at the job's source is not empty in two files the attempt never loads.\n\nPlan revision 2 registers one further claim, T2.11 (Remaining defect), with a maintainer question, before its history ran: an insertion that arrives after a threshold job completed its future and before it cleared the marker gets no eviction cycle on either pin. The reason is in the job's last two statements, complete(null) then set(null). InsertBeforeClearing.java holds the worker between them through the JDK's debugger interface and reads the recorder. The second job, 20261207-223121-pr-pulsar-25988-5088-review-8c9acb04, measures it and repeats the first eight histories and the frozen-route attempt unchanged; it is queued and has not run.\n\nVerified: python3 lib/tools/test_costs.py run --changed (nothing to run for a case's own files, clean pass); the caller compiles against the landing's class path; a harness check on the setup's cached archives after registration gave the registered string for all 18 histories, which is not evidence.",
       "log_sha256": "4c12842113d5408bcfa515a19e98d47708c15c167735a5e89c6260b592079451"
+    },
+    {
+      "change_id": "xrwnrnymowpvnsmupzsprzlprpoxnkmo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Publish the Pulsar #25988 review with the lost eviction trigger observed on both revisions",
+      "body": "The second job of the Pulsar #25988 case (20261207-223121-pr-pulsar-25988-5088-review-8c9acb04) passed in 3m09s at a peak of 3.4 GiB and was collected. The review under the comparison's folder is now published from it, under plan revision 2: 18 original-JVM sides as registered and 4 open.\n\nT2.11, registered before its history ran, is observed on the parent and on the landing alike: with a threshold job held after it completed its future and before it cleared the marker, a public insert at 100 bytes gets no eviction job, a trigger there returns the already completed future, nothing is pending when the job ends, and the same insert after the clearing is accepted. The pull request left this in place, as it did the two defects the brief registered (T2.7, T2.8); whether it is a defect or accepted slack is a maintainer question in the review. The sixteen sides of T2.1 to T2.8 repeat the first job's strings exactly, and the coverage claim (T2.9) and induction (T2.10) stay open at the same first stops of the frozen library, with 0 states.\n\nThe notes, the campaign row (first-attempt.json, whose result is unchanged) and the fork story are brought up to date. The review of the first job is kept as review-under-revision-1.md. Verified: the published review's twenty earlier sides equal the first review's, and python3 lib/tools/test_costs.py run --changed had nothing to run for a case's own files (clean pass).",
+      "log_sha256": "a3b150a66b0c847e3ad54d6261d1d72a6b05eaed5bb6d8bc18d36a521dae2572"
     }
   ],
   "logs": {
@@ -239,6 +248,12 @@
       "bytes": 6433997,
       "lines": 1866,
       "gzip_bytes": 1319760,
+      "url": null
+    },
+    "a3b150a66b0c847e3ad54d6261d1d72a6b05eaed5bb6d8bc18d36a521dae2572": {
+      "bytes": 12615023,
+      "lines": 4058,
+      "gzip_bytes": 2473679,
       "url": null
     },
     "c493077bc22dca368292d5bcdf8a74f69948437834df69d1124df642597d54cd": {

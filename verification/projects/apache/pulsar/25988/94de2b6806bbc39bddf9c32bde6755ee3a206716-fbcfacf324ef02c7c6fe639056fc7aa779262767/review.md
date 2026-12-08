@@ -4,10 +4,11 @@ Which threshold triggers share the pending eviction, and what happens when the w
 
 ## What this review found
 
-**Left in place by the pull request — 2.** The plan registered each as a defect, and the original JVM observed the same on both revisions.
+**Left in place by the pull request — 3.** The plan registered each as a defect, and the original JVM observed the same on both revisions.
 
-- `T2.7` · Both lack pending-job coalescing across the periodic pass: both inserts return true, size becomes 101, and two threshold jobs are pending in order [A,B]. Exclude the periodic pass from that count. Both revisions returned `inserted=[true,true]|sizeAfterTimer=100|finalSize=101|thresholdJobsStarted=0|thresholdJobsPending=[A,B]`. [Claim](#remaining-defect--t27) · [Evidence](runs/20261207-223121-pr-pulsar-25988-5088-review-a9f129ca/observations.json) · candidate [`RC-153b6e4e8d`](../../../../../review-candidates.md#rc-153b6e4e8d)
-- `T2.8` · On both, the documented ability to obtain the in-progress future is absent at the new threshold. B returns empty, A's future is still incomplete and the log is [A]. Draining A completes its original future normally. Both revisions returned `secondPresent=false|firstStillPending=true|jobs=[A]|firstCompletedNormallyOnDrain=true`. [Claim](#remaining-defect--t28) · [Evidence](runs/20261207-223121-pr-pulsar-25988-5088-review-a9f129ca/observations.json) · candidate [`RC-ad7f9728d7`](../../../../../review-candidates.md#rc-ad7f9728d7)
+- `T2.7` · Both lack pending-job coalescing across the periodic pass: both inserts return true, size becomes 101, and two threshold jobs are pending in order [A,B]. Exclude the periodic pass from that count. Both revisions returned `inserted=[true,true]|sizeAfterTimer=100|finalSize=101|thresholdJobsStarted=0|thresholdJobsPending=[A,B]`. [Claim](#remaining-defect--t27) · [Evidence](runs/20261207-223121-pr-pulsar-25988-5088-review-8c9acb04/observations.json) · candidate [`RC-153b6e4e8d`](../../../../../review-candidates.md#rc-153b6e4e8d)
+- `T2.8` · On both, the documented ability to obtain the in-progress future is absent at the new threshold. B returns empty, A's future is still incomplete and the log is [A]. Draining A completes its original future normally. Both revisions returned `secondPresent=false|firstStillPending=true|jobs=[A]|firstCompletedNormallyOnDrain=true`. [Claim](#remaining-defect--t28) · [Evidence](runs/20261207-223121-pr-pulsar-25988-5088-review-8c9acb04/observations.json) · candidate [`RC-ad7f9728d7`](../../../../../review-candidates.md#rc-ad7f9728d7)
+- `T2.11` · Both lose the trigger of an insertion that meets a completed, uncleared marker: C's insert returns true at size 100, the executor accepts no job for it, a trigger there returns A's already completed future, and when A's job ends no threshold job is pending at 100 bytes. The same insertion after clearing is accepted, [A,D]. Both revisions returned `inserted=[true,true]|sizeInWindow=100|jobsInWindow=[A]|windowHandle=same-completed|pendingAfterWorker=[]|sizeAfterWorker=100|jobsAfterClearing=[A,D]|gate=completed-not-cleared`. [Claim](#remaining-defect--t211) · [Evidence](runs/20261207-223121-pr-pulsar-25988-5088-review-8c9acb04/observations.json) · candidate [`RC-c91e199513`](../../../../../review-candidates.md#rc-c91e199513)
 
 **Primary intent — the change was observed as predicted, on the parent and on the merge.** First stop, `jdk-summary`: `java/util/concurrent/atomic/AtomicReference.get:()Ljava/lang/Object;` at bytecode index 27 of `triggerEvictionWhenNeeded()Ljava/util/Optional;`, the marker read. The frozen compiled-interval route (`examples/tools/targets/frame_transfer.py`) answers "unsupported frame transfer at triggerEvictionWhenNeeded PC 27": it steps a local reference store and the compare-and-set and exchange of an `Object[]` element through a VarHandle, and no method of a `java.util.concurrent` class. Of the 37 instructions of the entry it steps 3, and from the entry it first refuses bytecode index 0 (`aload_0`). The monitor route does not admit the entry either ("counter requires entry descriptor ()I, found ()Ljava/util/Optional;"). No schedule was covered and no witness produced (0 states, 0 transitions).
 
@@ -17,13 +18,15 @@ Which threshold triggers share the pending eviction, and what happens when the w
 
 [Pinned source and consumers](routing.json)
 
-**Plan in force: revision 1** of the plan the generate stage froze. [Plan in force](plan.json) · [Plan as frozen](plan-revisions/frozen.json)
+**Plan in force: revision 2** of the plan the generate stage froze. [Plan in force](plan.json) · [Plan as frozen](plan-revisions/frozen.json)
 
 - Revision 1, by the domain phase (`single-pr-pulsar-25988-5088fbc04987-brief`), 2026-12-08T09:31:14Z: The predicted tuples of T2.1, T2.2 and T2.6 end with the schedule event their observer must have seen (gate=both-read-empty, gate=selected-then-cleared), and the route pins the caller's launch manifest, public/runtime.json, by its SHA-256. Why: The brief and the plan's fixture require the prefix of these three histories to be witnessed at the original method's own instructions and a trial that misses it to be rejected. The observer stops A and then B at the first instruction of the empty-marker branch of triggerEvictionWhenNeeded (line 145 on both pins) and reads that the marker and each thread's local are null, or stops B at the return (line 152) holding the marker's own object and reads the marker empty after A's work ran. With the event in the predicted tuple a matching observation carries its witness, and a history whose prefix was not seen cannot match on either pin. The manifest writes out the ordered class path of module managed-ledger as receipt 9552c2c0497a records it (python3 jobs/classpath.py write 9552c2c0497a --module managed-ledger): 143 entries a side. No claim, domain, control or falsifier changes. No history has run and no job exists. Changes: observation, prediction. [Record](plan-revisions/1.json)
+- Revision 2, by the domain phase (`single-pr-pulsar-25988-5088fbc04987-brief`), 2026-12-08T11:16:06Z: A further claim, T2.11 (Remaining defect), with its maintainer question: on both revisions an insertion that arrives after a threshold job completed its future and before it cleared the marker gets no eviction cycle. Its history, domain, control (T2.4), falsifier and predicted tuple are registered; no other claim changes. Why: The code under change gives the reason. The job's body ends with evictionCompletionFuture.complete(null) and then evictionInProgress.set(null) (line 165 and line 166 of both pins; bytecode index 6 and index 15 of lambda$triggerEvictionToMakeSpace$0). Between them the marker still names the completed future, and triggerEvictionWhenNeeded on both pins returns a non-null marker without submitting. The job has by then finished its eviction, so an insertion there is above the threshold with no cycle that looks at the cache after it, and when the job clears the marker nothing is pending. T2.6 does not read this: there B selected the handle before the job ran. The observer stops the worker at the first instruction the class file records for line 166 of the job's body (index 10), reads through the debugger that the marker's future has a result, and reads again before releasing the worker that the marker still holds that future. The first job (20261207-223121-pr-pulsar-25988-5088-review-a9f129ca) measured T2.1 to T2.8 and the frozen library's first stop for T2.9 and T2.10; its review is kept as review-under-revision-1.md. Nothing of T2.11 has run: its history was written and compiled only. Changes: question. **Made after results were collected** for what it registers (`20261207-223121-pr-pulsar-25988-5088-review-a9f129ca`): an attempt made under an earlier plan is listed under Execution, graded against the plan it ran under where it recorded finite observations. [Record](plan-revisions/2.json)
 
 ## Maintainer input
 
 - Does the return documentation promise the in-progress handle even if a configuration change raises the threshold above the current size (T2.8)?
+- Is an insertion above the threshold that meets a completed, not yet cleared marker meant to get no eviction cycle of its own, until the next insertion or periodic pass (T2.11)?
 
 **Parent `94de2b6806bb`.** The original JVM observation was `{"return": "present=both|owners=[A,B]|same=false|done=[false,false]|jobs=[A,B]|gate=both-read-empty"}`.
 
@@ -45,8 +48,8 @@ Falsifier — With the prefix witnessed, a different ordered admission log, a mi
 
 Independent control — T2.5
 
-- **parent** · finite original JVM · matched. {"return": "present=both|owners=[A,B]|same=false|done=[false,false]|jobs=[A,B]|gate=both-read-empty"} [Evidence](runs/20261207-223121-pr-pulsar-25988-5088-review-a9f129ca/observations.json)
-- **fix** · finite original JVM · matched. {"return": "present=both|owners=[A,A]|same=true|done=[false,false]|jobs=[A]|gate=both-read-empty"} [Evidence](runs/20261207-223121-pr-pulsar-25988-5088-review-a9f129ca/observations.json)
+- **parent** · finite original JVM · matched. {"return": "present=both|owners=[A,B]|same=false|done=[false,false]|jobs=[A,B]|gate=both-read-empty"} [Evidence](runs/20261207-223121-pr-pulsar-25988-5088-review-8c9acb04/observations.json)
+- **fix** · finite original JVM · matched. {"return": "present=both|owners=[A,A]|same=true|done=[false,false]|jobs=[A]|gate=both-read-empty"} [Evidence](runs/20261207-223121-pr-pulsar-25988-5088-review-8c9acb04/observations.json)
 
 ### Variation · T2.2
 
@@ -60,8 +63,8 @@ Falsifier — In the witnessed reversal the wrong caller submits, a future is ab
 
 Independent control — T2.5
 
-- **parent** · finite original JVM · matched. {"return": "present=both|owners=[A,B]|same=false|done=[false,false]|jobs=[B,A]|gate=both-read-empty"} [Evidence](runs/20261207-223121-pr-pulsar-25988-5088-review-a9f129ca/observations.json)
-- **fix** · finite original JVM · matched. {"return": "present=both|owners=[B,B]|same=true|done=[false,false]|jobs=[B]|gate=both-read-empty"} [Evidence](runs/20261207-223121-pr-pulsar-25988-5088-review-a9f129ca/observations.json)
+- **parent** · finite original JVM · matched. {"return": "present=both|owners=[A,B]|same=false|done=[false,false]|jobs=[B,A]|gate=both-read-empty"} [Evidence](runs/20261207-223121-pr-pulsar-25988-5088-review-8c9acb04/observations.json)
+- **fix** · finite original JVM · matched. {"return": "present=both|owners=[B,B]|same=true|done=[false,false]|jobs=[B]|gate=both-read-empty"} [Evidence](runs/20261207-223121-pr-pulsar-25988-5088-review-8c9acb04/observations.json)
 
 ### Control · T2.3
 
@@ -75,8 +78,8 @@ Falsifier — A present optional, a submission, or a size change.
 
 Independent control — T2.5
 
-- **parent** · finite original JVM · matched. {"return": "present=false|size=97|jobs=[]"} [Evidence](runs/20261207-223121-pr-pulsar-25988-5088-review-a9f129ca/observations.json)
-- **fix** · finite original JVM · matched. {"return": "present=false|size=97|jobs=[]"} [Evidence](runs/20261207-223121-pr-pulsar-25988-5088-review-a9f129ca/observations.json)
+- **parent** · finite original JVM · matched. {"return": "present=false|size=97|jobs=[]"} [Evidence](runs/20261207-223121-pr-pulsar-25988-5088-review-8c9acb04/observations.json)
+- **fix** · finite original JVM · matched. {"return": "present=false|size=97|jobs=[]"} [Evidence](runs/20261207-223121-pr-pulsar-25988-5088-review-8c9acb04/observations.json)
 
 ### Control · T2.4
 
@@ -90,8 +93,8 @@ Falsifier — A fails to complete, B reuses A's future, or B fails to submit exa
 
 Independent control — T2.3
 
-- **parent** · finite original JVM · matched. {"return": "firstPending=true|firstCompletedNormally=true|sizeAfterWorker=99|freshPending=true|same=false|jobs=[A,B]"} [Evidence](runs/20261207-223121-pr-pulsar-25988-5088-review-a9f129ca/observations.json)
-- **fix** · finite original JVM · matched. {"return": "firstPending=true|firstCompletedNormally=true|sizeAfterWorker=99|freshPending=true|same=false|jobs=[A,B]"} [Evidence](runs/20261207-223121-pr-pulsar-25988-5088-review-a9f129ca/observations.json)
+- **parent** · finite original JVM · matched. {"return": "firstPending=true|firstCompletedNormally=true|sizeAfterWorker=99|freshPending=true|same=false|jobs=[A,B]"} [Evidence](runs/20261207-223121-pr-pulsar-25988-5088-review-8c9acb04/observations.json)
+- **fix** · finite original JVM · matched. {"return": "firstPending=true|firstCompletedNormally=true|sizeAfterWorker=99|freshPending=true|same=false|jobs=[A,B]"} [Evidence](runs/20261207-223121-pr-pulsar-25988-5088-review-8c9acb04/observations.json)
 
 ### Control · T2.5
 
@@ -105,8 +108,8 @@ Falsifier — A false insertion, a different size, admission at equality, or any
 
 Independent control — T2.3
 
-- **parent** · finite original JVM · matched. {"return": "inserted=[true,true]|sizes=[98,99]|jobsAt98=[]|jobsAt99=[Y]"} [Evidence](runs/20261207-223121-pr-pulsar-25988-5088-review-a9f129ca/observations.json)
-- **fix** · finite original JVM · matched. {"return": "inserted=[true,true]|sizes=[98,99]|jobsAt98=[]|jobsAt99=[Y]"} [Evidence](runs/20261207-223121-pr-pulsar-25988-5088-review-a9f129ca/observations.json)
+- **parent** · finite original JVM · matched. {"return": "inserted=[true,true]|sizes=[98,99]|jobsAt98=[]|jobsAt99=[Y]"} [Evidence](runs/20261207-223121-pr-pulsar-25988-5088-review-8c9acb04/observations.json)
+- **fix** · finite original JVM · matched. {"return": "inserted=[true,true]|sizes=[98,99]|jobsAt98=[]|jobsAt99=[Y]"} [Evidence](runs/20261207-223121-pr-pulsar-25988-5088-review-8c9acb04/observations.json)
 
 ### Challenge · T2.6
 
@@ -120,8 +123,8 @@ Falsifier — A fresh or empty result from B, an incomplete or exceptional futur
 
 Independent control — T2.4
 
-- **parent** · finite original JVM · matched. {"return": "same=true|completedNormally=true|size=99|jobs=[A]|gate=selected-then-cleared"} [Evidence](runs/20261207-223121-pr-pulsar-25988-5088-review-a9f129ca/observations.json)
-- **fix** · finite original JVM · matched. {"return": "same=true|completedNormally=true|size=99|jobs=[A]|gate=selected-then-cleared"} [Evidence](runs/20261207-223121-pr-pulsar-25988-5088-review-a9f129ca/observations.json)
+- **parent** · finite original JVM · matched. {"return": "same=true|completedNormally=true|size=99|jobs=[A]|gate=selected-then-cleared"} [Evidence](runs/20261207-223121-pr-pulsar-25988-5088-review-8c9acb04/observations.json)
+- **fix** · finite original JVM · matched. {"return": "same=true|completedNormally=true|size=99|jobs=[A]|gate=selected-then-cleared"} [Evidence](runs/20261207-223121-pr-pulsar-25988-5088-review-8c9acb04/observations.json)
 
 ### Remaining defect · T2.7
 
@@ -135,8 +138,8 @@ Falsifier — Given fresh entries, size 100 after the pass, and zero threshold-j
 
 Independent control — T2.5
 
-- **parent** · finite original JVM · matched. {"return": "inserted=[true,true]|sizeAfterTimer=100|finalSize=101|thresholdJobsStarted=0|thresholdJobsPending=[A,B]"} [Evidence](runs/20261207-223121-pr-pulsar-25988-5088-review-a9f129ca/observations.json)
-- **fix** · finite original JVM · matched. {"return": "inserted=[true,true]|sizeAfterTimer=100|finalSize=101|thresholdJobsStarted=0|thresholdJobsPending=[A,B]"} [Evidence](runs/20261207-223121-pr-pulsar-25988-5088-review-a9f129ca/observations.json)
+- **parent** · finite original JVM · matched. {"return": "inserted=[true,true]|sizeAfterTimer=100|finalSize=101|thresholdJobsStarted=0|thresholdJobsPending=[A,B]"} [Evidence](runs/20261207-223121-pr-pulsar-25988-5088-review-8c9acb04/observations.json)
+- **fix** · finite original JVM · matched. {"return": "inserted=[true,true]|sizeAfterTimer=100|finalSize=101|thresholdJobsStarted=0|thresholdJobsPending=[A,B]"} [Evidence](runs/20261207-223121-pr-pulsar-25988-5088-review-8c9acb04/observations.json)
 
 ### Remaining defect · T2.8
 
@@ -150,8 +153,8 @@ Falsifier — B receives A's future while below the new threshold, the update se
 
 Independent control — T2.4
 
-- **parent** · finite original JVM · matched. {"return": "secondPresent=false|firstStillPending=true|jobs=[A]|firstCompletedNormallyOnDrain=true"} [Evidence](runs/20261207-223121-pr-pulsar-25988-5088-review-a9f129ca/observations.json)
-- **fix** · finite original JVM · matched. {"return": "secondPresent=false|firstStillPending=true|jobs=[A]|firstCompletedNormallyOnDrain=true"} [Evidence](runs/20261207-223121-pr-pulsar-25988-5088-review-a9f129ca/observations.json)
+- **parent** · finite original JVM · matched. {"return": "secondPresent=false|firstStillPending=true|jobs=[A]|firstCompletedNormallyOnDrain=true"} [Evidence](runs/20261207-223121-pr-pulsar-25988-5088-review-8c9acb04/observations.json)
+- **fix** · finite original JVM · matched. {"return": "secondPresent=false|firstStillPending=true|jobs=[A]|firstCompletedNormallyOnDrain=true"} [Evidence](runs/20261207-223121-pr-pulsar-25988-5088-review-8c9acb04/observations.json)
 
 ### Formal obligation · T2.9
 
@@ -165,8 +168,8 @@ Falsifier — A legal fix schedule with a different readback or stuck calls, a m
 
 Independent control — T2.5
 
-- **parent** · open · open. First stop, `jdk-summary`: `java/util/concurrent/atomic/AtomicReference.get:()Ljava/lang/Object;` at bytecode index 27 of `triggerEvictionWhenNeeded()Ljava/util/Optional;`, the marker read. The frozen compiled-interval route (`examples/tools/targets/frame_transfer.py`) answers "unsupported frame transfer at triggerEvictionWhenNeeded PC 27": it steps a local reference store and the compare-and-set and exchange of an `Object[]` element through a VarHandle, and no method of a `java.util.concurrent` class. Of the 37 instructions of the entry it steps 3, and from the entry it first refuses bytecode index 0 (`aload_0`). The monitor route does not admit the entry either ("counter requires entry descriptor ()I, found ()Ljava/util/Optional;"). No schedule was covered and no witness produced (0 states, 0 transitions). [Evidence](runs/20261207-223121-pr-pulsar-25988-5088-review-a9f129ca/shared-eviction-coverage/parent.json)
-- **fix** · open · open. First stop, `jdk-summary`: `java/util/concurrent/atomic/AtomicReference.get:()Ljava/lang/Object;` at bytecode index 27 of `triggerEvictionWhenNeeded()Ljava/util/Optional;`, the marker read. The frozen compiled-interval route (`examples/tools/targets/frame_transfer.py`) answers "unsupported frame transfer at triggerEvictionWhenNeeded PC 27": it steps a local reference store and the compare-and-set and exchange of an `Object[]` element through a VarHandle, and no method of a `java.util.concurrent` class. Of the 41 instructions of the entry it steps 3, and from the entry it first refuses bytecode index 0 (`aload_0`). The monitor route does not admit the entry either ("counter requires entry descriptor ()I, found ()Ljava/util/Optional;"). No schedule was covered and no witness produced (0 states, 0 transitions). [Evidence](runs/20261207-223121-pr-pulsar-25988-5088-review-a9f129ca/shared-eviction-coverage/fix.json)
+- **parent** · open · open. First stop, `jdk-summary`: `java/util/concurrent/atomic/AtomicReference.get:()Ljava/lang/Object;` at bytecode index 27 of `triggerEvictionWhenNeeded()Ljava/util/Optional;`, the marker read. The frozen compiled-interval route (`examples/tools/targets/frame_transfer.py`) answers "unsupported frame transfer at triggerEvictionWhenNeeded PC 27": it steps a local reference store and the compare-and-set and exchange of an `Object[]` element through a VarHandle, and no method of a `java.util.concurrent` class. Of the 37 instructions of the entry it steps 3, and from the entry it first refuses bytecode index 0 (`aload_0`). The monitor route does not admit the entry either ("counter requires entry descriptor ()I, found ()Ljava/util/Optional;"). No schedule was covered and no witness produced (0 states, 0 transitions). [Evidence](runs/20261207-223121-pr-pulsar-25988-5088-review-8c9acb04/shared-eviction-coverage/parent.json)
+- **fix** · open · open. First stop, `jdk-summary`: `java/util/concurrent/atomic/AtomicReference.get:()Ljava/lang/Object;` at bytecode index 27 of `triggerEvictionWhenNeeded()Ljava/util/Optional;`, the marker read. The frozen compiled-interval route (`examples/tools/targets/frame_transfer.py`) answers "unsupported frame transfer at triggerEvictionWhenNeeded PC 27": it steps a local reference store and the compare-and-set and exchange of an `Object[]` element through a VarHandle, and no method of a `java.util.concurrent` class. Of the 41 instructions of the entry it steps 3, and from the entry it first refuses bytecode index 0 (`aload_0`). The monitor route does not admit the entry either ("counter requires entry descriptor ()I, found ()Ljava/util/Optional;"). No schedule was covered and no witness produced (0 states, 0 transitions). [Evidence](runs/20261207-223121-pr-pulsar-25988-5088-review-8c9acb04/shared-eviction-coverage/fix.json)
 
 ### Induction · T2.10
 
@@ -180,8 +183,23 @@ Falsifier — A non-owner submission or clear, a different selected handle at re
 
 Independent control — T2.4
 
-- **parent** · open · open. First stop, `jdk-summary`: `java/util/concurrent/atomic/AtomicReference.updateAndGet:(Ljava/util/function/UnaryOperator;)Ljava/lang/Object;` at bytecode index 47 of `triggerEvictionWhenNeeded()Ljava/util/Optional;`, the conditional update. The frozen compiled-interval route (`examples/tools/targets/frame_transfer.py`) answers "unsupported frame transfer at triggerEvictionWhenNeeded PC 47": it steps a local reference store and the compare-and-set and exchange of an `Object[]` element through a VarHandle, and no method of a `java.util.concurrent` class. The per-installation rule (`lib/python/slot_permission.py`, `slot_refinement.py`) checks a concrete successor graph, and none can be built from this class while its installation, submission, completion and clearing are refused. No certificate was produced, so no bound was removed: neither the history bound nor the actor bound. [Evidence](runs/20261207-223121-pr-pulsar-25988-5088-review-a9f129ca/shared-eviction-coverage/parent.json)
-- **fix** · open · open. First stop, `jdk-summary`: `java/util/concurrent/atomic/AtomicReference.compareAndSet:(Ljava/lang/Object;Ljava/lang/Object;)Z` at bytecode index 54 of `triggerEvictionWhenNeeded()Ljava/util/Optional;`, the conditional update. The frozen compiled-interval route (`examples/tools/targets/frame_transfer.py`) answers "unsupported frame transfer at triggerEvictionWhenNeeded PC 54": it steps a local reference store and the compare-and-set and exchange of an `Object[]` element through a VarHandle, and no method of a `java.util.concurrent` class. The per-installation rule (`lib/python/slot_permission.py`, `slot_refinement.py`) checks a concrete successor graph, and none can be built from this class while its installation, submission, completion and clearing are refused. No certificate was produced, so no bound was removed: neither the history bound nor the actor bound. [Evidence](runs/20261207-223121-pr-pulsar-25988-5088-review-a9f129ca/shared-eviction-coverage/fix.json)
+- **parent** · open · open. First stop, `jdk-summary`: `java/util/concurrent/atomic/AtomicReference.updateAndGet:(Ljava/util/function/UnaryOperator;)Ljava/lang/Object;` at bytecode index 47 of `triggerEvictionWhenNeeded()Ljava/util/Optional;`, the conditional update. The frozen compiled-interval route (`examples/tools/targets/frame_transfer.py`) answers "unsupported frame transfer at triggerEvictionWhenNeeded PC 47": it steps a local reference store and the compare-and-set and exchange of an `Object[]` element through a VarHandle, and no method of a `java.util.concurrent` class. The per-installation rule (`lib/python/slot_permission.py`, `slot_refinement.py`) checks a concrete successor graph, and none can be built from this class while its installation, submission, completion and clearing are refused. No certificate was produced, so no bound was removed: neither the history bound nor the actor bound. [Evidence](runs/20261207-223121-pr-pulsar-25988-5088-review-8c9acb04/shared-eviction-coverage/parent.json)
+- **fix** · open · open. First stop, `jdk-summary`: `java/util/concurrent/atomic/AtomicReference.compareAndSet:(Ljava/lang/Object;Ljava/lang/Object;)Z` at bytecode index 54 of `triggerEvictionWhenNeeded()Ljava/util/Optional;`, the conditional update. The frozen compiled-interval route (`examples/tools/targets/frame_transfer.py`) answers "unsupported frame transfer at triggerEvictionWhenNeeded PC 54": it steps a local reference store and the compare-and-set and exchange of an `Object[]` element through a VarHandle, and no method of a `java.util.concurrent` class. The per-installation rule (`lib/python/slot_permission.py`, `slot_refinement.py`) checks a concrete successor graph, and none can be built from this class while its installation, submission, completion and clearing are refused. No certificate was produced, so no bound was removed: neither the history bound nor the actor bound. [Evidence](runs/20261207-223121-pr-pulsar-25988-5088-review-8c9acb04/shared-eviction-coverage/fix.json)
+
+### Remaining defect · T2.11
+
+Both lose the trigger of an insertion that meets a completed, uncleared marker: C's insert returns true at size 100, the executor accepts no job for it, a trigger there returns A's already completed future, and when A's job ends no threshold job is pending at 100 bytes. The same insertion after clearing is accepted, [A,D].
+
+A owns a pending job at 99 bytes. Run A's job and hold it after it completed A's future and before it clears the marker. C publicly inserts one byte, then calls the adapter. Let A's job end. D publicly inserts one byte at a new position. No timer.
+
+The job's body ends with complete(null) and then set(null). Between the two the marker still names the completed future, and both revisions return a non-null marker without submitting. The job has finished its eviction, so no cycle examines the cache after C's insertion. The recorder counts admissions independently of any returned future.
+
+Falsifier — With the worker witnessed between completion and clearing, C's insertion is accepted as a second job, a trigger there returns empty or a future other than A's completed one, threshold work is pending when A's job ends, or D's insertion after clearing is not accepted.
+
+Independent control — T2.4
+
+- **parent** · finite original JVM · matched. {"return": "inserted=[true,true]|sizeInWindow=100|jobsInWindow=[A]|windowHandle=same-completed|pendingAfterWorker=[]|sizeAfterWorker=100|jobsAfterClearing=[A,D]|gate=completed-not-cleared"} [Evidence](runs/20261207-223121-pr-pulsar-25988-5088-review-8c9acb04/observations.json)
+- **fix** · finite original JVM · matched. {"return": "inserted=[true,true]|sizeInWindow=100|jobsInWindow=[A]|windowHandle=same-completed|pendingAfterWorker=[]|sizeAfterWorker=100|jobsAfterClearing=[A,D]|gate=completed-not-cleared"} [Evidence](runs/20261207-223121-pr-pulsar-25988-5088-review-8c9acb04/observations.json)
 
 ## Preservation and coverage
 
@@ -193,16 +211,24 @@ The changed-method denominator is unknown.
 
 ## Execution
 
-1 job attempt(s). 1 maintainer question(s).
+2 job attempt(s). 2 maintainer question(s).
 
 [Setup-bound original artifacts in launch order, JDK and task receipt](original-deployment.json)
 The first useful job result arrived 746.1 minutes after submission.
+
+Attempt `20261207-223121-pr-pulsar-25988-5088-review-a9f129ca` used an earlier registration. [Original execution](runs/20261207-223121-pr-pulsar-25988-5088-review-a9f129ca/execution.json)
+
+Attempt `20261207-223121-pr-pulsar-25988-5088-review-a9f129ca` ran under revision 1 of the plan, and is graded against it: none of its 16 finite observation(s) contradicts that plan's predictions. This grades the attempt's own collected outcomes, held to the predictions of the plan it ran under; its artifacts' binding to the setup is not checked again here.
 
 [First failed operation](runs/20261207-223121-pr-pulsar-25988-5088-review-a9f129ca/first-stop.json)
 
 [`20261207-223121-pr-pulsar-25988-5088-review-a9f129ca` job specification](../../../../../jobs/2026/12/07/20261207-223121-pr-pulsar-25988-5088-review-a9f129ca.json)
 
-[Execution record and original classpath](runs/20261207-223121-pr-pulsar-25988-5088-review-a9f129ca/execution.json)
+[First failed operation](runs/20261207-223121-pr-pulsar-25988-5088-review-8c9acb04/first-stop.json)
+
+[`20261207-223121-pr-pulsar-25988-5088-review-8c9acb04` job specification](../../../../../jobs/2026/12/07/20261207-223121-pr-pulsar-25988-5088-review-8c9acb04.json)
+
+[Execution record and original classpath](runs/20261207-223121-pr-pulsar-25988-5088-review-8c9acb04/execution.json)
 
 [Original obligations, independent controls and supporting receipts](evidence-notes.md)
 
