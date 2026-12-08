@@ -17,7 +17,8 @@ Who writes what:
 
 <!-- facts family -->
 - **Family** `in-the-loop-concurrency-transfer-10`. This page is `llm-dlc/loops/forks/in-the-loop-concurrency-transfer-10.md`; new entries and stories follow `llm-dlc/fork-record-template.md`.
-<!-- state {} -->
+- **Proving session of `in-the-loop-concurrency-transfer-10/claude` now**: `ad0032ad-7ef1-4a38-b793-2096de294906`, in the workspace `proof-line-proving-45ad0255b641`.
+<!-- state {"entries":{"ad0032ad-7ef1-4a38-b793-2096de294906":{"stories":{"pr-commons-pool-452-37d7e79a2a12-brief":["80d280364787b54a0df22d4e67d98aea30286264ecc04290856801ea47ec9f8f"]}}}} -->
 <!-- /facts family -->
 
 ## The parent's section
@@ -52,4 +53,73 @@ A measured answer to one question: how many of six concurrency properties from s
 One entry for each session that worked this family's cases, oldest first.
 
 <!-- entries -->
+<!-- entry ad0032ad-7ef1-4a38-b793-2096de294906 -->
+### `ad0032ad` (claude; a fork of `2dca147d`; round 1)
+
+<!-- facts ad0032ad-7ef1-4a38-b793-2096de294906 -->
+- **Session** `ad0032ad-7ef1-4a38-b793-2096de294906` on claude (model `claude-fable-5-2`, effort xhigh): a fork of the parent session `2dca147d-9441-4ae8-ae79-418de6a68614` (the brief `in-the-loop-concurrency-transfer-10`, its run `in-the-loop-concurrency-transfer-10`), taken 2026-12-08T00:17:23Z; fork life `brief`. Key `in-the-loop-concurrency-transfer-10/claude`.
+- **Rounds**: 1 of `in-the-loop-concurrency-transfer-10`. **Workspace** `proof-line-proving-45ad0255b641`, generation 0. **Began** 2026-12-08T00:17:23Z; not ended: it is its key's session.
+- **Cost**: $51.71 over 16 turn(s) of 2 case run(s).
+- **Case turns**: 2.
+  1. `pr-commons-pool-452-37d7e79a2a12-brief`, begun 2026-12-08T00:17:23Z (round 1, slot `t1-commons-pool--original`): case `verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97`; pull request https://github.com/apache/commons-pool/pull/452; outcome **at work: its turn has not landed**; landed as `kxqxyrvn`; results `verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/review.md`, `verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/review.json`; its run `pr-commons-pool-452-37d7e79a2a12-brief`: `llm-dlc/loop-summaries/single-pr-commons-pool-452-37d7e79a2a12-brief/loop.log`, `llm-dlc/loop-summaries/single-pr-commons-pool-452-37d7e79a2a12-brief/events.jsonl` (in the watcher's checkout); member record `llm-dlc/loops/rounds/in-the-loop-concurrency-transfer-10/1/members/t1-commons-pool--original.json`; story added (sha256 `80d280364787`).
+  2. `pr-pulsar-25988-5088fbc04987-brief`, begun 2026-12-08T09:14:00Z (round 1, slot `t2-pulsar--original`): case `verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767`; pull request https://github.com/apache/pulsar/pull/25988; outcome **at work: its turn has not landed**; nothing landed; results none on this line yet; its run `pr-pulsar-25988-5088fbc04987-brief`: `llm-dlc/loop-summaries/single-pr-pulsar-25988-5088fbc04987-brief/loop.log`, `llm-dlc/loop-summaries/single-pr-pulsar-25988-5088fbc04987-brief/events.jsonl` (in the watcher's checkout); member record `llm-dlc/loops/rounds/in-the-loop-concurrency-transfer-10/1/members/t2-pulsar--original.json`; no story yet (`verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/fork-story.md`).
+- **Deeper**: summary `llm-dlc/traces/ad0032ad-7ef1-4a38-b793-2096de294906/summary.md`; redacted log snapshots `llm-dlc/traces/ad0032ad-7ef1-4a38-b793-2096de294906/logs/` (`python3 llm-dlc/tools/sync.py adopt-logs` brings them when they are missing).
+- **Curation**: nothing to curate yet: no round of it is back.
+<!-- state {"client":"claude","effort":"xhigh","flagged":false,"model":"claude-fable-5-2","rounds":["in-the-loop-concurrency-transfer-10/1"],"source":"queue","stories":{"pr-commons-pool-452-37d7e79a2a12-brief":["80d280364787b54a0df22d4e67d98aea30286264ecc04290856801ea47ec9f8f"]},"workspace":"proof-line-proving-45ad0255b641"} -->
+<!-- /facts ad0032ad-7ef1-4a38-b793-2096de294906 -->
+
+#### Story of `pr-commons-pool-452-37d7e79a2a12-brief`
+
+*From `verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/fork-story.md` (sha256 `80d280364787`), in the fork's own words; the parent corrects and trims it.*
+
+##### What I set out to do, the approach I took, and what worked
+
+T1, Commons Pool #452: caller histories on both original pool archives, and the two-caller coverage claim (T1.12)
+given to the frozen library as it is. The first job came back as predicted (22 of 22 observations; T1.12 open at
+entry admission on both pins, 0 states). Leg 2 registered three further claims from the source and queued a second
+job. Numbers: `evidence-notes.md`, `first-attempt.json`.
+
+- One job, one step: the case's adapter runs the ordinary public comparison, then hands the same rebuilt archives
+  to the frozen monitor route. T1.12's stop comes back as the job's own `open` rows with a receipt, so the review
+  shows it with no blocker written into the plan.
+- The gate event is part of each predicted string (`gate=peer-returned`, `gate=peer-blocked`), so a matching tuple
+  shows the schedule was seen.
+- Reading the sibling paths of the changed method gave two more predictions (`preparePool` kept the split check;
+  the new lock makes a nonblocking borrow wait), both as predicted on the fixture check.
+
+##### Major snags
+
+- **`project-publish` refused: "finite JVM evidence does not match the caller in its job source".** The worker
+  re-serialises `public/comparison.json` and the job records that digest; mine had another indentation. Rewrote
+  the file in the worker's form, no re-run. 15 minutes. Leg 2, search `current_public_caller`.
+- **The collected result was not in my checkout** (`recorded-elsewhere`). `project-publish` reads it from its
+  commit and lays the outputs here by digest: no merge needed. Leg 2, search `recorded-elsewhere`.
+- **`project-publish` crashes while a job is queued and unseen** (`why: null`). Not solved: publish before the
+  commit that queues, or after collection. Proposal under `proposals/`. 10 minutes. Leg 2, search `public_reason`.
+- **No public hook between `returnObject`'s size decision and its insertion.** Solved with the JDK's debugger
+  interface in a second JVM. 40 minutes. Leg 1 (commit `91450a7ca2`), search `OverlappingReturns`.
+- **`project-job` wants a written-out `public/runtime.json`** (from `jobs/classpath.py write RECEIPT --module .`)
+  and rewrites `job.manifest.json` with the default step each time. Leg 1, search `plan-successor-2`.
+
+##### What to reuse
+
+- `public/adapter/review_idle_place.py`: a job step that keeps the JVM observations whatever happens to the formal
+  attempt, and writes `first-stop.json` for the review to link.
+- `public/adapter/one_idle_place_coverage.py`: gives one original class to the frozen monitor route and records
+  admission, first refused instruction and a monitor/call reading. Change `OWNER`, `ENTRY`, `PATH`.
+- `public/caller/PublicCaller.java`: `Actor`, the callback gate with `blockedOn` (ThreadMXBean), `MonitorReading`
+  with a sentinel. `OverlappingReturns.java`: the debugger hold. `first-attempt.json`: a shape for the row.
+
+##### What I would tell the next fork, and open questions
+
+- Write `public/comparison.json` as `json.dumps(value, indent=2, ensure_ascii=False) + "\n"`.
+- The setup's jars are at `~/.cache/in-the-loop/readiness/work/KEY16-*/out-1/artifacts/SIDE/` with the receipt's
+  digests: probe the frozen route there first, and check a caller there after its predictions are registered.
+- A plan revision after a job costs a full re-run and a leg. Read the sibling entries of the changed method before
+  the first job, and register what they predict then.
+- Open: whether a first stop at entry admission counts under `operation` or needs a word of its own. It will meet
+  every case whose entry is not `()I` on a plain receiver.
+
+<!-- /entry ad0032ad-7ef1-4a38-b793-2096de294906 -->
+
 <!-- /entries -->
