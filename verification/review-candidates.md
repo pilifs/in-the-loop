@@ -6,13 +6,13 @@ A candidate is something a review found beyond the pull request's own question: 
 
 To record what a candidate is: `python3 llm-dlc/tools/review_candidates.py classify ID --as KIND --why TEXT [--evidence LINK] [--entry N]`, where KIND is one of `regression` (a regression introduced by the change), `left-in-place` (a defect the pull request left in place), `artefact` (a harness or fixture artefact), `intended` (intended behaviour), `question` (a question for the maintainers), and `--entry N` names the entry of VF-065 that holds it. An entry of VF-065 that cites a candidate's id is recognised without the command.
 
-**91 candidates** from 58 reviews of 56 pull requests: 29 regression candidate(s) on a merged revision, 43 more to classify, 4 classified, 9 in the register, 6 registered prediction(s) that nothing observed.
+**96 candidates** from 59 reviews of 57 pull requests: 31 regression candidate(s) on a merged revision, 46 more to classify, 4 classified, 9 in the register, 6 registered prediction(s) that nothing observed.
 
 ## Regression candidates on a merged revision
 
 The merge changed each of these. One classified a regression is ready to be confirmed and written up for the register; one nobody has classified may be a regression or the change the pull request intended.
 
-### Changed by the merge, not yet classified (29)
+### Changed by the merge, not yet classified (31)
 
 - <a id="rc-754380be4d"></a>**`RC-754380be4d`** · [apache/commons-collections #696](https://github.com/apache/commons-collections/pull/696) · `q5` (Remaining defect) · registered as a defect; the two revisions differ
   Parent iterates both ordered keys and returns "first". Predict the merge returns "second" because copying into LinkedHashMap coalesces these keys.
@@ -38,6 +38,14 @@ The merge changed each of these. One classified a regression is ready to be conf
   Parent produces `ab.` followed by a lone low surrogate. Merge should produce `ab.`, dropping the last character entirely even though `a.😀` fits in four units.
   Parent `e0394dccff43` returned `[97, 98, 46, 56832]`. Merge `4c83821cf01b` returned `[97, 98, 46]`.
   [Review](projects/apache/commons-lang/1758/e0394dccff43d878051c7cbcbf3255b47858a439-4c83821cf01bfd13314ffb6a026b9c2e96fd2b63/review.md#remaining-defect--q5) · [Evidence](projects/apache/commons-lang/1758/e0394dccff43d878051c7cbcbf3255b47858a439-4c83821cf01bfd13314ffb6a026b9c2e96fd2b63/runs/20261201-074000-java-pr-fast-follow-commons-lang-1758-5e7aa9ec/observations.json)
+- <a id="rc-5206bbd614"></a>**`RC-5206bbd614`** · [apache/commons-pool #452](https://github.com/apache/commons-pool/pull/452) · `T1.7` (Remaining defect) · registered as a defect; the two revisions differ
+  The documented absence of a pool synchronization block around factory creation holds on the parent addObject path and fails on the fix.
+  Parent `baa9891e9d05` returned `created=1|idle=1|borrowed=[A]|sentinel=true|addMonitor=false`. Merge `e2c3d1f7eefb` returned `created=1|idle=1|borrowed=[A]|sentinel=true|addMonitor=true`.
+  [Review](projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/review.md#remaining-defect--t17) · [Evidence](projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/runs/20261207-222620-pr-commons-pool-452-review-0a76ddb2/observations.json)
+- <a id="rc-133c21b3c2"></a>**`RC-133c21b3c2`** · [apache/commons-pool #452](https://github.com/apache/commons-pool/pull/452) · `T1.15` (Remaining defect) · registered as a defect; the two revisions differ
+  While one caller's preload is inside its factory passivation callback, another caller's nonblocking borrowObject() returns a new object on the parent and waits for that callback on the fix.
+  Parent `baa9891e9d05` returned `created=2|idle=1|borrowed=[A]|loan=B|gate=borrower-returned`. Merge `e2c3d1f7eefb` returned `created=2|idle=1|borrowed=[A]|loan=B|gate=borrower-blocked`.
+  [Review](projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/review.md#remaining-defect--t115) · [Evidence](projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/runs/20261207-222620-pr-commons-pool-452-review-0a76ddb2/observations.json)
 - <a id="rc-4b224ebde5"></a>**`RC-4b224ebde5`** · [apache/logging-log4j2 #4420](https://github.com/apache/logging-log4j2/pull/4420) · `q5` (Remaining defect) · registered as a defect; the two revisions differ
   Parent fails merging that bare ID. Landed is predicted to emit ctx.Amount followed by ctx.login, losing the event-specific prefix.
   Parent `5077b39cefdd` returned `NullPointerException`. Merge `0abfa7ded449` returned `ctx.Amount="1" ctx.login="joe"`.
@@ -135,7 +143,7 @@ The merge changed each of these. One classified a regression is ready to be conf
 
 Nobody has decided what these are.
 
-### The same on both revisions (35)
+### The same on both revisions (38)
 
 - <a id="rc-1672a1ddd2"></a>**`RC-1672a1ddd2`** · [apache/commons-codec #448](https://github.com/apache/commons-codec/pull/448) · `q5` (Remaining defect) · registered as a defect; the same on both revisions
   Both revisions are predicted to return `true` with an empty encoding. This leaves a discrepancy if the domain requires every name cleaned to empty to be unmatchable.
@@ -169,6 +177,18 @@ Nobody has decided what these are.
   Both are predicted to read back [30,20] at length 2. Reading APPEND in its standard end-of-content sense would produce [10,20,30].
   Parent `e92868f9f146` returned `1|1|2|2|[30, 20]`. Merge `a3fa2e73455b` returned `1|1|2|2|[30, 20]`.
   [Review](projects/apache/commons-io/887/e92868f9f146e15a42133ad7c84b17e69a5dc758-a3fa2e73455b38b678fbba4ffe8a1702e3438a14/review.md#remaining-defect--q5) · [Evidence](projects/apache/commons-io/887/e92868f9f146e15a42133ad7c84b17e69a5dc758-a3fa2e73455b38b678fbba4ffe8a1702e3438a14/runs/20261201-142000-java-pr-project-dept-commons-io-887-3218f654/observations.json)
+- <a id="rc-c525dceccd"></a>**`RC-c525dceccd`** · [apache/commons-pool #452](https://github.com/apache/commons-pool/pull/452) · `T1.8` (Remaining defect) · registered as a defect; the same on both revisions
+  Both revisions can finish a preload with two idle objects despite maxIdle=1 if its passivation callback returns a distinct valid loan.
+  Parent `baa9891e9d05` returned `created=2|idle=2|borrowed=[A,B]`. Merge `e2c3d1f7eefb` returned `created=2|idle=2|borrowed=[A,B]`.
+  [Review](projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/review.md#remaining-defect--t18) · [Evidence](projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/runs/20261207-222620-pr-commons-pool-452-review-0a76ddb2/observations.json)
+- <a id="rc-e006a1e65c"></a>**`RC-e006a1e65c`** · [apache/commons-pool #452](https://github.com/apache/commons-pool/pull/452) · `T1.9` (Remaining defect) · registered as a defect; the same on both revisions
+  Two distinct overlapping returns can overfill the same one-place idle budget on both revisions.
+  Parent `baa9891e9d05` returned `created=2|idle=2|borrowed=[A,B]|gate=both-admitted-at-idle-0`. Merge `e2c3d1f7eefb` returned `created=2|idle=2|borrowed=[A,B]|gate=both-admitted-at-idle-0`.
+  [Review](projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/review.md#remaining-defect--t19) · [Evidence](projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/runs/20261207-222620-pr-commons-pool-452-review-0a76ddb2/observations.json)
+- <a id="rc-1f19b2038e"></a>**`RC-1f19b2038e`** · [apache/commons-pool #452](https://github.com/apache/commons-pool/pull/452) · `T1.13` (Remaining defect) · registered as a defect; the same on both revisions
+  Two overlapping preparePool() calls leave two idle objects in the one idle place on both revisions.
+  Parent `baa9891e9d05` returned `created=2|idle=2|borrowed=[B,A]|gate=peer-returned`. Merge `e2c3d1f7eefb` returned `created=2|idle=2|borrowed=[B,A]|gate=peer-returned`.
+  [Review](projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/review.md#remaining-defect--t113) · [Evidence](projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/runs/20261207-222620-pr-commons-pool-452-review-0a76ddb2/observations.json)
 - <a id="rc-4a4c86c25e"></a>**`RC-4a4c86c25e`** · [apache/kafka #24438](https://github.com/apache/kafka/pull/24438) · `q5` (Remaining defect) · registered as a defect; the same on both revisions
   Both pins are predicted to list just the page-one scan. The completion job never creates a row for the page-two scan.
   Parent `b96f096fb2a3` returned `pages=1|[build-scan-25-noflaky-nonew]`. Merge `9c86d95c9cb6` returned `pages=1|[build-scan-25-noflaky-nonew]`.
