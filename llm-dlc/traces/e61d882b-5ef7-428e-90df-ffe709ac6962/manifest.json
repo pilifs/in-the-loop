@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "e61d882b-5ef7-428e-90df-ffe709ac6962",
-  "status": "ended",
+  "status": "open",
   "title": "/run-brief invocation options",
   "first_prompt": "<command-name>/clear</command-name>\n            <command-message>clear</command-message>\n            <command-args></command-args>",
   "client": {
@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-08T12:26:39.403Z",
-  "duration_seconds": 1813736,
+  "ended": "2026-12-08T13:05:41.268Z",
+  "duration_seconds": 1816078,
   "stats": {
-    "turns": 756,
-    "api_calls": 8079,
-    "tool_calls": 7082,
+    "turns": 757,
+    "api_calls": 8093,
+    "tool_calls": 7094,
     "tool_errors": 66,
     "compactions": 28,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 118853,
-      "output_tokens": 5440025,
-      "cache_read_input_tokens": 2646685337,
-      "cache_creation_input_tokens": 15796628
+      "input_tokens": 118885,
+      "output_tokens": 5451246,
+      "cache_read_input_tokens": 2651049231,
+      "cache_creation_input_tokens": 15815517
     }
   },
   "tools": {
-    "Bash": 6325,
+    "Bash": 6337,
     "SendMessage": 279,
     "Edit": 129,
     "Read": 97,
@@ -568,24 +568,24 @@
     {
       "index": 28,
       "started": "2026-12-08T10:20:31.847Z",
-      "ended": "2026-12-08T12:26:39.403Z",
-      "turns": 6,
-      "api_calls": 120,
+      "ended": "2026-12-08T13:05:41.268Z",
+      "turns": 7,
+      "api_calls": 134,
       "usage": {
-        "input_tokens": 256,
-        "output_tokens": 92996,
-        "cache_read_input_tokens": 25863959,
-        "cache_creation_input_tokens": 289986
+        "input_tokens": 288,
+        "output_tokens": 104217,
+        "cache_read_input_tokens": 30227853,
+        "cache_creation_input_tokens": 308875
       },
-      "peak_context_tokens": 304234
+      "peak_context_tokens": 323123
     }
   ],
   "log": {
-    "sha256": "1ad4547c93183c64878742debf6a369f9fafd9b48cf9fba1fc25d19881bdac5a",
-    "bytes": 145159873,
-    "lines": 70226,
-    "gzip_bytes": 24841856,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/1ad4547c93183c64878742debf6a369f9fafd9b48cf9fba1fc25d19881bdac5a.jsonl.gz"
+    "sha256": "23dd6ac500caf86fffc48a697bbe4a7059f24dc41abe0949913e9d1188dff8a5",
+    "bytes": 145344990,
+    "lines": 70348,
+    "gzip_bytes": 24870112,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/23dd6ac500caf86fffc48a697bbe4a7059f24dc41abe0949913e9d1188dff8a5.jsonl.gz"
   },
   "subagents": [
     {
@@ -34517,6 +34517,22 @@
       "summary": "Merge redaction policy 11: mask hash-shaped URL query values in session logs",
       "body": "Brings xsmrqynskykx (41a0e85d802f, the user's url-query-plan workspace): a hash-shaped value under any HTTP(S) query parameter is masked for good, with no allow-list or restoration path, while seven-character Git abbreviations, ordinary page numbers and filters stay readable. Its author's rollout check: of 1,119 pending snapshots, 569 hold matching values (567 named by commits); one real snapshot from each affected session replayed with identical bytes on a second redaction pass; published logs keep their bytes and URLs. The rules file carries its stamp (generated 2026-12-08T10:51:24Z). Only 01a222d3's manifest conflicted; merge_resolution.py regenerated it with the union of both sides (337 digests). Verified on the merged tree: replay_workflows.py, 25 workflow cases matched; test_costs.py run --changed --from e83c53f8aeee, 65 of 65 test files passed.",
       "log_sha256": "1ad4547c93183c64878742debf6a369f9fafd9b48cf9fba1fc25d19881bdac5a"
+    },
+    {
+      "change_id": "voqpmqqlwvvytmuzoqwxmsywturltzkt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Hold the queue to work on commit performance",
+      "body": "At the user's word (2026-12-08 ~12:55Z), after redaction policy 11 landed and develop was checkpointed at b984f913, the watcher held the brief queue so that the performance of commits can be addressed. Hadoop #8518's proving turn, under way, finishes and is landed while held; nothing new starts until resume.",
+      "log_sha256": "23dd6ac500caf86fffc48a697bbe4a7059f24dc41abe0949913e9d1188dff8a5"
+    },
+    {
+      "change_id": "prwnnkmwpmvvlokturkowrolnsrxlooy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261207-223657-pr-hadoop-8518-01464-review-16146219: passed: 1 passed step(s) in 1m45s, peak 2.0 GiB (estimated 20m00s, 6.0 GiB); 11 output file(s) changed Applied 11 output(s). Collected by the watcher of the pr-hadoop-8518-014646c519af-brief run, which keeps the queue while the run is under way.",
+      "log_sha256": "23dd6ac500caf86fffc48a697bbe4a7059f24dc41abe0949913e9d1188dff8a5"
     }
   ],
   "logs": {
@@ -35276,6 +35292,12 @@
       "lines": 43444,
       "gzip_bytes": 14979234,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/23d6f8a89f26a601add6eb12eb463eadae9178ed88aa8100c10ee6814969cdfc.jsonl.gz"
+    },
+    "23dd6ac500caf86fffc48a697bbe4a7059f24dc41abe0949913e9d1188dff8a5": {
+      "bytes": 145344990,
+      "lines": 70348,
+      "gzip_bytes": 24870112,
+      "url": null
     },
     "24a6630830a304cbcfd3da30bc84ed99a41d517437bc6cd66e0caac502708ee6": {
       "bytes": 127892321,

@@ -1,0 +1,36 @@
+{
+  "claim": "T4.7",
+  "operation": "Cover every schedule of two getEmptyChunk(int) calls on the original helper class with the frozen monitor route",
+  "sides": {
+    "parent": {
+      "class": "operation",
+      "owner": "org.apache.hadoop.io.erasurecode.rawcoder.CoderUtil",
+      "method": "getEmptyChunk(I)[B",
+      "reason": "counter requires entry descriptor ()I, found (I)[B",
+      "receipt": "runs/20261207-223657-pr-hadoop-8518-01464-review-16146219/larger-zero-buffer-coverage/parent.json",
+      "firstRefusedInstruction": {
+        "bytecodeIndex": 0,
+        "instruction": "getstatic",
+        "operand": "Field emptyChunk:[B",
+        "stepperReason": "unsupported reachable instruction at 0: getstatic"
+      },
+      "steppedAlone": "9 of 23",
+      "memoryModelRoute": "register two distinct entries on one exact final direct Object receiver"
+    },
+    "fix": {
+      "class": "operation",
+      "owner": "org.apache.hadoop.io.erasurecode.rawcoder.CoderUtil",
+      "method": "getEmptyChunk(I)[B",
+      "reason": "counter requires entry descriptor ()I, found (I)[B",
+      "receipt": "runs/20261207-223657-pr-hadoop-8518-01464-review-16146219/larger-zero-buffer-coverage/fix.json",
+      "firstRefusedInstruction": {
+        "bytecodeIndex": 0,
+        "instruction": "getstatic",
+        "operand": "Field emptyChunk:[B",
+        "stepperReason": "unsupported reachable instruction at 0: getstatic"
+      },
+      "steppedAlone": "18 of 33",
+      "memoryModelRoute": "register two distinct entries on one exact final direct Object receiver"
+    }
+  }
+}

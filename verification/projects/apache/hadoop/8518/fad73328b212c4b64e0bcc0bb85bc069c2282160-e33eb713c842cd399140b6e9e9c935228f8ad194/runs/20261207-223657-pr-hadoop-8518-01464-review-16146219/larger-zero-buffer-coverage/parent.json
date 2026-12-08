@@ -1,0 +1,383 @@
+{
+  "schema": "larger-zero-buffer-coverage/v1",
+  "claim": "T4.7",
+  "entry": "org.apache.hadoop.io.erasurecode.rawcoder.CoderUtil#getEmptyChunk(I)[B",
+  "route": "examples/tools/targets/monitor_histories.py",
+  "jarSha256": "e86be75b0ce41c2ea1715cd92cfc45cd826b8f5174df3b5cb63380a9d7c9c0b2",
+  "classSha256": "d2139cae59269cf48c12edcc4d0ffb895b0f9adc086e4dae923bd4239af824c0",
+  "frozenFiles": {
+    "examples/tools/targets/monitor_histories.py": "d600bfdffe7a44e32223c151225a89d81e238635fa08b5942c82e070d70b8252",
+    "examples/tools/targets/monitor_cover.py": "faa479488ba7e1ae1db10b9def88c26dc352e5628c807625aa5e277daa2430fd",
+    "examples/tools/targets/field_order.py": "fdc499fd0ffc9edf7767dc77f880f75ed57314c694317b4fa6463eb529d638b6",
+    "examples/tools/targets/runtime_jar.py": "3583c96043401fdb1efcac3f0141fb4794ff7e7aa6ff00197daaa47a6443bdcd",
+    "lib/python/proof_coverage.py": "7fd2cab205d611697847d4512f43ed2f4ddbb1c7ad0dbf169400e962522139df",
+    "lib/python/jvm_disassembly.py": "3b719786240728a3d5215a230bf08a8b8c38bcce225512c35e4cf40dc52ea66d"
+  },
+  "class": {
+    "superClass": "java/lang/Object",
+    "interfaces": [],
+    "final": true,
+    "staticInitializer": true
+  },
+  "entryAdmission": {
+    "counter": {
+      "admitted": false,
+      "reason": "counter requires entry descriptor ()I, found (I)[B"
+    },
+    "synchronized-map": {
+      "admitted": false,
+      "reason": "synchronized-map requires entry descriptor (Ljava/lang/String;Ljava/lang/String;)Z, found (I)[B"
+    }
+  },
+  "disassembly": {
+    "file": "parent.javap.txt",
+    "sha256": "1412a915bd32fbbefcc0a7c7211302e6652c9133d138777e92e39700378927f6",
+    "lines": 292
+  },
+  "program": {
+    "construction": {
+      "admitted": false,
+      "reason": "ticket method must access one identified int field of the receiver"
+    },
+    "explorationPastAdmission": {
+      "admitted": false,
+      "reason": "worker-0 at PC 0: unsupported reachable instruction at 0: getstatic",
+      "worker": 0,
+      "bytecodeIndex": 0,
+      "instruction": "getstatic",
+      "operand": "Field emptyChunk:[B",
+      "stepperReason": "unsupported reachable instruction at 0: getstatic"
+    }
+  },
+  "entryReading": {
+    "instructions": [
+      {
+        "bytecodeIndex": 0,
+        "instruction": "getstatic",
+        "stepper": {
+          "admitted": false,
+          "reason": "unsupported reachable instruction at 0: getstatic"
+        },
+        "operand": "Field emptyChunk:[B",
+        "reading": "reads the static array field"
+      },
+      {
+        "bytecodeIndex": 3,
+        "instruction": "arraylength",
+        "stepper": {
+          "admitted": false,
+          "reason": "unsupported reachable instruction at 3: arraylength"
+        },
+        "reading": "takes an array's length"
+      },
+      {
+        "bytecodeIndex": 4,
+        "instruction": "iload_0",
+        "stepper": {
+          "admitted": true
+        }
+      },
+      {
+        "bytecodeIndex": 5,
+        "instruction": "if_icmplt",
+        "stepper": {
+          "admitted": false,
+          "reason": "unsupported reachable instruction at 5: if_icmplt"
+        },
+        "operand": "12",
+        "reading": "compares a length with the request"
+      },
+      {
+        "bytecodeIndex": 8,
+        "instruction": "getstatic",
+        "stepper": {
+          "admitted": false,
+          "reason": "unsupported reachable instruction at 8: getstatic"
+        },
+        "operand": "Field emptyChunk:[B",
+        "reading": "reads the static array field"
+      },
+      {
+        "bytecodeIndex": 11,
+        "instruction": "areturn",
+        "stepper": {
+          "admitted": false,
+          "reason": "unsupported reachable instruction at 11: areturn"
+        },
+        "reading": "returns an array reference"
+      },
+      {
+        "bytecodeIndex": 12,
+        "instruction": "ldc",
+        "stepper": {
+          "admitted": false,
+          "reason": "unsupported reachable instruction at 12: ldc"
+        },
+        "operand": "class org/apache/hadoop/io/erasurecode/rawcoder/CoderUtil",
+        "reading": "loads the class object the monitor belongs to"
+      },
+      {
+        "bytecodeIndex": 14,
+        "instruction": "dup",
+        "stepper": {
+          "admitted": true
+        }
+      },
+      {
+        "bytecodeIndex": 15,
+        "instruction": "astore_1",
+        "stepper": {
+          "admitted": true
+        }
+      },
+      {
+        "bytecodeIndex": 16,
+        "instruction": "monitorenter",
+        "stepper": {
+          "admitted": false,
+          "reason": "unbound monitor"
+        },
+        "reading": "enters the class monitor"
+      },
+      {
+        "bytecodeIndex": 17,
+        "instruction": "iload_0",
+        "stepper": {
+          "admitted": true
+        }
+      },
+      {
+        "bytecodeIndex": 18,
+        "instruction": "newarray",
+        "stepper": {
+          "admitted": false,
+          "reason": "unsupported reachable instruction at 18: newarray"
+        },
+        "operand": "byte",
+        "reading": "allocates an array"
+      },
+      {
+        "bytecodeIndex": 20,
+        "instruction": "putstatic",
+        "stepper": {
+          "admitted": false,
+          "reason": "unsupported reachable instruction at 20: putstatic"
+        },
+        "operand": "Field emptyChunk:[B",
+        "reading": "stores the static array field"
+      },
+      {
+        "bytecodeIndex": 23,
+        "instruction": "aload_1",
+        "stepper": {
+          "admitted": true
+        }
+      },
+      {
+        "bytecodeIndex": 24,
+        "instruction": "monitorexit",
+        "stepper": {
+          "admitted": false,
+          "reason": "unbound monitor"
+        },
+        "reading": "leaves the class monitor"
+      },
+      {
+        "bytecodeIndex": 25,
+        "instruction": "goto",
+        "stepper": {
+          "admitted": true
+        },
+        "operand": "33"
+      },
+      {
+        "bytecodeIndex": 28,
+        "instruction": "astore_2",
+        "stepper": {
+          "admitted": true
+        }
+      },
+      {
+        "bytecodeIndex": 29,
+        "instruction": "aload_1",
+        "stepper": {
+          "admitted": true
+        }
+      },
+      {
+        "bytecodeIndex": 30,
+        "instruction": "monitorexit",
+        "stepper": {
+          "admitted": false,
+          "reason": "unbound monitor"
+        },
+        "reading": "leaves the class monitor"
+      },
+      {
+        "bytecodeIndex": 31,
+        "instruction": "aload_2",
+        "stepper": {
+          "admitted": true
+        }
+      },
+      {
+        "bytecodeIndex": 32,
+        "instruction": "athrow",
+        "stepper": {
+          "admitted": false,
+          "reason": "unsupported reachable instruction at 32: athrow"
+        },
+        "reading": "rethrows from the monitor's handler"
+      },
+      {
+        "bytecodeIndex": 33,
+        "instruction": "getstatic",
+        "stepper": {
+          "admitted": false,
+          "reason": "unsupported reachable instruction at 33: getstatic"
+        },
+        "operand": "Field emptyChunk:[B",
+        "reading": "reads the static array field"
+      },
+      {
+        "bytecodeIndex": 36,
+        "instruction": "areturn",
+        "stepper": {
+          "admitted": false,
+          "reason": "unsupported reachable instruction at 36: areturn"
+        },
+        "reading": "returns an array reference"
+      }
+    ],
+    "count": 23,
+    "admittedAlone": 9,
+    "refusedAlone": [
+      {
+        "bytecodeIndex": 0,
+        "instruction": "getstatic",
+        "reason": "unsupported reachable instruction at 0: getstatic"
+      },
+      {
+        "bytecodeIndex": 3,
+        "instruction": "arraylength",
+        "reason": "unsupported reachable instruction at 3: arraylength"
+      },
+      {
+        "bytecodeIndex": 5,
+        "instruction": "if_icmplt",
+        "reason": "unsupported reachable instruction at 5: if_icmplt"
+      },
+      {
+        "bytecodeIndex": 8,
+        "instruction": "getstatic",
+        "reason": "unsupported reachable instruction at 8: getstatic"
+      },
+      {
+        "bytecodeIndex": 11,
+        "instruction": "areturn",
+        "reason": "unsupported reachable instruction at 11: areturn"
+      },
+      {
+        "bytecodeIndex": 12,
+        "instruction": "ldc",
+        "reason": "unsupported reachable instruction at 12: ldc"
+      },
+      {
+        "bytecodeIndex": 16,
+        "instruction": "monitorenter",
+        "reason": "unbound monitor"
+      },
+      {
+        "bytecodeIndex": 18,
+        "instruction": "newarray",
+        "reason": "unsupported reachable instruction at 18: newarray"
+      },
+      {
+        "bytecodeIndex": 20,
+        "instruction": "putstatic",
+        "reason": "unsupported reachable instruction at 20: putstatic"
+      },
+      {
+        "bytecodeIndex": 24,
+        "instruction": "monitorexit",
+        "reason": "unbound monitor"
+      },
+      {
+        "bytecodeIndex": 30,
+        "instruction": "monitorexit",
+        "reason": "unbound monitor"
+      },
+      {
+        "bytecodeIndex": 32,
+        "instruction": "athrow",
+        "reason": "unsupported reachable instruction at 32: athrow"
+      },
+      {
+        "bytecodeIndex": 33,
+        "instruction": "getstatic",
+        "reason": "unsupported reachable instruction at 33: getstatic"
+      },
+      {
+        "bytecodeIndex": 36,
+        "instruction": "areturn",
+        "reason": "unsupported reachable instruction at 36: areturn"
+      }
+    ],
+    "exceptionTable": true,
+    "synchronizedMethod": false,
+    "staticFieldReads": [
+      0,
+      8,
+      33
+    ],
+    "staticFieldStores": [
+      20
+    ],
+    "monitorEnters": [
+      16
+    ],
+    "monitorExits": [
+      24,
+      30
+    ],
+    "arrayLengths": [
+      3
+    ],
+    "allocations": [
+      18
+    ],
+    "returns": [
+      11,
+      36
+    ]
+  },
+  "memoryModelRoute": {
+    "route": "examples/tools/targets/field_order.py",
+    "admitted": false,
+    "reason": "register two distinct entries on one exact final direct Object receiver"
+  },
+  "firstStop": {
+    "class": "operation",
+    "at": "entry admission, before any instruction",
+    "owner": "org.apache.hadoop.io.erasurecode.rawcoder.CoderUtil",
+    "method": "getEmptyChunk(I)[B",
+    "reason": "counter requires entry descriptor ()I, found (I)[B"
+  },
+  "side": "parent",
+  "revision": "fad73328b212c4b64e0bcc0bb85bc069c2282160",
+  "baseline": "4df18de2034a842f2e8ffde2e9b51dc1af3f67e1",
+  "frozenFilesAtBaseline": {
+    "examples/tools/targets/monitor_histories.py": true,
+    "examples/tools/targets/monitor_cover.py": true,
+    "examples/tools/targets/field_order.py": true,
+    "lib/python/proof_coverage.py": true
+  },
+  "coverage": {
+    "states": 0,
+    "transitions": 0,
+    "schedules": 0,
+    "witness": null
+  },
+  "wallSeconds": 0.181,
+  "peakProcessKiB": 65280
+}
