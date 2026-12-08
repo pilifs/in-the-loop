@@ -12,27 +12,27 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-08T00:17:24.462Z",
-  "ended": "2026-12-08T15:03:57.035Z",
-  "duration_seconds": 53193,
+  "ended": "2026-12-08T15:10:16.275Z",
+  "duration_seconds": 53572,
   "stats": {
-    "turns": 58,
-    "api_calls": 664,
-    "tool_calls": 699,
+    "turns": 59,
+    "api_calls": 689,
+    "tool_calls": 722,
     "tool_errors": 9,
     "compactions": 9,
     "peak_context_tokens": 488874,
     "usage": {
-      "input_tokens": 35491,
-      "output_tokens": 1133489,
-      "cache_read_input_tokens": 174245808,
-      "cache_creation_input_tokens": 3107933
+      "input_tokens": 35543,
+      "output_tokens": 1157524,
+      "cache_read_input_tokens": 185750002,
+      "cache_creation_input_tokens": 3153333
     }
   },
   "tools": {
-    "Bash": 579,
+    "Bash": 599,
     "Read": 73,
-    "Write": 45,
-    "Edit": 1,
+    "Write": 47,
+    "Edit": 2,
     "ToolSearch": 1
   },
   "files_touched": [
@@ -74,6 +74,8 @@
     "~/.cache/in-the-loop/t1-commons-pool-452/commits/leg3.sh",
     "~/.cache/in-the-loop/t1-commons-pool-452/work/make_registration_3.py",
     "~/.cache/in-the-loop/t1-commons-pool-452/work/notes_leg2.py",
+    "~/.cache/in-the-loop/t6-junit-6261/tmp/fork-story.draft.md",
+    "~/.cache/in-the-loop/t6-junit-6261/tools/first_attempt.py",
     "~/.cache/in-the-loop/t6-junit-6261/tools/register.py"
   ],
   "context_windows": [
@@ -206,24 +208,24 @@
     {
       "index": 9,
       "started": "2026-12-08T14:25:58.338Z",
-      "ended": "2026-12-08T15:03:57.035Z",
-      "turns": 5,
-      "api_calls": 71,
+      "ended": "2026-12-08T15:10:16.275Z",
+      "turns": 6,
+      "api_calls": 96,
       "usage": {
-        "input_tokens": 144,
-        "output_tokens": 191238,
-        "cache_read_input_tokens": 19355309,
-        "cache_creation_input_tokens": 421603
+        "input_tokens": 196,
+        "output_tokens": 215273,
+        "cache_read_input_tokens": 30859503,
+        "cache_creation_input_tokens": 467003
       },
-      "peak_context_tokens": 436881
+      "peak_context_tokens": 482281
     }
   ],
   "log": {
-    "sha256": "5f71cf5a2d6c0150c8135c9157963def5e6020cf8e16ac019cd1067e55d6e42d",
-    "bytes": 24746239,
-    "lines": 7893,
-    "gzip_bytes": 4849558,
-    "path": "llm-dlc/traces/ad0032ad-7ef1-4a38-b793-2096de294906/logs/5f71cf5a2d6c0150c8135c9157963def5e6020cf8e16ac019cd1067e55d6e42d.jsonl.gz"
+    "sha256": "73423a8b0079b26274eb72007ba686a113f347bbc5d8fa80b8f562d37e8d0227",
+    "bytes": 25153777,
+    "lines": 8134,
+    "gzip_bytes": 4898742,
+    "path": "llm-dlc/traces/ad0032ad-7ef1-4a38-b793-2096de294906/logs/73423a8b0079b26274eb72007ba686a113f347bbc5d8fa80b8f562d37e8d0227.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -346,6 +348,14 @@
       "summary": "Register the JUnit #6261 histories and queue their review job (verification pending)",
       "body": "The Proof Workflow case for junit-team/junit-framework #6261 (parent 12f007f53186, fix 2805ce8946de), position t6-junit of round 1 of the concurrency transfer campaign. The change adds a guard to the two reads of a deferred value in NamespacedHierarchicalStore: a thread that asks for a value it is itself creating gets a PreconditionViolationException, where the parent waits on its own unfinished FutureTask. Plan revision 1 was registered before any history ran. Job 20261207-224406-pr-junit-framework-6-review-8a25fe46 (batch pr-junit-framework-6261-eae66ae90e00-proof) runs thirteen histories on each rebuilt archive and then gives the store's classes to the frozen concurrency library for T6.8.\n\nWhat the plan adds to the brief's eight claims, read from the supplier's two reads and every caller of them in both sources. T6.1 to T6.7 keep their statements and get the exact line of the observer: every entry of DeferredSupplier.get() and getOrThrow(), the FutureTask.get() inside them, the first throw of the exception with the frames under it, each public call's result by identity, and for a wait the task the actor is parked on with that task's runner, wait list and the store's map. T6.9 covers the four other pairings of the two compute methods and get; T6.10 a nested call on a child store; T6.11 a request two creators deep; T6.12 (Remaining defect, with its control T6.14) a put for the key being computed, which stores its value before it waits or throws; T6.13 (Remaining defect) two creators that ask for each other's key. One question for the maintainers is in the plan, on that put.\n\nHow a wait is seen: each such history runs in a second JVM that the caller watches through the JDK's debugger interface (public/caller/PendingValueRequests.java). The original bytecode runs; a stop is a breakpoint for one actor's thread, and a wait is the actor sampled in FutureTask.awaitDone with the task as its park blocker. The adapter public/adapter/pending_value_coverage.py asks the frozen compiled-interval route about every instruction on the call's path and the monitor and callback routes about the entry; on the setup's cached classes it stops at ConcurrentMap.get, index 5 of getStoredValue, on both pins (0 states).\n\nVerified so far: the caller compiles against each pin's laid class path; a harness check on the setup's cached archives returned 26 of 26 lines as registered on its first run (not evidence: the job rebuilds both archives); the tests of what changed pass (7 targets, 233 tests). The job's result decides the rows.",
       "log_sha256": "5f71cf5a2d6c0150c8135c9157963def5e6020cf8e16ac019cd1067e55d6e42d"
+    },
+    {
+      "change_id": "qvpxuuvltyqvntvruxqukuovyowtolzu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue the corrected JUnit #6261 review job after the first refused its own inputs (verification pending)",
+      "body": "The first review job of junit-team/junit-framework #6261, 20261207-224406-pr-junit-framework-6-review-8a25fe46, failed in 0.4 s at the step's own input guard (The job inputs differ from the registered comparison or readiness task): the work key in its command had been written before a last wording edit to the step's file, public/adapter/review_pending_value.py, which is one of the key's inputs. No archive was rebuilt, no history ran and the frozen library was not asked. This is a harness stop, and the registration allows one corrected attempt for it.\n\nThe corrected attempt is job 20261207-224406-pr-junit-framework-6-review-7a5f0e13 (batch pr-junit-framework-6261-eae66ae90e00-proof): the same step with the current work key. The plan (revision 1), the caller, the adapter and the comparison are unchanged. Its estimate is raised to 8 GiB and 30 minutes, because the step repeats the setup task's three build steps, which took about ten minutes and 6.0 GiB in the setup job.\n\nThe review published from the first job is kept as the first attempt: every row is open, it lists both jobs, and it is in the state waiting for jobs. The evidence notes say where the case stands and what comes next. Verified: the step's admission checks pass when run here against the registered plan and handoff, and the work key in the new command equals the key computed from the files as committed.",
+      "log_sha256": "73423a8b0079b26274eb72007ba686a113f347bbc5d8fa80b8f562d37e8d0227"
     }
   ],
   "logs": {
@@ -377,6 +387,12 @@
       "bytes": 24746239,
       "lines": 7893,
       "gzip_bytes": 4849558,
+      "url": null
+    },
+    "73423a8b0079b26274eb72007ba686a113f347bbc5d8fa80b8f562d37e8d0227": {
+      "bytes": 25153777,
+      "lines": 8134,
+      "gzip_bytes": 4898742,
       "url": null
     },
     "7618dadf14786de5d53273bc50011a728dc20eaacdd9803dc6f342f262897d16": {

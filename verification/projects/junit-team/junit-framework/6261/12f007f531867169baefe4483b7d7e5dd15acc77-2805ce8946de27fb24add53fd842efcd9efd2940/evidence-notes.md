@@ -7,11 +7,22 @@ Position `t6-junit` of round 1 of `in-the-loop-concurrency-transfer-10`. Parent
 
 ## Where this case stands
 
-Leg 1. Plan revision 1 is registered (2026-12-08T15:00:17Z, before any history ran). Job
-`20261207-224406-pr-junit-framework-6-review-8a25fe46` is queued and its result is not in yet. **Next action:** when the
-batch `pr-junit-framework-6261-eae66ae90e00-proof` shows the job collected, publish the review
-(`brief_queue.py project-publish URL --revision 2805ce89…`), write `first-attempt.json` and finish these notes and
-`fork-story.md`.
+Leg 1. Plan revision 1 is registered (2026-12-08T15:00:17Z, before any history ran).
+
+- **First job, `…-review-8a25fe46`: failed at its own input guard, a `harness` stop.** The step ended in 0.4 s with
+  "The job inputs differ from the registered comparison or readiness task": the work key in its command
+  (`84308c52…`) had been written by `project-job` before a last wording edit to the step's own file
+  (`public/adapter/review_pending_value.py`), which is one of the key's inputs. No archive was rebuilt, no history
+  ran and no route was asked. The review published from it has every row open and says the declared output was not
+  produced; it is committed as the first attempt.
+- **Corrected attempt, `…-review-7a5f0e13`: queued.** The same step with the current key (`87241cac…`); nothing of
+  the plan, the caller, the adapter or the comparison changed. Its estimate is 8 GiB and 30 minutes, because the job
+  repeats the setup task's three build steps (about ten minutes and 6.0 GiB in the setup job). This is the one
+  corrected attempt the registration allows for a harness stop.
+
+**Next action:** when the batch `pr-junit-framework-6261-eae66ae90e00-proof` shows the second job collected, publish
+the review (`brief_queue.py project-publish URL --revision 2805ce89…`), write `first-attempt.json` and finish these
+notes and `fork-story.md`.
 
 ## The change, as the two class files have it
 
