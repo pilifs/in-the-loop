@@ -1,0 +1,1437 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/apache/hadoop/pull/8518",
+  "kind": "landed",
+  "summary": "Does a smaller waiting erasure coder retain the larger zero buffer, and does the Java encoder clear the requested parity window?",
+  "revisions": {
+    "parent": "fad73328b212c4b64e0bcc0bb85bc069c2282160",
+    "fix": "e33eb713c842cd399140b6e9e9c935228f8ad194"
+  },
+  "compare": "https://github.com/apache/hadoop/compare/fad73328b212c4b64e0bcc0bb85bc069c2282160...e33eb713c842cd399140b6e9e9c935228f8ad194",
+  "submittedHead": "b1326b82240045b5431fb95b5a18a6cb41016868",
+  "targetTip": "135e36a1fdba5b378ac33b20015ee4cba71a6ccb",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "T4.1",
+      "role": "Intent",
+      "subjectId": "subject-7328ffbed6b7",
+      "domain": "Finite order L then S. L and S call getEmptyChunk with their respective lengths. Preserve both returned references and read the quiescent field.",
+      "statement": "The parent loses the larger capacity. The fix keeps the larger array available to both callers.",
+      "basis": "A zero array of length 8194 meets either request. The returned waiter array can be checked separately from the quiescent field.",
+      "falsifier": "On a matched history any different owner or waiter length or final field length. The observed string ends with the cache's length read before the history (initial=4096) and the gate event that was seen: gate=waiter-blocked says the waiter was BLOCKED on the class object of CoderUtil, owned by the owner's thread, with CoderUtil.getEmptyChunk as its top frame, before the owner made its call. A waiter blocked elsewhere, or not seen blocked, gives unobserved(...) and cannot establish the row.",
+      "control": "T4.3",
+      "requiresRoles": [
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "8194,4097,4097|initial=4096|gate=waiter-blocked"
+        },
+        "fix": {
+          "return": "8194,8194,8194|initial=4096|gate=waiter-blocked"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "T4.1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "8194,4097,4097|initial=4096|gate=waiter-blocked"
+          },
+          "receipt": "runs/20261207-223657-pr-hadoop-8518-01464-review-16146219/observations.json"
+        },
+        "fix": {
+          "claim": "T4.1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "8194,8194,8194|initial=4096|gate=waiter-blocked"
+          },
+          "receipt": "runs/20261207-223657-pr-hadoop-8518-01464-review-16146219/observations.json"
+        }
+      }
+    },
+    {
+      "id": "T4.2",
+      "role": "Variation",
+      "subjectId": "subject-7328ffbed6b7",
+      "domain": "Repeat T4.1 changing only monitor order. S owns it and L waits. Actors retain their requests and the observation is still in return order.",
+      "statement": "Both revisions return 4097 to S then 8194 to L and retain 8194.",
+      "basis": "A 4097-byte allocation cannot cover 8194. With the smaller caller finished first, the last allocation has to cover the larger request.",
+      "falsifier": "Any wrong return length in the matched S-then-L order or another final capacity. The observed string ends with the cache's length read before the history (initial=4096) and the gate event that was seen: gate=waiter-blocked says the waiter was BLOCKED on the class object of CoderUtil, owned by the owner's thread, with CoderUtil.getEmptyChunk as its top frame, before the owner made its call. A waiter blocked elsewhere, or not seen blocked, gives unobserved(...) and cannot establish the row.",
+      "control": "T4.3",
+      "requiresRoles": [
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "4097,8194,8194|initial=4096|gate=waiter-blocked"
+        },
+        "fix": {
+          "return": "4097,8194,8194|initial=4096|gate=waiter-blocked"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "T4.2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "4097,8194,8194|initial=4096|gate=waiter-blocked"
+          },
+          "receipt": "runs/20261207-223657-pr-hadoop-8518-01464-review-16146219/observations.json"
+        },
+        "fix": {
+          "claim": "T4.2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "4097,8194,8194|initial=4096|gate=waiter-blocked"
+          },
+          "receipt": "runs/20261207-223657-pr-hadoop-8518-01464-review-16146219/observations.json"
+        }
+      }
+    },
+    {
+      "id": "T4.3",
+      "role": "Control",
+      "subjectId": "subject-7328ffbed6b7",
+      "domain": "The same ordered helper calls and passive field read, with both requests 4097.",
+      "statement": "Both revisions return 4097 to each caller and leave a 4097-byte array.",
+      "basis": "Either equal-sized request supplies the same sufficient length, irrespective of array identity.",
+      "falsifier": "Either call throws, either reference has another length or the final length differs. The observed string ends with the cache's length read before the history (initial=4096) and the gate event that was seen: gate=waiter-blocked says the waiter was BLOCKED on the class object of CoderUtil, owned by the owner's thread, with CoderUtil.getEmptyChunk as its top frame, before the owner made its call. A waiter blocked elsewhere, or not seen blocked, gives unobserved(...) and cannot establish the row.",
+      "control": "T4.3",
+      "requiresRoles": [
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "4097,4097,4097|initial=4096|gate=waiter-blocked"
+        },
+        "fix": {
+          "return": "4097,4097,4097|initial=4096|gate=waiter-blocked"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "T4.3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "4097,4097,4097|initial=4096|gate=waiter-blocked"
+          },
+          "receipt": "runs/20261207-223657-pr-hadoop-8518-01464-review-16146219/observations.json"
+        },
+        "fix": {
+          "claim": "T4.3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "4097,4097,4097|initial=4096|gate=waiter-blocked"
+          },
+          "receipt": "runs/20261207-223657-pr-hadoop-8518-01464-review-16146219/observations.json"
+        }
+      }
+    },
+    {
+      "id": "T4.4",
+      "role": "Control",
+      "subjectId": "subject-7328ffbed6b7",
+      "domain": "Call encode(byte[][], byte[][]) in the parity fixture, first n=8194 then n=4097 after the first call returns.",
+      "statement": "Both revisions return normally and the entire parity output is zero at both lengths.",
+      "basis": "A linear code maps the zero data vector to zero. The initial output fill is nonzero.",
+      "falsifier": "A thrown exception or any nonzero byte on either call.",
+      "control": "T4.4",
+      "requiresRoles": [
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "8194:all-zero,4097:all-zero"
+        },
+        "fix": {
+          "return": "8194:all-zero,4097:all-zero"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "T4.4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "8194:all-zero,4097:all-zero"
+          },
+          "receipt": "runs/20261207-223657-pr-hadoop-8518-01464-review-16146219/observations.json"
+        },
+        "fix": {
+          "claim": "T4.4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "8194:all-zero,4097:all-zero"
+          },
+          "receipt": "runs/20261207-223657-pr-hadoop-8518-01464-review-16146219/observations.json"
+        }
+      }
+    },
+    {
+      "id": "T4.5",
+      "role": "Challenge",
+      "subjectId": "subject-7328ffbed6b7",
+      "domain": "Use T4.4's public parity fixture at both lengths in the same serial order. Use heap ByteBuffers over arrays of n+2, position 1, limit n+1. The first and last output bytes are 17 and 34. Call encode(ByteBuffer[], ByteBuffer[]).",
+      "statement": "Both inputs end at their limits. The output position stays 1 and its limit stays n+1. Read 17, n zeros, then 34 from the destination array.",
+      "basis": "The codeword is invariant under a shift in the backing array. Guard bytes independently bound the cleared region. The public call consumes the inputs and leaves readable parity.",
+      "falsifier": "Wrong guards, position, limit, any incorrect parity byte, premature return or exception at either length.",
+      "control": "T4.4",
+      "requiresRoles": [
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "8194:inputs=8195,8195;output=1..8195;guards=17,34;all-zero|4097:inputs=4098,4098;output=1..4098;guards=17,34;all-zero"
+        },
+        "fix": {
+          "return": "8194:inputs=8195,8195;output=1..8195;guards=17,34;all-zero|4097:inputs=4098,4098;output=1..4098;guards=17,34;all-zero"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "T4.5",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "8194:inputs=8195,8195;output=1..8195;guards=17,34;all-zero|4097:inputs=4098,4098;output=1..4098;guards=17,34;all-zero"
+          },
+          "receipt": "runs/20261207-223657-pr-hadoop-8518-01464-review-16146219/observations.json"
+        },
+        "fix": {
+          "claim": "T4.5",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "8194:inputs=8195,8195;output=1..8195;guards=17,34;all-zero|4097:inputs=4098,4098;output=1..4098;guards=17,34;all-zero"
+          },
+          "receipt": "runs/20261207-223657-pr-hadoop-8518-01464-review-16146219/observations.json"
+        }
+      }
+    },
+    {
+      "id": "T4.6",
+      "role": "Upstream positive control",
+      "subjectId": "subject-7328ffbed6b7",
+      "domain": "The pinned landed TestCoderUtil.testGetEmptyChunkDoesNotShrinkWhenCacheGrowsConcurrently on the fix and transplanted unchanged onto the original parent, after its normal before-each reset. The caller compiles the landed test from the pinned blob d47bb802aefd, unchanged, against each pin, calls its before-each method resetEmptyChunk() and then the test method in the observation JVM, and reports \"passed\" or the test's own line at which it failed with the failure's type and message.",
+      "statement": "The assertion on the waiting caller's array fails on the parent. The test passes on the fix.",
+      "basis": "Its Future returns the array actually received by the waiting caller before a final large call that can change shared capacity.",
+      "falsifier": "A completed trial gives the opposite predicate on either pin. A failure at a different assertion or a timeout cannot confirm the row.",
+      "control": "T4.3",
+      "requiresRoles": [
+        "upstream-test",
+        "observation"
+      ],
+      "predictions": {
+        "parent": "The waiter length is below 8194 and fails the assertion on that length.",
+        "fix": "The waiter length is at least 8194 and the upstream test passes."
+      },
+      "expected": {
+        "parent": {
+          "return": "failed at TestCoderUtil.java:103: org.opentest4j.AssertionFailedError: concurrent caller should return the larger chunk already cached ==> expected: <true> but was: <false>"
+        },
+        "fix": {
+          "return": "passed"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "T4.6",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "failed at TestCoderUtil.java:103: org.opentest4j.AssertionFailedError: concurrent caller should return the larger chunk already cached ==> expected: <true> but was: <false>"
+          },
+          "receipt": "runs/20261207-223657-pr-hadoop-8518-01464-review-16146219/observations.json"
+        },
+        "fix": {
+          "claim": "T4.6",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "passed"
+          },
+          "receipt": "runs/20261207-223657-pr-hadoop-8518-01464-review-16146219/observations.json"
+        }
+      }
+    },
+    {
+      "id": "T4.7",
+      "role": "Formal obligation",
+      "subjectId": "subject-7328ffbed6b7",
+      "domain": "All enabled sequentially consistent histories of the original getEmptyChunk(int) for two already-running actors from the registered initial state. One call each. Evaluate lengths by actor, every cache store and the final field after both calls. No outer test gate.",
+      "statement": "The parent admits a shrinking history and can return a short array to L. Assess the return separately from final capacity. All complete fixed-side histories give each actor at least its requested length and finish with capacity 8194. Capacity is nondecreasing on the fix.",
+      "basis": "The two minimum lengths derive from the independent callers' copy lengths. The final maximum follows from grow-only storage. Validate both return references and the final field independently.",
+      "falsifier": "A legal fixed-side short return, decreasing store or wrong final capacity. Complete parent coverage excluding shrinkage or excluding a short return would refute that part of the parent prediction. Missing edges or unqualified semantics leave the relevant proof open.",
+      "control": "T4.3",
+      "requiresRoles": [
+        "observation",
+        "checker"
+      ],
+      "predictions": {
+        "parent": "There exists a legal SC history that ends at 4097 after reaching 8194. Obtain a witness by the same compiled-code route as the fix and replay that witness on the original parent. Separately record whether any legal terminal has L returning fewer than 8194. A shrinking final field alone cannot establish that return.",
+        "fix": "For every completed history L returns length >= 8194, S returns length >= 4097, and final capacity is 8194. No store reduces capacity."
+      },
+      "sides": {
+        "parent": {
+          "claim": "T4.7",
+          "side": "parent",
+          "kind": "open",
+          "blocker": "First stop, `operation`: the frozen monitor route (`examples/tools/targets/monitor_histories.py`) does not admit the entry `org.apache.hadoop.io.erasurecode.rawcoder.CoderUtil#getEmptyChunk(I)[B`. Its counter model answers \"counter requires entry descriptor ()I, found (I)[B\" and its other model \"synchronized-map requires entry descriptor (Ljava/lang/String;Ljava/lang/String;)Z, found (I)[B\". No schedule was covered and no witness produced (0 states, 0 transitions). With admission set aside, as a diagnostic that reaches no verdict, the route's stepper first refuses bytecode index 0 of `getEmptyChunk(I)[B`, `getstatic Field emptyChunk:[B`: \"unsupported reachable instruction at 0: getstatic\". Asked about each instruction alone it steps 9 of 23; the class monitor at index 16 answers \"unbound monitor\". The read-source route (`examples/tools/targets/field_order.py`) answers \"register two distinct entries on one exact final direct Object receiver\", so the plain read outside the monitor has no memory-model evidence.",
+          "receipt": "runs/20261207-223657-pr-hadoop-8518-01464-review-16146219/larger-zero-buffer-coverage/parent.json",
+          "conclusion": "open"
+        },
+        "fix": {
+          "claim": "T4.7",
+          "side": "fix",
+          "kind": "open",
+          "blocker": "First stop, `operation`: the frozen monitor route (`examples/tools/targets/monitor_histories.py`) does not admit the entry `org.apache.hadoop.io.erasurecode.rawcoder.CoderUtil#getEmptyChunk(I)[B`. Its counter model answers \"counter requires entry descriptor ()I, found (I)[B\" and its other model \"synchronized-map requires entry descriptor (Ljava/lang/String;Ljava/lang/String;)Z, found (I)[B\". No schedule was covered and no witness produced (0 states, 0 transitions). With admission set aside, as a diagnostic that reaches no verdict, the route's stepper first refuses bytecode index 0 of `getEmptyChunk(I)[B`, `getstatic Field emptyChunk:[B`: \"unsupported reachable instruction at 0: getstatic\". Asked about each instruction alone it steps 18 of 33; the class monitor at index 16 answers \"unbound monitor\". The read-source route (`examples/tools/targets/field_order.py`) answers \"register two distinct entries on one exact final direct Object receiver\", so the plain read outside the monitor has no memory-model evidence.",
+          "receipt": "runs/20261207-223657-pr-hadoop-8518-01464-review-16146219/larger-zero-buffer-coverage/fix.json",
+          "conclusion": "open"
+        }
+      }
+    },
+    {
+      "id": "T4.8",
+      "role": "Caller consequence",
+      "subjectId": "subject-7328ffbed6b7",
+      "domain": "One finite original-JVM trial. Two already-running actors issue T4.4’s byte-array calls on distinct encoders and disjoint caller buffers sharing the same initialized CoderUtil class. Allow the calls to overlap. Record actual event order, each outcome and every parity byte of each normal return.",
+      "statement": "For this trial the parent permits correct parity at both lengths, or a cache-related bounds exception for L while S succeeds. On the fix both calls should complete with all-zero parity.",
+      "basis": "The Java encoder copies the requested number of zero bytes from the array whose length is checked by T4.7, then accumulates a zero codeword. A normal return permits independent readback of the caller-owned output.",
+      "falsifier": "Any other outcome, including a bounds exception on the fix or incorrect parity on any normal return. A parent exception at another frame or of another type cannot confirm the predicted exception. The observed string gives L's and S's outcomes, the four call and end events in clock order, the initial and final capacity, and two counts over the two outcomes: normal returns whose parity is not all zero, and exceptions that are not an ArrayIndexOutOfBoundsException whose Hadoop frames are CoderUtil.resetBuffer, CoderUtil.resetOutputBuffers, RSRawEncoder.doEncode, RawErasureEncoder.encode. The parent's registered fragments hold for both permitted outcomes and for no other; the event order and the parent's final capacity are recorded and not predicted.",
+      "control": "T4.4",
+      "requiresRoles": [
+        "observation"
+      ],
+      "predictions": {
+        "parent": "Two normal returns with correct parity, or ArrayIndexOutOfBoundsException at the original Hadoop output-reset copy for L and correct parity for S. A pair of normal returns leaves the parent exception unobserved.",
+        "fix": "Both calls complete normally in the observed trial. Their caller-owned parity arrays contain 8194 and 4097 zeros respectively. Preserve the actual completion order."
+      },
+      "expected": {
+        "parent": {
+          "contains": [
+            "L=8194:",
+            "|S=4097:all-zero|events=[",
+            "|initial=4096|final=",
+            "|nonzero-parity-returns=0|throws-outside-output-reset=0"
+          ]
+        },
+        "fix": {
+          "contains": [
+            "L=8194:all-zero|S=4097:all-zero|events=[",
+            "|initial=4096|final=8194|nonzero-parity-returns=0|throws-outside-output-reset=0"
+          ]
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "T4.8",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "L=8194:all-zero|S=4097:all-zero|events=[S.call,L.call,S.return,L.return]|initial=4096|final=8194|nonzero-parity-returns=0|throws-outside-output-reset=0"
+          },
+          "receipt": "runs/20261207-223657-pr-hadoop-8518-01464-review-16146219/observations.json"
+        },
+        "fix": {
+          "claim": "T4.8",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "L=8194:all-zero|S=4097:all-zero|events=[L.call,S.call,S.return,L.return]|initial=4096|final=8194|nonzero-parity-returns=0|throws-outside-output-reset=0"
+          },
+          "receipt": "runs/20261207-223657-pr-hadoop-8518-01464-review-16146219/observations.json"
+        }
+      }
+    },
+    {
+      "id": "T4.9",
+      "role": "Variation",
+      "subjectId": "subject-7328ffbed6b7",
+      "domain": "L and S call getEmptyChunk with 8194 and 4097 through the package adapter, one call each, from the initial 4096-byte array. Run the history in a second JVM on the same ordered class path and hold its threads through the JDK's debugger interface, the bytecode unchanged. S is held at index 0 until L stands at index 17 owning the class monitor. S is let go and is seen waiting for that monitor in getEmptyChunk: the debugger gives its status as waiting for a monitor and the monitor it contends for as CoderUtil's class object, which L owns (HotSpot reports a thread waiting at the monitorenter of index 16 at the next index, 17). L is let go and is held at the first instruction of its return. S's thread ends while L stands there, and the cache's length is read through the debugger. L is let go. The places are bytecode indexes of the original getEmptyChunk(I)[B: 0 is the entry, 16 the method's one monitorenter, on CoderUtil.class, 17 the first instruction inside the monitor (line 50 on the parent, line 56 on the landing), and the first instruction of the return after the monitor is index 33 on the parent (line 53, a second read of the static field) and index 45 on the landing (line 63, a load of the local). Read L's returned length, S's returned length, the cache's length while L is held, and the quiescent field after both returns.",
+      "statement": "When the smaller caller's whole call runs after the larger caller has left the class monitor and before it returns, the parent hands the larger caller a 4097-byte array, fewer bytes than it asked for, and ends at capacity 4097. The landing hands both callers the 8194-byte array and keeps it.",
+      "basis": "The parent's return after the monitor reads the static field again, so it returns whatever array the field holds at that instant, and S's store of a 4097-byte array falls between L's store and that read. The landing returns the local it checked or allocated under the monitor, and S's recheck finds the 8194-byte array sufficient. The length read through the debugger while L is held and the quiescent field read are independent of the two returned references.",
+      "falsifier": "With the gate seen, any other L or S length, held length or final capacity on either pin. The observed string ends with gate=L-held-before-return, which says all of the schedule's steps were seen at the registered indexes. A schedule not seen that way gives unobserved(...) and cannot establish the row.",
+      "control": "T4.3",
+      "requiresRoles": [
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "L=4097,S=4097,final=4097|initial=4096|while-L-held=4097|gate=L-held-before-return"
+        },
+        "fix": {
+          "return": "L=8194,S=8194,final=8194|initial=4096|while-L-held=8194|gate=L-held-before-return"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "T4.9",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "L=4097,S=4097,final=4097|initial=4096|while-L-held=4097|gate=L-held-before-return"
+          },
+          "receipt": "runs/20261207-223657-pr-hadoop-8518-01464-review-16146219/observations.json"
+        },
+        "fix": {
+          "claim": "T4.9",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "L=8194,S=8194,final=8194|initial=4096|while-L-held=8194|gate=L-held-before-return"
+          },
+          "receipt": "runs/20261207-223657-pr-hadoop-8518-01464-review-16146219/observations.json"
+        }
+      }
+    },
+    {
+      "id": "T4.10",
+      "role": "Caller consequence",
+      "subjectId": "subject-7328ffbed6b7",
+      "domain": "T4.4's two public byte-array encodes on distinct encoders and disjoint arrays, L with 8194-byte and S with 4097-byte zero stripes and parity prefilled with 90, one call each from the initial 4096-byte array, under the schedule of T4.9. Run the history in a second JVM on the same ordered class path and hold its threads through the JDK's debugger interface, the bytecode unchanged. S is held at index 0 until L stands at index 17 owning the class monitor. S is let go and is seen waiting for that monitor in getEmptyChunk: the debugger gives its status as waiting for a monitor and the monitor it contends for as CoderUtil's class object, which L owns (HotSpot reports a thread waiting at the monitorenter of index 16 at the next index, 17). L is let go and is held at the first instruction of its return. S's thread ends while L stands there, and the cache's length is read through the debugger. L is let go. The places are bytecode indexes of the original getEmptyChunk(I)[B: 0 is the entry, 16 the method's one monitorenter, on CoderUtil.class, 17 the first instruction inside the monitor (line 50 on the parent, line 56 on the landing), and the first instruction of the return after the monitor is index 33 on the parent (line 53, a second read of the static field) and index 45 on the landing (line 63, a load of the local). Read each caller's outcome: every parity byte in index order on a normal return, or the exception's type, its Hadoop frames innermost first, its message and whether the output was written. Then read the quiescent field.",
+      "statement": "Under that schedule the parent's encode of the 8194-byte stripe throws ArrayIndexOutOfBoundsException from the output reset (CoderUtil.resetBuffer, reached from RSRawEncoder.doEncode) and leaves the caller's parity output unwritten, while the 4097-byte stripe returns zero parity. On the landing both encodes return zero parity.",
+      "basis": "The output reset copies as many zero bytes as the stripe is long from the array getEmptyChunk returned, and T4.9 says which array that is on each pin. System.arraycopy checks its bounds before it writes, and its message names the source array's type and length. The parity readback of S and the quiescent field read are independent of L's outcome.",
+      "falsifier": "With the gate seen: on the parent another exception type, another frame than the output reset, a written output, a nonzero parity byte for S or a normal return of L; on the landing any exception or any nonzero parity byte; on either pin another final capacity. A schedule not seen at the registered indexes gives unobserved(...) and cannot establish the row.",
+      "control": "T4.4",
+      "requiresRoles": [
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "L=8194:threw java.lang.ArrayIndexOutOfBoundsException at CoderUtil.resetBuffer<CoderUtil.resetOutputBuffers<RSRawEncoder.doEncode<RawErasureEncoder.encode (arraycopy: last source index 8194 out of bounds for byte[4097]);output-untouched|S=4097:all-zero|final=4097|initial=4096|while-L-held=4097|gate=L-held-before-return"
+        },
+        "fix": {
+          "return": "L=8194:all-zero|S=4097:all-zero|final=8194|initial=4096|while-L-held=8194|gate=L-held-before-return"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "T4.10",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "L=8194:threw java.lang.ArrayIndexOutOfBoundsException at CoderUtil.resetBuffer<CoderUtil.resetOutputBuffers<RSRawEncoder.doEncode<RawErasureEncoder.encode (arraycopy: last source index 8194 out of bounds for byte[4097]);output-untouched|S=4097:all-zero|final=4097|initial=4096|while-L-held=4097|gate=L-held-before-return"
+          },
+          "receipt": "runs/20261207-223657-pr-hadoop-8518-01464-review-16146219/observations.json"
+        },
+        "fix": {
+          "claim": "T4.10",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "L=8194:all-zero|S=4097:all-zero|final=8194|initial=4096|while-L-held=8194|gate=L-held-before-return"
+          },
+          "receipt": "runs/20261207-223657-pr-hadoop-8518-01464-review-16146219/observations.json"
+        }
+      }
+    },
+    {
+      "id": "T4.11",
+      "role": "Control",
+      "subjectId": "subject-7328ffbed6b7",
+      "domain": "T4.5's stripes, guards, fill, sizes and serial order, presented to the public encode(ByteBuffer[], ByteBuffer[]) through direct buffers of capacity n+2 at position 1 and limit n+1. The encoder clears a direct output with a bulk put from the zero array (CoderUtil.resetBuffer(ByteBuffer, int)), not with an array copy. Read the guards and the parity through a view of the whole buffer.",
+      "statement": "Both revisions consume both inputs to their limits, leave the output at position 1 and limit n+1, and leave 17, n zeros and 34 in the buffer, at 8194 and then 4097.",
+      "basis": "The zero codeword does not depend on where the stripe is kept. The guards bound the cleared window and the cursor values show the reset restored the position it advanced.",
+      "falsifier": "A changed guard, an unconsumed input, a moved output cursor, a nonzero parity byte or an exception at either length on either pin.",
+      "control": "T4.11",
+      "requiresRoles": [
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "8194:inputs=8195,8195;output=1..8195;guards=17,34;all-zero|4097:inputs=4098,4098;output=1..4098;guards=17,34;all-zero"
+        },
+        "fix": {
+          "return": "8194:inputs=8195,8195;output=1..8195;guards=17,34;all-zero|4097:inputs=4098,4098;output=1..4098;guards=17,34;all-zero"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "T4.11",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "8194:inputs=8195,8195;output=1..8195;guards=17,34;all-zero|4097:inputs=4098,4098;output=1..4098;guards=17,34;all-zero"
+          },
+          "receipt": "runs/20261207-223657-pr-hadoop-8518-01464-review-16146219/observations.json"
+        },
+        "fix": {
+          "claim": "T4.11",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "8194:inputs=8195,8195;output=1..8195;guards=17,34;all-zero|4097:inputs=4098,4098;output=1..4098;guards=17,34;all-zero"
+          },
+          "receipt": "runs/20261207-223657-pr-hadoop-8518-01464-review-16146219/observations.json"
+        }
+      }
+    },
+    {
+      "id": "T4.12",
+      "role": "Caller consequence",
+      "subjectId": "subject-7328ffbed6b7",
+      "domain": "T4.10's history with each stripe in direct buffers of exactly its length: two zero inputs and one parity output prefilled with 90 a caller, L with 8194 bytes and S with 4097, one public encode(ByteBuffer[], ByteBuffer[]) each on distinct encoders, under the schedule of T4.9. Run the history in a second JVM on the same ordered class path and hold its threads through the JDK's debugger interface, the bytecode unchanged. S is held at index 0 until L stands at index 17 owning the class monitor. S is let go and is seen waiting for that monitor in getEmptyChunk: the debugger gives its status as waiting for a monitor and the monitor it contends for as CoderUtil's class object, which L owns (HotSpot reports a thread waiting at the monitorenter of index 16 at the next index, 17). L is let go and is held at the first instruction of its return. S's thread ends while L stands there, and the cache's length is read through the debugger. L is let go. The places are bytecode indexes of the original getEmptyChunk(I)[B: 0 is the entry, 16 the method's one monitorenter, on CoderUtil.class, 17 the first instruction inside the monitor (line 50 on the parent, line 56 on the landing), and the first instruction of the return after the monitor is index 33 on the parent (line 53, a second read of the static field) and index 45 on the landing (line 63, a load of the local). Read each caller's outcome as in T4.10, the output through a view of the whole buffer, and then the quiescent field.",
+      "statement": "Under that schedule the parent's direct-buffer encode of the 8194-byte stripe throws java.lang.IndexOutOfBoundsException from the output reset, not the ArrayIndexOutOfBoundsException of the byte-array path, and leaves the caller's parity output unwritten, while the 4097-byte stripe returns zero parity. On the landing both encodes return zero parity.",
+      "basis": "A direct output is cleared by ByteBuffer.put(byte[], int, int) from the array getEmptyChunk returned, which checks the requested range against the source array before it writes and names that array's length in its message. T4.9 says which array that is on each pin. The parity readback of S and the quiescent field read are independent of L's outcome.",
+      "falsifier": "With the gate seen: on the parent another exception type, another frame than the output reset, a written output, a nonzero parity byte for S or a normal return of L; on the landing any exception or any nonzero parity byte; on either pin another final capacity. A schedule not seen as registered gives unobserved(...) and cannot establish the row.",
+      "control": "T4.11",
+      "requiresRoles": [
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "L=8194:threw java.lang.IndexOutOfBoundsException at CoderUtil.resetBuffer<CoderUtil.resetOutputBuffers<RSRawEncoder.doEncode<RawErasureEncoder.encode (Range [0, 0 + 8194) out of bounds for length 4097);output-untouched|S=4097:all-zero|final=4097|initial=4096|while-L-held=4097|gate=L-held-before-return"
+        },
+        "fix": {
+          "return": "L=8194:all-zero|S=4097:all-zero|final=8194|initial=4096|while-L-held=8194|gate=L-held-before-return"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "T4.12",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "L=8194:threw java.lang.IndexOutOfBoundsException at CoderUtil.resetBuffer<CoderUtil.resetOutputBuffers<RSRawEncoder.doEncode<RawErasureEncoder.encode (Range [0, 0 + 8194) out of bounds for length 4097);output-untouched|S=4097:all-zero|final=4097|initial=4096|while-L-held=4097|gate=L-held-before-return"
+          },
+          "receipt": "runs/20261207-223657-pr-hadoop-8518-01464-review-16146219/observations.json"
+        },
+        "fix": {
+          "claim": "T4.12",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "L=8194:all-zero|S=4097:all-zero|final=8194|initial=4096|while-L-held=8194|gate=L-held-before-return"
+          },
+          "receipt": "runs/20261207-223657-pr-hadoop-8518-01464-review-16146219/observations.json"
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261207-223657-pr-hadoop-8518-01464-review-16146219",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "8883446f221ebb2156aa9b3bfef483489adbb360",
+      "finishedAt": "2026-12-08T13:05:27+00:00",
+      "receiptSha256": "14a282c476ac5509a8894aa027757ed9693b43fe8e62800b96991b4d3b4662fd",
+      "specification": "../../../../../jobs/2026/12/07/20261207-223657-pr-hadoop-8518-01464-review-16146219.json",
+      "wallSeconds": 105.1,
+      "firstStopReceipt": "runs/20261207-223657-pr-hadoop-8518-01464-review-16146219/first-stop.json",
+      "evidence": "runs/20261207-223657-pr-hadoop-8518-01464-review-16146219/execution.json"
+    }
+  ],
+  "freshBuilds": [
+    "runs/20261207-223657-pr-hadoop-8518-01464-review-16146219/fresh-builds.json"
+  ],
+  "jarComparisons": {
+    "runs/20261207-223657-pr-hadoop-8518-01464-review-16146219/fresh-builds.json": [
+      "fix hadoop-annotations-3.6.0-SNAPSHOT.jar: changed META-INF/maven/org.apache.hadoop/hadoop-annotations/pom.properties",
+      "fix hadoop-auth-3.6.0-SNAPSHOT.jar: changed META-INF/maven/org.apache.hadoop/hadoop-auth/pom.properties",
+      "fix hadoop-common-3.6.0-SNAPSHOT.jar: changed META-INF/maven/org.apache.hadoop/hadoop-common/pom.properties, changed common-version-info.properties",
+      "parent hadoop-annotations-3.6.0-SNAPSHOT.jar: changed META-INF/maven/org.apache.hadoop/hadoop-annotations/pom.properties",
+      "parent hadoop-auth-3.6.0-SNAPSHOT.jar: changed META-INF/maven/org.apache.hadoop/hadoop-auth/pom.properties",
+      "parent hadoop-common-3.6.0-SNAPSHOT.jar: changed META-INF/maven/org.apache.hadoop/hadoop-common/pom.properties, changed common-version-info.properties"
+    ]
+  },
+  "setup": {
+    "lock": "verification/setups/concurrency-transfer-10/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-21.0.13-9-LTS",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/0d50af0c2848c8a9d48bf1019a1224e28a9ed3411b9628b9540babf01cef1fde.json",
+        "job": "20261206-023956-concurrency-transfer-t4-hadoop-8518-lande-1359275e",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "T4.3",
+      "T4.4",
+      "T4.11"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 22,
+      "open": 2
+    },
+    "timeToFirstUsefulSeconds": 52109.295817,
+    "maintainerQuestions": 0,
+    "openFormalSides": 2
+  },
+  "questions": [],
+  "priorWork": null,
+  "planRevision": {
+    "revision": 3,
+    "planSha256": "22b0399e94be925c36aa597c008f2a73e93d24d176ff712c170232a893994e6d",
+    "frozenSha256": "c50afe1bae55d62072c85f08826eee4c5b6a51507455884e3d15949c9d97b33f",
+    "revisions": [
+      {
+        "revision": 1,
+        "by": {
+          "phase": "domain",
+          "run": "single-pr-hadoop-8518-014646c519af-brief"
+        },
+        "at": "2026-12-08T12:54:29Z",
+        "what": "Two claims are added, T4.9 and T4.10: the array the larger caller is given, and what its public encode does, when the smaller caller's whole call runs between the larger caller's leaving the class monitor and its return. T4.1 to T4.3 end their predicted tuples with the initial capacity and the gate event their observer must have seen. T4.6 and T4.8 get predicted strings, so each is a measured history of the caller. The route pins the caller's launch manifest, public/runtime.json, by its SHA-256.",
+        "why": "Read from the two pinned class files before any history ran: the parent's getEmptyChunk(int) reads the static field a second time for its return after it has left the class monitor (getstatic at index 33, line 53), and the landing returns the local it checked or allocated (aload_1 at index 45, line 63). That predicts, on the parent, a 4097-byte array handed to the caller that asked for 8194 when the smaller caller stores in between, and an ArrayIndexOutOfBoundsException from the public encoder's output reset. The brief's T4.1 lets the owner finish its call before the waiter runs, so it shows the shrunken cache and never the short return; T4.7 predicts the short return only as a model history, and T4.8 is one free-running trial that will almost always miss it. T4.9 and T4.10 hold the larger caller at the first instruction of its return through the JDK's debugger interface, on the unchanged bytecode, and say what each pin gives. T4.1 to T4.3: the fixture requires the waiter to be seen waiting on the actual class monitor and a history whose order was not seen to stay open, so the tuple carries initial=4096 and gate=waiter-blocked and an unseen gate matches neither pin. T4.6 had a prose prediction and no measurement of its own in a review job: the caller now compiles the landed TestCoderUtil from the pinned blob d47bb802aefd, unchanged, calls its before-each reset and the test method, and reports the failing line; its required roles add the observation JVM it runs in. T4.8 had prose that permits two outcomes on the parent: its registered fragments hold for exactly those two and pin the landing's one. The launch manifest writes out the ordered class path of hadoop-common-project/hadoop-common as receipt 0d50af0c2848 records it (python3 jobs/classpath.py write, 96 entries a side, the three jars the task built named by the setup job's own inventory), followed by four jars of the same bundle the landed test needs (junit-jupiter-api 5.13.3, opentest4j 1.3.0, junit-platform-commons 1.13.3, apiguardian-api 1.1.2). No registered statement, domain or control of T4.1 to T4.8 is taken away. No history has run and no job exists; the frozen monitor route was probed on the two cached class files and reads nothing of these predictions.",
+        "kinds": [
+          "check",
+          "control",
+          "observation",
+          "prediction",
+          "question"
+        ],
+        "planSha256": "2ddd213e261047a1ebe2203abc4a7fc125ed1e11494eddd1b81312da343785ff",
+        "registers": [
+          "*",
+          "T4.1",
+          "T4.10",
+          "T4.2",
+          "T4.3",
+          "T4.6",
+          "T4.8",
+          "T4.9"
+        ]
+      },
+      {
+        "revision": 2,
+        "by": {
+          "phase": "domain",
+          "run": "single-pr-hadoop-8518-014646c519af-brief"
+        },
+        "at": "2026-12-08T12:56:58Z",
+        "what": "The domains of T4.9 and T4.10, and the fixture's description of their schedule, say how the waiting caller is seen: by the debugger's own status for the thread (waiting for a monitor) and the monitor it contends for (CoderUtil's class object, owned by L), in getEmptyChunk. Revision 1 said it would be seen at bytecode index 16. No predicted string, statement, basis, falsifier or control changes.",
+        "why": "A harness stop, diagnosed once and corrected once. After revision 1 the caller was checked on the setup's cached archives (not a job, and not evidence): the fourteen strings of T4.1 to T4.6 and T4.8 came back as registered on both pins, and T4.9 and T4.10 gave unobserved(...) on both pins, because the observer looked for S at index 16, the monitorenter. The debugger's own answers for S at that moment were: status waiting for a monitor, contended monitor the class object of CoderUtil, top frame getEmptyChunk at index 17. HotSpot reports a thread that waits in a monitorenter at the next instruction's index. The method has one monitorenter on both pins (index 16), so a thread waiting for the class monitor in getEmptyChunk stands at it, and it has not entered: L, held at index 17, owns the monitor. The observer now takes the status and the contended monitor as the gate and keeps the frame's method. No tuple of T4.9 or T4.10 has been seen on either pin: all four attempts stopped at the gate before L was let go. The expected strings of every claim are those of revision 1.",
+        "kinds": [
+          "check",
+          "question"
+        ],
+        "planSha256": "adc62a52cc7422076b76890cfb5b8455ad02a0c7ad86876d09ef6e73b7da416b",
+        "registers": [
+          "*",
+          "T4.10",
+          "T4.9"
+        ]
+      },
+      {
+        "revision": 3,
+        "by": {
+          "phase": "domain",
+          "run": "single-pr-hadoop-8518-014646c519af-brief"
+        },
+        "at": "2026-12-08T13:00:24Z",
+        "what": "Two claims are added for the helper's second consumer, the direct-buffer encode: T4.11, a control, the windowed stripe of T4.5 through direct buffers on both pins; and T4.12, what the public direct-buffer encode does under the schedule of T4.9. Nothing registered before changes.",
+        "why": "Read from the pinned sources, which are the same on both pins outside getEmptyChunk: the encoder clears a byte-array output with System.arraycopy from the zero array (CoderUtil.resetBuffer(byte[], int, int)) and a direct output with a bulk ByteBuffer.put from it (CoderUtil.resetBuffer(ByteBuffer, int)), and RSRawEncoder takes the second path whenever its buffers are direct. The brief's parity rows use arrays and heap buffers, which both go through the array copy, so no registered history reaches the second consumer of the changed helper. On the parent the short array of T4.9 predicts another failure there than the pull request's title names: java.lang.IndexOutOfBoundsException from ByteBuffer.put, which a caller catching ArrayIndexOutOfBoundsException does not catch. The message of that JDK check was read on the pinned JDK with no project class loaded. T4.11 is the serial control that the direct path clears exactly the window it is given on both pins. Registered after the harness check of revision 2 (18 of 18 strings of T4.1 to T4.6 and T4.8 to T4.10 as registered, on the setup's cached archives; not a job, not evidence) and before any direct-buffer history has run. No job exists.",
+        "kinds": [
+          "check",
+          "control",
+          "question"
+        ],
+        "planSha256": "22b0399e94be925c36aa597c008f2a73e93d24d176ff712c170232a893994e6d",
+        "registers": [
+          "*",
+          "T4.11",
+          "T4.12"
+        ]
+      }
+    ]
+  },
+  "planSha256": "22b0399e94be925c36aa597c008f2a73e93d24d176ff712c170232a893994e6d",
+  "assessment": null,
+  "originalDeployment": "original-deployment.json",
+  "evidenceNotes": {
+    "path": "evidence-notes.md",
+    "sha256": "d5aa5336b9a6c7675eb9153619ce546adf1422b1d5657b0772a2519b4d0f81a2"
+  },
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/apache/hadoop/pull/8518",
+    "revisions": {
+      "parent": "fad73328b212c4b64e0bcc0bb85bc069c2282160",
+      "fix": "e33eb713c842cd399140b6e9e9c935228f8ad194"
+    },
+    "trees": {
+      "parent": "d9811870d06b1dfe474db58a479df6abab0ac4d5",
+      "fix": "a329cca52ad147048063320f843fbd81a9017a61"
+    },
+    "changedFiles": 2,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-7328ffbed6b7",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/io/erasurecode/rawcoder/CoderUtil.java",
+            "blob": "6072f13c15b9d07546004cfe4f37d6662da90598",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "hadoop-common",
+              "type": "jar",
+              "path": "hadoop-common-project/hadoop-common/pom.xml",
+              "blob": "793fca4186431e2d4a0c60a3b812d364952c0c51"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/io/erasurecode/rawcoder/CoderUtil.java",
+            "blob": "3fb43f0dad8300ec91209cac4e5b976a59e34811",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "hadoop-common",
+              "type": "jar",
+              "path": "hadoop-common-project/hadoop-common/pom.xml",
+              "blob": "793fca4186431e2d4a0c60a3b812d364952c0c51"
+            }
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      },
+      {
+        "id": "subject-8a24c2e7370a",
+        "subject": "repository-test",
+        "consumer": "upstream test authors",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "test invocation or oracle in the pinned blobs",
+        "rationale": [
+          "The changed file is an upstream test source or fixture."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "hadoop-common-project/hadoop-common/src/test/java/org/apache/hadoop/io/erasurecode/rawcoder/TestCoderUtil.java",
+            "blob": "04268a524e9ff89e400c674f393ca06395b55947",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "hadoop-common",
+              "type": "jar",
+              "path": "hadoop-common-project/hadoop-common/pom.xml",
+              "blob": "793fca4186431e2d4a0c60a3b812d364952c0c51"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "hadoop-common-project/hadoop-common/src/test/java/org/apache/hadoop/io/erasurecode/rawcoder/TestCoderUtil.java",
+            "blob": "d47bb802aefdc09915c04be3a162baa6c41b6780",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "hadoop-common",
+              "type": "jar",
+              "path": "hadoop-common-project/hadoop-common/pom.xml",
+              "blob": "793fca4186431e2d4a0c60a3b812d364952c0c51"
+            }
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "T4.1",
+      "domain": "Finite order L then S. L and S call getEmptyChunk with their respective lengths. Preserve both returned references and read the quiescent field.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "The parent loses the larger capacity. The fix keeps the larger array available to both callers.",
+      "basis": "A zero array of length 8194 meets either request. The returned waiter array can be checked separately from the quiescent field.",
+      "falsifier": "On a matched history any different owner or waiter length or final field length. The observed string ends with the cache's length read before the history (initial=4096) and the gate event that was seen: gate=waiter-blocked says the waiter was BLOCKED on the class object of CoderUtil, owned by the owner's thread, with CoderUtil.getEmptyChunk as its top frame, before the owner made its call. A waiter blocked elsewhere, or not seen blocked, gives unobserved(...) and cannot establish the row.",
+      "control": "T4.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "8194,4097,4097|initial=4096|gate=waiter-blocked"
+        },
+        "fix": {
+          "return": "8194,8194,8194|initial=4096|gate=waiter-blocked"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261207-223657-pr-hadoop-8518-01464-review-16146219/observations.json",
+          "observed": {
+            "return": "8194,4097,4097|initial=4096|gate=waiter-blocked"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261207-223657-pr-hadoop-8518-01464-review-16146219/observations.json",
+          "observed": {
+            "return": "8194,8194,8194|initial=4096|gate=waiter-blocked"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "T4.2",
+      "domain": "Repeat T4.1 changing only monitor order. S owns it and L waits. Actors retain their requests and the observation is still in return order.",
+      "role": "Variation",
+      "population": "new",
+      "statement": "Both revisions return 4097 to S then 8194 to L and retain 8194.",
+      "basis": "A 4097-byte allocation cannot cover 8194. With the smaller caller finished first, the last allocation has to cover the larger request.",
+      "falsifier": "Any wrong return length in the matched S-then-L order or another final capacity. The observed string ends with the cache's length read before the history (initial=4096) and the gate event that was seen: gate=waiter-blocked says the waiter was BLOCKED on the class object of CoderUtil, owned by the owner's thread, with CoderUtil.getEmptyChunk as its top frame, before the owner made its call. A waiter blocked elsewhere, or not seen blocked, gives unobserved(...) and cannot establish the row.",
+      "control": "T4.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "4097,8194,8194|initial=4096|gate=waiter-blocked"
+        },
+        "fix": {
+          "return": "4097,8194,8194|initial=4096|gate=waiter-blocked"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261207-223657-pr-hadoop-8518-01464-review-16146219/observations.json",
+          "observed": {
+            "return": "4097,8194,8194|initial=4096|gate=waiter-blocked"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261207-223657-pr-hadoop-8518-01464-review-16146219/observations.json",
+          "observed": {
+            "return": "4097,8194,8194|initial=4096|gate=waiter-blocked"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "T4.3",
+      "domain": "The same ordered helper calls and passive field read, with both requests 4097.",
+      "role": "Control",
+      "population": "new",
+      "statement": "Both revisions return 4097 to each caller and leave a 4097-byte array.",
+      "basis": "Either equal-sized request supplies the same sufficient length, irrespective of array identity.",
+      "falsifier": "Either call throws, either reference has another length or the final length differs. The observed string ends with the cache's length read before the history (initial=4096) and the gate event that was seen: gate=waiter-blocked says the waiter was BLOCKED on the class object of CoderUtil, owned by the owner's thread, with CoderUtil.getEmptyChunk as its top frame, before the owner made its call. A waiter blocked elsewhere, or not seen blocked, gives unobserved(...) and cannot establish the row.",
+      "control": "T4.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "4097,4097,4097|initial=4096|gate=waiter-blocked"
+        },
+        "fix": {
+          "return": "4097,4097,4097|initial=4096|gate=waiter-blocked"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261207-223657-pr-hadoop-8518-01464-review-16146219/observations.json",
+          "observed": {
+            "return": "4097,4097,4097|initial=4096|gate=waiter-blocked"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261207-223657-pr-hadoop-8518-01464-review-16146219/observations.json",
+          "observed": {
+            "return": "4097,4097,4097|initial=4096|gate=waiter-blocked"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "T4.4",
+      "domain": "Call encode(byte[][], byte[][]) in the parity fixture, first n=8194 then n=4097 after the first call returns.",
+      "role": "Control",
+      "population": "new",
+      "statement": "Both revisions return normally and the entire parity output is zero at both lengths.",
+      "basis": "A linear code maps the zero data vector to zero. The initial output fill is nonzero.",
+      "falsifier": "A thrown exception or any nonzero byte on either call.",
+      "control": "T4.4",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "8194:all-zero,4097:all-zero"
+        },
+        "fix": {
+          "return": "8194:all-zero,4097:all-zero"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261207-223657-pr-hadoop-8518-01464-review-16146219/observations.json",
+          "observed": {
+            "return": "8194:all-zero,4097:all-zero"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261207-223657-pr-hadoop-8518-01464-review-16146219/observations.json",
+          "observed": {
+            "return": "8194:all-zero,4097:all-zero"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "T4.5",
+      "domain": "Use T4.4's public parity fixture at both lengths in the same serial order. Use heap ByteBuffers over arrays of n+2, position 1, limit n+1. The first and last output bytes are 17 and 34. Call encode(ByteBuffer[], ByteBuffer[]).",
+      "role": "Challenge",
+      "population": "new",
+      "statement": "Both inputs end at their limits. The output position stays 1 and its limit stays n+1. Read 17, n zeros, then 34 from the destination array.",
+      "basis": "The codeword is invariant under a shift in the backing array. Guard bytes independently bound the cleared region. The public call consumes the inputs and leaves readable parity.",
+      "falsifier": "Wrong guards, position, limit, any incorrect parity byte, premature return or exception at either length.",
+      "control": "T4.4",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "8194:inputs=8195,8195;output=1..8195;guards=17,34;all-zero|4097:inputs=4098,4098;output=1..4098;guards=17,34;all-zero"
+        },
+        "fix": {
+          "return": "8194:inputs=8195,8195;output=1..8195;guards=17,34;all-zero|4097:inputs=4098,4098;output=1..4098;guards=17,34;all-zero"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261207-223657-pr-hadoop-8518-01464-review-16146219/observations.json",
+          "observed": {
+            "return": "8194:inputs=8195,8195;output=1..8195;guards=17,34;all-zero|4097:inputs=4098,4098;output=1..4098;guards=17,34;all-zero"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261207-223657-pr-hadoop-8518-01464-review-16146219/observations.json",
+          "observed": {
+            "return": "8194:inputs=8195,8195;output=1..8195;guards=17,34;all-zero|4097:inputs=4098,4098;output=1..4098;guards=17,34;all-zero"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "T4.6",
+      "domain": "The pinned landed TestCoderUtil.testGetEmptyChunkDoesNotShrinkWhenCacheGrowsConcurrently on the fix and transplanted unchanged onto the original parent, after its normal before-each reset. The caller compiles the landed test from the pinned blob d47bb802aefd, unchanged, against each pin, calls its before-each method resetEmptyChunk() and then the test method in the observation JVM, and reports \"passed\" or the test's own line at which it failed with the failure's type and message.",
+      "role": "Upstream positive control",
+      "population": "new",
+      "statement": "The assertion on the waiting caller's array fails on the parent. The test passes on the fix.",
+      "basis": "Its Future returns the array actually received by the waiting caller before a final large call that can change shared capacity.",
+      "falsifier": "A completed trial gives the opposite predicate on either pin. A failure at a different assertion or a timeout cannot confirm the row.",
+      "control": "T4.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "failed at TestCoderUtil.java:103: org.opentest4j.AssertionFailedError: concurrent caller should return the larger chunk already cached ==> expected: <true> but was: <false>"
+        },
+        "fix": {
+          "return": "passed"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261207-223657-pr-hadoop-8518-01464-review-16146219/observations.json",
+          "observed": {
+            "return": "failed at TestCoderUtil.java:103: org.opentest4j.AssertionFailedError: concurrent caller should return the larger chunk already cached ==> expected: <true> but was: <false>"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261207-223657-pr-hadoop-8518-01464-review-16146219/observations.json",
+          "observed": {
+            "return": "passed"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "T4.7",
+      "domain": "All enabled sequentially consistent histories of the original getEmptyChunk(int) for two already-running actors from the registered initial state. One call each. Evaluate lengths by actor, every cache store and the final field after both calls. No outer test gate.",
+      "role": "Formal obligation",
+      "population": "new",
+      "statement": "The parent admits a shrinking history and can return a short array to L. Assess the return separately from final capacity. All complete fixed-side histories give each actor at least its requested length and finish with capacity 8194. Capacity is nondecreasing on the fix.",
+      "basis": "The two minimum lengths derive from the independent callers' copy lengths. The final maximum follows from grow-only storage. Validate both return references and the final field independently.",
+      "falsifier": "A legal fixed-side short return, decreasing store or wrong final capacity. Complete parent coverage excluding shrinkage or excluding a short return would refute that part of the parent prediction. Missing edges or unqualified semantics leave the relevant proof open.",
+      "control": "T4.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "unmeasured",
+      "adverseBehavior": "not asserted",
+      "expected": null,
+      "sides": {
+        "parent": {
+          "outcome": "open",
+          "receipt": "runs/20261207-223657-pr-hadoop-8518-01464-review-16146219/larger-zero-buffer-coverage/parent.json"
+        },
+        "fix": {
+          "outcome": "open",
+          "receipt": "runs/20261207-223657-pr-hadoop-8518-01464-review-16146219/larger-zero-buffer-coverage/fix.json"
+        }
+      },
+      "verdict": "open",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": "First stop, `operation`: the frozen monitor route (`examples/tools/targets/monitor_histories.py`) does not admit the entry `org.apache.hadoop.io.erasurecode.rawcoder.CoderUtil#getEmptyChunk(I)[B`. Its counter model answers \"counter requires entry descriptor ()I, found (I)[B\" and its other model \"synchronized-map requires entry descriptor (Ljava/lang/String;Ljava/lang/String;)Z, found (I)[B\". No schedule was covered and no witness produced (0 states, 0 transitions). With admission set aside, as a diagnostic that reaches no verdict, the route's stepper first refuses bytecode index 0 of `getEmptyChunk(I)[B`, `getstatic Field emptyChunk:[B`: \"unsupported reachable instruction at 0: getstatic\". Asked about each instruction alone it steps 9 of 23; the class monitor at index 16 answers \"unbound monitor\". The read-source route (`examples/tools/targets/field_order.py`) answers \"register two distinct entries on one exact final direct Object receiver\", so the plain read outside the monitor has no memory-model evidence."
+    },
+    {
+      "id": "T4.8",
+      "domain": "One finite original-JVM trial. Two already-running actors issue T4.4’s byte-array calls on distinct encoders and disjoint caller buffers sharing the same initialized CoderUtil class. Allow the calls to overlap. Record actual event order, each outcome and every parity byte of each normal return.",
+      "role": "Caller consequence",
+      "population": "new",
+      "statement": "For this trial the parent permits correct parity at both lengths, or a cache-related bounds exception for L while S succeeds. On the fix both calls should complete with all-zero parity.",
+      "basis": "The Java encoder copies the requested number of zero bytes from the array whose length is checked by T4.7, then accumulates a zero codeword. A normal return permits independent readback of the caller-owned output.",
+      "falsifier": "Any other outcome, including a bounds exception on the fix or incorrect parity on any normal return. A parent exception at another frame or of another type cannot confirm the predicted exception. The observed string gives L's and S's outcomes, the four call and end events in clock order, the initial and final capacity, and two counts over the two outcomes: normal returns whose parity is not all zero, and exceptions that are not an ArrayIndexOutOfBoundsException whose Hadoop frames are CoderUtil.resetBuffer, CoderUtil.resetOutputBuffers, RSRawEncoder.doEncode, RawErasureEncoder.encode. The parent's registered fragments hold for both permitted outcomes and for no other; the event order and the parent's final capacity are recorded and not predicted.",
+      "control": "T4.4",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "contains": [
+            "L=8194:",
+            "|S=4097:all-zero|events=[",
+            "|initial=4096|final=",
+            "|nonzero-parity-returns=0|throws-outside-output-reset=0"
+          ]
+        },
+        "fix": {
+          "contains": [
+            "L=8194:all-zero|S=4097:all-zero|events=[",
+            "|initial=4096|final=8194|nonzero-parity-returns=0|throws-outside-output-reset=0"
+          ]
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261207-223657-pr-hadoop-8518-01464-review-16146219/observations.json",
+          "observed": {
+            "return": "L=8194:all-zero|S=4097:all-zero|events=[S.call,L.call,S.return,L.return]|initial=4096|final=8194|nonzero-parity-returns=0|throws-outside-output-reset=0"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261207-223657-pr-hadoop-8518-01464-review-16146219/observations.json",
+          "observed": {
+            "return": "L=8194:all-zero|S=4097:all-zero|events=[L.call,S.call,S.return,L.return]|initial=4096|final=8194|nonzero-parity-returns=0|throws-outside-output-reset=0"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "T4.9",
+      "domain": "L and S call getEmptyChunk with 8194 and 4097 through the package adapter, one call each, from the initial 4096-byte array. Run the history in a second JVM on the same ordered class path and hold its threads through the JDK's debugger interface, the bytecode unchanged. S is held at index 0 until L stands at index 17 owning the class monitor. S is let go and is seen waiting for that monitor in getEmptyChunk: the debugger gives its status as waiting for a monitor and the monitor it contends for as CoderUtil's class object, which L owns (HotSpot reports a thread waiting at the monitorenter of index 16 at the next index, 17). L is let go and is held at the first instruction of its return. S's thread ends while L stands there, and the cache's length is read through the debugger. L is let go. The places are bytecode indexes of the original getEmptyChunk(I)[B: 0 is the entry, 16 the method's one monitorenter, on CoderUtil.class, 17 the first instruction inside the monitor (line 50 on the parent, line 56 on the landing), and the first instruction of the return after the monitor is index 33 on the parent (line 53, a second read of the static field) and index 45 on the landing (line 63, a load of the local). Read L's returned length, S's returned length, the cache's length while L is held, and the quiescent field after both returns.",
+      "role": "Variation",
+      "population": "new",
+      "statement": "When the smaller caller's whole call runs after the larger caller has left the class monitor and before it returns, the parent hands the larger caller a 4097-byte array, fewer bytes than it asked for, and ends at capacity 4097. The landing hands both callers the 8194-byte array and keeps it.",
+      "basis": "The parent's return after the monitor reads the static field again, so it returns whatever array the field holds at that instant, and S's store of a 4097-byte array falls between L's store and that read. The landing returns the local it checked or allocated under the monitor, and S's recheck finds the 8194-byte array sufficient. The length read through the debugger while L is held and the quiescent field read are independent of the two returned references.",
+      "falsifier": "With the gate seen, any other L or S length, held length or final capacity on either pin. The observed string ends with gate=L-held-before-return, which says all of the schedule's steps were seen at the registered indexes. A schedule not seen that way gives unobserved(...) and cannot establish the row.",
+      "control": "T4.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "L=4097,S=4097,final=4097|initial=4096|while-L-held=4097|gate=L-held-before-return"
+        },
+        "fix": {
+          "return": "L=8194,S=8194,final=8194|initial=4096|while-L-held=8194|gate=L-held-before-return"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261207-223657-pr-hadoop-8518-01464-review-16146219/observations.json",
+          "observed": {
+            "return": "L=4097,S=4097,final=4097|initial=4096|while-L-held=4097|gate=L-held-before-return"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261207-223657-pr-hadoop-8518-01464-review-16146219/observations.json",
+          "observed": {
+            "return": "L=8194,S=8194,final=8194|initial=4096|while-L-held=8194|gate=L-held-before-return"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "T4.10",
+      "domain": "T4.4's two public byte-array encodes on distinct encoders and disjoint arrays, L with 8194-byte and S with 4097-byte zero stripes and parity prefilled with 90, one call each from the initial 4096-byte array, under the schedule of T4.9. Run the history in a second JVM on the same ordered class path and hold its threads through the JDK's debugger interface, the bytecode unchanged. S is held at index 0 until L stands at index 17 owning the class monitor. S is let go and is seen waiting for that monitor in getEmptyChunk: the debugger gives its status as waiting for a monitor and the monitor it contends for as CoderUtil's class object, which L owns (HotSpot reports a thread waiting at the monitorenter of index 16 at the next index, 17). L is let go and is held at the first instruction of its return. S's thread ends while L stands there, and the cache's length is read through the debugger. L is let go. The places are bytecode indexes of the original getEmptyChunk(I)[B: 0 is the entry, 16 the method's one monitorenter, on CoderUtil.class, 17 the first instruction inside the monitor (line 50 on the parent, line 56 on the landing), and the first instruction of the return after the monitor is index 33 on the parent (line 53, a second read of the static field) and index 45 on the landing (line 63, a load of the local). Read each caller's outcome: every parity byte in index order on a normal return, or the exception's type, its Hadoop frames innermost first, its message and whether the output was written. Then read the quiescent field.",
+      "role": "Caller consequence",
+      "population": "new",
+      "statement": "Under that schedule the parent's encode of the 8194-byte stripe throws ArrayIndexOutOfBoundsException from the output reset (CoderUtil.resetBuffer, reached from RSRawEncoder.doEncode) and leaves the caller's parity output unwritten, while the 4097-byte stripe returns zero parity. On the landing both encodes return zero parity.",
+      "basis": "The output reset copies as many zero bytes as the stripe is long from the array getEmptyChunk returned, and T4.9 says which array that is on each pin. System.arraycopy checks its bounds before it writes, and its message names the source array's type and length. The parity readback of S and the quiescent field read are independent of L's outcome.",
+      "falsifier": "With the gate seen: on the parent another exception type, another frame than the output reset, a written output, a nonzero parity byte for S or a normal return of L; on the landing any exception or any nonzero parity byte; on either pin another final capacity. A schedule not seen at the registered indexes gives unobserved(...) and cannot establish the row.",
+      "control": "T4.4",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "L=8194:threw java.lang.ArrayIndexOutOfBoundsException at CoderUtil.resetBuffer<CoderUtil.resetOutputBuffers<RSRawEncoder.doEncode<RawErasureEncoder.encode (arraycopy: last source index 8194 out of bounds for byte[4097]);output-untouched|S=4097:all-zero|final=4097|initial=4096|while-L-held=4097|gate=L-held-before-return"
+        },
+        "fix": {
+          "return": "L=8194:all-zero|S=4097:all-zero|final=8194|initial=4096|while-L-held=8194|gate=L-held-before-return"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261207-223657-pr-hadoop-8518-01464-review-16146219/observations.json",
+          "observed": {
+            "return": "L=8194:threw java.lang.ArrayIndexOutOfBoundsException at CoderUtil.resetBuffer<CoderUtil.resetOutputBuffers<RSRawEncoder.doEncode<RawErasureEncoder.encode (arraycopy: last source index 8194 out of bounds for byte[4097]);output-untouched|S=4097:all-zero|final=4097|initial=4096|while-L-held=4097|gate=L-held-before-return"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261207-223657-pr-hadoop-8518-01464-review-16146219/observations.json",
+          "observed": {
+            "return": "L=8194:all-zero|S=4097:all-zero|final=8194|initial=4096|while-L-held=8194|gate=L-held-before-return"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "T4.11",
+      "domain": "T4.5's stripes, guards, fill, sizes and serial order, presented to the public encode(ByteBuffer[], ByteBuffer[]) through direct buffers of capacity n+2 at position 1 and limit n+1. The encoder clears a direct output with a bulk put from the zero array (CoderUtil.resetBuffer(ByteBuffer, int)), not with an array copy. Read the guards and the parity through a view of the whole buffer.",
+      "role": "Control",
+      "population": "new",
+      "statement": "Both revisions consume both inputs to their limits, leave the output at position 1 and limit n+1, and leave 17, n zeros and 34 in the buffer, at 8194 and then 4097.",
+      "basis": "The zero codeword does not depend on where the stripe is kept. The guards bound the cleared window and the cursor values show the reset restored the position it advanced.",
+      "falsifier": "A changed guard, an unconsumed input, a moved output cursor, a nonzero parity byte or an exception at either length on either pin.",
+      "control": "T4.11",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "8194:inputs=8195,8195;output=1..8195;guards=17,34;all-zero|4097:inputs=4098,4098;output=1..4098;guards=17,34;all-zero"
+        },
+        "fix": {
+          "return": "8194:inputs=8195,8195;output=1..8195;guards=17,34;all-zero|4097:inputs=4098,4098;output=1..4098;guards=17,34;all-zero"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261207-223657-pr-hadoop-8518-01464-review-16146219/observations.json",
+          "observed": {
+            "return": "8194:inputs=8195,8195;output=1..8195;guards=17,34;all-zero|4097:inputs=4098,4098;output=1..4098;guards=17,34;all-zero"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261207-223657-pr-hadoop-8518-01464-review-16146219/observations.json",
+          "observed": {
+            "return": "8194:inputs=8195,8195;output=1..8195;guards=17,34;all-zero|4097:inputs=4098,4098;output=1..4098;guards=17,34;all-zero"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "T4.12",
+      "domain": "T4.10's history with each stripe in direct buffers of exactly its length: two zero inputs and one parity output prefilled with 90 a caller, L with 8194 bytes and S with 4097, one public encode(ByteBuffer[], ByteBuffer[]) each on distinct encoders, under the schedule of T4.9. Run the history in a second JVM on the same ordered class path and hold its threads through the JDK's debugger interface, the bytecode unchanged. S is held at index 0 until L stands at index 17 owning the class monitor. S is let go and is seen waiting for that monitor in getEmptyChunk: the debugger gives its status as waiting for a monitor and the monitor it contends for as CoderUtil's class object, which L owns (HotSpot reports a thread waiting at the monitorenter of index 16 at the next index, 17). L is let go and is held at the first instruction of its return. S's thread ends while L stands there, and the cache's length is read through the debugger. L is let go. The places are bytecode indexes of the original getEmptyChunk(I)[B: 0 is the entry, 16 the method's one monitorenter, on CoderUtil.class, 17 the first instruction inside the monitor (line 50 on the parent, line 56 on the landing), and the first instruction of the return after the monitor is index 33 on the parent (line 53, a second read of the static field) and index 45 on the landing (line 63, a load of the local). Read each caller's outcome as in T4.10, the output through a view of the whole buffer, and then the quiescent field.",
+      "role": "Caller consequence",
+      "population": "new",
+      "statement": "Under that schedule the parent's direct-buffer encode of the 8194-byte stripe throws java.lang.IndexOutOfBoundsException from the output reset, not the ArrayIndexOutOfBoundsException of the byte-array path, and leaves the caller's parity output unwritten, while the 4097-byte stripe returns zero parity. On the landing both encodes return zero parity.",
+      "basis": "A direct output is cleared by ByteBuffer.put(byte[], int, int) from the array getEmptyChunk returned, which checks the requested range against the source array before it writes and names that array's length in its message. T4.9 says which array that is on each pin. The parity readback of S and the quiescent field read are independent of L's outcome.",
+      "falsifier": "With the gate seen: on the parent another exception type, another frame than the output reset, a written output, a nonzero parity byte for S or a normal return of L; on the landing any exception or any nonzero parity byte; on either pin another final capacity. A schedule not seen as registered gives unobserved(...) and cannot establish the row.",
+      "control": "T4.11",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "L=8194:threw java.lang.IndexOutOfBoundsException at CoderUtil.resetBuffer<CoderUtil.resetOutputBuffers<RSRawEncoder.doEncode<RawErasureEncoder.encode (Range [0, 0 + 8194) out of bounds for length 4097);output-untouched|S=4097:all-zero|final=4097|initial=4096|while-L-held=4097|gate=L-held-before-return"
+        },
+        "fix": {
+          "return": "L=8194:all-zero|S=4097:all-zero|final=8194|initial=4096|while-L-held=8194|gate=L-held-before-return"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261207-223657-pr-hadoop-8518-01464-review-16146219/observations.json",
+          "observed": {
+            "return": "L=8194:threw java.lang.IndexOutOfBoundsException at CoderUtil.resetBuffer<CoderUtil.resetOutputBuffers<RSRawEncoder.doEncode<RawErasureEncoder.encode (Range [0, 0 + 8194) out of bounds for length 4097);output-untouched|S=4097:all-zero|final=4097|initial=4096|while-L-held=4097|gate=L-held-before-return"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261207-223657-pr-hadoop-8518-01464-review-16146219/observations.json",
+          "observed": {
+            "return": "L=8194:all-zero|S=4097:all-zero|final=8194|initial=4096|while-L-held=8194|gate=L-held-before-return"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    }
+  ],
+  "primaryOutcome": "covered",
+  "evidenceClasses": {
+    "finite original JVM": 12
+  },
+  "pairedProductProofs": 0,
+  "environmentAdmission": {
+    "eligible": [
+      "T4.1",
+      "T4.2",
+      "T4.3",
+      "T4.4",
+      "T4.5",
+      "T4.6",
+      "T4.7",
+      "T4.8",
+      "T4.9",
+      "T4.10",
+      "T4.11",
+      "T4.12"
+    ],
+    "blocked": {},
+    "prepared": {
+      "compile": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "jdkId": "tool:jdk-21.0.13-9-LTS",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "0d50af0c2848c8a9d48bf1019a1224e28a9ed3411b9628b9540babf01cef1fde",
+        "jobReceiptSha256": "826e3a8a70d0f5bbd88f0f9a3642533120103b5c58198d59282d38f3e992cae0",
+        "revisions": {
+          "parent": "fad73328b212c4b64e0bcc0bb85bc069c2282160",
+          "fix": "e33eb713c842cd399140b6e9e9c935228f8ad194"
+        }
+      },
+      "upstream-test": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "jdkId": "tool:jdk-21.0.13-9-LTS",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "0d50af0c2848c8a9d48bf1019a1224e28a9ed3411b9628b9540babf01cef1fde",
+        "jobReceiptSha256": "826e3a8a70d0f5bbd88f0f9a3642533120103b5c58198d59282d38f3e992cae0",
+        "revisions": {
+          "parent": "fad73328b212c4b64e0bcc0bb85bc069c2282160",
+          "fix": "e33eb713c842cd399140b6e9e9c935228f8ad194"
+        }
+      },
+      "observation": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "jdkId": "tool:jdk-21.0.13-9-LTS",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "0d50af0c2848c8a9d48bf1019a1224e28a9ed3411b9628b9540babf01cef1fde",
+        "jobReceiptSha256": "826e3a8a70d0f5bbd88f0f9a3642533120103b5c58198d59282d38f3e992cae0",
+        "revisions": {
+          "parent": "fad73328b212c4b64e0bcc0bb85bc069c2282160",
+          "fix": "e33eb713c842cd399140b6e9e9c935228f8ad194"
+        }
+      },
+      "checker": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "jdkId": "tool:jdk-21.0.13-9-LTS",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "0d50af0c2848c8a9d48bf1019a1224e28a9ed3411b9628b9540babf01cef1fde",
+        "jobReceiptSha256": "826e3a8a70d0f5bbd88f0f9a3642533120103b5c58198d59282d38f3e992cae0",
+        "revisions": {
+          "parent": "fad73328b212c4b64e0bcc0bb85bc069c2282160",
+          "fix": "e33eb713c842cd399140b6e9e9c935228f8ad194"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "limitation": "First stop, `operation`: the frozen monitor route (`examples/tools/targets/monitor_histories.py`) does not admit the entry `org.apache.hadoop.io.erasurecode.rawcoder.CoderUtil#getEmptyChunk(I)[B`. Its counter model answers \"counter requires entry descriptor ()I, found (I)[B\" and its other model \"synchronized-map requires entry descriptor (Ljava/lang/String;Ljava/lang/String;)Z, found (I)[B\". No schedule was covered and no witness produced (0 states, 0 transitions). With admission set aside, as a diagnostic that reaches no verdict, the route's stepper first refuses bytecode index 0 of `getEmptyChunk(I)[B`, `getstatic Field emptyChunk:[B`: \"unsupported reachable instruction at 0: getstatic\". Asked about each instruction alone it steps 9 of 23; the class monitor at index 16 answers \"unbound monitor\". The read-source route (`examples/tools/targets/field_order.py`) answers \"register two distinct entries on one exact final direct Object receiver\", so the plain read outside the monitor has no memory-model evidence.",
+  "findings": []
+}

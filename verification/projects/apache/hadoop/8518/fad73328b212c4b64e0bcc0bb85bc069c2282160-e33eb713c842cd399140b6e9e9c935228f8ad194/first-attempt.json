@@ -1,0 +1,294 @@
+{
+  "schema": "concurrency-transfer-10/first-attempt/v1",
+  "campaign": "in-the-loop-concurrency-transfer-10",
+  "round": 1,
+  "position": "t4-hadoop",
+  "tier": "core",
+  "url": "https://github.com/apache/hadoop/pull/8518",
+  "revisions": {
+    "parent": "fad73328b212c4b64e0bcc0bb85bc069c2282160",
+    "fix": "e33eb713c842cd399140b6e9e9c935228f8ad194"
+  },
+  "property": {
+    "claim": "T4.7",
+    "statement": "Two already-running callers each make one getEmptyChunk(int) call, one for 8194 bytes and one for 4097, from the class's 4096-byte array. On the landing every sequentially consistent history gives each caller at least what it asked for and ends at capacity 8194; on the parent some history shrinks the cache and hands the larger caller the shorter array.",
+    "actors": 2,
+    "bounds": "One call an actor, allocation succeeds, no other user or writer of the cache, the class initialized.",
+    "assumptions": "Sequential consistency. The domain starts after thread startup. The plain read of the static field outside the monitor is outside any memory-model qualification."
+  },
+  "exposure": {
+    "module": "hadoop-common-project/hadoop-common",
+    "artifact": "hadoop-common-3.6.0-SNAPSHOT.jar",
+    "class": "org.apache.hadoop.io.erasurecode.rawcoder.CoderUtil",
+    "entry": "getEmptyChunk(I)[B",
+    "caller": "package-local adapter (public/caller/org/apache/hadoop/io/erasurecode/rawcoder/EmptyChunkCalls.java) for the returned arrays of T4.1 to T4.3 and T4.9; the public RSRawEncoder.encode for T4.4, T4.5, T4.8 and T4.10 to T4.12; the landed test class for T4.6",
+    "jdk": "Eclipse Temurin 21.0.13+9",
+    "classSha256": {
+      "parent": "d2139cae59269cf48c12edcc4d0ffb895b0f9adc086e4dae923bd4239af824c0",
+      "fix": "077ebcb4ac4df9900ab7279b86a591e3a16b0721e57bee8cc09b94af6e420ea0"
+    },
+    "jarSha256AsRebuiltInTheJob": {
+      "parent": "e86be75b0ce41c2ea1715cd92cfc45cd826b8f5174df3b5cb63380a9d7c9c0b2",
+      "fix": "4c0a69e4589ccc75fb2c32631dafe915f8044634717fc86f60ce392ef1355899"
+    },
+    "binding": "The job rebuilt both pins; each archive differs from the setup job's in pom.properties (and common-version-info.properties for hadoop-common) only, bound by a fresh build receipt whose changed class, CoderUtil, has the setup's digest (runs/…/fresh-builds.json).",
+    "setup": {
+      "request": "verification/setups/concurrency-transfer-10/request.json",
+      "case": "t4-hadoop-8518",
+      "task": "landed-tests",
+      "receipt": "0d50af0c2848c8a9d48bf1019a1224e28a9ed3411b9628b9540babf01cef1fde"
+    }
+  },
+  "library": {
+    "baseline": "4df18de2034a842f2e8ffde2e9b51dc1af3f67e1",
+    "route": "examples/tools/targets/monitor_histories.py",
+    "otherRoutesAsked": [
+      "examples/tools/targets/field_order.py"
+    ],
+    "frozenFilesCheckedInTheJob": true,
+    "frozenFilesAtBaseline": [
+      "examples/tools/targets/field_order.py",
+      "examples/tools/targets/monitor_cover.py",
+      "examples/tools/targets/monitor_histories.py",
+      "lib/python/proof_coverage.py"
+    ],
+    "registrationDiffAtTheJobSource": {
+      "command": "git diff --stat 4df18de2034a842f2e8ffde2e9b51dc1af3f67e1 8883446f221ebb2156aa9b3bfef483489adbb360 -- lib/src lib/python examples/tools/targets and the six publishers",
+      "empty": false,
+      "files": [
+        "examples/tools/targets/test_workflow.py",
+        "lib/src/jbmc.rs"
+      ],
+      "publishers": "unchanged",
+      "loadedByThisAttempt": "neither",
+      "changedBy": "aaad2f75cf and 9a6b7089c4 on the line, not this case"
+    },
+    "newSharedSemantics": "none",
+    "suppliedByTheCase": "The class and the entry. No transition rule, no JDK summary, no stand-in for the helper."
+  },
+  "result": {
+    "coreTransfer": false,
+    "why": "The frozen monitor route does not admit the entry on either pin: no landed coverage and no parent witness by the route.",
+    "landedCoverage": {
+      "disposition": "open",
+      "states": 0,
+      "transitions": 0,
+      "schedules": 0
+    },
+    "parentWitnessByTheRoute": {
+      "disposition": "open",
+      "witness": null,
+      "replayed": false
+    }
+  },
+  "firstStop": {
+    "class": "operation",
+    "at": "entry admission, before any instruction",
+    "owner": "org.apache.hadoop.io.erasurecode.rawcoder.CoderUtil",
+    "method": "getEmptyChunk(I)[B",
+    "reason": "counter requires entry descriptor ()I, found (I)[B",
+    "otherReceiverModel": "synchronized-map requires entry descriptor (Ljava/lang/String;Ljava/lang/String;)Z, found (I)[B",
+    "programConstruction": "ticket method must access one identified int field of the receiver",
+    "sameOnBothPins": true,
+    "firstRefusedInstruction": {
+      "bytecodeIndex": 0,
+      "instruction": "getstatic",
+      "member": "Field emptyChunk:[B",
+      "class": "operation",
+      "reason": "unsupported reachable instruction at 0: getstatic",
+      "note": "with admission set aside, as a diagnostic that reaches no verdict; the same on both pins"
+    },
+    "steppedAlone": {
+      "parent": "9 of 23 instructions of the entry",
+      "fix": "18 of 33 instructions of the entry"
+    },
+    "cardsOpenOperations": {
+      "staticReferenceField": {
+        "parent": {
+          "reads": [
+            0,
+            8,
+            33
+          ],
+          "stores": [
+            20
+          ]
+        },
+        "fix": {
+          "reads": [
+            0,
+            17
+          ],
+          "stores": [
+            32
+          ]
+        }
+      },
+      "classMonitor": {
+        "parent": {
+          "enter": [
+            16
+          ],
+          "exit": [
+            24,
+            30
+          ],
+          "stepper": "unbound monitor",
+          "class": "lock"
+        },
+        "fix": {
+          "enter": [
+            16
+          ],
+          "exit": [
+            36,
+            42
+          ],
+          "stepper": "unbound monitor",
+          "class": "lock"
+        }
+      },
+      "arrayLength": {
+        "parent": [
+          3
+        ],
+        "fix": [
+          5,
+          22
+        ]
+      },
+      "arrayAllocation": {
+        "parent": [
+          18
+        ],
+        "fix": [
+          28
+        ]
+      }
+    },
+    "memoryModelRoute": {
+      "route": "examples/tools/targets/field_order.py",
+      "class": "memory",
+      "reason": "register two distinct entries on one exact final direct Object receiver"
+    },
+    "receipts": {
+      "firstStop": "runs/20261207-223657-pr-hadoop-8518-01464-review-16146219/first-stop.json",
+      "parent": "runs/20261207-223657-pr-hadoop-8518-01464-review-16146219/larger-zero-buffer-coverage/parent.json",
+      "fix": "runs/20261207-223657-pr-hadoop-8518-01464-review-16146219/larger-zero-buffer-coverage/fix.json"
+    }
+  },
+  "evidenceKinds": {
+    "legalModelWitness": "none: no model of the helper was written, since one made by hand would be a surrogate",
+    "replayOnOriginalJava": "T4.1 replays the shrinking history on the original parent (owner 8194, waiter 4097, final 4097) and T4.9 the short return (L is handed 4097 bytes for a request of 8194), with L held at the original method's own instruction through the JDK's debugger interface; T4.10 and T4.12 replay it through the public encoder. They are finite JVM observations of schedules read from the bytecode; none was produced by the route.",
+    "exhaustiveScCoverage": "none",
+    "javaMemoryModel": "none",
+    "inductive": "none"
+  },
+  "callerObservations": {
+    "kind": "finite original JVM",
+    "histories": 11,
+    "sides": 22,
+    "asPredicted": 22,
+    "theChange": [
+      "T4.1",
+      "T4.9",
+      "T4.10",
+      "T4.12"
+    ],
+    "sameOnBothPins": [
+      "T4.2",
+      "T4.8"
+    ],
+    "controls": [
+      "T4.3",
+      "T4.4",
+      "T4.11"
+    ],
+    "challenge": [
+      "T4.5"
+    ],
+    "upstreamControl": [
+      "T4.6"
+    ],
+    "registeredDefectsObserved": {
+      "changedByTheMerge": [],
+      "leftInPlace": []
+    },
+    "note": "T4.8, one free-running trial a pin, returned zero parity to both callers on both pins: the parent's exception was not seen there, and is seen under the directed schedule of T4.10 and T4.12.",
+    "record": "runs/20261207-223657-pr-hadoop-8518-01464-review-16146219/observations.json"
+  },
+  "job": {
+    "id": "20261207-223657-pr-hadoop-8518-01464-review-16146219",
+    "status": "passed",
+    "sourceCommit": "8883446f221ebb2156aa9b3bfef483489adbb360",
+    "sourceChange": "szwouznzryto",
+    "planRevision": 3,
+    "stepSeconds": 105.1,
+    "elapsedSeconds": 119.0,
+    "preparationSeconds": 13.3,
+    "cpuSeconds": 185.1,
+    "peakMemoryBytes": 2195914752,
+    "written": "2026-12-08T13:00:45Z",
+    "announcedByCommit": "2026-12-08T13:02:48Z",
+    "started": "2026-12-08T13:03:28Z",
+    "finished": "2026-12-08T13:05:27Z",
+    "routeAttempt": {
+      "parent": {
+        "wallSeconds": 0.181,
+        "peakProcessKiB": 65280
+      },
+      "fix": {
+        "wallSeconds": 0.188,
+        "peakProcessKiB": 65280
+      }
+    },
+    "receipt": "verification/assembly/attempts/20261207-223657-pr-hadoop-8518-01464-review-16146219/20261207-223657-pr-hadoop-8518-01464-review-16146219.001.419bdd/receipt.json",
+    "receiptSha256": "ef9644ed32c1b2a5f66d81432a72d837c485619a59a1a2cfed4ec5eb37883def",
+    "recordedIn": "the collecting checkout's commit, not on this line (ec11dbaad90b, jj change qtkqxkrvovls, when this leg ended); the publisher laid the job's outputs here by digest"
+  },
+  "agentCost": {
+    "known": false,
+    "where": "The queue records the session and its cost for the run single-pr-hadoop-8518-014646c519af-brief."
+  },
+  "caseLocalEffort": {
+    "adapter": [
+      {
+        "path": "public/adapter/larger_zero_buffer_coverage.py",
+        "lines": 167
+      },
+      {
+        "path": "public/adapter/review_larger_zero_buffer.py",
+        "lines": 158
+      }
+    ],
+    "observer": [
+      {
+        "path": "public/caller/PublicCaller.java",
+        "lines": 348
+      },
+      {
+        "path": "public/caller/DirectedShortReturn.java",
+        "lines": 265
+      },
+      {
+        "path": "public/caller/org/apache/hadoop/io/erasurecode/rawcoder/EmptyChunkCalls.java",
+        "lines": 24
+      }
+    ],
+    "upstreamFileCopiedUnchanged": [
+      {
+        "path": "public/caller/org/apache/hadoop/io/erasurecode/rawcoder/TestCoderUtil.java",
+        "lines": 195,
+        "gitBlob": "d47bb802aefdc09915c04be3a162baa6c41b6780"
+      }
+    ],
+    "sharedFilesChanged": 0,
+    "proposals": []
+  },
+  "legs": 1,
+  "harnessCorrections": 1,
+  "harnessCorrection": "Plan revision 2, before any job: the debugger reports a thread waiting in monitorenter at the next index, so the directed histories take the thread's status and contended monitor as their gate. No predicted string changed.",
+  "review": "review.md",
+  "notes": "evidence-notes.md",
+  "openQuestion": "Whether entry admission is the first stop to rank (`operation`: an int argument and an array return on a static method) or the first refused instruction (index 0, the static reference read, also `operation`), with the class monitor at index 16 (`lock`) behind both. This row names the first and keeps all three."
+}

@@ -7,15 +7,17 @@ library frozen at `4df18de2034a`. [Brief](pr-hadoop-8518-014646c519af-brief.md) 
 
 ## Where this case stands
 
-**Leg 1 (2026-12-08): one job is queued and nothing is published yet.** The job is
-`20261207-223657-pr-hadoop-8518-01464-review-16146219` (batch `pr-hadoop-8518-014646c519af-proof`), under plan
-revision 3. No runner was at work when it was queued.
+The review is published and final for this case: [`review.md`](review.md), under plan revision 3. No job is pending
+and no leg is asked for. The campaign's row is [`first-attempt.json`](first-attempt.json).
 
-**Next action, for the leg that resumes:** read the job with `python3 jobs/pipeline.py view --batch
-pr-hadoop-8518-014646c519af-proof`; publish with `python3 llm-dlc/tools/brief_queue.py project-publish
-https://github.com/apache/hadoop/pull/8518 --revision e33eb713c842cd399140b6e9e9c935228f8ad194`; check each observed
-string against the plan; write `first-attempt.json` from the job's receipt; fill in *What was observed* below; finish
-`fork-story.md`. If the job failed in its harness, one diagnosis and one corrected job are allowed.
+- **One leg (2026-12-08).** Three plan revisions before any job, then one job,
+  `20261207-223657-pr-hadoop-8518-01464-review-16146219`, which passed and was collected within the leg.
+- **Observed as registered: 22 of 22 sides.** The change (T4.1, T4.9, T4.10, T4.12), the rows that are the same on
+  both pins (T4.2, T4.8), the controls (T4.3, T4.4, T4.11), the challenge (T4.5) and the upstream test (T4.6).
+- **Open: T4.7**, on both pins, at the first stop of the frozen library, with its receipts. T4 is not a core
+  transfer on this attempt.
+- **No `Remaining defect` claim and no maintainer question** is registered; *Predictions considered and not
+  registered* says what was looked at.
 
 ## The change, as the two class files have it
 
@@ -104,8 +106,9 @@ and keeps the check as `landed-test-source.json`. The caller calls the test's ow
 
 ## T4.7 and the frozen library
 
-A probe on the setup's cached class files (class digests equal the plan's) gave the same answer on both pins. The job
-records it again from its own rebuilt archives, with the disassembly it read.
+The job's records under `runs/20261207-223657-pr-hadoop-8518-01464-review-16146219/larger-zero-buffer-coverage/` show
+where the frozen routes stop, as a probe on the setup's cached class files had before it. Both pins give the same
+answer, and the class digests in the records equal the plan's.
 
 - **First stop, `operation`, at entry admission:** the monitor route (`examples/tools/targets/monitor_histories.py`)
   answers "counter requires entry descriptor ()I, found (I)[B", and its other receiver model wants
@@ -120,14 +123,17 @@ records it again from its own rebuilt archives, with the disassembly it read.
   not a class's).
 - **Memory model:** the read-source route (`field_order.py`) answers "register two distinct entries on one exact
   final direct Object receiver". The plain read outside the monitor has no memory-model evidence.
-- No transition rule, JDK summary or stand-in for the helper was written. Whatever the job observes, T4 is not a
-  core transfer on this attempt, and the parent's short return (T4.9) is a schedule read from the bytecode and
-  replayed on original Java, not a witness obtained by the route.
+- No transition rule, JDK summary or stand-in for the helper was written. T4 is not a core transfer on this
+  attempt, and the parent's short return (T4.9) is a schedule read from the bytecode and replayed on original Java,
+  not a witness obtained by the route.
 
-**The frozen check at this leg's base (`2eb994b002cc`).** The registration's command is not empty for the three
-folders: `examples/tools/targets/test_workflow.py` and `lib/src/jbmc.rs` differ from the baseline, as they did in
-the Pulsar case, through other work on the line. Neither is loaded by this attempt. The six publishers are
-unchanged. Whether the attempt counts as frozen is the parent's to say.
+**The frozen check at the job's source (`8883446f221e`, change `szwouznzryto`).** The registration's command is not
+empty for the three folders: `examples/tools/targets/test_workflow.py` and `lib/src/jbmc.rs` differ from the
+baseline, as they did in the Pulsar case, through other work on the line (`aaad2f75cf`, `9a6b7089c4`). Neither is
+loaded by this attempt. The four route files the baseline record lists and this attempt loads had its digests in the
+job (`frozenFilesAtBaseline` in each side's record), and the two helpers it does not list (`runtime_jar.py`, the
+disassembly reader) are unchanged since the baseline commit. The six publishers are unchanged. Whether the attempt
+counts as frozen is the parent's to say.
 
 ## What was done before the job, in order
 
@@ -142,7 +148,11 @@ unchanged. Whether the attempt counts as frozen is the parent's to say.
 7. Harness check: 18 of 18 as registered.
 8. **Plan revision 3, 13:00:24Z:** T4.11 and T4.12, the direct-buffer consumer, before either had run.
 9. Harness check: 22 of 22 as registered. A harness check is not evidence.
-10. Submitted the job.
+10. Submitted the job and committed (change `szwouznzryto`). A runner took it 40 seconds after the commit.
+11. The job was `recorded-elsewhere` (commit `ec11dbaad90b`, change `qtkqxkrvovls`, not on this line).
+    `project-publish` read it from there, laid its outputs under `runs/` by digest and wrote the review.
+12. Checked each of the 22 observed strings against the plan, and the job's coverage records against the probe's.
+13. Wrote `first-attempt.json` from the job's receipt and records.
 
 ## Reused, and from where
 
@@ -177,4 +187,55 @@ No `Remaining defect` claim is registered: nothing read gives a reason to predic
 
 ## What was observed
 
-Nothing yet: the job has not run.
+**Job `20261207-223657-pr-hadoop-8518-01464-review-16146219`, plan revision 3.** Passed: one step in 105 s (119 s with
+preparation), 185.1 CPU seconds, peak 2.0 GiB (2,195,914,752 bytes) against an estimate of 20 minutes and 6 GiB.
+Source: change `szwouznzryto` (commit `8883446f221e`).
+
+| Claims | Parent | Landing |
+|---|---|---|
+| T4.1 (intent): owner L, waiter S | `8194,4097,4097`: the cache shrinks | `8194,8194,8194` |
+| T4.2 (variation): owner S, waiter L | `4097,8194,8194` | the same |
+| T4.3 (control): both 4,097 | `4097,4097,4097` | the same |
+| T4.4 (control): serial array encodes | zero parity at 8,194 and at 4,097 | the same |
+| T4.5 (challenge): offset heap buffers | inputs consumed, output cursor unmoved, guards 17 and 34, n zeros | the same |
+| T4.11 (control): offset direct buffers | as T4.5 | the same |
+| T4.6 (upstream test) | fails at `TestCoderUtil.java:103`, the waiting caller's array | passes |
+| T4.8 (one free-running overlap) | both return zero parity; final capacity 8,194 | both return zero parity; final 8,194 |
+| T4.9 (L held at its return) | `L=4097,S=4097,final=4097`: L asked for 8,194 | `L=8194,S=8194,final=8194` |
+| T4.10 (the same, public array encode) | L throws `ArrayIndexOutOfBoundsException` from the output reset, output unwritten; S zero parity; final 4,097 | both zero parity; final 8,194 |
+| T4.12 (the same, public direct-buffer encode) | L throws `java.lang.IndexOutOfBoundsException` from the output reset, output unwritten; S zero parity; final 4,097 | both zero parity; final 8,194 |
+| T4.7 (coverage) | open at the first stop above; 0 states, 0 transitions | the same |
+
+- Every tuple of T4.1 to T4.3 carries `initial=4096|gate=waiter-blocked`, and every tuple of T4.9, T4.10 and T4.12
+  carries `gate=L-held-before-return` and the length the debugger read while L was held (4,097 on the parent, 8,194
+  on the landing). The full strings are in `runs/…/observations.json` and equal the plan's.
+- **The parent's exception, as its caller sees it.** T4.10: `ArrayIndexOutOfBoundsException`, "arraycopy: last source
+  index 8194 out of bounds for byte[4097]", from `CoderUtil.resetBuffer` under `CoderUtil.resetOutputBuffers`,
+  `RSRawEncoder.doEncode` and `RawErasureEncoder.encode`. T4.12, through direct buffers: `IndexOutOfBoundsException`,
+  "Range [0, 0 + 8194) out of bounds for length 4097", from the same frames. That is not the type the pull request's
+  title names, and a caller catching `ArrayIndexOutOfBoundsException` would not catch it. The landing removes both.
+- **T4.8 did not see the exception** on the parent, as expected of one free-running trial: the window is the few
+  instructions between L's `monitorexit` and its return. The events came as `S.call, L.call, S.return, L.return` on
+  the parent and `L.call, S.call, S.return, L.return` on the landing.
+- **T4.6 by the project's own runner, in this job's rebuild:** 8 of 8 at the landing, and 7 of 7 for the parent's own
+  copy of the class, which lacks the race test (`runs/…/landed-test-by-project-runner.json`). The copy the caller
+  compiled has the pinned blob id (`runs/…/landed-test-source.json`).
+- **The archives the job measured** are its own rebuilds. Each differs from the setup job's in `pom.properties` (and
+  `common-version-info.properties` for hadoop-common) only, and is bound by a fresh build receipt whose changed
+  class, `CoderUtil`, has the setup's digest (`runs/…/fresh-builds.json`).
+- **The kinds of evidence, kept apart:** twenty-two finite observations on the original JVM, of which T4.1, T4.9,
+  T4.10 and T4.12 on the parent replay on original Java two schedules read from the bytecode. No legal model
+  witness, no exhaustive coverage, no memory-model evidence and no inductive result.
+- Each side's frozen-route attempt took 0.18 s and 64 MiB (65,280 KiB).
+
+Raw listings the job kept, by path under `runs/20261207-223657-pr-hadoop-8518-01464-review-16146219/larger-zero-buffer-coverage/`:
+
+| File | SHA-256 | What it shows |
+|---|---|---|
+| `parent.javap.txt` | `1412a915bd32fbbefcc0a7c7211302e6652c9133d138777e92e39700378927f6` | the parent's `CoderUtil`, instruction by instruction (292 lines): the return's read of the static field at index 33 of `getEmptyChunk` |
+| `fix.javap.txt` | `bb19c1fedf4e786307e8ab7dd7a16bfdf26201f1a8dd2b3595f76e25870760b5` | the landing's `CoderUtil`, instruction by instruction (302 lines): the recheck at index 17 and the local's return at index 45 |
+
+Both digests equal the probe's listings of the setup's cached class files.
+
+Case-local effort: two adapter files (325 lines), three observer files of the case's own (637 lines), and the
+landing's test file copied unchanged (195 lines). No shared file changed and no proposal was needed.

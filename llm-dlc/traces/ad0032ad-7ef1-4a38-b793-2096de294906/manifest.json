@@ -12,26 +12,26 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-08T00:17:24.462Z",
-  "ended": "2026-12-08T13:02:41.345Z",
-  "duration_seconds": 45917,
+  "ended": "2026-12-08T13:22:20.248Z",
+  "duration_seconds": 47096,
   "stats": {
-    "turns": 43,
-    "api_calls": 469,
-    "tool_calls": 502,
+    "turns": 44,
+    "api_calls": 484,
+    "tool_calls": 516,
     "tool_errors": 5,
     "compactions": 7,
-    "peak_context_tokens": 444797,
+    "peak_context_tokens": 487507,
     "usage": {
-      "input_tokens": 35087,
-      "output_tokens": 718529,
-      "cache_read_input_tokens": 115015630,
-      "cache_creation_input_tokens": 2201232
+      "input_tokens": 35119,
+      "output_tokens": 739264,
+      "cache_read_input_tokens": 121966746,
+      "cache_creation_input_tokens": 2243942
     }
   },
   "tools": {
-    "Bash": 416,
+    "Bash": 429,
     "Read": 51,
-    "Write": 33,
+    "Write": 34,
     "Edit": 1,
     "ToolSearch": 1
   },
@@ -167,24 +167,24 @@
     {
       "index": 7,
       "started": "2026-12-08T12:12:45.494Z",
-      "ended": "2026-12-08T13:02:41.345Z",
-      "turns": 5,
-      "api_calls": 96,
+      "ended": "2026-12-08T13:22:20.248Z",
+      "turns": 6,
+      "api_calls": 111,
       "usage": {
-        "input_tokens": 194,
-        "output_tokens": 181988,
-        "cache_read_input_tokens": 27554341,
-        "cache_creation_input_tokens": 429519
+        "input_tokens": 226,
+        "output_tokens": 202723,
+        "cache_read_input_tokens": 34505457,
+        "cache_creation_input_tokens": 472229
       },
-      "peak_context_tokens": 444797
+      "peak_context_tokens": 487507
     }
   ],
   "log": {
-    "sha256": "fe9d5c1d0714f8fc3693934b1f2ae2a5934f2b2eba396b0165fac3b1ac7ca708",
-    "bytes": 18009913,
-    "lines": 5686,
-    "gzip_bytes": 3572885,
-    "path": "llm-dlc/traces/ad0032ad-7ef1-4a38-b793-2096de294906/logs/fe9d5c1d0714f8fc3693934b1f2ae2a5934f2b2eba396b0165fac3b1ac7ca708.jsonl.gz"
+    "sha256": "cd053d359b78fc47f10f32490f7ae495448da08023f71b8ed5bb333075ab4dcc",
+    "bytes": 18355895,
+    "lines": 5845,
+    "gzip_bytes": 3618746,
+    "path": "llm-dlc/traces/ad0032ad-7ef1-4a38-b793-2096de294906/logs/cd053d359b78fc47f10f32490f7ae495448da08023f71b8ed5bb333075ab4dcc.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -275,6 +275,14 @@
       "summary": "Register the Hadoop #8518 histories and queue their review job (verification pending)",
       "body": "The Proof Workflow case for Apache Hadoop #8518 (HADOOP-19900; parent fad73328b212, landing e33eb713c842), position t4-hadoop of round 1 of the concurrency transfer campaign. The change is to CoderUtil.getEmptyChunk(int), the shared zero array the Java erasure coders clear their parity output from. The case now has its caller (public/caller), a job step and a frozen-library adapter (public/adapter), its notes and three plan revisions, all registered before any job ran.\n\nWhat the plan adds to the brief's eight claims, read from the two class files: the parent's return reads the static field again after it has left the class monitor (bytecode index 33), so a caller can be handed an array another caller stored after it. T4.9 holds the larger caller at that instruction through the JDK's debugger interface while the smaller caller's whole call runs, and predicts a 4097-byte array for a request of 8194 on the parent and the 8194-byte array on the landing. T4.10 and T4.12 predict what the public encoder then does on the parent: ArrayIndexOutOfBoundsException through byte arrays, IndexOutOfBoundsException through direct buffers, the output unwritten. T4.11 is the direct-buffer control. T4.6 (the landed race test, compiled from the pinned blob unchanged) and T4.8 (two overlapping encodes) get predicted strings so a review job measures them. T4.1 to T4.3 carry the gate event their observer must see. Revision 2 corrects how the debugger sees a thread waiting for the class monitor (HotSpot reports it at the index after the monitorenter); no predicted string changed. No Remaining defect claim is registered: the notes say what was considered.\n\nThe review job is 20261207-223657-pr-hadoop-8518-01464-review-16146219 (batch pr-hadoop-8518-014646c519af-proof): eleven histories on each of the two original hadoop-common archives, then the original CoderUtil class of each pin given to the frozen monitor route and read-source route for the coverage claim T4.7. A probe on the setup's cached class files says where that will stop: the monitor route does not admit the entry getEmptyChunk(I)[B, and its stepper refuses the static field read at index 0.\n\nVerified so far: the caller compiles against the receipt's class path; a harness check on the setup's cached archives after the last registration gave 22 of 22 strings as registered, which is not evidence; project-job accepted the plan and launch manifest; python3 lib/tools/test_costs.py run --changed passed its three chosen targets. The observations themselves are the job's to make.",
       "log_sha256": "fe9d5c1d0714f8fc3693934b1f2ae2a5934f2b2eba396b0165fac3b1ac7ca708"
+    },
+    {
+      "change_id": "wxlkmmkpksluulztxyqropppzxwonkqp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Publish the Hadoop #8518 review with the parent's short zero buffer and both encoder failures observed",
+      "body": "The Proof Workflow review of Apache Hadoop #8518 (HADOOP-19900; parent fad73328b212, landing e33eb713c842) is published from its job, 20261207-223657-pr-hadoop-8518-01464-review-16146219, under plan revision 3, and is final for this case. The job passed in 105 s with a peak of 2.0 GiB. All twenty-two original-JVM observations (eleven histories on each revision) match their registered predictions.\n\nWhat the review shows about CoderUtil.getEmptyChunk(int), the shared zero array of the Java erasure coders. With one caller holding the class monitor and a smaller caller waiting on it, the parent ends with the smaller array and the landing keeps the larger one (T4.1). With the larger caller held at the first instruction of its return while the smaller caller's whole call runs, the parent hands the larger caller a 4097-byte array for a request of 8194 and the landing hands it the 8194-byte array (T4.9). Under that schedule the parent's public encode throws from the output reset and leaves the parity output unwritten: ArrayIndexOutOfBoundsException through byte arrays (T4.10) and java.lang.IndexOutOfBoundsException through direct buffers (T4.12); the landing returns zero parity in both. The landed race test, compiled from the pinned blob unchanged, fails at its line 103 on the parent and passes on the landing (T4.6). The reversed order, equal sizes, serial encodes through arrays, heap buffers and direct buffers, and one free-running overlap are the same on both revisions (T4.2 to T4.5, T4.8, T4.11).\n\nT4.7, the two-caller coverage claim given to the concurrency library frozen at 4df18de2034a, is open on both revisions at its first stop: the monitor route does not admit the entry getEmptyChunk(I)[B, with 0 states, 0 transitions and no witness; with admission set aside its stepper refuses the static field read at index 0. first-attempt.json is the campaign's row: T4 is not a core transfer in round 1, and the registration's diff test at the job's source is not empty for two files this attempt does not load. No Remaining defect claim and no maintainer question is registered; the notes say what was considered.\n\nVerified by reading the collected job against the plan: 22 of 22 strings agree with the registered predictions, the class digests in the job's records equal the plan's, the frozen-route records and both disassembly digests equal the probe's, and the copy of the landed test has the routing's blob id. brief_queue.py project-publish reports 22 finite original-JVM sides and 2 open, and binds the final notes by digest. test_costs.py run --changed chose no test for a case's own files.",
+      "log_sha256": "cd053d359b78fc47f10f32490f7ae495448da08023f71b8ed5bb333075ab4dcc"
     }
   ],
   "logs": {
@@ -318,6 +326,12 @@
       "bytes": 14604226,
       "lines": 4555,
       "gzip_bytes": 2916752,
+      "url": null
+    },
+    "cd053d359b78fc47f10f32490f7ae495448da08023f71b8ed5bb333075ab4dcc": {
+      "bytes": 18355895,
+      "lines": 5845,
+      "gzip_bytes": 3618746,
       "url": null
     },
     "d4a43bc0655e66eb1ddc93453fa95e84f8af783baa08dfa18b776fcf6445b542": {
