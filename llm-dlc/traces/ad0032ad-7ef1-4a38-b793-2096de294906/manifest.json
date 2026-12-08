@@ -12,26 +12,26 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-08T00:17:24.462Z",
-  "ended": "2026-12-08T16:16:49.128Z",
-  "duration_seconds": 57565,
+  "ended": "2026-12-08T16:23:48.058Z",
+  "duration_seconds": 57984,
   "stats": {
-    "turns": 69,
-    "api_calls": 803,
-    "tool_calls": 837,
+    "turns": 70,
+    "api_calls": 823,
+    "tool_calls": 855,
     "tool_errors": 10,
     "compactions": 10,
     "peak_context_tokens": 555994,
     "usage": {
-      "input_tokens": 35783,
-      "output_tokens": 1406515,
-      "cache_read_input_tokens": 226866052,
-      "cache_creation_input_tokens": 3632149
+      "input_tokens": 35825,
+      "output_tokens": 1433142,
+      "cache_read_input_tokens": 235712104,
+      "cache_creation_input_tokens": 3679161
     }
   },
   "tools": {
-    "Bash": 696,
+    "Bash": 713,
     "Read": 80,
-    "Write": 58,
+    "Write": 59,
     "Edit": 2,
     "ToolSearch": 1
   },
@@ -86,6 +86,7 @@
     "~/.cache/in-the-loop/t6-junit-6261/tools/first_attempt.py",
     "~/.cache/in-the-loop/t6-junit-6261/tools/make_extra.py",
     "~/.cache/in-the-loop/t6-junit-6261/tools/register.py",
+    "~/.cache/in-the-loop/x4-resilience4j-2506/tools/first_attempt.py",
     "~/.cache/in-the-loop/x4-resilience4j-2506/tools/register.py"
   ],
   "context_windows": [
@@ -232,24 +233,24 @@
     {
       "index": 10,
       "started": "2026-12-08T15:39:44.258Z",
-      "ended": "2026-12-08T16:16:49.128Z",
-      "turns": 5,
-      "api_calls": 71,
+      "ended": "2026-12-08T16:23:48.058Z",
+      "turns": 6,
+      "api_calls": 91,
       "usage": {
-        "input_tokens": 144,
-        "output_tokens": 198054,
-        "cache_read_input_tokens": 18927034,
-        "cache_creation_input_tokens": 405103
+        "input_tokens": 186,
+        "output_tokens": 224681,
+        "cache_read_input_tokens": 27773086,
+        "cache_creation_input_tokens": 452115
       },
-      "peak_context_tokens": 420381
+      "peak_context_tokens": 467393
     }
   ],
   "log": {
-    "sha256": "addd24516fcf4e50553e08f7946fd9017168ede0d6a336ba498b7e268b6aea55",
-    "bytes": 28802319,
-    "lines": 9455,
-    "gzip_bytes": 5574187,
-    "path": "llm-dlc/traces/ad0032ad-7ef1-4a38-b793-2096de294906/logs/addd24516fcf4e50553e08f7946fd9017168ede0d6a336ba498b7e268b6aea55.jsonl.gz"
+    "sha256": "8bb26cba6c5195ee06ce187076941998bc94896511de91b9f3db50799d974460",
+    "bytes": 29180803,
+    "lines": 9655,
+    "gzip_bytes": 5620878,
+    "path": "llm-dlc/traces/ad0032ad-7ef1-4a38-b793-2096de294906/logs/8bb26cba6c5195ee06ce187076941998bc94896511de91b9f3db50799d974460.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -404,6 +405,14 @@
       "summary": "Register the Resilience4j #2506 permit histories and queue their review job (verification pending)",
       "body": "The case of resilience4j/resilience4j#2506 (position x4-resilience4j of the concurrency transfer round) gets its caller, its registered predictions and one queued job. The pull request adds Bulkhead.acquirePermissionAsync(): a request queued as a future, granted in order by a drain and settled once by a grant, a cancel or its own timeout. Plan revision 1, made before any evidence, routes the case as a public comparison (the frozen plan named a numbered target that no phase wrote), gives each of the brief's rows the exact line its history returns, and adds seven claims from reading SemaphoreBulkhead at the fix: a drain that stays stuck after it is left by an exception (X4.12, variation X4.14, control X4.13), a request left queued when acquirePermissionAsync() throws (X4.15, control X4.16), what a second caller's thread does on each pin (X4.17), and the synchronous entry's permit kept after a listener throws, on both pins (X4.18). One question goes to the maintainers.\n\nThe caller runs seventeen histories on a one-permit bulkhead made by the public factory. Fifteen are public calls from one thread. X4.4 (the request's own timeout task as third contender, six histories) and X4.7 (the drain held between its poll and the grant decision, on the original class, an unchanged recompilation and a class without the return of the reserved permit) run in a second JVM whose actors the first schedules through the JDK's debugger interface at the entries of the methods that decide a request. X4.6 has no history: the job's adapter gives the fix's original classes to the frozen library's routes and records the first registered step each refuses.\n\nJob 20261207-225446-pr-resilience4j-2506-review-45edff1f (batch pr-resilience4j-2506-a7c08dc8d669-proof) rebuilds both archives from the setup's bundle and decides the rows. Verified so far: the caller compiles against the fix's laid class path; a harness check on the setup's cached archives returned 20 of 20 lines as registered on its first run (not evidence); a probe of the frozen routes stops at Semaphore.release, bytecode index 4 of releasePermission; the tests of what changed pass (3 targets, 59 tests).",
       "log_sha256": "addd24516fcf4e50553e08f7946fd9017168ede0d6a336ba498b7e268b6aea55"
+    },
+    {
+      "change_id": "kqvtrlltwkqqvvxoxpnqzyvswwqklxkm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Publish the Resilience4j #2506 review: one decision for each queued permit request, and five listener-failure defects on the new entry",
+      "body": "The review of resilience4j/resilience4j#2506 (position x4-resilience4j of the concurrency transfer round) is published under plan revision 1 from job 20261207-225446-pr-resilience4j-2506-review-45edff1f, which passed in 76 seconds at 1.5 GiB. All 20 original-JVM observations came back as registered: 17 histories, 3 on both pins and 14 on the fix, since the parent has no acquirePermissionAsync(). With two requests queued behind one permit, a cancel before the holder's release leaves the permit to the second request and a cancel after it returns false; with the request's own timeout task as third contender each of six scripted histories gives the first request exactly one decision; a request whose continuation returns its permit inside the drain defers the next grant until it has returned. On a class without the drain's return of a reserved permit the second request stays pending with no permit and no owner, while the original and an unchanged recompilation grant it.\n\nSix registered defects were observed and head the review. On the entry the merge adds: a finished listener that throws leaves a returned permit idle beside a queued request (X4.8); a permitted listener that throws on the unqueued path costs the permit (X4.9); the same exception thrown twice reaches the releasing caller as an IllegalArgumentException (X4.10) and leaves the drain stuck, so later requests are never granted (X4.12; one Error from a listener does the same, X4.14); and a call that throws after queueing its request leaves a request nobody holds, which is later granted a permit (X4.15). The synchronous entry keeps the permit after a listener throws on both pins (X4.18). One question goes to the maintainers.\n\nX4.6, the cover of every interleaving of the cancel and the release, is open on the fix: the frozen library's compiled-interval route refuses the holder's first registered step, Semaphore.release at bytecode index 4 of releasePermission, and steps 3 of 151 instructions on the actors' paths (0 states, 0 transitions). It has no step for the instruction the diagnostic class leaves out either, so X4 is not a stretch result in this round. first-attempt.json holds the campaign's row, evidence-notes.md what was done and observed, fork-story.md the story for later forks. Verified: the review binds the notes by digest, the job's frozen-route record equals the probe made before registration, and no test is chosen for these files.",
+      "log_sha256": "8bb26cba6c5195ee06ce187076941998bc94896511de91b9f3db50799d974460"
     }
   ],
   "logs": {
@@ -459,6 +468,12 @@
       "bytes": 21212219,
       "lines": 6719,
       "gzip_bytes": 4189034,
+      "url": null
+    },
+    "8bb26cba6c5195ee06ce187076941998bc94896511de91b9f3db50799d974460": {
+      "bytes": 29180803,
+      "lines": 9655,
+      "gzip_bytes": 5620878,
       "url": null
     },
     "a3b150a66b0c847e3ad54d6261d1d72a6b05eaed5bb6d8bc18d36a521dae2572": {

@@ -1,0 +1,477 @@
+{
+ "schema": "concurrency-transfer-10/first-attempt/v1",
+ "campaign": "in-the-loop-concurrency-transfer-10",
+ "round": 1,
+ "position": "x4-resilience4j",
+ "tier": "stretch",
+ "url": "https://github.com/resilience4j/resilience4j/pull/2506",
+ "revisions": {
+  "parent": "fc5636b379e5d94247fe1ad8d7521241eb26e9ea",
+  "fix": "7e3ab5252ed380b596e25240f19376a4435570b8"
+ },
+ "property": {
+  "claim": "X4.6",
+  "control": "X4.7",
+  "statement": "A holder has the one permit of a semaphore bulkhead and W1 then W2 are queued by acquirePermissionAsync(). On the fix, in every interleaving of W1.cancel(false) and the holder's releasePermission(), W1 has exactly one decision, the grants follow in waiter order, and the available count plus the successful holdings is 1 at each quiescent point. The parent has no asynchronous entry: its side is inapplicable.",
+  "actors": 2,
+  "bounds": "One permit, two queued requests, one cancel and one release; expiry outside the interval (X4.4 adds it as a third actor).",
+  "assumptions": "Sequential consistency over already-started actors and one safely published bulkhead."
+ },
+ "exposure": {
+  "module": "resilience4j-bulkhead",
+  "artifact": "resilience4j-bulkhead-0.1.0-SNAPSHOT.jar",
+  "class": "io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead",
+  "entries": {
+   "holder": "SemaphoreBulkhead.releasePermission()V",
+   "canceller": "SemaphoreBulkhead$PendingPermission.cancel(Z)Z",
+   "expiry": "SemaphoreBulkhead.lambda$acquirePermissionAsync$3"
+  },
+  "classSha256": {
+   "io/github/resilience4j/bulkhead/internal/SemaphoreBulkhead.class": "03100db05a929bd5429e7add5e25e244495cc722f0933b669eb21a819765a21e",
+   "io/github/resilience4j/bulkhead/internal/SemaphoreBulkhead$PendingPermission.class": "9ff8c881a6d72583adaa29571c0b74f80a03fc9c3d08bf54da361baa76248292"
+  },
+  "caller": "public: Bulkhead.of, acquirePermission, acquirePermissionAsync, releasePermission, onComplete, getMetrics, getEventPublisher and the returned futures' own methods. No package-local adapter. In the second JVM of X4.4 the fixture reads SchedulerFactory's scheduler field and the JDK wrapper's pool to find W1's timeout task, and calls its run(); the observer reads W1's state, the queue and the semaphore's count through the debugger interface and calls nothing.",
+  "jdk": "Eclipse Temurin 21.0.13+9-LTS",
+  "jarSha256AsRebuiltInTheJob": {
+   "fix": "1ebb6858b5878b6a6b477a501288161716b950e792f4e8cc8543ee62c826e0da",
+   "parent": "d7fa2155c306a7eabed1a231d03ab17eed36a03b5aa6d2a45b13e11534f0aaab"
+  },
+  "binding": "The job rebuilt both pins from the setup's bundle. Each rebuilt archive differs from the setup job's by its bytes (META-INF/MANIFEST.MF) and is bound by a fresh-build receipt (runs/20261207-225446-pr-resilience4j-2506-review-45edff1f/fresh-builds.json) that names its classes by digest; the job's step checked SemaphoreBulkhead.class and SemaphoreBulkhead$PendingPermission.class of the rebuilt fix archive against the digests the plan registers (the brief's table), and each history's JVM loaded SemaphoreBulkhead, Bulkhead and EventProcessor from the archives the launch manifest names.",
+  "classPath": "the receipt's runtime scope of resilience4j-bulkhead: the bulkhead jar and the resilience4j-core jar of the side and slf4j-api-1.7.30.jar, no exception (caller-classpath.json)",
+  "parentSide": {
+   "asyncEntryDeclared": {
+    "io.github.resilience4j.bulkhead.Bulkhead": false,
+    "io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead": false
+   },
+   "pendingPermissionClass": false,
+   "receipt": "runs/20261207-225446-pr-resilience4j-2506-review-45edff1f/permit-handoff-coverage/parent.json"
+  },
+  "setup": {
+   "request": "verification/setups/concurrency-transfer-10/request.json",
+   "case": "x4-resilience4j-2506",
+   "task": "landed-tests",
+   "receipt": "8907c68e197d1ef5f6a2e796e74d817a5f734498f62a68f7d6c052ad10d552d4"
+  }
+ },
+ "library": {
+  "baseline": "4df18de2034a842f2e8ffde2e9b51dc1af3f67e1",
+  "route": "examples/tools/targets/frame_transfer.py",
+  "otherRoutesAsked": [
+   "examples/tools/targets/monitor_histories.py"
+  ],
+  "routesNotAsked": {
+   "examples/tools/targets/exchange_entry.py": "the claims have no reference-array cell",
+   "examples/tools/targets/callback_entry.py": "no typed callback at an actor's entry",
+   "examples/tools/targets/field_order.py": "the claims are registered under sequential consistency",
+   "examples/tools/targets/slot_permission.py": "its model is one slot whose permission moves slot, local, spent; this bulkhead would need a model written by hand",
+   "the strict native checker": "not run: a numbered target's driver stops at Thread.<init>()V at the baseline, and the job's binary is built from lib/src as it is on the line"
+  },
+  "frozenFilesCheckedInTheJob": true,
+  "frozenFilesAtBaseline": [
+   "examples/tools/targets/callback_entry.py",
+   "examples/tools/targets/exchange_entry.py",
+   "examples/tools/targets/field_order.py",
+   "examples/tools/targets/frame_transfer.py",
+   "examples/tools/targets/memory_order.py",
+   "examples/tools/targets/monitor_histories.py",
+   "lib/python/proof_coverage.py"
+  ],
+  "registrationDiffAtTheJobSource": {
+   "command": "git diff --stat 4df18de2034a842f2e8ffde2e9b51dc1af3f67e1 c061390f4fa7200fc3492d9848f03b229d07f978 -- lib/src lib/python examples/tools/targets and the six publishers",
+   "empty": false,
+   "files": [
+    "examples/tools/targets/test_workflow.py",
+    "lib/src/jbmc.rs"
+   ],
+   "publishers": "unchanged",
+   "loadedByThisAttempt": "neither",
+   "changedBy": "other work on the line, not this case"
+  },
+  "newSharedSemantics": "none",
+  "suppliedByTheCase": "The two classes, the methods on each actor's path and their instruction boundaries. No transition rule, no JDK summary, no stand-in for the semaphore, the queue or the future."
+ },
+ "result": {
+  "stretchResult": false,
+  "why": "The frozen compiled-interval route refuses the first registered step of each actor (the holder's Semaphore.release, the canceller's AtomicInteger.compareAndSet), so there is no coverage of the fix, and it has no step for the instruction the diagnostic class leaves out, so the same route does not distinguish X4.7. The card counts a stretch result only when both hold.",
+  "landedCoverage": {
+   "disposition": "open",
+   "states": 0,
+   "transitions": 0,
+   "paths": 0
+  },
+  "mutantByTheRoute": {
+   "disposition": "open",
+   "distinguished": false
+  },
+  "secondHistory": "X4.4, observed on the original JVM only (six scripted histories); reported beside the stretch claim, not part of it",
+  "thirdHistory": "X4.5, observed on the original JVM only; reported beside the stretch claim, not part of it"
+ },
+ "firstStop": {
+  "class": "jdk-summary",
+  "owner": "io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead",
+  "method": "releasePermission()V",
+  "bytecodeIndex": 4,
+  "instruction": "invokevirtual",
+  "member": "java/util/concurrent/Semaphore.release:()V",
+  "step": "the holder's return of the permit to the semaphore",
+  "reason": "unsupported frame transfer at releasePermission PC 4",
+  "actor": "holder",
+  "byActor": {
+   "holder": {
+    "class": "jdk-summary",
+    "owner": "io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead",
+    "method": "releasePermission()V",
+    "bytecodeIndex": 4,
+    "instruction": "invokevirtual",
+    "member": "java/util/concurrent/Semaphore.release:()V",
+    "step": "the holder's return of the permit to the semaphore",
+    "reason": "unsupported frame transfer at releasePermission PC 4"
+   },
+   "canceller": {
+    "class": "jdk-summary",
+    "owner": "io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead$PendingPermission",
+    "method": "cancel(Z)Z",
+    "bytecodeIndex": 6,
+    "instruction": "invokevirtual",
+    "member": "java/util/concurrent/atomic/AtomicInteger.compareAndSet:(II)Z",
+    "step": "the canceller's decision",
+    "reason": "unsupported frame transfer at cancel PC 6"
+   },
+   "expiry": {
+    "class": "jdk-summary",
+    "owner": "io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead$PendingPermission",
+    "method": "tryExpire()Z",
+    "bytecodeIndex": 6,
+    "instruction": "invokevirtual",
+    "member": "java/util/concurrent/atomic/AtomicInteger.compareAndSet:(II)Z",
+    "step": "the expiry's decision",
+    "reason": "unsupported frame transfer at tryExpire PC 6"
+   }
+  },
+  "reservedPermitReturn": {
+   "class": "jdk-summary",
+   "owner": "io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead",
+   "method": "grantPendingPermissions()V",
+   "bytecodeIndex": 61,
+   "instruction": "invokevirtual",
+   "member": "java/util/concurrent/Semaphore.release:()V",
+   "step": "the drain's return of a permit reserved for a request that lost its grant",
+   "reason": "unsupported frame transfer at grantPendingPermissions PC 61"
+  },
+  "firstRefusedFromEntry": {
+   "holder": {
+    "bytecodeIndex": 0,
+    "instruction": "aload_0",
+    "operand": "",
+    "reason": "unsupported frame transfer at releasePermission PC 0"
+   },
+   "canceller": {
+    "bytecodeIndex": 0,
+    "instruction": "aload_0",
+    "operand": "",
+    "reason": "unsupported frame transfer at cancel PC 0"
+   },
+   "expiry": {
+    "bytecodeIndex": 0,
+    "instruction": "aload_1",
+    "operand": "",
+    "reason": "unsupported frame transfer at lambda$acquirePermissionAsync$3 PC 0"
+   }
+  },
+  "stepped": "3 of 151 instructions in 9 methods on the three actors' paths",
+  "refusedRegisteredSteps": {
+   "holder": [
+    {
+     "step": "the holder's return of the permit to the semaphore",
+     "method": "releasePermission()V",
+     "bytecodeIndex": 4,
+     "class": "jdk-summary"
+    },
+    {
+     "step": "entry to the drain, or its fold into a drain already running",
+     "method": "grantPendingPermissions()V",
+     "bytecodeIndex": 4,
+     "class": "lock"
+    },
+    {
+     "step": "the drain's read of the queue of requests",
+     "method": "grantPendingPermissions()V",
+     "bytecodeIndex": 19,
+     "class": "jdk-summary"
+    },
+    {
+     "step": "the drain's reservation of a permit",
+     "method": "grantPendingPermissions()V",
+     "bytecodeIndex": 29,
+     "class": "jdk-summary"
+    },
+    {
+     "step": "the drain's poll of the oldest request",
+     "method": "grantPendingPermissions()V",
+     "bytecodeIndex": 39,
+     "class": "jdk-summary"
+    },
+    {
+     "step": "the grant decision of the polled request",
+     "method": "tryGrant()Z",
+     "bytecodeIndex": 6,
+     "class": "jdk-summary"
+    },
+    {
+     "step": "the drain's return of a permit reserved for a request that lost its grant",
+     "method": "grantPendingPermissions()V",
+     "bytecodeIndex": 61,
+     "class": "jdk-summary"
+    },
+    {
+     "step": "publication of the event to the listeners",
+     "method": "publishBulkheadEvent(Ljava/util/function/Supplier;)V",
+     "bytecodeIndex": 23,
+     "class": "operation"
+    },
+    {
+     "step": "completion of the granted future, which runs its dependents on the granting thread",
+     "method": "grantPendingPermissions()V",
+     "bytecodeIndex": 79,
+     "class": "jdk-summary"
+    },
+    {
+     "step": "keeping a second listener failure",
+     "method": "grantPendingPermissions()V",
+     "bytecodeIndex": 101,
+     "class": "exception"
+    },
+    {
+     "step": "completion of the granted future, which runs its dependents on the granting thread",
+     "method": "grantPendingPermissions()V",
+     "bytecodeIndex": 106,
+     "class": "jdk-summary"
+    },
+    {
+     "step": "completion of the granted future, which runs its dependents on the granting thread",
+     "method": "grantPendingPermissions()V",
+     "bytecodeIndex": 117,
+     "class": "jdk-summary"
+    },
+    {
+     "step": "exit from the drain, or another round for a folded call",
+     "method": "grantPendingPermissions()V",
+     "bytecodeIndex": 133,
+     "class": "lock"
+    },
+    {
+     "step": "the drain's rethrow of a listener failure",
+     "method": "grantPendingPermissions()V",
+     "bytecodeIndex": 146,
+     "class": "exception"
+    },
+    {
+     "step": "cancellation of the settled request's timeout task",
+     "method": "lambda$acquirePermissionAsync$5(Ljava/util/concurrent/ScheduledFuture;Lio/github/resilience4j/bulkhead/internal/SemaphoreBulkhead$PendingPermission;Ljava/lang/Void;Ljava/lang/Throwable;)V",
+     "bytecodeIndex": 2,
+     "class": "jdk-summary"
+    },
+    {
+     "step": "removal of a failed request from the queue",
+     "method": "lambda$acquirePermissionAsync$5(Ljava/util/concurrent/ScheduledFuture;Lio/github/resilience4j/bulkhead/internal/SemaphoreBulkhead$PendingPermission;Ljava/lang/Void;Ljava/lang/Throwable;)V",
+     "bytecodeIndex": 18,
+     "class": "jdk-summary"
+    }
+   ],
+   "canceller": [
+    {
+     "step": "the canceller's decision",
+     "method": "cancel(Z)Z",
+     "bytecodeIndex": 6,
+     "class": "jdk-summary"
+    },
+    {
+     "step": "completion of the withdrawn future",
+     "method": "cancel(Z)Z",
+     "bytecodeIndex": 14,
+     "class": "jdk-summary"
+    }
+   ],
+   "expiry": [
+    {
+     "step": "the expiry's decision",
+     "method": "tryExpire()Z",
+     "bytecodeIndex": 6,
+     "class": "jdk-summary"
+    },
+    {
+     "step": "completion of the expired future",
+     "method": "lambda$acquirePermissionAsync$3(Lio/github/resilience4j/bulkhead/internal/SemaphoreBulkhead$PendingPermission;)V",
+     "bytecodeIndex": 12,
+     "class": "jdk-summary"
+    }
+   ]
+  },
+  "monitorRoute": {
+   "holder": "counter requires entry descriptor ()I, found ()V",
+   "canceller": "counter requires entry descriptor ()I, found (Z)Z"
+  },
+  "cardsOpenOperations": {
+   "semaphore": "Semaphore.release, tryAcquire: jdk-summary",
+   "concurrentLinkedQueue": "ConcurrentLinkedQueue.isEmpty, poll, remove: jdk-summary",
+   "atomics": "AtomicInteger.compareAndSet (the three decisions): jdk-summary; getAndIncrement and addAndGet of grantsInProgress (the fold of a re-entrant or concurrent drain): lock",
+   "completableFuture": "PendingPermission.complete, completeExceptionally, CompletableFuture.cancel, with their dependents run on the completing thread: jdk-summary",
+   "scheduler": "ScheduledFuture.cancel: jdk-summary; the scheduling itself is outside the registered interval",
+   "reentrantLock": "not reached: the lock guards changeConfig() only",
+   "exceptionUnwinding": "RuntimeException.addSuppressed and the drain's athrow: exception",
+   "listeners": "BulkheadEventProcessor.consumeEvent: operation",
+   "threadConstruction": "not reached: the domain starts from already-running actors"
+  },
+  "receipt": "runs/20261207-225446-pr-resilience4j-2506-review-45edff1f/permit-handoff-coverage/fix.json",
+  "listing": {
+   "file": "runs/20261207-225446-pr-resilience4j-2506-review-45edff1f/permit-handoff-coverage/fix.javap.txt",
+   "sha256": "6fd2f6f37ffb3ff520151653030516744ed8b48e5af28a682d5246c7124e3b8d",
+   "lines": 673
+  },
+  "receipts": {
+   "firstStop": "runs/20261207-225446-pr-resilience4j-2506-review-45edff1f/first-stop.json"
+  }
+ },
+ "evidenceKinds": {
+  "legalModelWitness": "none: no model of the bulkhead was written, since one made by hand would be a surrogate",
+  "replayOnOriginalJava": "X4.1 and X4.2 are the two serial orders of the registered pair of calls on the original fix classes. X4.7 holds the drain between its poll of W1 and W1's grant decision while the cancel runs, the one overlap that tells the diagnostic class from the original, on the original class, an unchanged recompilation and the diagnostic class. X4.4 adds W1's own timeout task in three serial orders and with each winner held between its decision and W1's completion. These are scripted histories observed through the debugger interface, not a cover and not witnesses the frozen route produced.",
+  "exhaustiveScCoverage": "none",
+  "javaMemoryModel": "none: not registered for this case",
+  "inductive": "none"
+ },
+ "callerObservations": {
+  "kind": "finite original JVM",
+  "histories": 17,
+  "sides": 20,
+  "asPredicted": 20,
+  "theChange": [
+   "X4.1",
+   "X4.2",
+   "X4.4",
+   "X4.5",
+   "X4.17"
+  ],
+  "controls": [
+   "X4.3",
+   "X4.7",
+   "X4.11",
+   "X4.13",
+   "X4.16"
+  ],
+  "gatedHistories": {
+   "X4.4": 6,
+   "X4.7": 3
+  },
+  "registeredDefectsObserved": {
+   "theTwoRevisionsDiffer": [],
+   "leftInPlace": [
+    "X4.18"
+   ],
+   "onTheMergeOnly": [
+    "X4.8",
+    "X4.9",
+    "X4.10",
+    "X4.12",
+    "X4.15"
+   ],
+   "candidates": {
+    "X4.18": "RC-745718cc5b",
+    "X4.8": "RC-83929cfb7c",
+    "X4.9": "RC-65a17b2ac7",
+    "X4.10": "RC-79823b344c",
+    "X4.12": "RC-bc70cd3077",
+    "X4.15": "RC-2ed4dfe906"
+   },
+   "note": "X4.8, X4.9, X4.10, X4.12 and X4.15 are on the entry the merge adds, so the parent has no side to compare; X4.18 is the same on both pins."
+  },
+  "maintainerQuestions": [
+   "When an event listener throws outside the grant loop, is the permit meant to stay with the bulkhead's waiters? The grant loop is documented to finish its drain before it rethrows a listener's failure. onComplete() publishes the finished event before it starts the loop (X4.8: the returned permit stays idle beside a queued request), and acquirePermissionAsync() publishes the permitted event, or runs the loop, before it returns a future (X4.9, X4.15: the caller gets an exception and no future, and the permit that was taken or later granted has no owner)."
+  ],
+  "record": "runs/20261207-225446-pr-resilience4j-2506-review-45edff1f/observations.json"
+ },
+ "job": {
+  "id": "20261207-225446-pr-resilience4j-2506-review-45edff1f",
+  "status": "passed",
+  "sourceCommit": "c061390f4fa7200fc3492d9848f03b229d07f978",
+  "sourceChange": "xuxqswmowokq",
+  "planRevision": 1,
+  "stepSeconds": 75.6,
+  "elapsedSeconds": 88.0,
+  "preparationSeconds": 12.1,
+  "cpuSeconds": 191.1,
+  "peakMemoryBytes": 1647521792,
+  "written": "2026-12-08T16:15:39+00:00",
+  "announcedByCommit": "2026-12-08T16:17:02+00:00",
+  "started": "2026-12-08T16:17:31+00:00",
+  "finished": "2026-12-08T16:18:59+00:00",
+  "receipt": "verification/assembly/attempts/20261207-225446-pr-resilience4j-2506-review-45edff1f/20261207-225446-pr-resilience4j-2506-review-45edff1f.001.30eae0/receipt.json",
+  "receiptSha256": "28a977f9033a15eec1a4527ee65fa0e82cc63187a7d665e6e12cc4fd59baec74",
+  "resultSha256": "1e5374f84f8034bcb6b419737c5db056da596c62ce446d7ec1c7c7d366297281",
+  "recordedIn": "the collecting checkout's commit, not on this line (6bd4153e1aff, jj change pxzkrnvvkkrn, when this leg ended); the publisher laid the job's outputs here by digest",
+  "routeAttempt": {
+   "wallSeconds": 0.419,
+   "peakProcessKiB": 45284
+  }
+ },
+ "agentCost": {
+  "known": false,
+  "where": "The queue records the session and its cost for the run single-pr-resilience4j-2506-a7c08dc8d669-brief."
+ },
+ "caseLocalEffort": {
+  "adapter": [
+   {
+    "path": "public/adapter/permit_handoff_coverage.py",
+    "lines": 212
+   },
+   {
+    "path": "public/adapter/review_permit_handoff.py",
+    "lines": 164
+   }
+  ],
+  "observer": [
+   {
+    "path": "public/caller/PublicCaller.java",
+    "lines": 26
+   },
+   {
+    "path": "public/caller/PermitHistories.java",
+    "lines": 224
+   },
+   {
+    "path": "public/caller/AsyncHistories.java",
+    "lines": 232
+   },
+   {
+    "path": "public/caller/GatedHandoff.java",
+    "lines": 518
+   }
+  ],
+  "fixture": [
+   {
+    "path": "public/fixtures/fix-source/SemaphoreBulkhead.java",
+    "lines": 444,
+    "what": "the fix's own source file, unchanged (git blob 63765076dafeb7dd414a2a316ea1dc210f88d63a)"
+   }
+  ],
+  "sharedFilesChanged": 0,
+  "proposals": []
+ },
+ "planRevisions": [
+  {
+   "revision": 1,
+   "at": "2026-12-08T16:14:27Z",
+   "afterEvidence": false,
+   "what": "Route the case as a public comparison under public/ with its launch manifest pinned; replace each summary prediction of X4.1 to X4.5 and X4.7 to X4.11 with the exact line its history returns; name X4.7's three subjects by class digest; add X4.12 to X4.18 (two remaining defects of the fix with a control each, a variation, a paired caller consequence and a remaining defect both pins share); replace the two research questions with one question for the maintainers; record the observer, the class path and the bound class digests."
+  }
+ ],
+ "jobs": 1,
+ "legs": 1,
+ "harnessCorrections": 0,
+ "reusedFromEarlierCases": [
+  "the second-JVM launch and attach of this fork's JUnit case (PendingValueRequests.java)",
+  "frame_answer and the record shape of its pending_value_coverage.py, and its job step"
+ ],
+ "review": "review.md",
+ "notes": "evidence-notes.md",
+ "openQuestion": "Whether the first stop to rank is the holder's first registered step (jdk-summary: Semaphore.release at index 4 of releasePermission) or the first instruction the compiled-interval route refuses from the entry (operation: aload_0 at index 0). Whether a case whose frozen plan named a numbered target owes the strict checker's own stop as well."
+}
