@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-08T16:18:01.286Z",
-  "duration_seconds": 1983035,
+  "ended": "2026-12-08T16:29:44.442Z",
+  "duration_seconds": 1983738,
   "stats": {
-    "turns": 3372,
-    "api_calls": 14736,
-    "tool_calls": 12891,
+    "turns": 3374,
+    "api_calls": 14743,
+    "tool_calls": 12896,
     "tool_errors": 133,
     "compactions": 35,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 36632,
-      "output_tokens": 5966586,
-      "cache_read_input_tokens": 4755431643,
-      "cache_creation_input_tokens": 20521619
+      "input_tokens": 36650,
+      "output_tokens": 5969157,
+      "cache_read_input_tokens": 4756359963,
+      "cache_creation_input_tokens": 20526497
     }
   },
   "tools": {
-    "Bash": 12334,
+    "Bash": 12339,
     "SendMessage": 293,
     "Edit": 80,
     "ToolSearch": 41,
@@ -594,24 +594,24 @@
     {
       "index": 35,
       "started": "2026-12-08T16:17:58.888Z",
-      "ended": "2026-12-08T16:18:01.286Z",
-      "turns": 1,
-      "api_calls": 1,
+      "ended": "2026-12-08T16:29:44.442Z",
+      "turns": 3,
+      "api_calls": 8,
       "usage": {
-        "input_tokens": 2,
-        "output_tokens": 155,
-        "cache_read_input_tokens": 13732,
-        "cache_creation_input_tokens": 117005
+        "input_tokens": 20,
+        "output_tokens": 2726,
+        "cache_read_input_tokens": 942052,
+        "cache_creation_input_tokens": 121883
       },
-      "peak_context_tokens": 130739
+      "peak_context_tokens": 135617
     }
   ],
   "log": {
-    "sha256": "5356bdcc813a30052578e35718c1164be723266c2b6c8f7e5c71fb5273da7d57",
-    "bytes": 232496177,
-    "lines": 134333,
-    "gzip_bytes": 37089822,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/5356bdcc813a30052578e35718c1164be723266c2b6c8f7e5c71fb5273da7d57.jsonl.gz"
+    "sha256": "38ba9750dc3ac9295c18d11ec869e2a76a0dd22ee13f8b0a5ea4992ffa14366c",
+    "bytes": 232572180,
+    "lines": 134403,
+    "gzip_bytes": 37099929,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/38ba9750dc3ac9295c18d11ec869e2a76a0dd22ee13f8b0a5ea4992ffa14366c.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -39470,6 +39470,30 @@
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261207-225446-pr-resilience4j-2506-review-45edff1f: passed: 1 passed step(s) in 1m15s, peak 1.5 GiB (estimated 15m00s, 6.0 GiB); 8 output file(s) changed Applied 8 output(s). Collected by the watcher of the pr-resilience4j-2506-a7c08dc8d669-brief run, which keeps the queue while the run is under way.",
       "log_sha256": "5356bdcc813a30052578e35718c1164be723266c2b6c8f7e5c71fb5273da7d57"
+    },
+    {
+      "change_id": "xuxqswmowokqqzzoruxprtwrqtpymtkv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register the Resilience4j #2506 permit histories and queue their review job (verification pending)",
+      "body": "The case of resilience4j/resilience4j#2506 (position x4-resilience4j of the concurrency transfer round) gets its caller, its registered predictions and one queued job. The pull request adds Bulkhead.acquirePermissionAsync(): a request queued as a future, granted in order by a drain and settled once by a grant, a cancel or its own timeout. Plan revision 1, made before any evidence, routes the case as a public comparison (the frozen plan named a numbered target that no phase wrote), gives each of the brief's rows the exact line its history returns, and adds seven claims from reading SemaphoreBulkhead at the fix: a drain that stays stuck after it is left by an exception (X4.12, variation X4.14, control X4.13), a request left queued when acquirePermissionAsync() throws (X4.15, control X4.16), what a second caller's thread does on each pin (X4.17), and the synchronous entry's permit kept after a listener throws, on both pins (X4.18). One question goes to the maintainers.\n\nThe caller runs seventeen histories on a one-permit bulkhead made by the public factory. Fifteen are public calls from one thread. X4.4 (the request's own timeout task as third contender, six histories) and X4.7 (the drain held between its poll and the grant decision, on the original class, an unchanged recompilation and a class without the return of the reserved permit) run in a second JVM whose actors the first schedules through the JDK's debugger interface at the entries of the methods that decide a request. X4.6 has no history: the job's adapter gives the fix's original classes to the frozen library's routes and records the first registered step each refuses.\n\nJob 20261207-225446-pr-resilience4j-2506-review-45edff1f (batch pr-resilience4j-2506-a7c08dc8d669-proof) rebuilds both archives from the setup's bundle and decides the rows. Verified so far: the caller compiles against the fix's laid class path; a harness check on the setup's cached archives returned 20 of 20 lines as registered on its first run (not evidence); a probe of the frozen routes stops at Semaphore.release, bytecode index 4 of releasePermission; the tests of what changed pass (3 targets, 59 tests).",
+      "log_sha256": "38ba9750dc3ac9295c18d11ec869e2a76a0dd22ee13f8b0a5ea4992ffa14366c"
+    },
+    {
+      "change_id": "kqvtrlltwkqqvvxoxpnqzyvswwqklxkm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Publish the Resilience4j #2506 review: one decision for each queued permit request, and five listener-failure defects on the new entry",
+      "body": "The review of resilience4j/resilience4j#2506 (position x4-resilience4j of the concurrency transfer round) is published under plan revision 1 from job 20261207-225446-pr-resilience4j-2506-review-45edff1f, which passed in 76 seconds at 1.5 GiB. All 20 original-JVM observations came back as registered: 17 histories, 3 on both pins and 14 on the fix, since the parent has no acquirePermissionAsync(). With two requests queued behind one permit, a cancel before the holder's release leaves the permit to the second request and a cancel after it returns false; with the request's own timeout task as third contender each of six scripted histories gives the first request exactly one decision; a request whose continuation returns its permit inside the drain defers the next grant until it has returned. On a class without the drain's return of a reserved permit the second request stays pending with no permit and no owner, while the original and an unchanged recompilation grant it.\n\nSix registered defects were observed and head the review. On the entry the merge adds: a finished listener that throws leaves a returned permit idle beside a queued request (X4.8); a permitted listener that throws on the unqueued path costs the permit (X4.9); the same exception thrown twice reaches the releasing caller as an IllegalArgumentException (X4.10) and leaves the drain stuck, so later requests are never granted (X4.12; one Error from a listener does the same, X4.14); and a call that throws after queueing its request leaves a request nobody holds, which is later granted a permit (X4.15). The synchronous entry keeps the permit after a listener throws on both pins (X4.18). One question goes to the maintainers.\n\nX4.6, the cover of every interleaving of the cancel and the release, is open on the fix: the frozen library's compiled-interval route refuses the holder's first registered step, Semaphore.release at bytecode index 4 of releasePermission, and steps 3 of 151 instructions on the actors' paths (0 states, 0 transitions). It has no step for the instruction the diagnostic class leaves out either, so X4 is not a stretch result in this round. first-attempt.json holds the campaign's row, evidence-notes.md what was done and observed, fork-story.md the story for later forks. Verified: the review binds the notes by digest, the job's frozen-route record equals the probe made before registration, and no test is chosen for these files.",
+      "log_sha256": "38ba9750dc3ac9295c18d11ec869e2a76a0dd22ee13f8b0a5ea4992ffa14366c"
+    },
+    {
+      "change_id": "pxzkrnvvkkrnptzstrtuwzkmpxwylzzn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run pr-resilience4j-2506-a7c08dc8d669-brief into the line",
+      "body": "The single-agent run pr-resilience4j-2506-a7c08dc8d669-brief (session ad0032ad-7ef1-4a38-b793-2096de294906) worked in the workspace proof-line-proving-45ad0255b641 while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "38ba9750dc3ac9295c18d11ec869e2a76a0dd22ee13f8b0a5ea4992ffa14366c"
     }
   ],
   "logs": {
@@ -42804,6 +42828,12 @@
       "lines": 38406,
       "gzip_bytes": 11419145,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/389ef87422093e17a9fc5a7537591d3e625ea90e1d3f6db621462689d2a248e3.jsonl.gz"
+    },
+    "38ba9750dc3ac9295c18d11ec869e2a76a0dd22ee13f8b0a5ea4992ffa14366c": {
+      "bytes": 232572180,
+      "lines": 134403,
+      "gzip_bytes": 37099929,
+      "url": null
     },
     "38eb5b3590a3e064afe856ddbb35886c7cea82e21112d87fe3a013cea1693a46": {
       "bytes": 27482131,

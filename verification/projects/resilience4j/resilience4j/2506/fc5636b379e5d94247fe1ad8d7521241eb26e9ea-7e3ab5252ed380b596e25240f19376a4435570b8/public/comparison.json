@@ -1,0 +1,351 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/resilience4j/resilience4j/pull/2506",
+  "revisions": {
+    "parent": "fc5636b379e5d94247fe1ad8d7521241eb26e9ea",
+    "fix": "7e3ab5252ed380b596e25240f19376a4435570b8"
+  },
+  "entry": "Each history runs in a JVM of its own on the ordered class path of resilience4j-bulkhead as receipt 8907c68e197d records it: the side's bulkhead jar, the side's resilience4j-core jar and slf4j-api-1.7.30.jar. Every call of the bulkhead is public: Bulkhead.of(\"one\", config) with one permit, fair call handling and a wait of one day (zero where the history says so), acquirePermission(), acquirePermissionAsync(), releasePermission(), onComplete(), getMetrics().getAvailableConcurrentCalls(), getEventPublisher() and the returned futures' own methods. How a history is observed. Each history runs in a JVM of its own on the side's ordered class path. A history's line is \"head | trail\": the head is the registered summary, and the trail is every checkpoint in order, step[snapshot]. A snapshot reads, through public calls only, each retained future (W1=pending, granted, cancelled, rejected(BulkheadFullException) or failed(Type): isDone(), isCancelled() and, once it is done, join(), where null is a grant), available (getMetrics().getAvailableConcurrentCalls()) and events (what the recorders appended, in order: P a permitted, R a rejected and F a finished event of the bulkhead named one), or trace where a future's own continuation adds its marks. A step that names a call ends with what the call did: ->true, ->returned, ->threw(Type,the listener's own) when the object thrown is the one the recorder threw, ->threw(Type:message,cause=the listener's own) when it is another object whose cause is that one, ->threw(Type) otherwise. The holder takes the permit before a recorder is attached unless the history says otherwise. X4.4 and X4.7 run in a second JVM on the same class path, which the first schedules through the JDK's debugger interface (JDWP on 127.0.0.1): the original bytecode runs, the observer calls no method of the second JVM, and its line is the stops in the order the script took them, joined by \";\". The actors are running threads that make one call each: H releasePermission(), C W1.cancel(false), and T the run() of W1's own timeout task, the object SemaphoreBulkhead scheduled for W1 and the scheduler's queue holds, at the point the script names (the logical deadline; W2's task is never run, and a task W1's settlement has cancelled is still run, as the scheduler would at its delay, and then runs no action). H:release[..], C:cancel->true[..] and T:expiry(scheduled task)[..] are an actor's call returned with the snapshot it then read. A gate is a breakpoint for one actor at the entry of the method that makes or completes W1's decision, armed for one hit: \"at tryGrant(W1) in the drain of releasePermission\" (the drain has taken the permit and polled W1), \"at super.cancel(W1)\" (the cancel won the decision and has not completed W1), \"at completeExceptionally(W1) in the timeout action\" (the expiry won and has not completed W1); there the observer reads state (W1's decision field), queued (the requests in the bulkhead's queue, by identity) and permits (the semaphore's count) as the second JVM's fields hold them. drained[owners=..] is every actor's call returned, with the retained futures that hold a permit; return(W2)[..] a grant's owner returning its permit, in waiter order; end[..] the last read. X4.7's three subjects are named with the SHA-256 of the SemaphoreBulkhead class each second JVM loaded. A history whose stops were not seen as scripted gives unobserved(...), which matches no prediction.",
+  "questions": [
+    {
+      "id": "X4.1",
+      "role": "Intent",
+      "args": [
+        "cancel-then-release"
+      ],
+      "history": "Let W1.cancel(false) return before H calls releasePermission(). After both calls return, read both futures. In both histories return each successful grant in waiter order, checking capacity and W2 after each return. (history `cancel-then-release`)",
+      "prediction": "Fix: cancel returns true, W1 is cancelled, H's release grants W2 with one permitted event, and W2's return restores 1.",
+      "basis": "A withdrawn request owns nothing. W2 is the oldest eligible waiter and H returned exactly one permit.",
+      "refutation": "W1 succeeds, cancellation emits R, W2 is still pending after the drain, or the final count differs from 1.",
+      "control": "X4.3",
+      "expected": {
+        "fix": {
+          "return": "cancel=true W1=cancelled W2=granted available=0,1 events=P | queued[W1=pending W2=pending available=0 events=] cancel->true[W1=cancelled W2=pending available=0 events=] release[W1=cancelled W2=granted available=0 events=P] return(W2)[W1=cancelled W2=granted available=1 events=P]"
+        }
+      },
+      "omit": {
+        "parent": "Bulkhead declares no acquirePermissionAsync() on the parent"
+      }
+    },
+    {
+      "id": "X4.2",
+      "role": "Variation",
+      "args": [
+        "release-then-cancel"
+      ],
+      "history": "Reverse only those two calls. H releases before W1.cancel(false). Keep W1 then W2 as the enqueue order and use the same successful-grantee cleanup. (history `release-then-cancel`)",
+      "prediction": "Fix: H's release grants W1, the cancel returns false, W2 is granted only when W1 returns its permit, and W2's return restores 1.",
+      "basis": "FIFO gives the first live waiter the sole permit. A completed grant still belongs to its caller after an unsuccessful cancellation.",
+      "refutation": "Cancellation succeeds after the grant, W2 completes before W1 returns its permit, or the futures, event sequence or capacity differ.",
+      "control": "X4.3",
+      "expected": {
+        "fix": {
+          "return": "cancel=false W1=granted W2=pending,granted available=0,0,1 events=P,P | queued[W1=pending W2=pending available=0 events=] release[W1=granted W2=pending available=0 events=P] cancel->false[W1=granted W2=pending available=0 events=P] return(W1)[W1=granted W2=granted available=0 events=P,P] return(W2)[W1=granted W2=granted available=1 events=P,P]"
+        }
+      },
+      "omit": {
+        "parent": "Bulkhead declares no acquirePermissionAsync() on the parent"
+      }
+    },
+    {
+      "id": "X4.3",
+      "role": "Control",
+      "args": [
+        "serial-acquire-release"
+      ],
+      "history": "Start empty on each pin. Attach recorders before acquiring. Read capacity, call acquirePermission(), read again, call releasePermission(), then read again. Repeat that pair once. (history `serial-acquire-release`)",
+      "prediction": "Both pins: the count reads 1,0,1,0,1 and two permitted events are published.",
+      "basis": "Two acquisitions each use the same single credit. Returning an unused permission is eventless. Reacquiring independently checks that the first release restored a usable permit.",
+      "refutation": "Either pin throws, emits an extra event, fails to reacquire, or reports a different count at any read.",
+      "control": "X4.3",
+      "expected": {
+        "parent": {
+          "return": "available=1,0,1,0,1 events=P,P | start[available=1 events=] acquire[available=0 events=P] release[available=1 events=P] acquire[available=0 events=P,P] release[available=1 events=P,P]"
+        },
+        "fix": {
+          "return": "available=1,0,1,0,1 events=P,P | start[available=1 events=] acquire[available=0 events=P] release[available=1 events=P] acquire[available=0 events=P,P] release[available=1 events=P,P]"
+        }
+      }
+    },
+    {
+      "id": "X4.4",
+      "role": "Challenge",
+      "args": [
+        "expiry-as-third-contender"
+      ],
+      "history": "Enable the actual scheduled W1 expiry at its logical deadline alongside cancellation and H’s release. Keep W2’s expiry gated until cleanup. Cover all three winners, including the history in which expiry finishes before cancellation and release. (history `expiry-as-third-contender`)",
+      "prediction": "Fix: in each of six histories W1 has one decision. The expiry wins when its task runs first or while the drain stands at W1's decision; the cancel and the grant win as in rows 1 and 2; a winner held between its decision and the completion of W1 keeps it. W2 alone is granted where W1 is not, and one permit is back at the end.",
+      "basis": "One waiter can be withdrawn, rejected by the deadline, or admitted. A rejection owns no credit. Observe the future, event stream and metric independently.",
+      "refutation": "Two decisions for W1, a rejection on cancellation, an expired W1 returning null, a wrong event count or a missing credit after cleanup.",
+      "control": "X4.3",
+      "expected": {
+        "fix": {
+          "return": "expiry, cancel, release: queued[W1=pending W2=pending available=0 events=];T:expiry(scheduled task)[W1=rejected(BulkheadFullException) W2=pending available=0 events=R];C:cancel->false[W1=rejected(BulkheadFullException) W2=pending available=0 events=R];H:release[W1=rejected(BulkheadFullException) W2=granted available=0 events=R,P];drained[owners=W2 available=0];return(W2)[W1=rejected(BulkheadFullException) W2=granted available=1 events=R,P];end[owners=none available=1] || cancel, expiry, release: queued[W1=pending W2=pending available=0 events=];C:cancel->true[W1=cancelled W2=pending available=0 events=];T:expiry(cancelled task: no action)[W1=cancelled W2=pending available=0 events=];H:release[W1=cancelled W2=granted available=0 events=P];drained[owners=W2 available=0];return(W2)[W1=cancelled W2=granted available=1 events=P];end[owners=none available=1] || release, expiry, cancel: queued[W1=pending W2=pending available=0 events=];H:release[W1=granted W2=pending available=0 events=P];T:expiry(cancelled task: no action)[W1=granted W2=pending available=0 events=P];C:cancel->false[W1=granted W2=pending available=0 events=P];drained[owners=W1 available=0];return(W1)[W1=granted W2=granted available=0 events=P,P];return(W2)[W1=granted W2=granted available=1 events=P,P];end[owners=none available=1] || expiry decided, then cancel and release, then expiry completes: queued[W1=pending W2=pending available=0 events=];T:at completeExceptionally(W1) in the timeout action[state=EXPIRED queued=W1,W2 permits=0];C:cancel->false[W1=pending W2=pending available=0 events=];H:release[W1=pending W2=granted available=0 events=P];T:expiry(scheduled task)[W1=rejected(BulkheadFullException) W2=granted available=0 events=P,R];drained[owners=W2 available=0];return(W2)[W1=rejected(BulkheadFullException) W2=granted available=1 events=P,R];end[owners=none available=1] || release polled W1, then expiry and cancel, then release resumes: queued[W1=pending W2=pending available=0 events=];H:at tryGrant(W1) in the drain of releasePermission[state=PENDING queued=W2 permits=0];T:expiry(scheduled task)[W1=rejected(BulkheadFullException) W2=pending available=0 events=R];C:cancel->false[W1=rejected(BulkheadFullException) W2=pending available=0 events=R];H:release[W1=rejected(BulkheadFullException) W2=granted available=0 events=R,P];drained[owners=W2 available=0];return(W2)[W1=rejected(BulkheadFullException) W2=granted available=1 events=R,P];end[owners=none available=1] || cancel decided, then expiry and release, then cancel completes: queued[W1=pending W2=pending available=0 events=];C:at super.cancel(W1)[state=CANCELLED queued=W1,W2 permits=0];T:expiry(scheduled task)[W1=pending W2=pending available=0 events=];H:release[W1=pending W2=granted available=0 events=P];C:cancel->true[W1=cancelled W2=granted available=0 events=P];drained[owners=W2 available=0];return(W2)[W1=cancelled W2=granted available=1 events=P];end[owners=none available=1]"
+        }
+      },
+      "omit": {
+        "parent": "Bulkhead declares no acquirePermissionAsync() on the parent"
+      }
+    },
+    {
+      "id": "X4.5",
+      "role": "Challenge",
+      "args": [
+        "reentrant-release"
+      ],
+      "history": "Use the grant-first history. Before H releases, register W1.thenRun with an inline callback that records enter, returns W1’s permit with releasePermission(), then records exit. Register an inline W2 success marker. Cancel W1 after H returns, and return W2’s permit once. (history `reentrant-release`)",
+      "prediction": "Fix: the trace is P, enter, exit, P, W2-success; inside W1's continuation W2 is still pending with the permit returned; the cancel returns false.",
+      "basis": "W1’s grant event precedes its success continuation. Its release gives the sole credit back inside the active drain. That drain defers W2’s grant until W1’s callback returns.",
+      "refutation": "A second grant before exit, a missing success, another invocation of W1’s callback, a different event prefix or a count other than 1 at the end.",
+      "control": "X4.3",
+      "expected": {
+        "fix": {
+          "return": "trace=P,enter,exit,P,W2-success cancel=false available=0,1 | at-exit[W2=pending available=1] queued[W1=pending W2=pending available=0 trace=] release->returned[W1=granted W2=granted available=0 trace=P,enter,exit,P,W2-success] cancel->false[W1=granted W2=granted available=0 trace=P,enter,exit,P,W2-success] return(W2)[W1=granted W2=granted available=1 trace=P,enter,exit,P,W2-success]"
+        }
+      },
+      "omit": {
+        "parent": "Bulkhead declares no acquirePermissionAsync() on the parent"
+      }
+    },
+    {
+      "id": "X4.7",
+      "role": "Control",
+      "args": [
+        "drain-loses-grant"
+      ],
+      "history": "Gate the drain after it reserves the permit and polls W1 but before W1’s grant decision. Finish W1.cancel(false), then resume the drain. Compare original fix and a separately identified fix mutant omitting the reserved permit’s return on the lost grant. (history `drain-loses-grant`)",
+      "prediction": "Fix: on the original class and on the unchanged recompilation W1 is cancelled, W2 is granted and its return restores 1; on the class without the return of the reserved permit W2 stays pending with 0 available and no owner.",
+      "basis": "The one reserved credit has no grantee when W1 cancels in that interval. The remaining live waiter and the ownership ledger independently distinguish a returned credit from a lost one.",
+      "refutation": "An original that loses the credit, a mutant that grants W2 on this schedule, or equal observations from the two. A gate that misses the interval leaves the control unmeasured.",
+      "control": "X4.3",
+      "expected": {
+        "fix": {
+          "return": "original SemaphoreBulkhead.class=03100db05a929bd5429e7add5e25e244495cc722f0933b669eb21a819765a21e: queued[W1=pending W2=pending available=0 events=];H:at tryGrant(W1) in the drain of releasePermission[state=PENDING queued=W2 permits=0];C:cancel->true[W1=cancelled W2=pending available=0 events=];H:release[W1=cancelled W2=granted available=0 events=P];drained[owners=W2 available=0];return(W2)[W1=cancelled W2=granted available=1 events=P];end[owners=none available=1] || recompiled-unchanged SemaphoreBulkhead.class=07c91052b23d33c484365bddc0ba62a63bfea4b67fe3728525289055fe8b6f23: queued[W1=pending W2=pending available=0 events=];H:at tryGrant(W1) in the drain of releasePermission[state=PENDING queued=W2 permits=0];C:cancel->true[W1=cancelled W2=pending available=0 events=];H:release[W1=cancelled W2=granted available=0 events=P];drained[owners=W2 available=0];return(W2)[W1=cancelled W2=granted available=1 events=P];end[owners=none available=1] || lost-reserved-permit SemaphoreBulkhead.class=b3f910077caa2260fe54b80c8de1c9256649a7dbf6bbac4969df7e87f4d612cf: queued[W1=pending W2=pending available=0 events=];H:at tryGrant(W1) in the drain of releasePermission[state=PENDING queued=W2 permits=0];C:cancel->true[W1=cancelled W2=pending available=0 events=];H:release[W1=cancelled W2=pending available=0 events=];drained[owners=none available=0];end[owners=none available=0]"
+        }
+      },
+      "omit": {
+        "parent": "Bulkhead declares no acquirePermissionAsync() on the parent"
+      }
+    },
+    {
+      "id": "X4.8",
+      "role": "Remaining defect",
+      "args": [
+        "finished-listener-throws"
+      ],
+      "history": "After H acquires, enqueue just W1. Use a single onCallFinished recorder that appends F and throws a retained IllegalStateException. Have H finish real work with onComplete(). Catch the listener exception and immediately sample W1 and the metric, before expiry or any further grant trigger. (history `finished-listener-throws`)",
+      "prediction": "Fix: H's onComplete() throws the listener's own exception, W1 stays pending and one permit is idle.",
+      "basis": "The holder has returned its credit. The PR promises progress after a consumer failure in the grant loop. This row asks whether that protection extends to the finished event. onComplete publishes F between the return and the drain, and the event dispatcher propagates the listener exception. The API gives no general exception-isolation promise for event listeners.",
+      "refutation": "W1 has already joined with null and used the credit when H catches the exception, or the recorded exception, events or capacity differ.",
+      "control": "X4.3",
+      "expected": {
+        "fix": {
+          "return": "sameException=true W1=pending available=1 events=F | queued[W1=pending available=0 events=] onComplete->threw(IllegalStateException,the listener's own)[W1=pending available=1 events=F] withdraw(W1)->true[W1=cancelled available=1 events=F]"
+        }
+      },
+      "omit": {
+        "parent": "Bulkhead declares no acquirePermissionAsync() on the parent"
+      }
+    },
+    {
+      "id": "X4.9",
+      "role": "Remaining defect",
+      "args": [
+        "permitted-listener-throws-unqueued"
+      ],
+      "history": "Start empty with one permit and Duration.ZERO. Use a single onCallPermitted recorder that appends P and throws a retained IllegalStateException, plus a nonthrowing rejection recorder. Call acquirePermissionAsync(), record whether the caller obtains a future, then read capacity and make a second acquisition. (history `permitted-listener-throws-unqueued`)",
+      "prediction": "Fix: the first call throws the listener's own exception and returns no future, the count stays 0, and the second call returns a future failed with BulkheadFullException.",
+      "basis": "The caller can return only a grant it received. The immediate path takes the semaphore and publishes P before constructing the success future. This is a different ownership boundary from an already queued grant. The API gives no general exception-isolation promise for event listeners.",
+      "refutation": "The call delivers a usable grant, capacity returns to 1 after the throw, the second call succeeds, or the exception identity or event sequence differs.",
+      "control": "X4.3",
+      "expected": {
+        "fix": {
+          "return": "sameException=true first=no-future available=0 second=BulkheadFullException events=P,R | start[available=1 events=] first->threw(IllegalStateException,the listener's own)[available=0 events=P] second->future(rejected(BulkheadFullException))[available=0 events=P,R]"
+        }
+      },
+      "omit": {
+        "parent": "Bulkhead declares no acquirePermissionAsync() on the parent"
+      }
+    },
+    {
+      "id": "X4.10",
+      "role": "Remaining defect",
+      "args": [
+        "permitted-listener-throws-twice"
+      ],
+      "history": "Use the two-waiter reentrant history of row 5. Have the P recorder throw the same retained IllegalStateException on both invocations. Catch the exception from H.releasePermission(), read both futures and release W2 once. (history `permitted-listener-throws-twice`)",
+      "prediction": "Fix: H's release throws an IllegalArgumentException whose cause is the listener's exception, after both grants; W2's return restores 1.",
+      "basis": "The drain retains the first exception and adds subsequent exceptions to it as suppressed. Java forbids suppressing the same exception instance. Each granted future is still completed in a finally block.",
+      "refutation": "H catches the retained listener exception, a grant fails or the callback sequence or final count differs.",
+      "control": "X4.11",
+      "expected": {
+        "fix": {
+          "return": "release=IllegalArgumentException sameException=false W1=granted W2=granted trace=P,enter,exit,P,W2-success available=1 | at-exit[W2=pending available=1] queued[W1=pending W2=pending available=0 trace=] release->threw(IllegalArgumentException:Self-suppression not permitted,cause=the listener's own)[W1=granted W2=granted available=0 trace=P,enter,exit,P,W2-success] return(W2)[W1=granted W2=granted available=1 trace=P,enter,exit,P,W2-success]"
+        }
+      },
+      "omit": {
+        "parent": "Bulkhead declares no acquirePermissionAsync() on the parent"
+      }
+    },
+    {
+      "id": "X4.11",
+      "role": "Control",
+      "args": [
+        "permitted-listener-throws-once"
+      ],
+      "history": "Repeat row 10 with the same recorder and exception object. The recorder throws only on the first grant and returns normally on the second. (history `permitted-listener-throws-once`)",
+      "prediction": "Fix: H's release throws the listener's own exception after both grants; W2's return restores 1.",
+      "basis": "With one failure there is no second exception to aggregate. Identity distinguishes propagating the listener failure from constructing a different exception.",
+      "refutation": "H returns normally or receives a different exception, either grant is missing, or the event order or final capacity changes.",
+      "control": "X4.3",
+      "expected": {
+        "fix": {
+          "return": "release=IllegalStateException sameException=true W1=granted W2=granted trace=P,enter,exit,P,W2-success available=1 | at-exit[W2=pending available=1] queued[W1=pending W2=pending available=0 trace=] release->threw(IllegalStateException,the listener's own)[W1=granted W2=granted available=0 trace=P,enter,exit,P,W2-success] return(W2)[W1=granted W2=granted available=1 trace=P,enter,exit,P,W2-success]"
+        }
+      },
+      "omit": {
+        "parent": "Bulkhead declares no acquirePermissionAsync() on the parent"
+      }
+    },
+    {
+      "id": "X4.12",
+      "role": "Remaining defect",
+      "args": [
+        "later-waiter-after-two-throws"
+      ],
+      "history": "History later-waiter-after-two-throws: row 10's history through W2's return of its permit (the permitted recorder throws on its first two invocations only). Then H2 takes the permit with acquirePermission(), W3 is queued with acquirePermissionAsync(), H2 calls releasePermission(), and W4 is queued. Read the futures and the count after each call; afterwards return every grant and withdraw every request still pending. (history `later-waiter-after-two-throws`)",
+      "prediction": "Fix: after the release of row 10, W3 is not granted when H2 returns the permit: it stays pending with one permit idle, and so does W4.",
+      "basis": "grantPendingPermissions() counts the calls folded into a running drain in grantsInProgress and takes the count back only after its loop. The IllegalArgumentException of row 10 leaves the loop from the catch block (Throwable.addSuppressed, bytecode index 101), past the addAndGet at index 133, so the count stays above zero and every later call returns at its first test without draining. The method's own comment says a failing consumer must not leave the drain stuck.",
+      "refutation": "W3 is granted when H2 returns the permit, W4 is granted, the count after H2's release is not 1, or the first release does not throw the IllegalArgumentException.",
+      "control": "X4.13",
+      "expected": {
+        "fix": {
+          "return": "first-release=IllegalArgumentException W3=pending available=1 W4=pending settled-available=1 | at-exit[W2=pending available=1] queued[W1=pending W2=pending available=0 trace=] release->threw(IllegalArgumentException:Self-suppression not permitted,cause=the listener's own)[W1=granted W2=granted available=0 trace=P,enter,exit,P,W2-success] return(W2)[W1=granted W2=granted available=1 trace=P,enter,exit,P,W2-success] H2:acquire[W1=granted W2=granted available=0 trace=P,enter,exit,P,W2-success,P] W3 queued[W1=granted W2=granted W3=pending available=0 trace=P,enter,exit,P,W2-success,P] H2:release->returned[W1=granted W2=granted W3=pending available=1 trace=P,enter,exit,P,W2-success,P] W4 queued[W1=granted W2=granted W3=pending W4=pending available=1 trace=P,enter,exit,P,W2-success,P] withdraw(W3)->true[W1=granted W2=granted W3=cancelled W4=pending available=1 trace=P,enter,exit,P,W2-success,P] withdraw(W4)->true[W1=granted W2=granted W3=cancelled W4=cancelled available=1 trace=P,enter,exit,P,W2-success,P]"
+        }
+      },
+      "omit": {
+        "parent": "Bulkhead declares no acquirePermissionAsync() on the parent"
+      }
+    },
+    {
+      "id": "X4.13",
+      "role": "Control",
+      "args": [
+        "later-waiter-after-one-throw"
+      ],
+      "history": "History later-waiter-after-one-throw: row 11's history through W2's return of its permit, then the same continuation as X4.12. (history `later-waiter-after-one-throw`)",
+      "prediction": "Fix: after the release of row 11, W3 is granted when H2 returns the permit and W4 when W3 returns it.",
+      "basis": "With one failure the loop finishes, takes its count back and rethrows afterwards, so the next release drains again. The same continuation and recorder as X4.12, one throw fewer.",
+      "refutation": "W3 or W4 stays pending after the permit it waits for is returned, a count differs, or the first release throws anything but the listener's exception.",
+      "control": "X4.3",
+      "expected": {
+        "fix": {
+          "return": "first-release=IllegalStateException W3=granted available=0 W4=pending settled-available=1 | at-exit[W2=pending available=1] queued[W1=pending W2=pending available=0 trace=] release->threw(IllegalStateException,the listener's own)[W1=granted W2=granted available=0 trace=P,enter,exit,P,W2-success] return(W2)[W1=granted W2=granted available=1 trace=P,enter,exit,P,W2-success] H2:acquire[W1=granted W2=granted available=0 trace=P,enter,exit,P,W2-success,P] W3 queued[W1=granted W2=granted W3=pending available=0 trace=P,enter,exit,P,W2-success,P] H2:release->returned[W1=granted W2=granted W3=granted available=0 trace=P,enter,exit,P,W2-success,P,P] W4 queued[W1=granted W2=granted W3=granted W4=pending available=0 trace=P,enter,exit,P,W2-success,P,P] return(W3)[W1=granted W2=granted W3=granted W4=granted available=0 trace=P,enter,exit,P,W2-success,P,P,P] return(W4)[W1=granted W2=granted W3=granted W4=granted available=1 trace=P,enter,exit,P,W2-success,P,P,P]"
+        }
+      },
+      "omit": {
+        "parent": "Bulkhead declares no acquirePermissionAsync() on the parent"
+      }
+    },
+    {
+      "id": "X4.14",
+      "role": "Variation",
+      "args": [
+        "permitted-listener-error"
+      ],
+      "history": "History permitted-listener-error: H holds the permit, W1 and W2 are queued, and the permitted recorder throws one retained AssertionError on its first invocation. H calls releasePermission(); then W1's owner returns its permit. W2 is read after each and withdrawn at the end. (history `permitted-listener-error`)",
+      "prediction": "Fix: H's release throws the listener's own AssertionError, W1 is granted, and W2 stays pending while W1 holds the permit and after it is returned.",
+      "basis": "The drain catches RuntimeException only. An Error from the listener passes the finally block that completes W1 and leaves the loop before grantsInProgress is taken back, as in X4.12.",
+      "refutation": "W2 is granted in H's drain or when W1 returns its permit, H's release returns normally or throws another object, or a count differs.",
+      "control": "X4.11",
+      "expected": {
+        "fix": {
+          "return": "release=AssertionError sameError=true W1=granted W2=pending,pending available=0,1 events=P | queued[W1=pending W2=pending available=0 events=] release->threw(AssertionError,the listener's own)[W1=granted W2=pending available=0 events=P] return(W1)[W1=granted W2=pending available=1 events=P] withdraw(W2)->true[W1=granted W2=cancelled available=1 events=P]"
+        }
+      },
+      "omit": {
+        "parent": "Bulkhead declares no acquirePermissionAsync() on the parent"
+      }
+    },
+    {
+      "id": "X4.15",
+      "role": "Remaining defect",
+      "args": [
+        "caller-without-future"
+      ],
+      "history": "History caller-without-future: row 8's history to its sample (W1 pending, one permit idle), with a permitted recorder that throws a retained IllegalStateException on its first invocation and a rejection recorder. A second caller then calls acquirePermissionAsync(), and W1's owner then returns its permit. Read the count and the retained futures after each call. (history `caller-without-future`)",
+      "prediction": "Fix: the second call throws the listener's own exception and returns no future; when W1 returns its permit the count stays 0, a second permitted event is published and no retained future holds the permit.",
+      "basis": "On the queued path acquirePermissionAsync() schedules the timeout, queues the request and then runs grantPendingPermissions() before it returns the future. With a permit idle that drain grants W1 and publishes its event; the listener's exception is rethrown after the drain and leaves the method with the new request still queued. The method's own comment on a refused timeout says a request nobody holds would be granted a permit later and leak it.",
+      "refutation": "The second call returns a future, the count is 1 after W1 returns its permit, or the permitted event is not published a second time.",
+      "control": "X4.16",
+      "expected": {
+        "fix": {
+          "return": "second-call=IllegalStateException future=none available=0,0 owners-after-W1-returns=none events=F,P,P | queued[W1=pending available=0 events=] onComplete->threw(IllegalStateException,the listener's own)[W1=pending available=1 events=F] second-call->threw(IllegalStateException,the listener's own)[W1=granted available=0 events=F,P] return(W1)[W1=granted available=0 events=F,P,P]"
+        }
+      },
+      "omit": {
+        "parent": "Bulkhead declares no acquirePermissionAsync() on the parent"
+      }
+    },
+    {
+      "id": "X4.16",
+      "role": "Control",
+      "args": [
+        "caller-with-future"
+      ],
+      "history": "History caller-with-future: X4.15's history with a permitted recorder that never throws; W2's owner returns its permit at the end. (history `caller-with-future`)",
+      "prediction": "Fix: the second call returns W2 pending; W2 is granted when W1 returns its permit, and W2's return restores 1.",
+      "basis": "The same calls in the same state. The one difference from X4.15 is that the caller holds the future of the request the drain later grants.",
+      "refutation": "The second call throws, W2 is not granted by W1's return, or the count after W2's return is not 1.",
+      "control": "X4.3",
+      "expected": {
+        "fix": {
+          "return": "second-call=returned future=W2 available=0,0 owners-after-W1-returns=W2 events=F,P,P | queued[W1=pending available=0 events=] onComplete->threw(IllegalStateException,the listener's own)[W1=pending available=1 events=F] second-call->future[W1=granted W2=pending available=0 events=F,P] return(W1)[W1=granted W2=granted available=0 events=F,P,P] return(W2)[W1=granted W2=granted available=1 events=F,P,P]"
+        }
+      },
+      "omit": {
+        "parent": "Bulkhead declares no acquirePermissionAsync() on the parent"
+      }
+    },
+    {
+      "id": "X4.17",
+      "role": "Caller consequence",
+      "args": [
+        "second-caller"
+      ],
+      "history": "History second-caller, on each pin: H holds the permit of the scenario's bulkhead (one day's wait) and the recorders are attached. A second caller on a thread of its own asks for a permit by acquirePermissionAsync() where Bulkhead declares it, and by acquirePermission() where it does not. Its thread is sampled (state and stack) until it has returned or is inside the call. H then calls releasePermission(), and the second caller returns its permit. (history `second-caller`)",
+      "prediction": "Parent: Bulkhead declares no acquirePermissionAsync() and the second caller's thread is in TIMED_WAITING inside tryEnterBulkhead until H returns the permit. Fix: the caller's thread has returned with a pending future, which H's release grants.",
+      "basis": "The issue the change answers is a thread waiting inside a timed semaphore acquisition. The parent's Bulkhead declares no asynchronous entry, and its tryEnterBulkhead() waits in Semaphore.tryAcquire for up to the wait duration. The fix adds the entry and queues the request instead.",
+      "refutation": "The parent declares the entry or its caller returns while H holds the permit; the fix's caller is still inside its call, or its future is not pending while H holds and granted after H's release; or a count or the events differ.",
+      "control": "X4.3",
+      "expected": {
+        "parent": {
+          "return": "async-entry=absent wait=acquirePermission caller-while-held=TIMED_WAITING(in SemaphoreBulkhead.tryEnterBulkhead) after-release=caller-returned available=0,0,1 events=P | while-held[available=0 events=] after-release[available=0 events=P] second-caller-returns-permit[available=1 events=P]"
+        },
+        "fix": {
+          "return": "async-entry=present wait=acquirePermissionAsync caller-while-held=returned(future=pending) after-release=future-granted available=0,0,1 events=P | while-held[available=0 events=] after-release[available=0 events=P] second-caller-returns-permit[available=1 events=P]"
+        }
+      }
+    },
+    {
+      "id": "X4.18",
+      "role": "Remaining defect",
+      "args": [
+        "sync-listener-throws"
+      ],
+      "history": "History sync-listener-throws, on each pin: an idle bulkhead with one permit and zero wait, a permitted recorder that appends P and throws a retained IllegalStateException, and a rejection recorder. Call acquirePermission() twice, reading the count after each. (history `sync-listener-throws`)",
+      "prediction": "Both pins: the first acquirePermission() throws the listener's own exception with the count left at 0, and the second is rejected.",
+      "basis": "tryAcquirePermission() takes the semaphore in tryEnterBulkhead() and then publishes the event, on both pins; the pull request changes neither method. A caller can return only a permission it received.",
+      "refutation": "On either pin the first call returns normally or throws another object, the count is 1 after it, or the second call is permitted.",
+      "control": "X4.3",
+      "expected": {
+        "parent": {
+          "return": "first=IllegalStateException sameException=true available=0 second=BulkheadFullException events=P,R | start[available=1 events=] first->threw(IllegalStateException,the listener's own)[available=0 events=P] second->threw(BulkheadFullException)[available=0 events=P,R]"
+        },
+        "fix": {
+          "return": "first=IllegalStateException sameException=true available=0 second=BulkheadFullException events=P,R | start[available=1 events=] first->threw(IllegalStateException,the listener's own)[available=0 events=P] second->threw(BulkheadFullException)[available=0 events=P,R]"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+ "schema": "itl-job-batch/v1",
+ "batch": "pr-resilience4j-2506-a7c08dc8d669-proof",
+ "created": "2026-12-07T22:54:46.306198+00:00",
+ "title": "Review https://github.com/resilience4j/resilience4j/pull/2506 on the pinned landed change",
+ "template": {},
+ "rows": [
+  {
+   "row": "review",
+   "override": {
+    "title": "Seventeen permit histories on the original Resilience4j #2506 bulkhead archives, and the frozen library's first stop on a cancel that meets a release",
+    "description": "Resilience4j #2506 adds Bulkhead.acquirePermissionAsync(): a request for a permit that is queued as a future instead of holding the caller's thread, granted in order by a drain that runs when a permit is returned, and settled once by a grant, the caller's cancel or its own timeout. On the parent and the landed resilience4j-bulkhead archive, rebuilt from the setup's bundle and bound to its receipt, this job runs the registered histories, one JVM a side each, on a fresh semaphore bulkhead with one permit made by the public factory. Three run on both pins: two serial acquisitions (X4.3), a second caller while the permit is held, whose thread is sampled inside acquirePermission() on the parent and back with a pending future on the fix (X4.17), and a permitted listener that throws on the synchronous entry (X4.18). Fourteen run on the fix alone, since the parent has no such entry: a cancel before and after the holder's release with two queued requests (X4.1, X4.2), a request whose own continuation returns its permit inside the drain (X4.5), listeners that throw at the finished event, on the unqueued path and once or twice inside the drain (X4.8 to X4.11), what a later request meets after such a drain (X4.12 to X4.14), and a caller whose call threw after its request was queued (X4.15, X4.16). Two of the fourteen start a second JVM for each of their histories, which the first schedules through the JDK's debugger interface at the entries of the methods that decide a request: six histories with the request's own timeout task as third contender, run at a point the script names (X4.4), and one history with the drain held between its poll of the request and the grant decision, on the original class, on the fix's pinned source recompiled unchanged and on that source with the return of the reserved permit left out (X4.7). Every line records each retained future, the available count and the published events at each step. The same step then gives the fix's original SemaphoreBulkhead and PendingPermission classes to the routes of the concurrency library as it was frozen at 4df18de2034a (the compiled-interval route and the monitor route's entry admission) and records, for the holder, the canceller and the expiry, the first registered step each route refuses. That is the first stop of X4.6, the cover of every interleaving of the cancel and the release: the library is given bindings only, and no rule, summary or stand-in is added. A claim registered for the fix alone gets a parent row that says the entry is absent there, from a reading of the rebuilt parent archive.",
+    "purpose": "test",
+    "workload": "generic",
+    "case": "pr-resilience4j-2506-a7c08dc8d669",
+    "labels": {
+     "capability": [
+      "public:jvm",
+      "schedule-coverage:compiled-intervals"
+     ]
+    },
+    "requires": [
+     "java",
+     "javac"
+    ],
+    "needs": [
+     {
+      "readiness": "8907c68e197d1ef5f6a2e796e74d817a5f734498f62a68f7d6c052ad10d552d4"
+     }
+    ],
+    "environment": {
+     "network": "none"
+    },
+    "resources": {
+     "cpus": 4,
+     "memory": "6G",
+     "duration": "15m"
+    },
+    "steps": [
+     {
+      "name": "Observe the permit histories on both pins and record where the frozen library stops on a cancel that meets a release",
+      "run": "python3 verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/public/adapter/review_permit_handoff.py 120aa763aab53acdc6399b66aebbfd61e8fd52f02168a835b35f8e171b8b2546",
+      "phase": "other"
+     }
+    ],
+    "outputs": [
+     "verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/runs"
+    ],
+    "expected": "Twenty original-JVM observations (three histories on both pins, fourteen on the fix) with their predictions; for X4.6 a record of what the frozen routes answered on the fix, with its first stop by class, method and bytecode index; and a reading of the parent archive that shows the asynchronous entry absent."
+   }
+  }
+ ]
+}
