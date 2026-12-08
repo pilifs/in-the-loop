@@ -12,25 +12,25 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-08T10:57:59.632Z",
-  "duration_seconds": 846730,
+  "ended": "2026-12-08T10:59:15.706Z",
+  "duration_seconds": 846806,
   "stats": {
     "turns": 81,
-    "api_calls": 3647,
-    "tool_calls": 7285,
+    "api_calls": 3650,
+    "tool_calls": 7290,
     "tool_errors": 184,
     "compactions": 9,
     "peak_context_tokens": 551532,
     "usage": {
-      "input_tokens": 8464040,
-      "output_tokens": 1613547,
-      "cache_read_input_tokens": 1091625344,
+      "input_tokens": 8464943,
+      "output_tokens": 1613802,
+      "cache_read_input_tokens": 1092215168,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 3687,
-    "exec": 3361,
+    "Bash": 3689,
+    "exec": 3364,
     "wait": 164,
     "apply_patch": 48,
     "sleep": 10,
@@ -209,24 +209,24 @@
     {
       "index": 9,
       "started": "2026-12-08T01:27:57.561Z",
-      "ended": "2026-12-08T10:57:59.632Z",
+      "ended": "2026-12-08T10:59:15.706Z",
       "turns": 3,
-      "api_calls": 200,
+      "api_calls": 203,
       "usage": {
-        "input_tokens": 242368,
-        "output_tokens": 53897,
-        "cache_read_input_tokens": 26769024,
+        "input_tokens": 243271,
+        "output_tokens": 54152,
+        "cache_read_input_tokens": 27358848,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 196532
+      "peak_context_tokens": 197197
     }
   ],
   "log": {
-    "sha256": "b32671ec93fb0c6a74f8fdf9b3e7baab6e22f6fd9123f81336f2820451fb48a5",
-    "bytes": 56447475,
-    "lines": 27533,
-    "gzip_bytes": 10661606,
-    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/b32671ec93fb0c6a74f8fdf9b3e7baab6e22f6fd9123f81336f2820451fb48a5.jsonl.gz"
+    "sha256": "fe3da14439e1bcc1d77c67ac30ebac5f0b4871c6234596dcc14307204fff5bf6",
+    "bytes": 56465132,
+    "lines": 27556,
+    "gzip_bytes": 10663819,
+    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/fe3da14439e1bcc1d77c67ac30ebac5f0b4871c6234596dcc14307204fff5bf6.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -6773,6 +6773,14 @@
       "summary": "Put the setup record of pr-junit-framework-6261-eae66ae90e00-brief into its brief",
       "body": "The setup run pr-junit-framework-6261-eae66ae90e00-brief-setup left a 'Setup record' section in its record (jobs/setup.py writes it, in five fixed sections), and brief_queue.py put it into verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/pr-junit-framework-6261-eae66ae90e00-brief.md and ~/code/in-the-loop/verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/pr-junit-framework-6261-eae66ae90e00-brief.md, for the domain agent.",
       "log_sha256": "b32671ec93fb0c6a74f8fdf9b3e7baab6e22f6fd9123f81336f2820451fb48a5"
+    },
+    {
+      "change_id": "kynruyquxqswxvmulunutwvkwpxkrptw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the filter stop of Ratis's brief generation under VF-061",
+      "body": "Ratis #1617's generate run for round 1 of in-the-loop-concurrency-transfer-10 (Codex Astra 6.2 ultra, session 5a29da25) was stopped at 10:54:14Z on 2026-12-08 by the provider's filter, three minutes after Flink's. The watcher set it aside with the provider-filter-stop policy and did not reroute it, as the user's no-fallback policy says; VF-061 records it, with the six generations of the round that completed on the same model.",
+      "log_sha256": "fe3da14439e1bcc1d77c67ac30ebac5f0b4871c6234596dcc14307204fff5bf6"
     }
   ],
   "logs": {
@@ -8730,6 +8738,12 @@
       "bytes": 27756368,
       "lines": 11729,
       "gzip_bytes": 5576835,
+      "url": null
+    },
+    "fe3da14439e1bcc1d77c67ac30ebac5f0b4871c6234596dcc14307204fff5bf6": {
+      "bytes": 56465132,
+      "lines": 27556,
+      "gzip_bytes": 10663819,
       "url": null
     }
   },
