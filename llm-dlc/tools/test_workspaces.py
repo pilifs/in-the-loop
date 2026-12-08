@@ -593,6 +593,7 @@ class Workspaces(unittest.TestCase):
             _, retained = artifacts.ordinary_log_paths(sha)
             artifacts.retain_log(local, retained, sha)
             self.assertEqual(checked(True), checked())
+            cache.unlink()  # an older writer saves its digest cache without the new verdicts
 
         real_read = Path.read_bytes
         real_retain, real_decode = artifacts.retain_log, artifacts.Archive._decode_hash

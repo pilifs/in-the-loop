@@ -77,6 +77,38 @@ def all_manifests(traces: Path, *, with_publications) -> dict[str, dict]:
     return {p.parent.name: with_publications(p.parent.name, json.loads(p.read_text())) for p in sorted(traces.glob("*/manifest.json"))}
 
 
+class SessionChecks:
+    """Host verdicts keyed by all session inputs. Older digest-cache writers never prune these."""
+
+    def __init__(self, directory, write):
+        self.directory, self.write = directory, write
+
+    def path(self, key):
+        _, sid, digest = key.split(":", 2)
+        if not re.fullmatch(r"[A-Za-z0-9_-]+", sid) or not re.fullmatch(r"[0-9a-f]{64}", digest):
+            raise ValueError("invalid session verdict key")
+        return self.directory / sid / (digest + ".json")
+
+    def get(self, key):
+        try:
+            record = json.loads(self.path(key).read_bytes())
+            if record["key"] == key:
+                return record["result"]
+        except (OSError, ValueError, KeyError, TypeError):
+            pass
+        return None
+
+    def put(self, key, result):
+        path = self.path(key)
+        try:
+            self.write(path, json.dumps({"key": key, "result": result}), private=True)
+            variants = sorted(path.parent.glob("*.json"), key=lambda p: p.stat().st_mtime_ns)
+            for old in variants[:-8]:
+                old.unlink(missing_ok=True)
+        except OSError:
+            pass  # losing a cache entry only costs a recheck
+
+
 class SessionFiles:
     """Checked metadata on disk, or the blobs in one immutable revision for a landing."""
 

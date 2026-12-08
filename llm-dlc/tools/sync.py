@@ -1030,15 +1030,6 @@ class CheckCache(redactor.CheckCache):
                         snapshot = entries.get(key)
                         if isinstance(snapshot, dict) and isinstance(snapshot.get("sha256"), str):
                             retain.add("prefixes:" + snapshot["sha256"])
-                # Adjacent branches can check different versions of the same session. Keep
-                # their recent verdicts even when another checkout saves first.
-                versions = Counter()
-                for key in reversed(entries):
-                    if key.startswith("session:"):
-                        sid = key.split(":", 2)[1]
-                        if versions[sid] < 8:
-                            retain.add(key)
-                        versions[sid] += 1
                 saved = {key: value for key, value in entries.items() if key in retain}
                 atomic_write(self.path, json.dumps({"fingerprint": self.fingerprint, "entries": saved}), private=True)
                 perf.count("check cache entries kept from other runs", len((disk.keys() & saved.keys()) - self.used))
@@ -4922,6 +4913,7 @@ def check_sessions(manifests: dict[str, dict], redact: Redactor, remote: bool,
     errors, warnings, notes, left_out = [], [], [], 0
     use_receipts = checks.path is not None and not remote
     if use_receipts:
+        verdicts = trace_store.SessionChecks(checks.path.parent / "session-verdicts", atomic_write)
         policy = sha256(json.dumps([tools_digest(), artifacts.LOADED_CODE, checks.fingerprint, redact.reviewed, redact.marking,
                                     PRICING.read_text(), rendered], sort_keys=True).encode())
     for sid, manifest in manifests.items():
@@ -4934,7 +4926,7 @@ def check_sessions(manifests: dict[str, dict], redact: Redactor, remote: bool,
         except (TraceInputError, OSError) as exc:
             errors.append(f"{sid}: trace input lookup failed: {exc}")
             continue
-        previous = checks.get(key) if key and checks.trusted else None
+        previous = verdicts.get(key) if key and checks.trusted else None
         if isinstance(previous, list) and len(previous) == 6 and reader.peer_evidence_available(sid, previous[5]):
             perf.count("trace session checks reused")
             ws, ns, skipped, left, decisions, _ = previous
@@ -4964,7 +4956,7 @@ def check_sessions(manifests: dict[str, dict], redact: Redactor, remote: bool,
         peers = reader.audit_peers.get(sid, {})
         if stable and reader.peer_evidence_available(sid, peers):
             decisions = {sha: scans.decided[sid, sha] for sha in manifest.get("logs", {}) if (sid, sha) in scans.decided}
-            checks.put(key, [ws, ns, dict(redact.skipped - skipped), left, decisions, peers])
+            verdicts.put(key, [ws, ns, dict(redact.skipped - skipped), left, decisions, peers])
     return errors, warnings, notes, left_out
 
 

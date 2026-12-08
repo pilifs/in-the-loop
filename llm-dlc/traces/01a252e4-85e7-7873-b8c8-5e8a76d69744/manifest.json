@@ -12,25 +12,25 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-12-07T23:44:58.683Z",
-  "ended": "2026-12-08T00:55:13.591Z",
-  "duration_seconds": 4215,
+  "ended": "2026-12-08T01:05:20.977Z",
+  "duration_seconds": 4822,
   "stats": {
     "turns": 1,
-    "api_calls": 224,
-    "tool_calls": 408,
+    "api_calls": 248,
+    "tool_calls": 450,
     "tool_errors": 19,
     "compactions": 0,
-    "peak_context_tokens": 394253,
+    "peak_context_tokens": 418958,
     "usage": {
-      "input_tokens": 306014,
-      "output_tokens": 112173,
-      "cache_read_input_tokens": 61160704,
+      "input_tokens": 321317,
+      "output_tokens": 125902,
+      "cache_read_input_tokens": 70958592,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 221,
-    "Bash": 184,
+    "exec": 245,
+    "Bash": 202,
     "wait": 3
   },
   "files_touched": [],
@@ -38,24 +38,24 @@
     {
       "index": 0,
       "started": "2026-12-07T23:44:58.683Z",
-      "ended": "2026-12-08T00:55:13.591Z",
+      "ended": "2026-12-08T01:05:20.977Z",
       "turns": 1,
-      "api_calls": 224,
+      "api_calls": 248,
       "usage": {
-        "input_tokens": 306014,
-        "output_tokens": 112173,
-        "cache_read_input_tokens": 61160704,
+        "input_tokens": 321317,
+        "output_tokens": 125902,
+        "cache_read_input_tokens": 70958592,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 394253
+      "peak_context_tokens": 418958
     }
   ],
   "log": {
-    "sha256": "616a8570058c7b20ef7e91b81bdcb93901f3f1fd5652b88399d10812f3be58a5",
-    "bytes": 3782062,
-    "lines": 1768,
-    "gzip_bytes": 667592,
-    "path": "llm-dlc/traces/01a252e4-85e7-7873-b8c8-5e8a76d69744/logs/616a8570058c7b20ef7e91b81bdcb93901f3f1fd5652b88399d10812f3be58a5.jsonl.gz"
+    "sha256": "fc522e7e9ff5a6591a744339247a7acd0fa5b3255219d9db45149eb1cb6826d2",
+    "bytes": 4000345,
+    "lines": 1978,
+    "gzip_bytes": 695911,
+    "path": "llm-dlc/traces/01a252e4-85e7-7873-b8c8-5e8a76d69744/logs/fc522e7e9ff5a6591a744339247a7acd0fa5b3255219d9db45149eb1cb6826d2.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -202,9 +202,77 @@
       "summary": "Record the cold migration and warm trace check on the proof host",
       "body": "The corrected commit checked 889 sessions with zero errors. A repeat landing trace check reused all 889 results in 3.07 seconds with no trace payload activity. Record those measurements beside the ten-workspace replay and its full commit and landing timings. All 21 changed test files passed.",
       "log_sha256": "616a8570058c7b20ef7e91b81bdcb93901f3f1fd5652b88399d10812f3be58a5"
+    },
+    {
+      "change_id": "umykswnplnymmmxtpunmqtlpvnpkqxnk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set up pulsar#25988 from the existing concurrency-transfer-10 request",
+      "body": "The setup phase of the generated Proof Workflow brief for apache/pulsar#25988 (parent 94de2b68, fix fbcfacf3). The comparison names the existing request verification/setups/concurrency-transfer-10/request.json, case t2-pulsar-25988 (setup.created false), so this setup reuses its input lock and its landed-tests receipt 9552c2c0497a unchanged and submits no job. The plan names only landed-tests, for its route and for its three roles, each pinned to Temurin 25.0.5+8-LTS. That task is ready at builds on that JDK, with the managed-ledger runtime closure kept on both sides. The landing changed no test and no claim needs a project test to run, so builds is enough. Verified read-only: setup.py check passes, and the handoff the landing will write computes in memory (lock 079be08e, the pinned JDK tree, the plan's jar digests). The admission gate admits T2.1-T2.10 with no role blocked. expand and record rewrote the shared request and its batch record, because the shared case names no comparison (the same tool gap the commons-pool #452 setup reported). Those writes were restored and are not committed. The decisions are recorded in the page, not with judge, which would write into the shared folder.",
+      "log_sha256": "616a8570058c7b20ef7e91b81bdcb93901f3f1fd5652b88399d10812f3be58a5"
+    },
+    {
+      "change_id": "lwpnpklsxtlskxmunpymvouswuonoxon",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run pr-pulsar-25988-5088fbc04987-brief-setup into the line",
+      "body": "The single-agent run pr-pulsar-25988-5088fbc04987-brief-setup (session 75027930-473a-4c40-8ac7-039b7f7a3d4d) worked in the workspace proof-line-7e6e0928cac829d041 while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "616a8570058c7b20ef7e91b81bdcb93901f3f1fd5652b88399d10812f3be58a5"
+    },
+    {
+      "change_id": "vxlvurspyxpvxztxuvxzwrpvqvloxvqu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the completed project phase",
+      "body": "pr-pulsar-25988-5088fbc04987-brief-setup finished its pinned setup phase.",
+      "log_sha256": "3e65026a55cd5d45ecac7ddce73cc955f5f3c7a4eff8dce0e7c273708ae2a200"
+    },
+    {
+      "change_id": "qpvwvslmmxkrqtvslqsumyxwmrtnorsn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261207-222620-pr-commons-pool-452-review-35898e5b: passed: 1 passed step(s) in 4m39s, peak 827.7 MiB (estimated 12m00s, 6.0 GiB); 8 output file(s) changed Applied 8 output(s). Collected by the watcher of the pr-rxjava-8405-92b4b095fdc8-generate run, which keeps the queue while the run is under way.",
+      "log_sha256": "ce025150d3fa927a6a6ef998fccb86e9e7a089509657e37c79c4fe81f6e44a41"
+    },
+    {
+      "change_id": "kmlsvuwuvrxpytqyzsrkklzotztokxpm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Put the setup record of pr-pulsar-25988-5088fbc04987-brief into its brief",
+      "body": "The setup run pr-pulsar-25988-5088fbc04987-brief-setup left a 'Setup record' section in its record (jobs/setup.py writes it, in five fixed sections), and brief_queue.py put it into verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/pr-pulsar-25988-5088fbc04987-brief.md and ~/code/in-the-loop/verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/pr-pulsar-25988-5088fbc04987-brief.md, for the domain agent.",
+      "log_sha256": "2d4daca98bc17d07f4d925ebd65b6e29b8d4251db2585a043b1fee4f7b41ff62"
+    },
+    {
+      "change_id": "lponqunnrknkzqmtowswvvxzvppsqyms",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Hold the queue for a clean pause to land the refactors",
+      "body": "At the user's word (2026-12-08 ~00:55Z) the watcher held the brief queue so that the workflow-services refactor, the queue journal and small fixes, #142's brief edit and assembly generate=3 can land while no run starts. The dispatcher saw the hold on its next pass and exited with 'queue held' after landing what had finished (Commons Pool's and Pulsar's generate and setup phases). Runs at work finish their turns and are landed while held; resume, then next, continues transfer-10's round 1.",
+      "log_sha256": "149c1efc169096d15018c2b0360d3c789bfebf78ad8658b6620a54dfa3f5bddd"
+    },
+    {
+      "change_id": "zmxvkntymqvporqmvxkyklzlowmnlvzw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep checked session verdicts across legacy cache writes",
+      "body": "Store dependency-keyed session verdicts separately from the digest cache that older workspaces rewrite. Retain eight versions per session and validate custody and policy at lookup. The ten-workspace regression removes the digest cache after checking its base, then verifies that fresh workers reuse the historical session without opening its payload.\n\nAll 58 selected test files passed, as did the architecture checks. On the proof host the ordinary checker reused all 889 verdicts in 6.7 seconds after a landed-revision check seeded the store.",
+      "log_sha256": "fc522e7e9ff5a6591a744339247a7acd0fa5b3255219d9db45149eb1cb6826d2"
     }
   ],
   "logs": {
+    "149c1efc169096d15018c2b0360d3c789bfebf78ad8658b6620a54dfa3f5bddd": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
+    },
+    "2d4daca98bc17d07f4d925ebd65b6e29b8d4251db2585a043b1fee4f7b41ff62": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
+    },
     "363330a8942a6ae49b22573a0580d8f49ec7a0e4ce14f96f261ea35d3d1b59b7": {
       "bytes": null,
       "lines": null,
@@ -212,6 +280,12 @@
       "url": null
     },
     "3c99ae3c18ab59df0272bee23abc32eb6071e769fac942f5964cffe9fe545849": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
+    },
+    "3e65026a55cd5d45ecac7ddce73cc955f5f3c7a4eff8dce0e7c273708ae2a200": {
       "bytes": null,
       "lines": null,
       "gzip_bytes": null,
@@ -289,6 +363,12 @@
       "gzip_bytes": null,
       "url": null
     },
+    "ce025150d3fa927a6a6ef998fccb86e9e7a089509657e37c79c4fe81f6e44a41": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
+    },
     "f306413de2432a5f277cd44cd1330c508dd068de3dc10cacdfcd8546590a8399": {
       "bytes": null,
       "lines": null,
@@ -305,6 +385,12 @@
       "bytes": 3143243,
       "lines": 1063,
       "gzip_bytes": 592157,
+      "url": null
+    },
+    "fc522e7e9ff5a6591a744339247a7acd0fa5b3255219d9db45149eb1cb6826d2": {
+      "bytes": 4000345,
+      "lines": 1978,
+      "gzip_bytes": 695911,
       "url": null
     }
   },
