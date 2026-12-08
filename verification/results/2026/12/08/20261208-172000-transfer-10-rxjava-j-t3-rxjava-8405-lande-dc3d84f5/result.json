@@ -1,0 +1,768 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261208-172000-transfer-10-rxjava-j-t3-rxjava-8405-lande-dc3d84f5",
+  "title": "t3-rxjava-8405: landed-tests on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 3 passed step(s) in 1m33s, peak 1.9 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/08/20261208-172000-transfer-10-rxjava-j-t3-rxjava-8405-lande-dc3d84f5.json",
+    "sha256": "259581d8e82be8cd5bc1761005c367d82791c9ce0d12e74ff97d476157b002ae",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261208-172000-transfer-10-rxjava-j-t3-rxjava-8405-lande-dc3d84f5",
+      "title": "t3-rxjava-8405: landed-tests on the prepared inputs",
+      "description": "A task of the setup transfer-10-rxjava-jdk26 (request verification/setups/transfer-10-rxjava-jdk26/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/9eac4bba0977545e33d7696c1f30bbe6261508bf6a21ae6642c8da2e8f138ce5.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "test",
+      "labels": {
+        "setup": [
+          "transfer-10-rxjava-jdk26"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+      "case": "t3-rxjava-8405",
+      "batch": {
+        "id": "transfer-10-rxjava-jdk26",
+        "row": "t3-rxjava-8405-landed-tests",
+        "work": "dc3d84f55bcc2b7fbc7cd8868fda1a9808fb8d492ffba4c78be70a6139664772"
+      },
+      "submitted": {
+        "by": "the domain session of llm-dlc/loops/in-the-loop-concurrency-transfer-10-brief.md, after round 1",
+        "at": "2026-12-08T17:20:00+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "9eac4bba0977545e33d7696c1f30bbe6261508bf6a21ae6642c8da2e8f138ce5"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 4,
+        "memory": "6G",
+        "duration": "60m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "fix",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/transfer-10-rxjava-jdk26/cases/t3-rxjava-8405.json fix verification/setups/transfer-10-rxjava-jdk26/out/t3-rxjava-8405/landed-tests",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 1,
+              "reports": [
+                "verification/setups/transfer-10-rxjava-jdk26/out/t3-rxjava-8405/landed-tests/reports/fix/**/TEST-*.xml"
+              ]
+            }
+          }
+        },
+        {
+          "name": "parent",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/transfer-10-rxjava-jdk26/cases/t3-rxjava-8405.json parent verification/setups/transfer-10-rxjava-jdk26/out/t3-rxjava-8405/landed-tests",
+          "phase": "test"
+        },
+        {
+          "name": "transplant",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/transfer-10-rxjava-jdk26/cases/t3-rxjava-8405.json transplant verification/setups/transfer-10-rxjava-jdk26/out/t3-rxjava-8405/landed-tests",
+          "phase": "test"
+        }
+      ],
+      "stopOnFailure": false,
+      "outputs": [
+        "verification/setups/transfer-10-rxjava-jdk26/out/t3-rxjava-8405/landed-tests/tests-fix.json",
+        "verification/setups/transfer-10-rxjava-jdk26/out/t3-rxjava-8405/landed-tests/artifacts-fix.json",
+        "verification/setups/transfer-10-rxjava-jdk26/out/t3-rxjava-8405/landed-tests/tests-parent.json",
+        "verification/setups/transfer-10-rxjava-jdk26/out/t3-rxjava-8405/landed-tests/artifacts-parent.json",
+        "verification/setups/transfer-10-rxjava-jdk26/out/t3-rxjava-8405/landed-tests/tests-transplant.json"
+      ]
+    }
+  },
+  "sourceCommit": "75f7503a126ab8acfe9ef0b6d68a81d9da941660",
+  "runnerRoles": {
+    "source": "75f7503a126ab8acfe9ef0b6d68a81d9da941660",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "c676c7b72af9a2be7e0d1eae26213ff322e9eec2",
+        "digest": "d032c2d70fb96d263f138b84ac3ddcbd60ecd8561987d845e6b87bdbc203dac6",
+        "formatLevel": 5
+      },
+      "inputs": [
+        {
+          "key": "9eac4bba0977545e33d7696c1f30bbe6261508bf6a21ae6642c8da2e8f138ce5",
+          "bundleDigest": "d763322dd39e327bee0c56038dfb31fb251e4ff052ce9fdae5f91befb921b5c8",
+          "resolvedBy": {
+            "job": "20261208-180203-resolve-9eac4bba0977-t3-rxjava-8405-buil",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "c676c7b72af9a2be7e0d1eae26213ff322e9eec2",
+        "digest": "d032c2d70fb96d263f138b84ac3ddcbd60ecd8561987d845e6b87bdbc203dac6",
+        "formatLevel": 5
+      }
+    }
+  },
+  "startedAt": "2026-12-08T18:06:31+00:00",
+  "finishedAt": "2026-12-08T18:08:18+00:00",
+  "wallSeconds": 107.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 1310929,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "d032c2d70fb96d263f138b84ac3ddcbd60ecd8561987d845e6b87bdbc203dac6",
+      "commit": "c676c7b72af9a2be7e0d1eae26213ff322e9eec2",
+      "formatLevel": 5
+    }
+  },
+  "limits": {
+    "cpus": 4.0,
+    "memoryLimitBytes": 9663676416,
+    "timeoutSeconds": 14400.0
+  },
+  "estimate": {
+    "cpus": 4.0,
+    "memoryBytes": 6442450944,
+    "durationSeconds": 3600.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 2039455744,
+    "wallSeconds": 93.3,
+    "cpuSeconds": 249.8,
+    "memoryOfEstimate": 0.32,
+    "durationOfEstimate": 0.03
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/transfer-10-rxjava-jdk26/cases/t3-rxjava-8405.json fix verification/setups/transfer-10-rxjava-jdk26/out/t3-rxjava-8405/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 14400.0,
+      "cancelled": false,
+      "wallSeconds": 37.284,
+      "cpuSeconds": 99.233,
+      "cpuThrottledSeconds": 4.61,
+      "peakMemoryBytes": 2039455744,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-fix.log",
+        "lines": 59,
+        "bytes": 6526,
+        "sha256": "fdd56a2053165c712f46e33275f4e3f00807483544e8201ce199fc7b87797cff",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "ClassWriter: Position UNKNOWN in type annotation: @io.reactivex.rxjava4.annotations.NonNull",
+        "ClassWriter: Position UNKNOWN in type annotation: @io.reactivex.rxjava4.annotations.NonNull",
+        "ClassWriter: Position UNKNOWN in type annotation: @io.reactivex.rxjava4.annotations.NonNull",
+        "ClassWriter: Position UNKNOWN in type annotation: @io.reactivex.rxjava4.annotations.NonNull",
+        "ClassWriter: Position UNKNOWN in type annotation: @io.reactivex.rxjava4.annotations.NonNull",
+        "ClassWriter: Position UNKNOWN in type annotation: @io.reactivex.rxjava4.annotations.NonNull",
+        "ClassWriter: Position UNKNOWN in type annotation: @io.reactivex.rxjava4.annotations.NonNull",
+        "ClassWriter: Position UNKNOWN in type annotation: @io.reactivex.rxjava4.annotations.NonNull",
+        "ClassWriter: Position UNKNOWN in type annotation: @io.reactivex.rxjava4.annotations.NonNull",
+        "ClassWriter: Position UNKNOWN in type annotation: @io.reactivex.rxjava4.annotations.NonNull",
+        "ClassWriter: Position UNKNOWN in type annotation: @io.reactivex.rxjava4.annotations.NonNull",
+        "ClassWriter: Position UNKNOWN in type annotation: @io.reactivex.rxjava4.annotations.NonNull",
+        "ClassWriter: Position UNKNOWN in type annotation: @io.reactivex.rxjava4.annotations.NonNull",
+        "ClassWriter: Position UNKNOWN in type annotation: @io.reactivex.rxjava4.annotations.NonNull",
+        "ClassWriter: Position UNKNOWN in type annotation: @io.reactivex.rxjava4.annotations.NonNull",
+        "ClassWriter: Position UNKNOWN in type annotation: @io.reactivex.rxjava4.annotations.NonNull",
+        "",
+        "> Task :processResources",
+        "> Task :classes",
+        "> Task :jar",
+        "> Task :compileTestJava",
+        "> Task :processTestResources",
+        "> Task :testClasses",
+        "> Task :test",
+        "> Task :itlRuntimeClasspath",
+        "",
+        "[Incubating] Problems report is available at: file:///home/filip/code/in-the-loop/verification/.state/attempts/20261208-172000-transfer-10-rxjava-j-t3-rxjava-8405-lande-dc3d84f5/001-6ff760/work/verification/setups/transfer-10-rxjava-jdk26/out/t3-rxjava-8405/landed-tests/.build-t3-rxjava-8405-fix-6mk",
+        "",
+        "Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.",
+        "",
+        "You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.",
+        "",
+        "For more on this, please refer to https://docs.gradle.org/9.9.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.",
+        "",
+        "BUILD SUCCESSFUL in 35s",
+        "7 actionable tasks: 7 executed",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"t3-rxjava-8405\", \"decisions\": {\"agentPreload\": {\"agents\": [{\"jar\": \"byte-buddy-agent-1.17.7.jar\", \"sha256\": \"a9ba887dca252ad61b7d5153294f34e6f3bdf4b2736b04373d13615a695fc0ff\"}], \"asked\": true, \"jvms\": 1}, \"buildOn\": \"jdk-25.0.5-8-LTS\", \"checkout\": \"each pin fetched by its i",
+        "binding control on rxjava-4.0.0-SNAPSHOT.jar: packed again it is bound at the level of its entries; with io/reactivex/rxjava4/internal/subscriptions/SubscriptionArbiter.class changed it is not bound",
+        "1 jar(s) kept; changed classes found: 1"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      },
+      "evidence": [
+        {
+          "source": "junit-xml",
+          "reports": 1,
+          "suites": [
+            "io.reactivex.rxjava4.internal.subscriptions.SubscriptionArbiterIsolatedTest"
+          ],
+          "executed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 1,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 1
+          },
+          "unmet": []
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/transfer-10-rxjava-jdk26/cases/t3-rxjava-8405.json parent verification/setups/transfer-10-rxjava-jdk26/out/t3-rxjava-8405/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 14400.0,
+      "cancelled": false,
+      "wallSeconds": 21.451,
+      "cpuSeconds": 57.69,
+      "cpuThrottledSeconds": 3.5,
+      "peakMemoryBytes": 1567485952,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-parent.log",
+        "lines": 55,
+        "bytes": 6131,
+        "sha256": "ffdce935f95cfb93645297d801e7fa0b8b41c0161dbe6c988d4e4ab62e074ee2",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.2/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.",
+        "Daemon will be stopped at the end of the build ",
+        "",
+        "> Task :compileJava",
+        "ClassWriter: Position UNKNOWN in type annotation: @io.reactivex.rxjava4.annotations.NonNull",
+        "ClassWriter: Position UNKNOWN in type annotation: @io.reactivex.rxjava4.annotations.NonNull",
+        "ClassWriter: Position UNKNOWN in type annotation: @io.reactivex.rxjava4.annotations.NonNull",
+        "ClassWriter: Position UNKNOWN in type annotation: @io.reactivex.rxjava4.annotations.NonNull",
+        "ClassWriter: Position UNKNOWN in type annotation: @io.reactivex.rxjava4.annotations.NonNull",
+        "ClassWriter: Position UNKNOWN in type annotation: @io.reactivex.rxjava4.annotations.NonNull",
+        "ClassWriter: Position UNKNOWN in type annotation: @io.reactivex.rxjava4.annotations.NonNull",
+        "ClassWriter: Position UNKNOWN in type annotation: @io.reactivex.rxjava4.annotations.NonNull",
+        "ClassWriter: Position UNKNOWN in type annotation: @io.reactivex.rxjava4.annotations.NonNull",
+        "ClassWriter: Position UNKNOWN in type annotation: @io.reactivex.rxjava4.annotations.NonNull",
+        "ClassWriter: Position UNKNOWN in type annotation: @io.reactivex.rxjava4.annotations.NonNull",
+        "ClassWriter: Position UNKNOWN in type annotation: @io.reactivex.rxjava4.annotations.NonNull",
+        "ClassWriter: Position UNKNOWN in type annotation: @io.reactivex.rxjava4.annotations.NonNull",
+        "ClassWriter: Position UNKNOWN in type annotation: @io.reactivex.rxjava4.annotations.NonNull",
+        "ClassWriter: Position UNKNOWN in type annotation: @io.reactivex.rxjava4.annotations.NonNull",
+        "ClassWriter: Position UNKNOWN in type annotation: @io.reactivex.rxjava4.annotations.NonNull",
+        "",
+        "> Task :processResources",
+        "> Task :classes",
+        "> Task :jar",
+        "> Task :itlRuntimeClasspath",
+        "",
+        "[Incubating] Problems report is available at: file:///home/filip/code/in-the-loop/verification/.state/attempts/20261208-172000-transfer-10-rxjava-j-t3-rxjava-8405-lande-dc3d84f5/001-6ff760/work/verification/setups/transfer-10-rxjava-jdk26/out/t3-rxjava-8405/landed-tests/.build-t3-rxjava-8405-parent-",
+        "",
+        "Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.",
+        "",
+        "You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.",
+        "",
+        "For more on this, please refer to https://docs.gradle.org/9.9.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.",
+        "",
+        "BUILD SUCCESSFUL in 19s",
+        "4 actionable tasks: 4 executed",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"t3-rxjava-8405\", \"decisions\": {\"agentPreload\": {\"agents\": [], \"asked\": false, \"jvms\": 0}, \"buildOn\": \"jdk-25.0.5-8-LTS\", \"checkout\": \"each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out\", \"gradleHome\": \"the step's ",
+        "binding control on rxjava-4.0.0-SNAPSHOT.jar: packed again it is bound at the level of its entries; with io/reactivex/rxjava4/internal/subscriptions/SubscriptionArbiter.class changed it is not bound",
+        "1 jar(s) kept; changed classes found: 1"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    },
+    {
+      "index": 3,
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/transfer-10-rxjava-jdk26/cases/t3-rxjava-8405.json transplant verification/setups/transfer-10-rxjava-jdk26/out/t3-rxjava-8405/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 14400.0,
+      "cancelled": false,
+      "wallSeconds": 34.527,
+      "cpuSeconds": 92.865,
+      "cpuThrottledSeconds": 4.07,
+      "peakMemoryBytes": 2034032640,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/3-transplant.log",
+        "lines": 73,
+        "bytes": 7167,
+        "sha256": "973baff13dcae86c4334f31c4206c4100b0e70128c694cd4406d8c75ef7e42b3",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "ClassWriter: Position UNKNOWN in type annotation: @io.reactivex.rxjava4.annotations.NonNull",
+        "ClassWriter: Position UNKNOWN in type annotation: @io.reactivex.rxjava4.annotations.NonNull",
+        "ClassWriter: Position UNKNOWN in type annotation: @io.reactivex.rxjava4.annotations.NonNull",
+        "",
+        "> Task :processResources",
+        "> Task :classes",
+        "> Task :compileTestJava",
+        "> Task :processTestResources",
+        "> Task :testClasses",
+        "",
+        "> Task :test FAILED",
+        "",
+        "SubscriptionArbiterIsolatedTest > setSubscriptionRaceWithCancel() FAILED",
+        "    org.opentest4j.AssertionFailedError: Round 145 ==> expected: <true> but was: <false>",
+        "        at app//org.junit.jupiter.api.Assertions.assertTrue(Assertions.java:232)",
+        "        at app//io.reactivex.rxjava4.internal.subscriptions.SubscriptionArbiterIsolatedTest.setSubscriptionRaceWithCancel(SubscriptionArbiterIsolatedTest.java:39)",
+        "",
+        "2 tests completed, 1 failed, 1 skipped",
+        "",
+        "[Incubating] Problems report is available at: file:///home/filip/code/in-the-loop/verification/.state/attempts/20261208-172000-transfer-10-rxjava-j-t3-rxjava-8405-lande-dc3d84f5/001-6ff760/work/verification/setups/transfer-10-rxjava-jdk26/out/t3-rxjava-8405/landed-tests/.build-t3-rxjava-8405-transpl",
+        "",
+        "FAILURE: Build failed with an exception.",
+        "",
+        "* What went wrong:",
+        "Execution failed for task ':test'.",
+        "> There were failing tests. See the report at: file:///home/filip/code/in-the-loop/verification/.state/attempts/20261208-172000-transfer-10-rxjava-j-t3-rxjava-8405-lande-dc3d84f5/001-6ff760/work/verification/setups/transfer-10-rxjava-jdk26/out/t3-rxjava-8405/landed-tests/.build-t3-rxjava-8405-transp",
+        "",
+        "* Try:",
+        "> Run with --scan to get full insights from a Build Scan (powered by Develocity).",
+        "",
+        "Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.",
+        "",
+        "You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.",
+        "",
+        "For more on this, please refer to https://docs.gradle.org/9.9.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.",
+        "",
+        "BUILD FAILED in 32s",
+        "5 actionable tasks: 5 executed",
+        "build-exit=1",
+        "{\"buildExit\": 1, \"case\": \"t3-rxjava-8405\", \"decisions\": {\"agentPreload\": {\"agents\": [{\"jar\": \"byte-buddy-agent-1.17.7.jar\", \"sha256\": \"a9ba887dca252ad61b7d5153294f34e6f3bdf4b2736b04373d13615a695fc0ff\"}], \"asked\": true, \"jvms\": 1}, \"buildOn\": \"jdk-25.0.5-8-LTS\", \"checkout\": \"each pin fetched by its i"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/transfer-10-rxjava-jdk26/out/t3-rxjava-8405/landed-tests/tests-fix.json",
+      "change": "added",
+      "bytes": 966,
+      "sha256": "4b465e7a2b9df072611ae4c7ce5a5329a734d9930e450e113eda97cda716558d",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/transfer-10-rxjava-jdk26/out/t3-rxjava-8405/landed-tests/artifacts-fix.json",
+      "change": "added",
+      "bytes": 311123,
+      "sha256": "fe52857c9d725ef1d3da8d7a08b2fa261e7af018dadc8372536619182f824102",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/transfer-10-rxjava-jdk26/out/t3-rxjava-8405/landed-tests/tests-parent.json",
+      "change": "added",
+      "bytes": 989,
+      "sha256": "082dde3f3842e8c91b59d668b54fb20c7f7c2275945a0ce79e07bb267c670f00",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/transfer-10-rxjava-jdk26/out/t3-rxjava-8405/landed-tests/artifacts-parent.json",
+      "change": "added",
+      "bytes": 311126,
+      "sha256": "d58d771c1461892c628575ddb292f9bf83b2dcf4e2d565fbaa8c7f634407b235",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/transfer-10-rxjava-jdk26/out/t3-rxjava-8405/landed-tests/tests-transplant.json",
+      "change": "added",
+      "bytes": 1052,
+      "sha256": "7ae4fb373998a5ff02377fffd94663036c6e21fc266e98a92a841109f7bc6e5e",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-08T19:22:19+00:00",
+    "applied": [
+      "verification/setups/transfer-10-rxjava-jdk26/out/t3-rxjava-8405/landed-tests/tests-fix.json",
+      "verification/setups/transfer-10-rxjava-jdk26/out/t3-rxjava-8405/landed-tests/artifacts-fix.json",
+      "verification/setups/transfer-10-rxjava-jdk26/out/t3-rxjava-8405/landed-tests/tests-parent.json",
+      "verification/setups/transfer-10-rxjava-jdk26/out/t3-rxjava-8405/landed-tests/artifacts-parent.json",
+      "verification/setups/transfer-10-rxjava-jdk26/out/t3-rxjava-8405/landed-tests/tests-transplant.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "574a1706da5a751edf6c89fdf8623ab89ae5815c9df7c52eeea4ea70b592c100",
+    "disk": {
+      "resultBytes": 696320,
+      "retainedBytes": 8425472
+    }
+  },
+  "attempt": {
+    "id": "20261208-172000-transfer-10-rxjava-j-t3-rxjava-8405-lande-dc3d84f5.001.6ff760",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261208-172000-transfer-10-rxjava-j-t3-rxjava-8405-lande-dc3d84f5/001-6ff760",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "9eac4bba0977545e33d7696c1f30bbe6261508bf6a21ae6642c8da2e8f138ce5",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261208-172000-transfer-10-rxjava-j-t3-rxjava-8405-lande-dc3d84f5/001-6ff760/readiness/9eac4bba0977545e",
+      "env": "CT10_RXJAVA_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261208-172000-transfer-10-rxjava-j-t3-rxjava-8405-lande-dc3d84f5/001-6ff760/readiness/9eac4bba0977545e/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261208-172000-transfer-10-rxjava-j-t3-rxjava-8405-lande-dc3d84f5/001-6ff760/readiness/9eac4bba0977545e/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261208-172000-transfer-10-rxjava-j-t3-rxjava-8405-lande-dc3d84f5/001-6ff760/readiness/9eac4bba0977545e/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline"
+      },
+      "bundleDigest": "d763322dd39e327bee0c56038dfb31fb251e4ff052ce9fdae5f91befb921b5c8",
+      "receiptAt": "2026-12-08T18:06:22+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/RxJava.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+          "verified": true,
+          "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "files": 399,
+          "bytes": 316636509
+        },
+        {
+          "path": "~/.cache/in-the-loop/jdks/jdk-temurin-26",
+          "verified": true,
+          "sha256": "738221399e48c0a3fa0d2791a385613d805dabc007f777175512eb7c097cd499",
+          "files": 392,
+          "bytes": 323099146
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261208-180203-resolve-9eac4bba0977-t3-rxjava-8405-buil",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "gradle"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 13.2,
+  "declared": [
+    {
+      "path": "verification/setups/transfer-10-rxjava-jdk26/out/t3-rxjava-8405/landed-tests/tests-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261208-172000-transfer-10-rxjava-j-t3-rxjava-8405-lande-dc3d84f5.001.6ff760"
+    },
+    {
+      "path": "verification/setups/transfer-10-rxjava-jdk26/out/t3-rxjava-8405/landed-tests/artifacts-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261208-172000-transfer-10-rxjava-j-t3-rxjava-8405-lande-dc3d84f5.001.6ff760"
+    },
+    {
+      "path": "verification/setups/transfer-10-rxjava-jdk26/out/t3-rxjava-8405/landed-tests/tests-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261208-172000-transfer-10-rxjava-j-t3-rxjava-8405-lande-dc3d84f5.001.6ff760"
+    },
+    {
+      "path": "verification/setups/transfer-10-rxjava-jdk26/out/t3-rxjava-8405/landed-tests/artifacts-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261208-172000-transfer-10-rxjava-j-t3-rxjava-8405-lande-dc3d84f5.001.6ff760"
+    },
+    {
+      "path": "verification/setups/transfer-10-rxjava-jdk26/out/t3-rxjava-8405/landed-tests/tests-transplant.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261208-172000-transfer-10-rxjava-j-t3-rxjava-8405-lande-dc3d84f5.001.6ff760"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 3,
+      "preparation": 0,
+      "ran": 3,
+      "asExpected": 3,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 2791.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 107.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 13.2,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 93.3,
+      "state": "measured",
+      "ran": 3,
+      "planned": 3
+    },
+    "cpuSeconds": 249.8,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "test": 93.3
+    },
+    "queue": {
+      "writtenAt": "2026-12-08T18:00:41+00:00",
+      "announcedAt": "2026-12-08T18:01:08+00:00",
+      "seenAt": "2026-12-08T18:04:13+00:00",
+      "admittedAt": "2026-12-08T18:06:31+00:00",
+      "startedAt": "2026-12-08T18:06:31+00:00",
+      "runnerAtWorkWhenAnnounced": false,
+      "writtenToAnnounced": {
+        "seconds": 27.0,
+        "state": "measured"
+      },
+      "announcedToSeen": {
+        "seconds": 185.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 138.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 350.0,
+        "state": "measured"
+      },
+      "decisions": [
+        {
+          "state": "waiting",
+          "why": "resolution job 20261208-180203-resolve-9eac4bba0977-t3-rxjava-8405-buil for readiness 9eac4bba0977 has not finished",
+          "at": "2026-12-08T18:04:13+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261208T180818Z-3996180fc3791e8c",
+      "outputs": "20261208T180818Z-434978784117b807",
+      "diff": "20261208T180818Z-463855d26d1807b9"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 241118130176,
+    "peakBytes": 3355738112,
+    "endBytes": 3029921792,
+    "retainedBytes": 8392704,
+    "samples": 9,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}

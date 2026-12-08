@@ -1,0 +1,59 @@
+case=t3-rxjava-8405 step=fix revision=18a771be5b165cd99535cba511d4296016171299 tool=gradle door=http://127.0.0.1:18480/ phase=offline
+jdks: jdk-25.0.5-8-LTS=25.0.5+8-LTS, jdk-26.0.2.1-1=26.0.2.1+1; the build runs on jdk-25.0.5-8-LTS
+main modules: .; landed test classes at this pin: io.reactivex.rxjava4.internal.subscriptions.SubscriptionArbiterIsolatedTest
+build: /home/filip/code/in-the-loop/verification/.state/attempts/20261208-172000-transfer-10-rxjava-j-t3-rxjava-8405-lande-dc3d84f5/001-6ff760/work/verification/setups/transfer-10-rxjava-jdk26/out/t3-rxjava-8405/landed-tests/.build-t3-rxjava-8405-fix-6mkehfu3/gradle-dist-9.9.2/gradle-9.9.2/bin/gradle -I /home/filip/code/in-the-loop/verification/.state/attempts/20261208-172000-transfer-10-rxjava-j-t3-rxjava-8405-lande-dc3d84f5/001-6ff760/readiness/9eac4bba0977545e/itl-readiness.init.gradle -I /home/filip/code/in-the-loop/verification/.state/attempts/20261208-172000-transfer-10-rxjava-j-t3-rxjava-8405-lande-dc3d84f5/001-6ff760/work/verification/setups/transfer-10-rxjava-jdk26/out/t3-rxjava-8405/landed-tests/.build-t3-rxjava-8405-fix-6mkehfu3/preload.init.gradle -I /home/filip/code/in-the-loop/verification/.state/attempts/20261208-172000-transfer-10-rxjava-j-t3-rxjava-8405-lande-dc3d84f5/001-6ff760/work/verification/setups/transfer-10-rxjava-jdk26/out/t3-rxjava-8405/landed-tests/.build-t3-rxjava-8405-fix-6mkehfu3/runtime.init.gradle --no-daemon --console=plain --max-workers=4 --no-build-cache -Dorg.gradle.caching=false --no-configuration-cache --no-scan -Pkotlin.compiler.execution.strategy=in-process -Porg.gradle.java.installations.auto-detect=false -Porg.gradle.java.installations.auto-download=false -Porg.gradle.java.installations.paths=/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem,/home/filip/.cache/in-the-loop/jdks/jdk-temurin-26 -Dmaven.repo.local=/home/filip/code/in-the-loop/verification/.state/attempts/20261208-172000-transfer-10-rxjava-j-t3-rxjava-8405-lande-dc3d84f5/001-6ff760/work/verification/setups/transfer-10-rxjava-jdk26/out/t3-rxjava-8405/landed-tests/.build-t3-rxjava-8405-fix-6mkehfu3/mavenlocal-empty --continue :test --tests io.reactivex.rxjava4.internal.subscriptions.SubscriptionArbiterIsolatedTest :jar :itlRuntimeClasspath
+
+Welcome to Gradle 9.9.2!
+
+Here are the highlights of this release:
+ - Performance improvements for Kotlin DSL compilation
+ - Test filtering for non-method JUnit Platform tests
+ - Wrapper settings preserved on upgrade
+ - Predefined groups in the Problems API
+
+For more details see https://docs.gradle.org/9.9.2/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.2/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Task :compileJava
+ClassWriter: Position UNKNOWN in type annotation: @io.reactivex.rxjava4.annotations.NonNull
+ClassWriter: Position UNKNOWN in type annotation: @io.reactivex.rxjava4.annotations.NonNull
+ClassWriter: Position UNKNOWN in type annotation: @io.reactivex.rxjava4.annotations.NonNull
+ClassWriter: Position UNKNOWN in type annotation: @io.reactivex.rxjava4.annotations.NonNull
+ClassWriter: Position UNKNOWN in type annotation: @io.reactivex.rxjava4.annotations.NonNull
+ClassWriter: Position UNKNOWN in type annotation: @io.reactivex.rxjava4.annotations.NonNull
+ClassWriter: Position UNKNOWN in type annotation: @io.reactivex.rxjava4.annotations.NonNull
+ClassWriter: Position UNKNOWN in type annotation: @io.reactivex.rxjava4.annotations.NonNull
+ClassWriter: Position UNKNOWN in type annotation: @io.reactivex.rxjava4.annotations.NonNull
+ClassWriter: Position UNKNOWN in type annotation: @io.reactivex.rxjava4.annotations.NonNull
+ClassWriter: Position UNKNOWN in type annotation: @io.reactivex.rxjava4.annotations.NonNull
+ClassWriter: Position UNKNOWN in type annotation: @io.reactivex.rxjava4.annotations.NonNull
+ClassWriter: Position UNKNOWN in type annotation: @io.reactivex.rxjava4.annotations.NonNull
+ClassWriter: Position UNKNOWN in type annotation: @io.reactivex.rxjava4.annotations.NonNull
+ClassWriter: Position UNKNOWN in type annotation: @io.reactivex.rxjava4.annotations.NonNull
+ClassWriter: Position UNKNOWN in type annotation: @io.reactivex.rxjava4.annotations.NonNull
+
+> Task :processResources
+> Task :classes
+> Task :jar
+> Task :compileTestJava
+> Task :processTestResources
+> Task :testClasses
+> Task :test
+> Task :itlRuntimeClasspath
+
+[Incubating] Problems report is available at: file:///home/filip/code/in-the-loop/verification/.state/attempts/20261208-172000-transfer-10-rxjava-j-t3-rxjava-8405-lande-dc3d84f5/001-6ff760/work/verification/setups/transfer-10-rxjava-jdk26/out/t3-rxjava-8405/landed-tests/.build-t3-rxjava-8405-fix-6mkehfu3/tree/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.9.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 35s
+7 actionable tasks: 7 executed
+build-exit=0
+{"buildExit": 0, "case": "t3-rxjava-8405", "decisions": {"agentPreload": {"agents": [{"jar": "byte-buddy-agent-1.17.7.jar", "sha256": "a9ba887dca252ad61b7d5153294f34e6f3bdf4b2736b04373d13615a695fc0ff"}], "asked": true, "jvms": 1}, "buildOn": "jdk-25.0.5-8-LTS", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "gradleHome": "the step's own, removed with the step", "jdks": {"jdk-25.0.5-8-LTS": {"feature": 25, "implementor": "Eclipse Adoptium", "version": "25.0.5+8-LTS"}, "jdk-26.0.2.1-1": {"feature": 26, "implementor": "Eclipse Adoptium", "version": "26.0.2.1+1"}}, "profile": [], "runtime": {".": {"entries": 0, "siblings": []}}}, "errors": 0, "failing": [], "failures": 0, "landedClasses": ["io.reactivex.rxjava4.internal.subscriptions.SubscriptionArbiterIsolatedTest"], "reports": 1, "revision": "18a771be5b165cd99535cba511d4296016171299", "skipped": 1, "step": "fix", "tests": 2}
+binding control on rxjava-4.0.0-SNAPSHOT.jar: packed again it is bound at the level of its entries; with io/reactivex/rxjava4/internal/subscriptions/SubscriptionArbiter.class changed it is not bound
+1 jar(s) kept; changed classes found: 1
