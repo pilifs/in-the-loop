@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-08T01:05:25.193Z",
-  "duration_seconds": 1928278,
+  "ended": "2026-12-08T01:12:07.477Z",
+  "duration_seconds": 1928681,
   "stats": {
-    "turns": 3312,
-    "api_calls": 14361,
-    "tool_calls": 12560,
+    "turns": 3313,
+    "api_calls": 14364,
+    "tool_calls": 12563,
     "tool_errors": 128,
     "compactions": 34,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 35734,
-      "output_tokens": 5772934,
-      "cache_read_input_tokens": 4635822384,
-      "cache_creation_input_tokens": 19631483
+      "input_tokens": 35742,
+      "output_tokens": 5774075,
+      "cache_read_input_tokens": 4636268420,
+      "cache_creation_input_tokens": 19633327
     }
   },
   "tools": {
-    "Bash": 12017,
+    "Bash": 12020,
     "SendMessage": 283,
     "Edit": 80,
     "ToolSearch": 40,
@@ -580,24 +580,24 @@
     {
       "index": 34,
       "started": "2026-12-08T00:48:39.868Z",
-      "ended": "2026-12-08T01:05:25.193Z",
-      "turns": 6,
-      "api_calls": 25,
+      "ended": "2026-12-08T01:12:07.477Z",
+      "turns": 7,
+      "api_calls": 28,
       "usage": {
-        "input_tokens": 60,
-        "output_tokens": 15938,
-        "cache_read_input_tokens": 3294973,
-        "cache_creation_input_tokens": 136549
+        "input_tokens": 68,
+        "output_tokens": 17079,
+        "cache_read_input_tokens": 3741009,
+        "cache_creation_input_tokens": 138393
       },
-      "peak_context_tokens": 148150
+      "peak_context_tokens": 149994
     }
   ],
   "log": {
-    "sha256": "1a858a6c2bfd008817e785e73024d85efcdc0991608b7face226956505208a72",
-    "bytes": 225116015,
-    "lines": 130144,
-    "gzip_bytes": 35878647,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/1a858a6c2bfd008817e785e73024d85efcdc0991608b7face226956505208a72.jsonl.gz"
+    "sha256": "9b848b6481163cec01eadfb92f51df2d42ee415d42c4633f694ac3363f0110b5",
+    "bytes": 225147099,
+    "lines": 130172,
+    "gzip_bytes": 35882302,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/9b848b6481163cec01eadfb92f51df2d42ee415d42c4633f694ac3363f0110b5.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -37859,115 +37859,123 @@
     },
     {
       "change_id": "mxuuzpvummrlytrrksnyompkrnuuppws",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "6452dd182bf95400b806c7fe7bebf3bb09fa096d",
+      "immutable": true,
       "summary": "Record the admitted project phase",
       "body": "pr-pulsar-25988-5088fbc04987-brief-setup owns the setup phase of its pinned comparison.",
       "log_sha256": "ca4626cfa77526dbda7cfc5f2e632c0febf73b446a1420881e7c0935ea6030f5"
     },
     {
       "change_id": "tunysnwwwqltvkppxmpslmpqzqnwklkz",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "51b8dfc09f0b283d5912bcc6b68bf0a7bf46893b",
+      "immutable": true,
       "summary": "Record the admitted project phase",
       "body": "pr-rxjava-8405-92b4b095fdc8-generate owns the generate phase of its pinned comparison.",
       "log_sha256": "13320542e2ccf97a5b4338780113a3fca434d9823d5bd128c06b86af871ce9b8"
     },
     {
       "change_id": "qwryqvtpmylwwpuuxpzyqyzzoysnrsnl",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "1ca49d3782a7f95bc067f62f0340f02f6a7b00a3",
+      "immutable": true,
       "summary": "Record the watcher’s decisions and queue log for pr-pulsar-25988-5088fbc04987-brief-setup",
       "body": "Record the watcher’s progress on the single-agent run pr-pulsar-25988-5088fbc04987-brief-setup before landing its work.",
       "log_sha256": "496a09c11b4b15b6a4d6fe99659ebc0a7fdc547b22f229d099f9318009fd9029"
     },
     {
       "change_id": "umykswnplnymmmxtpunmqtlpvnpkqxnk",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "85ff10bd1e34e396718f08f5a236129a18dcd0c4",
+      "immutable": true,
       "summary": "Set up pulsar#25988 from the existing concurrency-transfer-10 request",
       "body": "The setup phase of the generated Proof Workflow brief for apache/pulsar#25988 (parent 94de2b68, fix fbcfacf3). The comparison names the existing request verification/setups/concurrency-transfer-10/request.json, case t2-pulsar-25988 (setup.created false), so this setup reuses its input lock and its landed-tests receipt 9552c2c0497a unchanged and submits no job. The plan names only landed-tests, for its route and for its three roles, each pinned to Temurin 25.0.5+8-LTS. That task is ready at builds on that JDK, with the managed-ledger runtime closure kept on both sides. The landing changed no test and no claim needs a project test to run, so builds is enough. Verified read-only: setup.py check passes, and the handoff the landing will write computes in memory (lock 079be08e, the pinned JDK tree, the plan's jar digests). The admission gate admits T2.1-T2.10 with no role blocked. expand and record rewrote the shared request and its batch record, because the shared case names no comparison (the same tool gap the commons-pool #452 setup reported). Those writes were restored and are not committed. The decisions are recorded in the page, not with judge, which would write into the shared folder.",
       "log_sha256": "5314820525254287748bba378c24d1ce0151235a9fffdccd2900b66c9cd93640"
     },
     {
       "change_id": "lwpnpklsxtlskxmunpymvouswuonoxon",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "a46c2e19947ff143bbfcce7768793db781699d91",
+      "immutable": true,
       "summary": "Merge the single-agent run pr-pulsar-25988-5088fbc04987-brief-setup into the line",
       "body": "The single-agent run pr-pulsar-25988-5088fbc04987-brief-setup (session 75027930-473a-4c40-8ac7-039b7f7a3d4d) worked in the workspace proof-line-7e6e0928cac829d041 while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "5314820525254287748bba378c24d1ce0151235a9fffdccd2900b66c9cd93640"
     },
     {
       "change_id": "vxlvurspyxpvxztxuvxzwrpvqvloxvqu",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "95405f8fa4a719a882498c4db7de631958326b97",
+      "immutable": true,
       "summary": "Record the completed project phase",
       "body": "pr-pulsar-25988-5088fbc04987-brief-setup finished its pinned setup phase.",
       "log_sha256": "5314820525254287748bba378c24d1ce0151235a9fffdccd2900b66c9cd93640"
     },
     {
       "change_id": "qpvwvslmmxkrqtvslqsumyxwmrtnorsn",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "069b5cee312b96f668673895864ac8aaeedf0f40",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261207-222620-pr-commons-pool-452-review-35898e5b: passed: 1 passed step(s) in 4m39s, peak 827.7 MiB (estimated 12m00s, 6.0 GiB); 8 output file(s) changed Applied 8 output(s). Collected by the watcher of the pr-rxjava-8405-92b4b095fdc8-generate run, which keeps the queue while the run is under way.",
       "log_sha256": "c3eb6d5bf8985111dc73e2871346b763115fd3f1ce67f25ef5381337000fc8d2"
     },
     {
       "change_id": "kmlsvuwuvrxpytqyzsrkklzotztokxpm",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "ea4e5f829024c26c9ca73240d7980fc0e6c879ab",
+      "immutable": true,
       "summary": "Put the setup record of pr-pulsar-25988-5088fbc04987-brief into its brief",
       "body": "The setup run pr-pulsar-25988-5088fbc04987-brief-setup left a 'Setup record' section in its record (jobs/setup.py writes it, in five fixed sections), and brief_queue.py put it into verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/pr-pulsar-25988-5088fbc04987-brief.md and ~/code/in-the-loop/verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/pr-pulsar-25988-5088fbc04987-brief.md, for the domain agent.",
       "log_sha256": "c3eb6d5bf8985111dc73e2871346b763115fd3f1ce67f25ef5381337000fc8d2"
     },
     {
       "change_id": "lponqunnrknkzqmtowswvvxzvppsqyms",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "e3ea008024750efffe4ac577538c8faa8da35e0d",
+      "immutable": true,
       "summary": "Hold the queue for a clean pause to land the refactors",
       "body": "At the user's word (2026-12-08 ~00:55Z) the watcher held the brief queue so that the workflow-services refactor, the queue journal and small fixes, #142's brief edit and assembly generate=3 can land while no run starts. The dispatcher saw the hold on its next pass and exited with 'queue held' after landing what had finished (Commons Pool's and Pulsar's generate and setup phases). Runs at work finish their turns and are landed while held; resume, then next, continues transfer-10's round 1.",
       "log_sha256": "e67f710b6373b2f0dfd9d9251b5bfb1a56602de11400eaba52805ff1614f8225"
     },
     {
       "change_id": "vossrlywkpmowyzznmyysqlsluvlmoxv",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "eac1e743072707e38c7363e15f4b8af5a33e1e5e",
+      "immutable": true,
       "summary": "Register the RxJava 4 subscription cancellation comparison",
       "body": "Bind RxJava #8405 to its landed pair, original module and two-actor cancellation window. The brief and plan distinguish the known failed parent transplant from a replay of the precise schedule and register an independent prediction about overlapping request and cancel calls.\n\nChecked the complete two-file routing, prior evidence, class digests, seven claim rows, independent controls and local links. The plan and case-material checks pass. The changed-file selector found no tests. The existing setup built both revisions, and the observation and checker roles still need an installed Java 26 tree verified for those roles.",
       "log_sha256": "6df1387fa007b9b727dd7c6e9b5989487be14948a62e6ba1d01dfb4f7c370e71"
     },
     {
       "change_id": "kxxnspumpzuqrzktnonnnmoovlzpvqky",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "38ec138dc424dfbef9f932dbb0a3ccd3abd896f6",
+      "immutable": true,
       "summary": "Merge the single-agent run pr-rxjava-8405-92b4b095fdc8-generate into the line",
       "body": "The single-agent run pr-rxjava-8405-92b4b095fdc8-generate (session cf7b8455-d4ea-4e54-9998-61fd6c0c4c25) worked in the workspace proof-line-986937f88afdbfb947 while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "6df1387fa007b9b727dd7c6e9b5989487be14948a62e6ba1d01dfb4f7c370e71"
     },
     {
       "change_id": "wuomkzxyswpsszpnmxvomkkqplloulup",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "6b8cbfb5b3ef620bd70fb13fbd2b94aa2fe26638",
+      "immutable": true,
       "summary": "Record the completed project phase",
       "body": "pr-rxjava-8405-92b4b095fdc8-generate finished its pinned generate phase.",
       "log_sha256": "1a858a6c2bfd008817e785e73024d85efcdc0991608b7face226956505208a72"
     },
     {
       "change_id": "rzwqmnxszvrspxzknxxtrxnyupnsqoou",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "8a6f4f3423cbf996fe88b76f2a7d3838015ce555",
+      "immutable": true,
       "summary": "Queue the brief pr-rxjava-8405-92b4b095fdc8-brief",
       "body": "The brief ~/code/in-the-loop/verification/projects/reactivex/rxjava/8405/f5ba79bb54c689918fed2345d5ba865a46b07ed4-18a771be5b165cd99535cba511d4296016171299/pr-rxjava-8405-92b4b095fdc8-brief.md is copied unchanged to verification/projects/reactivex/rxjava/8405/f5ba79bb54c689918fed2345d5ba865a46b07ed4-18a771be5b165cd99535cba511d4296016171299/pr-rxjava-8405-92b4b095fdc8-brief.md and put on the brief queue (llm-dlc/tools/brief_queue.py), after pr-rxjava-8405-92b4b095fdc8, with its own settings {\"setup\": \"claude-opus-5-5\", \"setupEffort\": \"high\", \"client\": \"claude\", \"model\": \"claude-fable-5-2\", \"effort\": \"xhigh\", \"generate\": \"none\"}. It was written by the generation run pr-rxjava-8405-92b4b095fdc8-generate from the pull requests of ~/code/in-the-loop/verification/projects/reactivex/rxjava/8405/f5ba79bb54c689918fed2345d5ba865a46b07ed4-18a771be5b165cd99535cba511d4296016171299/pr-rxjava-8405-92b4b095fdc8-urls.md.",
       "log_sha256": "1a858a6c2bfd008817e785e73024d85efcdc0991608b7face226956505208a72"
     },
     {
       "change_id": "rmzuwrksxmlttultpyyoxynvzlxtzyxs",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "25441d55f69b307cdab5fb9dd08648aa65ac5319",
+      "immutable": true,
       "summary": "Freeze the generated project brief",
       "body": "The domain handoff uses these exact authored questions.",
       "log_sha256": "1a858a6c2bfd008817e785e73024d85efcdc0991608b7face226956505208a72"
+    },
+    {
+      "change_id": "qvvnuqrpyuoyokxlrqvvtqnktvkrnwuv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the queue's transitions for RxJava's landed generate phase",
+      "body": "Four audit lines of llm-dlc/loops/queue.jsonl the queue's own step left uncommitted after landing pr-rxjava-8405-92b4b095fdc8-generate under the hold (01:11Z): the generate phase done, the brief queued. Committed by the watcher so the landings that follow start from a clean working copy.",
+      "log_sha256": "9b848b6481163cec01eadfb92f51df2d42ee415d42c4633f694ac3363f0110b5"
     }
   ],
   "logs": {
@@ -46672,6 +46680,12 @@
       "lines": 86802,
       "gzip_bytes": 22389405,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/9b5f561af93e99fce831102c27ab5e6b2d22bf6e436fd2f1e0d73f0e4adafcfc.jsonl.gz"
+    },
+    "9b848b6481163cec01eadfb92f51df2d42ee415d42c4633f694ac3363f0110b5": {
+      "bytes": 225147099,
+      "lines": 130172,
+      "gzip_bytes": 35882302,
+      "url": null
     },
     "9bf299e4767668d01d9c1b06e5b9611227003bba47e8b15618fc32e63dc55b15": {
       "bytes": 138329660,
