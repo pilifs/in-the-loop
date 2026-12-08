@@ -38816,6 +38816,14 @@
       "summary": "Hold pr-lucene-15590-68817a9f2e62 in the dead-letter list",
       "body": "pr-lucene-15590-68817a9f2e62 stays in the brief queue's dead-letter list whatever the line does: Lucene #15590's brief generation (pr-lucene-15590-68817a9f2e62-generate, Codex gpt-6.2-astra ultra) stopped at 10:56:45Z on 2026-12-08, in its first cycle: error_during_execution, 'This content was flagged for possible cybersecurity risk', the third such stop in six minutes after Flink's and Ratis's. Under the user's no-fallback policy (VF-061) it is left unfinished and not rerouted.. `brief_queue.py release pr-lucene-15590-68817a9f2e62` ends the hold.",
       "log_sha256": "f98a5b3f7187bb731c8841a11dfac3ec03c4d278f199d4d8ad960a8578b53482"
+    },
+    {
+      "change_id": "nlvnmwoxtsruqyxyxxltwruvvqynkkwz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the third filter stop, Lucene's brief generation, under VF-061",
+      "body": "Lucene #15590's generate run for round 1 of in-the-loop-concurrency-transfer-10 was stopped at 10:56:45Z on 2026-12-08 by the provider's cybersecurity filter, the third in six minutes after Flink's and Ratis's; all three are the round's x positions, while the six t positions' generations completed on the same model earlier. Set aside with the provider-filter-stop policy, not rerouted.",
+      "log_sha256": "f98a5b3f7187bb731c8841a11dfac3ec03c4d278f199d4d8ad960a8578b53482"
     }
   ],
   "logs": {
