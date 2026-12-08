@@ -1,0 +1,533 @@
+{
+  "$schema": "../../schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261207-224001-pr-vert-x-6112-5bcd7-review-435a1530",
+  "title": "Twenty recycler-pool histories on both original Vert.x #6112 archives, and the frozen library's first stop on the pool's release and acquire",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 57.1s, peak 1.1 GiB (estimated 20m00s, 6.0 GiB); 12 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/07/20261207-224001-pr-vert-x-6112-5bcd7-review-435a1530.json",
+    "sha256": "9b09c531c43ea31a4c573c2987d6bf8bd42d42a47ce84c256e4b6931aed6dc81",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261207-224001-pr-vert-x-6112-5bcd7-review-435a1530",
+      "title": "Twenty recycler-pool histories on both original Vert.x #6112 archives, and the frozen library's first stop on the pool's release and acquire",
+      "description": "Vert.x #6112 changes HybridJacksonPool.StripedLockFreePool.releasePooled, in the ordinary Jackson 2 pool and in the Java 21 pool for Jackson 3 that the same multi-release vertx-core archive keeps under META-INF/versions/21: the parent stores the new head node's link after the compare-and-set that publishes the node, the landing before it. On the parent and the landed vertx-core archive, rebuilt from the setup's bundle and bound to its receipt, this job runs twenty histories, one JVM a side each (some start a second JVM they direct through the JDK's debugger interface), on a fresh one-stripe pool that holds one recycler A while a second, B, is released by one thread and another thread acquires once. In the directed histories each of the two threads is held at registered bytecode indexes of the original release and acquire, whose opcodes the harness checks in the loaded class: the acquire inside the window between the release's compare-and-set and its next instruction (T5.1), the release returning first from the same stop (T5.2), the same window on an empty stack (T5.5), a release whose first compare-and-set fails and retries (T5.6), an acquire whose first compare-and-set fails and retries (T5.18), an acquire that read the new head inside the window and reads its link after the release returned (T5.19), and the window through the shipped singleton HybridJacksonPool.getInstance() on a virtual thread (T5.20). The serial controls use public calls only (T5.3, T5.4, T5.21). T5.12 to T5.17 repeat T5.1 to T5.6 on the Java 21 class. T5.10, T5.11, T5.22 and T5.23 read size() and stackStats() of a pool made for three and for four stripes after one release by a worker whose thread selects the fourth stack. Each line gives the recycler the racing acquire returned, the chain left reachable from the stack's head, what the next acquire returned, and the stops that were seen. The job then gives the frozen concurrency library (baseline 4df18de2034a) the original pool class of each side, in both bindings, and records what its monitor route, compiled-interval route, public-entry binding and read-source route answer for the release and the acquire, instruction by instruction, with each class's listing: the first stop of the coverage claims T5.7 and T5.8 and of the memory-model claim T5.9. Nothing in the job decides a claim; the review compares its records with the plan registered at revision 1.",
+      "purpose": "test",
+      "workload": "generic",
+      "labels": {
+        "capability": [
+          "public:jvm",
+          "schedule-coverage:compiled-intervals"
+        ],
+        "proof-line": [
+          "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de"
+        ],
+        "proof-generation": [
+          "3fb92c9690aa062f18336a890353d5ac4b46e4ea36adbf4eee40f12cffa28ccd"
+        ],
+        "proof-producer": [
+          "pr-vert-x-6112-5bcd79abdd40-brief"
+        ],
+        "proof-family": [
+          "in-the-loop-concurrency-transfer-10"
+        ]
+      },
+      "expected": "Forty original-JVM observations (twenty histories on each pin) with their predictions, and for T5.7, T5.8 and T5.9 one record a side and a binding of what the frozen routes answered, with the first registered step each refuses and the listing it read.",
+      "case": "pr-vert-x-6112-5bcd79abdd40",
+      "batch": {
+        "id": "pr-vert-x-6112-5bcd79abdd40-proof",
+        "row": "review",
+        "work": "435a1530515d3374a8e49713121a7818de089024bace112a3b2d70b3ba94b2c4"
+      },
+      "submitted": {
+        "at": "2026-12-07T22:40:01.699294+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "456cc9f17411d487f25e48dba1d2e74621beb7748b841d3a370055f93c99b615"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac"
+      ],
+      "resources": {
+        "cpus": 4,
+        "memory": "6G",
+        "duration": "20m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Observe twenty recycler-pool histories on both pins and record where the frozen library stops on the pool's release and acquire",
+          "run": "python3 verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/public/adapter/review_published_link.py 3d13448d779c7a07c074fa19f2b81e4cef0be1034adcfc712abfbc9d22bb99d7",
+          "phase": "other"
+        }
+      ],
+      "outputs": [
+        "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/runs"
+      ],
+      "format": 4
+    }
+  },
+  "sourceCommit": "746b2621b9d7c02ab34667c87ab8355e9b9ce0c4",
+  "runnerRoles": {
+    "source": "746b2621b9d7c02ab34667c87ab8355e9b9ce0c4",
+    "requiredLevel": 4,
+    "capabilities": [
+      "door.held.read"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "3c45397221d7e13b7a6bf086e14026871838970f",
+        "digest": "d032c2d70fb96d263f138b84ac3ddcbd60ecd8561987d845e6b87bdbc203dac6",
+        "formatLevel": 5
+      },
+      "inputs": [
+        {
+          "key": "456cc9f17411d487f25e48dba1d2e74621beb7748b841d3a370055f93c99b615",
+          "bundleDigest": "cdc8dbf2fc5eb6b41afe5bd68cd69c8caa9e42f96b3fe1e63df07fcbebd383d0",
+          "resolvedBy": {
+            "job": "20261207-193531-resolve-456cc9f17411-t5-vertx-6112-build",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "3c45397221d7e13b7a6bf086e14026871838970f",
+        "digest": "d032c2d70fb96d263f138b84ac3ddcbd60ecd8561987d845e6b87bdbc203dac6",
+        "formatLevel": 5
+      }
+    }
+  },
+  "startedAt": "2026-12-08T14:16:32+00:00",
+  "finishedAt": "2026-12-08T14:17:42+00:00",
+  "wallSeconds": 70.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3381119,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "d032c2d70fb96d263f138b84ac3ddcbd60ecd8561987d845e6b87bdbc203dac6",
+      "commit": "3c45397221d7e13b7a6bf086e14026871838970f",
+      "formatLevel": 5
+    }
+  },
+  "limits": {
+    "cpus": 4.0,
+    "memoryLimitBytes": 9663676416,
+    "timeoutSeconds": 4800.0
+  },
+  "estimate": {
+    "cpus": 4.0,
+    "memoryBytes": 6442450944,
+    "durationSeconds": 1200.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 1145815040,
+    "wallSeconds": 57.1,
+    "cpuSeconds": 109.6,
+    "memoryOfEstimate": 0.18,
+    "durationOfEstimate": 0.05
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Observe twenty recycler-pool histories on both pins and record where the frozen library stops on the pool's release and acquire",
+      "run": "python3 verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/public/adapter/review_published_link.py 3d13448d779c7a07c074fa19f2b81e4cef0be1034adcfc712abfbc9d22bb99d7",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 4800.0,
+      "cancelled": false,
+      "wallSeconds": 57.116,
+      "cpuSeconds": 109.596,
+      "cpuThrottledSeconds": 0.318,
+      "peakMemoryBytes": 1145815040,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-observe-twenty-recycler-pool-h.log",
+        "lines": 879,
+        "bytes": 102875,
+        "sha256": "bc513ae40406a00f99d2bcb8e7a79c92d2976072d7522bb1ce0e351fbebd27f0",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "pins fix T5.4 {'return': 'acquire=A|drain=B|order=Q-returned,P-called'}",
+        "pins fix T5.5 {'return': 'initial=[]|acquire=B|chain=[]|drain=fresh|schedule=P@30[head=empty,expects=null];P@70[head=B,link=null];Q@40[head=B,expects=B,link=null];Q@49;Q-returned;P@73;P-returned'}",
+        "pins fix T5.6 {'return': 'initial=[A]|acquire=A|chain=[B]|drain=B|extra=fresh|schedule=P@30[head=A,expects=A];Q@40[head=A,expects=A,link=null];Q@49;Q-returned;P@70[head=empty,link=A];P@74;P@30[head=empty,expects=null];P@70[head=B,link=null];P@73;P-returned'}",
+        "pins fix T5.10 {'return': 'calibration=[0,0,0,1]|size=0|stats=[0,0,0]|fourth-stripe=R|drain=R'}",
+        "pins fix T5.11 {'return': 'calibration=[0,0,0,1]|size=1|stats=[0,0,0,1]|fourth-stripe=R|drain=R'}",
+        "pins fix T5.12 {'return': 'initial=[A]|acquire=B|chain=[A]|drain=A|schedule=P@30[head=A,expects=A];P@70[head=B,link=A];Q@40[head=B,expects=B,link=A];Q@49;Q-returned;P@73;P-returned'}",
+        "pins fix T5.13 {'return': 'initial=[A]|acquire=B|chain=[A]|drain=A|schedule=P@30[head=A,expects=A];P@70[head=B,link=A];P@73;P-returned;Q@40[head=B,expects=B,link=A];Q@49;Q-returned'}",
+        "pins fix T5.14 {'return': 'acquire=B|drain=A|order=P-returned,Q-called'}",
+        "pins fix T5.15 {'return': 'acquire=A|drain=B|order=Q-returned,P-called'}",
+        "pins fix T5.16 {'return': 'initial=[]|acquire=B|chain=[]|drain=fresh|schedule=P@30[head=empty,expects=null];P@70[head=B,link=null];Q@40[head=B,expects=B,link=null];Q@49;Q-returned;P@73;P-returned'}",
+        "pins fix T5.17 {'return': 'initial=[A]|acquire=A|chain=[B]|drain=B|extra=fresh|schedule=P@30[head=A,expects=A];Q@40[head=A,expects=A,link=null];Q@49;Q-returned;P@70[head=empty,link=A];P@74;P@30[head=empty,expects=null];P@70[head=B,link=null];P@73;P-returned'}",
+        "pins fix T5.18 {'return': 'initial=[A]|acquire=B|chain=[A]|drain=A|schedule=Q@40[head=A,expects=A,link=null];P@30[head=A,expects=A];P@70[head=B,link=A];P@73;P-returned;Q@59[head=B];Q@40[head=B,expects=B,link=A];Q@49;Q-returned'}",
+        "pins fix T5.19 {'return': 'initial=[A]|acquire=B|chain=[A]|drain=A|schedule=P@30[head=A,expects=A];P@70[head=B,link=A];Q@40[head=B,expects=B,link=A];P@73;P-returned;Q-held@40[head=B,expects=B,link=A];Q@49;Q-returned'}",
+        "pins fix T5.20 {'return': 'entry=singleton,virtual,VThreadBufferRecycler|initial=[A]|acquire=B|chain=[A]|drain=A|schedule=P@30[head=A,expects=A];P@70[head=B,link=A];V-acquired;P@73;P-returned'}",
+        "pins fix T5.21 {'return': 'entry=singleton,virtual,VThreadBufferRecycler|acquire=B|drain=A|order=P-returned,V-called'}",
+        "pins fix T5.22 {'return': 'calibration=[0,0,0,1]|size=0|stats=[0,0,0]|fourth-stripe=R|drain=R'}",
+        "pins fix T5.23 {'return': 'calibration=[0,0,0,1]|size=1|stats=[0,0,0,1]|fourth-stripe=R|drain=R'}",
+        "{",
+        " \"job\": \"20261207-224001-pr-vert-x-6112-5bcd7-review-435a1530\",",
+        " \"rows\": 46,",
+        " \"measurement\": {",
+        "  \"schema\": \"project-measurement/v1\",",
+        "  \"key\": \"1e8c05f6ae7d6cfb5af6864845d53fe3f34c3509a5f8dc677d0f4049ba54e0b1\",",
+        "  \"fields\": {",
+        "   \"plan\": \"0abcd7401e5401770f28c92f38d82cc85a6747d4f10a49b193be25d53d63d4dc\",",
+        "   \"handoff\": \"64a0ffbb20f663f4dcebabc2f1d8ff96b612f0c66f1a5c40208b888329f63f9f\",",
+        "   \"jdk\": \"f642a1d96f0205454e4a3b7e54d29c411cafba122776421056f082b22b9e27ee\",",
+        "   \"orderedClasspaths\": \"eef27de6e33f07a4779a68037b43e655b469b6a9490b9495fc4271c3029cb0a8\",",
+        "   \"caller\": \"6857000d1e415c37747fe3ddf323f209ae1c70492a3c1cd9336dce332122bc04\",",
+        "   \"inputs\": \"4e0b7b8503bb4ac630adf8e904cceccbcd41fd8e39f178a36c5413e4e2f7a4f6\",",
+        "   \"runtime\": \"9ae9d5048189a9a064d2ad29da6b49d2dc4f1ffc640ecb6e06d7c9ea56daff3d\",",
+        "   \"classOrigins\": \"b02b4892fea16fffc7f88e4adcfb5a5445c9783156d57a8ea9a44affd0c72642\",",
+        "   \"measurement\": \"643cd75532149190d0f6c507c8a41d2df5d4a6e06bd8430a2c959b64cb6f4e09\"",
+        "  },",
+        "  \"records\": {",
+        "   \"observations.json\": \"1b561891b524cdad0ec4b058b5b0def292b6fb292227cf82a77da792d09a70e8\",",
+        "   \"runtime.json\": \"e621d80ebb4438b457b2f6d154fe02233d04aeeed2c8f2d863d831074d5e4135\"",
+        "  }",
+        " }",
+        "}"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/runs/20261207-224001-pr-vert-x-6112-5bcd7-review-435a1530/execution.json",
+      "change": "added",
+      "bytes": 38335,
+      "sha256": "aa2f675ccc828ae55eb32edf3ec02462cbb9f54c2f13d243eb909a8e9e18970b",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/runs/20261207-224001-pr-vert-x-6112-5bcd7-review-435a1530/first-stop.json",
+      "change": "added",
+      "bytes": 14818,
+      "sha256": "74b4259f3aaf64934d3e7c4e840a906626bbc901da7614aeda52ad2a542d4467",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/runs/20261207-224001-pr-vert-x-6112-5bcd7-review-435a1530/observations.json",
+      "change": "added",
+      "bytes": 13651,
+      "sha256": "1b561891b524cdad0ec4b058b5b0def292b6fb292227cf82a77da792d09a70e8",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/runs/20261207-224001-pr-vert-x-6112-5bcd7-review-435a1530/published-link-coverage/fix.ordinary.javap.txt",
+      "change": "added",
+      "bytes": 11246,
+      "sha256": "a81e1e9513671f3343970b3a1050d65e1ff4ce8ba48c644bdfb32ff7d3953142",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/runs/20261207-224001-pr-vert-x-6112-5bcd7-review-435a1530/published-link-coverage/fix.ordinary.json",
+      "change": "added",
+      "bytes": 43710,
+      "sha256": "dc298f3e6b0a957c76bcdfb930a943d881c38ffc6ecc4040f6d9e306d47efcf4",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/runs/20261207-224001-pr-vert-x-6112-5bcd7-review-435a1530/published-link-coverage/fix.v3.javap.txt",
+      "change": "added",
+      "bytes": 11253,
+      "sha256": "99f9a25989b89aa7223199c9cf17e835502f2a9e7e9896010f7b6ec765095f05",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/runs/20261207-224001-pr-vert-x-6112-5bcd7-review-435a1530/published-link-coverage/fix.v3.json",
+      "change": "added",
+      "bytes": 43593,
+      "sha256": "536cd745bdaa554c3b758fa879b4555012425fe46705345c95d4e43ec9536468",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/runs/20261207-224001-pr-vert-x-6112-5bcd7-review-435a1530/published-link-coverage/parent.ordinary.javap.txt",
+      "change": "added",
+      "bytes": 11246,
+      "sha256": "6992b2a76017cf8956be13469fc23135efa78af7533cbd4db14e468bc482950a",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/runs/20261207-224001-pr-vert-x-6112-5bcd7-review-435a1530/published-link-coverage/parent.ordinary.json",
+      "change": "added",
+      "bytes": 43716,
+      "sha256": "d71ad93de66187a4b4918ca3ede5c4f52603ef7435faab026b757abebc8c2d1b",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/runs/20261207-224001-pr-vert-x-6112-5bcd7-review-435a1530/published-link-coverage/parent.v3.javap.txt",
+      "change": "added",
+      "bytes": 11253,
+      "sha256": "adb6ee167fbc715befee47a216f7f39a7e67967d1f9b981d52da32fbf8798126",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/runs/20261207-224001-pr-vert-x-6112-5bcd7-review-435a1530/published-link-coverage/parent.v3.json",
+      "change": "added",
+      "bytes": 43601,
+      "sha256": "3857c43aad4e938242f7d4be8591546d59cf2ea37de2eb4223bc1192e44ede31",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/runs/20261207-224001-pr-vert-x-6112-5bcd7-review-435a1530/runtime.json",
+      "change": "added",
+      "bytes": 9821,
+      "sha256": "e621d80ebb4438b457b2f6d154fe02233d04aeeed2c8f2d863d831074d5e4135",
+      "sourceSha256": null
+    }
+  ],
+  "collected": null,
+  "attempt": {
+    "id": "20261207-224001-pr-vert-x-6112-5bcd7-review-435a1530.001.1c6bb4",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261207-224001-pr-vert-x-6112-5bcd7-review-435a1530/001-1c6bb4",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "456cc9f17411d487f25e48dba1d2e74621beb7748b841d3a370055f93c99b615",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261207-224001-pr-vert-x-6112-5bcd7-review-435a1530/001-1c6bb4/readiness/456cc9f17411d487",
+      "env": "CT10_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261207-224001-pr-vert-x-6112-5bcd7-review-435a1530/001-1c6bb4/readiness/456cc9f17411d487/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261207-224001-pr-vert-x-6112-5bcd7-review-435a1530/001-1c6bb4/readiness/456cc9f17411d487/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261207-224001-pr-vert-x-6112-5bcd7-review-435a1530/001-1c6bb4/readiness/456cc9f17411d487/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml"
+      },
+      "bundleDigest": "cdc8dbf2fc5eb6b41afe5bd68cd69c8caa9e42f96b3fe1e63df07fcbebd383d0",
+      "receiptAt": "2026-12-07T19:41:18+00:00",
+      "level": "builds",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/vert.x.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/java/11.0.33.0+10-tem",
+          "verified": true,
+          "sha256": "aac693f9ff4b4811889541958e14300f106bd582c34c09af55d89a79b777cd42",
+          "files": 488,
+          "bytes": 325799546
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        },
+        {
+          "path": "/home/filip/.cache/in-the-loop/readiness/produced/6ad8b2673e7d555797d624ebf9e644f2796b957fff79fb21a3a8578c869411aa",
+          "verified": true,
+          "sha256": "6ad8b2673e7d555797d624ebf9e644f2796b957fff79fb21a3a8578c869411aa",
+          "files": 24,
+          "bytes": 1954036
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261207-193531-resolve-456cc9f17411-t5-vertx-6112-build",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 12.8,
+  "declared": [
+    {
+      "path": "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/runs",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 12
+      },
+      "producer": "20261207-224001-pr-vert-x-6112-5bcd7-review-435a1530.001.1c6bb4"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 56190.3,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 70.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 12.8,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 57.1,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 109.6,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 57.1
+    },
+    "queue": {
+      "writtenAt": "2026-12-08T14:13:56+00:00",
+      "announcedAt": "2026-12-08T14:15:52+00:00",
+      "seenAt": "2026-12-08T14:16:32+00:00",
+      "admittedAt": "2026-12-08T14:16:32+00:00",
+      "startedAt": "2026-12-08T14:16:32+00:00",
+      "runnerAtWorkWhenAnnounced": false,
+      "writtenToAnnounced": {
+        "seconds": 116.0,
+        "state": "measured"
+      },
+      "announcedToSeen": {
+        "seconds": 40.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 156.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261208T141742Z-459195ce31c1b64a",
+      "outputs": "20261208T141742Z-478867393f082d60",
+      "diff": "20261208T141742Z-495391f9c2ee77df"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 258301206528,
+    "peakBytes": 3144253440,
+    "endBytes": 3030056960,
+    "retainedBytes": 13578240,
+    "samples": 6,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}

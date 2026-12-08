@@ -1,0 +1,351 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "99543a593dc0e70921b988d44bc35bf7ea291f6088dccb24f37e1f85903ebf7a",
+  "runtimeSha256": "e621d80ebb4438b457b2f6d154fe02233d04aeeed2c8f2d863d831074d5e4135",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/DirectedPublication.java": "e3fabfdefb050fd6abf893a488cd3cbbdddd515e2208442775e7152a263e87f5",
+    "caller/Pools.java": "035e06aa1bb5f837eee29433e1e4fb8938a03f556de67ed79bc4da301a215ad6",
+    "caller/PublicCaller.java": "584382f45408a228829453d332838209a4576c712008aee954ededefb4e5c226"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "DirectedPublication$Session.class": "216ab1a11d78956f9b5d9908ca21508fd846bcd08823b35130506226232c09ee",
+        "DirectedPublication$Sites.class": "efceea1e010aaeaa26ad8d3fff082b3debb89bd449c145155176ad5bb0cefc76",
+        "DirectedPublication$Unobserved.class": "eece068200f2dd213352e7f70c627046370cf368e2403adde3e6c24a270aad1b",
+        "DirectedPublication.class": "3a6f4d26efaccee1f66819cce899d1224ed819131f565ddde0609b91a9868c96",
+        "Pools$1.class": "0c0a40ac3ec54a692bd105099cf857fd856eb7397883aae489396aba498462f5",
+        "Pools$2.class": "8ad194fb11c15f50c2cbc8f8dfb185923eeb9a6d1861e7b94135ceacc2697d74",
+        "Pools$3.class": "bdb810dcdb7294486acf4009f40406255fd34b45977111bbb7cd5226f5408fda",
+        "Pools$Names.class": "257ccf0dea9d9cbd0ec1dff10f77e88def067cbe9dd50311b68ba6f4f720646b",
+        "Pools$Pool.class": "31057691820da62904574856b3c09a5869c0b6115b1e9968d3589f0de6a0ec58",
+        "Pools.class": "8cec6d7fe600e4f8f7afe3507f7ffb8a2b72eb941f8940d74beb0c187510d496",
+        "PublicCaller.class": "652e8a959cc9ea6597adcb6eb70cac90879ccb1d53225d71c7e215293c1bc201",
+        "UpgradeObservation.class": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "T5.1",
+          "outcome": {
+            "return": "initial=[A]|acquire=B|chain=[]|drain=fresh|schedule=P@30[head=A,expects=A];P@64[head=B,link=null];Q@40[head=B,expects=B,link=null];Q@49;Q-returned;P@67;P-returned"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "T5.2",
+          "outcome": {
+            "return": "initial=[A]|acquire=B|chain=[A]|drain=A|schedule=P@30[head=A,expects=A];P@64[head=B,link=null];P@67;P-returned;Q@40[head=B,expects=B,link=A];Q@49;Q-returned"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "T5.3",
+          "outcome": {
+            "return": "acquire=B|drain=A|order=P-returned,Q-called"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "T5.4",
+          "outcome": {
+            "return": "acquire=A|drain=B|order=Q-returned,P-called"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "T5.5",
+          "outcome": {
+            "return": "initial=[]|acquire=B|chain=[]|drain=fresh|schedule=P@30[head=empty,expects=null];P@64[head=B,link=null];Q@40[head=B,expects=B,link=null];Q@49;Q-returned;P@67;P-returned"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "T5.6",
+          "outcome": {
+            "return": "initial=[A]|acquire=A|chain=[B]|drain=B|extra=fresh|schedule=P@30[head=A,expects=A];Q@40[head=A,expects=A,link=null];Q@49;Q-returned;P@64[head=empty,link=null];P@74;P@30[head=empty,expects=null];P@64[head=B,link=null];P@67;P-returned"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "T5.10",
+          "outcome": {
+            "return": "calibration=[0,0,0,1]|size=0|stats=[0,0,0]|fourth-stripe=R|drain=R"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "T5.11",
+          "outcome": {
+            "return": "calibration=[0,0,0,1]|size=1|stats=[0,0,0,1]|fourth-stripe=R|drain=R"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "T5.12",
+          "outcome": {
+            "return": "initial=[A]|acquire=B|chain=[]|drain=fresh|schedule=P@30[head=A,expects=A];P@64[head=B,link=null];Q@40[head=B,expects=B,link=null];Q@49;Q-returned;P@67;P-returned"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "T5.13",
+          "outcome": {
+            "return": "initial=[A]|acquire=B|chain=[A]|drain=A|schedule=P@30[head=A,expects=A];P@64[head=B,link=null];P@67;P-returned;Q@40[head=B,expects=B,link=A];Q@49;Q-returned"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "T5.14",
+          "outcome": {
+            "return": "acquire=B|drain=A|order=P-returned,Q-called"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "T5.15",
+          "outcome": {
+            "return": "acquire=A|drain=B|order=Q-returned,P-called"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "T5.16",
+          "outcome": {
+            "return": "initial=[]|acquire=B|chain=[]|drain=fresh|schedule=P@30[head=empty,expects=null];P@64[head=B,link=null];Q@40[head=B,expects=B,link=null];Q@49;Q-returned;P@67;P-returned"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "T5.17",
+          "outcome": {
+            "return": "initial=[A]|acquire=A|chain=[B]|drain=B|extra=fresh|schedule=P@30[head=A,expects=A];Q@40[head=A,expects=A,link=null];Q@49;Q-returned;P@64[head=empty,link=null];P@74;P@30[head=empty,expects=null];P@64[head=B,link=null];P@67;P-returned"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "T5.18",
+          "outcome": {
+            "return": "initial=[A]|acquire=B|chain=[A]|drain=A|schedule=Q@40[head=A,expects=A,link=null];P@30[head=A,expects=A];P@64[head=B,link=null];P@67;P-returned;Q@59[head=B];Q@40[head=B,expects=B,link=A];Q@49;Q-returned"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "T5.19",
+          "outcome": {
+            "return": "initial=[A]|acquire=B|chain=[A]|drain=A|schedule=P@30[head=A,expects=A];P@64[head=B,link=null];Q@40[head=B,expects=B,link=null];P@67;P-returned;Q-held@40[head=B,expects=B,link=A];Q@49;Q-returned"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "T5.20",
+          "outcome": {
+            "return": "entry=singleton,virtual,VThreadBufferRecycler|initial=[A]|acquire=B|chain=[]|drain=fresh|schedule=P@30[head=A,expects=A];P@64[head=B,link=null];V-acquired;P@67;P-returned"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "T5.21",
+          "outcome": {
+            "return": "entry=singleton,virtual,VThreadBufferRecycler|acquire=B|drain=A|order=P-returned,V-called"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "T5.22",
+          "outcome": {
+            "return": "calibration=[0,0,0,1]|size=0|stats=[0,0,0]|fourth-stripe=R|drain=R"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "T5.23",
+          "outcome": {
+            "return": "calibration=[0,0,0,1]|size=1|stats=[0,0,0,1]|fourth-stripe=R|drain=R"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "T5.1",
+          "outcome": {
+            "return": "initial=[A]|acquire=B|chain=[A]|drain=A|schedule=P@30[head=A,expects=A];P@70[head=B,link=A];Q@40[head=B,expects=B,link=A];Q@49;Q-returned;P@73;P-returned"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "T5.2",
+          "outcome": {
+            "return": "initial=[A]|acquire=B|chain=[A]|drain=A|schedule=P@30[head=A,expects=A];P@70[head=B,link=A];P@73;P-returned;Q@40[head=B,expects=B,link=A];Q@49;Q-returned"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "T5.3",
+          "outcome": {
+            "return": "acquire=B|drain=A|order=P-returned,Q-called"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "T5.4",
+          "outcome": {
+            "return": "acquire=A|drain=B|order=Q-returned,P-called"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "T5.5",
+          "outcome": {
+            "return": "initial=[]|acquire=B|chain=[]|drain=fresh|schedule=P@30[head=empty,expects=null];P@70[head=B,link=null];Q@40[head=B,expects=B,link=null];Q@49;Q-returned;P@73;P-returned"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "T5.6",
+          "outcome": {
+            "return": "initial=[A]|acquire=A|chain=[B]|drain=B|extra=fresh|schedule=P@30[head=A,expects=A];Q@40[head=A,expects=A,link=null];Q@49;Q-returned;P@70[head=empty,link=A];P@74;P@30[head=empty,expects=null];P@70[head=B,link=null];P@73;P-returned"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "T5.10",
+          "outcome": {
+            "return": "calibration=[0,0,0,1]|size=0|stats=[0,0,0]|fourth-stripe=R|drain=R"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "T5.11",
+          "outcome": {
+            "return": "calibration=[0,0,0,1]|size=1|stats=[0,0,0,1]|fourth-stripe=R|drain=R"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "T5.12",
+          "outcome": {
+            "return": "initial=[A]|acquire=B|chain=[A]|drain=A|schedule=P@30[head=A,expects=A];P@70[head=B,link=A];Q@40[head=B,expects=B,link=A];Q@49;Q-returned;P@73;P-returned"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "T5.13",
+          "outcome": {
+            "return": "initial=[A]|acquire=B|chain=[A]|drain=A|schedule=P@30[head=A,expects=A];P@70[head=B,link=A];P@73;P-returned;Q@40[head=B,expects=B,link=A];Q@49;Q-returned"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "T5.14",
+          "outcome": {
+            "return": "acquire=B|drain=A|order=P-returned,Q-called"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "T5.15",
+          "outcome": {
+            "return": "acquire=A|drain=B|order=Q-returned,P-called"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "T5.16",
+          "outcome": {
+            "return": "initial=[]|acquire=B|chain=[]|drain=fresh|schedule=P@30[head=empty,expects=null];P@70[head=B,link=null];Q@40[head=B,expects=B,link=null];Q@49;Q-returned;P@73;P-returned"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "T5.17",
+          "outcome": {
+            "return": "initial=[A]|acquire=A|chain=[B]|drain=B|extra=fresh|schedule=P@30[head=A,expects=A];Q@40[head=A,expects=A,link=null];Q@49;Q-returned;P@70[head=empty,link=A];P@74;P@30[head=empty,expects=null];P@70[head=B,link=null];P@73;P-returned"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "T5.18",
+          "outcome": {
+            "return": "initial=[A]|acquire=B|chain=[A]|drain=A|schedule=Q@40[head=A,expects=A,link=null];P@30[head=A,expects=A];P@70[head=B,link=A];P@73;P-returned;Q@59[head=B];Q@40[head=B,expects=B,link=A];Q@49;Q-returned"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "T5.19",
+          "outcome": {
+            "return": "initial=[A]|acquire=B|chain=[A]|drain=A|schedule=P@30[head=A,expects=A];P@70[head=B,link=A];Q@40[head=B,expects=B,link=A];P@73;P-returned;Q-held@40[head=B,expects=B,link=A];Q@49;Q-returned"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "T5.20",
+          "outcome": {
+            "return": "entry=singleton,virtual,VThreadBufferRecycler|initial=[A]|acquire=B|chain=[A]|drain=A|schedule=P@30[head=A,expects=A];P@70[head=B,link=A];V-acquired;P@73;P-returned"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "T5.21",
+          "outcome": {
+            "return": "entry=singleton,virtual,VThreadBufferRecycler|acquire=B|drain=A|order=P-returned,V-called"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "T5.22",
+          "outcome": {
+            "return": "calibration=[0,0,0,1]|size=0|stats=[0,0,0]|fourth-stripe=R|drain=R"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "T5.23",
+          "outcome": {
+            "return": "calibration=[0,0,0,1]|size=1|stats=[0,0,0,1]|fourth-stripe=R|drain=R"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,211 @@
+Compiled from "HybridJacksonPool.java"
+public class io.vertx.core.json.jackson.v3.HybridJacksonPool$StripedLockFreePool implements tools.jackson.core.util.RecyclerPool<tools.jackson.core.util.BufferRecycler> {
+  private static final int CACHE_LINE_SHIFT;
+    descriptor: I
+
+  private static final int CACHE_LINE_PADDING;
+    descriptor: I
+
+  private final io.vertx.core.json.jackson.v3.HybridJacksonPool$XorShiftThreadProbe threadProbe;
+    descriptor: Lio/vertx/core/json/jackson/v3/HybridJacksonPool$XorShiftThreadProbe;
+
+  private final java.util.concurrent.atomic.AtomicReferenceArray<io.vertx.core.json.jackson.v3.HybridJacksonPool$StripedLockFreePool$Node> topStacks;
+    descriptor: Ljava/util/concurrent/atomic/AtomicReferenceArray;
+
+  private final int stripesCount;
+    descriptor: I
+
+  public io.vertx.core.json.jackson.v3.HybridJacksonPool$StripedLockFreePool(int);
+    descriptor: (I)V
+    Code:
+       0: aload_0
+       1: invokespecial #3                  // Method java/lang/Object."<init>":()V
+       4: iload_1
+       5: ifgt          18
+       8: new           #9                  // class java/lang/IllegalArgumentException
+      11: dup
+      12: ldc           #11                 // String Expecting a stripesCount that is larger than 0
+      14: invokespecial #13                 // Method java/lang/IllegalArgumentException."<init>":(Ljava/lang/String;)V
+      17: athrow
+      18: aload_0
+      19: iload_1
+      20: putfield      #16                 // Field stripesCount:I
+      23: iload_1
+      24: invokestatic  #20                 // Method io/vertx/core/json/jackson/v3/HybridJacksonPool.roundToPowerOfTwo:(I)I
+      27: istore_2
+      28: aload_0
+      29: new           #26                 // class java/util/concurrent/atomic/AtomicReferenceArray
+      32: dup
+      33: iload_2
+      34: bipush        16
+      36: imul
+      37: invokespecial #28                 // Method java/util/concurrent/atomic/AtomicReferenceArray."<init>":(I)V
+      40: putfield      #31                 // Field topStacks:Ljava/util/concurrent/atomic/AtomicReferenceArray;
+      43: iload_2
+      44: iconst_1
+      45: isub
+      46: iconst_4
+      47: ishl
+      48: istore_3
+      49: aload_0
+      50: new           #35                 // class io/vertx/core/json/jackson/v3/HybridJacksonPool$XorShiftThreadProbe
+      53: dup
+      54: iload_3
+      55: invokespecial #37                 // Method io/vertx/core/json/jackson/v3/HybridJacksonPool$XorShiftThreadProbe."<init>":(I)V
+      58: putfield      #38                 // Field threadProbe:Lio/vertx/core/json/jackson/v3/HybridJacksonPool$XorShiftThreadProbe;
+      61: return
+
+  public int size();
+    descriptor: ()I
+    Code:
+       0: aload_0
+       1: invokevirtual #42                 // Method stackSizes:()Ljava/util/stream/IntStream;
+       4: invokeinterface #46,  1           // InterfaceMethod java/util/stream/IntStream.sum:()I
+       9: ireturn
+
+  public int[] stackStats();
+    descriptor: ()[I
+    Code:
+       0: aload_0
+       1: invokevirtual #42                 // Method stackSizes:()Ljava/util/stream/IntStream;
+       4: invokeinterface #52,  1           // InterfaceMethod java/util/stream/IntStream.toArray:()[I
+       9: areturn
+
+  private java.util.stream.IntStream stackSizes();
+    descriptor: ()Ljava/util/stream/IntStream;
+    Code:
+       0: iconst_0
+       1: aload_0
+       2: getfield      #16                 // Field stripesCount:I
+       5: invokestatic  #56                 // InterfaceMethod java/util/stream/IntStream.range:(II)Ljava/util/stream/IntStream;
+       8: aload_0
+       9: invokedynamic #60,  0             // InvokeDynamic #0:applyAsInt:(Lio/vertx/core/json/jackson/v3/HybridJacksonPool$StripedLockFreePool;)Ljava/util/function/IntUnaryOperator;
+      14: invokeinterface #64,  2           // InterfaceMethod java/util/stream/IntStream.map:(Ljava/util/function/IntUnaryOperator;)Ljava/util/stream/IntStream;
+      19: areturn
+
+  public tools.jackson.core.util.BufferRecycler acquirePooled();
+    descriptor: ()Ltools/jackson/core/util/BufferRecycler;
+    Code:
+       0: aload_0
+       1: getfield      #38                 // Field threadProbe:Lio/vertx/core/json/jackson/v3/HybridJacksonPool$XorShiftThreadProbe;
+       4: invokevirtual #68                 // Method io/vertx/core/json/jackson/v3/HybridJacksonPool$XorShiftThreadProbe.index:()I
+       7: istore_1
+       8: aload_0
+       9: getfield      #31                 // Field topStacks:Ljava/util/concurrent/atomic/AtomicReferenceArray;
+      12: iload_1
+      13: invokevirtual #71                 // Method java/util/concurrent/atomic/AtomicReferenceArray.get:(I)Ljava/lang/Object;
+      16: checkcast     #75                 // class io/vertx/core/json/jackson/v3/HybridJacksonPool$StripedLockFreePool$Node
+      19: astore_2
+      20: aload_2
+      21: ifnonnull     33
+      24: new           #77                 // class io/vertx/core/json/jackson/v3/HybridJacksonPool$VThreadBufferRecycler
+      27: dup
+      28: iload_1
+      29: invokespecial #79                 // Method io/vertx/core/json/jackson/v3/HybridJacksonPool$VThreadBufferRecycler."<init>":(I)V
+      32: areturn
+      33: aload_0
+      34: getfield      #31                 // Field topStacks:Ljava/util/concurrent/atomic/AtomicReferenceArray;
+      37: iload_1
+      38: aload_2
+      39: aload_2
+      40: getfield      #80                 // Field io/vertx/core/json/jackson/v3/HybridJacksonPool$StripedLockFreePool$Node.next:Lio/vertx/core/json/jackson/v3/HybridJacksonPool$StripedLockFreePool$Node;
+      43: invokevirtual #84                 // Method java/util/concurrent/atomic/AtomicReferenceArray.compareAndSet:(ILjava/lang/Object;Ljava/lang/Object;)Z
+      46: ifeq          59
+      49: aload_2
+      50: aconst_null
+      51: putfield      #80                 // Field io/vertx/core/json/jackson/v3/HybridJacksonPool$StripedLockFreePool$Node.next:Lio/vertx/core/json/jackson/v3/HybridJacksonPool$StripedLockFreePool$Node;
+      54: aload_2
+      55: getfield      #88                 // Field io/vertx/core/json/jackson/v3/HybridJacksonPool$StripedLockFreePool$Node.value:Lio/vertx/core/json/jackson/v3/HybridJacksonPool$VThreadBufferRecycler;
+      58: areturn
+      59: aload_0
+      60: getfield      #31                 // Field topStacks:Ljava/util/concurrent/atomic/AtomicReferenceArray;
+      63: iload_1
+      64: invokevirtual #71                 // Method java/util/concurrent/atomic/AtomicReferenceArray.get:(I)Ljava/lang/Object;
+      67: checkcast     #75                 // class io/vertx/core/json/jackson/v3/HybridJacksonPool$StripedLockFreePool$Node
+      70: astore_2
+      71: goto          20
+
+  public void releasePooled(tools.jackson.core.util.BufferRecycler);
+    descriptor: (Ltools/jackson/core/util/BufferRecycler;)V
+    Code:
+       0: aload_1
+       1: checkcast     #77                 // class io/vertx/core/json/jackson/v3/HybridJacksonPool$VThreadBufferRecycler
+       4: astore_2
+       5: new           #75                 // class io/vertx/core/json/jackson/v3/HybridJacksonPool$StripedLockFreePool$Node
+       8: dup
+       9: aload_2
+      10: invokespecial #92                 // Method io/vertx/core/json/jackson/v3/HybridJacksonPool$StripedLockFreePool$Node."<init>":(Lio/vertx/core/json/jackson/v3/HybridJacksonPool$VThreadBufferRecycler;)V
+      13: astore_3
+      14: aload_0
+      15: getfield      #31                 // Field topStacks:Ljava/util/concurrent/atomic/AtomicReferenceArray;
+      18: aload_2
+      19: getfield      #95                 // Field io/vertx/core/json/jackson/v3/HybridJacksonPool$VThreadBufferRecycler.slot:I
+      22: invokevirtual #71                 // Method java/util/concurrent/atomic/AtomicReferenceArray.get:(I)Ljava/lang/Object;
+      25: checkcast     #75                 // class io/vertx/core/json/jackson/v3/HybridJacksonPool$StripedLockFreePool$Node
+      28: astore        4
+      30: aload_3
+      31: aload         4
+      33: ifnonnull     40
+      36: iconst_1
+      37: goto          47
+      40: aload         4
+      42: getfield      #98                 // Field io/vertx/core/json/jackson/v3/HybridJacksonPool$StripedLockFreePool$Node.level:I
+      45: iconst_1
+      46: iadd
+      47: putfield      #98                 // Field io/vertx/core/json/jackson/v3/HybridJacksonPool$StripedLockFreePool$Node.level:I
+      50: aload_3
+      51: aload         4
+      53: putfield      #80                 // Field io/vertx/core/json/jackson/v3/HybridJacksonPool$StripedLockFreePool$Node.next:Lio/vertx/core/json/jackson/v3/HybridJacksonPool$StripedLockFreePool$Node;
+      56: aload_0
+      57: getfield      #31                 // Field topStacks:Ljava/util/concurrent/atomic/AtomicReferenceArray;
+      60: aload_2
+      61: getfield      #95                 // Field io/vertx/core/json/jackson/v3/HybridJacksonPool$VThreadBufferRecycler.slot:I
+      64: aload         4
+      66: aload_3
+      67: invokevirtual #84                 // Method java/util/concurrent/atomic/AtomicReferenceArray.compareAndSet:(ILjava/lang/Object;Ljava/lang/Object;)Z
+      70: ifeq          74
+      73: return
+      74: aload_0
+      75: getfield      #31                 // Field topStacks:Ljava/util/concurrent/atomic/AtomicReferenceArray;
+      78: aload_2
+      79: getfield      #95                 // Field io/vertx/core/json/jackson/v3/HybridJacksonPool$VThreadBufferRecycler.slot:I
+      82: invokevirtual #71                 // Method java/util/concurrent/atomic/AtomicReferenceArray.get:(I)Ljava/lang/Object;
+      85: checkcast     #75                 // class io/vertx/core/json/jackson/v3/HybridJacksonPool$StripedLockFreePool$Node
+      88: astore        4
+      90: goto          30
+
+  public void releasePooled(tools.jackson.core.util.RecyclerPool$WithPool);
+    descriptor: (Ltools/jackson/core/util/RecyclerPool$WithPool;)V
+    Code:
+       0: aload_0
+       1: aload_1
+       2: checkcast     #101                // class tools/jackson/core/util/BufferRecycler
+       5: invokevirtual #103                // Method releasePooled:(Ltools/jackson/core/util/BufferRecycler;)V
+       8: return
+
+  public tools.jackson.core.util.RecyclerPool$WithPool acquirePooled();
+    descriptor: ()Ltools/jackson/core/util/RecyclerPool$WithPool;
+    Code:
+       0: aload_0
+       1: invokevirtual #107                // Method acquirePooled:()Ltools/jackson/core/util/BufferRecycler;
+       4: areturn
+
+  private int lambda$stackSizes$0(int);
+    descriptor: (I)I
+    Code:
+       0: aload_0
+       1: getfield      #31                 // Field topStacks:Ljava/util/concurrent/atomic/AtomicReferenceArray;
+       4: iload_1
+       5: bipush        16
+       7: imul
+       8: invokevirtual #71                 // Method java/util/concurrent/atomic/AtomicReferenceArray.get:(I)Ljava/lang/Object;
+      11: checkcast     #75                 // class io/vertx/core/json/jackson/v3/HybridJacksonPool$StripedLockFreePool$Node
+      14: astore_2
+      15: aload_2
+      16: ifnonnull     23
+      19: iconst_0
+      20: goto          27
+      23: aload_2
+      24: getfield      #98                 // Field io/vertx/core/json/jackson/v3/HybridJacksonPool$StripedLockFreePool$Node.level:I
+      27: ireturn
+}
