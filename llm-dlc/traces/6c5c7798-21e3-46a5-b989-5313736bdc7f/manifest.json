@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-08T11:53:02.565Z",
-  "duration_seconds": 1967136,
+  "ended": "2026-12-08T11:58:45.797Z",
+  "duration_seconds": 1967479,
   "stats": {
-    "turns": 3343,
-    "api_calls": 14629,
-    "tool_calls": 12805,
+    "turns": 3344,
+    "api_calls": 14631,
+    "tool_calls": 12807,
     "tool_errors": 133,
     "compactions": 34,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 36360,
-      "output_tokens": 5928189,
-      "cache_read_input_tokens": 4709473652,
-      "cache_creation_input_tokens": 20333816
+      "input_tokens": 36366,
+      "output_tokens": 5929142,
+      "cache_read_input_tokens": 4710266200,
+      "cache_creation_input_tokens": 20334651
     }
   },
   "tools": {
-    "Bash": 12249,
+    "Bash": 12251,
     "SendMessage": 292,
     "Edit": 80,
     "ToolSearch": 41,
@@ -580,24 +580,24 @@
     {
       "index": 34,
       "started": "2026-12-08T00:48:39.868Z",
-      "ended": "2026-12-08T11:53:02.565Z",
-      "turns": 37,
-      "api_calls": 293,
+      "ended": "2026-12-08T11:58:45.797Z",
+      "turns": 38,
+      "api_calls": 295,
       "usage": {
-        "input_tokens": 686,
-        "output_tokens": 171193,
-        "cache_read_input_tokens": 76946241,
-        "cache_creation_input_tokens": 838882
+        "input_tokens": 692,
+        "output_tokens": 172146,
+        "cache_read_input_tokens": 77738789,
+        "cache_creation_input_tokens": 839717
       },
-      "peak_context_tokens": 396061
+      "peak_context_tokens": 396896
     }
   ],
   "log": {
-    "sha256": "f75f5e5853883ff939b1437afd745bebd2f2f48d04a34b6198007882821b6b05",
-    "bytes": 229480603,
-    "lines": 132962,
-    "gzip_bytes": 36480070,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/f75f5e5853883ff939b1437afd745bebd2f2f48d04a34b6198007882821b6b05.jsonl.gz"
+    "sha256": "4ff1556173800b7e57f182af45f4dc7c8cca5fd635eb1bfd3ea05b1d1906491f",
+    "bytes": 229503148,
+    "lines": 132983,
+    "gzip_bytes": 36483138,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/4ff1556173800b7e57f182af45f4dc7c8cca5fd635eb1bfd3ea05b1d1906491f.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -39032,6 +39032,30 @@
       "summary": "Bring the record of in-the-loop-concurrency-transfer-10's forks up to da",
       "body": "pr-pulsar-25988-5088fbc04987-brief landed its turn of the family's forked proving session. `llm-dlc/loops/forks/in-the-loop-concurrency-transfer-10.md` is the family's record of its past fork sessions: the facts of each are written from the queue's and the runs' records, and a case's story is taken from the file its fork wrote in the case's folder.",
       "log_sha256": "f75f5e5853883ff939b1437afd745bebd2f2f48d04a34b6198007882821b6b05"
+    },
+    {
+      "change_id": "xsmrqynskykxnksktqlsuzxuorwzossl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Mask hash-shaped URL query values in session logs",
+      "body": "Policy 11 keeps ordinary query values and seven-character Git abbreviations readable. A hash under any HTTP query parameter becomes a permanent marker. The uploader uses the existing successor mapping for older pending logs, checks the final bytes and honors withdrawals. Previously served logs keep their addresses.\n\nAll 64 changed suites passed on the stamped tree, and 25 workflow cases matched. The historical preview found 569 affected pending snapshots including 567 named by commits. A local replay from each of the three affected sessions produced a scrubbed and idempotent successor. The stand-in upload replay covers approvals, cached prefixes, retry, withdrawals and a separate credential that must still block.",
+      "log_sha256": "9566f6a3dc18614e5c16a00ada53d736af44c6ab2a2020b2d0c7249992a6b515"
+    },
+    {
+      "change_id": "urmvpvwxlnpsmvzkyktrmssvlrlyvrrp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge redaction policy 11: mask hash-shaped URL query values in session logs",
+      "body": "Brings xsmrqynskykx (41a0e85d802f, the user's url-query-plan workspace): a hash-shaped value under any HTTP(S) query parameter is masked for good, with no allow-list or restoration path, while seven-character Git abbreviations, ordinary page numbers and filters stay readable. Its author's rollout check: of 1,119 pending snapshots, 569 hold matching values (567 named by commits); one real snapshot from each affected session replayed with identical bytes on a second redaction pass; published logs keep their bytes and URLs. The rules file carries its stamp (generated 2026-12-08T10:51:24Z). Only 01a222d3's manifest conflicted; merge_resolution.py regenerated it with the union of both sides (337 digests). Verified on the merged tree: replay_workflows.py, 25 workflow cases matched; test_costs.py run --changed --from e83c53f8aeee, 65 of 65 test files passed.",
+      "log_sha256": "9566f6a3dc18614e5c16a00ada53d736af44c6ab2a2020b2d0c7249992a6b515"
+    },
+    {
+      "change_id": "woutvmyvnknykuqolxlxtxmzxuuvztou",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Publish the Proof Workflow review for https://github.com/apache/pulsar/pull/25988",
+      "body": "The project review is rendered from the registered claims, setup handoff and collected evidence.",
+      "log_sha256": "4ff1556173800b7e57f182af45f4dc7c8cca5fd635eb1bfd3ea05b1d1906491f"
     }
   ],
   "logs": {
@@ -43695,6 +43719,12 @@
       "gzip_bytes": 2041088,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/4fddef184963a7fb70ecd513aaef90d81fc2e2c7855a8e72dbc5f1f776f0e02a.jsonl.gz"
     },
+    "4ff1556173800b7e57f182af45f4dc7c8cca5fd635eb1bfd3ea05b1d1906491f": {
+      "bytes": 229503148,
+      "lines": 132983,
+      "gzip_bytes": 36483138,
+      "url": null
+    },
     "50135cae7e64d98ffae794d936b0c371d5e59342ca39ac02f006401648c40c4b": {
       "bytes": 182107004,
       "lines": 107585,
@@ -47561,6 +47591,12 @@
       "lines": 105167,
       "gzip_bytes": 27470523,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/9535ee2ce698169acf5c36561bffed25c2a3ec01dac904984551cc669620a954.jsonl.gz"
+    },
+    "9566f6a3dc18614e5c16a00ada53d736af44c6ab2a2020b2d0c7249992a6b515": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
     },
     "9567af002011b9c0661d223b88ddd0110c85c7a97c5e27bb3c1e7830fb18b52d": {
       "bytes": 148084281,
