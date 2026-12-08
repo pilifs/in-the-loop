@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-08T09:25:35.425Z",
-  "duration_seconds": 1802872,
+  "ended": "2026-12-08T09:30:26.583Z",
+  "duration_seconds": 1803163,
   "stats": {
     "turns": 743,
-    "api_calls": 7896,
-    "tool_calls": 6915,
+    "api_calls": 7903,
+    "tool_calls": 6920,
     "tool_errors": 62,
     "compactions": 27,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 118447,
-      "output_tokens": 5306287,
-      "cache_read_input_tokens": 2594675196,
-      "cache_creation_input_tokens": 15443161
+      "input_tokens": 118465,
+      "output_tokens": 5314217,
+      "cache_read_input_tokens": 2597371734,
+      "cache_creation_input_tokens": 15456230
     }
   },
   "tools": {
-    "Bash": 6173,
+    "Bash": 6178,
     "SendMessage": 273,
     "Edit": 126,
     "Read": 93,
@@ -551,24 +551,24 @@
     {
       "index": 27,
       "started": "2026-12-08T01:55:38.486Z",
-      "ended": "2026-12-08T09:25:35.425Z",
+      "ended": "2026-12-08T09:30:26.583Z",
       "turns": 53,
-      "api_calls": 271,
+      "api_calls": 278,
       "usage": {
-        "input_tokens": 686,
-        "output_tokens": 159754,
-        "cache_read_input_tokens": 61979391,
-        "cache_creation_input_tokens": 363499
+        "input_tokens": 704,
+        "output_tokens": 167684,
+        "cache_read_input_tokens": 64675929,
+        "cache_creation_input_tokens": 376568
       },
-      "peak_context_tokens": 378474
+      "peak_context_tokens": 391543
     }
   ],
   "log": {
-    "sha256": "798c7ab341444f7d94ab86deb0881530b7599033bd92a10cfaab03ba673c47a6",
-    "bytes": 141373362,
-    "lines": 68464,
-    "gzip_bytes": 24150544,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/798c7ab341444f7d94ab86deb0881530b7599033bd92a10cfaab03ba673c47a6.jsonl.gz"
+    "sha256": "aca1e6bd6cb0f9590db6663bec1287291d03e3c483393ef6abe1489aa559dd18",
+    "bytes": 141490229,
+    "lines": 68532,
+    "gzip_bytes": 24167460,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/aca1e6bd6cb0f9590db6663bec1287291d03e3c483393ef6abe1489aa559dd18.jsonl.gz"
   },
   "subagents": [
     {
@@ -33932,6 +33932,22 @@
       "summary": "Record the admitted project phase",
       "body": "pr-junit-framework-6261-eae66ae90e00-generate owns the generate phase of its pinned comparison.",
       "log_sha256": "798c7ab341444f7d94ab86deb0881530b7599033bd92a10cfaab03ba673c47a6"
+    },
+    {
+      "change_id": "wwqlwruvtnvwvvwvqslynpvmsstxtklm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the GitHub release download's signed URL in two published logs of session 2e359813 as an open finding for the user",
+      "body": "At the user's word, VF-NEW-github-release-signed-url records where check's two new warnings come from. They are published logs 4e63b53eff6e and 762be10c5e09 of session 2e359813, 'unredacted signed-url, not reviewed'. On 2026-11-01 23:50 UTC that session ran curl -sIL with -w '%{url_effective}' on a GitHub release download of the TLA+ tools jar, and the effective URL after GitHub's redirect to release-assets.githubusercontent.com carried a short-lived Azure SAS query (sig=, jwt=). The snapshots predate the signed-url rule (VF-088, 2026-11-29), and log adoption's audit of published inputs under current rules is what surfaced them on 2026-12-08. A log sealed today masks the value at sealing, so no rule or tool change is needed. The entry names the two decisions check offers, which are the user's alone: add the two prefixes to ACCEPTED_LOGS (VF-088's precedent for expired download credentials of public artifacts), or sync.py unpublish --reason each.",
+      "log_sha256": "659383776c48b6db1374f3009bc7430425075ded09d3d26ca749ed71d3c767ad"
+    },
+    {
+      "change_id": "pkotpuxmqzuqpntvzwwzorwrunywkrlx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the watcher’s decisions and queue log for pr-hadoop-8518-014646c519af-brief-setup",
+      "body": "Record the watcher’s progress on the single-agent run pr-hadoop-8518-014646c519af-brief-setup before landing its work.",
+      "log_sha256": "aca1e6bd6cb0f9590db6663bec1287291d03e3c483393ef6abe1489aa559dd18"
     }
   ],
   "logs": {
@@ -36397,6 +36413,12 @@
       "gzip_bytes": 18825652,
       "url": null
     },
+    "659383776c48b6db1374f3009bc7430425075ded09d3d26ca749ed71d3c767ad": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
+    },
     "663a30442dd88ded01db8d0bd37aa1eb4fcd7b08b05bd3bb00ce821771c61e65": {
       "bytes": 98258398,
       "lines": 47803,
@@ -38158,6 +38180,12 @@
       "lines": 43589,
       "gzip_bytes": 15014389,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/ac7b1a6746b7b025003c14d29fd44a190365a499ca1350e5937b0fcaa3b2282c.jsonl.gz"
+    },
+    "aca1e6bd6cb0f9590db6663bec1287291d03e3c483393ef6abe1489aa559dd18": {
+      "bytes": 141490229,
+      "lines": 68532,
+      "gzip_bytes": 24167460,
+      "url": null
     },
     "acebd0a0549bead20fdbcfce1c7da1a696cb95de1a5d9f069be7d2976705d872": {
       "bytes": 63597172,
