@@ -1,0 +1,72 @@
+{
+  "schema": "schedule-cover-question/v1",
+  "claims": [
+    {
+      "claim": "T1.12",
+      "actors": 2,
+      "scenario": {
+        "class": "OnePlaceAdds",
+        "source": "public/scenario/OnePlaceAdds.java",
+        "sha256": "b7cd98218844508ef70e1c7c3425b027e7352705790a6b2c248c7f5c3ba6a0ff"
+      },
+      "allowed": [
+        "created=1 idle=1 fifo=[A]",
+        "created=1 idle=1 fifo=[B]"
+      ],
+      "expected": {
+        "parent": "refuted",
+        "fix": "established"
+      },
+      "runLimits": {
+        "parent": 450,
+        "fix": 20000
+      }
+    },
+    {
+      "claim": "T1.16",
+      "actors": 2,
+      "scenario": {
+        "class": "ZeroPlaceAdds",
+        "source": "public/scenario/ZeroPlaceAdds.java",
+        "sha256": "4beadd2652a35f64084b6bb0b3b469fe8b594569379fe68b875bb7bdef108ff4"
+      },
+      "allowed": [
+        "created=0 idle=0 fifo=[]"
+      ],
+      "expected": {
+        "parent": "established",
+        "fix": "established"
+      },
+      "runLimits": {
+        "parent": 3000,
+        "fix": 20000
+      }
+    },
+    {
+      "claim": "T1.17",
+      "actors": 2,
+      "scenario": {
+        "class": "UnlimitedAdds",
+        "source": "public/scenario/UnlimitedAdds.java",
+        "sha256": "c1784fa5f749ab758a5e8c442a696ada408db935b92e67bf6e5f230404f681a1"
+      },
+      "allowed": [
+        "created=2 idle=2 fifo=[first,second]"
+      ],
+      "expected": {
+        "parent": "refuted",
+        "fix": "established"
+      },
+      "runLimits": {
+        "parent": 1000,
+        "fix": 20000
+      },
+      "additionalParentCheck": {
+        "allowed": [
+          "created=0 idle=0 fifo=[]"
+        ],
+        "expected": "established"
+      }
+    }
+  ]
+}
