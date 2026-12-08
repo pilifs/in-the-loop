@@ -326,6 +326,69 @@
         "parent": "At least one schedule admits two, creates two and returns both original identities in the queue order determined by their insertion. Produce and replay one such schedule.",
         "fix": "For every complete schedule exactly one creation, one idle object, and one borrow of the first admitted actor’s reference. Both caller labels can win on their respective schedules."
       }
+    },
+    {
+      "id": "T1.13",
+      "role": "Remaining defect",
+      "subjectId": "subject-04858d2c59c9",
+      "statement": "Two overlapping preparePool() calls leave two idle objects in the one idle place on both revisions.",
+      "domain": "Departure from the pool fixture: minIdle=1, so that preparePool() asks for one idle object. Actors A and B each call preparePool() once on the empty pool. Hold the leader A inside its own successful factory creation callback, just before that callback returns and with no fixture lock held. Start B's call. Release A once B has returned, or once ThreadMXBean positively shows B BLOCKED on a monitor A owns. Snapshot and drain FIFO.",
+      "basis": "preparePool() reaches ensureIdle, which reads the idle size, creates an object and then inserts it with no lock around the three steps, and the factory's creation callback lies between the reading and the insertion. That method has the same source text on both revisions: the landing put its outer monitor in addObject alone. getMinIdle() is capped by maxIdle, so each call asks for exactly one idle object.",
+      "falsifier": "With the leader positively held in its creation callback, B is seen blocked on a monitor of the leader instead of returning, or either pin ends with another creation count, idle count or FIFO readback than two, two and B then A. The observed string ends with the gate event that was seen. A leader that never reaches the callback, or a peer neither returned nor seen blocked, leaves the history unobserved.",
+      "control": "T1.14",
+      "requiresRoles": [
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "created=2|idle=2|borrowed=[B,A]|gate=peer-returned"
+        },
+        "fix": {
+          "return": "created=2|idle=2|borrowed=[B,A]|gate=peer-returned"
+        }
+      }
+    },
+    {
+      "id": "T1.14",
+      "role": "Control",
+      "subjectId": "subject-04858d2c59c9",
+      "statement": "Serial preparePool() calls with minIdle=1 leave exactly one idle object on both revisions.",
+      "domain": "The same departure, minIdle=1. A's preparePool() returns before B's starts. Snapshot and drain FIFO.",
+      "basis": "The second call reads one idle object, which is all getMinIdle() asks for, and creates nothing.",
+      "falsifier": "Either revision creates a second object, ends with another idle count, loses A or throws.",
+      "control": "T1.3",
+      "requiresRoles": [
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "created=1|idle=1|borrowed=[A]"
+        },
+        "fix": {
+          "return": "created=1|idle=1|borrowed=[A]"
+        }
+      }
+    },
+    {
+      "id": "T1.15",
+      "role": "Remaining defect",
+      "subjectId": "subject-04858d2c59c9",
+      "statement": "While one caller's preload is inside its factory passivation callback, another caller's nonblocking borrowObject() returns a new object on the parent and waits for that callback on the fix.",
+      "domain": "Pool fixture unchanged (blockWhenExhausted=false, maxTotal=2). Actor A calls addObject() and is held in its own successful passivateObject callback, as in gatedAdds. Actor B then calls borrowObject() once and keeps its loan. Release A once B has returned, or once ThreadMXBean positively shows B BLOCKED with its top frame GenericObjectPool.create on a monitor that A owns and acquired in GenericObjectPool.addObject. After both calls return, record B's loan by reference, snapshot and drain FIFO.",
+      "basis": "The landed addObject holds the pool's creation-count monitor across create() and the passivation callback. borrowObject() on an empty pool calls create(), which enters the same monitor before it counts. The parent takes that monitor only inside create() and leaves it before any factory call. The class's implementation note says no factory method is called within a synchronization block, and blockWhenExhausted=false asks borrowObject() not to wait.",
+      "falsifier": "With A positively held in its callback, B is seen blocked on the parent, or B returns on the fix before A is released, or either pin ends with another tuple than two creations, one idle object A, and B's loan the object B's own call created. The observed string ends with the gate event that was seen: gate=borrower-returned on the parent, gate=borrower-blocked on the fix. A borrower blocked on another monitor or in another frame than GenericObjectPool.create is not counted as blocked and leaves the history unobserved.",
+      "control": "T1.11",
+      "requiresRoles": [
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "created=2|idle=1|borrowed=[A]|loan=B|gate=borrower-returned"
+        },
+        "fix": {
+          "return": "created=2|idle=1|borrowed=[A]|loan=B|gate=borrower-blocked"
+        }
+      }
     }
   ],
   "scheduleCoverage": {

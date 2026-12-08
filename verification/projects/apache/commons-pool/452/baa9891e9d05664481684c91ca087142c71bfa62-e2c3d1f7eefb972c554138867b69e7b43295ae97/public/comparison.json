@@ -1,231 +1,291 @@
 {
- "schema": "public-comparison/v1",
- "source": "https://github.com/apache/commons-pool/pull/452",
- "revisions": {
-  "parent": "baa9891e9d05664481684c91ca087142c71bfa62",
-  "fix": "e2c3d1f7eefb972c554138867b69e7b43295ae97"
- },
- "entry": "Each history constructs one new GenericObjectPool<Token> from a BasePooledObjectFactory whose create() returns a new Token and whose wrap() gives a DefaultPooledObject, configured through GenericObjectPoolConfig with maxTotal=2, maxIdle=1, minIdle=0, lifo=false and blockWhenExhausted=false, with no evictor. A row states its departures. Actors A and B are platform threads that are started before the history and make one call each; a creation is labelled by the actor that caused it, or by its order when the main thread borrows. created=N|idle=N|borrowed=[...] is the factory's creation count and getNumIdle() after the named calls returned, then the labels of exactly that many borrowObject() results, each compared by reference with the objects the factory made. gate=... names the schedule event that was positively seen. sentinel and addMonitor say whether the thread inside create() held the fixture's own monitor and a monitor acquired in GenericObjectPool.addObject, read with ThreadMXBean.getThreadInfo(ids, true, false). unobserved(...) is a history whose gate, reading or call was not seen.",
- "questions": [
-  {
-   "id": "T1.1",
-   "role": "Intent",
-   "args": [
-    "T1.1"
-   ],
-   "history": "Run the gatedAdds fixture with leader A and peer B. On parent obtain peer return before leader release. On fix positively identify peer blocked on the leader-owned outer monitor before releasing A. Snapshot and drain FIFO.",
-   "prediction": "Parent: two creations, two idle, a borrower gets B then A, and the peer returned while the leader was held. Landing: one creation, one idle, a borrower gets A, and the peer was blocked on the leader's addObject monitor.",
-   "basis": "An insertion that occurs before the peer checks a full one-place pool consumes its sole place. If B completes its insertion before the already-admitted A inserts, FIFO makes B observable first.",
-   "refutation": "With the gates positively witnessed, either surviving identity or the creation count, idle size or FIFO readback differs. An unmatched gate cannot establish the row. The observed string ends with the gate event that was seen: the peer's return on the parent, the peer blocked on the leader's addObject monitor on the fix. The other event on either pin refutes the row.",
-   "control": "T1.3",
-   "expected": {
-    "parent": {
-     "return": "created=2|idle=2|borrowed=[B,A]|gate=peer-returned"
-    },
-    "fix": {
-     "return": "created=1|idle=1|borrowed=[A]|gate=peer-blocked"
-    }
-   }
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/apache/commons-pool/pull/452",
+  "revisions": {
+    "parent": "baa9891e9d05664481684c91ca087142c71bfa62",
+    "fix": "e2c3d1f7eefb972c554138867b69e7b43295ae97"
   },
-  {
-   "id": "T1.2",
-   "role": "Variation",
-   "args": [
-    "T1.2"
-   ],
-   "history": "Repeat T1.1 changing only the identity of the first actor. B leads and A is the peer. Retain the same gate, capacity, factory and FIFO policy.",
-   "prediction": "Parent: two creations, two idle, a borrower gets A then B, and the peer returned while the leader was held. Landing: one creation, one idle, a borrower gets B, and the peer was blocked on the leader's addObject monitor.",
-   "basis": "The successful creation belongs to the first admitted actor on the fix. On the parent, the peer can insert first whichever actor is leader.",
-   "refutation": "The positively witnessed reverse schedule gives an incorrect count, survivor or FIFO sequence. The observed string ends with the gate event that was seen: the peer's return on the parent, the peer blocked on the leader's addObject monitor on the fix. The other event on either pin refutes the row.",
-   "control": "T1.3",
-   "expected": {
-    "parent": {
-     "return": "created=2|idle=2|borrowed=[A,B]|gate=peer-returned"
+  "entry": "Each history constructs one new GenericObjectPool<Token> from a BasePooledObjectFactory whose create() returns a new Token and whose wrap() gives a DefaultPooledObject, configured through GenericObjectPoolConfig with maxTotal=2, maxIdle=1, minIdle=0, lifo=false and blockWhenExhausted=false, with no evictor. A row states its departures. Actors A and B are platform threads that are started before the history and make one call each; a creation is labelled by the actor that caused it, or by its order when the main thread borrows. created=N|idle=N|borrowed=[...] is the factory's creation count and getNumIdle() after the named calls returned, then the labels of exactly that many borrowObject() results, each compared by reference with the objects the factory made. gate=... names the schedule event that was positively seen. sentinel and addMonitor say whether the thread inside create() held the fixture's own monitor and a monitor acquired in GenericObjectPool.addObject, read with ThreadMXBean.getThreadInfo(ids, true, false). unobserved(...) is a history whose gate, reading or call was not seen. loan=X is the label of the object an actor's own borrowObject() returned and kept, compared by reference. In T1.13 and T1.14 the actors call preparePool() and the pool has minIdle=1.",
+  "questions": [
+    {
+      "id": "T1.1",
+      "role": "Intent",
+      "args": [
+        "T1.1"
+      ],
+      "history": "Run the gatedAdds fixture with leader A and peer B. On parent obtain peer return before leader release. On fix positively identify peer blocked on the leader-owned outer monitor before releasing A. Snapshot and drain FIFO.",
+      "prediction": "Parent: two creations, two idle, a borrower gets B then A, and the peer returned while the leader was held. Landing: one creation, one idle, a borrower gets A, and the peer was blocked on the leader's addObject monitor.",
+      "basis": "An insertion that occurs before the peer checks a full one-place pool consumes its sole place. If B completes its insertion before the already-admitted A inserts, FIFO makes B observable first.",
+      "refutation": "With the gates positively witnessed, either surviving identity or the creation count, idle size or FIFO readback differs. An unmatched gate cannot establish the row. The observed string ends with the gate event that was seen: the peer's return on the parent, the peer blocked on the leader's addObject monitor on the fix. The other event on either pin refutes the row.",
+      "control": "T1.3",
+      "expected": {
+        "parent": {
+          "return": "created=2|idle=2|borrowed=[B,A]|gate=peer-returned"
+        },
+        "fix": {
+          "return": "created=1|idle=1|borrowed=[A]|gate=peer-blocked"
+        }
+      }
     },
-    "fix": {
-     "return": "created=1|idle=1|borrowed=[B]|gate=peer-blocked"
-    }
-   }
-  },
-  {
-   "id": "T1.3",
-   "role": "Control",
-   "args": [
-    "T1.3"
-   ],
-   "history": "From empty, call addObject as A and wait for return before calling addObject as B. Drain FIFO.",
-   "prediction": "Both: one creation, one idle, a borrower gets A.",
-   "basis": "The second admission sees A idle and the sole place full.",
-   "refutation": "A second object is created, the drain loses A, or either call throws.",
-   "control": "T1.4",
-   "expected": {
-    "parent": {
-     "return": "created=1|idle=1|borrowed=[A]"
+    {
+      "id": "T1.2",
+      "role": "Variation",
+      "args": [
+        "T1.2"
+      ],
+      "history": "Repeat T1.1 changing only the identity of the first actor. B leads and A is the peer. Retain the same gate, capacity, factory and FIFO policy.",
+      "prediction": "Parent: two creations, two idle, a borrower gets A then B, and the peer returned while the leader was held. Landing: one creation, one idle, a borrower gets B, and the peer was blocked on the leader's addObject monitor.",
+      "basis": "The successful creation belongs to the first admitted actor on the fix. On the parent, the peer can insert first whichever actor is leader.",
+      "refutation": "The positively witnessed reverse schedule gives an incorrect count, survivor or FIFO sequence. The observed string ends with the gate event that was seen: the peer's return on the parent, the peer blocked on the leader's addObject monitor on the fix. The other event on either pin refutes the row.",
+      "control": "T1.3",
+      "expected": {
+        "parent": {
+          "return": "created=2|idle=2|borrowed=[A,B]|gate=peer-returned"
+        },
+        "fix": {
+          "return": "created=1|idle=1|borrowed=[B]|gate=peer-blocked"
+        }
+      }
     },
-    "fix": {
-     "return": "created=1|idle=1|borrowed=[A]"
-    }
-   }
-  },
-  {
-   "id": "T1.4",
-   "role": "Control",
-   "args": [
-    "T1.4"
-   ],
-   "history": "Use T1.3 with maxIdle=0. No borrow is needed to drain the empty snapshot.",
-   "prediction": "Both: no creation, no idle object, nothing to borrow.",
-   "basis": "An empty pool already has as many idle objects as its zero-place limit permits.",
-   "refutation": "A creation, a nonzero idle count or an exception occurs.",
-   "control": "T1.3",
-   "expected": {
-    "parent": {
-     "return": "created=0|idle=0|borrowed=[]"
+    {
+      "id": "T1.3",
+      "role": "Control",
+      "args": [
+        "T1.3"
+      ],
+      "history": "From empty, call addObject as A and wait for return before calling addObject as B. Drain FIFO.",
+      "prediction": "Both: one creation, one idle, a borrower gets A.",
+      "basis": "The second admission sees A idle and the sole place full.",
+      "refutation": "A second object is created, the drain loses A, or either call throws.",
+      "control": "T1.4",
+      "expected": {
+        "parent": {
+          "return": "created=1|idle=1|borrowed=[A]"
+        },
+        "fix": {
+          "return": "created=1|idle=1|borrowed=[A]"
+        }
+      }
     },
-    "fix": {
-     "return": "created=0|idle=0|borrowed=[]"
-    }
-   }
-  },
-  {
-   "id": "T1.5",
-   "role": "Control",
-   "args": [
-    "T1.5"
-   ],
-   "history": "Use T1.3 with maxIdle=-1 and maxTotal still 2. Snapshot and drain FIFO.",
-   "prediction": "Parent: no creation and no idle object. Landing: two creations, two idle, a borrower gets A then B.",
-   "basis": "The negative idle limit removes the idle cap. There are exactly two total places for the two distinct creations. The calls are serial.",
-   "refutation": "Parent creates or retains an object, or fix fails to create and return exactly A then B.",
-   "control": "T1.3",
-   "expected": {
-    "parent": {
-     "return": "created=0|idle=0|borrowed=[]"
+    {
+      "id": "T1.4",
+      "role": "Control",
+      "args": [
+        "T1.4"
+      ],
+      "history": "Use T1.3 with maxIdle=0. No borrow is needed to drain the empty snapshot.",
+      "prediction": "Both: no creation, no idle object, nothing to borrow.",
+      "basis": "An empty pool already has as many idle objects as its zero-place limit permits.",
+      "refutation": "A creation, a nonzero idle count or an exception occurs.",
+      "control": "T1.3",
+      "expected": {
+        "parent": {
+          "return": "created=0|idle=0|borrowed=[]"
+        },
+        "fix": {
+          "return": "created=0|idle=0|borrowed=[]"
+        }
+      }
     },
-    "fix": {
-     "return": "created=2|idle=2|borrowed=[A,B]"
-    }
-   }
-  },
-  {
-   "id": "T1.6",
-   "role": "Challenge",
-   "args": [
-    "T1.6"
-   ],
-   "history": "Repeat T1.1 with lifo=true, keeping leader A, callback gates and all capacity parameters fixed. Drain in the order observed by borrowObject.",
-   "prediction": "Parent: two creations, two idle, a borrower gets A then B (last in, first out), and the peer returned while the leader was held. Landing: one creation, one idle, a borrower gets A, and the peer was blocked.",
-   "basis": "B inserts before A on the named parent schedule. A is the most recently added identity. On the fix the only possible result of a one-entry drain is A.",
-   "refutation": "With B before A at insertion on the parent, B comes out first, or either revision gives a different tuple. The observed string ends with the gate event that was seen: the peer's return on the parent, the peer blocked on the leader's addObject monitor on the fix. The other event on either pin refutes the row.",
-   "control": "T1.3",
-   "expected": {
-    "parent": {
-     "return": "created=2|idle=2|borrowed=[A,B]|gate=peer-returned"
+    {
+      "id": "T1.5",
+      "role": "Control",
+      "args": [
+        "T1.5"
+      ],
+      "history": "Use T1.3 with maxIdle=-1 and maxTotal still 2. Snapshot and drain FIFO.",
+      "prediction": "Parent: no creation and no idle object. Landing: two creations, two idle, a borrower gets A then B.",
+      "basis": "The negative idle limit removes the idle cap. There are exactly two total places for the two distinct creations. The calls are serial.",
+      "refutation": "Parent creates or retains an object, or fix fails to create and return exactly A then B.",
+      "control": "T1.3",
+      "expected": {
+        "parent": {
+          "return": "created=0|idle=0|borrowed=[]"
+        },
+        "fix": {
+          "return": "created=2|idle=2|borrowed=[A,B]"
+        }
+      }
     },
-    "fix": {
-     "return": "created=1|idle=1|borrowed=[A]|gate=peer-blocked"
-    }
-   }
-  },
-  {
-   "id": "T1.7",
-   "role": "Remaining defect",
-   "args": [
-    "T1.7"
-   ],
-   "history": "One actor adds A. Inspect monitorReadback in the factory creation callback before A becomes idle. Require the captured callback actually runs under addObject, the sentinel is visible, and the call completes. Snapshot and drain A.",
-   "prediction": "Parent: the creating thread holds the fixture's sentinel and no monitor taken in GenericObjectPool.addObject. Landing: it holds the sentinel and a monitor taken in addObject. Both: one creation, one idle, a borrower gets A.",
-   "basis": "The class implementation note addresses deadlock avoidance for user-supplied factory methods. The sentinel supplies a positive instrument check. The separate borrow callback isolates this add-specific monitor.",
-   "refutation": "With positive sentinel and frame evidence, an addObject-acquired monitor is present on the parent or absent on the fix, or either readback loses A.",
-   "control": "T1.11",
-   "expected": {
-    "parent": {
-     "return": "created=1|idle=1|borrowed=[A]|sentinel=true|addMonitor=false"
+    {
+      "id": "T1.6",
+      "role": "Challenge",
+      "args": [
+        "T1.6"
+      ],
+      "history": "Repeat T1.1 with lifo=true, keeping leader A, callback gates and all capacity parameters fixed. Drain in the order observed by borrowObject.",
+      "prediction": "Parent: two creations, two idle, a borrower gets A then B (last in, first out), and the peer returned while the leader was held. Landing: one creation, one idle, a borrower gets A, and the peer was blocked.",
+      "basis": "B inserts before A on the named parent schedule. A is the most recently added identity. On the fix the only possible result of a one-entry drain is A.",
+      "refutation": "With B before A at insertion on the parent, B comes out first, or either revision gives a different tuple. The observed string ends with the gate event that was seen: the peer's return on the parent, the peer blocked on the leader's addObject monitor on the fix. The other event on either pin refutes the row.",
+      "control": "T1.3",
+      "expected": {
+        "parent": {
+          "return": "created=2|idle=2|borrowed=[A,B]|gate=peer-returned"
+        },
+        "fix": {
+          "return": "created=1|idle=1|borrowed=[A]|gate=peer-blocked"
+        }
+      }
     },
-    "fix": {
-     "return": "created=1|idle=1|borrowed=[A]|sentinel=true|addMonitor=true"
-    }
-   }
-  },
-  {
-   "id": "T1.8",
-   "role": "Remaining defect",
-   "args": [
-    "T1.8"
-   ],
-   "history": "On one thread borrow A from an empty pool. Call addObject to create B. In passivateObject(B), call returnObject(A) exactly once on the same pool. Passivation of A returns normally without recursion. Complete B passivation and addObject, snapshot and drain FIFO.",
-   "prediction": "Both: two creations, two idle objects despite the one idle place, a borrower gets A then B.",
-   "basis": "A is returned and inserted during B passivation. The preload had already checked capacity and inserts B on resumption. Two distinct admitted references distinguish this excess from a stale counter.",
-   "refutation": "On either pin, after the nested return and outer preload complete normally, the idle snapshot differs from two, the FIFO readback differs from [A,B], or the factory creates a different number.",
-   "control": "T1.3",
-   "expected": {
-    "parent": {
-     "return": "created=2|idle=2|borrowed=[A,B]"
+    {
+      "id": "T1.7",
+      "role": "Remaining defect",
+      "args": [
+        "T1.7"
+      ],
+      "history": "One actor adds A. Inspect monitorReadback in the factory creation callback before A becomes idle. Require the captured callback actually runs under addObject, the sentinel is visible, and the call completes. Snapshot and drain A.",
+      "prediction": "Parent: the creating thread holds the fixture's sentinel and no monitor taken in GenericObjectPool.addObject. Landing: it holds the sentinel and a monitor taken in addObject. Both: one creation, one idle, a borrower gets A.",
+      "basis": "The class implementation note addresses deadlock avoidance for user-supplied factory methods. The sentinel supplies a positive instrument check. The separate borrow callback isolates this add-specific monitor.",
+      "refutation": "With positive sentinel and frame evidence, an addObject-acquired monitor is present on the parent or absent on the fix, or either readback loses A.",
+      "control": "T1.11",
+      "expected": {
+        "parent": {
+          "return": "created=1|idle=1|borrowed=[A]|sentinel=true|addMonitor=false"
+        },
+        "fix": {
+          "return": "created=1|idle=1|borrowed=[A]|sentinel=true|addMonitor=true"
+        }
+      }
     },
-    "fix": {
-     "return": "created=2|idle=2|borrowed=[A,B]"
-    }
-   }
-  },
-  {
-   "id": "T1.9",
-   "role": "Remaining defect",
-   "args": [
-    "T1.9"
-   ],
-   "history": "Borrow A then B from empty and hand the separate loans to two already-running actors, in a second JVM on the same ordered class path. Use the overlappingReturns fixture: hold each returning thread at the entry of LinkedBlockingDeque.addLast called from GenericObjectPool.returnObject, read the idle deque's count as 0 with both held, let A finish its call, read the count as 1, then let B finish. Snapshot and drain FIFO in the second JVM.",
-   "prediction": "Both: two creations, two idle objects despite the one idle place, a borrower gets A then B, with both returning threads held past the size decision while the idle count was 0.",
-   "basis": "The return path checks idle size separately from its deque insertion and serializes each pooled object separately. The two loans have distinct locks. In the serial control the second loan is destroyed.",
-   "refutation": "With both threads positively held at the insertion entry from returnObject and the idle count read as 0, either pin ends with another creation count, idle count or FIFO readback than two, two and A then B. A thread that never reaches the entry, a count other than 0 with both held or other than 1 after A, or a second JVM on another pool archive leaves the history unobserved.",
-   "control": "T1.10",
-   "expected": {
-    "parent": {
-     "return": "created=2|idle=2|borrowed=[A,B]|gate=both-admitted-at-idle-0"
+    {
+      "id": "T1.8",
+      "role": "Remaining defect",
+      "args": [
+        "T1.8"
+      ],
+      "history": "On one thread borrow A from an empty pool. Call addObject to create B. In passivateObject(B), call returnObject(A) exactly once on the same pool. Passivation of A returns normally without recursion. Complete B passivation and addObject, snapshot and drain FIFO.",
+      "prediction": "Both: two creations, two idle objects despite the one idle place, a borrower gets A then B.",
+      "basis": "A is returned and inserted during B passivation. The preload had already checked capacity and inserts B on resumption. Two distinct admitted references distinguish this excess from a stale counter.",
+      "refutation": "On either pin, after the nested return and outer preload complete normally, the idle snapshot differs from two, the FIFO readback differs from [A,B], or the factory creates a different number.",
+      "control": "T1.3",
+      "expected": {
+        "parent": {
+          "return": "created=2|idle=2|borrowed=[A,B]"
+        },
+        "fix": {
+          "return": "created=2|idle=2|borrowed=[A,B]"
+        }
+      }
     },
-    "fix": {
-     "return": "created=2|idle=2|borrowed=[A,B]|gate=both-admitted-at-idle-0"
-    }
-   }
-  },
-  {
-   "id": "T1.10",
-   "role": "Control",
-   "args": [
-    "T1.10"
-   ],
-   "history": "Borrow A then B from empty. Complete returnObject(A) before returnObject(B) starts. At both returns complete, read the factory destruction log before cleanup, snapshot and drain FIFO.",
-   "prediction": "Both: two creations, one idle, a borrower gets A, and B was destroyed once.",
-   "basis": "The second return sees the place filled by A. The destruction callback distinguishes releasing B from losing the reference.",
-   "refutation": "Either revision creates more than two, retains another identity, or its destruction log before cleanup differs from the single event for B.",
-   "control": "T1.3",
-   "expected": {
-    "parent": {
-     "return": "created=2|idle=1|borrowed=[A]|destroyed=[B]"
+    {
+      "id": "T1.9",
+      "role": "Remaining defect",
+      "args": [
+        "T1.9"
+      ],
+      "history": "Borrow A then B from empty and hand the separate loans to two already-running actors, in a second JVM on the same ordered class path. Use the overlappingReturns fixture: hold each returning thread at the entry of LinkedBlockingDeque.addLast called from GenericObjectPool.returnObject, read the idle deque's count as 0 with both held, let A finish its call, read the count as 1, then let B finish. Snapshot and drain FIFO in the second JVM.",
+      "prediction": "Both: two creations, two idle objects despite the one idle place, a borrower gets A then B, with both returning threads held past the size decision while the idle count was 0.",
+      "basis": "The return path checks idle size separately from its deque insertion and serializes each pooled object separately. The two loans have distinct locks. In the serial control the second loan is destroyed.",
+      "refutation": "With both threads positively held at the insertion entry from returnObject and the idle count read as 0, either pin ends with another creation count, idle count or FIFO readback than two, two and A then B. A thread that never reaches the entry, a count other than 0 with both held or other than 1 after A, or a second JVM on another pool archive leaves the history unobserved.",
+      "control": "T1.10",
+      "expected": {
+        "parent": {
+          "return": "created=2|idle=2|borrowed=[A,B]|gate=both-admitted-at-idle-0"
+        },
+        "fix": {
+          "return": "created=2|idle=2|borrowed=[A,B]|gate=both-admitted-at-idle-0"
+        }
+      }
     },
-    "fix": {
-     "return": "created=2|idle=1|borrowed=[A]|destroyed=[B]"
-    }
-   }
-  },
-  {
-   "id": "T1.11",
-   "role": "Control",
-   "args": [
-    "T1.11"
-   ],
-   "history": "Borrow A from empty. Inspect monitorReadback during its creation. Check the returned identity and snapshot getNumActive() and getNumIdle() before returning A. This row records the borrower’s returned reference directly.",
-   "prediction": "Both: one creation, none idle, the borrower holds A, one active, the sentinel seen and no monitor taken in addObject.",
-   "basis": "This public path invokes the same factory without a call to addObject. It proves the monitor probe can see a real owned monitor on this instrumented JVM.",
-   "refutation": "The sentinel is missing, an addObject acquisition is reported, or the sole created loan A is not active with zero idle.",
-   "control": "T1.3",
-   "expected": {
-    "parent": {
-     "return": "created=1|idle=0|borrowed=[A]|active=1|sentinel=true|addMonitor=false"
+    {
+      "id": "T1.10",
+      "role": "Control",
+      "args": [
+        "T1.10"
+      ],
+      "history": "Borrow A then B from empty. Complete returnObject(A) before returnObject(B) starts. At both returns complete, read the factory destruction log before cleanup, snapshot and drain FIFO.",
+      "prediction": "Both: two creations, one idle, a borrower gets A, and B was destroyed once.",
+      "basis": "The second return sees the place filled by A. The destruction callback distinguishes releasing B from losing the reference.",
+      "refutation": "Either revision creates more than two, retains another identity, or its destruction log before cleanup differs from the single event for B.",
+      "control": "T1.3",
+      "expected": {
+        "parent": {
+          "return": "created=2|idle=1|borrowed=[A]|destroyed=[B]"
+        },
+        "fix": {
+          "return": "created=2|idle=1|borrowed=[A]|destroyed=[B]"
+        }
+      }
     },
-    "fix": {
-     "return": "created=1|idle=0|borrowed=[A]|active=1|sentinel=true|addMonitor=false"
+    {
+      "id": "T1.11",
+      "role": "Control",
+      "args": [
+        "T1.11"
+      ],
+      "history": "Borrow A from empty. Inspect monitorReadback during its creation. Check the returned identity and snapshot getNumActive() and getNumIdle() before returning A. This row records the borrower’s returned reference directly.",
+      "prediction": "Both: one creation, none idle, the borrower holds A, one active, the sentinel seen and no monitor taken in addObject.",
+      "basis": "This public path invokes the same factory without a call to addObject. It proves the monitor probe can see a real owned monitor on this instrumented JVM.",
+      "refutation": "The sentinel is missing, an addObject acquisition is reported, or the sole created loan A is not active with zero idle.",
+      "control": "T1.3",
+      "expected": {
+        "parent": {
+          "return": "created=1|idle=0|borrowed=[A]|active=1|sentinel=true|addMonitor=false"
+        },
+        "fix": {
+          "return": "created=1|idle=0|borrowed=[A]|active=1|sentinel=true|addMonitor=false"
+        }
+      }
+    },
+    {
+      "id": "T1.13",
+      "role": "Remaining defect",
+      "args": [
+        "T1.13"
+      ],
+      "history": "Departure from the pool fixture: minIdle=1, so that preparePool() asks for one idle object. Actors A and B each call preparePool() once on the empty pool. Hold the leader A inside its own successful factory creation callback, just before that callback returns and with no fixture lock held. Start B's call. Release A once B has returned, or once ThreadMXBean positively shows B BLOCKED on a monitor A owns. Snapshot and drain FIFO.",
+      "prediction": "Both: two creations, two idle objects despite the one idle place, a borrower gets B then A, and the peer returned while the leader was held in its creation callback.",
+      "basis": "preparePool() reaches ensureIdle, which reads the idle size, creates an object and then inserts it with no lock around the three steps, and the factory's creation callback lies between the reading and the insertion. That method has the same source text on both revisions: the landing put its outer monitor in addObject alone. getMinIdle() is capped by maxIdle, so each call asks for exactly one idle object.",
+      "refutation": "With the leader positively held in its creation callback, B is seen blocked on a monitor of the leader instead of returning, or either pin ends with another creation count, idle count or FIFO readback than two, two and B then A. The observed string ends with the gate event that was seen. A leader that never reaches the callback, or a peer neither returned nor seen blocked, leaves the history unobserved.",
+      "control": "T1.14",
+      "expected": {
+        "parent": {
+          "return": "created=2|idle=2|borrowed=[B,A]|gate=peer-returned"
+        },
+        "fix": {
+          "return": "created=2|idle=2|borrowed=[B,A]|gate=peer-returned"
+        }
+      }
+    },
+    {
+      "id": "T1.14",
+      "role": "Control",
+      "args": [
+        "T1.14"
+      ],
+      "history": "The same departure, minIdle=1. A's preparePool() returns before B's starts. Snapshot and drain FIFO.",
+      "prediction": "Both: one creation, one idle, a borrower gets A.",
+      "basis": "The second call reads one idle object, which is all getMinIdle() asks for, and creates nothing.",
+      "refutation": "Either revision creates a second object, ends with another idle count, loses A or throws.",
+      "control": "T1.3",
+      "expected": {
+        "parent": {
+          "return": "created=1|idle=1|borrowed=[A]"
+        },
+        "fix": {
+          "return": "created=1|idle=1|borrowed=[A]"
+        }
+      }
+    },
+    {
+      "id": "T1.15",
+      "role": "Remaining defect",
+      "args": [
+        "T1.15"
+      ],
+      "history": "Pool fixture unchanged (blockWhenExhausted=false, maxTotal=2). Actor A calls addObject() and is held in its own successful passivateObject callback, as in gatedAdds. Actor B then calls borrowObject() once and keeps its loan. Release A once B has returned, or once ThreadMXBean positively shows B BLOCKED with its top frame GenericObjectPool.create on a monitor that A owns and acquired in GenericObjectPool.addObject. After both calls return, record B's loan by reference, snapshot and drain FIFO.",
+      "prediction": "Parent: two creations, one idle, B holds the object its borrow created, a borrower then gets A, and B returned while A was held in its callback. Landing: the same objects, and B was blocked in create() on the monitor A took in addObject until A was released.",
+      "basis": "The landed addObject holds the pool's creation-count monitor across create() and the passivation callback. borrowObject() on an empty pool calls create(), which enters the same monitor before it counts. The parent takes that monitor only inside create() and leaves it before any factory call. The class's implementation note says no factory method is called within a synchronization block, and blockWhenExhausted=false asks borrowObject() not to wait.",
+      "refutation": "With A positively held in its callback, B is seen blocked on the parent, or B returns on the fix before A is released, or either pin ends with another tuple than two creations, one idle object A, and B's loan the object B's own call created. The observed string ends with the gate event that was seen: gate=borrower-returned on the parent, gate=borrower-blocked on the fix. A borrower blocked on another monitor or in another frame than GenericObjectPool.create is not counted as blocked and leaves the history unobserved.",
+      "control": "T1.11",
+      "expected": {
+        "parent": {
+          "return": "created=2|idle=1|borrowed=[A]|loan=B|gate=borrower-returned"
+        },
+        "fix": {
+          "return": "created=2|idle=1|borrowed=[A]|loan=B|gate=borrower-blocked"
+        }
+      }
     }
-   }
-  }
- ]
+  ]
 }

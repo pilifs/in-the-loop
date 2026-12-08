@@ -7,15 +7,20 @@ library frozen at `4df18de2034a`. [Registered plan](plan.json) · [Plan revision
 
 ## Where this case stands
 
-**Leg 1, 2026-12-08.** The plan is in force at revision 2. One review job is submitted and not yet collected:
-`20261207-222620-pr-commons-pool-452-review-35898e5b` (batch `pr-commons-pool-452-37d7e79a2a12-proof`, row `review`).
+**Leg 2, 2026-12-08.** The first job is collected and its review was published under revision 2: all twenty-two
+observations as predicted, T1.12 open at its first stop on both pins (see *What was observed*). Plan revision 3 then
+registered three further claims read from the pinned sources (T1.13, T1.14, T1.15). The plan is in force at
+revision 3 and one job is submitted and not yet collected:
+`20261207-222620-pr-commons-pool-452-review-0a76ddb2` (batch `pr-commons-pool-452-37d7e79a2a12-proof`, row `review`,
+superseding the first job in that row).
 
-**Next action, on resuming.** Read this file, `plan.json` and the job's state
+**Next action, on resuming (leg 3, the last).** Read this file, `plan.json` and the job's state
 (`python3 jobs/pipeline.py view --batch pr-commons-pool-452-37d7e79a2a12-proof`). When the job is collected, run
-`python3 llm-dlc/tools/brief_queue.py project-publish https://github.com/apache/commons-pool/pull/452 --revision e2c3d1f7eefb972c554138867b69e7b43295ae97`,
-read `review.md` against the twelve claims, fill in *What was observed* below with the job's own numbers, and write
-`first-attempt.json` (the row the campaign's table reads). A stop of the job itself (class `harness` or `setup`) gets
-one diagnosis and one corrected attempt. Any other stop is recorded where it first occurred.
+`python3 llm-dlc/tools/brief_queue.py project-publish https://github.com/apache/commons-pool/pull/452 --revision e2c3d1f7eefb972c554138867b69e7b43295ae97`
+(it reads a result recorded on the line from its commit and lays the job's outputs here by digest), read `review.md`
+against the fifteen claims, add the second job's numbers under *What was observed*, check `first-attempt.json` against
+the second job's T1.12 records, and finish. The case has no leg after that: a stop of the second job is recorded
+where it occurred, and the first job's review stays beside it as `review-under-revision-2.md`.
 
 ## What each claim is checked by
 
@@ -28,6 +33,8 @@ one diagnosis and one corrected attempt. Any other stop is recorded where it fir
 | T1.9 | Two returns that both pass the size decision overfill the one idle place on both revisions. | A second JVM held at the idle deque's insertion entry through the JDK's debugger interface. |
 | T1.10 | Serial returns keep the first loan and destroy the second. | A JVM history, no gate. |
 | T1.12 | Every schedule of two adds leaves one idle object on the landing; a two-object schedule exists on the parent. | The frozen monitor route on the original class of each pin. |
+| T1.13, T1.14 | Two overlapping `preparePool()` calls (`minIdle=1`) leave two idle objects on both revisions; made serially they leave one. | A JVM history with the leader held in its own `create()` callback, and its serial control. |
+| T1.15 | A second caller's nonblocking `borrowObject()` returns during another caller's preload callback on the parent and waits for it on the landing. | A JVM history with the preload held in `passivateObject`; the borrower's return, or its state BLOCKED in `GenericObjectPool.create` on the monitor the preload took in `addObject`. |
 
 The caller is [`public/caller/PublicCaller.java`](public/caller/PublicCaller.java) with
 [`OverlappingReturns.java`](public/caller/OverlappingReturns.java) for T1.9. The job's one step is
@@ -52,6 +59,8 @@ the route. Exhaustive SC coverage of the original bytecode, Java memory-model ev
 *What was observed*.
 
 ## What was done before the job, in order
+
+Before the first job (leg 1):
 
 1. An inline probe (under the probe's cap) gave the frozen route the two original pool classes from the setup's own
    build, which is still on this machine at `~/.cache/in-the-loop/readiness/work/26fb5522f53f51b6-3abd4c9e/out-1/artifacts/`
@@ -87,5 +96,107 @@ the route. Exhaustive SC coverage of the original bytecode, Java memory-model ev
   test passed.
 
 ## What was observed
+
+### First job: `20261207-222620-pr-commons-pool-452-review-35898e5b`, under plan revision 2
+
+Passed, one step, from source commit `91450a7ca258`; 280 s for the step (310 s with preparation), 111 s of CPU, peak
+868 MB, no network. [Receipt](../../../../../results/2026/12/07/20261207-222620-pr-commons-pool-452-review-35898e5b/result.json) ·
+[Observations](runs/20261207-222620-pr-commons-pool-452-review-35898e5b/observations.json) ·
+[Execution](runs/20261207-222620-pr-commons-pool-452-review-35898e5b/execution.json) ·
+[Review as published under revision 2](review-under-revision-2.md)
+
+**T1.1 to T1.11: twenty-two finite observations on the original JVM, all as predicted.** Each is one history on one
+pin, in its own JVM, on the archive rebuilt from the setup's bundle (class digests as the brief gives them).
+
+| Claim | Parent `baa9891e9d05` | Landing `e2c3d1f7eefb` |
+|---|---|---|
+| T1.1 | `created=2\|idle=2\|borrowed=[B,A]\|gate=peer-returned` | `created=1\|idle=1\|borrowed=[A]\|gate=peer-blocked` |
+| T1.2 | `created=2\|idle=2\|borrowed=[A,B]\|gate=peer-returned` | `created=1\|idle=1\|borrowed=[B]\|gate=peer-blocked` |
+| T1.3 | `created=1\|idle=1\|borrowed=[A]` | the same |
+| T1.4 | `created=0\|idle=0\|borrowed=[]` | the same |
+| T1.5 | `created=0\|idle=0\|borrowed=[]` | `created=2\|idle=2\|borrowed=[A,B]` |
+| T1.6 | `created=2\|idle=2\|borrowed=[A,B]\|gate=peer-returned` | `created=1\|idle=1\|borrowed=[A]\|gate=peer-blocked` |
+| T1.7 | `created=1\|idle=1\|borrowed=[A]\|sentinel=true\|addMonitor=false` | `created=1\|idle=1\|borrowed=[A]\|sentinel=true\|addMonitor=true` |
+| T1.8 | `created=2\|idle=2\|borrowed=[A,B]` | the same |
+| T1.9 | `created=2\|idle=2\|borrowed=[A,B]\|gate=both-admitted-at-idle-0` | the same |
+| T1.10 | `created=2\|idle=1\|borrowed=[A]\|destroyed=[B]` | the same |
+| T1.11 | `created=1\|idle=0\|borrowed=[A]\|active=1\|sentinel=true\|addMonitor=false` | the same |
+
+What these establish and what they do not: the landing keeps one idle object on the three named overlaps and the
+parent keeps two (T1.1, T1.2, T1.6), with the serial and limit controls behaving as documented (T1.3, T1.4, T1.5,
+T1.10, T1.11). They are single schedules, not a statement about every schedule. Three registered defects were
+observed: the landing calls the factory holding a monitor it took in `addObject` (T1.7, changed by the merge), and
+both revisions overfill the one idle place through a return nested in a passivation callback (T1.8) and through two
+overlapping returns (T1.9).
+
+**T1.12: open on both pins, first stop `operation`, at entry admission.** The frozen monitor route
+(`examples/tools/targets/monitor_histories.py`, files as at `4df18de2034a`, checked by digest in the job) does not
+admit `org.apache.commons.pool2.impl.GenericObjectPool#addObject()V`: "counter requires entry descriptor ()I, found
+()V", and for its other receiver model "synchronized-map requires entry descriptor
+(Ljava/lang/String;Ljava/lang/String;)Z, found ()V". Its counter program is refused as well: "ticket method must
+access one identified int field of the receiver". The stop is the same on the parent and on the landing.
+[First stop](runs/20261207-222620-pr-commons-pool-452-review-35898e5b/first-stop.json) ·
+[Parent record](runs/20261207-222620-pr-commons-pool-452-review-35898e5b/one-idle-place-coverage/parent.json) ·
+[Landing record](runs/20261207-222620-pr-commons-pool-452-review-35898e5b/one-idle-place-coverage/fix.json)
+
+- States 0, transitions 0, schedules 0, no witness, on either pin. The route's attempt took 0.29 s (parent) and
+  0.32 s (landing) and 51 MB.
+- As a diagnostic that reaches no verdict, the route's own stepper was started with admission set aside. It first
+  refuses bytecode index 1 of `addObject()V`, `invokevirtual assertOpen:()V` ("unrepresented virtual target on the
+  selected exact receiver"), on both pins.
+- What lies beyond that stop, read from the disassembly the job kept (`one-idle-place-coverage/parent.javap.txt`,
+  SHA-256 `d53d3572668f…`, 1693 lines; `fix.javap.txt`, `1bf48a419a47…`, 1716 lines; each is `javap -c -p` of the
+  pool class of that pin). On the landing `addObject` enters `makeObjectCountLock` at index 27 and leaves it at 51,
+  83 and 90; the parent's `addObject` has no monitor instruction. On both, `create` enters the same lock at 66
+  (a re-entry on the landing), calls `AtomicLong.incrementAndGet` at 71, loops back from 187 to 43, calls the
+  factory at 204, `Object.notifyAll` at 314 and `ConcurrentHashMap.put` at 491; `addIdleObject` calls the factory's
+  passivation at 12 and the idle deque's `addFirst`/`addLast` at 29/40. The brief's three named gaps (re-entry, the
+  atomic counter, the deque's lock) are all on this path and none was reached.
+
+**The five kinds of evidence, for T1.12.** A legal model witness: none; no model of the pool was written, since one
+made by hand would be a surrogate. A replay on original Java: the parent's two-object schedule is replayed by T1.1,
+T1.2 and T1.6 through a public callback gate, as finite observations; the schedule was not produced by the route.
+Exhaustive SC coverage of the original bytecode: none. Java memory-model evidence: none. An inductive result: none.
+T1 is therefore **not a core transfer** in round 1: there is neither complete landed coverage nor a parent witness
+by the route.
+
+**Case-local effort for the first attempt.** Adapter: `public/adapter/one_idle_place_coverage.py` (144 lines) and
+`public/adapter/review_idle_place.py` (118 lines); they supply the class, the entry and the receiver's name. Observer:
+`public/caller/PublicCaller.java` (337 lines at the first job) and `public/caller/OverlappingReturns.java` (198
+lines). No shared file was changed and no proposal is left under `proposals/`. The row the campaign's table reads is
+[`first-attempt.json`](first-attempt.json).
+
+### The publication stop, and its one correction
+
+`project-publish` first refused with "finite JVM evidence does not match the caller in its job source". The worker
+writes the question file again before the launcher reads it (`json.dumps(…, indent=2, ensure_ascii=False)`), and the
+job records the digest of those bytes; this case's `public/comparison.json` had been written with another
+indentation, so neither the file here nor the file at the job's source had that digest (`74d4a0bc4db3…` recorded,
+`0141d088c145…` on file). The file was rewritten in the worker's form, checked to parse to the same value, and its
+digest is now the recorded one. Nothing a claim predicts changed and nothing was measured again; the review then
+published. This was the one diagnosis and correction of a `harness` stop.
+
+### After the first job: three further claims (revision 3, 2026-12-08T07:36:56Z)
+
+Read from the pinned sources, and registered before any of them ran:
+
+- **T1.13, Remaining defect.** `preparePool()` reaches `ensureIdle`, which reads the idle size, creates and inserts
+  with no lock, and has the same text on both revisions; the landing's outer monitor is in `addObject` alone. With
+  `minIdle=1` two overlapping calls are predicted to leave two idle objects on both pins:
+  `created=2|idle=2|borrowed=[B,A]|gate=peer-returned`. **T1.14** is its control, the same calls made serially:
+  `created=1|idle=1|borrowed=[A]` on both.
+- **T1.15, Remaining defect.** The landed `addObject` holds `makeObjectCountLock` across `create()` and the
+  passivation callback, and `create()`, which `borrowObject()` calls on an empty pool, enters the same monitor. A
+  second caller's nonblocking borrow is predicted to return its own new object on the parent
+  (`created=2|idle=1|borrowed=[A]|loan=B|gate=borrower-returned`) and to wait on the landing until the first
+  caller's callback returns (`created=2|idle=1|borrowed=[A]|loan=B|gate=borrower-blocked`). It is the caller-visible
+  consequence of what T1.7 reads.
+
+After the registration the three histories were run once on the setup's cached archives, as a check of the fixture
+(and T1.1, T1.2 and T1.6 again, since their gate helper was generalised): all strings were the registered ones. That
+run is not the evidence. The second job measures all fourteen histories and T1.12's attempt again, because an
+attempt concludes only under the plan it ran under.
+
+### Second job: `20261207-222620-pr-commons-pool-452-review-0a76ddb2`, under plan revision 3
 
 To be written from the collected job.

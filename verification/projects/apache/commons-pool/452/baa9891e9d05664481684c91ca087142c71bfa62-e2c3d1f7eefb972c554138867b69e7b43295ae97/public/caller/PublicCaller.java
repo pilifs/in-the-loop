@@ -15,8 +15,8 @@ import org.apache.commons.pool2.impl.GenericObjectPoolConfig;
 
 /**
  * The registered histories of Commons Pool #452 on the original GenericObjectPool: how many objects two preloads
- * leave in one idle place, which references a borrower then gets, and which monitors the pool holds while it calls
- * the factory. One history a JVM, named by its claim.
+ * leave in one idle place, which references a borrower then gets, which monitors the pool holds while it calls the
+ * factory, and whom such a monitor keeps waiting. One history a JVM, named by its claim.
  *
  * Every history reads back the same way: the factory's creation count and getNumIdle() once the named calls have
  * returned, then exactly that many borrowObject() calls, each result compared by reference with the objects the
@@ -108,10 +108,15 @@ public class PublicCaller {
     static String list(List<String> items) { return "[" + String.join(",", items) + "]"; }
 
     static GenericObjectPool<Token> pool(Recorder factory, int maxIdle, boolean lifo) {
+        return pool(factory, maxIdle, lifo, 0);
+    }
+
+    /** The fixture's pool with a departure in minIdle: preparePool() asks for min(minIdle, maxIdle) idle objects. */
+    static GenericObjectPool<Token> pool(Recorder factory, int maxIdle, boolean lifo, int minIdle) {
         GenericObjectPoolConfig<Token> config = new GenericObjectPoolConfig<>();
         config.setMaxTotal(2);
         config.setMaxIdle(maxIdle);
-        config.setMinIdle(0);
+        config.setMinIdle(minIdle);
         config.setLifo(lifo);
         config.setBlockWhenExhausted(false);
         return new GenericObjectPool<>(factory, config);
@@ -178,18 +183,27 @@ public class PublicCaller {
 
     /** The peer is BLOCKED in GenericObjectPool.addObject on a monitor the leader owns and took in addObject. */
     static boolean blockedOnLeader(ThreadMXBean threads, Thread peer, Thread leader) {
+        return blockedOn(threads, peer, leader, "addObject", "addObject");
+    }
+
+    /**
+     * The peer is BLOCKED on a monitor the leader owns. With `peerIn`, the peer's top frame is that method of the
+     * pool; with `takenIn`, the monitor is one the leader acquired in that method of the pool.
+     */
+    static boolean blockedOn(ThreadMXBean threads, Thread peer, Thread leader, String peerIn, String takenIn) {
         ThreadInfo waiting = threads.getThreadInfo(new long[] {peer.getId()}, true, false)[0];
         if (waiting == null || waiting.getThreadState() != Thread.State.BLOCKED || waiting.getLockOwnerId() != leader.getId()
                 || waiting.getLockInfo() == null || waiting.getStackTrace().length == 0) return false;
         StackTraceElement top = waiting.getStackTrace()[0];
-        if (!top.getClassName().equals(POOL) || !top.getMethodName().equals("addObject")) return false;
+        if (peerIn != null && (!top.getClassName().equals(POOL) || !top.getMethodName().equals(peerIn))) return false;
+        if (takenIn == null) return true;
         ThreadInfo owner = threads.getThreadInfo(new long[] {leader.getId()}, true, false)[0];
         if (owner == null) return false;
         for (MonitorInfo monitor : owner.getLockedMonitors()) {
             StackTraceElement frame = monitor.getLockedStackFrame();
             if (monitor.getIdentityHashCode() == waiting.getLockInfo().getIdentityHashCode()
                     && monitor.getClassName().equals(waiting.getLockInfo().getClassName())
-                    && frame != null && frame.getClassName().equals(POOL) && frame.getMethodName().equals("addObject")) return true;
+                    && frame != null && frame.getClassName().equals(POOL) && frame.getMethodName().equals(takenIn)) return true;
         }
         return false;
     }
@@ -318,6 +332,98 @@ public class PublicCaller {
         }
     }
 
+    /**
+     * T1.13. Both actors call preparePool() on a pool that asks for one idle object (minIdle=1). The leader A is held
+     * in its own successful create(), which the pool calls between its reading of the idle size and its insertion;
+     * it is released when the peer has returned, or when the peer is seen BLOCKED on any monitor the leader owns.
+     */
+    static String gatedPrepares() throws Exception {
+        Recorder factory = new Recorder();
+        GenericObjectPool<Token> pool = pool(factory, 1, false, 1);
+        CountDownLatch held = new CountDownLatch(1), release = new CountDownLatch(1);
+        Actor leader = new Actor("A", pool::preparePool), peer = new Actor("B", pool::preparePool);
+        factory.onCreate = token -> {
+            if (Thread.currentThread() == leader) {
+                held.countDown();
+                if (!release.await(3 * WAIT_SECONDS, TimeUnit.SECONDS)) throw new IllegalStateException("the leader was never released");
+            }
+        };
+        try {
+            leader.go.countDown();
+            if (!held.await(WAIT_SECONDS, TimeUnit.SECONDS)) return "unobserved(the leader did not reach create)" + errors(leader, peer);
+            peer.go.countDown();
+            String gate = null;
+            ThreadMXBean threads = ManagementFactory.getThreadMXBean();
+            long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(WAIT_SECONDS);
+            while (gate == null && System.nanoTime() < deadline) {
+                if (peer.done.await(1, TimeUnit.MILLISECONDS)) gate = "peer-returned";
+                else if (blockedOn(threads, peer, leader, null, null)) gate = "peer-blocked";
+            }
+            if (gate == null) return "unobserved(the peer neither returned nor was seen blocked on the leader)" + errors(leader, peer);
+            release.countDown();
+            if (!leader.finish() || !peer.finish()) return "unobserved(a call did not return)" + errors(leader, peer);
+            return readback(pool, factory) + errors(leader, peer) + "|gate=" + gate;
+        } finally {
+            release.countDown();
+            pool.close();
+        }
+    }
+
+    /** T1.14. The same pool (minIdle=1); A's preparePool() returns before B's starts. */
+    static String serialPrepares() throws Exception {
+        Recorder factory = new Recorder();
+        GenericObjectPool<Token> pool = pool(factory, 1, false, 1);
+        Actor a = new Actor("A", pool::preparePool), b = new Actor("B", pool::preparePool);
+        try {
+            a.go.countDown();
+            if (!a.finish()) return "unobserved(A did not return)";
+            b.go.countDown();
+            if (!b.finish()) return "unobserved(B did not return)" + errors(a);
+            return readback(pool, factory) + errors(a, b);
+        } finally {
+            pool.close();
+        }
+    }
+
+    /**
+     * T1.15. A's addObject() is held in its own successful passivateObject, as in the gated adds; B then makes one
+     * nonblocking borrowObject() and keeps what it gets. A is released when B has returned, or when B is seen BLOCKED
+     * in GenericObjectPool.create on a monitor A owns and took in addObject.
+     */
+    static String borrowDuringAdd() throws Exception {
+        Recorder factory = new Recorder();
+        GenericObjectPool<Token> pool = pool(factory, 1, false);
+        CountDownLatch held = new CountDownLatch(1), release = new CountDownLatch(1);
+        Token[] loan = {null};
+        Actor adder = new Actor("A", pool::addObject), borrower = new Actor("B", () -> loan[0] = pool.borrowObject());
+        factory.onPassivate = token -> {
+            if (Thread.currentThread() == adder) {
+                held.countDown();
+                if (!release.await(3 * WAIT_SECONDS, TimeUnit.SECONDS)) throw new IllegalStateException("the preload was never released");
+            }
+        };
+        try {
+            adder.go.countDown();
+            if (!held.await(WAIT_SECONDS, TimeUnit.SECONDS)) return "unobserved(the preload did not reach passivateObject)" + errors(adder, borrower);
+            borrower.go.countDown();
+            String gate = null;
+            ThreadMXBean threads = ManagementFactory.getThreadMXBean();
+            long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(WAIT_SECONDS);
+            while (gate == null && System.nanoTime() < deadline) {
+                if (borrower.done.await(1, TimeUnit.MILLISECONDS)) gate = "borrower-returned";
+                else if (blockedOn(threads, borrower, adder, "create", "addObject")) gate = "borrower-blocked";
+            }
+            if (gate == null) return "unobserved(the borrower neither returned nor was seen blocked in create on the preload's addObject monitor)" + errors(adder, borrower);
+            release.countDown();
+            if (!adder.finish() || !borrower.finish()) return "unobserved(a call did not return)" + errors(adder, borrower);
+            String kept = loan[0] == null ? "none" : factory.labelOf(loan[0]);
+            return readback(pool, factory) + "|loan=" + kept + errors(adder, borrower) + "|gate=" + gate;
+        } finally {
+            release.countDown();
+            pool.close();
+        }
+    }
+
     public static String observe(String[] args) throws Exception {
         switch (args[0]) {
             case "T1.1": return gatedAdds("A", false);
@@ -331,6 +437,9 @@ public class PublicCaller {
             case "T1.9": return OverlappingReturns.scheduled();
             case "T1.10": return serialReturns();
             case "T1.11": return borrowWithMonitorReading();
+            case "T1.13": return gatedPrepares();
+            case "T1.14": return serialPrepares();
+            case "T1.15": return borrowDuringAdd();
             default: throw new IllegalArgumentException("no registered history " + args[0]);
         }
     }
