@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-08T16:25:27.985Z",
-  "duration_seconds": 1828065,
+  "ended": "2026-12-08T17:25:53.006Z",
+  "duration_seconds": 1831690,
   "stats": {
     "turns": 760,
-    "api_calls": 8133,
-    "tool_calls": 7126,
+    "api_calls": 8147,
+    "tool_calls": 7138,
     "tool_errors": 66,
     "compactions": 28,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 118985,
-      "output_tokens": 5476413,
-      "cache_read_input_tokens": 2665042325,
-      "cache_creation_input_tokens": 15864528
+      "input_tokens": 119017,
+      "output_tokens": 5485769,
+      "cache_read_input_tokens": 2670361917,
+      "cache_creation_input_tokens": 15881156
     }
   },
   "tools": {
-    "Bash": 6368,
+    "Bash": 6380,
     "SendMessage": 279,
     "Edit": 129,
     "Read": 97,
@@ -569,24 +569,24 @@
     {
       "index": 28,
       "started": "2026-12-08T10:20:31.847Z",
-      "ended": "2026-12-08T16:25:27.985Z",
+      "ended": "2026-12-08T17:25:53.006Z",
       "turns": 10,
-      "api_calls": 174,
+      "api_calls": 188,
       "usage": {
-        "input_tokens": 388,
-        "output_tokens": 129384,
-        "cache_read_input_tokens": 44220947,
-        "cache_creation_input_tokens": 357886
+        "input_tokens": 420,
+        "output_tokens": 138740,
+        "cache_read_input_tokens": 49540539,
+        "cache_creation_input_tokens": 374514
       },
-      "peak_context_tokens": 372963
+      "peak_context_tokens": 389694
     }
   ],
   "log": {
-    "sha256": "425f64ced43d7e8c3db5def81762bd8da5723762f903d64aed33680f5df993f2",
-    "bytes": 145919834,
-    "lines": 70705,
-    "gzip_bytes": 24957540,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/425f64ced43d7e8c3db5def81762bd8da5723762f903d64aed33680f5df993f2.jsonl.gz"
+    "sha256": "d60fb59ab123155b207e8143ccfff063ff96d6a98486c5c28d75838bdaad7a48",
+    "bytes": 146085521,
+    "lines": 70821,
+    "gzip_bytes": 24980473,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/d60fb59ab123155b207e8143ccfff063ff96d6a98486c5c28d75838bdaad7a48.jsonl.gz"
   },
   "subagents": [
     {
@@ -34798,6 +34798,30 @@
       "summary": "Bring the script inventory up to the landed scripts",
       "body": "The landing of the workspace proof-line-proving-45ad0255b641 left verification/scripts.md and scripts.json behind the scripts under verification/ (added verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/public/adapter/permit_handoff_coverage.py, verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/public/adapter/review_permit_handoff.py). landing.py rendered them again with `jobs/script_inventory.py --write`, as it does when a landed line has a script the inventory lacks or lacks one it lists (VF-097 item 8), so that jobs/test_script_inventory.py holds on the line without anyone running it by hand.",
       "log_sha256": "425f64ced43d7e8c3db5def81762bd8da5723762f903d64aed33680f5df993f2"
+    },
+    {
+      "change_id": "msxtrropqqqwtyqloyrmzpmslpvxpvmw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Seal round 1 of in-the-loop-concurrency-transfer-10",
+      "body": "Every membership of round 1 of the brief in-the-loop-concurrency-transfer-10 has a landed report or a recorded disposition (1 blocked, 3 held-by-policy, 6 reported). The results receipt llm-dlc/loops/rounds/in-the-loop-concurrency-transfer-10/1/results/8e477b14bb150b3ed90181a0ea592c0c496bb2ef917a1b3c5f80478c14f72125.json is the round's one record of them, and llm-dlc/loops/rounds/in-the-loop-concurrency-transfer-10/1/results/8e477b14bb150b3ed90181a0ea592c0c496bb2ef917a1b3c5f80478c14f72125.md is what the brief's next phase is given.",
+      "log_sha256": "d60fb59ab123155b207e8143ccfff063ff96d6a98486c5c28d75838bdaad7a48"
+    },
+    {
+      "change_id": "mmxtwlntnwrousrywuxuwmkttoorltny",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bring the record of in-the-loop-concurrency-transfer-10's forks up to da",
+      "body": "Round 1 of in-the-loop-concurrency-transfer-10 was sealed: the record of the family's forks takes the round's facts, and its entries wait for the brief's curation. `llm-dlc/loops/forks/in-the-loop-concurrency-transfer-10.md` is the family's record of its past fork sessions: the facts of each are written from the queue's and the runs' records, and a case's story is taken from the file its fork wrote in the case's folder.",
+      "log_sha256": "d60fb59ab123155b207e8143ccfff063ff96d6a98486c5c28d75838bdaad7a48"
+    },
+    {
+      "change_id": "wovtlonkuzsqkuxqowlkmnstqqqlnynl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
+      "log_sha256": "d60fb59ab123155b207e8143ccfff063ff96d6a98486c5c28d75838bdaad7a48"
     }
   ],
   "logs": {
@@ -40333,6 +40357,12 @@
       "lines": 45560,
       "gzip_bytes": 15476935,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/d609fbc35f1c0ce5a11b39ff7a864f901cdf143b9a89d091c78992350bbc0fc5.jsonl.gz"
+    },
+    "d60fb59ab123155b207e8143ccfff063ff96d6a98486c5c28d75838bdaad7a48": {
+      "bytes": 146085521,
+      "lines": 70821,
+      "gzip_bytes": 24980473,
+      "url": null
     },
     "d62567c33ad93e7c9130710ee1f8155f92ca3071f894c1ec732f4e6c7449ebe6": {
       "bytes": 75361213,
