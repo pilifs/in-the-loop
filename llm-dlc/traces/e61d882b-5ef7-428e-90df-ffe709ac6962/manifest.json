@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-08T19:01:19.390Z",
-  "duration_seconds": 1837416,
+  "ended": "2026-12-08T19:25:34.148Z",
+  "duration_seconds": 1838871,
   "stats": {
     "turns": 760,
-    "api_calls": 8158,
-    "tool_calls": 7146,
+    "api_calls": 8162,
+    "tool_calls": 7149,
     "tool_errors": 66,
     "compactions": 28,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 119045,
-      "output_tokens": 5491814,
-      "cache_read_input_tokens": 2674733711,
-      "cache_creation_input_tokens": 15896468
+      "input_tokens": 119055,
+      "output_tokens": 5493582,
+      "cache_read_input_tokens": 2676359739,
+      "cache_creation_input_tokens": 15900054
     }
   },
   "tools": {
-    "Bash": 6388,
+    "Bash": 6391,
     "SendMessage": 279,
     "Edit": 129,
     "Read": 97,
@@ -569,24 +569,24 @@
     {
       "index": 28,
       "started": "2026-12-08T10:20:31.847Z",
-      "ended": "2026-12-08T19:01:19.390Z",
+      "ended": "2026-12-08T19:25:34.148Z",
       "turns": 10,
-      "api_calls": 199,
+      "api_calls": 203,
       "usage": {
-        "input_tokens": 448,
-        "output_tokens": 144785,
-        "cache_read_input_tokens": 53912333,
-        "cache_creation_input_tokens": 389826
+        "input_tokens": 458,
+        "output_tokens": 146553,
+        "cache_read_input_tokens": 55538361,
+        "cache_creation_input_tokens": 393412
       },
-      "peak_context_tokens": 405006
+      "peak_context_tokens": 408592
     }
   ],
   "log": {
-    "sha256": "672433e4a6ec3e3980c5c35e82c8b223c3b77791f258de2f4b9b52f285eaae1a",
-    "bytes": 146231231,
-    "lines": 70917,
-    "gzip_bytes": 25001649,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/672433e4a6ec3e3980c5c35e82c8b223c3b77791f258de2f4b9b52f285eaae1a.jsonl.gz"
+    "sha256": "2c985e09d8a0f8e7c88761ce36c1a687de210a9fc1f4fd1e19a1c7693dba425a",
+    "bytes": 146274930,
+    "lines": 70947,
+    "gzip_bytes": 25006437,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/2c985e09d8a0f8e7c88761ce36c1a687de210a9fc1f4fd1e19a1c7693dba425a.jsonl.gz"
   },
   "subagents": [
     {
@@ -35238,6 +35238,70 @@
       "summary": "Record the admitted project phase",
       "body": "pr-resilience4j-2506-5b07519d9213-brief-setup owns the setup phase of its pinned comparison.",
       "log_sha256": "672433e4a6ec3e3980c5c35e82c8b223c3b77791f258de2f4b9b52f285eaae1a"
+    },
+    {
+      "change_id": "tkqkktynttytqtmzruptvkklzonxyvtz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register the Commons Pool #452 schedule scenarios and queue their review job (verification pending)",
+      "body": "The reassessment schedule-cover-1 of apache/commons-pool#452 (position t1-commons-pool, round 2 of the concurrency transfer study) asks what the schedule explorer establishes where the frozen library explored nothing: whether every schedule of two addObject() calls on an empty pool with one idle place leaves one idle object on the landed archive, and whether the explorer finds the parent's two-object schedule itself. This commit holds the registration and the queued job; nothing is measured yet.\n\nThree scenario classes, one a claim, run two actors with one addObject() each on the original pool: maxIdle=1 (T1.12), maxIdle=0 (T1.16) and maxIdle=-1 (T1.17). Each warms the call on a throwaway pool, names the idle objects by reference and reads its actors' return flags before it touches the pool. Plan revision 1 pins their digests, the allowed observations and each side's prediction as the frozen plan states them, and replaces the plan's three questions, which are the review's own, by one question for the maintainers. The public caller is the first review's with two histories added for a passivation callback that throws once (T1.18 in a preload, T1.19 in a return). Plan revision 2 gives the three explorations of the parent archive run limits of 3,000, 1,000 and 450 as the job's time bound and registers a diagnostic that is no row. Both revisions were made before any evidence.\n\nWhy the parent is bounded: tried once on the setup's cached archives under the probe's cap, the landed side finished in 7 runs a claim, while on the parent two size() calls on the idle deque's ReentrantLock gave 453 runs in five minutes with five of seven first-level backtrack requests still open, and the one-place scenario gave only the one-object observation in 150 runs. The parent's two-object schedule is one backtrack request away from the first run, and the explorer's depth-first order takes it last. Those probes are a check of the scenarios and no evidence.\n\nJob 20261208-180758-pr-commons-pool-452-review-2d727fd8 (batch pr-commons-pool-452-7e8962975580-proof) rebuilds both archives from the setup's bundle, runs sixteen caller histories on each pin and then the six explorations. Verified so far: the caller and scenarios compile against both original archives; the two new histories gave the registered strings on the cached archives; the job step's schedule part ran in a scratch copy with small limits and each of its six rows passed the publisher's qualification; the tests of what changed pass (3 targets, 59 tests). evidence-notes.md says what to do when the job is back.",
+      "log_sha256": "2c985e09d8a0f8e7c88761ce36c1a687de210a9fc1f4fd1e19a1c7693dba425a"
+    },
+    {
+      "change_id": "zxrllwmtnrnkypxmqpuywnpusormokqp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the setup of Resilience4j #2506 schedule-cover-1",
+      "body": "The setup phase of pr-resilience4j-2506-5b07519d9213-brief reuses the request its comparison names (verification/setups/concurrency-transfer-10/request.json, case x4-resilience4j-2506), with its lock 079be08e and receipt 8907c68e197d (landed-tests at tests-run, 189 tests executed) unchanged. No job was submitted and no request, operation or lock was written.\n\nVerified read-only: setup.py check reports no problems. The handoff the landing will write was computed in memory and completes, binding the exact Temurin 21.0.13+9-LTS tree (254e8d04, with jdk.jdi) for all four roles. The environment admission gate on this assessment's plan makes all 20 claims (X4.1-X4.20) eligible, with no role or route stop. The bound SemaphoreBulkhead class members and the runtime record f0ffc2e6 match the brief and plan. The routing sibling (191a6d02) is recorded on the page rather than in the shared request. setup.py record wrote the page's Setup record. The shared batch record it also rewrote was restored, because of the reuse tool gap the page describes for the integration writer.",
+      "log_sha256": "2c985e09d8a0f8e7c88761ce36c1a687de210a9fc1f4fd1e19a1c7693dba425a"
+    },
+    {
+      "change_id": "wlnwmyrlmqmzpxmxqrytltrwznrroyyt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the watcher’s decisions and queue log for pr-resilience4j-2506-5b07519d9213-brief-setup",
+      "body": "Record the watcher’s progress on the single-agent run pr-resilience4j-2506-5b07519d9213-brief-setup before landing its work.",
+      "log_sha256": "2c985e09d8a0f8e7c88761ce36c1a687de210a9fc1f4fd1e19a1c7693dba425a"
+    },
+    {
+      "change_id": "olvqylovrksouzosvrvxxtlxuxvntqvw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run pr-resilience4j-2506-5b07519d9213-brief-setup into the line",
+      "body": "The single-agent run pr-resilience4j-2506-5b07519d9213-brief-setup (session 0bd32f62-7630-4f8d-8686-046d123c4831) worked in the workspace proof-line-d790aec187eacb0a27 while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "2c985e09d8a0f8e7c88761ce36c1a687de210a9fc1f4fd1e19a1c7693dba425a"
+    },
+    {
+      "change_id": "lkptnkmyqtnqtuwntvxlkwzqrzlxnptq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the completed project phase",
+      "body": "pr-resilience4j-2506-5b07519d9213-brief-setup finished its pinned setup phase.",
+      "log_sha256": "2c985e09d8a0f8e7c88761ce36c1a687de210a9fc1f4fd1e19a1c7693dba425a"
+    },
+    {
+      "change_id": "oryvukpylkppnyyxumysllplnpqmzwmm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Put the setup record of pr-resilience4j-2506-5b07519d9213-brief into its brief",
+      "body": "The setup run pr-resilience4j-2506-5b07519d9213-brief-setup left a 'Setup record' section in its record (jobs/setup.py writes it, in five fixed sections), and brief_queue.py put it into verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/assessments/schedule-cover-1/pr-resilience4j-2506-5b07519d9213-brief.md and ~/code/in-the-loop/verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/assessments/schedule-cover-1/pr-resilience4j-2506-5b07519d9213-brief.md, for the domain agent.",
+      "log_sha256": "2c985e09d8a0f8e7c88761ce36c1a687de210a9fc1f4fd1e19a1c7693dba425a"
+    },
+    {
+      "change_id": "snsvwpywsrxsqtxrxwkvsxzlklwtqyqr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 2 job(s)",
+      "body": "Outputs applied for 2 of the 2 job(s). 20261208-172000-transfer-10-rxjava-j-t3-rxjava-8405-lande-dc3d84f5: passed: 3 passed step(s) in 1m33s, peak 1.9 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261208-180203-resolve-9eac4bba0977-t3-rxjava-8405-buil: passed: 1 passed step(s) in 1m57s, peak 2.9 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the pr-commons-pool-452-7e8962975580-brief run, which keeps the queue while the run is under way.",
+      "log_sha256": "2c985e09d8a0f8e7c88761ce36c1a687de210a9fc1f4fd1e19a1c7693dba425a"
+    },
+    {
+      "change_id": "nnmqykrvynlomrwlwwrszkymwtsmmzxx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run pr-commons-pool-452-7e8962975580-brief into the line",
+      "body": "The single-agent run pr-commons-pool-452-7e8962975580-brief (session ad0032ad-7ef1-4a38-b793-2096de294906) worked in the workspace proof-line-proving-45ad0255b641 while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "2c985e09d8a0f8e7c88761ce36c1a687de210a9fc1f4fd1e19a1c7693dba425a"
     }
   ],
   "logs": {
@@ -36226,6 +36290,12 @@
       "lines": 22736,
       "gzip_bytes": 8262148,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/2c5347b821aa9417a77f959a188d1c021912cca1ca5cad6c0f912789c85409d2.jsonl.gz"
+    },
+    "2c985e09d8a0f8e7c88761ce36c1a687de210a9fc1f4fd1e19a1c7693dba425a": {
+      "bytes": 146274930,
+      "lines": 70947,
+      "gzip_bytes": 25006437,
+      "url": null
     },
     "2ca989ac0352eff5ea82b70f5c75664ab0a16c5c3e95f44553ce08aae66d32ff": {
       "bytes": 17066753,

@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-08T19:22:06.617Z",
-  "duration_seconds": 1994080,
+  "ended": "2026-12-08T19:51:38.399Z",
+  "duration_seconds": 1995852,
   "stats": {
-    "turns": 3395,
-    "api_calls": 14824,
-    "tool_calls": 12961,
+    "turns": 3398,
+    "api_calls": 14835,
+    "tool_calls": 12970,
     "tool_errors": 135,
     "compactions": 35,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 36854,
-      "output_tokens": 5997107,
-      "cache_read_input_tokens": 4769742974,
-      "cache_creation_input_tokens": 20584809
+      "input_tokens": 36882,
+      "output_tokens": 6001591,
+      "cache_read_input_tokens": 4771914740,
+      "cache_creation_input_tokens": 20592743
     }
   },
   "tools": {
-    "Bash": 12404,
+    "Bash": 12413,
     "SendMessage": 293,
     "Edit": 80,
     "ToolSearch": 41,
@@ -594,24 +594,24 @@
     {
       "index": 35,
       "started": "2026-12-08T16:17:58.888Z",
-      "ended": "2026-12-08T19:22:06.617Z",
-      "turns": 24,
-      "api_calls": 89,
+      "ended": "2026-12-08T19:51:38.399Z",
+      "turns": 27,
+      "api_calls": 100,
       "usage": {
-        "input_tokens": 224,
-        "output_tokens": 30676,
-        "cache_read_input_tokens": 14325063,
-        "cache_creation_input_tokens": 180195
+        "input_tokens": 252,
+        "output_tokens": 35160,
+        "cache_read_input_tokens": 16496829,
+        "cache_creation_input_tokens": 188129
       },
-      "peak_context_tokens": 193929
+      "peak_context_tokens": 201863
     }
   ],
   "log": {
-    "sha256": "e5d5b2513ff5bcd8ce49a906ff7d608c0fdbe5ee92038d2122313147a44c7f10",
-    "bytes": 233472267,
-    "lines": 135191,
-    "gzip_bytes": 37195405,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/e5d5b2513ff5bcd8ce49a906ff7d608c0fdbe5ee92038d2122313147a44c7f10.jsonl.gz"
+    "sha256": "38611aa2d3a2547ecf7a8ebcb27f91ef3284c2fa80c8d43c8ad19efd328ae82b",
+    "bytes": 233602137,
+    "lines": 135308,
+    "gzip_bytes": 37208028,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/38611aa2d3a2547ecf7a8ebcb27f91ef3284c2fa80c8d43c8ad19efd328ae82b.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -40310,6 +40310,30 @@
       "summary": "Record verification results for 2 job(s)",
       "body": "Outputs applied for 2 of the 2 job(s). 20261208-172000-transfer-10-rxjava-j-t3-rxjava-8405-lande-dc3d84f5: passed: 3 passed step(s) in 1m33s, peak 1.9 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261208-180203-resolve-9eac4bba0977-t3-rxjava-8405-buil: passed: 1 passed step(s) in 1m57s, peak 2.9 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the pr-commons-pool-452-7e8962975580-brief run, which keeps the queue while the run is under way.",
       "log_sha256": "e5d5b2513ff5bcd8ce49a906ff7d608c0fdbe5ee92038d2122313147a44c7f10"
+    },
+    {
+      "change_id": "tkqkktynttytqtmzruptvkklzonxyvtz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register the Commons Pool #452 schedule scenarios and queue their review job (verification pending)",
+      "body": "The reassessment schedule-cover-1 of apache/commons-pool#452 (position t1-commons-pool, round 2 of the concurrency transfer study) asks what the schedule explorer establishes where the frozen library explored nothing: whether every schedule of two addObject() calls on an empty pool with one idle place leaves one idle object on the landed archive, and whether the explorer finds the parent's two-object schedule itself. This commit holds the registration and the queued job; nothing is measured yet.\n\nThree scenario classes, one a claim, run two actors with one addObject() each on the original pool: maxIdle=1 (T1.12), maxIdle=0 (T1.16) and maxIdle=-1 (T1.17). Each warms the call on a throwaway pool, names the idle objects by reference and reads its actors' return flags before it touches the pool. Plan revision 1 pins their digests, the allowed observations and each side's prediction as the frozen plan states them, and replaces the plan's three questions, which are the review's own, by one question for the maintainers. The public caller is the first review's with two histories added for a passivation callback that throws once (T1.18 in a preload, T1.19 in a return). Plan revision 2 gives the three explorations of the parent archive run limits of 3,000, 1,000 and 450 as the job's time bound and registers a diagnostic that is no row. Both revisions were made before any evidence.\n\nWhy the parent is bounded: tried once on the setup's cached archives under the probe's cap, the landed side finished in 7 runs a claim, while on the parent two size() calls on the idle deque's ReentrantLock gave 453 runs in five minutes with five of seven first-level backtrack requests still open, and the one-place scenario gave only the one-object observation in 150 runs. The parent's two-object schedule is one backtrack request away from the first run, and the explorer's depth-first order takes it last. Those probes are a check of the scenarios and no evidence.\n\nJob 20261208-180758-pr-commons-pool-452-review-2d727fd8 (batch pr-commons-pool-452-7e8962975580-proof) rebuilds both archives from the setup's bundle, runs sixteen caller histories on each pin and then the six explorations. Verified so far: the caller and scenarios compile against both original archives; the two new histories gave the registered strings on the cached archives; the job step's schedule part ran in a scratch copy with small limits and each of its six rows passed the publisher's qualification; the tests of what changed pass (3 targets, 59 tests). evidence-notes.md says what to do when the job is back.",
+      "log_sha256": "38611aa2d3a2547ecf7a8ebcb27f91ef3284c2fa80c8d43c8ad19efd328ae82b"
+    },
+    {
+      "change_id": "snwmvwsskwrqnumlvpuwtutllnonumxw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Propose that a schedule counterexample from a search that stopped short is run a second time",
+      "body": "A proposal for the integration writer, kept under the Commons Pool #452 reassessment's proposals/ (60d0625fd3b1, base d38131bc809f): no shared file is changed by this commit. The schedule explorer runs each observation's first schedule a second time only when its search completed, while the review row writes replayed: true for every refuted row and the review says the explorer ran the schedule a second time. A parent exploration that stops at its run limit after reaching an observation outside the allowed ones is such a row; the case's job step runs that schedule twice more itself, so its own review is not affected.\n\nThe proposed change: schedule_explorer.cover makes the second run after a search that stopped short as well, and schedule_cover.verify lets an outside observation of an incomplete exploration refute only when that second run is in the records, leaving the row open otherwise with the observation listed as unrepeated. Verified in a scratch copy of the shared folders outside the checkout: the explorer's tests (15 run, the proof-tier one skipped) and the review row's tests (6) pass with one test changed and two added, and the patched explorer gave a refuted verdict with the replay in its receipt on the unlimited scenario with the cached parent archive at three runs. The case's notes and fork story name the proposal. Job 20261208-180758-pr-commons-pool-452-review-2d727fd8 was running when this was committed.",
+      "log_sha256": "38611aa2d3a2547ecf7a8ebcb27f91ef3284c2fa80c8d43c8ad19efd328ae82b"
+    },
+    {
+      "change_id": "nnmqykrvynlomrwlwwrszkymwtsmmzxx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run pr-commons-pool-452-7e8962975580-brief into the line",
+      "body": "The single-agent run pr-commons-pool-452-7e8962975580-brief (session ad0032ad-7ef1-4a38-b793-2096de294906) worked in the workspace proof-line-proving-45ad0255b641 while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "38611aa2d3a2547ecf7a8ebcb27f91ef3284c2fa80c8d43c8ad19efd328ae82b"
     }
   ],
   "logs": {
@@ -43650,6 +43674,12 @@
       "gzip_bytes": 29731978,
       "url": null,
       "resealed": "cee7ce8d13edd6cc9c2f77646c253ee69a1d033dd29e4fabb4171a4ccdfd36b1"
+    },
+    "38611aa2d3a2547ecf7a8ebcb27f91ef3284c2fa80c8d43c8ad19efd328ae82b": {
+      "bytes": 233602137,
+      "lines": 135308,
+      "gzip_bytes": 37208028,
+      "url": null
     },
     "38628794c6ddc25f8d4c08580e73b1a548dcd489fd7ad846938fbd48ed5725e1": {
       "bytes": 222033697,

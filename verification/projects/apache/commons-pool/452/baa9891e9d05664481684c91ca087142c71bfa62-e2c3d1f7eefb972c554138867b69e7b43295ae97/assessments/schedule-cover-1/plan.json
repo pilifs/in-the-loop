@@ -14,7 +14,12 @@
     "asset": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-1/public",
     "setupTask": "landed-tests",
     "module": ".",
-    "provider": "org.apache.commons.pool2.impl.GenericObjectPool"
+    "provider": "org.apache.commons.pool2.impl.GenericObjectPool",
+    "scheduleCover": {
+      "path": "schedule-cover.json",
+      "sha256": "dfaf824166cbdc6edc11a0301c1452794d314fd503ae5017c65a5f8e34e6a110"
+    },
+    "runtimeSha256": "edd6a73432f0fe0ccfa147d24640187de0b9596a9e5a6c1bb6fdbc465315af11"
   },
   "environments": {
     "compile": {
@@ -67,9 +72,7 @@
     }
   },
   "questions": [
-    "Does the explorer find a parent schedule that returns two identities and establish the one-place invariant on every landed schedule?",
-    "What do the zero and unlimited limits show on each revision with the same two actors?",
-    "Which effects at the public callback, return, alternate preload and exception boundaries survive this change?"
+    "Is maxIdle meant to bound the idle objects when two preparePool() calls, or two returnObject() calls, overlap, as this change makes it for two addObject() calls? This comparison's first review observed two idle objects at maxIdle=1 on both revisions for each (T1.13, T1.9). If the bound is meant only for calls made one after the other on those two paths, the two observations are the intended behavior and not defects the change left in place."
   ],
   "fixture": {
     "pool": "Fresh open, safely published pool per history. Set maxTotal=2, maxIdle=1, minIdle=0, lifo=false, blockWhenExhausted=false, JMX off and no evictor. The history specifies each departure. Snapshot before cleanup.",
@@ -511,7 +514,14 @@
     "readback": "Each actor records its own normal return. Before any pool call or acquisition of a possibly held lock, observe() checks those flags. An unfinished or exceptional actor produces an outside observation without draining. Otherwise read creation count, getNumIdle() and the FIFO sequence from exactly that many nonblocking borrows. Compare each reference to the factory record and require that the drain created nothing. A blocked observer, a missing return, an exception or an unrecognized reference cannot yield an allowed string.",
     "registration": "Before collecting evidence, the domain phase writes one scenario class for each of T1.12, T1.16 and T1.17 and registers the exact source digests, scenarios, actor counts, allowed strings and expected sides in schedule-cover.json. Record a plan revision of kind check pinning that file under route.scheduleCover. Use the same original side-specific archives for the finite public comparison and the explorer. Record separate receipts and independent checks for each side and claim.",
     "evidence": "Count transfer with the new shared feature only if the landed schedules complete with allowed observations, the independent checker accepts them, and the explorer finds and repeats a parent schedule twice with two distinct identities. Record the schedule and actual FIFO order. Report controlled finite witnesses, bounded original-bytecode SC coverage, Java memory-model evidence and induction separately.",
-    "limits": "A controller refusal or exhausted exploration stays open for the affected obligation. Keep the first operation, class, method, bytecode index and run; report runs, transitions, instructions, terminals, replay, what ran whole, clock reads, time, peak memory, scenario and adapter lines, legs and cost. Respect the registered 20,000-run and job-time bounds. One diagnosis and corrected attempt for a setup or harness failure, at most three jobs for the case."
+    "limits": "A controller refusal or exhausted exploration stays open for the affected obligation. Keep the first operation, class, method, bytecode index and run; report runs, transitions, instructions, terminals, replay, what ran whole, clock reads, time, peak memory, scenario and adapter lines, legs and cost. Respect the registered 20,000-run and job-time bounds. One diagnosis and corrected attempt for a setup or harness failure, at most three jobs for the case.",
+    "reviewQuestions": [
+      "Does the explorer find a parent schedule that returns two identities and establish the one-place invariant on every landed schedule?",
+      "What do the zero and unlimited limits show on each revision with the same two actors?",
+      "Which effects at the public callback, return, alternate preload and exception boundaries survive this change?"
+    ],
+    "parentRunLimits": "The job's time bound for the three explorations of the parent archive is a run limit each, registered in schedule-cover.json (runLimits): 3,000 runs for T1.16, 1,000 for T1.17 and 450 for T1.12. The explorations of the landed archive keep the explorer's own 20,000. An exploration that stops at its limit is an open row with the runs done.",
+    "firstLevelDiagnostic": "Where an exploration stops at its run limit, the job step also runs each backtrack request that the explorer's own race analysis reads from the first run, once and shallowest first, with the explorer's controller, and twice more any request that ends outside the allowed observations in a way the exploration had not reached. These directed runs are kept beside the receipt, are no part of the explorer's records, give no review row and decide no claim: a schedule found by them is not a schedule the explorer found in its own order."
   },
   "evidence": {
     "setup": {
