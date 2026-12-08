@@ -7,14 +7,14 @@ landing `064ee057242bae94eb9268b26045055a7ad179de`. [Brief](pr-vert-x-6112-5bcd7
 
 ## Where this case stands
 
-Leg 1. Plan revision 1 is registered (23 claims, one maintainer question) and one job is queued:
-`20261207-224001-pr-vert-x-6112-5bcd7-review-435a1530`, batch `pr-vert-x-6112-5bcd79abdd40-proof`. Nothing is
-published yet.
+Final for round 1, in one leg. Plan revision 1 (23 claims, one maintainer question) was registered before any
+history ran. One job, `20261207-224001-pr-vert-x-6112-5bcd7-review-435a1530`, passed, and the [review](review.md) is published from it.
 
-**Next action:** when the job is collected, run
-`python3 llm-dlc/tools/brief_queue.py project-publish https://github.com/eclipse-vertx/vert.x/pull/6112 --revision 064ee057242bae94eb9268b26045055a7ad179de`,
-write `first-attempt.json` from the job's records (shape: the Hadoop case's), fill *What was observed* below, write
-`fork-story.md`, commit. No further job is planned.
+- **Finite rows:** 40 of 40 original-JVM observations (20 histories on each pin) came back as registered.
+- **T5.7, T5.8, T5.9:** open on both revisions at the frozen library's first stop; 0 states, 0 transitions. T5 is
+  not a core transfer in round 1, and the memory-model row is open.
+- **Registered defects:** T5.10 and T5.22 observed the same on both revisions.
+- **No further leg is asked for.** The campaign's row is [`first-attempt.json`](first-attempt.json).
 
 ## The change, as the two class files have it
 
@@ -128,8 +128,14 @@ two places (`project_worker.run_public`: the kept jars and `$ITL_READINESS_M2`),
 What this case does: the class path is the receipt's scope **without** those three jars, each exception declared
 with its reason ([`caller-classpath.json`](caller-classpath.json), 36 entries a side), written out in
 `public/runtime.json` and pinned by the plan. The pool classes reference nothing of `vertx-codegen`, and all 40
-observations ran on that class path. Not done: a change to the worker or to `classpath.py` so that an entry held at
-the door can be laid; that is shared code.
+observations ran on that class path. A change to the worker is kept as a proposal, not applied:
+[`proposals/79bb703be830…/`](proposals/79bb703be83096d6d4a1b025620b05647616612b3cd41fc32e4ece03626a3d38/proposal.json),
+on base `746b2621b9d7`. It makes `project_worker.run_public` look for an entry that is in neither the kept jars nor
+the bundle in the trees the task's operation holds at its door (`door.held`), by the registered digest. **Admits:**
+a class path entry the receipt's scope records with no place in the bundle. **Control:** a file of that name with
+another digest, or in no held tree, is refused with the same message as before. **Tried:** the lookup alone, on
+this case's operation and produced tree (each of the three jars found by its digest, a wrong digest refused). Not
+tried in a job, and `jobs/classpath.py lay` is not changed by it.
 
 ## What was done before the job, in order
 
@@ -141,8 +147,11 @@ the door can be laid; that is shared code.
 5. Wrote the caller and compiled it against each pin's laid class path. No history ran.
 6. Registered plan revision 1 (2026-12-08T14:11:30Z, `afterEvidence: false`).
 7. Harness check on the cached archives: 40 of 40 lines as registered, 15 s in all. Not evidence: the job's own
-   rebuilt archives are.
-8. Wrote the job step, queued the job.
+   rebuilt archives are. No harness correction was needed.
+8. Wrote the job step, queued the job, committed (jj change `pnmpytzlovyx`). The job started 40 s after the commit
+   announced it and was collected within the leg.
+9. Published the review from the collected result (it is on another head; the publisher laid its outputs here by
+   digest), wrote `first-attempt.json`, the proposal and the fork story.
 
 ## Reused, and from where
 
@@ -173,13 +182,53 @@ the door can be laid; that is shared code.
 - T5.19 and T5.1 are sequentially consistent observations. On the parent the link store and the link read are a
   data race, so the Java memory model permits the loss in more executions than the debugger can stage.
 
+## What was observed
+
+Job `20261207-224001-pr-vert-x-6112-5bcd7-review-435a1530`: passed. Step 57.1 s, elapsed 70.0 s, preparation 12.8 s, CPU 109.6 s, peak memory 1,145,815,040 bytes.
+Written 14:13:56Z, announced by the commit 14:15:52Z, started 14:16:32Z, finished 14:17:42Z (2026-12-08). Source
+commit `746b2621b9d7c02ab34667c87ab8355e9b9ce0c4`. Its receipt is
+`verification/assembly/attempts/20261207-224001-pr-vert-x-6112-5bcd7-review-435a1530/20261207-224001-pr-vert-x-6112-5bcd7-review-435a1530.001.1c6bb4/receipt.json` (SHA-256
+`cf76bece92a726bb5b38631b10c7005e1e6e6771d90c030fefa2923e0c0f6b3f`), in the collecting commit `73232592ef9c`. The job
+rebuilt both archives with the bytes the setup recorded (parent `7ed38a615b67…`, landing `9928b26cdfc9…`).
+[Observations](runs/20261207-224001-pr-vert-x-6112-5bcd7-review-435a1530/observations.json) · [First stops](runs/20261207-224001-pr-vert-x-6112-5bcd7-review-435a1530/first-stop.json)
+
+| Claim | Parent | Landing |
+|---|---|---|
+| T5.1 acquire inside the window | `acquire=B`, `chain=[]`, `drain=fresh`; held at 64 with `head=B,link=null` | `acquire=B`, `chain=[A]`, `drain=A`; held at 70 with `head=B,link=A` |
+| T5.2 release returns first | `acquire=B`, `chain=[A]`, `drain=A` | the same |
+| T5.3, T5.4 serial | B then A; A then B | the same |
+| T5.5 empty stack | `acquire=B`, `chain=[]`, `drain=fresh` | the same |
+| T5.6 stale release | `acquire=A`, `chain=[B]`, `drain=B`, `extra=fresh`; first compare-and-set failed (74), second succeeded | the same; at the failed stop the unpublished node's link was the stale A, rewritten on the retry |
+| T5.12 to T5.17 (Java 21 class) | as T5.1 to T5.6 | as T5.1 to T5.6 |
+| T5.18 stale acquire | first compare-and-set failed (59), then B; `chain=[A]`, `drain=A` | the same |
+| T5.19 link read after the store | link read `null` at Q's first look, `A` after P returned; `acquire=B`, `chain=[A]`, `drain=A` | link `A` both times; the same result |
+| T5.20 singleton, virtual thread | `acquire=B`, `chain=[]`, `drain=fresh` | `acquire=B`, `chain=[A]`, `drain=A` |
+| T5.21 singleton, serial | B then A | the same |
+| T5.10, T5.22 three stripes | `size=0`, `stats=[0,0,0]`, `fourth-stripe=R`, `drain=R` | the same |
+| T5.11, T5.23 four stripes | `size=1`, `stats=[0,0,0,1]`, `fourth-stripe=R`, `drain=R` | the same |
+| T5.7, T5.8 | open: `jdk-summary`, `AtomicReferenceArray.get` at index 22 of the release | the same |
+| T5.9 | open: `memory`, the read-source route does not admit the class | the same |
+
+The frozen routes' records in the job equal the probe's: 2 of 45 and 2 of 38 instructions stepped, on both pins
+and both bindings. The job checked the seven frozen files it loads that the baseline lists against the baseline's
+digests: all equal.
+
+**The frozen check at the job's source.** `git diff --stat 4df18de2034a… 746b2621b9d7… -- lib/src lib/python
+examples/tools/targets` is not empty: `examples/tools/targets/test_workflow.py` and `lib/src/jbmc.rs` differ, through
+`aaad2f75cf` and `9a6b7089c4` on the line, not this case. This attempt loads neither. The six publishers are
+unchanged. Whether the attempt counts as frozen is the parent's to say, as in the Pulsar and Hadoop cases.
+
+**Case-local effort.** Adapter: two files, 359 lines. Observer: three files, 911 lines. Shared files changed: none
+(one proposal). Legs: 1. Harness corrections: 0.
+
 ## Raw listings
 
-Kept outside the checkout until the job writes its own under `runs/JOB/published-link-coverage/`.
-
-| File under `~/.cache/in-the-loop/t5-vertx-6112/` | SHA-256 | What it shows |
+| File | SHA-256 | What it shows |
 |---|---|---|
-| `parent.v2.StripedLockFreePool.javap.txt` | `a9bbdf9fa22206b8ddbc71cac5fa4adb36a43708183c29bf17d270b044a8b0ed` | parent, ordinary class: link store at 70, after the compare-and-set at 61 |
-| `fix.v2.StripedLockFreePool.javap.txt` | `2d43440983bb8dfcd43f0e87579258bc3abc12ff03b64b064f60a244a3d39e4a` | landing, ordinary class: link store at 53, before the compare-and-set at 67 |
-| `parent.v3.StripedLockFreePool.javap.txt` | `5aea5234a1a724c8941fd650f8a625586b96f2e8fa7c2764df2711422ab0ecfa` | parent, Java 21 class: the same indexes |
-| `fix.v3.StripedLockFreePool.javap.txt` | `ca634fcebe476b523f84c58f68e5c248da06872d92b962fd1f2497c1ccc9a536` | landing, Java 21 class: the same indexes |
+| `runs/20261207-224001-pr-vert-x-6112-5bcd7-review-435a1530/published-link-coverage/parent.ordinary.javap.txt` | `6992b2a76017cf8956be13469fc23135efa78af7533cbd4db14e468bc482950a` | parent, ordinary class: link store at 70, after the compare-and-set at 61 |
+| `runs/20261207-224001-pr-vert-x-6112-5bcd7-review-435a1530/published-link-coverage/fix.ordinary.javap.txt` | `a81e1e9513671f3343970b3a1050d65e1ff4ce8ba48c644bdfb32ff7d3953142` | landing, ordinary class: link store at 53, before the compare-and-set at 67 |
+| `runs/20261207-224001-pr-vert-x-6112-5bcd7-review-435a1530/published-link-coverage/parent.v3.javap.txt` | `adb6ee167fbc715befee47a216f7f39a7e67967d1f9b981d52da32fbf8798126` | parent, Java 21 class: the same indexes |
+| `runs/20261207-224001-pr-vert-x-6112-5bcd7-review-435a1530/published-link-coverage/fix.v3.javap.txt` | `99f9a25989b89aa7223199c9cf17e835502f2a9e7e9896010f7b6ec765095f05` | landing, Java 21 class: the same indexes |
+
+The listings read before the job, with line tables, are outside the checkout under
+`~/.cache/in-the-loop/t5-vertx-6112/` (`parent.v2…`, `fix.v2…`, `parent.v3…`, `fix.v3.StripedLockFreePool.javap.txt`).

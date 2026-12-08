@@ -1,0 +1,935 @@
+{
+ "schema": "concurrency-transfer-10/first-attempt/v1",
+ "campaign": "in-the-loop-concurrency-transfer-10",
+ "round": 1,
+ "position": "t5-vertx",
+ "tier": "core",
+ "url": "https://github.com/eclipse-vertx/vert.x/pull/6112",
+ "revisions": {
+  "parent": "bbcaea29509111af4e830d6f0635a40f24582312",
+  "fix": "064ee057242bae94eb9268b26045055a7ad179de"
+ },
+ "property": {
+  "claim": "T5.7",
+  "statement": "A one-stripe StripedLockFreePool holds A, and B is checked out. One actor releases B and one acquires once. On the landing, on every sequentially consistent schedule, the acquired recycler and the chain left reachable from the head hold A and B once each. On the parent a schedule exists in which B is published before its link is stored, the acquire takes B, and A is neither returned nor reachable.",
+  "actors": 2,
+  "bounds": "One call an actor on one stripe, the pool safely published with A in it, allocation succeeds.",
+  "assumptions": "Sequential consistency for the core row; the domain starts after thread startup. The Java memory-model row (T5.9) is reported apart.",
+  "secondBinding": "T5.8: the same on io.vertx.core.json.jackson.v3.HybridJacksonPool$StripedLockFreePool (META-INF/versions/21), charged apart below.",
+  "memoryModelRow": "T5.9, reported apart below."
+ },
+ "exposure": {
+  "module": "vertx-core",
+  "artifact": "vertx-core-5.1.0-SNAPSHOT.jar (multi-release)",
+  "classes": {
+   "ordinary": {
+    "class": "io.vertx.core.json.jackson.HybridJacksonPool$StripedLockFreePool",
+    "archiveEntry": "io/vertx/core/json/jackson/HybridJacksonPool$StripedLockFreePool.class",
+    "entries": {
+     "release": "releasePooled(Lcom/fasterxml/jackson/core/util/BufferRecycler;)V",
+     "acquire": "acquirePooled()Lcom/fasterxml/jackson/core/util/BufferRecycler;"
+    },
+    "classSha256": {
+     "parent": "367117e1b69993e42a70d6b710ab694c4ebef9e132ffde2422338eaee6f9d06c",
+     "fix": "8c289bc6b0caf68deef8ab4a446367079b9b1ff97a869c84694098b6d187485a"
+    },
+    "nodeClassSha256": {
+     "parent": "2fbcb2dc51960607a5045556a2de53ee2c4e654062f0deaca83c40f4014e8190",
+     "fix": "2fbcb2dc51960607a5045556a2de53ee2c4e654062f0deaca83c40f4014e8190"
+    }
+   },
+   "v3": {
+    "class": "io.vertx.core.json.jackson.v3.HybridJacksonPool$StripedLockFreePool",
+    "archiveEntry": "META-INF/versions/21/io/vertx/core/json/jackson/v3/HybridJacksonPool$StripedLockFreePool.class",
+    "entries": {
+     "release": "releasePooled(Ltools/jackson/core/util/BufferRecycler;)V",
+     "acquire": "acquirePooled()Ltools/jackson/core/util/BufferRecycler;"
+    },
+    "classSha256": {
+     "parent": "fab395547a889cae38eb4dd8bf1e8e3cb3ff1f8665ba4ec06f80d7456b20afa9",
+     "fix": "704458363db7a2a18047e2770c121a0e1b31503f5fdbda30476c2f1144f87a99"
+    },
+    "nodeClassSha256": {
+     "parent": "947c34b88f016ff0654797c48eb7a2fa7cc81567c1daeaa8eb0d418b73d4b1aa",
+     "fix": "947c34b88f016ff0654797c48eb7a2fa7cc81567c1daeaa8eb0d418b73d4b1aa"
+    }
+   }
+  },
+  "caller": "public: the constructor StripedLockFreePool(int), acquirePooled(), releasePooled(), size(), stackStats(), and HybridJacksonPool.getInstance() for T5.20 and T5.21. No package-local adapter. Reflection reads the head array, a node's recycler and its link, and calls nothing of the pool.",
+  "jdk": "Eclipse Temurin 21.0.13+9",
+  "jarSha256AsRebuiltInTheJob": {
+   "parent": "7ed38a615b67da48acbcd3314ae460ebd78d4419b08c7d960135ebe496534e34",
+   "fix": "9928b26cdfc9aafb0376983fcaff655803d9a39b1a7de7dcccf626677bf2c3d3"
+  },
+  "binding": "The job rebuilt both pins and each rebuilt vertx-core archive has the bytes the setup job's inventory records (no fresh-build record was needed); the four pool classes and the two node classes have the digests the plan registers.",
+  "classPath": "the receipt's runtime scope of vertx-core without the three reconstructed vertx-codegen 5.1.0-SNAPSHOT jars: 36 entries a side (caller-classpath.json)",
+  "setup": {
+   "request": "verification/setups/concurrency-transfer-10/request.json",
+   "case": "t5-vertx-6112",
+   "task": "landed-tests",
+   "receipt": "456cc9f17411d487f25e48dba1d2e74621beb7748b841d3a370055f93c99b615",
+   "condition": "vertx-dependencies and vertx-codegen at 5.1.0-SNAPSHOT are reconstructions (receipt 58d362942eea, tree 6ad8b2673e7d); the Jackson jars on the class path (jackson-core 2.21.2, tools.jackson.core 3.1.2) are releases that reconstructed BOM chose"
+  }
+ },
+ "library": {
+  "baseline": "4df18de2034a842f2e8ffde2e9b51dc1af3f67e1",
+  "route": "examples/tools/targets/frame_transfer.py",
+  "otherRoutesAsked": [
+   "examples/tools/targets/monitor_histories.py",
+   "examples/tools/targets/exchange_entry.py",
+   "examples/tools/targets/field_order.py"
+  ],
+  "frozenFilesCheckedInTheJob": true,
+  "frozenFilesAtBaseline": [
+   "examples/tools/targets/callback_entry.py",
+   "examples/tools/targets/exchange_entry.py",
+   "examples/tools/targets/field_order.py",
+   "examples/tools/targets/frame_transfer.py",
+   "examples/tools/targets/memory_order.py",
+   "examples/tools/targets/monitor_histories.py",
+   "lib/python/proof_coverage.py"
+  ],
+  "registrationDiffAtTheJobSource": {
+   "command": "git diff --stat 4df18de2034a842f2e8ffde2e9b51dc1af3f67e1 746b2621b9d7c02ab34667c87ab8355e9b9ce0c4 -- lib/src lib/python examples/tools/targets and the six publishers",
+   "empty": false,
+   "files": [
+    "examples/tools/targets/test_workflow.py",
+    "lib/src/jbmc.rs"
+   ],
+   "publishers": "unchanged",
+   "loadedByThisAttempt": "neither",
+   "changedBy": "aaad2f75cf and 9a6b7089c4 on the line, not this case"
+  },
+  "newSharedSemantics": "none",
+  "suppliedByTheCase": "The class, the two entries, the fields and instruction boundaries. No transition rule, no JDK summary, no stand-in for the pool."
+ },
+ "result": {
+  "coreTransfer": false,
+  "why": "The frozen compiled-interval route refuses the first registered step of the release on both pins (AtomicReferenceArray.get), so there is no landed coverage and no parent witness by the route.",
+  "landedCoverage": {
+   "disposition": "open",
+   "states": 0,
+   "transitions": 0,
+   "schedules": 0
+  },
+  "parentWitnessByTheRoute": {
+   "disposition": "open",
+   "witness": null,
+   "replayed": false
+  },
+  "secondBinding": {
+   "claim": "T5.8",
+   "disposition": "open",
+   "states": 0,
+   "transitions": 0,
+   "schedules": 0
+  },
+  "memoryModelQualification": {
+   "claim": "T5.9",
+   "disposition": "open",
+   "firstStop": "memory"
+  }
+ },
+ "firstStop": {
+  "class": "jdk-summary",
+  "owner": "io.vertx.core.json.jackson.HybridJacksonPool$StripedLockFreePool",
+  "method": "releasePooled(Lcom/fasterxml/jackson/core/util/BufferRecycler;)V",
+  "bytecodeIndex": 22,
+  "member": "java/util/concurrent/atomic/AtomicReferenceArray.get:(I)Ljava/lang/Object;",
+  "step": "the release's head read",
+  "reason": "unsupported frame transfer at releasePooled PC 22",
+  "sameOnBothPins": true,
+  "sameOnBothBindings": true,
+  "cardsOpenOperations": {
+   "atomicReferenceArray": "get and compareAndSet in both methods: jdk-summary",
+   "plainFieldOfASharedNode": "putfield and getfield of Node.next (and Node.level, Node.value): operation; the route's one store is a private local",
+   "projectCall": "XorShiftThreadProbe.index() at index 4 of the acquire: operation",
+   "threadConstruction": "not reached: the domain starts from already-running actors"
+  },
+  "ordinary": {
+   "parent": {
+    "release": {
+     "class": "jdk-summary",
+     "bytecodeIndex": 22,
+     "instruction": "invokevirtual",
+     "member": "java/util/concurrent/atomic/AtomicReferenceArray.get:(I)Ljava/lang/Object;",
+     "step": "head read",
+     "reason": "unsupported frame transfer at releasePooled PC 22"
+    },
+    "acquire": {
+     "class": "operation",
+     "bytecodeIndex": 4,
+     "instruction": "invokevirtual",
+     "member": "io/vertx/core/json/jackson/HybridJacksonPool$XorShiftThreadProbe.index:()I",
+     "step": "stripe selection",
+     "reason": "unsupported frame transfer at acquirePooled PC 4"
+    },
+    "linkStore": {
+     "class": "operation",
+     "bytecodeIndex": 70,
+     "instruction": "putfield",
+     "reason": "unsupported frame transfer at releasePooled PC 70"
+    },
+    "linkRead": {
+     "class": "operation",
+     "bytecodeIndex": 40,
+     "instruction": "getfield",
+     "reason": "unsupported frame transfer at acquirePooled PC 40"
+    },
+    "firstRefusedFromEntry": {
+     "releasePooled(Lcom/fasterxml/jackson/core/util/BufferRecycler;)V": {
+      "bytecodeIndex": 0,
+      "instruction": "aload_1",
+      "operand": "",
+      "reason": "unsupported frame transfer at releasePooled PC 0"
+     },
+     "acquirePooled()Lcom/fasterxml/jackson/core/util/BufferRecycler;": {
+      "bytecodeIndex": 0,
+      "instruction": "aload_0",
+      "operand": "",
+      "reason": "unsupported frame transfer at acquirePooled PC 0"
+     }
+    },
+    "stepped": {
+     "releasePooled": "2 of 45 instructions",
+     "acquirePooled": "2 of 38 instructions"
+    },
+    "refusedRegisteredSteps": [
+     {
+      "step": "head read",
+      "method": "releasePooled(Lcom/fasterxml/jackson/core/util/BufferRecycler;)V",
+      "bytecodeIndex": 22,
+      "class": "jdk-summary"
+     },
+     {
+      "step": "plain read of the old head's level",
+      "method": "releasePooled(Lcom/fasterxml/jackson/core/util/BufferRecycler;)V",
+      "bytecodeIndex": 42,
+      "class": "operation"
+     },
+     {
+      "step": "plain store of the new head's level",
+      "method": "releasePooled(Lcom/fasterxml/jackson/core/util/BufferRecycler;)V",
+      "bytecodeIndex": 47,
+      "class": "operation"
+     },
+     {
+      "step": "publishing compare-and-set",
+      "method": "releasePooled(Lcom/fasterxml/jackson/core/util/BufferRecycler;)V",
+      "bytecodeIndex": 61,
+      "class": "jdk-summary"
+     },
+     {
+      "step": "plain store of the new head's link",
+      "method": "releasePooled(Lcom/fasterxml/jackson/core/util/BufferRecycler;)V",
+      "bytecodeIndex": 70,
+      "class": "operation"
+     },
+     {
+      "step": "return of the release",
+      "method": "releasePooled(Lcom/fasterxml/jackson/core/util/BufferRecycler;)V",
+      "bytecodeIndex": 73,
+      "class": "operation"
+     },
+     {
+      "step": "head read again after a failed compare-and-set",
+      "method": "releasePooled(Lcom/fasterxml/jackson/core/util/BufferRecycler;)V",
+      "bytecodeIndex": 82,
+      "class": "jdk-summary"
+     },
+     {
+      "step": "stripe selection",
+      "method": "acquirePooled()Lcom/fasterxml/jackson/core/util/BufferRecycler;",
+      "bytecodeIndex": 4,
+      "class": "operation"
+     },
+     {
+      "step": "head read",
+      "method": "acquirePooled()Lcom/fasterxml/jackson/core/util/BufferRecycler;",
+      "bytecodeIndex": 13,
+      "class": "jdk-summary"
+     },
+     {
+      "step": "return of the acquired recycler",
+      "method": "acquirePooled()Lcom/fasterxml/jackson/core/util/BufferRecycler;",
+      "bytecodeIndex": 32,
+      "class": "operation"
+     },
+     {
+      "step": "plain read of the head's link",
+      "method": "acquirePooled()Lcom/fasterxml/jackson/core/util/BufferRecycler;",
+      "bytecodeIndex": 40,
+      "class": "operation"
+     },
+     {
+      "step": "removing compare-and-set",
+      "method": "acquirePooled()Lcom/fasterxml/jackson/core/util/BufferRecycler;",
+      "bytecodeIndex": 43,
+      "class": "jdk-summary"
+     },
+     {
+      "step": "plain clearing of the removed head's link",
+      "method": "acquirePooled()Lcom/fasterxml/jackson/core/util/BufferRecycler;",
+      "bytecodeIndex": 51,
+      "class": "operation"
+     },
+     {
+      "step": "read of the removed head's recycler",
+      "method": "acquirePooled()Lcom/fasterxml/jackson/core/util/BufferRecycler;",
+      "bytecodeIndex": 55,
+      "class": "operation"
+     },
+     {
+      "step": "return of the acquired recycler",
+      "method": "acquirePooled()Lcom/fasterxml/jackson/core/util/BufferRecycler;",
+      "bytecodeIndex": 58,
+      "class": "operation"
+     },
+     {
+      "step": "head read again after a failed compare-and-set",
+      "method": "acquirePooled()Lcom/fasterxml/jackson/core/util/BufferRecycler;",
+      "bytecodeIndex": 64,
+      "class": "jdk-summary"
+     }
+    ],
+    "monitorRoute": {
+     "releasePooled": "counter requires entry descriptor ()I, found (Lcom/fasterxml/jackson/core/util/BufferRecycler;)V",
+     "acquirePooled": "counter requires entry descriptor ()I, found ()Lcom/fasterxml/jackson/core/util/BufferRecycler;"
+    },
+    "publicEntry": "unsupported exchange entry instruction at acquirePooled PC 0",
+    "memoryModelRoute": "register two distinct entries on one exact final direct Object receiver",
+    "receipt": "runs/20261207-224001-pr-vert-x-6112-5bcd7-review-435a1530/published-link-coverage/parent.ordinary.json",
+    "listing": {
+     "file": "runs/20261207-224001-pr-vert-x-6112-5bcd7-review-435a1530/published-link-coverage/parent.ordinary.javap.txt",
+     "sha256": "6992b2a76017cf8956be13469fc23135efa78af7533cbd4db14e468bc482950a",
+     "lines": 211
+    }
+   },
+   "fix": {
+    "release": {
+     "class": "jdk-summary",
+     "bytecodeIndex": 22,
+     "instruction": "invokevirtual",
+     "member": "java/util/concurrent/atomic/AtomicReferenceArray.get:(I)Ljava/lang/Object;",
+     "step": "head read",
+     "reason": "unsupported frame transfer at releasePooled PC 22"
+    },
+    "acquire": {
+     "class": "operation",
+     "bytecodeIndex": 4,
+     "instruction": "invokevirtual",
+     "member": "io/vertx/core/json/jackson/HybridJacksonPool$XorShiftThreadProbe.index:()I",
+     "step": "stripe selection",
+     "reason": "unsupported frame transfer at acquirePooled PC 4"
+    },
+    "linkStore": {
+     "class": "operation",
+     "bytecodeIndex": 53,
+     "instruction": "putfield",
+     "reason": "unsupported frame transfer at releasePooled PC 53"
+    },
+    "linkRead": {
+     "class": "operation",
+     "bytecodeIndex": 40,
+     "instruction": "getfield",
+     "reason": "unsupported frame transfer at acquirePooled PC 40"
+    },
+    "firstRefusedFromEntry": {
+     "releasePooled(Lcom/fasterxml/jackson/core/util/BufferRecycler;)V": {
+      "bytecodeIndex": 0,
+      "instruction": "aload_1",
+      "operand": "",
+      "reason": "unsupported frame transfer at releasePooled PC 0"
+     },
+     "acquirePooled()Lcom/fasterxml/jackson/core/util/BufferRecycler;": {
+      "bytecodeIndex": 0,
+      "instruction": "aload_0",
+      "operand": "",
+      "reason": "unsupported frame transfer at acquirePooled PC 0"
+     }
+    },
+    "stepped": {
+     "releasePooled": "2 of 45 instructions",
+     "acquirePooled": "2 of 38 instructions"
+    },
+    "refusedRegisteredSteps": [
+     {
+      "step": "head read",
+      "method": "releasePooled(Lcom/fasterxml/jackson/core/util/BufferRecycler;)V",
+      "bytecodeIndex": 22,
+      "class": "jdk-summary"
+     },
+     {
+      "step": "plain read of the old head's level",
+      "method": "releasePooled(Lcom/fasterxml/jackson/core/util/BufferRecycler;)V",
+      "bytecodeIndex": 42,
+      "class": "operation"
+     },
+     {
+      "step": "plain store of the new head's level",
+      "method": "releasePooled(Lcom/fasterxml/jackson/core/util/BufferRecycler;)V",
+      "bytecodeIndex": 47,
+      "class": "operation"
+     },
+     {
+      "step": "plain store of the new head's link",
+      "method": "releasePooled(Lcom/fasterxml/jackson/core/util/BufferRecycler;)V",
+      "bytecodeIndex": 53,
+      "class": "operation"
+     },
+     {
+      "step": "publishing compare-and-set",
+      "method": "releasePooled(Lcom/fasterxml/jackson/core/util/BufferRecycler;)V",
+      "bytecodeIndex": 67,
+      "class": "jdk-summary"
+     },
+     {
+      "step": "return of the release",
+      "method": "releasePooled(Lcom/fasterxml/jackson/core/util/BufferRecycler;)V",
+      "bytecodeIndex": 73,
+      "class": "operation"
+     },
+     {
+      "step": "head read again after a failed compare-and-set",
+      "method": "releasePooled(Lcom/fasterxml/jackson/core/util/BufferRecycler;)V",
+      "bytecodeIndex": 82,
+      "class": "jdk-summary"
+     },
+     {
+      "step": "stripe selection",
+      "method": "acquirePooled()Lcom/fasterxml/jackson/core/util/BufferRecycler;",
+      "bytecodeIndex": 4,
+      "class": "operation"
+     },
+     {
+      "step": "head read",
+      "method": "acquirePooled()Lcom/fasterxml/jackson/core/util/BufferRecycler;",
+      "bytecodeIndex": 13,
+      "class": "jdk-summary"
+     },
+     {
+      "step": "return of the acquired recycler",
+      "method": "acquirePooled()Lcom/fasterxml/jackson/core/util/BufferRecycler;",
+      "bytecodeIndex": 32,
+      "class": "operation"
+     },
+     {
+      "step": "plain read of the head's link",
+      "method": "acquirePooled()Lcom/fasterxml/jackson/core/util/BufferRecycler;",
+      "bytecodeIndex": 40,
+      "class": "operation"
+     },
+     {
+      "step": "removing compare-and-set",
+      "method": "acquirePooled()Lcom/fasterxml/jackson/core/util/BufferRecycler;",
+      "bytecodeIndex": 43,
+      "class": "jdk-summary"
+     },
+     {
+      "step": "plain clearing of the removed head's link",
+      "method": "acquirePooled()Lcom/fasterxml/jackson/core/util/BufferRecycler;",
+      "bytecodeIndex": 51,
+      "class": "operation"
+     },
+     {
+      "step": "read of the removed head's recycler",
+      "method": "acquirePooled()Lcom/fasterxml/jackson/core/util/BufferRecycler;",
+      "bytecodeIndex": 55,
+      "class": "operation"
+     },
+     {
+      "step": "return of the acquired recycler",
+      "method": "acquirePooled()Lcom/fasterxml/jackson/core/util/BufferRecycler;",
+      "bytecodeIndex": 58,
+      "class": "operation"
+     },
+     {
+      "step": "head read again after a failed compare-and-set",
+      "method": "acquirePooled()Lcom/fasterxml/jackson/core/util/BufferRecycler;",
+      "bytecodeIndex": 64,
+      "class": "jdk-summary"
+     }
+    ],
+    "monitorRoute": {
+     "releasePooled": "counter requires entry descriptor ()I, found (Lcom/fasterxml/jackson/core/util/BufferRecycler;)V",
+     "acquirePooled": "counter requires entry descriptor ()I, found ()Lcom/fasterxml/jackson/core/util/BufferRecycler;"
+    },
+    "publicEntry": "unsupported exchange entry instruction at acquirePooled PC 0",
+    "memoryModelRoute": "register two distinct entries on one exact final direct Object receiver",
+    "receipt": "runs/20261207-224001-pr-vert-x-6112-5bcd7-review-435a1530/published-link-coverage/fix.ordinary.json",
+    "listing": {
+     "file": "runs/20261207-224001-pr-vert-x-6112-5bcd7-review-435a1530/published-link-coverage/fix.ordinary.javap.txt",
+     "sha256": "a81e1e9513671f3343970b3a1050d65e1ff4ce8ba48c644bdfb32ff7d3953142",
+     "lines": 211
+    }
+   }
+  },
+  "v3": {
+   "parent": {
+    "release": {
+     "class": "jdk-summary",
+     "bytecodeIndex": 22,
+     "instruction": "invokevirtual",
+     "member": "java/util/concurrent/atomic/AtomicReferenceArray.get:(I)Ljava/lang/Object;",
+     "step": "head read",
+     "reason": "unsupported frame transfer at releasePooled PC 22"
+    },
+    "acquire": {
+     "class": "operation",
+     "bytecodeIndex": 4,
+     "instruction": "invokevirtual",
+     "member": "io/vertx/core/json/jackson/v3/HybridJacksonPool$XorShiftThreadProbe.index:()I",
+     "step": "stripe selection",
+     "reason": "unsupported frame transfer at acquirePooled PC 4"
+    },
+    "linkStore": {
+     "class": "operation",
+     "bytecodeIndex": 70,
+     "instruction": "putfield",
+     "reason": "unsupported frame transfer at releasePooled PC 70"
+    },
+    "linkRead": {
+     "class": "operation",
+     "bytecodeIndex": 40,
+     "instruction": "getfield",
+     "reason": "unsupported frame transfer at acquirePooled PC 40"
+    },
+    "firstRefusedFromEntry": {
+     "releasePooled(Ltools/jackson/core/util/BufferRecycler;)V": {
+      "bytecodeIndex": 0,
+      "instruction": "aload_1",
+      "operand": "",
+      "reason": "unsupported frame transfer at releasePooled PC 0"
+     },
+     "acquirePooled()Ltools/jackson/core/util/BufferRecycler;": {
+      "bytecodeIndex": 0,
+      "instruction": "aload_0",
+      "operand": "",
+      "reason": "unsupported frame transfer at acquirePooled PC 0"
+     }
+    },
+    "stepped": {
+     "releasePooled": "2 of 45 instructions",
+     "acquirePooled": "2 of 38 instructions"
+    },
+    "refusedRegisteredSteps": [
+     {
+      "step": "head read",
+      "method": "releasePooled(Ltools/jackson/core/util/BufferRecycler;)V",
+      "bytecodeIndex": 22,
+      "class": "jdk-summary"
+     },
+     {
+      "step": "plain read of the old head's level",
+      "method": "releasePooled(Ltools/jackson/core/util/BufferRecycler;)V",
+      "bytecodeIndex": 42,
+      "class": "operation"
+     },
+     {
+      "step": "plain store of the new head's level",
+      "method": "releasePooled(Ltools/jackson/core/util/BufferRecycler;)V",
+      "bytecodeIndex": 47,
+      "class": "operation"
+     },
+     {
+      "step": "publishing compare-and-set",
+      "method": "releasePooled(Ltools/jackson/core/util/BufferRecycler;)V",
+      "bytecodeIndex": 61,
+      "class": "jdk-summary"
+     },
+     {
+      "step": "plain store of the new head's link",
+      "method": "releasePooled(Ltools/jackson/core/util/BufferRecycler;)V",
+      "bytecodeIndex": 70,
+      "class": "operation"
+     },
+     {
+      "step": "return of the release",
+      "method": "releasePooled(Ltools/jackson/core/util/BufferRecycler;)V",
+      "bytecodeIndex": 73,
+      "class": "operation"
+     },
+     {
+      "step": "head read again after a failed compare-and-set",
+      "method": "releasePooled(Ltools/jackson/core/util/BufferRecycler;)V",
+      "bytecodeIndex": 82,
+      "class": "jdk-summary"
+     },
+     {
+      "step": "stripe selection",
+      "method": "acquirePooled()Ltools/jackson/core/util/BufferRecycler;",
+      "bytecodeIndex": 4,
+      "class": "operation"
+     },
+     {
+      "step": "head read",
+      "method": "acquirePooled()Ltools/jackson/core/util/BufferRecycler;",
+      "bytecodeIndex": 13,
+      "class": "jdk-summary"
+     },
+     {
+      "step": "return of the acquired recycler",
+      "method": "acquirePooled()Ltools/jackson/core/util/BufferRecycler;",
+      "bytecodeIndex": 32,
+      "class": "operation"
+     },
+     {
+      "step": "plain read of the head's link",
+      "method": "acquirePooled()Ltools/jackson/core/util/BufferRecycler;",
+      "bytecodeIndex": 40,
+      "class": "operation"
+     },
+     {
+      "step": "removing compare-and-set",
+      "method": "acquirePooled()Ltools/jackson/core/util/BufferRecycler;",
+      "bytecodeIndex": 43,
+      "class": "jdk-summary"
+     },
+     {
+      "step": "plain clearing of the removed head's link",
+      "method": "acquirePooled()Ltools/jackson/core/util/BufferRecycler;",
+      "bytecodeIndex": 51,
+      "class": "operation"
+     },
+     {
+      "step": "read of the removed head's recycler",
+      "method": "acquirePooled()Ltools/jackson/core/util/BufferRecycler;",
+      "bytecodeIndex": 55,
+      "class": "operation"
+     },
+     {
+      "step": "return of the acquired recycler",
+      "method": "acquirePooled()Ltools/jackson/core/util/BufferRecycler;",
+      "bytecodeIndex": 58,
+      "class": "operation"
+     },
+     {
+      "step": "head read again after a failed compare-and-set",
+      "method": "acquirePooled()Ltools/jackson/core/util/BufferRecycler;",
+      "bytecodeIndex": 64,
+      "class": "jdk-summary"
+     }
+    ],
+    "monitorRoute": {
+     "releasePooled": "counter requires entry descriptor ()I, found (Ltools/jackson/core/util/BufferRecycler;)V",
+     "acquirePooled": "counter requires entry descriptor ()I, found ()Ltools/jackson/core/util/BufferRecycler;"
+    },
+    "publicEntry": "unsupported exchange entry instruction at acquirePooled PC 0",
+    "memoryModelRoute": "register two distinct entries on one exact final direct Object receiver",
+    "receipt": "runs/20261207-224001-pr-vert-x-6112-5bcd7-review-435a1530/published-link-coverage/parent.v3.json",
+    "listing": {
+     "file": "runs/20261207-224001-pr-vert-x-6112-5bcd7-review-435a1530/published-link-coverage/parent.v3.javap.txt",
+     "sha256": "adb6ee167fbc715befee47a216f7f39a7e67967d1f9b981d52da32fbf8798126",
+     "lines": 211
+    }
+   },
+   "fix": {
+    "release": {
+     "class": "jdk-summary",
+     "bytecodeIndex": 22,
+     "instruction": "invokevirtual",
+     "member": "java/util/concurrent/atomic/AtomicReferenceArray.get:(I)Ljava/lang/Object;",
+     "step": "head read",
+     "reason": "unsupported frame transfer at releasePooled PC 22"
+    },
+    "acquire": {
+     "class": "operation",
+     "bytecodeIndex": 4,
+     "instruction": "invokevirtual",
+     "member": "io/vertx/core/json/jackson/v3/HybridJacksonPool$XorShiftThreadProbe.index:()I",
+     "step": "stripe selection",
+     "reason": "unsupported frame transfer at acquirePooled PC 4"
+    },
+    "linkStore": {
+     "class": "operation",
+     "bytecodeIndex": 53,
+     "instruction": "putfield",
+     "reason": "unsupported frame transfer at releasePooled PC 53"
+    },
+    "linkRead": {
+     "class": "operation",
+     "bytecodeIndex": 40,
+     "instruction": "getfield",
+     "reason": "unsupported frame transfer at acquirePooled PC 40"
+    },
+    "firstRefusedFromEntry": {
+     "releasePooled(Ltools/jackson/core/util/BufferRecycler;)V": {
+      "bytecodeIndex": 0,
+      "instruction": "aload_1",
+      "operand": "",
+      "reason": "unsupported frame transfer at releasePooled PC 0"
+     },
+     "acquirePooled()Ltools/jackson/core/util/BufferRecycler;": {
+      "bytecodeIndex": 0,
+      "instruction": "aload_0",
+      "operand": "",
+      "reason": "unsupported frame transfer at acquirePooled PC 0"
+     }
+    },
+    "stepped": {
+     "releasePooled": "2 of 45 instructions",
+     "acquirePooled": "2 of 38 instructions"
+    },
+    "refusedRegisteredSteps": [
+     {
+      "step": "head read",
+      "method": "releasePooled(Ltools/jackson/core/util/BufferRecycler;)V",
+      "bytecodeIndex": 22,
+      "class": "jdk-summary"
+     },
+     {
+      "step": "plain read of the old head's level",
+      "method": "releasePooled(Ltools/jackson/core/util/BufferRecycler;)V",
+      "bytecodeIndex": 42,
+      "class": "operation"
+     },
+     {
+      "step": "plain store of the new head's level",
+      "method": "releasePooled(Ltools/jackson/core/util/BufferRecycler;)V",
+      "bytecodeIndex": 47,
+      "class": "operation"
+     },
+     {
+      "step": "plain store of the new head's link",
+      "method": "releasePooled(Ltools/jackson/core/util/BufferRecycler;)V",
+      "bytecodeIndex": 53,
+      "class": "operation"
+     },
+     {
+      "step": "publishing compare-and-set",
+      "method": "releasePooled(Ltools/jackson/core/util/BufferRecycler;)V",
+      "bytecodeIndex": 67,
+      "class": "jdk-summary"
+     },
+     {
+      "step": "return of the release",
+      "method": "releasePooled(Ltools/jackson/core/util/BufferRecycler;)V",
+      "bytecodeIndex": 73,
+      "class": "operation"
+     },
+     {
+      "step": "head read again after a failed compare-and-set",
+      "method": "releasePooled(Ltools/jackson/core/util/BufferRecycler;)V",
+      "bytecodeIndex": 82,
+      "class": "jdk-summary"
+     },
+     {
+      "step": "stripe selection",
+      "method": "acquirePooled()Ltools/jackson/core/util/BufferRecycler;",
+      "bytecodeIndex": 4,
+      "class": "operation"
+     },
+     {
+      "step": "head read",
+      "method": "acquirePooled()Ltools/jackson/core/util/BufferRecycler;",
+      "bytecodeIndex": 13,
+      "class": "jdk-summary"
+     },
+     {
+      "step": "return of the acquired recycler",
+      "method": "acquirePooled()Ltools/jackson/core/util/BufferRecycler;",
+      "bytecodeIndex": 32,
+      "class": "operation"
+     },
+     {
+      "step": "plain read of the head's link",
+      "method": "acquirePooled()Ltools/jackson/core/util/BufferRecycler;",
+      "bytecodeIndex": 40,
+      "class": "operation"
+     },
+     {
+      "step": "removing compare-and-set",
+      "method": "acquirePooled()Ltools/jackson/core/util/BufferRecycler;",
+      "bytecodeIndex": 43,
+      "class": "jdk-summary"
+     },
+     {
+      "step": "plain clearing of the removed head's link",
+      "method": "acquirePooled()Ltools/jackson/core/util/BufferRecycler;",
+      "bytecodeIndex": 51,
+      "class": "operation"
+     },
+     {
+      "step": "read of the removed head's recycler",
+      "method": "acquirePooled()Ltools/jackson/core/util/BufferRecycler;",
+      "bytecodeIndex": 55,
+      "class": "operation"
+     },
+     {
+      "step": "return of the acquired recycler",
+      "method": "acquirePooled()Ltools/jackson/core/util/BufferRecycler;",
+      "bytecodeIndex": 58,
+      "class": "operation"
+     },
+     {
+      "step": "head read again after a failed compare-and-set",
+      "method": "acquirePooled()Ltools/jackson/core/util/BufferRecycler;",
+      "bytecodeIndex": 64,
+      "class": "jdk-summary"
+     }
+    ],
+    "monitorRoute": {
+     "releasePooled": "counter requires entry descriptor ()I, found (Ltools/jackson/core/util/BufferRecycler;)V",
+     "acquirePooled": "counter requires entry descriptor ()I, found ()Ltools/jackson/core/util/BufferRecycler;"
+    },
+    "publicEntry": "unsupported exchange entry instruction at acquirePooled PC 0",
+    "memoryModelRoute": "register two distinct entries on one exact final direct Object receiver",
+    "receipt": "runs/20261207-224001-pr-vert-x-6112-5bcd7-review-435a1530/published-link-coverage/fix.v3.json",
+    "listing": {
+     "file": "runs/20261207-224001-pr-vert-x-6112-5bcd7-review-435a1530/published-link-coverage/fix.v3.javap.txt",
+     "sha256": "99f9a25989b89aa7223199c9cf17e835502f2a9e7e9896010f7b6ec765095f05",
+     "lines": 211
+    }
+   }
+  },
+  "memoryModel": {
+   "claim": "T5.9",
+   "class": "memory",
+   "route": "examples/tools/targets/field_order.py",
+   "reason": "register two distinct entries on one exact final direct Object receiver"
+  },
+  "receipts": {
+   "firstStop": "runs/20261207-224001-pr-vert-x-6112-5bcd7-review-435a1530/first-stop.json"
+  }
+ },
+ "evidenceKinds": {
+  "legalModelWitness": "none: no model of the pool was written, since one made by hand would be a surrogate",
+  "replayOnOriginalJava": "T5.1 runs the card's parent schedule on the original parent classes: the release held at the ifeq after its compare-and-set (index 64), the acquire returning B with B's link unset, the chain empty and the next acquire fresh. T5.12 is the same on the Java 21 class and T5.20 through the shipped singleton. The schedule is the card's own, staged through the debugger, not a witness the frozen route produced.",
+  "exhaustiveScCoverage": "none",
+  "javaMemoryModel": "none",
+  "inductive": "none"
+ },
+ "callerObservations": {
+  "kind": "finite original JVM",
+  "histories": 20,
+  "sides": 40,
+  "asPredicted": 40,
+  "theChange": [
+   "T5.1",
+   "T5.12",
+   "T5.20"
+  ],
+  "sameOnBothPins": [
+   "T5.2",
+   "T5.13",
+   "T5.19"
+  ],
+  "controls": [
+   "T5.3",
+   "T5.4",
+   "T5.5",
+   "T5.11",
+   "T5.14",
+   "T5.15",
+   "T5.16",
+   "T5.21",
+   "T5.23"
+  ],
+  "challenge": [
+   "T5.6",
+   "T5.17",
+   "T5.18"
+  ],
+  "registeredDefectsObserved": {
+   "changedByTheMerge": [],
+   "leftInPlace": [
+    "T5.10",
+    "T5.22"
+   ]
+  },
+  "record": "runs/20261207-224001-pr-vert-x-6112-5bcd7-review-435a1530/observations.json"
+ },
+ "job": {
+  "id": "20261207-224001-pr-vert-x-6112-5bcd7-review-435a1530",
+  "status": "passed",
+  "sourceCommit": "746b2621b9d7c02ab34667c87ab8355e9b9ce0c4",
+  "sourceChange": "pnmpytzlovyx",
+  "planRevision": 1,
+  "stepSeconds": 57.1,
+  "elapsedSeconds": 70.0,
+  "preparationSeconds": 12.8,
+  "cpuSeconds": 109.6,
+  "peakMemoryBytes": 1145815040,
+  "written": "2026-12-08T14:13:56Z",
+  "announcedByCommit": "2026-12-08T14:15:52Z",
+  "started": "2026-12-08T14:16:32Z",
+  "finished": "2026-12-08T14:17:42Z",
+  "receipt": "verification/assembly/attempts/20261207-224001-pr-vert-x-6112-5bcd7-review-435a1530/20261207-224001-pr-vert-x-6112-5bcd7-review-435a1530.001.1c6bb4/receipt.json",
+  "receiptSha256": "cf76bece92a726bb5b38631b10c7005e1e6e6771d90c030fefa2923e0c0f6b3f",
+  "resultSha256": "d9624fe75bd1882d94ac959f540e9ab6102abda71d7797233f5d8959380e539a",
+  "recordedIn": "the collecting checkout's commit, not on this line (73232592ef9c, jj change okopupnsruyo, when this leg ended); the publisher laid the job's outputs here by digest",
+  "routeAttempt": {
+   "parent.ordinary": {
+    "wallSeconds": 0.213,
+    "peakProcessKiB": 48104
+   },
+   "parent.v3": {
+    "wallSeconds": 0.196,
+    "peakProcessKiB": 48104
+   },
+   "fix.ordinary": {
+    "wallSeconds": 0.201,
+    "peakProcessKiB": 48104
+   },
+   "fix.v3": {
+    "wallSeconds": 0.2,
+    "peakProcessKiB": 48104
+   }
+  }
+ },
+ "agentCost": {
+  "known": false,
+  "where": "The queue records the session and its cost for the run single-pr-vert-x-6112-5bcd79abdd40-brief."
+ },
+ "caseLocalEffort": {
+  "adapter": [
+   {
+    "path": "public/adapter/published_link_coverage.py",
+    "lines": 205
+   },
+   {
+    "path": "public/adapter/review_published_link.py",
+    "lines": 154
+   }
+  ],
+  "observer": [
+   {
+    "path": "public/caller/PublicCaller.java",
+    "lines": 181
+   },
+   {
+    "path": "public/caller/Pools.java",
+    "lines": 160
+   },
+   {
+    "path": "public/caller/DirectedPublication.java",
+    "lines": 570
+   }
+  ],
+  "sharedFilesChanged": 0,
+  "proposals": [
+   {
+    "id": "79bb703be83096d6d4a1b025620b05647616612b3cd41fc32e4ece03626a3d38",
+    "path": "llm-dlc/tools/project_worker.py",
+    "admits": "a class path entry the receipt's scope records with no place in the bundle, found by its registered digest in a tree the task's operation holds at its door",
+    "control": "an entry of that name with another digest, or in no held tree, is refused as before",
+    "tried": "the lookup alone, on this case's operation and tree; not in a job"
+   }
+  ]
+ },
+ "sharedLimitation": {
+  "what": "a caller's class path cannot be laid with an entry the receipt's scope records with no place in the bundle (a rebuilt input held at the door)",
+  "firstFailedOperation": "python3 jobs/classpath.py lay on the receipt's 39-entry scope of vertx-core",
+  "receipt": "limitations/caller-classpath-lay.txt",
+  "worked": "the scope without the three vertx-codegen jars, each exception declared"
+ },
+ "legs": 1,
+ "harnessCorrections": 0,
+ "reusedFromEarlierCases": [
+  "the debugger plumbing of the Hadoop case's DirectedShortReturn.java",
+  "frame_answer and the record shape of the Pulsar case's shared_eviction_coverage.py"
+ ],
+ "review": "review.md",
+ "notes": "evidence-notes.md",
+ "openQuestion": "Whether the first stop to rank is the release's first registered step (jdk-summary: AtomicReferenceArray.get at index 22) or the first instruction the compiled-interval route refuses from entry (operation: aload at index 0). Whether T5.1's staged replay counts as the card's parent witness when the route produced none."
+}

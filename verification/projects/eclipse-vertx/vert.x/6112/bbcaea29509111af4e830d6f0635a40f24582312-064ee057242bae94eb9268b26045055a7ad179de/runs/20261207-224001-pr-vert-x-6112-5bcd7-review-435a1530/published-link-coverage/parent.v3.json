@@ -1,0 +1,1185 @@
+{
+  "schema": "published-link-coverage/v1",
+  "binding": "v3",
+  "claims": [
+    "T5.8"
+  ],
+  "class": "io.vertx.core.json.jackson.v3.HybridJacksonPool$StripedLockFreePool",
+  "archiveEntry": "META-INF/versions/21/io/vertx/core/json/jackson/v3/HybridJacksonPool$StripedLockFreePool.class",
+  "entries": {
+    "release": "releasePooled(Ltools/jackson/core/util/BufferRecycler;)V",
+    "acquire": "acquirePooled()Ltools/jackson/core/util/BufferRecycler;"
+  },
+  "jarSha256": "7ed38a615b67da48acbcd3314ae460ebd78d4419b08c7d960135ebe496534e34",
+  "classSha256": "fab395547a889cae38eb4dd8bf1e8e3cb3ff1f8665ba4ec06f80d7456b20afa9",
+  "nodeClassSha256": "947c34b88f016ff0654797c48eb7a2fa7cc81567c1daeaa8eb0d418b73d4b1aa",
+  "frozenFiles": {
+    "examples/tools/targets/monitor_histories.py": "d600bfdffe7a44e32223c151225a89d81e238635fa08b5942c82e070d70b8252",
+    "examples/tools/targets/frame_transfer.py": "ed6d1dc22186ef5716507b3add30d1325a2fff9aa26dda020701386430946645",
+    "examples/tools/targets/exchange_entry.py": "5766071bf5901024970e2384702cd96b79bf39ce1e1f678b7d4503c9937347f2",
+    "examples/tools/targets/callback_entry.py": "581d051a65b4553b6d81124f7eb8d0dffbff0a0b979a3f2e463cfa80b01feaee",
+    "examples/tools/targets/field_order.py": "fdc499fd0ffc9edf7767dc77f880f75ed57314c694317b4fa6463eb529d638b6",
+    "examples/tools/targets/memory_order.py": "c6672a7f95852e65dc81c1ccb608f7ef1a7cf0af918041c8804cbf1dd0853161",
+    "examples/tools/targets/change_inventory.py": "ed5d0e64e74ad7399ec854dc9cfa88f0a53baed50544a4e82c92461d24f7d903",
+    "examples/tools/targets/runtime_jar.py": "3583c96043401fdb1efcac3f0141fb4794ff7e7aa6ff00197daaa47a6443bdcd",
+    "lib/python/proof_coverage.py": "7fd2cab205d611697847d4512f43ed2f4ddbb1c7ad0dbf169400e962522139df",
+    "lib/python/jvm_disassembly.py": "3b719786240728a3d5215a230bf08a8b8c38bcce225512c35e4cf40dc52ea66d"
+  },
+  "classShape": {
+    "superClass": "java/lang/Object",
+    "interfaces": [
+      "tools/jackson/core/util/RecyclerPool"
+    ]
+  },
+  "disassembly": {
+    "file": "parent.v3.javap.txt",
+    "sha256": "adb6ee167fbc715befee47a216f7f39a7e67967d1f9b981d52da32fbf8798126",
+    "lines": 211
+  },
+  "monitorRoute": {
+    "route": "examples/tools/targets/monitor_histories.py",
+    "entryAdmission": {
+      "releasePooled(Ltools/jackson/core/util/BufferRecycler;)V": {
+        "counter": {
+          "admitted": false,
+          "reason": "counter requires entry descriptor ()I, found (Ltools/jackson/core/util/BufferRecycler;)V"
+        },
+        "synchronized-map": {
+          "admitted": false,
+          "reason": "synchronized-map requires entry descriptor (Ljava/lang/String;Ljava/lang/String;)Z, found (Ltools/jackson/core/util/BufferRecycler;)V"
+        }
+      },
+      "acquirePooled()Ltools/jackson/core/util/BufferRecycler;": {
+        "counter": {
+          "admitted": false,
+          "reason": "counter requires entry descriptor ()I, found ()Ltools/jackson/core/util/BufferRecycler;"
+        },
+        "synchronized-map": {
+          "admitted": false,
+          "reason": "synchronized-map requires entry descriptor (Ljava/lang/String;Ljava/lang/String;)Z, found ()Ltools/jackson/core/util/BufferRecycler;"
+        }
+      }
+    }
+  },
+  "frameRoute": {
+    "route": "examples/tools/targets/frame_transfer.py",
+    "methods": [
+      "releasePooled(Ltools/jackson/core/util/BufferRecycler;)V",
+      "acquirePooled()Ltools/jackson/core/util/BufferRecycler;"
+    ],
+    "steps": {
+      "releasePooled(Ltools/jackson/core/util/BufferRecycler;)V": [
+        {
+          "bytecodeIndex": 0,
+          "opcode": "0x2b",
+          "instruction": "aload_1",
+          "operand": "",
+          "member": null,
+          "stepped": false,
+          "reason": "unsupported frame transfer at releasePooled PC 0"
+        },
+        {
+          "bytecodeIndex": 1,
+          "opcode": "0xc0",
+          "instruction": "checkcast",
+          "operand": "class io/vertx/core/json/jackson/v3/HybridJacksonPool$VThreadBufferRecycler",
+          "member": null,
+          "stepped": false,
+          "reason": "unsupported frame transfer at releasePooled PC 1"
+        },
+        {
+          "bytecodeIndex": 4,
+          "opcode": "0x4d",
+          "instruction": "astore_2",
+          "operand": "",
+          "member": null,
+          "stepped": true
+        },
+        {
+          "bytecodeIndex": 5,
+          "opcode": "0xbb",
+          "instruction": "new",
+          "operand": "class io/vertx/core/json/jackson/v3/HybridJacksonPool$StripedLockFreePool$Node",
+          "member": null,
+          "stepped": false,
+          "reason": "unsupported frame transfer at releasePooled PC 5"
+        },
+        {
+          "bytecodeIndex": 8,
+          "opcode": "0x59",
+          "instruction": "dup",
+          "operand": "",
+          "member": null,
+          "stepped": false,
+          "reason": "unsupported frame transfer at releasePooled PC 8"
+        },
+        {
+          "bytecodeIndex": 9,
+          "opcode": "0x2c",
+          "instruction": "aload_2",
+          "operand": "",
+          "member": null,
+          "stepped": false,
+          "reason": "unsupported frame transfer at releasePooled PC 9"
+        },
+        {
+          "bytecodeIndex": 10,
+          "opcode": "0xb7",
+          "instruction": "invokespecial",
+          "operand": "Method io/vertx/core/json/jackson/v3/HybridJacksonPool$StripedLockFreePool$Node.\"<init>\":(Lio/vertx/core/json/jackson/v3/HybridJacksonPool$VThreadBufferRecycler;)V",
+          "member": [
+            "io/vertx/core/json/jackson/v3/HybridJacksonPool$StripedLockFreePool$Node",
+            "<init>",
+            "(Lio/vertx/core/json/jackson/v3/HybridJacksonPool$VThreadBufferRecycler;)V"
+          ],
+          "stepped": false,
+          "reason": "unsupported frame transfer at releasePooled PC 10"
+        },
+        {
+          "bytecodeIndex": 13,
+          "opcode": "0x4e",
+          "instruction": "astore_3",
+          "operand": "",
+          "member": null,
+          "stepped": true
+        },
+        {
+          "bytecodeIndex": 14,
+          "opcode": "0x2a",
+          "instruction": "aload_0",
+          "operand": "",
+          "member": null,
+          "stepped": false,
+          "reason": "unsupported frame transfer at releasePooled PC 14"
+        },
+        {
+          "bytecodeIndex": 15,
+          "opcode": "0xb4",
+          "instruction": "getfield",
+          "operand": "Field topStacks:Ljava/util/concurrent/atomic/AtomicReferenceArray;",
+          "member": [
+            "io/vertx/core/json/jackson/v3/HybridJacksonPool$StripedLockFreePool",
+            "topStacks",
+            "Ljava/util/concurrent/atomic/AtomicReferenceArray;"
+          ],
+          "stepped": false,
+          "reason": "unsupported frame transfer at releasePooled PC 15"
+        },
+        {
+          "bytecodeIndex": 18,
+          "opcode": "0x2c",
+          "instruction": "aload_2",
+          "operand": "",
+          "member": null,
+          "stepped": false,
+          "reason": "unsupported frame transfer at releasePooled PC 18"
+        },
+        {
+          "bytecodeIndex": 19,
+          "opcode": "0xb4",
+          "instruction": "getfield",
+          "operand": "Field io/vertx/core/json/jackson/v3/HybridJacksonPool$VThreadBufferRecycler.slot:I",
+          "member": [
+            "io/vertx/core/json/jackson/v3/HybridJacksonPool$VThreadBufferRecycler",
+            "slot",
+            "I"
+          ],
+          "stepped": false,
+          "reason": "unsupported frame transfer at releasePooled PC 19"
+        },
+        {
+          "bytecodeIndex": 22,
+          "opcode": "0xb6",
+          "instruction": "invokevirtual",
+          "operand": "Method java/util/concurrent/atomic/AtomicReferenceArray.get:(I)Ljava/lang/Object;",
+          "member": [
+            "java/util/concurrent/atomic/AtomicReferenceArray",
+            "get",
+            "(I)Ljava/lang/Object;"
+          ],
+          "stepped": false,
+          "reason": "unsupported frame transfer at releasePooled PC 22"
+        },
+        {
+          "bytecodeIndex": 25,
+          "opcode": "0xc0",
+          "instruction": "checkcast",
+          "operand": "class io/vertx/core/json/jackson/v3/HybridJacksonPool$StripedLockFreePool$Node",
+          "member": null,
+          "stepped": false,
+          "reason": "unsupported frame transfer at releasePooled PC 25"
+        },
+        {
+          "bytecodeIndex": 28,
+          "opcode": "0x3a",
+          "instruction": "astore",
+          "operand": "4",
+          "member": null,
+          "stepped": false,
+          "reason": "unsupported frame transfer at releasePooled PC 28"
+        },
+        {
+          "bytecodeIndex": 30,
+          "opcode": "0x2d",
+          "instruction": "aload_3",
+          "operand": "",
+          "member": null,
+          "stepped": false,
+          "reason": "unsupported frame transfer at releasePooled PC 30"
+        },
+        {
+          "bytecodeIndex": 31,
+          "opcode": "0x19",
+          "instruction": "aload",
+          "operand": "4",
+          "member": null,
+          "stepped": false,
+          "reason": "unsupported frame transfer at releasePooled PC 31"
+        },
+        {
+          "bytecodeIndex": 33,
+          "opcode": "0xc7",
+          "instruction": "ifnonnull",
+          "operand": "40",
+          "member": null,
+          "stepped": false,
+          "reason": "unsupported frame transfer at releasePooled PC 33"
+        },
+        {
+          "bytecodeIndex": 36,
+          "opcode": "0x04",
+          "instruction": "iconst_1",
+          "operand": "",
+          "member": null,
+          "stepped": false,
+          "reason": "unsupported frame transfer at releasePooled PC 36"
+        },
+        {
+          "bytecodeIndex": 37,
+          "opcode": "0xa7",
+          "instruction": "goto",
+          "operand": "47",
+          "member": null,
+          "stepped": false,
+          "reason": "unsupported frame transfer at releasePooled PC 37"
+        },
+        {
+          "bytecodeIndex": 40,
+          "opcode": "0x19",
+          "instruction": "aload",
+          "operand": "4",
+          "member": null,
+          "stepped": false,
+          "reason": "unsupported frame transfer at releasePooled PC 40"
+        },
+        {
+          "bytecodeIndex": 42,
+          "opcode": "0xb4",
+          "instruction": "getfield",
+          "operand": "Field io/vertx/core/json/jackson/v3/HybridJacksonPool$StripedLockFreePool$Node.level:I",
+          "member": [
+            "io/vertx/core/json/jackson/v3/HybridJacksonPool$StripedLockFreePool$Node",
+            "level",
+            "I"
+          ],
+          "stepped": false,
+          "reason": "unsupported frame transfer at releasePooled PC 42"
+        },
+        {
+          "bytecodeIndex": 45,
+          "opcode": "0x04",
+          "instruction": "iconst_1",
+          "operand": "",
+          "member": null,
+          "stepped": false,
+          "reason": "unsupported frame transfer at releasePooled PC 45"
+        },
+        {
+          "bytecodeIndex": 46,
+          "opcode": "0x60",
+          "instruction": "iadd",
+          "operand": "",
+          "member": null,
+          "stepped": false,
+          "reason": "unsupported frame transfer at releasePooled PC 46"
+        },
+        {
+          "bytecodeIndex": 47,
+          "opcode": "0xb5",
+          "instruction": "putfield",
+          "operand": "Field io/vertx/core/json/jackson/v3/HybridJacksonPool$StripedLockFreePool$Node.level:I",
+          "member": [
+            "io/vertx/core/json/jackson/v3/HybridJacksonPool$StripedLockFreePool$Node",
+            "level",
+            "I"
+          ],
+          "stepped": false,
+          "reason": "unsupported frame transfer at releasePooled PC 47"
+        },
+        {
+          "bytecodeIndex": 50,
+          "opcode": "0x2a",
+          "instruction": "aload_0",
+          "operand": "",
+          "member": null,
+          "stepped": false,
+          "reason": "unsupported frame transfer at releasePooled PC 50"
+        },
+        {
+          "bytecodeIndex": 51,
+          "opcode": "0xb4",
+          "instruction": "getfield",
+          "operand": "Field topStacks:Ljava/util/concurrent/atomic/AtomicReferenceArray;",
+          "member": [
+            "io/vertx/core/json/jackson/v3/HybridJacksonPool$StripedLockFreePool",
+            "topStacks",
+            "Ljava/util/concurrent/atomic/AtomicReferenceArray;"
+          ],
+          "stepped": false,
+          "reason": "unsupported frame transfer at releasePooled PC 51"
+        },
+        {
+          "bytecodeIndex": 54,
+          "opcode": "0x2c",
+          "instruction": "aload_2",
+          "operand": "",
+          "member": null,
+          "stepped": false,
+          "reason": "unsupported frame transfer at releasePooled PC 54"
+        },
+        {
+          "bytecodeIndex": 55,
+          "opcode": "0xb4",
+          "instruction": "getfield",
+          "operand": "Field io/vertx/core/json/jackson/v3/HybridJacksonPool$VThreadBufferRecycler.slot:I",
+          "member": [
+            "io/vertx/core/json/jackson/v3/HybridJacksonPool$VThreadBufferRecycler",
+            "slot",
+            "I"
+          ],
+          "stepped": false,
+          "reason": "unsupported frame transfer at releasePooled PC 55"
+        },
+        {
+          "bytecodeIndex": 58,
+          "opcode": "0x19",
+          "instruction": "aload",
+          "operand": "4",
+          "member": null,
+          "stepped": false,
+          "reason": "unsupported frame transfer at releasePooled PC 58"
+        },
+        {
+          "bytecodeIndex": 60,
+          "opcode": "0x2d",
+          "instruction": "aload_3",
+          "operand": "",
+          "member": null,
+          "stepped": false,
+          "reason": "unsupported frame transfer at releasePooled PC 60"
+        },
+        {
+          "bytecodeIndex": 61,
+          "opcode": "0xb6",
+          "instruction": "invokevirtual",
+          "operand": "Method java/util/concurrent/atomic/AtomicReferenceArray.compareAndSet:(ILjava/lang/Object;Ljava/lang/Object;)Z",
+          "member": [
+            "java/util/concurrent/atomic/AtomicReferenceArray",
+            "compareAndSet",
+            "(ILjava/lang/Object;Ljava/lang/Object;)Z"
+          ],
+          "stepped": false,
+          "reason": "unsupported frame transfer at releasePooled PC 61"
+        },
+        {
+          "bytecodeIndex": 64,
+          "opcode": "0x99",
+          "instruction": "ifeq",
+          "operand": "74",
+          "member": null,
+          "stepped": false,
+          "reason": "unsupported frame transfer at releasePooled PC 64"
+        },
+        {
+          "bytecodeIndex": 67,
+          "opcode": "0x2d",
+          "instruction": "aload_3",
+          "operand": "",
+          "member": null,
+          "stepped": false,
+          "reason": "unsupported frame transfer at releasePooled PC 67"
+        },
+        {
+          "bytecodeIndex": 68,
+          "opcode": "0x19",
+          "instruction": "aload",
+          "operand": "4",
+          "member": null,
+          "stepped": false,
+          "reason": "unsupported frame transfer at releasePooled PC 68"
+        },
+        {
+          "bytecodeIndex": 70,
+          "opcode": "0xb5",
+          "instruction": "putfield",
+          "operand": "Field io/vertx/core/json/jackson/v3/HybridJacksonPool$StripedLockFreePool$Node.next:Lio/vertx/core/json/jackson/v3/HybridJacksonPool$StripedLockFreePool$Node;",
+          "member": [
+            "io/vertx/core/json/jackson/v3/HybridJacksonPool$StripedLockFreePool$Node",
+            "next",
+            "Lio/vertx/core/json/jackson/v3/HybridJacksonPool$StripedLockFreePool$Node;"
+          ],
+          "stepped": false,
+          "reason": "unsupported frame transfer at releasePooled PC 70"
+        },
+        {
+          "bytecodeIndex": 73,
+          "opcode": "0xb1",
+          "instruction": "return",
+          "operand": "",
+          "member": null,
+          "stepped": false,
+          "reason": "unsupported frame transfer at releasePooled PC 73"
+        },
+        {
+          "bytecodeIndex": 74,
+          "opcode": "0x2a",
+          "instruction": "aload_0",
+          "operand": "",
+          "member": null,
+          "stepped": false,
+          "reason": "unsupported frame transfer at releasePooled PC 74"
+        },
+        {
+          "bytecodeIndex": 75,
+          "opcode": "0xb4",
+          "instruction": "getfield",
+          "operand": "Field topStacks:Ljava/util/concurrent/atomic/AtomicReferenceArray;",
+          "member": [
+            "io/vertx/core/json/jackson/v3/HybridJacksonPool$StripedLockFreePool",
+            "topStacks",
+            "Ljava/util/concurrent/atomic/AtomicReferenceArray;"
+          ],
+          "stepped": false,
+          "reason": "unsupported frame transfer at releasePooled PC 75"
+        },
+        {
+          "bytecodeIndex": 78,
+          "opcode": "0x2c",
+          "instruction": "aload_2",
+          "operand": "",
+          "member": null,
+          "stepped": false,
+          "reason": "unsupported frame transfer at releasePooled PC 78"
+        },
+        {
+          "bytecodeIndex": 79,
+          "opcode": "0xb4",
+          "instruction": "getfield",
+          "operand": "Field io/vertx/core/json/jackson/v3/HybridJacksonPool$VThreadBufferRecycler.slot:I",
+          "member": [
+            "io/vertx/core/json/jackson/v3/HybridJacksonPool$VThreadBufferRecycler",
+            "slot",
+            "I"
+          ],
+          "stepped": false,
+          "reason": "unsupported frame transfer at releasePooled PC 79"
+        },
+        {
+          "bytecodeIndex": 82,
+          "opcode": "0xb6",
+          "instruction": "invokevirtual",
+          "operand": "Method java/util/concurrent/atomic/AtomicReferenceArray.get:(I)Ljava/lang/Object;",
+          "member": [
+            "java/util/concurrent/atomic/AtomicReferenceArray",
+            "get",
+            "(I)Ljava/lang/Object;"
+          ],
+          "stepped": false,
+          "reason": "unsupported frame transfer at releasePooled PC 82"
+        },
+        {
+          "bytecodeIndex": 85,
+          "opcode": "0xc0",
+          "instruction": "checkcast",
+          "operand": "class io/vertx/core/json/jackson/v3/HybridJacksonPool$StripedLockFreePool$Node",
+          "member": null,
+          "stepped": false,
+          "reason": "unsupported frame transfer at releasePooled PC 85"
+        },
+        {
+          "bytecodeIndex": 88,
+          "opcode": "0x3a",
+          "instruction": "astore",
+          "operand": "4",
+          "member": null,
+          "stepped": false,
+          "reason": "unsupported frame transfer at releasePooled PC 88"
+        },
+        {
+          "bytecodeIndex": 90,
+          "opcode": "0xa7",
+          "instruction": "goto",
+          "operand": "30",
+          "member": null,
+          "stepped": false,
+          "reason": "unsupported frame transfer at releasePooled PC 90"
+        }
+      ],
+      "acquirePooled()Ltools/jackson/core/util/BufferRecycler;": [
+        {
+          "bytecodeIndex": 0,
+          "opcode": "0x2a",
+          "instruction": "aload_0",
+          "operand": "",
+          "member": null,
+          "stepped": false,
+          "reason": "unsupported frame transfer at acquirePooled PC 0"
+        },
+        {
+          "bytecodeIndex": 1,
+          "opcode": "0xb4",
+          "instruction": "getfield",
+          "operand": "Field threadProbe:Lio/vertx/core/json/jackson/v3/HybridJacksonPool$XorShiftThreadProbe;",
+          "member": [
+            "io/vertx/core/json/jackson/v3/HybridJacksonPool$StripedLockFreePool",
+            "threadProbe",
+            "Lio/vertx/core/json/jackson/v3/HybridJacksonPool$XorShiftThreadProbe;"
+          ],
+          "stepped": false,
+          "reason": "unsupported frame transfer at acquirePooled PC 1"
+        },
+        {
+          "bytecodeIndex": 4,
+          "opcode": "0xb6",
+          "instruction": "invokevirtual",
+          "operand": "Method io/vertx/core/json/jackson/v3/HybridJacksonPool$XorShiftThreadProbe.index:()I",
+          "member": [
+            "io/vertx/core/json/jackson/v3/HybridJacksonPool$XorShiftThreadProbe",
+            "index",
+            "()I"
+          ],
+          "stepped": false,
+          "reason": "unsupported frame transfer at acquirePooled PC 4"
+        },
+        {
+          "bytecodeIndex": 7,
+          "opcode": "0x3c",
+          "instruction": "istore_1",
+          "operand": "",
+          "member": null,
+          "stepped": false,
+          "reason": "unsupported frame transfer at acquirePooled PC 7"
+        },
+        {
+          "bytecodeIndex": 8,
+          "opcode": "0x2a",
+          "instruction": "aload_0",
+          "operand": "",
+          "member": null,
+          "stepped": false,
+          "reason": "unsupported frame transfer at acquirePooled PC 8"
+        },
+        {
+          "bytecodeIndex": 9,
+          "opcode": "0xb4",
+          "instruction": "getfield",
+          "operand": "Field topStacks:Ljava/util/concurrent/atomic/AtomicReferenceArray;",
+          "member": [
+            "io/vertx/core/json/jackson/v3/HybridJacksonPool$StripedLockFreePool",
+            "topStacks",
+            "Ljava/util/concurrent/atomic/AtomicReferenceArray;"
+          ],
+          "stepped": false,
+          "reason": "unsupported frame transfer at acquirePooled PC 9"
+        },
+        {
+          "bytecodeIndex": 12,
+          "opcode": "0x1b",
+          "instruction": "iload_1",
+          "operand": "",
+          "member": null,
+          "stepped": false,
+          "reason": "unsupported frame transfer at acquirePooled PC 12"
+        },
+        {
+          "bytecodeIndex": 13,
+          "opcode": "0xb6",
+          "instruction": "invokevirtual",
+          "operand": "Method java/util/concurrent/atomic/AtomicReferenceArray.get:(I)Ljava/lang/Object;",
+          "member": [
+            "java/util/concurrent/atomic/AtomicReferenceArray",
+            "get",
+            "(I)Ljava/lang/Object;"
+          ],
+          "stepped": false,
+          "reason": "unsupported frame transfer at acquirePooled PC 13"
+        },
+        {
+          "bytecodeIndex": 16,
+          "opcode": "0xc0",
+          "instruction": "checkcast",
+          "operand": "class io/vertx/core/json/jackson/v3/HybridJacksonPool$StripedLockFreePool$Node",
+          "member": null,
+          "stepped": false,
+          "reason": "unsupported frame transfer at acquirePooled PC 16"
+        },
+        {
+          "bytecodeIndex": 19,
+          "opcode": "0x4d",
+          "instruction": "astore_2",
+          "operand": "",
+          "member": null,
+          "stepped": true
+        },
+        {
+          "bytecodeIndex": 20,
+          "opcode": "0x2c",
+          "instruction": "aload_2",
+          "operand": "",
+          "member": null,
+          "stepped": false,
+          "reason": "unsupported frame transfer at acquirePooled PC 20"
+        },
+        {
+          "bytecodeIndex": 21,
+          "opcode": "0xc7",
+          "instruction": "ifnonnull",
+          "operand": "33",
+          "member": null,
+          "stepped": false,
+          "reason": "unsupported frame transfer at acquirePooled PC 21"
+        },
+        {
+          "bytecodeIndex": 24,
+          "opcode": "0xbb",
+          "instruction": "new",
+          "operand": "class io/vertx/core/json/jackson/v3/HybridJacksonPool$VThreadBufferRecycler",
+          "member": null,
+          "stepped": false,
+          "reason": "unsupported frame transfer at acquirePooled PC 24"
+        },
+        {
+          "bytecodeIndex": 27,
+          "opcode": "0x59",
+          "instruction": "dup",
+          "operand": "",
+          "member": null,
+          "stepped": false,
+          "reason": "unsupported frame transfer at acquirePooled PC 27"
+        },
+        {
+          "bytecodeIndex": 28,
+          "opcode": "0x1b",
+          "instruction": "iload_1",
+          "operand": "",
+          "member": null,
+          "stepped": false,
+          "reason": "unsupported frame transfer at acquirePooled PC 28"
+        },
+        {
+          "bytecodeIndex": 29,
+          "opcode": "0xb7",
+          "instruction": "invokespecial",
+          "operand": "Method io/vertx/core/json/jackson/v3/HybridJacksonPool$VThreadBufferRecycler.\"<init>\":(I)V",
+          "member": [
+            "io/vertx/core/json/jackson/v3/HybridJacksonPool$VThreadBufferRecycler",
+            "<init>",
+            "(I)V"
+          ],
+          "stepped": false,
+          "reason": "unsupported frame transfer at acquirePooled PC 29"
+        },
+        {
+          "bytecodeIndex": 32,
+          "opcode": "0xb0",
+          "instruction": "areturn",
+          "operand": "",
+          "member": null,
+          "stepped": false,
+          "reason": "unsupported frame transfer at acquirePooled PC 32"
+        },
+        {
+          "bytecodeIndex": 33,
+          "opcode": "0x2a",
+          "instruction": "aload_0",
+          "operand": "",
+          "member": null,
+          "stepped": false,
+          "reason": "unsupported frame transfer at acquirePooled PC 33"
+        },
+        {
+          "bytecodeIndex": 34,
+          "opcode": "0xb4",
+          "instruction": "getfield",
+          "operand": "Field topStacks:Ljava/util/concurrent/atomic/AtomicReferenceArray;",
+          "member": [
+            "io/vertx/core/json/jackson/v3/HybridJacksonPool$StripedLockFreePool",
+            "topStacks",
+            "Ljava/util/concurrent/atomic/AtomicReferenceArray;"
+          ],
+          "stepped": false,
+          "reason": "unsupported frame transfer at acquirePooled PC 34"
+        },
+        {
+          "bytecodeIndex": 37,
+          "opcode": "0x1b",
+          "instruction": "iload_1",
+          "operand": "",
+          "member": null,
+          "stepped": false,
+          "reason": "unsupported frame transfer at acquirePooled PC 37"
+        },
+        {
+          "bytecodeIndex": 38,
+          "opcode": "0x2c",
+          "instruction": "aload_2",
+          "operand": "",
+          "member": null,
+          "stepped": false,
+          "reason": "unsupported frame transfer at acquirePooled PC 38"
+        },
+        {
+          "bytecodeIndex": 39,
+          "opcode": "0x2c",
+          "instruction": "aload_2",
+          "operand": "",
+          "member": null,
+          "stepped": false,
+          "reason": "unsupported frame transfer at acquirePooled PC 39"
+        },
+        {
+          "bytecodeIndex": 40,
+          "opcode": "0xb4",
+          "instruction": "getfield",
+          "operand": "Field io/vertx/core/json/jackson/v3/HybridJacksonPool$StripedLockFreePool$Node.next:Lio/vertx/core/json/jackson/v3/HybridJacksonPool$StripedLockFreePool$Node;",
+          "member": [
+            "io/vertx/core/json/jackson/v3/HybridJacksonPool$StripedLockFreePool$Node",
+            "next",
+            "Lio/vertx/core/json/jackson/v3/HybridJacksonPool$StripedLockFreePool$Node;"
+          ],
+          "stepped": false,
+          "reason": "unsupported frame transfer at acquirePooled PC 40"
+        },
+        {
+          "bytecodeIndex": 43,
+          "opcode": "0xb6",
+          "instruction": "invokevirtual",
+          "operand": "Method java/util/concurrent/atomic/AtomicReferenceArray.compareAndSet:(ILjava/lang/Object;Ljava/lang/Object;)Z",
+          "member": [
+            "java/util/concurrent/atomic/AtomicReferenceArray",
+            "compareAndSet",
+            "(ILjava/lang/Object;Ljava/lang/Object;)Z"
+          ],
+          "stepped": false,
+          "reason": "unsupported frame transfer at acquirePooled PC 43"
+        },
+        {
+          "bytecodeIndex": 46,
+          "opcode": "0x99",
+          "instruction": "ifeq",
+          "operand": "59",
+          "member": null,
+          "stepped": false,
+          "reason": "unsupported frame transfer at acquirePooled PC 46"
+        },
+        {
+          "bytecodeIndex": 49,
+          "opcode": "0x2c",
+          "instruction": "aload_2",
+          "operand": "",
+          "member": null,
+          "stepped": false,
+          "reason": "unsupported frame transfer at acquirePooled PC 49"
+        },
+        {
+          "bytecodeIndex": 50,
+          "opcode": "0x01",
+          "instruction": "aconst_null",
+          "operand": "",
+          "member": null,
+          "stepped": false,
+          "reason": "unsupported frame transfer at acquirePooled PC 50"
+        },
+        {
+          "bytecodeIndex": 51,
+          "opcode": "0xb5",
+          "instruction": "putfield",
+          "operand": "Field io/vertx/core/json/jackson/v3/HybridJacksonPool$StripedLockFreePool$Node.next:Lio/vertx/core/json/jackson/v3/HybridJacksonPool$StripedLockFreePool$Node;",
+          "member": [
+            "io/vertx/core/json/jackson/v3/HybridJacksonPool$StripedLockFreePool$Node",
+            "next",
+            "Lio/vertx/core/json/jackson/v3/HybridJacksonPool$StripedLockFreePool$Node;"
+          ],
+          "stepped": false,
+          "reason": "unsupported frame transfer at acquirePooled PC 51"
+        },
+        {
+          "bytecodeIndex": 54,
+          "opcode": "0x2c",
+          "instruction": "aload_2",
+          "operand": "",
+          "member": null,
+          "stepped": false,
+          "reason": "unsupported frame transfer at acquirePooled PC 54"
+        },
+        {
+          "bytecodeIndex": 55,
+          "opcode": "0xb4",
+          "instruction": "getfield",
+          "operand": "Field io/vertx/core/json/jackson/v3/HybridJacksonPool$StripedLockFreePool$Node.value:Lio/vertx/core/json/jackson/v3/HybridJacksonPool$VThreadBufferRecycler;",
+          "member": [
+            "io/vertx/core/json/jackson/v3/HybridJacksonPool$StripedLockFreePool$Node",
+            "value",
+            "Lio/vertx/core/json/jackson/v3/HybridJacksonPool$VThreadBufferRecycler;"
+          ],
+          "stepped": false,
+          "reason": "unsupported frame transfer at acquirePooled PC 55"
+        },
+        {
+          "bytecodeIndex": 58,
+          "opcode": "0xb0",
+          "instruction": "areturn",
+          "operand": "",
+          "member": null,
+          "stepped": false,
+          "reason": "unsupported frame transfer at acquirePooled PC 58"
+        },
+        {
+          "bytecodeIndex": 59,
+          "opcode": "0x2a",
+          "instruction": "aload_0",
+          "operand": "",
+          "member": null,
+          "stepped": false,
+          "reason": "unsupported frame transfer at acquirePooled PC 59"
+        },
+        {
+          "bytecodeIndex": 60,
+          "opcode": "0xb4",
+          "instruction": "getfield",
+          "operand": "Field topStacks:Ljava/util/concurrent/atomic/AtomicReferenceArray;",
+          "member": [
+            "io/vertx/core/json/jackson/v3/HybridJacksonPool$StripedLockFreePool",
+            "topStacks",
+            "Ljava/util/concurrent/atomic/AtomicReferenceArray;"
+          ],
+          "stepped": false,
+          "reason": "unsupported frame transfer at acquirePooled PC 60"
+        },
+        {
+          "bytecodeIndex": 63,
+          "opcode": "0x1b",
+          "instruction": "iload_1",
+          "operand": "",
+          "member": null,
+          "stepped": false,
+          "reason": "unsupported frame transfer at acquirePooled PC 63"
+        },
+        {
+          "bytecodeIndex": 64,
+          "opcode": "0xb6",
+          "instruction": "invokevirtual",
+          "operand": "Method java/util/concurrent/atomic/AtomicReferenceArray.get:(I)Ljava/lang/Object;",
+          "member": [
+            "java/util/concurrent/atomic/AtomicReferenceArray",
+            "get",
+            "(I)Ljava/lang/Object;"
+          ],
+          "stepped": false,
+          "reason": "unsupported frame transfer at acquirePooled PC 64"
+        },
+        {
+          "bytecodeIndex": 67,
+          "opcode": "0xc0",
+          "instruction": "checkcast",
+          "operand": "class io/vertx/core/json/jackson/v3/HybridJacksonPool$StripedLockFreePool$Node",
+          "member": null,
+          "stepped": false,
+          "reason": "unsupported frame transfer at acquirePooled PC 67"
+        },
+        {
+          "bytecodeIndex": 70,
+          "opcode": "0x4d",
+          "instruction": "astore_2",
+          "operand": "",
+          "member": null,
+          "stepped": true
+        },
+        {
+          "bytecodeIndex": 71,
+          "opcode": "0xa7",
+          "instruction": "goto",
+          "operand": "20",
+          "member": null,
+          "stepped": false,
+          "reason": "unsupported frame transfer at acquirePooled PC 71"
+        }
+      ]
+    },
+    "instructions": {
+      "releasePooled(Ltools/jackson/core/util/BufferRecycler;)V": 45,
+      "acquirePooled()Ltools/jackson/core/util/BufferRecycler;": 38
+    },
+    "stepped": {
+      "releasePooled(Ltools/jackson/core/util/BufferRecycler;)V": 2,
+      "acquirePooled()Ltools/jackson/core/util/BufferRecycler;": 2
+    },
+    "firstRefusedFromEntry": {
+      "releasePooled(Ltools/jackson/core/util/BufferRecycler;)V": {
+        "bytecodeIndex": 0,
+        "instruction": "aload_1",
+        "operand": "",
+        "reason": "unsupported frame transfer at releasePooled PC 0"
+      },
+      "acquirePooled()Ltools/jackson/core/util/BufferRecycler;": {
+        "bytecodeIndex": 0,
+        "instruction": "aload_0",
+        "operand": "",
+        "reason": "unsupported frame transfer at acquirePooled PC 0"
+      }
+    }
+  },
+  "domainSteps": [
+    {
+      "step": "head read",
+      "method": "releasePooled(Ltools/jackson/core/util/BufferRecycler;)V",
+      "bytecodeIndex": 22,
+      "instruction": "invokevirtual",
+      "member": "java/util/concurrent/atomic/AtomicReferenceArray.get:(I)Ljava/lang/Object;",
+      "stepped": false,
+      "reason": "unsupported frame transfer at releasePooled PC 22",
+      "class": "jdk-summary"
+    },
+    {
+      "step": "plain read of the old head's level",
+      "method": "releasePooled(Ltools/jackson/core/util/BufferRecycler;)V",
+      "bytecodeIndex": 42,
+      "instruction": "getfield",
+      "member": "io/vertx/core/json/jackson/v3/HybridJacksonPool$StripedLockFreePool$Node.level:I",
+      "stepped": false,
+      "reason": "unsupported frame transfer at releasePooled PC 42",
+      "class": "operation"
+    },
+    {
+      "step": "plain store of the new head's level",
+      "method": "releasePooled(Ltools/jackson/core/util/BufferRecycler;)V",
+      "bytecodeIndex": 47,
+      "instruction": "putfield",
+      "member": "io/vertx/core/json/jackson/v3/HybridJacksonPool$StripedLockFreePool$Node.level:I",
+      "stepped": false,
+      "reason": "unsupported frame transfer at releasePooled PC 47",
+      "class": "operation"
+    },
+    {
+      "step": "publishing compare-and-set",
+      "method": "releasePooled(Ltools/jackson/core/util/BufferRecycler;)V",
+      "bytecodeIndex": 61,
+      "instruction": "invokevirtual",
+      "member": "java/util/concurrent/atomic/AtomicReferenceArray.compareAndSet:(ILjava/lang/Object;Ljava/lang/Object;)Z",
+      "stepped": false,
+      "reason": "unsupported frame transfer at releasePooled PC 61",
+      "class": "jdk-summary"
+    },
+    {
+      "step": "plain store of the new head's link",
+      "method": "releasePooled(Ltools/jackson/core/util/BufferRecycler;)V",
+      "bytecodeIndex": 70,
+      "instruction": "putfield",
+      "member": "io/vertx/core/json/jackson/v3/HybridJacksonPool$StripedLockFreePool$Node.next:Lio/vertx/core/json/jackson/v3/HybridJacksonPool$StripedLockFreePool$Node;",
+      "stepped": false,
+      "reason": "unsupported frame transfer at releasePooled PC 70",
+      "class": "operation"
+    },
+    {
+      "step": "return of the release",
+      "method": "releasePooled(Ltools/jackson/core/util/BufferRecycler;)V",
+      "bytecodeIndex": 73,
+      "instruction": "return",
+      "member": null,
+      "stepped": false,
+      "reason": "unsupported frame transfer at releasePooled PC 73",
+      "class": "operation"
+    },
+    {
+      "step": "head read again after a failed compare-and-set",
+      "method": "releasePooled(Ltools/jackson/core/util/BufferRecycler;)V",
+      "bytecodeIndex": 82,
+      "instruction": "invokevirtual",
+      "member": "java/util/concurrent/atomic/AtomicReferenceArray.get:(I)Ljava/lang/Object;",
+      "stepped": false,
+      "reason": "unsupported frame transfer at releasePooled PC 82",
+      "class": "jdk-summary"
+    },
+    {
+      "step": "stripe selection",
+      "method": "acquirePooled()Ltools/jackson/core/util/BufferRecycler;",
+      "bytecodeIndex": 4,
+      "instruction": "invokevirtual",
+      "member": "io/vertx/core/json/jackson/v3/HybridJacksonPool$XorShiftThreadProbe.index:()I",
+      "stepped": false,
+      "reason": "unsupported frame transfer at acquirePooled PC 4",
+      "class": "operation"
+    },
+    {
+      "step": "head read",
+      "method": "acquirePooled()Ltools/jackson/core/util/BufferRecycler;",
+      "bytecodeIndex": 13,
+      "instruction": "invokevirtual",
+      "member": "java/util/concurrent/atomic/AtomicReferenceArray.get:(I)Ljava/lang/Object;",
+      "stepped": false,
+      "reason": "unsupported frame transfer at acquirePooled PC 13",
+      "class": "jdk-summary"
+    },
+    {
+      "step": "return of the acquired recycler",
+      "method": "acquirePooled()Ltools/jackson/core/util/BufferRecycler;",
+      "bytecodeIndex": 32,
+      "instruction": "areturn",
+      "member": null,
+      "stepped": false,
+      "reason": "unsupported frame transfer at acquirePooled PC 32",
+      "class": "operation"
+    },
+    {
+      "step": "plain read of the head's link",
+      "method": "acquirePooled()Ltools/jackson/core/util/BufferRecycler;",
+      "bytecodeIndex": 40,
+      "instruction": "getfield",
+      "member": "io/vertx/core/json/jackson/v3/HybridJacksonPool$StripedLockFreePool$Node.next:Lio/vertx/core/json/jackson/v3/HybridJacksonPool$StripedLockFreePool$Node;",
+      "stepped": false,
+      "reason": "unsupported frame transfer at acquirePooled PC 40",
+      "class": "operation"
+    },
+    {
+      "step": "removing compare-and-set",
+      "method": "acquirePooled()Ltools/jackson/core/util/BufferRecycler;",
+      "bytecodeIndex": 43,
+      "instruction": "invokevirtual",
+      "member": "java/util/concurrent/atomic/AtomicReferenceArray.compareAndSet:(ILjava/lang/Object;Ljava/lang/Object;)Z",
+      "stepped": false,
+      "reason": "unsupported frame transfer at acquirePooled PC 43",
+      "class": "jdk-summary"
+    },
+    {
+      "step": "plain clearing of the removed head's link",
+      "method": "acquirePooled()Ltools/jackson/core/util/BufferRecycler;",
+      "bytecodeIndex": 51,
+      "instruction": "putfield",
+      "member": "io/vertx/core/json/jackson/v3/HybridJacksonPool$StripedLockFreePool$Node.next:Lio/vertx/core/json/jackson/v3/HybridJacksonPool$StripedLockFreePool$Node;",
+      "stepped": false,
+      "reason": "unsupported frame transfer at acquirePooled PC 51",
+      "class": "operation"
+    },
+    {
+      "step": "read of the removed head's recycler",
+      "method": "acquirePooled()Ltools/jackson/core/util/BufferRecycler;",
+      "bytecodeIndex": 55,
+      "instruction": "getfield",
+      "member": "io/vertx/core/json/jackson/v3/HybridJacksonPool$StripedLockFreePool$Node.value:Lio/vertx/core/json/jackson/v3/HybridJacksonPool$VThreadBufferRecycler;",
+      "stepped": false,
+      "reason": "unsupported frame transfer at acquirePooled PC 55",
+      "class": "operation"
+    },
+    {
+      "step": "return of the acquired recycler",
+      "method": "acquirePooled()Ltools/jackson/core/util/BufferRecycler;",
+      "bytecodeIndex": 58,
+      "instruction": "areturn",
+      "member": null,
+      "stepped": false,
+      "reason": "unsupported frame transfer at acquirePooled PC 58",
+      "class": "operation"
+    },
+    {
+      "step": "head read again after a failed compare-and-set",
+      "method": "acquirePooled()Ltools/jackson/core/util/BufferRecycler;",
+      "bytecodeIndex": 64,
+      "instruction": "invokevirtual",
+      "member": "java/util/concurrent/atomic/AtomicReferenceArray.get:(I)Ljava/lang/Object;",
+      "stepped": false,
+      "reason": "unsupported frame transfer at acquirePooled PC 64",
+      "class": "jdk-summary"
+    }
+  ],
+  "publicEntry": {
+    "route": "examples/tools/targets/exchange_entry.py",
+    "admitted": false,
+    "reason": "unsupported exchange entry instruction at acquirePooled PC 0",
+    "supplied": {
+      "handle": "topStacks",
+      "array": "topStacks",
+      "index": "stripesCount"
+    }
+  },
+  "memoryModelRoute": {
+    "route": "examples/tools/targets/field_order.py",
+    "entries": [
+      "releasePooled(Ltools/jackson/core/util/BufferRecycler;)V",
+      "acquirePooled()Ltools/jackson/core/util/BufferRecycler;"
+    ],
+    "admitted": false,
+    "reason": "register two distinct entries on one exact final direct Object receiver"
+  },
+  "firstStop": {
+    "release": {
+      "class": "jdk-summary",
+      "owner": "io.vertx.core.json.jackson.v3.HybridJacksonPool$StripedLockFreePool",
+      "method": "releasePooled(Ltools/jackson/core/util/BufferRecycler;)V",
+      "bytecodeIndex": 22,
+      "instruction": "invokevirtual",
+      "member": "java/util/concurrent/atomic/AtomicReferenceArray.get:(I)Ljava/lang/Object;",
+      "step": "head read",
+      "reason": "unsupported frame transfer at releasePooled PC 22"
+    },
+    "acquire": {
+      "class": "operation",
+      "owner": "io.vertx.core.json.jackson.v3.HybridJacksonPool$StripedLockFreePool",
+      "method": "acquirePooled()Ltools/jackson/core/util/BufferRecycler;",
+      "bytecodeIndex": 4,
+      "instruction": "invokevirtual",
+      "member": "io/vertx/core/json/jackson/v3/HybridJacksonPool$XorShiftThreadProbe.index:()I",
+      "step": "stripe selection",
+      "reason": "unsupported frame transfer at acquirePooled PC 4"
+    },
+    "linkStore": {
+      "class": "operation",
+      "owner": "io.vertx.core.json.jackson.v3.HybridJacksonPool$StripedLockFreePool",
+      "method": "releasePooled(Ltools/jackson/core/util/BufferRecycler;)V",
+      "bytecodeIndex": 70,
+      "instruction": "putfield",
+      "member": "io/vertx/core/json/jackson/v3/HybridJacksonPool$StripedLockFreePool$Node.next:Lio/vertx/core/json/jackson/v3/HybridJacksonPool$StripedLockFreePool$Node;",
+      "step": "plain store of the new head's link",
+      "reason": "unsupported frame transfer at releasePooled PC 70"
+    },
+    "linkRead": {
+      "class": "operation",
+      "owner": "io.vertx.core.json.jackson.v3.HybridJacksonPool$StripedLockFreePool",
+      "method": "acquirePooled()Ltools/jackson/core/util/BufferRecycler;",
+      "bytecodeIndex": 40,
+      "instruction": "getfield",
+      "member": "io/vertx/core/json/jackson/v3/HybridJacksonPool$StripedLockFreePool$Node.next:Lio/vertx/core/json/jackson/v3/HybridJacksonPool$StripedLockFreePool$Node;",
+      "step": "plain read of the head's link",
+      "reason": "unsupported frame transfer at acquirePooled PC 40"
+    }
+  },
+  "coverage": {
+    "states": 0,
+    "transitions": 0,
+    "schedules": 0,
+    "witness": null
+  },
+  "side": "parent",
+  "revision": "bbcaea29509111af4e830d6f0635a40f24582312",
+  "baseline": "4df18de2034a842f2e8ffde2e9b51dc1af3f67e1",
+  "frozenFilesAtBaseline": {
+    "examples/tools/targets/monitor_histories.py": true,
+    "examples/tools/targets/frame_transfer.py": true,
+    "examples/tools/targets/exchange_entry.py": true,
+    "examples/tools/targets/callback_entry.py": true,
+    "examples/tools/targets/field_order.py": true,
+    "examples/tools/targets/memory_order.py": true,
+    "lib/python/proof_coverage.py": true
+  },
+  "wallSeconds": 0.196,
+  "peakProcessKiB": 48104
+}
