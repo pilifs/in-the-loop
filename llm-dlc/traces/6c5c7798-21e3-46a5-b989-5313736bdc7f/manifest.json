@@ -38776,6 +38776,14 @@
       "summary": "Hold pr-ratis-1617-7864e43c1ff1 in the dead-letter list",
       "body": "pr-ratis-1617-7864e43c1ff1 stays in the brief queue's dead-letter list whatever the line does: Ratis #1617's brief generation (pr-ratis-1617-7864e43c1ff1-generate, Codex gpt-6.2-astra ultra, session 5a29da25) stopped at 10:54:14Z on 2026-12-08, in its first cycle: error_during_execution, 'This content was flagged for possible cybersecurity risk', three minutes after Flink's generate stopped the same way. Under the user's no-fallback policy (VF-061) the case is left unfinished and is not rerouted; round 1 of in-the-loop-concurrency-transfer-10 goes on without it.. `brief_queue.py release pr-ratis-1617-7864e43c1ff1` ends the hold.",
       "log_sha256": "3ce55a403bc8c20bcf73988a9fbea27aec76334824b8834e7413fa90a1e780bb"
+    },
+    {
+      "change_id": "ysnsyolvossorykwvnvyurrnnvykuxxs",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Put the setup record of pr-junit-framework-6261-eae66ae90e00-brief into its brief",
+      "body": "The setup run pr-junit-framework-6261-eae66ae90e00-brief-setup left a 'Setup record' section in its record (jobs/setup.py writes it, in five fixed sections), and brief_queue.py put it into verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/pr-junit-framework-6261-eae66ae90e00-brief.md and ~/code/in-the-loop/verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/pr-junit-framework-6261-eae66ae90e00-brief.md, for the domain agent.",
+      "log_sha256": "3ce55a403bc8c20bcf73988a9fbea27aec76334824b8834e7413fa90a1e780bb"
     }
   ],
   "logs": {

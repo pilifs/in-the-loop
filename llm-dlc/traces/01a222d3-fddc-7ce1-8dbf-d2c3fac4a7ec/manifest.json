@@ -12,25 +12,25 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-08T10:57:53.286Z",
-  "duration_seconds": 846723,
+  "ended": "2026-12-08T10:57:59.632Z",
+  "duration_seconds": 846730,
   "stats": {
     "turns": 81,
-    "api_calls": 3645,
-    "tool_calls": 7282,
+    "api_calls": 3647,
+    "tool_calls": 7285,
     "tool_errors": 184,
     "compactions": 9,
     "peak_context_tokens": 551532,
     "usage": {
-      "input_tokens": 8463479,
-      "output_tokens": 1613419,
-      "cache_read_input_tokens": 1091233024,
+      "input_tokens": 8464040,
+      "output_tokens": 1613547,
+      "cache_read_input_tokens": 1091625344,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 3686,
-    "exec": 3359,
+    "Bash": 3687,
+    "exec": 3361,
     "wait": 164,
     "apply_patch": 48,
     "sleep": 10,
@@ -209,24 +209,24 @@
     {
       "index": 9,
       "started": "2026-12-08T01:27:57.561Z",
-      "ended": "2026-12-08T10:57:53.286Z",
+      "ended": "2026-12-08T10:57:59.632Z",
       "turns": 3,
-      "api_calls": 198,
+      "api_calls": 200,
       "usage": {
-        "input_tokens": 241807,
-        "output_tokens": 53769,
-        "cache_read_input_tokens": 26376704,
+        "input_tokens": 242368,
+        "output_tokens": 53897,
+        "cache_read_input_tokens": 26769024,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 196223
+      "peak_context_tokens": 196532
     }
   ],
   "log": {
-    "sha256": "dcf0ceae5e08f07fa628a185a0de8bf80adb57a2a3a6b6c091f367be1362bd90",
-    "bytes": 56440834,
-    "lines": 27524,
-    "gzip_bytes": 10660930,
-    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/dcf0ceae5e08f07fa628a185a0de8bf80adb57a2a3a6b6c091f367be1362bd90.jsonl.gz"
+    "sha256": "b32671ec93fb0c6a74f8fdf9b3e7baab6e22f6fd9123f81336f2820451fb48a5",
+    "bytes": 56447475,
+    "lines": 27533,
+    "gzip_bytes": 10661606,
+    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/b32671ec93fb0c6a74f8fdf9b3e7baab6e22f6fd9123f81336f2820451fb48a5.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -6765,6 +6765,14 @@
       "summary": "Hold pr-ratis-1617-7864e43c1ff1 in the dead-letter list",
       "body": "pr-ratis-1617-7864e43c1ff1 stays in the brief queue's dead-letter list whatever the line does: Ratis #1617's brief generation (pr-ratis-1617-7864e43c1ff1-generate, Codex gpt-6.2-astra ultra, session 5a29da25) stopped at 10:54:14Z on 2026-12-08, in its first cycle: error_during_execution, 'This content was flagged for possible cybersecurity risk', three minutes after Flink's generate stopped the same way. Under the user's no-fallback policy (VF-061) the case is left unfinished and is not rerouted; round 1 of in-the-loop-concurrency-transfer-10 goes on without it.. `brief_queue.py release pr-ratis-1617-7864e43c1ff1` ends the hold.",
       "log_sha256": "dcf0ceae5e08f07fa628a185a0de8bf80adb57a2a3a6b6c091f367be1362bd90"
+    },
+    {
+      "change_id": "ysnsyolvossorykwvnvyurrnnvykuxxs",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Put the setup record of pr-junit-framework-6261-eae66ae90e00-brief into its brief",
+      "body": "The setup run pr-junit-framework-6261-eae66ae90e00-brief-setup left a 'Setup record' section in its record (jobs/setup.py writes it, in five fixed sections), and brief_queue.py put it into verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/pr-junit-framework-6261-eae66ae90e00-brief.md and ~/code/in-the-loop/verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/pr-junit-framework-6261-eae66ae90e00-brief.md, for the domain agent.",
+      "log_sha256": "b32671ec93fb0c6a74f8fdf9b3e7baab6e22f6fd9123f81336f2820451fb48a5"
     }
   ],
   "logs": {
@@ -8080,6 +8088,12 @@
       "bytes": 25529708,
       "lines": 10372,
       "gzip_bytes": 5206426,
+      "url": null
+    },
+    "b32671ec93fb0c6a74f8fdf9b3e7baab6e22f6fd9123f81336f2820451fb48a5": {
+      "bytes": 56447475,
+      "lines": 27533,
+      "gzip_bytes": 10661606,
       "url": null
     },
     "b426aec2a9e62bd911a25768b09c95fddbbf35ef25798d00420a3e08f0bff735": {
