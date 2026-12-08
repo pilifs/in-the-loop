@@ -12,25 +12,25 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-08T08:15:36.933Z",
-  "duration_seconds": 1798673,
+  "ended": "2026-12-08T08:22:21.211Z",
+  "duration_seconds": 1799078,
   "stats": {
-    "turns": 740,
-    "api_calls": 7852,
-    "tool_calls": 6876,
+    "turns": 741,
+    "api_calls": 7861,
+    "tool_calls": 6883,
     "tool_errors": 61,
     "compactions": 27,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 118349,
-      "output_tokens": 5275955,
-      "cache_read_input_tokens": 2579164322,
-      "cache_creation_input_tokens": 15391585
+      "input_tokens": 118369,
+      "output_tokens": 5281272,
+      "cache_read_input_tokens": 2582135735,
+      "cache_creation_input_tokens": 15399188
     }
   },
   "tools": {
-    "Bash": 6138,
-    "SendMessage": 272,
+    "Bash": 6144,
+    "SendMessage": 273,
     "Edit": 125,
     "Read": 91,
     "Write": 89,
@@ -550,24 +550,24 @@
     {
       "index": 27,
       "started": "2026-12-08T01:55:38.486Z",
-      "ended": "2026-12-08T08:15:36.933Z",
-      "turns": 50,
-      "api_calls": 227,
+      "ended": "2026-12-08T08:22:21.211Z",
+      "turns": 51,
+      "api_calls": 236,
       "usage": {
-        "input_tokens": 588,
-        "output_tokens": 129422,
-        "cache_read_input_tokens": 46468517,
-        "cache_creation_input_tokens": 311923
+        "input_tokens": 608,
+        "output_tokens": 134739,
+        "cache_read_input_tokens": 49439930,
+        "cache_creation_input_tokens": 319526
       },
-      "peak_context_tokens": 326898
+      "peak_context_tokens": 334501
     }
   ],
   "log": {
-    "sha256": "05510ceac42f1fce41c5f71150e41c6ed7c0483dc1c90e205579c70e2cecdafc",
-    "bytes": 140745206,
-    "lines": 68074,
-    "gzip_bytes": 24051430,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/05510ceac42f1fce41c5f71150e41c6ed7c0483dc1c90e205579c70e2cecdafc.jsonl.gz"
+    "sha256": "761ef1c31efb1fa478c9539cd3131c3b60d11c93b2bb31063dfca11837df57d4",
+    "bytes": 140909470,
+    "lines": 68158,
+    "gzip_bytes": 24082806,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/761ef1c31efb1fa478c9539cd3131c3b60d11c93b2bb31063dfca11837df57d4.jsonl.gz"
   },
   "subagents": [
     {
@@ -33827,6 +33827,22 @@
       "summary": "Merge the single-agent run pr-hadoop-8518-014646c519af-generate into the line",
       "body": "The single-agent run pr-hadoop-8518-014646c519af-generate (session 206defb2-bc85-41fb-a3b6-330598aa978a) worked in the workspace proof-line-c7489cee451a410f39 while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "05510ceac42f1fce41c5f71150e41c6ed7c0483dc1c90e205579c70e2cecdafc"
+    },
+    {
+      "change_id": "xsyqzvpvolnzrsxyyyupymvwtpuuxmyn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Build a test's made-up credential at run time: say so in CLAUDE.md, GEMINI.md and the operating notes",
+      "body": "At the user's word (2026-12-08), the rule that a test's made-up credential is assembled from pieces when it runs, never held in the source as one literal, is now written where every client reads it. It lived only in one Claude Code session's own memory (since 2026-12-01), which Codex, Antigravity and a fresh workspace never see, and Antigravity's first port tripped on it.\n\nCLAUDE.md's secrets bullet and GEMINI.md's copy of it now say that each made-up value is built from pieces at run time and never written as one literal, because the checkpoint refuses a credential-shaped value new to the remote, made up or not, and link to a new operating-notes section, 'A test's made-up credential is built at run time'. That section gives the rule with the two examples in the tree (test_checkpoint.py's signed URL, test_agy.py's OAuth token) and the reason: nothing before the checkpoint reads a test file for such a value, so the refusal comes after the landing, and on 2026-12-01 (three signed-URL fixtures) and 2026-12-08 (agy's fake OAuth token) a landed commit and everything after it had to be rewritten.",
+      "log_sha256": "7d83bc8bc8794e9234bcbc999b4475fae2291d3db00c6b07698db26c464e6ef7"
+    },
+    {
+      "change_id": "sklzstzopvkwssyoqutkxqkllsymtnyy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the completed project phase",
+      "body": "pr-hadoop-8518-014646c519af-generate finished its pinned generate phase.",
+      "log_sha256": "761ef1c31efb1fa478c9539cd3131c3b60d11c93b2bb31063dfca11837df57d4"
     }
   ],
   "logs": {
@@ -36691,6 +36707,12 @@
       "gzip_bytes": 8172285,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/75f22066743df7688bc26e2274b89ad802783a16ff3111dede7b2f4b1a08a8f0.jsonl.gz"
     },
+    "761ef1c31efb1fa478c9539cd3131c3b60d11c93b2bb31063dfca11837df57d4": {
+      "bytes": 140909470,
+      "lines": 68158,
+      "gzip_bytes": 24082806,
+      "url": null
+    },
     "7650a2816fc14d5101e60a028950c05e7de1f41f2bcafbed7cce168e1eed4a14": {
       "bytes": 65305830,
       "lines": 32092,
@@ -36860,6 +36882,12 @@
       "lines": 27232,
       "gzip_bytes": 9515855,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/7d14e2d81014b1cb95a2f7a2226a42e4bf7edf1aaf1caf75bc5eaf556d844f1b.jsonl.gz"
+    },
+    "7d83bc8bc8794e9234bcbc999b4475fae2291d3db00c6b07698db26c464e6ef7": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
     },
     "7daeb4162f3d4493505efdaf6834adc3596733a8340a6d4b51b0f5ab528eb85d": {
       "bytes": 106332257,
