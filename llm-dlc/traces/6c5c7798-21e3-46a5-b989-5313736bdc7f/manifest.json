@@ -39000,6 +39000,14 @@
       "summary": "Merge the single-agent run pr-pulsar-25988-5088fbc04987-brief into the line",
       "body": "The single-agent run pr-pulsar-25988-5088fbc04987-brief (session ad0032ad-7ef1-4a38-b793-2096de294906) worked in the workspace proof-line-proving-45ad0255b641 while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "f75f5e5853883ff939b1437afd745bebd2f2f48d04a34b6198007882821b6b05"
+    },
+    {
+      "change_id": "qlknszvwvmmsyonyzxykszovyoxlllqk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bring the script inventory up to the landed scripts",
+      "body": "The landing of the workspace proof-line-proving-45ad0255b641 left verification/scripts.md and scripts.json behind the scripts under verification/ (added verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/public/adapter/review_shared_eviction.py, verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/public/adapter/shared_eviction_coverage.py). landing.py rendered them again with `jobs/script_inventory.py --write`, as it does when a landed line has a script the inventory lacks or lacks one it lists (VF-097 item 8), so that jobs/test_script_inventory.py holds on the line without anyone running it by hand.",
+      "log_sha256": "f75f5e5853883ff939b1437afd745bebd2f2f48d04a34b6198007882821b6b05"
     }
   ],
   "logs": {
