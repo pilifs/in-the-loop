@@ -7,28 +7,27 @@ cache keeps the larger capacity"? The first review of this pair is sealed and is
 
 ## Where this case stands
 
-**Leg 1 (2026-12-08): registered and queued. Nothing is measured yet.**
+**Done in one leg (2026-12-08): registered, measured, published. T4 is a repaired core transfer by round 2's
+rule, with a new shared feature and never added to round 1's count. Scoring is the parent's.**
 
-- Plan revision 1 pins [`schedule-cover.json`](schedule-cover.json) (SHA-256 `8fee6b0682a317c4daeb05aaa0f05b74de6778a019061a659adcfd57f488a5b7`) and moves the route's
-  asset to this assessment's own [`public/`](public). The plan in force has SHA-256 `743c4eec4b5cf15dfe663915a902237532c7a38de65a33c2c4644fc7996d9afd`.
-- One job is queued: `20261208-180950-pr-hadoop-8518-a4632-review-9aea36eb`, batch
-  `pr-hadoop-8518-a4632fba7da9-proof`, one step, [`public/adapter/review_larger_zero_buffer_schedules.py`](public/adapter/review_larger_zero_buffer_schedules.py).
-- No further claim was registered. The fourteen claims, their allowed observations and each side's verdict
-  prediction are the generated plan's, unchanged.
+- The explorer's search of the landed archive is complete, the independent checker accepts it, and every
+  schedule ends in a registered observation.
+- The explorer's own search of the parent archive found both predicted violations, a shrunk cache and a short
+  return to the larger caller, and ran each a second time itself.
+- All 28 review rows are as predicted: 22 caller observations, 5 schedule covers, 1 schedule counterexample.
+  [Review](review.md) · [Record for the round](repaired-attempt.json)
+- Plan revision 1 pins [`schedule-cover.json`](schedule-cover.json) (SHA-256
+  `8fee6b0682a317c4daeb05aaa0f05b74de6778a019061a659adcfd57f488a5b7`) and moves the route's asset to this
+  assessment's own [`public/`](public). The plan in force has SHA-256
+  `743c4eec4b5cf15dfe663915a902237532c7a38de65a33c2c4644fc7996d9afd`.
+- One job, `20261208-180950-pr-hadoop-8518-a4632-review-9aea36eb` (batch `pr-hadoop-8518-a4632fba7da9-proof`),
+  one step: [`public/adapter/review_larger_zero_buffer_schedules.py`](public/adapter/review_larger_zero_buffer_schedules.py).
+- No further claim was registered, no prediction was revised, and nothing under `proposals/`: no defect or
+  missing piece of the shared code was met.
 
-### Next leg
-
-Reopen this file, `plan.json` and the job's receipt first. Change nothing under `public/` before the result is
-collected: the job's command carries a work key over it.
-
-1. `python3 jobs/pipeline.py view --batch pr-hadoop-8518-a4632fba7da9-proof` and read the job's state. Its result
-   may be recorded on another line (`recorded-elsewhere`); `project-publish` reads it from its commit.
-2. `python3 llm-dlc/tools/brief_queue.py project-publish https://github.com/apache/hadoop/pull/8518 --revision e33eb713c842cd399140b6e9e9c935228f8ad194 --assessment schedule-cover-1`.
-3. Write `repaired-attempt.json` from the job's files (model: `~/.cache/in-the-loop/t1-commons-pool-452-sc1/tools/repaired_attempt.py`),
-   with the fields of the first attempt that still apply.
-4. Fill *What was observed* below, name the two parent witness files by path and SHA-256, finish `fork-story.md`,
-   run the tests of what changed and commit.
-5. If the job failed on a `harness` or `setup` cause: one diagnosis and one corrected attempt (job 2 of at most 3).
+Still open, and not addressed by anything here: the Java memory model for the plain read outside the monitor,
+any induction over later calls or more callers, and every schedule of the public `encode` calls themselves
+(see *Kinds of evidence* and *What stays open*).
 
 ## The change, as the two pins have it
 
@@ -138,4 +137,97 @@ The plan carries no maintainer question.
 
 ## What was observed
 
-To be filled from the job's files in the next leg.
+The job passed in 3m33s at a peak of 2.3 GiB (213 s for the step, 403 CPU-seconds; the schedule part took 107 s).
+It ran at source commit `08d832e8c76b`, and its result is recorded in commit `ba2a6309945a` of the main line.
+[Run folder](runs/20261208-180950-pr-hadoop-8518-a4632-review-9aea36eb) ·
+[Summary of the explorations](runs/20261208-180950-pr-hadoop-8518-a4632-review-9aea36eb/schedule-cover-summary.json)
+
+### Caller histories
+
+Eleven histories on each pin, 22 observations, all as registered.
+
+- **T4.6**, the landed test: fails on the parent at `TestCoderUtil.java:103`, the waiting caller's assertion, and
+  passes on the landing. The copy the caller compiles is the pinned blob, unchanged. Under the project's own
+  runner in this job's rebuild the landing ran 8 tests and the parent its own 7, none failing.
+- **T4.8**, one free-running trial a pin: zero parity for both callers on both pins and a final capacity of
+  8,194. The parent's exception was not seen there. It is seen under the staged schedules of T4.10 and T4.12.
+
+### Explorations
+
+Every one of the six is complete, with no refusal, no clock read and an empty `ranWhole`: nothing ran whole
+between the actors. Each read the helper class from the side's own archive and held its digest to the plan's.
+
+| Claim, side | Predicted | Verdict | Runs | Transitions | Instructions | Observations reached (runs) |
+|---|---|---|---|---|---|---|
+| T4.7, landing | established | established | 31 | 666 | 1,914 | `8194,8194,8194` (19), `8194,4097,8194` (12) |
+| T4.7, parent | refuted | refuted | 85 | 1,903 | 3,915 | `8194,8194,8194` (16), `8194,4097,8194` (24), `8194,4097,4097` (30), `4097,4097,4097` (15) |
+| T4.13, landing | established | established | 19 | 457 | 1,360 | `4097,8194,8194` (17), `8194,8194,8194` (2) |
+| T4.13, parent | established | established | 19 | 459 | 996 | `4097,8194,8194` (17), `8194,8194,8194` (2) |
+| T4.14, landing | established | established | 29 | 608 | 1,718 | `4097,4097,4097` (29) |
+| T4.14, parent | established | established | 77 | 1,721 | 3,534 | `4097,4097,4097` (77) |
+
+The observations reached are exactly the ones registered for each exploration.
+
+### The parent's two witnesses for T4.7
+
+Both were found by the explorer's own search, at runs 1 and 2, and the explorer ran each a second time itself.
+The job step ran each twice more with the explorer's controller: same choices, instructions and observation.
+
+- `runs/20261208-180950-pr-hadoop-8518-a4632-review-9aea36eb/schedule-cover/T4.7/parent/witness.txt` (30 lines,
+  SHA-256 `47b51c5f50f7e2d8e01a2729661f6536014ab3623cb78fa68872c5ab98d1e36f`): the helper's transitions of both
+  schedules, by position, actor and instruction index.
+- `runs/20261208-180950-pr-hadoop-8518-a4632-review-9aea36eb/schedule-cover/T4.7/parent/witness-replays.json`
+  (65 lines, SHA-256 `0abfcb60125d3ea7e8aa8bc0b32452bed8f52fad83465718837f057dfa96aa7e`): what the further runs
+  gave.
+
+**Shrink witness, `8194,4097,4097` (run 1, 23 transitions; 30 runs end here).** The larger caller reads the
+4,096-byte cache and takes the class monitor. The smaller caller reads the same cache and blocks on the monitor.
+The larger caller stores its 8,194-byte array, leaves the monitor, reads the field and returns 8,194 bytes. The
+smaller caller then enters, stores a 4,097-byte array over it and returns that. The cache ends at 4,097.
+
+**Short-return witness, `4097,4097,4097` (run 2, 23 transitions; 15 runs end here).** The same up to the larger
+caller leaving the monitor. The smaller caller then enters, stores its 4,097-byte array and returns. Only then
+does the larger caller read the field for its return: it is handed 4,097 bytes for a request of 8,194.
+
+These are the histories the first review staged by hand as T4.1 and T4.9. Here the tool found them.
+
+### Store check
+
+- **Landing, all three scenarios:** no run stores a smaller array after a larger one, and no caller gets fewer
+  bytes than it asked for.
+- **Parent, T4.7:** 45 of 85 runs store the 4,097-byte array after the 8,194-byte one. All 45 end with capacity
+  4,097. In 15 of them the larger caller's own call returned 4,097 bytes.
+- **Everywhere:** the final capacity is the size of the last store, in every run.
+
+### Monitor order for T4.13
+
+The same on both pins. In 17 runs the smaller caller owns the class monitor first, and all 17 end in
+`4097,8194,8194`; in 8 of them the larger caller was blocked on the monitor inside the helper meanwhile. In 2 runs
+the larger caller is first, and both end in `8194,8194,8194`. The directed history ran as asked, twice on each
+pin: the larger caller blocks at transition 4, before the smaller caller's first transition in the helper at 7,
+and the run ends in `4097,8194,8194`. In the explored runs the larger caller blocks only after the smaller one
+has entered the helper, which is why the directed history was registered.
+
+### Controls of T4.7's evidence
+
+All three behaved as registered.
+[Record](runs/20261208-180950-pr-hadoop-8518-a4632-review-9aea36eb/evidence-controls.json)
+
+- **Swapped labels:** with the two actors' lengths exchanged in the allowed observations, the checker's verdict
+  on the landing's records is `refuted`, by `8194,4097,8194`. The cover depends on which caller a length belongs to.
+- **A dropped order:** without the 18 runs that take the other actor at position 2, the 13 runs left still end
+  only in the two allowed observations, and the checker refuses them: "run 5 shows a race at position 2 whose
+  other order (actor 1) no run takes". A cover is not accepted on its observations alone.
+- **A repairing read:** with an observer that calls the helper again before reading the capacity, the parent's
+  85 schedules read `8194,8194,8194`, `8194,4097,8194` and `4097,4097,8194`. All 30 shrink-only schedules read
+  as an allowed observation. The 15 short returns stay visible, because the lengths come from retained arrays.
+
+## What stays open
+
+- **Java memory model.** Unchanged from the first review: no evidence about what an unsynchronized reader of the
+  plain static field may see.
+- **Induction.** None. The result is for one call an actor from the 4,096-byte cache.
+- **The broader obligation: every schedule of the public `encode` calls.** T4.7 covers the helper through a
+  package-local class. The public calls are observed by one free-running trial (T4.8) and staged schedules
+  (T4.10, T4.12) only. No exploration of them was registered or run.
+- **Counting.** Whether the round counts the controls and the directed history for anything beyond these notes.

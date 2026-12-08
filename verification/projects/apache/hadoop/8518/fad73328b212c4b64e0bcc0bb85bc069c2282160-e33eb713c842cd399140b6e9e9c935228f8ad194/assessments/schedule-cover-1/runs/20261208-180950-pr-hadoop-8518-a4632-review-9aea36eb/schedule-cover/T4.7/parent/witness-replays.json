@@ -1,0 +1,65 @@
+{
+  "schema": "hadoop-8518-witness-replays/v1",
+  "claim": "T4.7",
+  "scenario": "LargerCacheKeptByTwoRequests",
+  "replays": [
+    {
+      "terminal": "8194,4097,4097 | returned,returned",
+      "witnessOf": "shrinkWithoutAShortReturn",
+      "run": 1,
+      "transitions": 23,
+      "runsEndingHere": 30,
+      "scheduleSha256": "21d41789a156a5d2cbd35f214ef7d9f86b3ab24da2fb829072f52422ec656434",
+      "replayedByTheExplorationItself": true,
+      "replaysByThisStep": [
+        {
+          "attempt": 1,
+          "sameChoicesInstructionsAndObservation": true,
+          "observation": "8194,4097,4097",
+          "ends": "returned,returned",
+          "kind": "complete",
+          "transitions": 23,
+          "clockReads": 0
+        },
+        {
+          "attempt": 2,
+          "sameChoicesInstructionsAndObservation": true,
+          "observation": "8194,4097,4097",
+          "ends": "returned,returned",
+          "kind": "complete",
+          "transitions": 23,
+          "clockReads": 0
+        }
+      ]
+    },
+    {
+      "terminal": "4097,4097,4097 | returned,returned",
+      "witnessOf": "shortReturnToTheLargerCaller",
+      "run": 2,
+      "transitions": 23,
+      "runsEndingHere": 15,
+      "scheduleSha256": "fdb912baff02c660b02f89e11b24b207aafc1906393d118dc5bebd3f33647bb5",
+      "replayedByTheExplorationItself": true,
+      "replaysByThisStep": [
+        {
+          "attempt": 1,
+          "sameChoicesInstructionsAndObservation": true,
+          "observation": "4097,4097,4097",
+          "ends": "returned,returned",
+          "kind": "complete",
+          "transitions": 23,
+          "clockReads": 0
+        },
+        {
+          "attempt": 2,
+          "sameChoicesInstructionsAndObservation": true,
+          "observation": "4097,4097,4097",
+          "ends": "returned,returned",
+          "kind": "complete",
+          "transitions": 23,
+          "clockReads": 0
+        }
+      ]
+    }
+  ]
+}

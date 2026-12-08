@@ -1,0 +1,65 @@
+{
+  "schema": "hadoop-8518-schedule-check/v1",
+  "claim": "T4.14",
+  "side": "fix",
+  "allowed": [
+    "4097,4097,4097"
+  ],
+  "verdict": "established",
+  "predicted": "established",
+  "complete": true,
+  "runs": 29,
+  "transitions": 608,
+  "instructions": 1718,
+  "longestRun": 22,
+  "terminals": [
+    {
+      "terminal": "4097,4097,4097 | returned,returned",
+      "kind": "complete",
+      "runs": 29,
+      "first": 0
+    }
+  ],
+  "outside": [],
+  "firstStop": null,
+  "runLimit": 20000,
+  "observationsReached": [
+    "4097,4097,4097"
+  ],
+  "observationsPredicted": [
+    "4097,4097,4097"
+  ],
+  "reachedAsPredicted": true,
+  "raceObligations": 91,
+  "ranWhole": {},
+  "clockReads": 0,
+  "replaysInReceipt": 1,
+  "recordsBytes": 1945,
+  "scenarioSha256": "d2dedf3375b3be7e4329ae3410e3aa82858f74cf314246268916e29314248190",
+  "scenarioLines": 40,
+  "explorerSeconds": 9.0,
+  "storeCheck": {
+    "what": "Per explored run: the putstatic transitions on org.apache.hadoop.io.erasurecode.rawcoder.CoderUtil.emptyChunk in order, each read as the size its actor asks for (actor 0: 4097, actor 1: 4097); the observation's first two numbers as what actor 0's and actor 1's own call returned, and its third as the final capacity.",
+    "runsByStoresAndObservation": {
+      "stores=[4097] observation=4097,4097,4097": 29
+    },
+    "runsWithASmallerArrayStoredAfterALarger": {
+      "runs": 0,
+      "first": null
+    },
+    "runsWhereAnActorGotFewerBytesThanItAsked": {
+      "runs": 0,
+      "first": null
+    },
+    "runsWhoseFinalCapacityIsNotTheLastStore": {
+      "runs": 0,
+      "first": null
+    },
+    "runsWithADecreasingStoreAndAFinalCapacityAboveTheSmallerStore": {
+      "runs": 0,
+      "first": null
+    },
+    "runsNotRead": []
+  },
+  "wallSeconds": 9.7
+}

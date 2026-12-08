@@ -1,0 +1,932 @@
+{
+ "schema": "concurrency-transfer-10/repaired-attempt/v1",
+ "campaign": "in-the-loop-concurrency-transfer-10",
+ "round": 2,
+ "assessment": "schedule-cover-1",
+ "assisted": true,
+ "position": "t4-hadoop",
+ "tier": "core",
+ "url": "https://github.com/apache/hadoop/pull/8518",
+ "revisions": {
+  "parent": "fad73328b212c4b64e0bcc0bb85bc069c2282160",
+  "fix": "e33eb713c842cd399140b6e9e9c935228f8ad194"
+ },
+ "firstAttempt": "../../first-attempt.json",
+ "property": {
+  "claim": "T4.7",
+  "statement": "Two already-running callers each make one getEmptyChunk(int) call, one for 8194 bytes and one for 4097, from the class's 4096-byte array. On the landing every sequentially consistent history gives each caller at least what it asked for and ends at capacity 8194; on the parent some history shrinks the cache and hands the larger caller the shorter array.",
+  "actors": 2,
+  "bounds": "One call an actor, allocation succeeds, no other user or writer of the cache, the class initialized.",
+  "assumptions": "Sequential consistency, for this one initial state (the class's own 4,096-byte cache), one call an actor and the JDK build that ran. The domain starts after thread startup. No induction and no Java memory-model evidence: the plain read of the static field outside the monitor has no memory-model qualification."
+ },
+ "exposure": {
+  "module": "hadoop-common-project/hadoop-common",
+  "artifact": "hadoop-common-3.6.0-SNAPSHOT.jar",
+  "class": "org.apache.hadoop.io.erasurecode.rawcoder.CoderUtil",
+  "entry": "getEmptyChunk(I)[B",
+  "jdk": "Eclipse Temurin 21.0.13+9",
+  "setup": {
+   "request": "verification/setups/concurrency-transfer-10/request.json",
+   "case": "t4-hadoop-8518",
+   "task": "landed-tests",
+   "receipt": "0d50af0c2848c8a9d48bf1019a1224e28a9ed3411b9628b9540babf01cef1fde"
+  },
+  "caller": "For the explorations: the scenario classes under public/scenario/, which call the original package-private helper through the package-local adapter public/caller/org/apache/hadoop/io/erasurecode/rawcoder/EmptyChunkCalls.java. For the caller histories: as in the first attempt.",
+  "classSha256": {
+   "parent": "d2139cae59269cf48c12edcc4d0ffb895b0f9adc086e4dae923bd4239af824c0",
+   "fix": "077ebcb4ac4df9900ab7279b86a591e3a16b0721e57bee8cc09b94af6e420ea0"
+  },
+  "jarSha256AsRebuiltInTheJob": {
+   "parent": "0c8fd3cf49d4b74f7c639be41fae0b93658206fb8269c48e3e50edd9fbef1cda",
+   "fix": "b77fdac45ff96e4c79cfa06e7b89e0999ac138aaf3d8a6ae57991f13a24ce1bc"
+  },
+  "binding": "The job rebuilt both pins. Each exploration read the helper class from the side's hadoop-common archive and held its digest to the plan's for that side before exploring; the publisher holds every archive marked original to the ones the job's caller histories ran."
+ },
+ "repair": {
+  "feature": "schedule explorer",
+  "explorer": "examples/tools/targets/schedule_explorer.py",
+  "checker": "lib/python/schedule_cover.py",
+  "reviewRow": "llm-dlc/tools/project_schedule_cover.py",
+  "sharedFilesChanged": 0,
+  "suppliedByTheCase": "Three scenario classes (a setup that reads the cache's length, two actors with one call each, an observation) and the registered allowed observations. No transition rule, no JDK summary, no stand-in for the helper."
+ },
+ "result": {
+  "repairedCoreTransfer": true,
+  "countedAs": "with a new shared feature, never added to round 1's count",
+  "landedCoverage": {
+   "disposition": "established",
+   "complete": true,
+   "runs": 31,
+   "transitions": 666,
+   "instructions": 1914,
+   "observations": [
+    "8194,8194,8194 | returned,returned",
+    "8194,4097,8194 | returned,returned"
+   ],
+   "independentCheck": {
+    "kind": "schedule cover",
+    "conclusion": "matched"
+   }
+  },
+  "parentWitnessByTheExplorer": {
+   "found": true,
+   "disposition": "refuted",
+   "searchComplete": true,
+   "runs": 85,
+   "replayedByTheExplorerItself": true,
+   "shrinkWithoutAShortReturn": {
+    "observation": "8194,4097,4097 | returned,returned",
+    "kind": "shrinkWithoutAShortReturn",
+    "run": 1,
+    "transitions": 23,
+    "runsEndingHere": 30,
+    "foundByTheExplorersOwnSearch": true,
+    "replayedByTheExplorationItself": true,
+    "furtherRunsByTheJobStep": [
+     true,
+     true
+    ],
+    "lines": "runs/20261208-180950-pr-hadoop-8518-a4632-review-9aea36eb/schedule-cover/T4.7/parent/witness.txt",
+    "linesSha256": "47b51c5f50f7e2d8e01a2729661f6536014ab3623cb78fa68872c5ab98d1e36f"
+   },
+   "shortReturnToTheLargerCaller": {
+    "observation": "4097,4097,4097 | returned,returned",
+    "kind": "shortReturnToTheLargerCaller",
+    "run": 2,
+    "transitions": 23,
+    "runsEndingHere": 15,
+    "foundByTheExplorersOwnSearch": true,
+    "replayedByTheExplorationItself": true,
+    "furtherRunsByTheJobStep": [
+     true,
+     true
+    ],
+    "lines": "runs/20261208-180950-pr-hadoop-8518-a4632-review-9aea36eb/schedule-cover/T4.7/parent/witness.txt",
+    "linesSha256": "47b51c5f50f7e2d8e01a2729661f6536014ab3623cb78fa68872c5ab98d1e36f"
+   }
+  },
+  "why": "The landed archive is covered: the explorer's search of LargerCacheKeptByTwoRequests on the landed hadoop-common archive completed in 31 runs, the independent checker accepts it from the run records, and every run ends in one of the two registered observations. On the parent archive the explorer's own search completed in 85 runs and reached two observations outside them, each at a schedule it then ran a second time itself with the same instructions and result: 8194,4097,4097 (run 1: the 4,097-byte array replaced the 8,194-byte one) and 4097,4097,4097 (run 2: the larger caller's own call returned the 4,097-byte array). The review's rows are a schedule cover on the landing and a schedule counterexample on the parent, both as predicted."
+ },
+ "evidenceKinds": {
+  "finiteOriginalJvm": "Eleven caller histories on each pin, one JVM a history and side, all as registered; T4.1, T4.9, T4.10 and T4.12 stage the parent's shrink and short return through the debugger interface or a gate. Not produced by the explorer.",
+  "legalModelWitness": "none: no model of the helper was written",
+  "replayOnOriginalJava": "The explorer ran the first schedule of each observation a second time itself (4 on the parent side of T4.7); the job step ran each of the two parent witness schedules twice more with the explorer's controller, and T4.13's directed history twice on each pin. All repeated their choices, instructions and observation.",
+  "exhaustiveScCoverage": "Six complete explorations accepted by lib/python/schedule_cover.py from the run records: T4.7, T4.13 and T4.14 on the landed and on the parent archive, for one initial state (the class's own 4,096-byte cache) and one call an actor. T4.7's parent exploration is complete too, which is why its four observations are all there are.",
+  "scheduleCounterexample": "T4.7 on the parent: two observations outside the allowed ones, found by the explorer's own search and replayed by it.",
+  "javaMemoryModel": "none: the landing still reads the plain static field outside the monitor; what every unsynchronized reader may see there is not addressed by a schedule cover",
+  "induction": "none: two actors, one call each, one initial state"
+ },
+ "claims": {
+  "T4.7": {
+   "role": "Formal obligation",
+   "allowed": [
+    "8194,4097,8194",
+    "8194,8194,8194"
+   ],
+   "sides": {
+    "fix": {
+     "predicted": "established",
+     "verdict": "established",
+     "asPredicted": true,
+     "reviewRow": {
+      "kind": "schedule cover",
+      "conclusion": "matched"
+     },
+     "complete": true,
+     "runs": 31,
+     "runLimit": 20000,
+     "transitions": 666,
+     "instructions": 1914,
+     "longestRun": 23,
+     "terminalObservations": [
+      {
+       "observation": "8194,8194,8194 | returned,returned",
+       "runs": 19,
+       "firstRun": 0
+      },
+      {
+       "observation": "8194,4097,8194 | returned,returned",
+       "runs": 12,
+       "firstRun": 5
+      }
+     ],
+     "observationsPredicted": [
+      "8194,4097,8194",
+      "8194,8194,8194"
+     ],
+     "reachedAsPredicted": true,
+     "outsideTheAllowed": [],
+     "raceObligationsChecked": 97,
+     "ranWhole": {},
+     "clockReads": 0,
+     "firstStop": null,
+     "replaysInTheExplorersReceipt": 2,
+     "explorerSeconds": 9.5,
+     "wallSecondsWithThisStepsOwnRuns": 10.2,
+     "runRecordsBytes": 2088,
+     "helperClassSha256": "077ebcb4ac4df9900ab7279b86a591e3a16b0721e57bee8cc09b94af6e420ea0",
+     "scenario": {
+      "class": "LargerCacheKeptByTwoRequests",
+      "source": "public/scenario/LargerCacheKeptByTwoRequests.java",
+      "sha256": "33f117be349a154d841fb8fe860b23955f128af1a99f51392a4f05a9147269c1",
+      "lines": 43
+     },
+     "receipt": "runs/20261208-180950-pr-hadoop-8518-a4632-review-9aea36eb/schedule-cover/T4.7/fix/receipt.json",
+     "check": "runs/20261208-180950-pr-hadoop-8518-a4632-review-9aea36eb/schedule-cover/T4.7/fix/check.json",
+     "storeCheck": {
+      "runsByStoresAndObservation": {
+       "stores=[4097, 8194] observation=8194,4097,8194": 12,
+       "stores=[8194] observation=8194,8194,8194": 19
+      },
+      "runsWithASmallerArrayStoredAfterALarger": {
+       "runs": 0,
+       "first": null
+      },
+      "runsWhereAnActorGotFewerBytesThanItAsked": {
+       "runs": 0,
+       "first": null
+      },
+      "runsWhoseFinalCapacityIsNotTheLastStore": {
+       "runs": 0,
+       "first": null
+      },
+      "runsWithADecreasingStoreAndAFinalCapacityAboveTheSmallerStore": {
+       "runs": 0,
+       "first": null
+      },
+      "runsNotRead": []
+     }
+    },
+    "parent": {
+     "predicted": "refuted",
+     "verdict": "refuted",
+     "asPredicted": true,
+     "reviewRow": {
+      "kind": "schedule counterexample",
+      "conclusion": "matched"
+     },
+     "complete": true,
+     "runs": 85,
+     "runLimit": 20000,
+     "transitions": 1903,
+     "instructions": 3915,
+     "longestRun": 23,
+     "terminalObservations": [
+      {
+       "observation": "8194,8194,8194 | returned,returned",
+       "runs": 16,
+       "firstRun": 0
+      },
+      {
+       "observation": "8194,4097,4097 | returned,returned",
+       "runs": 30,
+       "firstRun": 1
+      },
+      {
+       "observation": "4097,4097,4097 | returned,returned",
+       "runs": 15,
+       "firstRun": 2
+      },
+      {
+       "observation": "8194,4097,8194 | returned,returned",
+       "runs": 24,
+       "firstRun": 11
+      }
+     ],
+     "observationsPredicted": [
+      "4097,4097,4097",
+      "8194,4097,4097",
+      "8194,4097,8194",
+      "8194,8194,8194"
+     ],
+     "reachedAsPredicted": true,
+     "outsideTheAllowed": [
+      "8194,4097,4097 | returned,returned",
+      "4097,4097,4097 | returned,returned"
+     ],
+     "raceObligationsChecked": 364,
+     "ranWhole": {},
+     "clockReads": 0,
+     "firstStop": null,
+     "replaysInTheExplorersReceipt": 4,
+     "explorerSeconds": 23.3,
+     "wallSecondsWithThisStepsOwnRuns": 25.1,
+     "runRecordsBytes": 4393,
+     "helperClassSha256": "d2139cae59269cf48c12edcc4d0ffb895b0f9adc086e4dae923bd4239af824c0",
+     "scenario": {
+      "class": "LargerCacheKeptByTwoRequests",
+      "source": "public/scenario/LargerCacheKeptByTwoRequests.java",
+      "sha256": "33f117be349a154d841fb8fe860b23955f128af1a99f51392a4f05a9147269c1",
+      "lines": 43
+     },
+     "receipt": "runs/20261208-180950-pr-hadoop-8518-a4632-review-9aea36eb/schedule-cover/T4.7/parent/receipt.json",
+     "check": "runs/20261208-180950-pr-hadoop-8518-a4632-review-9aea36eb/schedule-cover/T4.7/parent/check.json",
+     "storeCheck": {
+      "runsByStoresAndObservation": {
+       "stores=[4097, 8194] observation=8194,4097,8194": 24,
+       "stores=[4097, 8194] observation=8194,8194,8194": 12,
+       "stores=[8194, 4097] observation=4097,4097,4097": 15,
+       "stores=[8194, 4097] observation=8194,4097,4097": 30,
+       "stores=[8194] observation=8194,8194,8194": 4
+      },
+      "runsWithASmallerArrayStoredAfterALarger": {
+       "runs": 45,
+       "first": 1
+      },
+      "runsWhereAnActorGotFewerBytesThanItAsked": {
+       "runs": 15,
+       "first": {
+        "run": 2,
+        "actors": [
+         0
+        ],
+        "observation": "4097,4097,4097"
+       }
+      },
+      "runsWhoseFinalCapacityIsNotTheLastStore": {
+       "runs": 0,
+       "first": null
+      },
+      "runsWithADecreasingStoreAndAFinalCapacityAboveTheSmallerStore": {
+       "runs": 0,
+       "first": null
+      },
+      "runsNotRead": []
+     },
+     "witness": [
+      {
+       "observation": "8194,4097,4097 | returned,returned",
+       "kind": "shrinkWithoutAShortReturn",
+       "run": 1,
+       "transitions": 23,
+       "runsEndingHere": 30,
+       "foundByTheExplorersOwnSearch": true,
+       "replayedByTheExplorationItself": true,
+       "furtherRunsByTheJobStep": [
+        true,
+        true
+       ],
+       "lines": "runs/20261208-180950-pr-hadoop-8518-a4632-review-9aea36eb/schedule-cover/T4.7/parent/witness.txt",
+       "linesSha256": "47b51c5f50f7e2d8e01a2729661f6536014ab3623cb78fa68872c5ab98d1e36f"
+      },
+      {
+       "observation": "4097,4097,4097 | returned,returned",
+       "kind": "shortReturnToTheLargerCaller",
+       "run": 2,
+       "transitions": 23,
+       "runsEndingHere": 15,
+       "foundByTheExplorersOwnSearch": true,
+       "replayedByTheExplorationItself": true,
+       "furtherRunsByTheJobStep": [
+        true,
+        true
+       ],
+       "lines": "runs/20261208-180950-pr-hadoop-8518-a4632-review-9aea36eb/schedule-cover/T4.7/parent/witness.txt",
+       "linesSha256": "47b51c5f50f7e2d8e01a2729661f6536014ab3623cb78fa68872c5ab98d1e36f"
+      }
+     ]
+    }
+   }
+  },
+  "T4.13": {
+   "role": "Control",
+   "allowed": [
+    "4097,8194,8194",
+    "8194,8194,8194"
+   ],
+   "sides": {
+    "fix": {
+     "predicted": "established",
+     "verdict": "established",
+     "asPredicted": true,
+     "reviewRow": {
+      "kind": "schedule cover",
+      "conclusion": "matched"
+     },
+     "complete": true,
+     "runs": 19,
+     "runLimit": 20000,
+     "transitions": 457,
+     "instructions": 1360,
+     "longestRun": 25,
+     "terminalObservations": [
+      {
+       "observation": "4097,8194,8194 | returned,returned",
+       "runs": 17,
+       "firstRun": 0
+      },
+      {
+       "observation": "8194,8194,8194 | returned,returned",
+       "runs": 2,
+       "firstRun": 9
+      }
+     ],
+     "observationsPredicted": [
+      "4097,8194,8194",
+      "8194,8194,8194"
+     ],
+     "reachedAsPredicted": true,
+     "outsideTheAllowed": [],
+     "raceObligationsChecked": 55,
+     "ranWhole": {},
+     "clockReads": 0,
+     "firstStop": null,
+     "replaysInTheExplorersReceipt": 2,
+     "explorerSeconds": 6.8,
+     "wallSecondsWithThisStepsOwnRuns": 8.1,
+     "runRecordsBytes": 1781,
+     "helperClassSha256": "077ebcb4ac4df9900ab7279b86a591e3a16b0721e57bee8cc09b94af6e420ea0",
+     "scenario": {
+      "class": "SmallerOwnerLeavesLargerCache",
+      "source": "public/scenario/SmallerOwnerLeavesLargerCache.java",
+      "sha256": "a03adf3d16ab792ef20386fd8ab54a94bbee628febf5226ba3faeb7f006fd3de",
+      "lines": 45
+     },
+     "receipt": "runs/20261208-180950-pr-hadoop-8518-a4632-review-9aea36eb/schedule-cover/T4.13/fix/receipt.json",
+     "check": "runs/20261208-180950-pr-hadoop-8518-a4632-review-9aea36eb/schedule-cover/T4.13/fix/check.json",
+     "storeCheck": {
+      "runsByStoresAndObservation": {
+       "stores=[4097, 8194] observation=4097,8194,8194": 17,
+       "stores=[8194] observation=8194,8194,8194": 2
+      },
+      "runsWithASmallerArrayStoredAfterALarger": {
+       "runs": 0,
+       "first": null
+      },
+      "runsWhereAnActorGotFewerBytesThanItAsked": {
+       "runs": 0,
+       "first": null
+      },
+      "runsWhoseFinalCapacityIsNotTheLastStore": {
+       "runs": 0,
+       "first": null
+      },
+      "runsWithADecreasingStoreAndAFinalCapacityAboveTheSmallerStore": {
+       "runs": 0,
+       "first": null
+      },
+      "runsNotRead": []
+     },
+     "monitorOrderCheck": {
+      "runsByOrderAndObservation": {
+       "first=larger largerBlockedInTheHelper=False beforeTheSmallerCallersCall=False smallerBlockedAtItsOuterMonitor=False observation=8194,8194,8194": 1,
+       "first=larger largerBlockedInTheHelper=False beforeTheSmallerCallersCall=False smallerBlockedAtItsOuterMonitor=True observation=8194,8194,8194": 1,
+       "first=smaller largerBlockedInTheHelper=False beforeTheSmallerCallersCall=False smallerBlockedAtItsOuterMonitor=False observation=4097,8194,8194": 9,
+       "first=smaller largerBlockedInTheHelper=True beforeTheSmallerCallersCall=False smallerBlockedAtItsOuterMonitor=False observation=4097,8194,8194": 8
+      },
+      "contendedSmallerFirstRuns": {
+       "runs": 8,
+       "first": 1
+      },
+      "runsWhoseObservationIsNotTheOneOfTheirOrder": []
+     },
+     "directedHistory": {
+      "schedule": [
+       0,
+       1
+      ],
+      "expected": "4097,8194,8194",
+      "asExpected": true,
+      "runs": [
+       {
+        "observation": "4097,8194,8194",
+        "transitions": 25,
+        "positions": {
+         "smallerTakesTheClassMonitor": 0,
+         "largerBlockedOnItInTheHelper": 4,
+         "smallerFirstInTheHelper": 7,
+         "smallerReleasesTheClassMonitor": 15,
+         "largerEntersTheMonitor": 17
+        },
+        "inTheAskedOrder": true
+       },
+       {
+        "observation": "4097,8194,8194",
+        "transitions": 25,
+        "positions": {
+         "smallerTakesTheClassMonitor": 0,
+         "largerBlockedOnItInTheHelper": 4,
+         "smallerFirstInTheHelper": 7,
+         "smallerReleasesTheClassMonitor": 15,
+         "largerEntersTheMonitor": 17
+        },
+        "inTheAskedOrder": true
+       }
+      ],
+      "record": "runs/20261208-180950-pr-hadoop-8518-a4632-review-9aea36eb/schedule-cover/T4.13/fix/directed-history.json"
+     }
+    },
+    "parent": {
+     "predicted": "established",
+     "verdict": "established",
+     "asPredicted": true,
+     "reviewRow": {
+      "kind": "schedule cover",
+      "conclusion": "matched"
+     },
+     "complete": true,
+     "runs": 19,
+     "runLimit": 20000,
+     "transitions": 459,
+     "instructions": 996,
+     "longestRun": 25,
+     "terminalObservations": [
+      {
+       "observation": "4097,8194,8194 | returned,returned",
+       "runs": 17,
+       "firstRun": 0
+      },
+      {
+       "observation": "8194,8194,8194 | returned,returned",
+       "runs": 2,
+       "firstRun": 9
+      }
+     ],
+     "observationsPredicted": [
+      "4097,8194,8194",
+      "8194,8194,8194"
+     ],
+     "reachedAsPredicted": true,
+     "outsideTheAllowed": [],
+     "raceObligationsChecked": 55,
+     "ranWhole": {},
+     "clockReads": 0,
+     "firstStop": null,
+     "replaysInTheExplorersReceipt": 2,
+     "explorerSeconds": 6.7,
+     "wallSecondsWithThisStepsOwnRuns": 7.9,
+     "runRecordsBytes": 1778,
+     "helperClassSha256": "d2139cae59269cf48c12edcc4d0ffb895b0f9adc086e4dae923bd4239af824c0",
+     "scenario": {
+      "class": "SmallerOwnerLeavesLargerCache",
+      "source": "public/scenario/SmallerOwnerLeavesLargerCache.java",
+      "sha256": "a03adf3d16ab792ef20386fd8ab54a94bbee628febf5226ba3faeb7f006fd3de",
+      "lines": 45
+     },
+     "receipt": "runs/20261208-180950-pr-hadoop-8518-a4632-review-9aea36eb/schedule-cover/T4.13/parent/receipt.json",
+     "check": "runs/20261208-180950-pr-hadoop-8518-a4632-review-9aea36eb/schedule-cover/T4.13/parent/check.json",
+     "storeCheck": {
+      "runsByStoresAndObservation": {
+       "stores=[4097, 8194] observation=4097,8194,8194": 17,
+       "stores=[8194] observation=8194,8194,8194": 2
+      },
+      "runsWithASmallerArrayStoredAfterALarger": {
+       "runs": 0,
+       "first": null
+      },
+      "runsWhereAnActorGotFewerBytesThanItAsked": {
+       "runs": 0,
+       "first": null
+      },
+      "runsWhoseFinalCapacityIsNotTheLastStore": {
+       "runs": 0,
+       "first": null
+      },
+      "runsWithADecreasingStoreAndAFinalCapacityAboveTheSmallerStore": {
+       "runs": 0,
+       "first": null
+      },
+      "runsNotRead": []
+     },
+     "monitorOrderCheck": {
+      "runsByOrderAndObservation": {
+       "first=larger largerBlockedInTheHelper=False beforeTheSmallerCallersCall=False smallerBlockedAtItsOuterMonitor=False observation=8194,8194,8194": 1,
+       "first=larger largerBlockedInTheHelper=False beforeTheSmallerCallersCall=False smallerBlockedAtItsOuterMonitor=True observation=8194,8194,8194": 1,
+       "first=smaller largerBlockedInTheHelper=False beforeTheSmallerCallersCall=False smallerBlockedAtItsOuterMonitor=False observation=4097,8194,8194": 9,
+       "first=smaller largerBlockedInTheHelper=True beforeTheSmallerCallersCall=False smallerBlockedAtItsOuterMonitor=False observation=4097,8194,8194": 8
+      },
+      "contendedSmallerFirstRuns": {
+       "runs": 8,
+       "first": 1
+      },
+      "runsWhoseObservationIsNotTheOneOfTheirOrder": []
+     },
+     "directedHistory": {
+      "schedule": [
+       0,
+       1
+      ],
+      "expected": "4097,8194,8194",
+      "asExpected": true,
+      "runs": [
+       {
+        "observation": "4097,8194,8194",
+        "transitions": 25,
+        "positions": {
+         "smallerTakesTheClassMonitor": 0,
+         "largerBlockedOnItInTheHelper": 4,
+         "smallerFirstInTheHelper": 7,
+         "smallerReleasesTheClassMonitor": 15,
+         "largerEntersTheMonitor": 17
+        },
+        "inTheAskedOrder": true
+       },
+       {
+        "observation": "4097,8194,8194",
+        "transitions": 25,
+        "positions": {
+         "smallerTakesTheClassMonitor": 0,
+         "largerBlockedOnItInTheHelper": 4,
+         "smallerFirstInTheHelper": 7,
+         "smallerReleasesTheClassMonitor": 15,
+         "largerEntersTheMonitor": 17
+        },
+        "inTheAskedOrder": true
+       }
+      ],
+      "record": "runs/20261208-180950-pr-hadoop-8518-a4632-review-9aea36eb/schedule-cover/T4.13/parent/directed-history.json"
+     }
+    }
+   }
+  },
+  "T4.14": {
+   "role": "Control",
+   "allowed": [
+    "4097,4097,4097"
+   ],
+   "sides": {
+    "fix": {
+     "predicted": "established",
+     "verdict": "established",
+     "asPredicted": true,
+     "reviewRow": {
+      "kind": "schedule cover",
+      "conclusion": "matched"
+     },
+     "complete": true,
+     "runs": 29,
+     "runLimit": 20000,
+     "transitions": 608,
+     "instructions": 1718,
+     "longestRun": 22,
+     "terminalObservations": [
+      {
+       "observation": "4097,4097,4097 | returned,returned",
+       "runs": 29,
+       "firstRun": 0
+      }
+     ],
+     "observationsPredicted": [
+      "4097,4097,4097"
+     ],
+     "reachedAsPredicted": true,
+     "outsideTheAllowed": [],
+     "raceObligationsChecked": 91,
+     "ranWhole": {},
+     "clockReads": 0,
+     "firstStop": null,
+     "replaysInTheExplorersReceipt": 1,
+     "explorerSeconds": 9.0,
+     "wallSecondsWithThisStepsOwnRuns": 9.7,
+     "runRecordsBytes": 1945,
+     "helperClassSha256": "077ebcb4ac4df9900ab7279b86a591e3a16b0721e57bee8cc09b94af6e420ea0",
+     "scenario": {
+      "class": "EqualRequestsGetEqualArrays",
+      "source": "public/scenario/EqualRequestsGetEqualArrays.java",
+      "sha256": "d2dedf3375b3be7e4329ae3410e3aa82858f74cf314246268916e29314248190",
+      "lines": 40
+     },
+     "receipt": "runs/20261208-180950-pr-hadoop-8518-a4632-review-9aea36eb/schedule-cover/T4.14/fix/receipt.json",
+     "check": "runs/20261208-180950-pr-hadoop-8518-a4632-review-9aea36eb/schedule-cover/T4.14/fix/check.json",
+     "storeCheck": {
+      "runsByStoresAndObservation": {
+       "stores=[4097] observation=4097,4097,4097": 29
+      },
+      "runsWithASmallerArrayStoredAfterALarger": {
+       "runs": 0,
+       "first": null
+      },
+      "runsWhereAnActorGotFewerBytesThanItAsked": {
+       "runs": 0,
+       "first": null
+      },
+      "runsWhoseFinalCapacityIsNotTheLastStore": {
+       "runs": 0,
+       "first": null
+      },
+      "runsWithADecreasingStoreAndAFinalCapacityAboveTheSmallerStore": {
+       "runs": 0,
+       "first": null
+      },
+      "runsNotRead": []
+     }
+    },
+    "parent": {
+     "predicted": "established",
+     "verdict": "established",
+     "asPredicted": true,
+     "reviewRow": {
+      "kind": "schedule cover",
+      "conclusion": "matched"
+     },
+     "complete": true,
+     "runs": 77,
+     "runLimit": 20000,
+     "transitions": 1721,
+     "instructions": 3534,
+     "longestRun": 23,
+     "terminalObservations": [
+      {
+       "observation": "4097,4097,4097 | returned,returned",
+       "runs": 77,
+       "firstRun": 0
+      }
+     ],
+     "observationsPredicted": [
+      "4097,4097,4097"
+     ],
+     "reachedAsPredicted": true,
+     "outsideTheAllowed": [],
+     "raceObligationsChecked": 335,
+     "ranWhole": {},
+     "clockReads": 0,
+     "firstStop": null,
+     "replaysInTheExplorersReceipt": 1,
+     "explorerSeconds": 20.3,
+     "wallSecondsWithThisStepsOwnRuns": 21.0,
+     "runRecordsBytes": 3863,
+     "helperClassSha256": "d2139cae59269cf48c12edcc4d0ffb895b0f9adc086e4dae923bd4239af824c0",
+     "scenario": {
+      "class": "EqualRequestsGetEqualArrays",
+      "source": "public/scenario/EqualRequestsGetEqualArrays.java",
+      "sha256": "d2dedf3375b3be7e4329ae3410e3aa82858f74cf314246268916e29314248190",
+      "lines": 40
+     },
+     "receipt": "runs/20261208-180950-pr-hadoop-8518-a4632-review-9aea36eb/schedule-cover/T4.14/parent/receipt.json",
+     "check": "runs/20261208-180950-pr-hadoop-8518-a4632-review-9aea36eb/schedule-cover/T4.14/parent/check.json",
+     "storeCheck": {
+      "runsByStoresAndObservation": {
+       "stores=[4097, 4097] observation=4097,4097,4097": 72,
+       "stores=[4097] observation=4097,4097,4097": 5
+      },
+      "runsWithASmallerArrayStoredAfterALarger": {
+       "runs": 0,
+       "first": null
+      },
+      "runsWhereAnActorGotFewerBytesThanItAsked": {
+       "runs": 0,
+       "first": null
+      },
+      "runsWhoseFinalCapacityIsNotTheLastStore": {
+       "runs": 0,
+       "first": null
+      },
+      "runsWithADecreasingStoreAndAFinalCapacityAboveTheSmallerStore": {
+       "runs": 0,
+       "first": null
+      },
+      "runsNotRead": []
+     }
+    }
+   }
+  }
+ },
+ "evidenceControls": {
+  "record": "runs/20261208-180950-pr-hadoop-8518-a4632-review-9aea36eb/evidence-controls.json",
+  "decide": "no claim and no row",
+  "allAsExpected": true,
+  "controls": {
+   "swappedLabels": {
+    "allowedWithSwappedLabels": [
+     "4097,8194,8194",
+     "8194,8194,8194"
+    ],
+    "verdict": "refuted",
+    "outside": [
+     "8194,4097,8194 | returned,returned"
+    ],
+    "expected": "refuted",
+    "asExpected": true
+   },
+   "droppedOrder": {
+    "position": 2,
+    "actorOfTheFirstRunThere": 0,
+    "runsDropped": 18,
+    "runsKept": 13,
+    "observationsLeft": [
+     "8194,4097,8194",
+     "8194,8194,8194"
+    ],
+    "refused": "run 5 shows a race at position 2 whose other order (actor 1) no run takes",
+    "verdict": null,
+    "complete": null,
+    "expected": "refused",
+    "asExpected": true
+   },
+   "repairingRead": {
+    "scenario": {
+     "class": "RepairingReadHidesShrunkCache",
+     "source": "public/scenario/RepairingReadHidesShrunkCache.java",
+     "sha256": "f50ac99c4096953e2641ea78d42423b31f3217cec929f373310fdd8565034050"
+    },
+    "complete": true,
+    "runs": 85,
+    "transitions": 1903,
+    "instructions": 3915,
+    "observationsReached": [
+     "4097,4097,8194",
+     "8194,4097,8194",
+     "8194,8194,8194"
+    ],
+    "expectedObservations": [
+     "4097,4097,8194",
+     "8194,4097,8194",
+     "8194,8194,8194"
+    ],
+    "verdictAgainstT4.7sAllowedObservations": "refuted",
+    "outside": [
+     "4097,4097,8194 | returned,returned"
+    ],
+    "passiveReadThenRepairingReadBySchedule": {
+     "4097,4097,4097 -> 4097,4097,8194": 15,
+     "8194,4097,4097 -> 8194,4097,8194": 30,
+     "8194,4097,8194 -> 8194,4097,8194": 24,
+     "8194,8194,8194 -> 8194,8194,8194": 16
+    },
+    "expectedPairs": [
+     "8194,8194,8194 -> 8194,8194,8194",
+     "8194,4097,8194 -> 8194,4097,8194",
+     "8194,4097,4097 -> 8194,4097,8194",
+     "4097,4097,4097 -> 4097,4097,8194"
+    ],
+    "asExpected": true,
+    "receipt": "runs/20261208-180950-pr-hadoop-8518-a4632-review-9aea36eb/schedule-cover/T4.7/observer-control-parent/receipt.json",
+    "ranWhole": {},
+    "explorerSeconds": 23.7
+   }
+  }
+ },
+ "callerObservations": {
+  "kind": "finite original JVM",
+  "histories": 11,
+  "sides": 22,
+  "asPredicted": 22,
+  "notAsPredicted": [],
+  "registeredDefectsObserved": {
+   "changedByTheMerge": [],
+   "leftInPlace": []
+  },
+  "measurement": {
+   "schema": "project-measurement/v1",
+   "key": "8414019e1ded8c3b821f252221b32c3a39a24964376e416eb28246ebf615a9b2",
+   "records": {
+    "observations.json": "4f517ec9458f7e31140c8f7474ac7dec5e828a5482671b8bbb7b76458136a814",
+    "runtime.json": "d5af9d326c38029248b91c0e0a4ed705d5d2f6bf1445efe7caff59171cd4b3b6"
+   }
+  },
+  "record": "runs/20261208-180950-pr-hadoop-8518-a4632-review-9aea36eb/observations.json"
+ },
+ "job": {
+  "id": "20261208-180950-pr-hadoop-8518-a4632-review-9aea36eb",
+  "status": "passed",
+  "sourceCommit": "08d832e8c76bae9ec3b7ce990a33b80714f42c5f",
+  "planSha256": "743c4eec4b5cf15dfe663915a902237532c7a38de65a33c2c4644fc7996d9afd",
+  "planRevision": 1,
+  "startedAt": "2026-12-08T21:34:53+00:00",
+  "finishedAt": "2026-12-08T21:38:40+00:00",
+  "elapsedSeconds": 227.0,
+  "stepSeconds": 213.0,
+  "cpuSeconds": 403.0,
+  "peakMemoryBytes": 2429644800,
+  "summary": "passed: 1 passed step(s) in 3m33s, peak 2.3 GiB (estimated 15m00s, 4.0 GiB); 39 output file(s) changed",
+  "scheduleStepWallSeconds": 106.6,
+  "peakChildProcessKiB": 1336068,
+  "receipt": "verification/results/2026/12/08/20261208-180950-pr-hadoop-8518-a4632-review-9aea36eb/result.json",
+  "receiptRecordedIn": "ba2a6309945aa54943c0f1c856554ad3581552c7"
+ },
+ "caseLocalEffort": {
+  "scenarios": [
+   {
+    "path": "public/scenario/LargerCacheKeptByTwoRequests.java",
+    "lines": 43
+   },
+   {
+    "path": "public/scenario/SmallerOwnerLeavesLargerCache.java",
+    "lines": 45
+   },
+   {
+    "path": "public/scenario/EqualRequestsGetEqualArrays.java",
+    "lines": 40
+   }
+  ],
+  "observerControl": [
+   {
+    "path": "public/scenario/RepairingReadHidesShrunkCache.java",
+    "lines": 39
+   }
+  ],
+  "jobStep": [
+   {
+    "path": "public/adapter/review_larger_zero_buffer_schedules.py",
+    "lines": 510
+   }
+  ],
+  "observer": [
+   {
+    "path": "public/caller/PublicCaller.java",
+    "lines": 348
+   },
+   {
+    "path": "public/caller/DirectedShortReturn.java",
+    "lines": 265
+   },
+   {
+    "path": "public/caller/org/apache/hadoop/io/erasurecode/rawcoder/EmptyChunkCalls.java",
+    "lines": 24
+   }
+  ],
+  "upstreamFileCopiedUnchanged": [
+   {
+    "path": "public/caller/org/apache/hadoop/io/erasurecode/rawcoder/TestCoderUtil.java",
+    "lines": 195,
+    "gitBlob": "d47bb802aefdc09915c04be3a162baa6c41b6780"
+   }
+  ],
+  "sharedFilesChanged": 0,
+  "proposals": []
+ },
+ "legs": 1,
+ "jobs": 1,
+ "planRevisions": [
+  1
+ ],
+ "harnessCorrections": 0,
+ "reused": [
+  {
+   "what": "The first review's caller, question file and runtime manifest, byte for byte (PublicCaller.java, DirectedShortReturn.java, EmptyChunkCalls.java, the landed TestCoderUtil.java, comparison.json, runtime.json); EmptyChunkCalls is also the package-local class the scenarios call the helper through",
+   "from": "verification/projects/apache/hadoop/8518/fad73328b212c4b64e0bcc0bb85bc069c2282160-e33eb713c842cd399140b6e9e9c935228f8ad194/public/",
+   "at": "62ad168c7134"
+  },
+  {
+   "what": "The scenario's shape (setup, one call an actor, identities by value); no scenario code of another case",
+   "from": "verification/experiments/concurrency-transfer-10/driver/PoolLink.java",
+   "at": "62ad168c7134"
+  },
+  {
+   "what": "The job step's frame (explore_one, the controller for single runs, the witness replays) from this session's earlier reassessments; the checks and controls are new here",
+   "from": "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/assessments/schedule-cover-1/public/adapter/review_one_eviction_schedules.py",
+   "at": "62ad168c7134"
+  },
+  {
+   "what": "Setup: nothing prepared again",
+   "from": "verification/setups/concurrency-transfer-10/request.json, case t4-hadoop-8518, task landed-tests",
+   "at": "receipt 0d50af0c2848c8a9d48bf1019a1224e28a9ed3411b9628b9540babf01cef1fde"
+  },
+  {
+   "what": "No numbered example and no shared fixture",
+   "from": null,
+   "at": null
+  }
+ ],
+ "openQuestions": [
+  "The Java memory-model question for the plain read of the static field outside the monitor stays open, as in the first review.",
+  "No induction: the result is for one call an actor from the 4,096-byte cache. Later calls, more callers and other request sizes are not covered.",
+  "Whether round 2 counts the three controls of the evidence and T4.13's directed history for anything beyond the notes: they are registered, recorded and decide no row."
+ ],
+ "agentCost": {
+  "known": false,
+  "where": "The queue records the session and its cost for the run pr-hadoop-8518-a4632fba7da9-brief."
+ },
+ "review": "review.md",
+ "notes": "evidence-notes.md"
+}

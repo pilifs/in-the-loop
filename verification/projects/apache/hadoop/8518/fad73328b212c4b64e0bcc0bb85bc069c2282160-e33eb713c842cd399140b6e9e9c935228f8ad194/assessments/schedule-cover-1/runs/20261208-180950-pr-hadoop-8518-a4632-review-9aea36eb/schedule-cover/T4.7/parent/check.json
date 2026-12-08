@@ -1,0 +1,163 @@
+{
+  "schema": "hadoop-8518-schedule-check/v1",
+  "claim": "T4.7",
+  "side": "parent",
+  "allowed": [
+    "8194,4097,8194",
+    "8194,8194,8194"
+  ],
+  "verdict": "refuted",
+  "predicted": "refuted",
+  "complete": true,
+  "runs": 85,
+  "transitions": 1903,
+  "instructions": 3915,
+  "longestRun": 23,
+  "terminals": [
+    {
+      "terminal": "8194,8194,8194 | returned,returned",
+      "kind": "complete",
+      "runs": 16,
+      "first": 0
+    },
+    {
+      "terminal": "8194,4097,4097 | returned,returned",
+      "kind": "complete",
+      "runs": 30,
+      "first": 1
+    },
+    {
+      "terminal": "4097,4097,4097 | returned,returned",
+      "kind": "complete",
+      "runs": 15,
+      "first": 2
+    },
+    {
+      "terminal": "8194,4097,8194 | returned,returned",
+      "kind": "complete",
+      "runs": 24,
+      "first": 11
+    }
+  ],
+  "outside": [
+    "8194,4097,4097 | returned,returned",
+    "4097,4097,4097 | returned,returned"
+  ],
+  "firstStop": null,
+  "runLimit": 20000,
+  "observationsReached": [
+    "4097,4097,4097",
+    "8194,4097,4097",
+    "8194,4097,8194",
+    "8194,8194,8194"
+  ],
+  "observationsPredicted": [
+    "4097,4097,4097",
+    "8194,4097,4097",
+    "8194,4097,8194",
+    "8194,8194,8194"
+  ],
+  "reachedAsPredicted": true,
+  "raceObligations": 364,
+  "ranWhole": {},
+  "clockReads": 0,
+  "replaysInReceipt": 4,
+  "recordsBytes": 4393,
+  "scenarioSha256": "33f117be349a154d841fb8fe860b23955f128af1a99f51392a4f05a9147269c1",
+  "scenarioLines": 43,
+  "explorerSeconds": 23.3,
+  "storeCheck": {
+    "what": "Per explored run: the putstatic transitions on org.apache.hadoop.io.erasurecode.rawcoder.CoderUtil.emptyChunk in order, each read as the size its actor asks for (actor 0: 8194, actor 1: 4097); the observation's first two numbers as what actor 0's and actor 1's own call returned, and its third as the final capacity.",
+    "runsByStoresAndObservation": {
+      "stores=[4097, 8194] observation=8194,4097,8194": 24,
+      "stores=[4097, 8194] observation=8194,8194,8194": 12,
+      "stores=[8194, 4097] observation=4097,4097,4097": 15,
+      "stores=[8194, 4097] observation=8194,4097,4097": 30,
+      "stores=[8194] observation=8194,8194,8194": 4
+    },
+    "runsWithASmallerArrayStoredAfterALarger": {
+      "runs": 45,
+      "first": 1
+    },
+    "runsWhereAnActorGotFewerBytesThanItAsked": {
+      "runs": 15,
+      "first": {
+        "run": 2,
+        "actors": [
+          0
+        ],
+        "observation": "4097,4097,4097"
+      }
+    },
+    "runsWhoseFinalCapacityIsNotTheLastStore": {
+      "runs": 0,
+      "first": null
+    },
+    "runsWithADecreasingStoreAndAFinalCapacityAboveTheSmallerStore": {
+      "runs": 0,
+      "first": null
+    },
+    "runsNotRead": []
+  },
+  "witnessReplays": [
+    {
+      "terminal": "8194,4097,4097 | returned,returned",
+      "witnessOf": "shrinkWithoutAShortReturn",
+      "run": 1,
+      "transitions": 23,
+      "runsEndingHere": 30,
+      "scheduleSha256": "21d41789a156a5d2cbd35f214ef7d9f86b3ab24da2fb829072f52422ec656434",
+      "replayedByTheExplorationItself": true,
+      "replaysByThisStep": [
+        {
+          "attempt": 1,
+          "sameChoicesInstructionsAndObservation": true,
+          "observation": "8194,4097,4097",
+          "ends": "returned,returned",
+          "kind": "complete",
+          "transitions": 23,
+          "clockReads": 0
+        },
+        {
+          "attempt": 2,
+          "sameChoicesInstructionsAndObservation": true,
+          "observation": "8194,4097,4097",
+          "ends": "returned,returned",
+          "kind": "complete",
+          "transitions": 23,
+          "clockReads": 0
+        }
+      ]
+    },
+    {
+      "terminal": "4097,4097,4097 | returned,returned",
+      "witnessOf": "shortReturnToTheLargerCaller",
+      "run": 2,
+      "transitions": 23,
+      "runsEndingHere": 15,
+      "scheduleSha256": "fdb912baff02c660b02f89e11b24b207aafc1906393d118dc5bebd3f33647bb5",
+      "replayedByTheExplorationItself": true,
+      "replaysByThisStep": [
+        {
+          "attempt": 1,
+          "sameChoicesInstructionsAndObservation": true,
+          "observation": "4097,4097,4097",
+          "ends": "returned,returned",
+          "kind": "complete",
+          "transitions": 23,
+          "clockReads": 0
+        },
+        {
+          "attempt": 2,
+          "sameChoicesInstructionsAndObservation": true,
+          "observation": "4097,4097,4097",
+          "ends": "returned,returned",
+          "kind": "complete",
+          "transitions": 23,
+          "clockReads": 0
+        }
+      ]
+    }
+  ],
+  "wallSeconds": 25.1
+}
