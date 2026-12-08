@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
-  "status": "ended",
+  "status": "open",
   "title": null,
   "first_prompt": "I'd like you to do some (read-only!) investigation work on my project here so we can better understand a data loss issue that happened. Here's a note from another agent:\n\nThe VF-080 recovery you asked",
   "client": {
@@ -12,25 +12,25 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-08T10:01:47.105Z",
-  "duration_seconds": 843357,
+  "ended": "2026-12-08T10:22:33.913Z",
+  "duration_seconds": 844604,
   "stats": {
-    "turns": 80,
-    "api_calls": 3531,
-    "tool_calls": 7075,
-    "tool_errors": 181,
+    "turns": 81,
+    "api_calls": 3548,
+    "tool_calls": 7108,
+    "tool_errors": 182,
     "compactions": 9,
     "peak_context_tokens": 551532,
     "usage": {
-      "input_tokens": 8397942,
-      "output_tokens": 1578120,
-      "cache_read_input_tokens": 1071908096,
+      "input_tokens": 8421847,
+      "output_tokens": 1585755,
+      "cache_read_input_tokens": 1074011008,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 3593,
-    "exec": 3245,
+    "Bash": 3610,
+    "exec": 3261,
     "wait": 164,
     "apply_patch": 48,
     "sleep": 10,
@@ -209,24 +209,24 @@
     {
       "index": 9,
       "started": "2026-12-08T01:27:57.561Z",
-      "ended": "2026-12-08T10:01:47.105Z",
-      "turns": 2,
-      "api_calls": 84,
+      "ended": "2026-12-08T10:22:33.913Z",
+      "turns": 3,
+      "api_calls": 101,
       "usage": {
-        "input_tokens": 176270,
-        "output_tokens": 18470,
-        "cache_read_input_tokens": 7051776,
+        "input_tokens": 200175,
+        "output_tokens": 26105,
+        "cache_read_input_tokens": 9154688,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 114334
+      "peak_context_tokens": 142965
     }
   ],
   "log": {
-    "sha256": "ae99b7b14ce02cf9894930bbd134e5dce025338843c518fa094f66bee1044e27",
-    "bytes": 55362399,
-    "lines": 26696,
-    "gzip_bytes": 10489297,
-    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/ae99b7b14ce02cf9894930bbd134e5dce025338843c518fa094f66bee1044e27.jsonl.gz"
+    "sha256": "0f5e16b3c9f7e10d1e613585e67e403dd8ef7a72ad6a09dfb1fef83609abe9ca",
+    "bytes": 55712115,
+    "lines": 26820,
+    "gzip_bytes": 10560478,
+    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/0f5e16b3c9f7e10d1e613585e67e403dd8ef7a72ad6a09dfb1fef83609abe9ca.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -6485,6 +6485,22 @@
       "summary": "Merge the single-agent run pr-junit-framework-6261-eae66ae90e00-generate into the line",
       "body": "The single-agent run pr-junit-framework-6261-eae66ae90e00-generate (session b0811a48-a62f-42b0-bf21-c92bd2b6fb8c) worked in the workspace proof-line-5bcc35fc78dc993528 while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "ae99b7b14ce02cf9894930bbd134e5dce025338843c518fa094f66bee1044e27"
+    },
+    {
+      "change_id": "kuuvnsynwrkrxpyqyxxplsuvnxowstvy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set the blocked entry pr-junit-framework-6261-eae66ae90e00 aside",
+      "body": "pr-junit-framework-6261-eae66ae90e00 is blocked at generate-land: single_run.py land pr-junit-framework-6261-eae66ae90e00-generate: single_run.py: the merge is made but its commit reported: the check after commit zqstvysllszs found errors: fix them and commit the fix. It leaves the brief queue for the dead-letter list, with its state, its records and its place, so that the queue reaches what is behind it. After each landing its blocker is asked again against the landed line.",
+      "log_sha256": "0f5e16b3c9f7e10d1e613585e67e403dd8ef7a72ad6a09dfb1fef83609abe9ca"
+    },
+    {
+      "change_id": "vxmyzwvxukpokstznryxnltsunpwpwzy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the queue's last journal line before the landing",
+      "body": "One line of llm-dlc/loops/queue-journal the dispatcher wrote at 10:19Z, under the watcher's brief hold, after setting pr-junit-framework-6261-eae66ae90e00 aside; committed so the landing that follows starts from a clean working copy.",
+      "log_sha256": "0f5e16b3c9f7e10d1e613585e67e403dd8ef7a72ad6a09dfb1fef83609abe9ca"
     }
   ],
   "logs": {
@@ -6540,6 +6556,12 @@
       "bytes": 25056523,
       "lines": 10136,
       "gzip_bytes": 5111858,
+      "url": null
+    },
+    "0f5e16b3c9f7e10d1e613585e67e403dd8ef7a72ad6a09dfb1fef83609abe9ca": {
+      "bytes": 55712115,
+      "lines": 26820,
+      "gzip_bytes": 10560478,
       "url": null
     },
     "10a2a3f3390cdcc6a176664e0691e6bff5887e91c42d534f814e1d7c53ab0ac5": {
