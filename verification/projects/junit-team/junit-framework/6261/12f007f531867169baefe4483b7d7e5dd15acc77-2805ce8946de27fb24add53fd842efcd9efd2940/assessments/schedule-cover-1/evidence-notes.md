@@ -7,29 +7,38 @@ review, sealed, is the folder two levels up; its notes describe the change and t
 
 ## Where this case stands
 
-**Leg 1 ended with one job queued and nothing measured.** Job
-`20261208-181053-pr-junit-framework-6-review-e8fa692f` (batch `pr-junit-framework-6261-f0a17aca1ea5-proof`) is
-job 1 of at most 3. Plan revision 1 was registered at 2026-12-08T23:35:06Z, before any evidence.
+**The first job measured what the plan expected, and its review page could not be rendered. A second job, the one
+corrected attempt, is queued.**
 
-What the job is expected to show, from probes on the setup's cached archives (not evidence): the explorer as
-landed refuses all four explorations in their first run, so T6.8 and T6.15 stay open on both revisions at one
-first stop, and T6 is no repaired core transfer. See *The first stop* below.
+- **Job 1, `20261208-181053-pr-junit-framework-6-review-e8fa692f`: passed** (10m11s, peak 6.1 GiB, source
+  `f4b726c123fc`, plan revision 1). 26 of 26 caller observations as registered; T6.8 and T6.15 open on both
+  revisions at one first stop; the diagnostic as the probes said. See *What the first job observed*.
+- **The publisher wrote `review.json` from it and then failed in its page renderer, a `harness` stop:**
+  `project_review.render` appends the review's `priorWork` as a line of text, and the generated plan of this
+  assessment held it as a record (`TypeError: sequence item 296: expected str instance, dict found`; the
+  publisher's output is `~/.cache/in-the-loop/t6-junit-6261-sc1/tmp/publish-1.out`, SHA-256 `f4b1d413…`). That
+  first report is kept as `review-under-revision-1.json`.
+- **Plan revision 2** (2026-12-08T23:53:55Z, after the first job's evidence) writes `priorWork` as one paragraph
+  with the same content. No claim, prediction, allowed observation, scenario, route or environment changed, and
+  the revision registers nothing. A revised plan has another digest, so the publisher grades the first job
+  against revision 1 and takes no row from it.
+- **Job 2, `20261208-181053-pr-junit-framework-6-review-d8901165`** (same step, same batch, supersedes job 1) is
+  job 2 of at most 3 and the one corrected attempt the round allows.
 
 **Next action, on resuming** (reopen these notes, `plan.json` and the job's receipt first; change nothing under
 `public/` before the result is collected):
 
-1. `python3 jobs/pipeline.py view --batch pr-junit-framework-6261-f0a17aca1ea5-proof` and read the job's state. A
+1. `python3 jobs/pipeline.py view --batch pr-junit-framework-6261-f0a17aca1ea5-proof` and read job 2's state. A
    result recorded on another line is read by the publisher from its commit.
 2. `python3 llm-dlc/tools/brief_queue.py project-publish https://github.com/junit-team/junit-framework/pull/6261
    --revision 2805ce8946de27fb24add53fd842efcd9efd2940 --assessment schedule-cover-1`.
-3. Hold each row against the plan (`scheduleCoverage.predictedStops`, `withProposedEffect`): the 26 caller
-   observations, the four rows' first stops with run and transition counts, and the diagnostic's eight readings
-   in `runs/JOB/with-proposed-effect.json`. Report what differs as it came.
-4. Write `repaired-attempt.json` (the fields of the first attempt that still apply; per claim and side the
-   verdict against the prediction, runs, transitions, instructions, terminals, what ran whole, clock reads, the
-   first stop; job time and peak memory; lines of scenario and step; legs; what was reused). Add *What was
-   observed* here, finish `fork-story.md`, run `python3 lib/tools/test_costs.py run --changed`, commit.
-5. If the job failed for a `harness` or `setup` cause: one diagnosis and one corrected attempt are allowed.
+3. Hold job 2 against job 1 and the plan (`scheduleCoverage.predictedStops`, `withProposedEffect`). Report what
+   differs as it came.
+4. `python3 -B ~/.cache/in-the-loop/t6-junit-6261-sc1/tools/repaired_attempt.py LEGS JOB --write` after writing
+   its text fields (`repaired_text.json` beside it); bring these notes and `fork-story.md` up to the result; run
+   `python3 lib/tools/test_costs.py run --changed`; commit.
+5. If job 2 fails or the publisher stops again: no further corrected attempt is allowed. Record the stop; the
+   first job's `review.json` stands as kept.
 
 ## What each claim is checked by
 
@@ -147,6 +156,57 @@ A further limit I expect past this stop and did not reach: `FutureTask.awaitDone
 task's state is `COMPLETING`. A schedule that puts the requester's read between the creator's two state writes and
 then lets the requester go on would spin until the run's transition budget, which the controller reports as a
 `budget` refusal.
+
+## What the first job observed
+
+On its own rebuild of both pins. Numbers are from `runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/`:
+`schedule-cover-summary.json`, `with-proposed-effect.json` and the `check.json` beside each receipt.
+
+**The thirteen caller histories:** 26 of 26 observations as registered, the first review's lines again.
+
+**The four rows, with the explorer as landed:**
+
+| Claim, side | Predicted | Verdict | Runs | Transitions | Instructions | First stop |
+|---|---|---|---|---|---|---|
+| T6.8, fix | established | open | 1 | 600 | 1,864 | `jdk-summary`, run 0 |
+| T6.8, parent | refuted | open | 1 | 597 | 1,855 | `jdk-summary`, run 0 |
+| T6.15, fix | established | open | 1 | 920 | 2,769 | `jdk-summary`, run 0, in B's call |
+| T6.15, parent | established | open | 1 | 870 | 2,648 | `jdk-summary`, run 0, in B's call |
+
+- **One stop in all four:** `java.lang.invoke.DirectMethodHandle$Holder.invokeSpecial(Object,Object,Object)I`,
+  index 11, "the call to `java.lang.invoke.MethodHandle.linkToSpecial` … ran no Java frame and has no registered
+  effect". The last instruction of the store before it is `CompositeKey.equals`, index 2; of the map,
+  `ConcurrentHashMap.get`, index 73; of the scenario, index 17 of the creator's lambda (T6.8) and index 31 of
+  `requestValue` (T6.15).
+- No terminal observation, nothing run whole, no clock read. 11.4 s for the four explorations.
+
+**The diagnostic, with the proposal's controller (no row, not counted):**
+
+| Claim, side | Checker | Runs | Transitions | Instructions | Terminal | Repeated by the explorer |
+|---|---|---|---|---|---|---|
+| T6.8, fix | established, complete | 1 | 2,559 | 9,034 | `inner=PVE outer=same fallback=0` | yes |
+| T6.8, parent | refuted, complete | 1 | 862 | 2,728 | blocked, `inner=incomplete outer=incomplete fallback=0` | yes |
+| T6.15, fix | open at its 60 runs | 60 | 67,256 | 206,848 | `A=V B=V get=V creators=1 fallback=0` in all 60 | no (not complete) |
+| T6.15, parent | open at its 60 runs | 60 | 63,909 | 198,777 | the same in all 60 | no (not complete) |
+
+- **T6.8, fix:** the guard is entered at transition 784 and throws at 2,220; `FutureTask.get` is first entered at
+  2,322; no instruction of `FutureTask.awaitDone`, no park.
+- **T6.8, parent:** the actor is parked in `LockSupport.park(Object)`; the object it is parked on is the receiver
+  of its `FutureTask.awaitDone` frame and of a `FutureTask.run` frame on its own stack. The schedule's lines are
+  `runs/…/with-proposed-effect/T6.8/parent/witness.txt`.
+- **T6.15, return order in the 60 runs:** A before B in 54 and B before A in 6 on the landed archive, 51 and 9 on
+  the parent's; the task's outcome was stored before both returns in every run.
+- **T6.15, the directed schedule** (1,316 transitions on the landed archive, 1,220 on the parent's, each repeated
+  by a second run): B stands at `LockSupport.park` after its transition 892 (866 on the parent), having read the
+  state of the task A runs; for A's next 116 transitions the record says B cannot move; A stores the outcome at
+  932 (906) and unparks B from `finishCompletion` at 1,008 (982); A returns at 1,250 (1,177); B's park ends at
+  1,254 (1,181) and B returns at 1,312 (1,216). On the landed archive B reads the supplier's `runner` at 789,
+  between A's two writes of it (368, 1,019), and again after.
+- 230 s for the diagnostic; peak child process 227,732 KiB.
+
+**Job:** started 2026-12-08T23:39:26Z, finished 23:49:51Z; step 611.1 s, 1,691 CPU-seconds, peak 6,571,941,888
+bytes; about 370 s of the step are the rebuild and the caller histories, 242 s the explorations. Recorded in commit `fd942acb766a` (jj change
+`tqxppkupulvv`) on the collecting line; the publisher laid its 39 files here by digest.
 
 ## What was done before the job, in order
 

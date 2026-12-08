@@ -12,24 +12,24 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-08T00:17:24.462Z",
-  "ended": "2026-12-08T23:38:37.962Z",
-  "duration_seconds": 84074,
+  "ended": "2026-12-08T23:55:55.897Z",
+  "duration_seconds": 85111,
   "stats": {
     "turns": 108,
-    "api_calls": 1422,
-    "tool_calls": 1487,
+    "api_calls": 1441,
+    "tool_calls": 1506,
     "tool_errors": 16,
     "compactions": 17,
     "peak_context_tokens": 555994,
     "usage": {
-      "input_tokens": 37043,
-      "output_tokens": 2405581,
-      "cache_read_input_tokens": 395840636,
-      "cache_creation_input_tokens": 6409350
+      "input_tokens": 37081,
+      "output_tokens": 2433232,
+      "cache_read_input_tokens": 404261348,
+      "cache_creation_input_tokens": 6463468
     }
   },
   "tools": {
-    "Bash": 1268,
+    "Bash": 1287,
     "Read": 131,
     "Write": 82,
     "Edit": 3,
@@ -351,24 +351,24 @@
     {
       "index": 17,
       "started": "2026-12-08T23:06:48.514Z",
-      "ended": "2026-12-08T23:38:37.962Z",
+      "ended": "2026-12-08T23:55:55.897Z",
       "turns": 5,
-      "api_calls": 82,
+      "api_calls": 101,
       "usage": {
-        "input_tokens": 166,
-        "output_tokens": 143199,
-        "cache_read_input_tokens": 21559795,
-        "cache_creation_input_tokens": 400936
+        "input_tokens": 204,
+        "output_tokens": 170850,
+        "cache_read_input_tokens": 29980507,
+        "cache_creation_input_tokens": 455054
       },
-      "peak_context_tokens": 416214
+      "peak_context_tokens": 470332
     }
   ],
   "log": {
-    "sha256": "f65662862da41220b3049725c3b3d1e8a6f98528612250e499e6875f24e2ff18",
-    "bytes": 51398742,
-    "lines": 16982,
-    "gzip_bytes": 9867544,
-    "path": "llm-dlc/traces/ad0032ad-7ef1-4a38-b793-2096de294906/logs/f65662862da41220b3049725c3b3d1e8a6f98528612250e499e6875f24e2ff18.jsonl.gz"
+    "sha256": "651650b14a1efe60a23da3e7c7750b00f68190dbad42d38987ed479424a35d60",
+    "bytes": 51786227,
+    "lines": 17182,
+    "gzip_bytes": 9914647,
+    "path": "llm-dlc/traces/ad0032ad-7ef1-4a38-b793-2096de294906/logs/651650b14a1efe60a23da3e7c7750b00f68190dbad42d38987ed479424a35d60.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -717,20 +717,20 @@
       "log_sha256": "1f334731f9034b4af0d39865722606e27b5a7eff2af7b87cdc956d70a7eedbbd"
     },
     {
-      "change_id": "wtmltuyyqwrwxmwykoultvxtmmvzwnsu",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Record what the first Pulsar #25988 schedule job measured, in the case notes and the round's record",
-      "body": "Reassessment schedule-cover-1 of apache/pulsar#25988 (round 2 of the concurrency transfer study, T2). evidence-notes.md now holds what job 20261208-180907-pr-pulsar-25988-5c13-review-476ff335 measured: the landed archive covered in 22 runs with one shared pending future and one accepted job in each; the parent refuted by the explorer's own search at its runs 1 and 4, with the first witness schedule written out by position (a caller whose compare-and-set fails reads the winner's future inside updateAndGet and stores null over it, then installs its own); the search stopped at its registered 3,000 runs; the control covered on both sides; the public-insert claim open on both sides at the explorer's stop inside ConcurrentSkipListMap.doPut; eighteen caller observations as registered; the induction row open. The notes also say why a second job was queued, from a reading of the first job's run records, keep the five kinds of evidence apart, and list each open claim with its first stop and each remaining defect and maintainer question with what was observed.\n\nrepaired-attempt.json is the round's record after the first job: a repaired core transfer by the round's three conditions (a complete landed exploration with only registered observations, the independent check, the parent's counterexample found by the explorer itself), with the qualification that the parent's search was not complete, so the two further runs of each witness schedule were the job step's, made with the explorer's controller. Scoring is the parent session's. review-under-revision-1.md and .json keep the first job's report, since the second job (20261208-180907-pr-pulsar-25988-5c13-review-f2b94b60, running) will be published over review.md. No further Remaining defect claim is registered: the one candidate the code gives, the job's unconditional clearing of the marker after T2.7's history, was judged in the first review to be T2.7's defect one step further, and nothing measured changes that.\n\nVerified: the record is generated from the job's summary, its collected receipt and the published review; the three kinds of parent run named in the notes were checked against the marker accesses of one run of each in the records; the tests of what changed chose nothing. fork-story.md covers both legs.",
-      "log_sha256": "d60a9fd20697bd4dde224088393f9cbd7a7d0531211e500a1d73b452a866fdf2"
-    },
-    {
       "change_id": "suplyxvzxzsstwnmsotwuqmoovooouko",
       "commit_id": null,
       "immutable": false,
       "summary": "Record the continued project phase",
       "body": "pr-pulsar-25988-5c13e2602dd2-brief reads what its jobs returned.",
       "log_sha256": "f65662862da41220b3049725c3b3d1e8a6f98528612250e499e6875f24e2ff18"
+    },
+    {
+      "change_id": "wtmltuyyqwrwxmwykoultvxtmmvzwnsu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record what the first Pulsar #25988 schedule job measured, in the case notes and the round's record",
+      "body": "Reassessment schedule-cover-1 of apache/pulsar#25988 (round 2 of the concurrency transfer study, T2). evidence-notes.md now holds what job 20261208-180907-pr-pulsar-25988-5c13-review-476ff335 measured: the landed archive covered in 22 runs with one shared pending future and one accepted job in each; the parent refuted by the explorer's own search at its runs 1 and 4, with the first witness schedule written out by position (a caller whose compare-and-set fails reads the winner's future inside updateAndGet and stores null over it, then installs its own); the search stopped at its registered 3,000 runs; the control covered on both sides; the public-insert claim open on both sides at the explorer's stop inside ConcurrentSkipListMap.doPut; eighteen caller observations as registered; the induction row open. The notes also say why a second job was queued, from a reading of the first job's run records, keep the five kinds of evidence apart, and list each open claim with its first stop and each remaining defect and maintainer question with what was observed.\n\nrepaired-attempt.json is the round's record after the first job: a repaired core transfer by the round's three conditions (a complete landed exploration with only registered observations, the independent check, the parent's counterexample found by the explorer itself), with the qualification that the parent's search was not complete, so the two further runs of each witness schedule were the job step's, made with the explorer's controller. Scoring is the parent session's. review-under-revision-1.md and .json keep the first job's report, since the second job (20261208-180907-pr-pulsar-25988-5c13-review-f2b94b60, running) will be published over review.md. No further Remaining defect claim is registered: the one candidate the code gives, the job's unconditional clearing of the marker after T2.7's history, was judged in the first review to be T2.7's defect one step further, and nothing measured changes that.\n\nVerified: the record is generated from the job's summary, its collected receipt and the published review; the three kinds of parent run named in the notes were checked against the marker accesses of one run of each in the records; the tests of what changed chose nothing. fork-story.md covers both legs.",
+      "log_sha256": "d60a9fd20697bd4dde224088393f9cbd7a7d0531211e500a1d73b452a866fdf2"
     },
     {
       "change_id": "qyvsqpplrwlotxuslzukzppupnytnroo",
@@ -755,6 +755,14 @@
       "summary": "Register the JUnit #6261 schedule scenarios and queue their review job (verification pending)",
       "body": "Reassessment schedule-cover-1 of junit-team/junit-framework#6261 (round 2 of the concurrency transfer study, T6): what the schedule explorer, as landed, establishes on 'a creator that asks NamespacedHierarchicalStore for the value it is creating is rejected before it waits'. Plan revision 1, registered before any evidence, pins schedule-cover.json with two case-owned scenarios on the original junit-platform-engine archives: T6.8, one actor whose creator asks for its own key (parent predicted refuted by a blocked terminal, landing established), and T6.15, a creator with a second requester let in from inside the creator (established on both). The first review's caller, its thirteen histories and its runtime manifest are byte-for-byte copies under the assessment's own public/ folder, which the route's asset now names; the sealed first review is not written.\n\nThe rows are expected to stay open. Capped probes on the setup's cached archives, which are not evidence, were refused in the first run of all four explorations: the second lookup of a key makes ConcurrentHashMap compare two CompositeKey records, and the equals the compiler gives a record reaches the native Class.isInstance through MethodHandle.linkToSpecial, a call for which the controller registers no effect (first stop jdk-summary, at DirectMethodHandle$Holder.invokeSpecial, index 11). The plan registers that expectation beside the property's predictions, which are unchanged. The missing piece is kept as a proposal and not applied: proposals/6145e5bbbf53... changes the controller to give a native method that a method handle's linker calls the effect registered for that method, with a fixture and a tool-tier test (14 tests of the explorer pass in a scratch copy outside the checkout; the controller as landed refuses the fixture).\n\nThe job is 20261208-181053-pr-junit-framework-6-review-e8fa692f (batch pr-junit-framework-6261-f0a17aca1ea5-proof): one step, public/adapter/review_own_value_request_schedules.py, which runs the thirteen caller histories on both pins, explores each scenario on each side with the explorer as landed, and records each first stop with where the actor stood. As a registered diagnostic that is no review row, it then repeats the explorations with the proposal's controller, compiled from its blob (T6.8 to its end, T6.15 for at most 60 runs a side, and one directed schedule in which the requester parks on the store's task before the value is published), under a folder no row points to.\n\nVerified so far: the tests chosen for the change pass (7 targets, 233 tests). Nothing is measured yet. The job step's schedule part was rehearsed in a scratch copy on the cached archives and its four rows given to the publisher's qualification, which wrote four open rows with the first stop; with the proposal's controller the probes completed T6.8 in one run on each side (the landing rejected before any instruction of FutureTask.awaitDone, the parent parked on the FutureTask running on its own stack). evidence-notes.md says where the case stands and what the next leg does; fork-story.md is the story so far.",
       "log_sha256": "f65662862da41220b3049725c3b3d1e8a6f98528612250e499e6875f24e2ff18"
+    },
+    {
+      "change_id": "uvozrowtzqkwuooroswqsrqzsnxrtkys",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep the first JUnit #6261 schedule job's records and queue its corrected attempt (verification pending)",
+      "body": "The first job of reassessment schedule-cover-1 of junit-team/junit-framework#6261, 20261208-181053-pr-junit-framework-6-review-e8fa692f, passed (10m11s, peak 6.1 GiB) and measured what plan revision 1 expected: all 26 caller observations as registered, and T6.8 and T6.15 open on both revisions at one first stop, in the first run of each exploration: the controller refuses the generated equals of the store's record key, which reaches the native Class.isInstance through MethodHandle.linkToSpecial. The registered diagnostic with the proposal's controller, which is no review row, completed T6.8 in one run on each side (the landing rejected before any wait, the parent parked on the FutureTask running on its own stack, each repeated by the explorer) and left T6.15 unfinished at its 60 runs a side. Its 39 files are laid under runs/ from the collecting commit fd942acb766a.\n\nThe publisher wrote review.json from that job and then stopped in its page renderer, a harness stop: project_review.render appends the review's priorWork as a line of text, and this assessment's generated plan held it as a record. That first report is kept as review-under-revision-1.json. Plan revision 2 writes priorWork as one paragraph with the same content and changes nothing else; since a revised plan has another digest, the same step is queued again as the one corrected attempt the round allows.\n\nThe job is 20261208-181053-pr-junit-framework-6-review-d8901165 (batch pr-junit-framework-6261-f0a17aca1ea5-proof, superseding the first).\n\nVerified: the tests chosen for the change pass. evidence-notes.md has what the first job observed and the next action.",
+      "log_sha256": "651650b14a1efe60a23da3e7c7750b00f68190dbad42d38987ed479424a35d60"
     }
   ],
   "logs": {
@@ -810,6 +818,12 @@
       "bytes": 24746239,
       "lines": 7893,
       "gzip_bytes": 4849558,
+      "url": null
+    },
+    "651650b14a1efe60a23da3e7c7750b00f68190dbad42d38987ed479424a35d60": {
+      "bytes": 51786227,
+      "lines": 17182,
+      "gzip_bytes": 9914647,
       "url": null
     },
     "725012b2125e0b613fddad544b22b93d71e15911164b49205d4237e4bc28e7a0": {
