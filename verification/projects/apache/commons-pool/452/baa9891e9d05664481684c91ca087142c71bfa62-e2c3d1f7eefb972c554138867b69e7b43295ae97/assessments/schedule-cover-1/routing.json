@@ -1,0 +1,132 @@
+{
+  "schema": "project-routing/v1",
+  "url": "https://github.com/apache/commons-pool/pull/452",
+  "revisions": {
+    "parent": "baa9891e9d05664481684c91ca087142c71bfa62",
+    "fix": "e2c3d1f7eefb972c554138867b69e7b43295ae97"
+  },
+  "trees": {
+    "parent": "90c3eace666921cb08e8dfc9e719b5155a6729f4",
+    "fix": "7cc273761d7e16c99cc8514fe47bd050c862bc41"
+  },
+  "changedFiles": 3,
+  "complete": true,
+  "rows": [
+    {
+      "id": "subject-54c12695335f",
+      "subject": "unresolved",
+      "consumer": "unknown",
+      "relation": "intent",
+      "method": "unknown",
+      "decision": "open",
+      "minimumInput": "complete pinned source or packaging evidence",
+      "rationale": [
+        "Identify this file's consumer from the pinned packaging or a built artifact."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "src/changes/changes.xml",
+          "blob": "a7339d1c302a6132f7b0b5b8c70adb05e5a5a206",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "src/changes/changes.xml",
+          "blob": "db69a0bcc3ed5fd96cf270c4d2950df604fff343",
+          "mode": "100644",
+          "change": "M"
+        }
+      ],
+      "question": "What does the change to unresolved mean for unknown?"
+    },
+    {
+      "id": "subject-04858d2c59c9",
+      "subject": "shipped-runtime",
+      "consumer": "callers of the shipped API",
+      "relation": "intent",
+      "method": "controlled-schedule",
+      "decision": "build-proof",
+      "minimumInput": "original implementation and a registered concurrency invariant",
+      "rationale": [
+        "The changed Java source belongs to the module's main implementation."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "src/main/java/org/apache/commons/pool2/impl/GenericObjectPool.java",
+          "blob": "07ab9af762f3cc9ca4802000d6ae04275486f4f3",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "commons-pool2",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "be300e95dd7326e584d39f1acbb1c6dfdc350536"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "src/main/java/org/apache/commons/pool2/impl/GenericObjectPool.java",
+          "blob": "78be17e4dbd321b5e4874b45acb6c353fdb72d3d",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "commons-pool2",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "be300e95dd7326e584d39f1acbb1c6dfdc350536"
+          }
+        }
+      ],
+      "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+    },
+    {
+      "id": "subject-1f5d4af66974",
+      "subject": "repository-test",
+      "consumer": "upstream test authors",
+      "relation": "intent",
+      "method": "pinned-source",
+      "decision": "scope",
+      "minimumInput": "test invocation or oracle in the pinned blobs",
+      "rationale": [
+        "The changed file is an upstream test source or fixture."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "src/test/java/org/apache/commons/pool2/impl/TestGenericObjectPool.java",
+          "blob": "21b41700321e444788408abef598b4fff67d8f15",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "commons-pool2",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "be300e95dd7326e584d39f1acbb1c6dfdc350536"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "src/test/java/org/apache/commons/pool2/impl/TestGenericObjectPool.java",
+          "blob": "bc2d1238dcebbea4582587306cbd6aff688927bb",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "commons-pool2",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "be300e95dd7326e584d39f1acbb1c6dfdc350536"
+          }
+        }
+      ],
+      "question": "Which source contract or test invocation changed?"
+    }
+  ],
+  "decision": "build-proof",
+  "auditRequested": false,
+  "decidedBy": "pinned Git tree classifier",
+  "firstBlocker": "Identify this file's consumer from the pinned packaging or a built artifact.",
+  "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+}
