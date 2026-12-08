@@ -485,6 +485,25 @@ class Workspaces(unittest.TestCase):
             redact = sync.Redactor()
             self.assertEqual(sync.seal_logs("session-b", mine, own, redact), 1)  # as its commit does
             self.assertEqual(sync.seal_logs("session-b", mine, own, redact), 0)  # once
+            # A migrated snapshot may have two independent read-only archive inodes.
+            # Queue commits seal against the spool, then check against the retained copy.
+            spool, retained = artifacts.ordinary_log_paths(sha)
+            receipt = artifacts.home() / "trace-verification" / sha[:2] / (sha + ".json")
+            receipt.with_suffix(".identities.json").unlink()
+            legacy = {"identity": artifacts.trace_identity(spool.stat()), "sha256": sha, "bytes": len(data)}
+            receipt.write_text(json.dumps(legacy))
+            artifacts.retain_log(spool, retained, sha)
+            # An old process still writes its own receipt while the queue runs.
+            receipt.write_text(json.dumps({**legacy, "identity": artifacts.trace_identity(retained.stat())}))
+            reader = sync.TraceReader()
+            with mock.patch.object(artifacts.Archive, "_decode_hash", wraps=artifacts.Archive._decode_hash) as decode:
+                for _ in range(10):
+                    self.assertEqual(sync.seal_logs("session-b", mine, own, redact), 0)
+                    self.assertEqual(reader.resolve("session-b", sha, mine["logs"], "trace check"), retained)
+                decode.assert_not_called()
+            with mock.patch.object(artifacts.Archive, "_decode_hash", wraps=artifacts.Archive._decode_hash) as decode:
+                self.assertEqual(artifacts.verified_trace(spool, sha, trust=False), len(data))
+                decode.assert_called_once()
             # Judged as it was sealed: what the rules make of it is on record at once, and the check that follows
             # (and any later reader on this machine) finds the scan and makes none.
             import promotion

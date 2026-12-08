@@ -20,7 +20,7 @@ The [procedure](../README.md#procedure-for-agents) says how traces are made, and
 | Tokens written | 80,618,477 |
 | Tokens read | 26,682,394,011 (98.8% from cache) |
 | Commits with a trace | 5,485 |
-| Log snapshots | 7,436 (84705.6 MB gzipped, 6,204 uploaded) |
+| Log snapshots | 7,436 (84743.1 MB gzipped, 6,204 uploaded) |
 | Rendered when `main` was | `0d3841859eb3`, promotion `20261205T144558Z-0d3841859eb3` |
 
 ## Sessions
@@ -6578,7 +6578,7 @@ Logs are immutable snapshots: each commit points at the log as it stood when the
 | [`72d38e75`](72d38e75-aae0-402e-9b8a-881beec53824/summary.md) | 19 | 19 | 30.8 MB | [`899d4403f2b2`](https://terminalvalue.net/raw-traces/72d38e75-aae0-402e-9b8a-881beec53824/899d4403f2b2a0909e5a6b90d70b75b6fdd06876f953c84931aeba6ed741b941.jsonl.gz) |
 | [`0c1ceb11`](0c1ceb11-1913-4783-af0d-e3fa5724273b/summary.md) | 6 | 6 | 2.5 MB | [`c1c42ffaf7db`](https://terminalvalue.net/raw-traces/0c1ceb11-1913-4783-af0d-e3fa5724273b/c1c42ffaf7db4e4760ae1c502150d8043c016b95e69700ecace0c390f02645af.jsonl.gz) |
 | [`a4ac2b6c`](a4ac2b6c-a5b9-4507-a21e-1b56ae8b2c31/summary.md) | 37 | 37 | 175.9 MB | [`4742b15c6bca`](https://terminalvalue.net/raw-traces/a4ac2b6c-a5b9-4507-a21e-1b56ae8b2c31/4742b15c6bca1452a2ada08f549dd989d1da9947643134e5a5daf9359a05a89a.jsonl.gz) |
-| [`6c5c7798`](6c5c7798-21e3-46a5-b989-5313736bdc7f/summary.md) | 2396 | 1970 | 46016.7 MB | `bb6b9c364d8e`, not uploaded |
+| [`6c5c7798`](6c5c7798-21e3-46a5-b989-5313736bdc7f/summary.md) | 2396 | 1970 | 46052.9 MB | `bb6b9c364d8e`, not uploaded |
 | [`48807e20`](48807e20-0bdb-4031-8ced-d21d16fc3816/summary.md) | 4 | 4 | 0.4 MB | [`1d7e417218bd`](https://terminalvalue.net/raw-traces/48807e20-0bdb-4031-8ced-d21d16fc3816/1d7e417218bd36687631cd85bea645246892db4a9d43376d150c17a490bf6a3c.jsonl.gz) |
 | [`3e8cabab`](3e8cabab-4a28-4a79-8207-69568d9e8162/summary.md) | 59 | 59 | 212.8 MB | [`33dc67c399d5`](https://terminalvalue.net/raw-traces/3e8cabab-4a28-4a79-8207-69568d9e8162/33dc67c399d55e3f8f6d01dc255d71fc103b69f2b8ac4a3f397849b72df6df7b.jsonl.gz) |
 | [`5399f71b`](5399f71b-f38b-4670-8fbe-9aa44d5cd46d/summary.md) | 3 | 3 | 0.3 MB | [`fdebcf4957a5`](https://terminalvalue.net/raw-traces/5399f71b-f38b-4670-8fbe-9aa44d5cd46d/fdebcf4957a593489f34ce5d5d240d8c0bc494c33a6c1c3efda1eb0013f0e7ad.jsonl.gz) |
@@ -6898,7 +6898,7 @@ Logs are immutable snapshots: each commit points at the log as it stood when the
 | [`01a25247`](01a25247-4ff0-7c01-9817-f65cc4d00a6b/summary.md) | 1 | 0 | 0.2 MB | `77d8ec720245`, not uploaded |
 | [`01a252c7`](01a252c7-f916-7d33-ac0c-9d50a13f6727/summary.md) | 2 | 0 | 0.7 MB | `5abd21a63ec4`, not uploaded |
 | [`1703a969`](1703a969-2057-4d0b-941b-8199face37e2/summary.md) | 1 | 0 | 0.2 MB | `e579ada53d7b`, not uploaded |
-| [`01a252e4`](01a252e4-85e7-7873-b8c8-5e8a76d69744/summary.md) | 36 | 0 | 26.5 MB | `60787d5d9dff`, not uploaded |
+| [`01a252e4`](01a252e4-85e7-7873-b8c8-5e8a76d69744/summary.md) | 36 | 0 | 27.7 MB | `60787d5d9dff`, not uploaded |
 | [`01a252e9`](01a252e9-710e-7bc1-a02f-a0e579e7e186/summary.md) | 2 | 0 | 0.6 MB | `a5009c7d02e4`, not uploaded |
 | [`ad0032ad`](ad0032ad-7ef1-4a38-b793-2096de294906/summary.md) | 5 | 0 | 7.4 MB | `5e0fb8232d52`, not uploaded |
 | [`75027930`](75027930-473a-4c40-8ac7-039b7f7a3d4d/summary.md) | 1 | 0 | 0.2 MB | `1c2e9403107a`, not uploaded |

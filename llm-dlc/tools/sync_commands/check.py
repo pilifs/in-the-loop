@@ -91,6 +91,11 @@ def run(services: Services, args: list[str]=(), redact=None, notes_listed: bool=
         print("warn ", w)
     for e in errors:
         print("ERROR", e)
+    archive_work = ""
+    if not notes_listed:  # the post-commit summary covers both sealing and checking
+        counter = "archive snapshot byte verifications"
+        perf.count(counter, 0)
+        archive_work = f", {counter}: {perf.counters[counter]}"
     print(f"{len(manifests)} session(s): {len(errors)} error(s), {len(warnings)} warning(s) for a person to judge, "
-          f"{len(notes)} note(s) needing no action{'' if notes_listed or not notes else ' (sync.py check lists them)'}")
+          f"{len(notes)} note(s) needing no action{'' if notes_listed or not notes else ' (sync.py check lists them)'}{archive_work}")
     return 1 if errors else 0
