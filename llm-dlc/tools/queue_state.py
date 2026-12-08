@@ -13,8 +13,10 @@ from datetime import datetime, timezone
 import json
 import os
 import re
+import subprocess
 from pathlib import Path
 import sys
+import time
 
 import queue_lock as locks
 from queue_settings import Problem, effective, load_kinds
@@ -146,10 +148,10 @@ def write(root: Path, data: dict, *, before=None, events=()):
         before = migrate(copy.deepcopy(old)) if old else {"entries": []}
     rows = run_common.portable_value(audit_rows(before, data, events), root)
     if rows:
-        journal = root / JOURNAL
-        start = journal.stat() if journal.exists() else None
-        attempts.write_durably(intent(root), {"before": digest(old), "after": digest(data), "rows": rows,
-                                              "offset": start.st_size if start else 0, "inode": start.st_ino if start else None})
+        # Each row's file is named now, so that a recovery writes exactly these files, whenever it runs.
+        with journal_lock(root):
+            files = planned(root, [row_bytes(row) for row in rows])
+        attempts.write_durably(intent(root), {"before": digest(old), "after": digest(data), "rows": rows, "files": files})
     attempts.write_durably(path, data)
     if rows:
         recover_audit(root)
@@ -816,7 +818,17 @@ def merge_queue(base: dict, mine: dict, theirs: dict) -> dict:
     return out
 
 
+# The queue's log. Until 2026-12-07 it was one file, JOURNAL, with a JSON line appended for each change. Two sessions
+# that appended at once (from two working copies, or two jj operations in one) met as a conflict, which jj, having no
+# merge drivers, left for a person: on 2026-12-07 at 22:14Z a round's staging and a watcher's `set` did. That file is
+# history now, read first and never written again. Each later line is a file of its own,
+# JOURNAL_DIR/DAY/STAMP-DIGEST.json, holding that line alone, so two appends add two different files and every merge
+# of them is clean. The log is the frozen file, then the folder's files in the order of their names: the day, the time
+# to the microsecond (each name after every one the folder has when it is written), then the line's digest. Every
+# reader takes it from here (journal_bytes, journal_rows, journal_bytes_at), and only this module writes it.
 JOURNAL = "llm-dlc/loops/queue.jsonl"
+JOURNAL_DIR = "llm-dlc/loops/queue-journal"
+JOURNAL_NAME = re.compile(r"(\d{4}-\d{2}-\d{2})/(\d{8}T\d{6})\.(\d{6})Z-([0-9a-f]{12})\.json")
 
 
 @contextlib.contextmanager
@@ -843,6 +855,12 @@ def event_subject(entry, event):
     row = {k: copy.deepcopy(entry[k]) for k in ("name", "state", "done", "runs", "generation") if k in entry}
     if entry.get("disposition") == "superseded":
         row["disposition"] = "superseded"
+    if event == "await-round" and isinstance(entry.get("rounds"), dict):
+        # What the awaited round's plan was before the handoff, which the result names: without it the record of
+        # the transition could not be replayed (until 2026-12-07 it was left out, and queue_history flagged the first
+        # live await-round as differing from its rule).
+        row["rounds"] = {k: {f: r[f] for f in ("planSha256", "membersOnLine") if f in r}
+                         for k, r in entry["rounds"].items() if isinstance(r, dict)}
     if wait := entry.get("awaiting"):
         r = (entry.get("rounds") or {}).get(wait["round"]) or {}
         row["rounds"] = {wait["round"]: {k: r[k] for k in ("planSha256", "membersOnLine") if k in r}}
@@ -899,36 +917,135 @@ def audit_rows(before, after, events):
     return rows
 
 
+def journal_files(root: Path) -> list[Path]:
+    """The folder's lines, in the log's order (the frozen file comes before them all)."""
+    folder = root / JOURNAL_DIR
+    if not folder.is_dir():
+        return []
+    return [path for day in sorted(p for p in folder.iterdir() if p.is_dir()) for path in sorted(day.iterdir())
+            if path.is_file() and JOURNAL_NAME.fullmatch(f"{day.name}/{path.name}")]
+
+
+def _joined(frozen: bytes | None, lines: list[bytes]) -> bytes:
+    frozen = frozen or b""
+    if frozen and not frozen.endswith(b"\n"):
+        frozen += b"\n"
+    return frozen + b"".join(line if line.endswith(b"\n") else line + b"\n" for line in lines)
+
+
+def journal_bytes(root: Path) -> bytes:
+    """The whole log in this checkout: the frozen file, then the folder."""
+    try:
+        frozen = (root / JOURNAL).read_bytes()
+    except FileNotFoundError:
+        frozen = b""
+    return _joined(frozen, [path.read_bytes() for path in journal_files(root)])
+
+
+def journal_lines(root: Path) -> list[str]:
+    return [line for line in journal_bytes(root).decode(errors="replace").splitlines() if line.strip()]
+
+
+def parsed_rows(lines) -> list[dict]:
+    """The log's records: a line that is not a JSON object is passed over, as every reader of it always has."""
+    out = []
+    for line in lines:
+        try:
+            row = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(row, dict):
+            out.append(row)
+    return out
+
+
+def journal_rows(root: Path) -> list[dict]:
+    return parsed_rows(journal_lines(root))
+
+
+def journal_bytes_at(root: Path, revision: str) -> bytes | None:
+    """The log as REVISION holds it, read without a snapshot; None when it holds neither part. `jj file show` gives a
+    folder's files in the order of their paths, which is the log's."""
+    def shown(pattern):
+        r = subprocess.run(["jj", "--ignore-working-copy", "file", "show", "-r", revision, "--", pattern], cwd=root,
+                           capture_output=True)
+        return r.stdout if r.returncode == 0 and r.stdout else None
+    frozen, folder = shown("root-file:" + json.dumps(JOURNAL)), shown("root:" + json.dumps(JOURNAL_DIR))
+    if frozen is None and folder is None:
+        return None
+    return _joined(frozen, folder.splitlines(keepends=True) if folder else [])
+
+
+def row_bytes(row: dict) -> bytes:
+    return (json.dumps(row, ensure_ascii=False) + "\n").encode()
+
+
 @contextlib.contextmanager
-def journal_file(root):
-    journal = root / JOURNAL
-    journal.parent.mkdir(parents=True, exist_ok=True)
-    with journal.open("a+b") as f:
+def journal_lock(root: Path):
+    """Held while a line's name is chosen and its file written: names follow one another in this checkout."""
+    path = (root / QUEUE).with_name("queue.journal.lock")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("a") as f:
         fcntl.flock(f.fileno(), fcntl.LOCK_EX)
-        yield f
+        yield
+
+
+def journal_name(micros: int, raw: bytes) -> str:
+    at = datetime.fromtimestamp(micros // 1_000_000, timezone.utc)
+    return (f"{JOURNAL_DIR}/{at:%Y-%m-%d}/{at:%Y%m%dT%H%M%S}.{micros % 1_000_000:06d}Z-"
+            f"{hashlib.sha256(raw).hexdigest()[:12]}.json")
+
+
+def _newest(root: Path) -> int:
+    """The time of the folder's last line, in microseconds; 0 when it has none. Only the last day that has a line is
+    listed, not the whole log."""
+    folder = root / JOURNAL_DIR
+    days = sorted((p for p in folder.iterdir() if p.is_dir()), reverse=True) if folder.is_dir() else []
+    for day in days:
+        names = [m for p in day.iterdir() if p.is_file() and (m := JOURNAL_NAME.fullmatch(f"{day.name}/{p.name}"))]
+        if names:
+            m = max(names, key=lambda m: m[0])
+            at = datetime.strptime(m[2], "%Y%m%dT%H%M%S").replace(tzinfo=timezone.utc)
+            return int(at.timestamp()) * 1_000_000 + int(m[3])
+    return 0
+
+
+def planned(root: Path, raws: list[bytes]) -> list[str]:
+    """The names these lines take, in order, each after every line the folder has. Call with journal_lock held."""
+    last, names = _newest(root), []
+    for raw in raws:
+        last = max(time.time_ns() // 1000, last + 1)
+        names.append(journal_name(last, raw))
+    return names
+
+
+def _put(root: Path, name: str, raw: bytes) -> None:
+    """One line's file, whole or not at all: written beside the queue's state (ignored by Git) and moved into place,
+    so that no snapshot ever sees a part of it."""
+    target = root / name
+    if target.is_file() and target.read_bytes() == raw:
+        return
+    target.parent.mkdir(parents=True, exist_ok=True)
+    partial = (root / QUEUE).with_name(f".journal.{os.getpid()}.{uuid.uuid4().hex}.partial")
+    partial.parent.mkdir(parents=True, exist_ok=True)
+    with partial.open("wb") as f:
+        f.write(raw)
+        f.flush()
+        os.fsync(f.fileno())
+    os.replace(partial, target)
+    with contextlib.suppress(OSError):
+        fd = os.open(target.parent, os.O_RDONLY)
+        try:
+            os.fsync(fd)
+        finally:
+            os.close(fd)
 
 
 def append_command(root, record):
-    with journal_file(root) as f:
-        if f.seek(0, os.SEEK_END):
-            f.seek(-1, os.SEEK_END)
-            if f.read(1) != b"\n":
-                pending = intent(root)
-                if not pending.is_file():
-                    raise Problem("cannot append to an incomplete queue journal line")
-                plan = json.loads(pending.read_bytes())
-                f.seek(plan["offset"] if os.fstat(f.fileno()).st_ino == plan["inode"] else 0)
-                complete = set()
-                for line in f:
-                    if line.endswith(b"\n"):
-                        complete.add(json.loads(line).get("id"))
-                        continue
-                    raw = next(((json.dumps(r, ensure_ascii=False) + "\n").encode() for r in plan["rows"] if r["id"] not in complete), None)
-                    if raw is None or not raw.startswith(line):
-                        raise Problem("incomplete queue journal line differs from pending transition")
-                    f.write(raw[len(line):])
-                    break
-        f.write((json.dumps(record) + "\n").encode())
+    raw = (json.dumps(record) + "\n").encode()
+    with journal_lock(root):
+        [name] = planned(root, [raw])
+        _put(root, name, raw)
 
 
 def recover_audit(root):
@@ -940,32 +1057,18 @@ def recover_audit(root):
     path = root / QUEUE
     current = digest(json.loads(path.read_bytes()) if path.exists() else {})
     if current == plan["after"]:
-        journal = root / JOURNAL
-        journal.parent.mkdir(parents=True, exist_ok=True)
-        with journal_file(root) as f:
-            stat = os.fstat(f.fileno())
-            f.seek(plan["offset"] if stat.st_ino == plan["inode"] and stat.st_size >= plan["offset"] else 0)
-            ids = set()
-            pending = {row["id"]: (json.dumps(row, ensure_ascii=False) + "\n").encode() for row in plan["rows"]}
-            for line in f:
-                if not line.endswith(b"\n"):
-                    matches = [(key, raw) for key, raw in pending.items() if key not in ids and raw.startswith(line)]
-                    if not matches:
-                        raise Problem("torn queue journal row does not match the pending transaction")
-                    # Several rows can share a JSON prefix. Complete the first missing one in transaction order.
-                    key, raw = matches[0]
-                    f.write(raw[len(line):])
-                    ids.add(key)
-                    break
-                try:
-                    ids.add(json.loads(line).get("id"))
-                except ValueError as exc:
-                    raise Problem("unreadable queue journal suffix while recovering a transition") from exc
-            for key, raw in pending.items():
-                if key not in ids:
-                    f.write(raw)
-            f.flush()
-            os.fsync(f.fileno())
+        raws = [row_bytes(row) for row in plan["rows"]]
+        with journal_lock(root):
+            if "files" in plan:
+                named = list(zip(plan["files"], raws))
+            else:
+                # An intent written before the log was a folder: its rows the log does not have yet go into the
+                # folder, after everything in it.
+                have = {row.get("id") for row in journal_rows(root)}
+                missing = [raw for row, raw in zip(plan["rows"], raws) if row["id"] not in have]
+                named = list(zip(planned(root, missing), missing))
+            for name, raw in named:
+                _put(root, name, raw)
     elif current != plan["before"]:
         raise Problem("queue transition intent matches neither durable state; retain both for recovery")
     prepared.unlink()

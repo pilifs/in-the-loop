@@ -42,6 +42,18 @@ class Repo(test_pipeline.Repo):
         return json.loads(self.job_path(job_id).read_text())
 
 
+class ACommandTheJobWillNotFind(unittest.TestCase):
+    """2026-12-06: a step called `rg`, which agents have in their own shells, and failed 127 in the job."""
+
+    def test_a_step_calling_a_command_on_no_folder_of_path_is_named_and_the_shells_own_words_are_not(self):
+        with tempfile.TemporaryDirectory() as folder:
+            (Path(folder) / "present").write_text("#!/bin/sh\n")
+            (Path(folder) / "present").chmod(0o755)
+            steps = [{"run": "cd src && present -n x | absent-one; FOO=1 present \"a|b\" # absent-in-a-comment"},
+                     {"run": "for f in *; do present $f; done; ./made-here.sh $(absent-two) && present"}]
+            self.assertEqual(pipeline.unfound_commands(steps, path=folder), [(1, "absent-one"), (2, "absent-two")])
+
+
 class SecondFormat(unittest.TestCase):
     def setUp(self):
         self.repo = Repo()

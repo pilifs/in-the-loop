@@ -37301,66 +37301,82 @@
     },
     {
       "change_id": "otvosopllzlsnywnszutrslpyrvrvpzo",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "ae1d72276fa2fcb3a34fb74ca86618d786d46b8b",
+      "immutable": true,
       "summary": "Release in-the-loop-proof-storage-current-drive from its hold in the dead-letter list",
       "body": "`brief_queue.py release in-the-loop-proof-storage-current-drive`: it returns to the brief queue at its place, at the line's 818fc5359788.",
       "log_sha256": "2e84a00d2526488f656de6f6b2843c4cd33dad49fad51db71849dd34924d5ebf"
     },
     {
       "change_id": "vtlnukqvuqluzpmqztkypwmuryusqumv",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "23e1f2b3b64270d7d5e51739fece0c378462c1df",
+      "immutable": true,
       "summary": "Move in-the-loop-storage-hardening on the brief queue",
       "body": "in-the-loop-storage-hardening (queued) is moved after in-the-loop-proof-storage-current-drive on the brief queue (llm-dlc/tools/brief_queue.py move). Until 2026-12-04 `move` wrote this line of the queue's log and committed nothing, so the line went into whichever commit came next. Its records, its runs and the steps it has taken stay as they are.",
       "log_sha256": "32d10f4fda9d35995b9772572ac0aee4be6ec850f798690f449aa9da6df6a88c"
     },
     {
       "change_id": "tmorknqqrqyvlotpounnrksyvkropukm",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "91ed734466b0cf944395f8df3bc1f76f46bd6e49",
+      "immutable": true,
       "summary": "Park the family proof-follow-ups",
       "body": "`brief_queue.py families park`: the family proof-follow-ups is given no turn until the queue entry in-the-loop-storage-hardening is done. Its entries keep their places in the queue, and nothing at work is interrupted. Reason: The user's order (2026-12-07 ~20:25Z, through the advisor; storage released by the user ~22:15Z): after transfer-10, storage-current-drive, then storage-hardening, then proof-follow-ups. proof-follow-ups has started (generate) and cannot be moved behind them, so its family waits for storage-hardening instead of transfer-10.",
       "log_sha256": "984c1bfeda3d45c8fce5e9a3e1357f9a4baaa2333d62fe24174720ba21ebf0e9"
     },
     {
       "change_id": "pvsullozqryurynnttzymmxlsukurqny",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "6d4f2844ae49a10a6df6fc3716a625da0304f3ac",
+      "immutable": true,
       "summary": "Stage round 1 of in-the-loop-concurrency-transfer-10",
       "body": "The brief in-the-loop-concurrency-transfer-10 declared its round 1 (10 position(s), 10 membership(s), plan bf09d2bb5e39). It is staged: nothing of it is released until the brief's phase has landed with the declaration.",
       "log_sha256": "ed6aaa8025ac7d0b107651c2ec7b5052015c3037777f4aefb982852999369ab9"
     },
     {
       "change_id": "kzwnoqmylnzxnxmosuvuvkqzmwszzqxz",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "cf7c039aeead9bf8c008ba39caea6a070eeb5e3e",
+      "immutable": true,
       "summary": "Lift transfer-10's guard hold and keep the queue log whole after a race with its round staging",
       "body": "At the user's word (2026-12-07 ~22:15Z: release storage-current-drive, ahead of storage-hardening) the watcher released in-the-loop-proof-storage-current-drive from the dead-letter list, moved in-the-loop-storage-hardening behind it, parked proof-follow-ups' family until storage-hardening is done (it has started and cannot be moved), and set holdAfter=no on in-the-loop-concurrency-transfer-10, whose hold was only the guard for the user's setup enhancements, now landed. That last write met the proving agent's staging of round 1 (brief_queue.py delegate, committed as pvsulloz) in the default working copy, and queue.jsonl conflicted: both sides held the agent's first delegate line, the watcher's side added its set line. Resolved by keeping both in order; the agent's second delegate line (22:14:34), written to the log after the race and left uncommitted, is committed here with it. The queue's state file already held both writes (holdAfter no, round 1 staged).",
       "log_sha256": "ed6aaa8025ac7d0b107651c2ec7b5052015c3037777f4aefb982852999369ab9"
     },
     {
       "change_id": "ttkmvlzlwwqkuttxslxurkqxxuptvwkw",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "1e67bd18f73982a229f2fc05859c818550156219",
+      "immutable": true,
       "summary": "Record the watcher's await-round on transfer-10's round 1",
       "body": "Commits D002 of single-in-the-loop-concurrency-transfer-10: the watcher's await-round at 22:19Z, when the parent had staged and committed round 1 (kwkvmrkr, plan bf09d2bb5e39): ten first attempts under the library frozen at 4df18de2034a, Flink and Ratis included by the user's word on the VF-128 setup.",
       "log_sha256": "b5c71939c4e1dae208d0efc81d4a17d512735c2a050d9df28c4facc436c18dbe"
     },
     {
       "change_id": "kwkvmrkrpsyltxnyuvnmknkovsnwxlvo",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "429ab1c5aace330f913b302d15d82a57af786410",
+      "immutable": true,
       "summary": "Register the concurrency transfer study and stage its round 1",
       "body": "The brief asks how many of six concurrency properties from six unfamiliar Java projects the concurrency library, frozen as this campaign found it, establishes on the merged bytecode, with four further cases to show where it ends. This commit fixes what the answer is measured against, before any case has a plan, a job or a result, and declares the round that makes the ten first attempts. Nothing ran.\n\nverification/experiments/concurrency-transfer-10/registration.md freezes the library at commit 4df18de2034a (three folders by their git trees, six publishers by their digests, repeated as data in frozen-baseline.json with a check that is empty today), lists the seven routes with their bounds and what the library left open against the cards each gap touches, and sets how a result is counted: a core transfer needs exhaustive coverage of the original merged bytecode and a control that shows the wrong answer; parent witnesses, stretch results, the Pulsar induction and the Vert.x memory-model row are counted apart; the bar is 4 of 6 core, one stretch property and one replayed parent counterexample. It also says when a case stops and that a case writes only its own folder. cards/ holds one hint a case: pins, what is prepared and by which receipt, the property on each revision with the call that observes it, the controls and what counts. All ten pass case_material.py check.\n\nRound 1 (llm-dlc/loops/rounds/in-the-loop-concurrency-transfer-10/1/declaration.json, plan bf09d2bb5e39) is ten positions, one a pull request, pinned to the brief's commits, each under the line as it stands with its card and the registration as hints. No shared write is declared: a shared repair is chosen only after the seal. rounds.py check validates it and brief_queue.py delegate staged it.\n\nOne change to shared workflow code, none to proof semantics: setup_request in llm-dlc/tools/project_pr.py now takes, among the setups that asked for a pull request's exact pair, one in which the asked task is itself ready before one that has only another task of the case ready. Ratis #1617 had been asked for twice: the first setup by name held its build withheld beside the parent's released jars, and the second (VF-128, merged at 818fc53597) built both pins on the Maven its wrapper names, so the case would have started on a setup with nothing built. Verified by a new unit test of the three orders, and on the real records: Ratis and Flink take vf128-wrapper-readiness and the other eight keep concurrency-transfer-10. test_costs.py run --changed: 66 of 66 test files passed.\n\nA decision the user may overturn before the round is released: Flink and Ratis are in round 1 with the other eight, on that second setup. The watcher's record of the earlier stop (D001) left open whether they return to this brief. They are included because their setup was ready before the round was declared and a first attempt made after a shared repair would no longer be against the frozen library. An earlier turn's own Maven-wrapper change duplicated VF-128 and was never committed.\n\nRound 1 now waits for the watcher's word await-round. The results page (llm-dlc/loops/in-the-loop-concurrency-transfer-10-brief-results.md) says no case has a result yet.",
       "log_sha256": "b5c71939c4e1dae208d0efc81d4a17d512735c2a050d9df28c4facc436c18dbe"
     },
     {
       "change_id": "rsvptvuqmytmwouytrvqvpkswklwzvov",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "16cdfa0d4819a492ebf15c37af495cb65388bc04",
+      "immutable": true,
       "summary": "Merge the single-agent run in-the-loop-concurrency-transfer-10 into the line",
       "body": "The single-agent run in-the-loop-concurrency-transfer-10 (session 2dca147d-9441-4ae8-ae79-418de6a68614) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "b5c71939c4e1dae208d0efc81d4a17d512735c2a050d9df28c4facc436c18dbe"
+    },
+    {
+      "change_id": "trvznwytrtnuqtwzswqzpspzmwoymuvq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue a brief to be generated from 1 pull requests: pr-commons-pool-452-37d7e79a2a12",
+      "body": "The list of pull requests ~/code/in-the-loop/verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/pr-commons-pool-452-37d7e79a2a12-urls.md is copied unchanged to verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/pr-commons-pool-452-37d7e79a2a12-urls.md and put on the brief queue (llm-dlc/tools/brief_queue.py), at the end. A brief author (gpt-6.2-astra) writes its brief into llm-dlc/loops/pr-commons-pool-452-37d7e79a2a12-brief.md, and that brief is then queued right after the list, with a setup phase and a domain run as any other.",
+      "log_sha256": "b5c71939c4e1dae208d0efc81d4a17d512735c2a050d9df28c4facc436c18dbe"
+    },
+    {
+      "change_id": "rqzxtmpnplpssvkzuxwksmlvpzmwztlt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the revision pairs and input order of a project submission",
+      "body": "Each input position names its immutable project comparison, including duplicates and unresolved entries.",
       "log_sha256": "b5c71939c4e1dae208d0efc81d4a17d512735c2a050d9df28c4facc436c18dbe"
     }
   ],

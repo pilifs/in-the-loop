@@ -39,11 +39,11 @@ it is on `main`, recorded as a person's, or recorded here with the same bytes, u
 delegation is on. Everything on this machine runs as one user, so this is evidence against a mistake or a careless
 edit, and the remote copy is what a forger would also have to change.
 
-The command boundary declares the services this workflow consumes in sync_interfaces.py.
+The command boundary declares the services this workflow consumes in Services.
 """
 from __future__ import annotations
 
-import sync_interfaces
+from sync_interfaces import Services
 
 import fcntl
 import gzip
@@ -78,16 +78,16 @@ def utc() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def grant_path(s: sync_interfaces.State) -> Path:
-    return s.STATE / "delegation.json"
+def grant_path(s: Services) -> Path:
+    return s.state.STATE / "delegation.json"
 
 
-def ledger_path(s: sync_interfaces.State) -> Path:
-    return s.STATE / "watcher-decisions.jsonl"
+def ledger_path(s: Services) -> Path:
+    return s.state.STATE / "watcher-decisions.jsonl"
 
 
-def escalations_path(s: sync_interfaces.State) -> Path:
-    return s.STATE / "escalations.jsonl"
+def escalations_path(s: Services) -> Path:
+    return s.state.STATE / "escalations.jsonl"
 
 
 def key_path() -> Path:
@@ -125,7 +125,7 @@ def client_process(pid: int | None = None) -> dict | None:
     return None
 
 
-def load_grant(s: sync_interfaces.State) -> dict:
+def load_grant(s: Services) -> dict:
     try:
         doc = json.loads(grant_path(s).read_text())
     except (OSError, ValueError):
@@ -137,7 +137,7 @@ def enabled(s) -> bool:
     return bool(load_grant(s).get("enabled"))
 
 
-def actor(s: sync_interfaces.State) -> dict | None:
+def actor(s: Services) -> dict | None:
     """Who this command is, if it is the designated watcher's: None otherwise."""
     grant = load_grant(s)
     watcher, me = grant.get("watcher") or {}, client_process()
@@ -147,7 +147,7 @@ def actor(s: sync_interfaces.State) -> dict | None:
             "epoch": grant.get("epoch", 0)}
 
 
-def why_not(s: sync_interfaces.State) -> str:
+def why_not(s: Services) -> str:
     grant = load_grant(s)
     if not grant.get("enabled"):
         return ("delegation is off: a person turns it on for a watcher with `sync.py delegate on CODE`, after the watcher "
@@ -160,7 +160,7 @@ def why_not(s: sync_interfaces.State) -> str:
 
 # --------------------------------------------------------------------------- the record
 
-def key(s: sync_interfaces.AtomicWrites, create: bool = False) -> bytes | None:
+def key(s: Services, create: bool = False) -> bytes | None:
     path = key_path()
     try:
         return bytes.fromhex(path.read_text().strip())
@@ -168,7 +168,7 @@ def key(s: sync_interfaces.AtomicWrites, create: bool = False) -> bytes | None:
         if not create:
             return None
     path.parent.mkdir(parents=True, exist_ok=True)
-    s.atomic_write(path, secrets.token_hex(32) + "\n", private=True)
+    s.state.atomic_write(path, secrets.token_hex(32) + "\n", private=True)
     return bytes.fromhex(path.read_text().strip())
 
 
@@ -180,7 +180,7 @@ def _sign(k: bytes, body: dict) -> str:
     return hmac.new(k, _line(body).encode(), hashlib.sha256).hexdigest()
 
 
-def append(s: sync_interfaces.WritableState, who: dict, **fields) -> dict:
+def append(s: Services, who: dict, **fields) -> dict:
     """Add one decision to the record: after the last line, naming that line's hash, signed."""
     k = key(s)
     if k is None:
@@ -201,7 +201,7 @@ def append(s: sync_interfaces.WritableState, who: dict, **fields) -> dict:
     return body
 
 
-def _seal(s: sync_interfaces.State) -> None:
+def _seal(s: Services) -> None:
     """The record as an append-only stream in the restricted archive: what a rewrite here would not change there."""
     try:
         import artifacts
@@ -217,7 +217,7 @@ def _seal(s: sync_interfaces.State) -> None:
         print(f"note: the decision record was not sealed into the private archive ({type(e).__name__})", file=sys.stderr)
 
 
-def read(s: sync_interfaces.WritableState) -> tuple[list[dict], list[str]]:
+def read(s: Services) -> tuple[list[dict], list[str]]:
     """(the lines that verify, in order; what is wrong). A line that does not verify, and every line after it, is
     left out: nothing later can be shown to follow from what was recorded."""
     try:
@@ -244,7 +244,7 @@ def read(s: sync_interfaces.WritableState) -> tuple[list[dict], list[str]]:
     return out, []
 
 
-def recorded(s: sync_interfaces.WritablePolicyState) -> dict[str, dict[str, str]]:
+def recorded(s: Services) -> dict[str, dict[str, str]]:
     """{file name: {finding id: digest of the entry}} of the watcher's decisions that count now: the delegation is on,
     the line verifies, it was taken in the current epoch and under the redaction policy in force, and no later
     line took it back."""
@@ -256,16 +256,16 @@ def recorded(s: sync_interfaces.WritablePolicyState) -> dict[str, dict[str, str]
         if body.get("action") not in ("allow", "revoke") or not body.get("file"):
             continue
         entries = out.setdefault(body["file"], {})
-        if body["action"] == "revoke" or body.get("epoch") != grant.get("epoch", 0) or body.get("policy") != s.REDACTION_POLICY:
+        if body["action"] == "revoke" or body.get("epoch") != grant.get("epoch", 0) or body.get("policy") != s.state.REDACTION_POLICY:
             entries.pop(body["finding"], None)
         else:
             entries[body["finding"]] = body["entry"]
     return out
 
 
-def fingerprint(s: sync_interfaces.PolicyState) -> bytes:
+def fingerprint(s: Services) -> bytes:
     """What the cached answer of `unrecorded_decisions` depends on here: a change clears it."""
-    h = hashlib.sha256(str(s.REDACTION_POLICY).encode())
+    h = hashlib.sha256(str(s.state.REDACTION_POLICY).encode())
     for path in (grant_path(s), ledger_path(s)):
         try:
             h.update(path.read_bytes())
@@ -274,13 +274,13 @@ def fingerprint(s: sync_interfaces.PolicyState) -> bytes:
     return h.digest()
 
 
-def problems(s: sync_interfaces.WritableState) -> list[str]:
+def problems(s: Services) -> list[str]:
     return read(s)[1]
 
 
 # --------------------------------------------------------------------------- on and off
 
-def cmd_delegate(s: sync_interfaces.Delegation, args: list[str]) -> int:
+def cmd_delegate(s: Services, args: list[str]) -> int:
     cmd = args[0] if args else "status"
     if cmd == "status" and len(args) <= 1:
         grant = load_grant(s)
@@ -306,10 +306,10 @@ def cmd_delegate(s: sync_interfaces.Delegation, args: list[str]) -> int:
             print("refused: no client session (Claude Code, Codex) started this command, so there is no watcher to name", file=sys.stderr)
             return 1
         code = secrets.token_hex(3)
-        folder = s.STATE / "delegation-requests"
+        folder = s.state.STATE / "delegation-requests"
         folder.mkdir(parents=True, exist_ok=True)
-        s.atomic_write(folder / f"{code}.json", json.dumps({"code": code, "run": args[2], "session": s.running_session(), "process": me,
-                                                           "repo": str(s.REPO), "at": utc()}, indent=1) + "\n")
+        s.state.atomic_write(folder / f"{code}.json", json.dumps({"code": code, "run": args[2], "session": s.state.running_session(), "process": me,
+                                                           "repo": str(s.repo.REPO), "at": utc()}, indent=1) + "\n")
         print(f"request {code}: the watcher of {args[2]} (client process {me['pid']}) asks to take routine redaction decisions.\n"
               f"A person grants it from their own terminal with: python3 llm-dlc/tools/sync.py delegate on {code}")
         return 0
@@ -319,16 +319,16 @@ def cmd_delegate(s: sync_interfaces.Delegation, args: list[str]) -> int:
             print("delegation is already off")
             return 0
         grant.update(enabled=False, off_at=utc())
-        s.atomic_write(grant_path(s), json.dumps(grant, indent=1) + "\n")
+        s.state.atomic_write(grant_path(s), json.dumps(grant, indent=1) + "\n")
         print("delegation is off. The watcher's decisions that are on main stand; those that are not stop counting now: `check` "
               "names them, and a person approves or vouches for them (`sync.py allow vouch`) or they are dropped.")
         return 0
     if cmd == "on" and len(args) in (2, 3) and (len(args) == 2 or args[2] == "--fresh"):
-        if not s.person_at_terminal():
+        if not s.state.person_at_terminal():
             print("refused: a person turns delegation on, from their own terminal. Ask them to run this command.", file=sys.stderr)
             return 1
         try:
-            request = json.loads((s.STATE / "delegation-requests" / f"{args[1]}.json").read_text())
+            request = json.loads((s.state.STATE / "delegation-requests" / f"{args[1]}.json").read_text())
         except (OSError, ValueError):
             print(f"no request {args[1]}: the watcher makes one with `sync.py delegate request --run NAME`", file=sys.stderr)
             return 1
@@ -346,12 +346,12 @@ def cmd_delegate(s: sync_interfaces.Delegation, args: list[str]) -> int:
             return 1
         key(s, create=True)
         grant = load_grant(s)
-        who = s._cmd("git", "config", "--get", "user.name") or "maintainer"
+        who = s.state.run_command("git", "config", "--get", "user.name") or "maintainer"
         watcher = {"id": secrets.token_hex(8), "run": request["run"], "session": request["session"], "process": p,
                    "granted_by": who, "granted_at": utc()}
         doc = {"schema": SCHEMA, "enabled": True, "watcher": watcher, "epoch": grant.get("epoch", 0) + (1 if len(args) == 3 else 0),
                "grants": (grant.get("grants") or [])[-50:] + [{k: watcher[k] for k in ("id", "run", "session", "granted_by", "granted_at")}]}
-        s.atomic_write(grant_path(s), json.dumps(doc, indent=1) + "\n")
+        s.state.atomic_write(grant_path(s), json.dumps(doc, indent=1) + "\n")
         print(f"delegation is on for the watcher of {request['run']}. Turn it off with: python3 llm-dlc/tools/sync.py delegate off")
         return 0
     if cmd in ("approve", "withhold", "mask"):
@@ -361,7 +361,7 @@ def cmd_delegate(s: sync_interfaces.Delegation, args: list[str]) -> int:
             return 1
         try:
             if cmd == "approve":
-                return s.approve_delegated(who, args[1:])
+                return s.decisions.approve_delegated(who, args[1:])
             words, options = _options(args[1:], ("--reason",))
             if not options.get("--reason") or (cmd == "withhold" and len(words) != 2):
                 raise Refused(f"usage: sync.py delegate {cmd} {'SESSION SHA256' if cmd == 'withhold' else 'ID...'} --reason TEXT")
@@ -396,14 +396,14 @@ def _options(args: list[str], names: tuple[str, ...]) -> tuple[list[str], dict[s
     return words, options
 
 
-def evidence_of(s: sync_interfaces.ApproveDelegated, kind: str, value: str, spec: str) -> dict:
+def evidence_of(s: Services, kind: str, value: str, spec: str) -> dict:
     """Check the origin claimed for a value, and return what the record keeps of it. Raises Refused."""
     how, _, detail = spec.partition(":")
     if how not in EVIDENCE:
         raise Refused("evidence is one of: " + "; ".join(f"{k}{':' if 'PATH' in v or 'URL' in v else ''}{v}" for k, v in EVIDENCE.items()))
 
     def shown(rev: str) -> bytes:
-        r = s.jj("file", "show", "-r", rev, detail)
+        r = s.repo.jj("file", "show", "-r", rev, detail)
         if r.returncode:
             raise Refused(f"{detail} is not a file at {rev}")
         return r.stdout.encode() if isinstance(r.stdout, str) else r.stdout
@@ -421,10 +421,10 @@ def evidence_of(s: sync_interfaces.ApproveDelegated, kind: str, value: str, spec
     elif how == "git-object":
         import subprocess
         if not (7 <= len(value) <= 64 and all(c in "0123456789abcdef" for c in value)) or subprocess.run(
-                ["git", "-C", str(s.REPO), "cat-file", "-e", value], capture_output=True).returncode:
+                ["git", "-C", str(s.repo.REPO), "cat-file", "-e", value], capture_output=True).returncode:
             raise Refused("the value is not the id of an object of this repository")
     elif how == "trace-log":
-        if not any(value in (m.get("logs") or {}) for m in s.all_manifests().values()):
+        if not any(value in (m.get("logs") or {}) for m in s.traces.all_manifests().values()):
             raise Refused("the value does not name a log of any session here")
     elif how == "public":
         if not detail.startswith("https://") or kind == "long-token":
@@ -432,71 +432,71 @@ def evidence_of(s: sync_interfaces.ApproveDelegated, kind: str, value: str, spec
                           "nothing, so its origin has to be one this command can check")
         verified = False
     return {"kind": how, "detail": detail, "verified": verified,
-            "sha256": hashlib.sha256(f"{how}\0{detail}\0{bound}\0{s.finding_id(kind, value)}".encode()).hexdigest()}
+            "sha256": hashlib.sha256(f"{how}\0{detail}\0{bound}\0{s.state.finding_id(kind, value)}".encode()).hexdigest()}
 
 
-def approve(s: sync_interfaces.ApproveDelegated, who: dict, args: list[str]) -> int:
+def approve(s: Services, who: dict, args: list[str]) -> int:
     """`delegate approve ID... --evidence KIND:DETAIL --reason TEXT`. Prints no value: the watcher's own transcript
     is published."""
     no_commit = "--no-commit" in args
     ids, options = _options([a for a in args if a != "--no-commit"], ("--evidence", "--reason"))
     if not ids or not options.get("--evidence") or not options.get("--reason"):
         raise Refused("usage: sync.py delegate approve ID... --evidence KIND:DETAIL --reason TEXT")
-    entries = s.load_allowlist()
+    entries = s.decisions.load_allowlist()
     proposed = {fid: e for fid, e in entries.items() if e["status"] == "proposed"}
-    done, missing = s._resolve(ids, proposed)
+    done, missing = s.decisions.resolve(ids, proposed)
     if missing:
         print(f"no single proposal for {', '.join(missing)}: the watcher approves what was proposed, by id", file=sys.stderr)
         return 1
-    redact, cache = s.Redactor(), s.load_findings_cache()
+    redact, cache = s.state.Redactor(), s.decisions.load_findings_cache()
     if any(fid not in cache for fid in done.values()):
-        cache |= {fid: {**f, "where": sorted(f["where"])} for fid, f in s.open_findings(redact, values=True).items()}
+        cache |= {fid: {**f, "where": sorted(f["where"])} for fid, f in s.decisions.open_findings(redact, values=True).items()}
     chosen, renamed, today = {}, {}, time.strftime("%Y-%m-%d")
-    if not s.finding_key_kept():
+    if not s.state.finding_key_kept():
         raise Refused("this machine's key of the finding ids could not be read or made: an entry named under a key that ends "
                       "with this command would be named wrongly")
     # A proposal made before policy 10 is named by the plain hash of its kind and value (as in `allow approve`).
-    by_plain = {s.unkeyed_id(f["kind"], f["value"]): f for f in cache.values() if isinstance(f.get("value"), str) and f.get("kind")}
+    by_plain = {s.state.unkeyed_id(f["kind"], f["value"]): f for f in cache.values() if isinstance(f.get("value"), str) and f.get("kind")}
     for fid in done.values():
         e, f = proposed[fid], cache.get(fid) or by_plain.get(fid)
         try:
-            if f is None or fid not in (s.finding_id(e["kind"], f["value"]), s.unkeyed_id(e["kind"], f["value"])):
+            if f is None or fid not in (s.state.finding_id(e["kind"], f["value"]), s.state.unkeyed_id(e["kind"], f["value"])):
                 raise Refused("its value is not known from a scan here")
-            if problem := s._value_problem(e["kind"], f["value"], redact):
+            if problem := s.decisions.value_problem(e["kind"], f["value"], redact):
                 raise Refused(problem)
             evidence = evidence_of(s, e["kind"], f["value"], options["--evidence"])
         except Refused as r:
             print(f"refused {fid[:8]} ({e['kind']}, {e.get('masked', '')}): {r}", file=sys.stderr)
             return 1
-        keyed = s.finding_id(e["kind"], f["value"])  # the approved entry is named under this machine's key
+        keyed = s.state.finding_id(e["kind"], f["value"])  # the approved entry is named under this machine's key
         renamed[keyed] = fid
         chosen[keyed] = {**{k: v for k, v in e.items() if k != "masked"}, "value": f["value"], "status": "approved",
                          "reason": options["--reason"], "actor": "watcher",
                          "authorized_by": f"the watcher of {who['run']}", "approved_on": today, "evidence": evidence}
     for fid, e in chosen.items():  # the record first: an entry with no line is the error, a line with no entry is nothing
-        append(s, who, file=s.ALLOWLIST.name, finding=fid, entry=s._decision_digest(e), action="allow", kind=e["kind"],
+        append(s, who, file=s.decisions.ALLOWLIST.name, finding=fid, entry=s.decisions.decision_digest(e), action="allow", kind=e["kind"],
                destination="git and the published logs", scope="this value, wherever the rules find it as this kind",
-               policy=s.REDACTION_POLICY, rationale=options["--reason"], evidence=e["evidence"])
+               policy=s.state.REDACTION_POLICY, rationale=options["--reason"], evidence=e["evidence"])
     for keyed, fid in renamed.items():
         if keyed != fid:
             entries.pop(fid, None)
     entries.update(chosen)
-    s.save_allowlist(entries)
+    s.decisions.save_allowlist(entries)
     for fid, e in chosen.items():
         print(f"allowed {fid[:8]}  {e['kind']}  ({e['evidence']['kind']}"
               f"{'' if e['evidence']['verified'] else ', not checked here'})")
-    print(f"the watcher of {who['run']} allowed {len(chosen)} value(s) in {s.ALLOWLIST.relative_to(s.REPO)}, each in the record")
-    if no_commit or not s.has_jj():
+    print(f"the watcher of {who['run']} allowed {len(chosen)} value(s) in {s.decisions.ALLOWLIST.relative_to(s.repo.REPO)}, each in the record")
+    if no_commit or not s.repo.has_jj():
         return 0
-    return s.commit_allowlist(chosen, f"The watcher of {who['run']}", how="under the delegation a person granted, each with evidence in the record")
+    return s.decisions.commit_allowlist(chosen, f"The watcher of {who['run']}", how="under the delegation a person granted, each with evidence in the record")
 
 
-def _withhold(s: sync_interfaces.DelegatedReview, who: dict | None, by: str, sid: str, sha: str, reason: str) -> str:
-    m = s.load_manifest(sid)
+def _withhold(s: Services, who: dict | None, by: str, sid: str, sha: str, reason: str) -> str:
+    m = s.traces.load_manifest(sid)
     info = (m.get("logs") or {}).get(sha)
     if info is None:
         raise Refused(f"session {sid} lists no log {sha[:12]}")
-    if info.get("url") or s.UploadRecord().state(sid, sha):
+    if info.get("url") or s.traces.UploadRecord().state(sid, sha):
         raise Refused(f"log {sha[:12]} is published: taking it down is a person's (`sync.py unpublish {sid} {sha} --reason ...`). "
                       "Escalate it (`sync.py review escalate`)")
     if info.get("withdrawn") and info.get("withheldOccurrence"):
@@ -507,11 +507,11 @@ def _withhold(s: sync_interfaces.DelegatedReview, who: dict | None, by: str, sid
                                                                          occurrence=info["withheldOccurrence"], by=by)])
         return f"log {sha[:12]} of {sid[:8]} was already withdrawn"
     try:
-        info["withheldOccurrence"] = s.withdrawal_occurrence(sid, sha)
+        info["withheldOccurrence"] = s.traces.withdrawal_occurrence(sid, sha)
     except (OSError, RuntimeError, ValueError, EOFError) as e:
         raise Refused(str(e)) from e
-    info.setdefault("withdrawn", s.without_home(f"withheld before publication by {by}: {reason}"))
-    s.save_manifest(sid, m)
+    info.setdefault("withdrawn", s.state.without_home(f"withheld before publication by {by}: {reason}"))
+    s.traces.save_manifest(sid, m)
     # A fact of this machine as well as a line of this workspace's manifest: a promotion reads the commit it promotes
     # and the recorded facts, never a working copy, and until the manifest's change is in that commit the fact is
     # what keeps the log from being published (promotion.py).
@@ -520,11 +520,11 @@ def _withhold(s: sync_interfaces.DelegatedReview, who: dict | None, by: str, sid
                                                                  occurrence=info["withheldOccurrence"], by=by)])
     if who:
         append(s, who, file="manifest.json", finding=f"{sid}/{sha}", action="private-only", destination="the restricted archive only",
-               scope="this log; later logs of the session are separate", policy=s.REDACTION_POLICY, rationale=reason)
+               scope="this log; later logs of the session are separate", policy=s.state.REDACTION_POLICY, rationale=reason)
     return f"withheld log {sha[:12]} of {sid[:8]}: never published, marked withdrawn in its manifest"
 
 
-def cmd_review(s: sync_interfaces.DelegatedReview, args: list[str]) -> int | None:
+def cmd_review(s: Services, args: list[str]) -> int | None:
     """The forms of `sync.py review` this module adds; None when the arguments are another form."""
     if not args or args[0] not in ("withhold", "mask", "escalate", "close"):
         return None
@@ -539,12 +539,12 @@ def cmd_review(s: sync_interfaces.DelegatedReview, args: list[str]) -> int | Non
             words, options = _options(args[1:], ("--reason",))
             if len(words) != 1 or not options.get("--reason"):
                 raise Refused("usage: sync.py review close ESCALATION --reason TEXT")
-            if not s.person_at_terminal():
+            if not s.state.person_at_terminal():
                 raise Refused("a person closes an escalation, from their own terminal")
             return close(s, words[0], options["--reason"])
-        if not s.person_at_terminal():
+        if not s.state.person_at_terminal():
             raise Refused(f"a person decides this from their own terminal (the designated watcher has `sync.py delegate {cmd}`)")
-        by = s._cmd("git", "config", "--get", "user.name") or "maintainer"
+        by = s.state.run_command("git", "config", "--get", "user.name") or "maintainer"
         words, options = _options(args[1:], ("--reason",))
         if not options.get("--reason") or (cmd == "withhold" and len(words) != 2):
             raise Refused(f"usage: sync.py review {cmd} {'SESSION SHA256' if cmd == 'withhold' else 'ID...'} --reason TEXT")
@@ -557,37 +557,37 @@ def cmd_review(s: sync_interfaces.DelegatedReview, args: list[str]) -> int | Non
         return 2 if str(r).startswith("usage:") else 1
 
 
-def mask(s: sync_interfaces.DelegatedReview, who: dict | None, by: str, ids: list[str], reason: str) -> int:
-    cache = s.load_findings_cache()
-    done, missing = s._resolve(ids, cache)
+def mask(s: Services, who: dict | None, by: str, ids: list[str], reason: str) -> int:
+    cache = s.decisions.load_findings_cache()
+    done, missing = s.decisions.resolve(ids, cache)
     if not ids or missing:
         raise Refused(f"no single finding for {', '.join(missing) or 'no id'} in the last scan (`sync.py review` lists them)")
     values = {fid: cache[fid] for fid in done.values()}
     for fid, f in values.items():
         if len(f["value"]) < 4 or "\n" in f["value"] or "=>" in f["value"] or f["value"] != f["value"].strip():
             raise Refused(f"{fid[:8]} cannot be masked as a literal (too short, or it holds a line break or `=>`): withhold the logs that hold it")
-    path = s.EXTRA_REDACTIONS
+    path = s.state.EXTRA_REDACTIONS
     path.parent.mkdir(parents=True, exist_ok=True)
     known = path.read_text() if path.exists() else ""
     additions = [f"{f['value']} => [REDACTED:masked]" for f in values.values()]
     new = [line for line in dict.fromkeys(additions) if line not in known.splitlines()]
     if new:
-        s.atomic_write(path, known + ("" if not known or known.endswith("\n") else "\n")
+        s.state.atomic_write(path, known + ("" if not known or known.endswith("\n") else "\n")
                        + "\n".join(new) + "\n", private=True)
     withheld, published, pending = [], [], []
     sessions = {w for f in values.values() for w in f.get("where", [])}
     needles = [f["value"].encode() for f in values.values()]
-    for sid, m in s.all_manifests().items():
+    for sid, m in s.traces.all_manifests().items():
         if not any(sid.startswith(w) for w in sessions):
             continue
         for sha, info in sorted((m.get("logs") or {}).items()):
-            log = s.log_path(sid, sha)
+            log = s.traces.log_path(sid, sha)
             if info.get("withdrawn") or not log.exists():
                 continue
             data = gzip.decompress(log.read_bytes())
             if not any(n in data for n in needles):
                 continue
-            if info.get("url") or s.UploadRecord().state(sid, sha):
+            if info.get("url") or s.traces.UploadRecord().state(sid, sha):
                 published.append(f"{sid[:8]}/{sha[:12]}")
             else:
                 try:
@@ -597,8 +597,8 @@ def mask(s: sync_interfaces.DelegatedReview, who: dict | None, by: str, ids: lis
     for fid, f in values.items():
         if who:
             append(s, who, file="redact.txt", finding=fid, action="mask", kind=f["kind"], destination="every later log",
-                   scope="this machine's redactions", policy=s.REDACTION_POLICY, rationale=reason)
-        print(f"masked {fid[:8]}  {f['kind']}  {s._mask(f['value'])}: every log made from now on omits it")
+                   scope="this machine's redactions", policy=s.state.REDACTION_POLICY, rationale=reason)
+        print(f"masked {fid[:8]}  {f['kind']}  {s.state.mask(f['value'])}: every log made from now on omits it")
     for line in withheld:
         print(line)
     if published:
@@ -611,14 +611,14 @@ def mask(s: sync_interfaces.DelegatedReview, who: dict | None, by: str, ids: lis
     return 1 if pending else 0
 
 
-def escalate(s: sync_interfaces.DelegatedReview, ids: list[str], reason: str, contained: str, where: list[str] | None = None, by: str | None = None) -> int:
+def escalate(s: Services, ids: list[str], reason: str, contained: str, where: list[str] | None = None, by: str | None = None) -> int:
     """One masked record for a person: what is affected, what was contained, what remains to decide."""
-    cache = s.load_findings_cache()
-    done, _ = s._resolve(ids, cache)
-    found = [{"id": fid[:8], "kind": cache[fid]["kind"], "masked": s._mask(cache[fid]["value"]), "where": cache[fid].get("where", [])}
+    cache = s.decisions.load_findings_cache()
+    done, _ = s.decisions.resolve(ids, cache)
+    found = [{"id": fid[:8], "kind": cache[fid]["kind"], "masked": s.state.mask(cache[fid]["value"]), "where": cache[fid].get("where", [])}
              for fid in done.values()] or [{"id": i[:8]} for i in ids]
     who = actor(s)
-    record = {"id": secrets.token_hex(3), "at": utc(), "by": by or (f"the watcher of {who['run']}" if who else "an agent" if s.in_agent_session() else "a person"),
+    record = {"id": secrets.token_hex(3), "at": utc(), "by": by or (f"the watcher of {who['run']}" if who else "an agent" if s.state.in_agent_session() else "a person"),
               "findings": found, "where": where or [], "contained": contained, "choice": reason, "open": True}
     prior = _escalations(s)
     closed = {e.get("closes") for e in prior}
@@ -635,14 +635,14 @@ def escalate(s: sync_interfaces.DelegatedReview, ids: list[str], reason: str, co
     return 0
 
 
-def _escalations(s: sync_interfaces.State) -> list[dict]:
+def _escalations(s: Services) -> list[dict]:
     try:
         return [json.loads(line) for line in escalations_path(s).read_text().splitlines() if line.strip()]
     except (OSError, ValueError):
         return []
 
 
-def open_escalations(s: sync_interfaces.State) -> list[str]:
+def open_escalations(s: Services) -> list[str]:
     closed = {e["closes"] for e in _escalations(s) if e.get("closes")}
     return [f"escalation {e['id']} ({e['at']}, {e['by']}) awaits a person: {e['choice']}"
             + (f"; contained: {e['contained']}" if e.get("contained") else "")
@@ -652,12 +652,12 @@ def open_escalations(s: sync_interfaces.State) -> list[str]:
             for e in _escalations(s) if e.get("open") and e["id"] not in closed]
 
 
-def close(s: sync_interfaces.DelegatedReview, ident: str, reason: str) -> int:
+def close(s: Services, ident: str, reason: str) -> int:
     if not any(e.get("open") and e["id"] == ident for e in _escalations(s)):
         print(f"no open escalation {ident}", file=sys.stderr)
         return 1
     with open(escalations_path(s), "a") as f:
-        f.write(json.dumps({"closes": ident, "at": utc(), "by": s._cmd("git", "config", "--get", "user.name") or "maintainer",
+        f.write(json.dumps({"closes": ident, "at": utc(), "by": s.state.run_command("git", "config", "--get", "user.name") or "maintainer",
                             "reason": reason}, sort_keys=True) + "\n")
     print(f"closed escalation {ident}")
     return 0

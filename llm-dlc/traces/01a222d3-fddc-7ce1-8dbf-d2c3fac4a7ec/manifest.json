@@ -12,26 +12,26 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-08T00:51:30.528Z",
-  "duration_seconds": 810340,
+  "ended": "2026-12-08T01:46:50.131Z",
+  "duration_seconds": 813660,
   "stats": {
-    "turns": 77,
-    "api_calls": 3399,
-    "tool_calls": 6836,
-    "tool_errors": 177,
-    "compactions": 8,
+    "turns": 78,
+    "api_calls": 3509,
+    "tool_calls": 7029,
+    "tool_errors": 178,
+    "compactions": 9,
     "peak_context_tokens": 551532,
     "usage": {
-      "input_tokens": 8202704,
-      "output_tokens": 1539923,
-      "cache_read_input_tokens": 1039297664,
+      "input_tokens": 8294083,
+      "output_tokens": 1569507,
+      "cache_read_input_tokens": 1069683072,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 3481,
-    "exec": 3131,
-    "wait": 152,
+    "Bash": 3567,
+    "exec": 3226,
+    "wait": 164,
     "apply_patch": 48,
     "sleep": 10,
     "followup_task": 4,
@@ -195,24 +195,38 @@
     {
       "index": 8,
       "started": "2026-12-07T22:15:00.241Z",
-      "ended": "2026-12-08T00:51:30.528Z",
-      "turns": 1,
-      "api_calls": 521,
+      "ended": "2026-12-08T01:27:57.550Z",
+      "turns": 2,
+      "api_calls": 569,
       "usage": {
-        "input_tokens": 319059,
-        "output_tokens": 225399,
-        "cache_read_input_tokens": 149670912,
+        "input_tokens": 338027,
+        "output_tokens": 245126,
+        "cache_read_input_tokens": 175229568,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 519594
+      "peak_context_tokens": 550492
+    },
+    {
+      "index": 9,
+      "started": "2026-12-08T01:27:57.561Z",
+      "ended": "2026-12-08T01:46:50.131Z",
+      "turns": 0,
+      "api_calls": 62,
+      "usage": {
+        "input_tokens": 72411,
+        "output_tokens": 9857,
+        "cache_read_input_tokens": 4826752,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 91239
     }
   ],
   "log": {
-    "sha256": "27cdd17f250d217f57350d60c13e6a758972f326b0cd1ecb8f412cf79cd1b24a",
-    "bytes": 53820517,
-    "lines": 25784,
-    "gzip_bytes": 10186600,
-    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/27cdd17f250d217f57350d60c13e6a758972f326b0cd1ecb8f412cf79cd1b24a.jsonl.gz"
+    "sha256": "3d9379f0a35580f1a5b389afc7047ed2733df604cde23c539f9c72882def8930",
+    "bytes": 55072404,
+    "lines": 26524,
+    "gzip_bytes": 10440715,
+    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/3d9379f0a35580f1a5b389afc7047ed2733df604cde23c539f9c72882def8930.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -6146,16 +6160,16 @@
     },
     {
       "change_id": "mxuuzpvummrlytrrksnyompkrnuuppws",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "6452dd182bf95400b806c7fe7bebf3bb09fa096d",
+      "immutable": true,
       "summary": "Record the admitted project phase",
       "body": "pr-pulsar-25988-5088fbc04987-brief-setup owns the setup phase of its pinned comparison.",
       "log_sha256": "b83298e63c0b655859a9a3931e405c0dca788503da6992a2cbe27be8e762aae4"
     },
     {
       "change_id": "tunysnwwwqltvkppxmpslmpqzqnwklkz",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "51b8dfc09f0b283d5912bcc6b68bf0a7bf46893b",
+      "immutable": true,
       "summary": "Record the admitted project phase",
       "body": "pr-rxjava-8405-92b4b095fdc8-generate owns the generate phase of its pinned comparison.",
       "log_sha256": "605b4a27077f7c75cc7ed75618428e1d1b6fc22c42a4e57b0f1efdfb66fab797"
@@ -6167,6 +6181,142 @@
       "summary": "Share Java fixture classes and make timeout and flaky-test controls reproducible",
       "body": "The two application-core targets build immutable class trees on demand. Source snapshots, javac and JDK identity, and flags determine the key. Concurrent callers publish once and an interrupted build cannot supply partial classes. The pipeline checks timed progress with scripted observations while retaining real timeout and signal tests. The JBMC fixtures now run with explicit child limits and preserve killed-child coverage.\n\nThe strict guard observed zero writes across all 73 session-tool suites. The full default test groups passed without a retry. The matched Java runs covered 19 variants and 97 byte-identical class files, with 19 cold builds and zero warm builds. The feedback study records timings and decisions for all 56 proof-cost cases still in the default tier. VF-107 is closed. VF-085 retains its historical closure rule.",
       "log_sha256": "27cdd17f250d217f57350d60c13e6a758972f326b0cd1ecb8f412cf79cd1b24a"
+    },
+    {
+      "change_id": "qwryqvtpmylwwpuuxpzyqyzzoysnrsnl",
+      "commit_id": "1ca49d3782a7f95bc067f62f0340f02f6a7b00a3",
+      "immutable": true,
+      "summary": "Record the watcher’s decisions and queue log for pr-pulsar-25988-5088fbc04987-brief-setup",
+      "body": "Record the watcher’s progress on the single-agent run pr-pulsar-25988-5088fbc04987-brief-setup before landing its work.",
+      "log_sha256": "cdf2cdd3553848d985fc767aa2524a9b4d53b2ac39d056b64d08fe89c30773f6"
+    },
+    {
+      "change_id": "umykswnplnymmmxtpunmqtlpvnpkqxnk",
+      "commit_id": "85ff10bd1e34e396718f08f5a236129a18dcd0c4",
+      "immutable": true,
+      "summary": "Set up pulsar#25988 from the existing concurrency-transfer-10 request",
+      "body": "The setup phase of the generated Proof Workflow brief for apache/pulsar#25988 (parent 94de2b68, fix fbcfacf3). The comparison names the existing request verification/setups/concurrency-transfer-10/request.json, case t2-pulsar-25988 (setup.created false), so this setup reuses its input lock and its landed-tests receipt 9552c2c0497a unchanged and submits no job. The plan names only landed-tests, for its route and for its three roles, each pinned to Temurin 25.0.5+8-LTS. That task is ready at builds on that JDK, with the managed-ledger runtime closure kept on both sides. The landing changed no test and no claim needs a project test to run, so builds is enough. Verified read-only: setup.py check passes, and the handoff the landing will write computes in memory (lock 079be08e, the pinned JDK tree, the plan's jar digests). The admission gate admits T2.1-T2.10 with no role blocked. expand and record rewrote the shared request and its batch record, because the shared case names no comparison (the same tool gap the commons-pool #452 setup reported). Those writes were restored and are not committed. The decisions are recorded in the page, not with judge, which would write into the shared folder.",
+      "log_sha256": "41f826b8029e3647d99a2072114c74de9c89eb860d4539a6418d8917da0f045e"
+    },
+    {
+      "change_id": "lwpnpklsxtlskxmunpymvouswuonoxon",
+      "commit_id": "a46c2e19947ff143bbfcce7768793db781699d91",
+      "immutable": true,
+      "summary": "Merge the single-agent run pr-pulsar-25988-5088fbc04987-brief-setup into the line",
+      "body": "The single-agent run pr-pulsar-25988-5088fbc04987-brief-setup (session 75027930-473a-4c40-8ac7-039b7f7a3d4d) worked in the workspace proof-line-7e6e0928cac829d041 while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "41f826b8029e3647d99a2072114c74de9c89eb860d4539a6418d8917da0f045e"
+    },
+    {
+      "change_id": "vxlvurspyxpvxztxuvxzwrpvqvloxvqu",
+      "commit_id": "95405f8fa4a719a882498c4db7de631958326b97",
+      "immutable": true,
+      "summary": "Record the completed project phase",
+      "body": "pr-pulsar-25988-5088fbc04987-brief-setup finished its pinned setup phase.",
+      "log_sha256": "1d65fbb3b55d97e855c0b8d9e73e8d724bac50e5ec683748d4f939a9b7c3d48f"
+    },
+    {
+      "change_id": "qpvwvslmmxkrqtvslqsumyxwmrtnorsn",
+      "commit_id": "069b5cee312b96f668673895864ac8aaeedf0f40",
+      "immutable": true,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261207-222620-pr-commons-pool-452-review-35898e5b: passed: 1 passed step(s) in 4m39s, peak 827.7 MiB (estimated 12m00s, 6.0 GiB); 8 output file(s) changed Applied 8 output(s). Collected by the watcher of the pr-rxjava-8405-92b4b095fdc8-generate run, which keeps the queue while the run is under way.",
+      "log_sha256": "94ec53b9b0f39c4ba723c74981fcd4762f4e5c2a0f0540345595ce19437f7661"
+    },
+    {
+      "change_id": "kmlsvuwuvrxpytqyzsrkklzotztokxpm",
+      "commit_id": "ea4e5f829024c26c9ca73240d7980fc0e6c879ab",
+      "immutable": true,
+      "summary": "Put the setup record of pr-pulsar-25988-5088fbc04987-brief into its brief",
+      "body": "The setup run pr-pulsar-25988-5088fbc04987-brief-setup left a 'Setup record' section in its record (jobs/setup.py writes it, in five fixed sections), and brief_queue.py put it into verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/pr-pulsar-25988-5088fbc04987-brief.md and ~/code/in-the-loop/verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/pr-pulsar-25988-5088fbc04987-brief.md, for the domain agent.",
+      "log_sha256": "9c0313fc904f8531d6ea659426102db4790d137baf1a58b1c3992c7329427904"
+    },
+    {
+      "change_id": "lponqunnrknkzqmtowswvvxzvppsqyms",
+      "commit_id": "e3ea008024750efffe4ac577538c8faa8da35e0d",
+      "immutable": true,
+      "summary": "Hold the queue for a clean pause to land the refactors",
+      "body": "At the user's word (2026-12-08 ~00:55Z) the watcher held the brief queue so that the workflow-services refactor, the queue journal and small fixes, #142's brief edit and assembly generate=3 can land while no run starts. The dispatcher saw the hold on its next pass and exited with 'queue held' after landing what had finished (Commons Pool's and Pulsar's generate and setup phases). Runs at work finish their turns and are landed while held; resume, then next, continues transfer-10's round 1.",
+      "log_sha256": "e121c4a30342dd610c5e020d83b5d1456ac2346277b0c9b95aa71196e90758b8"
+    },
+    {
+      "change_id": "vossrlywkpmowyzznmyysqlsluvlmoxv",
+      "commit_id": "eac1e743072707e38c7363e15f4b8af5a33e1e5e",
+      "immutable": true,
+      "summary": "Register the RxJava 4 subscription cancellation comparison",
+      "body": "Bind RxJava #8405 to its landed pair, original module and two-actor cancellation window. The brief and plan distinguish the known failed parent transplant from a replay of the precise schedule and register an independent prediction about overlapping request and cancel calls.\n\nChecked the complete two-file routing, prior evidence, class digests, seven claim rows, independent controls and local links. The plan and case-material checks pass. The changed-file selector found no tests. The existing setup built both revisions, and the observation and checker roles still need an installed Java 26 tree verified for those roles.",
+      "log_sha256": "2bb785351b04933348913857ed38c821979f610877ac71f8f743294ea9ab50be"
+    },
+    {
+      "change_id": "kxxnspumpzuqrzktnonnnmoovlzpvqky",
+      "commit_id": "38ec138dc424dfbef9f932dbb0a3ccd3abd896f6",
+      "immutable": true,
+      "summary": "Merge the single-agent run pr-rxjava-8405-92b4b095fdc8-generate into the line",
+      "body": "The single-agent run pr-rxjava-8405-92b4b095fdc8-generate (session cf7b8455-d4ea-4e54-9998-61fd6c0c4c25) worked in the workspace proof-line-986937f88afdbfb947 while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "15437db5f7dd6e8c314b4bc90a8efbd467ad10d36aaa53949a22bf6cdb1bee77"
+    },
+    {
+      "change_id": "wuomkzxyswpsszpnmxvomkkqplloulup",
+      "commit_id": "6b8cbfb5b3ef620bd70fb13fbd2b94aa2fe26638",
+      "immutable": true,
+      "summary": "Record the completed project phase",
+      "body": "pr-rxjava-8405-92b4b095fdc8-generate finished its pinned generate phase.",
+      "log_sha256": "2bb785351b04933348913857ed38c821979f610877ac71f8f743294ea9ab50be"
+    },
+    {
+      "change_id": "rzwqmnxszvrspxzknxxtrxnyupnsqoou",
+      "commit_id": "8a6f4f3423cbf996fe88b76f2a7d3838015ce555",
+      "immutable": true,
+      "summary": "Queue the brief pr-rxjava-8405-92b4b095fdc8-brief",
+      "body": "The brief ~/code/in-the-loop/verification/projects/reactivex/rxjava/8405/f5ba79bb54c689918fed2345d5ba865a46b07ed4-18a771be5b165cd99535cba511d4296016171299/pr-rxjava-8405-92b4b095fdc8-brief.md is copied unchanged to verification/projects/reactivex/rxjava/8405/f5ba79bb54c689918fed2345d5ba865a46b07ed4-18a771be5b165cd99535cba511d4296016171299/pr-rxjava-8405-92b4b095fdc8-brief.md and put on the brief queue (llm-dlc/tools/brief_queue.py), after pr-rxjava-8405-92b4b095fdc8, with its own settings {\"setup\": \"claude-opus-5-5\", \"setupEffort\": \"high\", \"client\": \"claude\", \"model\": \"claude-fable-5-2\", \"effort\": \"xhigh\", \"generate\": \"none\"}. It was written by the generation run pr-rxjava-8405-92b4b095fdc8-generate from the pull requests of ~/code/in-the-loop/verification/projects/reactivex/rxjava/8405/f5ba79bb54c689918fed2345d5ba865a46b07ed4-18a771be5b165cd99535cba511d4296016171299/pr-rxjava-8405-92b4b095fdc8-urls.md.",
+      "log_sha256": "2bb785351b04933348913857ed38c821979f610877ac71f8f743294ea9ab50be"
+    },
+    {
+      "change_id": "qvvnuqrpyuoyokxlrqvvtqnktvkrnwuv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the queue's transitions for RxJava's landed generate phase",
+      "body": "Four audit lines of llm-dlc/loops/queue.jsonl the queue's own step left uncommitted after landing pr-rxjava-8405-92b4b095fdc8-generate under the hold (01:11Z): the generate phase done, the brief queued. Committed by the watcher so the landings that follow start from a clean working copy.",
+      "log_sha256": "2bb785351b04933348913857ed38c821979f610877ac71f8f743294ea9ab50be"
+    },
+    {
+      "change_id": "mslmlunzrrsoxsxynzlvkkvuzxmtqnym",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Write the queue's log a file a line and settle tool files' merge conflicts",
+      "body": "Two sessions that logged a queue change at once met as a conflict in llm-dlc/loops/queue.jsonl, which jj (having no merge drivers) left for a person: on 2026-12-07 at 22:14Z transfer-10's round staging and the watcher's `set holdAfter` did, from the same default working copy, and the watcher resolved it by hand. Each new line of the queue's log is now a file of its own, llm-dlc/loops/queue-journal/DAY/STAMP-DIGEST.json (the UTC time to the microsecond, after every name the folder has, then the line's SHA-256 prefix), so two appends add two different files and every merge of them is clean. queue.jsonl stays as frozen history, read first and never written again. queue_state.py is the log's one writer (a line is written beside the queue's state and moved into place, so no snapshot sees part of it; a transition's intent names its files, and an intent from before the change writes only the rows the log lacks) and its one reader (journal_rows, journal_lines, journal_bytes_at for a revision); brief_queue, round_handoff, review_candidates, retired, worker_view, finding_numbers, project_pr (submission_wrote, through the landing), queue_history (no argument: the whole log) and the step-1 replays read through it. A queue command's commit names the folder.\n\nNew llm-dlc/tools/merge_resolution.py owns the conflicts that need no judgment, for a landing and for a merge made by hand: `merge_resolution.py resolve [--dry-run] [--workspace PATH] [--json]` settles the generated trace files (sync.py regenerate; a session's manifest that a rebase left in conflict, which regenerate does not see as two lines', becomes the union of its two sides, and the rest is regenerated), lib/tests/costs.json (rendered again with test_costs.py estimate), the frozen queue.jsonl (both sides' new lines after what they share, in time order), verification/findings.md (each entry's section from the side that changed it; a section changed on both sides is left), the script inventory and the review candidates (rendered again), and lists anything else as real work, untouched, with the commit of each side that last changed it. landing.py takes its existing steps from the module (the conflict listing, submission_sides, the candidates page, the regeneration) with no change in behaviour; the new classes are the command's until the line writer (VF-121) uses them for every merge. The operating notes now say to run it after any hand merge or rebase.\n\nVerified. Acceptance, on real records: (1) the 22:14Z race replayed in a scratch repository with the real log's lines 688 and 689 (the agent's delegate, the watcher's set) from two working copies on one base: appended to queue.jsonl they conflict, as files of their own they merge with no conflict and the log reads both in time order. (2) The merge of the home path allowance as the watcher met it (ca8384f1 rebased onto 3b822164, which left the watcher's manifest 6c5c7798 in conflict), reproduced in a scratch workspace: `resolve` settled it with no conflict left; its manifest lists log 3693ed5297d3, the later snapshot the hand resolution (a9ab5247, the tip's side) dropped and vzrysuls listed again, and the twelve commits of the merge's side; it leaves out 107 earlier uploaded snapshots that no commit names, by trace_publication.union's rule, which every landing's regeneration has applied since 2026-12-03. (3) Two sides editing one line of a .py file: left in conflict, untouched, both sides' commits listed (test_merge_resolution). (4) queue_history.replay of the real log (696 lines) is identical read from the one file and read with the lines after line 0, 400 or 686 written by queue_state as files of their own. (5) test_landing (39), test_shared_working_copy and test_landing_timing pass unchanged but for the queue's commit now naming the folder. The step-1 workflow replays match (25 cases) with the seven commit paths recorded as an intended change in workflow-v1.json; events and states are unchanged. `test_costs.py run --changed` passes; estimate added only this change's rows; lint agrees.",
+      "log_sha256": "3d9379f0a35580f1a5b389afc7047ed2733df604cde23c539f9c72882def8930"
+    },
+    {
+      "change_id": "mvlllvzsrvykllwrsnwuvqsrnrryvwou",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep published snapshots in merged manifests and settle more landing conflicts by rule",
+      "body": "Keep published snapshots when two manifests join. trace_publication.union kept only the logs a commit names (plus the current, the subagents', the withheld and the withdrawn), so a snapshot uploaded and named by no commit lost its manifest entry, the record of its address that a withdrawal looks for, in every merged landing since 2026-12-03: 107 of the watcher's in the replay of that day's refactor merge. A log either side records an address for is now kept too; one never published and named by nothing is still left out. Replayed on the two real sides of that merge, the union lists all 2,341 logs either side listed (it listed 2,234).\n\nA landing settles by rule what needs no judgment beyond the generated trace files: the frozen queue log, the entries of verification/findings.md and lib/tests/costs.json (merge_resolution.settle, LANDING_KINDS), excluding a file another session has uncommitted, names them in the merge's words and in its result (`settledByRule`), and keeps them in the merge; until now each of them took the merge back for a hand merge. When real work is left in conflict as well, the merge is taken back with the settled files put back as the line has them. The user approved the change of landing behaviour on 2026-12-07.\n\nThe audit record of an await-round now carries the awaited round's plan in its input, so it replays to its own result; queue_history.py reads the one row recorded without it (transfer-10's round 1, 2026-12-07 22:26Z, journal line 694) as a historical exception, and the real log replays with no difference (it had one).\n\n`pipeline.py submit` warns of each command a step calls that is on no folder of this machine's PATH (unfound_commands: the words in a command's place, outside quotes and comments; the shell's own words, paths and variables left alone), and writes the job all the same: on 2026-12-06 a step that called `rg`, which agents have in their own shells and this machine does not, failed 127 (backlog #20). jobs/README.md says so.\n\nTwo messages: `test_costs.py python FILE` now says on the console why a file whose import failed ran no tests (only its record had it; it read \"NO TESTS RAN\"), and a rehearsal whose outside checks are cut off after the writer finished records \"the writer finished; the checks from outside it did not\" rather than \"not run\" (P93). Nothing reads either value but people.",
+      "log_sha256": "3d9379f0a35580f1a5b389afc7047ed2733df604cde23c539f9c72882def8930"
+    },
+    {
+      "change_id": "unkrwqxvttpvkzvysuykskmpmzlyqzxp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the workflow services line into the queue journal and small fixes",
+      "body": "The queue journal and the small fixes (mslmlunz, mvlllvzs) are merged with the workflow services line (nsuurznk) here, so that they land after it as one line. The one conflict in real work was two adjacent rows of ARCHITECTURE.md, each changed by one side: the workflow services line's row on publication and promotion and this line's row on briefs and landing are both kept as their sides wrote them. The generated trace files were regenerated by merge_resolution.py resolve; it listed ARCHITECTURE.md as real work, with each side's commit.",
+      "log_sha256": "3d9379f0a35580f1a5b389afc7047ed2733df604cde23c539f9c72882def8930"
+    },
+    {
+      "change_id": "qopssxlmukxvsmpwpnqzymmyzrltxqup",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Remove the import-layer map and the size budgets, keeping the ownership and page checks",
+      "body": "At the user's word (2026-12-08), who prefers a refactor when one is needed to limits on agents, four checks of test_architecture.py are removed with what they read: the layer map of the tools' imports (llm-dlc/tools/import-layers.json: one layer a module, no upward import), its recorded cycles and per-module counts of imports inside functions, which had to equal the code, the size budgets (llm-dlc/tools/size-limits.json: modules over 1,500 lines and functions over 100 lines or 50 branch points, also exact), and the history check that refused any increase of either file for good. Together they made every number a ratchet: a lazy import, a one-line fix to a tracked function, a new long function or a rename of a large one failed the default run, and parallel lines collided on the numbers.\n\nKept: only the queue's store writes the queue file and an entry's lifecycle fields; only the transport, archive and redaction modules read the storage credentials; the front pages' links and anchors resolve; ARCHITECTURE.md names its owners by links. Those two tests moved from the class ImportLayers to Ownership, and lib/tests/costs.json follows (estimate, tag; lint agrees). ARCHITECTURE.md says what the test checks now and what it held until today. Verified: test_architecture.py runs its 6 tests, all passing.",
+      "log_sha256": "3d9379f0a35580f1a5b389afc7047ed2733df604cde23c539f9c72882def8930"
+    },
+    {
+      "change_id": "qkvwwksqpxqqlpvowkztovxptrozozzn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the workflow services line and small-fixes into test-feedback",
+      "body": "Keep the candidate promotion writer retired. The shared receipt reader now checks open investigations before using its cached result, and release checks again after a default run. A regression exercises both paths. Keep both specification updates, the submission PATH warning and the Python load-error diagnostic. The resolver regenerated the trace manifest with all 285 distinct digests from the parents.\n\nThe changed run from rwktwtwt passed 176 of 176 targets on the first attempt. The strict write guard passed all 74 files and found no writes left behind. The five guard controls, the promotion gate regression, the PATH and load-error replays, and the test inventory lint passed.",
+      "log_sha256": "3d9379f0a35580f1a5b389afc7047ed2733df604cde23c539f9c72882def8930"
     }
   ],
   "logs": {
@@ -6246,6 +6396,12 @@
       "bytes": 21094110,
       "lines": 8774,
       "gzip_bytes": 4302396,
+      "url": null
+    },
+    "15437db5f7dd6e8c314b4bc90a8efbd467ad10d36aaa53949a22bf6cdb1bee77": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
       "url": null
     },
     "15f0a7e774eec0c63a275ac78598a0b985509fb775b68cc04b72ef47344eb584": {
@@ -6330,6 +6486,12 @@
       "bytes": 47637263,
       "lines": 21637,
       "gzip_bytes": 9128421,
+      "url": null
+    },
+    "1d65fbb3b55d97e855c0b8d9e73e8d724bac50e5ec683748d4f939a9b7c3d48f": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
       "url": null
     },
     "1e37e505b7d079305f504cf199d33b2684b5fe7704e2e486466fa31676fd7873": {
@@ -6422,6 +6584,12 @@
       "gzip_bytes": 4292314,
       "url": null
     },
+    "2bb785351b04933348913857ed38c821979f610877ac71f8f743294ea9ab50be": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
+    },
     "2c58e81138279f605f9566fd61e69463dd9fddc17745a7594f27d7ee7e1e37bd": {
       "bytes": 29764633,
       "lines": 12897,
@@ -6488,10 +6656,16 @@
       "gzip_bytes": 9495518,
       "url": null
     },
+    "3d9379f0a35580f1a5b389afc7047ed2733df604cde23c539f9c72882def8930": {
+      "bytes": 55072404,
+      "lines": 26524,
+      "gzip_bytes": 10440715,
+      "url": null
+    },
     "3e1cd3340ece05ac73c0188ce9d3bbab972d9e8a3de45c906283cf6aa8f4ecbf": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 53106478,
+      "lines": 25128,
+      "gzip_bytes": 10087761,
       "url": null
     },
     "4004745d6148472bbab44c1ea83a68de9d979e5d2fd34f8d616eff6a8a6b4792": {
@@ -6505,6 +6679,12 @@
       "lines": 6020,
       "gzip_bytes": 2153167,
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/40ebf3e1dfbaa9bb5a5da8b657248cf7b88e446e9704773afcf7aaa7eeba9ccf.jsonl.gz"
+    },
+    "41f826b8029e3647d99a2072114c74de9c89eb860d4539a6418d8917da0f045e": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
     },
     "4597d1c060a5c92f303ae272bf8e6f2b02637fbfeab1c7b2c71bb1c3a99154ef": {
       "bytes": 43836610,
@@ -6669,15 +6849,15 @@
       "url": null
     },
     "5f98c13a0622e7a3fe89636075517cff1c36e17578506327537bfd600f3d61f2": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 53007938,
+      "lines": 25044,
+      "gzip_bytes": 10073391,
       "url": null
     },
     "605b4a27077f7c75cc7ed75618428e1d1b6fc22c42a4e57b0f1efdfb66fab797": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 53781893,
+      "lines": 25736,
+      "gzip_bytes": 10181999,
       "url": null
     },
     "60c2310a199b50e6b64cd4dcf6ae25014fe3fa7e34d41136c122dd0e3f167cb6": {
@@ -7005,9 +7185,9 @@
       "url": null
     },
     "88c2b04ef7bc3c65f685d485a278f65e7905d92713789583a1a8cf14112ca6a9": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 52840894,
+      "lines": 24899,
+      "gzip_bytes": 10047104,
       "url": null
     },
     "894609f5a136c8273b550444e6fa24ec050b3a89edbd41fa505bcd5f21939cff": {
@@ -7070,6 +7250,12 @@
       "gzip_bytes": 8023224,
       "url": null
     },
+    "94ec53b9b0f39c4ba723c74981fcd4762f4e5c2a0f0540345595ce19437f7661": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
+    },
     "96ab0c08b6886094dd8d30667118406d9a2c44a381d2e551b7c13264e501e924": {
       "bytes": 16755650,
       "lines": 7782,
@@ -7129,6 +7315,12 @@
       "lines": 2419,
       "gzip_bytes": 907365,
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/9bf5e9dd2d0780ebcd22016a25f733bf601bd61970d54a098d00137b77559ebc.jsonl.gz"
+    },
+    "9c0313fc904f8531d6ea659426102db4790d137baf1a58b1c3992c7329427904": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
     },
     "9d1d7ef05c8475d332246c6d7d7a97c64fce9e9ac3c6d033171c689108112ec1": {
       "bytes": 49651956,
@@ -7233,9 +7425,9 @@
       "url": null
     },
     "a960178b90c9ef5ff35ec82a7d292493ebc821767dafc93d5ffc58432aafac6b": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 52947500,
+      "lines": 24996,
+      "gzip_bytes": 10063890,
       "url": null
     },
     "aad1dcc82b5cb6074d594a30e036353a6e7e3bdd953e803f05945d6bff68c64b": {
@@ -7317,9 +7509,9 @@
       "url": null
     },
     "b83298e63c0b655859a9a3931e405c0dca788503da6992a2cbe27be8e762aae4": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 53252584,
+      "lines": 25257,
+      "gzip_bytes": 10110543,
       "url": null
     },
     "b8cda7ae91d28aa6f00db04591b53348c19b7caf55ba3a457caaafd9586ee7eb": {
@@ -7455,9 +7647,9 @@
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/c4de2041cb5d808a0c93cadfe5b105f04cae3af90439ce1d305103e4d7d18d2b.jsonl.gz"
     },
     "c5af5458a0f018c8c19d6ae0c66196b5683c37a71e7b254235a9925b9acf37a2": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 53184935,
+      "lines": 25196,
+      "gzip_bytes": 10101174,
       "url": null
     },
     "c981bc44f8505389341fab44cb1dc9a32999bb83e9b872ae5006d9b82d939cab": {
@@ -7519,6 +7711,12 @@
       "lines": 4824,
       "gzip_bytes": 1868888,
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/cdb8040bca19c6ca25ad4abe57dc7835429aef42c784444286e36976ac9ad07e.jsonl.gz"
+    },
+    "cdf2cdd3553848d985fc767aa2524a9b4d53b2ac39d056b64d08fe89c30773f6": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
     },
     "ce235a28042e70e7adb2eac40090d5f5ec8b1af8da3f2483f78c993eccc7e664": {
       "bytes": 49858737,
@@ -7675,6 +7873,12 @@
       "lines": 3628,
       "gzip_bytes": 1395266,
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/e0db87ec4a8efb0690a666343d3a6a9ca9113f304c4b57c5465892bb0dcefa38.jsonl.gz"
+    },
+    "e121c4a30342dd610c5e020d83b5d1456ac2346277b0c9b95aa71196e90758b8": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
     },
     "e16cc0b50000a68052f8dacfe977d9e809d0872ce19614a9c8137dca7b16afea": {
       "bytes": 39124836,
@@ -7833,9 +8037,9 @@
       "url": null
     },
     "f8a2bfa07a4e6c34ba62c8da11a61ecf5ef9bc13e6adb788818d7f6218fa68a0": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 53061079,
+      "lines": 25094,
+      "gzip_bytes": 10080742,
       "url": null
     },
     "fa16ac25fcb0f4bc76035ef6adab79d127e1373b61395c48f0b67839abf21763": {

@@ -5211,6 +5211,34 @@ def cmd_submit_manifest(args):
     return 0
 
 
+# Words in a command's place that are the shell's own, or keywords: nothing to look for on PATH.
+SHELL_WORDS = frozenset("""! { } [ [[ ]] : . alias bg bind break builtin case cd command continue declare do done echo elif
+else esac eval exec exit export false fc fg fi for function getopts hash if in jobs kill let local logout popd printf
+pushd pwd read readonly return select set shift shopt source suspend test then time times trap true type typeset ulimit
+umask unalias unset until wait while""".split())
+QUOTED = re.compile(r"'[^']*'|\"(?:\\.|[^\"\\])*\"")
+COMMENT = re.compile(r"(?m)(?:^|\s)#.*$")
+COMMAND_PLACE = re.compile(r"(?:^|[;&|(\n]|\$\(|`)\s*(?:[A-Za-z_]\w*=\S*\s+)*([\w.+-]+)")
+
+
+def unfound_commands(steps: list, path: str | None = None) -> list[tuple[int, str]]:
+    """The commands a job's steps call that are on no folder of PATH, each with its step's number: a job's step
+    runs with this machine's PATH, and a command an agent has in its own shell (2026-12-06: `rg`, which a step of
+    the library run called and failed 127 on) may be on none of its folders. Only what stands in a command's place is
+    looked for (the first word, after `;`, `&&`, `||`, `|`, `(`, `$(`), outside quotes and comments; a path, a
+    variable and the shell's own words are left alone. It is a warning: a step may install what it calls."""
+    found, out = set(), []
+    for n, step in enumerate(steps, 1):
+        text = COMMENT.sub("", QUOTED.sub("''", step.get("run") or ""))
+        for word in COMMAND_PLACE.findall(text):
+            if word in SHELL_WORDS or word in found or word.isdigit():
+                continue
+            found.add(word)
+            if shutil.which(word, path=path) is None:
+                out.append((n, word))
+    return out
+
+
 def cmd_submit(args):
     if args.manifest:
         return cmd_submit_manifest(args)
@@ -5403,6 +5431,10 @@ def cmd_submit(args):
     p = plan(job, config)
     print(f"wrote {path.relative_to(ROOT)}: {len(job['steps'])} step(s), {p['cpus']:g} CPU, {fmt_bytes(p['memoryEstimate'])}, "
           f"~{fmt_seconds(p['durationEstimate'])} (limit {fmt_bytes(p['memoryLimit'])}, timeout {fmt_seconds(p['timeout'])})")
+    for n, word in unfound_commands(job["steps"]):
+        print(f"warn  step {n} calls `{word}`, which is on no folder of this machine's PATH: the step will fail with "
+              f"\"command not found\" unless it installs it. A command your own shell has may not be here (`rg` is not: use "
+              f"grep)", file=sys.stderr)
     if p["cannotRun"]:
         local = [f for f in config["files"] if not f.endswith("/pipeline.toml")]
         print("note: the local runner cannot run it: " + "; ".join(p["cannotRun"]) + ". It waits for a bigger runner. "

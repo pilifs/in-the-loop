@@ -1,6 +1,8 @@
 """The `sync.py standing` command."""
 from __future__ import annotations
 
+from sync_interfaces import Services
+
 from datetime import datetime
 from datetime import timezone
 import os
@@ -10,8 +12,8 @@ import re
 import json
 
 
-def run(args: list[str], *, STANDING, standing_sessions, write_if_changed, write_index) -> int:
-    entries = standing_sessions()
+def run(services: Services, args: list[str]) -> int:
+    entries = services.traces.standing_sessions()
     if args[:1] == ["--end"] and len(args) == 2:
         sid = args[1]
         if entries.pop(sid, None) is None:
@@ -30,9 +32,9 @@ def run(args: list[str], *, STANDING, standing_sessions, write_if_changed, write
         print("usage: sync.py standing [SESSION ROLE... | --end SESSION]", file=sys.stderr)
         return 2
     if args:
-        write_if_changed(STANDING, json.dumps({"schema": "standing-sessions/v1", "sessions": dict(sorted(entries.items()))},
+        services.state.write_if_changed(services.state.STANDING, json.dumps({"schema": "standing-sessions/v1", "sessions": dict(sorted(entries.items()))},
                                               indent=2, ensure_ascii=False) + "\n")
-        write_index()
+        services.traces.write_index()
     for sid, e in sorted(entries.items(), key=lambda kv: kv[1]["since"]):
         print(f"{sid}  {e['role']}  (since {e['since']})")
     if not entries:

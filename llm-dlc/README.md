@@ -68,8 +68,8 @@ llm-dlc/
                                     update (no commit on top, nothing merged back); the release inventory it seals: what a
                                     promotion must account for, from Git, and what holds each member, from recorded facts
                                     (a commit's binding at its checkpoint, a log's publication, what `check` made of a
-                                    log) and custody receipts; `release show`, `pilot`, `render`, and `sync.py promote
-                                    --inventory`, which compares it with a promotion already made; test_promotion.py tests it
+                                    log) and custody receipts; `release show`, `pilot`, `render`, and `sync.py release
+                                    inventory`, which compares it with a promotion already made; test_promotion.py tests it
   tools/rehearsal.py                `sync.py release rehearse --rev REV`: the same writer on this repository's own commits,
                                     from a clean clone, with a bare repository for the remote and folders for the CDN and
                                     the private store; nothing real is written; test_rehearsal.py tests it
@@ -227,12 +227,7 @@ python3 llm-dlc/tools/sync.py release facts                 # what the archive h
 ```
 Since 2026-12-02 `main` is a commit of `develop` itself. `release` takes a commit that is already on `develop` and reads no working copy, so it runs from any workspace while `develop` goes on; the redaction decisions it applies are the ones that commit holds. The logs the frozen commits name are published from the bytes sealed when the commits were made, found by their digests; their originals must be verified in the private archive or be recorded gaps; a passed default run must cover the commit's tree, and is run in the promotions' workspace when none does; the inventory of all of it is sealed in the archive; and then `main` moves forward to the commit and the tag `promotion-alpha/<commit>` is created, together or not at all, only if `main` is still where the promotion found it. No commit is made on top and nothing is merged back. A promotion that stops leaves `main` where it was and is continued by the same command. The writer is on trial, which is what *alpha* in the tag's name says; [`specification.md`](specification.md#promotions) has the contract.
 
-Until the user has made the first promotion with it, the earlier writer stays:
-```bash
-python3 llm-dlc/tools/sync.py promote --rev REV --dry-run
-python3 llm-dlc/tools/sync.py promote --rev REV             # a record commit on top of a commit of develop becomes main, and is merged back
-```
-`promote` takes a commit that is already on `develop` and works in a candidate workspace of its own, so it runs from any workspace, whatever is uncommitted there, while `develop` goes on. The commits between `main` and `REV` are frozen; their logs are uploaded; their originals must be verified in the private archive or be recorded gaps; the record is one commit on top (the URLs, the index, and a small summary under `llm-dlc/artifacts/`); a passed default run must cover that tree, and is run in the candidate when none does; and `main` moves only if it is still where the promotion found it. A promotion that stops (a failing test, a log nobody stores, a store that does not answer) leaves `main` where it was, says why, and continues from there when the same command is run again. [`specification.md`](specification.md#promotions) has the contract.
+Read a historical promotion with `python3 llm-dlc/tools/sync.py release show REV`. [Earlier writer](retired.md#the-earlier-promotion-writer)
 
 The older entry point does the same for a workspace with nothing uncommitted, without a candidate:
 ```bash
@@ -575,8 +570,8 @@ Newest first. Each row links to the session summary. The [traces overview](trace
 
 | Role | Started | Session | Prompts | Commits | Status |
 |---|---|---|---|---|---|
-| the brief queue's watcher: runs and lands the queued briefs | 2026-11-15 17:27 UTC | [6c5c7798](traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/summary.md) | 3298 | 4595 | open |
-| the advisor: monitors the brief queue, relays the user, builds product fixes in its own workspaces | 2026-11-17 12:37 UTC | [e61d882b](traces/e61d882b-5ef7-428e-90df-ffe709ac6962/summary.md) | 659 | 4042 | open |
+| the brief queue's watcher: runs and lands the queued briefs | 2026-11-15 17:27 UTC | [6c5c7798](traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/summary.md) | 3298 | 4599 | open |
+| the advisor: monitors the brief queue, relays the user, builds product fixes in its own workspaces | 2026-11-17 12:37 UTC | [e61d882b](traces/e61d882b-5ef7-428e-90df-ffe709ac6962/summary.md) | 679 | 4095 | open |
 
 **Every other session:**
 
@@ -959,7 +954,7 @@ Newest first. Each row links to the session summary. The [traces overview](trace
 | 2026-11-29 03:46 UTC | [01a22568-fd4a-7022-8521-dd1eb3c6413e](traces/01a22568-fd4a-7022-8521-dd1eb3c6413e/summary.md) | 6 | 6 | ended |
 | 2026-11-29 02:34 UTC | [f4c83eba-3d3a-4a51-b783-084ed5b7e703](traces/f4c83eba-3d3a-4a51-b783-084ed5b7e703/summary.md) | 30 | 36 | ended |
 | 2026-11-29 00:47 UTC | [faa70e82-49e6-4950-bacf-afb041c47c7a](traces/faa70e82-49e6-4950-bacf-afb041c47c7a/summary.md) | 15 | 8 | ended |
-| 2026-11-28 15:45 UTC | [01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec](traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/summary.md) | 76 | 683 | open |
+| 2026-11-28 15:45 UTC | [01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec](traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/summary.md) | 77 | 744 | open |
 | 2026-11-27 15:13 UTC | [43b290ac-3fdc-4f32-8f05-45e7bcb78ce2](traces/43b290ac-3fdc-4f32-8f05-45e7bcb78ce2/summary.md) | 64 | 72 | ended |
 | 2026-11-27 15:06 UTC | [01a21d8b-87ea-7ae2-96de-27506c497f93](traces/01a21d8b-87ea-7ae2-96de-27506c497f93/summary.md) | 0 | 0 | ended |
 | 2026-11-27 15:05 UTC | [01a21d8a-4d9b-7e73-bcc9-a7f310640d08](traces/01a21d8a-4d9b-7e73-bcc9-a7f310640d08/summary.md) | 0 | 0 | ended |

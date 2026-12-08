@@ -96,7 +96,7 @@ of `cargo test` because `costs.json` had changed filled a stream's memory and go
   user's to ask for, like every promotion, and it is on trial: its tags are `promotion-alpha/<commit>`. What an
   agent may run without asking is what changes nothing: `sync.py release --rev REV --dry-run` (the review view
   and what would block), `release rehearse --rev REV` (the whole promotion on stand-ins), `release show [REV]`,
-  `release pilot`, and `promote --inventory`. Rules of practice:
+  `release pilot`, and `release inventory`. Rules of practice:
   - Rehearse a cut before the first promotions with this writer, and after a change to it: `sync.py release
     rehearse --rev REV` promotes `REV` on a bare repository, a folder for the CDN and a folder for the private
     store, from a clean clone on the commit your checkout is on, and says what it published, scanned and took
@@ -148,18 +148,10 @@ of `cargo test` because `costs.json` had changed filled a stream's memory and go
     waits for the store, run `artifacts.py upload --drain` and ask again. Do that before the first promotion there:
     a log withheld on the other machine, whose mark is in no commit yet, is known from nowhere else. Reading
     is anyone's; `--restore` is a person's or the watcher's. It takes half a minute, since it lists the store.
-  - The default run for the gate is made in the jj workspace `promote` (below) when no passed run covers the
+  - The default run for the gate is made in the jj workspace `promote` when no passed run covers the
     commit's tree. To have the gate reuse a run, run the default run on that commit, with nothing uncommitted,
     before asking.
-- `sync.py promote --rev REV`, the earlier writer, stays until the user has made the first promotion with the
-  one above. It builds in the jj workspace `promote` (the folder `REPO-promote`), which is for
-  promotions only: don't work there, and don't remove it (it is moved, not remade, at each promotion; its first
-  checkout takes a minute, and a default run there builds `lib/target` anew). To have the gate reuse a run
-  instead of running one, run the default run on the commit to be promoted, with nothing uncommitted, before
-  asking: a pass of that tree covers the record on top of it. A promotion that stopped is continued by the same
-  command; its state is in `~/.local/state/llm-traces/promotions/`, and nothing there is edited by hand.
-- When `main` moved under a promotion of the earlier writer (someone else promoted), merge `main` into the line
-  by an ordinary merge, checkpoint the merge and promote that. Never force `main` or `develop`.
+- Historical promotion summaries remain available through `release show REV`. The release test workspace keeps the jj name `promote`.
 - A test file run by hand (`python3 llm-dlc/tools/test_x.py`) does not have the runner's environment, which
   switches the private archive off and gives the transfer budget a folder of its own
   (`lib/tools/test_costs.py`). A test that can reach a sealing path sets `ITL_ORIGINALS_OFF=1`, or names an
@@ -691,7 +683,9 @@ conflict, `next` still recorded its handover commit into the conflicted merge. S
 run `next` again.
 
 `single_run.py land NAME` (and the brief queue's handover, which calls the same code in `landing.py`) takes back a
-merge that conflicts in real work and says in which files. Two ways on:
+merge that conflicts in real work and says in which files. What needs no judgment it settles first, and names in the
+merge's words (since 2026-12-07): the generated trace files, and also the frozen queue log, the entries of
+`verification/findings.md` and `lib/tests/costs.json` (`merge_resolution.py`, `settledByRule` in its result). Two ways on:
 
 - **Have the session that wrote the work rebuild on the line as it is now.** This is the default: it knows what
   both sides meant. Its run is continued (`single_run.py start NAME`), it brings its own line onto the default
@@ -701,8 +695,11 @@ merge that conflicts in real work and says in which files. Two ways on:
   1. make the merge of the line's last commit and the workspace's:
      `jj rebase -r @ -d @- -d WORKSPACE@-` (the working-copy change becomes the merge; the words for making a new
      change would set off the commit hook, see below);
-  2. run `python3 llm-dlc/tools/sync.py regenerate`, which settles the generated trace files and lists every other
-     conflict;
+  2. run `python3 llm-dlc/tools/merge_resolution.py resolve`, which settles every conflict that needs no judgment
+     (`--dry-run` says what it would do): the generated trace files by `sync.py regenerate` (a session's manifest
+     becomes the union of both sides), `lib/tests/costs.json` rendered again, the frozen queue log's lines from both
+     sides in time order, both sides' entries of `verification/findings.md`, and the script inventory and the
+     review candidates rendered again. It lists what is left, with the commit of each side that last changed it;
   3. resolve what it lists, and nothing else;
   4. run the tests of what came in (`python3 lib/tools/test_costs.py run --changed`);
   5. commit the merge with `sync.py commit`, saying what met and how it was settled;
@@ -725,10 +722,17 @@ taken back for it (03:10Z, 14:36Z, 21:16Z) and resolved by hand, each time by ta
   submission (a source disposition, reused evidence, a first stop), the landing takes the run's side for that file
   and names it in the merge's message and in its result (`submissionReviews`). It decides by content alone: the
   placeholder rendered again from the `comparison.json` beside it, byte for byte, or the digest the queue's log
-  recorded when `prove` wrote the file (a `wrote` line of `llm-dlc/loops/queue.jsonl`).
+  recorded when `prove` wrote the file (a `wrote` line of the queue's log).
 - Anything else at a review's path is somebody's work, and the merge is taken back as before: a text one byte off,
   a review the watcher published on the line (`project-publish`), a plan, a file the line deleted. Don't make a
   review "match" to get a landing through; settle it as above.
+
+**After any merge or rebase you make by hand, run `merge_resolution.py resolve` before touching a conflict**, in
+whatever workspace it is (`--workspace PATH`). Editing a generated file, a session's manifest, `costs.json` or a
+journal's conflict by hand is a mistake: on 2026-12-07 the watcher's manifest was resolved by taking the line's side
+after a merge was rebased in `merge-fixes`, which dropped a sealed log from it, and another commit (`vzrysuls`) had
+to list it again. The queue's own log no longer conflicts at all: each line is a file of its own since 2026-12-07
+(`llm-dlc/loops/queue-journal/`), and only a merge of lines still appended to the frozen `queue.jsonl` meets there.
 
 A session's manifest that both lines wrote is not such a conflict any more, nor are its summary and metrics when
 both lines rendered them: `sync.py regenerate` merges the first as a union and renders the other two from it, and

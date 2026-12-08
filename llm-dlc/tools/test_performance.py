@@ -31,13 +31,14 @@ import promotion
 import redaction_rules
 import redactor
 import sync
+import trace_uploader
 import transfers
 from redaction_rules import EMAIL_RE, WIN_USER_RE, email_spans
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
 
 # No test reaches R2: the real token file, if this machine has one, is never read.
-sync.R2_CREDENTIALS = Path(tempfile.gettempdir()) / "llm-traces-tests-no-r2-credentials"
+trace_uploader.R2_CREDENTIALS = Path(tempfile.gettempdir()) / "llm-traces-tests-no-r2-credentials"
 
 USER = "qzuser"
 SECRET = "made" + "up" + "-local-" + "value-0001"
@@ -1280,7 +1281,7 @@ class Fingerprints(unittest.TestCase):
 
     TOOLS = Path(__file__).resolve().parent
     SOURCES = ("sync.py", "redactor.py", "redaction_rules.py", "measure.py", "metrics.py", "loop_stats.py",
-               "repo_context.py", "git_objects.py", "served_logs.py", "trace_store.py", "decisions_store.py", "sync_interfaces.py", "decisions.py", "codex_rollout.py", "transfers.py", "transfer_budget.py", "artifacts.py", "policy_client.py", "detections.py")
+               "trace_uploader.py", "trace_literals.py", "trace_publisher.py", "trace_publication.py", "repo_context.py", "git_objects.py", "served_logs.py", "trace_store.py", "decisions_store.py", "sync_interfaces.py", "decisions.py", "codex_rollout.py", "transfers.py", "transfer_budget.py", "artifacts.py", "policy_client.py", "detections.py")
 
     def imports(self, name: str) -> set[str]:
         tree = ast.parse((self.TOOLS / name).read_text())
@@ -1302,7 +1303,7 @@ class Fingerprints(unittest.TestCase):
         self.assertEqual(self.imports("served_logs.py") - allowed, {"measure", "transfer_budget"})
         self.assertEqual(self.imports("trace_store.py") - allowed, set())
         self.assertEqual(self.imports("decisions_store.py") - allowed, {"measure", "repo_context", "redactor", "redaction_rules"})
-        self.assertEqual(self.imports("sync_interfaces.py") - allowed, {"measure"})
+        self.assertEqual(self.imports("sync_interfaces.py") - allowed, set())
         self.assertEqual(self.imports("measure.py") - allowed, set())
         self.assertEqual(self.imports("redaction_rules.py") - allowed, set())
         self.assertEqual({p.name for p in redactor.FINGERPRINTED}, {"redaction_rules.py", "redactor.py"})
@@ -1311,46 +1312,36 @@ class Fingerprints(unittest.TestCase):
         self.assertEqual(sync.transcript_cache(MadeUpRedactor()).fingerprint, MadeUpRedactor().fingerprint())
 
     def test_the_trace_commands_bind_only_their_declared_services(self):
-        import importlib
         import inspect
+        import importlib
+        import sync_interfaces
         from typing import get_type_hints
 
-        for name, factory in vars(sync).items():
-            if name.endswith("_services") and inspect.isfunction(factory):
-                contract = get_type_hints(factory)["return"]
-                self.assertEqual(vars(factory()).keys(), get_type_hints(contract).keys(), name)
-        workflows = (("checkpoint", [], "checkpoint", "cmd_checkpoint"), ("promote", [], "promote", "cmd_promote"),
-                     ("promote", ["--inventory"], "promotion", "cmd_inventory"), ("release", [], "promotion", "cmd_release"),
-                     ("release", ["rehearse"], "rehearsal", "cmd_rehearse"), ("delegate", [], "delegation", "cmd_delegate"))
-        for command, args, owner, entry in workflows:
-            module = importlib.import_module(owner)
-            contract = get_type_hints(getattr(module, entry))["s"]
-            with self.subTest(workflow=entry), mock.patch.object(module, entry, autospec=True) as handler:
-                sync.run(command, args)
-                services, _ = handler.call_args.args
-                self.assertEqual(vars(services).keys(), get_type_hints(contract).keys())
-        for path in sorted((self.TOOLS / "sync_commands").glob("*.py")):
-            if path.stem == "__init__":
-                continue
-            with self.subTest(command=path.stem):
-                self.assertNotIn("sync", self.imports("sync_commands/" + path.name))
-                module = importlib.import_module("sync_commands." + path.stem)
-                signature = inspect.signature(module.run)
-                wrapper = getattr(sync, "cmd_" + path.stem)
-                with mock.patch.object(module, "run", autospec=True) as handler:
-                    wrapper(*[[] for param in inspect.signature(wrapper).parameters.values() if param.default is param.empty])
-                args, kwargs = handler.call_args
-                self.assertFalse(any(value is sync for value in (*args, *kwargs.values())))
-                self.assertEqual(set(kwargs), {key for key, param in signature.parameters.items() if param.kind is param.KEYWORD_ONLY})
-                run = next(f for f in ast.parse(path.read_bytes()).body if isinstance(f, ast.FunctionDef) and f.name == "run")
-                reads = {n.id for n in ast.walk(run) if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Load)}
-                self.assertFalse(set(kwargs) - reads, "inject a scoped writer for shared state, never a value assigned only locally")
+        bound = sync.services()
+        contract = get_type_hints(sync_interfaces.Services)
+        self.assertEqual(set(contract), {"repo", "state", "traces", "decisions", "operations"})
+        for name, declaration in contract.items():
+            service = getattr(bound, name)
+            self.assertIs(type(service), declaration)
+            self.assertEqual(vars(service).keys(), get_type_hints(declaration).keys())
+        with mock.patch.object(sync, "STATE", self.TOOLS), mock.patch.object(sync, "Redactor") as factory:
+            rebound = sync.services()
+            self.assertEqual(rebound.state.STATE, self.TOOLS)
+            self.assertIs(rebound.state.Redactor, factory)
+        modules = ["checkpoint", "delegation", "promotion", "promotion_records", "rehearsal"]
+        modules += ["sync_commands." + p.stem for p in (self.TOOLS / "sync_commands").glob("*.py") if p.stem != "__init__"]
+        for name in modules:
+            self.assertNotIn("sync", self.imports(name.replace(".", "/") + ".py"), name)
+            if name.startswith("sync_commands."):
+                handler = importlib.import_module(name).run
+                self.assertIs(get_type_hints(handler)["services"], sync_interfaces.Services)
+                self.assertFalse(any(p.kind == p.KEYWORD_ONLY for p in inspect.signature(handler).parameters.values()))
 
     def test_a_read_only_command_covers_prebound_jj_and_worker_calls_and_restores_the_original(self):
         from concurrent.futures import ThreadPoolExecutor
 
         with mock.patch.object(sync, "jj") as original:
-            checkpoint = sync.checkpoint_services()
+            checkpoint = sync.services().repo
             with self.assertRaisesRegex(RuntimeError, "sample failure"):
                 with checkpoint.read_only_jj():
                     with checkpoint.read_only_jj():
@@ -1380,7 +1371,7 @@ class Fingerprints(unittest.TestCase):
         self.assertEqual(self.fingerprints(None), before)  # by content, not by path
         for edited, redactor_changes, tools_change in (("sync.py", False, True), ("sync_commands/scan.py", False, True), ("metrics.py", False, True),
                                                      *((name + ".py", False, True) for name in ("repo_context", "git_objects", "served_logs",
-                                                                                              "trace_store", "decisions_store", "sync_interfaces")),
+                                                                                              "trace_store", "decisions_store", "sync_interfaces", "trace_publisher", "trace_uploader", "trace_literals")),
                                                        ("measure.py", False, False), ("redactor.py", True, False),
                                                        ("redaction_rules.py", True, False)):
             after = self.fingerprints(edited)
@@ -2404,11 +2395,11 @@ class Uploads(unittest.TestCase):
                 logs = sync.all_manifests()["s1"]["logs"]
                 self.assertEqual((logs[named]["resealed"], logs[named].get("url"), logs[again]["url"]), (again, None, sync.log_url("s1", again)))
                 self.assertEqual((logs[again]["bytes"], logs[again]["lines"]), (len(KeyedRedactor()(text)), 2))
-                facts = promotion.publications(sync)
+                facts = promotion.publications(sync.services())
                 self.assertEqual((facts["s1", "sha256:" + named]["disposition"], facts["s1", "sha256:" + named]["as"], facts["s1", "sha256:" + named]["restored"]),
                                  ("resealed", "sha256:" + again, 1))
                 self.assertEqual(facts["s1", "sha256:" + again]["disposition"], "public")
-                self.assertEqual(promotion.resealed(sync), {("s1", named): again})
+                self.assertEqual(promotion.resealed(sync.services()), {("s1", named): again})
                 # A manifest that does not say so yet (another workspace's) learns it from the facts, as it learns a URL.
                 bare = sync.with_publications("s1", {"logs": {named: {}}})["logs"]
                 self.assertEqual((bare[named]["resealed"], bare[again]["url"]), (again, sync.log_url("s1", again)))
@@ -2485,7 +2476,7 @@ class Uploads(unittest.TestCase):
                 m = sync.all_manifests()["s1"]
                 m["logs"][again] = {k: v for k, v in m["logs"][again].items() if k != "url"} | {"withdrawn": "it names a customer"}
                 sync.save_manifest("s1", m)
-                promotion.record_publication(sync, "s1", again, "withdrawn", reason="it names a customer", occurrence="made-up")
+                promotion.record_publication(sync.services(), "s1", again, "withdrawn", reason="it names a customer", occurrence="made-up")
                 self.put_log.clear()
                 code, out, err = self.run_upload(sync.cmd_upload)
                 self.assertEqual((code, self.put_log, url in self.cdn), (0, [], False), (out, err))
@@ -2500,7 +2491,7 @@ class Uploads(unittest.TestCase):
         logs = self.fixture()
         kept_back = logs["clean"][0]
         # Withheld in another workspace of the machine: this checkout's manifest says nothing of it, the fact does.
-        promotion.record_publication(sync, "s1", kept_back, "withdrawn", reason="it may name a customer", occurrence="made-up")
+        promotion.record_publication(sync.services(), "s1", kept_back, "withdrawn", reason="it may name a customer", occurrence="made-up")
         code, out, err = self.run_upload(sync.cmd_upload)
         self.assertTrue(any("on record as withdrawn on this machine and are not uploaded" in line and kept_back[:12] in line for line in out), out)
         self.assertNotIn(sync.log_url("s1", kept_back), self.cdn)
@@ -2513,7 +2504,7 @@ class Uploads(unittest.TestCase):
         # One withheld after an upload began is refused at the put: the uploader asks again there.
         late, waiting = logs["clean"][2], sync.Uploader(MadeUpRedactor())
         del self.cdn[sync.log_url("s1", late)]
-        promotion.record_publication(sync, "s1", late, "withdrawn", reason="withheld while its upload waited", occurrence="made-up")
+        promotion.record_publication(sync.services(), "s1", late, "withdrawn", reason="withheld while its upload waited", occurrence="made-up")
         with self.assertRaisesRegex(RuntimeError, "withdrawn on this machine while its upload waited"):
             waiting("s1", late)
         self.assertNotIn(sync.log_url("s1", late), self.cdn)
@@ -2559,7 +2550,7 @@ class Uploads(unittest.TestCase):
             response = mock.MagicMock(status=200)
             response.__enter__.return_value = response
             return response
-        return [mock.patch.object(sync, "R2_CREDENTIALS", creds),
+        return [mock.patch.object(trace_uploader, "R2_CREDENTIALS", creds),
                 mock.patch.object(sync.urllib.request, "urlopen", side_effect=urlopen),
                 mock.patch.object(sync, "wrangler_put", side_effect=AssertionError("wrangler used with an R2 token"))]
 

@@ -1073,10 +1073,10 @@ def settle(q, root: Path, report: dict | None = None) -> list[dict]:
 def _logged(q, root: Path, action: str, name: str, seal: str) -> bool:
     """Whether the queue's log has this round's line already (a call that was cut off after it wrote it)."""
     try:
-        text = (root / q.LOG).read_text()
+        lines = queue_state.journal_lines(root)
     except OSError:
         return False
-    for line in reversed(text.splitlines()):
+    for line in reversed(lines):
         if seal in line:
             try:
                 row = json.loads(line)
