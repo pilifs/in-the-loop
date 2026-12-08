@@ -8,9 +8,11 @@ so editing anything above the stamp voids the date until `sync.py stamp` has res
 """
 from __future__ import annotations
 
+import base64
 import bisect
 import hashlib
 import hmac
+import io
 import json
 import re
 import string
@@ -18,11 +20,13 @@ from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Callable, NamedTuple
+from urllib.parse import unquote
 
 # Bump when redaction changes the bytes it produces (5: Codex account identifiers and usage; 6: Codex encrypted
 # reasoning; 7: the same quoted in text; 8: signed-URL credentials; 9: preserve whole markers in those parameters;
-# 10: a value of a review kind becomes a marker that names it by a keyed id, unless a person approved it).
-REDACTION_POLICY = 10
+# 10: a value of a review kind becomes a marker that names it by a keyed id, unless a person approved it;
+# 11: hash-shaped values in HTTP query strings are permanently masked in logs).
+REDACTION_POLICY = 11
 REDACT_KEYS = {"organizationUuid", "accountUuid", "userID",  # account identifiers Claude Code records,
                "creator_user_id", "creator_account_id", "chatgpt_user_id", "chatgpt_account_id"}  # and Codex
 # Account usage Codex records with its token counts (plan, credit balance, how much of each limit is used):
@@ -282,6 +286,121 @@ def _is_version(m: re.Match) -> bool:
                 or VERSION_AFTER.match(m.string, m.end()))
 
 
+QUERY_HASH_MARKER = "[REDACTED:url-query-hash]"
+_DIGEST_PREFIX = re.compile(r"^(?:md5|sha(?:1|224|256|384|512))[:-]", re.I)
+_B64_DIGEST_BYTES = {16, 20, 28, 32, 48, 64}
+_B64_LENGTHS = {n for size in _B64_DIGEST_BYTES for n in ((size * 8 + 5) // 6, 4 * ((size + 2) // 3))}
+
+
+def _hash_shaped(raw: str) -> bool:
+    value = _DIGEST_PREFIX.sub("", unquote(raw), count=1)
+    if marker := re.match(r"\[REDACTED:[a-z0-9-]+(?:#[a-f0-9]+)?\]", value):
+        value = value[marker.end():]
+    if len(value) < 8:
+        return False
+    if re.fullmatch(r"[A-Fa-f0-9]+", value):
+        return len(value) >= 32 or not value.isdigit()
+    if len(value) not in _B64_LENGTHS or not value.isascii():
+        return False
+    standard = value.replace("-", "+").replace("_", "/")
+    if standard != value and ("+" in value or "/" in value):
+        return False
+    try:
+        data = base64.b64decode(standard + "=" * (-len(standard) % 4), validate=True)
+    except ValueError:
+        return False
+    canonical = base64.b64encode(data).decode()
+    return len(data) in _B64_DIGEST_BYTES and standard in (canonical, canonical.rstrip("="))
+
+
+# Work inside an HTTP URL only. An encoded URL in an outer parameter has its own query
+# separators. Handle that spelling first, stopping at the outer URL's raw separators.
+_URL_CHARS = r"""[^\x00-\x20\x7f\s"'<>\\]*"""
+_URL_BODY = _URL_CHARS + r"(?:\\(?:/|u0026|u003d)" + _URL_CHARS + r")*"
+_PLAIN_URL = re.compile(r"\bhttps?:(?://|\\/\\/)(?=[^/?#\s])" + _URL_BODY, re.I)
+_ENCODED_URL = re.compile(r"""\bhttps?%3a%2f%2f[^\s"'<>\\&#]+""", re.I)
+_FIELDS = re.compile(r"&amp;|\\u0026|&|\[REDACTED:[a-z0-9-]+(?:#[a-f0-9]+)?\]|#", re.I)
+_ENCODED_FIELDS = re.compile(r"%26|%23", re.I)
+_NESTED_QUERY = re.compile(r"https?://[^/?#\s][^?#\s]*\?[^=&\s]+(?:=|\\u003d)", re.I)
+
+
+def _query_values(url: str, encoded: bool, approved) -> str:
+    # Sentence and Markdown delimiters after a quoted URL are outside the digest.
+    body = url.rstrip(".,;:!?)}")
+    question = "%3f" if encoded else "?"
+    start = body.lower().find(question)
+    if start < 0 or ("%23" if encoded else "#") in body[:start].lower():
+        return url
+    start += len(question)
+    parts = []
+    copied = 0
+
+    def field(end):
+        nonlocal copied
+        chunk = body[start:end]
+        sep = re.search(r"%3d" if encoded else r"=|\\u003d", chunk, re.I)
+        if not sep or not sep.start():
+            return
+        value_start = sep.end()
+        if not encoded:
+            # An unescaped inner URL owns its first query field. Each match consumes its
+            # prefix once, even when several download redirects are nested.
+            while nested := _NESTED_QUERY.match(chunk, value_start):
+                value_start = nested.end()
+        raw = chunk[value_start:]
+        candidate = unquote(raw) if encoded else raw
+        if approved and "[REDACTED:" in candidate:
+            candidate = MARKER_RE.sub(lambda m: approved.get((m[1], m[2]), m[0]), candidate)
+        if _hash_shaped(candidate):
+            replacement = QUERY_HASH_MARKER
+        elif raw.endswith("]") and _hash_shaped(candidate.rstrip("]")):
+            replacement = QUERY_HASH_MARKER + raw[len(raw.rstrip("]")):]
+        else:
+            return
+        if replacement != raw:
+            parts.extend((url[copied:start + value_start], replacement))
+            copied = end
+
+    for boundary in (_ENCODED_FIELDS if encoded else _FIELDS).finditer(body, start):
+        if boundary[0].startswith("["):
+            continue
+        field(boundary.start())
+        if boundary[0].lower() in ("#", "%23"):
+            break
+        start = boundary.end()
+    else:
+        field(len(body))
+    return "".join(parts) + url[copied:] if parts else url
+
+
+def redact_query_hashes(text: str, approved=None) -> str:
+    """Permanently remove digest-shaped HTTP query values, preserving the surrounding spelling."""
+    if "?" not in text and "%" not in text:
+        return text
+    if "%" in text and "%3f" in text.lower():
+        text = _ENCODED_URL.sub(lambda m: _query_values(m[0], True, approved), text)
+    if "?" in text and ("://" in text or r":\/\/" in text):
+        text = _PLAIN_URL.sub(lambda m: _query_values(m[0], False, approved), text)
+    return text
+
+
+def query_hashes_in_log(data: bytes) -> bool:
+    """Publication transform needed for these log bytes, independent of credential findings."""
+    for raw in io.BytesIO(data):
+        if b"?" not in raw and b"%" not in raw and b"\\u" not in raw:
+            continue
+        if b"http" not in raw.lower() and b"\\u" not in raw:
+            continue
+        line = raw.decode(errors="replace")
+        try:
+            strings = _strings(json.loads(line))
+        except ValueError:
+            strings = (line,)
+        if any(redact_query_hashes(s) != s for s in strings):
+            return True
+    return False
+
+
 def _walk(obj, fn):
     if isinstance(obj, str):
         return fn(obj)
@@ -524,8 +643,8 @@ class Rules:
                     for _gate, minimum, apply in self._plan().steps[n + 1:]:
                         if len(text) >= minimum:
                             text = apply(text)
-                    return text
-        return text
+                    return redact_query_hashes(text)
+        return redact_query_hashes(text)
 
     def _steps_of(self, strings: list[str] | None) -> list:
         """(index in the plan, shortest match, step) of the steps whose gate a line's strings pass;
@@ -670,8 +789,6 @@ class Rules:
         10 holds them) becomes its marker. A line that neither touches keeps its bytes. Returns the log, how many
         markers were put back and how many values were marked. restore=False puts nothing back and only marks: for
         a log in which a value put back would complete something the rules remove."""
-        if self.key is None:
-            return log, 0, 0
         values, out, restored, marked = self.markers_of_approved() if restore else {}, [], 0, 0
         for raw in log.split(b"\n"):
             line = raw.decode(errors="replace")
@@ -680,15 +797,20 @@ class Rules:
             except ValueError:
                 obj = None
             strings = [line] if obj is None else list(_strings(obj))
+            scrubbed = {s: new for s in strings if (new := redact_query_hashes(s, values)) != s}
+            if scrubbed:
+                strings = [scrubbed.get(s, s) for s in strings]
             back = sum(1 for s in strings for m in MARKER_RE.finditer(s) if (m.group(1), m.group(2)) in values) if values else 0
-            rules = self._markers_of([self.restored(s, values) for s in strings] if back else strings)
-            if not back and not rules:
+            rules = self._markers_of([self.restored(s, values) for s in strings] if back else strings) if self.key else []
+            if not back and not rules and not scrubbed:
                 out.append(raw)
                 continue
             count = [0]
 
             def bring(s: str) -> str:
-                new = self._mark(self.restored(s, values), rules) if rules else self.restored(s, values)
+                new = self.restored(scrubbed.get(s, s), values)
+                if rules and self.key is not None:
+                    new = self._mark(new, rules)
                 if new != s:
                     count[0] += 1
                 return new
@@ -803,6 +925,6 @@ RULES_STAMP = f"{{RULES_HASH}}@{{RULES_GENERATED}}"
 
 _STAMP_MARK = "# --- " + "stamp"
 # --- stamp: written by `sync.py stamp`; the hash covers everything above this line.
-RULES_HASH = "3db172584ceed9512b25512e280988133f880d5a9506e17d5c553c8d9708fec0"
-RULES_GENERATED = "2026-12-04T18:00:32+00:00"
+RULES_HASH = "4cc48dbe4cc50614ca8c88529ac44b8420548565b00b0e6f1e74cafe352c45d7"
+RULES_GENERATED = "2026-12-08T10:51:24+00:00"
 RULES_STAMP = f"{RULES_HASH}@{RULES_GENERATED}"

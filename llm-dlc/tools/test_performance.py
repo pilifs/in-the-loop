@@ -4,6 +4,7 @@ code it replaced. Run: python3 llm-dlc/tools/test_performance.py
 Every value here is made up, and those that look like secrets are assembled at run time, so that
 this file's own transcript raises no finding."""
 import ast
+import base64
 import contextlib
 import gzip
 import hashlib
@@ -1707,6 +1708,44 @@ class CommitChecks(unittest.TestCase):
                                      ("check", {"redact": redact, "notes_listed": False})])
             self.assertEqual("found errors" in err.getvalue(), bool(found))
 
+    def test_query_hashes_replay_in_plain_escaped_and_nested_urls(self):
+        from urllib.parse import quote
+        rules = redaction_rules.Rules([], "")
+        digest = hashlib.sha256(b"made up").digest()
+        marker = redaction_rules.QUERY_HASH_MARKER
+        url = "https://mirror.invalid/download"
+        b64 = base64.b64encode(digest).decode()
+        for value in (digest.hex(), digest.hex().upper(), digest.hex()[:8], "deadbeef",
+                      b64, quote(b64, safe=""), base64.urlsafe_b64encode(digest).decode().rstrip("="),
+                      "sha256:" + digest.hex(), "sha256-" + b64, marker + digest.hex()):
+            for sep in ("&", "&amp;", r"\u0026"):
+                raw = url + "?page=2" + sep + "foo=" + value + sep + "foo=" + value + "#top"
+                expected = raw.replace(value, marker)
+                with self.subTest(value=value, separator=sep):
+                    self.assertEqual(rules.string(raw), expected)
+                    self.assertEqual(rules.string(expected), expected)
+                    log = json.dumps({"text": raw}).encode()
+                    self.assertTrue(redaction_rules.query_hashes_in_log(log))
+                    self.assertFalse(redaction_rules.query_hashes_in_log(rules(log.decode())))
+        nested = quote(url + "?tag=" + digest.hex() + "&lang=en#section", safe="")
+        raw = url + "?next=" + nested + "&other=" + digest.hex()
+        self.assertEqual(rules.string(raw), raw.replace(digest.hex(), marker))
+        for nested in (url + "?next=" + url + "?tag=", url.replace("/", r"\/") + "?tag="):
+            self.assertEqual(rules.string(nested + digest.hex()), nested + marker)
+        redirects = (url + "?next=") * 12
+        self.assertEqual(rules.string(redirects + "ordinary"), redirects + "ordinary")
+        self.assertEqual(rules.string(redirects + digest.hex()), redirects + marker)
+        for value in (digest.hex()[:7], "12345678", "20261208", "open", "", "%GG", "xyz" + digest.hex()):
+            raw = url + "?q=" + value
+            self.assertEqual(rules.string(raw), raw)
+        for raw in (digest.hex(), url + "/" + digest.hex(), url + "#?q=" + digest.hex(), "q=" + digest.hex()):
+            self.assertEqual(rules.string(raw), raw)
+        for suffix in ("]", ").", "\u00a0", "\x1b[0m"):
+            self.assertEqual(rules.string(url + "?q=" + digest.hex() + suffix), url + "?q=" + marker + suffix)
+        two = url + "?tag=" + digest.hex() + " and " + url + "?ref=" + digest.hex()[:7]
+        self.assertEqual(rules.string(two), two.replace(digest.hex(), marker))
+        self.assertIn("[REDACTED:signed-url]", rules.string(url + "?sig=" + digest.hex()))
+
     def test_the_credentials_of_a_signed_url_are_redacted_and_refused_at_a_checkpoint(self):
         # VF-088, with made-up values: the parameter's name stays, its value goes, in every way a URL is written.
         r = sync.Redactor()
@@ -2377,6 +2416,47 @@ class Uploads(unittest.TestCase):
         sha = sync.store_log("s1", data)["sha256"]
         sync.save_manifest("s1", {"schema": sync.SCHEMA, "commits": [{"change_id": "c1", "log_sha256": sha}], "subagents": [], "logs": {sha: {}}})
         return sha, data
+
+    def test_pre_policy_query_hashes_and_approved_legacy_markers_publish_only_the_scrubbed_successor(self):
+        value = hashlib.sha256(b"historical fixture").hexdigest()
+        key = hashlib.sha256(b"a made-up key for these tests").digest()
+        old = redaction_rules.marker("long-token", redaction_rules.finding_id("long-token", value, key))
+        prefix = "https://mirror.invalid/?build="
+        raw = json.dumps({"text": prefix + value + " and " + prefix + old}) + "\n"
+        named, original = self.sealed(raw, lambda s: s.encode())
+        with mock.patch.object(sync, "Redactor", KeyedRedactor), mock.patch.object(KeyedRedactor, "approved", [("long-token", value)]):
+            # Replay the stored detection in a fresh cache, then extend the same session.
+            reader = KeyedRedactor()
+            scans = sync.ScanCache(reader)
+            self.assertTrue(scans.hits("s1", named, original)["queryHashes"])
+            other = sync.ScanCache(reader)
+            cached = other.hits("s1", named, lambda: self.fail("stored detection was missed"), len(original))
+            self.assertTrue(reader.reseals(cached))
+            extended = original + b'{"text":"ordinary page"}\n'
+            self.assertTrue(other.hits("s1", sync.sha256(extended), extended)["queryHashes"])
+            self.assertFalse(reader.cached_leaks(cached))
+            rewritten, restored, _ = reader.resealed(original)
+            self.assertNotIn(value.encode(), rewritten)
+            self.assertEqual(restored, 0)
+            with mock.patch.object(sync, "withdrawn_logs", return_value={("s1", sync.sha256(rewritten))}):
+                self.assertEqual(self.run_upload(sync.cmd_upload)[0], 1)
+                self.assertEqual(self.put_log, [])
+            code, out, err = self.run_upload(sync.cmd_upload)
+            self.assertEqual((code, err), (0, []), out)
+            successor = sync.all_manifests()["s1"]["logs"][named]["resealed"]
+            self.assertEqual(set(self.cdn), {sync.log_url("s1", successor)})
+            sent = gzip.decompress(next(iter(self.cdn.values())))
+            self.assertEqual(json.loads(sent)["text"], (prefix + redaction_rules.QUERY_HASH_MARKER + " and "
+                                                       + prefix + redaction_rules.QUERY_HASH_MARKER))
+            self.assertEqual(sync.sha256(sent), successor)
+            self.assertEqual(gzip.decompress(sync.log_path("s1", named).read_bytes()), original)
+            self.assertEqual(self.run_upload(sync.cmd_upload)[0], 0)
+            self.assertEqual(len(self.put_log), 1)
+            # A raw credential alongside a query hash must still stop the historical upload.
+            self.sealed(json.dumps({"text": prefix + value + " " + SECRET}) + "\n", lambda s: s.encode())
+            blocked, _, _ = self.run_upload(sync.cmd_upload)
+            self.assertNotEqual(blocked, 0)
+            self.assertEqual(len(self.put_log), 1)
 
     def test_an_approval_puts_a_value_back_in_a_log_not_uploaded_yet_and_a_published_log_keeps_its_bytes(self):
         ip, other = "203.0." + "113.7", "203.0." + "113.8"
@@ -3075,7 +3155,10 @@ class Pool(unittest.TestCase):
         return measure.perf.counters[key]
 
     def test_redaction_is_the_same_bytes(self):
+        digest = hashlib.sha256(b"parallel replay").hexdigest()
+        self.text += json.dumps({"text": "https://mirror.invalid/?ref=" + digest}) + "\n"
         expected = redaction_rules.Rules(PAIRS, USER)(self.text)
+        self.assertNotIn(digest.encode(), expected)
         r, chunks = MadeUpRedactor(), self.counted("pool chunks")
         self.assertEqual(r(self.text), expected)
         self.assertGreater(self.counted("pool chunks"), chunks)  # it did go to the pool

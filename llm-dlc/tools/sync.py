@@ -875,7 +875,7 @@ class ScanCache(redactor.ScanCache):
         known = self.entries.get(sha)
         # A row that does not hold what a scan of a log keeps is no result: the log is read again and the row replaced.
         whole = lambda e: (isinstance(e.get("leaks"), dict) and isinstance(e.get("review"), dict) and isinstance(e.get("marked"), dict)
-                           and isinstance(e.get("bytes"), int))
+                           and isinstance(e.get("bytes"), int) and isinstance(e.get("queryHashes"), bool))
         if known is None or (n is not None and known["bytes"] != n):
             if (entry := self.store.get(sha, scope, n)) is not None and whole(entry):
                 self.entries[sha] = entry
@@ -888,7 +888,7 @@ class ScanCache(redactor.ScanCache):
         entry = super().hits(sid, sha, data, size)
         if entry is not before:
             self.store.put(sha, scope, {"leaks": entry["leaks"], "review": entry["review"], "marked": entry.get("marked") or {},
-                                        "plain": entry.get("plain") or {}}, entry["bytes"], sid)
+                                        "plain": entry.get("plain") or {}, "queryHashes": bool(entry.get("queryHashes"))}, entry["bytes"], sid)
         else:
             self.answered[sha, scope] = sid
         return entry
@@ -907,7 +907,8 @@ class ScanCache(redactor.ScanCache):
             digests = [sha for sha, s in self.answered if s == scope and sha in self.entries]
             held = self.store.known(digests, scope)
             rows = [(sha, {"leaks": self.entries[sha]["leaks"], "review": self.entries[sha]["review"],
-                           "marked": self.entries[sha].get("marked") or {}, "plain": self.entries[sha].get("plain") or {}}, self.entries[sha]["bytes"],
+                           "marked": self.entries[sha].get("marked") or {}, "plain": self.entries[sha].get("plain") or {},
+                           "queryHashes": bool(self.entries[sha].get("queryHashes"))}, self.entries[sha]["bytes"],
                      self.answered[sha, scope]) for sha in digests if sha not in held]
             if rows:
                 self.store.put_many(rows, scope)

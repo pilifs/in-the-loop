@@ -473,6 +473,10 @@ What a job, a run or a session produced is kept whole and private, apart from th
 
 ## Redaction
 
+Policy 11 masks a hash-shaped query value in an HTTP or HTTPS URL in session logs as `[REDACTED:url-query-hash]`. Any parameter name qualifies. Whole hexadecimal values of 32 or more characters qualify. At 8–31 characters they must include a hex letter, so seven-character Git abbreviations and ordinary short decimal values remain readable. Canonical base64 and base64url encodings of 16, 20, 28, 32, 48 and 64 bytes also qualify, including padded, unpadded and URL-escaped forms. Conventional MD5 and SHA prefixes are recognized. Existing signed-URL rules still take precedence. A digest elsewhere in the text retains its meaning.
+
+This is a permanent log transformation. There is no finding to accept or value to restore for it. A scan caches whether a sealed log needs this transformation before publication. For pending historical logs the uploader applies it after restoring any approved review markers, verifies the successor, and records it under the existing resealing contract. The original retains its digest. Previously published bytes keep their URL. Other credential findings still block upload.
+
 Traces are published, so `sync.py` redacts every JSON string, including keys, before hashing. This is redaction policy 10:
 
 - **This machine.** Your home directory becomes `~`, your username becomes `user`, your hostname becomes `host`, and Windows account names in `/mnt/<drive>/Users/<name>` and `<drive>:\Users\<name>` paths become `user`. Your git, jj and Claude account emails (including the part before the `@`, in any letter case) become `user@example.com`.

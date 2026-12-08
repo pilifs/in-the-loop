@@ -377,7 +377,7 @@ class Redactor(redaction_rules.Rules):
     def reseals(self, entry: dict) -> bool:
         """Whether sealing the log of a ScanCache entry again would change it: it holds a marker of a value approved
         since, or a value of a review kind that nobody approved."""
-        return bool(self.key and (self.marked_ids(entry)[1] or self.open_review_ids(entry)))
+        return bool(entry.get("queryHashes") or self.key and (self.marked_ids(entry)[1] or self.open_review_ids(entry)))
 
     def leak_hits(self, text: str) -> dict[str, Counter]:
         """What the redactor would still change in this text, by kind, without reviewed false
@@ -529,7 +529,10 @@ class ScanCache(LocalCache):
             entry["plain"].update(self.entries[earlier[start]].get("plain") or {})
             perf.count("scan bytes not scanned again (cached prefix)", start)
         key = getattr(self.redact, "key", None)
-        leaks, review = self.redact.raw_hits(data[start:].decode(errors="replace"))
+        tail = data[start:]
+        prefix_has_hashes = start and self.entries[earlier[start]].get("queryHashes")
+        entry["queryHashes"] = bool(prefix_has_hashes or redaction_rules.query_hashes_in_log(tail))
+        leaks, review = self.redact.raw_hits(tail.decode(errors="replace"))
         for hits in (leaks, review):  # in memory only; remember_findings keeps them, never this cache
             self.values |= {finding_id(kind, value, key): (kind, value) for kind, values in hits.items() for value in values}
         _add_counted(entry["leaks"], _counted(leaks, key))
