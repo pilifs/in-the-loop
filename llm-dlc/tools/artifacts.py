@@ -843,6 +843,13 @@ class TraceClosures:
         except sqlite3.Error as exc:
             raise Unavailable(f"cannot determine archive closure of {sha}") from exc
 
+    def encoding(self, sha):
+        """The compressed digest and raw length bound by the ordinary seal."""
+        if self.db is None:
+            return None
+        row = self.db.execute("SELECT stored_sha256,raw_bytes FROM objects WHERE access='ordinary' AND digest=? AND encoding='gzip'",
+                              (sha,)).fetchone()
+        return tuple(row) if row else None
 
     @staticmethod
     def _closed(marks, sha, refresh):
@@ -1192,10 +1199,7 @@ class Archive:
         if not re.fullmatch(r"[0-9a-f]{64}", sha):
             raise ManifestError(f"a trace log is named by a full SHA-256, not {sha!r}")
         # The first writer chooses the gzip encoding recorded by the journal.
-        lock = self.root / "trace-locks" / sha[:2] / sha
-        lock.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
-        with lock.open("a") as stream:
-            fcntl.flock(stream, fcntl.LOCK_EX)
+        with trace_lock(self.root, sha):
             return self._seal_log(gz, sha, logical, session, source, notes)
 
     def _seal_log(self, gz, sha, logical, session, source, notes):
@@ -1213,7 +1217,7 @@ class Archive:
             owned = False
         if not owned or row is None or sha256_file(dest)[0] != row["stored_sha256"]:
             self.headroom(Path(gz).stat().st_size)
-            retain_log(Path(gz), dest, sha, row["stored_sha256"] if row else None, replace=dest.exists())
+            retain_log(Path(gz), dest, sha, row["stored_sha256"] if row else None, replace=dest.exists(), seal_root=self.root)
         if had:
             return json.loads(had["record"])
         if row is not None:
@@ -2395,8 +2399,29 @@ class Reader:
         done.update(members=1, files=1, bytes=at, segments=len(chain))
 
 
+@contextlib.contextmanager
+def trace_lock(root, sha):
+    lock = root / "trace-locks" / sha[:2] / sha
+    lock.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+    with lock.open("a") as stream:
+        fcntl.flock(stream, fcntl.LOCK_EX)
+        yield
+
+
 def trace_identity(st):
     return [st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns, st.st_ctime_ns]
+
+
+def sealed_inode(root, sha, st):
+    """Only a spool inode installed by the isolated writer may serve directly.
+    An old spool's current link count cannot tell whether a legacy consumer will
+    link it next. A later link or write invalidates a modern seal's identity too.
+    """
+    try:
+        owner = root / "trace-owners" / sha[:2] / (sha + ".json")
+        return st.st_nlink == 1 and not st.st_mode & 0o222 and json.loads(owner.read_bytes()) == trace_identity(st)
+    except (OSError, ValueError):
+        return False
 
 
 def verified_trace(path: Path, sha: str, *, trust=True, meter=None):
@@ -2424,18 +2449,25 @@ def verified_trace(path: Path, sha: str, *, trust=True, meter=None):
     return length
 
 
-def retain_log(source: Path, dest: Path, sha: str, stored_sha: str | None = None, *, replace: bool = True, meter=None, admit=None) -> int | None:
+def retain_log(source: Path, dest: Path, sha: str, stored_sha: str | None = None, *, replace: bool = True, meter=None, admit=None, encoding=None,
+               seal_root=None) -> int | None:
     """Install a private inode after checking the exact bytes that will be retained."""
     dest.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
     tmp = dest.with_name(f".{dest.name}.{os.getpid()}.{secrets.token_hex(6)}")
     try:
         shutil.copy2(source, tmp)
-        digest, length = Archive._decode_hash(tmp, "gzip")
+        if encoding and sha256_file(tmp)[0] == encoding[0]:
+            # The exact stored encoding was verified at seal. Hash the private
+            # copy before trusting that relationship, even if its size is right.
+            digest, length = sha, encoding[1]
+        else:
+            digest, length = Archive._decode_hash(tmp, "gzip")
+            if meter:
+                meter.count("trace verification bytes inflated", length)
         if meter:
             size = tmp.stat().st_size
             meter.count("trace compressed bytes read", size * 2)
             meter.count("trace bytes copied", size)
-            meter.count("trace verification bytes inflated", length)
         if digest != sha or (stored_sha and sha256_file(tmp)[0] != stored_sha):
             raise ManifestError(f"log {sha} does not hold the content of its name or its sealed encoding")
         if admit is not None:
@@ -2448,6 +2480,9 @@ def retain_log(source: Path, dest: Path, sha: str, stored_sha: str | None = None
                 fsync_dir(dest.parent)
             elif not install(tmp, dest):
                 return None
+            if seal_root is not None:
+                owner = seal_root / "trace-owners" / sha[:2] / (sha + ".json")
+                write_durably(owner, json.dumps(trace_identity(os.fstat(stream.fileno()))).encode())
             if dest in ordinary_log_paths(sha):
                 # Bind the receipt to the verified inode even if another process
                 # replaces the name immediately after installation.

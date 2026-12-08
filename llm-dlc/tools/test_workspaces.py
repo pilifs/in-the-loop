@@ -547,6 +547,21 @@ class Workspaces(unittest.TestCase):
             self.assertEqual(errors, [])
             self.assertFalse(sync.log_path("session-b", sha).exists())
             self.assertEqual(checked()[0], [])
+            # A still-running old checkout links the spool after a new worker
+            # checked it. Only the first encounter migrates the shared inode.
+            import artifacts
+            spool, retained = artifacts.ordinary_log_paths(sha)
+            # A legacy spool with one link today can gain links tomorrow.
+            (artifacts.home() / "trace-owners" / sha[:2] / (sha + ".json")).unlink()
+            self.assertEqual(checked()[0], [])
+            self.assertTrue(retained.is_file())
+            os.link(spool, self.base_dir / "old-worker")
+            self.assertEqual(checked()[0], [])
+            self.assertFalse(retained.samefile(spool))
+            os.link(spool, self.base_dir / "next-old-worker")
+            with mock.patch.object(artifacts, "retain_log", side_effect=AssertionError("copied again")), \
+                    mock.patch.object(artifacts.Archive, "_decode_hash", side_effect=AssertionError("inflated again")):
+                self.assertEqual(checked()[0], [])
 
     @cost("tool")
     def test_ten_workers_inherit_a_checked_base_without_reading_its_log(self):
@@ -668,6 +683,16 @@ class Workspaces(unittest.TestCase):
         with self.at(folder):
             sync.store_log(sid, data)
             sparse = {**m, "logs": {s: {"url": v["url"]} for s, v in logs.items()}}
+            first = next(iter(logs))
+            audit = sync.TraceReader(sync.CheckCache(policy, path=None))
+            with mock.patch.object(audit, "admit_peer", side_effect=sync.IngressRefused("refused")), \
+                    mock.patch.object(artifacts, "retain_log", side_effect=AssertionError("retained a refused log")):
+                self.assertEqual(audit.resolve(sid, first, logs, "trace check"),
+                                 self.a / sync.log_path(sid, first).relative_to(folder))
+                self.assertFalse(artifacts.ordinary_log_paths(first)[1].exists())
+                self.assertTrue(audit.peer_evidence_available(sid, audit.audit_peers[sid]))
+                with mock.patch.object(audit, "roots", []):
+                    self.assertFalse(audit.peer_evidence_available(sid, audit.audit_peers[sid]))
             self.assertEqual(sync.session_metrics(sid, sparse, rows, policy), expected)
             self.assertEqual(len(list(sync.log_path(sid, sha).parent.glob("*.gz"))), 1)
             first = next(iter(logs))

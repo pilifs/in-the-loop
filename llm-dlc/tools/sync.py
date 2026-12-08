@@ -4899,6 +4899,8 @@ def session_check_key(sid, manifest, reader, policy, view):
         local, *host = reader.paths(sid, sha)
         # A workspace may also have its own verified encoding. If the checker will
         # read the host object, the verdict transfers to a workspace without that copy.
+        if host and host[-1].is_file():
+            host = [host[-1]]  # the retained inode is independent of links to the legacy spool
         paths = host if any(p.is_file() for p in host) and reader.sound_local(local, sha) else [local, *host]
         for path in paths:
             try:
@@ -4933,9 +4935,9 @@ def check_sessions(manifests: dict[str, dict], redact: Redactor, remote: bool,
             errors.append(f"{sid}: trace input lookup failed: {exc}")
             continue
         previous = checks.get(key) if key and checks.trusted else None
-        if previous:
+        if isinstance(previous, list) and len(previous) == 6 and reader.peer_evidence_available(sid, previous[5]):
             perf.count("trace session checks reused")
-            ws, ns, skipped, left, decisions = previous
+            ws, ns, skipped, left, decisions, _ = previous
             scans.decided.update({(sid, sha): state for sha, state in decisions.items()})
             warnings.extend(ws)
             notes.extend(ns)
@@ -4959,9 +4961,10 @@ def check_sessions(manifests: dict[str, dict], redact: Redactor, remote: bool,
         except (TraceInputError, OSError) as exc:
             errors.append(f"{sid}: trace input recheck failed: {exc}")
             continue
-        if stable:
-            checks.put(key, [ws, ns, dict(redact.skipped - skipped), left,
-                             {sha: scans.decided[sid, sha] for sha in manifest.get("logs", {}) if (sid, sha) in scans.decided}])
+        peers = reader.audit_peers.get(sid, {})
+        if stable and reader.peer_evidence_available(sid, peers):
+            decisions = {sha: scans.decided[sid, sha] for sha in manifest.get("logs", {}) if (sid, sha) in scans.decided}
+            checks.put(key, [ws, ns, dict(redact.skipped - skipped), left, decisions, peers])
     return errors, warnings, notes, left_out
 
 
@@ -5410,6 +5413,10 @@ class TraceInputError(ValueError):
     """A computation cannot be completed from the logs of this manifest."""
 
 
+class IngressRefused(TraceInputError):
+    """Verified bytes that current policy excludes from ordinary custody."""
+
+
 class TraceReader:
     """Resolve only references in the caller's manifest. Never populate a worker checkout."""
 
@@ -5422,6 +5429,7 @@ class TraceReader:
         self.closures = artifacts.TraceClosures() if self.archive else None
         self.verified = {}
         self.peer_reads = set()
+        self.audit_peers = {}
         self.scratch = None
         self.scans = scans
 
@@ -5429,14 +5437,21 @@ class TraceReader:
         """A peer cannot introduce a refused snapshot into the ordinary host archive."""
         if self.scans is None:
             self.scans = ScanCache(Redactor(), path=None)
-        found = self.scans.hits(sid, sha, lambda: decompress(path.read_bytes()), size)
+        def checked_content():
+            gz = path.read_bytes()
+            perf.count("trace compressed bytes read", len(gz))
+            data = decompress(gz)
+            if len(data) != size or sha256(data) != sha:
+                raise TraceInputError(f"{sid}: log {sha} changed during archive admission")
+            return data
+        found = self.scans.hits(sid, sha, checked_content, size)
         skipped = self.scans.redact.skipped.copy()
         try:
             leaks = self.scans.redact.cached_leaks(found)
         finally:
             self.scans.redact.skipped = skipped
         if leaks:
-            raise TraceInputError(f"{sid}: archive ingress refused log {sha} under the current policy")
+            raise IngressRefused(f"{sid}: archive ingress refused log {sha} under the current policy")
 
     def blocked(self, sid, sha, logs):
         info = logs.get(sha)
@@ -5464,6 +5479,25 @@ class TraceReader:
             return [local, *self.archive.ordinary_log_paths(sha)]
         return [local]
 
+    def peer_evidence_available(self, sid, evidence):
+        """A published input refused at ingress may be audited at a permitted peer.
+        Reuse that audit only while the verified peer object is still available."""
+        if not evidence:
+            return True
+        if self.roots is None:
+            self.roots = workspace_roots()
+        for sha, (filename, identity) in evidence.items():
+            path = Path(filename)
+            relative = log_path(sid, sha).relative_to(REPO)
+            if not any(root / relative == path for root in self.roots):
+                return False
+            try:
+                if path.resolve() != path or artifacts.trace_identity(path.stat()) != identity:
+                    return False
+            except OSError:
+                return False
+        return True
+
     def sound_local(self, path, sha):
         if self.checks is None or path.is_symlink():
             return False
@@ -5488,14 +5522,24 @@ class TraceReader:
             if not self.archive or (self.checks is not None and not self.sound_local(local, sha)):
                 return local
         damaged = False
-        for path in paths[1:]:
+        for path in reversed(paths[1:]):
             try:
                 st = path.lstat()
                 if path.is_symlink():
                     damaged = True
                     continue
-                if st.st_nlink != 1 or st.st_mode & 0o222:
-                    self.archive.retain_log(path, path, sha, meter=perf)
+                legacy = path != paths[-1] and not self.archive.sealed_inode(self.archive.home(), sha, st)
+                if legacy or st.st_nlink != 1 or st.st_mode & 0o222 or (damaged and path != paths[-1]):
+                    # Old tools hard-link the spool into every workspace. Keep the
+                    # consumer inode outside that namespace, so later links cannot
+                    # invalidate its receipt or require a replacement on every run.
+                    dest = paths[-1]
+                    with self.archive.trace_lock(self.archive.home(), sha):
+                        if dest != path and dest.is_file() and self.archive.verified_trace(dest, sha) is not None:
+                            path = dest
+                        else:
+                            self.archive.retain_log(path, dest, sha, meter=perf, encoding=self.closures.encoding(sha))
+                            path = dest
                 size = self.archive.verified_trace(path, sha, trust=self.checks is None or self.checks.trusted, meter=perf)
                 if size is not None:
                     self.verified[path] = (sha, size)
@@ -5537,8 +5581,27 @@ class TraceReader:
                     if gz_digest(peer)[0] == sha:
                         return peer
                     continue
-                size = self.archive.retain_log(peer, paths[-1], sha, meter=perf,
-                                               admit=lambda path, size: self.admit_peer(sid, sha, path, size))
+                # Current rules decide what may enter the ordinary archive. For a
+                # published input, the audit still judges the existing peer object
+                # under the published-log rules (accepted, warning, or pre-stamp).
+                # Do that without creating an ordinary copy of refused bytes.
+                if self.checks is not None and logs[sha].get("url") == log_url(sid, sha):
+                    before = self.archive.trace_identity(peer.stat())
+                    actual = self.checks.digest(peer)
+                    if not actual or actual[0] != sha:
+                        continue
+                    try:
+                        self.admit_peer(sid, sha, peer, actual[1])
+                    except IngressRefused:
+                        if before != self.archive.trace_identity(peer.stat()):
+                            continue
+                        self.audit_peers.setdefault(sid, {})[sha] = [str(peer), before]
+                        return peer
+                    # The digest admitted above must also match the private copy.
+                    size = self.archive.retain_log(peer, paths[-1], sha, meter=perf)
+                else:
+                    size = self.archive.retain_log(peer, paths[-1], sha, meter=perf,
+                                                   admit=lambda path, size: self.admit_peer(sid, sha, path, size))
                 self.verified[paths[-1]] = (sha, size)
                 return paths[-1]
             except PermissionError:
