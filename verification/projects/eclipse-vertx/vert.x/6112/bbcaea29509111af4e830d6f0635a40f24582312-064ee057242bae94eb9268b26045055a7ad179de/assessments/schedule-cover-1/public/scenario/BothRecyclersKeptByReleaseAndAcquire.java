@@ -1,0 +1,109 @@
+import com.fasterxml.jackson.core.util.BufferRecycler;
+import io.vertx.core.json.jackson.HybridJacksonPool;
+import java.lang.reflect.Field;
+import java.util.concurrent.atomic.AtomicReferenceArray;
+
+/**
+ * T5.7, the ordinary binding: one release and one acquire on a one-stripe pool that already holds a recycler.
+ *
+ * The pool is Vert.x's own io.vertx.core.json.jackson.HybridJacksonPool.StripedLockFreePool(1), over Jackson 2's
+ * BufferRecycler. A and B are the first and second recycler acquired from the empty pool; A is released, so the one
+ * stack holds A and B is checked out. Actor 0 releases B once, actor 1 acquires once. Nothing gates either call.
+ *
+ * The observation is what the acquire returned and the recyclers reachable from the head of the stack through each
+ * node's link, top first, read by reflection after both actors are done: "acquired=B chain=[A]". A recycler that is
+ * neither A nor B is "fresh" as a return and "unknown" in the chain; a node met twice is "REPEATED-NODE" and a fifth
+ * node "TOO-LONG". A release that did not return normally adds " release=not-returned", and an acquire that did not
+ * leaves "acquired=none": either is an observation of its own.
+ *
+ * setup() first makes every call of the two actors and of the observer on a throwaway pool, so that class
+ * initialization and linkage are over before the actors start, and takes the node's fields from that pool's node.
+ */
+public final class BothRecyclersKeptByReleaseAndAcquire {
+    static final String POOL = "io.vertx.core.json.jackson.HybridJacksonPool$StripedLockFreePool";
+    static HybridJacksonPool.StripedLockFreePool pool;
+    static BufferRecycler a, b, acquired;
+    static boolean released;
+    static AtomicReferenceArray<?> heads;
+    static int cell;
+    static Field value, next;
+
+    static void setup() throws Exception {
+        Class<?> loaded = HybridJacksonPool.StripedLockFreePool.class;
+        String entry = String.valueOf(loaded.getResource("HybridJacksonPool$StripedLockFreePool.class"));
+        String member = ".jar!/" + POOL.replace('.', '/') + ".class";
+        if (!loaded.getName().equals(POOL) || !entry.contains("/vertx-core-") || !entry.endsWith(member)) {
+            throw new IllegalStateException("the pool class is not the ordinary entry of the vertx-core archive: " + entry);
+        }
+        Field topStacks = loaded.getDeclaredField("topStacks");
+        topStacks.setAccessible(true);
+
+        pool = new HybridJacksonPool.StripedLockFreePool(1);
+        a = pool.acquirePooled();
+        b = pool.acquirePooled();
+        Field slot = a.getClass().getDeclaredField("slot");
+        slot.setAccessible(true);
+        heads = (AtomicReferenceArray<?>) topStacks.get(pool);
+        cell = slot.getInt(a);
+        pool.releasePooled(a);
+        pool.releasePooled(b);
+        Object node = heads.get(cell);
+        value = node.getClass().getDeclaredField("value");
+        value.setAccessible(true);
+        next = node.getClass().getDeclaredField("next");
+        next.setAccessible(true);
+        acquired = pool.acquirePooled();
+        released = true;
+        expect("acquired=B chain=[A]", "the throwaway pool after two releases and one acquire");
+        released = false;
+        if (pool.acquirePooled() != a || pool.acquirePooled() == null) {
+            throw new IllegalStateException("the throwaway pool did not return A and then a new recycler");
+        }
+
+        pool = new HybridJacksonPool.StripedLockFreePool(1);
+        heads = (AtomicReferenceArray<?>) topStacks.get(pool);
+        a = pool.acquirePooled();
+        b = pool.acquirePooled();
+        acquired = null;
+        if (a == b || slot.getInt(a) != cell || slot.getInt(b) != cell) {
+            throw new IllegalStateException("A and B are not two recyclers of the one stack");
+        }
+        pool.releasePooled(a);
+        expect("acquired=none chain=[A] release=not-returned", "the measured pool before the actors start");
+    }
+
+    static void expect(String observation, String where) throws Exception {
+        String seen = observe();
+        if (!seen.equals(observation)) {
+            throw new IllegalStateException(where + " reads " + seen + ", not " + observation);
+        }
+    }
+
+    static void actor0() {
+        pool.releasePooled(b);
+        released = true;
+    }
+
+    static void actor1() {
+        acquired = pool.acquirePooled();
+    }
+
+    static String observe() throws Exception {
+        StringBuilder chain = new StringBuilder();
+        Object first = heads.get(cell), second = null;
+        int nodes = 0;
+        for (Object node = first; node != null; node = next.get(node)) {
+            Object recycler = value.get(node);
+            String name = nodes == 4 ? "TOO-LONG" : nodes > 0 && (node == first || node == second) ? "REPEATED-NODE"
+                    : recycler == a ? "A" : recycler == b ? "B" : "unknown";
+            chain.append(nodes == 0 ? "" : ",").append(name);
+            if (name.equals("TOO-LONG") || name.equals("REPEATED-NODE")) {
+                break;
+            }
+            second = nodes == 1 ? node : second;
+            nodes++;
+        }
+        String returned = acquired == null ? "none" : acquired == a ? "A" : acquired == b ? "B" : "fresh";
+        return "acquired=" + returned + " chain=[" + chain + "]" + (released ? "" : " release=not-returned");
+    }
+}

@@ -1,0 +1,1658 @@
+{
+ "schema": "concurrency-transfer-10/repaired-attempt/v1",
+ "campaign": "in-the-loop-concurrency-transfer-10",
+ "round": 2,
+ "assessment": "schedule-cover-1",
+ "assisted": true,
+ "position": "t5-vertx",
+ "tier": "core",
+ "droveTheRepair": true,
+ "url": "https://github.com/eclipse-vertx/vert.x/pull/6112",
+ "revisions": {
+  "parent": "bbcaea29509111af4e830d6f0635a40f24582312",
+  "fix": "064ee057242bae94eb9268b26045055a7ad179de"
+ },
+ "firstAttempt": "../../first-attempt.json",
+ "property": {
+  "claim": "T5.7",
+  "statement": "A one-stripe StripedLockFreePool holds A, and B is checked out. One actor releases B and one acquires once. On the landing, on every sequentially consistent schedule, the acquired recycler and the chain left reachable from the head hold A and B once each. On the parent a schedule exists in which B is published before its link is stored, the acquire takes B, and A is neither returned nor reachable.",
+  "actors": 2,
+  "bounds": "One call an actor on one stripe, the pool safely published with A in it, allocation succeeds.",
+  "assumptions": "Sequential consistency, for one initial state a claim (a one-stripe pool holding A, or empty), one call an actor and the JDK build that ran. The domain starts after thread startup, with class initialization and linkage done on a throwaway pool. No induction, and no Java memory-model evidence: T5.9 is reported apart and stays open.",
+  "secondBinding": "T5.8: the same on io.vertx.core.json.jackson.v3.HybridJacksonPool$StripedLockFreePool (META-INF/versions/21), charged apart below.",
+  "memoryModelRow": "T5.9, reported apart below."
+ },
+ "exposure": {
+  "module": "vertx-core",
+  "artifact": "vertx-core-5.1.0-SNAPSHOT.jar (multi-release)",
+  "classes": {
+   "ordinary": {
+    "class": "io.vertx.core.json.jackson.HybridJacksonPool$StripedLockFreePool",
+    "archiveEntry": "io/vertx/core/json/jackson/HybridJacksonPool$StripedLockFreePool.class",
+    "entries": {
+     "release": "releasePooled(Lcom/fasterxml/jackson/core/util/BufferRecycler;)V",
+     "acquire": "acquirePooled()Lcom/fasterxml/jackson/core/util/BufferRecycler;"
+    },
+    "classSha256": {
+     "parent": "367117e1b69993e42a70d6b710ab694c4ebef9e132ffde2422338eaee6f9d06c",
+     "fix": "8c289bc6b0caf68deef8ab4a446367079b9b1ff97a869c84694098b6d187485a"
+    },
+    "nodeClassSha256": {
+     "parent": "2fbcb2dc51960607a5045556a2de53ee2c4e654062f0deaca83c40f4014e8190",
+     "fix": "2fbcb2dc51960607a5045556a2de53ee2c4e654062f0deaca83c40f4014e8190"
+    }
+   },
+   "v3": {
+    "class": "io.vertx.core.json.jackson.v3.HybridJacksonPool$StripedLockFreePool",
+    "archiveEntry": "META-INF/versions/21/io/vertx/core/json/jackson/v3/HybridJacksonPool$StripedLockFreePool.class",
+    "entries": {
+     "release": "releasePooled(Ltools/jackson/core/util/BufferRecycler;)V",
+     "acquire": "acquirePooled()Ltools/jackson/core/util/BufferRecycler;"
+    },
+    "classSha256": {
+     "parent": "fab395547a889cae38eb4dd8bf1e8e3cb3ff1f8665ba4ec06f80d7456b20afa9",
+     "fix": "704458363db7a2a18047e2770c121a0e1b31503f5fdbda30476c2f1144f87a99"
+    },
+    "nodeClassSha256": {
+     "parent": "947c34b88f016ff0654797c48eb7a2fa7cc81567c1daeaa8eb0d418b73d4b1aa",
+     "fix": "947c34b88f016ff0654797c48eb7a2fa7cc81567c1daeaa8eb0d418b73d4b1aa"
+    }
+   }
+  },
+  "jdk": "Eclipse Temurin 21.0.13+9",
+  "classPath": "the receipt's runtime scope of vertx-core without the three reconstructed vertx-codegen 5.1.0-SNAPSHOT jars: 36 entries a side (caller-classpath.json)",
+  "setup": {
+   "request": "verification/setups/concurrency-transfer-10/request.json",
+   "case": "t5-vertx-6112",
+   "task": "landed-tests",
+   "receipt": "456cc9f17411d487f25e48dba1d2e74621beb7748b841d3a370055f93c99b615",
+   "condition": "vertx-dependencies and vertx-codegen at 5.1.0-SNAPSHOT are reconstructions (receipt 58d362942eea, tree 6ad8b2673e7d); the Jackson jars on the class path (jackson-core 2.21.2, tools.jackson.core 3.1.2) are releases that reconstructed BOM chose"
+  },
+  "caller": "For the explorations: the scenario classes under public/scenario/, which call the original public constructor StripedLockFreePool(int), acquirePooled() and releasePooled() of each binding's own class and read the head array, a node's recycler and its link by reflection. No package-local adapter. For the caller histories: as in the first attempt.",
+  "jarSha256AsRebuiltInTheJob": {
+   "parent": "7ed38a615b67da48acbcd3314ae460ebd78d4419b08c7d960135ebe496534e34",
+   "fix": "9928b26cdfc9aafb0376983fcaff655803d9a39b1a7de7dcccf626677bf2c3d3"
+  },
+  "classMembersSha256": {
+   "Jackson 2": {
+    "io/vertx/core/json/jackson/HybridJacksonPool$StripedLockFreePool.class": {
+     "parent": "367117e1b69993e42a70d6b710ab694c4ebef9e132ffde2422338eaee6f9d06c",
+     "fix": "8c289bc6b0caf68deef8ab4a446367079b9b1ff97a869c84694098b6d187485a"
+    },
+    "io/vertx/core/json/jackson/HybridJacksonPool$StripedLockFreePool$Node.class": {
+     "parent": "2fbcb2dc51960607a5045556a2de53ee2c4e654062f0deaca83c40f4014e8190",
+     "fix": "2fbcb2dc51960607a5045556a2de53ee2c4e654062f0deaca83c40f4014e8190"
+    }
+   },
+   "Jackson 3": {
+    "META-INF/versions/21/io/vertx/core/json/jackson/v3/HybridJacksonPool$StripedLockFreePool.class": {
+     "parent": "fab395547a889cae38eb4dd8bf1e8e3cb3ff1f8665ba4ec06f80d7456b20afa9",
+     "fix": "704458363db7a2a18047e2770c121a0e1b31503f5fdbda30476c2f1144f87a99"
+    },
+    "META-INF/versions/21/io/vertx/core/json/jackson/v3/HybridJacksonPool$StripedLockFreePool$Node.class": {
+     "parent": "947c34b88f016ff0654797c48eb7a2fa7cc81567c1daeaa8eb0d418b73d4b1aa",
+     "fix": "947c34b88f016ff0654797c48eb7a2fa7cc81567c1daeaa8eb0d418b73d4b1aa"
+    }
+   }
+  },
+  "binding": "The job rebuilt both pins. Before each exploration the step read the pool class and its Node as members of the side's vertx-core archive and held their digests to the plan's for that side and binding, required that no other class path entry provides them, and held the archive to the digest the plan's observation role pins; each scenario's setup refuses to run unless the pool class was loaded from that member (the META-INF/versions/21 entry for the Java 21 binding); every explored run executed the bound class and no instruction of the other binding's. The publisher holds every archive marked original to the ones the job's caller histories ran."
+ },
+ "repair": {
+  "feature": "schedule explorer",
+  "explorer": "examples/tools/targets/schedule_explorer.py",
+  "checker": "lib/python/schedule_cover.py",
+  "reviewRow": "llm-dlc/tools/project_schedule_cover.py",
+  "sharedFilesChanged": 0,
+  "suppliedByTheCase": "Four scenario classes (a setup that warms the calls and primes the pool, two actors with one original call each, an observation of the acquire's return and the reachable chain) and the registered allowed observations. No transition rule, no JDK summary, no stand-in for the pool, its node, AtomicReferenceArray or VarHandle."
+ },
+ "result": {
+  "repairedCoreTransfer": true,
+  "countedAs": "with a new shared feature, never added to round 1's count; reported apart from the transfer count, since this case drove the repair",
+  "why": "The landed archive is covered on the ordinary binding: the explorer's search of BothRecyclersKeptByReleaseAndAcquire on the landed vertx-core archive completed in 10 runs, the independent checker accepts it from the run records, both actors returned in every run and every run ends in one of the two registered observations. On the original parent archive the same search completed in 28 runs and found by itself 12 that end in acquired=B chain=[], the first being its run 1; the explorer ran that schedule a second time itself and the job step twice more, each time with the same instructions and observation. The Java 21 binding (T5.8), measured apart on its own scenario and receipts, gave the same counts and verdicts. The empty-stack controls (T5.24, T5.25) are covered on both revisions of both bindings.",
+  "ordinaryBinding": {
+   "claim": "T5.7",
+   "repaired": true,
+   "landedCoverage": {
+    "disposition": "established",
+    "complete": true,
+    "runs": 10,
+    "transitions": 2553,
+    "instructions": 7072,
+    "observations": [
+     "acquired=B chain=[A] | returned,returned",
+     "acquired=A chain=[B] | returned,returned"
+    ],
+    "independentCheck": {
+     "kind": "schedule cover",
+     "conclusion": "matched"
+    }
+   },
+   "parentWitnessByTheExplorer": {
+    "found": true,
+    "disposition": "refuted",
+    "searchComplete": true,
+    "runs": 28,
+    "replayedByTheExplorerItself": true,
+    "witness": [
+     {
+      "observation": "acquired=B chain=[] | returned,returned",
+      "run": 1,
+      "transitions": 204,
+      "runsEndingHere": 12,
+      "foundByTheExplorersOwnSearch": true,
+      "replayedByTheExplorationItself": true,
+      "furtherRunsByTheJobStep": [
+       true,
+       true
+      ],
+      "lines": "runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.7/parent/witness.txt",
+      "linesSha256": "449bcf673a8f5467859a6bf149274a50232ad1084b130c2d5433b8a779ea9464"
+     }
+    ]
+   }
+  },
+  "java21Binding": {
+   "claim": "T5.8",
+   "repaired": true,
+   "landedCoverage": {
+    "disposition": "established",
+    "complete": true,
+    "runs": 10,
+    "transitions": 2553,
+    "instructions": 7072,
+    "observations": [
+     "acquired=B chain=[A] | returned,returned",
+     "acquired=A chain=[B] | returned,returned"
+    ],
+    "independentCheck": {
+     "kind": "schedule cover",
+     "conclusion": "matched"
+    }
+   },
+   "parentWitnessByTheExplorer": {
+    "found": true,
+    "disposition": "refuted",
+    "searchComplete": true,
+    "runs": 28,
+    "replayedByTheExplorerItself": true,
+    "witness": [
+     {
+      "observation": "acquired=B chain=[] | returned,returned",
+      "run": 1,
+      "transitions": 204,
+      "runsEndingHere": 12,
+      "foundByTheExplorersOwnSearch": true,
+      "replayedByTheExplorationItself": true,
+      "furtherRunsByTheJobStep": [
+       true,
+       true
+      ],
+      "lines": "runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.8/parent/witness.txt",
+      "linesSha256": "35658e0cdb274142a5442b5ed7fe0cb123686f14f83d79353d7a3a8081dcacfa"
+     }
+    ]
+   },
+   "chargedApart": true
+  },
+  "memoryModelRow": {
+   "claim": "T5.9",
+   "disposition": "open on both revisions",
+   "record": "runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/memory-model-open.json",
+   "reviewRows": {
+    "parent": "open",
+    "fix": "open"
+   },
+   "why": "The schedule explorer, this assessment's one route, runs the original classes under sequential consistency. It derives no happens-before order and enumerates no read source, so a result of it is no evidence under the Java memory model. No other route was asked: the first review's read-source route refused the pool's receiver.",
+   "sitesAsExecuted": {
+    "parent": {
+     "the acquire's compare-and-set of the head array, called at": {
+      "io.vertx.core.json.jackson.HybridJacksonPool$StripedLockFreePool.acquirePooled()Lcom/fasterxml/jackson/core/util/BufferRecycler;:43": 40
+     },
+     "the acquire's compare-and-set of the head array, executed at": {
+      "java.lang.invoke.VarHandleReferences$Array.compareAndSet(Ljava/lang/invoke/VarHandle;Ljava/lang/Object;ILjava/lang/Object;Ljava/lang/Object;)Z:67": 40
+     },
+     "the acquire's plain read of a head node's link": {
+      "io.vertx.core.json.jackson.HybridJacksonPool$StripedLockFreePool.acquirePooled()Lcom/fasterxml/jackson/core/util/BufferRecycler;:40": 40
+     },
+     "the acquire's volatile read of the head array, called at": {
+      "io.vertx.core.json.jackson.HybridJacksonPool$StripedLockFreePool.acquirePooled()Lcom/fasterxml/jackson/core/util/BufferRecycler;:13": 28,
+      "io.vertx.core.json.jackson.HybridJacksonPool$StripedLockFreePool.acquirePooled()Lcom/fasterxml/jackson/core/util/BufferRecycler;:64": 12
+     },
+     "the acquire's volatile read of the head array, executed at": {
+      "java.lang.invoke.VarHandleReferences$Array.getVolatile(Ljava/lang/invoke/VarHandle;Ljava/lang/Object;I)Ljava/lang/Object;:45": 40
+     },
+     "the release's compare-and-set of the head array, called at": {
+      "io.vertx.core.json.jackson.HybridJacksonPool$StripedLockFreePool.releasePooled(Lcom/fasterxml/jackson/core/util/BufferRecycler;)V:61": 31
+     },
+     "the release's compare-and-set of the head array, executed at": {
+      "java.lang.invoke.VarHandleReferences$Array.compareAndSet(Ljava/lang/invoke/VarHandle;Ljava/lang/Object;ILjava/lang/Object;Ljava/lang/Object;)Z:67": 31
+     },
+     "the release's plain store of its node's link": {
+      "io.vertx.core.json.jackson.HybridJacksonPool$StripedLockFreePool.releasePooled(Lcom/fasterxml/jackson/core/util/BufferRecycler;)V:70": 28
+     },
+     "the release's volatile read of the head array, called at": {
+      "io.vertx.core.json.jackson.HybridJacksonPool$StripedLockFreePool.releasePooled(Lcom/fasterxml/jackson/core/util/BufferRecycler;)V:22": 28,
+      "io.vertx.core.json.jackson.HybridJacksonPool$StripedLockFreePool.releasePooled(Lcom/fasterxml/jackson/core/util/BufferRecycler;)V:82": 3
+     },
+     "the release's volatile read of the head array, executed at": {
+      "java.lang.invoke.VarHandleReferences$Array.getVolatile(Ljava/lang/invoke/VarHandle;Ljava/lang/Object;I)Ljava/lang/Object;:45": 31
+     }
+    },
+    "fix": {
+     "the acquire's compare-and-set of the head array, called at": {
+      "io.vertx.core.json.jackson.HybridJacksonPool$StripedLockFreePool.acquirePooled()Lcom/fasterxml/jackson/core/util/BufferRecycler;:43": 13
+     },
+     "the acquire's compare-and-set of the head array, executed at": {
+      "java.lang.invoke.VarHandleReferences$Array.compareAndSet(Ljava/lang/invoke/VarHandle;Ljava/lang/Object;ILjava/lang/Object;Ljava/lang/Object;)Z:67": 13
+     },
+     "the acquire's plain read of a head node's link": {
+      "io.vertx.core.json.jackson.HybridJacksonPool$StripedLockFreePool.acquirePooled()Lcom/fasterxml/jackson/core/util/BufferRecycler;:40": 13
+     },
+     "the acquire's volatile read of the head array, called at": {
+      "io.vertx.core.json.jackson.HybridJacksonPool$StripedLockFreePool.acquirePooled()Lcom/fasterxml/jackson/core/util/BufferRecycler;:13": 10,
+      "io.vertx.core.json.jackson.HybridJacksonPool$StripedLockFreePool.acquirePooled()Lcom/fasterxml/jackson/core/util/BufferRecycler;:64": 3
+     },
+     "the acquire's volatile read of the head array, executed at": {
+      "java.lang.invoke.VarHandleReferences$Array.getVolatile(Ljava/lang/invoke/VarHandle;Ljava/lang/Object;I)Ljava/lang/Object;:45": 13
+     },
+     "the release's compare-and-set of the head array, called at": {
+      "io.vertx.core.json.jackson.HybridJacksonPool$StripedLockFreePool.releasePooled(Lcom/fasterxml/jackson/core/util/BufferRecycler;)V:67": 13
+     },
+     "the release's compare-and-set of the head array, executed at": {
+      "java.lang.invoke.VarHandleReferences$Array.compareAndSet(Ljava/lang/invoke/VarHandle;Ljava/lang/Object;ILjava/lang/Object;Ljava/lang/Object;)Z:67": 13
+     },
+     "the release's plain store of its node's link": {
+      "io.vertx.core.json.jackson.HybridJacksonPool$StripedLockFreePool.releasePooled(Lcom/fasterxml/jackson/core/util/BufferRecycler;)V:53": 13
+     },
+     "the release's volatile read of the head array, called at": {
+      "io.vertx.core.json.jackson.HybridJacksonPool$StripedLockFreePool.releasePooled(Lcom/fasterxml/jackson/core/util/BufferRecycler;)V:22": 10,
+      "io.vertx.core.json.jackson.HybridJacksonPool$StripedLockFreePool.releasePooled(Lcom/fasterxml/jackson/core/util/BufferRecycler;)V:82": 3
+     },
+     "the release's volatile read of the head array, executed at": {
+      "java.lang.invoke.VarHandleReferences$Array.getVolatile(Ljava/lang/invoke/VarHandle;Ljava/lang/Object;I)Ljava/lang/Object;:45": 13
+     }
+    }
+   },
+   "argumentNotChecked": "Written in evidence-notes.md and checked by no tool: on the landing the plain store of the link precedes the release's compare-and-set in its own order, the compare-and-set and the acquire's read of the head have the memory effects of a volatile write and read, and the acquire's plain read of the link follows its read of the head, which gives a happens-before chain from the last link store to the link read within two actors."
+  }
+ },
+ "evidenceKinds": {
+  "finiteOriginalJvm": "Twenty caller histories on each pin, one JVM a history and side, all forty as registered; eleven are directed through the JDK's debugger interface. T5.1, T5.12 and T5.20 stage the parent's loss by hand. Not produced by the explorer.",
+  "legalModelWitness": "None. No model is built: every schedule is executed on the original classes.",
+  "replayOnOriginalJava": "The explorer's second run of each terminal's first schedule (in each receipt), and two further runs of the parent's losing schedule by the job step for each binding, all with the same instructions and observation.",
+  "exhaustiveScCoverageOfOriginalBytecode": "Eight complete explorations (T5.7, T5.8, T5.24 and T5.25 on each pin), each accepted by the independent checker. Six are covers and two, the parent sides of T5.7 and T5.8, counterexamples. The four control explorations with two further public acquires are of this kind too and decide no row.",
+  "javaMemoryModel": "None. T5.9 is open on both revisions; the record carries the access sites as executed and nothing more.",
+  "induction": "None."
+ },
+ "claims": {
+  "T5.7": {
+   "role": "Formal obligation",
+   "binding": "ordinary",
+   "allowed": [
+    "acquired=A chain=[B]",
+    "acquired=B chain=[A]"
+   ],
+   "sides": {
+    "fix": {
+     "predicted": "established",
+     "verdict": "established",
+     "asPredicted": true,
+     "reviewRow": {
+      "kind": "schedule cover",
+      "conclusion": "matched"
+     },
+     "complete": true,
+     "runs": 10,
+     "runLimit": 20000,
+     "transitions": 2553,
+     "instructions": 7072,
+     "longestRun": 290,
+     "terminalObservations": [
+      {
+       "observation": "acquired=B chain=[A] | returned,returned",
+       "runs": 6,
+       "firstRun": 0
+      },
+      {
+       "observation": "acquired=A chain=[B] | returned,returned",
+       "runs": 4,
+       "firstRun": 1
+      }
+     ],
+     "observationsPredicted": [
+      "acquired=A chain=[B]",
+      "acquired=B chain=[A]"
+     ],
+     "reachedAsPredicted": true,
+     "bothActorsReturnedInEveryRun": true,
+     "outsideTheAllowed": [],
+     "raceObligationsChecked": 22,
+     "ranWhole": {},
+     "clockReads": 0,
+     "firstStop": null,
+     "replaysInTheExplorersReceipt": 2,
+     "explorerSeconds": 8.7,
+     "wallSecondsWithThisStepsOwnRuns": 9.3,
+     "runRecordsBytes": 24013,
+     "provider": {
+      "boundMembers": {
+       "archive": "vertx-core-5.1.0-SNAPSHOT.jar",
+       "archiveSha256": "9928b26cdfc9aafb0376983fcaff655803d9a39b1a7de7dcccf626677bf2c3d3",
+       "members": {
+        "io/vertx/core/json/jackson/HybridJacksonPool$StripedLockFreePool$Node.class": "2fbcb2dc51960607a5045556a2de53ee2c4e654062f0deaca83c40f4014e8190",
+        "io/vertx/core/json/jackson/HybridJacksonPool$StripedLockFreePool.class": "8c289bc6b0caf68deef8ab4a446367079b9b1ff97a869c84694098b6d187485a"
+       },
+       "otherProvidersOnTheClassPath": 0
+      },
+      "everyRunCallsTheBoundPoolClass": true,
+      "transitionsInTheOtherBindingsPoolClass": 0
+     },
+     "scenario": {
+      "class": "BothRecyclersKeptByReleaseAndAcquire",
+      "source": "public/scenario/BothRecyclersKeptByReleaseAndAcquire.java",
+      "sha256": "8adf1fc65c47b7a77fd9bc02eac03e46d0374b3dcb7ff82b13d628e4ac261b81",
+      "lines": 109
+     },
+     "linkOrderCheck": {
+      "asExpected": true,
+      "answers": {
+       "linkStoredBeforeEveryAttempt": "every run",
+       "readsOfTheNewNodesLinkBeforeItsStore": "none",
+       "releaseRetryReached": true,
+       "acquireRetryReached": true
+      },
+      "expected": {
+       "linkStoredBeforeEveryAttempt": "every run",
+       "readsOfTheNewNodesLinkBeforeItsStore": "none",
+       "releaseRetryReached": true,
+       "acquireRetryReached": true
+      },
+      "runsByShape": {
+       "releaseAttempts=1 acquireAttempts=1 linkStoredBeforeEachAttempt=True acquireReadTheNewNodesLinkBeforeItsStore=False acquireTookTheNewNode=False observation=acquired=A chain=[B]": 1,
+       "releaseAttempts=1 acquireAttempts=1 linkStoredBeforeEachAttempt=True acquireReadTheNewNodesLinkBeforeItsStore=False acquireTookTheNewNode=True observation=acquired=B chain=[A]": 3,
+       "releaseAttempts=1 acquireAttempts=2 linkStoredBeforeEachAttempt=True acquireReadTheNewNodesLinkBeforeItsStore=False acquireTookTheNewNode=True observation=acquired=B chain=[A]": 3,
+       "releaseAttempts=2 acquireAttempts=1 linkStoredBeforeEachAttempt=True acquireReadTheNewNodesLinkBeforeItsStore=False acquireTookTheNewNode=False observation=acquired=A chain=[B]": 3
+      },
+      "runsWhereAnAttemptHadNoLinkStoreBeforeIt": {
+       "runs": 0,
+       "first": null
+      },
+      "runsWhereTheAcquireReadTheNewNodesLinkBeforeItsStore": {
+       "runs": 0,
+       "first": null
+      },
+      "runsEndingInTheLossObservation": {
+       "runs": 0,
+       "first": null
+      },
+      "runsWithAReleaseRetry": {
+       "runs": 3,
+       "first": 1
+      },
+      "runsWithAnAcquireRetry": {
+       "runs": 3,
+       "first": 2
+      },
+      "runsNotRead": []
+     },
+     "receipt": "runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.7/fix/receipt.json",
+     "check": "runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.7/fix/check.json"
+    },
+    "parent": {
+     "predicted": "refuted",
+     "verdict": "refuted",
+     "asPredicted": true,
+     "reviewRow": {
+      "kind": "schedule counterexample",
+      "conclusion": "matched"
+     },
+     "complete": true,
+     "runs": 28,
+     "runLimit": 20000,
+     "transitions": 6984,
+     "instructions": 19345,
+     "longestRun": 289,
+     "terminalObservations": [
+      {
+       "observation": "acquired=B chain=[A] | returned,returned",
+       "runs": 12,
+       "firstRun": 0
+      },
+      {
+       "observation": "acquired=B chain=[] | returned,returned",
+       "runs": 12,
+       "firstRun": 1
+      },
+      {
+       "observation": "acquired=A chain=[B] | returned,returned",
+       "runs": 4,
+       "firstRun": 4
+      }
+     ],
+     "observationsPredicted": [
+      "acquired=A chain=[B]",
+      "acquired=B chain=[A]",
+      "acquired=B chain=[]"
+     ],
+     "reachedAsPredicted": true,
+     "bothActorsReturnedInEveryRun": true,
+     "outsideTheAllowed": [
+      "acquired=B chain=[] | returned,returned"
+     ],
+     "raceObligationsChecked": 94,
+     "ranWhole": {},
+     "clockReads": 0,
+     "firstStop": null,
+     "replaysInTheExplorersReceipt": 3,
+     "explorerSeconds": 20.5,
+     "wallSecondsWithThisStepsOwnRuns": 22.2,
+     "runRecordsBytes": 56488,
+     "provider": {
+      "boundMembers": {
+       "archive": "vertx-core-5.1.0-SNAPSHOT.jar",
+       "archiveSha256": "7ed38a615b67da48acbcd3314ae460ebd78d4419b08c7d960135ebe496534e34",
+       "members": {
+        "io/vertx/core/json/jackson/HybridJacksonPool$StripedLockFreePool$Node.class": "2fbcb2dc51960607a5045556a2de53ee2c4e654062f0deaca83c40f4014e8190",
+        "io/vertx/core/json/jackson/HybridJacksonPool$StripedLockFreePool.class": "367117e1b69993e42a70d6b710ab694c4ebef9e132ffde2422338eaee6f9d06c"
+       },
+       "otherProvidersOnTheClassPath": 0
+      },
+      "everyRunCallsTheBoundPoolClass": true,
+      "transitionsInTheOtherBindingsPoolClass": 0
+     },
+     "scenario": {
+      "class": "BothRecyclersKeptByReleaseAndAcquire",
+      "source": "public/scenario/BothRecyclersKeptByReleaseAndAcquire.java",
+      "sha256": "8adf1fc65c47b7a77fd9bc02eac03e46d0374b3dcb7ff82b13d628e4ac261b81",
+      "lines": 109
+     },
+     "linkOrderCheck": {
+      "asExpected": true,
+      "answers": {
+       "linkStoredBeforeEveryAttempt": "no run",
+       "readsOfTheNewNodesLinkBeforeItsStore": "exactly the runs that end in the loss observation",
+       "releaseRetryReached": true,
+       "acquireRetryReached": true
+      },
+      "expected": {
+       "linkStoredBeforeEveryAttempt": "no run",
+       "readsOfTheNewNodesLinkBeforeItsStore": "exactly the runs that end in the loss observation",
+       "releaseRetryReached": true,
+       "acquireRetryReached": true
+      },
+      "runsByShape": {
+       "releaseAttempts=1 acquireAttempts=1 linkStoredBeforeEachAttempt=False acquireReadTheNewNodesLinkBeforeItsStore=False acquireTookTheNewNode=False observation=acquired=A chain=[B]": 1,
+       "releaseAttempts=1 acquireAttempts=1 linkStoredBeforeEachAttempt=False acquireReadTheNewNodesLinkBeforeItsStore=False acquireTookTheNewNode=True observation=acquired=B chain=[A]": 6,
+       "releaseAttempts=1 acquireAttempts=1 linkStoredBeforeEachAttempt=False acquireReadTheNewNodesLinkBeforeItsStore=True acquireTookTheNewNode=True observation=acquired=B chain=[]": 6,
+       "releaseAttempts=1 acquireAttempts=2 linkStoredBeforeEachAttempt=False acquireReadTheNewNodesLinkBeforeItsStore=False acquireTookTheNewNode=True observation=acquired=B chain=[A]": 6,
+       "releaseAttempts=1 acquireAttempts=2 linkStoredBeforeEachAttempt=False acquireReadTheNewNodesLinkBeforeItsStore=True acquireTookTheNewNode=True observation=acquired=B chain=[]": 6,
+       "releaseAttempts=2 acquireAttempts=1 linkStoredBeforeEachAttempt=False acquireReadTheNewNodesLinkBeforeItsStore=False acquireTookTheNewNode=False observation=acquired=A chain=[B]": 3
+      },
+      "runsWhereAnAttemptHadNoLinkStoreBeforeIt": {
+       "runs": 28,
+       "first": 0
+      },
+      "runsWhereTheAcquireReadTheNewNodesLinkBeforeItsStore": {
+       "runs": 12,
+       "first": 1
+      },
+      "runsEndingInTheLossObservation": {
+       "runs": 12,
+       "first": 1
+      },
+      "runsWithAReleaseRetry": {
+       "runs": 3,
+       "first": 4
+      },
+      "runsWithAnAcquireRetry": {
+       "runs": 12,
+       "first": 5
+      },
+      "runsNotRead": []
+     },
+     "receipt": "runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.7/parent/receipt.json",
+     "check": "runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.7/parent/check.json",
+     "witness": [
+      {
+       "observation": "acquired=B chain=[] | returned,returned",
+       "run": 1,
+       "transitions": 204,
+       "runsEndingHere": 12,
+       "foundByTheExplorersOwnSearch": true,
+       "replayedByTheExplorationItself": true,
+       "furtherRunsByTheJobStep": [
+        true,
+        true
+       ],
+       "lines": "runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.7/parent/witness.txt",
+       "linesSha256": "449bcf673a8f5467859a6bf149274a50232ad1084b130c2d5433b8a779ea9464"
+      }
+     ]
+    }
+   }
+  },
+  "T5.8": {
+   "role": "Second binding",
+   "binding": "java21",
+   "allowed": [
+    "acquired=A chain=[B]",
+    "acquired=B chain=[A]"
+   ],
+   "sides": {
+    "fix": {
+     "predicted": "established",
+     "verdict": "established",
+     "asPredicted": true,
+     "reviewRow": {
+      "kind": "schedule cover",
+      "conclusion": "matched"
+     },
+     "complete": true,
+     "runs": 10,
+     "runLimit": 20000,
+     "transitions": 2553,
+     "instructions": 7072,
+     "longestRun": 290,
+     "terminalObservations": [
+      {
+       "observation": "acquired=B chain=[A] | returned,returned",
+       "runs": 6,
+       "firstRun": 0
+      },
+      {
+       "observation": "acquired=A chain=[B] | returned,returned",
+       "runs": 4,
+       "firstRun": 1
+      }
+     ],
+     "observationsPredicted": [
+      "acquired=A chain=[B]",
+      "acquired=B chain=[A]"
+     ],
+     "reachedAsPredicted": true,
+     "bothActorsReturnedInEveryRun": true,
+     "outsideTheAllowed": [],
+     "raceObligationsChecked": 22,
+     "ranWhole": {},
+     "clockReads": 0,
+     "firstStop": null,
+     "replaysInTheExplorersReceipt": 2,
+     "explorerSeconds": 8.8,
+     "wallSecondsWithThisStepsOwnRuns": 9.3,
+     "runRecordsBytes": 23715,
+     "provider": {
+      "boundMembers": {
+       "archive": "vertx-core-5.1.0-SNAPSHOT.jar",
+       "archiveSha256": "9928b26cdfc9aafb0376983fcaff655803d9a39b1a7de7dcccf626677bf2c3d3",
+       "members": {
+        "META-INF/versions/21/io/vertx/core/json/jackson/v3/HybridJacksonPool$StripedLockFreePool$Node.class": "947c34b88f016ff0654797c48eb7a2fa7cc81567c1daeaa8eb0d418b73d4b1aa",
+        "META-INF/versions/21/io/vertx/core/json/jackson/v3/HybridJacksonPool$StripedLockFreePool.class": "704458363db7a2a18047e2770c121a0e1b31503f5fdbda30476c2f1144f87a99"
+       },
+       "otherProvidersOnTheClassPath": 0
+      },
+      "everyRunCallsTheBoundPoolClass": true,
+      "transitionsInTheOtherBindingsPoolClass": 0
+     },
+     "scenario": {
+      "class": "BothRecyclersKeptByReleaseAndAcquireJava21",
+      "source": "public/scenario/BothRecyclersKeptByReleaseAndAcquireJava21.java",
+      "sha256": "f454d34b5e1539e4cbb9612e76880a9789aab5f8de64069188c5eaff9b2a3edd",
+      "lines": 110
+     },
+     "linkOrderCheck": {
+      "asExpected": true,
+      "answers": {
+       "linkStoredBeforeEveryAttempt": "every run",
+       "readsOfTheNewNodesLinkBeforeItsStore": "none",
+       "releaseRetryReached": true,
+       "acquireRetryReached": true
+      },
+      "expected": {
+       "linkStoredBeforeEveryAttempt": "every run",
+       "readsOfTheNewNodesLinkBeforeItsStore": "none",
+       "releaseRetryReached": true,
+       "acquireRetryReached": true
+      },
+      "runsByShape": {
+       "releaseAttempts=1 acquireAttempts=1 linkStoredBeforeEachAttempt=True acquireReadTheNewNodesLinkBeforeItsStore=False acquireTookTheNewNode=False observation=acquired=A chain=[B]": 1,
+       "releaseAttempts=1 acquireAttempts=1 linkStoredBeforeEachAttempt=True acquireReadTheNewNodesLinkBeforeItsStore=False acquireTookTheNewNode=True observation=acquired=B chain=[A]": 3,
+       "releaseAttempts=1 acquireAttempts=2 linkStoredBeforeEachAttempt=True acquireReadTheNewNodesLinkBeforeItsStore=False acquireTookTheNewNode=True observation=acquired=B chain=[A]": 3,
+       "releaseAttempts=2 acquireAttempts=1 linkStoredBeforeEachAttempt=True acquireReadTheNewNodesLinkBeforeItsStore=False acquireTookTheNewNode=False observation=acquired=A chain=[B]": 3
+      },
+      "runsWhereAnAttemptHadNoLinkStoreBeforeIt": {
+       "runs": 0,
+       "first": null
+      },
+      "runsWhereTheAcquireReadTheNewNodesLinkBeforeItsStore": {
+       "runs": 0,
+       "first": null
+      },
+      "runsEndingInTheLossObservation": {
+       "runs": 0,
+       "first": null
+      },
+      "runsWithAReleaseRetry": {
+       "runs": 3,
+       "first": 1
+      },
+      "runsWithAnAcquireRetry": {
+       "runs": 3,
+       "first": 2
+      },
+      "runsNotRead": []
+     },
+     "receipt": "runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.8/fix/receipt.json",
+     "check": "runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.8/fix/check.json"
+    },
+    "parent": {
+     "predicted": "refuted",
+     "verdict": "refuted",
+     "asPredicted": true,
+     "reviewRow": {
+      "kind": "schedule counterexample",
+      "conclusion": "matched"
+     },
+     "complete": true,
+     "runs": 28,
+     "runLimit": 20000,
+     "transitions": 6984,
+     "instructions": 19345,
+     "longestRun": 289,
+     "terminalObservations": [
+      {
+       "observation": "acquired=B chain=[A] | returned,returned",
+       "runs": 12,
+       "firstRun": 0
+      },
+      {
+       "observation": "acquired=B chain=[] | returned,returned",
+       "runs": 12,
+       "firstRun": 1
+      },
+      {
+       "observation": "acquired=A chain=[B] | returned,returned",
+       "runs": 4,
+       "firstRun": 4
+      }
+     ],
+     "observationsPredicted": [
+      "acquired=A chain=[B]",
+      "acquired=B chain=[A]",
+      "acquired=B chain=[]"
+     ],
+     "reachedAsPredicted": true,
+     "bothActorsReturnedInEveryRun": true,
+     "outsideTheAllowed": [
+      "acquired=B chain=[] | returned,returned"
+     ],
+     "raceObligationsChecked": 94,
+     "ranWhole": {},
+     "clockReads": 0,
+     "firstStop": null,
+     "replaysInTheExplorersReceipt": 3,
+     "explorerSeconds": 20.2,
+     "wallSecondsWithThisStepsOwnRuns": 21.9,
+     "runRecordsBytes": 55278,
+     "provider": {
+      "boundMembers": {
+       "archive": "vertx-core-5.1.0-SNAPSHOT.jar",
+       "archiveSha256": "7ed38a615b67da48acbcd3314ae460ebd78d4419b08c7d960135ebe496534e34",
+       "members": {
+        "META-INF/versions/21/io/vertx/core/json/jackson/v3/HybridJacksonPool$StripedLockFreePool$Node.class": "947c34b88f016ff0654797c48eb7a2fa7cc81567c1daeaa8eb0d418b73d4b1aa",
+        "META-INF/versions/21/io/vertx/core/json/jackson/v3/HybridJacksonPool$StripedLockFreePool.class": "fab395547a889cae38eb4dd8bf1e8e3cb3ff1f8665ba4ec06f80d7456b20afa9"
+       },
+       "otherProvidersOnTheClassPath": 0
+      },
+      "everyRunCallsTheBoundPoolClass": true,
+      "transitionsInTheOtherBindingsPoolClass": 0
+     },
+     "scenario": {
+      "class": "BothRecyclersKeptByReleaseAndAcquireJava21",
+      "source": "public/scenario/BothRecyclersKeptByReleaseAndAcquireJava21.java",
+      "sha256": "f454d34b5e1539e4cbb9612e76880a9789aab5f8de64069188c5eaff9b2a3edd",
+      "lines": 110
+     },
+     "linkOrderCheck": {
+      "asExpected": true,
+      "answers": {
+       "linkStoredBeforeEveryAttempt": "no run",
+       "readsOfTheNewNodesLinkBeforeItsStore": "exactly the runs that end in the loss observation",
+       "releaseRetryReached": true,
+       "acquireRetryReached": true
+      },
+      "expected": {
+       "linkStoredBeforeEveryAttempt": "no run",
+       "readsOfTheNewNodesLinkBeforeItsStore": "exactly the runs that end in the loss observation",
+       "releaseRetryReached": true,
+       "acquireRetryReached": true
+      },
+      "runsByShape": {
+       "releaseAttempts=1 acquireAttempts=1 linkStoredBeforeEachAttempt=False acquireReadTheNewNodesLinkBeforeItsStore=False acquireTookTheNewNode=False observation=acquired=A chain=[B]": 1,
+       "releaseAttempts=1 acquireAttempts=1 linkStoredBeforeEachAttempt=False acquireReadTheNewNodesLinkBeforeItsStore=False acquireTookTheNewNode=True observation=acquired=B chain=[A]": 6,
+       "releaseAttempts=1 acquireAttempts=1 linkStoredBeforeEachAttempt=False acquireReadTheNewNodesLinkBeforeItsStore=True acquireTookTheNewNode=True observation=acquired=B chain=[]": 6,
+       "releaseAttempts=1 acquireAttempts=2 linkStoredBeforeEachAttempt=False acquireReadTheNewNodesLinkBeforeItsStore=False acquireTookTheNewNode=True observation=acquired=B chain=[A]": 6,
+       "releaseAttempts=1 acquireAttempts=2 linkStoredBeforeEachAttempt=False acquireReadTheNewNodesLinkBeforeItsStore=True acquireTookTheNewNode=True observation=acquired=B chain=[]": 6,
+       "releaseAttempts=2 acquireAttempts=1 linkStoredBeforeEachAttempt=False acquireReadTheNewNodesLinkBeforeItsStore=False acquireTookTheNewNode=False observation=acquired=A chain=[B]": 3
+      },
+      "runsWhereAnAttemptHadNoLinkStoreBeforeIt": {
+       "runs": 28,
+       "first": 0
+      },
+      "runsWhereTheAcquireReadTheNewNodesLinkBeforeItsStore": {
+       "runs": 12,
+       "first": 1
+      },
+      "runsEndingInTheLossObservation": {
+       "runs": 12,
+       "first": 1
+      },
+      "runsWithAReleaseRetry": {
+       "runs": 3,
+       "first": 4
+      },
+      "runsWithAnAcquireRetry": {
+       "runs": 12,
+       "first": 5
+      },
+      "runsNotRead": []
+     },
+     "receipt": "runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.8/parent/receipt.json",
+     "check": "runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.8/parent/check.json",
+     "witness": [
+      {
+       "observation": "acquired=B chain=[] | returned,returned",
+       "run": 1,
+       "transitions": 204,
+       "runsEndingHere": 12,
+       "foundByTheExplorersOwnSearch": true,
+       "replayedByTheExplorationItself": true,
+       "furtherRunsByTheJobStep": [
+        true,
+        true
+       ],
+       "lines": "runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.8/parent/witness.txt",
+       "linesSha256": "35658e0cdb274142a5442b5ed7fe0cb123686f14f83d79353d7a3a8081dcacfa"
+      }
+     ]
+    }
+   }
+  },
+  "T5.24": {
+   "role": "Control",
+   "binding": "ordinary",
+   "allowed": [
+    "acquired=fresh chain=[B]",
+    "acquired=B chain=[]"
+   ],
+   "sides": {
+    "fix": {
+     "predicted": "established",
+     "verdict": "established",
+     "asPredicted": true,
+     "reviewRow": {
+      "kind": "schedule cover",
+      "conclusion": "matched"
+     },
+     "complete": true,
+     "runs": 3,
+     "runLimit": 20000,
+     "transitions": 575,
+     "instructions": 1569,
+     "longestRun": 201,
+     "terminalObservations": [
+      {
+       "observation": "acquired=B chain=[] | returned,returned",
+       "runs": 2,
+       "firstRun": 0
+      },
+      {
+       "observation": "acquired=fresh chain=[B] | returned,returned",
+       "runs": 1,
+       "firstRun": 1
+      }
+     ],
+     "observationsPredicted": [
+      "acquired=B chain=[]",
+      "acquired=fresh chain=[B]"
+     ],
+     "reachedAsPredicted": true,
+     "bothActorsReturnedInEveryRun": true,
+     "outsideTheAllowed": [],
+     "raceObligationsChecked": 3,
+     "ranWhole": {},
+     "clockReads": 0,
+     "firstStop": null,
+     "replaysInTheExplorersReceipt": 2,
+     "explorerSeconds": 3.8,
+     "wallSecondsWithThisStepsOwnRuns": 4.4,
+     "runRecordsBytes": 9066,
+     "provider": {
+      "boundMembers": {
+       "archive": "vertx-core-5.1.0-SNAPSHOT.jar",
+       "archiveSha256": "9928b26cdfc9aafb0376983fcaff655803d9a39b1a7de7dcccf626677bf2c3d3",
+       "members": {
+        "io/vertx/core/json/jackson/HybridJacksonPool$StripedLockFreePool$Node.class": "2fbcb2dc51960607a5045556a2de53ee2c4e654062f0deaca83c40f4014e8190",
+        "io/vertx/core/json/jackson/HybridJacksonPool$StripedLockFreePool.class": "8c289bc6b0caf68deef8ab4a446367079b9b1ff97a869c84694098b6d187485a"
+       },
+       "otherProvidersOnTheClassPath": 0
+      },
+      "everyRunCallsTheBoundPoolClass": true,
+      "transitionsInTheOtherBindingsPoolClass": 0
+     },
+     "scenario": {
+      "class": "SoleReleaseKeptOrTakenFromEmptyStack",
+      "source": "public/scenario/SoleReleaseKeptOrTakenFromEmptyStack.java",
+      "sha256": "09b2fd80bd23f7c209c0078d3c6c5bb053d936acbf37dfc222fabd684ee14149",
+      "lines": 110
+     },
+     "linkOrderCheck": {
+      "asExpected": true,
+      "answers": {
+       "linkStoredBeforeEveryAttempt": "every run",
+       "readsOfTheNewNodesLinkBeforeItsStore": "none",
+       "releaseRetryReached": false,
+       "acquireRetryReached": false
+      },
+      "expected": {
+       "linkStoredBeforeEveryAttempt": "every run",
+       "readsOfTheNewNodesLinkBeforeItsStore": "none",
+       "releaseRetryReached": false,
+       "acquireRetryReached": false
+      },
+      "runsByShape": {
+       "releaseAttempts=1 acquireAttempts=0 linkStoredBeforeEachAttempt=True acquireReadTheNewNodesLinkBeforeItsStore=False acquireTookTheNewNode=False observation=acquired=fresh chain=[B]": 1,
+       "releaseAttempts=1 acquireAttempts=1 linkStoredBeforeEachAttempt=True acquireReadTheNewNodesLinkBeforeItsStore=False acquireTookTheNewNode=True observation=acquired=B chain=[]": 2
+      },
+      "runsWhereAnAttemptHadNoLinkStoreBeforeIt": {
+       "runs": 0,
+       "first": null
+      },
+      "runsWhereTheAcquireReadTheNewNodesLinkBeforeItsStore": {
+       "runs": 0,
+       "first": null
+      },
+      "runsEndingInTheLossObservation": {
+       "runs": 2,
+       "first": 0
+      },
+      "runsWithAReleaseRetry": {
+       "runs": 0,
+       "first": null
+      },
+      "runsWithAnAcquireRetry": {
+       "runs": 0,
+       "first": null
+      },
+      "runsNotRead": []
+     },
+     "receipt": "runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.24/fix/receipt.json",
+     "check": "runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.24/fix/check.json"
+    },
+    "parent": {
+     "predicted": "established",
+     "verdict": "established",
+     "asPredicted": true,
+     "reviewRow": {
+      "kind": "schedule cover",
+      "conclusion": "matched"
+     },
+     "complete": true,
+     "runs": 9,
+     "runLimit": 20000,
+     "transitions": 1781,
+     "instructions": 4887,
+     "longestRun": 201,
+     "terminalObservations": [
+      {
+       "observation": "acquired=B chain=[] | returned,returned",
+       "runs": 8,
+       "firstRun": 0
+      },
+      {
+       "observation": "acquired=fresh chain=[B] | returned,returned",
+       "runs": 1,
+       "firstRun": 4
+      }
+     ],
+     "observationsPredicted": [
+      "acquired=B chain=[]",
+      "acquired=fresh chain=[B]"
+     ],
+     "reachedAsPredicted": true,
+     "bothActorsReturnedInEveryRun": true,
+     "outsideTheAllowed": [],
+     "raceObligationsChecked": 21,
+     "ranWhole": {},
+     "clockReads": 0,
+     "firstStop": null,
+     "replaysInTheExplorersReceipt": 2,
+     "explorerSeconds": 7.1,
+     "wallSecondsWithThisStepsOwnRuns": 7.6,
+     "runRecordsBytes": 18503,
+     "provider": {
+      "boundMembers": {
+       "archive": "vertx-core-5.1.0-SNAPSHOT.jar",
+       "archiveSha256": "7ed38a615b67da48acbcd3314ae460ebd78d4419b08c7d960135ebe496534e34",
+       "members": {
+        "io/vertx/core/json/jackson/HybridJacksonPool$StripedLockFreePool$Node.class": "2fbcb2dc51960607a5045556a2de53ee2c4e654062f0deaca83c40f4014e8190",
+        "io/vertx/core/json/jackson/HybridJacksonPool$StripedLockFreePool.class": "367117e1b69993e42a70d6b710ab694c4ebef9e132ffde2422338eaee6f9d06c"
+       },
+       "otherProvidersOnTheClassPath": 0
+      },
+      "everyRunCallsTheBoundPoolClass": true,
+      "transitionsInTheOtherBindingsPoolClass": 0
+     },
+     "scenario": {
+      "class": "SoleReleaseKeptOrTakenFromEmptyStack",
+      "source": "public/scenario/SoleReleaseKeptOrTakenFromEmptyStack.java",
+      "sha256": "09b2fd80bd23f7c209c0078d3c6c5bb053d936acbf37dfc222fabd684ee14149",
+      "lines": 110
+     },
+     "linkOrderCheck": {
+      "asExpected": true,
+      "answers": {
+       "linkStoredBeforeEveryAttempt": "no run",
+       "readsOfTheNewNodesLinkBeforeItsStore": "some, each ending in the loss observation",
+       "releaseRetryReached": false,
+       "acquireRetryReached": false
+      },
+      "expected": {
+       "linkStoredBeforeEveryAttempt": "no run",
+       "readsOfTheNewNodesLinkBeforeItsStore": "some, each ending in the loss observation",
+       "releaseRetryReached": false,
+       "acquireRetryReached": false
+      },
+      "runsByShape": {
+       "releaseAttempts=1 acquireAttempts=0 linkStoredBeforeEachAttempt=False acquireReadTheNewNodesLinkBeforeItsStore=False acquireTookTheNewNode=False observation=acquired=fresh chain=[B]": 1,
+       "releaseAttempts=1 acquireAttempts=1 linkStoredBeforeEachAttempt=False acquireReadTheNewNodesLinkBeforeItsStore=False acquireTookTheNewNode=True observation=acquired=B chain=[]": 4,
+       "releaseAttempts=1 acquireAttempts=1 linkStoredBeforeEachAttempt=False acquireReadTheNewNodesLinkBeforeItsStore=True acquireTookTheNewNode=True observation=acquired=B chain=[]": 4
+      },
+      "runsWhereAnAttemptHadNoLinkStoreBeforeIt": {
+       "runs": 9,
+       "first": 0
+      },
+      "runsWhereTheAcquireReadTheNewNodesLinkBeforeItsStore": {
+       "runs": 4,
+       "first": 1
+      },
+      "runsEndingInTheLossObservation": {
+       "runs": 8,
+       "first": 0
+      },
+      "runsWithAReleaseRetry": {
+       "runs": 0,
+       "first": null
+      },
+      "runsWithAnAcquireRetry": {
+       "runs": 0,
+       "first": null
+      },
+      "runsNotRead": []
+     },
+     "receipt": "runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.24/parent/receipt.json",
+     "check": "runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.24/parent/check.json"
+    }
+   }
+  },
+  "T5.25": {
+   "role": "Control",
+   "binding": "java21",
+   "allowed": [
+    "acquired=fresh chain=[B]",
+    "acquired=B chain=[]"
+   ],
+   "sides": {
+    "fix": {
+     "predicted": "established",
+     "verdict": "established",
+     "asPredicted": true,
+     "reviewRow": {
+      "kind": "schedule cover",
+      "conclusion": "matched"
+     },
+     "complete": true,
+     "runs": 3,
+     "runLimit": 20000,
+     "transitions": 575,
+     "instructions": 1569,
+     "longestRun": 201,
+     "terminalObservations": [
+      {
+       "observation": "acquired=B chain=[] | returned,returned",
+       "runs": 2,
+       "firstRun": 0
+      },
+      {
+       "observation": "acquired=fresh chain=[B] | returned,returned",
+       "runs": 1,
+       "firstRun": 1
+      }
+     ],
+     "observationsPredicted": [
+      "acquired=B chain=[]",
+      "acquired=fresh chain=[B]"
+     ],
+     "reachedAsPredicted": true,
+     "bothActorsReturnedInEveryRun": true,
+     "outsideTheAllowed": [],
+     "raceObligationsChecked": 3,
+     "ranWhole": {},
+     "clockReads": 0,
+     "firstStop": null,
+     "replaysInTheExplorersReceipt": 2,
+     "explorerSeconds": 3.8,
+     "wallSecondsWithThisStepsOwnRuns": 4.4,
+     "runRecordsBytes": 9077,
+     "provider": {
+      "boundMembers": {
+       "archive": "vertx-core-5.1.0-SNAPSHOT.jar",
+       "archiveSha256": "9928b26cdfc9aafb0376983fcaff655803d9a39b1a7de7dcccf626677bf2c3d3",
+       "members": {
+        "META-INF/versions/21/io/vertx/core/json/jackson/v3/HybridJacksonPool$StripedLockFreePool$Node.class": "947c34b88f016ff0654797c48eb7a2fa7cc81567c1daeaa8eb0d418b73d4b1aa",
+        "META-INF/versions/21/io/vertx/core/json/jackson/v3/HybridJacksonPool$StripedLockFreePool.class": "704458363db7a2a18047e2770c121a0e1b31503f5fdbda30476c2f1144f87a99"
+       },
+       "otherProvidersOnTheClassPath": 0
+      },
+      "everyRunCallsTheBoundPoolClass": true,
+      "transitionsInTheOtherBindingsPoolClass": 0
+     },
+     "scenario": {
+      "class": "SoleReleaseKeptOrTakenFromEmptyStackJava21",
+      "source": "public/scenario/SoleReleaseKeptOrTakenFromEmptyStackJava21.java",
+      "sha256": "7bf8602b37bf1e47abcff5854e45d3a49c18c77736d9ecdb1a160d2245adb35e",
+      "lines": 110
+     },
+     "linkOrderCheck": {
+      "asExpected": true,
+      "answers": {
+       "linkStoredBeforeEveryAttempt": "every run",
+       "readsOfTheNewNodesLinkBeforeItsStore": "none",
+       "releaseRetryReached": false,
+       "acquireRetryReached": false
+      },
+      "expected": {
+       "linkStoredBeforeEveryAttempt": "every run",
+       "readsOfTheNewNodesLinkBeforeItsStore": "none",
+       "releaseRetryReached": false,
+       "acquireRetryReached": false
+      },
+      "runsByShape": {
+       "releaseAttempts=1 acquireAttempts=0 linkStoredBeforeEachAttempt=True acquireReadTheNewNodesLinkBeforeItsStore=False acquireTookTheNewNode=False observation=acquired=fresh chain=[B]": 1,
+       "releaseAttempts=1 acquireAttempts=1 linkStoredBeforeEachAttempt=True acquireReadTheNewNodesLinkBeforeItsStore=False acquireTookTheNewNode=True observation=acquired=B chain=[]": 2
+      },
+      "runsWhereAnAttemptHadNoLinkStoreBeforeIt": {
+       "runs": 0,
+       "first": null
+      },
+      "runsWhereTheAcquireReadTheNewNodesLinkBeforeItsStore": {
+       "runs": 0,
+       "first": null
+      },
+      "runsEndingInTheLossObservation": {
+       "runs": 2,
+       "first": 0
+      },
+      "runsWithAReleaseRetry": {
+       "runs": 0,
+       "first": null
+      },
+      "runsWithAnAcquireRetry": {
+       "runs": 0,
+       "first": null
+      },
+      "runsNotRead": []
+     },
+     "receipt": "runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.25/fix/receipt.json",
+     "check": "runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.25/fix/check.json"
+    },
+    "parent": {
+     "predicted": "established",
+     "verdict": "established",
+     "asPredicted": true,
+     "reviewRow": {
+      "kind": "schedule cover",
+      "conclusion": "matched"
+     },
+     "complete": true,
+     "runs": 9,
+     "runLimit": 20000,
+     "transitions": 1781,
+     "instructions": 4887,
+     "longestRun": 201,
+     "terminalObservations": [
+      {
+       "observation": "acquired=B chain=[] | returned,returned",
+       "runs": 8,
+       "firstRun": 0
+      },
+      {
+       "observation": "acquired=fresh chain=[B] | returned,returned",
+       "runs": 1,
+       "firstRun": 4
+      }
+     ],
+     "observationsPredicted": [
+      "acquired=B chain=[]",
+      "acquired=fresh chain=[B]"
+     ],
+     "reachedAsPredicted": true,
+     "bothActorsReturnedInEveryRun": true,
+     "outsideTheAllowed": [],
+     "raceObligationsChecked": 21,
+     "ranWhole": {},
+     "clockReads": 0,
+     "firstStop": null,
+     "replaysInTheExplorersReceipt": 2,
+     "explorerSeconds": 7.1,
+     "wallSecondsWithThisStepsOwnRuns": 7.6,
+     "runRecordsBytes": 17993,
+     "provider": {
+      "boundMembers": {
+       "archive": "vertx-core-5.1.0-SNAPSHOT.jar",
+       "archiveSha256": "7ed38a615b67da48acbcd3314ae460ebd78d4419b08c7d960135ebe496534e34",
+       "members": {
+        "META-INF/versions/21/io/vertx/core/json/jackson/v3/HybridJacksonPool$StripedLockFreePool$Node.class": "947c34b88f016ff0654797c48eb7a2fa7cc81567c1daeaa8eb0d418b73d4b1aa",
+        "META-INF/versions/21/io/vertx/core/json/jackson/v3/HybridJacksonPool$StripedLockFreePool.class": "fab395547a889cae38eb4dd8bf1e8e3cb3ff1f8665ba4ec06f80d7456b20afa9"
+       },
+       "otherProvidersOnTheClassPath": 0
+      },
+      "everyRunCallsTheBoundPoolClass": true,
+      "transitionsInTheOtherBindingsPoolClass": 0
+     },
+     "scenario": {
+      "class": "SoleReleaseKeptOrTakenFromEmptyStackJava21",
+      "source": "public/scenario/SoleReleaseKeptOrTakenFromEmptyStackJava21.java",
+      "sha256": "7bf8602b37bf1e47abcff5854e45d3a49c18c77736d9ecdb1a160d2245adb35e",
+      "lines": 110
+     },
+     "linkOrderCheck": {
+      "asExpected": true,
+      "answers": {
+       "linkStoredBeforeEveryAttempt": "no run",
+       "readsOfTheNewNodesLinkBeforeItsStore": "some, each ending in the loss observation",
+       "releaseRetryReached": false,
+       "acquireRetryReached": false
+      },
+      "expected": {
+       "linkStoredBeforeEveryAttempt": "no run",
+       "readsOfTheNewNodesLinkBeforeItsStore": "some, each ending in the loss observation",
+       "releaseRetryReached": false,
+       "acquireRetryReached": false
+      },
+      "runsByShape": {
+       "releaseAttempts=1 acquireAttempts=0 linkStoredBeforeEachAttempt=False acquireReadTheNewNodesLinkBeforeItsStore=False acquireTookTheNewNode=False observation=acquired=fresh chain=[B]": 1,
+       "releaseAttempts=1 acquireAttempts=1 linkStoredBeforeEachAttempt=False acquireReadTheNewNodesLinkBeforeItsStore=False acquireTookTheNewNode=True observation=acquired=B chain=[]": 4,
+       "releaseAttempts=1 acquireAttempts=1 linkStoredBeforeEachAttempt=False acquireReadTheNewNodesLinkBeforeItsStore=True acquireTookTheNewNode=True observation=acquired=B chain=[]": 4
+      },
+      "runsWhereAnAttemptHadNoLinkStoreBeforeIt": {
+       "runs": 9,
+       "first": 0
+      },
+      "runsWhereTheAcquireReadTheNewNodesLinkBeforeItsStore": {
+       "runs": 4,
+       "first": 1
+      },
+      "runsEndingInTheLossObservation": {
+       "runs": 8,
+       "first": 0
+      },
+      "runsWithAReleaseRetry": {
+       "runs": 0,
+       "first": null
+      },
+      "runsWithAnAcquireRetry": {
+       "runs": 0,
+       "first": null
+      },
+      "runsNotRead": []
+     },
+     "receipt": "runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.25/parent/receipt.json",
+     "check": "runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.25/parent/check.json"
+    }
+   }
+  }
+ },
+ "evidenceControls": {
+  "record": "runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/evidence-controls.json",
+  "decide": "no claim and no row",
+  "allAsExpected": true,
+  "claims": {
+   "T5.7": {
+    "binding": "ordinary",
+    "allAsExpected": true,
+    "controls": {
+     "droppedOrder": {
+      "position": 40,
+      "actorOfTheFirstRunThere": 0,
+      "runsDropped": 6,
+      "runsKept": 4,
+      "observationsLeft": [
+       "acquired=A chain=[B]",
+       "acquired=B chain=[A]"
+      ],
+      "refused": "run 1 shows a race at position 40 whose other order (actor 1) no run takes",
+      "verdict": null,
+      "complete": null,
+      "expected": "refused",
+      "asExpected": true
+     },
+     "nextPublicAcquires/fix": {
+      "scenario": {
+       "class": "NextAcquiresReturnTheKeptRecycler",
+       "source": "public/scenario/NextAcquiresReturnTheKeptRecycler.java",
+       "sha256": "3ee04c03c05299d0c80d1eb91b85db334127ba0cec693cfa906c87e022bcf4bc"
+      },
+      "complete": true,
+      "runs": 10,
+      "transitions": 2593,
+      "instructions": 7112,
+      "observationsReached": [
+       "acquired=A chain=[B] drain=B then=fresh",
+       "acquired=B chain=[A] drain=A then=fresh"
+      ],
+      "expectedObservations": [
+       "acquired=A chain=[B] drain=B then=fresh",
+       "acquired=B chain=[A] drain=A then=fresh"
+      ],
+      "chainObservationsReached": [
+       "acquired=A chain=[B]",
+       "acquired=B chain=[A]"
+      ],
+      "runsByObservation": {
+       "acquired=B chain=[A] drain=A then=fresh": 6,
+       "acquired=A chain=[B] drain=B then=fresh": 4
+      },
+      "bothActorsReturnedInEveryRun": true,
+      "asExpected": true,
+      "receipt": "runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.7/next-acquires-fix/receipt.json",
+      "ranWhole": {},
+      "explorerSeconds": 8.9
+     },
+     "nextPublicAcquires/parent": {
+      "scenario": {
+       "class": "NextAcquiresReturnTheKeptRecycler",
+       "source": "public/scenario/NextAcquiresReturnTheKeptRecycler.java",
+       "sha256": "3ee04c03c05299d0c80d1eb91b85db334127ba0cec693cfa906c87e022bcf4bc"
+      },
+      "complete": true,
+      "runs": 28,
+      "transitions": 7096,
+      "instructions": 19457,
+      "observationsReached": [
+       "acquired=A chain=[B] drain=B then=fresh",
+       "acquired=B chain=[A] drain=A then=fresh",
+       "acquired=B chain=[] drain=fresh then=fresh"
+      ],
+      "expectedObservations": [
+       "acquired=A chain=[B] drain=B then=fresh",
+       "acquired=B chain=[A] drain=A then=fresh",
+       "acquired=B chain=[] drain=fresh then=fresh"
+      ],
+      "chainObservationsReached": [
+       "acquired=A chain=[B]",
+       "acquired=B chain=[A]",
+       "acquired=B chain=[]"
+      ],
+      "runsByObservation": {
+       "acquired=B chain=[A] drain=A then=fresh": 12,
+       "acquired=B chain=[] drain=fresh then=fresh": 12,
+       "acquired=A chain=[B] drain=B then=fresh": 4
+      },
+      "bothActorsReturnedInEveryRun": true,
+      "asExpected": true,
+      "receipt": "runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.7/next-acquires-parent/receipt.json",
+      "ranWhole": {},
+      "explorerSeconds": 20.3
+     }
+    }
+   },
+   "T5.8": {
+    "binding": "java21",
+    "allAsExpected": true,
+    "controls": {
+     "droppedOrder": {
+      "position": 40,
+      "actorOfTheFirstRunThere": 0,
+      "runsDropped": 6,
+      "runsKept": 4,
+      "observationsLeft": [
+       "acquired=A chain=[B]",
+       "acquired=B chain=[A]"
+      ],
+      "refused": "run 1 shows a race at position 40 whose other order (actor 1) no run takes",
+      "verdict": null,
+      "complete": null,
+      "expected": "refused",
+      "asExpected": true
+     },
+     "nextPublicAcquires/fix": {
+      "scenario": {
+       "class": "NextAcquiresReturnTheKeptRecyclerJava21",
+       "source": "public/scenario/NextAcquiresReturnTheKeptRecyclerJava21.java",
+       "sha256": "7849d21efcbdce33f9830d93d95d0bf0e4bba258ea58cc2144814e4aca55f0b8"
+      },
+      "complete": true,
+      "runs": 10,
+      "transitions": 2593,
+      "instructions": 7112,
+      "observationsReached": [
+       "acquired=A chain=[B] drain=B then=fresh",
+       "acquired=B chain=[A] drain=A then=fresh"
+      ],
+      "expectedObservations": [
+       "acquired=A chain=[B] drain=B then=fresh",
+       "acquired=B chain=[A] drain=A then=fresh"
+      ],
+      "chainObservationsReached": [
+       "acquired=A chain=[B]",
+       "acquired=B chain=[A]"
+      ],
+      "runsByObservation": {
+       "acquired=B chain=[A] drain=A then=fresh": 6,
+       "acquired=A chain=[B] drain=B then=fresh": 4
+      },
+      "bothActorsReturnedInEveryRun": true,
+      "asExpected": true,
+      "receipt": "runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.8/next-acquires-fix/receipt.json",
+      "ranWhole": {},
+      "explorerSeconds": 8.7
+     },
+     "nextPublicAcquires/parent": {
+      "scenario": {
+       "class": "NextAcquiresReturnTheKeptRecyclerJava21",
+       "source": "public/scenario/NextAcquiresReturnTheKeptRecyclerJava21.java",
+       "sha256": "7849d21efcbdce33f9830d93d95d0bf0e4bba258ea58cc2144814e4aca55f0b8"
+      },
+      "complete": true,
+      "runs": 28,
+      "transitions": 7096,
+      "instructions": 19457,
+      "observationsReached": [
+       "acquired=A chain=[B] drain=B then=fresh",
+       "acquired=B chain=[A] drain=A then=fresh",
+       "acquired=B chain=[] drain=fresh then=fresh"
+      ],
+      "expectedObservations": [
+       "acquired=A chain=[B] drain=B then=fresh",
+       "acquired=B chain=[A] drain=A then=fresh",
+       "acquired=B chain=[] drain=fresh then=fresh"
+      ],
+      "chainObservationsReached": [
+       "acquired=A chain=[B]",
+       "acquired=B chain=[A]",
+       "acquired=B chain=[]"
+      ],
+      "runsByObservation": {
+       "acquired=B chain=[A] drain=A then=fresh": 12,
+       "acquired=B chain=[] drain=fresh then=fresh": 12,
+       "acquired=A chain=[B] drain=B then=fresh": 4
+      },
+      "bothActorsReturnedInEveryRun": true,
+      "asExpected": true,
+      "receipt": "runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.8/next-acquires-parent/receipt.json",
+      "ranWhole": {},
+      "explorerSeconds": 20.7
+     }
+    }
+   }
+  }
+ },
+ "callerObservations": {
+  "kind": "finite original JVM",
+  "theChange": [
+   "T5.1",
+   "T5.12",
+   "T5.20"
+  ],
+  "sameOnBothPins": [
+   "T5.2",
+   "T5.13",
+   "T5.19"
+  ],
+  "controls": [
+   "T5.3",
+   "T5.4",
+   "T5.5",
+   "T5.11",
+   "T5.14",
+   "T5.15",
+   "T5.16",
+   "T5.21",
+   "T5.23"
+  ],
+  "challenge": [
+   "T5.6",
+   "T5.17",
+   "T5.18"
+  ],
+  "histories": 20,
+  "sides": 40,
+  "asPredicted": 40,
+  "notAsPredicted": [],
+  "registeredDefectsObserved": {
+   "changedByTheMerge": [],
+   "leftInPlace": [
+    "T5.10",
+    "T5.22"
+   ]
+  },
+  "measurement": {
+   "schema": "project-measurement/v1",
+   "key": "3e79a4cae7de2575e9a3ee09cee4d4ac05461028ae20956c94a02c4253698d9b",
+   "records": {
+    "observations.json": "1b561891b524cdad0ec4b058b5b0def292b6fb292227cf82a77da792d09a70e8",
+    "runtime.json": "e621d80ebb4438b457b2f6d154fe02233d04aeeed2c8f2d863d831074d5e4135"
+   }
+  },
+  "record": "runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/observations.json"
+ },
+ "job": {
+  "id": "20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb",
+  "status": "passed",
+  "sourceCommit": "c6e6b112b6e0ebf36a71e582ca0ef87dabc99b83",
+  "planSha256": "f160b25d9ae4a0b147d51a5cde2769c6d2f54994252e2e6bd321d6156e6069a5",
+  "planRevision": 1,
+  "startedAt": "2026-12-08T22:21:17+00:00",
+  "finishedAt": "2026-12-08T22:24:55+00:00",
+  "elapsedSeconds": 218.0,
+  "stepSeconds": 203.6,
+  "cpuSeconds": 424.2,
+  "peakMemoryBytes": 1164255232,
+  "summary": "passed: 1 passed step(s) in 3m23s, peak 1.1 GiB (estimated 15m00s, 4.0 GiB); 54 output file(s) changed",
+  "scheduleStepWallSeconds": 147.8,
+  "peakChildProcessKiB": 923564,
+  "receipt": "verification/results/2026/12/08/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/result.json",
+  "receiptRecordedIn": "57b884af8cba"
+ },
+ "costByBinding": {
+  "ordinary": {
+   "scenarioLines": 219,
+   "explorations": {
+    "T5.7/fix": {
+     "runs": 10,
+     "transitions": 2553,
+     "instructions": 7072,
+     "explorerSeconds": 8.7,
+     "wallSecondsWithThisStepsOwnRuns": 9.3,
+     "runRecordsBytes": 24013
+    },
+    "T5.7/parent": {
+     "runs": 28,
+     "transitions": 6984,
+     "instructions": 19345,
+     "explorerSeconds": 20.5,
+     "wallSecondsWithThisStepsOwnRuns": 22.2,
+     "runRecordsBytes": 56488
+    },
+    "T5.24/fix": {
+     "runs": 3,
+     "transitions": 575,
+     "instructions": 1569,
+     "explorerSeconds": 3.8,
+     "wallSecondsWithThisStepsOwnRuns": 4.4,
+     "runRecordsBytes": 9066
+    },
+    "T5.24/parent": {
+     "runs": 9,
+     "transitions": 1781,
+     "instructions": 4887,
+     "explorerSeconds": 7.1,
+     "wallSecondsWithThisStepsOwnRuns": 7.6,
+     "runRecordsBytes": 18503
+    }
+   },
+   "explorerSeconds": 40.1,
+   "controlSeconds": 29.2
+  },
+  "java21": {
+   "scenarioLines": 220,
+   "explorations": {
+    "T5.8/fix": {
+     "runs": 10,
+     "transitions": 2553,
+     "instructions": 7072,
+     "explorerSeconds": 8.8,
+     "wallSecondsWithThisStepsOwnRuns": 9.3,
+     "runRecordsBytes": 23715
+    },
+    "T5.8/parent": {
+     "runs": 28,
+     "transitions": 6984,
+     "instructions": 19345,
+     "explorerSeconds": 20.2,
+     "wallSecondsWithThisStepsOwnRuns": 21.9,
+     "runRecordsBytes": 55278
+    },
+    "T5.25/fix": {
+     "runs": 3,
+     "transitions": 575,
+     "instructions": 1569,
+     "explorerSeconds": 3.8,
+     "wallSecondsWithThisStepsOwnRuns": 4.4,
+     "runRecordsBytes": 9077
+    },
+    "T5.25/parent": {
+     "runs": 9,
+     "transitions": 1781,
+     "instructions": 4887,
+     "explorerSeconds": 7.1,
+     "wallSecondsWithThisStepsOwnRuns": 7.6,
+     "runRecordsBytes": 17993
+    }
+   },
+   "explorerSeconds": 39.9,
+   "controlSeconds": 29.4
+  },
+  "shared": "The job step, the twenty caller histories and the rebuild are one for both bindings."
+ },
+ "caseLocalEffort": {
+  "scenarios": [
+   {
+    "claim": "T5.7",
+    "binding": "ordinary",
+    "path": "public/scenario/BothRecyclersKeptByReleaseAndAcquire.java",
+    "lines": 109
+   },
+   {
+    "claim": "T5.8",
+    "binding": "java21",
+    "path": "public/scenario/BothRecyclersKeptByReleaseAndAcquireJava21.java",
+    "lines": 110
+   },
+   {
+    "claim": "T5.24",
+    "binding": "ordinary",
+    "path": "public/scenario/SoleReleaseKeptOrTakenFromEmptyStack.java",
+    "lines": 110
+   },
+   {
+    "claim": "T5.25",
+    "binding": "java21",
+    "path": "public/scenario/SoleReleaseKeptOrTakenFromEmptyStackJava21.java",
+    "lines": 110
+   }
+  ],
+  "observerControls": [
+   {
+    "claim": "T5.7",
+    "path": "public/scenario/NextAcquiresReturnTheKeptRecycler.java",
+    "lines": 38
+   },
+   {
+    "claim": "T5.8",
+    "path": "public/scenario/NextAcquiresReturnTheKeptRecyclerJava21.java",
+    "lines": 38
+   }
+  ],
+  "jobStep": [
+   {
+    "path": "public/adapter/review_recycler_stack_schedules.py",
+    "lines": 490
+   }
+  ],
+  "observer": [
+   {
+    "path": "public/caller/PublicCaller.java",
+    "lines": 181
+   },
+   {
+    "path": "public/caller/Pools.java",
+    "lines": 160
+   },
+   {
+    "path": "public/caller/DirectedPublication.java",
+    "lines": 570
+   }
+  ],
+  "sharedFilesChanged": 0,
+  "proposals": []
+ },
+ "sharedLimitation": {
+  "what": "a caller's class path cannot be laid with an entry the receipt's scope records with no place in the bundle (a rebuilt input held at the door)",
+  "firstFailedOperation": "python3 jobs/classpath.py lay on the receipt's 39-entry scope of vertx-core",
+  "receipt": "../../limitations/caller-classpath-lay.txt",
+  "worked": "the scope without the three vertx-codegen jars, each exception declared",
+  "status": "Still in force and not met again: this assessment reuses the first review's 36-entry class path with its three declared exceptions (caller-classpath.json), so it laid nothing itself. The first review's proposal (../../proposals/79bb703be830…) stands as it was."
+ },
+ "legs": 1,
+ "jobs": 1,
+ "planRevisions": [
+  1
+ ],
+ "harnessCorrections": 0,
+ "reused": [
+  {
+   "what": "The first review's caller, question file, runtime manifest and class-path exceptions, byte for byte (PublicCaller.java, Pools.java, DirectedPublication.java, comparison.json, runtime.json, caller-classpath.json).",
+   "from": "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/public and that folder's caller-classpath.json",
+   "atRevision": "746b2621b9d7c02ab34667c87ab8355e9b9ce0c4 (the first review's job source)"
+  },
+  {
+   "what": "The shape of the scenario: the driver the repair was built against, which round 2's rules name. The four scenarios are this case's own classes.",
+   "from": "verification/experiments/concurrency-transfer-10/driver/PoolLink.java",
+   "atRevision": "270d59e9a5f286585d3919850ec7631d608e27d3 (the repair's commit)"
+  },
+  {
+   "what": "The structure of the job step (one exploration a claim and side, the checker's summary, replays of an outside schedule, a dropped-order control), from this session's Hadoop reassessment. No scenario code.",
+   "from": "verification/projects/apache/hadoop/8518/fad73328b212c4b64e0bcc0bb85bc069c2282160-e33eb713c842cd399140b6e9e9c935228f8ad194/assessments/schedule-cover-1/public/adapter/review_larger_zero_buffer_schedules.py",
+   "atRevision": "bce7b0b7 (the landing of that review on this line)"
+  },
+  {
+   "what": "The setup's receipt and bundle for both pins (receipt 456cc9f17411, on the reconstructed inputs of receipt 58d362942eea).",
+   "from": "verification/setups/concurrency-transfer-10",
+   "atRevision": "as the input lock pins"
+  }
+ ],
+ "openQuestions": [
+  "T5.9: the Java memory-model qualification of the plain link store and read stays open on both revisions, as in the first review. The notes hold an argument that no tool checked.",
+  "No induction: the result is for one release and one acquire on one stripe. More calls an actor, more actors and more stripes are not covered.",
+  "Every schedule through HybridJacksonPool.getInstance() with a virtual thread is not explored; T5.20 and T5.21 observe one directed history of that entry.",
+  "Whether the two controls of each binding's evidence (the checker on records with one order removed, and the scenario followed by two more public acquires) count for anything in round 2's score.",
+  "The maintainer question of the plan stands: whether occupancy on a stripe count that is no power of two should include the fourth physical stack (T5.10, T5.22)."
+ ],
+ "agentCost": {
+  "known": false,
+  "where": "The queue records the session and its cost for the run pr-vert-x-6112-16ba7ab77bc6-brief."
+ },
+ "review": "review.md",
+ "notes": "evidence-notes.md"
+}
