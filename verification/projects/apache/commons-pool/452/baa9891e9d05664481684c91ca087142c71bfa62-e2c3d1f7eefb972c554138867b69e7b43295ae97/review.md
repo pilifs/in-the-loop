@@ -2,7 +2,20 @@
 
 Can two preloads overfill one idle place, and what do callbacks and returns observe at that boundary?
 
-**Primary intent — open on both revisions.** its file is in the working copy and in no commit of the queue: commit it to queue it
+## What this review found
+
+**Changed by the merge, and registered as a defect — 2.** The plan registered each as a defect, and the original JVM observed a different result on the merge than on the parent. Read it as a candidate regression until someone has classified it: the difference may also be the change at work beside a defect it left.
+
+- `T1.7` · The documented absence of a pool synchronization block around factory creation holds on the parent addObject path and fails on the fix. The parent `baa9891e9d05` returned `created=1|idle=1|borrowed=[A]|sentinel=true|addMonitor=false`. The merge `e2c3d1f7eefb` returned `created=1|idle=1|borrowed=[A]|sentinel=true|addMonitor=true`. [Claim](#remaining-defect--t17) · [Evidence](runs/20261207-222620-pr-commons-pool-452-review-0a76ddb2/observations.json) · candidate [`RC-5206bbd614`](../../../../../review-candidates.md#rc-5206bbd614)
+- `T1.15` · While one caller's preload is inside its factory passivation callback, another caller's nonblocking borrowObject() returns a new object on the parent and waits for that callback on the fix. The parent `baa9891e9d05` returned `created=2|idle=1|borrowed=[A]|loan=B|gate=borrower-returned`. The merge `e2c3d1f7eefb` returned `created=2|idle=1|borrowed=[A]|loan=B|gate=borrower-blocked`. [Claim](#remaining-defect--t115) · [Evidence](runs/20261207-222620-pr-commons-pool-452-review-0a76ddb2/observations.json) · candidate [`RC-133c21b3c2`](../../../../../review-candidates.md#rc-133c21b3c2)
+
+**Left in place by the pull request — 3.** The plan registered each as a defect, and the original JVM observed the same on both revisions.
+
+- `T1.8` · Both revisions can finish a preload with two idle objects despite maxIdle=1 if its passivation callback returns a distinct valid loan. Both revisions returned `created=2|idle=2|borrowed=[A,B]`. [Claim](#remaining-defect--t18) · [Evidence](runs/20261207-222620-pr-commons-pool-452-review-0a76ddb2/observations.json) · candidate [`RC-c525dceccd`](../../../../../review-candidates.md#rc-c525dceccd)
+- `T1.9` · Two distinct overlapping returns can overfill the same one-place idle budget on both revisions. Both revisions returned `created=2|idle=2|borrowed=[A,B]|gate=both-admitted-at-idle-0`. [Claim](#remaining-defect--t19) · [Evidence](runs/20261207-222620-pr-commons-pool-452-review-0a76ddb2/observations.json) · candidate [`RC-e006a1e65c`](../../../../../review-candidates.md#rc-e006a1e65c)
+- `T1.13` · Two overlapping preparePool() calls leave two idle objects in the one idle place on both revisions. Both revisions returned `created=2|idle=2|borrowed=[B,A]|gate=peer-returned`. [Claim](#remaining-defect--t113) · [Evidence](runs/20261207-222620-pr-commons-pool-452-review-0a76ddb2/observations.json) · candidate [`RC-1f19b2038e`](../../../../../review-candidates.md#rc-1f19b2038e)
+
+**Primary intent — the change was observed as predicted, on the parent and on the merge.** First stop, `operation`: the frozen monitor route (`examples/tools/targets/monitor_histories.py`) does not admit the entry `org.apache.commons.pool2.impl.GenericObjectPool#addObject()V`. Its counter model answers "counter requires entry descriptor ()I, found ()V" and its other model "synchronized-map requires entry descriptor (Ljava/lang/String;Ljava/lang/String;)Z, found ()V". No schedule was covered and no witness produced (0 states, 0 transitions). With admission set aside, as a diagnostic that reaches no verdict, the route's stepper first refuses bytecode index 1 of `addObject()V`, `invokevirtual Method assertOpen:()V`: "unrepresented virtual target on the selected exact receiver".
 
 | Subject | Registered method |
 |---|---|
@@ -18,9 +31,9 @@ Can two preloads overfill one idle place, and what do callbacks and returns obse
 - Revision 2, by the domain phase (`single-pr-commons-pool-452-37d7e79a2a12-brief`), 2026-12-08T00:41:09Z: The route pins the caller's launch manifest, public/runtime.json, by its SHA-256. Why: The manifest writes out the ordered class path of module . as receipt 26fb5522f53f records it (python3 jobs/classpath.py write 26fb5522f53f --module .): the pool archive of each pin first, then cglib and the four ASM archives of its runtime scope. Nothing a claim predicts or how it is checked changes. No job has run. Changes: observation. [Record](plan-revisions/2.json)
 - Revision 3, by the domain phase (`single-pr-commons-pool-452-37d7e79a2a12-brief`), 2026-12-08T07:36:56Z: Three claims are added and none is changed. T1.13 (Remaining defect): two overlapping preparePool() calls on the one idle place. T1.14 (Control): the same two calls made serially. T1.15 (Remaining defect): a nonblocking borrowObject() made while another caller's preload is inside its factory callback. Why: Read from the pinned sources after the first job was collected (20261207-222620-pr-commons-pool-452-review-35898e5b: twenty-two observations as revision 2 predicts, T1.12 open at entry admission). ensureIdle, which preparePool() reaches, reads the idle size, creates and inserts with no lock, has the same text on both revisions, and has the factory's creation callback between the reading and the insertion: the other public preload is predicted to overfill the one idle place on both pins. The landed addObject holds makeObjectCountLock across create() and the passivation callback, and create(), which borrowObject() calls on an empty pool, enters the same monitor: a second caller's nonblocking borrow is predicted to wait on the fix and to return on the parent. None of the three histories has run on either pin, inline or in a job. The eleven registered histories and T1.12's attempt are unchanged; the next job measures them again, since an attempt concludes only under the plan it ran under, and the first job stays in the review as an attempt under revision 2. Changes: control, question. [Record](plan-revisions/3.json)
 
-**Parent `baa9891e9d05`.** Open. its file is in the working copy and in no commit of the queue: commit it to queue it
+**Parent `baa9891e9d05`.** The original JVM observation was `{"return": "created=2|idle=2|borrowed=[B,A]|gate=peer-returned"}`.
 
-**Landed revision `e2c3d1f7eefb`.** Open. its file is in the working copy and in no commit of the queue: commit it to queue it
+**Landed revision `e2c3d1f7eefb`.** The original JVM observation was `{"return": "created=1|idle=1|borrowed=[A]|gate=peer-blocked"}`.
 
 [Landed comparison](https://github.com/apache/commons-pool/compare/baa9891e9d05664481684c91ca087142c71bfa62...e2c3d1f7eefb972c554138867b69e7b43295ae97) · [Submitted PR](https://github.com/apache/commons-pool/pull/452) · [Registered plan](plan.json) · [Setup and original bytes](handoff.json)
 
@@ -38,8 +51,8 @@ Falsifier — With the gates positively witnessed, either surviving identity or 
 
 Independent control — T1.3
 
-- **parent** · open · open. its file is in the working copy and in no commit of the queue: commit it to queue it
-- **fix** · open · open. its file is in the working copy and in no commit of the queue: commit it to queue it
+- **parent** · finite original JVM · matched. {"return": "created=2|idle=2|borrowed=[B,A]|gate=peer-returned"} [Evidence](runs/20261207-222620-pr-commons-pool-452-review-0a76ddb2/observations.json)
+- **fix** · finite original JVM · matched. {"return": "created=1|idle=1|borrowed=[A]|gate=peer-blocked"} [Evidence](runs/20261207-222620-pr-commons-pool-452-review-0a76ddb2/observations.json)
 
 ### Variation · T1.2
 
@@ -53,8 +66,8 @@ Falsifier — The positively witnessed reverse schedule gives an incorrect count
 
 Independent control — T1.3
 
-- **parent** · open · open. its file is in the working copy and in no commit of the queue: commit it to queue it
-- **fix** · open · open. its file is in the working copy and in no commit of the queue: commit it to queue it
+- **parent** · finite original JVM · matched. {"return": "created=2|idle=2|borrowed=[A,B]|gate=peer-returned"} [Evidence](runs/20261207-222620-pr-commons-pool-452-review-0a76ddb2/observations.json)
+- **fix** · finite original JVM · matched. {"return": "created=1|idle=1|borrowed=[B]|gate=peer-blocked"} [Evidence](runs/20261207-222620-pr-commons-pool-452-review-0a76ddb2/observations.json)
 
 ### Control · T1.3
 
@@ -68,8 +81,8 @@ Falsifier — A second object is created, the drain loses A, or either call thro
 
 Independent control — T1.4
 
-- **parent** · open · open. its file is in the working copy and in no commit of the queue: commit it to queue it
-- **fix** · open · open. its file is in the working copy and in no commit of the queue: commit it to queue it
+- **parent** · finite original JVM · matched. {"return": "created=1|idle=1|borrowed=[A]"} [Evidence](runs/20261207-222620-pr-commons-pool-452-review-0a76ddb2/observations.json)
+- **fix** · finite original JVM · matched. {"return": "created=1|idle=1|borrowed=[A]"} [Evidence](runs/20261207-222620-pr-commons-pool-452-review-0a76ddb2/observations.json)
 
 ### Control · T1.4
 
@@ -83,8 +96,8 @@ Falsifier — A creation, a nonzero idle count or an exception occurs.
 
 Independent control — T1.3
 
-- **parent** · open · open. its file is in the working copy and in no commit of the queue: commit it to queue it
-- **fix** · open · open. its file is in the working copy and in no commit of the queue: commit it to queue it
+- **parent** · finite original JVM · matched. {"return": "created=0|idle=0|borrowed=[]"} [Evidence](runs/20261207-222620-pr-commons-pool-452-review-0a76ddb2/observations.json)
+- **fix** · finite original JVM · matched. {"return": "created=0|idle=0|borrowed=[]"} [Evidence](runs/20261207-222620-pr-commons-pool-452-review-0a76ddb2/observations.json)
 
 ### Control · T1.5
 
@@ -98,8 +111,8 @@ Falsifier — Parent creates or retains an object, or fix fails to create and re
 
 Independent control — T1.3
 
-- **parent** · open · open. its file is in the working copy and in no commit of the queue: commit it to queue it
-- **fix** · open · open. its file is in the working copy and in no commit of the queue: commit it to queue it
+- **parent** · finite original JVM · matched. {"return": "created=0|idle=0|borrowed=[]"} [Evidence](runs/20261207-222620-pr-commons-pool-452-review-0a76ddb2/observations.json)
+- **fix** · finite original JVM · matched. {"return": "created=2|idle=2|borrowed=[A,B]"} [Evidence](runs/20261207-222620-pr-commons-pool-452-review-0a76ddb2/observations.json)
 
 ### Challenge · T1.6
 
@@ -113,8 +126,8 @@ Falsifier — With B before A at insertion on the parent, B comes out first, or 
 
 Independent control — T1.3
 
-- **parent** · open · open. its file is in the working copy and in no commit of the queue: commit it to queue it
-- **fix** · open · open. its file is in the working copy and in no commit of the queue: commit it to queue it
+- **parent** · finite original JVM · matched. {"return": "created=2|idle=2|borrowed=[A,B]|gate=peer-returned"} [Evidence](runs/20261207-222620-pr-commons-pool-452-review-0a76ddb2/observations.json)
+- **fix** · finite original JVM · matched. {"return": "created=1|idle=1|borrowed=[A]|gate=peer-blocked"} [Evidence](runs/20261207-222620-pr-commons-pool-452-review-0a76ddb2/observations.json)
 
 ### Remaining defect · T1.7
 
@@ -128,8 +141,8 @@ Falsifier — With positive sentinel and frame evidence, an addObject-acquired m
 
 Independent control — T1.11
 
-- **parent** · open · open. its file is in the working copy and in no commit of the queue: commit it to queue it
-- **fix** · open · open. its file is in the working copy and in no commit of the queue: commit it to queue it
+- **parent** · finite original JVM · matched. {"return": "created=1|idle=1|borrowed=[A]|sentinel=true|addMonitor=false"} [Evidence](runs/20261207-222620-pr-commons-pool-452-review-0a76ddb2/observations.json)
+- **fix** · finite original JVM · matched. {"return": "created=1|idle=1|borrowed=[A]|sentinel=true|addMonitor=true"} [Evidence](runs/20261207-222620-pr-commons-pool-452-review-0a76ddb2/observations.json)
 
 ### Remaining defect · T1.8
 
@@ -143,8 +156,8 @@ Falsifier — On either pin, after the nested return and outer preload complete 
 
 Independent control — T1.3
 
-- **parent** · open · open. its file is in the working copy and in no commit of the queue: commit it to queue it
-- **fix** · open · open. its file is in the working copy and in no commit of the queue: commit it to queue it
+- **parent** · finite original JVM · matched. {"return": "created=2|idle=2|borrowed=[A,B]"} [Evidence](runs/20261207-222620-pr-commons-pool-452-review-0a76ddb2/observations.json)
+- **fix** · finite original JVM · matched. {"return": "created=2|idle=2|borrowed=[A,B]"} [Evidence](runs/20261207-222620-pr-commons-pool-452-review-0a76ddb2/observations.json)
 
 ### Remaining defect · T1.9
 
@@ -158,8 +171,8 @@ Falsifier — With both threads positively held at the insertion entry from retu
 
 Independent control — T1.10
 
-- **parent** · open · open. its file is in the working copy and in no commit of the queue: commit it to queue it
-- **fix** · open · open. its file is in the working copy and in no commit of the queue: commit it to queue it
+- **parent** · finite original JVM · matched. {"return": "created=2|idle=2|borrowed=[A,B]|gate=both-admitted-at-idle-0"} [Evidence](runs/20261207-222620-pr-commons-pool-452-review-0a76ddb2/observations.json)
+- **fix** · finite original JVM · matched. {"return": "created=2|idle=2|borrowed=[A,B]|gate=both-admitted-at-idle-0"} [Evidence](runs/20261207-222620-pr-commons-pool-452-review-0a76ddb2/observations.json)
 
 ### Control · T1.10
 
@@ -173,8 +186,8 @@ Falsifier — Either revision creates more than two, retains another identity, o
 
 Independent control — T1.3
 
-- **parent** · open · open. its file is in the working copy and in no commit of the queue: commit it to queue it
-- **fix** · open · open. its file is in the working copy and in no commit of the queue: commit it to queue it
+- **parent** · finite original JVM · matched. {"return": "created=2|idle=1|borrowed=[A]|destroyed=[B]"} [Evidence](runs/20261207-222620-pr-commons-pool-452-review-0a76ddb2/observations.json)
+- **fix** · finite original JVM · matched. {"return": "created=2|idle=1|borrowed=[A]|destroyed=[B]"} [Evidence](runs/20261207-222620-pr-commons-pool-452-review-0a76ddb2/observations.json)
 
 ### Control · T1.11
 
@@ -188,8 +201,8 @@ Falsifier — The sentinel is missing, an addObject acquisition is reported, or 
 
 Independent control — T1.3
 
-- **parent** · open · open. its file is in the working copy and in no commit of the queue: commit it to queue it
-- **fix** · open · open. its file is in the working copy and in no commit of the queue: commit it to queue it
+- **parent** · finite original JVM · matched. {"return": "created=1|idle=0|borrowed=[A]|active=1|sentinel=true|addMonitor=false"} [Evidence](runs/20261207-222620-pr-commons-pool-452-review-0a76ddb2/observations.json)
+- **fix** · finite original JVM · matched. {"return": "created=1|idle=0|borrowed=[A]|active=1|sentinel=true|addMonitor=false"} [Evidence](runs/20261207-222620-pr-commons-pool-452-review-0a76ddb2/observations.json)
 
 ### Formal obligation · T1.12
 
@@ -203,8 +216,8 @@ Falsifier — A fixed-side terminal with other counts, an unrecognized identity,
 
 Independent control — T1.3
 
-- **parent** · open · open. its file is in the working copy and in no commit of the queue: commit it to queue it
-- **fix** · open · open. its file is in the working copy and in no commit of the queue: commit it to queue it
+- **parent** · open · open. First stop, `operation`: the frozen monitor route (`examples/tools/targets/monitor_histories.py`) does not admit the entry `org.apache.commons.pool2.impl.GenericObjectPool#addObject()V`. Its counter model answers "counter requires entry descriptor ()I, found ()V" and its other model "synchronized-map requires entry descriptor (Ljava/lang/String;Ljava/lang/String;)Z, found ()V". No schedule was covered and no witness produced (0 states, 0 transitions). With admission set aside, as a diagnostic that reaches no verdict, the route's stepper first refuses bytecode index 1 of `addObject()V`, `invokevirtual Method assertOpen:()V`: "unrepresented virtual target on the selected exact receiver". [Evidence](runs/20261207-222620-pr-commons-pool-452-review-0a76ddb2/one-idle-place-coverage/parent.json)
+- **fix** · open · open. First stop, `operation`: the frozen monitor route (`examples/tools/targets/monitor_histories.py`) does not admit the entry `org.apache.commons.pool2.impl.GenericObjectPool#addObject()V`. Its counter model answers "counter requires entry descriptor ()I, found ()V" and its other model "synchronized-map requires entry descriptor (Ljava/lang/String;Ljava/lang/String;)Z, found ()V". No schedule was covered and no witness produced (0 states, 0 transitions). With admission set aside, as a diagnostic that reaches no verdict, the route's stepper first refuses bytecode index 1 of `addObject()V`, `invokevirtual Method assertOpen:()V`: "unrepresented virtual target on the selected exact receiver". [Evidence](runs/20261207-222620-pr-commons-pool-452-review-0a76ddb2/one-idle-place-coverage/fix.json)
 
 ### Remaining defect · T1.13
 
@@ -218,8 +231,8 @@ Falsifier — With the leader positively held in its creation callback, B is see
 
 Independent control — T1.14
 
-- **parent** · open · open. its file is in the working copy and in no commit of the queue: commit it to queue it
-- **fix** · open · open. its file is in the working copy and in no commit of the queue: commit it to queue it
+- **parent** · finite original JVM · matched. {"return": "created=2|idle=2|borrowed=[B,A]|gate=peer-returned"} [Evidence](runs/20261207-222620-pr-commons-pool-452-review-0a76ddb2/observations.json)
+- **fix** · finite original JVM · matched. {"return": "created=2|idle=2|borrowed=[B,A]|gate=peer-returned"} [Evidence](runs/20261207-222620-pr-commons-pool-452-review-0a76ddb2/observations.json)
 
 ### Control · T1.14
 
@@ -233,8 +246,8 @@ Falsifier — Either revision creates a second object, ends with another idle co
 
 Independent control — T1.3
 
-- **parent** · open · open. its file is in the working copy and in no commit of the queue: commit it to queue it
-- **fix** · open · open. its file is in the working copy and in no commit of the queue: commit it to queue it
+- **parent** · finite original JVM · matched. {"return": "created=1|idle=1|borrowed=[A]"} [Evidence](runs/20261207-222620-pr-commons-pool-452-review-0a76ddb2/observations.json)
+- **fix** · finite original JVM · matched. {"return": "created=1|idle=1|borrowed=[A]"} [Evidence](runs/20261207-222620-pr-commons-pool-452-review-0a76ddb2/observations.json)
 
 ### Remaining defect · T1.15
 
@@ -248,8 +261,8 @@ Falsifier — With A positively held in its callback, B is seen blocked on the p
 
 Independent control — T1.11
 
-- **parent** · open · open. its file is in the working copy and in no commit of the queue: commit it to queue it
-- **fix** · open · open. its file is in the working copy and in no commit of the queue: commit it to queue it
+- **parent** · finite original JVM · matched. {"return": "created=2|idle=1|borrowed=[A]|loan=B|gate=borrower-returned"} [Evidence](runs/20261207-222620-pr-commons-pool-452-review-0a76ddb2/observations.json)
+- **fix** · finite original JVM · matched. {"return": "created=2|idle=1|borrowed=[A]|loan=B|gate=borrower-blocked"} [Evidence](runs/20261207-222620-pr-commons-pool-452-review-0a76ddb2/observations.json)
 
 ## Preservation and coverage
 
@@ -274,9 +287,11 @@ Attempt `20261207-222620-pr-commons-pool-452-review-35898e5b` ran under revision
 
 [`20261207-222620-pr-commons-pool-452-review-35898e5b` job specification](../../../../../jobs/2026/12/07/20261207-222620-pr-commons-pool-452-review-35898e5b.json)
 
-Earlier stop in `20261207-222620-pr-commons-pool-452-review-0a76ddb2`. its file is in the working copy and in no commit of the queue: commit it to queue it
+[First failed operation](runs/20261207-222620-pr-commons-pool-452-review-0a76ddb2/first-stop.json)
 
-[Execution record and original classpath](runs/20261207-222620-pr-commons-pool-452-review-35898e5b/execution.json)
+[`20261207-222620-pr-commons-pool-452-review-0a76ddb2` job specification](../../../../../jobs/2026/12/07/20261207-222620-pr-commons-pool-452-review-0a76ddb2.json)
+
+[Execution record and original classpath](runs/20261207-222620-pr-commons-pool-452-review-0a76ddb2/execution.json)
 
 [Original obligations, independent controls and supporting receipts](evidence-notes.md)
 
