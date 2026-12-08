@@ -1,0 +1,53 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "pr-vert-x-6112-5bcd79abdd40-proof",
+  "created": "2026-12-07T22:40:01.699294+00:00",
+  "title": "Review https://github.com/eclipse-vertx/vert.x/pull/6112 on the pinned landed change",
+  "template": {},
+  "rows": [
+    {
+      "row": "review",
+      "override": {
+        "title": "Twenty recycler-pool histories on both original Vert.x #6112 archives, and the frozen library's first stop on the pool's release and acquire",
+        "description": "Vert.x #6112 changes HybridJacksonPool.StripedLockFreePool.releasePooled, in the ordinary Jackson 2 pool and in the Java 21 pool for Jackson 3 that the same multi-release vertx-core archive keeps under META-INF/versions/21: the parent stores the new head node's link after the compare-and-set that publishes the node, the landing before it. On the parent and the landed vertx-core archive, rebuilt from the setup's bundle and bound to its receipt, this job runs twenty histories, one JVM a side each (some start a second JVM they direct through the JDK's debugger interface), on a fresh one-stripe pool that holds one recycler A while a second, B, is released by one thread and another thread acquires once. In the directed histories each of the two threads is held at registered bytecode indexes of the original release and acquire, whose opcodes the harness checks in the loaded class: the acquire inside the window between the release's compare-and-set and its next instruction (T5.1), the release returning first from the same stop (T5.2), the same window on an empty stack (T5.5), a release whose first compare-and-set fails and retries (T5.6), an acquire whose first compare-and-set fails and retries (T5.18), an acquire that read the new head inside the window and reads its link after the release returned (T5.19), and the window through the shipped singleton HybridJacksonPool.getInstance() on a virtual thread (T5.20). The serial controls use public calls only (T5.3, T5.4, T5.21). T5.12 to T5.17 repeat T5.1 to T5.6 on the Java 21 class. T5.10, T5.11, T5.22 and T5.23 read size() and stackStats() of a pool made for three and for four stripes after one release by a worker whose thread selects the fourth stack. Each line gives the recycler the racing acquire returned, the chain left reachable from the stack's head, what the next acquire returned, and the stops that were seen. The job then gives the frozen concurrency library (baseline 4df18de2034a) the original pool class of each side, in both bindings, and records what its monitor route, compiled-interval route, public-entry binding and read-source route answer for the release and the acquire, instruction by instruction, with each class's listing: the first stop of the coverage claims T5.7 and T5.8 and of the memory-model claim T5.9. Nothing in the job decides a claim; the review compares its records with the plan registered at revision 1.",
+        "purpose": "test",
+        "workload": "generic",
+        "case": "pr-vert-x-6112-5bcd79abdd40",
+        "labels": {
+          "capability": [
+            "public:jvm",
+            "schedule-coverage:compiled-intervals"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac"
+        ],
+        "needs": [
+          {
+            "readiness": "456cc9f17411d487f25e48dba1d2e74621beb7748b841d3a370055f93c99b615"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 4,
+          "memory": "6G",
+          "duration": "20m"
+        },
+        "steps": [
+          {
+            "name": "Observe twenty recycler-pool histories on both pins and record where the frozen library stops on the pool's release and acquire",
+            "run": "python3 verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/public/adapter/review_published_link.py 3d13448d779c7a07c074fa19f2b81e4cef0be1034adcfc712abfbc9d22bb99d7",
+            "phase": "other"
+          }
+        ],
+        "outputs": [
+          "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/runs"
+        ],
+        "expected": "Forty original-JVM observations (twenty histories on each pin) with their predictions, and for T5.7, T5.8 and T5.9 one record a side and a binding of what the frozen routes answered, with the first registered step each refuses and the listing it read."
+      }
+    }
+  ]
+}

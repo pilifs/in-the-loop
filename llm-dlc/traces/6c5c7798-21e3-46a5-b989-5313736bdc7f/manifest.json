@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-08T14:16:40.055Z",
-  "duration_seconds": 1975753,
+  "ended": "2026-12-08T14:20:59.357Z",
+  "duration_seconds": 1976013,
   "stats": {
-    "turns": 3357,
-    "api_calls": 14692,
-    "tool_calls": 12859,
+    "turns": 3359,
+    "api_calls": 14698,
+    "tool_calls": 12863,
     "tool_errors": 133,
     "compactions": 34,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 36516,
-      "output_tokens": 5953786,
-      "cache_read_input_tokens": 4735906366,
-      "cache_creation_input_tokens": 20379432
+      "input_tokens": 36532,
+      "output_tokens": 5955185,
+      "cache_read_input_tokens": 4738564088,
+      "cache_creation_input_tokens": 20382287
     }
   },
   "tools": {
-    "Bash": 12302,
+    "Bash": 12306,
     "SendMessage": 293,
     "Edit": 80,
     "ToolSearch": 41,
@@ -580,24 +580,24 @@
     {
       "index": 34,
       "started": "2026-12-08T00:48:39.868Z",
-      "ended": "2026-12-08T14:16:40.055Z",
-      "turns": 51,
-      "api_calls": 356,
+      "ended": "2026-12-08T14:20:59.357Z",
+      "turns": 53,
+      "api_calls": 362,
       "usage": {
-        "input_tokens": 842,
-        "output_tokens": 196790,
-        "cache_read_input_tokens": 103378955,
-        "cache_creation_input_tokens": 884498
+        "input_tokens": 858,
+        "output_tokens": 198189,
+        "cache_read_input_tokens": 106036677,
+        "cache_creation_input_tokens": 887353
       },
-      "peak_context_tokens": 441761
+      "peak_context_tokens": 444616
     }
   ],
   "log": {
-    "sha256": "7fa769b55fad170be21ff9d33ca6942996229a1dfc91de36d6e94f05368bfffe",
-    "bytes": 230483030,
-    "lines": 133673,
-    "gzip_bytes": 36611307,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/7fa769b55fad170be21ff9d33ca6942996229a1dfc91de36d6e94f05368bfffe.jsonl.gz"
+    "sha256": "7aeab43e540be3ed16955cc383d0995e674f7eb2b2985202749ea10ca00aa73a",
+    "bytes": 230535512,
+    "lines": 133723,
+    "gzip_bytes": 36616426,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/7aeab43e540be3ed16955cc383d0995e674f7eb2b2985202749ea10ca00aa73a.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -39264,6 +39264,30 @@
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261207-224001-pr-vert-x-6112-5bcd7-review-435a1530: passed: 1 passed step(s) in 57.1s, peak 1.1 GiB (estimated 20m00s, 6.0 GiB); 12 output file(s) changed Applied 12 output(s). Collected by the watcher of the pr-vert-x-6112-5bcd79abdd40-brief run, which keeps the queue while the run is under way.",
       "log_sha256": "7fa769b55fad170be21ff9d33ca6942996229a1dfc91de36d6e94f05368bfffe"
+    },
+    {
+      "change_id": "pnmpytzlovyxpzqwvxrkvqvsqlmlvsmw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register the Vert.x #6112 histories and queue their review job (verification pending)",
+      "body": "The Proof Workflow case for eclipse-vertx/vert.x #6112 (parent bbcaea295091, landing 064ee057242b), position t5-vertx of round 1 of the concurrency transfer campaign. The change moves one statement of HybridJacksonPool.StripedLockFreePool.releasePooled, the store of the new head node's link, from after the compare-and-set that publishes the node to before it, in the ordinary Jackson 2 pool and in the Java 21 pool for Jackson 3. The case now has its caller (public/caller), a job step and a frozen-library adapter (public/adapter), its notes and plan revision 1, registered before any history ran.\n\nWhat the plan adds to the brief's eleven claims, read from the two class files index by index. T5.1 to T5.6, T5.10 and T5.11 keep their predicted identities and end with what shows the schedule was seen: every stop of both actors at bytecode indexes of the original release and acquire, held through the JDK's debugger interface in a second JVM, with the head, the expected head and the link read at each. T5.12 to T5.17 repeat T5.1 to T5.6 on the Java 21 class, so T5.8's finite half is measured. T5.18 takes the acquire's failed compare-and-set and retry. T5.19 holds the acquire between its head read and its link read while the release returns: on the parent the loss needs the link read (index 40) before the link store (index 70). T5.20 and T5.21 go through the shipped singleton on a virtual thread. T5.22 and T5.23 register the three-stripe occupancy defect and its control on the Java 21 class. Three of the plan's four questions were the work's own and are answered by rows; the maintainer question about occupancy stays.\n\nA shared limitation was met before the job and is in the notes with its receipt (limitations/caller-classpath-lay.txt): the receipt's runtime scope of vertx-core names three reconstructed vertx-codegen jars that are in no bundle, so a caller's class path cannot be laid with them. The caller's class path is the scope without them, each exception declared (36 entries a side), pinned by the plan.\n\nVerified so far: the caller compiles against each pin's laid class path; a harness check on the setup's cached archives returned 40 of 40 lines as registered (not evidence: the job rebuilds both archives); the tests of what changed pass (3 targets, 59 tests). The review job is 20261207-224001-pr-vert-x-6112-5bcd7-review-435a1530 (batch pr-vert-x-6112-5bcd79abdd40-proof): twenty histories on each of the two original vertx-core archives, then the original pool class of each pin and binding given to the frozen routes for T5.7, T5.8 and T5.9. A probe on the cached classes says where those will stop: the compiled-interval route refuses the release's head read, AtomicReferenceArray.get at bytecode index 22, and the read-source route does not admit the class.",
+      "log_sha256": "7aeab43e540be3ed16955cc383d0995e674f7eb2b2985202749ea10ca00aa73a"
+    },
+    {
+      "change_id": "twlzxsvzkqwwkwqnturpmnrxrxryrwzn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Publish the Vert.x #6112 review with the parent's stranded recycler observed in both pool classes and through the singleton",
+      "body": "The Proof Workflow review of eclipse-vertx/vert.x #6112 (parent bbcaea295091, landing 064ee057242b), position t5-vertx of round 1 of the concurrency transfer campaign, published under plan revision 1 from job 20261207-224001-pr-vert-x-6112-5bcd7-review-435a1530 (passed: step 57.1 s, peak 1.1 GiB; its result is in the collecting commit 73232592ef9c, and the publisher laid its outputs here by digest).\n\nWhat it shows. All 40 original-JVM observations, twenty histories on each pin, came back as registered. On the parent, an acquire that takes the newly published recycler B while the release stands between its compare-and-set and the store of B's link returns B and leaves the older recycler A unreachable: the chain from the head is empty and the next acquire is a fresh recycler. On the landing the same schedule leaves A at the head and the next acquire returns it. That holds in the ordinary Jackson 2 pool (T5.1), in the Java 21 pool for Jackson 3 (T5.12) and through the shipped singleton HybridJacksonPool.getInstance() on a virtual thread (T5.20). The reversed order, the serial controls, the empty stack, both failed compare-and-set retries and the link read placed after the release's return are the same on both revisions. The two registered defects are left in place by the pull request: a pool made for three stripes leaves a recycler in its fourth stack out of size() and stackStats(), in both pool classes (T5.10, T5.22). One question goes to the maintainers, on what occupancy is meant to count.\n\nWhat stays open. T5.7 and T5.8 (every schedule of the original bytecode) and T5.9 (the memory-model qualification) are open on both revisions at the frozen library's first stop: the compiled-interval route refuses the release's head read, AtomicReferenceArray.get at bytecode index 22, and the read-source route does not admit the class. 0 states, 0 transitions, no witness by the route: not a core transfer in round 1. first-attempt.json is the campaign's row. The frozen folders differ from the baseline at the job's source in two files this attempt does not load (examples/tools/targets/test_workflow.py, lib/src/jbmc.rs), as in the earlier cases; the six publishers are unchanged.\n\nAlso kept: a proposal for shared code (proposals/79bb703be830…, a new blob of llm-dlc/tools/project_worker.py on base 746b2621b9d7) so that a caller's class path entry held at the build's door can be laid by its digest; it was tried on the lookup alone, not in a job. evidence-notes.md and fork-story.md are final. The tests of what changed: nothing to run.",
+      "log_sha256": "7aeab43e540be3ed16955cc383d0995e674f7eb2b2985202749ea10ca00aa73a"
+    },
+    {
+      "change_id": "okopupnsruyowxsokqyzzttwynouxkqt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run pr-vert-x-6112-5bcd79abdd40-brief into the line",
+      "body": "The single-agent run pr-vert-x-6112-5bcd79abdd40-brief (session ad0032ad-7ef1-4a38-b793-2096de294906) worked in the workspace proof-line-proving-45ad0255b641 while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "7aeab43e540be3ed16955cc383d0995e674f7eb2b2985202749ea10ca00aa73a"
     }
   ],
   "logs": {
@@ -46292,6 +46316,12 @@
       "lines": 80720,
       "gzip_bytes": 20906078,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/7a88fa038a453ccef9bf8d33ba93db6144faf709fc9d38d793aee615d276af92.jsonl.gz"
+    },
+    "7aeab43e540be3ed16955cc383d0995e674f7eb2b2985202749ea10ca00aa73a": {
+      "bytes": 230535512,
+      "lines": 133723,
+      "gzip_bytes": 36616426,
+      "url": null
     },
     "7afeadeff4cf8fb95e8c4393308f0fb9319b930b615cd97e5ffd0d37b194eb44": {
       "bytes": 127218852,
