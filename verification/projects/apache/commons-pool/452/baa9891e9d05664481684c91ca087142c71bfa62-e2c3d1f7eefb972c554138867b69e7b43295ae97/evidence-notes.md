@@ -14,6 +14,10 @@ revision 3 and one job is submitted and not yet collected:
 `20261207-222620-pr-commons-pool-452-review-0a76ddb2` (batch `pr-commons-pool-452-37d7e79a2a12-proof`, row `review`,
 superseding the first job in that row).
 
+`review.md` is as rendered just before the commit that queued that job: it still says the job's file is in no
+commit, and it records the digest these notes had then. It could not be rendered again after the commit (see
+*Publishing while a job is only queued* under *Open beside the claims*); leg 3 renders it from the collected job.
+
 **Next action, on resuming (leg 3, the last).** Read this file, `plan.json` and the job's state
 (`python3 jobs/pipeline.py view --batch pr-commons-pool-452-37d7e79a2a12-proof`). When the job is collected, run
 `python3 llm-dlc/tools/brief_queue.py project-publish https://github.com/apache/commons-pool/pull/452 --revision e2c3d1f7eefb972c554138867b69e7b43295ae97`
@@ -95,6 +99,17 @@ Before the first job (leg 1):
   109 tests) and the landed tests on the parent's code, where the two negative-limit tests failed and the ten-caller
   test passed.
 
+- **Publishing while a job is only queued** (a shared limitation, not of this case). First failed operation:
+  `brief_queue.py project-publish` on this comparison at commit `76b0a491e65f`, with the second job `queued` and
+  not yet seen by a runner. The queue's view gives such a job `"why": null`, `project_review.collect` passes that to
+  `project_pr.public_reason`, and `re.sub` raises `TypeError: expected string or bytes-like object, got 'NoneType'`
+  (`llm-dlc/tools/project_review.py` line 340, `project_pr.py` line 39). The same publication succeeds once the job
+  has a reason or a result. The line's tip (`e9ee68b02c33`) has the same two lines. A one-line edit of
+  `project_pr.py` (`reason or ""`) is left as proposal
+  [`af7235cd64b6`](proposals/af7235cd64b6ddbd4058eaf32c42801a512bda17d4d2d184198c51c4be6dc7cd/proposal.json), with its base and the new file by digest. Tried on a temporary copy,
+  it let the publication through ("awaiting a collected job receipt"); the copy and what it rendered were
+  discarded, and nothing in this case was published with it.
+
 ## What was observed
 
 ### First job: `20261207-222620-pr-commons-pool-452-review-35898e5b`, under plan revision 2
@@ -163,7 +178,8 @@ by the route.
 **Case-local effort for the first attempt.** Adapter: `public/adapter/one_idle_place_coverage.py` (144 lines) and
 `public/adapter/review_idle_place.py` (118 lines); they supply the class, the entry and the receiver's name. Observer:
 `public/caller/PublicCaller.java` (337 lines at the first job) and `public/caller/OverlappingReturns.java` (198
-lines). No shared file was changed and no proposal is left under `proposals/`. The row the campaign's table reads is
+lines). No shared file was changed; one proposed edit of a shared tool is left under `proposals/` (see *Open beside the
+claims*). The row the campaign's table reads is
 [`first-attempt.json`](first-attempt.json).
 
 ### The publication stop, and its one correction
