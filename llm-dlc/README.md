@@ -570,8 +570,8 @@ Newest first. Each row links to the session summary. The [traces overview](trace
 
 | Role | Started | Session | Prompts | Commits | Status |
 |---|---|---|---|---|---|
-| the brief queue's watcher: runs and lands the queued briefs | 2026-11-15 17:27 UTC | [6c5c7798](traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/summary.md) | 3336 | 4789 | open |
-| the advisor: monitors the brief queue, relays the user, builds product fixes in its own workspaces | 2026-11-17 12:37 UTC | [e61d882b](traces/e61d882b-5ef7-428e-90df-ffe709ac6962/summary.md) | 756 | 4202 | open |
+| the brief queue's watcher: runs and lands the queued briefs | 2026-11-15 17:27 UTC | [6c5c7798](traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/summary.md) | 3339 | 4795 | open |
+| the advisor: monitors the brief queue, relays the user, builds product fixes in its own workspaces | 2026-11-17 12:37 UTC | [e61d882b](traces/e61d882b-5ef7-428e-90df-ffe709ac6962/summary.md) | 756 | 4202 | ended |
 
 **Every other session:**
 
@@ -614,7 +614,7 @@ Newest first. Each row links to the session summary. The [traces overview](trace
 | 2026-12-08 00:49 UTC | [01a25320-6451-7892-ad52-900a1fc018f7](traces/01a25320-6451-7892-ad52-900a1fc018f7/summary.md) | 0 | 1 | ended |
 | 2026-12-08 00:49 UTC | [01a25320-186d-7c63-afd4-bc506e47b531](traces/01a25320-186d-7c63-afd4-bc506e47b531/summary.md) | 2 | 1 | ended |
 | 2026-12-08 00:29 UTC | [75027930-473a-4c40-8ac7-039b7f7a3d4d](traces/75027930-473a-4c40-8ac7-039b7f7a3d4d/summary.md) | 1 | 1 | open |
-| 2026-12-08 00:17 UTC | [ad0032ad-7ef1-4a38-b793-2096de294906](traces/ad0032ad-7ef1-4a38-b793-2096de294906/summary.md) | 22 | 7 | open |
+| 2026-12-08 00:17 UTC | [ad0032ad-7ef1-4a38-b793-2096de294906](traces/ad0032ad-7ef1-4a38-b793-2096de294906/summary.md) | 31 | 9 | open |
 | 2026-12-08 00:03 UTC | [01a252f6-71fe-78f3-8583-c6e84cbbe643](traces/01a252f6-71fe-78f3-8583-c6e84cbbe643/summary.md) | 0 | 0 | ended |
 | 2026-12-08 00:03 UTC | [01a252f6-71c9-7003-9562-31a5daf6a231](traces/01a252f6-71c9-7003-9562-31a5daf6a231/summary.md) | 0 | 0 | ended |
 | 2026-12-08 00:02 UTC | [01a252f5-c39b-7ba3-8583-bc01fa05dec4](traces/01a252f5-c39b-7ba3-8583-bc01fa05dec4/summary.md) | 0 | 0 | ended |

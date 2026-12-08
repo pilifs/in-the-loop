@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-08T11:44:35.448Z",
-  "duration_seconds": 1966629,
+  "ended": "2026-12-08T11:53:02.565Z",
+  "duration_seconds": 1967136,
   "stats": {
-    "turns": 3339,
-    "api_calls": 14609,
-    "tool_calls": 12789,
-    "tool_errors": 131,
+    "turns": 3343,
+    "api_calls": 14629,
+    "tool_calls": 12805,
+    "tool_errors": 133,
     "compactions": 34,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 36312,
-      "output_tokens": 5919593,
-      "cache_read_input_tokens": 4701687608,
-      "cache_creation_input_tokens": 20318081
+      "input_tokens": 36360,
+      "output_tokens": 5928189,
+      "cache_read_input_tokens": 4709473652,
+      "cache_creation_input_tokens": 20333816
     }
   },
   "tools": {
-    "Bash": 12233,
+    "Bash": 12249,
     "SendMessage": 292,
     "Edit": 80,
     "ToolSearch": 41,
@@ -580,24 +580,24 @@
     {
       "index": 34,
       "started": "2026-12-08T00:48:39.868Z",
-      "ended": "2026-12-08T11:44:35.448Z",
-      "turns": 33,
-      "api_calls": 273,
+      "ended": "2026-12-08T11:53:02.565Z",
+      "turns": 37,
+      "api_calls": 293,
       "usage": {
-        "input_tokens": 638,
-        "output_tokens": 162597,
-        "cache_read_input_tokens": 69160197,
-        "cache_creation_input_tokens": 823147
+        "input_tokens": 686,
+        "output_tokens": 171193,
+        "cache_read_input_tokens": 76946241,
+        "cache_creation_input_tokens": 838882
       },
-      "peak_context_tokens": 380326
+      "peak_context_tokens": 396061
     }
   ],
   "log": {
-    "sha256": "16df521ea0ef71201b1666df51160035f55f14f636380d155d42dda1d76fb888",
-    "bytes": 229231092,
-    "lines": 132763,
-    "gzip_bytes": 36448723,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/16df521ea0ef71201b1666df51160035f55f14f636380d155d42dda1d76fb888.jsonl.gz"
+    "sha256": "f75f5e5853883ff939b1437afd745bebd2f2f48d04a34b6198007882821b6b05",
+    "bytes": 229480603,
+    "lines": 132962,
+    "gzip_bytes": 36480070,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/f75f5e5853883ff939b1437afd745bebd2f2f48d04a34b6198007882821b6b05.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -38960,6 +38960,46 @@
       "summary": "Commit the queue records its last step left in the working copy",
       "body": "Files the queue wrote at 11:42Z and left uncommitted after landing Resilience4j's setup: a line of llm-dlc/loops/queue-journal, the assembly record of Flink #29386's generation (stopped by the provider's filter and set aside at the user's word), and Hadoop #8518's handoff from its landed setup. Committed by the watcher so the default working copy is clean for the next landing.",
       "log_sha256": "16df521ea0ef71201b1666df51160035f55f14f636380d155d42dda1d76fb888"
+    },
+    {
+      "change_id": "rkpxowltkntxyywxkoxsqpqpukumvtru",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue the eviction-trigger histories of Pulsar #25988 (verification pending)",
+      "body": "Pulsar #25988 (case T2 of the concurrency transfer round) changes how RangeEntryCacheManagerImpl.triggerEvictionWhenNeeded() installs its in-progress marker. This commit adds the case's caller, registers plan revision 1 and queues the review job 20261207-223121-pr-pulsar-25988-5088-review-a9f129ca (batch pr-pulsar-25988-5088fbc04987-proof). Nothing is measured yet: the review is published from that job in the case's next leg.\n\nThe caller builds a fresh manager with its public constructor on fixture subclasses of the factory and the ledger, records every submission to the eviction executor by submitting thread, and runs eight registered histories on each pin. Three of them need a caller stopped between two instructions of the original method: they run in a second JVM, held through the JDK's debugger interface at the line the class file records, with the marker and each thread's local read there. Revision 1, registered before any history ran, puts that gate event at the end of the predicted tuples of T2.1, T2.2 and T2.6 and pins the launch manifest (143 class path entries a side, written from receipt 9552c2c0497a).\n\nFor the coverage and induction claims (T2.9, T2.10) the job hands the original manager class of each pin to the frozen library and records what its routes answer. A probe on the setup's cached archives, which is not evidence, showed the compiled-interval route refusing the marker read (AtomicReference.get at bytecode index 27) on both pins, with no state covered. No transition rule, JDK summary or stand-in was written.\n\nVerified before queueing: the caller compiles with the launcher's options; a harness check on the cached archives, made after registration, gave the registered string for all sixteen histories; the job step's admission, coverage rows and first-stop record ran on the cached jars; python3 lib/tools/test_costs.py run --changed passed (3 targets, 59 tests). The case notes record that two files of the frozen folders differ from the baseline on this line, neither loaded by this attempt.",
+      "log_sha256": "f75f5e5853883ff939b1437afd745bebd2f2f48d04a34b6198007882821b6b05"
+    },
+    {
+      "change_id": "tyuppozxxtroxuzuustxnqwmyzszxrrl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record what the check found on the line under the Pulsar #25988 case",
+      "body": "The check after the case's first commit reported six errors of one kind, none on that commit: the trace lines of four ancestor commits of this line name logs of three other sessions whose manifests in this tree do not list them. sync.py adopt-logs finds every log's bytes and says the six bindings are in the default checkout and two other proof lines, which a landing brings together. The case notes and the fork story now say so, with the commands, so that the next leg does not look for the cause in this case. Nothing else changes, and the queued job 20261207-223121-pr-pulsar-25988-5088-review-a9f129ca is unaffected: the notes are not among the files its work key binds.",
+      "log_sha256": "f75f5e5853883ff939b1437afd745bebd2f2f48d04a34b6198007882821b6b05"
+    },
+    {
+      "change_id": "zwqovonykqrpkkzzworpnwuquvuukvzx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Publish the first Pulsar #25988 review and queue a lost-trigger claim (verification pending)",
+      "body": "The first job of the Pulsar #25988 case (20261207-223121-pr-pulsar-25988-5088-review-a9f129ca) passed in 3m21s at a peak of 3.6 GiB, and its review is published under the comparison's folder and kept as review-under-revision-1.md. All sixteen sides of the eight caller histories came back as registered: on the parent two callers that both read the marker empty get two futures and two eviction jobs in either release order, on the landing one of each; the controls and the challenge read the same on both pins; and the two registered remaining defects (a second job across the periodic pass, an empty answer after the threshold is raised under a pending job) are observed on both pins.\n\nThe coverage claim (T2.9) and the induction (T2.10) stay open at the first stop the frozen concurrency library gives on the original class, the same on both pins for T2.9: jdk-summary, AtomicReference.get at bytecode index 27 of triggerEvictionWhenNeeded(), with 0 states and 0 transitions; the induction stops at the installation itself (updateAndGet at 47 on the parent, compareAndSet at 54 on the landing). first-attempt.json is the campaign's row for position t2-pulsar: not a core transfer, no certificate, neither bound removed, and the registration's diff test at the job's source is not empty in two files the attempt never loads.\n\nPlan revision 2 registers one further claim, T2.11 (Remaining defect), with a maintainer question, before its history ran: an insertion that arrives after a threshold job completed its future and before it cleared the marker gets no eviction cycle on either pin. The reason is in the job's last two statements, complete(null) then set(null). InsertBeforeClearing.java holds the worker between them through the JDK's debugger interface and reads the recorder. The second job, 20261207-223121-pr-pulsar-25988-5088-review-8c9acb04, measures it and repeats the first eight histories and the frozen-route attempt unchanged; it is queued and has not run.\n\nVerified: python3 lib/tools/test_costs.py run --changed (nothing to run for a case's own files, clean pass); the caller compiles against the landing's class path; a harness check on the setup's cached archives after registration gave the registered string for all 18 histories, which is not evidence.",
+      "log_sha256": "f75f5e5853883ff939b1437afd745bebd2f2f48d04a34b6198007882821b6b05"
+    },
+    {
+      "change_id": "xrwnrnymowpvnsmupzsprzlprpoxnkmo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Publish the Pulsar #25988 review with the lost eviction trigger observed on both revisions",
+      "body": "The second job of the Pulsar #25988 case (20261207-223121-pr-pulsar-25988-5088-review-8c9acb04) passed in 3m09s at a peak of 3.4 GiB and was collected. The review under the comparison's folder is now published from it, under plan revision 2: 18 original-JVM sides as registered and 4 open.\n\nT2.11, registered before its history ran, is observed on the parent and on the landing alike: with a threshold job held after it completed its future and before it cleared the marker, a public insert at 100 bytes gets no eviction job, a trigger there returns the already completed future, nothing is pending when the job ends, and the same insert after the clearing is accepted. The pull request left this in place, as it did the two defects the brief registered (T2.7, T2.8); whether it is a defect or accepted slack is a maintainer question in the review. The sixteen sides of T2.1 to T2.8 repeat the first job's strings exactly, and the coverage claim (T2.9) and induction (T2.10) stay open at the same first stops of the frozen library, with 0 states.\n\nThe notes, the campaign row (first-attempt.json, whose result is unchanged) and the fork story are brought up to date. The review of the first job is kept as review-under-revision-1.md. Verified: the published review's twenty earlier sides equal the first review's, and python3 lib/tools/test_costs.py run --changed had nothing to run for a case's own files (clean pass).",
+      "log_sha256": "f75f5e5853883ff939b1437afd745bebd2f2f48d04a34b6198007882821b6b05"
+    },
+    {
+      "change_id": "rysqqsyzxywuzsqxlkslrzssnptsttlq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run pr-pulsar-25988-5088fbc04987-brief into the line",
+      "body": "The single-agent run pr-pulsar-25988-5088fbc04987-brief (session ad0032ad-7ef1-4a38-b793-2096de294906) worked in the workspace proof-line-proving-45ad0255b641 while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "f75f5e5853883ff939b1437afd745bebd2f2f48d04a34b6198007882821b6b05"
     }
   ],
   "logs": {
@@ -53061,6 +53101,12 @@
       "lines": 51108,
       "gzip_bytes": 14415867,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/f75a21f36be2854f6ba01f77953319e31849479cc794464d890a60084fc7b720.jsonl.gz"
+    },
+    "f75f5e5853883ff939b1437afd745bebd2f2f48d04a34b6198007882821b6b05": {
+      "bytes": 229480603,
+      "lines": 132962,
+      "gzip_bytes": 36480070,
+      "url": null
     },
     "f77d857538c94d03011d77d497b3e4ca42a5bf6a9d7baa6cb11e01aef0bf62e0": {
       "bytes": 84663976,

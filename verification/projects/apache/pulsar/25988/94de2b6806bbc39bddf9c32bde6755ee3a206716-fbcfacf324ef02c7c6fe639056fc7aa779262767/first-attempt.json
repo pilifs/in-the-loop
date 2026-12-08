@@ -1,0 +1,170 @@
+{
+  "schema": "concurrency-transfer-10/first-attempt/v1",
+  "campaign": "in-the-loop-concurrency-transfer-10",
+  "round": 1,
+  "position": "t2-pulsar",
+  "tier": "core",
+  "url": "https://github.com/apache/pulsar/pull/25988",
+  "revisions": {
+    "parent": "94de2b6806bbc39bddf9c32bde6755ee3a206716",
+    "fix": "fbcfacf324ef02c7c6fe639056fc7aa779262767"
+  },
+  "property": {
+    "claim": "T2.9",
+    "statement": "Two already-running callers each make one above-threshold triggerEvictionWhenNeeded() call and no accepted work runs. On the landing every sequentially consistent schedule returns one shared pending future and admits exactly the installer's job; on the parent some schedule returns two distinct pending futures and admits two jobs.",
+    "actors": 2,
+    "bounds": "One trigger an actor on one safely published manager at 99 bytes with the threshold at 98, an empty marker, every submission accepted, no timer, no cleanup, no threshold change.",
+    "assumptions": "Sequential consistency. The domain starts after thread startup."
+  },
+  "exposure": {
+    "module": "managed-ledger",
+    "artifact": "managed-ledger-5.0.0-M1-SNAPSHOT.jar",
+    "class": "org.apache.bookkeeper.mledger.impl.cache.RangeEntryCacheManagerImpl",
+    "entry": "triggerEvictionWhenNeeded()Ljava/util/Optional;",
+    "caller": "package-local adapter (public/caller/org/apache/bookkeeper/mledger/impl/cache/EvictionTrigger.java) for the returned futures; public EntryCache.insert for T2.5 and T2.7",
+    "jdk": "Eclipse Temurin 25.0.5+8",
+    "classSha256": {
+      "parent": "47a47e064c1bf71c4677283a2027c484d7b3423dc1e1f90e1b4aa2c40cdafea6",
+      "fix": "39b3ad414a2e9a6562f9713d32c705dbd1852cb4675633af78fdfb4e5bfa2c7f"
+    },
+    "jarSha256": {
+      "parent": "197a3d5245010fae74bdb45090e6481117a15e10b424ef865e2662c5feb54c08",
+      "fix": "a9e3f69ffdec9ad4a1cb2b167d43078c1043945e06cc798f4b20b788319470d9"
+    },
+    "setup": {
+      "request": "verification/setups/concurrency-transfer-10/request.json",
+      "case": "t2-pulsar-25988",
+      "task": "landed-tests",
+      "receipt": "9552c2c0497a46eadc3fc291f5a2b2cffebcd72faf90f94622b957bb2cc8aecf"
+    }
+  },
+  "library": {
+    "baseline": "4df18de2034a842f2e8ffde2e9b51dc1af3f67e1",
+    "route": "examples/tools/targets/frame_transfer.py",
+    "otherRoutesAsked": ["examples/tools/targets/monitor_histories.py", "examples/tools/targets/exchange_entry.py"],
+    "frozenFilesCheckedInTheJob": true,
+    "frozenFilesAtBaseline": 7,
+    "registrationDiffAtTheJobSource": {
+      "command": "git diff --stat 4df18de2034a842f2e8ffde2e9b51dc1af3f67e1 0f45a83ecb03abb3c8101f4e8ce018606e91845f -- lib/src lib/python examples/tools/targets and the six publishers",
+      "empty": false,
+      "files": ["examples/tools/targets/test_workflow.py", "lib/src/jbmc.rs"],
+      "loadedByThisAttempt": "neither",
+      "changedBy": "aaad2f75cf and 9a6b7089c4 on the line, not this case"
+    },
+    "newSharedSemantics": "none",
+    "suppliedByTheCase": "The class, the entry and the three methods of an eviction epoch, with the nine instructions the claims register as steps. No transition rule, no JDK summary, no stand-in for the manager."
+  },
+  "result": {
+    "coreTransfer": false,
+    "why": "The frozen route refuses the marker read on both pins: no landed coverage and no parent witness by the route.",
+    "landedCoverage": {"disposition": "open", "states": 0, "transitions": 0, "schedules": 0},
+    "parentWitnessByTheRoute": {"disposition": "open", "witness": null, "replayed": false}
+  },
+  "firstStop": {
+    "class": "jdk-summary",
+    "at": "the marker read",
+    "owner": "org.apache.bookkeeper.mledger.impl.cache.RangeEntryCacheManagerImpl",
+    "method": "triggerEvictionWhenNeeded()Ljava/util/Optional;",
+    "bytecodeIndex": 27,
+    "member": "java/util/concurrent/atomic/AtomicReference.get:()Ljava/lang/Object;",
+    "reason": "unsupported frame transfer at triggerEvictionWhenNeeded PC 27",
+    "sameOnBothPins": true,
+    "stepped": {
+      "parent": "3 of 37 instructions of the entry, 0 of 8 of triggerEvictionToMakeSpace, 1 of 23 of the job's body",
+      "fix": "3 of 41 instructions of the entry, 0 of 8 of triggerEvictionToMakeSpace, 1 of 23 of the job's body"
+    },
+    "firstRefusedFromEntry": {"bytecodeIndex": 0, "instruction": "aload_0", "class": "operation", "reason": "unsupported frame transfer at triggerEvictionWhenNeeded PC 0"},
+    "monitorRoute": "counter requires entry descriptor ()I, found ()Ljava/util/Optional;",
+    "publicEntryBinding": "needs a public, concrete, unsynchronized instance method",
+    "receipts": {
+      "firstStop": "runs/20261207-223121-pr-pulsar-25988-5088-review-a9f129ca/first-stop.json",
+      "parent": "runs/20261207-223121-pr-pulsar-25988-5088-review-a9f129ca/shared-eviction-coverage/parent.json",
+      "fix": "runs/20261207-223121-pr-pulsar-25988-5088-review-a9f129ca/shared-eviction-coverage/fix.json"
+    },
+    "notReached": [
+      "the size read (AtomicLong.get, index 4)",
+      "the conditional update (parent: AtomicReference.updateAndGet, index 47; landing: AtomicReference.compareAndSet, index 54)",
+      "the return (Optional.of, index 67 on the parent, 72 on the landing)",
+      "the submission (ScheduledExecutorService.execute, index 14 of triggerEvictionToMakeSpace)",
+      "completion and clearing in the job's body (CompletableFuture.complete at 6 and 24, AtomicReference.set at 15 and 33)"
+    ]
+  },
+  "induction": {
+    "claim": "T2.10",
+    "reportedApart": true,
+    "disposition": "open",
+    "firstStop": {
+      "class": "jdk-summary",
+      "at": "the conditional update, the installation of an epoch",
+      "method": "triggerEvictionWhenNeeded()Ljava/util/Optional;",
+      "parent": {"bytecodeIndex": 47, "member": "java/util/concurrent/atomic/AtomicReference.updateAndGet:(Ljava/util/function/UnaryOperator;)Ljava/lang/Object;"},
+      "fix": {"bytecodeIndex": 54, "member": "java/util/concurrent/atomic/AtomicReference.compareAndSet:(Ljava/lang/Object;Ljava/lang/Object;)Z"}
+    },
+    "rule": "lib/python/slot_permission.py, lib/python/slot_refinement.py: they check a concrete successor graph, and none can be built from this class while installation, submission, completion and clearing are refused",
+    "certificate": null,
+    "parentLosingWriteRejected": "not reached: no certificate verifier ran",
+    "boundRemoved": "neither the history bound nor the actor bound"
+  },
+  "evidenceKinds": {
+    "legalModelWitness": "none: no model of the manager was written, since one made by hand would be a surrogate",
+    "replayOnOriginalJava": "T2.1 and T2.2 replay the two-job schedule on the original parent, with both callers held at the original method's own instructions through the JDK's debugger interface, and on the landing see one job and one future. They are finite JVM observations; the schedule was not produced by the route.",
+    "exhaustiveScCoverage": "none",
+    "javaMemoryModel": "none",
+    "inductive": "none"
+  },
+  "callerObservations": {
+    "kind": "finite original JVM",
+    "histories": 8,
+    "sides": 16,
+    "asPredicted": 16,
+    "controls": ["T2.3", "T2.4", "T2.5"],
+    "challenge": ["T2.6"],
+    "registeredDefectsObserved": {
+      "changedByTheMerge": [],
+      "leftInPlace": ["T2.7", "T2.8"]
+    },
+    "record": "runs/20261207-223121-pr-pulsar-25988-5088-review-a9f129ca/observations.json"
+  },
+  "job": {
+    "id": "20261207-223121-pr-pulsar-25988-5088-review-a9f129ca",
+    "status": "passed",
+    "sourceCommit": "0f45a83ecb03abb3c8101f4e8ce018606e91845f",
+    "sourceChange": "rkpxowltkntx",
+    "planRevision": 1,
+    "stepSeconds": 201.0,
+    "elapsedSeconds": 227.0,
+    "cpuSeconds": 505.5,
+    "peakMemoryBytes": 3883343872,
+    "queueWaitSeconds": 44537.1,
+    "routeAttempt": {
+      "parent": {"wallSeconds": 0.236, "peakProcessKiB": 114252},
+      "fix": {"wallSeconds": 0.242, "peakProcessKiB": 114252}
+    },
+    "receipt": "verification/assembly/attempts/20261207-223121-pr-pulsar-25988-5088-review-a9f129ca/20261207-223121-pr-pulsar-25988-5088-review-a9f129ca.001.652eba/receipt.json",
+    "receiptSha256": "94663c46c0435e2a888405eaf64681f2a3020c05fab1ac41624d9f5fdd8c8c0a",
+    "recordedIn": "the collecting checkout's commit, not on this line (39b47d147715, jj change rysqqsyzxywu, when this leg ended); the publisher laid the eight outputs here by digest"
+  },
+  "agentCost": {
+    "known": false,
+    "where": "The queue records the session and its cost for the run single-pr-pulsar-25988-5088fbc04987-brief."
+  },
+  "caseLocalEffort": {
+    "adapter": [
+      {"path": "public/adapter/shared_eviction_coverage.py", "lines": 170},
+      {"path": "public/adapter/review_shared_eviction.py", "lines": 135}
+    ],
+    "observer": [
+      {"path": "public/caller/PublicCaller.java", "lines": 389, "at": "0f45a83ecb03abb3c8101f4e8ce018606e91845f"},
+      {"path": "public/caller/ScheduledTriggers.java", "lines": 367, "at": "0f45a83ecb03abb3c8101f4e8ce018606e91845f"},
+      {"path": "public/caller/org/apache/bookkeeper/mledger/impl/cache/EvictionTrigger.java", "lines": 19, "at": "0f45a83ecb03abb3c8101f4e8ce018606e91845f"}
+    ],
+    "sharedFilesChanged": 0,
+    "proposals": []
+  },
+  "legs": 2,
+  "afterTheFirstAttempt": "Plan revision 2 registered one further caller claim, T2.11 (Remaining defect: an insertion between a job's completion of its future and its clearing of the marker gets no eviction cycle, on both pins), with a maintainer question. A second job (20261207-223121-pr-pulsar-25988-5088-review-8c9acb04, passed, 189.4 s, peak 3690119168 bytes) observed it as registered on both pins and repeated this attempt unchanged: the same sixteen strings and the same first stops, 0 states. It is not a repair and changes nothing in this row.",
+  "review": "review.md",
+  "reviewOfTheFirstJob": "review-under-revision-1.md",
+  "notes": "evidence-notes.md",
+  "openQuestion": "Which instruction names a first stop when the route takes intervals with a supplied entry state: the first it refuses from the method's entry (index 0, aload_0, `operation`) or the first registered step it refuses (index 27, AtomicReference.get, `jdk-summary`). This row names the second and keeps both."
+}
