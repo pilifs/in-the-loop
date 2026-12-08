@@ -40264,12 +40264,20 @@
       "log_sha256": "3bdffe235d0aa6aa1cbe8c635ff60010f143778bd1eb469aec1e0edb0f5939b7"
     },
     {
-      "change_id": "wlnwmyrlmqmzpxmxqrytltrwznrroyyt",
+      "change_id": "tkqkktynttytqtmzruptvkklzonxyvtz",
       "commit_id": null,
       "immutable": false,
-      "summary": "Record the watcher’s decisions and queue log for pr-resilience4j-2506-5b07519d9213-brief-setup",
-      "body": "Record the watcher’s progress on the single-agent run pr-resilience4j-2506-5b07519d9213-brief-setup before landing its work.",
-      "log_sha256": "34d13a4924e015319fa2a3c8df71b0f322c7af80c492a2f3063f7d9d08c13ce7"
+      "summary": "Register the Commons Pool #452 schedule scenarios and queue their review job (verification pending)",
+      "body": "The reassessment schedule-cover-1 of apache/commons-pool#452 (position t1-commons-pool, round 2 of the concurrency transfer study) asks what the schedule explorer establishes where the frozen library explored nothing: whether every schedule of two addObject() calls on an empty pool with one idle place leaves one idle object on the landed archive, and whether the explorer finds the parent's two-object schedule itself. This commit holds the registration and the queued job; nothing is measured yet.\n\nThree scenario classes, one a claim, run two actors with one addObject() each on the original pool: maxIdle=1 (T1.12), maxIdle=0 (T1.16) and maxIdle=-1 (T1.17). Each warms the call on a throwaway pool, names the idle objects by reference and reads its actors' return flags before it touches the pool. Plan revision 1 pins their digests, the allowed observations and each side's prediction as the frozen plan states them, and replaces the plan's three questions, which are the review's own, by one question for the maintainers. The public caller is the first review's with two histories added for a passivation callback that throws once (T1.18 in a preload, T1.19 in a return). Plan revision 2 gives the three explorations of the parent archive run limits of 3,000, 1,000 and 450 as the job's time bound and registers a diagnostic that is no row. Both revisions were made before any evidence.\n\nWhy the parent is bounded: tried once on the setup's cached archives under the probe's cap, the landed side finished in 7 runs a claim, while on the parent two size() calls on the idle deque's ReentrantLock gave 453 runs in five minutes with five of seven first-level backtrack requests still open, and the one-place scenario gave only the one-object observation in 150 runs. The parent's two-object schedule is one backtrack request away from the first run, and the explorer's depth-first order takes it last. Those probes are a check of the scenarios and no evidence.\n\nJob 20261208-180758-pr-commons-pool-452-review-2d727fd8 (batch pr-commons-pool-452-7e8962975580-proof) rebuilds both archives from the setup's bundle, runs sixteen caller histories on each pin and then the six explorations. Verified so far: the caller and scenarios compile against both original archives; the two new histories gave the registered strings on the cached archives; the job step's schedule part ran in a scratch copy with small limits and each of its six rows passed the publisher's qualification; the tests of what changed pass (3 targets, 59 tests). evidence-notes.md says what to do when the job is back.",
+      "log_sha256": "38611aa2d3a2547ecf7a8ebcb27f91ef3284c2fa80c8d43c8ad19efd328ae82b"
+    },
+    {
+      "change_id": "snwmvwsskwrqnumlvpuwtutllnonumxw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Propose that a schedule counterexample from a search that stopped short is run a second time",
+      "body": "A proposal for the integration writer, kept under the Commons Pool #452 reassessment's proposals/ (60d0625fd3b1, base d38131bc809f): no shared file is changed by this commit. The schedule explorer runs each observation's first schedule a second time only when its search completed, while the review row writes replayed: true for every refuted row and the review says the explorer ran the schedule a second time. A parent exploration that stops at its run limit after reaching an observation outside the allowed ones is such a row; the case's job step runs that schedule twice more itself, so its own review is not affected.\n\nThe proposed change: schedule_explorer.cover makes the second run after a search that stopped short as well, and schedule_cover.verify lets an outside observation of an incomplete exploration refute only when that second run is in the records, leaving the row open otherwise with the observation listed as unrepeated. Verified in a scratch copy of the shared folders outside the checkout: the explorer's tests (15 run, the proof-tier one skipped) and the review row's tests (6) pass with one test changed and two added, and the patched explorer gave a refuted verdict with the replay in its receipt on the unlimited scenario with the cached parent archive at three runs. The case's notes and fork story name the proposal. Job 20261208-180758-pr-commons-pool-452-review-2d727fd8 was running when this was committed.",
+      "log_sha256": "38611aa2d3a2547ecf7a8ebcb27f91ef3284c2fa80c8d43c8ad19efd328ae82b"
     },
     {
       "change_id": "zxrllwmtnrnkypxmqpuywnpusormokqp",
@@ -40278,6 +40286,14 @@
       "summary": "Record the setup of Resilience4j #2506 schedule-cover-1",
       "body": "The setup phase of pr-resilience4j-2506-5b07519d9213-brief reuses the request its comparison names (verification/setups/concurrency-transfer-10/request.json, case x4-resilience4j-2506), with its lock 079be08e and receipt 8907c68e197d (landed-tests at tests-run, 189 tests executed) unchanged. No job was submitted and no request, operation or lock was written.\n\nVerified read-only: setup.py check reports no problems. The handoff the landing will write was computed in memory and completes, binding the exact Temurin 21.0.13+9-LTS tree (254e8d04, with jdk.jdi) for all four roles. The environment admission gate on this assessment's plan makes all 20 claims (X4.1-X4.20) eligible, with no role or route stop. The bound SemaphoreBulkhead class members and the runtime record f0ffc2e6 match the brief and plan. The routing sibling (191a6d02) is recorded on the page rather than in the shared request. setup.py record wrote the page's Setup record. The shared batch record it also rewrote was restored, because of the reuse tool gap the page describes for the integration writer.",
       "log_sha256": "e5d5b2513ff5bcd8ce49a906ff7d608c0fdbe5ee92038d2122313147a44c7f10"
+    },
+    {
+      "change_id": "wlnwmyrlmqmzpxmxqrytltrwznrroyyt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the watcher’s decisions and queue log for pr-resilience4j-2506-5b07519d9213-brief-setup",
+      "body": "Record the watcher’s progress on the single-agent run pr-resilience4j-2506-5b07519d9213-brief-setup before landing its work.",
+      "log_sha256": "34d13a4924e015319fa2a3c8df71b0f322c7af80c492a2f3063f7d9d08c13ce7"
     },
     {
       "change_id": "olvqylovrksouzosvrvxxtlxuxvntqvw",
@@ -40312,27 +40328,19 @@
       "log_sha256": "e5d5b2513ff5bcd8ce49a906ff7d608c0fdbe5ee92038d2122313147a44c7f10"
     },
     {
-      "change_id": "tkqkktynttytqtmzruptvkklzonxyvtz",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Register the Commons Pool #452 schedule scenarios and queue their review job (verification pending)",
-      "body": "The reassessment schedule-cover-1 of apache/commons-pool#452 (position t1-commons-pool, round 2 of the concurrency transfer study) asks what the schedule explorer establishes where the frozen library explored nothing: whether every schedule of two addObject() calls on an empty pool with one idle place leaves one idle object on the landed archive, and whether the explorer finds the parent's two-object schedule itself. This commit holds the registration and the queued job; nothing is measured yet.\n\nThree scenario classes, one a claim, run two actors with one addObject() each on the original pool: maxIdle=1 (T1.12), maxIdle=0 (T1.16) and maxIdle=-1 (T1.17). Each warms the call on a throwaway pool, names the idle objects by reference and reads its actors' return flags before it touches the pool. Plan revision 1 pins their digests, the allowed observations and each side's prediction as the frozen plan states them, and replaces the plan's three questions, which are the review's own, by one question for the maintainers. The public caller is the first review's with two histories added for a passivation callback that throws once (T1.18 in a preload, T1.19 in a return). Plan revision 2 gives the three explorations of the parent archive run limits of 3,000, 1,000 and 450 as the job's time bound and registers a diagnostic that is no row. Both revisions were made before any evidence.\n\nWhy the parent is bounded: tried once on the setup's cached archives under the probe's cap, the landed side finished in 7 runs a claim, while on the parent two size() calls on the idle deque's ReentrantLock gave 453 runs in five minutes with five of seven first-level backtrack requests still open, and the one-place scenario gave only the one-object observation in 150 runs. The parent's two-object schedule is one backtrack request away from the first run, and the explorer's depth-first order takes it last. Those probes are a check of the scenarios and no evidence.\n\nJob 20261208-180758-pr-commons-pool-452-review-2d727fd8 (batch pr-commons-pool-452-7e8962975580-proof) rebuilds both archives from the setup's bundle, runs sixteen caller histories on each pin and then the six explorations. Verified so far: the caller and scenarios compile against both original archives; the two new histories gave the registered strings on the cached archives; the job step's schedule part ran in a scratch copy with small limits and each of its six rows passed the publisher's qualification; the tests of what changed pass (3 targets, 59 tests). evidence-notes.md says what to do when the job is back.",
-      "log_sha256": "38611aa2d3a2547ecf7a8ebcb27f91ef3284c2fa80c8d43c8ad19efd328ae82b"
-    },
-    {
-      "change_id": "snwmvwsskwrqnumlvpuwtutllnonumxw",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Propose that a schedule counterexample from a search that stopped short is run a second time",
-      "body": "A proposal for the integration writer, kept under the Commons Pool #452 reassessment's proposals/ (60d0625fd3b1, base d38131bc809f): no shared file is changed by this commit. The schedule explorer runs each observation's first schedule a second time only when its search completed, while the review row writes replayed: true for every refuted row and the review says the explorer ran the schedule a second time. A parent exploration that stops at its run limit after reaching an observation outside the allowed ones is such a row; the case's job step runs that schedule twice more itself, so its own review is not affected.\n\nThe proposed change: schedule_explorer.cover makes the second run after a search that stopped short as well, and schedule_cover.verify lets an outside observation of an incomplete exploration refute only when that second run is in the records, leaving the row open otherwise with the observation listed as unrepeated. Verified in a scratch copy of the shared folders outside the checkout: the explorer's tests (15 run, the proof-tier one skipped) and the review row's tests (6) pass with one test changed and two added, and the patched explorer gave a refuted verdict with the replay in its receipt on the unlimited scenario with the cached parent archive at three runs. The case's notes and fork story name the proposal. Job 20261208-180758-pr-commons-pool-452-review-2d727fd8 was running when this was committed.",
-      "log_sha256": "38611aa2d3a2547ecf7a8ebcb27f91ef3284c2fa80c8d43c8ad19efd328ae82b"
-    },
-    {
       "change_id": "nnmqykrvynlomrwlwwrszkymwtsmmzxx",
       "commit_id": null,
       "immutable": false,
       "summary": "Merge the single-agent run pr-commons-pool-452-7e8962975580-brief into the line",
       "body": "The single-agent run pr-commons-pool-452-7e8962975580-brief (session ad0032ad-7ef1-4a38-b793-2096de294906) worked in the workspace proof-line-proving-45ad0255b641 while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "38611aa2d3a2547ecf7a8ebcb27f91ef3284c2fa80c8d43c8ad19efd328ae82b"
+    },
+    {
+      "change_id": "llprrsmkzyunyltusxsoszrnvusqrrmm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bring the script inventory up to the landed scripts",
+      "body": "The landing of the workspace proof-line-proving-45ad0255b641 left verification/scripts.md and scripts.json behind the scripts under verification/ (added verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-1/public/adapter/review_idle_place_schedules.py). landing.py rendered them again with `jobs/script_inventory.py --write`, as it does when a landed line has a script the inventory lacks or lacks one it lists (VF-097 item 8), so that jobs/test_script_inventory.py holds on the line without anyone running it by hand.",
       "log_sha256": "38611aa2d3a2547ecf7a8ebcb27f91ef3284c2fa80c8d43c8ad19efd328ae82b"
     }
   ],
