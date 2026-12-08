@@ -1,0 +1,194 @@
+{
+  "schema": "schedule-cover-question/v1",
+  "claims": [
+    {
+      "claim": "T4.7",
+      "actors": 2,
+      "scenario": {
+        "class": "LargerCacheKeptByTwoRequests",
+        "source": "public/scenario/LargerCacheKeptByTwoRequests.java",
+        "sha256": "33f117be349a154d841fb8fe860b23955f128af1a99f51392a4f05a9147269c1"
+      },
+      "with": [
+        {
+          "source": "public/caller/org/apache/hadoop/io/erasurecode/rawcoder/EmptyChunkCalls.java",
+          "sha256": "545acf871282591393e23e9cc1d5847cd059f5acc31a2a2fa4c4b4b53fd289f5"
+        }
+      ],
+      "allowed": [
+        "8194,4097,8194",
+        "8194,8194,8194"
+      ],
+      "expected": {
+        "parent": "refuted",
+        "fix": "established"
+      },
+      "observationOrder": [
+        "what actor 0's own call returned",
+        "what actor 1's own call returned",
+        "the cache's length after both calls"
+      ],
+      "requests": {
+        "0": 8194,
+        "1": 4097
+      },
+      "predictedObservations": {
+        "parent": [
+          "8194,8194,8194",
+          "8194,4097,8194",
+          "8194,4097,4097",
+          "4097,4097,4097"
+        ],
+        "fix": [
+          "8194,8194,8194",
+          "8194,4097,8194"
+        ]
+      },
+      "witnesses": {
+        "shrinkWithoutAShortReturn": {
+          "observation": "8194,4097,4097",
+          "expected": {
+            "parent": "reached",
+            "fix": "not reached"
+          }
+        },
+        "shortReturnToTheLargerCaller": {
+          "observation": "4097,4097,4097",
+          "expected": {
+            "parent": "reached",
+            "fix": "not reached"
+          }
+        }
+      },
+      "storeCheck": {
+        "expected": {
+          "parent": "Some run stores the 4097-byte array after the 8194-byte one, every such run ends with capacity 4097, and in some of them the larger caller's own call returned 4097 bytes. In every run the final capacity is the size of the last store.",
+          "fix": "No run stores a smaller array after a larger one and no caller gets fewer bytes than it asked. In every run the final capacity is the size of the last store."
+        }
+      },
+      "evidenceControls": {
+        "swappedLabels": {
+          "expected": "refuted"
+        },
+        "droppedOrder": {
+          "expected": "refused"
+        },
+        "repairingRead": {
+          "scenario": {
+            "class": "RepairingReadHidesShrunkCache",
+            "source": "public/scenario/RepairingReadHidesShrunkCache.java",
+            "sha256": "f50ac99c4096953e2641ea78d42423b31f3217cec929f373310fdd8565034050"
+          },
+          "side": "parent",
+          "expectedObservations": [
+            "8194,8194,8194",
+            "8194,4097,8194",
+            "4097,4097,8194"
+          ],
+          "expectedPairs": [
+            "8194,8194,8194 -> 8194,8194,8194",
+            "8194,4097,8194 -> 8194,4097,8194",
+            "8194,4097,4097 -> 8194,4097,8194",
+            "4097,4097,4097 -> 4097,4097,8194"
+          ]
+        }
+      }
+    },
+    {
+      "claim": "T4.13",
+      "actors": 2,
+      "scenario": {
+        "class": "SmallerOwnerLeavesLargerCache",
+        "source": "public/scenario/SmallerOwnerLeavesLargerCache.java",
+        "sha256": "a03adf3d16ab792ef20386fd8ab54a94bbee628febf5226ba3faeb7f006fd3de"
+      },
+      "with": [
+        {
+          "source": "public/caller/org/apache/hadoop/io/erasurecode/rawcoder/EmptyChunkCalls.java",
+          "sha256": "545acf871282591393e23e9cc1d5847cd059f5acc31a2a2fa4c4b4b53fd289f5"
+        }
+      ],
+      "allowed": [
+        "4097,8194,8194",
+        "8194,8194,8194"
+      ],
+      "expected": {
+        "parent": "established",
+        "fix": "established"
+      },
+      "observationOrder": [
+        "what actor 0's own call returned",
+        "what actor 1's own call returned",
+        "the cache's length after both calls"
+      ],
+      "requests": {
+        "0": 4097,
+        "1": 8194
+      },
+      "predictedObservations": {
+        "parent": [
+          "4097,8194,8194",
+          "8194,8194,8194"
+        ],
+        "fix": [
+          "4097,8194,8194",
+          "8194,8194,8194"
+        ]
+      },
+      "monitorOrder": {
+        "observationByFirstOwner": {
+          "smaller": "4097,8194,8194",
+          "larger": "8194,8194,8194"
+        },
+        "expected": "On both revisions some run has the smaller caller own the class monitor first while the larger caller is blocked on it inside the helper, and every run's observation is the one of its first owner."
+      },
+      "directedHistory": {
+        "what": "One schedule run twice by the explorer's controller: the smaller caller takes the class monitor (one transition), then the larger caller runs until it is blocked on that monitor inside the helper, before the smaller caller has called the helper; the smaller caller then runs to its end and the larger one after it.",
+        "schedule": [
+          0,
+          1
+        ],
+        "expected": "4097,8194,8194"
+      }
+    },
+    {
+      "claim": "T4.14",
+      "actors": 2,
+      "scenario": {
+        "class": "EqualRequestsGetEqualArrays",
+        "source": "public/scenario/EqualRequestsGetEqualArrays.java",
+        "sha256": "d2dedf3375b3be7e4329ae3410e3aa82858f74cf314246268916e29314248190"
+      },
+      "with": [
+        {
+          "source": "public/caller/org/apache/hadoop/io/erasurecode/rawcoder/EmptyChunkCalls.java",
+          "sha256": "545acf871282591393e23e9cc1d5847cd059f5acc31a2a2fa4c4b4b53fd289f5"
+        }
+      ],
+      "allowed": [
+        "4097,4097,4097"
+      ],
+      "expected": {
+        "parent": "established",
+        "fix": "established"
+      },
+      "observationOrder": [
+        "what actor 0's own call returned",
+        "what actor 1's own call returned",
+        "the cache's length after both calls"
+      ],
+      "requests": {
+        "0": 4097,
+        "1": 4097
+      },
+      "predictedObservations": {
+        "parent": [
+          "4097,4097,4097"
+        ],
+        "fix": [
+          "4097,4097,4097"
+        ]
+      }
+    }
+  ]
+}

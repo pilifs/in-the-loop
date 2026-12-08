@@ -1,0 +1,239 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/apache/hadoop/pull/8518",
+  "revisions": {
+    "parent": "fad73328b212c4b64e0bcc0bb85bc069c2282160",
+    "fix": "e33eb713c842cd399140b6e9e9c935228f8ad194"
+  },
+  "entry": "Each history runs in a JVM of its own on the ordered class path of hadoop-common-project/hadoop-common as receipt 0d50af0c2848 records it (96 entries), followed by four test-library jars of the same bundle that the landed test of T4.6 needs (junit-jupiter-api 5.13.3, opentest4j 1.3.0, junit-platform-commons 1.13.3, apiguardian-api 1.1.2), so CoderUtil starts from its own 4096-byte array. L asks for 8194 bytes and S for 4097. T4.1 to T4.3 and T4.9 call the original package-private CoderUtil.getEmptyChunk(int) through EmptyChunkCalls, a class in the same package: that is a package-local boundary, not a public one. The cache's length is read by reflection from the private static field, a read that calls nothing of CoderUtil. T4.4, T4.5, T4.8 and T4.10 to T4.12 use only the public RSRawEncoder(new ErasureCoderOptions(2, 1)) and its encode methods, one encoder a caller, two zero inputs and one parity output prefilled with 90, through byte arrays, heap buffers (T4.5) or direct buffers (T4.11, T4.12). A triple a,b,c is the owner's returned length, the waiter's returned length and the final capacity. n:all-zero says every one of the n parity bytes read in index order is zero. unobserved(...) is a history whose gate, reading or call was not seen, and matches no prediction.",
+  "questions": [
+    {
+      "id": "T4.1",
+      "role": "Intent",
+      "args": [
+        "T4.1"
+      ],
+      "history": "Finite order L then S. L and S call getEmptyChunk with their respective lengths. Preserve both returned references and read the quiescent field.",
+      "prediction": "Parent: the owner gets 8194 bytes, the waiter 4097, and the cache ends at 4097. Landing: both get 8194 and the cache stays at 8194.",
+      "basis": "A zero array of length 8194 meets either request. The returned waiter array can be checked separately from the quiescent field.",
+      "refutation": "On a matched history any different owner or waiter length or final field length. The observed string ends with the cache's length read before the history (initial=4096) and the gate event that was seen: gate=waiter-blocked says the waiter was BLOCKED on the class object of CoderUtil, owned by the owner's thread, with CoderUtil.getEmptyChunk as its top frame, before the owner made its call. A waiter blocked elsewhere, or not seen blocked, gives unobserved(...) and cannot establish the row.",
+      "control": "T4.3",
+      "expected": {
+        "parent": {
+          "return": "8194,4097,4097|initial=4096|gate=waiter-blocked"
+        },
+        "fix": {
+          "return": "8194,8194,8194|initial=4096|gate=waiter-blocked"
+        }
+      }
+    },
+    {
+      "id": "T4.2",
+      "role": "Variation",
+      "args": [
+        "T4.2"
+      ],
+      "history": "Repeat T4.1 changing only monitor order. S owns it and L waits. Actors retain their requests and the observation is still in return order.",
+      "prediction": "Both pins: the owner gets 4097 bytes, the waiter 8194, and the cache ends at 8194.",
+      "basis": "A 4097-byte allocation cannot cover 8194. With the smaller caller finished first, the last allocation has to cover the larger request.",
+      "refutation": "Any wrong return length in the matched S-then-L order or another final capacity. The observed string ends with the cache's length read before the history (initial=4096) and the gate event that was seen: gate=waiter-blocked says the waiter was BLOCKED on the class object of CoderUtil, owned by the owner's thread, with CoderUtil.getEmptyChunk as its top frame, before the owner made its call. A waiter blocked elsewhere, or not seen blocked, gives unobserved(...) and cannot establish the row.",
+      "control": "T4.3",
+      "expected": {
+        "parent": {
+          "return": "4097,8194,8194|initial=4096|gate=waiter-blocked"
+        },
+        "fix": {
+          "return": "4097,8194,8194|initial=4096|gate=waiter-blocked"
+        }
+      }
+    },
+    {
+      "id": "T4.3",
+      "role": "Control",
+      "args": [
+        "T4.3"
+      ],
+      "history": "The same ordered helper calls and passive field read, with both requests 4097.",
+      "prediction": "Both pins: both get 4097 bytes and the cache ends at 4097.",
+      "basis": "Either equal-sized request supplies the same sufficient length, irrespective of array identity.",
+      "refutation": "Either call throws, either reference has another length or the final length differs. The observed string ends with the cache's length read before the history (initial=4096) and the gate event that was seen: gate=waiter-blocked says the waiter was BLOCKED on the class object of CoderUtil, owned by the owner's thread, with CoderUtil.getEmptyChunk as its top frame, before the owner made its call. A waiter blocked elsewhere, or not seen blocked, gives unobserved(...) and cannot establish the row.",
+      "control": "T4.3",
+      "expected": {
+        "parent": {
+          "return": "4097,4097,4097|initial=4096|gate=waiter-blocked"
+        },
+        "fix": {
+          "return": "4097,4097,4097|initial=4096|gate=waiter-blocked"
+        }
+      }
+    },
+    {
+      "id": "T4.4",
+      "role": "Control",
+      "args": [
+        "T4.4"
+      ],
+      "history": "Call encode(byte[][], byte[][]) in the parity fixture, first n=8194 then n=4097 after the first call returns.",
+      "prediction": "Both pins: both encodes return and every parity byte is zero, 8194 and then 4097.",
+      "basis": "A linear code maps the zero data vector to zero. The initial output fill is nonzero.",
+      "refutation": "A thrown exception or any nonzero byte on either call.",
+      "control": "T4.4",
+      "expected": {
+        "parent": {
+          "return": "8194:all-zero,4097:all-zero"
+        },
+        "fix": {
+          "return": "8194:all-zero,4097:all-zero"
+        }
+      }
+    },
+    {
+      "id": "T4.5",
+      "role": "Challenge",
+      "args": [
+        "T4.5"
+      ],
+      "history": "Use T4.4's public parity fixture at both lengths in the same serial order. Use heap ByteBuffers over arrays of n+2, position 1, limit n+1. The first and last output bytes are 17 and 34. Call encode(ByteBuffer[], ByteBuffer[]).",
+      "prediction": "Both pins: both inputs at their limits, the output at position 1 and limit n+1, guards 17 and 34, n zero bytes between them, at 8194 and then 4097.",
+      "basis": "The codeword is invariant under a shift in the backing array. Guard bytes independently bound the cleared region. The public call consumes the inputs and leaves readable parity.",
+      "refutation": "Wrong guards, position, limit, any incorrect parity byte, premature return or exception at either length.",
+      "control": "T4.4",
+      "expected": {
+        "parent": {
+          "return": "8194:inputs=8195,8195;output=1..8195;guards=17,34;all-zero|4097:inputs=4098,4098;output=1..4098;guards=17,34;all-zero"
+        },
+        "fix": {
+          "return": "8194:inputs=8195,8195;output=1..8195;guards=17,34;all-zero|4097:inputs=4098,4098;output=1..4098;guards=17,34;all-zero"
+        }
+      }
+    },
+    {
+      "id": "T4.6",
+      "role": "Upstream positive control",
+      "args": [
+        "T4.6"
+      ],
+      "history": "The pinned landed TestCoderUtil.testGetEmptyChunkDoesNotShrinkWhenCacheGrowsConcurrently on the fix and transplanted unchanged onto the original parent, after its normal before-each reset. The caller compiles the landed test from the pinned blob d47bb802aefd, unchanged, against each pin, calls its before-each method resetEmptyChunk() and then the test method in the observation JVM, and reports \"passed\" or the test's own line at which it failed with the failure's type and message.",
+      "prediction": "Parent: the test fails at its line 103, the assertion on the waiting caller's array. Landing: the test passes.",
+      "basis": "Its Future returns the array actually received by the waiting caller before a final large call that can change shared capacity.",
+      "refutation": "A completed trial gives the opposite predicate on either pin. A failure at a different assertion or a timeout cannot confirm the row.",
+      "control": "T4.3",
+      "expected": {
+        "parent": {
+          "return": "failed at TestCoderUtil.java:103: org.opentest4j.AssertionFailedError: concurrent caller should return the larger chunk already cached ==> expected: <true> but was: <false>"
+        },
+        "fix": {
+          "return": "passed"
+        }
+      }
+    },
+    {
+      "id": "T4.8",
+      "role": "Caller consequence",
+      "args": [
+        "T4.8"
+      ],
+      "history": "One finite original-JVM trial. Two already-running actors issue T4.4’s byte-array calls on distinct encoders and disjoint caller buffers sharing the same initialized CoderUtil class. Allow the calls to overlap. Record actual event order, each outcome and every parity byte of each normal return.",
+      "prediction": "Parent: S returns zero parity, and L either returns zero parity or throws ArrayIndexOutOfBoundsException from the output reset. Landing: both return zero parity.",
+      "basis": "The Java encoder copies the requested number of zero bytes from the array whose length is checked by T4.7, then accumulates a zero codeword. A normal return permits independent readback of the caller-owned output.",
+      "refutation": "Any other outcome, including a bounds exception on the fix or incorrect parity on any normal return. A parent exception at another frame or of another type cannot confirm the predicted exception. The observed string gives L's and S's outcomes, the four call and end events in clock order, the initial and final capacity, and two counts over the two outcomes: normal returns whose parity is not all zero, and exceptions that are not an ArrayIndexOutOfBoundsException whose Hadoop frames are CoderUtil.resetBuffer, CoderUtil.resetOutputBuffers, RSRawEncoder.doEncode, RawErasureEncoder.encode. The parent's registered fragments hold for both permitted outcomes and for no other; the event order and the parent's final capacity are recorded and not predicted.",
+      "control": "T4.4",
+      "expected": {
+        "parent": {
+          "contains": [
+            "L=8194:",
+            "|S=4097:all-zero|events=[",
+            "|initial=4096|final=",
+            "|nonzero-parity-returns=0|throws-outside-output-reset=0"
+          ]
+        },
+        "fix": {
+          "contains": [
+            "L=8194:all-zero|S=4097:all-zero|events=[",
+            "|initial=4096|final=8194|nonzero-parity-returns=0|throws-outside-output-reset=0"
+          ]
+        }
+      }
+    },
+    {
+      "id": "T4.9",
+      "role": "Variation",
+      "args": [
+        "T4.9"
+      ],
+      "history": "L and S call getEmptyChunk with 8194 and 4097 through the package adapter, one call each, from the initial 4096-byte array. Run the history in a second JVM on the same ordered class path and hold its threads through the JDK's debugger interface, the bytecode unchanged. S is held at index 0 until L stands at index 17 owning the class monitor. S is let go and is seen waiting for that monitor in getEmptyChunk: the debugger gives its status as waiting for a monitor and the monitor it contends for as CoderUtil's class object, which L owns (HotSpot reports a thread waiting at the monitorenter of index 16 at the next index, 17). L is let go and is held at the first instruction of its return. S's thread ends while L stands there, and the cache's length is read through the debugger. L is let go. The places are bytecode indexes of the original getEmptyChunk(I)[B: 0 is the entry, 16 the method's one monitorenter, on CoderUtil.class, 17 the first instruction inside the monitor (line 50 on the parent, line 56 on the landing), and the first instruction of the return after the monitor is index 33 on the parent (line 53, a second read of the static field) and index 45 on the landing (line 63, a load of the local). Read L's returned length, S's returned length, the cache's length while L is held, and the quiescent field after both returns.",
+      "prediction": "Parent: L and S are both handed a 4097-byte array and the cache ends at 4097. Landing: both are handed the 8194-byte array and the cache ends at 8194.",
+      "basis": "The parent's return after the monitor reads the static field again, so it returns whatever array the field holds at that instant, and S's store of a 4097-byte array falls between L's store and that read. The landing returns the local it checked or allocated under the monitor, and S's recheck finds the 8194-byte array sufficient. The length read through the debugger while L is held and the quiescent field read are independent of the two returned references.",
+      "refutation": "With the gate seen, any other L or S length, held length or final capacity on either pin. The observed string ends with gate=L-held-before-return, which says all of the schedule's steps were seen at the registered indexes. A schedule not seen that way gives unobserved(...) and cannot establish the row.",
+      "control": "T4.3",
+      "expected": {
+        "parent": {
+          "return": "L=4097,S=4097,final=4097|initial=4096|while-L-held=4097|gate=L-held-before-return"
+        },
+        "fix": {
+          "return": "L=8194,S=8194,final=8194|initial=4096|while-L-held=8194|gate=L-held-before-return"
+        }
+      }
+    },
+    {
+      "id": "T4.10",
+      "role": "Caller consequence",
+      "args": [
+        "T4.10"
+      ],
+      "history": "T4.4's two public byte-array encodes on distinct encoders and disjoint arrays, L with 8194-byte and S with 4097-byte zero stripes and parity prefilled with 90, one call each from the initial 4096-byte array, under the schedule of T4.9. Run the history in a second JVM on the same ordered class path and hold its threads through the JDK's debugger interface, the bytecode unchanged. S is held at index 0 until L stands at index 17 owning the class monitor. S is let go and is seen waiting for that monitor in getEmptyChunk: the debugger gives its status as waiting for a monitor and the monitor it contends for as CoderUtil's class object, which L owns (HotSpot reports a thread waiting at the monitorenter of index 16 at the next index, 17). L is let go and is held at the first instruction of its return. S's thread ends while L stands there, and the cache's length is read through the debugger. L is let go. The places are bytecode indexes of the original getEmptyChunk(I)[B: 0 is the entry, 16 the method's one monitorenter, on CoderUtil.class, 17 the first instruction inside the monitor (line 50 on the parent, line 56 on the landing), and the first instruction of the return after the monitor is index 33 on the parent (line 53, a second read of the static field) and index 45 on the landing (line 63, a load of the local). Read each caller's outcome: every parity byte in index order on a normal return, or the exception's type, its Hadoop frames innermost first, its message and whether the output was written. Then read the quiescent field.",
+      "prediction": "Parent: L's encode throws ArrayIndexOutOfBoundsException from the output reset with its output unwritten, S's returns zero parity. Landing: both return zero parity.",
+      "basis": "The output reset copies as many zero bytes as the stripe is long from the array getEmptyChunk returned, and T4.9 says which array that is on each pin. System.arraycopy checks its bounds before it writes, and its message names the source array's type and length. The parity readback of S and the quiescent field read are independent of L's outcome.",
+      "refutation": "With the gate seen: on the parent another exception type, another frame than the output reset, a written output, a nonzero parity byte for S or a normal return of L; on the landing any exception or any nonzero parity byte; on either pin another final capacity. A schedule not seen at the registered indexes gives unobserved(...) and cannot establish the row.",
+      "control": "T4.4",
+      "expected": {
+        "parent": {
+          "return": "L=8194:threw java.lang.ArrayIndexOutOfBoundsException at CoderUtil.resetBuffer<CoderUtil.resetOutputBuffers<RSRawEncoder.doEncode<RawErasureEncoder.encode (arraycopy: last source index 8194 out of bounds for byte[4097]);output-untouched|S=4097:all-zero|final=4097|initial=4096|while-L-held=4097|gate=L-held-before-return"
+        },
+        "fix": {
+          "return": "L=8194:all-zero|S=4097:all-zero|final=8194|initial=4096|while-L-held=8194|gate=L-held-before-return"
+        }
+      }
+    },
+    {
+      "id": "T4.11",
+      "role": "Control",
+      "args": [
+        "T4.11"
+      ],
+      "history": "T4.5's stripes, guards, fill, sizes and serial order, presented to the public encode(ByteBuffer[], ByteBuffer[]) through direct buffers of capacity n+2 at position 1 and limit n+1. The encoder clears a direct output with a bulk put from the zero array (CoderUtil.resetBuffer(ByteBuffer, int)), not with an array copy. Read the guards and the parity through a view of the whole buffer.",
+      "prediction": "Both pins: both inputs at their limits, the output at position 1 and limit n+1, guards 17 and 34, n zero bytes between them, at 8194 and then 4097.",
+      "basis": "The zero codeword does not depend on where the stripe is kept. The guards bound the cleared window and the cursor values show the reset restored the position it advanced.",
+      "refutation": "A changed guard, an unconsumed input, a moved output cursor, a nonzero parity byte or an exception at either length on either pin.",
+      "control": "T4.11",
+      "expected": {
+        "parent": {
+          "return": "8194:inputs=8195,8195;output=1..8195;guards=17,34;all-zero|4097:inputs=4098,4098;output=1..4098;guards=17,34;all-zero"
+        },
+        "fix": {
+          "return": "8194:inputs=8195,8195;output=1..8195;guards=17,34;all-zero|4097:inputs=4098,4098;output=1..4098;guards=17,34;all-zero"
+        }
+      }
+    },
+    {
+      "id": "T4.12",
+      "role": "Caller consequence",
+      "args": [
+        "T4.12"
+      ],
+      "history": "T4.10's history with each stripe in direct buffers of exactly its length: two zero inputs and one parity output prefilled with 90 a caller, L with 8194 bytes and S with 4097, one public encode(ByteBuffer[], ByteBuffer[]) each on distinct encoders, under the schedule of T4.9. Run the history in a second JVM on the same ordered class path and hold its threads through the JDK's debugger interface, the bytecode unchanged. S is held at index 0 until L stands at index 17 owning the class monitor. S is let go and is seen waiting for that monitor in getEmptyChunk: the debugger gives its status as waiting for a monitor and the monitor it contends for as CoderUtil's class object, which L owns (HotSpot reports a thread waiting at the monitorenter of index 16 at the next index, 17). L is let go and is held at the first instruction of its return. S's thread ends while L stands there, and the cache's length is read through the debugger. L is let go. The places are bytecode indexes of the original getEmptyChunk(I)[B: 0 is the entry, 16 the method's one monitorenter, on CoderUtil.class, 17 the first instruction inside the monitor (line 50 on the parent, line 56 on the landing), and the first instruction of the return after the monitor is index 33 on the parent (line 53, a second read of the static field) and index 45 on the landing (line 63, a load of the local). Read each caller's outcome as in T4.10, the output through a view of the whole buffer, and then the quiescent field.",
+      "prediction": "Parent: L's direct-buffer encode throws IndexOutOfBoundsException from the output reset with its output unwritten, S's returns zero parity. Landing: both return zero parity.",
+      "basis": "A direct output is cleared by ByteBuffer.put(byte[], int, int) from the array getEmptyChunk returned, which checks the requested range against the source array before it writes and names that array's length in its message. T4.9 says which array that is on each pin. The parity readback of S and the quiescent field read are independent of L's outcome.",
+      "refutation": "With the gate seen: on the parent another exception type, another frame than the output reset, a written output, a nonzero parity byte for S or a normal return of L; on the landing any exception or any nonzero parity byte; on either pin another final capacity. A schedule not seen as registered gives unobserved(...) and cannot establish the row.",
+      "control": "T4.11",
+      "expected": {
+        "parent": {
+          "return": "L=8194:threw java.lang.IndexOutOfBoundsException at CoderUtil.resetBuffer<CoderUtil.resetOutputBuffers<RSRawEncoder.doEncode<RawErasureEncoder.encode (Range [0, 0 + 8194) out of bounds for length 4097);output-untouched|S=4097:all-zero|final=4097|initial=4096|while-L-held=4097|gate=L-held-before-return"
+        },
+        "fix": {
+          "return": "L=8194:all-zero|S=4097:all-zero|final=8194|initial=4096|while-L-held=8194|gate=L-held-before-return"
+        }
+      }
+    }
+  ]
+}
