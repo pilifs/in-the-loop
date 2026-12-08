@@ -12,26 +12,26 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-08T01:06:58.202Z",
-  "duration_seconds": 811268,
+  "ended": "2026-12-08T01:46:56.064Z",
+  "duration_seconds": 813666,
   "stats": {
-    "turns": 77,
-    "api_calls": 3434,
-    "tool_calls": 6889,
-    "tool_errors": 177,
-    "compactions": 8,
+    "turns": 78,
+    "api_calls": 3510,
+    "tool_calls": 7032,
+    "tool_errors": 178,
+    "compactions": 9,
     "peak_context_tokens": 551532,
     "usage": {
-      "input_tokens": 8210136,
-      "output_tokens": 1551912,
-      "cache_read_input_tokens": 1057793024,
+      "input_tokens": 8294905,
+      "output_tokens": 1569825,
+      "cache_read_input_tokens": 1069866368,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 3500,
-    "exec": 3156,
-    "wait": 161,
+    "Bash": 3568,
+    "exec": 3228,
+    "wait": 164,
     "apply_patch": 48,
     "sleep": 10,
     "followup_task": 4,
@@ -195,24 +195,38 @@
     {
       "index": 8,
       "started": "2026-12-07T22:15:00.241Z",
-      "ended": "2026-12-08T01:06:58.202Z",
-      "turns": 1,
-      "api_calls": 556,
+      "ended": "2026-12-08T01:27:57.550Z",
+      "turns": 2,
+      "api_calls": 569,
       "usage": {
-        "input_tokens": 326491,
-        "output_tokens": 237388,
-        "cache_read_input_tokens": 168166272,
+        "input_tokens": 338027,
+        "output_tokens": 245126,
+        "cache_read_input_tokens": 175229568,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 535586
+      "peak_context_tokens": 550492
+    },
+    {
+      "index": 9,
+      "started": "2026-12-08T01:27:57.561Z",
+      "ended": "2026-12-08T01:46:56.064Z",
+      "turns": 0,
+      "api_calls": 63,
+      "usage": {
+        "input_tokens": 73233,
+        "output_tokens": 10175,
+        "cache_read_input_tokens": 5010048,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 92350
     }
   ],
   "log": {
-    "sha256": "2bb785351b04933348913857ed38c821979f610877ac71f8f743294ea9ab50be",
-    "bytes": 54016823,
-    "lines": 26020,
-    "gzip_bytes": 10211981,
-    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/2bb785351b04933348913857ed38c821979f610877ac71f8f743294ea9ab50be.jsonl.gz"
+    "sha256": "3f94e07cb2f6321bade60aad2f72c7d80154a0e4661121cc4a2bdad50673e590",
+    "bytes": 55082158,
+    "lines": 26533,
+    "gzip_bytes": 10442348,
+    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/3f94e07cb2f6321bade60aad2f72c7d80154a0e4661121cc4a2bdad50673e590.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -6263,6 +6277,62 @@
       "summary": "Record the queue's transitions for RxJava's landed generate phase",
       "body": "Four audit lines of llm-dlc/loops/queue.jsonl the queue's own step left uncommitted after landing pr-rxjava-8405-92b4b095fdc8-generate under the hold (01:11Z): the generate phase done, the brief queued. Committed by the watcher so the landings that follow start from a clean working copy.",
       "log_sha256": "2bb785351b04933348913857ed38c821979f610877ac71f8f743294ea9ab50be"
+    },
+    {
+      "change_id": "mslmlunzrrsoxsxynzlvkkvuzxmtqnym",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Write the queue's log a file a line and settle tool files' merge conflicts",
+      "body": "Two sessions that logged a queue change at once met as a conflict in llm-dlc/loops/queue.jsonl, which jj (having no merge drivers) left for a person: on 2026-12-07 at 22:14Z transfer-10's round staging and the watcher's `set holdAfter` did, from the same default working copy, and the watcher resolved it by hand. Each new line of the queue's log is now a file of its own, llm-dlc/loops/queue-journal/DAY/STAMP-DIGEST.json (the UTC time to the microsecond, after every name the folder has, then the line's SHA-256 prefix), so two appends add two different files and every merge of them is clean. queue.jsonl stays as frozen history, read first and never written again. queue_state.py is the log's one writer (a line is written beside the queue's state and moved into place, so no snapshot sees part of it; a transition's intent names its files, and an intent from before the change writes only the rows the log lacks) and its one reader (journal_rows, journal_lines, journal_bytes_at for a revision); brief_queue, round_handoff, review_candidates, retired, worker_view, finding_numbers, project_pr (submission_wrote, through the landing), queue_history (no argument: the whole log) and the step-1 replays read through it. A queue command's commit names the folder.\n\nNew llm-dlc/tools/merge_resolution.py owns the conflicts that need no judgment, for a landing and for a merge made by hand: `merge_resolution.py resolve [--dry-run] [--workspace PATH] [--json]` settles the generated trace files (sync.py regenerate; a session's manifest that a rebase left in conflict, which regenerate does not see as two lines', becomes the union of its two sides, and the rest is regenerated), lib/tests/costs.json (rendered again with test_costs.py estimate), the frozen queue.jsonl (both sides' new lines after what they share, in time order), verification/findings.md (each entry's section from the side that changed it; a section changed on both sides is left), the script inventory and the review candidates (rendered again), and lists anything else as real work, untouched, with the commit of each side that last changed it. landing.py takes its existing steps from the module (the conflict listing, submission_sides, the candidates page, the regeneration) with no change in behaviour; the new classes are the command's until the line writer (VF-121) uses them for every merge. The operating notes now say to run it after any hand merge or rebase.\n\nVerified. Acceptance, on real records: (1) the 22:14Z race replayed in a scratch repository with the real log's lines 688 and 689 (the agent's delegate, the watcher's set) from two working copies on one base: appended to queue.jsonl they conflict, as files of their own they merge with no conflict and the log reads both in time order. (2) The merge of the home path allowance as the watcher met it (ca8384f1 rebased onto 3b822164, which left the watcher's manifest 6c5c7798 in conflict), reproduced in a scratch workspace: `resolve` settled it with no conflict left; its manifest lists log 3693ed5297d3, the later snapshot the hand resolution (a9ab5247, the tip's side) dropped and vzrysuls listed again, and the twelve commits of the merge's side; it leaves out 107 earlier uploaded snapshots that no commit names, by trace_publication.union's rule, which every landing's regeneration has applied since 2026-12-03. (3) Two sides editing one line of a .py file: left in conflict, untouched, both sides' commits listed (test_merge_resolution). (4) queue_history.replay of the real log (696 lines) is identical read from the one file and read with the lines after line 0, 400 or 686 written by queue_state as files of their own. (5) test_landing (39), test_shared_working_copy and test_landing_timing pass unchanged but for the queue's commit now naming the folder. The step-1 workflow replays match (25 cases) with the seven commit paths recorded as an intended change in workflow-v1.json; events and states are unchanged. `test_costs.py run --changed` passes; estimate added only this change's rows; lint agrees.",
+      "log_sha256": "3d9379f0a35580f1a5b389afc7047ed2733df604cde23c539f9c72882def8930"
+    },
+    {
+      "change_id": "mvlllvzsrvykllwrsnwuvqsrnrryvwou",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep published snapshots in merged manifests and settle more landing conflicts by rule",
+      "body": "Keep published snapshots when two manifests join. trace_publication.union kept only the logs a commit names (plus the current, the subagents', the withheld and the withdrawn), so a snapshot uploaded and named by no commit lost its manifest entry, the record of its address that a withdrawal looks for, in every merged landing since 2026-12-03: 107 of the watcher's in the replay of that day's refactor merge. A log either side records an address for is now kept too; one never published and named by nothing is still left out. Replayed on the two real sides of that merge, the union lists all 2,341 logs either side listed (it listed 2,234).\n\nA landing settles by rule what needs no judgment beyond the generated trace files: the frozen queue log, the entries of verification/findings.md and lib/tests/costs.json (merge_resolution.settle, LANDING_KINDS), excluding a file another session has uncommitted, names them in the merge's words and in its result (`settledByRule`), and keeps them in the merge; until now each of them took the merge back for a hand merge. When real work is left in conflict as well, the merge is taken back with the settled files put back as the line has them. The user approved the change of landing behaviour on 2026-12-07.\n\nThe audit record of an await-round now carries the awaited round's plan in its input, so it replays to its own result; queue_history.py reads the one row recorded without it (transfer-10's round 1, 2026-12-07 22:26Z, journal line 694) as a historical exception, and the real log replays with no difference (it had one).\n\n`pipeline.py submit` warns of each command a step calls that is on no folder of this machine's PATH (unfound_commands: the words in a command's place, outside quotes and comments; the shell's own words, paths and variables left alone), and writes the job all the same: on 2026-12-06 a step that called `rg`, which agents have in their own shells and this machine does not, failed 127 (backlog #20). jobs/README.md says so.\n\nTwo messages: `test_costs.py python FILE` now says on the console why a file whose import failed ran no tests (only its record had it; it read \"NO TESTS RAN\"), and a rehearsal whose outside checks are cut off after the writer finished records \"the writer finished; the checks from outside it did not\" rather than \"not run\" (P93). Nothing reads either value but people.",
+      "log_sha256": "3d9379f0a35580f1a5b389afc7047ed2733df604cde23c539f9c72882def8930"
+    },
+    {
+      "change_id": "unkrwqxvttpvkzvysuykskmpmzlyqzxp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the workflow services line into the queue journal and small fixes",
+      "body": "The queue journal and the small fixes (mslmlunz, mvlllvzs) are merged with the workflow services line (nsuurznk) here, so that they land after it as one line. The one conflict in real work was two adjacent rows of ARCHITECTURE.md, each changed by one side: the workflow services line's row on publication and promotion and this line's row on briefs and landing are both kept as their sides wrote them. The generated trace files were regenerated by merge_resolution.py resolve; it listed ARCHITECTURE.md as real work, with each side's commit.",
+      "log_sha256": "3d9379f0a35580f1a5b389afc7047ed2733df604cde23c539f9c72882def8930"
+    },
+    {
+      "change_id": "qopssxlmukxvsmpwpnqzymmyzrltxqup",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Remove the import-layer map and the size budgets, keeping the ownership and page checks",
+      "body": "At the user's word (2026-12-08), who prefers a refactor when one is needed to limits on agents, four checks of test_architecture.py are removed with what they read: the layer map of the tools' imports (llm-dlc/tools/import-layers.json: one layer a module, no upward import), its recorded cycles and per-module counts of imports inside functions, which had to equal the code, the size budgets (llm-dlc/tools/size-limits.json: modules over 1,500 lines and functions over 100 lines or 50 branch points, also exact), and the history check that refused any increase of either file for good. Together they made every number a ratchet: a lazy import, a one-line fix to a tracked function, a new long function or a rename of a large one failed the default run, and parallel lines collided on the numbers.\n\nKept: only the queue's store writes the queue file and an entry's lifecycle fields; only the transport, archive and redaction modules read the storage credentials; the front pages' links and anchors resolve; ARCHITECTURE.md names its owners by links. Those two tests moved from the class ImportLayers to Ownership, and lib/tests/costs.json follows (estimate, tag; lint agrees). ARCHITECTURE.md says what the test checks now and what it held until today. Verified: test_architecture.py runs its 6 tests, all passing.",
+      "log_sha256": "3d9379f0a35580f1a5b389afc7047ed2733df604cde23c539f9c72882def8930"
+    },
+    {
+      "change_id": "qkvwwksqpxqqlpvowkztovxptrozozzn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the workflow services line and small-fixes into test-feedback",
+      "body": "Keep the candidate promotion writer retired. The shared receipt reader now checks open investigations before using its cached result, and release checks again after a default run. A regression exercises both paths. Keep both specification updates, the submission PATH warning and the Python load-error diagnostic. The resolver regenerated the trace manifest with all 285 distinct digests from the parents.\n\nThe changed run from rwktwtwt passed 176 of 176 targets on the first attempt. The strict write guard passed all 74 files and found no writes left behind. The five guard controls, the promotion gate regression, the PATH and load-error replays, and the test inventory lint passed.",
+      "log_sha256": "3d9379f0a35580f1a5b389afc7047ed2733df604cde23c539f9c72882def8930"
+    },
+    {
+      "change_id": "wxsrvrqporplystxpvkslonpywmmvsrz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the workflow services refactor: trace publishing and CDN transport out of sync, invocation-scoped services, tool budgets",
+      "body": "Brings change nsuurznkxzwn (5ab67e116858) and the four commits beneath it onto the default line, at the user's word (2026-12-07): trace publishing and guarded CDN transport separated from sync.py (llm-dlc/tools/trace_uploader.py owns the R2 credentials, the cache-purge token and the transfer budget; trace_publisher.py renders summaries, indexes and run records and applies the publication gate), trace commands and workflows bound to five invocation-scoped services, the candidate promotion writer retired with its record readers kept, decreasing size and import budgets enforced for workflow tools, and the workflow limits reconciled with the landed setup loop. Five generated files conflicted (llm-dlc/README.md, llm-dlc/index.json, llm-dlc/traces/README.md, llm-dlc/traces/metrics.json and the session manifest of 01a222d3); sync.py regenerate settled all of them, and the manifest holds the union of both sides' log digests (265). verification/scripts.json and scripts.md rewritten with jobs/script_inventory.py --write (260 scripts). Verified on the resolved tree: python3 verification/replay/replay_workflows.py, 25 workflow cases matched; test_costs.py run --changed --from the line's tip (bcc71673), 75 of 75 test files passed. Built in the merge-fixes workspace.\n\nRebased onto the line's tip ea0bfee40db7 (2026-12-08 ~01:15Z, the queue held for the landing): the same five generated files conflicted and sync.py regenerate settled them; 01a222d3's manifest keeps the union of both sides (293 digests); the watcher's own session manifest (6c5c7798) took the tip's side, a superset of the merge's (2372 against 2360, none only in the merge). Verified again on the rebased tree: 25 workflow cases matched; test_costs.py run --changed --from ea0bfee4, 75 test files, all passed (test_performance.py, which failed once while the resolution was still outside the conflicted merge commit and the git reader and jj file show read that commit differently, passed 136 of 136 after the squash).",
+      "log_sha256": "3f94e07cb2f6321bade60aad2f72c7d80154a0e4661121cc4a2bdad50673e590"
+    },
+    {
+      "change_id": "kulyzmxzlkywsmntulwkknrxturlrxst",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Point the promotion-log-throughput brief at trace_uploader.py and trace_publisher.py",
+      "body": "At the user's word (2026-12-07 ~23:30Z), once the workflow services refactor (nsuurznkxzwn) had landed: section 0 of in-the-loop-promotion-log-throughput (queue entry 142) still said the uploader lives in sync.py and told the agent to copy a per-workflow Protocol and builder that the refactor replaced. The bullet now names trace_uploader.py (the CDN transport: immutable writes with read-back verification, withdrawals, the R2 credentials and cache-purge token, the transfer budget) and trace_publisher.py (summaries, indexes, run records, the publication gate) as what the parallel publisher calls and extends, says that the brief's sync.py permalinks are pinned to the incident's release 0d384185 and that Uploader.upload, put_log, upload_jobs and served are now in trace_uploader.py, and has the publisher take its dependencies as the Services record of sync_interfaces.py. The size of sync.py in the same section is corrected from about 7,000 to about 4,800 lines. The brief's source (~/code/scripts/analysis/in-the-loop-promotion-log-throughput-brief.md) was changed identically, so source and copy still match.",
+      "log_sha256": "3f94e07cb2f6321bade60aad2f72c7d80154a0e4661121cc4a2bdad50673e590"
     }
   ],
   "logs": {
@@ -6602,10 +6672,22 @@
       "gzip_bytes": 9495518,
       "url": null
     },
+    "3d9379f0a35580f1a5b389afc7047ed2733df604cde23c539f9c72882def8930": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
+    },
     "3e1cd3340ece05ac73c0188ce9d3bbab972d9e8a3de45c906283cf6aa8f4ecbf": {
       "bytes": 53106478,
       "lines": 25128,
       "gzip_bytes": 10087761,
+      "url": null
+    },
+    "3f94e07cb2f6321bade60aad2f72c7d80154a0e4661121cc4a2bdad50673e590": {
+      "bytes": 55082158,
+      "lines": 26533,
+      "gzip_bytes": 10442348,
       "url": null
     },
     "4004745d6148472bbab44c1ea83a68de9d979e5d2fd34f8d616eff6a8a6b4792": {
