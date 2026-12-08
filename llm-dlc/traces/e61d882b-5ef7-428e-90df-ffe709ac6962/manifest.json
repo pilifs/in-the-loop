@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-08T15:25:24.546Z",
-  "duration_seconds": 1824461,
+  "ended": "2026-12-08T16:01:29.817Z",
+  "duration_seconds": 1826626,
   "stats": {
     "turns": 760,
-    "api_calls": 8125,
-    "tool_calls": 7120,
+    "api_calls": 8129,
+    "tool_calls": 7123,
     "tool_errors": 66,
     "compactions": 28,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 118965,
-      "output_tokens": 5472955,
-      "cache_read_input_tokens": 2662085906,
-      "cache_creation_input_tokens": 15857835
+      "input_tokens": 118975,
+      "output_tokens": 5475230,
+      "cache_read_input_tokens": 2663556366,
+      "cache_creation_input_tokens": 15861831
     }
   },
   "tools": {
-    "Bash": 6362,
+    "Bash": 6365,
     "SendMessage": 279,
     "Edit": 129,
     "Read": 97,
@@ -569,24 +569,24 @@
     {
       "index": 28,
       "started": "2026-12-08T10:20:31.847Z",
-      "ended": "2026-12-08T15:25:24.546Z",
+      "ended": "2026-12-08T16:01:29.817Z",
       "turns": 10,
-      "api_calls": 166,
+      "api_calls": 170,
       "usage": {
-        "input_tokens": 368,
-        "output_tokens": 125926,
-        "cache_read_input_tokens": 41264528,
-        "cache_creation_input_tokens": 351193
+        "input_tokens": 378,
+        "output_tokens": 128201,
+        "cache_read_input_tokens": 42734988,
+        "cache_creation_input_tokens": 355189
       },
-      "peak_context_tokens": 366270
+      "peak_context_tokens": 370266
     }
   ],
   "log": {
-    "sha256": "06d6abacfe278c2a8e2a4fb38e1099edcbaba39ccdb166a765891096c02fac12",
-    "bytes": 145836735,
-    "lines": 70646,
-    "gzip_bytes": 24946705,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/06d6abacfe278c2a8e2a4fb38e1099edcbaba39ccdb166a765891096c02fac12.jsonl.gz"
+    "sha256": "e80ff03674efbed3d89b2fad408cac7136bd3e57b096cd2ca53cecb80d3e6502",
+    "bytes": 145882450,
+    "lines": 70676,
+    "gzip_bytes": 24952243,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/e80ff03674efbed3d89b2fad408cac7136bd3e57b096cd2ca53cecb80d3e6502.jsonl.gz"
   },
   "subagents": [
     {
@@ -34742,6 +34742,22 @@
       "summary": "Register one line for the JUnit #6261 two-creator wait on both pins and queue its job (verification pending)",
       "body": "The corrected review job of junit-team/junit-framework #6261, 20261207-224406-pr-junit-framework-6-review-7a5f0e13, passed (6m00s, peak 6.1 GiB): 26 of 26 original-JVM observations came back as plan revision 1 registered them, and T6.8 is open on both pins at the frozen library's first stop, ConcurrentMap.get at bytecode index 5 of getStoredValue (0 states, 0 transitions). Its outputs are laid under the case's runs folder by digest.\n\nThe review published from that job headed all three Remaining defect claims as changed by the merge, because it reads any difference between a defect's two observations as a change. For T6.7 (a key that cannot be displayed) and T6.12 (a put for the key being computed) the two pins do differ: the parent waits on its own task and the fix throws. For T6.13 (two creators that ask for each other's key) they do not: both pins show the same wait cycle, and the two registered lines differed only in the supplier's runner field, which the parent's class does not declare. Plan revision 2, registered after that evidence and recorded as such, leaves the field out of that one history on both pins, so T6.13 has one line. The predicted behaviour is unchanged.\n\nThe caller changed with the line, so every history runs again: job 20261207-224406-pr-junit-framework-6-review-e584a0fc (batch pr-junit-framework-6261-eae66ae90e00-proof), the same step under revision 2. Verified so far: the caller compiles on both pins, a harness check on the setup's cached archives gave 26 of 26 lines as registered (not evidence), the work key in the job's command equals the key computed from the files as committed, and the tests of what changed pass (4 targets, 174 tests). The review is in the state waiting for jobs and lists the three jobs.",
       "log_sha256": "06d6abacfe278c2a8e2a4fb38e1099edcbaba39ccdb166a765891096c02fac12"
+    },
+    {
+      "change_id": "ulvvuxzwytuqszxmlvsnxolnswlknsyx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the admitted project phase",
+      "body": "pr-resilience4j-2506-a7c08dc8d669-brief owns the domain phase of its pinned comparison.",
+      "log_sha256": "e80ff03674efbed3d89b2fad408cac7136bd3e57b096cd2ca53cecb80d3e6502"
+    },
+    {
+      "change_id": "lpuzoyrqsvuumusuxruprltxxwxpxovq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the queue's journal lines from JUnit's turn and Resilience4j's start",
+      "body": "Lines of llm-dlc/loops/queue-journal the queue wrote when JUnit #6261's proving turn ended and Resilience4j #2506's started, the last case of round 1 of in-the-loop-concurrency-transfer-10.",
+      "log_sha256": "e80ff03674efbed3d89b2fad408cac7136bd3e57b096cd2ca53cecb80d3e6502"
     }
   ],
   "logs": {
@@ -40773,6 +40789,12 @@
       "lines": 1827,
       "gzip_bytes": 969025,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/e7f707ac6df7603fae633cfc6c35eea60a8b47c6f9c4120780dc53e4c7e1c203.jsonl.gz"
+    },
+    "e80ff03674efbed3d89b2fad408cac7136bd3e57b096cd2ca53cecb80d3e6502": {
+      "bytes": 145882450,
+      "lines": 70676,
+      "gzip_bytes": 24952243,
+      "url": null
     },
     "e83f861440e1d1199670936e5970ae7f1a5c7bd5728ac4718a679ca2723e8633": {
       "bytes": 119866944,

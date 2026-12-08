@@ -1,0 +1,71 @@
+{
+  "claims": [
+    {
+      "claim": "X4.6",
+      "operation": "Cover every interleaving of W1.cancel(false) and the holder's releasePermission() on the original bulkhead classes with the frozen library",
+      "sides": {
+        "fix": {
+          "class": "jdk-summary",
+          "owner": "io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead",
+          "method": "releasePermission()V",
+          "bytecodeIndex": 4,
+          "instruction": "invokevirtual",
+          "member": "java/util/concurrent/Semaphore.release:()V",
+          "step": "the holder's return of the permit to the semaphore",
+          "reason": "unsupported frame transfer at releasePermission PC 4",
+          "canceller": {
+            "class": "jdk-summary",
+            "owner": "io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead$PendingPermission",
+            "method": "cancel(Z)Z",
+            "bytecodeIndex": 6,
+            "instruction": "invokevirtual",
+            "member": "java/util/concurrent/atomic/AtomicInteger.compareAndSet:(II)Z",
+            "step": "the canceller's decision",
+            "reason": "unsupported frame transfer at cancel PC 6"
+          },
+          "expiry": {
+            "class": "jdk-summary",
+            "owner": "io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead$PendingPermission",
+            "method": "tryExpire()Z",
+            "bytecodeIndex": 6,
+            "instruction": "invokevirtual",
+            "member": "java/util/concurrent/atomic/AtomicInteger.compareAndSet:(II)Z",
+            "step": "the expiry's decision",
+            "reason": "unsupported frame transfer at tryExpire PC 6"
+          },
+          "reservedPermitReturn": {
+            "class": "jdk-summary",
+            "owner": "io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead",
+            "method": "grantPendingPermissions()V",
+            "bytecodeIndex": 61,
+            "instruction": "invokevirtual",
+            "member": "java/util/concurrent/Semaphore.release:()V",
+            "step": "the drain's return of a permit reserved for a request that lost its grant",
+            "reason": "unsupported frame transfer at grantPendingPermissions PC 61"
+          },
+          "firstRefusedFromEntry": {
+            "holder": {
+              "bytecodeIndex": 0,
+              "instruction": "aload_0",
+              "operand": "",
+              "reason": "unsupported frame transfer at releasePermission PC 0"
+            },
+            "canceller": {
+              "bytecodeIndex": 0,
+              "instruction": "aload_0",
+              "operand": "",
+              "reason": "unsupported frame transfer at cancel PC 0"
+            },
+            "expiry": {
+              "bytecodeIndex": 0,
+              "instruction": "aload_1",
+              "operand": "",
+              "reason": "unsupported frame transfer at lambda$acquirePermissionAsync$3 PC 0"
+            }
+          },
+          "receipt": "runs/20261207-225446-pr-resilience4j-2506-review-45edff1f/permit-handoff-coverage/fix.json"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,480 @@
+{
+  "$schema": "../../schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261207-225446-pr-resilience4j-2506-review-45edff1f",
+  "title": "Seventeen permit histories on the original Resilience4j #2506 bulkhead archives, and the frozen library's first stop on a cancel that meets a release",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 1m15s, peak 1.5 GiB (estimated 15m00s, 6.0 GiB); 8 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/07/20261207-225446-pr-resilience4j-2506-review-45edff1f.json",
+    "sha256": "cfc3e650db47d012391a11882000e9b5c0729ae6a84f3f071ce039394b18c55a",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261207-225446-pr-resilience4j-2506-review-45edff1f",
+      "title": "Seventeen permit histories on the original Resilience4j #2506 bulkhead archives, and the frozen library's first stop on a cancel that meets a release",
+      "description": "Resilience4j #2506 adds Bulkhead.acquirePermissionAsync(): a request for a permit that is queued as a future instead of holding the caller's thread, granted in order by a drain that runs when a permit is returned, and settled once by a grant, the caller's cancel or its own timeout. On the parent and the landed resilience4j-bulkhead archive, rebuilt from the setup's bundle and bound to its receipt, this job runs the registered histories, one JVM a side each, on a fresh semaphore bulkhead with one permit made by the public factory. Three run on both pins: two serial acquisitions (X4.3), a second caller while the permit is held, whose thread is sampled inside acquirePermission() on the parent and back with a pending future on the fix (X4.17), and a permitted listener that throws on the synchronous entry (X4.18). Fourteen run on the fix alone, since the parent has no such entry: a cancel before and after the holder's release with two queued requests (X4.1, X4.2), a request whose own continuation returns its permit inside the drain (X4.5), listeners that throw at the finished event, on the unqueued path and once or twice inside the drain (X4.8 to X4.11), what a later request meets after such a drain (X4.12 to X4.14), and a caller whose call threw after its request was queued (X4.15, X4.16). Two of the fourteen start a second JVM for each of their histories, which the first schedules through the JDK's debugger interface at the entries of the methods that decide a request: six histories with the request's own timeout task as third contender, run at a point the script names (X4.4), and one history with the drain held between its poll of the request and the grant decision, on the original class, on the fix's pinned source recompiled unchanged and on that source with the return of the reserved permit left out (X4.7). Every line records each retained future, the available count and the published events at each step. The same step then gives the fix's original SemaphoreBulkhead and PendingPermission classes to the routes of the concurrency library as it was frozen at 4df18de2034a (the compiled-interval route and the monitor route's entry admission) and records, for the holder, the canceller and the expiry, the first registered step each route refuses. That is the first stop of X4.6, the cover of every interleaving of the cancel and the release: the library is given bindings only, and no rule, summary or stand-in is added. A claim registered for the fix alone gets a parent row that says the entry is absent there, from a reading of the rebuilt parent archive.",
+      "purpose": "test",
+      "workload": "generic",
+      "labels": {
+        "capability": [
+          "public:jvm",
+          "schedule-coverage:compiled-intervals"
+        ],
+        "proof-line": [
+          "verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8"
+        ],
+        "proof-generation": [
+          "983ecdd4b6ce9385731cf4e57994f452d8421c35b3da32ea1959777e1869bc56"
+        ],
+        "proof-producer": [
+          "pr-resilience4j-2506-a7c08dc8d669-brief"
+        ],
+        "proof-family": [
+          "in-the-loop-concurrency-transfer-10"
+        ]
+      },
+      "expected": "Twenty original-JVM observations (three histories on both pins, fourteen on the fix) with their predictions; for X4.6 a record of what the frozen routes answered on the fix, with its first stop by class, method and bytecode index; and a reading of the parent archive that shows the asynchronous entry absent.",
+      "case": "pr-resilience4j-2506-a7c08dc8d669",
+      "batch": {
+        "id": "pr-resilience4j-2506-a7c08dc8d669-proof",
+        "row": "review",
+        "work": "45edff1f2512b3cd99962d26c7713f293470f151ed644e64f18dd3b497ee7216"
+      },
+      "submitted": {
+        "at": "2026-12-07T22:54:46.306198+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "8907c68e197d1ef5f6a2e796e74d817a5f734498f62a68f7d6c052ad10d552d4"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac"
+      ],
+      "resources": {
+        "cpus": 4,
+        "memory": "6G",
+        "duration": "15m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Observe the permit histories on both pins and record where the frozen library stops on a cancel that meets a release",
+          "run": "python3 verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/public/adapter/review_permit_handoff.py 120aa763aab53acdc6399b66aebbfd61e8fd52f02168a835b35f8e171b8b2546",
+          "phase": "other"
+        }
+      ],
+      "outputs": [
+        "verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/runs"
+      ]
+    }
+  },
+  "sourceCommit": "c061390f4fa7200fc3492d9848f03b229d07f978",
+  "runnerRoles": {
+    "source": "c061390f4fa7200fc3492d9848f03b229d07f978",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "ad60cd87fa3c5678e8101d4e543b7cbb0a32b12f",
+        "digest": "d032c2d70fb96d263f138b84ac3ddcbd60ecd8561987d845e6b87bdbc203dac6",
+        "formatLevel": 5
+      },
+      "inputs": [
+        {
+          "key": "8907c68e197d1ef5f6a2e796e74d817a5f734498f62a68f7d6c052ad10d552d4",
+          "bundleDigest": "7b6ec1fc170b643de0e6df6417aa277e1c6832c8be6eeed25b7ac269b0cf9ece",
+          "resolvedBy": {
+            "job": "20261207-173201-resolve-8907c68e197d-x4-resilience4j-250",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "ad60cd87fa3c5678e8101d4e543b7cbb0a32b12f",
+        "digest": "d032c2d70fb96d263f138b84ac3ddcbd60ecd8561987d845e6b87bdbc203dac6",
+        "formatLevel": 5
+      }
+    }
+  },
+  "startedAt": "2026-12-08T16:17:31+00:00",
+  "finishedAt": "2026-12-08T16:18:59+00:00",
+  "wallSeconds": 88.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 109484,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "d032c2d70fb96d263f138b84ac3ddcbd60ecd8561987d845e6b87bdbc203dac6",
+      "commit": "ad60cd87fa3c5678e8101d4e543b7cbb0a32b12f",
+      "formatLevel": 5
+    }
+  },
+  "limits": {
+    "cpus": 4.0,
+    "memoryLimitBytes": 9663676416,
+    "timeoutSeconds": 3600.0
+  },
+  "estimate": {
+    "cpus": 4.0,
+    "memoryBytes": 6442450944,
+    "durationSeconds": 900.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 1647521792,
+    "wallSeconds": 75.6,
+    "cpuSeconds": 191.1,
+    "memoryOfEstimate": 0.26,
+    "durationOfEstimate": 0.08
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Observe the permit histories on both pins and record where the frozen library stops on a cancel that meets a release",
+      "run": "python3 verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/public/adapter/review_permit_handoff.py 120aa763aab53acdc6399b66aebbfd61e8fd52f02168a835b35f8e171b8b2546",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 3600.0,
+      "cancelled": false,
+      "wallSeconds": 75.589,
+      "cpuSeconds": 191.073,
+      "cpuThrottledSeconds": 11.361,
+      "peakMemoryBytes": 1647521792,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-observe-the-permit-histories-o.log",
+        "lines": 587,
+        "bytes": 62635,
+        "sha256": "fb266f883ceb0407df925ffff3f5df6bfb169324b4544a87f1e57dc6711b6c82",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "pins fix X4.1 {'return': 'cancel=true W1=cancelled W2=granted available=0,1 events=P | queued[W1=pending W2=pending available=0 events=] cancel->true[W1=cancelled W2=pending available=0 events=] release[W1=cancelled W2=granted available=0 events=P] return(W2)[W1=cancelled W2=granted available=1 even",
+        "pins fix X4.2 {'return': 'cancel=false W1=granted W2=pending,granted available=0,0,1 events=P,P | queued[W1=pending W2=pending available=0 events=] release[W1=granted W2=pending available=0 events=P] cancel->false[W1=granted W2=pending available=0 events=P] return(W1)[W1=granted W2=granted available",
+        "pins fix X4.3 {'return': 'available=1,0,1,0,1 events=P,P | start[available=1 events=] acquire[available=0 events=P] release[available=1 events=P] acquire[available=0 events=P,P] release[available=1 events=P,P]'}",
+        "pins fix X4.4 {'return': 'expiry, cancel, release: queued[W1=pending W2=pending available=0 events=];T:expiry(scheduled task)[W1=rejected(BulkheadFullException) W2=pending available=0 events=R];C:cancel->false[W1=rejected(BulkheadFullException) W2=pending available=0 events=R];H:release[W1=rejected(",
+        "pins fix X4.5 {'return': 'trace=P,enter,exit,P,W2-success cancel=false available=0,1 | at-exit[W2=pending available=1] queued[W1=pending W2=pending available=0 trace=] release->returned[W1=granted W2=granted available=0 trace=P,enter,exit,P,W2-success] cancel->false[W1=granted W2=granted available=0",
+        "pins fix X4.7 {'return': 'original SemaphoreBulkhead.class=03100db05a929bd5429e7add5e25e244495cc722f0933b669eb21a819765a21e: queued[W1=pending W2=pending available=0 events=];H:at tryGrant(W1) in the drain of releasePermission[state=PENDING queued=W2 permits=0];C:cancel->true[W1=cancelled W2=pending",
+        "pins fix X4.8 {'return': \"sameException=true W1=pending available=1 events=F | queued[W1=pending available=0 events=] onComplete->threw(IllegalStateException,the listener's own)[W1=pending available=1 events=F] withdraw(W1)->true[W1=cancelled available=1 events=F]\"}",
+        "pins fix X4.9 {'return': \"sameException=true first=no-future available=0 second=BulkheadFullException events=P,R | start[available=1 events=] first->threw(IllegalStateException,the listener's own)[available=0 events=P] second->future(rejected(BulkheadFullException))[available=0 events=P,R]\"}",
+        "pins fix X4.10 {'return': \"release=IllegalArgumentException sameException=false W1=granted W2=granted trace=P,enter,exit,P,W2-success available=1 | at-exit[W2=pending available=1] queued[W1=pending W2=pending available=0 trace=] release->threw(IllegalArgumentException:Self-suppression not permitted,",
+        "pins fix X4.11 {'return': \"release=IllegalStateException sameException=true W1=granted W2=granted trace=P,enter,exit,P,W2-success available=1 | at-exit[W2=pending available=1] queued[W1=pending W2=pending available=0 trace=] release->threw(IllegalStateException,the listener's own)[W1=granted W2=gran",
+        "pins fix X4.12 {'return': \"first-release=IllegalArgumentException W3=pending available=1 W4=pending settled-available=1 | at-exit[W2=pending available=1] queued[W1=pending W2=pending available=0 trace=] release->threw(IllegalArgumentException:Self-suppression not permitted,cause=the listener's own)[",
+        "pins fix X4.13 {'return': \"first-release=IllegalStateException W3=granted available=0 W4=pending settled-available=1 | at-exit[W2=pending available=1] queued[W1=pending W2=pending available=0 trace=] release->threw(IllegalStateException,the listener's own)[W1=granted W2=granted available=0 trace=P,e",
+        "pins fix X4.14 {'return': \"release=AssertionError sameError=true W1=granted W2=pending,pending available=0,1 events=P | queued[W1=pending W2=pending available=0 events=] release->threw(AssertionError,the listener's own)[W1=granted W2=pending available=0 events=P] return(W1)[W1=granted W2=pending ava",
+        "pins fix X4.15 {'return': \"second-call=IllegalStateException future=none available=0,0 owners-after-W1-returns=none events=F,P,P | queued[W1=pending available=0 events=] onComplete->threw(IllegalStateException,the listener's own)[W1=pending available=1 events=F] second-call->threw(IllegalStateExcept",
+        "pins fix X4.16 {'return': \"second-call=returned future=W2 available=0,0 owners-after-W1-returns=W2 events=F,P,P | queued[W1=pending available=0 events=] onComplete->threw(IllegalStateException,the listener's own)[W1=pending available=1 events=F] second-call->future[W1=granted W2=pending available=0 ",
+        "pins fix X4.17 {'return': 'async-entry=present wait=acquirePermissionAsync caller-while-held=returned(future=pending) after-release=future-granted available=0,0,1 events=P | while-held[available=0 events=] after-release[available=0 events=P] second-caller-returns-permit[available=1 events=P]'}",
+        "pins fix X4.18 {'return': \"first=IllegalStateException sameException=true available=0 second=BulkheadFullException events=P,R | start[available=1 events=] first->threw(IllegalStateException,the listener's own)[available=0 events=P] second->threw(BulkheadFullException)[available=0 events=P,R]\"}",
+        "{",
+        " \"job\": \"20261207-225446-pr-resilience4j-2506-review-45edff1f\",",
+        " \"rows\": 36,",
+        " \"measurement\": {",
+        "  \"schema\": \"project-measurement/v1\",",
+        "  \"key\": \"fe4ef1fe1e2b5feae7b7927442e1c2dea0d9c2c6f85663f812df1ad2db8ebe72\",",
+        "  \"fields\": {",
+        "   \"plan\": \"b3aa53b1d7fc2cdfe046827dbe844eafa26d9ceeb7953f7feace70af9beb01b2\",",
+        "   \"handoff\": \"41cba8ee30648d54b4947f4a0043cc3114889076a7b10599b16f3564d5261994\",",
+        "   \"jdk\": \"f642a1d96f0205454e4a3b7e54d29c411cafba122776421056f082b22b9e27ee\",",
+        "   \"orderedClasspaths\": \"bcc83b9c40b67a44d501423b23f1183600cd455d7c175a489b73f7a9e00aee04\",",
+        "   \"caller\": \"089e3cce4cf77e326d232d6edc6a9de9bd902e2981cb99d24ff8c17be25d6da4\",",
+        "   \"inputs\": \"f70c50c8ba5975e0b629f464cb6e0988ec133b6054df81bc8a944f3d754a1fd5\",",
+        "   \"runtime\": \"a3f8a1b8a272c642cd453b98c9be1a1b796fa9e2e726a99cbc8b26af00f8b37c\",",
+        "   \"classOrigins\": \"bf02cec6657af7be8abfa5c42480f762be7df15105f067adcc50dce109acd49c\",",
+        "   \"measurement\": \"643cd75532149190d0f6c507c8a41d2df5d4a6e06bd8430a2c959b64cb6f4e09\"",
+        "  },",
+        "  \"records\": {",
+        "   \"observations.json\": \"1cc3c40e7dd2e1c68a40bc8b8ca61fb83ccec951b8828e65580a8e9a2d3800ce\",",
+        "   \"runtime.json\": \"8f56f64877b5697a7d3a985f40e169165489d527316245120141ffd21ca0b102\"",
+        "  }",
+        " }",
+        "}"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/runs/20261207-225446-pr-resilience4j-2506-review-45edff1f/execution.json",
+      "change": "added",
+      "bytes": 29954,
+      "sha256": "8ef218a0760b6bb5630d1d5a0c86d71bacc69399c8f4875f0c35d5abce545a9e",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/runs/20261207-225446-pr-resilience4j-2506-review-45edff1f/first-stop.json",
+      "change": "added",
+      "bytes": 3068,
+      "sha256": "0d92550e598a7df7417a162d26ecb2515e7bb6ad8886a436c843f878db6945d6",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/runs/20261207-225446-pr-resilience4j-2506-review-45edff1f/fresh-builds.json",
+      "change": "added",
+      "bytes": 13279,
+      "sha256": "5b7407aa454fea848887d863c0bee456e7e1995ecdce5f6804ca77413a58d22e",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/runs/20261207-225446-pr-resilience4j-2506-review-45edff1f/observations.json",
+      "change": "added",
+      "bytes": 16447,
+      "sha256": "1cc3c40e7dd2e1c68a40bc8b8ca61fb83ccec951b8828e65580a8e9a2d3800ce",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/runs/20261207-225446-pr-resilience4j-2506-review-45edff1f/permit-handoff-coverage/fix.javap.txt",
+      "change": "added",
+      "bytes": 36176,
+      "sha256": "6fd2f6f37ffb3ff520151653030516744ed8b48e5af28a682d5246c7124e3b8d",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/runs/20261207-225446-pr-resilience4j-2506-review-45edff1f/permit-handoff-coverage/fix.json",
+      "change": "added",
+      "bytes": 75813,
+      "sha256": "a24134277b3d0f628e5608861fe18e66a814f30ea4b2b0e7dfa954aa597ff08f",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/runs/20261207-225446-pr-resilience4j-2506-review-45edff1f/permit-handoff-coverage/parent.json",
+      "change": "added",
+      "bytes": 2147,
+      "sha256": "07581c6a01c4c0c886e8481ada95a08ac1f636513fec90bb74243a428ba5f4c7",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/runs/20261207-225446-pr-resilience4j-2506-review-45edff1f/runtime.json",
+      "change": "added",
+      "bytes": 1416,
+      "sha256": "8f56f64877b5697a7d3a985f40e169165489d527316245120141ffd21ca0b102",
+      "sourceSha256": null
+    }
+  ],
+  "collected": null,
+  "attempt": {
+    "id": "20261207-225446-pr-resilience4j-2506-review-45edff1f.001.30eae0",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261207-225446-pr-resilience4j-2506-review-45edff1f/001-30eae0",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "8907c68e197d1ef5f6a2e796e74d817a5f734498f62a68f7d6c052ad10d552d4",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261207-225446-pr-resilience4j-2506-review-45edff1f/001-30eae0/readiness/8907c68e197d1ef5",
+      "env": "CT10_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261207-225446-pr-resilience4j-2506-review-45edff1f/001-30eae0/readiness/8907c68e197d1ef5/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261207-225446-pr-resilience4j-2506-review-45edff1f/001-30eae0/readiness/8907c68e197d1ef5/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261207-225446-pr-resilience4j-2506-review-45edff1f/001-30eae0/readiness/8907c68e197d1ef5/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline"
+      },
+      "bundleDigest": "7b6ec1fc170b643de0e6df6417aa277e1c6832c8be6eeed25b7ac269b0cf9ece",
+      "receiptAt": "2026-12-07T17:58:18+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/resilience4j.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261207-173201-resolve-8907c68e197d-x4-resilience4j-250",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "gradle"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 12.1,
+  "declared": [
+    {
+      "path": "verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/runs",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 8
+      },
+      "producer": "20261207-225446-pr-resilience4j-2506-review-45edff1f.001.30eae0"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 62564.7,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 88.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 12.1,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 75.6,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 191.1,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 75.6
+    },
+    "queue": {
+      "writtenAt": "2026-12-08T16:15:39+00:00",
+      "announcedAt": "2026-12-08T16:17:02+00:00",
+      "seenAt": "2026-12-08T16:17:31+00:00",
+      "admittedAt": "2026-12-08T16:17:31+00:00",
+      "startedAt": "2026-12-08T16:17:31+00:00",
+      "runnerAtWorkWhenAnnounced": false,
+      "writtenToAnnounced": {
+        "seconds": 83.0,
+        "state": "measured"
+      },
+      "announcedToSeen": {
+        "seconds": 29.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 112.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261208T161859Z-215334444c95867a",
+      "outputs": "20261208T161859Z-23789643773eb5e3",
+      "diff": "20261208T161859Z-256660565db6dae6"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 257179758592,
+    "peakBytes": 3497791488,
+    "endBytes": 3030933504,
+    "retainedBytes": 9191424,
+    "samples": 7,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}

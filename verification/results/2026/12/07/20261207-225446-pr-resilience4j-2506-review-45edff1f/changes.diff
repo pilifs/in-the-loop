@@ -1,0 +1,3884 @@
+--- /dev/null
++++ b/verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/runs/20261207-225446-pr-resilience4j-2506-review-45edff1f/execution.json
+@@ -0,0 +1,450 @@
++{
++  "schema": "project-execution/v1",
++  "url": "https://github.com/resilience4j/resilience4j/pull/2506",
++  "revisions": {
++    "parent": "fc5636b379e5d94247fe1ad8d7521241eb26e9ea",
++    "fix": "7e3ab5252ed380b596e25240f19376a4435570b8"
++  },
++  "job": "20261207-225446-pr-resilience4j-2506-review-45edff1f",
++  "planSha256": "00a02da80c263cf9fb03def009bb511df027fc8e9fb64bd5651297add3f78b48",
++  "handoffSha256": "52d89872bfe3e1598a4928fb406021bbc5e52ee73bfe2613672e4b27574c2754",
++  "roleAdmission": {
++    "eligible": [
++      "X4.1",
++      "X4.2",
++      "X4.3",
++      "X4.4",
++      "X4.5",
++      "X4.6",
++      "X4.7",
++      "X4.8",
++      "X4.9",
++      "X4.10",
++      "X4.11",
++      "X4.12",
++      "X4.13",
++      "X4.14",
++      "X4.15",
++      "X4.16",
++      "X4.17",
++      "X4.18"
++    ],
++    "blocked": {},
++    "prepared": {
++      "compile": {
++        "requested": {
++          "task": "landed-tests",
++          "match": "exact",
++          "version": "21.0.13+9-LTS",
++          "vendor": "Eclipse Adoptium",
++          "jdkId": "tool:jdk-21.0.13-9-LTS",
++          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
++        },
++        "resolved": {
++          "version": "21.0.13+9-LTS",
++          "vendor": "Eclipse Adoptium",
++          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
++        },
++        "receiptKey": "8907c68e197d1ef5f6a2e796e74d817a5f734498f62a68f7d6c052ad10d552d4",
++        "jobReceiptSha256": "70d73a7f064542214f9054fce88c5ae947e065bbbe76b0d70355a94be1c18335",
++        "revisions": {
++          "parent": "fc5636b379e5d94247fe1ad8d7521241eb26e9ea",
++          "fix": "7e3ab5252ed380b596e25240f19376a4435570b8"
++        }
++      },
++      "observation": {
++        "requested": {
++          "task": "landed-tests",
++          "match": "exact",
++          "version": "21.0.13+9-LTS",
++          "vendor": "Eclipse Adoptium",
++          "jdkId": "tool:jdk-21.0.13-9-LTS",
++          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
++        },
++        "resolved": {
++          "version": "21.0.13+9-LTS",
++          "vendor": "Eclipse Adoptium",
++          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
++        },
++        "receiptKey": "8907c68e197d1ef5f6a2e796e74d817a5f734498f62a68f7d6c052ad10d552d4",
++        "jobReceiptSha256": "70d73a7f064542214f9054fce88c5ae947e065bbbe76b0d70355a94be1c18335",
++        "revisions": {
++          "parent": "fc5636b379e5d94247fe1ad8d7521241eb26e9ea",
++          "fix": "7e3ab5252ed380b596e25240f19376a4435570b8"
++        }
++      },
++      "checker": {
++        "requested": {
++          "task": "landed-tests",
++          "match": "exact",
++          "version": "21.0.13+9-LTS",
++          "vendor": "Eclipse Adoptium",
++          "jdkId": "tool:jdk-21.0.13-9-LTS",
++          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
++        },
++        "resolved": {
++          "version": "21.0.13+9-LTS",
++          "vendor": "Eclipse Adoptium",
++          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
++        },
++        "receiptKey": "8907c68e197d1ef5f6a2e796e74d817a5f734498f62a68f7d6c052ad10d552d4",
++        "jobReceiptSha256": "70d73a7f064542214f9054fce88c5ae947e065bbbe76b0d70355a94be1c18335",
++        "revisions": {
++          "parent": "fc5636b379e5d94247fe1ad8d7521241eb26e9ea",
++          "fix": "7e3ab5252ed380b596e25240f19376a4435570b8"
++        }
++      },
++      "upstream-test": {
++        "requested": {
++          "task": "landed-tests",
++          "match": "exact",
++          "version": "21.0.13+9-LTS",
++          "vendor": "Eclipse Adoptium",
++          "jdkId": "tool:jdk-21.0.13-9-LTS",
++          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
++        },
++        "resolved": {
++          "version": "21.0.13+9-LTS",
++          "vendor": "Eclipse Adoptium",
++          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
++        },
++        "receiptKey": "8907c68e197d1ef5f6a2e796e74d817a5f734498f62a68f7d6c052ad10d552d4",
++        "jobReceiptSha256": "70d73a7f064542214f9054fce88c5ae947e065bbbe76b0d70355a94be1c18335",
++        "revisions": {
++          "parent": "fc5636b379e5d94247fe1ad8d7521241eb26e9ea",
++          "fix": "7e3ab5252ed380b596e25240f19376a4435570b8"
++        }
++      }
++    },
++    "roleStops": {}
++  },
++  "rows": [
++    {
++      "claim": "X4.3",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "available=1,0,1,0,1 events=P,P | start[available=1 events=] acquire[available=0 events=P] release[available=1 events=P] acquire[available=0 events=P,P] release[available=1 events=P,P]"
++      }
++    },
++    {
++      "claim": "X4.17",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "async-entry=absent wait=acquirePermission caller-while-held=TIMED_WAITING(in SemaphoreBulkhead.tryEnterBulkhead) after-release=caller-returned available=0,0,1 events=P | while-held[available=0 events=] after-release[available=0 events=P] second-caller-returns-permit[available=1 events=P]"
++      }
++    },
++    {
++      "claim": "X4.18",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "first=IllegalStateException sameException=true available=0 second=BulkheadFullException events=P,R | start[available=1 events=] first->threw(IllegalStateException,the listener's own)[available=0 events=P] second->threw(BulkheadFullException)[available=0 events=P,R]"
++      }
++    },
++    {
++      "claim": "X4.1",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "cancel=true W1=cancelled W2=granted available=0,1 events=P | queued[W1=pending W2=pending available=0 events=] cancel->true[W1=cancelled W2=pending available=0 events=] release[W1=cancelled W2=granted available=0 events=P] return(W2)[W1=cancelled W2=granted available=1 events=P]"
++      }
++    },
++    {
++      "claim": "X4.2",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "cancel=false W1=granted W2=pending,granted available=0,0,1 events=P,P | queued[W1=pending W2=pending available=0 events=] release[W1=granted W2=pending available=0 events=P] cancel->false[W1=granted W2=pending available=0 events=P] return(W1)[W1=granted W2=granted available=0 events=P,P] return(W2)[W1=granted W2=granted available=1 events=P,P]"
++      }
++    },
++    {
++      "claim": "X4.3",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "available=1,0,1,0,1 events=P,P | start[available=1 events=] acquire[available=0 events=P] release[available=1 events=P] acquire[available=0 events=P,P] release[available=1 events=P,P]"
++      }
++    },
++    {
++      "claim": "X4.4",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "expiry, cancel, release: queued[W1=pending W2=pending available=0 events=];T:expiry(scheduled task)[W1=rejected(BulkheadFullException) W2=pending available=0 events=R];C:cancel->false[W1=rejected(BulkheadFullException) W2=pending available=0 events=R];H:release[W1=rejected(BulkheadFullException) W2=granted available=0 events=R,P];drained[owners=W2 available=0];return(W2)[W1=rejected(BulkheadFullException) W2=granted available=1 events=R,P];end[owners=none available=1] || cancel, expiry, release: queued[W1=pending W2=pending available=0 events=];C:cancel->true[W1=cancelled W2=pending available=0 events=];T:expiry(cancelled task: no action)[W1=cancelled W2=pending available=0 events=];H:release[W1=cancelled W2=granted available=0 events=P];drained[owners=W2 available=0];return(W2)[W1=cancelled W2=granted available=1 events=P];end[owners=none available=1] || release, expiry, cancel: queued[W1=pending W2=pending available=0 events=];H:release[W1=granted W2=pending available=0 events=P];T:expiry(cancelled task: no action)[W1=granted W2=pending available=0 events=P];C:cancel->false[W1=granted W2=pending available=0 events=P];drained[owners=W1 available=0];return(W1)[W1=granted W2=granted available=0 events=P,P];return(W2)[W1=granted W2=granted available=1 events=P,P];end[owners=none available=1] || expiry decided, then cancel and release, then expiry completes: queued[W1=pending W2=pending available=0 events=];T:at completeExceptionally(W1) in the timeout action[state=EXPIRED queued=W1,W2 permits=0];C:cancel->false[W1=pending W2=pending available=0 events=];H:release[W1=pending W2=granted available=0 events=P];T:expiry(scheduled task)[W1=rejected(BulkheadFullException) W2=granted available=0 events=P,R];drained[owners=W2 available=0];return(W2)[W1=rejected(BulkheadFullException) W2=granted available=1 events=P,R];end[owners=none available=1] || release polled W1, then expiry and cancel, then release resumes: queued[W1=pending W2=pending available=0 events=];H:at tryGrant(W1) in the drain of releasePermission[state=PENDING queued=W2 permits=0];T:expiry(scheduled task)[W1=rejected(BulkheadFullException) W2=pending available=0 events=R];C:cancel->false[W1=rejected(BulkheadFullException) W2=pending available=0 events=R];H:release[W1=rejected(BulkheadFullException) W2=granted available=0 events=R,P];drained[owners=W2 available=0];return(W2)[W1=rejected(BulkheadFullException) W2=granted available=1 events=R,P];end[owners=none available=1] || cancel decided, then expiry and release, then cancel completes: queued[W1=pending W2=pending available=0 events=];C:at super.cancel(W1)[state=CANCELLED queued=W1,W2 permits=0];T:expiry(scheduled task)[W1=pending W2=pending available=0 events=];H:release[W1=pending W2=granted available=0 events=P];C:cancel->true[W1=cancelled W2=granted available=0 events=P];drained[owners=W2 available=0];return(W2)[W1=cancelled W2=granted available=1 events=P];end[owners=none available=1]"
++      }
++    },
++    {
++      "claim": "X4.5",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "trace=P,enter,exit,P,W2-success cancel=false available=0,1 | at-exit[W2=pending available=1] queued[W1=pending W2=pending available=0 trace=] release->returned[W1=granted W2=granted available=0 trace=P,enter,exit,P,W2-success] cancel->false[W1=granted W2=granted available=0 trace=P,enter,exit,P,W2-success] return(W2)[W1=granted W2=granted available=1 trace=P,enter,exit,P,W2-success]"
++      }
++    },
++    {
++      "claim": "X4.7",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "original SemaphoreBulkhead.class=03100db05a929bd5429e7add5e25e244495cc722f0933b669eb21a819765a21e: queued[W1=pending W2=pending available=0 events=];H:at tryGrant(W1) in the drain of releasePermission[state=PENDING queued=W2 permits=0];C:cancel->true[W1=cancelled W2=pending available=0 events=];H:release[W1=cancelled W2=granted available=0 events=P];drained[owners=W2 available=0];return(W2)[W1=cancelled W2=granted available=1 events=P];end[owners=none available=1] || recompiled-unchanged SemaphoreBulkhead.class=07c91052b23d33c484365bddc0ba62a63bfea4b67fe3728525289055fe8b6f23: queued[W1=pending W2=pending available=0 events=];H:at tryGrant(W1) in the drain of releasePermission[state=PENDING queued=W2 permits=0];C:cancel->true[W1=cancelled W2=pending available=0 events=];H:release[W1=cancelled W2=granted available=0 events=P];drained[owners=W2 available=0];return(W2)[W1=cancelled W2=granted available=1 events=P];end[owners=none available=1] || lost-reserved-permit SemaphoreBulkhead.class=b3f910077caa2260fe54b80c8de1c9256649a7dbf6bbac4969df7e87f4d612cf: queued[W1=pending W2=pending available=0 events=];H:at tryGrant(W1) in the drain of releasePermission[state=PENDING queued=W2 permits=0];C:cancel->true[W1=cancelled W2=pending available=0 events=];H:release[W1=cancelled W2=pending available=0 events=];drained[owners=none available=0];end[owners=none available=0]"
++      }
++    },
++    {
++      "claim": "X4.8",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "sameException=true W1=pending available=1 events=F | queued[W1=pending available=0 events=] onComplete->threw(IllegalStateException,the listener's own)[W1=pending available=1 events=F] withdraw(W1)->true[W1=cancelled available=1 events=F]"
++      }
++    },
++    {
++      "claim": "X4.9",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "sameException=true first=no-future available=0 second=BulkheadFullException events=P,R | start[available=1 events=] first->threw(IllegalStateException,the listener's own)[available=0 events=P] second->future(rejected(BulkheadFullException))[available=0 events=P,R]"
++      }
++    },
++    {
++      "claim": "X4.10",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "release=IllegalArgumentException sameException=false W1=granted W2=granted trace=P,enter,exit,P,W2-success available=1 | at-exit[W2=pending available=1] queued[W1=pending W2=pending available=0 trace=] release->threw(IllegalArgumentException:Self-suppression not permitted,cause=the listener's own)[W1=granted W2=granted available=0 trace=P,enter,exit,P,W2-success] return(W2)[W1=granted W2=granted available=1 trace=P,enter,exit,P,W2-success]"
++      }
++    },
++    {
++      "claim": "X4.11",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "release=IllegalStateException sameException=true W1=granted W2=granted trace=P,enter,exit,P,W2-success available=1 | at-exit[W2=pending available=1] queued[W1=pending W2=pending available=0 trace=] release->threw(IllegalStateException,the listener's own)[W1=granted W2=granted available=0 trace=P,enter,exit,P,W2-success] return(W2)[W1=granted W2=granted available=1 trace=P,enter,exit,P,W2-success]"
++      }
++    },
++    {
++      "claim": "X4.12",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "first-release=IllegalArgumentException W3=pending available=1 W4=pending settled-available=1 | at-exit[W2=pending available=1] queued[W1=pending W2=pending available=0 trace=] release->threw(IllegalArgumentException:Self-suppression not permitted,cause=the listener's own)[W1=granted W2=granted available=0 trace=P,enter,exit,P,W2-success] return(W2)[W1=granted W2=granted available=1 trace=P,enter,exit,P,W2-success] H2:acquire[W1=granted W2=granted available=0 trace=P,enter,exit,P,W2-success,P] W3 queued[W1=granted W2=granted W3=pending available=0 trace=P,enter,exit,P,W2-success,P] H2:release->returned[W1=granted W2=granted W3=pending available=1 trace=P,enter,exit,P,W2-success,P] W4 queued[W1=granted W2=granted W3=pending W4=pending available=1 trace=P,enter,exit,P,W2-success,P] withdraw(W3)->true[W1=granted W2=granted W3=cancelled W4=pending available=1 trace=P,enter,exit,P,W2-success,P] withdraw(W4)->true[W1=granted W2=granted W3=cancelled W4=cancelled available=1 trace=P,enter,exit,P,W2-success,P]"
++      }
++    },
++    {
++      "claim": "X4.13",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "first-release=IllegalStateException W3=granted available=0 W4=pending settled-available=1 | at-exit[W2=pending available=1] queued[W1=pending W2=pending available=0 trace=] release->threw(IllegalStateException,the listener's own)[W1=granted W2=granted available=0 trace=P,enter,exit,P,W2-success] return(W2)[W1=granted W2=granted available=1 trace=P,enter,exit,P,W2-success] H2:acquire[W1=granted W2=granted available=0 trace=P,enter,exit,P,W2-success,P] W3 queued[W1=granted W2=granted W3=pending available=0 trace=P,enter,exit,P,W2-success,P] H2:release->returned[W1=granted W2=granted W3=granted available=0 trace=P,enter,exit,P,W2-success,P,P] W4 queued[W1=granted W2=granted W3=granted W4=pending available=0 trace=P,enter,exit,P,W2-success,P,P] return(W3)[W1=granted W2=granted W3=granted W4=granted available=0 trace=P,enter,exit,P,W2-success,P,P,P] return(W4)[W1=granted W2=granted W3=granted W4=granted available=1 trace=P,enter,exit,P,W2-success,P,P,P]"
++      }
++    },
++    {
++      "claim": "X4.14",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "release=AssertionError sameError=true W1=granted W2=pending,pending available=0,1 events=P | queued[W1=pending W2=pending available=0 events=] release->threw(AssertionError,the listener's own)[W1=granted W2=pending available=0 events=P] return(W1)[W1=granted W2=pending available=1 events=P] withdraw(W2)->true[W1=granted W2=cancelled available=1 events=P]"
++      }
++    },
++    {
++      "claim": "X4.15",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "second-call=IllegalStateException future=none available=0,0 owners-after-W1-returns=none events=F,P,P | queued[W1=pending available=0 events=] onComplete->threw(IllegalStateException,the listener's own)[W1=pending available=1 events=F] second-call->threw(IllegalStateException,the listener's own)[W1=granted available=0 events=F,P] return(W1)[W1=granted available=0 events=F,P,P]"
++      }
++    },
++    {
++      "claim": "X4.16",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "second-call=returned future=W2 available=0,0 owners-after-W1-returns=W2 events=F,P,P | queued[W1=pending available=0 events=] onComplete->threw(IllegalStateException,the listener's own)[W1=pending available=1 events=F] second-call->future[W1=granted W2=pending available=0 events=F,P] return(W1)[W1=granted W2=granted available=0 events=F,P,P] return(W2)[W1=granted W2=granted available=1 events=F,P,P]"
++      }
++    },
++    {
++      "claim": "X4.17",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "async-entry=present wait=acquirePermissionAsync caller-while-held=returned(future=pending) after-release=future-granted available=0,0,1 events=P | while-held[available=0 events=] after-release[available=0 events=P] second-caller-returns-permit[available=1 events=P]"
++      }
++    },
++    {
++      "claim": "X4.18",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "first=IllegalStateException sameException=true available=0 second=BulkheadFullException events=P,R | start[available=1 events=] first->threw(IllegalStateException,the listener's own)[available=0 events=P] second->threw(BulkheadFullException)[available=0 events=P,R]"
++      }
++    },
++    {
++      "claim": "X4.6",
++      "side": "fix",
++      "kind": "open",
++      "blocker": "First stop, `jdk-summary`: `java/util/concurrent/Semaphore.release:()V` at bytecode index 4 of `SemaphoreBulkhead.releasePermission`, the holder's return of the permit to the semaphore, the first registered step of the holder. The frozen compiled-interval route (`examples/tools/targets/frame_transfer.py`) answers \"unsupported frame transfer at releasePermission PC 4\": it steps a store to a private local and the compare-and-set and exchange of an `Object[]` element through a VarHandle, and no method of `Semaphore`, `ConcurrentLinkedQueue`, `AtomicInteger` or `CompletableFuture`. The other actor stops at its first registered step as well: `java/util/concurrent/atomic/AtomicInteger.compareAndSet:(II)Z` at index 6 of `PendingPermission.cancel` (`jdk-summary`), the canceller's decision. Of the 151 instructions of the 9 methods on the three actors' paths the route steps 3; from the holder's entry it first refuses bytecode index 0 (`aload_0`). The instruction X4.7's diagnostic class leaves out is `java/util/concurrent/Semaphore.release:()V` at index 61 of `grantPendingPermissions` (`jdk-summary`), the drain's return of a permit reserved for a request that lost its grant: the route has no step that could tell a drain with it from a drain without it, so the same route does not distinguish X4.7 either. X4.4's third actor stops at `java/util/concurrent/atomic/AtomicInteger.compareAndSet:(II)Z` at index 6 of `tryExpire` (`jdk-summary`), the expiry's decision. The monitor route does not admit either entry (\"counter requires entry descriptor ()I, found ()V\"; \"counter requires entry descriptor ()I, found (Z)Z\"). No interleaving was covered and no witness produced (0 states, 0 transitions).",
++      "receipt": "runs/20261207-225446-pr-resilience4j-2506-review-45edff1f/permit-handoff-coverage/fix.json"
++    },
++    {
++      "claim": "X4.1",
++      "side": "parent",
++      "kind": "open",
++      "blocker": "Not applicable to the parent: its `Bulkhead` and `SemaphoreBulkhead` declare no `acquirePermissionAsync()` and the archive holds no `SemaphoreBulkhead$PendingPermission`, so this history cannot be made there. X4.17 is the paired row for what the parent offers a second caller.",
++      "receipt": "runs/20261207-225446-pr-resilience4j-2506-review-45edff1f/permit-handoff-coverage/parent.json"
++    },
++    {
++      "claim": "X4.2",
++      "side": "parent",
++      "kind": "open",
++      "blocker": "Not applicable to the parent: its `Bulkhead` and `SemaphoreBulkhead` declare no `acquirePermissionAsync()` and the archive holds no `SemaphoreBulkhead$PendingPermission`, so this history cannot be made there. X4.17 is the paired row for what the parent offers a second caller.",
++      "receipt": "runs/20261207-225446-pr-resilience4j-2506-review-45edff1f/permit-handoff-coverage/parent.json"
++    },
++    {
++      "claim": "X4.4",
++      "side": "parent",
++      "kind": "open",
++      "blocker": "Not applicable to the parent: its `Bulkhead` and `SemaphoreBulkhead` declare no `acquirePermissionAsync()` and the archive holds no `SemaphoreBulkhead$PendingPermission`, so this history cannot be made there. X4.17 is the paired row for what the parent offers a second caller.",
++      "receipt": "runs/20261207-225446-pr-resilience4j-2506-review-45edff1f/permit-handoff-coverage/parent.json"
++    },
++    {
++      "claim": "X4.5",
++      "side": "parent",
++      "kind": "open",
++      "blocker": "Not applicable to the parent: its `Bulkhead` and `SemaphoreBulkhead` declare no `acquirePermissionAsync()` and the archive holds no `SemaphoreBulkhead$PendingPermission`, so this history cannot be made there. X4.17 is the paired row for what the parent offers a second caller.",
++      "receipt": "runs/20261207-225446-pr-resilience4j-2506-review-45edff1f/permit-handoff-coverage/parent.json"
++    },
++    {
++      "claim": "X4.6",
++      "side": "parent",
++      "kind": "open",
++      "blocker": "Not applicable to the parent: its `Bulkhead` and `SemaphoreBulkhead` declare no `acquirePermissionAsync()` and the archive holds no `SemaphoreBulkhead$PendingPermission`, so this history cannot be made there. X4.17 is the paired row for what the parent offers a second caller.",
++      "receipt": "runs/20261207-225446-pr-resilience4j-2506-review-45edff1f/permit-handoff-coverage/parent.json"
++    },
++    {
++      "claim": "X4.7",
++      "side": "parent",
++      "kind": "open",
++      "blocker": "Not applicable to the parent: its `Bulkhead` and `SemaphoreBulkhead` declare no `acquirePermissionAsync()` and the archive holds no `SemaphoreBulkhead$PendingPermission`, so this history cannot be made there. X4.17 is the paired row for what the parent offers a second caller.",
++      "receipt": "runs/20261207-225446-pr-resilience4j-2506-review-45edff1f/permit-handoff-coverage/parent.json"
++    },
++    {
++      "claim": "X4.8",
++      "side": "parent",
++      "kind": "open",
++      "blocker": "Not applicable to the parent: its `Bulkhead` and `SemaphoreBulkhead` declare no `acquirePermissionAsync()` and the archive holds no `SemaphoreBulkhead$PendingPermission`, so this history cannot be made there. X4.17 is the paired row for what the parent offers a second caller.",
++      "receipt": "runs/20261207-225446-pr-resilience4j-2506-review-45edff1f/permit-handoff-coverage/parent.json"
++    },
++    {
++      "claim": "X4.9",
++      "side": "parent",
++      "kind": "open",
++      "blocker": "Not applicable to the parent: its `Bulkhead` and `SemaphoreBulkhead` declare no `acquirePermissionAsync()` and the archive holds no `SemaphoreBulkhead$PendingPermission`, so this history cannot be made there. X4.17 is the paired row for what the parent offers a second caller.",
++      "receipt": "runs/20261207-225446-pr-resilience4j-2506-review-45edff1f/permit-handoff-coverage/parent.json"
++    },
++    {
++      "claim": "X4.10",
++      "side": "parent",
++      "kind": "open",
++      "blocker": "Not applicable to the parent: its `Bulkhead` and `SemaphoreBulkhead` declare no `acquirePermissionAsync()` and the archive holds no `SemaphoreBulkhead$PendingPermission`, so this history cannot be made there. X4.17 is the paired row for what the parent offers a second caller.",
++      "receipt": "runs/20261207-225446-pr-resilience4j-2506-review-45edff1f/permit-handoff-coverage/parent.json"
++    },
++    {
++      "claim": "X4.11",
++      "side": "parent",
++      "kind": "open",
++      "blocker": "Not applicable to the parent: its `Bulkhead` and `SemaphoreBulkhead` declare no `acquirePermissionAsync()` and the archive holds no `SemaphoreBulkhead$PendingPermission`, so this history cannot be made there. X4.17 is the paired row for what the parent offers a second caller.",
++      "receipt": "runs/20261207-225446-pr-resilience4j-2506-review-45edff1f/permit-handoff-coverage/parent.json"
++    },
++    {
++      "claim": "X4.12",
++      "side": "parent",
++      "kind": "open",
++      "blocker": "Not applicable to the parent: its `Bulkhead` and `SemaphoreBulkhead` declare no `acquirePermissionAsync()` and the archive holds no `SemaphoreBulkhead$PendingPermission`, so this history cannot be made there. X4.17 is the paired row for what the parent offers a second caller.",
++      "receipt": "runs/20261207-225446-pr-resilience4j-2506-review-45edff1f/permit-handoff-coverage/parent.json"
++    },
++    {
++      "claim": "X4.13",
++      "side": "parent",
++      "kind": "open",
++      "blocker": "Not applicable to the parent: its `Bulkhead` and `SemaphoreBulkhead` declare no `acquirePermissionAsync()` and the archive holds no `SemaphoreBulkhead$PendingPermission`, so this history cannot be made there. X4.17 is the paired row for what the parent offers a second caller.",
++      "receipt": "runs/20261207-225446-pr-resilience4j-2506-review-45edff1f/permit-handoff-coverage/parent.json"
++    },
++    {
++      "claim": "X4.14",
++      "side": "parent",
++      "kind": "open",
++      "blocker": "Not applicable to the parent: its `Bulkhead` and `SemaphoreBulkhead` declare no `acquirePermissionAsync()` and the archive holds no `SemaphoreBulkhead$PendingPermission`, so this history cannot be made there. X4.17 is the paired row for what the parent offers a second caller.",
++      "receipt": "runs/20261207-225446-pr-resilience4j-2506-review-45edff1f/permit-handoff-coverage/parent.json"
++    },
++    {
++      "claim": "X4.15",
++      "side": "parent",
++      "kind": "open",
++      "blocker": "Not applicable to the parent: its `Bulkhead` and `SemaphoreBulkhead` declare no `acquirePermissionAsync()` and the archive holds no `SemaphoreBulkhead$PendingPermission`, so this history cannot be made there. X4.17 is the paired row for what the parent offers a second caller.",
++      "receipt": "runs/20261207-225446-pr-resilience4j-2506-review-45edff1f/permit-handoff-coverage/parent.json"
++    },
++    {
++      "claim": "X4.16",
++      "side": "parent",
++      "kind": "open",
++      "blocker": "Not applicable to the parent: its `Bulkhead` and `SemaphoreBulkhead` declare no `acquirePermissionAsync()` and the archive holds no `SemaphoreBulkhead$PendingPermission`, so this history cannot be made there. X4.17 is the paired row for what the parent offers a second caller.",
++      "receipt": "runs/20261207-225446-pr-resilience4j-2506-review-45edff1f/permit-handoff-coverage/parent.json"
++    }
++  ],
++  "freshBuilds": "fresh-builds.json",
++  "measurement": {
++    "schema": "project-measurement/v1",
++    "key": "fe4ef1fe1e2b5feae7b7927442e1c2dea0d9c2c6f85663f812df1ad2db8ebe72",
++    "fields": {
++      "plan": "b3aa53b1d7fc2cdfe046827dbe844eafa26d9ceeb7953f7feace70af9beb01b2",
++      "handoff": "41cba8ee30648d54b4947f4a0043cc3114889076a7b10599b16f3564d5261994",
++      "jdk": "f642a1d96f0205454e4a3b7e54d29c411cafba122776421056f082b22b9e27ee",
++      "orderedClasspaths": "bcc83b9c40b67a44d501423b23f1183600cd455d7c175a489b73f7a9e00aee04",
++      "caller": "089e3cce4cf77e326d232d6edc6a9de9bd902e2981cb99d24ff8c17be25d6da4",
++      "inputs": "f70c50c8ba5975e0b629f464cb6e0988ec133b6054df81bc8a944f3d754a1fd5",
++      "runtime": "a3f8a1b8a272c642cd453b98c9be1a1b796fa9e2e726a99cbc8b26af00f8b37c",
++      "classOrigins": "bf02cec6657af7be8abfa5c42480f762be7df15105f067adcc50dce109acd49c",
++      "measurement": "643cd75532149190d0f6c507c8a41d2df5d4a6e06bd8430a2c959b64cb6f4e09"
++    },
++    "records": {
++      "observations.json": "1cc3c40e7dd2e1c68a40bc8b8ca61fb83ccec951b8828e65580a8e9a2d3800ce",
++      "runtime.json": "8f56f64877b5697a7d3a985f40e169165489d527316245120141ffd21ca0b102"
++    }
++  },
++  "classpath": {
++    "pins": {
++      "fix": [
++        {
++          "file": "fix/resilience4j-bulkhead-0.1.0-SNAPSHOT.jar",
++          "sha256": "1ebb6858b5878b6a6b477a501288161716b950e792f4e8cc8543ee62c826e0da"
++        },
++        {
++          "file": "fix/resilience4j-core-0.1.0-SNAPSHOT.jar",
++          "sha256": "7a1fafc384079b79c9541ca0fcac563b7141332a06c17c4c7ae761fb93170a5b"
++        },
++        {
++          "file": "dependencies/slf4j-api-1.7.30.jar",
++          "sha256": "cdba07964d1bb40a0761485c6b1e8c2f8fd9eb1d19c53928ac0d7f9510105c57"
++        }
++      ],
++      "parent": [
++        {
++          "file": "parent/resilience4j-bulkhead-0.1.0-SNAPSHOT.jar",
++          "sha256": "d7fa2155c306a7eabed1a231d03ab17eed36a03b5aa6d2a45b13e11534f0aaab"
++        },
++        {
++          "file": "parent/resilience4j-core-0.1.0-SNAPSHOT.jar",
++          "sha256": "271ee5655a5d0a19d90033d263382cfd5c03f02e79720b6a55ef47222001dadd"
++        },
++        {
++          "file": "dependencies/slf4j-api-1.7.30.jar",
++          "sha256": "cdba07964d1bb40a0761485c6b1e8c2f8fd9eb1d19c53928ac0d7f9510105c57"
++        }
++      ]
++    }
++  },
++  "observations": "observations.json",
++  "jdk": "21.0.13",
++  "scheduleCoverage": "first-stop.json"
++}
+--- /dev/null
++++ b/verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/runs/20261207-225446-pr-resilience4j-2506-review-45edff1f/first-stop.json
+@@ -0,0 +1,71 @@
++{
++  "claims": [
++    {
++      "claim": "X4.6",
++      "operation": "Cover every interleaving of W1.cancel(false) and the holder's releasePermission() on the original bulkhead classes with the frozen library",
++      "sides": {
++        "fix": {
++          "class": "jdk-summary",
++          "owner": "io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead",
++          "method": "releasePermission()V",
++          "bytecodeIndex": 4,
++          "instruction": "invokevirtual",
++          "member": "java/util/concurrent/Semaphore.release:()V",
++          "step": "the holder's return of the permit to the semaphore",
++          "reason": "unsupported frame transfer at releasePermission PC 4",
++          "canceller": {
++            "class": "jdk-summary",
++            "owner": "io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead$PendingPermission",
++            "method": "cancel(Z)Z",
++            "bytecodeIndex": 6,
++            "instruction": "invokevirtual",
++            "member": "java/util/concurrent/atomic/AtomicInteger.compareAndSet:(II)Z",
++            "step": "the canceller's decision",
++            "reason": "unsupported frame transfer at cancel PC 6"
++          },
++          "expiry": {
++            "class": "jdk-summary",
++            "owner": "io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead$PendingPermission",
++            "method": "tryExpire()Z",
++            "bytecodeIndex": 6,
++            "instruction": "invokevirtual",
++            "member": "java/util/concurrent/atomic/AtomicInteger.compareAndSet:(II)Z",
++            "step": "the expiry's decision",
++            "reason": "unsupported frame transfer at tryExpire PC 6"
++          },
++          "reservedPermitReturn": {
++            "class": "jdk-summary",
++            "owner": "io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead",
++            "method": "grantPendingPermissions()V",
++            "bytecodeIndex": 61,
++            "instruction": "invokevirtual",
++            "member": "java/util/concurrent/Semaphore.release:()V",
++            "step": "the drain's return of a permit reserved for a request that lost its grant",
++            "reason": "unsupported frame transfer at grantPendingPermissions PC 61"
++          },
++          "firstRefusedFromEntry": {
++            "holder": {
++              "bytecodeIndex": 0,
++              "instruction": "aload_0",
++              "operand": "",
++              "reason": "unsupported frame transfer at releasePermission PC 0"
++            },
++            "canceller": {
++              "bytecodeIndex": 0,
++              "instruction": "aload_0",
++              "operand": "",
++              "reason": "unsupported frame transfer at cancel PC 0"
++            },
++            "expiry": {
++              "bytecodeIndex": 0,
++              "instruction": "aload_1",
++              "operand": "",
++              "reason": "unsupported frame transfer at lambda$acquirePermissionAsync$3 PC 0"
++            }
++          },
++          "receipt": "runs/20261207-225446-pr-resilience4j-2506-review-45edff1f/permit-handoff-coverage/fix.json"
++        }
++      }
++    }
++  ]
++}
+--- /dev/null
++++ b/verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/runs/20261207-225446-pr-resilience4j-2506-review-45edff1f/fresh-builds.json
+@@ -0,0 +1,258 @@
++[
++  {
++    "side": "fix",
++    "jar": "resilience4j-bulkhead-0.1.0-SNAPSHOT.jar",
++    "setupSha256": "d4f01a8be8b0171a2656b4eac5f1af9ec95def62d0a914e4ebc8b09de022ac28",
++    "executedSha256": "1ebb6858b5878b6a6b477a501288161716b950e792f4e8cc8543ee62c826e0da",
++    "level": "fresh-build-receipt",
++    "changedClasses": {
++      "io/github/resilience4j/bulkhead/Bulkhead$BulkheadFuture.class": "1001e99701d9310a7fe951b29595b5fe6ebaf085f57d00d8c516b098146495b9",
++      "io/github/resilience4j/bulkhead/Bulkhead$EventPublisher.class": "7292f909a9e1d090519b5bcebd4d53ea0e405c0389687cdc46ddb54335efabd7",
++      "io/github/resilience4j/bulkhead/Bulkhead$Metrics.class": "d693b7a8677825690c08a166fba9e17dee6c0992ed8a6af9bcb3b018de26c76c",
++      "io/github/resilience4j/bulkhead/Bulkhead.class": "dccf3fdd9ce531daa37423f036c5bd24802de5f90b058ab4af401b8221f0f168",
++      "io/github/resilience4j/bulkhead/BulkheadConfig$Builder.class": "9edd22ed584cec6fefee882fb4737dd71f59b387762b83a6c17de9614227e009",
++      "io/github/resilience4j/bulkhead/BulkheadConfig.class": "2f88639226415fcc586b4e8eea44d04ae62404962f2b35923645351e5ab506ba",
++      "io/github/resilience4j/bulkhead/internal/SchedulerFactory$Holder.class": "69df346a9bc80e4b21567d5468e9a57729f63d91b465de335611863503d38738",
++      "io/github/resilience4j/bulkhead/internal/SchedulerFactory.class": "ac57439fd56f0c8ed5760e655c8f702ad1d54b2c731876356ec6138fabd4b7f1",
++      "io/github/resilience4j/bulkhead/internal/SemaphoreBulkhead$BulkheadEventProcessor.class": "2233d40633c956803c448c8b1cc5797a77ef6577e2dfec82310616dcf0c83a59",
++      "io/github/resilience4j/bulkhead/internal/SemaphoreBulkhead$BulkheadMetrics.class": "4aef9658a3dd6f18726a03e0df58a47291b27b87b9951cc1f4b6fd3cc6e68471",
++      "io/github/resilience4j/bulkhead/internal/SemaphoreBulkhead$PendingPermission.class": "9ff8c881a6d72583adaa29571c0b74f80a03fc9c3d08bf54da361baa76248292",
++      "io/github/resilience4j/bulkhead/internal/SemaphoreBulkhead.class": "03100db05a929bd5429e7add5e25e244495cc722f0933b669eb21a819765a21e"
++    },
++    "memberChanges": {
++      "META-INF/MANIFEST.MF": {
++        "setupSha256": "23c6950a3c3bd9ec226c60a8113848511970665240895522ff9da3cf22c2acb9",
++        "executedSha256": "67aad5364c0758ae6d7f1297e4b00eb6165f4d17564bfb2558919faec8c2848a"
++      }
++    }
++  },
++  {
++    "side": "fix",
++    "jar": "resilience4j-circuitbreaker-0.1.0-SNAPSHOT.jar",
++    "setupSha256": "84d9dd553c535125fb6290a96c0325628878975135842dee9322581fa30affd3",
++    "executedSha256": "1c5930dc490b6fe3ed85637b20bbb486ddef6704f3c7c6a6477db4320bebd013",
++    "level": "fresh-build-receipt",
++    "changedClasses": {},
++    "memberChanges": {
++      "META-INF/MANIFEST.MF": {
++        "setupSha256": "27a1cb3767801127bf55fbf7e39a5cc46f0a733ae4a1442a406c6513110d4cd4",
++        "executedSha256": "0c519aa964223401c20477c4dbfe1ccb4fb735f760da3901ec1961fa51febc7a"
++      }
++    }
++  },
++  {
++    "side": "fix",
++    "jar": "resilience4j-core-0.1.0-SNAPSHOT.jar",
++    "setupSha256": "afbd3bde4221fabd1e396cbecc4cb40b8afa545e413028d650d2850e1be4ee34",
++    "executedSha256": "7a1fafc384079b79c9541ca0fcac563b7141332a06c17c4c7ae761fb93170a5b",
++    "level": "fresh-build-receipt",
++    "changedClasses": {},
++    "memberChanges": {
++      "META-INF/MANIFEST.MF": {
++        "setupSha256": "e04e569a39e8cc34859f0bfc02563f53ffb4ae8d0e9e9cf9a67bf2eb9f28e7b8",
++        "executedSha256": "2e791f0badd4dcd9a9b61d79322fc81341c9250c87a72e53070e86f7e5fe3091"
++      }
++    }
++  },
++  {
++    "side": "fix",
++    "jar": "resilience4j-micrometer-0.1.0-SNAPSHOT.jar",
++    "setupSha256": "76bc7e51e85e37853093254d40fcc95bd0ad877e888ed6f2b85050d4890c4b5b",
++    "executedSha256": "f27615ac20a3fd76dfff9be79de4d33d5377e2f6418e978b9971125062fe6d6c",
++    "level": "fresh-build-receipt",
++    "changedClasses": {},
++    "memberChanges": {
++      "META-INF/MANIFEST.MF": {
++        "setupSha256": "c8561d09e05b0c817d7dbd10e2902c9b3b2cbb3019bae9caec02702e2636bb2b",
++        "executedSha256": "a56bce51d78c011a0f7bae5c28b9654f751751f2b001fda54f277ceb98c96842"
++      }
++    }
++  },
++  {
++    "side": "fix",
++    "jar": "resilience4j-ratelimiter-0.1.0-SNAPSHOT.jar",
++    "setupSha256": "c681fcfb206bf476dfbd2d90d089bf0937d8dae29f129721e4ce3d8bba198c42",
++    "executedSha256": "2cfa3877d79a45b12ae88e09cfc308eb87d15a0a1c335421a99146c98db177e2",
++    "level": "fresh-build-receipt",
++    "changedClasses": {},
++    "memberChanges": {
++      "META-INF/MANIFEST.MF": {
++        "setupSha256": "5bddeb9e3fa4378ab69be58c545339c82cc4c63536877bf83a690062635b4bf8",
++        "executedSha256": "84497cbb507d11e3e692cd79e63657db052a2a5884b0578344ab7528751301b3"
++      }
++    }
++  },
++  {
++    "side": "fix",
++    "jar": "resilience4j-reactor-0.1.0-SNAPSHOT.jar",
++    "setupSha256": "ccb988ec79380c16b1e5077e7569c0efc58ac1b4eb494c206299f0b802479128",
++    "executedSha256": "6069498e42f6f02e0e8eb26c126d6a5ba40815cc4dde0651ff7ee60f72d08b15",
++    "level": "fresh-build-receipt",
++    "changedClasses": {
++      "io/github/resilience4j/reactor/bulkhead/operator/BulkheadOperator.class": "9e46a387abd9a6a9202a0b0341d53cefe8bcca0ac9272b88e714f422142d4da8",
++      "io/github/resilience4j/reactor/bulkhead/operator/FluxBulkhead.class": "1f674e7386f295927d13b0c5b0c2450d5320bdfb7d62440d3db21d44c194c5d4",
++      "io/github/resilience4j/reactor/bulkhead/operator/MonoBulkhead.class": "8b33663482c27bc53192a165d529b985f184e7e5766cd17968774ce3f5f25cd0",
++      "io/github/resilience4j/reactor/bulkhead/operator/PermissionAwaitingSubscription.class": "4ed5f7f7dd148d2616155a0b4599f6b6c561cdf9bf39d823eb070791fe31595e"
++    },
++    "memberChanges": {
++      "META-INF/MANIFEST.MF": {
++        "setupSha256": "254613eb078267b6eb74605d03e79270b311a3bbc26d918e549f9b9dd30a1be3",
++        "executedSha256": "558ab693ae788f525c09496ebcf23440c5392c710426369aeb28df9265c9f2a5"
++      }
++    }
++  },
++  {
++    "side": "fix",
++    "jar": "resilience4j-retry-0.1.0-SNAPSHOT.jar",
++    "setupSha256": "91bc516df9218b0ee3e049ca0f6c14d11c7d9309893c03001a8fa5976cd52f6b",
++    "executedSha256": "d3b05c392116d67ca230956f77347a528228d5979274ba950b264522a45f4ff2",
++    "level": "fresh-build-receipt",
++    "changedClasses": {},
++    "memberChanges": {
++      "META-INF/MANIFEST.MF": {
++        "setupSha256": "378a5473808a5f1dce377a6db217e39af78719745bde12a65397168836846ed9",
++        "executedSha256": "d5d6c8b64fcab6ee48838ceaeba49b8dfc48a489dc3a3b1fc97c367dfa8a06ed"
++      }
++    }
++  },
++  {
++    "side": "fix",
++    "jar": "resilience4j-timelimiter-0.1.0-SNAPSHOT.jar",
++    "setupSha256": "e5ac9f3e9a302c461739a40f72cba0b3092917f44ad16e913cd269ee1b79642d",
++    "executedSha256": "fea7404930c2f1d6d7dc92c720114982ccb2a1a289ae54c4e88a82bad4ddaa85",
++    "level": "fresh-build-receipt",
++    "changedClasses": {},
++    "memberChanges": {
++      "META-INF/MANIFEST.MF": {
++        "setupSha256": "c0d257284e80a72c4fd6a5c0e437e37d98bff5d03ce813a9daf1a6080f6add36",
++        "executedSha256": "610623cb18dbcf33e19e82a3076de6bbdeec109ad56888094184e5959e36bcf8"
++      }
++    }
++  },
++  {
++    "side": "parent",
++    "jar": "resilience4j-bulkhead-0.1.0-SNAPSHOT.jar",
++    "setupSha256": "1563d4b6d51f82f54c0164b3cfac9e6afe848849dd4558ca4c5ebe5e80607925",
++    "executedSha256": "d7fa2155c306a7eabed1a231d03ab17eed36a03b5aa6d2a45b13e11534f0aaab",
++    "level": "fresh-build-receipt",
++    "changedClasses": {
++      "io/github/resilience4j/bulkhead/Bulkhead$BulkheadFuture.class": "4c37d3149d0a530cf34a7a4184b4da80e310ea321f079034f60f819fde8e9e5a",
++      "io/github/resilience4j/bulkhead/Bulkhead$EventPublisher.class": "7292f909a9e1d090519b5bcebd4d53ea0e405c0389687cdc46ddb54335efabd7",
++      "io/github/resilience4j/bulkhead/Bulkhead$Metrics.class": "d693b7a8677825690c08a166fba9e17dee6c0992ed8a6af9bcb3b018de26c76c",
++      "io/github/resilience4j/bulkhead/Bulkhead.class": "4e4d3134ae9d01a05a362bb1f4578add5e7650a92870e93528d8a84f7e4c4016",
++      "io/github/resilience4j/bulkhead/BulkheadConfig$Builder.class": "6cca7f08ffec4d01d85ddad29601c71c69356724c50c2b6a55be84d126951ec5",
++      "io/github/resilience4j/bulkhead/BulkheadConfig.class": "2f88639226415fcc586b4e8eea44d04ae62404962f2b35923645351e5ab506ba",
++      "io/github/resilience4j/bulkhead/internal/SemaphoreBulkhead$BulkheadEventProcessor.class": "211bdf54e483de9f219222beef351c5446659b3451b8c92b67ac209a8bc28315",
++      "io/github/resilience4j/bulkhead/internal/SemaphoreBulkhead$BulkheadMetrics.class": "9f0522b40317661b1450b3a782f9f58af277e8819d81e87df33dfd1c309ffc8e",
++      "io/github/resilience4j/bulkhead/internal/SemaphoreBulkhead.class": "dacc1938fcf9589696c65aeb69b722eb6c2272d3c0b1112010835081008298b4"
++    },
++    "memberChanges": {
++      "META-INF/MANIFEST.MF": {
++        "setupSha256": "1f707d7da67e52eb2415b4dbd23063172459acb56603c95f5b92a369869d2e3e",
++        "executedSha256": "c1ed388c3493706e4a8b4cf9948466bd4b3f59d27d153b8cd7d0508ec044ee69"
++      }
++    }
++  },
++  {
++    "side": "parent",
++    "jar": "resilience4j-circuitbreaker-0.1.0-SNAPSHOT.jar",
++    "setupSha256": "0854bf19b8c2c78fc7f56ac796ec6948a47b9d285a5ca14d97578ccdbdc83d08",
++    "executedSha256": "4fca88fd633e9bbf2e8cf0d374bb0cf6602708d18f0e1436451d52c1aee7de62",
++    "level": "fresh-build-receipt",
++    "changedClasses": {},
++    "memberChanges": {
++      "META-INF/MANIFEST.MF": {
++        "setupSha256": "81f92e467d7b5c326e7345d3b8a57844e626768c32abc822635201c1fc7d6866",
++        "executedSha256": "737c547d9bca48320dd36d3f851a88a2cfcd30d1a6ab6f179b8d9db851d1006b"
++      }
++    }
++  },
++  {
++    "side": "parent",
++    "jar": "resilience4j-core-0.1.0-SNAPSHOT.jar",
++    "setupSha256": "c44aa7e8e59756ef15b1be6aa77235e1313af45f612490f04565741c45059d64",
++    "executedSha256": "271ee5655a5d0a19d90033d263382cfd5c03f02e79720b6a55ef47222001dadd",
++    "level": "fresh-build-receipt",
++    "changedClasses": {},
++    "memberChanges": {
++      "META-INF/MANIFEST.MF": {
++        "setupSha256": "f60e95c4681aac4aa8332231e1beb942a25e08e337dec7a030d6e6be999cf1d9",
++        "executedSha256": "c2ff90cbbb3424141a329eb418553f299d284495e196d0b575ed0304e4916548"
++      }
++    }
++  },
++  {
++    "side": "parent",
++    "jar": "resilience4j-micrometer-0.1.0-SNAPSHOT.jar",
++    "setupSha256": "52502fdd301ff9af7664c55512bfbf9b25defb4a0cff0340fbfa4c6f3848f1fc",
++    "executedSha256": "d58553e627ea15b664a36d76fdb51e687912b1f76baf5ee1e867d6f068a8775a",
++    "level": "fresh-build-receipt",
++    "changedClasses": {},
++    "memberChanges": {
++      "META-INF/MANIFEST.MF": {
++        "setupSha256": "183cea6f9534dcef98ec72b71c1028ab3525d43c6c242cb23c58375d4346ce7c",
++        "executedSha256": "7c8fa899463c6acaa7b39ff9ad54543855446ba45c1a26d9ce3578cd5ccbc75d"
++      }
++    }
++  },
++  {
++    "side": "parent",
++    "jar": "resilience4j-ratelimiter-0.1.0-SNAPSHOT.jar",
++    "setupSha256": "4be004f678bba153e094603a9b7458a1a60757c9eaab502fdaaea5fccc166867",
++    "executedSha256": "b3d6162225cff24f16f71cdd34cfbfaaa5af43053c5543f637d5fc365fd9ad35",
++    "level": "fresh-build-receipt",
++    "changedClasses": {},
++    "memberChanges": {
++      "META-INF/MANIFEST.MF": {
++        "setupSha256": "d50dc1910a3194f5be0f2b02a1dc43aad0d3da8b99ccef89b72045720e711e05",
++        "executedSha256": "3ffd348cd8bdb731d2f414db3ad11644a9ee6e71d676e456a3ff91fff8270931"
++      }
++    }
++  },
++  {
++    "side": "parent",
++    "jar": "resilience4j-reactor-0.1.0-SNAPSHOT.jar",
++    "setupSha256": "10d58dc269f6b43f1eda4fab16fdbe4f7e86eaabbec94c1a7eecf98306a544ed",
++    "executedSha256": "0ccdd255a6f5a281e5d9da720fb55eb724ba7ca53cffe227bf51fb3691fa6604",
++    "level": "fresh-build-receipt",
++    "changedClasses": {
++      "io/github/resilience4j/reactor/bulkhead/operator/BulkheadOperator.class": "4d257ccf288af430ee9b680b11797dda0608ef51a901fcca1048ef65e4668f01",
++      "io/github/resilience4j/reactor/bulkhead/operator/FluxBulkhead.class": "c4183394a12f81326b721151f035cf96b04ffad5d008146a7f04a0bf97de0b8d",
++      "io/github/resilience4j/reactor/bulkhead/operator/MonoBulkhead.class": "10eb4e3c2465d9f63e900e1afe5c77e3ebbc15e55d82926369070591c27f020f"
++    },
++    "memberChanges": {
++      "META-INF/MANIFEST.MF": {
++        "setupSha256": "94987121121fb39dbfef2e9110c62f90d859ccf4cd8011e350c26d9f6a26e9e8",
++        "executedSha256": "fdb4cbf39303fbc5828eca6facf1aec846290e049d1ee64a8d6cd1c3ada2def9"
++      }
++    }
++  },
++  {
++    "side": "parent",
++    "jar": "resilience4j-retry-0.1.0-SNAPSHOT.jar",
++    "setupSha256": "ef0b7b5fd28a87fd6e74b5f0ec514647d3b91f0e258c8f8837aa7601dbf150c2",
++    "executedSha256": "650620585401719443f73e834dd36d413ef4aee16f8987e8226c9c5c7440fa28",
++    "level": "fresh-build-receipt",
++    "changedClasses": {},
++    "memberChanges": {
++      "META-INF/MANIFEST.MF": {
++        "setupSha256": "f7efbc54e83f8474f9bc0f3b784bf46d39c45b724e6bb870672c4e4c3b720b52",
++        "executedSha256": "c6cbb2afa81e214c26b5c510ae0d49e7157567fe35c805c443eeb740b941f7aa"
++      }
++    }
++  },
++  {
++    "side": "parent",
++    "jar": "resilience4j-timelimiter-0.1.0-SNAPSHOT.jar",
++    "setupSha256": "b44d2f3c2f1bd507e213020d06445dcc3fa7f37c4eaabff2c7d7dbe80475a3de",
++    "executedSha256": "9d1f461be34519b0e6e9d4da09f5111e33b0bab9d977fef14a588be74111adac",
++    "level": "fresh-build-receipt",
++    "changedClasses": {},
++    "memberChanges": {
++      "META-INF/MANIFEST.MF": {
++        "setupSha256": "59e88d9081cefd120a552eeed5669a3e5878017b155865bc7ba1cdafa047db57",
++        "executedSha256": "f94f2582c40d98f0501f9e76b30c06d40f30710911b815c26bfc70ec432f1098"
++      }
++    }
++  }
++]
+--- /dev/null
++++ b/verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/runs/20261207-225446-pr-resilience4j-2506-review-45edff1f/observations.json
+@@ -0,0 +1,190 @@
++{
++  "schema": "public-observations/v1",
++  "comparisonSha256": "42abe37691e54e8e818107ad85b872fd6d9573f43903b10b1c7f665ca6c05652",
++  "runtimeSha256": "8f56f64877b5697a7d3a985f40e169165489d527316245120141ffd21ca0b102",
++  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
++  "inputs": {
++    "caller/AsyncHistories.java": "6ba2eefabc8e15df0e8e1e0fe89a06ab4d102ec3f755d6e4bcba5206a63314cc",
++    "caller/GatedHandoff.java": "2a9224a041a1021914fb854709908398607e2ca3f4331446c46ffbb6933c7225",
++    "caller/PermitHistories.java": "0c8b74d9d040ab4d51fc770d4809d10978c4cfd329dba2dfa4ddd0111d966a3e",
++    "caller/PublicCaller.java": "71bf203e3a1de4a5e923f72574b5e90fb66ab6a5a096e145f0c0ded0b65fb5ac",
++    "fixtures/fix-source/SemaphoreBulkhead.java": "ef1ed7d6a57b5e038c3af47b58b544848e57bfdb3b9a1fb686852c35a7d2e1c4"
++  },
++  "deployments": {
++    "pins": {
++      "callerClasses": {
++        "AsyncHistories.class": "912bda20af87299070a67fd3824a959281e7501d7a609fd63046fe8dec11c1ad",
++        "GatedHandoff$Session.class": "de9b711a1535eff329ce50d0c40ae55b6db0d5c1447d894fdd6cd4ca0b5e5246",
++        "GatedHandoff$Unobserved.class": "5701d4df2dcb1a87db70c05f4bde731a4e746fe974d8268463099746ccece705",
++        "GatedHandoff.class": "bffb651728d0bf105f779ebe2fad4eaa85d623568aa6224954d07654ca6b9f5a",
++        "PermitHistories$Call.class": "3a68499c19837df75f6fe3c5087c182ae46e9c0b26bcb5e74156b36b4d3e478f",
++        "PermitHistories$Run.class": "d1a281f04e5779807a92e95f8a6905d6a9cd5c9375e467f70dc72252da195558",
++        "PermitHistories.class": "c6f52d76bda6b7cab55746ceab8ffd70b4809ad0a5b8cb85fbe743a18d98475d",
++        "PublicCaller.class": "7bd08155db216f09da35ddf4abc9ac7e4b389f8211558203ff11b9838499e17f",
++        "UpgradeObservation.class": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c"
++      },
++      "observations": [
++        {
++          "side": "parent",
++          "id": "X4.3",
++          "outcome": {
++            "return": "available=1,0,1,0,1 events=P,P | start[available=1 events=] acquire[available=0 events=P] release[available=1 events=P] acquire[available=0 events=P,P] release[available=1 events=P,P]"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "X4.17",
++          "outcome": {
++            "return": "async-entry=absent wait=acquirePermission caller-while-held=TIMED_WAITING(in SemaphoreBulkhead.tryEnterBulkhead) after-release=caller-returned available=0,0,1 events=P | while-held[available=0 events=] after-release[available=0 events=P] second-caller-returns-permit[available=1 events=P]"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "X4.18",
++          "outcome": {
++            "return": "first=IllegalStateException sameException=true available=0 second=BulkheadFullException events=P,R | start[available=1 events=] first->threw(IllegalStateException,the listener's own)[available=0 events=P] second->threw(BulkheadFullException)[available=0 events=P,R]"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "X4.1",
++          "outcome": {
++            "return": "cancel=true W1=cancelled W2=granted available=0,1 events=P | queued[W1=pending W2=pending available=0 events=] cancel->true[W1=cancelled W2=pending available=0 events=] release[W1=cancelled W2=granted available=0 events=P] return(W2)[W1=cancelled W2=granted available=1 events=P]"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "X4.2",
++          "outcome": {
++            "return": "cancel=false W1=granted W2=pending,granted available=0,0,1 events=P,P | queued[W1=pending W2=pending available=0 events=] release[W1=granted W2=pending available=0 events=P] cancel->false[W1=granted W2=pending available=0 events=P] return(W1)[W1=granted W2=granted available=0 events=P,P] return(W2)[W1=granted W2=granted available=1 events=P,P]"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "X4.3",
++          "outcome": {
++            "return": "available=1,0,1,0,1 events=P,P | start[available=1 events=] acquire[available=0 events=P] release[available=1 events=P] acquire[available=0 events=P,P] release[available=1 events=P,P]"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "X4.4",
++          "outcome": {
++            "return": "expiry, cancel, release: queued[W1=pending W2=pending available=0 events=];T:expiry(scheduled task)[W1=rejected(BulkheadFullException) W2=pending available=0 events=R];C:cancel->false[W1=rejected(BulkheadFullException) W2=pending available=0 events=R];H:release[W1=rejected(BulkheadFullException) W2=granted available=0 events=R,P];drained[owners=W2 available=0];return(W2)[W1=rejected(BulkheadFullException) W2=granted available=1 events=R,P];end[owners=none available=1] || cancel, expiry, release: queued[W1=pending W2=pending available=0 events=];C:cancel->true[W1=cancelled W2=pending available=0 events=];T:expiry(cancelled task: no action)[W1=cancelled W2=pending available=0 events=];H:release[W1=cancelled W2=granted available=0 events=P];drained[owners=W2 available=0];return(W2)[W1=cancelled W2=granted available=1 events=P];end[owners=none available=1] || release, expiry, cancel: queued[W1=pending W2=pending available=0 events=];H:release[W1=granted W2=pending available=0 events=P];T:expiry(cancelled task: no action)[W1=granted W2=pending available=0 events=P];C:cancel->false[W1=granted W2=pending available=0 events=P];drained[owners=W1 available=0];return(W1)[W1=granted W2=granted available=0 events=P,P];return(W2)[W1=granted W2=granted available=1 events=P,P];end[owners=none available=1] || expiry decided, then cancel and release, then expiry completes: queued[W1=pending W2=pending available=0 events=];T:at completeExceptionally(W1) in the timeout action[state=EXPIRED queued=W1,W2 permits=0];C:cancel->false[W1=pending W2=pending available=0 events=];H:release[W1=pending W2=granted available=0 events=P];T:expiry(scheduled task)[W1=rejected(BulkheadFullException) W2=granted available=0 events=P,R];drained[owners=W2 available=0];return(W2)[W1=rejected(BulkheadFullException) W2=granted available=1 events=P,R];end[owners=none available=1] || release polled W1, then expiry and cancel, then release resumes: queued[W1=pending W2=pending available=0 events=];H:at tryGrant(W1) in the drain of releasePermission[state=PENDING queued=W2 permits=0];T:expiry(scheduled task)[W1=rejected(BulkheadFullException) W2=pending available=0 events=R];C:cancel->false[W1=rejected(BulkheadFullException) W2=pending available=0 events=R];H:release[W1=rejected(BulkheadFullException) W2=granted available=0 events=R,P];drained[owners=W2 available=0];return(W2)[W1=rejected(BulkheadFullException) W2=granted available=1 events=R,P];end[owners=none available=1] || cancel decided, then expiry and release, then cancel completes: queued[W1=pending W2=pending available=0 events=];C:at super.cancel(W1)[state=CANCELLED queued=W1,W2 permits=0];T:expiry(scheduled task)[W1=pending W2=pending available=0 events=];H:release[W1=pending W2=granted available=0 events=P];C:cancel->true[W1=cancelled W2=granted available=0 events=P];drained[owners=W2 available=0];return(W2)[W1=cancelled W2=granted available=1 events=P];end[owners=none available=1]"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "X4.5",
++          "outcome": {
++            "return": "trace=P,enter,exit,P,W2-success cancel=false available=0,1 | at-exit[W2=pending available=1] queued[W1=pending W2=pending available=0 trace=] release->returned[W1=granted W2=granted available=0 trace=P,enter,exit,P,W2-success] cancel->false[W1=granted W2=granted available=0 trace=P,enter,exit,P,W2-success] return(W2)[W1=granted W2=granted available=1 trace=P,enter,exit,P,W2-success]"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "X4.7",
++          "outcome": {
++            "return": "original SemaphoreBulkhead.class=03100db05a929bd5429e7add5e25e244495cc722f0933b669eb21a819765a21e: queued[W1=pending W2=pending available=0 events=];H:at tryGrant(W1) in the drain of releasePermission[state=PENDING queued=W2 permits=0];C:cancel->true[W1=cancelled W2=pending available=0 events=];H:release[W1=cancelled W2=granted available=0 events=P];drained[owners=W2 available=0];return(W2)[W1=cancelled W2=granted available=1 events=P];end[owners=none available=1] || recompiled-unchanged SemaphoreBulkhead.class=07c91052b23d33c484365bddc0ba62a63bfea4b67fe3728525289055fe8b6f23: queued[W1=pending W2=pending available=0 events=];H:at tryGrant(W1) in the drain of releasePermission[state=PENDING queued=W2 permits=0];C:cancel->true[W1=cancelled W2=pending available=0 events=];H:release[W1=cancelled W2=granted available=0 events=P];drained[owners=W2 available=0];return(W2)[W1=cancelled W2=granted available=1 events=P];end[owners=none available=1] || lost-reserved-permit SemaphoreBulkhead.class=b3f910077caa2260fe54b80c8de1c9256649a7dbf6bbac4969df7e87f4d612cf: queued[W1=pending W2=pending available=0 events=];H:at tryGrant(W1) in the drain of releasePermission[state=PENDING queued=W2 permits=0];C:cancel->true[W1=cancelled W2=pending available=0 events=];H:release[W1=cancelled W2=pending available=0 events=];drained[owners=none available=0];end[owners=none available=0]"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "X4.8",
++          "outcome": {
++            "return": "sameException=true W1=pending available=1 events=F | queued[W1=pending available=0 events=] onComplete->threw(IllegalStateException,the listener's own)[W1=pending available=1 events=F] withdraw(W1)->true[W1=cancelled available=1 events=F]"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "X4.9",
++          "outcome": {
++            "return": "sameException=true first=no-future available=0 second=BulkheadFullException events=P,R | start[available=1 events=] first->threw(IllegalStateException,the listener's own)[available=0 events=P] second->future(rejected(BulkheadFullException))[available=0 events=P,R]"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "X4.10",
++          "outcome": {
++            "return": "release=IllegalArgumentException sameException=false W1=granted W2=granted trace=P,enter,exit,P,W2-success available=1 | at-exit[W2=pending available=1] queued[W1=pending W2=pending available=0 trace=] release->threw(IllegalArgumentException:Self-suppression not permitted,cause=the listener's own)[W1=granted W2=granted available=0 trace=P,enter,exit,P,W2-success] return(W2)[W1=granted W2=granted available=1 trace=P,enter,exit,P,W2-success]"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "X4.11",
++          "outcome": {
++            "return": "release=IllegalStateException sameException=true W1=granted W2=granted trace=P,enter,exit,P,W2-success available=1 | at-exit[W2=pending available=1] queued[W1=pending W2=pending available=0 trace=] release->threw(IllegalStateException,the listener's own)[W1=granted W2=granted available=0 trace=P,enter,exit,P,W2-success] return(W2)[W1=granted W2=granted available=1 trace=P,enter,exit,P,W2-success]"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "X4.12",
++          "outcome": {
++            "return": "first-release=IllegalArgumentException W3=pending available=1 W4=pending settled-available=1 | at-exit[W2=pending available=1] queued[W1=pending W2=pending available=0 trace=] release->threw(IllegalArgumentException:Self-suppression not permitted,cause=the listener's own)[W1=granted W2=granted available=0 trace=P,enter,exit,P,W2-success] return(W2)[W1=granted W2=granted available=1 trace=P,enter,exit,P,W2-success] H2:acquire[W1=granted W2=granted available=0 trace=P,enter,exit,P,W2-success,P] W3 queued[W1=granted W2=granted W3=pending available=0 trace=P,enter,exit,P,W2-success,P] H2:release->returned[W1=granted W2=granted W3=pending available=1 trace=P,enter,exit,P,W2-success,P] W4 queued[W1=granted W2=granted W3=pending W4=pending available=1 trace=P,enter,exit,P,W2-success,P] withdraw(W3)->true[W1=granted W2=granted W3=cancelled W4=pending available=1 trace=P,enter,exit,P,W2-success,P] withdraw(W4)->true[W1=granted W2=granted W3=cancelled W4=cancelled available=1 trace=P,enter,exit,P,W2-success,P]"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "X4.13",
++          "outcome": {
++            "return": "first-release=IllegalStateException W3=granted available=0 W4=pending settled-available=1 | at-exit[W2=pending available=1] queued[W1=pending W2=pending available=0 trace=] release->threw(IllegalStateException,the listener's own)[W1=granted W2=granted available=0 trace=P,enter,exit,P,W2-success] return(W2)[W1=granted W2=granted available=1 trace=P,enter,exit,P,W2-success] H2:acquire[W1=granted W2=granted available=0 trace=P,enter,exit,P,W2-success,P] W3 queued[W1=granted W2=granted W3=pending available=0 trace=P,enter,exit,P,W2-success,P] H2:release->returned[W1=granted W2=granted W3=granted available=0 trace=P,enter,exit,P,W2-success,P,P] W4 queued[W1=granted W2=granted W3=granted W4=pending available=0 trace=P,enter,exit,P,W2-success,P,P] return(W3)[W1=granted W2=granted W3=granted W4=granted available=0 trace=P,enter,exit,P,W2-success,P,P,P] return(W4)[W1=granted W2=granted W3=granted W4=granted available=1 trace=P,enter,exit,P,W2-success,P,P,P]"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "X4.14",
++          "outcome": {
++            "return": "release=AssertionError sameError=true W1=granted W2=pending,pending available=0,1 events=P | queued[W1=pending W2=pending available=0 events=] release->threw(AssertionError,the listener's own)[W1=granted W2=pending available=0 events=P] return(W1)[W1=granted W2=pending available=1 events=P] withdraw(W2)->true[W1=granted W2=cancelled available=1 events=P]"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "X4.15",
++          "outcome": {
++            "return": "second-call=IllegalStateException future=none available=0,0 owners-after-W1-returns=none events=F,P,P | queued[W1=pending available=0 events=] onComplete->threw(IllegalStateException,the listener's own)[W1=pending available=1 events=F] second-call->threw(IllegalStateException,the listener's own)[W1=granted available=0 events=F,P] return(W1)[W1=granted available=0 events=F,P,P]"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "X4.16",
++          "outcome": {
++            "return": "second-call=returned future=W2 available=0,0 owners-after-W1-returns=W2 events=F,P,P | queued[W1=pending available=0 events=] onComplete->threw(IllegalStateException,the listener's own)[W1=pending available=1 events=F] second-call->future[W1=granted W2=pending available=0 events=F,P] return(W1)[W1=granted W2=granted available=0 events=F,P,P] return(W2)[W1=granted W2=granted available=1 events=F,P,P]"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "X4.17",
++          "outcome": {
++            "return": "async-entry=present wait=acquirePermissionAsync caller-while-held=returned(future=pending) after-release=future-granted available=0,0,1 events=P | while-held[available=0 events=] after-release[available=0 events=P] second-caller-returns-permit[available=1 events=P]"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "X4.18",
++          "outcome": {
++            "return": "first=IllegalStateException sameException=true available=0 second=BulkheadFullException events=P,R | start[available=1 events=] first->threw(IllegalStateException,the listener's own)[available=0 events=P] second->threw(BulkheadFullException)[available=0 events=P,R]"
++          },
++          "prediction": "matched"
++        }
++      ]
++    }
++  }
++}
+--- /dev/null
++++ b/verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/runs/20261207-225446-pr-resilience4j-2506-review-45edff1f/permit-handoff-coverage/fix.javap.txt
+@@ -0,0 +1,673 @@
++Compiled from "SemaphoreBulkhead.java"
++public class io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead implements io.github.resilience4j.bulkhead.Bulkhead {
++  private static final java.lang.String CONFIG_MUST_NOT_BE_NULL;
++    descriptor: Ljava/lang/String;
++
++  private static final java.lang.String TAGS_MUST_NOTE_BE_NULL;
++    descriptor: Ljava/lang/String;
++
++  private final java.lang.String name;
++    descriptor: Ljava/lang/String;
++
++  private final java.util.concurrent.Semaphore semaphore;
++    descriptor: Ljava/util/concurrent/Semaphore;
++
++  private final io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead$BulkheadMetrics metrics;
++    descriptor: Lio/github/resilience4j/bulkhead/internal/SemaphoreBulkhead$BulkheadMetrics;
++
++  private final io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead$BulkheadEventProcessor eventProcessor;
++    descriptor: Lio/github/resilience4j/bulkhead/internal/SemaphoreBulkhead$BulkheadEventProcessor;
++
++  private final java.util.concurrent.ConcurrentLinkedQueue<io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead$PendingPermission> pendingPermissions;
++    descriptor: Ljava/util/concurrent/ConcurrentLinkedQueue;
++
++  private final java.util.concurrent.atomic.AtomicInteger grantsInProgress;
++    descriptor: Ljava/util/concurrent/atomic/AtomicInteger;
++
++  private final java.util.concurrent.locks.ReentrantLock lock;
++    descriptor: Ljava/util/concurrent/locks/ReentrantLock;
++
++  private final java.util.Map<java.lang.String, java.lang.String> tags;
++    descriptor: Ljava/util/Map;
++
++  private volatile io.github.resilience4j.bulkhead.BulkheadConfig config;
++    descriptor: Lio/github/resilience4j/bulkhead/BulkheadConfig;
++
++  public io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead(java.lang.String, io.github.resilience4j.bulkhead.BulkheadConfig);
++    descriptor: (Ljava/lang/String;Lio/github/resilience4j/bulkhead/BulkheadConfig;)V
++    Code:
++       0: aload_0
++       1: aload_1
++       2: aload_2
++       3: invokestatic  #1                  // Method java/util/Collections.emptyMap:()Ljava/util/Map;
++       6: invokespecial #7                  // Method "<init>":(Ljava/lang/String;Lio/github/resilience4j/bulkhead/BulkheadConfig;Ljava/util/Map;)V
++       9: return
++
++  public io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead(java.lang.String, io.github.resilience4j.bulkhead.BulkheadConfig, java.util.Map<java.lang.String, java.lang.String>);
++    descriptor: (Ljava/lang/String;Lio/github/resilience4j/bulkhead/BulkheadConfig;Ljava/util/Map;)V
++    Code:
++       0: aload_0
++       1: invokespecial #13                 // Method java/lang/Object."<init>":()V
++       4: aload_0
++       5: new           #18                 // class java/util/concurrent/ConcurrentLinkedQueue
++       8: dup
++       9: invokespecial #20                 // Method java/util/concurrent/ConcurrentLinkedQueue."<init>":()V
++      12: putfield      #21                 // Field pendingPermissions:Ljava/util/concurrent/ConcurrentLinkedQueue;
++      15: aload_0
++      16: new           #25                 // class java/util/concurrent/atomic/AtomicInteger
++      19: dup
++      20: invokespecial #27                 // Method java/util/concurrent/atomic/AtomicInteger."<init>":()V
++      23: putfield      #28                 // Field grantsInProgress:Ljava/util/concurrent/atomic/AtomicInteger;
++      26: aload_0
++      27: new           #32                 // class java/util/concurrent/locks/ReentrantLock
++      30: dup
++      31: invokespecial #34                 // Method java/util/concurrent/locks/ReentrantLock."<init>":()V
++      34: putfield      #35                 // Field lock:Ljava/util/concurrent/locks/ReentrantLock;
++      37: aload_0
++      38: aload_1
++      39: putfield      #39                 // Field name:Ljava/lang/String;
++      42: aload_0
++      43: aload_2
++      44: ldc           #43                 // String Config must not be null
++      46: invokestatic  #45                 // Method java/util/Objects.requireNonNull:(Ljava/lang/Object;Ljava/lang/String;)Ljava/lang/Object;
++      49: checkcast     #51                 // class io/github/resilience4j/bulkhead/BulkheadConfig
++      52: putfield      #53                 // Field config:Lio/github/resilience4j/bulkhead/BulkheadConfig;
++      55: aload_0
++      56: aload_3
++      57: ldc           #57                 // String Tags must not be null
++      59: invokestatic  #45                 // Method java/util/Objects.requireNonNull:(Ljava/lang/Object;Ljava/lang/String;)Ljava/lang/Object;
++      62: checkcast     #59                 // class java/util/Map
++      65: putfield      #61                 // Field tags:Ljava/util/Map;
++      68: aload_0
++      69: new           #65                 // class java/util/concurrent/Semaphore
++      72: dup
++      73: aload_0
++      74: getfield      #53                 // Field config:Lio/github/resilience4j/bulkhead/BulkheadConfig;
++      77: invokevirtual #67                 // Method io/github/resilience4j/bulkhead/BulkheadConfig.getMaxConcurrentCalls:()I
++      80: aload_0
++      81: getfield      #53                 // Field config:Lio/github/resilience4j/bulkhead/BulkheadConfig;
++      84: invokevirtual #71                 // Method io/github/resilience4j/bulkhead/BulkheadConfig.isFairCallHandlingEnabled:()Z
++      87: invokespecial #75                 // Method java/util/concurrent/Semaphore."<init>":(IZ)V
++      90: putfield      #78                 // Field semaphore:Ljava/util/concurrent/Semaphore;
++      93: aload_0
++      94: new           #82                 // class io/github/resilience4j/bulkhead/internal/SemaphoreBulkhead$BulkheadMetrics
++      97: dup
++      98: aload_0
++      99: invokespecial #84                 // Method io/github/resilience4j/bulkhead/internal/SemaphoreBulkhead$BulkheadMetrics."<init>":(Lio/github/resilience4j/bulkhead/internal/SemaphoreBulkhead;)V
++     102: putfield      #87                 // Field metrics:Lio/github/resilience4j/bulkhead/internal/SemaphoreBulkhead$BulkheadMetrics;
++     105: aload_0
++     106: new           #91                 // class io/github/resilience4j/bulkhead/internal/SemaphoreBulkhead$BulkheadEventProcessor
++     109: dup
++     110: aload_0
++     111: invokespecial #93                 // Method io/github/resilience4j/bulkhead/internal/SemaphoreBulkhead$BulkheadEventProcessor."<init>":(Lio/github/resilience4j/bulkhead/internal/SemaphoreBulkhead;)V
++     114: putfield      #94                 // Field eventProcessor:Lio/github/resilience4j/bulkhead/internal/SemaphoreBulkhead$BulkheadEventProcessor;
++     117: return
++
++  public io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead(java.lang.String);
++    descriptor: (Ljava/lang/String;)V
++    Code:
++       0: aload_0
++       1: aload_1
++       2: invokestatic  #98                 // Method io/github/resilience4j/bulkhead/BulkheadConfig.ofDefaults:()Lio/github/resilience4j/bulkhead/BulkheadConfig;
++       5: invokestatic  #1                  // Method java/util/Collections.emptyMap:()Ljava/util/Map;
++       8: invokespecial #7                  // Method "<init>":(Ljava/lang/String;Lio/github/resilience4j/bulkhead/BulkheadConfig;Ljava/util/Map;)V
++      11: return
++
++  public io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead(java.lang.String, java.util.function.Supplier<io.github.resilience4j.bulkhead.BulkheadConfig>);
++    descriptor: (Ljava/lang/String;Ljava/util/function/Supplier;)V
++    Code:
++       0: aload_0
++       1: aload_1
++       2: aload_2
++       3: invokeinterface #102,  1          // InterfaceMethod java/util/function/Supplier.get:()Ljava/lang/Object;
++       8: checkcast     #51                 // class io/github/resilience4j/bulkhead/BulkheadConfig
++      11: invokestatic  #1                  // Method java/util/Collections.emptyMap:()Ljava/util/Map;
++      14: invokespecial #7                  // Method "<init>":(Ljava/lang/String;Lio/github/resilience4j/bulkhead/BulkheadConfig;Ljava/util/Map;)V
++      17: return
++
++  public io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead(java.lang.String, java.util.function.Supplier<io.github.resilience4j.bulkhead.BulkheadConfig>, java.util.Map<java.lang.String, java.lang.String>);
++    descriptor: (Ljava/lang/String;Ljava/util/function/Supplier;Ljava/util/Map;)V
++    Code:
++       0: aload_0
++       1: aload_1
++       2: aload_2
++       3: invokeinterface #102,  1          // InterfaceMethod java/util/function/Supplier.get:()Ljava/lang/Object;
++       8: checkcast     #51                 // class io/github/resilience4j/bulkhead/BulkheadConfig
++      11: aload_3
++      12: invokespecial #7                  // Method "<init>":(Ljava/lang/String;Lio/github/resilience4j/bulkhead/BulkheadConfig;Ljava/util/Map;)V
++      15: return
++
++  public void changeConfig(io.github.resilience4j.bulkhead.BulkheadConfig);
++    descriptor: (Lio/github/resilience4j/bulkhead/BulkheadConfig;)V
++    Code:
++       0: aload_0
++       1: getfield      #35                 // Field lock:Ljava/util/concurrent/locks/ReentrantLock;
++       4: invokevirtual #108                // Method java/util/concurrent/locks/ReentrantLock.lock:()V
++       7: aload_1
++       8: invokevirtual #67                 // Method io/github/resilience4j/bulkhead/BulkheadConfig.getMaxConcurrentCalls:()I
++      11: aload_0
++      12: getfield      #53                 // Field config:Lio/github/resilience4j/bulkhead/BulkheadConfig;
++      15: invokevirtual #67                 // Method io/github/resilience4j/bulkhead/BulkheadConfig.getMaxConcurrentCalls:()I
++      18: isub
++      19: istore_2
++      20: iload_2
++      21: ifge          36
++      24: aload_0
++      25: getfield      #78                 // Field semaphore:Ljava/util/concurrent/Semaphore;
++      28: iload_2
++      29: ineg
++      30: invokevirtual #110                // Method java/util/concurrent/Semaphore.acquireUninterruptibly:(I)V
++      33: goto          48
++      36: iload_2
++      37: ifle          48
++      40: aload_0
++      41: getfield      #78                 // Field semaphore:Ljava/util/concurrent/Semaphore;
++      44: iload_2
++      45: invokevirtual #114                // Method java/util/concurrent/Semaphore.release:(I)V
++      48: aload_0
++      49: aload_1
++      50: putfield      #53                 // Field config:Lio/github/resilience4j/bulkhead/BulkheadConfig;
++      53: aload_0
++      54: getfield      #35                 // Field lock:Ljava/util/concurrent/locks/ReentrantLock;
++      57: invokevirtual #117                // Method java/util/concurrent/locks/ReentrantLock.unlock:()V
++      60: goto          73
++      63: astore_3
++      64: aload_0
++      65: getfield      #35                 // Field lock:Ljava/util/concurrent/locks/ReentrantLock;
++      68: invokevirtual #117                // Method java/util/concurrent/locks/ReentrantLock.unlock:()V
++      71: aload_3
++      72: athrow
++      73: aload_0
++      74: invokevirtual #120                // Method grantPendingPermissions:()V
++      77: return
++    Exception table:
++       from    to  target type
++           7    53    63   any
++
++  public boolean tryAcquirePermission();
++    descriptor: ()Z
++    Code:
++       0: aload_0
++       1: invokevirtual #123                // Method tryEnterBulkhead:()Z
++       4: istore_1
++       5: aload_0
++       6: aload_0
++       7: iload_1
++       8: invokedynamic #126,  0            // InvokeDynamic #0:get:(Lio/github/resilience4j/bulkhead/internal/SemaphoreBulkhead;Z)Ljava/util/function/Supplier;
++      13: invokevirtual #129                // Method publishBulkheadEvent:(Ljava/util/function/Supplier;)V
++      16: iload_1
++      17: ireturn
++
++  public void acquirePermission();
++    descriptor: ()V
++    Code:
++       0: aload_0
++       1: invokevirtual #133                // Method tryAcquirePermission:()Z
++       4: istore_1
++       5: iload_1
++       6: ifeq          10
++       9: return
++      10: invokestatic  #136                // Method java/lang/Thread.currentThread:()Ljava/lang/Thread;
++      13: invokevirtual #142                // Method java/lang/Thread.isInterrupted:()Z
++      16: ifeq          27
++      19: new           #145                // class io/github/resilience4j/core/exception/AcquirePermissionCancelledException
++      22: dup
++      23: invokespecial #147                // Method io/github/resilience4j/core/exception/AcquirePermissionCancelledException."<init>":()V
++      26: athrow
++      27: aload_0
++      28: invokestatic  #148                // Method io/github/resilience4j/bulkhead/BulkheadFullException.createBulkheadFullException:(Lio/github/resilience4j/bulkhead/Bulkhead;)Lio/github/resilience4j/bulkhead/BulkheadFullException;
++      31: athrow
++
++  public java.util.concurrent.CompletableFuture<java.lang.Void> acquirePermissionAsync();
++    descriptor: ()Ljava/util/concurrent/CompletableFuture;
++    Code:
++       0: aload_0
++       1: getfield      #21                 // Field pendingPermissions:Ljava/util/concurrent/ConcurrentLinkedQueue;
++       4: invokevirtual #154                // Method java/util/concurrent/ConcurrentLinkedQueue.isEmpty:()Z
++       7: ifeq          35
++      10: aload_0
++      11: getfield      #78                 // Field semaphore:Ljava/util/concurrent/Semaphore;
++      14: invokevirtual #157                // Method java/util/concurrent/Semaphore.tryAcquire:()Z
++      17: ifeq          35
++      20: aload_0
++      21: aload_0
++      22: invokedynamic #160,  0            // InvokeDynamic #1:get:(Lio/github/resilience4j/bulkhead/internal/SemaphoreBulkhead;)Ljava/util/function/Supplier;
++      27: invokevirtual #129                // Method publishBulkheadEvent:(Ljava/util/function/Supplier;)V
++      30: aconst_null
++      31: invokestatic  #163                // Method java/util/concurrent/CompletableFuture.completedFuture:(Ljava/lang/Object;)Ljava/util/concurrent/CompletableFuture;
++      34: areturn
++      35: aload_0
++      36: getfield      #53                 // Field config:Lio/github/resilience4j/bulkhead/BulkheadConfig;
++      39: invokevirtual #169                // Method io/github/resilience4j/bulkhead/BulkheadConfig.getMaxWaitDuration:()Ljava/time/Duration;
++      42: astore_1
++      43: aload_1
++      44: invokevirtual #173                // Method java/time/Duration.isZero:()Z
++      47: ifeq          68
++      50: aload_0
++      51: aload_0
++      52: invokedynamic #178,  0            // InvokeDynamic #2:get:(Lio/github/resilience4j/bulkhead/internal/SemaphoreBulkhead;)Ljava/util/function/Supplier;
++      57: invokevirtual #129                // Method publishBulkheadEvent:(Ljava/util/function/Supplier;)V
++      60: aload_0
++      61: invokestatic  #148                // Method io/github/resilience4j/bulkhead/BulkheadFullException.createBulkheadFullException:(Lio/github/resilience4j/bulkhead/Bulkhead;)Lio/github/resilience4j/bulkhead/BulkheadFullException;
++      64: invokestatic  #179                // Method java/util/concurrent/CompletableFuture.failedFuture:(Ljava/lang/Throwable;)Ljava/util/concurrent/CompletableFuture;
++      67: areturn
++      68: new           #183                // class io/github/resilience4j/bulkhead/internal/SemaphoreBulkhead$PendingPermission
++      71: dup
++      72: invokespecial #185                // Method io/github/resilience4j/bulkhead/internal/SemaphoreBulkhead$PendingPermission."<init>":()V
++      75: astore_2
++      76: invokestatic  #186                // Method io/github/resilience4j/bulkhead/internal/SchedulerFactory.getInstance:()Lio/github/resilience4j/bulkhead/internal/SchedulerFactory;
++      79: invokevirtual #192                // Method io/github/resilience4j/bulkhead/internal/SchedulerFactory.getScheduler:()Ljava/util/concurrent/ScheduledExecutorService;
++      82: aload_0
++      83: aload_2
++      84: invokedynamic #196,  0            // InvokeDynamic #3:run:(Lio/github/resilience4j/bulkhead/internal/SemaphoreBulkhead;Lio/github/resilience4j/bulkhead/internal/SemaphoreBulkhead$PendingPermission;)Ljava/lang/Runnable;
++      89: aload_1
++      90: invokestatic  #200                // Method toNanosSaturated:(Ljava/time/Duration;)J
++      93: getstatic     #204                // Field java/util/concurrent/TimeUnit.NANOSECONDS:Ljava/util/concurrent/TimeUnit;
++      96: invokeinterface #210,  5          // InterfaceMethod java/util/concurrent/ScheduledExecutorService.schedule:(Ljava/lang/Runnable;JLjava/util/concurrent/TimeUnit;)Ljava/util/concurrent/ScheduledFuture;
++     101: astore_3
++     102: goto          113
++     105: astore        4
++     107: aload         4
++     109: invokestatic  #179                // Method java/util/concurrent/CompletableFuture.failedFuture:(Ljava/lang/Throwable;)Ljava/util/concurrent/CompletableFuture;
++     112: areturn
++     113: aload_0
++     114: getfield      #21                 // Field pendingPermissions:Ljava/util/concurrent/ConcurrentLinkedQueue;
++     117: aload_2
++     118: invokevirtual #218                // Method java/util/concurrent/ConcurrentLinkedQueue.offer:(Ljava/lang/Object;)Z
++     121: pop
++     122: aload_2
++     123: aload_0
++     124: aload_3
++     125: aload_2
++     126: invokedynamic #222,  0            // InvokeDynamic #4:accept:(Lio/github/resilience4j/bulkhead/internal/SemaphoreBulkhead;Ljava/util/concurrent/ScheduledFuture;Lio/github/resilience4j/bulkhead/internal/SemaphoreBulkhead$PendingPermission;)Ljava/util/function/BiConsumer;
++     131: invokevirtual #226                // Method io/github/resilience4j/bulkhead/internal/SemaphoreBulkhead$PendingPermission.whenComplete:(Ljava/util/function/BiConsumer;)Ljava/util/concurrent/CompletableFuture;
++     134: pop
++     135: aload_0
++     136: invokevirtual #120                // Method grantPendingPermissions:()V
++     139: aload_2
++     140: areturn
++    Exception table:
++       from    to  target type
++          76   102   105   Class java/util/concurrent/RejectedExecutionException
++
++  public void releasePermission();
++    descriptor: ()V
++    Code:
++       0: aload_0
++       1: getfield      #78                 // Field semaphore:Ljava/util/concurrent/Semaphore;
++       4: invokevirtual #230                // Method java/util/concurrent/Semaphore.release:()V
++       7: aload_0
++       8: invokevirtual #120                // Method grantPendingPermissions:()V
++      11: return
++
++  public void onComplete();
++    descriptor: ()V
++    Code:
++       0: aload_0
++       1: getfield      #78                 // Field semaphore:Ljava/util/concurrent/Semaphore;
++       4: invokevirtual #230                // Method java/util/concurrent/Semaphore.release:()V
++       7: aload_0
++       8: aload_0
++       9: invokedynamic #232,  0            // InvokeDynamic #5:get:(Lio/github/resilience4j/bulkhead/internal/SemaphoreBulkhead;)Ljava/util/function/Supplier;
++      14: invokevirtual #129                // Method publishBulkheadEvent:(Ljava/util/function/Supplier;)V
++      17: aload_0
++      18: invokevirtual #120                // Method grantPendingPermissions:()V
++      21: return
++
++  public java.lang.String getName();
++    descriptor: ()Ljava/lang/String;
++    Code:
++       0: aload_0
++       1: getfield      #39                 // Field name:Ljava/lang/String;
++       4: areturn
++
++  public io.github.resilience4j.bulkhead.BulkheadConfig getBulkheadConfig();
++    descriptor: ()Lio/github/resilience4j/bulkhead/BulkheadConfig;
++    Code:
++       0: aload_0
++       1: getfield      #53                 // Field config:Lio/github/resilience4j/bulkhead/BulkheadConfig;
++       4: areturn
++
++  public io.github.resilience4j.bulkhead.Bulkhead$Metrics getMetrics();
++    descriptor: ()Lio/github/resilience4j/bulkhead/Bulkhead$Metrics;
++    Code:
++       0: aload_0
++       1: getfield      #87                 // Field metrics:Lio/github/resilience4j/bulkhead/internal/SemaphoreBulkhead$BulkheadMetrics;
++       4: areturn
++
++  public java.util.Map<java.lang.String, java.lang.String> getTags();
++    descriptor: ()Ljava/util/Map;
++    Code:
++       0: aload_0
++       1: getfield      #61                 // Field tags:Ljava/util/Map;
++       4: areturn
++
++  public io.github.resilience4j.bulkhead.Bulkhead$EventPublisher getEventPublisher();
++    descriptor: ()Lio/github/resilience4j/bulkhead/Bulkhead$EventPublisher;
++    Code:
++       0: aload_0
++       1: getfield      #94                 // Field eventProcessor:Lio/github/resilience4j/bulkhead/internal/SemaphoreBulkhead$BulkheadEventProcessor;
++       4: areturn
++
++  public java.lang.String toString();
++    descriptor: ()Ljava/lang/String;
++    Code:
++       0: ldc           #233                // String Bulkhead \'%s\'
++       2: iconst_1
++       3: anewarray     #14                 // class java/lang/Object
++       6: dup
++       7: iconst_0
++       8: aload_0
++       9: getfield      #39                 // Field name:Ljava/lang/String;
++      12: aastore
++      13: invokestatic  #235                // Method java/lang/String.format:(Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;
++      16: areturn
++
++  boolean tryEnterBulkhead();
++    descriptor: ()Z
++    Code:
++       0: aload_0
++       1: getfield      #53                 // Field config:Lio/github/resilience4j/bulkhead/BulkheadConfig;
++       4: invokevirtual #169                // Method io/github/resilience4j/bulkhead/BulkheadConfig.getMaxWaitDuration:()Ljava/time/Duration;
++       7: invokevirtual #241                // Method java/time/Duration.toMillis:()J
++      10: lstore_1
++      11: aload_0
++      12: getfield      #78                 // Field semaphore:Ljava/util/concurrent/Semaphore;
++      15: lload_1
++      16: getstatic     #245                // Field java/util/concurrent/TimeUnit.MILLISECONDS:Ljava/util/concurrent/TimeUnit;
++      19: invokevirtual #248                // Method java/util/concurrent/Semaphore.tryAcquire:(JLjava/util/concurrent/TimeUnit;)Z
++      22: ireturn
++      23: astore_3
++      24: invokestatic  #136                // Method java/lang/Thread.currentThread:()Ljava/lang/Thread;
++      27: invokevirtual #253                // Method java/lang/Thread.interrupt:()V
++      30: iconst_0
++      31: ireturn
++    Exception table:
++       from    to  target type
++          11    22    23   Class java/lang/InterruptedException
++
++  private void grantPendingPermissions();
++    descriptor: ()V
++    Code:
++       0: aload_0
++       1: getfield      #28                 // Field grantsInProgress:Ljava/util/concurrent/atomic/AtomicInteger;
++       4: invokevirtual #256                // Method java/util/concurrent/atomic/AtomicInteger.getAndIncrement:()I
++       7: ifeq          11
++      10: return
++      11: aconst_null
++      12: astore_1
++      13: iconst_1
++      14: istore_2
++      15: aload_0
++      16: getfield      #21                 // Field pendingPermissions:Ljava/util/concurrent/ConcurrentLinkedQueue;
++      19: invokevirtual #154                // Method java/util/concurrent/ConcurrentLinkedQueue.isEmpty:()Z
++      22: ifne          127
++      25: aload_0
++      26: getfield      #78                 // Field semaphore:Ljava/util/concurrent/Semaphore;
++      29: invokevirtual #157                // Method java/util/concurrent/Semaphore.tryAcquire:()Z
++      32: ifeq          127
++      35: aload_0
++      36: getfield      #21                 // Field pendingPermissions:Ljava/util/concurrent/ConcurrentLinkedQueue;
++      39: invokevirtual #259                // Method java/util/concurrent/ConcurrentLinkedQueue.poll:()Ljava/lang/Object;
++      42: checkcast     #183                // class io/github/resilience4j/bulkhead/internal/SemaphoreBulkhead$PendingPermission
++      45: astore_3
++      46: aload_3
++      47: ifnull        57
++      50: aload_3
++      51: invokevirtual #262                // Method io/github/resilience4j/bulkhead/internal/SemaphoreBulkhead$PendingPermission.tryGrant:()Z
++      54: ifne          67
++      57: aload_0
++      58: getfield      #78                 // Field semaphore:Ljava/util/concurrent/Semaphore;
++      61: invokevirtual #230                // Method java/util/concurrent/Semaphore.release:()V
++      64: goto          15
++      67: aload_0
++      68: aload_0
++      69: invokedynamic #265,  0            // InvokeDynamic #6:get:(Lio/github/resilience4j/bulkhead/internal/SemaphoreBulkhead;)Ljava/util/function/Supplier;
++      74: invokevirtual #129                // Method publishBulkheadEvent:(Ljava/util/function/Supplier;)V
++      77: aload_3
++      78: aconst_null
++      79: invokevirtual #266                // Method io/github/resilience4j/bulkhead/internal/SemaphoreBulkhead$PendingPermission.complete:(Ljava/lang/Object;)Z
++      82: pop
++      83: goto          124
++      86: astore        4
++      88: aload_1
++      89: ifnonnull     98
++      92: aload         4
++      94: astore_1
++      95: goto          104
++      98: aload_1
++      99: aload         4
++     101: invokevirtual #271                // Method java/lang/RuntimeException.addSuppressed:(Ljava/lang/Throwable;)V
++     104: aload_3
++     105: aconst_null
++     106: invokevirtual #266                // Method io/github/resilience4j/bulkhead/internal/SemaphoreBulkhead$PendingPermission.complete:(Ljava/lang/Object;)Z
++     109: pop
++     110: goto          124
++     113: astore        5
++     115: aload_3
++     116: aconst_null
++     117: invokevirtual #266                // Method io/github/resilience4j/bulkhead/internal/SemaphoreBulkhead$PendingPermission.complete:(Ljava/lang/Object;)Z
++     120: pop
++     121: aload         5
++     123: athrow
++     124: goto          15
++     127: aload_0
++     128: getfield      #28                 // Field grantsInProgress:Ljava/util/concurrent/atomic/AtomicInteger;
++     131: iload_2
++     132: ineg
++     133: invokevirtual #275                // Method java/util/concurrent/atomic/AtomicInteger.addAndGet:(I)I
++     136: istore_2
++     137: iload_2
++     138: ifne          15
++     141: aload_1
++     142: ifnull        147
++     145: aload_1
++     146: athrow
++     147: return
++    Exception table:
++       from    to  target type
++          67    77    86   Class java/lang/RuntimeException
++          67    77   113   any
++          86   104   113   any
++         113   115   113   any
++
++  private static long toNanosSaturated(java.time.Duration);
++    descriptor: (Ljava/time/Duration;)J
++    Code:
++       0: aload_0
++       1: invokevirtual #279                // Method java/time/Duration.toNanos:()J
++       4: lreturn
++       5: astore_1
++       6: ldc2_w        #286                // long 9223372036854775807l
++       9: lreturn
++    Exception table:
++       from    to  target type
++           0     4     5   Class java/lang/ArithmeticException
++
++  private void publishBulkheadEvent(java.util.function.Supplier<io.github.resilience4j.bulkhead.event.BulkheadEvent>);
++    descriptor: (Ljava/util/function/Supplier;)V
++    Code:
++       0: aload_0
++       1: getfield      #94                 // Field eventProcessor:Lio/github/resilience4j/bulkhead/internal/SemaphoreBulkhead$BulkheadEventProcessor;
++       4: invokevirtual #288                // Method io/github/resilience4j/bulkhead/internal/SemaphoreBulkhead$BulkheadEventProcessor.hasConsumers:()Z
++       7: ifeq          26
++      10: aload_0
++      11: getfield      #94                 // Field eventProcessor:Lio/github/resilience4j/bulkhead/internal/SemaphoreBulkhead$BulkheadEventProcessor;
++      14: aload_1
++      15: invokeinterface #102,  1          // InterfaceMethod java/util/function/Supplier.get:()Ljava/lang/Object;
++      20: checkcast     #291                // class io/github/resilience4j/bulkhead/event/BulkheadEvent
++      23: invokevirtual #293                // Method io/github/resilience4j/bulkhead/internal/SemaphoreBulkhead$BulkheadEventProcessor.consumeEvent:(Lio/github/resilience4j/bulkhead/event/BulkheadEvent;)V
++      26: return
++
++  private io.github.resilience4j.bulkhead.event.BulkheadEvent lambda$grantPendingPermissions$7();
++    descriptor: ()Lio/github/resilience4j/bulkhead/event/BulkheadEvent;
++    Code:
++       0: new           #297                // class io/github/resilience4j/bulkhead/event/BulkheadOnCallPermittedEvent
++       3: dup
++       4: aload_0
++       5: getfield      #39                 // Field name:Ljava/lang/String;
++       8: invokespecial #299                // Method io/github/resilience4j/bulkhead/event/BulkheadOnCallPermittedEvent."<init>":(Ljava/lang/String;)V
++      11: areturn
++
++  private io.github.resilience4j.bulkhead.event.BulkheadEvent lambda$onComplete$6();
++    descriptor: ()Lio/github/resilience4j/bulkhead/event/BulkheadEvent;
++    Code:
++       0: new           #302                // class io/github/resilience4j/bulkhead/event/BulkheadOnCallFinishedEvent
++       3: dup
++       4: aload_0
++       5: getfield      #39                 // Field name:Ljava/lang/String;
++       8: invokespecial #304                // Method io/github/resilience4j/bulkhead/event/BulkheadOnCallFinishedEvent."<init>":(Ljava/lang/String;)V
++      11: areturn
++
++  private void lambda$acquirePermissionAsync$5(java.util.concurrent.ScheduledFuture, io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead$PendingPermission, java.lang.Void, java.lang.Throwable);
++    descriptor: (Ljava/util/concurrent/ScheduledFuture;Lio/github/resilience4j/bulkhead/internal/SemaphoreBulkhead$PendingPermission;Ljava/lang/Void;Ljava/lang/Throwable;)V
++    Code:
++       0: aload_1
++       1: iconst_0
++       2: invokeinterface #305,  2          // InterfaceMethod java/util/concurrent/ScheduledFuture.cancel:(Z)Z
++       7: pop
++       8: aload         4
++      10: ifnull        40
++      13: aload_0
++      14: getfield      #21                 // Field pendingPermissions:Ljava/util/concurrent/ConcurrentLinkedQueue;
++      17: aload_2
++      18: invokevirtual #311                // Method java/util/concurrent/ConcurrentLinkedQueue.remove:(Ljava/lang/Object;)Z
++      21: pop
++      22: aload         4
++      24: instanceof    #314                // class java/util/concurrent/CancellationException
++      27: ifne          40
++      30: aload_0
++      31: aload_0
++      32: invokedynamic #316,  0            // InvokeDynamic #7:get:(Lio/github/resilience4j/bulkhead/internal/SemaphoreBulkhead;)Ljava/util/function/Supplier;
++      37: invokevirtual #129                // Method publishBulkheadEvent:(Ljava/util/function/Supplier;)V
++      40: return
++
++  private io.github.resilience4j.bulkhead.event.BulkheadEvent lambda$acquirePermissionAsync$4();
++    descriptor: ()Lio/github/resilience4j/bulkhead/event/BulkheadEvent;
++    Code:
++       0: new           #317                // class io/github/resilience4j/bulkhead/event/BulkheadOnCallRejectedEvent
++       3: dup
++       4: aload_0
++       5: getfield      #39                 // Field name:Ljava/lang/String;
++       8: invokespecial #319                // Method io/github/resilience4j/bulkhead/event/BulkheadOnCallRejectedEvent."<init>":(Ljava/lang/String;)V
++      11: areturn
++
++  private void lambda$acquirePermissionAsync$3(io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead$PendingPermission);
++    descriptor: (Lio/github/resilience4j/bulkhead/internal/SemaphoreBulkhead$PendingPermission;)V
++    Code:
++       0: aload_1
++       1: invokevirtual #320                // Method io/github/resilience4j/bulkhead/internal/SemaphoreBulkhead$PendingPermission.tryExpire:()Z
++       4: ifeq          16
++       7: aload_1
++       8: aload_0
++       9: invokestatic  #148                // Method io/github/resilience4j/bulkhead/BulkheadFullException.createBulkheadFullException:(Lio/github/resilience4j/bulkhead/Bulkhead;)Lio/github/resilience4j/bulkhead/BulkheadFullException;
++      12: invokevirtual #323                // Method io/github/resilience4j/bulkhead/internal/SemaphoreBulkhead$PendingPermission.completeExceptionally:(Ljava/lang/Throwable;)Z
++      15: pop
++      16: return
++
++  private io.github.resilience4j.bulkhead.event.BulkheadEvent lambda$acquirePermissionAsync$2();
++    descriptor: ()Lio/github/resilience4j/bulkhead/event/BulkheadEvent;
++    Code:
++       0: new           #317                // class io/github/resilience4j/bulkhead/event/BulkheadOnCallRejectedEvent
++       3: dup
++       4: aload_0
++       5: getfield      #39                 // Field name:Ljava/lang/String;
++       8: invokespecial #319                // Method io/github/resilience4j/bulkhead/event/BulkheadOnCallRejectedEvent."<init>":(Ljava/lang/String;)V
++      11: areturn
++
++  private io.github.resilience4j.bulkhead.event.BulkheadEvent lambda$acquirePermissionAsync$1();
++    descriptor: ()Lio/github/resilience4j/bulkhead/event/BulkheadEvent;
++    Code:
++       0: new           #297                // class io/github/resilience4j/bulkhead/event/BulkheadOnCallPermittedEvent
++       3: dup
++       4: aload_0
++       5: getfield      #39                 // Field name:Ljava/lang/String;
++       8: invokespecial #299                // Method io/github/resilience4j/bulkhead/event/BulkheadOnCallPermittedEvent."<init>":(Ljava/lang/String;)V
++      11: areturn
++
++  private io.github.resilience4j.bulkhead.event.BulkheadEvent lambda$tryAcquirePermission$0(boolean);
++    descriptor: (Z)Lio/github/resilience4j/bulkhead/event/BulkheadEvent;
++    Code:
++       0: iload_1
++       1: ifeq          18
++       4: new           #297                // class io/github/resilience4j/bulkhead/event/BulkheadOnCallPermittedEvent
++       7: dup
++       8: aload_0
++       9: getfield      #39                 // Field name:Ljava/lang/String;
++      12: invokespecial #299                // Method io/github/resilience4j/bulkhead/event/BulkheadOnCallPermittedEvent."<init>":(Ljava/lang/String;)V
++      15: goto          29
++      18: new           #317                // class io/github/resilience4j/bulkhead/event/BulkheadOnCallRejectedEvent
++      21: dup
++      22: aload_0
++      23: getfield      #39                 // Field name:Ljava/lang/String;
++      26: invokespecial #319                // Method io/github/resilience4j/bulkhead/event/BulkheadOnCallRejectedEvent."<init>":(Ljava/lang/String;)V
++      29: areturn
++}
++
++Compiled from "SemaphoreBulkhead.java"
++final class io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead$PendingPermission extends java.util.concurrent.CompletableFuture<java.lang.Void> {
++  private static final int PENDING;
++    descriptor: I
++
++  private static final int GRANTED;
++    descriptor: I
++
++  private static final int EXPIRED;
++    descriptor: I
++
++  private static final int CANCELLED;
++    descriptor: I
++
++  private final java.util.concurrent.atomic.AtomicInteger state;
++    descriptor: Ljava/util/concurrent/atomic/AtomicInteger;
++
++  private io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead$PendingPermission();
++    descriptor: ()V
++    Code:
++       0: aload_0
++       1: invokespecial #1                  // Method java/util/concurrent/CompletableFuture."<init>":()V
++       4: aload_0
++       5: new           #7                  // class java/util/concurrent/atomic/AtomicInteger
++       8: dup
++       9: iconst_0
++      10: invokespecial #11                 // Method java/util/concurrent/atomic/AtomicInteger."<init>":(I)V
++      13: putfield      #14                 // Field state:Ljava/util/concurrent/atomic/AtomicInteger;
++      16: return
++
++  boolean tryGrant();
++    descriptor: ()Z
++    Code:
++       0: aload_0
++       1: getfield      #14                 // Field state:Ljava/util/concurrent/atomic/AtomicInteger;
++       4: iconst_0
++       5: iconst_1
++       6: invokevirtual #18                 // Method java/util/concurrent/atomic/AtomicInteger.compareAndSet:(II)Z
++       9: ireturn
++
++  boolean tryExpire();
++    descriptor: ()Z
++    Code:
++       0: aload_0
++       1: getfield      #14                 // Field state:Ljava/util/concurrent/atomic/AtomicInteger;
++       4: iconst_0
++       5: iconst_2
++       6: invokevirtual #18                 // Method java/util/concurrent/atomic/AtomicInteger.compareAndSet:(II)Z
++       9: ireturn
++
++  public boolean cancel(boolean);
++    descriptor: (Z)Z
++    Code:
++       0: aload_0
++       1: getfield      #14                 // Field state:Ljava/util/concurrent/atomic/AtomicInteger;
++       4: iconst_0
++       5: iconst_3
++       6: invokevirtual #18                 // Method java/util/concurrent/atomic/AtomicInteger.compareAndSet:(II)Z
++       9: ifeq          18
++      12: aload_0
++      13: iload_1
++      14: invokespecial #22                 // Method java/util/concurrent/CompletableFuture.cancel:(Z)Z
++      17: ireturn
++      18: aload_0
++      19: invokevirtual #26                 // Method isCancelled:()Z
++      22: ireturn
++}
+--- /dev/null
++++ b/verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/runs/20261207-225446-pr-resilience4j-2506-review-45edff1f/permit-handoff-coverage/fix.json
+@@ -0,0 +1,2112 @@
++{
++  "schema": "permit-handoff-coverage/v1",
++  "claims": [
++    "X4.6",
++    "X4.7"
++  ],
++  "class": "io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead",
++  "entries": {
++    "holder": "SemaphoreBulkhead.releasePermission()V",
++    "canceller": "SemaphoreBulkhead$PendingPermission.cancel(Z)Z",
++    "expiry": "SemaphoreBulkhead.lambda$acquirePermissionAsync$3"
++  },
++  "jarSha256": "1ebb6858b5878b6a6b477a501288161716b950e792f4e8cc8543ee62c826e0da",
++  "classSha256": {
++    "io/github/resilience4j/bulkhead/internal/SemaphoreBulkhead.class": "03100db05a929bd5429e7add5e25e244495cc722f0933b669eb21a819765a21e",
++    "io/github/resilience4j/bulkhead/internal/SemaphoreBulkhead$PendingPermission.class": "9ff8c881a6d72583adaa29571c0b74f80a03fc9c3d08bf54da361baa76248292"
++  },
++  "frozenFiles": {
++    "examples/tools/targets/monitor_histories.py": "d600bfdffe7a44e32223c151225a89d81e238635fa08b5942c82e070d70b8252",
++    "examples/tools/targets/frame_transfer.py": "ed6d1dc22186ef5716507b3add30d1325a2fff9aa26dda020701386430946645",
++    "examples/tools/targets/exchange_entry.py": "5766071bf5901024970e2384702cd96b79bf39ce1e1f678b7d4503c9937347f2",
++    "examples/tools/targets/callback_entry.py": "581d051a65b4553b6d81124f7eb8d0dffbff0a0b979a3f2e463cfa80b01feaee",
++    "examples/tools/targets/field_order.py": "fdc499fd0ffc9edf7767dc77f880f75ed57314c694317b4fa6463eb529d638b6",
++    "examples/tools/targets/memory_order.py": "c6672a7f95852e65dc81c1ccb608f7ef1a7cf0af918041c8804cbf1dd0853161",
++    "examples/tools/targets/change_inventory.py": "ed5d0e64e74ad7399ec854dc9cfa88f0a53baed50544a4e82c92461d24f7d903",
++    "examples/tools/targets/runtime_jar.py": "3583c96043401fdb1efcac3f0141fb4794ff7e7aa6ff00197daaa47a6443bdcd",
++    "lib/python/proof_coverage.py": "7fd2cab205d611697847d4512f43ed2f4ddbb1c7ad0dbf169400e962522139df",
++    "lib/python/jvm_disassembly.py": "3b719786240728a3d5215a230bf08a8b8c38bcce225512c35e4cf40dc52ea66d"
++  },
++  "classShape": {
++    "superClass": "java/lang/Object",
++    "interfaces": [
++      "io/github/resilience4j/bulkhead/Bulkhead"
++    ]
++  },
++  "monitorRoute": {
++    "route": "examples/tools/targets/monitor_histories.py",
++    "entryAdmission": {
++      "holder": {
++        "counter": {
++          "admitted": false,
++          "reason": "counter requires entry descriptor ()I, found ()V"
++        },
++        "synchronized-map": {
++          "admitted": false,
++          "reason": "synchronized-map requires entry descriptor (Ljava/lang/String;Ljava/lang/String;)Z, found ()V"
++        }
++      },
++      "canceller": {
++        "counter": {
++          "admitted": false,
++          "reason": "counter requires entry descriptor ()I, found (Z)Z"
++        },
++        "synchronized-map": {
++          "admitted": false,
++          "reason": "synchronized-map requires entry descriptor (Ljava/lang/String;Ljava/lang/String;)Z, found (Z)Z"
++        }
++      }
++    }
++  },
++  "disassembly": {
++    "file": "fix.javap.txt",
++    "sha256": "6fd2f6f37ffb3ff520151653030516744ed8b48e5af28a682d5246c7124e3b8d",
++    "lines": 673
++  },
++  "frameRoute": {
++    "route": "examples/tools/targets/frame_transfer.py",
++    "methods": [
++      "SemaphoreBulkhead.releasePermission()V",
++      "SemaphoreBulkhead.grantPendingPermissions()V",
++      "SemaphoreBulkhead$PendingPermission.tryGrant()Z",
++      "SemaphoreBulkhead.publishBulkheadEvent(Ljava/util/function/Supplier;)V",
++      "SemaphoreBulkhead.lambda$grantPendingPermissions$7()Lio/github/resilience4j/bulkhead/event/BulkheadEvent;",
++      "SemaphoreBulkhead.lambda$acquirePermissionAsync$5(Ljava/util/concurrent/ScheduledFuture;Lio/github/resilience4j/bulkhead/internal/SemaphoreBulkhead$PendingPermission;Ljava/lang/Void;Ljava/lang/Throwable;)V",
++      "SemaphoreBulkhead$PendingPermission.cancel(Z)Z",
++      "SemaphoreBulkhead.lambda$acquirePermissionAsync$3(Lio/github/resilience4j/bulkhead/internal/SemaphoreBulkhead$PendingPermission;)V",
++      "SemaphoreBulkhead$PendingPermission.tryExpire()Z"
++    ],
++    "absent": [],
++    "steps": {
++      "SemaphoreBulkhead.releasePermission()V": [
++        {
++          "bytecodeIndex": 0,
++          "opcode": "0x2a",
++          "instruction": "aload_0",
++          "operand": "",
++          "member": null,
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at releasePermission PC 0"
++        },
++        {
++          "bytecodeIndex": 1,
++          "opcode": "0xb4",
++          "instruction": "getfield",
++          "operand": "Field semaphore:Ljava/util/concurrent/Semaphore;",
++          "member": [
++            "io/github/resilience4j/bulkhead/internal/SemaphoreBulkhead",
++            "semaphore",
++            "Ljava/util/concurrent/Semaphore;"
++          ],
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at releasePermission PC 1"
++        },
++        {
++          "bytecodeIndex": 4,
++          "opcode": "0xb6",
++          "instruction": "invokevirtual",
++          "operand": "Method java/util/concurrent/Semaphore.release:()V",
++          "member": [
++            "java/util/concurrent/Semaphore",
++            "release",
++            "()V"
++          ],
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at releasePermission PC 4"
++        },
++        {
++          "bytecodeIndex": 7,
++          "opcode": "0x2a",
++          "instruction": "aload_0",
++          "operand": "",
++          "member": null,
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at releasePermission PC 7"
++        },
++        {
++          "bytecodeIndex": 8,
++          "opcode": "0xb6",
++          "instruction": "invokevirtual",
++          "operand": "Method grantPendingPermissions:()V",
++          "member": [
++            "io/github/resilience4j/bulkhead/internal/SemaphoreBulkhead",
++            "grantPendingPermissions",
++            "()V"
++          ],
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at releasePermission PC 8"
++        },
++        {
++          "bytecodeIndex": 11,
++          "opcode": "0xb1",
++          "instruction": "return",
++          "operand": "",
++          "member": null,
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at releasePermission PC 11"
++        }
++      ],
++      "SemaphoreBulkhead.grantPendingPermissions()V": [
++        {
++          "bytecodeIndex": 0,
++          "opcode": "0x2a",
++          "instruction": "aload_0",
++          "operand": "",
++          "member": null,
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at grantPendingPermissions PC 0"
++        },
++        {
++          "bytecodeIndex": 1,
++          "opcode": "0xb4",
++          "instruction": "getfield",
++          "operand": "Field grantsInProgress:Ljava/util/concurrent/atomic/AtomicInteger;",
++          "member": [
++            "io/github/resilience4j/bulkhead/internal/SemaphoreBulkhead",
++            "grantsInProgress",
++            "Ljava/util/concurrent/atomic/AtomicInteger;"
++          ],
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at grantPendingPermissions PC 1"
++        },
++        {
++          "bytecodeIndex": 4,
++          "opcode": "0xb6",
++          "instruction": "invokevirtual",
++          "operand": "Method java/util/concurrent/atomic/AtomicInteger.getAndIncrement:()I",
++          "member": [
++            "java/util/concurrent/atomic/AtomicInteger",
++            "getAndIncrement",
++            "()I"
++          ],
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at grantPendingPermissions PC 4"
++        },
++        {
++          "bytecodeIndex": 7,
++          "opcode": "0x99",
++          "instruction": "ifeq",
++          "operand": "11",
++          "member": null,
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at grantPendingPermissions PC 7"
++        },
++        {
++          "bytecodeIndex": 10,
++          "opcode": "0xb1",
++          "instruction": "return",
++          "operand": "",
++          "member": null,
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at grantPendingPermissions PC 10"
++        },
++        {
++          "bytecodeIndex": 11,
++          "opcode": "0x01",
++          "instruction": "aconst_null",
++          "operand": "",
++          "member": null,
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at grantPendingPermissions PC 11"
++        },
++        {
++          "bytecodeIndex": 12,
++          "opcode": "0x4c",
++          "instruction": "astore_1",
++          "operand": "",
++          "member": null,
++          "bound": true,
++          "stepped": true
++        },
++        {
++          "bytecodeIndex": 13,
++          "opcode": "0x04",
++          "instruction": "iconst_1",
++          "operand": "",
++          "member": null,
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at grantPendingPermissions PC 13"
++        },
++        {
++          "bytecodeIndex": 14,
++          "opcode": "0x3d",
++          "instruction": "istore_2",
++          "operand": "",
++          "member": null,
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at grantPendingPermissions PC 14"
++        },
++        {
++          "bytecodeIndex": 15,
++          "opcode": "0x2a",
++          "instruction": "aload_0",
++          "operand": "",
++          "member": null,
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at grantPendingPermissions PC 15"
++        },
++        {
++          "bytecodeIndex": 16,
++          "opcode": "0xb4",
++          "instruction": "getfield",
++          "operand": "Field pendingPermissions:Ljava/util/concurrent/ConcurrentLinkedQueue;",
++          "member": [
++            "io/github/resilience4j/bulkhead/internal/SemaphoreBulkhead",
++            "pendingPermissions",
++            "Ljava/util/concurrent/ConcurrentLinkedQueue;"
++          ],
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at grantPendingPermissions PC 16"
++        },
++        {
++          "bytecodeIndex": 19,
++          "opcode": "0xb6",
++          "instruction": "invokevirtual",
++          "operand": "Method java/util/concurrent/ConcurrentLinkedQueue.isEmpty:()Z",
++          "member": [
++            "java/util/concurrent/ConcurrentLinkedQueue",
++            "isEmpty",
++            "()Z"
++          ],
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at grantPendingPermissions PC 19"
++        },
++        {
++          "bytecodeIndex": 22,
++          "opcode": "0x9a",
++          "instruction": "ifne",
++          "operand": "127",
++          "member": null,
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at grantPendingPermissions PC 22"
++        },
++        {
++          "bytecodeIndex": 25,
++          "opcode": "0x2a",
++          "instruction": "aload_0",
++          "operand": "",
++          "member": null,
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at grantPendingPermissions PC 25"
++        },
++        {
++          "bytecodeIndex": 26,
++          "opcode": "0xb4",
++          "instruction": "getfield",
++          "operand": "Field semaphore:Ljava/util/concurrent/Semaphore;",
++          "member": [
++            "io/github/resilience4j/bulkhead/internal/SemaphoreBulkhead",
++            "semaphore",
++            "Ljava/util/concurrent/Semaphore;"
++          ],
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at grantPendingPermissions PC 26"
++        },
++        {
++          "bytecodeIndex": 29,
++          "opcode": "0xb6",
++          "instruction": "invokevirtual",
++          "operand": "Method java/util/concurrent/Semaphore.tryAcquire:()Z",
++          "member": [
++            "java/util/concurrent/Semaphore",
++            "tryAcquire",
++            "()Z"
++          ],
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at grantPendingPermissions PC 29"
++        },
++        {
++          "bytecodeIndex": 32,
++          "opcode": "0x99",
++          "instruction": "ifeq",
++          "operand": "127",
++          "member": null,
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at grantPendingPermissions PC 32"
++        },
++        {
++          "bytecodeIndex": 35,
++          "opcode": "0x2a",
++          "instruction": "aload_0",
++          "operand": "",
++          "member": null,
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at grantPendingPermissions PC 35"
++        },
++        {
++          "bytecodeIndex": 36,
++          "opcode": "0xb4",
++          "instruction": "getfield",
++          "operand": "Field pendingPermissions:Ljava/util/concurrent/ConcurrentLinkedQueue;",
++          "member": [
++            "io/github/resilience4j/bulkhead/internal/SemaphoreBulkhead",
++            "pendingPermissions",
++            "Ljava/util/concurrent/ConcurrentLinkedQueue;"
++          ],
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at grantPendingPermissions PC 36"
++        },
++        {
++          "bytecodeIndex": 39,
++          "opcode": "0xb6",
++          "instruction": "invokevirtual",
++          "operand": "Method java/util/concurrent/ConcurrentLinkedQueue.poll:()Ljava/lang/Object;",
++          "member": [
++            "java/util/concurrent/ConcurrentLinkedQueue",
++            "poll",
++            "()Ljava/lang/Object;"
++          ],
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at grantPendingPermissions PC 39"
++        },
++        {
++          "bytecodeIndex": 42,
++          "opcode": "0xc0",
++          "instruction": "checkcast",
++          "operand": "class io/github/resilience4j/bulkhead/internal/SemaphoreBulkhead$PendingPermission",
++          "member": null,
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at grantPendingPermissions PC 42"
++        },
++        {
++          "bytecodeIndex": 45,
++          "opcode": "0x4e",
++          "instruction": "astore_3",
++          "operand": "",
++          "member": null,
++          "bound": true,
++          "stepped": true
++        },
++        {
++          "bytecodeIndex": 46,
++          "opcode": "0x2d",
++          "instruction": "aload_3",
++          "operand": "",
++          "member": null,
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at grantPendingPermissions PC 46"
++        },
++        {
++          "bytecodeIndex": 47,
++          "opcode": "0xc6",
++          "instruction": "ifnull",
++          "operand": "57",
++          "member": null,
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at grantPendingPermissions PC 47"
++        },
++        {
++          "bytecodeIndex": 50,
++          "opcode": "0x2d",
++          "instruction": "aload_3",
++          "operand": "",
++          "member": null,
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at grantPendingPermissions PC 50"
++        },
++        {
++          "bytecodeIndex": 51,
++          "opcode": "0xb6",
++          "instruction": "invokevirtual",
++          "operand": "Method io/github/resilience4j/bulkhead/internal/SemaphoreBulkhead$PendingPermission.tryGrant:()Z",
++          "member": [
++            "io/github/resilience4j/bulkhead/internal/SemaphoreBulkhead$PendingPermission",
++            "tryGrant",
++            "()Z"
++          ],
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at grantPendingPermissions PC 51"
++        },
++        {
++          "bytecodeIndex": 54,
++          "opcode": "0x9a",
++          "instruction": "ifne",
++          "operand": "67",
++          "member": null,
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at grantPendingPermissions PC 54"
++        },
++        {
++          "bytecodeIndex": 57,
++          "opcode": "0x2a",
++          "instruction": "aload_0",
++          "operand": "",
++          "member": null,
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at grantPendingPermissions PC 57"
++        },
++        {
++          "bytecodeIndex": 58,
++          "opcode": "0xb4",
++          "instruction": "getfield",
++          "operand": "Field semaphore:Ljava/util/concurrent/Semaphore;",
++          "member": [
++            "io/github/resilience4j/bulkhead/internal/SemaphoreBulkhead",
++            "semaphore",
++            "Ljava/util/concurrent/Semaphore;"
++          ],
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at grantPendingPermissions PC 58"
++        },
++        {
++          "bytecodeIndex": 61,
++          "opcode": "0xb6",
++          "instruction": "invokevirtual",
++          "operand": "Method java/util/concurrent/Semaphore.release:()V",
++          "member": [
++            "java/util/concurrent/Semaphore",
++            "release",
++            "()V"
++          ],
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at grantPendingPermissions PC 61"
++        },
++        {
++          "bytecodeIndex": 64,
++          "opcode": "0xa7",
++          "instruction": "goto",
++          "operand": "15",
++          "member": null,
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at grantPendingPermissions PC 64"
++        },
++        {
++          "bytecodeIndex": 67,
++          "opcode": "0x2a",
++          "instruction": "aload_0",
++          "operand": "",
++          "member": null,
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at grantPendingPermissions PC 67"
++        },
++        {
++          "bytecodeIndex": 68,
++          "opcode": "0x2a",
++          "instruction": "aload_0",
++          "operand": "",
++          "member": null,
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at grantPendingPermissions PC 68"
++        },
++        {
++          "bytecodeIndex": 69,
++          "opcode": "0xba",
++          "instruction": "invokedynamic",
++          "operand": "InvokeDynamic #6:get:(Lio/github/resilience4j/bulkhead/internal/SemaphoreBulkhead;)Ljava/util/function/Supplier;",
++          "member": null,
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at grantPendingPermissions PC 69"
++        },
++        {
++          "bytecodeIndex": 74,
++          "opcode": "0xb6",
++          "instruction": "invokevirtual",
++          "operand": "Method publishBulkheadEvent:(Ljava/util/function/Supplier;)V",
++          "member": [
++            "io/github/resilience4j/bulkhead/internal/SemaphoreBulkhead",
++            "publishBulkheadEvent",
++            "(Ljava/util/function/Supplier;)V"
++          ],
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at grantPendingPermissions PC 74"
++        },
++        {
++          "bytecodeIndex": 77,
++          "opcode": "0x2d",
++          "instruction": "aload_3",
++          "operand": "",
++          "member": null,
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at grantPendingPermissions PC 77"
++        },
++        {
++          "bytecodeIndex": 78,
++          "opcode": "0x01",
++          "instruction": "aconst_null",
++          "operand": "",
++          "member": null,
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at grantPendingPermissions PC 78"
++        },
++        {
++          "bytecodeIndex": 79,
++          "opcode": "0xb6",
++          "instruction": "invokevirtual",
++          "operand": "Method io/github/resilience4j/bulkhead/internal/SemaphoreBulkhead$PendingPermission.complete:(Ljava/lang/Object;)Z",
++          "member": [
++            "io/github/resilience4j/bulkhead/internal/SemaphoreBulkhead$PendingPermission",
++            "complete",
++            "(Ljava/lang/Object;)Z"
++          ],
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at grantPendingPermissions PC 79"
++        },
++        {
++          "bytecodeIndex": 82,
++          "opcode": "0x57",
++          "instruction": "pop",
++          "operand": "",
++          "member": null,
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at grantPendingPermissions PC 82"
++        },
++        {
++          "bytecodeIndex": 83,
++          "opcode": "0xa7",
++          "instruction": "goto",
++          "operand": "124",
++          "member": null,
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at grantPendingPermissions PC 83"
++        },
++        {
++          "bytecodeIndex": 86,
++          "opcode": "0x3a",
++          "instruction": "astore",
++          "operand": "4",
++          "member": null,
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at grantPendingPermissions PC 86"
++        },
++        {
++          "bytecodeIndex": 88,
++          "opcode": "0x2b",
++          "instruction": "aload_1",
++          "operand": "",
++          "member": null,
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at grantPendingPermissions PC 88"
++        },
++        {
++          "bytecodeIndex": 89,
++          "opcode": "0xc7",
++          "instruction": "ifnonnull",
++          "operand": "98",
++          "member": null,
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at grantPendingPermissions PC 89"
++        },
++        {
++          "bytecodeIndex": 92,
++          "opcode": "0x19",
++          "instruction": "aload",
++          "operand": "4",
++          "member": null,
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at grantPendingPermissions PC 92"
++        },
++        {
++          "bytecodeIndex": 94,
++          "opcode": "0x4c",
++          "instruction": "astore_1",
++          "operand": "",
++          "member": null,
++          "bound": true,
++          "stepped": true
++        },
++        {
++          "bytecodeIndex": 95,
++          "opcode": "0xa7",
++          "instruction": "goto",
++          "operand": "104",
++          "member": null,
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at grantPendingPermissions PC 95"
++        },
++        {
++          "bytecodeIndex": 98,
++          "opcode": "0x2b",
++          "instruction": "aload_1",
++          "operand": "",
++          "member": null,
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at grantPendingPermissions PC 98"
++        },
++        {
++          "bytecodeIndex": 99,
++          "opcode": "0x19",
++          "instruction": "aload",
++          "operand": "4",
++          "member": null,
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at grantPendingPermissions PC 99"
++        },
++        {
++          "bytecodeIndex": 101,
++          "opcode": "0xb6",
++          "instruction": "invokevirtual",
++          "operand": "Method java/lang/RuntimeException.addSuppressed:(Ljava/lang/Throwable;)V",
++          "member": [
++            "java/lang/RuntimeException",
++            "addSuppressed",
++            "(Ljava/lang/Throwable;)V"
++          ],
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at grantPendingPermissions PC 101"
++        },
++        {
++          "bytecodeIndex": 104,
++          "opcode": "0x2d",
++          "instruction": "aload_3",
++          "operand": "",
++          "member": null,
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at grantPendingPermissions PC 104"
++        },
++        {
++          "bytecodeIndex": 105,
++          "opcode": "0x01",
++          "instruction": "aconst_null",
++          "operand": "",
++          "member": null,
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at grantPendingPermissions PC 105"
++        },
++        {
++          "bytecodeIndex": 106,
++          "opcode": "0xb6",
++          "instruction": "invokevirtual",
++          "operand": "Method io/github/resilience4j/bulkhead/internal/SemaphoreBulkhead$PendingPermission.complete:(Ljava/lang/Object;)Z",
++          "member": [
++            "io/github/resilience4j/bulkhead/internal/SemaphoreBulkhead$PendingPermission",
++            "complete",
++            "(Ljava/lang/Object;)Z"
++          ],
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at grantPendingPermissions PC 106"
++        },
++        {
++          "bytecodeIndex": 109,
++          "opcode": "0x57",
++          "instruction": "pop",
++          "operand": "",
++          "member": null,
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at grantPendingPermissions PC 109"
++        },
++        {
++          "bytecodeIndex": 110,
++          "opcode": "0xa7",
++          "instruction": "goto",
++          "operand": "124",
++          "member": null,
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at grantPendingPermissions PC 110"
++        },
++        {
++          "bytecodeIndex": 113,
++          "opcode": "0x3a",
++          "instruction": "astore",
++          "operand": "5",
++          "member": null,
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at grantPendingPermissions PC 113"
++        },
++        {
++          "bytecodeIndex": 115,
++          "opcode": "0x2d",
++          "instruction": "aload_3",
++          "operand": "",
++          "member": null,
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at grantPendingPermissions PC 115"
++        },
++        {
++          "bytecodeIndex": 116,
++          "opcode": "0x01",
++          "instruction": "aconst_null",
++          "operand": "",
++          "member": null,
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at grantPendingPermissions PC 116"
++        },
++        {
++          "bytecodeIndex": 117,
++          "opcode": "0xb6",
++          "instruction": "invokevirtual",
++          "operand": "Method io/github/resilience4j/bulkhead/internal/SemaphoreBulkhead$PendingPermission.complete:(Ljava/lang/Object;)Z",
++          "member": [
++            "io/github/resilience4j/bulkhead/internal/SemaphoreBulkhead$PendingPermission",
++            "complete",
++            "(Ljava/lang/Object;)Z"
++          ],
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at grantPendingPermissions PC 117"
++        },
++        {
++          "bytecodeIndex": 120,
++          "opcode": "0x57",
++          "instruction": "pop",
++          "operand": "",
++          "member": null,
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at grantPendingPermissions PC 120"
++        },
++        {
++          "bytecodeIndex": 121,
++          "opcode": "0x19",
++          "instruction": "aload",
++          "operand": "5",
++          "member": null,
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at grantPendingPermissions PC 121"
++        },
++        {
++          "bytecodeIndex": 123,
++          "opcode": "0xbf",
++          "instruction": "athrow",
++          "operand": "",
++          "member": null,
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at grantPendingPermissions PC 123"
++        },
++        {
++          "bytecodeIndex": 124,
++          "opcode": "0xa7",
++          "instruction": "goto",
++          "operand": "15",
++          "member": null,
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at grantPendingPermissions PC 124"
++        },
++        {
++          "bytecodeIndex": 127,
++          "opcode": "0x2a",
++          "instruction": "aload_0",
++          "operand": "",
++          "member": null,
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at grantPendingPermissions PC 127"
++        },
++        {
++          "bytecodeIndex": 128,
++          "opcode": "0xb4",
++          "instruction": "getfield",
++          "operand": "Field grantsInProgress:Ljava/util/concurrent/atomic/AtomicInteger;",
++          "member": [
++            "io/github/resilience4j/bulkhead/internal/SemaphoreBulkhead",
++            "grantsInProgress",
++            "Ljava/util/concurrent/atomic/AtomicInteger;"
++          ],
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at grantPendingPermissions PC 128"
++        },
++        {
++          "bytecodeIndex": 131,
++          "opcode": "0x1c",
++          "instruction": "iload_2",
++          "operand": "",
++          "member": null,
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at grantPendingPermissions PC 131"
++        },
++        {
++          "bytecodeIndex": 132,
++          "opcode": "0x74",
++          "instruction": "ineg",
++          "operand": "",
++          "member": null,
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at grantPendingPermissions PC 132"
++        },
++        {
++          "bytecodeIndex": 133,
++          "opcode": "0xb6",
++          "instruction": "invokevirtual",
++          "operand": "Method java/util/concurrent/atomic/AtomicInteger.addAndGet:(I)I",
++          "member": [
++            "java/util/concurrent/atomic/AtomicInteger",
++            "addAndGet",
++            "(I)I"
++          ],
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at grantPendingPermissions PC 133"
++        },
++        {
++          "bytecodeIndex": 136,
++          "opcode": "0x3d",
++          "instruction": "istore_2",
++          "operand": "",
++          "member": null,
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at grantPendingPermissions PC 136"
++        },
++        {
++          "bytecodeIndex": 137,
++          "opcode": "0x1c",
++          "instruction": "iload_2",
++          "operand": "",
++          "member": null,
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at grantPendingPermissions PC 137"
++        },
++        {
++          "bytecodeIndex": 138,
++          "opcode": "0x9a",
++          "instruction": "ifne",
++          "operand": "15",
++          "member": null,
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at grantPendingPermissions PC 138"
++        },
++        {
++          "bytecodeIndex": 141,
++          "opcode": "0x2b",
++          "instruction": "aload_1",
++          "operand": "",
++          "member": null,
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at grantPendingPermissions PC 141"
++        },
++        {
++          "bytecodeIndex": 142,
++          "opcode": "0xc6",
++          "instruction": "ifnull",
++          "operand": "147",
++          "member": null,
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at grantPendingPermissions PC 142"
++        },
++        {
++          "bytecodeIndex": 145,
++          "opcode": "0x2b",
++          "instruction": "aload_1",
++          "operand": "",
++          "member": null,
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at grantPendingPermissions PC 145"
++        },
++        {
++          "bytecodeIndex": 146,
++          "opcode": "0xbf",
++          "instruction": "athrow",
++          "operand": "",
++          "member": null,
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at grantPendingPermissions PC 146"
++        },
++        {
++          "bytecodeIndex": 147,
++          "opcode": "0xb1",
++          "instruction": "return",
++          "operand": "",
++          "member": null,
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at grantPendingPermissions PC 147"
++        }
++      ],
++      "SemaphoreBulkhead$PendingPermission.tryGrant()Z": [
++        {
++          "bytecodeIndex": 0,
++          "opcode": "0x2a",
++          "instruction": "aload_0",
++          "operand": "",
++          "member": null,
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at tryGrant PC 0"
++        },
++        {
++          "bytecodeIndex": 1,
++          "opcode": "0xb4",
++          "instruction": "getfield",
++          "operand": "Field state:Ljava/util/concurrent/atomic/AtomicInteger;",
++          "member": [
++            "io/github/resilience4j/bulkhead/internal/SemaphoreBulkhead$PendingPermission",
++            "state",
++            "Ljava/util/concurrent/atomic/AtomicInteger;"
++          ],
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at tryGrant PC 1"
++        },
++        {
++          "bytecodeIndex": 4,
++          "opcode": "0x03",
++          "instruction": "iconst_0",
++          "operand": "",
++          "member": null,
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at tryGrant PC 4"
++        },
++        {
++          "bytecodeIndex": 5,
++          "opcode": "0x04",
++          "instruction": "iconst_1",
++          "operand": "",
++          "member": null,
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at tryGrant PC 5"
++        },
++        {
++          "bytecodeIndex": 6,
++          "opcode": "0xb6",
++          "instruction": "invokevirtual",
++          "operand": "Method java/util/concurrent/atomic/AtomicInteger.compareAndSet:(II)Z",
++          "member": [
++            "java/util/concurrent/atomic/AtomicInteger",
++            "compareAndSet",
++            "(II)Z"
++          ],
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at tryGrant PC 6"
++        },
++        {
++          "bytecodeIndex": 9,
++          "opcode": "0xac",
++          "instruction": "ireturn",
++          "operand": "",
++          "member": null,
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at tryGrant PC 9"
++        }
++      ],
++      "SemaphoreBulkhead.publishBulkheadEvent(Ljava/util/function/Supplier;)V": [
++        {
++          "bytecodeIndex": 0,
++          "opcode": "0x2a",
++          "instruction": "aload_0",
++          "operand": "",
++          "member": null,
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at publishBulkheadEvent PC 0"
++        },
++        {
++          "bytecodeIndex": 1,
++          "opcode": "0xb4",
++          "instruction": "getfield",
++          "operand": "Field eventProcessor:Lio/github/resilience4j/bulkhead/internal/SemaphoreBulkhead$BulkheadEventProcessor;",
++          "member": [
++            "io/github/resilience4j/bulkhead/internal/SemaphoreBulkhead",
++            "eventProcessor",
++            "Lio/github/resilience4j/bulkhead/internal/SemaphoreBulkhead$BulkheadEventProcessor;"
++          ],
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at publishBulkheadEvent PC 1"
++        },
++        {
++          "bytecodeIndex": 4,
++          "opcode": "0xb6",
++          "instruction": "invokevirtual",
++          "operand": "Method io/github/resilience4j/bulkhead/internal/SemaphoreBulkhead$BulkheadEventProcessor.hasConsumers:()Z",
++          "member": [
++            "io/github/resilience4j/bulkhead/internal/SemaphoreBulkhead$BulkheadEventProcessor",
++            "hasConsumers",
++            "()Z"
++          ],
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at publishBulkheadEvent PC 4"
++        },
++        {
++          "bytecodeIndex": 7,
++          "opcode": "0x99",
++          "instruction": "ifeq",
++          "operand": "26",
++          "member": null,
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at publishBulkheadEvent PC 7"
++        },
++        {
++          "bytecodeIndex": 10,
++          "opcode": "0x2a",
++          "instruction": "aload_0",
++          "operand": "",
++          "member": null,
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at publishBulkheadEvent PC 10"
++        },
++        {
++          "bytecodeIndex": 11,
++          "opcode": "0xb4",
++          "instruction": "getfield",
++          "operand": "Field eventProcessor:Lio/github/resilience4j/bulkhead/internal/SemaphoreBulkhead$BulkheadEventProcessor;",
++          "member": [
++            "io/github/resilience4j/bulkhead/internal/SemaphoreBulkhead",
++            "eventProcessor",
++            "Lio/github/resilience4j/bulkhead/internal/SemaphoreBulkhead$BulkheadEventProcessor;"
++          ],
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at publishBulkheadEvent PC 11"
++        },
++        {
++          "bytecodeIndex": 14,
++          "opcode": "0x2b",
++          "instruction": "aload_1",
++          "operand": "",
++          "member": null,
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at publishBulkheadEvent PC 14"
++        },
++        {
++          "bytecodeIndex": 15,
++          "opcode": "0xb9",
++          "instruction": "invokeinterface",
++          "operand": "InterfaceMethod java/util/function/Supplier.get:()Ljava/lang/Object;",
++          "member": [
++            "java/util/function/Supplier",
++            "get",
++            "()Ljava/lang/Object;"
++          ],
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at publishBulkheadEvent PC 15"
++        },
++        {
++          "bytecodeIndex": 20,
++          "opcode": "0xc0",
++          "instruction": "checkcast",
++          "operand": "class io/github/resilience4j/bulkhead/event/BulkheadEvent",
++          "member": null,
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at publishBulkheadEvent PC 20"
++        },
++        {
++          "bytecodeIndex": 23,
++          "opcode": "0xb6",
++          "instruction": "invokevirtual",
++          "operand": "Method io/github/resilience4j/bulkhead/internal/SemaphoreBulkhead$BulkheadEventProcessor.consumeEvent:(Lio/github/resilience4j/bulkhead/event/BulkheadEvent;)V",
++          "member": [
++            "io/github/resilience4j/bulkhead/internal/SemaphoreBulkhead$BulkheadEventProcessor",
++            "consumeEvent",
++            "(Lio/github/resilience4j/bulkhead/event/BulkheadEvent;)V"
++          ],
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at publishBulkheadEvent PC 23"
++        },
++        {
++          "bytecodeIndex": 26,
++          "opcode": "0xb1",
++          "instruction": "return",
++          "operand": "",
++          "member": null,
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at publishBulkheadEvent PC 26"
++        }
++      ],
++      "SemaphoreBulkhead.lambda$grantPendingPermissions$7()Lio/github/resilience4j/bulkhead/event/BulkheadEvent;": [
++        {
++          "bytecodeIndex": 0,
++          "opcode": "0xbb",
++          "instruction": "new",
++          "operand": "class io/github/resilience4j/bulkhead/event/BulkheadOnCallPermittedEvent",
++          "member": null,
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at lambda$grantPendingPermissions$7 PC 0"
++        },
++        {
++          "bytecodeIndex": 3,
++          "opcode": "0x59",
++          "instruction": "dup",
++          "operand": "",
++          "member": null,
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at lambda$grantPendingPermissions$7 PC 3"
++        },
++        {
++          "bytecodeIndex": 4,
++          "opcode": "0x2a",
++          "instruction": "aload_0",
++          "operand": "",
++          "member": null,
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at lambda$grantPendingPermissions$7 PC 4"
++        },
++        {
++          "bytecodeIndex": 5,
++          "opcode": "0xb4",
++          "instruction": "getfield",
++          "operand": "Field name:Ljava/lang/String;",
++          "member": [
++            "io/github/resilience4j/bulkhead/internal/SemaphoreBulkhead",
++            "name",
++            "Ljava/lang/String;"
++          ],
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at lambda$grantPendingPermissions$7 PC 5"
++        },
++        {
++          "bytecodeIndex": 8,
++          "opcode": "0xb7",
++          "instruction": "invokespecial",
++          "operand": "Method io/github/resilience4j/bulkhead/event/BulkheadOnCallPermittedEvent.\"<init>\":(Ljava/lang/String;)V",
++          "member": [
++            "io/github/resilience4j/bulkhead/event/BulkheadOnCallPermittedEvent",
++            "<init>",
++            "(Ljava/lang/String;)V"
++          ],
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at lambda$grantPendingPermissions$7 PC 8"
++        },
++        {
++          "bytecodeIndex": 11,
++          "opcode": "0xb0",
++          "instruction": "areturn",
++          "operand": "",
++          "member": null,
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at lambda$grantPendingPermissions$7 PC 11"
++        }
++      ],
++      "SemaphoreBulkhead.lambda$acquirePermissionAsync$5(Ljava/util/concurrent/ScheduledFuture;Lio/github/resilience4j/bulkhead/internal/SemaphoreBulkhead$PendingPermission;Ljava/lang/Void;Ljava/lang/Throwable;)V": [
++        {
++          "bytecodeIndex": 0,
++          "opcode": "0x2b",
++          "instruction": "aload_1",
++          "operand": "",
++          "member": null,
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at lambda$acquirePermissionAsync$5 PC 0"
++        },
++        {
++          "bytecodeIndex": 1,
++          "opcode": "0x03",
++          "instruction": "iconst_0",
++          "operand": "",
++          "member": null,
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at lambda$acquirePermissionAsync$5 PC 1"
++        },
++        {
++          "bytecodeIndex": 2,
++          "opcode": "0xb9",
++          "instruction": "invokeinterface",
++          "operand": "InterfaceMethod java/util/concurrent/ScheduledFuture.cancel:(Z)Z",
++          "member": [
++            "java/util/concurrent/ScheduledFuture",
++            "cancel",
++            "(Z)Z"
++          ],
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at lambda$acquirePermissionAsync$5 PC 2"
++        },
++        {
++          "bytecodeIndex": 7,
++          "opcode": "0x57",
++          "instruction": "pop",
++          "operand": "",
++          "member": null,
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at lambda$acquirePermissionAsync$5 PC 7"
++        },
++        {
++          "bytecodeIndex": 8,
++          "opcode": "0x19",
++          "instruction": "aload",
++          "operand": "4",
++          "member": null,
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at lambda$acquirePermissionAsync$5 PC 8"
++        },
++        {
++          "bytecodeIndex": 10,
++          "opcode": "0xc6",
++          "instruction": "ifnull",
++          "operand": "40",
++          "member": null,
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at lambda$acquirePermissionAsync$5 PC 10"
++        },
++        {
++          "bytecodeIndex": 13,
++          "opcode": "0x2a",
++          "instruction": "aload_0",
++          "operand": "",
++          "member": null,
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at lambda$acquirePermissionAsync$5 PC 13"
++        },
++        {
++          "bytecodeIndex": 14,
++          "opcode": "0xb4",
++          "instruction": "getfield",
++          "operand": "Field pendingPermissions:Ljava/util/concurrent/ConcurrentLinkedQueue;",
++          "member": [
++            "io/github/resilience4j/bulkhead/internal/SemaphoreBulkhead",
++            "pendingPermissions",
++            "Ljava/util/concurrent/ConcurrentLinkedQueue;"
++          ],
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at lambda$acquirePermissionAsync$5 PC 14"
++        },
++        {
++          "bytecodeIndex": 17,
++          "opcode": "0x2c",
++          "instruction": "aload_2",
++          "operand": "",
++          "member": null,
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at lambda$acquirePermissionAsync$5 PC 17"
++        },
++        {
++          "bytecodeIndex": 18,
++          "opcode": "0xb6",
++          "instruction": "invokevirtual",
++          "operand": "Method java/util/concurrent/ConcurrentLinkedQueue.remove:(Ljava/lang/Object;)Z",
++          "member": [
++            "java/util/concurrent/ConcurrentLinkedQueue",
++            "remove",
++            "(Ljava/lang/Object;)Z"
++          ],
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at lambda$acquirePermissionAsync$5 PC 18"
++        },
++        {
++          "bytecodeIndex": 21,
++          "opcode": "0x57",
++          "instruction": "pop",
++          "operand": "",
++          "member": null,
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at lambda$acquirePermissionAsync$5 PC 21"
++        },
++        {
++          "bytecodeIndex": 22,
++          "opcode": "0x19",
++          "instruction": "aload",
++          "operand": "4",
++          "member": null,
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at lambda$acquirePermissionAsync$5 PC 22"
++        },
++        {
++          "bytecodeIndex": 24,
++          "opcode": "0xc1",
++          "instruction": "instanceof",
++          "operand": "class java/util/concurrent/CancellationException",
++          "member": null,
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at lambda$acquirePermissionAsync$5 PC 24"
++        },
++        {
++          "bytecodeIndex": 27,
++          "opcode": "0x9a",
++          "instruction": "ifne",
++          "operand": "40",
++          "member": null,
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at lambda$acquirePermissionAsync$5 PC 27"
++        },
++        {
++          "bytecodeIndex": 30,
++          "opcode": "0x2a",
++          "instruction": "aload_0",
++          "operand": "",
++          "member": null,
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at lambda$acquirePermissionAsync$5 PC 30"
++        },
++        {
++          "bytecodeIndex": 31,
++          "opcode": "0x2a",
++          "instruction": "aload_0",
++          "operand": "",
++          "member": null,
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at lambda$acquirePermissionAsync$5 PC 31"
++        },
++        {
++          "bytecodeIndex": 32,
++          "opcode": "0xba",
++          "instruction": "invokedynamic",
++          "operand": "InvokeDynamic #7:get:(Lio/github/resilience4j/bulkhead/internal/SemaphoreBulkhead;)Ljava/util/function/Supplier;",
++          "member": null,
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at lambda$acquirePermissionAsync$5 PC 32"
++        },
++        {
++          "bytecodeIndex": 37,
++          "opcode": "0xb6",
++          "instruction": "invokevirtual",
++          "operand": "Method publishBulkheadEvent:(Ljava/util/function/Supplier;)V",
++          "member": [
++            "io/github/resilience4j/bulkhead/internal/SemaphoreBulkhead",
++            "publishBulkheadEvent",
++            "(Ljava/util/function/Supplier;)V"
++          ],
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at lambda$acquirePermissionAsync$5 PC 37"
++        },
++        {
++          "bytecodeIndex": 40,
++          "opcode": "0xb1",
++          "instruction": "return",
++          "operand": "",
++          "member": null,
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at lambda$acquirePermissionAsync$5 PC 40"
++        }
++      ],
++      "SemaphoreBulkhead$PendingPermission.cancel(Z)Z": [
++        {
++          "bytecodeIndex": 0,
++          "opcode": "0x2a",
++          "instruction": "aload_0",
++          "operand": "",
++          "member": null,
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at cancel PC 0"
++        },
++        {
++          "bytecodeIndex": 1,
++          "opcode": "0xb4",
++          "instruction": "getfield",
++          "operand": "Field state:Ljava/util/concurrent/atomic/AtomicInteger;",
++          "member": [
++            "io/github/resilience4j/bulkhead/internal/SemaphoreBulkhead$PendingPermission",
++            "state",
++            "Ljava/util/concurrent/atomic/AtomicInteger;"
++          ],
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at cancel PC 1"
++        },
++        {
++          "bytecodeIndex": 4,
++          "opcode": "0x03",
++          "instruction": "iconst_0",
++          "operand": "",
++          "member": null,
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at cancel PC 4"
++        },
++        {
++          "bytecodeIndex": 5,
++          "opcode": "0x06",
++          "instruction": "iconst_3",
++          "operand": "",
++          "member": null,
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at cancel PC 5"
++        },
++        {
++          "bytecodeIndex": 6,
++          "opcode": "0xb6",
++          "instruction": "invokevirtual",
++          "operand": "Method java/util/concurrent/atomic/AtomicInteger.compareAndSet:(II)Z",
++          "member": [
++            "java/util/concurrent/atomic/AtomicInteger",
++            "compareAndSet",
++            "(II)Z"
++          ],
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at cancel PC 6"
++        },
++        {
++          "bytecodeIndex": 9,
++          "opcode": "0x99",
++          "instruction": "ifeq",
++          "operand": "18",
++          "member": null,
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at cancel PC 9"
++        },
++        {
++          "bytecodeIndex": 12,
++          "opcode": "0x2a",
++          "instruction": "aload_0",
++          "operand": "",
++          "member": null,
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at cancel PC 12"
++        },
++        {
++          "bytecodeIndex": 13,
++          "opcode": "0x1b",
++          "instruction": "iload_1",
++          "operand": "",
++          "member": null,
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at cancel PC 13"
++        },
++        {
++          "bytecodeIndex": 14,
++          "opcode": "0xb7",
++          "instruction": "invokespecial",
++          "operand": "Method java/util/concurrent/CompletableFuture.cancel:(Z)Z",
++          "member": [
++            "java/util/concurrent/CompletableFuture",
++            "cancel",
++            "(Z)Z"
++          ],
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at cancel PC 14"
++        },
++        {
++          "bytecodeIndex": 17,
++          "opcode": "0xac",
++          "instruction": "ireturn",
++          "operand": "",
++          "member": null,
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at cancel PC 17"
++        },
++        {
++          "bytecodeIndex": 18,
++          "opcode": "0x2a",
++          "instruction": "aload_0",
++          "operand": "",
++          "member": null,
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at cancel PC 18"
++        },
++        {
++          "bytecodeIndex": 19,
++          "opcode": "0xb6",
++          "instruction": "invokevirtual",
++          "operand": "Method isCancelled:()Z",
++          "member": [
++            "io/github/resilience4j/bulkhead/internal/SemaphoreBulkhead$PendingPermission",
++            "isCancelled",
++            "()Z"
++          ],
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at cancel PC 19"
++        },
++        {
++          "bytecodeIndex": 22,
++          "opcode": "0xac",
++          "instruction": "ireturn",
++          "operand": "",
++          "member": null,
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at cancel PC 22"
++        }
++      ],
++      "SemaphoreBulkhead.lambda$acquirePermissionAsync$3(Lio/github/resilience4j/bulkhead/internal/SemaphoreBulkhead$PendingPermission;)V": [
++        {
++          "bytecodeIndex": 0,
++          "opcode": "0x2b",
++          "instruction": "aload_1",
++          "operand": "",
++          "member": null,
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at lambda$acquirePermissionAsync$3 PC 0"
++        },
++        {
++          "bytecodeIndex": 1,
++          "opcode": "0xb6",
++          "instruction": "invokevirtual",
++          "operand": "Method io/github/resilience4j/bulkhead/internal/SemaphoreBulkhead$PendingPermission.tryExpire:()Z",
++          "member": [
++            "io/github/resilience4j/bulkhead/internal/SemaphoreBulkhead$PendingPermission",
++            "tryExpire",
++            "()Z"
++          ],
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at lambda$acquirePermissionAsync$3 PC 1"
++        },
++        {
++          "bytecodeIndex": 4,
++          "opcode": "0x99",
++          "instruction": "ifeq",
++          "operand": "16",
++          "member": null,
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at lambda$acquirePermissionAsync$3 PC 4"
++        },
++        {
++          "bytecodeIndex": 7,
++          "opcode": "0x2b",
++          "instruction": "aload_1",
++          "operand": "",
++          "member": null,
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at lambda$acquirePermissionAsync$3 PC 7"
++        },
++        {
++          "bytecodeIndex": 8,
++          "opcode": "0x2a",
++          "instruction": "aload_0",
++          "operand": "",
++          "member": null,
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at lambda$acquirePermissionAsync$3 PC 8"
++        },
++        {
++          "bytecodeIndex": 9,
++          "opcode": "0xb8",
++          "instruction": "invokestatic",
++          "operand": "Method io/github/resilience4j/bulkhead/BulkheadFullException.createBulkheadFullException:(Lio/github/resilience4j/bulkhead/Bulkhead;)Lio/github/resilience4j/bulkhead/BulkheadFullException;",
++          "member": [
++            "io/github/resilience4j/bulkhead/BulkheadFullException",
++            "createBulkheadFullException",
++            "(Lio/github/resilience4j/bulkhead/Bulkhead;)Lio/github/resilience4j/bulkhead/BulkheadFullException;"
++          ],
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at lambda$acquirePermissionAsync$3 PC 9"
++        },
++        {
++          "bytecodeIndex": 12,
++          "opcode": "0xb6",
++          "instruction": "invokevirtual",
++          "operand": "Method io/github/resilience4j/bulkhead/internal/SemaphoreBulkhead$PendingPermission.completeExceptionally:(Ljava/lang/Throwable;)Z",
++          "member": [
++            "io/github/resilience4j/bulkhead/internal/SemaphoreBulkhead$PendingPermission",
++            "completeExceptionally",
++            "(Ljava/lang/Throwable;)Z"
++          ],
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at lambda$acquirePermissionAsync$3 PC 12"
++        },
++        {
++          "bytecodeIndex": 15,
++          "opcode": "0x57",
++          "instruction": "pop",
++          "operand": "",
++          "member": null,
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at lambda$acquirePermissionAsync$3 PC 15"
++        },
++        {
++          "bytecodeIndex": 16,
++          "opcode": "0xb1",
++          "instruction": "return",
++          "operand": "",
++          "member": null,
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at lambda$acquirePermissionAsync$3 PC 16"
++        }
++      ],
++      "SemaphoreBulkhead$PendingPermission.tryExpire()Z": [
++        {
++          "bytecodeIndex": 0,
++          "opcode": "0x2a",
++          "instruction": "aload_0",
++          "operand": "",
++          "member": null,
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at tryExpire PC 0"
++        },
++        {
++          "bytecodeIndex": 1,
++          "opcode": "0xb4",
++          "instruction": "getfield",
++          "operand": "Field state:Ljava/util/concurrent/atomic/AtomicInteger;",
++          "member": [
++            "io/github/resilience4j/bulkhead/internal/SemaphoreBulkhead$PendingPermission",
++            "state",
++            "Ljava/util/concurrent/atomic/AtomicInteger;"
++          ],
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at tryExpire PC 1"
++        },
++        {
++          "bytecodeIndex": 4,
++          "opcode": "0x03",
++          "instruction": "iconst_0",
++          "operand": "",
++          "member": null,
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at tryExpire PC 4"
++        },
++        {
++          "bytecodeIndex": 5,
++          "opcode": "0x05",
++          "instruction": "iconst_2",
++          "operand": "",
++          "member": null,
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at tryExpire PC 5"
++        },
++        {
++          "bytecodeIndex": 6,
++          "opcode": "0xb6",
++          "instruction": "invokevirtual",
++          "operand": "Method java/util/concurrent/atomic/AtomicInteger.compareAndSet:(II)Z",
++          "member": [
++            "java/util/concurrent/atomic/AtomicInteger",
++            "compareAndSet",
++            "(II)Z"
++          ],
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at tryExpire PC 6"
++        },
++        {
++          "bytecodeIndex": 9,
++          "opcode": "0xac",
++          "instruction": "ireturn",
++          "operand": "",
++          "member": null,
++          "bound": true,
++          "stepped": false,
++          "reason": "unsupported frame transfer at tryExpire PC 9"
++        }
++      ]
++    },
++    "instructions": {
++      "SemaphoreBulkhead.releasePermission()V": 6,
++      "SemaphoreBulkhead.grantPendingPermissions()V": 75,
++      "SemaphoreBulkhead$PendingPermission.tryGrant()Z": 6,
++      "SemaphoreBulkhead.publishBulkheadEvent(Ljava/util/function/Supplier;)V": 11,
++      "SemaphoreBulkhead.lambda$grantPendingPermissions$7()Lio/github/resilience4j/bulkhead/event/BulkheadEvent;": 6,
++      "SemaphoreBulkhead.lambda$acquirePermissionAsync$5(Ljava/util/concurrent/ScheduledFuture;Lio/github/resilience4j/bulkhead/internal/SemaphoreBulkhead$PendingPermission;Ljava/lang/Void;Ljava/lang/Throwable;)V": 19,
++      "SemaphoreBulkhead$PendingPermission.cancel(Z)Z": 13,
++      "SemaphoreBulkhead.lambda$acquirePermissionAsync$3(Lio/github/resilience4j/bulkhead/internal/SemaphoreBulkhead$PendingPermission;)V": 9,
++      "SemaphoreBulkhead$PendingPermission.tryExpire()Z": 6
++    },
++    "stepped": {
++      "SemaphoreBulkhead.releasePermission()V": 0,
++      "SemaphoreBulkhead.grantPendingPermissions()V": 3,
++      "SemaphoreBulkhead$PendingPermission.tryGrant()Z": 0,
++      "SemaphoreBulkhead.publishBulkheadEvent(Ljava/util/function/Supplier;)V": 0,
++      "SemaphoreBulkhead.lambda$grantPendingPermissions$7()Lio/github/resilience4j/bulkhead/event/BulkheadEvent;": 0,
++      "SemaphoreBulkhead.lambda$acquirePermissionAsync$5(Ljava/util/concurrent/ScheduledFuture;Lio/github/resilience4j/bulkhead/internal/SemaphoreBulkhead$PendingPermission;Ljava/lang/Void;Ljava/lang/Throwable;)V": 0,
++      "SemaphoreBulkhead$PendingPermission.cancel(Z)Z": 0,
++      "SemaphoreBulkhead.lambda$acquirePermissionAsync$3(Lio/github/resilience4j/bulkhead/internal/SemaphoreBulkhead$PendingPermission;)V": 0,
++      "SemaphoreBulkhead$PendingPermission.tryExpire()Z": 0
++    },
++    "firstRefusedFromEntry": {
++      "holder": {
++        "bytecodeIndex": 0,
++        "instruction": "aload_0",
++        "operand": "",
++        "reason": "unsupported frame transfer at releasePermission PC 0"
++      },
++      "canceller": {
++        "bytecodeIndex": 0,
++        "instruction": "aload_0",
++        "operand": "",
++        "reason": "unsupported frame transfer at cancel PC 0"
++      },
++      "expiry": {
++        "bytecodeIndex": 0,
++        "instruction": "aload_1",
++        "operand": "",
++        "reason": "unsupported frame transfer at lambda$acquirePermissionAsync$3 PC 0"
++      }
++    }
++  },
++  "domainSteps": {
++    "holder": [
++      {
++        "step": "the holder's return of the permit to the semaphore",
++        "owner": "io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead",
++        "method": "releasePermission()V",
++        "bytecodeIndex": 4,
++        "instruction": "invokevirtual",
++        "member": "java/util/concurrent/Semaphore.release:()V",
++        "stepped": false,
++        "reason": "unsupported frame transfer at releasePermission PC 4",
++        "class": "jdk-summary"
++      },
++      {
++        "step": "entry to the drain, or its fold into a drain already running",
++        "owner": "io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead",
++        "method": "grantPendingPermissions()V",
++        "bytecodeIndex": 4,
++        "instruction": "invokevirtual",
++        "member": "java/util/concurrent/atomic/AtomicInteger.getAndIncrement:()I",
++        "stepped": false,
++        "reason": "unsupported frame transfer at grantPendingPermissions PC 4",
++        "class": "lock"
++      },
++      {
++        "step": "the drain's read of the queue of requests",
++        "owner": "io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead",
++        "method": "grantPendingPermissions()V",
++        "bytecodeIndex": 19,
++        "instruction": "invokevirtual",
++        "member": "java/util/concurrent/ConcurrentLinkedQueue.isEmpty:()Z",
++        "stepped": false,
++        "reason": "unsupported frame transfer at grantPendingPermissions PC 19",
++        "class": "jdk-summary"
++      },
++      {
++        "step": "the drain's reservation of a permit",
++        "owner": "io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead",
++        "method": "grantPendingPermissions()V",
++        "bytecodeIndex": 29,
++        "instruction": "invokevirtual",
++        "member": "java/util/concurrent/Semaphore.tryAcquire:()Z",
++        "stepped": false,
++        "reason": "unsupported frame transfer at grantPendingPermissions PC 29",
++        "class": "jdk-summary"
++      },
++      {
++        "step": "the drain's poll of the oldest request",
++        "owner": "io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead",
++        "method": "grantPendingPermissions()V",
++        "bytecodeIndex": 39,
++        "instruction": "invokevirtual",
++        "member": "java/util/concurrent/ConcurrentLinkedQueue.poll:()Ljava/lang/Object;",
++        "stepped": false,
++        "reason": "unsupported frame transfer at grantPendingPermissions PC 39",
++        "class": "jdk-summary"
++      },
++      {
++        "step": "the grant decision of the polled request",
++        "owner": "io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead$PendingPermission",
++        "method": "tryGrant()Z",
++        "bytecodeIndex": 6,
++        "instruction": "invokevirtual",
++        "member": "java/util/concurrent/atomic/AtomicInteger.compareAndSet:(II)Z",
++        "stepped": false,
++        "reason": "unsupported frame transfer at tryGrant PC 6",
++        "class": "jdk-summary"
++      },
++      {
++        "step": "the drain's return of a permit reserved for a request that lost its grant",
++        "owner": "io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead",
++        "method": "grantPendingPermissions()V",
++        "bytecodeIndex": 61,
++        "instruction": "invokevirtual",
++        "member": "java/util/concurrent/Semaphore.release:()V",
++        "stepped": false,
++        "reason": "unsupported frame transfer at grantPendingPermissions PC 61",
++        "class": "jdk-summary"
++      },
++      {
++        "step": "publication of the event to the listeners",
++        "owner": "io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead",
++        "method": "publishBulkheadEvent(Ljava/util/function/Supplier;)V",
++        "bytecodeIndex": 23,
++        "instruction": "invokevirtual",
++        "member": "io/github/resilience4j/bulkhead/internal/SemaphoreBulkhead$BulkheadEventProcessor.consumeEvent:(Lio/github/resilience4j/bulkhead/event/BulkheadEvent;)V",
++        "stepped": false,
++        "reason": "unsupported frame transfer at publishBulkheadEvent PC 23",
++        "class": "operation"
++      },
++      {
++        "step": "completion of the granted future, which runs its dependents on the granting thread",
++        "owner": "io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead",
++        "method": "grantPendingPermissions()V",
++        "bytecodeIndex": 79,
++        "instruction": "invokevirtual",
++        "member": "io/github/resilience4j/bulkhead/internal/SemaphoreBulkhead$PendingPermission.complete:(Ljava/lang/Object;)Z",
++        "stepped": false,
++        "reason": "unsupported frame transfer at grantPendingPermissions PC 79",
++        "class": "jdk-summary"
++      },
++      {
++        "step": "keeping a second listener failure",
++        "owner": "io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead",
++        "method": "grantPendingPermissions()V",
++        "bytecodeIndex": 101,
++        "instruction": "invokevirtual",
++        "member": "java/lang/RuntimeException.addSuppressed:(Ljava/lang/Throwable;)V",
++        "stepped": false,
++        "reason": "unsupported frame transfer at grantPendingPermissions PC 101",
++        "class": "exception"
++      },
++      {
++        "step": "completion of the granted future, which runs its dependents on the granting thread",
++        "owner": "io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead",
++        "method": "grantPendingPermissions()V",
++        "bytecodeIndex": 106,
++        "instruction": "invokevirtual",
++        "member": "io/github/resilience4j/bulkhead/internal/SemaphoreBulkhead$PendingPermission.complete:(Ljava/lang/Object;)Z",
++        "stepped": false,
++        "reason": "unsupported frame transfer at grantPendingPermissions PC 106",
++        "class": "jdk-summary"
++      },
++      {
++        "step": "completion of the granted future, which runs its dependents on the granting thread",
++        "owner": "io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead",
++        "method": "grantPendingPermissions()V",
++        "bytecodeIndex": 117,
++        "instruction": "invokevirtual",
++        "member": "io/github/resilience4j/bulkhead/internal/SemaphoreBulkhead$PendingPermission.complete:(Ljava/lang/Object;)Z",
++        "stepped": false,
++        "reason": "unsupported frame transfer at grantPendingPermissions PC 117",
++        "class": "jdk-summary"
++      },
++      {
++        "step": "exit from the drain, or another round for a folded call",
++        "owner": "io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead",
++        "method": "grantPendingPermissions()V",
++        "bytecodeIndex": 133,
++        "instruction": "invokevirtual",
++        "member": "java/util/concurrent/atomic/AtomicInteger.addAndGet:(I)I",
++        "stepped": false,
++        "reason": "unsupported frame transfer at grantPendingPermissions PC 133",
++        "class": "lock"
++      },
++      {
++        "step": "the drain's rethrow of a listener failure",
++        "owner": "io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead",
++        "method": "grantPendingPermissions()V",
++        "bytecodeIndex": 146,
++        "instruction": "athrow",
++        "member": null,
++        "stepped": false,
++        "reason": "unsupported frame transfer at grantPendingPermissions PC 146",
++        "class": "exception"
++      },
++      {
++        "step": "cancellation of the settled request's timeout task",
++        "owner": "io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead",
++        "method": "lambda$acquirePermissionAsync$5(Ljava/util/concurrent/ScheduledFuture;Lio/github/resilience4j/bulkhead/internal/SemaphoreBulkhead$PendingPermission;Ljava/lang/Void;Ljava/lang/Throwable;)V",
++        "bytecodeIndex": 2,
++        "instruction": "invokeinterface",
++        "member": "java/util/concurrent/ScheduledFuture.cancel:(Z)Z",
++        "stepped": false,
++        "reason": "unsupported frame transfer at lambda$acquirePermissionAsync$5 PC 2",
++        "class": "jdk-summary"
++      },
++      {
++        "step": "removal of a failed request from the queue",
++        "owner": "io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead",
++        "method": "lambda$acquirePermissionAsync$5(Ljava/util/concurrent/ScheduledFuture;Lio/github/resilience4j/bulkhead/internal/SemaphoreBulkhead$PendingPermission;Ljava/lang/Void;Ljava/lang/Throwable;)V",
++        "bytecodeIndex": 18,
++        "instruction": "invokevirtual",
++        "member": "java/util/concurrent/ConcurrentLinkedQueue.remove:(Ljava/lang/Object;)Z",
++        "stepped": false,
++        "reason": "unsupported frame transfer at lambda$acquirePermissionAsync$5 PC 18",
++        "class": "jdk-summary"
++      }
++    ],
++    "canceller": [
++      {
++        "step": "the canceller's decision",
++        "owner": "io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead$PendingPermission",
++        "method": "cancel(Z)Z",
++        "bytecodeIndex": 6,
++        "instruction": "invokevirtual",
++        "member": "java/util/concurrent/atomic/AtomicInteger.compareAndSet:(II)Z",
++        "stepped": false,
++        "reason": "unsupported frame transfer at cancel PC 6",
++        "class": "jdk-summary"
++      },
++      {
++        "step": "completion of the withdrawn future",
++        "owner": "io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead$PendingPermission",
++        "method": "cancel(Z)Z",
++        "bytecodeIndex": 14,
++        "instruction": "invokespecial",
++        "member": "java/util/concurrent/CompletableFuture.cancel:(Z)Z",
++        "stepped": false,
++        "reason": "unsupported frame transfer at cancel PC 14",
++        "class": "jdk-summary"
++      }
++    ],
++    "expiry": [
++      {
++        "step": "the expiry's decision",
++        "owner": "io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead$PendingPermission",
++        "method": "tryExpire()Z",
++        "bytecodeIndex": 6,
++        "instruction": "invokevirtual",
++        "member": "java/util/concurrent/atomic/AtomicInteger.compareAndSet:(II)Z",
++        "stepped": false,
++        "reason": "unsupported frame transfer at tryExpire PC 6",
++        "class": "jdk-summary"
++      },
++      {
++        "step": "completion of the expired future",
++        "owner": "io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead",
++        "method": "lambda$acquirePermissionAsync$3(Lio/github/resilience4j/bulkhead/internal/SemaphoreBulkhead$PendingPermission;)V",
++        "bytecodeIndex": 12,
++        "instruction": "invokevirtual",
++        "member": "io/github/resilience4j/bulkhead/internal/SemaphoreBulkhead$PendingPermission.completeExceptionally:(Ljava/lang/Throwable;)Z",
++        "stepped": false,
++        "reason": "unsupported frame transfer at lambda$acquirePermissionAsync$3 PC 12",
++        "class": "jdk-summary"
++      }
++    ]
++  },
++  "firstStop": {
++    "holder": {
++      "class": "jdk-summary",
++      "owner": "io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead",
++      "method": "releasePermission()V",
++      "bytecodeIndex": 4,
++      "instruction": "invokevirtual",
++      "member": "java/util/concurrent/Semaphore.release:()V",
++      "step": "the holder's return of the permit to the semaphore",
++      "reason": "unsupported frame transfer at releasePermission PC 4"
++    },
++    "canceller": {
++      "class": "jdk-summary",
++      "owner": "io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead$PendingPermission",
++      "method": "cancel(Z)Z",
++      "bytecodeIndex": 6,
++      "instruction": "invokevirtual",
++      "member": "java/util/concurrent/atomic/AtomicInteger.compareAndSet:(II)Z",
++      "step": "the canceller's decision",
++      "reason": "unsupported frame transfer at cancel PC 6"
++    },
++    "expiry": {
++      "class": "jdk-summary",
++      "owner": "io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead$PendingPermission",
++      "method": "tryExpire()Z",
++      "bytecodeIndex": 6,
++      "instruction": "invokevirtual",
++      "member": "java/util/concurrent/atomic/AtomicInteger.compareAndSet:(II)Z",
++      "step": "the expiry's decision",
++      "reason": "unsupported frame transfer at tryExpire PC 6"
++    },
++    "reservedPermitReturn": {
++      "class": "jdk-summary",
++      "owner": "io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead",
++      "method": "grantPendingPermissions()V",
++      "bytecodeIndex": 61,
++      "instruction": "invokevirtual",
++      "member": "java/util/concurrent/Semaphore.release:()V",
++      "step": "the drain's return of a permit reserved for a request that lost its grant",
++      "reason": "unsupported frame transfer at grantPendingPermissions PC 61"
++    }
++  },
++  "coverage": {
++    "states": 0,
++    "transitions": 0,
++    "paths": 0,
++    "witness": null
++  },
++  "side": "fix",
++  "revision": "7e3ab5252ed380b596e25240f19376a4435570b8",
++  "baseline": "4df18de2034a842f2e8ffde2e9b51dc1af3f67e1",
++  "frozenFilesAtBaseline": {
++    "examples/tools/targets/monitor_histories.py": true,
++    "examples/tools/targets/frame_transfer.py": true,
++    "examples/tools/targets/exchange_entry.py": true,
++    "examples/tools/targets/callback_entry.py": true,
++    "examples/tools/targets/field_order.py": true,
++    "examples/tools/targets/memory_order.py": true,
++    "lib/python/proof_coverage.py": true
++  },
++  "wallSeconds": 0.419,
++  "peakProcessKiB": 45284
++}
+--- /dev/null
++++ b/verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/runs/20261207-225446-pr-resilience4j-2506-review-45edff1f/permit-handoff-coverage/parent.json
+@@ -0,0 +1,73 @@
++{
++  "schema": "permit-handoff-applicability/v1",
++  "side": "parent",
++  "revision": "fc5636b379e5d94247fe1ad8d7521241eb26e9ea",
++  "archiveSha256": "d7fa2155c306a7eabed1a231d03ab17eed36a03b5aa6d2a45b13e11534f0aaab",
++  "declaresAcquirePermissionAsync": {
++    "io.github.resilience4j.bulkhead.Bulkhead": false,
++    "io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead": false
++  },
++  "pendingPermissionClass": false,
++  "methods": {
++    "io.github.resilience4j.bulkhead.Bulkhead": [
++      "acquirePermission",
++      "changeConfig",
++      "decorateCallable",
++      "decorateCheckedConsumer",
++      "decorateCheckedFunction",
++      "decorateCheckedRunnable",
++      "decorateCheckedSupplier",
++      "decorateCompletionStage",
++      "decorateConsumer",
++      "decorateFunction",
++      "decorateFuture",
++      "decorateRunnable",
++      "decorateSupplier",
++      "executeCallable",
++      "executeCheckedSupplier",
++      "executeCompletionStage",
++      "executeRunnable",
++      "executeSupplier",
++      "getBulkheadConfig",
++      "getEventPublisher",
++      "getMetrics",
++      "getName",
++      "getTags",
++      "lambda$decorateCallable$5",
++      "lambda$decorateCheckedConsumer$8",
++      "lambda$decorateCheckedFunction$11",
++      "lambda$decorateCheckedRunnable$4",
++      "lambda$decorateCheckedSupplier$0",
++      "lambda$decorateCompletionStage$1",
++      "lambda$decorateCompletionStage$2",
++      "lambda$decorateConsumer$7",
++      "lambda$decorateFunction$10",
++      "lambda$decorateFuture$3",
++      "lambda$decorateRunnable$9",
++      "lambda$decorateSupplier$6",
++      "of",
++      "ofDefaults",
++      "onComplete",
++      "releasePermission",
++      "tryAcquirePermission"
++    ],
++    "io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead": [
++      "<init>",
++      "acquirePermission",
++      "changeConfig",
++      "getBulkheadConfig",
++      "getEventPublisher",
++      "getMetrics",
++      "getName",
++      "getTags",
++      "lambda$onComplete$1",
++      "lambda$tryAcquirePermission$0",
++      "onComplete",
++      "publishBulkheadEvent",
++      "releasePermission",
++      "toString",
++      "tryAcquirePermission",
++      "tryEnterBulkhead"
++    ]
++  }
++}
+--- /dev/null
++++ b/verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/runs/20261207-225446-pr-resilience4j-2506-review-45edff1f/runtime.json
+@@ -0,0 +1,33 @@
++{
++  "cache": "prepared",
++  "jdk": "21.0.13.0+9-tem",
++  "jdkReleaseSha256": "f83f6dcc966043c93cd498ac8e7ee7c310852074970d62c702e4ad2710002898",
++  "sha256": {
++    "dependencies/slf4j-api-1.7.30.jar": "cdba07964d1bb40a0761485c6b1e8c2f8fd9eb1d19c53928ac0d7f9510105c57",
++    "fix/resilience4j-bulkhead-0.1.0-SNAPSHOT.jar": "1ebb6858b5878b6a6b477a501288161716b950e792f4e8cc8543ee62c826e0da",
++    "fix/resilience4j-core-0.1.0-SNAPSHOT.jar": "7a1fafc384079b79c9541ca0fcac563b7141332a06c17c4c7ae761fb93170a5b",
++    "parent/resilience4j-bulkhead-0.1.0-SNAPSHOT.jar": "d7fa2155c306a7eabed1a231d03ab17eed36a03b5aa6d2a45b13e11534f0aaab",
++    "parent/resilience4j-core-0.1.0-SNAPSHOT.jar": "271ee5655a5d0a19d90033d263382cfd5c03f02e79720b6a55ef47222001dadd"
++  },
++  "deployments": {
++    "pins": {
++      "classpath": {
++        "fix": [
++          "fix/resilience4j-bulkhead-0.1.0-SNAPSHOT.jar",
++          "fix/resilience4j-core-0.1.0-SNAPSHOT.jar",
++          "dependencies/slf4j-api-1.7.30.jar"
++        ],
++        "parent": [
++          "parent/resilience4j-bulkhead-0.1.0-SNAPSHOT.jar",
++          "parent/resilience4j-core-0.1.0-SNAPSHOT.jar",
++          "dependencies/slf4j-api-1.7.30.jar"
++        ]
++      },
++      "providers": {
++        "io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead": 0,
++        "io.github.resilience4j.bulkhead.Bulkhead": 0,
++        "io.github.resilience4j.core.EventProcessor": 1
++      }
++    }
++  }
++}
