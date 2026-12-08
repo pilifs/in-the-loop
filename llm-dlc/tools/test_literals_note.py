@@ -21,6 +21,8 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import redactor  # noqa: E402
+import trace_literals
+import trace_uploader
 import sync  # noqa: E402
 
 USER = "qzuser"
@@ -46,7 +48,7 @@ class LiteralsNote(unittest.TestCase):
         self.tmp = Path(tmp.name)
         self.config = self.tmp / "wrangler" / "default.toml"
         self.config.parent.mkdir()
-        patched = mock.patch.object(sync, "WRANGLER_CONFIGS", (self.config, self.tmp / "no-such" / "default.toml"))
+        patched = mock.patch.object(trace_literals, "WRANGLER_CONFIGS", (self.config, self.tmp / "no-such" / "default.toml"))
         patched.start()
         self.addCleanup(patched.stop)
         self.refresh(1)
@@ -61,9 +63,9 @@ class LiteralsNote(unittest.TestCase):
 
     def test_the_rotating_literals_are_the_tokens_wrangler_keeps_and_they_are_still_redacted(self):
         self.assertEqual(sync.rotating_literals(), [token(1), token(1001)])
-        with mock.patch.object(sync, "read_env", return_value={}), mock.patch.object(sync, "read_r2_credentials", return_value={}), \
-                mock.patch.object(sync, "PURGE_TOKEN", self.tmp / "none"), mock.patch.object(sync, "EXTRA_REDACTIONS", self.tmp / "none"), \
-                mock.patch.object(sync, "ORIGINALS_CREDENTIALS", self.tmp / "none"), \
+        with mock.patch.object(sync, "read_env", return_value={}), mock.patch.object(trace_uploader, "read_r2_credentials", return_value={}), \
+                mock.patch.object(trace_uploader, "PURGE_TOKEN", self.tmp / "none"), mock.patch.object(sync, "EXTRA_REDACTIONS", self.tmp / "none"), \
+                mock.patch.object(trace_literals, "ORIGINALS_CREDENTIALS", self.tmp / "none"), \
                 mock.patch.object(sync, "_cmd", return_value=""), mock.patch.object(sync, "_hostnames", return_value=set()):  # no process is asked
             pairs, _ = sync.personal_literals()
         secrets = [p[0] for p in pairs if p[3] == "local-secret"]

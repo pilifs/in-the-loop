@@ -1,16 +1,18 @@
 """The `sync.py adopt-logs` command."""
 from __future__ import annotations
 
+from sync_interfaces import Services
+
 import sys
 import json
 
 
-def run(args: list[str], *, adoption, adoption_problems) -> int:
+def run(services: Services, args: list[str]) -> int:
     if set(args) - {"--json", "--local"}:
         print("usage: sync.py adopt-logs [--json] [--local]", file=sys.stderr)
         return 2
-    result = adoption(remote="--local" not in args)
-    problems = adoption_problems(result)
+    result = services.traces.adoption(remote="--local" not in args)
+    problems = services.traces.adoption_problems(result)
     if "--json" in args:
         print(json.dumps({**result, "problems": problems}, indent=1))
     else:

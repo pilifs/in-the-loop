@@ -139,7 +139,7 @@ from run_record import (unfinished_setup, record_gaps, GENERATE_CLIENT, GENERATE
                         GENERATE_MODEL, GENERATE_TEMPLATE, NAME, PLANNING_HANDOFF, PLANNING_TEMPLATE, Problem,
                         Run, SETUP_CLIENT, SETUP_EFFORT, SETUP_MODEL, SETUP_NOTES, SETUP_RECORD,
                         SETUP_SECTIONS, SETUP_TEMPLATE, SIGN_IN_STATUS, needs_now, notes_of,
-                        person_at_terminal, record_state, template_texts, thread_named)
+                        person_at_terminal, record_state, template_texts, text_of, thread_named, write)
 import session_costs
 import proving
 import rounds
@@ -156,28 +156,6 @@ DEFAULT_CONTINUE = ("Continue the work toward the outcome you were given. Take t
                     "is left needs a decision from the user, don't start something new: say so plainly at the end "
                     "of your reply, with what is left.")
 REPORT_LIMIT = 8000  # characters of a cycle's report a question carries: the watcher's context is the run's memory
-def text_of(text: str | None, file: str | None, what: str) -> str | None:
-    """A text given on the command line or in a file; None when neither is."""
-    if text is not None and file is not None:
-        raise Problem(f"{what}: give the text or a file, not both")
-    if file is not None:
-        try:
-            text = Path(file).expanduser().read_text()
-        except OSError as e:
-            raise Problem(f"{what}: {file} can't be read ({e.strerror})")
-    if text is not None and not text.strip():
-        raise Problem(f"{what}: the text is empty")
-    return text.strip() + "\n" if text is not None else None
-
-
-def write(path: Path, text: str) -> None:
-    """In one step: the loop reads the continue message whenever a cycle starts."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_suffix(path.suffix + ".tmp")
-    tmp.write_text(text)
-    os.replace(tmp, path)
-
-
 def set_message(run: Run, text: str, why: str) -> bool:
     """Make TEXT the continue message, and keep when it was set. False when it is the message already."""
     if run.message.exists() and run.message.read_text() == text:

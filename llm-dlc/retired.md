@@ -145,3 +145,12 @@ outdated.
   `llm-dlc/tools/test_release.py`, `llm-dlc/tools/test_mode.py`, `llm-dlc/tools/test_claude_setup.py`,
   `llm-dlc/tools/test_contribute.py`
 - **Removed in:** change `vwytpwxyvmrr` (2026-11-27)
+
+### The earlier promotion writer
+
+- **Status:** retired
+- **What it was:** the candidate-workspace writer that committed the publication record on top of the frozen revision and merged it back into develop.
+- **Replaced by:** `sync.py release --rev REV`. Read an earlier summary with `release show REV`, and compare an archived inventory with `release inventory --of ID`.
+- **Names:** `sync.py promote`, `promote.py`
+- **Files:** `llm-dlc/tools/promote.py`
+- **Removed in:** change `npoznkptymox` (2026-12-07). Its parent holds the earlier writer.

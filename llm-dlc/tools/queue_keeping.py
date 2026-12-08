@@ -275,6 +275,27 @@ def transfer_cases(run: Run) -> dict | None:
                                     "ceiling is tried again with `transfers.py retry DIGEST --reason TEXT` once its cause is gone"}
 
 
+def completed_work(run: Run, got: dict | None, early: dict | None, first: dict | None) -> dict | None:
+    """Report collected results, a settled setup batch, or completed transfer cases in queue order."""
+    if got:
+        if early:
+            got["started"] = early
+        return {"kind": "results", **got,
+                "note": "say what came back in a line. Triage each one in `attention` as the run-verification skill's "
+                        "step 4 says, and record what needs a person in verification/findings.md (its step 5): a "
+                        "job out of time or memory "
+                        "is resubmitted (`pipeline.py resubmit ID ...`). Commit what you changed with `sync.py commit "
+                        "--only $(python3 verification/pipeline.py commit-paths)`"
+                        if got["attention"] else "say what came back in a line: every job passed"}
+    batch = setup_batch(run, first)
+    if batch and batch["left"] == 0 and run.read().get("setupBatchSaid") != batch:
+        run.update(setupBatchSaid=batch)
+        return {"kind": "setup-jobs-settled", **batch, "note": "The setup can read its batch now, including withheld results."}
+    if (cases := transfer_cases(run)) is not None:
+        return {**cases, **({"started": early} if early else {})}
+    return None
+
+
 def tend(run: Run) -> dict | None:
     """The watcher's part in the queue, at each look of `wait`. A verification loop running here keeps it as it
     did (it runs, collects and commits, in sessions of its own), and the watcher only announces jobs to it
@@ -362,22 +383,8 @@ def tend(run: Run) -> dict | None:
             elif started or settled:
                 return {"kind": "assembly", "startedRuns": started or [], **({"reconciled": settled} if settled else {}),
                         **({"started": early} if early else {})}
-    if got:
-        if early:
-            got["started"] = early
-        return {"kind": "results", **got,
-                "note": "say what came back in a line. Triage each one in `attention` as the run-verification skill's "
-                        "step 4 says, and record what needs a person in verification/findings.md (its step 5): a "
-                        "job out of time or memory "
-                        "is resubmitted (`pipeline.py resubmit ID ...`). Commit what you changed with `sync.py commit "
-                        "--only $(python3 verification/pipeline.py commit-paths)`"
-                        if got["attention"] else "say what came back in a line: every job passed"}
-    batch = setup_batch(run, first)
-    if batch and batch["left"] == 0 and run.read().get("setupBatchSaid") != batch:
-        run.update(setupBatchSaid=batch)
-        return {"kind": "setup-jobs-settled", **batch, "note": "The setup can read its batch now, including withheld results."}
-    if (cases := transfer_cases(run)) is not None:
-        return {**cases, **({"started": early} if early else {})}
+    if completed := completed_work(run, got, early, first):
+        return completed
     status = queue(run.root)
     if not status:
         return early

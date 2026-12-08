@@ -1127,7 +1127,7 @@ class TheListsCommands(unittest.TestCase):
         return json.loads((self.root / queue.QUEUE).read_text())
 
     def logged(self):
-        return [json.loads(l) for l in (self.root / queue.LOG).read_text().splitlines()] if (self.root / queue.LOG).exists() else []
+        return [json.loads(l) for l in queue.queue_state.journal_bytes(self.root).decode().splitlines()] if bool(queue.queue_state.journal_bytes(self.root)) else []
 
     def run_queue(self, *args, status=0):
         out, err = io.StringIO(), io.StringIO()
@@ -1319,7 +1319,7 @@ class ASubmissionThatFails(unittest.TestCase):
         from test_project_pr import A, B, D, URL, api, metadata
         root = Path(self.enterContext(tempfile.TemporaryDirectory()))
         (root / queue.LOOPS).mkdir(parents=True)
-        (root / queue.LOG).write_text(json.dumps({"action": "start", "name": "another"}) + "\n")
+        (root / queue.queue_state.JOURNAL).write_text(json.dumps({"action": "start", "name": "another"}) + "\n")
         get = api({"pulls/17": metadata(), f"compare/{D}...{B}": {"merge_base_commit": {"sha": A}}})
         with mock.patch.object(queue, "commit", commit), mock.patch.object(queue, "on_the_line", lambda root, paths: on_the_line), \
                 contextlib.redirect_stderr(io.StringIO()) as said:
@@ -1339,8 +1339,8 @@ class ASubmissionThatFails(unittest.TestCase):
         self.assertIn("was not submitted, and nothing of it is left", str(said))
         self.assertEqual(queue.read(root)["entries"], [])
         left = sorted(str(p.relative_to(root)) for p in root.rglob("*") if p.is_file() and ".lock" not in p.name)
-        self.assertEqual(left, [queue.LOG], "no comparison, no routing, no setup request, no list")
-        self.assertEqual([json.loads(l)["action"] for l in (root / queue.LOG).read_text().splitlines()], ["start"], "its log line is gone; the others stay")
+        self.assertEqual(left, [queue.queue_state.JOURNAL], "no comparison, no routing, no setup request, no list: only the log before it")
+        self.assertEqual([json.loads(l)["action"] for l in queue.queue_state.journal_bytes(root).decode().splitlines()], ["start"], "its log line is gone; the others stay")
         # Submitted again once the cause is gone, it is queued as if for the first time.
         with mock.patch.object(queue, "commit", lambda *a: None):
             from test_project_pr import A, B, D, URL, api, metadata
@@ -1616,14 +1616,14 @@ class NoCommandWaitsBehindALanding(unittest.TestCase):
         tools = self.root / "llm-dlc/tools"
         tools.mkdir(parents=True)
         (tools / "sync.py").write_text("import sys\nprint('waiting for a landing (pid 7) to finish with this repository', file=sys.stderr, flush=True)\n"
-                                       "print('NOT in the commit: llm-dlc/loops/queue.jsonl: it is held by the merge in progress')\nsys.exit(1)\n")
+                                       f"print('NOT in the commit: {queue.LOG}: it is held by the merge in progress')\nsys.exit(1)\n")
         said = []
         with mock.patch.object(queue, "changed", lambda root, paths: list(paths)), mock.patch.object(queue, "_said", said.append):
-            with self.assertRaisesRegex(queue.Problem, "could not commit llm-dlc/loops/queue.jsonl"):
+            with self.assertRaisesRegex(queue.Problem, f"could not commit {queue.LOG}"):
                 self.real_commit(self.root, [queue.LOG], "A line of the log", "")
             # Each form sync.py gives the line: plain, a folder's count, and a file another command appended to since.
-            for tail in ("", " (3 file(s))", "; changed again since, and that later change is uncommitted: llm-dlc/loops/queue.jsonl"):
-                (tools / "sync.py").write_text(f"print({('in the commit: llm-dlc/loops/queue.jsonl' + tail)!r})\n")
+            for tail in ("", " (3 file(s))", f"; changed again since, and that later change is uncommitted: {queue.LOG}"):
+                (tools / "sync.py").write_text(f"print({(f'in the commit: {queue.LOG}' + tail)!r})\n")
                 self.real_commit(self.root, [queue.LOG], "A line of the log", "")
         self.assertEqual(len(said), 1)
         self.assertIn("waiting for a landing (pid 7)", said[0])

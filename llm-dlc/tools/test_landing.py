@@ -880,5 +880,54 @@ class ConflictListing(unittest.TestCase):
             self.assertEqual(landing.conflicted(Path(".")), [])
 
 
+JOURNAL_LINE = '{{"time": "2026-12-07T22:{:02d}:00Z", "action": "{}", "name": "made-up"}}\n'
+PAGE = "# Findings\n\n## Open\n\n### VF-001: a made-up finding\n\n- **Status**: open\n"
+
+
+@cost("tool")
+class MetOnlyWhereRulesSettle(Fixture):
+    """Since 2026-12-07 a landing settles by rule what needs no judgment beyond the generated trace files: the frozen
+    queue log and the findings page (merge_resolution.settle). Until then both took the merge back."""
+    FILES = {"llm-dlc/loops/queue.jsonl": JOURNAL_LINE.format(0, "add"), "verification/findings.md": PAGE}
+
+    def both_lines(self, folder):
+        entry = lambda key: f"### {key}: found on one line\n\n- **Status**: open\n\n"
+        self.write("llm-dlc/loops/queue.jsonl", JOURNAL_LINE.format(0, "add") + JOURNAL_LINE.format(14, "set"), folder)
+        self.write("verification/findings.md", PAGE.replace("## Open\n\n", "## Open\n\n" + entry("VF-NEW-from-the-run")), folder,
+                   "the run logs a line and raises a finding")
+        self.write("llm-dlc/loops/queue.jsonl", JOURNAL_LINE.format(0, "add") + JOURNAL_LINE.format(13, "delegate"))
+        self.write("verification/findings.md", PAGE.replace("## Open\n\n", "## Open\n\n" + entry("VF-NEW-from-the-line")),
+                   message="the line logs a line and raises a finding")
+
+    @cost("tool")
+    def test_a_merge_that_meets_only_where_rules_settle_lands_and_says_so(self):
+        self.both_lines(self.work())
+        out = landing.land(self.run, "ws", MESSAGE)
+        self.assertIn("merged", out["landed"])
+        self.assertEqual(sorted(out["settledByRule"]), ["llm-dlc/loops/queue.jsonl", "verification/findings.md"])
+        self.assertEqual([l.split('"action": "')[1].split('"')[0] for l in (self.root / "llm-dlc/loops/queue.jsonl").read_text().splitlines()],
+                         ["add", "delegate", "set"], "both sides' lines, in time order")
+        page = (self.root / "verification/findings.md").read_text()
+        # Both entries, numbered by the landing as any landed finding is (finding_numbers.at_landing).
+        self.assertEqual((page.count(": found on one line"), "<<<<<<<" in page, "VF-NEW-" in page), (2, False, False), page)
+        merge = self.jj(self.root, "log", "--no-graph", "-r", "latest(merges())", "-T", "description")
+        self.assertIn("settled by its rule (merge_resolution.py)", merge)
+        self.assertEqual(self.jj(self.root, "diff", "-r", "@", "--name-only"), "", "the settled files are the merge's own")
+
+    @cost("tool")
+    def test_with_real_work_in_conflict_too_the_merge_is_taken_back_with_what_was_settled(self):
+        folder = self.work()
+        self.both_lines(folder)
+        self.write("lib-work.txt", "the line's own\n", message="the line adds the same file")
+        before = self.head()
+        with self.assertRaises(run_common.Problem) as refused:
+            landing.land(self.run, "ws", MESSAGE)
+        self.assertIn("conflicts in lib-work.txt: taken back", str(refused.exception))
+        self.assertEqual(self.head(), before)
+        self.assertEqual(self.jj(self.root, "diff", "-r", "@", "--name-only"), "", "nothing the merge wrote is left behind")
+        self.assertIn("VF-NEW-from-the-line", (self.root / "verification/findings.md").read_text())
+        self.assertNotIn("VF-NEW-from-the-run", (self.root / "verification/findings.md").read_text())
+
+
 if __name__ == "__main__":
     unittest.main()

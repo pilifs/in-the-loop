@@ -202,7 +202,10 @@ def folder(record):
 #     rendered again from the comparison beside it and compared byte for byte;
 #   - a review `prove` itself rendered at submission (a source disposition, reused evidence, a first stop), by the
 #     digests the queue's log recorded as it wrote them (`wrote`, below).
-SUBMISSION_LOG = "llm-dlc/loops/queue.jsonl"  # brief_queue.LOG: kept on the watcher's line, written by no run
+# The queue's log (queue_state.JOURNAL_DIR, brief_queue.LOG): kept on the watcher's line, written by no run. A line is a
+# file of its own there since 2026-12-07; the lines before that date are in the frozen FROZEN_SUBMISSION_LOG.
+SUBMISSION_LOG = "llm-dlc/loops/queue-journal"
+FROZEN_SUBMISSION_LOG = "llm-dlc/loops/queue.jsonl"
 REVIEW_FILES = ("review.md", "review.json")
 
 
@@ -223,10 +226,12 @@ def wrote(directory):
             for name in REVIEW_FILES if (directory / name).is_file()}
 
 
-def submission_wrote(read, path):
+def submission_wrote(read, path, journal=None):
     """Why the bytes of PATH that READ returns are exactly what a submission wrote there, or None. READ(path) gives a
-    file's bytes on one line (the watcher's, at a landing), or None where the line has no such file. Only a review
-    file in a comparison's folder is ever one; anything else, and any other content, is somebody's work."""
+    file's bytes on one line (the watcher's, at a landing), or None where the line has no such file. JOURNAL() gives
+    the queue's log on that line (queue_state.journal_bytes_at); without it, READ is asked for the frozen file and for
+    the folder's path. Only a review file in a comparison's folder is ever one; anything else, and any other content,
+    is somebody's work."""
     parts = Path(path).parts
     if parts[:len(PROJECTS.parts)] != PROJECTS.parts or Path(path).name not in REVIEW_FILES:
         return None
@@ -248,7 +253,8 @@ def submission_wrote(read, path):
         except ValueError:
             pass
     digest = hashlib.sha256(content).hexdigest()
-    for line in (read(SUBMISSION_LOG) or b"").splitlines():
+    log = journal() if journal else (read(FROZEN_SUBMISSION_LOG) or b"") + b"\n" + (read(SUBMISSION_LOG) or b"")
+    for line in (log or b"").splitlines():
         try:
             event = json.loads(line)
         except ValueError:

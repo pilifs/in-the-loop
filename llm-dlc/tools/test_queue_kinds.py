@@ -130,7 +130,7 @@ class World(unittest.TestCase):
         return next(e for e in brief_queue.read(self.root)["entries"] if e["name"] == name)
 
     def log(self) -> list[dict]:
-        return [json.loads(line) for line in (self.root / brief_queue.LOG).read_text().splitlines()]
+        return [json.loads(line) for line in brief_queue.queue_state.journal_bytes(self.root).decode().splitlines()]
 
 
 class ABriefRunsWithItsKindsSettings(World):
@@ -417,7 +417,7 @@ class TheOneCommand(World):
             self.assertIn(why, err, pairs)
         self.assertIn("no kind produkt", self.queue("defaults", "--kind", "produkt", "effort=high")[2])
         self.assertIn("is in llm-dlc/loops/brief-kinds.json already", self.queue("defaults", "--kind", "product", "--new", "effort=high")[2])
-        self.assertEqual((self.commits, (self.root / brief_queue.LOG).exists()), ([], False), "a refused change leaves nothing")
+        self.assertEqual((self.commits, bool(brief_queue.queue_state.journal_bytes(self.root))), ([], False), "a refused change leaves nothing")
         # A client, its model and its effort that go together, in one command; `KEY=` takes a setting off the kind.
         code, out, err = self.queue("defaults", "--kind", "product", "client=codex", "model=gpt-made-up-other", "effort=ultra", "setup=")
         self.assertEqual(code, 0, err)

@@ -65,6 +65,11 @@ SYNC = textwrap.dedent('''\
 ''') % str(TOOLS)
 
 BRIEF, LOG, FINDINGS = "llm-dlc/loops/made-up-brief.md", "llm-dlc/loops/queue.jsonl", "verification/findings.md"
+
+
+def logged_as_one(files):
+    """A commit's files, with the lines of the queue's log (a file each, in its folder) as the folder's one name."""
+    return sorted({brief_queue.LOG if f.startswith(brief_queue.LOG + "/") else f for f in files})
 MANIFEST, RUN_MANIFEST = "llm-dlc/traces/made-up-session/manifest.json", "llm-dlc/traces/the-run/manifest.json"
 
 
@@ -349,7 +354,7 @@ class TheQueuesCommands(SharedCheckout):
         commit = self.named("Queue the brief made-up-thing")
         copy = json.loads(out)["copy"]
         self.assertEqual(self.parents(commit), [self.ours], "the add's commit is on the line, and is not the merge")
-        self.assertEqual(self.files(commit), sorted([copy, LOG, MANIFEST]))
+        self.assertEqual(logged_as_one(self.files(commit)), sorted([copy, brief_queue.LOG, MANIFEST]))
         self.assert_merge_still_in_progress(merge, on=commit)
         untouched()
         # `move` commits its own line of the queue's log and nothing else (until 2026-12-04 it committed nothing, and
@@ -358,7 +363,7 @@ class TheQueuesCommands(SharedCheckout):
         self.assertEqual(code, 0, err + out)
         moved = self.named("Move made-up-thing on the brief queue")
         self.assertEqual(self.parents(moved), [self.at(commit, "commit_id").strip()], "on the line, after the add's commit, and not the merge")
-        self.assertEqual(self.files(moved), sorted([LOG, MANIFEST]))
+        self.assertEqual(logged_as_one(self.files(moved)), sorted([brief_queue.LOG, MANIFEST]))
         self.assert_merge_still_in_progress(merge, on=moved)
         untouched()
         # `remove`: whatever it commits is the queue's own, and the merge and the other session's note stay.
@@ -366,7 +371,7 @@ class TheQueuesCommands(SharedCheckout):
         code, out, err = self.queue("remove", "made-up-thing")
         self.assertEqual(code, 0, err + out)
         for change in set(self.at("all()", 'change_id ++ "\\n"').split()) - before:
-            self.assertLessEqual(set(self.files(change)), {LOG, MANIFEST}, "a commit of `remove` holds the queue's log alone")
+            self.assertLessEqual(set(logged_as_one(self.files(change))), {brief_queue.LOG, MANIFEST}, "a commit of `remove` holds the queue's log alone")
             self.assertEqual(len(self.parents(change)), 1)
         self.assertEqual(self.at("@", "change_id"), merge)
         self.assertEqual(len(self.parents("@")), 2)

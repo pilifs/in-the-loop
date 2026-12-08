@@ -87,6 +87,28 @@ def thread_named(data: dict) -> str | None:
     return None
 
 
+def text_of(text: str | None, file: str | None, what: str) -> str | None:
+    """A text given on the command line or in a file; None when neither is."""
+    if text is not None and file is not None:
+        raise Problem(f"{what}: give the text or a file, not both")
+    if file is not None:
+        try:
+            text = Path(file).expanduser().read_text()
+        except OSError as e:
+            raise Problem(f"{what}: {file} can't be read ({e.strerror})")
+    if text is not None and not text.strip():
+        raise Problem(f"{what}: the text is empty")
+    return text.strip() + "\n" if text is not None else None
+
+
+def write(path: Path, text: str) -> None:
+    """In one step: the loop reads the continue message whenever a cycle starts."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(text)
+    os.replace(tmp, path)
+
+
 def template_texts(template: str, fills: dict[str, str], name: str = SETUP_TEMPLATE) -> tuple[str, str]:
     """A template's first text and continue message: its two sections, with each `{KEY}` of FILLS filled in. What
     comes before the first section is the template's own explanation, not a text."""

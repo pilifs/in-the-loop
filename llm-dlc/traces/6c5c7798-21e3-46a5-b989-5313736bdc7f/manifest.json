@@ -12,25 +12,25 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-07T22:22:37.490Z",
-  "duration_seconds": 1918511,
+  "ended": "2026-12-07T23:27:20.921Z",
+  "duration_seconds": 1922394,
   "stats": {
-    "turns": 3298,
-    "api_calls": 14289,
-    "tool_calls": 12500,
+    "turns": 3302,
+    "api_calls": 14306,
+    "tool_calls": 12515,
     "tool_errors": 128,
     "compactions": 33,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 35558,
-      "output_tokens": 5727645,
-      "cache_read_input_tokens": 4611791155,
-      "cache_creation_input_tokens": 19449311
+      "input_tokens": 35602,
+      "output_tokens": 5737617,
+      "cache_read_input_tokens": 4619062406,
+      "cache_creation_input_tokens": 19465947
     }
   },
   "tools": {
-    "Bash": 11960,
-    "SendMessage": 280,
+    "Bash": 11974,
+    "SendMessage": 281,
     "Edit": 80,
     "ToolSearch": 40,
     "Read": 37,
@@ -566,24 +566,24 @@
     {
       "index": 33,
       "started": "2026-12-07T16:14:22.186Z",
-      "ended": "2026-12-07T22:22:37.490Z",
-      "turns": 62,
-      "api_calls": 305,
+      "ended": "2026-12-07T23:27:20.921Z",
+      "turns": 66,
+      "api_calls": 322,
       "usage": {
-        "input_tokens": 736,
-        "output_tokens": 152687,
-        "cache_read_input_tokens": 77594512,
-        "cache_creation_input_tokens": 401000
+        "input_tokens": 780,
+        "output_tokens": 162659,
+        "cache_read_input_tokens": 84865763,
+        "cache_creation_input_tokens": 417636
       },
-      "peak_context_tokens": 419159
+      "peak_context_tokens": 435795
     }
   ],
   "log": {
-    "sha256": "b5c71939c4e1dae208d0efc81d4a17d512735c2a050d9df28c4facc436c18dbe",
-    "bytes": 222519151,
-    "lines": 129204,
-    "gzip_bytes": 35307662,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/b5c71939c4e1dae208d0efc81d4a17d512735c2a050d9df28c4facc436c18dbe.jsonl.gz"
+    "sha256": "6185f7817f70f061ca3fc74018b0e7bdb22a560bd987a48441e9cb8c5afd9ec3",
+    "bytes": 222778481,
+    "lines": 129382,
+    "gzip_bytes": 35340744,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/6185f7817f70f061ca3fc74018b0e7bdb22a560bd987a48441e9cb8c5afd9ec3.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -36949,6 +36949,102 @@
     },
     {
       "change_id": "qmskqrqskzolzzppuqmzqwqlzzoulywz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Pin the trace and queue tool import layers and cycle limits",
+      "body": "Check all local Python imports, including imports inside functions and package imports. Record the cross-layer edges, edges participating in cycles and deferred import counts on the pre-refactor line. The workflow corpus and architecture checks pass on this baseline.",
+      "log_sha256": "3693ed5297d35057f218f8b99c061c2e3fffa2f1b54a94aac34e3b9d0b558249"
+    },
+    {
+      "change_id": "pporrxlzutuxwyotsomoyqxouropzysr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Read run identity and phase records below the controller",
+      "body": "Use the run record implementation from worker views, admission and the controller. The workflow replay passes. The worker-view test was updated to patch the record owner and passed on rerun.",
+      "log_sha256": "3693ed5297d35057f218f8b99c061c2e3fffa2f1b54a94aac34e3b9d0b558249"
+    },
+    {
+      "change_id": "vopuusxoslrmvmyuyquysqvzxtootwkn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Move queue persistence and settings out of the orchestrator",
+      "body": "Share the queue store and validated settings between existing CLI entry points, run records and read-only consumers. The handover keeps its indefinite save lock and observer. The replay and selected tests pass after updating the fork fixture to inject its watcher root at the reader.",
+      "log_sha256": "3693ed5297d35057f218f8b99c061c2e3fffa2f1b54a94aac34e3b9d0b558249"
+    },
+    {
+      "change_id": "rmrlpttwupszvtkvulvntsxunqruttmn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Shadow the queue lifecycle against journal and assembly records",
+      "body": "Record transition guards, versioned types and the session migration before the queue uses them. Compare 669 historical command events, including 427 lifecycle observations, and verify 37 separately recorded project finishes at a pinned revision. Account explicitly for three off-workspace intakes and one later replacement run. The old writer still operates in this slice.",
+      "log_sha256": "3693ed5297d35057f218f8b99c061c2e3fffa2f1b54a94aac34e3b9d0b558249"
+    },
+    {
+      "change_id": "wvnwqyzxlrktxkkmxztqpyztxppvuwvv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Write the versioned queue through authorized lifecycle transitions",
+      "body": "Migrate client and kind session history on read, validate durable writes, and recover each transition audit across interrupted writes. A queue hold records its origin. Readers resolve a single committed parent while a merge is in progress. The legacy journal and 37 separately committed project finishes were checked in shadow before switching. Independent review identified and verified corrections to authorization, seals, concurrent withdrawal and torn journal recovery. The workflow replay and selected suites were exercised, including reruns of the changed fixtures.",
+      "log_sha256": "3693ed5297d35057f218f8b99c061c2e3fffa2f1b54a94aac34e3b9d0b558249"
+    },
+    {
+      "change_id": "pylmxpwtwspkwyzyuloktqrwnynpwksx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Separate transfer slots from archive reporting",
+      "body": "Share the host-wide budget and measurements with the archive and runner capture. The archive fingerprints its budget implementation, including when selected from another checkout. All 25 command replays and the selected test suites passed after correcting the external archive loader.",
+      "log_sha256": "3693ed5297d35057f218f8b99c061c2e3fffa2f1b54a94aac34e3b9d0b558249"
+    },
+    {
+      "change_id": "mtkwpsmwlkkvlqynpxloswqnrvwnqlyt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep standalone redaction diagnostics behind the policy owner",
+      "body": "Give detection-store commands and the profiler their configured rules explicitly. Outgoing-question checks request only masked results from the same policy owner via standard input. This retains machine-specific literals, approvals and fail-closed handling without importing the publishing orchestrator into store code.",
+      "log_sha256": "3693ed5297d35057f218f8b99c061c2e3fffa2f1b54a94aac34e3b9d0b558249"
+    },
+    {
+      "change_id": "rlqnrzpwtqowkvxzopsuwtzuorlvtzxl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register review qualifiers on their shared evidence interfaces",
+      "body": "Select the registered collector and renderer for each supported shape. Move the pinned evidence, registration logic and frame controls below their consumers. All 25 command replays and selected tests passed after moving the synthetic protocol evidence hook to its consumer.",
+      "log_sha256": "3693ed5297d35057f218f8b99c061c2e3fffa2f1b54a94aac34e3b9d0b558249"
+    },
+    {
+      "change_id": "oonptvpryworkknnnlowlorvxrxsmxzk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Route queue workflows through their stores and pinned landed evidence",
+      "body": "The queue composes project submission, phase rules, blocker reevaluation and nonblocking dispatch. Entry metadata goes through typed store operations, including manual run selection with its actual operator. All queue evidence readers pin an ordered committed parent while a merge is in progress. The architecture tests reject upward imports and out-of-store writes to the queue file and lifecycle.\n\nThe recorded command corpus matched all 25 cases. The 669-row journal and 169-entry snapshot had zero unexplained differences. A scratch migration followed by two new transactions also replayed. The selected tests and a real two-parent jj evidence check passed.",
+      "log_sha256": "3693ed5297d35057f218f8b99c061c2e3fffa2f1b54a94aac34e3b9d0b558249"
+    },
+    {
+      "change_id": "zyrxuwlmqmsvpzmywzqkmkwzlyttwmzq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep verified snapshots warm across workspace cache saves",
+      "body": "Serialize check-cache saves across workspaces. Merge matching verification records and prefix lengths under the lock, and prune obsolete file identities and unreachable results. A full check still recomputes its results. The performance record counts entries preserved from other runs and entries pruned.\n\nAll 59 selected suites passed, including the cache regression tests. A synthetic 7,000-snapshot workspace still recorded 7,000 cache hits and zero decompressions after a 200-snapshot workspace saved to the same file.",
+      "log_sha256": "3693ed5297d35057f218f8b99c061c2e3fffa2f1b54a94aac34e3b9d0b558249"
+    },
+    {
+      "change_id": "ooyxnunkzttvqoytpoqxmylmuslyylxs",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Allow the local home path in commit messages and repository records",
+      "body": "Keep home paths as written in Git and in review and allow-list reasons. Remove the queue-record history scan that existed solely to reject them. Shorten the home only in trace copies of commit text and withdrawal annotations so the existing log and checkpoint protections continue to apply.\n\nAll 66 selected suites passed and all 25 workflow replays matched. Disposable repositories verified ordinary and path-limited commits and a checkpoint dry run. The controls still refuse a raw home in a trace and report credentials in decision text, including one overlapping the allowed path. The agent instructions and workflow documentation now describe the same policy.",
+      "log_sha256": "3693ed5297d35057f218f8b99c061c2e3fffa2f1b54a94aac34e3b9d0b558249"
+    },
+    {
+      "change_id": "rkomlmwykyqyqmoonnylvpnxvxmtrzwk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the home path allowance in repository records, with the queue state and transfer refactors beneath it",
+      "body": "Brings change ooyxnunkzttv (22cc8c5b5f72) and the ten commits beneath it onto the default line, at the user's word (2026-12-07), including the user's authorized edit of CLAUDE.md. The tip lets agents write the local home path in commit messages, briefs, results pages, setup records, and review or allow-list reasons: Git keeps the wording, published session logs and trace copies of commit messages still show ~, and the path check that walked the queue's Git history is removed; no allow-list approval or redaction re-stamp is needed. Beneath it: queue persistence and settings moved out of the orchestrator, the versioned queue written through authorized lifecycle transitions and shadowed against journal and assembly records, run identity and phase records read below the controller, transfer slots separated from archive reporting (transfer_budget.py), review qualifiers registered on shared evidence interfaces, standalone redaction diagnostics kept behind the policy owner, queue workflows routed through their stores and pinned landed evidence, verified snapshots kept warm across workspace cache saves, and the trace and queue tool import layers pinned. One conflict, in the generated session trace manifest of 01a222d3, resolved by keeping both sides' log digests (the line's side holds all 200 of the other side's and one newer); verification/scripts.json and scripts.md rewritten with jobs/script_inventory.py --write (260 scripts); generated trace files regenerated. Verified on the resolved tree: python3 verification/replay/replay_workflows.py, 25 workflow cases matched; test_costs.py run --changed --from the line's tip (33207198), 105 of 105 test files passed, llm-dlc/tools/test_performance.py flaky (failed once, passed on its second run). Built in the merge-fixes workspace.",
+      "log_sha256": "3693ed5297d35057f218f8b99c061c2e3fffa2f1b54a94aac34e3b9d0b558249"
+    },
+    {
+      "change_id": "qmskqrqskzolzzppuqmzqwqlzzoulywz",
       "commit_id": "2b7283fde97b45e4e5bd9d128e96268f24f1d198",
       "immutable": true,
       "summary": "Pin the trace and queue tool import layers and cycle limits",
@@ -37301,67 +37397,323 @@
     },
     {
       "change_id": "otvosopllzlsnywnszutrslpyrvrvpzo",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "ae1d72276fa2fcb3a34fb74ca86618d786d46b8b",
+      "immutable": true,
       "summary": "Release in-the-loop-proof-storage-current-drive from its hold in the dead-letter list",
       "body": "`brief_queue.py release in-the-loop-proof-storage-current-drive`: it returns to the brief queue at its place, at the line's 818fc5359788.",
       "log_sha256": "2e84a00d2526488f656de6f6b2843c4cd33dad49fad51db71849dd34924d5ebf"
     },
     {
       "change_id": "vtlnukqvuqluzpmqztkypwmuryusqumv",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "23e1f2b3b64270d7d5e51739fece0c378462c1df",
+      "immutable": true,
       "summary": "Move in-the-loop-storage-hardening on the brief queue",
       "body": "in-the-loop-storage-hardening (queued) is moved after in-the-loop-proof-storage-current-drive on the brief queue (llm-dlc/tools/brief_queue.py move). Until 2026-12-04 `move` wrote this line of the queue's log and committed nothing, so the line went into whichever commit came next. Its records, its runs and the steps it has taken stay as they are.",
       "log_sha256": "32d10f4fda9d35995b9772572ac0aee4be6ec850f798690f449aa9da6df6a88c"
     },
     {
       "change_id": "tmorknqqrqyvlotpounnrksyvkropukm",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "91ed734466b0cf944395f8df3bc1f76f46bd6e49",
+      "immutable": true,
       "summary": "Park the family proof-follow-ups",
       "body": "`brief_queue.py families park`: the family proof-follow-ups is given no turn until the queue entry in-the-loop-storage-hardening is done. Its entries keep their places in the queue, and nothing at work is interrupted. Reason: The user's order (2026-12-07 ~20:25Z, through the advisor; storage released by the user ~22:15Z): after transfer-10, storage-current-drive, then storage-hardening, then proof-follow-ups. proof-follow-ups has started (generate) and cannot be moved behind them, so its family waits for storage-hardening instead of transfer-10.",
       "log_sha256": "984c1bfeda3d45c8fce5e9a3e1357f9a4baaa2333d62fe24174720ba21ebf0e9"
     },
     {
       "change_id": "pvsullozqryurynnttzymmxlsukurqny",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "6d4f2844ae49a10a6df6fc3716a625da0304f3ac",
+      "immutable": true,
       "summary": "Stage round 1 of in-the-loop-concurrency-transfer-10",
       "body": "The brief in-the-loop-concurrency-transfer-10 declared its round 1 (10 position(s), 10 membership(s), plan bf09d2bb5e39). It is staged: nothing of it is released until the brief's phase has landed with the declaration.",
       "log_sha256": "ed6aaa8025ac7d0b107651c2ec7b5052015c3037777f4aefb982852999369ab9"
     },
     {
       "change_id": "kzwnoqmylnzxnxmosuvuvkqzmwszzqxz",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "cf7c039aeead9bf8c008ba39caea6a070eeb5e3e",
+      "immutable": true,
       "summary": "Lift transfer-10's guard hold and keep the queue log whole after a race with its round staging",
       "body": "At the user's word (2026-12-07 ~22:15Z: release storage-current-drive, ahead of storage-hardening) the watcher released in-the-loop-proof-storage-current-drive from the dead-letter list, moved in-the-loop-storage-hardening behind it, parked proof-follow-ups' family until storage-hardening is done (it has started and cannot be moved), and set holdAfter=no on in-the-loop-concurrency-transfer-10, whose hold was only the guard for the user's setup enhancements, now landed. That last write met the proving agent's staging of round 1 (brief_queue.py delegate, committed as pvsulloz) in the default working copy, and queue.jsonl conflicted: both sides held the agent's first delegate line, the watcher's side added its set line. Resolved by keeping both in order; the agent's second delegate line (22:14:34), written to the log after the race and left uncommitted, is committed here with it. The queue's state file already held both writes (holdAfter no, round 1 staged).",
       "log_sha256": "ed6aaa8025ac7d0b107651c2ec7b5052015c3037777f4aefb982852999369ab9"
     },
     {
       "change_id": "ttkmvlzlwwqkuttxslxurkqxxuptvwkw",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "1e67bd18f73982a229f2fc05859c818550156219",
+      "immutable": true,
       "summary": "Record the watcher's await-round on transfer-10's round 1",
       "body": "Commits D002 of single-in-the-loop-concurrency-transfer-10: the watcher's await-round at 22:19Z, when the parent had staged and committed round 1 (kwkvmrkr, plan bf09d2bb5e39): ten first attempts under the library frozen at 4df18de2034a, Flink and Ratis included by the user's word on the VF-128 setup.",
       "log_sha256": "b5c71939c4e1dae208d0efc81d4a17d512735c2a050d9df28c4facc436c18dbe"
     },
     {
       "change_id": "kwkvmrkrpsyltxnyuvnmknkovsnwxlvo",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "429ab1c5aace330f913b302d15d82a57af786410",
+      "immutable": true,
       "summary": "Register the concurrency transfer study and stage its round 1",
       "body": "The brief asks how many of six concurrency properties from six unfamiliar Java projects the concurrency library, frozen as this campaign found it, establishes on the merged bytecode, with four further cases to show where it ends. This commit fixes what the answer is measured against, before any case has a plan, a job or a result, and declares the round that makes the ten first attempts. Nothing ran.\n\nverification/experiments/concurrency-transfer-10/registration.md freezes the library at commit 4df18de2034a (three folders by their git trees, six publishers by their digests, repeated as data in frozen-baseline.json with a check that is empty today), lists the seven routes with their bounds and what the library left open against the cards each gap touches, and sets how a result is counted: a core transfer needs exhaustive coverage of the original merged bytecode and a control that shows the wrong answer; parent witnesses, stretch results, the Pulsar induction and the Vert.x memory-model row are counted apart; the bar is 4 of 6 core, one stretch property and one replayed parent counterexample. It also says when a case stops and that a case writes only its own folder. cards/ holds one hint a case: pins, what is prepared and by which receipt, the property on each revision with the call that observes it, the controls and what counts. All ten pass case_material.py check.\n\nRound 1 (llm-dlc/loops/rounds/in-the-loop-concurrency-transfer-10/1/declaration.json, plan bf09d2bb5e39) is ten positions, one a pull request, pinned to the brief's commits, each under the line as it stands with its card and the registration as hints. No shared write is declared: a shared repair is chosen only after the seal. rounds.py check validates it and brief_queue.py delegate staged it.\n\nOne change to shared workflow code, none to proof semantics: setup_request in llm-dlc/tools/project_pr.py now takes, among the setups that asked for a pull request's exact pair, one in which the asked task is itself ready before one that has only another task of the case ready. Ratis #1617 had been asked for twice: the first setup by name held its build withheld beside the parent's released jars, and the second (VF-128, merged at 818fc53597) built both pins on the Maven its wrapper names, so the case would have started on a setup with nothing built. Verified by a new unit test of the three orders, and on the real records: Ratis and Flink take vf128-wrapper-readiness and the other eight keep concurrency-transfer-10. test_costs.py run --changed: 66 of 66 test files passed.\n\nA decision the user may overturn before the round is released: Flink and Ratis are in round 1 with the other eight, on that second setup. The watcher's record of the earlier stop (D001) left open whether they return to this brief. They are included because their setup was ready before the round was declared and a first attempt made after a shared repair would no longer be against the frozen library. An earlier turn's own Maven-wrapper change duplicated VF-128 and was never committed.\n\nRound 1 now waits for the watcher's word await-round. The results page (llm-dlc/loops/in-the-loop-concurrency-transfer-10-brief-results.md) says no case has a result yet.",
       "log_sha256": "b5c71939c4e1dae208d0efc81d4a17d512735c2a050d9df28c4facc436c18dbe"
     },
     {
       "change_id": "rsvptvuqmytmwouytrvqvpkswklwzvov",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "16cdfa0d4819a492ebf15c37af495cb65388bc04",
+      "immutable": true,
       "summary": "Merge the single-agent run in-the-loop-concurrency-transfer-10 into the line",
       "body": "The single-agent run in-the-loop-concurrency-transfer-10 (session 2dca147d-9441-4ae8-ae79-418de6a68614) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "b5c71939c4e1dae208d0efc81d4a17d512735c2a050d9df28c4facc436c18dbe"
+    },
+    {
+      "change_id": "trvznwytrtnuqtwzswqzpspzmwoymuvq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue a brief to be generated from 1 pull requests: pr-commons-pool-452-37d7e79a2a12",
+      "body": "The list of pull requests ~/code/in-the-loop/verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/pr-commons-pool-452-37d7e79a2a12-urls.md is copied unchanged to verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/pr-commons-pool-452-37d7e79a2a12-urls.md and put on the brief queue (llm-dlc/tools/brief_queue.py), at the end. A brief author (gpt-6.2-astra) writes its brief into llm-dlc/loops/pr-commons-pool-452-37d7e79a2a12-brief.md, and that brief is then queued right after the list, with a setup phase and a domain run as any other.",
+      "log_sha256": "b5c71939c4e1dae208d0efc81d4a17d512735c2a050d9df28c4facc436c18dbe"
+    },
+    {
+      "change_id": "rqzxtmpnplpssvkzuxwksmlvpzmwztlt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the revision pairs and input order of a project submission",
+      "body": "Each input position names its immutable project comparison, including duplicates and unresolved entries.",
+      "log_sha256": "b5c71939c4e1dae208d0efc81d4a17d512735c2a050d9df28c4facc436c18dbe"
+    },
+    {
+      "change_id": "xxwzsquyklzskzqoormmvwmkxoqypwws",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue a brief to be generated from 1 pull requests: pr-pulsar-25988-5088fbc04987",
+      "body": "The list of pull requests ~/code/in-the-loop/verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/pr-pulsar-25988-5088fbc04987-urls.md is copied unchanged to verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/pr-pulsar-25988-5088fbc04987-urls.md and put on the brief queue (llm-dlc/tools/brief_queue.py), at the end. A brief author (gpt-6.2-astra) writes its brief into llm-dlc/loops/pr-pulsar-25988-5088fbc04987-brief.md, and that brief is then queued right after the list, with a setup phase and a domain run as any other.",
+      "log_sha256": "b5c71939c4e1dae208d0efc81d4a17d512735c2a050d9df28c4facc436c18dbe"
+    },
+    {
+      "change_id": "kktumuuwpnwnzrrlzspumxtmzulqrukl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the revision pairs and input order of a project submission",
+      "body": "Each input position names its immutable project comparison, including duplicates and unresolved entries.",
+      "log_sha256": "b5c71939c4e1dae208d0efc81d4a17d512735c2a050d9df28c4facc436c18dbe"
+    },
+    {
+      "change_id": "xzvmolnoozmqypqytqrvlxytsltqyxpv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue a brief to be generated from 1 pull requests: pr-rxjava-8405-92b4b095fdc8",
+      "body": "The list of pull requests ~/code/in-the-loop/verification/projects/reactivex/rxjava/8405/f5ba79bb54c689918fed2345d5ba865a46b07ed4-18a771be5b165cd99535cba511d4296016171299/pr-rxjava-8405-92b4b095fdc8-urls.md is copied unchanged to verification/projects/reactivex/rxjava/8405/f5ba79bb54c689918fed2345d5ba865a46b07ed4-18a771be5b165cd99535cba511d4296016171299/pr-rxjava-8405-92b4b095fdc8-urls.md and put on the brief queue (llm-dlc/tools/brief_queue.py), at the end. A brief author (gpt-6.2-astra) writes its brief into llm-dlc/loops/pr-rxjava-8405-92b4b095fdc8-brief.md, and that brief is then queued right after the list, with a setup phase and a domain run as any other.",
+      "log_sha256": "b5c71939c4e1dae208d0efc81d4a17d512735c2a050d9df28c4facc436c18dbe"
+    },
+    {
+      "change_id": "yktnxlzkxmvlxyqkmrkvxqnnsnpmwrxk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the revision pairs and input order of a project submission",
+      "body": "Each input position names its immutable project comparison, including duplicates and unresolved entries.",
+      "log_sha256": "b5c71939c4e1dae208d0efc81d4a17d512735c2a050d9df28c4facc436c18dbe"
+    },
+    {
+      "change_id": "zytwsvtlryowtnuwtwktvrxpyqonkxkt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue a brief to be generated from 1 pull requests: pr-hadoop-8518-014646c519af",
+      "body": "The list of pull requests ~/code/in-the-loop/verification/projects/apache/hadoop/8518/fad73328b212c4b64e0bcc0bb85bc069c2282160-e33eb713c842cd399140b6e9e9c935228f8ad194/pr-hadoop-8518-014646c519af-urls.md is copied unchanged to verification/projects/apache/hadoop/8518/fad73328b212c4b64e0bcc0bb85bc069c2282160-e33eb713c842cd399140b6e9e9c935228f8ad194/pr-hadoop-8518-014646c519af-urls.md and put on the brief queue (llm-dlc/tools/brief_queue.py), at the end. A brief author (gpt-6.2-astra) writes its brief into llm-dlc/loops/pr-hadoop-8518-014646c519af-brief.md, and that brief is then queued right after the list, with a setup phase and a domain run as any other.",
+      "log_sha256": "b5c71939c4e1dae208d0efc81d4a17d512735c2a050d9df28c4facc436c18dbe"
+    },
+    {
+      "change_id": "qplzzrxxpkptqxxvlsyxymtwwtznykkw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the revision pairs and input order of a project submission",
+      "body": "Each input position names its immutable project comparison, including duplicates and unresolved entries.",
+      "log_sha256": "b5c71939c4e1dae208d0efc81d4a17d512735c2a050d9df28c4facc436c18dbe"
+    },
+    {
+      "change_id": "uprrylkystywurvwtzrylwqnrxnoullo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue a brief to be generated from 1 pull requests: pr-vert-x-6112-5bcd79abdd40",
+      "body": "The list of pull requests ~/code/in-the-loop/verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/pr-vert-x-6112-5bcd79abdd40-urls.md is copied unchanged to verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/pr-vert-x-6112-5bcd79abdd40-urls.md and put on the brief queue (llm-dlc/tools/brief_queue.py), at the end. A brief author (gpt-6.2-astra) writes its brief into llm-dlc/loops/pr-vert-x-6112-5bcd79abdd40-brief.md, and that brief is then queued right after the list, with a setup phase and a domain run as any other.",
+      "log_sha256": "b5c71939c4e1dae208d0efc81d4a17d512735c2a050d9df28c4facc436c18dbe"
+    },
+    {
+      "change_id": "ynwtszvowyusrlqkvsrlpslslmnyqpqz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the revision pairs and input order of a project submission",
+      "body": "Each input position names its immutable project comparison, including duplicates and unresolved entries.",
+      "log_sha256": "b5c71939c4e1dae208d0efc81d4a17d512735c2a050d9df28c4facc436c18dbe"
+    },
+    {
+      "change_id": "rvxkwlwrkykkxmwtsykpkvvnsmzknusw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue a brief to be generated from 1 pull requests: pr-junit-framework-6261-eae66ae90e00",
+      "body": "The list of pull requests ~/code/in-the-loop/verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/pr-junit-framework-6261-eae66ae90e00-urls.md is copied unchanged to verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/pr-junit-framework-6261-eae66ae90e00-urls.md and put on the brief queue (llm-dlc/tools/brief_queue.py), at the end. A brief author (gpt-6.2-astra) writes its brief into llm-dlc/loops/pr-junit-framework-6261-eae66ae90e00-brief.md, and that brief is then queued right after the list, with a setup phase and a domain run as any other.",
+      "log_sha256": "b5c71939c4e1dae208d0efc81d4a17d512735c2a050d9df28c4facc436c18dbe"
+    },
+    {
+      "change_id": "ptsuzsoqxqnqrnzmuyrlxzursovmuvoy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the revision pairs and input order of a project submission",
+      "body": "Each input position names its immutable project comparison, including duplicates and unresolved entries.",
+      "log_sha256": "b5c71939c4e1dae208d0efc81d4a17d512735c2a050d9df28c4facc436c18dbe"
+    },
+    {
+      "change_id": "lrnoortnustmpoowppltvkprlsvxwsuq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue a brief to be generated from 1 pull requests: pr-flink-29386-a9843af32b19",
+      "body": "The list of pull requests ~/code/in-the-loop/verification/projects/apache/flink/29386/140140a88fbf6e09ae76d37dd8da135c61e6cd1b-f63fac7fed3ca011ee0c58958695a0af7697f832/pr-flink-29386-a9843af32b19-urls.md is copied unchanged to verification/projects/apache/flink/29386/140140a88fbf6e09ae76d37dd8da135c61e6cd1b-f63fac7fed3ca011ee0c58958695a0af7697f832/pr-flink-29386-a9843af32b19-urls.md and put on the brief queue (llm-dlc/tools/brief_queue.py), at the end. A brief author (gpt-6.2-astra) writes its brief into llm-dlc/loops/pr-flink-29386-a9843af32b19-brief.md, and that brief is then queued right after the list, with a setup phase and a domain run as any other.",
+      "log_sha256": "b5c71939c4e1dae208d0efc81d4a17d512735c2a050d9df28c4facc436c18dbe"
+    },
+    {
+      "change_id": "qyxksvuzvpymsuukquyqzlxyopysupqv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the revision pairs and input order of a project submission",
+      "body": "Each input position names its immutable project comparison, including duplicates and unresolved entries.",
+      "log_sha256": "b5c71939c4e1dae208d0efc81d4a17d512735c2a050d9df28c4facc436c18dbe"
+    },
+    {
+      "change_id": "twqlyvoroyxquqqpzvwsqqsnquptyywm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue a brief to be generated from 1 pull requests: pr-lucene-15590-68817a9f2e62",
+      "body": "The list of pull requests ~/code/in-the-loop/verification/projects/apache/lucene/15590/f523b6f890f7143895eaa9b106c4863c5d4a2cc6-3b8a0cdbcc6edacfd3ce1305f74c6540183d1ea8/pr-lucene-15590-68817a9f2e62-urls.md is copied unchanged to verification/projects/apache/lucene/15590/f523b6f890f7143895eaa9b106c4863c5d4a2cc6-3b8a0cdbcc6edacfd3ce1305f74c6540183d1ea8/pr-lucene-15590-68817a9f2e62-urls.md and put on the brief queue (llm-dlc/tools/brief_queue.py), at the end. A brief author (gpt-6.2-astra) writes its brief into llm-dlc/loops/pr-lucene-15590-68817a9f2e62-brief.md, and that brief is then queued right after the list, with a setup phase and a domain run as any other.",
+      "log_sha256": "b5c71939c4e1dae208d0efc81d4a17d512735c2a050d9df28c4facc436c18dbe"
+    },
+    {
+      "change_id": "nkstunynvtvktyvvpvzplqwwvtqtksvt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the revision pairs and input order of a project submission",
+      "body": "Each input position names its immutable project comparison, including duplicates and unresolved entries.",
+      "log_sha256": "b5c71939c4e1dae208d0efc81d4a17d512735c2a050d9df28c4facc436c18dbe"
+    },
+    {
+      "change_id": "syrtzxqsqsnovusmmqzuwyukpnpnuwkv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue a brief to be generated from 1 pull requests: pr-ratis-1617-7864e43c1ff1",
+      "body": "The list of pull requests ~/code/in-the-loop/verification/projects/apache/ratis/1617/456f1ea49c39d2e0eda4358d50bec38b996b1e12-68d21674cc35df1078467ad19fe0975baa55b8cd/pr-ratis-1617-7864e43c1ff1-urls.md is copied unchanged to verification/projects/apache/ratis/1617/456f1ea49c39d2e0eda4358d50bec38b996b1e12-68d21674cc35df1078467ad19fe0975baa55b8cd/pr-ratis-1617-7864e43c1ff1-urls.md and put on the brief queue (llm-dlc/tools/brief_queue.py), at the end. A brief author (gpt-6.2-astra) writes its brief into llm-dlc/loops/pr-ratis-1617-7864e43c1ff1-brief.md, and that brief is then queued right after the list, with a setup phase and a domain run as any other.",
+      "log_sha256": "b5c71939c4e1dae208d0efc81d4a17d512735c2a050d9df28c4facc436c18dbe"
+    },
+    {
+      "change_id": "wqlrpktloporuqlxwumsonywmsunoxzq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the revision pairs and input order of a project submission",
+      "body": "Each input position names its immutable project comparison, including duplicates and unresolved entries.",
+      "log_sha256": "b5c71939c4e1dae208d0efc81d4a17d512735c2a050d9df28c4facc436c18dbe"
+    },
+    {
+      "change_id": "vpwwyvxrvuuspwkvuzlqsxpmtwmvpqzk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue a brief to be generated from 1 pull requests: pr-resilience4j-2506-a7c08dc8d669",
+      "body": "The list of pull requests ~/code/in-the-loop/verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/pr-resilience4j-2506-a7c08dc8d669-urls.md is copied unchanged to verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/pr-resilience4j-2506-a7c08dc8d669-urls.md and put on the brief queue (llm-dlc/tools/brief_queue.py), at the end. A brief author (gpt-6.2-astra) writes its brief into llm-dlc/loops/pr-resilience4j-2506-a7c08dc8d669-brief.md, and that brief is then queued right after the list, with a setup phase and a domain run as any other.",
+      "log_sha256": "b5c71939c4e1dae208d0efc81d4a17d512735c2a050d9df28c4facc436c18dbe"
+    },
+    {
+      "change_id": "xuzuynqwrvoxmvkstxsrosxlokulvnwp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the revision pairs and input order of a project submission",
+      "body": "Each input position names its immutable project comparison, including duplicates and unresolved entries.",
+      "log_sha256": "b5c71939c4e1dae208d0efc81d4a17d512735c2a050d9df28c4facc436c18dbe"
+    },
+    {
+      "change_id": "nzvrvxnzulvklulktupoqlnrktzwkkwt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Release round 1 of in-the-loop-concurrency-transfer-10",
+      "body": "Each membership of round 1 of the brief in-the-loop-concurrency-transfer-10 (plan bf09d2bb5e39) has its record under llm-dlc/loops/rounds/in-the-loop-concurrency-transfer-10/1/members/, with the queue entry that works it, the view it was declared with and what was in force when it was admitted.",
+      "log_sha256": "b5c71939c4e1dae208d0efc81d4a17d512735c2a050d9df28c4facc436c18dbe"
+    },
+    {
+      "change_id": "rrqmmwyuumnrovwlnvmvslypkvlovopu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the admitted project phase",
+      "body": "pr-commons-pool-452-37d7e79a2a12-generate owns the generate phase of its pinned comparison.",
+      "log_sha256": "941996bf10f346d6700604102ccd416e5578549a124bf251a2f2c73c7e1f449d"
+    },
+    {
+      "change_id": "mvmxxwoyqozwqklyrxpmrpxyxmwkpwwn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register the Commons Pool #452 idle-capacity comparison",
+      "body": "Freeze the complete three-file routing and the original two-worker schedule question. Register ordered borrower readbacks, a reversed actor schedule, serial boundary controls and three predictions about factory callbacks and returns. Record the earlier fixture and distinguish the historical upstream test outcomes from the new proof obligations.\n\nChecked the submitted and landed trees, validated the plan and all twelve claim rows against the brief, resolved the local links and checked the prepared class, archive and JDK identities. The material checker reported no findings and the changed-file selector chose no tests.",
+      "log_sha256": "ba0a7fa39bd6c5a92c0e4a38afff883973837c941b6acd96da3ef8d8b04d2736"
+    },
+    {
+      "change_id": "pslmyvtwvvnznuronkorwzzwzywqsurq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue.jsonl) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
+      "log_sha256": "941996bf10f346d6700604102ccd416e5578549a124bf251a2f2c73c7e1f449d"
+    },
+    {
+      "change_id": "zysrvzuttpxqqzknmxmvmpyzypkkxznn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run pr-commons-pool-452-37d7e79a2a12-generate into the line",
+      "body": "The single-agent run pr-commons-pool-452-37d7e79a2a12-generate (session 8e09457e-4123-4e53-a36e-e9956218a5e6) worked in the workspace proof-line-2ebb39f5ad95b56189 while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "ba0a7fa39bd6c5a92c0e4a38afff883973837c941b6acd96da3ef8d8b04d2736"
+    },
+    {
+      "change_id": "pyrmurwyzsknxrzlxnppkokqxprywumt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Enforce decreasing size and import budgets for workflow tools",
+      "body": "Measure production functions and modules, pin existing exceptions and compare successive budgets to catch a limit raised alongside a change. The workflow replay and selected tests cover the gate.",
+      "log_sha256": "6185f7817f70f061ca3fc74018b0e7bdb22a560bd987a48441e9cb8c5afd9ec3"
+    },
+    {
+      "change_id": "npoznkptymoxqpwusyywovnzskmlozlp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Retire the candidate promotion writer and preserve its record readers",
+      "body": "Release now owns the read-only inventory as well as the main update. The frozen range, historical summaries and test-workspace readers live in promotion_records. Publish uses release for an already-checkpointed revision. Replayed workflow commands, compared all six historical summaries byte for byte, and tested release, rehearsal and cross-workspace log discovery.",
+      "log_sha256": "6185f7817f70f061ca3fc74018b0e7bdb22a560bd987a48441e9cb8c5afd9ec3"
+    },
+    {
+      "change_id": "tzpsnvpqvwvsyyykuvsnzrqvmrlxtsot",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bind trace commands and workflows to five invocation-scoped services",
+      "body": "Replace the per-workflow protocols and builders and the separate keyword dependencies of all 21 commands. Repository, local state, traces, decisions and operations bind the checkout’s current overrides, including the dynamic read-only jj guard. Verified all selected suites, the workflow replay and the six historical promotion records.",
+      "log_sha256": "6185f7817f70f061ca3fc74018b0e7bdb22a560bd987a48441e9cb8c5afd9ec3"
+    },
+    {
+      "change_id": "tymlxqzwvlvpsrvqzluuwnsqwlmwpmrp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Separate trace publishing and guarded CDN transport from sync",
+      "body": "Trace rendering, the publication gate and regeneration now share one publisher. The uploader owns immutable writes, read-back verification, withdrawals and transport credentials. The redactor still reads its protected literals independently. The promotion fixture blocks network requests and exercises the same transport binding as a live command.\n\nThe 25 workflow replays and the full scan previews of six sessions matched the previous output byte for byte. All 65 selected suites passed, including the corrected withdrawal fixture, and a separate run of the promotion and rehearsal tests passed all 46. The earlier writer's retirement is indexed and CLAUDE.md directs readers to release show.",
+      "log_sha256": "6185f7817f70f061ca3fc74018b0e7bdb22a560bd987a48441e9cb8c5afd9ec3"
+    },
+    {
+      "change_id": "nsuurznkxzwntlrwslopuznwylxrqlwy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Reconcile the workflow limits with the landed setup loop",
+      "body": "The setup landed while the workflow refactor was in progress. Keep its same-cycle waits and recorded decisions. Separate phase landing from dispatch, completed job reporting from polling, and move run message I/O and entry naming to their existing owners. The merged session manifest retains every log digest from both parents.\n\nThe architecture checks, the 25 recorded workflow cases and all 105 selected suites passed on this merge without increasing a single budget.",
+      "log_sha256": "6185f7817f70f061ca3fc74018b0e7bdb22a560bd987a48441e9cb8c5afd9ec3"
+    },
+    {
+      "change_id": "wxsrvrqporplystxpvkslonpywmmvsrz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the workflow services refactor: trace publishing and CDN transport out of sync, invocation-scoped services, tool budgets",
+      "body": "Brings change nsuurznkxzwn (5ab67e116858) and the four commits beneath it onto the default line, at the user's word (2026-12-07): trace publishing and guarded CDN transport separated from sync.py (llm-dlc/tools/trace_uploader.py owns the R2 credentials, the cache-purge token and the transfer budget; trace_publisher.py renders summaries, indexes and run records and applies the publication gate), trace commands and workflows bound to five invocation-scoped services, the candidate promotion writer retired with its record readers kept, decreasing size and import budgets enforced for workflow tools, and the workflow limits reconciled with the landed setup loop. Five generated files conflicted (llm-dlc/README.md, llm-dlc/index.json, llm-dlc/traces/README.md, llm-dlc/traces/metrics.json and the session manifest of 01a222d3); sync.py regenerate settled all of them, and the manifest holds the union of both sides' log digests (265). verification/scripts.json and scripts.md rewritten with jobs/script_inventory.py --write (260 scripts). Verified on the resolved tree: python3 verification/replay/replay_workflows.py, 25 workflow cases matched; test_costs.py run --changed --from the line's tip (bcc71673), 75 of 75 test files passed. Built in the merge-fixes workspace.",
+      "log_sha256": "6185f7817f70f061ca3fc74018b0e7bdb22a560bd987a48441e9cb8c5afd9ec3"
+    },
+    {
+      "change_id": "mtxsplzwrookkqxylxyooopvkuowwuww",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the completed project phase",
+      "body": "pr-commons-pool-452-37d7e79a2a12-generate finished its pinned generate phase.",
+      "log_sha256": "6185f7817f70f061ca3fc74018b0e7bdb22a560bd987a48441e9cb8c5afd9ec3"
     }
   ],
   "logs": {
@@ -42929,6 +43281,12 @@
       "url": null,
       "resealed": "e937deb5f702d219322e264defbf39fc3327fe2dab43c2a47437d6cf47892d14"
     },
+    "6185f7817f70f061ca3fc74018b0e7bdb22a560bd987a48441e9cb8c5afd9ec3": {
+      "bytes": 222778481,
+      "lines": 129382,
+      "gzip_bytes": 35340744,
+      "url": null
+    },
     "619ba4498f9d60e89567e76de2b7d47f872727caad5d9706eb7bfac13fd9943e": {
       "bytes": 187851177,
       "lines": 110570,
@@ -45663,6 +46021,12 @@
       "gzip_bytes": 16959617,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/93fe992e95920211703ae6a099e195d0d136fda63788b86aa048e8255be3ab77.jsonl.gz"
     },
+    "941996bf10f346d6700604102ccd416e5578549a124bf251a2f2c73c7e1f449d": {
+      "bytes": 222621833,
+      "lines": 129270,
+      "gzip_bytes": 35319669,
+      "url": null
+    },
     "9477e2bc2e1640a446f40025768b49e9d8107ae94ace5063ba80470b37a0d359": {
       "bytes": 106602156,
       "lines": 61048,
@@ -47611,6 +47975,12 @@
       "bytes": 208219433,
       "lines": 121397,
       "gzip_bytes": 32800879,
+      "url": null
+    },
+    "ba0a7fa39bd6c5a92c0e4a38afff883973837c941b6acd96da3ef8d8b04d2736": {
+      "bytes": 222759592,
+      "lines": 129370,
+      "gzip_bytes": 35338096,
       "url": null
     },
     "ba1052a7c7d81b745c8c302bb009c498f9bf08da43fe9280346b450473949151": {

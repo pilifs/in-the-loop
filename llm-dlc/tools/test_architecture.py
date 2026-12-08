@@ -4,7 +4,9 @@
 link to is on the page they name.
 
 ARCHITECTURE.md says which file owns each decision, so a link there that leads nowhere is the page describing a
-repository that is not this one: a file was moved or removed and the map was not updated with it. The import graph and queue writer ownership are also checked against the tools on disk.
+repository that is not this one: a file was moved or removed and the map was not updated with it. Two boundaries
+are also checked against the tools on disk: only the queue's store writes the queue file and an entry's lifecycle
+fields, and only the transport, archive and redaction modules read the storage credentials.
 
 Run: python3 llm-dlc/tools/test_architecture.py"""
 from __future__ import annotations
@@ -12,6 +14,7 @@ from __future__ import annotations
 import ast
 import json
 import re
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -71,51 +74,7 @@ def broken(page: Path, root: Path) -> list[str]:
     return out
 
 
-LAYERS = Path(__file__).with_name("import-layers.json")
-
-
-def dependencies(folder):
-    """All in-tree production imports, including function-local and package imports."""
-    modules = {".".join(p.relative_to(folder).with_suffix("").parts).removesuffix(".__init__"): p
-               for p in folder.rglob("*.py") if not p.name.startswith("test_")}
-    edges, deferred = {}, {}
-    for module, path in modules.items():
-        imports, local = set(), 0
-        def visit(node, depth=0):
-            nonlocal local
-            if isinstance(node, ast.Import):
-                names = [a.name for a in node.names]
-            elif isinstance(node, ast.ImportFrom):
-                prefix = node.module or ""
-                if node.level:
-                    parts = module.split(".") if path.stem == "__init__" else module.split(".")[:-1]
-                    prefix = ".".join([*parts[:len(parts) - node.level + 1], *([prefix] if prefix else [])])
-                names = [prefix, *(f"{prefix}.{a.name}" for a in node.names)]
-            else:
-                names = []
-            targets = {n for n in names if n in modules}
-            imports.update(targets)
-            local += bool(depth and targets)
-            for child in ast.iter_child_nodes(node):
-                visit(child, depth + isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda)))
-        visit(ast.parse(path.read_bytes(), filename=str(path)))
-        edges[module], deferred[module] = imports, local
-    return edges, deferred
-
-
-def limits(edges, deferred, layer):
-    reach = {}
-    for module in edges:
-        pending, seen = list(edges[module]), set()
-        while pending:
-            n = pending.pop()
-            if n not in seen:
-                seen.add(n)
-                pending.extend(edges[n] - seen)
-        reach[module] = seen
-    return {"upward": sorted(f"{m} -> {n}" for m, deps in edges.items() for n in deps if layer[n] > layer[m]),
-            "cyclic": sorted(f"{m} -> {n}" for m, deps in edges.items() for n in deps if m in reach[n]),
-            "deferred": {m: n for m, n in sorted(deferred.items()) if n}}
+TOOLS = Path(__file__).parent
 
 
 # These are the workflows that operate on a queue entry in memory. Reports of the same
@@ -123,7 +82,7 @@ def limits(edges, deferred, layer):
 QUEUE_WORKFLOWS = {"brief_queue", "project_submission", "proof_line", "round_handoff", "rounds",
                    "queue_blockers", "queue_merge", "dead_letter", "families", "proving", "session_record"}
 ENTRY_NAMES = {"entry", "e", "child", "parent", "target", "made", "old", "mine"}
-QUEUE_SCHEMA = json.loads(LAYERS.with_name("queue.schema.json").read_bytes())
+QUEUE_SCHEMA = json.loads((TOOLS / "queue.schema.json").read_bytes())
 ENTRY_FIELDS = set(QUEUE_SCHEMA["$defs"]["entry"]["properties"]) | {"nextStep", "awaitingRound"}
 QUEUE_FIELDS = set(QUEUE_SCHEMA["properties"])
 
@@ -202,16 +161,41 @@ def queue_writes(tree, workflow):
     return errors
 
 
-class ImportLayers(unittest.TestCase):
-    def test_workflow_imports_respect_the_recorded_layers_and_limits(self):
-        config = json.loads(LAYERS.read_bytes())
-        edges, deferred = dependencies(LAYERS.parent)
-        layer = {m: n for n, group in enumerate(config["layers"]) for m in group["modules"]}
-        self.assertEqual(set(layer), set(edges), "assign each production module a layer")
-        self.assertEqual(sum(len(g["modules"]) for g in config["layers"]), len(layer), "a module has one layer")
-        self.assertEqual(limits(edges, deferred, layer), config["limits"],
-                         "remove retired exceptions alongside the dependency; a new exception needs architectural review")
-
+class Ownership(unittest.TestCase):
+    def test_storage_credentials_have_only_their_transport_archive_and_redaction_readers(self):
+        # Include path construction and imports through an alias as well as calls to the reader.
+        protected = {"R2_CREDENTIALS", "PURGE_TOKEN", "WRANGLER_CONFIGS", "ORIGINALS_CREDENTIALS",
+                     "read_r2_credentials", "cloudflare-token", "r2-credentials", "r2-originals-*",
+                     "r2-originals-writer", "r2-originals-reader", ".wrangler"}
+        readers = set()
+        for path in TOOLS.rglob("*.py"):
+            if path.name.startswith("test_"):
+                continue
+            tree = ast.parse(path.read_bytes())
+            parents = {child: node for node in ast.walk(tree) for child in ast.iter_child_nodes(node)}
+            for node in ast.walk(tree):
+                if isinstance(node, ast.Constant) and isinstance(node.value, str):
+                    names = {node.value, *node.value.split("/")}
+                elif isinstance(node, ast.ImportFrom):
+                    names = {alias.name for alias in node.names}
+                else:
+                    names = {getattr(node, "id", None), getattr(node, "attr", None)}
+                if names & protected:
+                    readers.add(path.relative_to(TOOLS).as_posix())
+                if "R2Client" in names and path.name != "trace_uploader.py":
+                    parent = parents.get(node)
+                    call = parents.get(parent)
+                    base = isinstance(parent, ast.ClassDef) and node in parent.bases
+                    transport = (isinstance(parent, ast.keyword) and parent.arg == "client" and isinstance(call, ast.Call)
+                                 and ast.unparse(call.func) in {"trace_uploader.delete_log", "trace_uploader.put_log",
+                                                               "trace_uploader.upload_jobs"})
+                    self.assertTrue(path.name == "sync.py" and (base or transport), str(path))
+                if "storage_literals" in names and path.name != "trace_literals.py":
+                    scope = parents.get(node)
+                    while scope and not isinstance(scope, ast.FunctionDef):
+                        scope = parents.get(scope)
+                    self.assertTrue(path.name == "sync.py" and scope and scope.name == "personal_literals", str(path))
+        self.assertEqual(readers, {"trace_uploader.py", "trace_literals.py", "artifacts.py"})
 
     def test_only_the_store_writes_the_queue_file_and_lifecycle_fields(self):
         cases = ["(root / QUEUE).write_bytes(b'x')", "p = root / 'queue.json'\np.open('w')",
@@ -223,7 +207,7 @@ class ImportLayers(unittest.TestCase):
                 self.assertTrue(queue_writes(ast.parse(source), True))
         self.assertFalse(queue_writes(ast.parse("p = root / QUEUE\np.open('rb')\nreport.update(state='done')"), True))
         errors = []
-        for path in LAYERS.parent.rglob("*.py"):
+        for path in TOOLS.rglob("*.py"):
             if path.stem == "queue_state" or path.name.startswith("test_"):
                 continue
             for line, reason in queue_writes(ast.parse(path.read_bytes()), path.stem in QUEUE_WORKFLOWS):

@@ -8,7 +8,10 @@ after the current run. The queue is now data any session reads, the message is t
 between two briefs is one command.
 
   llm-dlc/loop-summaries/queue.json   the queue as it stands (gitignored: it changes too often to commit)
-  llm-dlc/loops/queue.jsonl           every change to it, one JSON line each, committed with the queue's own commits
+  llm-dlc/loops/queue-journal/        every change to it, one JSON line each, a file a line (DAY/TIME-DIGEST.json, so
+                                      that two sessions' lines never conflict), committed with the queue's own commits;
+                                      the lines before 2026-12-07 are in llm-dlc/loops/queue.jsonl, frozen. Read the
+                                      whole log with queue_state.journal_rows (`queue_history.py --root .`)
   ~/code/scripts/analysis/queue/      the inbox (BRIEF_QUEUE_INBOX overrides it): a brief copied or linked here is
                                       added by the next `inbox` or `next`, in the order the files were put there
 
@@ -190,7 +193,7 @@ import round_handoff
 import rounds
 import run_common
 from queue_settings import (AGENTS, BY_KIND, DEFAULTS, FORKING_CLIENTS, HANDOVER, KINDS, KINDS_SCHEMA, KIND_KEYS,
-                            KIND_PROMPT, LOOPS, PHASE_KEYS, PROMPT_TEMPLATE, PROOF_KINDS, Problem, SETTINGS_BY,
+                            KIND_PROMPT, LOOPS, PHASE_KEYS, PROMPT_TEMPLATE, PROOF_KINDS, Problem, SETTINGS_BY, name_for, placed,
                             TEXT_KEYS, TEXT_MAX, agents_of, brief_kinds, checked, checked_agents, checked_kind,
                             effective, kind_of, kind_settings, load_kinds, resolved, settings)
 from phase_rules import run_end, setup_owes, without_homes
@@ -202,7 +205,7 @@ import single_run
 
 REPO = Path(__file__).resolve().parents[2]
 from queue_state import QUEUE, Landed, last_kind_of, read, watcher_root
-LOG = project_pr.SUBMISSION_LOG  # llm-dlc/loops/queue.jsonl: a landing reads it too (landing.py, submission_sides)
+LOG = project_pr.SUBMISSION_LOG  # llm-dlc/loops/queue-journal, what a queue commit names; a landing reads it too
 SELF_COMMISSION = re.compile(r"brief_queue\.py\s+add\b|/orchestrate-run\b|single_run\.py\s+start\b")
 STEPS_GENERATE = ("generate-start", "generate-land", "brief")  # then the brief is queued (generatedBrief)
 STEPS_SETUP = ("setup-start", "setup-land", "notes")
@@ -614,29 +617,6 @@ def self_commissioning(text: str) -> list[str]:
 
 def workflow_name(entry: dict) -> str:
     return "Proof Workflow" if entry.get("project") or entry.get("brief") or entry.get("generatedBy") else "Brief Workflow"
-
-
-def name_for(path: Path, taken: set[str]) -> str:
-    stem = re.sub(r"[^a-z0-9]+", "-", path.stem.lower()).strip("-")
-    stem = re.sub(r"-brief$", "", stem)[:40].strip("-") or "brief"
-    name, n = stem, 2
-    while name in taken:
-        name, n = f"{stem}-{n}", n + 1
-    return name
-
-
-def placed(entries: list[dict], entry: dict, where: str | None, other: str | None) -> None:
-    if where is None:
-        entries.append(entry)
-        return
-    if where == "first":
-        at = next((i for i, e in enumerate(entries) if e["state"] == "queued"), len(entries))
-        entries.insert(at, entry)
-        return
-    i = next((i for i, e in enumerate(entries) if e["name"] == other), None)
-    if i is None:
-        raise Problem(f"no brief {other} on the queue")
-    entries.insert(i + 1 if where == "after" else i, entry)
 
 
 def position(a: argparse.Namespace) -> tuple[str | None, str | None]:
@@ -1317,7 +1297,7 @@ def standing(root: Path, directory: Path) -> dict:
     submission back (withdrawn_submission)."""
     folder = root / directory
     return {"files": {str(p.relative_to(root)) for p in folder.rglob("*") if p.is_file()} if folder.is_dir() else set(),
-            "log": (root / LOG).stat().st_size if (root / LOG).is_file() else 0}
+            "journal": {str(p.relative_to(root)) for p in queue_state.journal_files(root)}}
 
 
 def on_the_line(root: Path, paths: list[str]) -> bool:
@@ -1358,12 +1338,12 @@ def withdrawn_submission(root: Path, directory: Path, name: str, stood: dict, re
         request.unlink(missing_ok=True)
         with contextlib.suppress(OSError):
             request.parent.rmdir()
-    log_file = root / LOG
-    if log_file.is_file() and log_file.stat().st_size > stood["log"]:
-        raw = log_file.read_bytes()
-        added = raw[stood["log"]:].decode(errors="replace").splitlines(keepends=True)
-        mine = lambda text: text.strip().startswith("{") and json.loads(text).get("name") == name and json.loads(text).get("action") == "add"
-        log_file.write_bytes(raw[:stood["log"]] + "".join(l for l in added if not mine(l)).encode())
+    for path in queue_state.journal_files(root):
+        if str(path.relative_to(root)) in stood["journal"]:
+            continue
+        row = next(iter(queue_state.parsed_rows(path.read_text(errors="replace").splitlines())), {})
+        if row.get("name") == name and row.get("action") == "add":
+            path.unlink()
     return kept
 
 
@@ -1729,6 +1709,56 @@ def run_state(root: Path, name: str) -> str:
     return "running" if run.running() else "stopped"
 
 
+def land_phase(root: Path, data: dict, entry: dict, name: str, finished: bool) -> dict | None:
+    """Account for a stopped phase and land its workspace together with the watcher’s decisions."""
+    run = entry["runs"][name.split("-")[0]]
+    state = run_state(root, run)
+    if state == "running":
+        return {"underWay": run, "next": f"`single_run.py wait {run}`: nothing to hand over yet"}
+    if name == "setup-land" and not entry.get("project"):
+        if owed := single_run.unfinished_setup(single_run.Run(root, run)):
+            return owed
+    if not finished:
+        return {"stopped": run, "next": f"if {run} has finished, `brief_queue.py next --finished`; if it only waits on "
+                                        f"its jobs, `single_run.py jobs {run}` and then `single_run.py start {run}`"}
+    landed = single_run.Run(root, run).read().get("landed")
+    if not landed and single_run.Run(root, run).read().get("workspace"):
+        # The watcher's verdicts on the run, and the queue's log, are committed first: a landing that needs a
+        # merge refuses while the default workspace has uncommitted files.
+        # Where the landing spends its time is kept with the attempt (landing_timing.py): the queue opens the
+        # record here, so that its own commit before the landing and the landing's stages are one attempt's, and
+        # a refused attempt keeps what it had measured.
+        import landing_timing
+        kind = name.split("-")[0]
+        timing = None
+        try:
+            with landing_timing.attempt(single_run.Run(root, run).dir, run=run, phase={
+                    "entry": entry["name"], "stage": kind, **({"case": entry["project"]} if entry.get("project") else {})}) as timing:
+                with timing.stage("commits", "watcher-decisions"):
+                    try:
+                        mine = landing.pending_decision_paths(single_run.Run(root, run))
+                    except run_common.Problem as exc:
+                        raise Problem(str(exc)) from exc
+                    commit(root, [*mine, LOG], f"Record the watcher’s decisions and queue log for {run}",
+                           f"Record the watcher’s progress on the single-agent run {run} before landing its work.")
+                out = run_tool(root, "land", run)
+        finally:
+            if timing is not None and getattr(timing, "record", None):
+                queue_state.phase_log(entry, "landings").append(landing_timing.brief(timing.record))
+        if out.get("unfinished"):
+            return out
+        queue_state.remember_landing(entry, run, out.get("commit") or out.get("landed"))
+        if name == "domain-land" and not entry.get("project"):
+            # The brief's own edit of its family's fork record is on the line now: what the queue put off while
+            # the brief worked (fork_record_refresh) is written on top of it, before its next round's first fork.
+            fork_record_refresh(root, data, families.key_of(entry), f"The brief {entry['name']} landed a leg.")
+    # What "after each landing" is measured by: the dead-letter list is asked again when this count has moved,
+    # and never because the queue committed a line of its own log (dead_letter.still_blocked). A run somebody
+    # landed by hand (`single_run.py land`) counts here too, when this step meets it.
+    queue_state.set_queue_fields(data, landings={"n": dead_letter.landings(data) + 1, "commit": line(root), "at": now(), "run": run})
+    return None
+
+
 def step(root: Path, data: dict, entry: dict, s: dict, name: str, finished: bool) -> dict | None:
     """Do one step. None means it is done; a dict means stop here (a run started, or one is under way or stopped)."""
     if name == "setup-start" and entry.get("project"):
@@ -1863,52 +1893,7 @@ def step(root: Path, data: dict, entry: dict, s: dict, name: str, finished: bool
                 "next": f"watch it (`single_run.py wait {run}` as a background task); when it has finished, "
                         f"`brief_queue.py next --finished`"}
     if name in ("generate-land", "setup-land", "domain-land"):
-        run = entry["runs"][name.split("-")[0]]
-        state = run_state(root, run)
-        if state == "running":
-            return {"underWay": run, "next": f"`single_run.py wait {run}`: nothing to hand over yet"}
-        if name == "setup-land" and not entry.get("project"):
-            if owed := single_run.unfinished_setup(single_run.Run(root, run)):
-                return owed
-        if not finished:
-            return {"stopped": run, "next": f"if {run} has finished, `brief_queue.py next --finished`; if it only waits on "
-                                            f"its jobs, `single_run.py jobs {run}` and then `single_run.py start {run}`"}
-        landed = single_run.Run(root, run).read().get("landed")
-        if not landed and single_run.Run(root, run).read().get("workspace"):
-            # The watcher's verdicts on the run, and the queue's log, are committed first: a landing that needs a
-            # merge refuses while the default workspace has uncommitted files.
-            # Where the landing spends its time is kept with the attempt (landing_timing.py): the queue opens the
-            # record here, so that its own commit before the landing and the landing's stages are one attempt's, and
-            # a refused attempt keeps what it had measured.
-            import landing_timing
-            kind = name.split("-")[0]
-            timing = None
-            try:
-                with landing_timing.attempt(single_run.Run(root, run).dir, run=run, phase={
-                        "entry": entry["name"], "stage": kind, **({"case": entry["project"]} if entry.get("project") else {})}) as timing:
-                    with timing.stage("commits", "watcher-decisions"):
-                        try:
-                            mine = landing.pending_decision_paths(single_run.Run(root, run))
-                        except run_common.Problem as exc:
-                            raise Problem(str(exc)) from exc
-                        commit(root, [*mine, LOG], f"Record the watcher’s decisions and queue log for {run}",
-                               f"Record the watcher’s progress on the single-agent run {run} before landing its work.")
-                    out = run_tool(root, "land", run)
-            finally:
-                if timing is not None and getattr(timing, "record", None):
-                    queue_state.phase_log(entry, "landings").append(landing_timing.brief(timing.record))
-            if out.get("unfinished"):
-                return out
-            queue_state.remember_landing(entry, run, out.get("commit") or out.get("landed"))
-            if name == "domain-land" and not entry.get("project"):
-                # The brief's own edit of its family's fork record is on the line now: what the queue put off while
-                # the brief worked (fork_record_refresh) is written on top of it, before its next round's first fork.
-                fork_record_refresh(root, data, families.key_of(entry), f"The brief {entry['name']} landed a leg.")
-        # What "after each landing" is measured by: the dead-letter list is asked again when this count has moved,
-        # and never because the queue committed a line of its own log (dead_letter.still_blocked). A run somebody
-        # landed by hand (`single_run.py land`) counts here too, when this step meets it.
-        queue_state.set_queue_fields(data, landings={"n": dead_letter.landings(data) + 1, "commit": line(root), "at": now(), "run": run})
-        return None
+        return land_phase(root, data, entry, name, finished)
     if name == "brief":
         return written_brief(root, data, entry)
     if name == "notes":
@@ -2986,7 +2971,7 @@ def next_steps(root: Path, finished: bool, carried: dict | None = None, *, ackno
     # What this call did is in the log: committed now, so that the default workspace is left clean. Not into a line
     # a step has left with an unresolved conflict (a landing that failed half-way).
     commit_log(root, report, "Record the brief queue's handover",
-               "The brief queue's log (llm-dlc/loops/queue.jsonl) records what `brief_queue.py next` did: the steps it "
+               "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it "
                "took, the runs it started, the briefs it finished, and the entries it settled as reported.")
     return report
 
@@ -3075,7 +3060,7 @@ def cmd_reconcile(root: Path, dry_run: bool) -> dict:
                   entries=reconcile_rows(root, data, landed, {e["name"] for e, _, _ in found}))
     if not dry_run:
         commit_log(root, report, "Record the brief queue's reconciliation",
-                   "The brief queue's log (llm-dlc/loops/queue.jsonl) records the entries `brief_queue.py reconcile` "
+                   "The brief queue's log (llm-dlc/loops/queue-journal/) records the entries `brief_queue.py reconcile` "
                    "settled as reported: their reviews were on the landed line already, so no run was started for them.")
     return report
 
@@ -3158,7 +3143,7 @@ def cmd_sessions(root: Path, *, session: str | None = None, brief: str | None = 
     workspace it reads the watcher's. A row from before the queue kept its sessions record says `reconstructed`."""
     root = root if (root / QUEUE).is_file() else watcher_root(root)
     data = read(root)
-    lines = session_record.read_log(root / LOG)
+    lines = queue_state.journal_rows(root)
     every = [p.parent.name.removeprefix("single-") for p in sorted((root / "llm-dlc" / "loop-summaries").glob("single-*/watch.json"))]
 
     def record(run: str) -> dict:

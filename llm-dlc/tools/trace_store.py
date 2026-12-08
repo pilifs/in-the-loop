@@ -8,6 +8,10 @@ import re
 import threading
 
 
+class TraceInputError(ValueError):
+    """A computation cannot be completed from the logs of this manifest."""
+
+
 def session_dir(traces: Path, sid: str) -> Path:
     return traces / sid
 

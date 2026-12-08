@@ -1,21 +1,23 @@
 """The `sync.py stamp` command."""
 from __future__ import annotations
 
+from sync_interfaces import Services
+
 import redaction_rules
 
 import sys
 
 
-def run(args: list[str], *, ALLOWABLE_KINDS, Redactor, open_findings, shown_mask, stamp_equivalent) -> int:
+def run(services: Services, args: list[str]) -> int:
     if args == ["--equivalent"]:
-        return stamp_equivalent()
+        return services.decisions.stamp_equivalent()
     if args not in ([], ["--full"]):
         print("usage: sync.py stamp [--equivalent | --full]", file=sys.stderr)
         return 2
-    found = open_findings(Redactor(), everything=True, full=args == ["--full"])
+    found = services.decisions.open_findings(services.state.Redactor(), everything=True, full=args == ["--full"])
     for fid, f in sorted(found.items()):
-        print(f"{fid[:8]}  {f['level']:5}  {f['kind']}  ×{f['count']}  {shown_mask(f)}  in {', '.join(sorted(f['where']))}")
-    blocking = {fid for fid, f in found.items() if f["level"] == "ERROR" or f["kind"] not in ALLOWABLE_KINDS}
+        print(f"{fid[:8]}  {f['level']:5}  {f['kind']}  ×{f['count']}  {services.decisions.shown_mask(f)}  in {', '.join(sorted(f['where']))}")
+    blocking = {fid for fid, f in found.items() if f["level"] == "ERROR" or f["kind"] not in services.decisions.ALLOWABLE_KINDS}
     if blocking:
         print(f"refused: {len(blocking)} open error(s) would stop being reported; fix or settle them first", file=sys.stderr)
         return 1

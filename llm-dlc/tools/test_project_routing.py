@@ -587,7 +587,7 @@ class Routes(unittest.TestCase):
         # What `prove` itself rendered at a review's path is in the queue's log with its digest, so that the landing
         # of a run that publishes there can tell the submission's own text from anybody's work (landing.py).
         def wrote(folder):
-            return [e["files"] for e in map(json.loads, (root / brief_queue.LOG).read_text().splitlines())
+            return [e["files"] for e in map(json.loads, brief_queue.queue_state.journal_bytes(root).decode().splitlines())
                     if e["action"] == "wrote" and e["project"] == str(folder)]
         self.assertEqual(wrote(project_pr.folder(ready)), [project_pr.wrote(directory)], "once: the redelivery rewrote nothing")
         self.assertEqual(wrote(project_pr.folder(open_pair))[-1], project_pr.wrote(missing_dir), "a first stop is its own too")
