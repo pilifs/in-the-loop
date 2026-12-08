@@ -1,0 +1,84 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "b8cf89a4-dda8-496a-a2d2-a99f2877cde5",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are the SETUP AGENT for `verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/pr-vert-x-61",
+  "client": {
+    "tool": "claude-code",
+    "version": "2.1.339"
+  },
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-08T18:53:26.080Z",
+  "ended": "2026-12-08T18:56:19.899Z",
+  "duration_seconds": 174,
+  "stats": {
+    "turns": 1,
+    "api_calls": 20,
+    "tool_calls": 21,
+    "tool_errors": 0,
+    "compactions": 0,
+    "peak_context_tokens": 104768,
+    "usage": {
+      "input_tokens": 40,
+      "output_tokens": 12160,
+      "cache_read_input_tokens": 1579458,
+      "cache_creation_input_tokens": 90964
+    }
+  },
+  "tools": {
+    "Bash": 18,
+    "Read": 2,
+    "Write": 1
+  },
+  "files_touched": [
+    "llm-dlc/loops/pr-vert-x-6112-16ba7ab77bc6-brief-setup.md"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-08T18:53:26.080Z",
+      "ended": "2026-12-08T18:56:19.899Z",
+      "turns": 1,
+      "api_calls": 20,
+      "usage": {
+        "input_tokens": 40,
+        "output_tokens": 12160,
+        "cache_read_input_tokens": 1579458,
+        "cache_creation_input_tokens": 90964
+      },
+      "peak_context_tokens": 104768
+    }
+  ],
+  "log": {
+    "sha256": "8456f0f15956e352cb47b3cb9f662919412e05745bfdafad87f5e6f061c8f1c5",
+    "bytes": 1008193,
+    "lines": 228,
+    "gzip_bytes": 235494,
+    "path": "llm-dlc/traces/b8cf89a4-dda8-496a-a2d2-a99f2877cde5/logs/8456f0f15956e352cb47b3cb9f662919412e05745bfdafad87f5e6f061c8f1c5.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "slpxvnqpupvqlrrlvzrvmomkvlwpktuw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the setup of Vert.x #6112 schedule-cover-1",
+      "body": "The setup phase of pr-vert-x-6112-16ba7ab77bc6-brief (eclipse-vertx/vert.x#6112, assessment schedule-cover-1) reuses the request its comparison record names (verification/setups/concurrency-transfer-10/request.json, case t5-vertx-6112), with its input lock 079be08e and receipts unchanged; no job was submitted. The plan's one task, landed-tests, is ready at builds by receipt 456cc9f17411 on Eclipse Adoptium 21.0.13+9-LTS (tree 254e8d04), with both sides' vertx-core jars at the plan's digests (read in full by readiness.py entries) and the runtime closure kept. Checked read-only: setup.py check reports no problems; the handoff computed in memory binds that lock, receipt and JDK for all three roles, and the admission gate on this assessment's plan makes T5.1-T5.25 eligible with no blocked claim, role stop or route stop. The page records the decisions (reuse, builds is enough, reconstruction stands, routing index 16ba7ab77bc6 .routing.json f1f54c2d noted on the page because the request is shared) and the setup.py record section; the shared batch's own setup-record files that record rewrote were restored, not committed.",
+      "log_sha256": "8456f0f15956e352cb47b3cb9f662919412e05745bfdafad87f5e6f061c8f1c5"
+    }
+  ],
+  "logs": {
+    "8456f0f15956e352cb47b3cb9f662919412e05745bfdafad87f5e6f061c8f1c5": {
+      "bytes": 1008193,
+      "lines": 228,
+      "gzip_bytes": 235494,
+      "url": null
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-proof-line-740fe563795ec985d2"
+}
