@@ -1,0 +1,26 @@
+# RxJava #8405 brief generation
+
+| Position | Pull request | State | Handoff |
+|---|---|---|---|
+| 1 of 1 | [reactivex/rxjava#8405](https://github.com/reactivex/rxjava/pull/8405) | written | [Brief](pr-rxjava-8405-92b4b095fdc8-brief.md) · [Routing](pr-rxjava-8405-92b4b095fdc8-brief.routing.json) · [Earlier work](pr-rxjava-8405-92b4b095fdc8-brief.earlier-work.json) · [Plan](../../verification/projects/reactivex/rxjava/8405/f5ba79bb54c689918fed2345d5ba865a46b07ed4-18a771be5b165cd99535cba511d4296016171299/plan.json) |
+
+## Checks at authoring time
+
+- Read the handoff, input list and comparison. Passed the ordered record for parent `f5ba79bb54c689918fed2345d5ba865a46b07ed4` and fix `18a771be5b165cd99535cba511d4296016171299` to `brief_queue.py classify` and `earlier_work.py`. Both name the modified arbiter and the added isolated test. Classification matched the frozen decision `84057c5a32c0c5ad189e7fd12c227d9d5949e0984fe294c60fca1fe0328ebd03`. No audit, unknown path or proposed correction.
+- On 2026-12-08, read the PR, its discussion, issue #8404, and the submitted commit metadata. The PR has one commit. Submitted head `cf68c1ed021be590c3a9693723bbfe366329830a` and the landing share the same parent and tree `e88d1bdfe9a7a4154fc1bc9696eeb0a893ae8f62`. Read the two pinned source changes and retained the complete diff (2 files, 51 additions) at `~/.cache/in-the-loop/agent-tmp/cf7b8455-d4ea-4e54-9998-61fd6c0c4c25/rx8405-landing.diff`, SHA-256 `ecead8fbe7462f7c4232a520268237b0997e6b5375ce81c7c3966a21b0edccba`. [PR](https://github.com/ReactiveX/RxJava/pull/8405) · [Issue](https://github.com/ReactiveX/RxJava/issues/8404) · [Submitted head](https://github.com/ReactiveX/RxJava/commit/cf68c1ed021be590c3a9693723bbfe366329830a)
+- Read the public Flowable entry points, the unchanged switch subscriber, the module exports, the switch tests, the changed arbiter on both pins, and the landed race test. The public switch constructs the false-policy arbiter, exposes it through downstream `onSubscribe` and forwards the fallback's `onSubscribe` to its setter. The race test checks only N's cancelled flag. The original method releases its counter before calling N's request on both pins. Read Reactive Streams 1.0.4 subscriber rule 2.7 and RxJava's listed relaxations. Those sources support a distinct overlap prediction and an observer that records both method intervals. [Rule 2.7](https://github.com/reactive-streams/reactive-streams-jvm/blob/944163a4b2477a2bebaaada86b0ba910b6302f2f/README.md#2.7)
+- The lookup found one ready exact-pair setup, four related examples, the earlier #6019 results and no fixture proposals. Read the T3 card, frozen registration, setup request, input lock, readiness and landed job records. J11 and J16 explain the JDK 26 correction and native parent build-only outcome. The fixed test ran and passed. Its transplant failed on the parent at round 298. Compared the member and archive digests in the setup job's artifact inventories. [Recorded test failure](../../verification/results/2026/12/06/20261206-023956-concurrency-transfer-t3-rxjava-8405-lande-06aaeb39/logs/3-transplant.log) · [Setup judgments](../../verification/setups/concurrency-transfer-10/setup-record.md)
+- Checked all seven brief rows against the registered plan for pins, roles, subject, controls, falsifiers, predicted ordered outputs and proof boundary. Checked relative links, the exact setup request and the lookup's reuse sentence. `project_evidence.registered_plan` validates the plan and `case_material.py check` finds no issues. The changed-file test selector selects no tests. Authoring used pinned source and existing test records. No new upstream build, product run or proof job was needed.
+
+## Four-rule counts
+
+| Rule | Count and scope |
+|---|---|
+| Variation rows | 1, of which 1 is a reversal. T3.2 changes only whether S completes replacement before or after C's drain following S's first cancellation read. |
+| Orders left open | 1. In T3.7, sequential consistency does not select a winner between two already-running actors. Every finite history has an exact callback order, and the proof checks each schedule in its own order. |
+| Observations needing more than plain calls on the exported API | 4 of 6 finite observations. T3.1 and T3.5 need the internal schedule point. T3.4 needs direct class-path access to change only the constructor flag. T3.6 needs a controlled overlap and entry/exit recording. T3.7 additionally needs exhaustive SC coverage and original-parent replay, giving 5 of 7 rows including proof. No external service or child process is part of the caller fixture. |
+| Remaining defect rows | 1. T3.6 predicts overlapping calls to the same incoming subscription on both revisions, even when it ultimately receives cancellation. |
+
+## Open questions
+
+With the T3 receipt's locked entries, the repository's exact JDK selector returned no installed tree for either the observation or the checker role at Temurin 26.0.2.1+1. Original-JVM traces for the distinguishing window and overlap, exhaustive fixed-side SC coverage, and a replay of the same-route parent witness remain to be obtained. The first unqualified atomic or caller-field operation, if reached, needs its actual method, bytecode index and receipt. The reported stress failures do not identify their schedules.

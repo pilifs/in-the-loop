@@ -12,26 +12,26 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-08T01:03:01.971Z",
-  "duration_seconds": 811032,
+  "ended": "2026-12-08T00:43:55.680Z",
+  "duration_seconds": 809886,
   "stats": {
     "turns": 77,
-    "api_calls": 3424,
-    "tool_calls": 6872,
+    "api_calls": 3428,
+    "tool_calls": 6879,
     "tool_errors": 177,
     "compactions": 8,
     "peak_context_tokens": 551532,
     "usage": {
-      "input_tokens": 8207585,
-      "output_tokens": 1548471,
-      "cache_read_input_tokens": 1052465280,
+      "input_tokens": 8208122,
+      "output_tokens": 1549355,
+      "cache_read_input_tokens": 1054590208,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 3492,
-    "exec": 3148,
-    "wait": 160,
+    "Bash": 3495,
+    "exec": 3151,
+    "wait": 161,
     "apply_patch": 48,
     "sleep": 10,
     "followup_task": 4,
@@ -195,24 +195,24 @@
     {
       "index": 8,
       "started": "2026-12-07T22:15:00.241Z",
-      "ended": "2026-12-08T01:03:01.971Z",
+      "ended": "2026-12-08T00:43:55.680Z",
       "turns": 1,
-      "api_calls": 546,
+      "api_calls": 550,
       "usage": {
-        "input_tokens": 323940,
-        "output_tokens": 233947,
-        "cache_read_input_tokens": 162838528,
+        "input_tokens": 324477,
+        "output_tokens": 234831,
+        "cache_read_input_tokens": 164963456,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 531095
+      "peak_context_tokens": 531634
     }
   ],
   "log": {
-    "sha256": "e121c4a30342dd610c5e020d83b5d1456ac2346277b0c9b95aa71196e90758b8",
-    "bytes": 53946648,
-    "lines": 25949,
-    "gzip_bytes": 10201879,
-    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/e121c4a30342dd610c5e020d83b5d1456ac2346277b0c9b95aa71196e90758b8.jsonl.gz"
+    "sha256": "15437db5f7dd6e8c314b4bc90a8efbd467ad10d36aaa53949a22bf6cdb1bee77",
+    "bytes": 53967970,
+    "lines": 25976,
+    "gzip_bytes": 10204320,
+    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/15437db5f7dd6e8c314b4bc90a8efbd467ad10d36aaa53949a22bf6cdb1bee77.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -6223,6 +6223,14 @@
       "summary": "Hold the queue for a clean pause to land the refactors",
       "body": "At the user's word (2026-12-08 ~00:55Z) the watcher held the brief queue so that the workflow-services refactor, the queue journal and small fixes, #142's brief edit and assembly generate=3 can land while no run starts. The dispatcher saw the hold on its next pass and exited with 'queue held' after landing what had finished (Commons Pool's and Pulsar's generate and setup phases). Runs at work finish their turns and are landed while held; resume, then next, continues transfer-10's round 1.",
       "log_sha256": "e121c4a30342dd610c5e020d83b5d1456ac2346277b0c9b95aa71196e90758b8"
+    },
+    {
+      "change_id": "kxxnspumpzuqrzktnonnnmoovlzpvqky",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run pr-rxjava-8405-92b4b095fdc8-generate into the line",
+      "body": "The single-agent run pr-rxjava-8405-92b4b095fdc8-generate (session cf7b8455-d4ea-4e54-9998-61fd6c0c4c25) worked in the workspace proof-line-986937f88afdbfb947 while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "15437db5f7dd6e8c314b4bc90a8efbd467ad10d36aaa53949a22bf6cdb1bee77"
     }
   ],
   "logs": {
@@ -6302,6 +6310,12 @@
       "bytes": 21094110,
       "lines": 8774,
       "gzip_bytes": 4302396,
+      "url": null
+    },
+    "15437db5f7dd6e8c314b4bc90a8efbd467ad10d36aaa53949a22bf6cdb1bee77": {
+      "bytes": 53967970,
+      "lines": 25976,
+      "gzip_bytes": 10204320,
       "url": null
     },
     "15f0a7e774eec0c63a275ac78598a0b985509fb775b68cc04b72ef47344eb584": {

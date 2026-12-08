@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-08T01:02:55.718Z",
-  "duration_seconds": 1928129,
+  "ended": "2026-12-08T01:05:07.223Z",
+  "duration_seconds": 1928261,
   "stats": {
     "turns": 3312,
-    "api_calls": 14356,
-    "tool_calls": 12556,
+    "api_calls": 14357,
+    "tool_calls": 12557,
     "tool_errors": 128,
     "compactions": 34,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 35724,
-      "output_tokens": 5770466,
-      "cache_read_input_tokens": 4635094738,
-      "cache_creation_input_tokens": 19626868
+      "input_tokens": 35726,
+      "output_tokens": 5771054,
+      "cache_read_input_tokens": 4635238271,
+      "cache_creation_input_tokens": 19627930
     }
   },
   "tools": {
-    "Bash": 12013,
+    "Bash": 12014,
     "SendMessage": 283,
     "Edit": 80,
     "ToolSearch": 40,
@@ -580,24 +580,24 @@
     {
       "index": 34,
       "started": "2026-12-08T00:48:39.868Z",
-      "ended": "2026-12-08T01:02:55.718Z",
+      "ended": "2026-12-08T01:05:07.223Z",
       "turns": 6,
-      "api_calls": 20,
+      "api_calls": 21,
       "usage": {
-        "input_tokens": 50,
-        "output_tokens": 13470,
-        "cache_read_input_tokens": 2567327,
-        "cache_creation_input_tokens": 131934
+        "input_tokens": 52,
+        "output_tokens": 14058,
+        "cache_read_input_tokens": 2710860,
+        "cache_creation_input_tokens": 132996
       },
-      "peak_context_tokens": 143535
+      "peak_context_tokens": 144597
     }
   ],
   "log": {
-    "sha256": "e67f710b6373b2f0dfd9d9251b5bfb1a56602de11400eaba52805ff1614f8225",
-    "bytes": 225035875,
-    "lines": 130092,
-    "gzip_bytes": 35868142,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/e67f710b6373b2f0dfd9d9251b5bfb1a56602de11400eaba52805ff1614f8225.jsonl.gz"
+    "sha256": "6df1387fa007b9b727dd7c6e9b5989487be14948a62e6ba1d01dfb4f7c370e71",
+    "bytes": 225077027,
+    "lines": 130113,
+    "gzip_bytes": 35874658,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/6df1387fa007b9b727dd7c6e9b5989487be14948a62e6ba1d01dfb4f7c370e71.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -37928,6 +37928,22 @@
       "summary": "Hold the queue for a clean pause to land the refactors",
       "body": "At the user's word (2026-12-08 ~00:55Z) the watcher held the brief queue so that the workflow-services refactor, the queue journal and small fixes, #142's brief edit and assembly generate=3 can land while no run starts. The dispatcher saw the hold on its next pass and exited with 'queue held' after landing what had finished (Commons Pool's and Pulsar's generate and setup phases). Runs at work finish their turns and are landed while held; resume, then next, continues transfer-10's round 1.",
       "log_sha256": "e67f710b6373b2f0dfd9d9251b5bfb1a56602de11400eaba52805ff1614f8225"
+    },
+    {
+      "change_id": "vossrlywkpmowyzznmyysqlsluvlmoxv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register the RxJava 4 subscription cancellation comparison",
+      "body": "Bind RxJava #8405 to its landed pair, original module and two-actor cancellation window. The brief and plan distinguish the known failed parent transplant from a replay of the precise schedule and register an independent prediction about overlapping request and cancel calls.\n\nChecked the complete two-file routing, prior evidence, class digests, seven claim rows, independent controls and local links. The plan and case-material checks pass. The changed-file selector found no tests. The existing setup built both revisions, and the observation and checker roles still need an installed Java 26 tree verified for those roles.",
+      "log_sha256": "6df1387fa007b9b727dd7c6e9b5989487be14948a62e6ba1d01dfb4f7c370e71"
+    },
+    {
+      "change_id": "kxxnspumpzuqrzktnonnnmoovlzpvqky",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run pr-rxjava-8405-92b4b095fdc8-generate into the line",
+      "body": "The single-agent run pr-rxjava-8405-92b4b095fdc8-generate (session cf7b8455-d4ea-4e54-9998-61fd6c0c4c25) worked in the workspace proof-line-986937f88afdbfb947 while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "6df1387fa007b9b727dd7c6e9b5989487be14948a62e6ba1d01dfb4f7c370e71"
     }
   ],
   "logs": {
@@ -44181,6 +44197,12 @@
       "gzip_bytes": 28784256,
       "url": null,
       "resealed": "f5826b386a0c0dc4a2399f196b1ba2943a4b7eb95f3117e714eba08c799fbca4"
+    },
+    "6df1387fa007b9b727dd7c6e9b5989487be14948a62e6ba1d01dfb4f7c370e71": {
+      "bytes": 225077027,
+      "lines": 130113,
+      "gzip_bytes": 35874658,
+      "url": null
     },
     "6dfbc2f8340f81ddc9b44275d5ecbcddc178a451f49624184b27f16e8b46243b": {
       "bytes": 105538002,

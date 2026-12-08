@@ -1,0 +1,190 @@
+{
+ "schema": "itl-earlier-work/v1",
+ "pullRequests": 1,
+ "repositories": [
+  {
+   "repository": "reactivex/rxjava",
+   "cases": [
+    {
+     "case": "reactivex/rxjava#8405",
+     "repository": "reactivex/rxjava",
+     "number": 8405,
+     "url": "https://github.com/reactivex/rxjava/pull/8405",
+     "before": "f5ba79bb54c689918fed2345d5ba865a46b07ed4",
+     "after": "18a771be5b165cd99535cba511d4296016171299",
+     "pinsFrom": "given",
+     "mirror": "RxJava.git",
+     "changed": {
+      "production": [
+       "src/main/java/io/reactivex/rxjava4/internal/subscriptions/SubscriptionArbiter.java"
+      ],
+      "tests": [
+       "src/test/java/io/reactivex/rxjava4/internal/subscriptions/SubscriptionArbiterIsolatedTest.java"
+      ],
+      "other": 0
+     },
+     "notCompared": null
+    }
+   ],
+   "examples": [
+    {
+     "example": "415",
+     "folder": "examples/415-rxjava-stop-cancellation",
+     "title": "RxJava detaches the stop subscription on disposal",
+     "symbol": "Single.takeUntil",
+     "url": "https://github.com/ReactiveX/RxJava/pull/6019",
+     "revisions": {
+      "parent": "b9f5ef81237b16cb3d30d404740fb3ebf0511ed3",
+      "fix": "07e126f030a34d25b23c476fdb24384deb028c63"
+     },
+     "tags": [
+      "liveness",
+      "messaging",
+      "pull-request-review"
+     ],
+     "bearsOn": []
+    },
+    {
+     "example": "440",
+     "folder": "examples/440-rxjava-group-cancellation",
+     "title": "RxJava restores discarded group demand and respects the survivor\u2019s limit",
+     "symbol": "Flowable.groupBy",
+     "url": "https://github.com/ReactiveX/RxJava/pull/6895",
+     "revisions": {
+      "parent": "f1a795da0d4cdfb3133206ad8e3887bdb8ba948b",
+      "fix": "5f6aafcbaa97f330ad2007f4ad02c5e33db8914b"
+     },
+     "tags": [
+      "liveness",
+      "messaging",
+      "pull-request-review"
+     ],
+     "bearsOn": []
+    },
+    {
+     "example": "578",
+     "folder": "examples/578-rxjava-maybe-concat-cancel",
+     "title": "Cancelling Maybe concatenation prevents later subscription side effects",
+     "symbol": "Maybe.concatArray",
+     "url": "https://github.com/ReactiveX/RxJava/pull/5101",
+     "revisions": {
+      "parent": "5a8be22b6501feefe10fb00731c00ce1ad215b89",
+      "fix": "6daf59ebc19f5ef8914086fe466823f51ca628a9"
+     },
+     "tags": [
+      "messaging",
+      "pull-request-review",
+      "side-effecting-read"
+     ],
+     "bearsOn": []
+    },
+    {
+     "example": "581",
+     "folder": "examples/581-rxjava-group-first-signal",
+     "title": "New reactive groups expose their first value or its selector error",
+     "symbol": "Observable.groupBy",
+     "url": "https://github.com/ReactiveX/RxJava/pull/6664",
+     "revisions": {
+      "parent": "c2dc134221ad6bd623f6160ec5338ad4496c5112",
+      "fix": "cb7ff83a2444731dd7eca4760e9410a6c2980b6d"
+     },
+     "tags": [
+      "dropped-case",
+      "messaging",
+      "pull-request-review"
+     ],
+     "bearsOn": []
+    }
+   ],
+   "projects": [
+    {
+     "pullRequest": "reactivex/rxjava#8405",
+     "number": 8405,
+     "folder": "verification/projects/reactivex/rxjava/8405/f5ba79bb54c689918fed2345d5ba865a46b07ed4-18a771be5b165cd99535cba511d4296016171299",
+     "title": "4.x: Fix SubscriptionArbiter installing a subscription after cancel()",
+     "before": "f5ba79bb54c689918fed2345d5ba865a46b07ed4",
+     "after": "18a771be5b165cd99535cba511d4296016171299",
+     "stoppedAt": null,
+     "review": null,
+     "hints": null,
+     "setup": {
+      "request": "verification/setups/concurrency-transfer-10/request.json",
+      "case": "t3-rxjava-8405",
+      "record": "verification/setups/concurrency-transfer-10/setup-record.json"
+     },
+     "entry": null,
+     "asset": null,
+     "runs": [],
+     "assessments": [],
+     "inInput": true
+    }
+   ],
+   "hints": [],
+   "setups": [
+    {
+     "batch": "concurrency-transfer-10",
+     "request": "verification/setups/concurrency-transfer-10/request.json",
+     "record": "verification/setups/concurrency-transfer-10/setup-record.json",
+     "title": "Concurrency transfer (10): pinned pairs, landed tests and runtime closures for T1-T6 and X1-X4",
+     "cases": [
+      {
+       "case": "t3-rxjava-8405",
+       "pullRequest": "reactivex/rxjava#8405",
+       "inInput": true,
+       "revisions": {
+        "parent": "f5ba79bb54c689918fed2345d5ba865a46b07ed4",
+        "fix": "18a771be5b165cd99535cba511d4296016171299"
+       },
+       "ready": [
+        {
+         "task": "landed-tests",
+         "level": "tests-run",
+         "receipt": "verification/readiness/receipts/4e5175f25385ea502118170020026dbc88158d2e09ed107b26803c21c7a2716a.json"
+        }
+       ],
+       "withheld": [],
+       "judgments": [
+        11,
+        16
+       ]
+      }
+     ],
+     "judgments": [
+      {
+       "n": 11,
+       "what": "Add JDK 26 to RxJava's build profile (jobs/profiles/reactivex/rxjava.json, toolchains: [26]), so that the template gives the build the JDK its own toolchain selects; the Gradle daemon still runs on JDK 25.",
+       "cases": [
+        "t3-rxjava-8405"
+       ]
+      },
+      {
+       "n": 16,
+       "what": "t3-rxjava-8405: Accept receipt 4e5175f25385 at tests-run with one test executed at the fix, and a build-only parent side, as RxJava's readiness for the brief's T3.",
+       "cases": [
+        "t3-rxjava-8405"
+       ]
+      }
+     ]
+    }
+   ],
+   "profile": "jobs/profiles/reactivex/rxjava.json",
+   "results": [
+    {
+     "page": "llm-dlc/loops/organic-java-merged-pr-links-brief-results.md",
+     "pullRequests": [
+      6019
+     ],
+     "inInput": []
+    }
+   ],
+   "other": [],
+   "sharedFixtures": [],
+   "found": true
+  }
+ ],
+ "registry": {
+  "path": "verification/projects/earlier-evidence.json",
+  "problems": []
+ },
+ "askTheRunToRecord": "For each case, record in the results page what earlier evidence or fixture the run reused, from which path and at which revision, or that it reused none."
+}

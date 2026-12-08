@@ -12,25 +12,25 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-12-07T23:44:58.683Z",
-  "ended": "2026-12-08T01:03:36.505Z",
-  "duration_seconds": 4718,
+  "ended": "2026-12-08T01:05:42.880Z",
+  "duration_seconds": 4844,
   "stats": {
     "turns": 1,
-    "api_calls": 243,
-    "tool_calls": 442,
+    "api_calls": 249,
+    "tool_calls": 452,
     "tool_errors": 19,
     "compactions": 0,
-    "peak_context_tokens": 416165,
+    "peak_context_tokens": 419289,
     "usage": {
-      "input_tokens": 319176,
-      "output_tokens": 124528,
-      "cache_read_input_tokens": 68872832,
+      "input_tokens": 321790,
+      "output_tokens": 126023,
+      "cache_read_input_tokens": 71377408,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 240,
-    "Bash": 199,
+    "exec": 246,
+    "Bash": 203,
     "wait": 3
   },
   "files_touched": [],
@@ -38,24 +38,24 @@
     {
       "index": 0,
       "started": "2026-12-07T23:44:58.683Z",
-      "ended": "2026-12-08T01:03:36.505Z",
+      "ended": "2026-12-08T01:05:42.880Z",
       "turns": 1,
-      "api_calls": 243,
+      "api_calls": 249,
       "usage": {
-        "input_tokens": 319176,
-        "output_tokens": 124528,
-        "cache_read_input_tokens": 68872832,
+        "input_tokens": 321790,
+        "output_tokens": 126023,
+        "cache_read_input_tokens": 71377408,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 416165
+      "peak_context_tokens": 419289
     }
   ],
   "log": {
-    "sha256": "149c1efc169096d15018c2b0360d3c789bfebf78ad8658b6620a54dfa3f5bddd",
-    "bytes": 3970205,
-    "lines": 1939,
-    "gzip_bytes": 692730,
-    "path": "llm-dlc/traces/01a252e4-85e7-7873-b8c8-5e8a76d69744/logs/149c1efc169096d15018c2b0360d3c789bfebf78ad8658b6620a54dfa3f5bddd.jsonl.gz"
+    "sha256": "46a5e609945e2b3418877ecff89bb850e796cd8bbe69d4838cb870d75b59fa88",
+    "bytes": 4011622,
+    "lines": 1989,
+    "gzip_bytes": 697005,
+    "path": "llm-dlc/traces/01a252e4-85e7-7873-b8c8-5e8a76d69744/logs/46a5e609945e2b3418877ecff89bb850e796cd8bbe69d4838cb870d75b59fa88.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -250,6 +250,30 @@
       "summary": "Hold the queue for a clean pause to land the refactors",
       "body": "At the user's word (2026-12-08 ~00:55Z) the watcher held the brief queue so that the workflow-services refactor, the queue journal and small fixes, #142's brief edit and assembly generate=3 can land while no run starts. The dispatcher saw the hold on its next pass and exited with 'queue held' after landing what had finished (Commons Pool's and Pulsar's generate and setup phases). Runs at work finish their turns and are landed while held; resume, then next, continues transfer-10's round 1.",
       "log_sha256": "149c1efc169096d15018c2b0360d3c789bfebf78ad8658b6620a54dfa3f5bddd"
+    },
+    {
+      "change_id": "zmxvkntymqvporqmvxkyklzlowmnlvzw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep checked session verdicts across legacy cache writes",
+      "body": "Store dependency-keyed session verdicts separately from the digest cache that older workspaces rewrite. Retain eight versions per session and validate custody and policy at lookup. The ten-workspace regression removes the digest cache after checking its base, then verifies that fresh workers reuse the historical session without opening its payload.\n\nAll 58 selected test files passed, as did the architecture checks. On the proof host the ordinary checker reused all 889 verdicts in 6.7 seconds after a landed-revision check seeded the store.",
+      "log_sha256": "fc522e7e9ff5a6591a744339247a7acd0fa5b3255219d9db45149eb1cb6826d2"
+    },
+    {
+      "change_id": "vossrlywkpmowyzznmyysqlsluvlmoxv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register the RxJava 4 subscription cancellation comparison",
+      "body": "Bind RxJava #8405 to its landed pair, original module and two-actor cancellation window. The brief and plan distinguish the known failed parent transplant from a replay of the precise schedule and register an independent prediction about overlapping request and cancel calls.\n\nChecked the complete two-file routing, prior evidence, class digests, seven claim rows, independent controls and local links. The plan and case-material checks pass. The changed-file selector found no tests. The existing setup built both revisions, and the observation and checker roles still need an installed Java 26 tree verified for those roles.",
+      "log_sha256": "46a5e609945e2b3418877ecff89bb850e796cd8bbe69d4838cb870d75b59fa88"
+    },
+    {
+      "change_id": "kxxnspumpzuqrzktnonnnmoovlzpvqky",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run pr-rxjava-8405-92b4b095fdc8-generate into the line",
+      "body": "The single-agent run pr-rxjava-8405-92b4b095fdc8-generate (session cf7b8455-d4ea-4e54-9998-61fd6c0c4c25) worked in the workspace proof-line-986937f88afdbfb947 while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "46a5e609945e2b3418877ecff89bb850e796cd8bbe69d4838cb870d75b59fa88"
     }
   ],
   "logs": {
@@ -293,6 +317,12 @@
       "bytes": 2369739,
       "lines": 548,
       "gzip_bytes": 484037,
+      "url": null
+    },
+    "46a5e609945e2b3418877ecff89bb850e796cd8bbe69d4838cb870d75b59fa88": {
+      "bytes": 4011622,
+      "lines": 1989,
+      "gzip_bytes": 697005,
       "url": null
     },
     "4bd9e02462745d5495393a215c8727ef560318cb9de2e3c499938b7f2f4c1bd3": {
@@ -377,6 +407,12 @@
       "bytes": 3143243,
       "lines": 1063,
       "gzip_bytes": 592157,
+      "url": null
+    },
+    "fc522e7e9ff5a6591a744339247a7acd0fa5b3255219d9db45149eb1cb6826d2": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
       "url": null
     }
   },

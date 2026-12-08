@@ -1,0 +1,248 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/reactivex/rxjava/pull/8405",
+  "revisions": {
+    "parent": "f5ba79bb54c689918fed2345d5ba865a46b07ed4",
+    "fix": "18a771be5b165cd99535cba511d4296016171299"
+  },
+  "routingSha256": "84057c5a32c0c5ad189e7fd12c227d9d5949e0984fe294c60fca1fe0328ebd03",
+  "brief": "llm-dlc/loops/pr-rxjava-8405-92b4b095fdc8-brief.md",
+  "summary": "Does downstream cancellation reach the incoming fallback subscription even when the outgoing drain has already finished?",
+  "entry": "Flowable.fromPublisher(primary).switchIfEmpty(fallback).subscribe(downstream) with a FlowableSubscriber<Integer> and two recording JDK Flow.Subscription identities. Compare the incoming owner's live registration with the ordered calls after both actors return.",
+  "route": {
+    "kind": "public-comparison",
+    "setupTask": "landed-tests",
+    "module": ".",
+    "asset": "verification/projects/reactivex/rxjava/8405/f5ba79bb54c689918fed2345d5ba865a46b07ed4-18a771be5b165cd99535cba511d4296016171299/public",
+    "provider": "io.reactivex.rxjava4.core.Flowable"
+  },
+  "environments": {
+    "observation": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "26.0.2.1+1",
+      "vendor": "Eclipse Adoptium",
+      "artifacts": {
+        "parent": {
+          "rxjava-4.0.0-SNAPSHOT.jar": "73f224a2e508e7267c08b0ea85ec440fac39e5b2b5f4d9eae0468514749ef373"
+        },
+        "fix": {
+          "rxjava-4.0.0-SNAPSHOT.jar": "d8de5977870da930f0c7788271bce3dbbcbe77826873e0ebe0c865e85868fa18"
+        }
+      }
+    },
+    "checker": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "26.0.2.1+1",
+      "vendor": "Eclipse Adoptium",
+      "artifacts": {
+        "parent": {
+          "rxjava-4.0.0-SNAPSHOT.jar": "73f224a2e508e7267c08b0ea85ec440fac39e5b2b5f4d9eae0468514749ef373"
+        },
+        "fix": {
+          "rxjava-4.0.0-SNAPSHOT.jar": "d8de5977870da930f0c7788271bce3dbbcbe77826873e0ebe0c865e85868fa18"
+        }
+      }
+    }
+  },
+  "questions": [],
+  "fixture": {
+    "initial": "Fresh receiver and default RxJava hooks on each run. In downstream.onSubscribe save the subscription and request one, except for the zero-demand challenge. The primary supplies O, receives outstanding demand and completes empty. The fallback captures its subscriber. Safely publish both handles. Worker S invokes the fallback subscriber's onSubscribe(N) once. Worker C cancels the saved downstream subscription once in the named histories. Both workers already exist. O and N never emit on request and all calls return normally.",
+    "observer": "Log every upstream method entry by subscription identity and positive request amount. N has a live in-memory registration that its first cancellation closes. On a call after cancellation record method entry while ignoring new demand. Snapshot before cleanup. The log includes the primary request when one was made. No other entries, unexpected signals or exceptions are permitted in the finite observations.",
+    "window": "Positively identify the first false cancelled read in S and the counter acquisition on the original setSubscription. In the distinguishing order C returns from the drain between them, leaving the counter free. In the reversal S completes before C cancels. A common start barrier or a flag sampled after the calls is insufficient to identify the distinguishing order.",
+    "policy": "On the class path use the shipped SubscriptionArbiter(boolean) directly. Save O then request one and replace O with distinct N, without downstream cancellation. The public operator always uses false. Run the two values against the same recorder and history.",
+    "intervals": "Record each entry and exit on N with actor and an in-progress marker. Use an original-JVM scheduling point just inside N.request(1), or a bounded gate in the caller-owned recorder. Release the recorder lock before pausing. Give S an independent release if C waits. A timeout is inconclusive. A measured interval on N that contains the entire call to N.cancel shows an overlap even if no item is emitted and N ultimately closes."
+  },
+  "claims": [
+    {
+      "id": "T3.1",
+      "role": "Intent",
+      "subjectId": "subject-af0190bfc1b8",
+      "statement": "After cancellation has drained O, the parent can request from N and leave N live. On the fix N is cancelled without receiving a request in that schedule.",
+      "domain": "Use the public window history, demand one, policy false. S reads false. C cancels, completes its drain of O and returns before S acquires the counter. Let S return and read both owners.",
+      "basis": "C could reach only O during the drain. No emitted item consumed the one request. N's independent live registration shows whether cancellation reached the incoming owner.",
+      "falsifier": "At the confirmed order the trace differs, the parent closes N or the fix leaves N live.",
+      "control": "T3.3",
+      "requiresRoles": [
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "calls=[O.req1,O.cancel,N.req1]|N=live"
+        },
+        "fix": {
+          "return": "calls=[O.req1,O.cancel,N.cancel]|N=closed"
+        }
+      }
+    },
+    {
+      "id": "T3.2",
+      "role": "Variation",
+      "subjectId": "subject-af0190bfc1b8",
+      "statement": "Both revisions hand the single request to N and then cancel N when S wins the handoff before C drains.",
+      "domain": "Use T3.1 with only the relative order of the two segments after the first false read reversed. S finishes the handoff before C cancels. Run as ordinary ordered public calls.",
+      "basis": "N is current when cancellation starts, and a normal switch with the false replacement policy keeps O.",
+      "falsifier": "Either pin cancels O, requests from N out of order or with a different amount, or leaves N live.",
+      "control": "T3.3",
+      "requiresRoles": [
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "calls=[O.req1,N.req1,N.cancel]|N=closed"
+        },
+        "fix": {
+          "return": "calls=[O.req1,N.req1,N.cancel]|N=closed"
+        }
+      }
+    },
+    {
+      "id": "T3.3",
+      "role": "Control",
+      "subjectId": "subject-af0190bfc1b8",
+      "statement": "Outstanding demand one reaches the incoming owner on both revisions when there is no cancellation.",
+      "domain": "Use the public handoff with one unit of demand. Omit the call to downstream cancel, finish N's onSubscribe and read the log and registration.",
+      "basis": "The primary completed empty, consuming none of the request. Each owner gets one unit in turn.",
+      "falsifier": "Either pin issues a cancellation, loses or duplicates demand, changes its amount, changes the order or closes N.",
+      "control": "T3.4",
+      "requiresRoles": [
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "calls=[O.req1,N.req1]|N=live"
+        },
+        "fix": {
+          "return": "calls=[O.req1,N.req1]|N=live"
+        }
+      }
+    },
+    {
+      "id": "T3.4",
+      "role": "Control",
+      "subjectId": "subject-af0190bfc1b8",
+      "statement": "Only the displaced subscription's cancel entry depends on the constructor flag during a sequential replacement.",
+      "domain": "Use policy, once with cancelOnReplace=false and once with true on each pin. Change the flag alone.",
+      "basis": "The old identity's cancellation on replacement is a separate policy from downstream cancellation. Positive outstanding demand belongs to N in both settings.",
+      "falsifier": "O's cancellation count or position differs, N is cancelled, or the forwarded amount or sequence changes.",
+      "control": "T3.3",
+      "requiresRoles": [
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "false=[O.req1,N.req1]|N=live|true=[O.req1,O.cancel,N.req1]|N=live"
+        },
+        "fix": {
+          "return": "false=[O.req1,N.req1]|N=live|true=[O.req1,O.cancel,N.req1]|N=live"
+        }
+      }
+    },
+    {
+      "id": "T3.5",
+      "role": "Challenge",
+      "subjectId": "subject-af0190bfc1b8",
+      "statement": "Cancellation must close the incoming registration even without outstanding demand. It remains live on the parent in the drained-before-acquisition window and closes on the fix.",
+      "domain": "Repeat T3.1 with no initial request. Do not call request(0). The primary completes empty, S reads false, C drains fully, then S acquires and returns. Inspect the caller-owned registration.",
+      "basis": "An empty source can complete without demand and cancellation is independent of demand. Checking for a request alone could pass on both revisions.",
+      "falsifier": "Either pin sends any request, the ordered list of cancels differs or N's independently observed state differs.",
+      "control": "T3.3",
+      "requiresRoles": [
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "calls=[O.cancel]|N=live"
+        },
+        "fix": {
+          "return": "calls=[O.cancel,N.cancel]|N=closed"
+        }
+      }
+    },
+    {
+      "id": "T3.6",
+      "role": "Remaining defect",
+      "subjectId": "subject-af0190bfc1b8",
+      "statement": "Both revisions can call cancel on N while the preceding request(1) on that same N is still executing. The subscriber-side serialization property is absent on both.",
+      "domain": "Use the public handoff and the intervals recorder. S wins installation of N and enters N.request(1). Before S returns from that request let C run the downstream cancellation to return, then let S return. The downstream initial request finished before either actor started.",
+      "basis": "Reactive Streams subscriber rule 2.7 requires serial request and cancel calls. RxJava's documented relaxations do not include it. Separate entry and exit observations on the same original upstream boundary distinguish nesting across threads from consecutive calls.",
+      "falsifier": "Positive evidence that the original operator serializes N.cancel after N.request returns contradicts the predicted overlap. A timeout or missing entry/exit is inconclusive.",
+      "control": "T3.3",
+      "requiresRoles": [
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "calls=[O.req1,N.req1.enter:S,N.cancel.enter:C,N.cancel.exit:C,N.req1.exit:S]|N=closed"
+        },
+        "fix": {
+          "return": "calls=[O.req1,N.req1.enter:S,N.cancel.enter:C,N.cancel.exit:C,N.req1.exit:S]|N=closed"
+        }
+      }
+    },
+    {
+      "id": "T3.7",
+      "role": "Formal obligation",
+      "subjectId": "subject-af0190bfc1b8",
+      "statement": "On every complete fixed-side SC schedule N receives cancellation. The parent permits a missed cancellation by the same original-bytecode route, with a replay of that window on the original parent JVM.",
+      "domain": "Use scheduleCoverage with policy false, one outstanding unit, old distinct from incoming, no emitted items, two already-running actors and one call each. Examine every enabled successor including the contention and missed-work paths.",
+      "basis": "When C drains before, during or after installation, cancellation can reach N through different original paths. Compare each terminal against N's own cancel count and the known finite controls.",
+      "falsifier": "A complete fixed-side execution with zero cancellations of N refutes the universal. Dropped edges or an unsupported semantic operation leave coverage open. A parent schedule without an original JVM replay leaves that grade open.",
+      "control": "T3.3",
+      "requiresRoles": [
+        "observation",
+        "checker"
+      ],
+      "predictions": {
+        "parent": "At least one complete SC schedule has O.cancel followed by N.request(1) with zero cancellations of N. Obtain that schedule and replay it on the parent original.",
+        "fix": "After both calls return, N's log contains a cancellation entry on every completed schedule. Record the count and ordered demand and cancellation entries for each schedule."
+      }
+    }
+  ],
+  "scheduleCoverage": {
+    "claim": "T3.7",
+    "card": "verification/experiments/concurrency-transfer-10/cards/t3-rxjava-8405.md",
+    "registration": "verification/experiments/concurrency-transfer-10/registration.md",
+    "baseline": "4df18de2034a842f2e8ffde2e9b51dc1af3f67e1",
+    "domain": "Original class-path SubscriptionArbiter(false). Set O and request one before the actors run. WIP starts free with no missed work. S calls setSubscription(N), C calls cancel(). No third actor, extra arbiter call, throwing or re-entrant callback, or scheduler gate in the checker domain. Sequential consistency over the original shared fields and atomics. Actor order is unconstrained except for program order and the represented atomic operations.",
+    "bindings": "Bind the inherited AtomicInteger to the arbiter receiver itself, the volatile cancelled field, distinct O and N, the missedSubscription, missedRequested and missedProduced atomics and original field/dispatch identities as reached. Include every enabled successor and any stuck states. Keep method return boundaries and the order of each schedule's callbacks.",
+    "controls": [
+      "Use T3.3 to distinguish active demand from an arbiter that drops every request, and T3.4 to distinguish cancellation of O on replacement from downstream cancellation of N. Compare a no-overlap sequence on the same recorder with T3.2 for the T3.6 interval claim.",
+      "Reject a purported parent replay where C has already returned before S reads the cancelled flag for the first time. Verify the change in N's live registration and its ordered calls on the original parent."
+    ],
+    "success": "Separate exhaustive original-fix SC coverage and same-route distinguishing parent schedule from JVM replay on the original parent. Check the frozen shared semantics against the registered baseline. A finite stress history cannot establish all schedules.",
+    "firstStop": "Record first unqualified operation with class, method, bytecode index, registration category and receipt. The frozen baseline has no general AtomicInteger-on-receiver or upstream caller-field qualification. Preserve a real first stop. The campaign allows one diagnosed correction for a setup or harness stop.",
+    "report": "Report model witness, original JVM replay, exhaustive original-bytecode SC coverage, qualified JMM result and induction separately. Include states, transitions, time, peak memory, case-local files and lines and agent cost when known."
+  },
+  "evidence": {
+    "setup": {
+      "request": "verification/setups/concurrency-transfer-10/request.json",
+      "case": "t3-rxjava-8405",
+      "record": "verification/setups/concurrency-transfer-10/setup-record.json",
+      "created": false
+    },
+    "task": "landed-tests",
+    "module": ".",
+    "readinessReceipt": "verification/readiness/receipts/4e5175f25385ea502118170020026dbc88158d2e09ed107b26803c21c7a2716a.json",
+    "job": "20261206-023956-concurrency-transfer-t3-rxjava-8405-lande-06aaeb39",
+    "classMember": "io/reactivex/rxjava4/internal/subscriptions/SubscriptionArbiter.class",
+    "classSha256": {
+      "parent": "f046e7ad5ba05d97373f8ed7e63855c7cfde1bbff4a477ae94bbd1ce64a3c17d",
+      "fix": "90105a8b424268d4277525a94691a040ac229b01e7ab4957160e56791e018027"
+    },
+    "toolchain": "Gradle 9.9.2 on Temurin 25.0.5+8-LTS, Java 26 source and target. Setup prepared Temurin 26.0.2.1+1 as a distribution. Observation and checker require the corresponding verified installed JDK tree and side-specific original artifacts. Its installed-tree identity is unresolved.",
+    "upstream": "Native parent build-only, fixed isolated race test passed, transplanted fixed test failed on the parent at round 298. It measured the incoming cancelled flag but did not record the internal schedule.",
+    "contract": "https://github.com/reactive-streams/reactive-streams-jvm/blob/944163a4b2477a2bebaaada86b0ba910b6302f2f/README.md#2.7"
+  },
+  "routing": {
+    "repositoryTest": {
+      "subjectId": "subject-c40c0dab7f39",
+      "method": "pinned-source",
+      "decision": "scope",
+      "prerequisite": "Pinned test invocation and oracle. The added test sets O, requests one and asserts that N is cancelled after racing replacement with cancel."
+    },
+    "auditRequested": false,
+    "correction": null
+  }
+}
