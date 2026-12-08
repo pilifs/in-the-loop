@@ -39059,66 +39059,74 @@
     },
     {
       "change_id": "rzymyvtpynqrnuwuzsktllzwquomyszy",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "6198b158053e61989bd6c3708ce58796969fcc46",
+      "immutable": true,
       "summary": "Record the continued project phase",
       "body": "pr-commons-pool-452-37d7e79a2a12-brief reads what its jobs returned.",
       "log_sha256": "4ff1556173800b7e57f182af45f4dc7c8cca5fd635eb1bfd3ea05b1d1906491f"
     },
     {
       "change_id": "wkzvqyxlykurpqlrttspsuwpwvsyutyk",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "807f722f4bfc26f6ae6872311f4e70cb2276eb61",
+      "immutable": true,
       "summary": "Lower the runner's disk floor from 64G to 30G",
       "body": "At the user's word (2026-12-08 ~12:20Z): verification/pipeline.toml's disk_floor, the free space under which the runner would hold a job's admission, goes from 64G (the proof VM's calibration point, VF-099) to 30G. disk_recover stays 96G and disk_mode stays report, so admission is still only logged, not deferred. pipeline.py status now reports 'floor 30.0 GiB' with 161.6 GiB free.",
       "log_sha256": "355ed3d635c34d51b26fc33e3c20126cb05c8d4104d73763a4e6561ac5f8af6e"
     },
     {
       "change_id": "mnnrwsosorpnspuotswyxkymyrnyknus",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "df95331be4f0f848b3f005b2b7d9c0e8c7d08ea6",
+      "immutable": true,
       "summary": "Record the watcher’s decisions and queue log for pr-commons-pool-452-37d7e79a2a12-brief",
       "body": "Record the watcher’s progress on the single-agent run pr-commons-pool-452-37d7e79a2a12-brief before landing its work.",
       "log_sha256": "d238dfcfac38134f14fdf4f18a366ec1d8acb555bca5ed742cc11aef840c94d6"
     },
     {
       "change_id": "zvxromsysopxnrrmnzqmqtlnrwqrmnqq",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "51797e571c80b4fd3a963410b02ed8b4a77126c8",
+      "immutable": true,
       "summary": "Publish the Commons Pool #452 review with the preparePool overfill and the waiting borrow observed",
       "body": "The Proof Workflow review of Apache Commons Pool #452 (parent baa9891e9d05, landing e2c3d1f7eefb) is published from its second job, 20261207-222620-pr-commons-pool-452-review-0a76ddb2, under plan revision 3, and is final for this case. The job passed in 268 s with a peak of 905 MB. All twenty-eight original-JVM observations (fourteen histories on each revision) match their registered predictions: the twenty-two of the first job again, and the three claims revision 3 registered before they ran. Two overlapping preparePool() calls leave two idle objects in the one idle place on both revisions (T1.13), and serially leave one (T1.14). A second caller's nonblocking borrowObject() returns during another caller's preload callback on the parent and waits for it on the landing (T1.15).\n\nT1.12, the two-caller coverage claim given to the concurrency library frozen at 4df18de2034a, stays open on both revisions at the same first stop as in the first job: the monitor route does not admit the entry addObject()V, with 0 states, 0 transitions and no witness. first-attempt.json now carries the second job's numbers and says the registration's diff test is empty at both job sources. T1 is not a core transfer in round 1.\n\nThe notes record one further defect read from the source and deliberately left unregistered and unrun: addIdleObject leaves a created object counted and never destroyed when its passivation callback throws, on both revisions. The case has no leg left in which a job could measure it, so it is written down for whoever takes it up, to be registered before any measurement. fork-story.md covers the three legs.\n\nVerified by reading the collected job against the plan: 28 of 28 strings equal the registered ones, first-stop.json equals the first job's apart from its receipt paths, and the two disassemblies have the first job's digests. brief_queue.py project-publish reports 28 finite original-JVM sides and 2 open, and binds the final notes by digest. test_costs.py run --changed chose no test for a case's own files.",
       "log_sha256": "6798ab9503ae583eb2f82d8271de5b9f0aae3a7e1a63d24fe2fb659eb792ba00"
     },
     {
       "change_id": "yrmqtpsxmvoynrovnsrkqztzwzkplxqk",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "49d341b489d0b7e1506173eecdff5ed215ca7a3e",
+      "immutable": true,
       "summary": "Merge the single-agent run pr-commons-pool-452-37d7e79a2a12-brief into the line",
       "body": "The single-agent run pr-commons-pool-452-37d7e79a2a12-brief (session ad0032ad-7ef1-4a38-b793-2096de294906) worked in the workspace proof-line-proving-45ad0255b641 while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "6798ab9503ae583eb2f82d8271de5b9f0aae3a7e1a63d24fe2fb659eb792ba00"
     },
     {
       "change_id": "ysyxowrunkkltsppostokzwtyxvwqonl",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "d77d3a8299952cc3e421c2ff39a20a6bef47e1de",
+      "immutable": true,
       "summary": "Bring the review candidates up to the landed reviews",
       "body": "The landing brought reviews whose findings verification/review-candidates.md did not list yet, or no longer lists as they are: review_candidates.py rendered it again from every published review (5 candidate(s) new to the page). The page is generated; what was decided about a candidate is in verification/review-candidates.json.",
       "log_sha256": "6798ab9503ae583eb2f82d8271de5b9f0aae3a7e1a63d24fe2fb659eb792ba00"
     },
     {
       "change_id": "myvrzsqypontxzvzlzmkyxkmypnnqpvp",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "e9f3a572962a59008e4817e65ac802266ff08989",
+      "immutable": true,
       "summary": "Record the completed project phase",
       "body": "pr-commons-pool-452-37d7e79a2a12-brief finished its pinned domain phase.",
       "log_sha256": "6798ab9503ae583eb2f82d8271de5b9f0aae3a7e1a63d24fe2fb659eb792ba00"
     },
     {
       "change_id": "oknsuskvuxotqvwrnnpumkmyxxxtvlpr",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "2eb994b002cc929ea4db013b4477abf60d4dad52",
+      "immutable": true,
       "summary": "Bring the record of in-the-loop-concurrency-transfer-10's forks up to da",
       "body": "pr-commons-pool-452-37d7e79a2a12-brief landed its turn of the family's forked proving session. `llm-dlc/loops/forks/in-the-loop-concurrency-transfer-10.md` is the family's record of its past fork sessions: the facts of each are written from the queue's and the runs' records, and a case's story is taken from the file its fork wrote in the case's folder.",
+      "log_sha256": "6798ab9503ae583eb2f82d8271de5b9f0aae3a7e1a63d24fe2fb659eb792ba00"
+    },
+    {
+      "change_id": "ysmwrlovsmsmwkqqxxxsmvnmrqxytlps",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the admitted project phase",
+      "body": "pr-hadoop-8518-014646c519af-brief owns the domain phase of its pinned comparison.",
       "log_sha256": "6798ab9503ae583eb2f82d8271de5b9f0aae3a7e1a63d24fe2fb659eb792ba00"
     }
   ],
