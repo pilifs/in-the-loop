@@ -1,0 +1,53 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "pr-commons-pool-452-37d7e79a2a12-proof",
+  "created": "2026-12-07T22:26:20.049615+00:00",
+  "title": "Review https://github.com/apache/commons-pool/pull/452 on the pinned landed change",
+  "template": {},
+  "rows": [
+    {
+      "row": "review",
+      "override": {
+        "title": "Three further pool histories, and the first eleven again, on the original Commons Pool #452 archives",
+        "description": "Apache Commons Pool #452 makes GenericObjectPool.addObject() respect maxIdle when two callers preload at once, and restores preloading when maxIdle is negative. This is the second job of its review. The first (20261207-222620-pr-commons-pool-452-review-35898e5b) observed eleven registered histories on both pins as predicted and recorded where the frozen monitor route stops on addObject. Plan revision 3 then registered three further claims read from the pinned sources: two overlapping preparePool() calls on the one idle place (T1.13), the same calls made serially (T1.14, its control), and a nonblocking borrowObject() made while another caller's addObject() is inside its factory callback (T1.15). On the parent and the landed archive, rebuilt from the setup's bundle and bound to its receipt, this job runs all fourteen caller histories, one a JVM, because an attempt concludes only under the plan it ran under, and gives the frozen monitor route (examples/tools/targets/monitor_histories.py) the original pool class of each pin again for the coverage claim (T1.12), recording its first stop. No transition rule, JDK summary or stand-in for the pool is supplied.",
+        "purpose": "test",
+        "workload": "generic",
+        "case": "pr-commons-pool-452-37d7e79a2a12",
+        "labels": {
+          "capability": [
+            "public:jvm",
+            "schedule-coverage:monitor-histories"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac"
+        ],
+        "needs": [
+          {
+            "readiness": "26fb5522f53f51b6746435e60d66ae712d4f695989a67322a6e60f8159ecd7f1"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 3,
+          "memory": "6G",
+          "duration": "12m"
+        },
+        "steps": [
+          {
+            "name": "Observe fourteen pool histories on both pins and record where the frozen monitor route stops on addObject",
+            "run": "python3 verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/public/adapter/review_idle_place.py a92f5e3c0c6a5928049936af17f5643b1516316cdd2c23503a0b488d0c07c89a",
+            "phase": "other"
+          }
+        ],
+        "outputs": [
+          "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/runs"
+        ],
+        "expected": "Twenty-eight original-JVM observations (fourteen histories on each pin) with their predictions, and for the coverage claim one record a side of the frozen route's answer at entry admission, with the first instruction its stepper refuses and the disassembly it read."
+      }
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261207-222620-pr-commons-pool-452-review-35898e5b",
+  "title": "Two preloads and one idle place on the original Commons Pool #452 archives",
+  "description": "Apache Commons Pool #452 makes GenericObjectPool.addObject() respect maxIdle when two callers preload at once, and restores preloading when maxIdle is negative. On the parent and the landed archive, rebuilt from the setup's bundle and bound to its receipt, run eleven registered caller histories, one a JVM: two gated overlapping adds in both actor orders and with last-in-first-out retrieval, serial adds with one, zero and unlimited idle places, the monitors the creating thread holds inside the factory's create() on an add and on a borrow, a return nested in a passivation callback, and two returns held past their size decision through the JDK's debugger interface, with its serial control. Each reads back the creation count, the idle count and the borrowed references. Then give the frozen monitor route of the concurrency library (baseline 4df18de2034a) the original pool class of each side for the two-caller coverage claim and keep where it stops.",
+  "purpose": "test",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "public:jvm",
+      "schedule-coverage:monitor-histories"
+    ],
+    "proof-line": [
+      "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97"
+    ],
+    "proof-generation": [
+      "da7f7b3223cf721934b49600141ac5d9e0e2c78e9d5791cc0d7a85dc579595c3"
+    ],
+    "proof-producer": [
+      "pr-commons-pool-452-37d7e79a2a12-brief"
+    ],
+    "proof-family": [
+      "in-the-loop-concurrency-transfer-10"
+    ]
+  },
+  "expected": "Twenty-two original-JVM observations (eleven histories on each pin) with their predictions, and for the coverage claim one record a side of the frozen route's answer at entry admission, with the first instruction its stepper refuses and the disassembly it read.",
+  "case": "pr-commons-pool-452-37d7e79a2a12",
+  "batch": {
+    "id": "pr-commons-pool-452-37d7e79a2a12-proof",
+    "row": "review",
+    "work": "35898e5bc46a704c5d429a2bce2fe378dffbf61e55f1dcfd443dd5ff1f20090a"
+  },
+  "submitted": {
+    "at": "2026-12-07T22:26:20.049615+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "26fb5522f53f51b6746435e60d66ae712d4f695989a67322a6e60f8159ecd7f1"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac"
+  ],
+  "resources": {
+    "cpus": 3,
+    "memory": "6G",
+    "duration": "12m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Observe eleven pool histories on both pins and record where the frozen monitor route stops on addObject",
+      "run": "python3 verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/public/adapter/review_idle_place.py a23d4e81ad307f4118993b3e89d02696c0e373c917df4be8c0be93f3ab794e25",
+      "phase": "other"
+    }
+  ],
+  "outputs": [
+    "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/runs"
+  ]
+}
