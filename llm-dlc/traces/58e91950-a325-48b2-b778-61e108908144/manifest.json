@@ -1,0 +1,85 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "58e91950-a325-48b2-b778-61e108908144",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are the SETUP AGENT for `verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/assessments/schedule-cover-1/pr-pulsar-25988-5c",
+  "client": {
+    "tool": "claude-code",
+    "version": "2.1.339"
+  },
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-08T18:35:41.568Z",
+  "ended": "2026-12-08T18:38:33.440Z",
+  "duration_seconds": 172,
+  "stats": {
+    "turns": 1,
+    "api_calls": 21,
+    "tool_calls": 23,
+    "tool_errors": 0,
+    "compactions": 0,
+    "peak_context_tokens": 108971,
+    "usage": {
+      "input_tokens": 42,
+      "output_tokens": 10148,
+      "cache_read_input_tokens": 1779157,
+      "cache_creation_input_tokens": 95167
+    }
+  },
+  "tools": {
+    "Bash": 20,
+    "Edit": 1,
+    "Read": 1,
+    "Write": 1
+  },
+  "files_touched": [
+    "llm-dlc/loops/pr-pulsar-25988-5c13e2602dd2-brief-setup.md"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-08T18:35:41.568Z",
+      "ended": "2026-12-08T18:38:33.440Z",
+      "turns": 1,
+      "api_calls": 21,
+      "usage": {
+        "input_tokens": 42,
+        "output_tokens": 10148,
+        "cache_read_input_tokens": 1779157,
+        "cache_creation_input_tokens": 95167
+      },
+      "peak_context_tokens": 108971
+    }
+  ],
+  "log": {
+    "sha256": "51575325d0a2bfa5c8c9436a16f7e7448b2f8c327301addf704eda90309d0823",
+    "bytes": 952210,
+    "lines": 230,
+    "gzip_bytes": 205079,
+    "path": "llm-dlc/traces/58e91950-a325-48b2-b778-61e108908144/logs/51575325d0a2bfa5c8c9436a16f7e7448b2f8c327301addf704eda90309d0823.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "vxpyttwxvluxxyvtyrvsqmwxpkuxomsz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the setup of pr-pulsar-25988-5c13e2602dd2-brief",
+      "body": "The schedule-cover-1 reassessment of apache/pulsar#25988 reuses the first assessment's request (verification/setups/concurrency-transfer-10/request.json, case t2-pulsar-25988), its input lock and its receipt 9552c2c0497a unchanged: its plan's route and environments are the first plan's, and the plan's one task, landed-tests, is ready at builds on the pinned Temurin 25.0.5+8-LTS with managed-ledger's runtime closure kept on both sides. No job was submitted. The setup record section was written by jobs/setup.py record --into; the shared batch's record files it also rewrote (renderer wording only) were restored. The handoff the landing will write was computed in memory and is not refused, and the environment admission gate admits all eleven claims (T2.1-T2.11) with no role stopped. Decisions are on the page rather than in judge, because the shared case names no comparison and judge would write into the first assessment's folder (the known for_this_assessment gap).",
+      "log_sha256": "51575325d0a2bfa5c8c9436a16f7e7448b2f8c327301addf704eda90309d0823"
+    }
+  ],
+  "logs": {
+    "51575325d0a2bfa5c8c9436a16f7e7448b2f8c327301addf704eda90309d0823": {
+      "bytes": 952210,
+      "lines": 230,
+      "gzip_bytes": 205079,
+      "url": null
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-proof-line-34247bdc45b15de7dc"
+}
