@@ -12,25 +12,25 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-08T09:56:48.569Z",
-  "duration_seconds": 1804745,
+  "ended": "2026-12-08T10:02:17.781Z",
+  "duration_seconds": 1805074,
   "stats": {
     "turns": 749,
-    "api_calls": 7948,
-    "tool_calls": 6962,
+    "api_calls": 7956,
+    "tool_calls": 6968,
     "tool_errors": 64,
     "compactions": 27,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 118569,
-      "output_tokens": 5339444,
-      "cache_read_input_tokens": 2616003725,
-      "cache_creation_input_tokens": 15495721
+      "input_tokens": 118589,
+      "output_tokens": 5345459,
+      "cache_read_input_tokens": 2619494958,
+      "cache_creation_input_tokens": 15504333
     }
   },
   "tools": {
-    "Bash": 6210,
-    "SendMessage": 277,
+    "Bash": 6215,
+    "SendMessage": 278,
     "Edit": 129,
     "Read": 96,
     "Write": 89,
@@ -553,24 +553,24 @@
     {
       "index": 27,
       "started": "2026-12-08T01:55:38.486Z",
-      "ended": "2026-12-08T09:56:48.569Z",
+      "ended": "2026-12-08T10:02:17.781Z",
       "turns": 59,
-      "api_calls": 323,
+      "api_calls": 331,
       "usage": {
-        "input_tokens": 808,
-        "output_tokens": 192911,
-        "cache_read_input_tokens": 83307920,
-        "cache_creation_input_tokens": 416059
+        "input_tokens": 828,
+        "output_tokens": 198926,
+        "cache_read_input_tokens": 86799153,
+        "cache_creation_input_tokens": 424671
       },
-      "peak_context_tokens": 432808
+      "peak_context_tokens": 441422
     }
   ],
   "log": {
-    "sha256": "0ab5a38096e9cd389595947b682b8039f0cebc5fd67566fdf2158aec8da8ae25",
-    "bytes": 142099125,
-    "lines": 68936,
-    "gzip_bytes": 24257029,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/0ab5a38096e9cd389595947b682b8039f0cebc5fd67566fdf2158aec8da8ae25.jsonl.gz"
+    "sha256": "cdacb045c60082a843130f26d3ffad60a2f5af429e3dcc4dfe060660f28ceb36",
+    "bytes": 142186503,
+    "lines": 69000,
+    "gzip_bytes": 24269054,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/cdacb045c60082a843130f26d3ffad60a2f5af429e3dcc4dfe060660f28ceb36.jsonl.gz"
   },
   "subagents": [
     {
@@ -33976,14 +33976,6 @@
       "log_sha256": "971e9e2a98ecf180fe70ed05dffabe4a76e4e8b47a73d807552e42fd7b2bc975"
     },
     {
-      "change_id": "uqwruntqxtypxorxswqykuwsvlrwnzkk",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Accept session 2e359813's two published logs with GitHub's expired download link, at the user's word",
-      "body": "The user decided on 2026-12-08 to keep the published snapshots 4e63b53eff6e and 762be10c5e09 of session 2e359813 up, as for VF-088's expired download links. Their GitHub release download link (an Azure SAS signature from curl's %{url_effective}, issued on 2026-11-01 for the public TLA+ tools jar and long expired) is flagged by the signed-url rule of 2026-11-29. Both prefixes are added to ACCEPTED_LOGS in sync.py, with a comment saying whose decision and why, so check reports them as a note ('2 published log(s) have findings that were reviewed and accepted'), not a warning. VF-NEW-github-release-signed-url moves to Decided and closed as closed by user decision, and the specification's history note on ACCEPTED_LOGS gains a sentence for the two.",
-      "log_sha256": "ac57cfcf1e1aed24914f5099feb6403645142fc083089b9a499d222c33a38ead"
-    },
-    {
       "change_id": "pqxkmmvrxrxqnkypyqypmzqsnvxzvzzu",
       "commit_id": null,
       "immutable": false,
@@ -34006,6 +33998,22 @@
       "summary": "Set the blocked entry pr-vert-x-6112-5bcd79abdd40-brief aside",
       "body": "pr-vert-x-6112-5bcd79abdd40-brief is blocked at setup-land: single_run.py land pr-vert-x-6112-5bcd79abdd40-brief-setup: single_run.py: the merge is made but its commit reported: the check after commit ywuqvplvuzuq found errors: fix them and commit the fix. It leaves the brief queue for the dead-letter list, with its state, its records and its place, so that the queue reaches what is behind it. After each landing its blocker is asked again against the landed line.",
       "log_sha256": "0ab5a38096e9cd389595947b682b8039f0cebc5fd67566fdf2158aec8da8ae25"
+    },
+    {
+      "change_id": "uqwruntqxtypxorxswqykuwsvlrwnzkk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Accept session 2e359813's two published logs with GitHub's expired download link, at the user's word",
+      "body": "The user decided on 2026-12-08 to keep the published snapshots 4e63b53eff6e and 762be10c5e09 of session 2e359813 up, as for VF-088's expired download links. Their GitHub release download link (an Azure SAS signature from curl's %{url_effective}, issued on 2026-11-01 for the public TLA+ tools jar and long expired) is flagged by the signed-url rule of 2026-11-29. Both prefixes are added to ACCEPTED_LOGS in sync.py, with a comment saying whose decision and why, so check reports them as a note ('2 published log(s) have findings that were reviewed and accepted'), not a warning. VF-NEW-github-release-signed-url moves to Decided and closed as closed by user decision, and the specification's history note on ACCEPTED_LOGS gains a sentence for the two.",
+      "log_sha256": "ac57cfcf1e1aed24914f5099feb6403645142fc083089b9a499d222c33a38ead"
+    },
+    {
+      "change_id": "lnlpqmnyppymppormmzuzyrquxrqozyz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the watcher’s decisions and queue log for pr-junit-framework-6261-eae66ae90e00-generate",
+      "body": "Record the watcher’s progress on the single-agent run pr-junit-framework-6261-eae66ae90e00-generate before landing its work.",
+      "log_sha256": "cdacb045c60082a843130f26d3ffad60a2f5af429e3dcc4dfe060660f28ceb36"
     }
   ],
   "logs": {
@@ -39140,6 +39148,12 @@
       "bytes": 135443007,
       "lines": 65125,
       "gzip_bytes": 23146090,
+      "url": null
+    },
+    "cdacb045c60082a843130f26d3ffad60a2f5af429e3dcc4dfe060660f28ceb36": {
+      "bytes": 142186503,
+      "lines": 69000,
+      "gzip_bytes": 24269054,
       "url": null
     },
     "cdf1d329229622786639b3808f8f964ff43375495fa8104f21018cd5859d8ed4": {
