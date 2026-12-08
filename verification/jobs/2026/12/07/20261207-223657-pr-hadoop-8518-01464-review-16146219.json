@@ -1,0 +1,64 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261207-223657-pr-hadoop-8518-01464-review-16146219",
+  "title": "Two zero-buffer requests, eleven caller histories and the frozen library's first stop on the original Hadoop #8518 archives",
+  "description": "Apache Hadoop #8518 (HADOOP-19900) changes CoderUtil.getEmptyChunk(int), the shared zero array the Java erasure coders clear their parity output from: the parent allocates under the class monitor without looking at the cache again and reads the static field a second time for its return, the landing rechecks under the monitor and returns the array it checked or allocated. On the parent and the landed hadoop-common archive, rebuilt from the setup's bundle and bound to its receipt, this job runs eleven histories, one JVM a side, from the class's own 4096-byte array with one caller asking for 8194 bytes and one for 4097: the owner of the class monitor completing its call while the other waits on that monitor, in both orders and with equal sizes (T4.1 to T4.3, through a class in the helper's package, with the returned lengths and a field read of the final capacity); two serial public encodes through byte arrays, through offset heap buffers and through offset direct buffers, with guard bytes (T4.4, T4.5, T4.11); the landed TestCoderUtil race test compiled from the pinned source unchanged (T4.6); two overlapping public encodes left to run as they will (T4.8); and the smaller caller's whole call placed between the larger caller's leaving the monitor and its return, held there through the JDK's debugger interface in a second JVM, at the helper (T4.9) and through the public encoder with byte arrays (T4.10) and with direct buffers (T4.12). It then gives the frozen concurrency library (examples/tools/targets/monitor_histories.py and field_order.py, at the baseline 4df18de2034a) the original CoderUtil class of each pin for the two-caller coverage claim (T4.7) and records the first thing each route refuses. No transition rule, JDK summary or stand-in for the helper is supplied.",
+  "purpose": "test",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "public:jvm",
+      "schedule-coverage:monitor-histories"
+    ],
+    "proof-line": [
+      "verification/projects/apache/hadoop/8518/fad73328b212c4b64e0bcc0bb85bc069c2282160-e33eb713c842cd399140b6e9e9c935228f8ad194"
+    ],
+    "proof-generation": [
+      "0ae8eef98c050add58e69eb862ac98e28e20db0dbeceb2024ae7afdcc080a082"
+    ],
+    "proof-producer": [
+      "pr-hadoop-8518-014646c519af-brief"
+    ],
+    "proof-family": [
+      "in-the-loop-concurrency-transfer-10"
+    ]
+  },
+  "expected": "Twenty-two original-JVM observations (eleven histories on each pin) with their predictions, and for the coverage claim one record a side of what the frozen routes answered, with the first instruction the monitor route refuses and the disassembly it read.",
+  "case": "pr-hadoop-8518-014646c519af",
+  "batch": {
+    "id": "pr-hadoop-8518-014646c519af-proof",
+    "row": "review",
+    "work": "16146219e533d61529829bfaae054c59f595ab75f57e7281aa567d4c944e5545"
+  },
+  "submitted": {
+    "at": "2026-12-07T22:36:57.704183+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "0d50af0c2848c8a9d48bf1019a1224e28a9ed3411b9628b9540babf01cef1fde"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac"
+  ],
+  "resources": {
+    "cpus": 4,
+    "memory": "6G",
+    "duration": "20m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Observe eleven zero-buffer histories on both pins and record where the frozen library stops on getEmptyChunk",
+      "run": "python3 verification/projects/apache/hadoop/8518/fad73328b212c4b64e0bcc0bb85bc069c2282160-e33eb713c842cd399140b6e9e9c935228f8ad194/public/adapter/review_larger_zero_buffer.py 6cd20cc9097438ca5bb1c151022dfc03491c494ead124fa0a455dcc6142a1295",
+      "phase": "other"
+    }
+  ],
+  "outputs": [
+    "verification/projects/apache/hadoop/8518/fad73328b212c4b64e0bcc0bb85bc069c2282160-e33eb713c842cd399140b6e9e9c935228f8ad194/runs"
+  ]
+}
