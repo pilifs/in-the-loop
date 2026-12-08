@@ -1,0 +1,50 @@
+{
+  "schema": "llm-trace-metrics/v2",
+  "session_id": "01a252e9-710e-7bc1-a02f-a0e579e7e186",
+  "source": {"log_sha256":"84d826a75fc5f497faa51141b6e478e432ae44d5340ebe94dc0cfeca861d3e4f","log_lines":386,"redaction_policy":10},
+  "pricing_as_of": "2026-11-15",
+  "totals": {"prompts":1,"commands":0,"commits":1,"compactions":0,"subagents":0,"tool_errors":4,"peak_context_tokens":113592,"api_calls":46,"tool_calls":140,"input_tokens":83463,"output_tokens":21590,"thinking_tokens":3627,"cache_read_tokens":3839104,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":3.066943,"uncached_usd":32.244136,"unpriced_calls":0},
+  "after_last_commit": {"api_calls":0,"tool_calls":0,"input_tokens":0,"output_tokens":0,"thinking_tokens":0,"cache_read_tokens":0,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":0.0,"uncached_usd":0.0,"unpriced_calls":0},
+  "time": {"elapsed_ms":560854,"agent_ms":560041,"model_ms":530561,"tool_ms":36093,"busy_ms":560041,"compaction_ms":0,"paused_ms":0},
+  "reported": null,
+  "by_model": [
+    {"model":"gpt-6.2-astra","api_calls":46,"tool_calls":140,"input_tokens":83463,"output_tokens":21590,"thinking_tokens":3627,"cache_read_tokens":3839104,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":3.066943,"uncached_usd":32.244136,"unpriced_calls":0}
+  ],
+  "by_effort": [
+    {"effort":"ultra","api_calls":46,"tool_calls":140,"input_tokens":83463,"output_tokens":21590,"thinking_tokens":3627,"cache_read_tokens":3839104,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":3.066943,"uncached_usd":32.244136,"unpriced_calls":0}
+  ],
+  "by_tool": [
+    {"name":"Bash","calls":97,"errors":4,"no_result":0,"total_ms":19922,"median_ms":1,"max_ms":16265,"result_chars":307709},
+    {"name":"exec","calls":39,"errors":0,"no_result":0,"total_ms":34312,"median_ms":290,"max_ms":14731,"result_chars":229235},
+    {"name":"spawn_agent","calls":3,"errors":0,"no_result":0,"total_ms":180,"median_ms":65,"max_ms":70,"result_chars":103},
+    {"name":"followup_task","calls":1,"errors":0,"no_result":0,"total_ms":53,"median_ms":53,"max_ms":53,"result_chars":0}
+  ],
+  "by_bash_family": [
+    {"family":"python3","calls":34,"errors":1,"no_result":0,"total_ms":17398,"median_ms":0,"max_ms":16265,"result_chars":24880},
+    {"family":"git","calls":19,"errors":0,"no_result":0,"total_ms":52,"median_ms":1,"max_ms":10,"result_chars":47440},
+    {"family":"rg","calls":17,"errors":1,"no_result":0,"total_ms":10,"median_ms":0,"max_ms":6,"result_chars":40045},
+    {"family":"cat","calls":12,"errors":0,"no_result":0,"total_ms":16,"median_ms":1,"max_ms":6,"result_chars":163849},
+    {"family":"curl","calls":5,"errors":0,"no_result":0,"total_ms":1460,"median_ms":209,"max_ms":918,"result_chars":0},
+    {"family":"sed","calls":4,"errors":0,"no_result":0,"total_ms":2,"median_ms":1,"max_ms":1,"result_chars":30164},
+    {"family":"jj","calls":3,"errors":0,"no_result":0,"total_ms":983,"median_ms":366,"max_ms":434,"result_chars":1094},
+    {"family":"ls","calls":2,"errors":2,"no_result":0,"total_ms":1,"median_ms":1,"max_ms":1,"result_chars":169},
+    {"family":"printenv","calls":1,"errors":0,"no_result":0,"total_ms":0,"median_ms":0,"max_ms":0,"result_chars":68}
+  ],
+  "by_cache_cause": [],
+  "by_day": [
+    {"date":"2026-12-07","api_calls":46,"tool_calls":140,"input_tokens":83463,"output_tokens":21590,"thinking_tokens":3627,"cache_read_tokens":3839104,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":3.066943,"uncached_usd":32.244136,"unpriced_calls":0}
+  ],
+  "windows": [
+    {"index":0,"started":"2026-12-07T23:49:21.644Z","ended":"2026-12-07T23:58:36.741Z","prompts":1,"peak_context_tokens":113592,"api_calls":46,"tool_calls":140,"input_tokens":83463,"output_tokens":21590,"thinking_tokens":3627,"cache_read_tokens":3839104,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":3.066943,"uncached_usd":32.244136,"unpriced_calls":0}
+  ],
+  "compactions": [],
+  "pauses": [],
+  "commits": [
+    {"index":0,"change_id":"xwqvprlokvwtmowqmrrkykysuqtsuspv","summary":"Register the Pulsar #25988 eviction ownership brief","log_sha256":"84d826a75fc5f497faa51141b6e478e432ae44d5340ebe94dc0cfeca861d3e4f","log_lines":386,"log_bytes":1174165,"log_gzip_bytes":251265,"ts":"2026-12-07T23:58:41.689Z","api_calls":46,"tool_calls":140,"input_tokens":83463,"output_tokens":21590,"thinking_tokens":3627,"cache_read_tokens":3839104,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":3.066943,"uncached_usd":32.244136,"unpriced_calls":0,"prompts":1,"agent_ms":560041,"tool_errors":4}
+  ],
+  "prompts": [
+    {"index":0,"kind":"human","ts":"2026-12-07T23:49:21.644Z","end":"2026-12-07T23:58:41.685Z","line":13,"window":0,"commit":0,"chars":13095,"text":"You are the BRIEF AUTHOR for the pull requests listed in `verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/pr-pulsar-25988-5…","api_calls":46,"tool_calls":140,"input_tokens":83463,"output_tokens":21590,"thinking_tokens":3627,"cache_read_tokens":3839104,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":3.066943,"uncached_usd":32.244136,"unpriced_calls":0,"tool_errors":4,"models":["gpt-6.2-astra"],"agent_ms":560041,"model_ms":530561,"tool_ms":36093,"busy_ms":560041,"peak_context_tokens":113592,"efforts":["ultra"],"by_model":[{"model":"gpt-6.2-astra","api_calls":46,"usd":3.066943}]}
+  ],
+  "events": {"schema":"llm-trace-metrics-events/v1","calls":46,"tools":140,"bytes":63742,"sha256":"96ac192e19e8ac5b84ad3132d9f500d4e2bd5c9ada9e09aebabd5582aee812c2"},
+  "cache_events": []
+}
