@@ -140,7 +140,9 @@ committed, and is not on the line.
 
 ## What waits
 
-- **For the watcher:** round 2 waits for the word `await-round` once this turn has landed. Two jobs are queued: the
+- **For the watcher:** round 2 (six reassessments under the key `schedule-cover-1`, plan `2753b9b33ab6`,
+  [declaration](rounds/in-the-loop-concurrency-transfer-10/2/declaration.json) · [its hint](../../verification/experiments/concurrency-transfer-10/round-2.md))
+  waits for the word `await-round` once this turn has landed. Two jobs are queued: the
   explorer's proof-tier test (`20261208-172437-schedule-explorer-every-schedule-of-five-a3cc5589342d`) and the pin
   job of RxJava's second setup (batch `transfer-10-rxjava-jdk26-pin`).
 - **RxJava (T3)** needs the rest of its setup after the pin job: `setup.py lock`, `tasks`, their jobs and `record`

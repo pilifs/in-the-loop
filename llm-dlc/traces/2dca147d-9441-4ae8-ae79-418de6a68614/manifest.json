@@ -12,30 +12,30 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-02T12:05:31.147Z",
-  "ended": "2026-12-08T17:43:41.683Z",
-  "duration_seconds": 538691,
+  "ended": "2026-12-08T17:53:29.525Z",
+  "duration_seconds": 539278,
   "stats": {
     "turns": 234,
-    "api_calls": 4377,
-    "tool_calls": 4695,
-    "tool_errors": 52,
+    "api_calls": 4390,
+    "tool_calls": 4709,
+    "tool_errors": 53,
     "compactions": 37,
     "peak_context_tokens": 567072,
     "usage": {
-      "input_tokens": 259981,
-      "output_tokens": 6210844,
-      "cache_read_input_tokens": 1263352605,
-      "cache_creation_input_tokens": 17092680
+      "input_tokens": 260007,
+      "output_tokens": 6219607,
+      "cache_read_input_tokens": 1265446135,
+      "cache_creation_input_tokens": 17113204
     }
   },
   "tools": {
-    "Bash": 3920,
-    "Read": 364,
-    "Write": 160,
+    "Bash": 3930,
+    "Read": 365,
+    "Write": 162,
     "Edit": 131,
     "Agent": 60,
     "SendMessage": 28,
-    "ToolSearch": 18,
+    "ToolSearch": 19,
     "ListAgents": 7,
     "TaskStop": 6,
     "Skill": 1
@@ -117,6 +117,7 @@
     "verification/findings.md",
     "~/.cache/in-the-loop/concurrency-transfer-10/commits/slice1.sh",
     "~/.cache/in-the-loop/concurrency-transfer-10/commits/slice2.sh",
+    "~/.cache/in-the-loop/concurrency-transfer-10/make_round2.py",
     "~/.cache/in-the-loop/forked-proving-sessions/scratch/client-fixes.md",
     "~/.cache/in-the-loop/forked-proving-sessions/scratch/docs-draft.md",
     "~/.cache/in-the-loop/forked-proving-sessions/scratch/record-fixes.md",
@@ -740,24 +741,24 @@
     {
       "index": 37,
       "started": "2026-12-08T17:35:41.429Z",
-      "ended": "2026-12-08T17:43:41.683Z",
+      "ended": "2026-12-08T17:53:29.525Z",
       "turns": 1,
-      "api_calls": 22,
+      "api_calls": 35,
       "usage": {
-        "input_tokens": 44,
-        "output_tokens": 22978,
-        "cache_read_input_tokens": 2472049,
-        "cache_creation_input_tokens": 136124
+        "input_tokens": 70,
+        "output_tokens": 31741,
+        "cache_read_input_tokens": 4565579,
+        "cache_creation_input_tokens": 156648
       },
-      "peak_context_tokens": 151402
+      "peak_context_tokens": 171926
     }
   ],
   "log": {
-    "sha256": "130c7cacf23b6a2c872ecac6ddac13f6582ed66a8ce17ddc0e95f0e60600e81a",
-    "bytes": 138750633,
-    "lines": 49473,
-    "gzip_bytes": 25092735,
-    "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/130c7cacf23b6a2c872ecac6ddac13f6582ed66a8ce17ddc0e95f0e60600e81a.jsonl.gz"
+    "sha256": "86a429c5d685fc3c2de562abe21a2ae6d683a9c2b534240b92c25dce3c411b2d",
+    "bytes": 138934913,
+    "lines": 49574,
+    "gzip_bytes": 25115286,
+    "path": "llm-dlc/traces/2dca147d-9441-4ae8-ae79-418de6a68614/logs/86a429c5d685fc3c2de562abe21a2ae6d683a9c2b534240b92c25dce3c411b2d.jsonl.gz"
   },
   "subagents": [
     {
@@ -3125,6 +3126,30 @@
       "summary": "Score round 1 of the concurrency transfer study and land its one shared repair, a schedule explorer (verification pending)",
       "body": "Round 1 of in-the-loop-concurrency-transfer-10 is sealed (8e477b14bb15): ten first attempts against the concurrency library frozen at 4df18de2034a. The frozen library established 0 of the 6 core properties and 0 of the 4 stretch properties, and explored no state in any of the six cases that reported: every route stopped at entry admission or at the first instruction it was asked. RxJava was blocked at setup (its build needs the exact JDK 26 the first setup offered as another release), and Flink, Lucene and Ratis are held by policy after a provider filter stop, so they have no attempt. The ordinary callers did their work: 152 JVM observations of 83 registered histories came out as predicted, and five parent schedules were staged by hand and seen on the original parent classes. None of that is a result of the library, and it is counted apart. verification/experiments/concurrency-transfer-10/repair.md holds the score, the ranking of first stops by how many independent cases each halted (no route takes the entry: 6 of 6; a JDK class with no summary: 4 named and all 6 behind the first), and the decisions on the questions the forks left open.\n\nThe repair follows from that ranking. A library that models each instruction and each JDK class by rule stops on the first unfamiliar one, in every project. The schedule explorer executes instead: examples/tools/targets/java/schedules/ScheduleController.java launches the pinned JVM under its debugger interface (JDI, interpreter only), holds each actor of a small scenario class at the first instruction of its call, and runs one instruction of one actor at a time. A transition is one instruction another thread can see (a field or array access, a monitor instruction, a call, a return, a throw) with the local instructions after it, and its footprint is what the JVM itself reports: the object and field of an access by a watchpoint, the monitor by the thread's owned monitors, a park permit, the cell of an unsafe access where the frame's own instructions tell it. examples/tools/targets/schedule_explorer.py searches the schedules by dynamic partial-order reduction with backtrack sets, one fresh JVM a run, reports blocked terminals by their wait-for edges with no timeout, and runs the first schedule of each terminal observation a second time. What the controller cannot account for it refuses, with the instruction as the first stop: Object.wait, a thread start, a timed park, a native method with no registered effect, a thread that is no actor.\n\nNothing of the explorer's account is taken on trust. lib/python/schedule_cover.py reads the run records alone and requires that no instruction logged inside a transition is one another thread can see, that every head carries the footprint its kind needs and every native call a registered effect, that runs with the same first choices executed the same instructions, and that for every race a run shows the tree of runs holds the other order. Negative controls: a controller told to pass over field stores reports one count for a racy counter and the check refuses its records; records with one order removed are refused; the search is compared with every interleaving of generated programs and the two dependence relations with each other. A Proof Workflow case registers the question before it runs (route.scheduleCover in its plan, a schedule-cover-question/v1 file with the scenario's digest, the allowed observations and each side's prediction) and the review takes one row a side of kind schedule-cover (llm-dlc/tools/project_schedule_cover.py, called from project_review.py), which reads the records again, holds the explored archives to the ones the job's public comparison ran, and says schedule cover, schedule counterexample or open with the first stop. lib/README.md, llm-dlc/project-proof.md and ARCHITECTURE.md describe the route, its limits and who owns what.\n\nVerified inline: five fixtures (a racy, a locked and an atomic counter, opposite lock orders, a wait on one's own FutureTask) give the terminal observations written in them and pass the check; the blinded controller is refused. The driver, Vert.x #6112, as a probe on the setup's original archives under Temurin 21.0.13+9: on the fix 10 runs, 2,543 transitions and 7,052 instructions end in the two allowed observations; on the parent 28 runs find the third (the acquire takes B before its link is stored, and A is stranded) and run it twice. A probe is not a case result. test_costs.py run --changed: 48 of 48 test files passed. Pending: the proof-tier test of all fixtures on the JVM with the blinded control, job 20261208-172437-schedule-explorer-every-schedule-of-five-a3cc5589342d.\n\nRound 2 is prepared here and declared next: verification/experiments/concurrency-transfer-10/round-2.md is the hint for six reassessments of the sealed slots (T1, T2, T4, T5, T6, X4) on the explorer as landed, with the scenario the repair was built against (driver/PoolLink.java). T5 drove the repair; the other five measure whether it transfers. A repaired result is reported as with a new shared feature and never added to round 1's 0, a refusal is a result, and no case writes shared code. The fork record of the family is curated: the six stories were checked against each case's review, first-attempt.json and job records, what a later fork needs is folded into the parent's section, and the entry is trimmed to 14 lines outside its facts. The results page (llm-dlc/loops/in-the-loop-concurrency-transfer-10-brief-results.md) has round 1's table, the counts against the brief's bar and what waits.\n\nRxJava (T3) gets a setup of its own rather than a change to the one nine other cases are bound to: verification/setups/transfer-10-rxjava-jdk26 asks for the one case with the JDK 26.0.2.1+1 this machine holds named as itself, and its pin job is submitted (batch transfer-10-rxjava-jdk26-pin, job 20261208-172000-transfer-10-rxjava-j-pin-7dd04d16). T3 is declared as a reassessment of its blocked slot when that setup has a ready record. For the user: Flink, Lucene and Ratis cannot be reassessed under the filter-stop policy, so the stretch tier is one attempted of four unless they are replaced with other pull requests.",
       "log_sha256": "130c7cacf23b6a2c872ecac6ddac13f6582ed66a8ce17ddc0e95f0e60600e81a"
+    },
+    {
+      "change_id": "wovtlonkuzsqkuxqowlkmnstqqqlnynl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
+      "log_sha256": "5ce91f0674aa19efead78a085dbbd0402cbb38769b7ee6bb8ace4067d4c3c73c"
+    },
+    {
+      "change_id": "qyqnxkoxnuryvtozwsvxyomkmvxwvost",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Stage round 2 of in-the-loop-concurrency-transfer-10",
+      "body": "The brief in-the-loop-concurrency-transfer-10 declared its round 2 (6 position(s), 6 membership(s), plan 2753b9b33ab6). It is staged: nothing of it is released until the brief's phase has landed with the declaration.",
+      "log_sha256": "5ce91f0674aa19efead78a085dbbd0402cbb38769b7ee6bb8ace4067d4c3c73c"
+    },
+    {
+      "change_id": "pzkxyxzrlxyqomnrpvryumpwwwprlvkt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Declare round 2 of the concurrency transfer study: six reassessments on the schedule explorer",
+      "body": "Round 1 measured the frozen concurrency library at 0 of 6 core properties, and the previous commit landed the one shared repair chosen from its first stops, the schedule explorer. Round 2 (llm-dlc/loops/rounds/in-the-loop-concurrency-transfer-10/2/declaration.json, plan 2753b9b33ab6) asks what that repair, exactly as landed, establishes on the six cards that reported: Commons Pool #452, Pulsar #25988, Hadoop #8518, Vert.x #6112, JUnit #6261 and Resilience4j #2506. Each position is a reassessment of its sealed round 1 slot under the assessment key schedule-cover-1, labelled assisted since it knows of the repair, with its card, the registration, the repair record, round 2's page and the scenario the repair was built against as hints, each pinned by digest at the previous commit. Vert.x drove the repair and is reported apart; the other five measure whether it transfers. No position declares a shared write: a refusal by the explorer is a case's result, and what a case would change is a patch in its own folder.\n\nNot in the round: RxJava, whose own setup (verification/setups/transfer-10-rxjava-jdk26) has only its pin job submitted, and Flink, Lucene and Ratis, which were held by policy after a provider filter stop and are not reassessed. rounds.py check validates the declaration and brief_queue.py delegate staged it. Nothing ran. Round 2 now waits for the watcher's word await-round.",
+      "log_sha256": "86a429c5d685fc3c2de562abe21a2ae6d683a9c2b534240b92c25dce3c411b2d"
     }
   ],
   "logs": {
@@ -3440,6 +3465,12 @@
       "gzip_bytes": 333723,
       "url": "https://terminalvalue.net/raw-traces/2dca147d-9441-4ae8-ae79-418de6a68614/5c678ac215e6da003f3622edbbad7ab39b4d41aada1ccb09fd822cfb42dbd9be.jsonl.gz"
     },
+    "5ce91f0674aa19efead78a085dbbd0402cbb38769b7ee6bb8ace4067d4c3c73c": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
+    },
     "5f6b66a3ad2ef14ddd9ea14b2d4144761897e97014cec1603f6ce2c9026c7af0": {
       "bytes": 2124525,
       "lines": 377,
@@ -3577,6 +3608,12 @@
       "lines": 2737,
       "gzip_bytes": 1457326,
       "url": "https://terminalvalue.net/raw-traces/2dca147d-9441-4ae8-ae79-418de6a68614/85dea4afb7669893425b9f064785d0f09d3bd911fdc2ca28e38de78c676e56ea.jsonl.gz"
+    },
+    "86a429c5d685fc3c2de562abe21a2ae6d683a9c2b534240b92c25dce3c411b2d": {
+      "bytes": 138934913,
+      "lines": 49574,
+      "gzip_bytes": 25115286,
+      "url": null
     },
     "875305598973534093e6e1a9d1d388824a9bc08103d7805356870df0ad727239": {
       "bytes": 16443293,
