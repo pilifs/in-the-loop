@@ -50,7 +50,7 @@ def price(argv) -> float:
     if "-c" in argv:
         return LISTING
     if any(a.endswith("sync.py") for a in argv):
-        return {"decisions": DECISIONS, "regenerate": REGENERATE, "commit": COMMIT, "adopt-logs": ADOPT}[argv[2]]
+        return {"decisions": DECISIONS, "regenerate": REGENERATE, "commit": COMMIT, "check": ADOPT}[argv[2]]
     return 0.0
 
 
@@ -314,7 +314,7 @@ class ALandingsTime(base.Fixture):
         self.assertEqual(said["slowest"], {"kind": "projections", "name": "script-inventory", "where": "writer", "seconds": RENDER + JJ})
         self.assertEqual(record["byKind"]["commits"]["stages"], {"merge": COMMIT, "script-inventory": COMMIT})
         self.assertEqual(record["byKind"]["checks"]["stages"]["decisions"], DECISIONS)
-        self.assertEqual(record["byKind"]["publication"]["stages"], {"adopt-logs": ADOPT})
+        self.assertEqual(record["byKind"]["checks"]["stages"]["trace-inputs"], ADOPT)
         self.assertEqual(set(record["byKind"]["merge"]["stages"]), {"merge", "return-others-files"})
         skipped = {(s["kind"], s["name"]): s["why"] for s in record["stages"] if s["state"] == "skipped"}
         self.assertEqual(set(skipped), {("checks", "phase-outputs"), ("projections", "test-costs")})  # not this workspace's work

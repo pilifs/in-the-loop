@@ -52,7 +52,10 @@ def union(left, right):
     - the commits are both sides' (a change both list is the published entry if one side saw it published, else
       the later side's), each side's order kept;
     - the logs are those the merged manifest still refers to: the current one, the subagents', every one a commit
-      of either side names, and every one withheld or withdrawn. A withdrawal on either side stands.
+      of either side names, every one withheld or withdrawn, and every one either side records an address for. A
+      withdrawal on either side stands. A published snapshot no commit names is still at its address, and this is
+      the record of it (a withdrawal looks for it here): until 2026-12-07 it was dropped, 107 of the watcher's in one
+      merge of that day. A snapshot never published and named by nothing is still left out: nothing here stores it.
 
     None when the sides really disagree, which a person or the session's own sync settles: they are not one
     session's, they give one log two sizes or two addresses, or they name the same current log and describe it
@@ -105,7 +108,8 @@ def union(left, right):
                                                       + [s["agent"] for s in earlier.get("subagents") or []])]
         keep = {later["log"]["sha256"]} | {s["log"]["sha256"] for s in subagents} | named
         sides = [later.get("logs") or {}, earlier.get("logs") or {}]
-        keep |= {sha for logs in sides for sha, info in logs.items() if info.get("withdrawn") or info.get("withheldOccurrence")}
+        keep |= {sha for logs in sides for sha, info in logs.items()
+                 if isinstance(info, dict) and (info.get("withdrawn") or info.get("withheldOccurrence") or info.get("url"))}
         logs = {}
         for sha in sorted(keep):
             told = [logs_[sha] for logs_ in sides if isinstance(logs_.get(sha), dict)]

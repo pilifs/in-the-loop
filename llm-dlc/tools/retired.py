@@ -32,6 +32,7 @@ import argparse
 import re
 import sys
 from pathlib import Path
+import queue_state
 
 REPO = Path(__file__).resolve().parents[2]
 REGISTER = "llm-dlc/retired.md"
@@ -68,7 +69,6 @@ INDEX_BEGIN, INDEX_END = "<!-- index:begin", "<!-- index:end -->"
 HISTORICAL = ("llm-dlc/loops/*.md",)
 BANNER_LINES = 5
 # The queue's log (brief_queue.py) names its copies of the user's briefs and the briefs written for it: records.
-QUEUE_LOG = "llm-dlc/loops/queue.jsonl"
 # The findings are historical by entry: each `### VF-NNN` section that names something retired carries a line.
 FINDINGS = "verification/findings.md"
 FINDING = re.compile(r"(?m)^### VF-\d+")
@@ -211,7 +211,7 @@ def still_here(root: Path, found: list[dict], planned: bool = False) -> list[dic
 def queue_copies(root: Path) -> set[str]:
     """The pages the queue's log names: its copies of the user's briefs, and the briefs written for it."""
     try:
-        text = (root / QUEUE_LOG).read_text()
+        text = queue_state.journal_bytes(root).decode(errors="replace")
     except OSError:
         return set()
     return set(re.findall(r'"(llm-dlc/loops/[^"]+\.md)"', text))

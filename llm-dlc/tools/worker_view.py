@@ -128,7 +128,13 @@ JSON_VALUE = re.compile(r'^\s*"[^"]{0,80}":\s*"(.*?)",?\s*$')
 # result, the evaluator's session summary, a later example), and is not in its checkout.
 RECORDS = ("verification/assembly", "verification/jobs", "verification/results", "verification/batches",
            "llm-dlc/traces", "llm-dlc/decisions", "examples")
-NARRATED = ("verification/review-candidates.md", "verification/review-candidates.json", "verification/findings.md", "llm-dlc/loops/queue.jsonl")
+NARRATED = ("verification/review-candidates.md", "verification/review-candidates.json", "verification/findings.md", "llm-dlc/loops/queue.jsonl",
+            queue_state.JOURNAL_DIR)
+
+
+def narrated(path: str) -> bool:
+    """One of the NARRATED files, or a line of the queue's log (a file of its own in its folder)."""
+    return path in NARRATED or path.startswith(queue_state.JOURNAL_DIR + "/")
 # Other sessions' records that stay in the checkout though they are later than the view: `sync.py commit` checks every
 # commit of the line against its session's manifest and stored log, and a checkout without them fails each of the
 # worker's own commits. They are watched, not hidden: a read of one is found in the worker's log and reported.
@@ -292,10 +298,10 @@ def hidden(root: Path, entry: dict) -> dict | None:
             return False
         for path in later:
             top = next(t for t in (*RECORDS, *NARRATED) if path == t or path.startswith(t + "/"))
-            if path in NARRATED or not ((top == "examples" and not EXAMPLE.match(path)) or (path.count("/") == top.count("/") + 1 and Path(path).name in GENERATED)):
+            if narrated(path) or not ((top == "examples" and not EXAMPLE.match(path)) or (path.count("/") == top.count("/") + 1 and Path(path).name in GENERATED)):
                 if not own(path) and not under(path, assets):
                     take(path)
-        listing.update({path: blob for path, blob in records.items() if path not in NARRATED})
+        listing.update({path: blob for path, blob in records.items() if not narrated(path)})
     for other in view.get("withheld") or []:   # an asset of another view of this round, wherever it is
         if not under(other, assets) and git(root, "cat-file", "-e", f"HEAD:{other}").returncode == 0:
             take(other)

@@ -26,5 +26,4 @@ def run(services: Services, args: list[str]) -> int:
               f"{c['withdrawn']} withdrawn, {c['missing']} missing; {len(result['unbound'])} trace line(s) with no binding here")
         for p in problems:
             print("MISSING", p, file=sys.stderr)
-    pending = [u for u in result["unbound"] if u["listed_in"]]
-    return 1 if any(r["state"] == "missing" for r in result["logs"]) or len(pending) != len(result["unbound"]) or result.get("unknown") else 0
+    return int(bool(problems))

@@ -8,6 +8,10 @@ import re
 import threading
 
 
+class TraceInputError(ValueError):
+    """A computation cannot be completed from the logs of this manifest."""
+
+
 def session_dir(traces: Path, sid: str) -> Path:
     return traces / sid
 
@@ -75,6 +79,98 @@ def save_manifest(path: Path, m: dict, *, write_if_changed) -> None:
 
 def all_manifests(traces: Path, *, with_publications) -> dict[str, dict]:
     return {p.parent.name: with_publications(p.parent.name, json.loads(p.read_text())) for p in sorted(traces.glob("*/manifest.json"))}
+
+
+class SessionChecks:
+    """Host verdicts keyed by all session inputs. Older digest-cache writers never prune these."""
+
+    def __init__(self, directory, write):
+        self.directory, self.write = directory, write
+
+    def path(self, key):
+        _, sid, digest = key.split(":", 2)
+        if not re.fullmatch(r"[A-Za-z0-9_-]+", sid) or not re.fullmatch(r"[0-9a-f]{64}", digest):
+            raise ValueError("invalid session verdict key")
+        return self.directory / sid / (digest + ".json")
+
+    def get(self, key):
+        try:
+            record = json.loads(self.path(key).read_bytes())
+            if record["key"] == key:
+                return record["result"]
+        except (OSError, ValueError, KeyError, TypeError):
+            pass
+        return None
+
+    def put(self, key, result):
+        path = self.path(key)
+        try:
+            self.write(path, json.dumps({"key": key, "result": result}), private=True)
+            variants = sorted(path.parent.glob("*.json"), key=lambda p: p.stat().st_mtime_ns)
+            for old in variants[:-8]:
+                old.unlink(missing_ok=True)
+        except OSError:
+            pass  # losing a cache entry only costs a recheck
+
+
+class SessionFiles:
+    """Checked metadata on disk, or the blobs in one immutable revision for a landing."""
+
+    def __init__(self, git_objects, repo, traces, notes, commit=None):
+        self.git = git_objects
+        self.repo, self.traces, self.notes = repo, traces, notes
+        self.blobs = None
+        self.runs = {}
+        if commit is None:
+            return
+        result = git_objects.git(repo, "ls-tree", "-rz", commit, "--", str(traces.relative_to(repo)),
+                                 str(notes.relative_to(repo)))
+        if result.returncode:
+            raise ValueError(f"cannot list trace inputs at {commit}")
+        self.blobs = {}
+        for row in filter(None, result.stdout.split(b"\0")):
+            meta, name = row.split(b"\t", 1)
+            mode, kind, oid = meta.split()
+            path = repo / name.decode()
+            if kind != b"blob" or mode not in (b"100644", b"100755"):
+                raise ValueError(f"unexpected trace input at {commit}: {path}")
+            self.blobs[path] = oid.decode()
+            if path.parent.name == "runs" and path.suffix == ".md":
+                self.runs.setdefault(path.parent.parent, []).append(path)
+
+    def manifests(self, with_publications):
+        paths = [p for p in self.blobs if p.name == "manifest.json" and p.parent.parent == self.traces]
+        data = self.git.blobs(self.repo, [(self.blobs[p], None) for p in paths])
+        return {p.parent.name: with_publications(p.parent.name, json.loads(content))
+                for p, (_, _, content) in zip(paths, data, strict=True)}
+
+    def run_files(self, directory):
+        return sorted(directory.glob("*.md") if self.blobs is None else self.runs.get(directory.parent, []))
+
+    def read(self, path):
+        if self.blobs is not None and path not in self.blobs:
+            return None
+        try:
+            data = path.read_bytes() if self.blobs is None or (path.resolve() == path and path.is_file()) else None
+        except FileNotFoundError:
+            data = None
+        if self.blobs is None:
+            return data
+        oid = self.blobs.get(path)
+        if oid is None:
+            return None
+        if data is not None and self.git.git_blob_id(data, len(oid)) == oid:
+            return data
+        blob = self.git.git(self.repo, "cat-file", "blob", oid)
+        if blob.returncode:
+            raise ValueError(f"cannot read checked trace input {oid} for {path}")
+        return blob.stdout
+
+    def identity(self, path):
+        if self.blobs is not None:
+            return self.blobs.get(path)
+        data = self.read(path)
+        return self.git.git_blob_id(data, 40) if data is not None else None
 
 
 class UploadRecord:

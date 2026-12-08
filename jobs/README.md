@@ -87,6 +87,11 @@ python3 jobs/pipeline.py submit --purpose test --title "Run the parser's tests" 
 | which outputs it must leave | `--output PATH` (required), `--optional-output PATH` | A required output that is not there leaves the job unfulfilled, whatever its steps exited with |
 | what its steps' time counts as | `--phase resolve\|fetch\|prepare\|build\|test\|proof\|other` | `timing.byPhase` in the result |
 
+A step runs with this machine's `PATH`, not an agent's shell: a command your shell has may be on none of its folders
+(`rg` is not installed here; use `grep`). `submit` warns of each command a step calls that it finds on no folder of
+`PATH` (`unfound_commands`: the words in a command's place, outside quotes and comments), and writes the job all the
+same, since a step may install what it calls.
+
 `--phase`, `--tests`, `--test-reports` and `--expect-failing` describe the steps given on the same command line.
 A job with steps that differ is written as a file ([`schema/job.schema.json`](schema/job.schema.json)) and
 submitted with `--from-file`.

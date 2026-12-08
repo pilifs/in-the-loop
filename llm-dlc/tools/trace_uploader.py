@@ -116,6 +116,10 @@ def real_cdn(what: str, state: Path | None = None) -> None:
         raise RuntimeError(f"{what}: a folder stands in for the CDN (LLM_TRACES_CDN), and nothing of a rehearsal reaches the real one")
 
 
+def fetch_gzip(services: Services, url: str) -> bytes:
+    return served_logs.fetch_gzip(url, cdn_folder=services.traces.cdn_folder, base=CDN_BASE)
+
+
 def fetch_log(services: Services, url: str) -> bytes:
     return served_logs.fetch_log(url, cdn_folder=services.traces.cdn_folder, base=CDN_BASE)
 

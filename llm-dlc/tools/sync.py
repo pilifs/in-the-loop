@@ -105,6 +105,8 @@ Commands:
                                 verify hashes, trailers and redaction (--remote: re-download uploads);
                                 a log already scanned under these rules is not scanned again, --full
                                 scans every one (LLM_TRACES_FULL=1 does that for sync, check and push)
+  sync.py check --trace-inputs --json
+                                check trace references and their inputs at the integration parent
   sync.py scan [--all | ID...] [--full]
                                 preview a publish: what the redactor changed and what it left to judge;
                                 a session named by ID is scanned whatever its age. Like review and
@@ -201,6 +203,7 @@ import zlib
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
+from functools import partial
 from pathlib import Path
 
 import decisions  # llm-dlc/tools/decisions.py
@@ -215,7 +218,7 @@ import decisions_store
 from decisions_store import (ALLOWLIST, ALLOWLIST_SCHEMA, NOT_HELD, NOT_SHOWN, REVIEWED, REVIEWED_SCHEMA,
                              in_agent_session, masked_excerpt)
 import trace_store
-from trace_store import published_as, sealed_again
+from trace_store import TraceInputError, published_as, sealed_again
 import served_logs
 from served_logs import CDN_BASE, NotInStandIn
 import git_objects
@@ -224,6 +227,7 @@ import repo_context
 from repo_context import (CHANGES, CHANGES_README, DECISIONS, INDEX, JJ, LEGACY_TRACES, LOOP_SUMMARIES, METRICS_ROLLUP,
                          OWN_REPO, OWN_TRACES, PRICING, REPO, SESSION_NOTES, STANDING, STATE, SUMMARY_TEMPLATE, TRACES,
                          TRACES_README, TRACES_README_TEMPLATE, UNDER_TEST, TestWroteTraces, atomic_write, kept_from_tests)
+import artifacts
 import metrics  # llm-dlc/tools/metrics.py
 import redaction_rules  # llm-dlc/tools/redaction_rules.py
 import redactor  # llm-dlc/tools/redactor.py: what decides a cached result
@@ -914,6 +918,28 @@ class CheckCache(redactor.CheckCache):
         if not isinstance(self.entries, dict):
             self.entries = {}
 
+    def for_check(self, path: Path):
+        """On a stat hit, open the object only if scanning, metrics or a prefix needs its content."""
+        try:
+            mark = redactor.stat_key(path, path.stat())
+        except FileNotFoundError:
+            return None
+        stored = self.get(mark)
+        entry = self.get("gz:" + stored) if isinstance(stored, str) else None
+        if not entry:
+            result = self.snapshot(path)
+            if result:
+                perf.count("trace compressed bytes read", len(result[3]))
+            return result
+
+        def read():
+            gz = path.read_bytes()
+            perf.count("trace compressed bytes read", len(gz))
+            if sha256(gz) != stored:
+                raise TraceInputError(f"log {path.name} changed during its check")
+            return decompress(gz)
+        return entry["sha256"], entry["bytes"], None, read
+
     @staticmethod
     def _live_stat(key: str) -> bool:
         path, *fields = key[len("stat:"):].rsplit(":", 4)
@@ -1476,8 +1502,13 @@ def finalize_logs(sid: str, m: dict) -> None:
         logs[sha] = entry
     m["logs"] = logs
     for path in (session_dir(sid) / "logs").glob("*.jsonl.gz"):
-        if path.name.split(".")[0] not in keep:
-            path.unlink()
+        sha = path.name.split(".")[0]
+        if sha not in keep and re.fullmatch(r"[0-9a-f]{64}", sha):
+            # Another reachable tree can still name this snapshot. Only retire a
+            # workspace copy after verifying a surviving host object.
+            if not artifacts.off() and any(p.is_file() and artifacts.verified_trace(p, sha) is not None
+                                           for p in artifacts.ordinary_log_paths(sha)):
+                path.unlink()
     save_manifest(sid, m)
 
 
@@ -1661,8 +1692,8 @@ def loops_warnings() -> list[str]:
 
 
 def metrics_problems(sid: str, m: dict, data, redact: Redactor, checks: CheckCache | None = None,
-                     logs: list[str | None] | None = None, rendered: bool = True) -> tuple[list[str], list[str]]:
-    return trace_publisher.metrics_problems(services(), sid, m, data, redact, checks, logs, rendered)
+                     logs: list[str | None] | None = None, rendered: bool = True, view=None) -> tuple[list[str], list[str]]:
+    return trace_publisher.metrics_problems(services(), sid, m, data, redact, checks, logs, rendered, view)
 
 
 def promotion_watermark() -> list[tuple[str, str]]:
@@ -2557,8 +2588,13 @@ def seal_logs(sid: str, m: dict, transcript: Path, redact: Redactor | None = Non
             return 0
         sealed, refused, archive = 0, 0, artifacts.Archive()
         try:
-            fresh = [(sha, path) for sha, path in todo if not archive.db.execute(
-                "SELECT 1 FROM objects WHERE access='ordinary' AND digest=? AND encoding='gzip'", (sha,)).fetchone()]
+            fresh = []
+            for sha, path in todo:
+                dest = archive.object_path("ordinary", sha, "gzip")
+                row = archive.db.execute("SELECT 1 FROM objects WHERE access='ordinary' AND digest=? AND encoding='gzip'", (sha,)).fetchone()
+                if row and dest.is_file() and artifacts.verified_trace(dest, sha, meter=perf) is not None:
+                    continue
+                fresh.append((sha, path))
             made = {}
             if fresh and redact is not None:
                 with perf.phase("judge sealed logs"):
@@ -2639,29 +2675,7 @@ def seal_run_records(folder: Path | None = None) -> int:
 
 
 def refresh_metrics(here: set[str], redact: Redactor, states: LocalCache) -> int:
-    """Rewrite metrics.json of each session whose transcript is not in this checkout's Claude
-    project folder (`here`: the ids that are), from its stored logs and manifest, as `check`
-    recomputes it. Such a session was traced in another jj workspace, whose folder is named after
-    that workspace's path, and merged since; sync can't process() it, yet its metrics follow the
-    price list and metrics.py, which change here. A session is recomputed once for each set of its
-    logs: the entry under "metrics:SID" in the sync cache, whose fingerprint covers the prices and
-    the tools, so editing either recomputes every one. One whose log isn't stored here is left as
-    it is. Returns how many files changed."""
-    changed = 0
-    for sid, m in all_manifests().items():
-        if sid in here or m.get("schema") != SCHEMA or not metrics_path(sid).exists():
-            continue
-        logs = [m["log"]["sha256"]] + [s["log"]["sha256"] for s in m.get("subagents", [])]
-        if states.entries.get(f"metrics:{sid}") == logs:
-            continue
-        if (data := load_log(sid, logs[0])) is None:
-            continue
-        text = session_metrics(sid, m, log_entries(data), redact)
-        if write_if_changed(metrics_path(sid), text):
-            changed += 1
-            print(f"{sid}  metrics.json recomputed from its stored log (transcript in another workspace's folder)")
-        states.entries[f"metrics:{sid}"] = logs
-    return changed
+    return trace_publisher.refresh_metrics(services(), here, redact, states)
 
 
 def bound_metrics() -> int:
@@ -2786,7 +2800,7 @@ def scan_targets(redact: Redactor, everything: bool, transcripts: LocalCache | N
                 yield sid, sid, sha256(data), data, len(data)
             elif (stored := checks.snapshot(path)) is not None:
                 actual, size, data, gz = stored
-                yield sid, sid, actual, data if data is not None else (lambda gz=gz: decompress(gz)), size
+                yield sid, sid, actual, data if data is not None else (lambda gz=gz: gz() if callable(gz) else decompress(gz)), size
         for path in (summary_path(sid), manifest_path(sid), metrics_path(sid), notes_path(sid), *run_copies(sid)):
             if path.exists():
                 yield sid, None, sha256(content := path.read_bytes()), content, len(content)
@@ -3851,192 +3865,272 @@ def publication_gate(revset: str) -> list[str]:
     return trace_publisher.publication_gate(services(), revset)
 
 
-def check_sessions(manifests: dict[str, dict], redact: Redactor, remote: bool,
-                   scans: ScanCache | None = None, checks: CheckCache | None = None, rendered: bool = True) -> tuple[list, list, list, int]:
-    """(errors, warnings, notes, logs left out as older than the stamp) for each session's logs,
-    files and metrics. A log is scanned by `scans`, which holds only what its content gave before,
-    and its .gz bytes, prefixes and metrics are looked up in `checks` by their content: without
-    them, every log is decompressed, hashed and scanned in full."""
-    errors, warnings, notes, left_out, sources = [], [], [], 0, None
-    scans = scans or ScanCache(redact, path=None)
-    checks = checks or CheckCache(redact, path=None)
-    for sid, m in manifests.items():
-        if m.get("schema") != SCHEMA:
-            errors.append(f"{sid}: unknown schema {m.get('schema')}")
+def session_check_key(sid, manifest, reader, policy, view):
+    """Identity of the checked manifest, generated files, effective policy and available bytes."""
+    files = [manifest_path(sid), metrics_path(sid), summary_path(sid), notes_path(sid), *view.run_files(runs_dir(sid))]
+    contents = [[p.name, view.identity(p)] for p in files]
+    objects = []
+    for sha in manifest.get("logs") or {}:
+        if reader.blocked(sid, sha, manifest["logs"]):
+            objects.append("closed")
             continue
-        logs, accepted = m.get("logs", {}), 0
-        referenced = {m["log"]["sha256"]} | {s["log"]["sha256"] for s in m.get("subagents", [])}
-        referenced |= {sha for c in m.get("commits", []) for sha in commit_logs(c)}
-        for sha in sorted(referenced - logs.keys()):
-            errors.append(f"{sid}: log {sha[:12]} is referenced but missing from logs")
-        # Each stored log is read once and decompressed at most once: not at all when its .gz
-        # bytes were verified before. Of the current one the .gz bytes are kept, for the metrics
-        # and the prefix check; of the others only the length, once shown to match their name.
-        current_sha, current_gz, verified, actual_of, loaded = m["log"]["sha256"], None, {}, {}, []
-        as_found, unreviewed, approved_since = (set(), set()), (set(), set()), (set(), set())  # (values, logs) each
-        for sha, info in logs.items():
-            url = info.get("url")
-            if url and url != log_url(sid, sha):
-                errors.append(f"{sid}: URL of log {sha[:12]} does not match its sha256: {url}")
-            elif url and remote and not remote_matches(url, sha):
-                errors.append(f"{sid}: CDN does not serve log {sha[:12]} at {url}")
-            if info.get("withdrawn") and info.get("withheldOccurrence") and not url:
-                notes.append(f"{sid}: log {sha[:12]} was withdrawn; restricted occurrence {info['withheldOccurrence']}")
+        local, *host = reader.paths(sid, sha)
+        # A workspace may also have its own verified encoding. If the checker will
+        # read the host object, the verdict transfers to a workspace without that copy.
+        if host and host[-1].is_file():
+            host = [host[-1]]  # the retained inode is independent of links to the legacy spool
+        paths = host if any(p.is_file() for p in host) and reader.sound_local(local, sha) else [local, *host]
+        for path in paths:
+            try:
+                st = path.lstat()
+                objects.append([str(path), st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns, st.st_ctime_ns])
+            except FileNotFoundError:
                 continue
-            if not url and (again := published_as(logs, sha))[1]:
-                # Sealed again before its upload and published under that name: this one never goes out, is not looked
-                # for when it is not here (the private archive holds it), and has nothing left to say about review.
-                notes.append(f"{sid}: log {sha[:12]} was sealed again before its upload and is published as {again[0][:12]}")
-                if (stored := checks.snapshot(log_path(sid, sha))) is not None:
-                    actual_of[sha] = stored[0]
-                    if stored[0] == sha:
-                        verified[sha] = stored[1]
-                    else:
-                        errors.append(f"{sid}: log {sha[:12]} content does not match its name")
-                    if sha == current_sha:
-                        current_gz, loaded = stored[3], [stored[2]] if stored[2] is not None else []
-                continue
-            stored = checks.snapshot(log_path(sid, sha))
-            if stored is None and not url and not info.get("withdrawn") and re.fullmatch(r"[0-9a-f]{64}", str(sha)):
-                # Not here, and not public: taken by its digest from where a commit sealed it, before it is an error.
-                sources = sources or LogSources()
-                with perf.phase("logs taken from the archive"):
-                    source = sources.take(sha, log_path(sid, sha))
-                if source:
-                    notes.append(f"{sid}: log {sha[:12]} was not stored here and was taken from {source}")
-                    stored = checks.snapshot(log_path(sid, sha))
-            if stored is None:
-                if info.get("withdrawn"):
-                    notes.append(f"{sid}: log {sha[:12]} was withdrawn ({info['withdrawn']})")
-                elif not url:
-                    errors.append(f"{sid}: log {sha[:12]} is neither stored locally nor uploaded")
-                continue
-            actual, size, data, gz = stored
-            actual_of[sha] = actual
-            if sha == current_sha:
-                current_gz = gz
-                loaded = [data] if data is not None else []  # decompressed already: kept
-            if actual == sha:
-                verified[sha] = size
-            else:
-                errors.append(f"{sid}: log {sha[:12]} content does not match its name")
-            if older_than_stamp(log_path(sid, sha)):
-                left_out += 1
-                continue
-            # by what it holds, not by its name; decompressed only if it is scanned
-            found = scans.hits(sid, actual, data if data is not None else (lambda gz=gz: decompress(gz)), size)
-            if leaks := redact.cached_leaks(found):
-                # A log that is not public yet is an error. One that is cannot be fixed, only
-                # withdrawn, and whether that is worth it is a person's call: a warning until
-                # they have made it, then a note.
-                if not url:
-                    errors.append(f"{sid}: unredacted {leaks} in log {sha[:12]}")
-                elif sha[:12] in ACCEPTED_LOGS:
-                    accepted += 1
-                else:
-                    warnings.append(f"{sid}: published log {sha[:12]} has unredacted {leaks} and is not reviewed: "
-                                    f"withdraw it with unpublish --reason, or add it to ACCEPTED_LOGS in sync.py")
-            if not url:
-                # Not public yet. Until policy 10 a value of a review kind in such a log was a warning for a person to
-                # judge before a push. It now waits for no one: where the log was made it became a marker, and where
-                # it still stands as found (a log made before) it becomes one when the log is sealed again before its
-                # upload, as a marker whose value a person approved since is put back then (Uploader.resealed). Each
-                # is said in a note, for the session and not for each of its snapshots, which repeat one another.
-                redact.cached_review(found)  # counts what a decision left out, for the note at the end of the check
-                waiting, back = redact.marked_ids(found)
-                for ids, into in ((redact.open_review_ids(found), as_found), (waiting, unreviewed), (back, approved_since)):
-                    if ids:
-                        into[0].update(ids)
-                        into[1].add(sha)
-                if actual == sha:  # the decision is about the content the name stands for
-                    scans.decided[sid, sha] = "refused" if leaks else "eligible"
-            del data, gz  # one log in memory at a time, besides the current one's .gz bytes
-        if unreviewed[0]:
-            notes.append(f"{sid}: {len(unreviewed[0])} value(s) of review kinds ({_kinds_of(unreviewed[0])}) are redacted in "
-                         f"{len(unreviewed[1])} log(s) not uploaded yet, and nobody has reviewed them: `sync.py review` lists "
-                         "them, and an approval puts a value back")
-        if approved_since[0]:
-            notes.append(f"{sid}: {len(approved_since[0])} value(s) a person approved since stand redacted in "
-                         f"{len(approved_since[1])} log(s) not uploaded yet: each log is sealed again with them before its upload")
-        if as_found[0]:
-            notes.append(f"{sid}: {len(as_found[0])} value(s) of review kinds ({_kinds_of(as_found[0])}) stand as found in "
-                         f"{len(as_found[1])} log(s) made before redaction policy 10 and not uploaded yet, and nobody has "
-                         "reviewed them: each is redacted when its log is sealed again before its upload")
-        if not summary_path(sid).exists():
-            errors.append(f"{sid}: summary.md is missing (run: python3 llm-dlc/tools/sync.py sync {sid})")
-        for path in (summary_path(sid), manifest_path(sid), metrics_path(sid), notes_path(sid)):  # committed, so published
-            if path.exists() and (leaks := redact.cached_leaks(scans.hits(None, sha256(content := path.read_bytes()), content))):
-                errors.append(f"{sid}: unredacted {leaks} in {path.relative_to(REPO)}")
-        for path in run_copies(sid):  # a loop's record, redacted: like a log not yet published
-            found = scans.hits(None, sha256(content := path.read_bytes()), content)
-            if leaks := redact.cached_leaks(found):
-                errors.append(f"{sid}: unredacted {leaks} in {path.relative_to(REPO)}")
-            warnings += [f"{sid}: {path.relative_to(REPO)}: {w}" for w in redact.cached_review(found)]
-        def content() -> bytes:
-            """The current log, decompressed once and only if something needs it."""
-            if not loaded:
-                loaded.append((decompress(current_gz) if current_gz is not None else load_log(sid, current_sha)) or b"")
-            return loaded[0]
+    dependencies = json.dumps([policy, sid, manifest, contents, objects], sort_keys=True).encode()
+    return f"session:{sid}:" + sha256(dependencies)
 
-        present = current_gz is not None or (current_sha not in logs and log_path(sid, current_sha).exists())
-        # The inputs of the metrics by content: known only when every log they read was verified here.
-        inputs = [actual_of.get(current_sha)] + [actual_of.get(s["log"]["sha256"]) if s["log"]["sha256"] in logs
-                                                 else "unverified" for s in m.get("subagents", [])]
-        with perf.phase("metrics"):
-            found_errors, found_warnings = metrics_problems(sid, m, content if present else None, redact, checks,
-                                                            inputs if current_gz is not None and "unverified" not in inputs else None,
-                                                            rendered)
-        errors += found_errors
-        warnings += found_warnings
-        # Logs are append-only: every log a commit points at should be a prefix of the current one.
-        # A verified log is one when the current log's first as many bytes have its hash.
-        pointed = {sha for c in m.get("commits", []) for sha in commit_logs(c)}
-        lengths = {verified[sha] for sha in pointed if sha in verified}
-        if current_gz is not None:
-            digests = checks.prefix_digests(actual_of[current_sha], content, lengths)
-        else:
-            with perf.phase("prefixes"):
-                digests = prefix_digests(content(), lengths)
-        rewritten = {sha for sha in pointed if sha in verified and verified[sha] and digests.get(verified[sha]) != sha}
-        with perf.phase("prefixes"):
-            rewritten |= {sha for sha in pointed - verified.keys()  # unlisted or not matching its name: compare bytes
-                          if (old := load_log(sid, sha)) and not content().startswith(old)}
-        if rewritten:
-            notes.append(f"{sid}: {len(rewritten)} older log(s) are not a prefix of the current log, "
-                         f"as after a redaction policy change")
-        if accepted:
-            notes.append(f"{sid}: {accepted} published log(s) have findings that were reviewed and accepted")
+
+def check_sessions(manifests: dict[str, dict], redact: Redactor, remote: bool,
+                   scans: ScanCache | None = None, checks: CheckCache | None = None, rendered: bool = True, view=None, bound=None):
+    """Reuse a session verdict only for its checked inputs and the objects still in custody."""
+    bound = bound or services()
+    scans = scans or bound.state.ScanCache(redact, path=None)
+    checks = checks or bound.state.CheckCache(redact, path=None)
+    reader = bound.traces.trace_reader(checks, scans, bound=bound)
+    view = view or bound.traces.session_files()
+    errors, warnings, notes, left_out = [], [], [], 0
+    use_receipts = checks.path is not None and not remote
+    if use_receipts:
+        verdicts = trace_store.SessionChecks(checks.path.parent / "session-verdicts", bound.state.atomic_write)
+        policy = sha256(json.dumps([bound.state.tools_digest(), artifacts.LOADED_CODE, checks.fingerprint, redact.reviewed, redact.marking,
+                                    bound.traces.PRICING.read_text(), rendered], sort_keys=True).encode())
+    for sid, manifest in manifests.items():
+        perf.count("trace manifests examined")
+        if manifest.get("session_id", sid) != sid:
+            errors.append(f"{sid}: manifest belongs to another session")
+            continue
+        try:
+            key = session_check_key(sid, manifest, reader, policy, view) if use_receipts else None
+        except (TraceInputError, OSError) as exc:
+            errors.append(f"{sid}: trace input lookup failed: {exc}")
+            continue
+        previous = verdicts.get(key) if key and checks.trusted else None
+        if isinstance(previous, list) and len(previous) == 6 and reader.peer_evidence_available(sid, previous[5]):
+            perf.count("trace session checks reused")
+            ws, ns, skipped, left, decisions, _ = previous
+            scans.decided.update({(sid, sha): state for sha, state in decisions.items()})
+            warnings.extend(ws)
+            notes.extend(ns)
+            redact.skipped.update(skipped)
+            left_out += left
+            continue
+        skipped = redact.skipped.copy()
+        try:
+            es, ws, ns, left = _check_session(sid, manifest, redact, remote, scans, checks, rendered, reader, view)
+        except (ValueError, OSError, EOFError, zlib.error) as exc:
+            errors.append(f"{sid}: trace check failed: {exc}")
+            continue
+        errors.extend(es)
+        warnings.extend(ws)
+        notes.extend(ns)
+        left_out += left
+        if not key or es or reader.archive is None or sid in reader.peer_reads:
+            continue
+        try:
+            stable = key == session_check_key(sid, manifest, reader, policy, view)
+        except (TraceInputError, OSError) as exc:
+            errors.append(f"{sid}: trace input recheck failed: {exc}")
+            continue
+        peers = reader.audit_peers.get(sid, {})
+        if stable and reader.peer_evidence_available(sid, peers):
+            decisions = {sha: scans.decided[sid, sha] for sha in manifest.get("logs", {}) if (sid, sha) in scans.decided}
+            verdicts.put(key, [ws, ns, dict(redact.skipped - skipped), left, decisions, peers])
     return errors, warnings, notes, left_out
 
 
-def check_trailers(manifests: dict[str, dict], full: bool = False) -> tuple[list, list]:
+def _check_session(sid, m, redact, remote, scans, checks, rendered, reader, view):
+    errors, warnings, notes, left_out = [], [], [], 0
+    if m.get("schema") != SCHEMA:
+        errors.append(f"{sid}: unknown schema {m.get('schema')}")
+        return errors, warnings, notes, left_out
+    logs, accepted = m.get("logs", {}), 0
+    referenced = {m["log"]["sha256"]} | {s["log"]["sha256"] for s in m.get("subagents", [])}
+    referenced |= {sha for c in m.get("commits", []) for sha in commit_logs(c)}
+    for sha in sorted(referenced - logs.keys()):
+        errors.append(f"{sid}: log {sha[:12]} is referenced but missing from logs")
+    # Each stored log is read once and decompressed at most once: not at all when its .gz
+    # bytes were verified before. Of the current one the .gz bytes are kept, for the metrics
+    # and the prefix check; of the others only the length, once shown to match their name.
+    current_sha, current_gz, verified, actual_of, loaded = m["log"]["sha256"], None, {}, {}, []
+    as_found, unreviewed, approved_since = (set(), set()), (set(), set()), (set(), set())  # (values, logs) each
+    pointed = {digest for c in m.get("commits", []) for digest in commit_logs(c)}
+    metric_inputs = {current_sha, *(s["log"]["sha256"] for s in m.get("subagents", []))}
+    known_prefixes = checks.get("prefixes:" + current_sha) or {}
+    missing_prefixes = {sha for sha in pointed - {current_sha}
+                        if known_prefixes.get(str(logs.get(sha, {}).get("bytes"))) != sha}
+    for sha, info in logs.items():
+        url = info.get("url")
+        if url and url != log_url(sid, sha):
+            errors.append(f"{sid}: URL of log {sha[:12]} does not match its sha256: {url}")
+            continue
+        if reader.blocked(sid, sha, logs):
+            if not re.fullmatch(r"[0-9a-f]{64}", str(sha)):
+                errors.append(f"{sid}: invalid log digest {sha!r}")
+            elif (again := published_as(logs, sha))[0] not in (None, sha):
+                notes.append(f"{sid}: log {sha[:12]} was sealed again before its upload and is published as {again[0][:12]}")
+            elif info.get("withdrawn") or (sid, sha) in reader.withdrawn:
+                notes.append(f"{sid}: log {sha[:12]} was withdrawn")
+            else:
+                errors.append(f"{sid}: trace check cannot read closed log {sha}")
+            continue
+        if url and remote and not remote_matches(url, sha):
+            errors.append(f"{sid}: CDN does not serve log {sha[:12]} at {url}")
+        # A previously verified prefix binds the length and digest to the current
+        # snapshot. Otherwise both inputs have to be available to recompute it.
+        required = (not url or (rendered and sha in metric_inputs) or sha in missing_prefixes
+                    or (sha == current_sha and bool(missing_prefixes)))
+        try:
+            path = reader.resolve(sid, sha, logs, "trace check", required=required)
+        except TraceInputError as exc:
+            errors.append(str(exc))
+            continue
+        try:
+            if path in reader.verified:
+                actual, size = reader.verified[path]
+                stored = (actual, size, None, lambda sha=sha: reader.read(sid, sha, logs, "trace content")[0])
+            else:
+                stored = checks.for_check(path) if path else None
+        except (OSError, EOFError, zlib.error):
+            errors.append(f"{sid}: trace check cannot verify log {sha}")
+            continue
+        if stored is None:
+            if url and sha in pointed and isinstance(info.get("bytes"), int):
+                verified[sha] = info["bytes"]
+            if info.get("withdrawn"):
+                notes.append(f"{sid}: log {sha[:12]} was withdrawn ({info['withdrawn']})")
+            elif not url:
+                errors.append(f"{sid}: log {sha[:12]} is neither stored locally nor uploaded")
+            continue
+        actual, size, data, gz = stored
+        actual_of[sha] = actual
+        if sha == current_sha:
+            current_gz = gz
+            loaded = [data] if data is not None else []  # decompressed already: kept
+        if actual == sha:
+            verified[sha] = size
+        else:
+            errors.append(f"{sid}: log {sha[:12]} content does not match its name")
+        if older_than_stamp(path):
+            left_out += 1
+            continue
+        # by what it holds, not by its name; decompressed only if it is scanned
+        found = scans.hits(sid, actual, data if data is not None else (lambda gz=gz: gz() if callable(gz) else decompress(gz)), size)
+        if leaks := redact.cached_leaks(found):
+            # A log that is not public yet is an error. One that is cannot be fixed, only
+            # withdrawn, and whether that is worth it is a person's call: a warning until
+            # they have made it, then a note.
+            if not url:
+                errors.append(f"{sid}: unredacted {leaks} in log {sha[:12]}")
+            elif sha[:12] in ACCEPTED_LOGS:
+                accepted += 1
+            else:
+                warnings.append(f"{sid}: published log {sha[:12]} has unredacted {leaks} and is not reviewed: "
+                                f"withdraw it with unpublish --reason, or add it to ACCEPTED_LOGS in sync.py")
+        if not url:
+            # Not public yet. Until policy 10 a value of a review kind in such a log was a warning for a person to
+            # judge before a push. It now waits for no one: where the log was made it became a marker, and where
+            # it still stands as found (a log made before) it becomes one when the log is sealed again before its
+            # upload, as a marker whose value a person approved since is put back then (Uploader.resealed). Each
+            # is said in a note, for the session and not for each of its snapshots, which repeat one another.
+            redact.cached_review(found)  # counts what a decision left out, for the note at the end of the check
+            waiting, back = redact.marked_ids(found)
+            for ids, into in ((redact.open_review_ids(found), as_found), (waiting, unreviewed), (back, approved_since)):
+                if ids:
+                    into[0].update(ids)
+                    into[1].add(sha)
+            if actual == sha:  # the decision is about the content the name stands for
+                scans.decided[sid, sha] = "refused" if leaks else "eligible"
+        del data, gz  # one log in memory at a time, besides the current one's .gz bytes
+    if unreviewed[0]:
+        notes.append(f"{sid}: {len(unreviewed[0])} value(s) of review kinds ({_kinds_of(unreviewed[0])}) are redacted in "
+                     f"{len(unreviewed[1])} log(s) not uploaded yet, and nobody has reviewed them: `sync.py review` lists "
+                     "them, and an approval puts a value back")
+    if approved_since[0]:
+        notes.append(f"{sid}: {len(approved_since[0])} value(s) a person approved since stand redacted in "
+                     f"{len(approved_since[1])} log(s) not uploaded yet: each log is sealed again with them before its upload")
+    if as_found[0]:
+        notes.append(f"{sid}: {len(as_found[0])} value(s) of review kinds ({_kinds_of(as_found[0])}) stand as found in "
+                     f"{len(as_found[1])} log(s) made before redaction policy 10 and not uploaded yet, and nobody has "
+                     "reviewed them: each is redacted when its log is sealed again before its upload")
+    if view.identity(summary_path(sid)) is None:
+        errors.append(f"{sid}: summary.md is missing (run: python3 llm-dlc/tools/sync.py sync {sid})")
+    for path in (summary_path(sid), manifest_path(sid), metrics_path(sid), notes_path(sid)):  # committed, so published
+        if (content := view.read(path)) is not None and (leaks := redact.cached_leaks(scans.hits(None, sha256(content), content))):
+            errors.append(f"{sid}: unredacted {leaks} in {path.relative_to(REPO)}")
+    for path in view.run_files(runs_dir(sid)):  # a loop's record, redacted: like a log not yet published
+        found = scans.hits(None, sha256(content := view.read(path)), content)
+        if leaks := redact.cached_leaks(found):
+            errors.append(f"{sid}: unredacted {leaks} in {path.relative_to(REPO)}")
+        warnings += [f"{sid}: {path.relative_to(REPO)}: {w}" for w in redact.cached_review(found)]
+    def content() -> bytes:
+        """The current log, decompressed once and only if something needs it."""
+        if not loaded:
+            loaded.append(current_gz() if callable(current_gz) else decompress(current_gz))
+        return loaded[0]
+
+    present = current_gz is not None
+    # The inputs of the metrics by content: known only when every log they read was verified here.
+    inputs = [actual_of.get(current_sha)] + [actual_of.get(s["log"]["sha256"]) if s["log"]["sha256"] in logs
+                                             else "unverified" for s in m.get("subagents", [])]
+    with perf.phase("metrics"):
+        found_errors, found_warnings = metrics_problems(sid, m, content if present else None, redact, checks,
+                                                        inputs if current_gz is not None and "unverified" not in inputs else None,
+                                                        rendered, view=view)
+    errors += found_errors
+    warnings += found_warnings
+    # Logs are append-only: every log a commit points at should be a prefix of the current one.
+    # A verified log is one when the current log's first as many bytes have its hash.
+    pointed = {sha for c in m.get("commits", []) for sha in commit_logs(c)}
+    lengths = {verified[sha] for sha in pointed if sha in verified}
+    if current_gz is not None:
+        digests = checks.prefix_digests(actual_of[current_sha], content, lengths)
+    else:
+        digests = {}
+    rewritten = {sha for sha in pointed if present and sha in verified and verified[sha] and digests.get(verified[sha]) != sha}
+    rewritten.update(sha for sha in pointed if sha in actual_of and actual_of[sha] != sha)
+    if rewritten:
+        notes.append(f"{sid}: {len(rewritten)} older log(s) are not a prefix of the current log, "
+                     f"as after a redaction policy change")
+    if accepted:
+        notes.append(f"{sid}: {accepted} published log(s) have findings that were reviewed and accepted")
+    return errors, warnings, notes, left_out
+
+
+def check_trailers(manifests: dict[str, dict], full: bool = False, revision: str = "@") -> tuple[list, list]:
     """(errors, notes) for every commit with a trace trailer in the history of @: its session and log
     are known, and the manifest committed with it names the same log. Commits only another workspace's
     line holds are left to that workspace's own check (each `commit` runs one), and to this one once
     they are merged: until then their manifests are not in this tree, so every one would be reported
     missing (a feature loop's streams, each in its own workspace, made 26 such false errors at once).
-    A commit both lines hold can still be stamped by the other: a session at work there stamps the
-    changes made while it ran, rewriting them under this line, and only that line's copy of its
-    manifest lists the new log. Such a trailer is a note when another workspace's working copy holds
-    a manifest that lists the log, since the merge brings it here; otherwise it is an error. That holds as
-    well for a session this tree has no manifest of at all, one that merged this line's change into its
-    own and stamped it there (domain-advances' preservation stream did, 2026-11-17), unless the commit's
-    own tree holds that session's manifest: then a merge lost it."""
+    A sibling can identify the owner of a missing binding. The reachable tree must list it."""
     errors, notes = [], []
     if not has_jj():
         return errors, notes
+    if revision == "@":
+        tip, = jj_commits("@", must=True)
+        revision = tip["commit_id"]
     paths = lambda sid: (str(manifest_path(sid).relative_to(REPO)), *(f"{d}/{sid}/manifest.json" for d in LEGACY_TRACES))
     # A commit that is immutable was read once and is not read again: what its trailers say and which log the manifest
     # in its tree names never change (TrailerCursor). Only what `@` gained since, and the mutable commits, are asked.
     cursor = TrailerCursor(trusted=not (full or full_audit([])))
     below = " | ".join(cursor.heads)
     if below:
-        moved = jj("log", "--no-graph", "-r", f"({below}) ~ (::@ & immutable())", "-T", 'commit_id ++ "\n"')
+        moved = jj("log", "--no-graph", "-r", f"({below}) ~ (::{revision} & immutable())", "-T", 'commit_id ++ "\n"')
         if moved.returncode or moved.stdout.strip():  # another line, or a commit that is no longer published: read it all again
             cursor.reset()
             below = ""
-    fresh = jj_commits(f'(::@ ~ ::({below})) & description(substring:"{TRAILER}:")' if below
-                       else f'::@ & description(substring:"{TRAILER}:")')
+    fresh = jj_commits(f'(::{revision} ~ ::({below})) & description(substring:"{TRAILER}:")' if below
+                       else f'::{revision} & description(substring:"{TRAILER}:")', must=True)
     def named_log(data: bytes) -> str:
         """The log a manifest names, which is all that is kept of it; "" for one that names none."""
         try:
@@ -4057,7 +4151,7 @@ def check_trailers(manifests: dict[str, dict], full: bool = False) -> tuple[list
     perf.count("traced commits read", len(traced))
     perf.count("traced commits known from the cursor", len(cursor.commits))
     known = [{"commit_id": commit, **record} for commit, record in cursor.commits.items()]
-    cursor.advance([c for c in traced if c["immutable"]])
+    cursor.advance([c for c in traced if c["immutable"]], revision)
     traced += known
     # a session this tree has no manifest of, though the commit's own tree had one: a merge lost it, an error
     lost = {(c["commit_id"], sid) for c in traced for sid, sha, had, _ in c["trailers"] if sha and sid not in manifests and had}
@@ -4070,7 +4164,7 @@ def check_trailers(manifests: dict[str, dict], full: bool = False) -> tuple[list
             if not sha:
                 notes.append(f"{where}: legacy trailer without sha256 for {sid}")
             elif (sid, sha) in elsewhere and (c["commit_id"], sid) not in lost:
-                notes.append(f"{where}: points at log {sha[:12]} of {sid}, which "
+                errors.append(f"{where}: points at log {sha[:12]} of {sid}, which "
                              + ("this tree's manifest predates" if sid in manifests else "this tree has no manifest of")
                              + f": workspace {elsewhere[sid, sha]}'s copy of it lists the log, and a merge brings that "
                              "here")
@@ -4091,7 +4185,7 @@ class TrailerCursor:
     """What check_trailers read of this checkout's immutable commits, so that it reads each once: for every traced
     commit below `heads`, its change, and for each trailer the session, the log, whether the commit's own tree holds a
     manifest of that session and which log that manifest names. None of that can change while the commit is
-    immutable, and a mutable commit is never recorded. The record is kept by the checkout's path and the version of
+    immutable, and a mutable commit is never recorded. The record is kept by the shared Git directory and the version of
     what it records (CURSOR_VERSION: bump it when a trailer or a manifest is read another way); it is dropped, and
     everything read again, when one of its heads is no longer an immutable ancestor of `@` (another line was checked
     out, history was rewritten, a remote bookmark went away), and it is not read at all under --full or
@@ -4100,12 +4194,22 @@ class TrailerCursor:
     then more memory than a run has (tree_files)."""
 
     def __init__(self, trusted: bool = True) -> None:
-        key = hashlib.sha256(f"{REPO.resolve()}\0cursor/{CURSOR_VERSION}".encode()).hexdigest()[:16]
-        self.path = STATE / "trailer-cursors" / f"{key}.json"  # one file a checkout and version of the record
-        try:
-            mine = json.loads(self.path.read_text()) if trusted else {}
-        except (OSError, ValueError):
-            mine = {}
+        common = git_objects.git(REPO, "rev-parse", "--path-format=absolute", "--git-common-dir")
+        repo = common.stdout.decode().strip() if common.returncode == 0 else str(REPO.resolve())
+        def cursor_for(location):
+            key = hashlib.sha256(f"{location}\0cursor/{CURSOR_VERSION}".encode()).hexdigest()[:16]
+            return STATE / "trailer-cursors" / f"{key}.json"
+        self.path = cursor_for(repo)
+        # The previous format keyed the same facts by checkout. Import a donor
+        # cursor only under the same version and normal immutable-ancestry check.
+        mine = {}
+        if trusted:
+            for candidate in (self.path, cursor_for(REPO.resolve()), cursor_for(Path(repo).parent)):
+                try:
+                    mine = json.loads(candidate.read_text())
+                    break
+                except (OSError, ValueError):
+                    continue
         mine = mine if isinstance(mine, dict) else {}
         self.heads: list[str] = list(mine.get("heads") or [])
         self.commits: dict[str, dict] = dict(mine.get("commits") or {})
@@ -4114,9 +4218,9 @@ class TrailerCursor:
         self.heads, self.commits = [], {}
         perf.count("trailer cursor dropped")
 
-    def advance(self, read: list[dict]) -> None:
+    def advance(self, read: list[dict], revision: str) -> None:
         """Take in the immutable commits just read (newest first, as jj lists them) and the immutable heads of `@`."""
-        heads = jj("log", "--no-graph", "-r", "heads(immutable() & ::@)", "-T", 'commit_id ++ "\n"')
+        heads = jj("log", "--no-graph", "-r", f"heads(immutable() & ::{revision})", "-T", 'commit_id ++ "\n"')
         if heads.returncode:
             return
         new = {c["commit_id"]: {"change_id": c["change_id"], "trailers": c["trailers"]} for c in read}
@@ -4228,6 +4332,7 @@ def adoption(remote: bool = True) -> dict:
     out = {"schema": ADOPTION_SCHEMA, "workspace": str(REPO), "logs": [], "unbound": [],
            "counts": {"present": 0, "adopted": 0, "public": 0, "withdrawn": 0, "missing": 0, "damaged": 0}}
     sources = LogSources(remote)
+    withdrawn = withdrawn_logs()
     for sid, m in manifests.items():
         for sha, info in (m.get("logs") or {}).items():
             row, dest = {"session": sid, "sha256": sha}, log_path(sid, sha)
@@ -4235,7 +4340,7 @@ def adoption(remote: bool = True) -> dict:
                 # A name that is not a digest names no log, and as a path it could lead to any file: a manifest merged
                 # from another line with `../../other-session/logs/...` for a key had that sound log set aside as damaged.
                 row["state"], row["invalid"] = "missing", True
-            elif info.get("withdrawn"):
+            elif info.get("withdrawn") or (sid, sha) in withdrawn:
                 row["state"] = "withdrawn"
             else:
                 actual = stored_digest(checks, dest)
@@ -4284,16 +4389,249 @@ def adoption(remote: bool = True) -> dict:
     return out
 
 
+class IngressRefused(TraceInputError):
+    """Verified bytes that current policy excludes from ordinary custody."""
+
+
+class TraceReader:
+    """Resolve only references in the caller's manifest. Never populate a worker checkout."""
+
+    def __init__(self, checks=None, scans=None, *, bound=None):
+        self.bound = bound or services()
+        self.archive = None if artifacts.off() else artifacts
+        self.checks = checks
+        self.roots = None
+        self.facts_stamp = object()
+        self.withdrawn = set()
+        self.closures = artifacts.TraceClosures() if self.archive else None
+        self.verified = {}
+        self.peer_reads = set()
+        self.audit_peers = {}
+        self.scratch = None
+        self.scans = scans
+
+    def admit_peer(self, sid, sha, path, size):
+        """A peer cannot introduce a refused snapshot into the ordinary host archive."""
+        if self.scans is None:
+            self.scans = self.bound.state.ScanCache(self.bound.state.Redactor(), path=None)
+        def checked_content():
+            gz = path.read_bytes()
+            perf.count("trace compressed bytes read", len(gz))
+            data = decompress(gz)
+            if len(data) != size or sha256(data) != sha:
+                raise TraceInputError(f"{sid}: log {sha} changed during archive admission")
+            return data
+        found = self.scans.hits(sid, sha, checked_content, size)
+        skipped = self.scans.redact.skipped.copy()
+        try:
+            leaks = self.scans.redact.cached_leaks(found)
+        finally:
+            self.scans.redact.skipped = skipped
+        if leaks:
+            raise IngressRefused(f"{sid}: archive ingress refused log {sha} under the current policy")
+
+    def blocked(self, sid, sha, logs):
+        info = logs.get(sha)
+        if (not re.fullmatch(r"[A-Za-z0-9_-]+", sid) or not isinstance(info, dict)
+                or not re.fullmatch("[a-f0-9]{64}", str(sha))):
+            return True
+        try:
+            st = (self.bound.state.STATE / "facts" / "publications.jsonl").stat()
+            stamp = st.st_ino, st.st_size, st.st_ctime_ns
+        except FileNotFoundError:
+            stamp = None
+        if stamp != self.facts_stamp:
+            self.withdrawn = self.bound.traces.withdrawn_logs()
+            self.facts_stamp = stamp
+        if info.get("withdrawn") or (sid, sha) in self.withdrawn or self.bound.traces.sealed_again(logs, sha):
+            return True
+        try:
+            return self.closures is not None and self.closures.closed(sha, refresh=True)
+        except self.archive.Unavailable as exc:
+            raise TraceInputError(str(exc)) from exc
+
+    def paths(self, sid, sha):
+        local = self.bound.traces.log_path(sid, sha)
+        if self.archive:
+            return [local, *self.archive.ordinary_log_paths(sha)]
+        return [local]
+
+    def peer_evidence_available(self, sid, evidence):
+        """A published input refused at ingress may be audited at a permitted peer.
+        Reuse that audit only while the verified peer object is still available."""
+        if not evidence:
+            return True
+        if self.roots is None:
+            self.roots = self.bound.repo.workspace_roots()
+        for sha, (filename, identity) in evidence.items():
+            path = Path(filename)
+            relative = self.bound.traces.log_path(sid, sha).relative_to(self.bound.repo.REPO)
+            if not any(root / relative == path for root in self.roots):
+                return False
+            try:
+                if path.resolve() != path or artifacts.trace_identity(path.stat()) != identity:
+                    return False
+            except OSError:
+                return False
+        return True
+
+    def sound_local(self, path, sha):
+        if self.checks is None or path.is_symlink():
+            return False
+        try:
+            return path.resolve() == path and (self.checks.digest(path) or (None,))[0] == sha
+        except (OSError, EOFError, zlib.error):
+            return False
+
+    def resolve(self, sid, sha, logs, operation, *, required=True):
+        """Find a local or canonical path. Recover a required object before returning it."""
+        perf.count("trace resolutions")
+        if self.blocked(sid, sha, logs):
+            if required:
+                raise TraceInputError(f"{sid}: {operation} cannot read withdrawn, resealed or unbound log {sha}")
+            return None
+        paths = self.paths(sid, sha)
+        local = paths[0]
+        # A damaged checkout file must be reported by its own check.
+        if local.is_file():
+            if local.resolve() != local:
+                raise TraceInputError(f"{sid}: {operation} cannot use a symlink for log {sha}")
+            if not self.archive or (self.checks is not None and not self.sound_local(local, sha)):
+                return local
+        damaged = False
+        for path in reversed(paths[1:]):
+            try:
+                st = path.lstat()
+                if path.is_symlink():
+                    damaged = True
+                    continue
+                legacy = path != paths[-1] and not self.archive.sealed_inode(self.archive.home(), sha, st)
+                if legacy or st.st_nlink != 1 or st.st_mode & 0o222 or (damaged and path != paths[-1]):
+                    # Old tools hard-link the spool into every workspace. Keep the
+                    # consumer inode outside that namespace, so later links cannot
+                    # invalidate its receipt or require a replacement on every run.
+                    dest = paths[-1]
+                    with self.archive.trace_lock(self.archive.home(), sha):
+                        if dest != path and dest.is_file() and self.archive.verified_trace(dest, sha) is not None:
+                            path = dest
+                        else:
+                            self.archive.retain_log(path, dest, sha, meter=perf, encoding=self.closures.encoding(sha))
+                            path = dest
+                size = self.archive.verified_trace(path, sha, trust=self.checks is None or self.checks.trusted, meter=perf)
+                if size is not None:
+                    self.verified[path] = (sha, size)
+                    return path
+                damaged = True
+            except FileNotFoundError:
+                continue
+            except (OSError, EOFError, zlib.error, self.archive.ManifestError):
+                damaged = True
+        if local.is_file():
+            try:
+                size = self.archive.retain_log(local, paths[-1], sha, meter=perf,
+                                        admit=lambda path, size: self.admit_peer(sid, sha, path, size))
+            except TraceInputError:
+                if self.checks is None:
+                    raise
+                return local  # the checker reports what the local bytes hold
+            except PermissionError:
+                if self.sound_local(local, sha) or gz_digest(local)[0] == sha:
+                    return local
+                damaged = True
+            except (OSError, self.archive.ManifestError):
+                damaged = True
+            else:
+                self.verified[paths[-1]] = (sha, size)
+                return paths[-1]
+        if not required and not damaged:
+            return None
+        perf.count("trace source lookups")
+        if self.roots is None:
+            self.roots = self.bound.repo.workspace_roots()
+        for root in self.roots:
+            perf.count("trace peer probes")
+            peer = root / local.relative_to(self.bound.repo.REPO)
+            try:
+                if not peer.is_file() or peer.resolve() != peer:
+                    continue
+                if not self.archive:
+                    if gz_digest(peer)[0] == sha:
+                        return peer
+                    continue
+                # Current rules decide what may enter the ordinary archive. For a
+                # published input, the audit still judges the existing peer object
+                # under the published-log rules (accepted, warning, or pre-stamp).
+                # Do that without creating an ordinary copy of refused bytes.
+                if self.checks is not None and logs[sha].get("url") == self.bound.traces.log_url(sid, sha):
+                    before = self.archive.trace_identity(peer.stat())
+                    actual = self.checks.digest(peer)
+                    if not actual or actual[0] != sha:
+                        continue
+                    try:
+                        self.admit_peer(sid, sha, peer, actual[1])
+                    except IngressRefused:
+                        if before != self.archive.trace_identity(peer.stat()):
+                            continue
+                        self.audit_peers.setdefault(sid, {})[sha] = [str(peer), before]
+                        return peer
+                    # The digest admitted above must also match the private copy.
+                    size = self.archive.retain_log(peer, paths[-1], sha, meter=perf)
+                else:
+                    size = self.archive.retain_log(peer, paths[-1], sha, meter=perf,
+                                                   admit=lambda path, size: self.admit_peer(sid, sha, path, size))
+                self.verified[paths[-1]] = (sha, size)
+                return paths[-1]
+            except PermissionError:
+                try:
+                    digest, size = gz_digest(peer)
+                    if digest == sha:
+                        self.admit_peer(sid, sha, peer, size)
+                        self.peer_reads.add(sid)
+                        return peer
+                except (OSError, EOFError, zlib.error):
+                    pass
+            except (OSError, EOFError, zlib.error):
+                continue
+            except self.archive.ManifestError:
+                continue
+        url = logs[sha].get("url")
+        if url and url == self.bound.traces.log_url(sid, sha):
+            try:
+                gz = trace_uploader.fetch_gzip(self.bound, url)
+                if sha256(decompress(gz)) == sha:
+                    if self.archive:
+                        dest = paths[-1]
+                    else:
+                        self.scratch = self.scratch or tempfile.TemporaryDirectory()
+                        dest = Path(self.scratch.name) / (sha + ".gz")
+                    self.bound.state.atomic_write(dest, gz, private=True)
+                    dest.chmod(0o400)
+                    return dest
+            except (OSError, EOFError, zlib.error):
+                pass
+        if self.archive and self.archive.log_from_archive(sha, paths[-1], remote=True):
+            return paths[-1]
+        raise TraceInputError(f"{sid}: {operation} requires log {sha}, which has no verified copy")
+
+    def read(self, sid, sha, logs, operation):
+        path = self.resolve(sid, sha, logs, operation)
+        try:
+            gz = path.read_bytes()
+            perf.count("trace compressed bytes read", len(gz))
+            data = decompress(gz)
+            if sha256(data) == sha:
+                return data, len(gz)
+        except (OSError, EOFError, zlib.error):
+            pass
+        raise TraceInputError(f"{sid}: {operation} cannot verify log {sha}")
+
+
 class LogSources:
     """Where a log that is not stored in this checkout is taken from, each copy checked against its name before it
     is kept: this machine's private archive (the spool, by the digest), then another workspace as recovery, then
     the archive's store. Where this machine has an archive journal, a log its spool lacks was not sealed here, so
     the store is asked last, after the workspaces, and not once a log for every one sealed before 2026-12-02; a
-    published log is served from its URL and is not fetched from the store to be kept here. `adopt-logs` and a
-    landing ask it for every log a manifest names, and `check` for one it would otherwise report as stored
-    nowhere: since a commit seals its logs, a log another workspace's line brought is on this machine by its
-    digest, and until 2026-12-03 the check after a merge still listed it as an error until someone ran
-    `adopt-logs` by hand."""
+    published log is served from its URL and is not fetched from the store for bulk adoption."""
 
     def __init__(self, remote: bool = True) -> None:
         self.remote, self.roots = remote, None
@@ -4314,6 +4652,8 @@ class LogSources:
     def take(self, sha: str, dest: Path, published: bool = False) -> str | None:
         """Put the log of that digest at `dest` and say where it came from, or None when no verified copy is in
         any of those places."""
+        if self.archive and self.archive.TraceClosures().closed(sha, refresh=self.remote):
+            return None
         ask_store = self.remote and not published
         source = self.archived(sha, dest, ask_store and not self.sealed_here)
         if source is None:
@@ -4378,7 +4718,7 @@ def adopt_logs() -> list[str]:
 
 def cmd_adopt_logs(args: list[str]) -> int:
     """`sync.py adopt-logs [--json]`: exit 0 when every log a manifest names has a checked answer and every unpublished
-    trace line is bound, here or in a workspace it names; 1 when bytes or a binding are missing, each said."""
+    trace line is bound in this tree; 1 when bytes or a binding are missing, each said."""
     from sync_commands.adopt_logs import run as command
     return command(services(), args)
 
@@ -4544,6 +4884,9 @@ def main(argv: list[str]) -> int:
                 return run(cmd, argv[1:])
             with Operation(cmd, exclusive=LOCKING[cmd] == "exclusive"):
                 return run(cmd, argv[1:])
+    except TraceInputError as exc:
+        print(str(exc), file=sys.stderr)
+        return 1
     finally:
         # The hooks run after every tool call and turn; only the runs that did something are kept.
         if cmd not in ("perf", "_policy") and not (cmd.startswith("hook") and perf.phases.get(cmd, [0, 0])[1] < 0.5):
@@ -4610,6 +4953,8 @@ def services() -> sync_interfaces.Services:
             TRACES_README=TRACES_README, UPLOADS=UPLOADS, UploadRecord=UploadRecord, UploadStopped=UploadStopped,
             Uploader=Uploader, WRANGLER=WRANGLER, adoption=adoption, adoption_problems=adoption_problems,
             all_manifests=all_manifests, bound_metrics=bound_metrics, cdn_folder=cdn_folder,
+            trace_reader=TraceReader, session_files=partial(trace_store.SessionFiles, git_objects, REPO, TRACES, SESSION_NOTES),
+            with_publications=with_publications,
             claude_project_dir=claude_project_dir, commit_logs=commit_logs, end_idle_elsewhere=end_idle_elsewhere,
             fetch_log=fetch_log, hook_unsent=hook_unsent, langfuse_config=langfuse_config,
             langfuse_send=langfuse_send, langfuse_todo=langfuse_todo, load_log=load_log, load_manifest=load_manifest,
@@ -4767,8 +5112,8 @@ def run(cmd: str, args: list[str]) -> int:
     elif cmd == "unpublish":
         return cmd_unpublish(args)
     elif cmd == "check":
-        if set(args) - {"--remote", "--full", "--rendered"}:
-            print("usage: sync.py check [--remote] [--full] [--rendered]", file=sys.stderr)
+        if args != ["--trace-inputs", "--json"] and set(args) - {"--remote", "--full", "--rendered"}:
+            print("usage: sync.py check [--remote] [--full] [--rendered] | --trace-inputs --json", file=sys.stderr)
             return 2
         return cmd_check(args)
     elif cmd == "scan":

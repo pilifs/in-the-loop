@@ -484,6 +484,27 @@ user had already settled the matter (VF-036, "nothing to change now").
 
 ## A fresh jj workspace
 
+A worker inherits trace references from its parent. The trace payload work starts when a check or a rendering needs an input. Inspect the run's workspace timing, the queue's handover timing and `sync.py perf` together. A cold host can spend time recovering a required historical input at the first check.
+
+On 2026-12-08 an isolated replay used the Python tools from 16cdfa0d and the scoped reader on equivalent synthetic histories. Each cohort started ten real jj workspaces at one fixed parent. The historical session had 86,000 uncompressed bytes and the worker added 32. The handover lock covered workspace lookup and creation. The first worker operation was a trace check. The commit and fast-forward landing used the normal commands. No prover or model ran.
+
+| Elapsed seconds | Bulk adoption | Scoped reader |
+| --- | ---: | ---: |
+| Fresh checkout on a cold archive, handover held | 0.560 | 0.173 |
+| Cold checkout's first check | 0.530 | 0.534 |
+| Ten fresh checkouts on the warmed host, median handover held | 0.640 | 0.235 |
+| Ten fresh checkouts, median handover wait | 0.0002 | 0.0002 |
+| Existing checkout, handover held | 0.102 | 0.100 |
+| Recheck the first checkout after the tenth | 0.356 | 0.371 |
+| First checked commit adding a log | 0.563 | 0.762 |
+| Landing, including its trace operation | 0.851 | 0.877 |
+
+All ten scoped starts made zero historical payload reads, inflations, copies, links or fetches. The cold check recovered the one historical object from a peer. The checked commit examined two manifests, reused the historical session's result, copied 48 compressed bytes and verified the new log. The landed check examined two manifests and read zero compressed payload bytes. These fixture timings measure command overhead. Production handover and proof-step times depend on the proof host and its references. The ten-workspace regression and the 22-input metrics reconstruction live in [test_workspaces.py](tools/test_workspaces.py).
+
+The first real checked commit of this rollout visited 889 sessions in 1,108 seconds. Its trace counters recorded 101.71 GB of compressed reads, 274.50 GB inflated for verification, 50.34 GB copied and 297 CDN requests. The check exposed two migration cases. Forty-two previously published snapshots failed admission under current ordinary-archive policy. The checker can audit them at a permitted peer and reuse that result while the same verified file remains there. It preserves the archive refusal. Older running tools can also create new hard links to the legacy spool after a check. Even a legacy inode with one link at the time of the check needs an independently owned reader copy. Only a spool inode with an intact ownership receipt from the new seal can serve directly. Migration keeps the legacy archive representation recoverable and can require additional disk space.
+
+The corrected checked commit `47c5f7c9` on the proof host took 95.4 seconds, including 18.96 GB of legacy migration. It passed for all 889 sessions. Its first landed-revision trace check took 4.98 seconds, reusing 680 session verdicts and recording 43.39 MB of compressed reads. The immediate repeat took 3.07 seconds and reused all 889 verdicts with zero trace payload reads, inflations, copies, links or remote fetches. These timings cover the trace check of the real revision. The end-to-end landing times in the table above are from the isolated replay.
+
 - `python3 lib/tools/test_costs.py estimate` there has none of the session logs the default checkout has, so
   it rewrites the provenance and the `estimated` counts of every row of `lib/tests/costs.json`. Keep the old
   file, run `estimate`, take only the new tests' rows (whole) into the old file, set the changed files' summary
@@ -493,7 +514,7 @@ user had already settled the matter (VF-036, "nothing to change now").
 - `python3 llm-dlc/tools/sync.py adopt-logs` brings in the logs of the sessions whose commits the workspace
   holds: from this machine's private archive by their digest (since 2026-12-02 a commit seals the logs it names
   there), then from the workspace that stores them. It answers for every digest, exits 1 when a log has no
-  verified copy anywhere or a trace line's log is listed by no workspace's manifest, and tells a missing binding
+  verified copy anywhere or a trace line is unbound in this tree, and tells a missing binding
   (land the line whose manifest lists it) from missing bytes. `check` asks the same places itself for a log it
   would call "neither stored locally nor uploaded" (since 2026-12-03), so that error now means no verified copy is
   on this machine or in the store, and `adopt-logs` by hand is for the whole answer, not a step of a landing. Any agent may run it without asking, the user
@@ -683,7 +704,9 @@ conflict, `next` still recorded its handover commit into the conflicted merge. S
 run `next` again.
 
 `single_run.py land NAME` (and the brief queue's handover, which calls the same code in `landing.py`) takes back a
-merge that conflicts in real work and says in which files. Two ways on:
+merge that conflicts in real work and says in which files. What needs no judgment it settles first, and names in the
+merge's words (since 2026-12-07): the generated trace files, and also the frozen queue log, the entries of
+`verification/findings.md` and `lib/tests/costs.json` (`merge_resolution.py`, `settledByRule` in its result). Two ways on:
 
 - **Have the session that wrote the work rebuild on the line as it is now.** This is the default: it knows what
   both sides meant. Its run is continued (`single_run.py start NAME`), it brings its own line onto the default
@@ -693,8 +716,11 @@ merge that conflicts in real work and says in which files. Two ways on:
   1. make the merge of the line's last commit and the workspace's:
      `jj rebase -r @ -d @- -d WORKSPACE@-` (the working-copy change becomes the merge; the words for making a new
      change would set off the commit hook, see below);
-  2. run `python3 llm-dlc/tools/sync.py regenerate`, which settles the generated trace files and lists every other
-     conflict;
+  2. run `python3 llm-dlc/tools/merge_resolution.py resolve`, which settles every conflict that needs no judgment
+     (`--dry-run` says what it would do): the generated trace files by `sync.py regenerate` (a session's manifest
+     becomes the union of both sides), `lib/tests/costs.json` rendered again, the frozen queue log's lines from both
+     sides in time order, both sides' entries of `verification/findings.md`, and the script inventory and the
+     review candidates rendered again. It lists what is left, with the commit of each side that last changed it;
   3. resolve what it lists, and nothing else;
   4. run the tests of what came in (`python3 lib/tools/test_costs.py run --changed`);
   5. commit the merge with `sync.py commit`, saying what met and how it was settled;
@@ -717,10 +743,17 @@ taken back for it (03:10Z, 14:36Z, 21:16Z) and resolved by hand, each time by ta
   submission (a source disposition, reused evidence, a first stop), the landing takes the run's side for that file
   and names it in the merge's message and in its result (`submissionReviews`). It decides by content alone: the
   placeholder rendered again from the `comparison.json` beside it, byte for byte, or the digest the queue's log
-  recorded when `prove` wrote the file (a `wrote` line of `llm-dlc/loops/queue.jsonl`).
+  recorded when `prove` wrote the file (a `wrote` line of the queue's log).
 - Anything else at a review's path is somebody's work, and the merge is taken back as before: a text one byte off,
   a review the watcher published on the line (`project-publish`), a plan, a file the line deleted. Don't make a
   review "match" to get a landing through; settle it as above.
+
+**After any merge or rebase you make by hand, run `merge_resolution.py resolve` before touching a conflict**, in
+whatever workspace it is (`--workspace PATH`). Editing a generated file, a session's manifest, `costs.json` or a
+journal's conflict by hand is a mistake: on 2026-12-07 the watcher's manifest was resolved by taking the line's side
+after a merge was rebased in `merge-fixes`, which dropped a sealed log from it, and another commit (`vzrysuls`) had
+to list it again. The queue's own log no longer conflicts at all: each line is a file of its own since 2026-12-07
+(`llm-dlc/loops/queue-journal/`), and only a merge of lines still appended to the frozen `queue.jsonl` meets there.
 
 A session's manifest that both lines wrote is not such a conflict any more, nor are its summary and metrics when
 both lines rendered them: `sync.py regenerate` merges the first as a union and renders the other two from it, and
@@ -827,7 +860,7 @@ this before you conclude that a landing is slow, hung, or held up by another one
 - Under the writer each stage is counted once, under one of five kinds: `merge` (the move forward or the merge,
   and what is given back to another session), `checks` (the incoming line's conflicts, a phase's declared outputs,
   the decisions only a person takes, the landed tree), `projections` by name (`trace-files`, `test-costs`,
-  `script-inventory-listing` and the render itself, `script-inventory`), `publication` (`adopt-logs`; the queue adds
+  `script-inventory-listing` and the render itself, `script-inventory`), `checks` (`trace-inputs`), and `publication` (the queue adds
   a review's publication and the develop checkpoint), and `commits`. A wait for sync.py's lock, which another
   session's commit holds, is a kind of its own, `waits`, and is not in the stage that waited.
 - A kind says `measured`, `skipped` with the reason (a move forward has no merge to commit), `not reached` (the

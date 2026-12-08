@@ -1081,6 +1081,7 @@ class Checks(unittest.TestCase):
 
     def test_metrics_of_a_session_traced_in_another_workspace_follow_the_prices(self):
         m, shas = self.session()
+        m["logs"] = {sha: sync.log_info("s1", sha) for sha in shas}
         sync.manifest_path("s1").write_text(json.dumps(m))
         sync.metrics_path("s1").write_text("old prices\n")
         rendered = mock.Mock(side_effect=lambda sid, m, entries, redact: f"{len(entries)} entries, {sync.PRICING.read_text()}\n")
@@ -1099,7 +1100,8 @@ class Checks(unittest.TestCase):
             # a log not stored here: the file is left as it is
             sync.log_path("s1", shas[2]).unlink()
             sync.metrics_path("s1").write_text("kept\n")
-            self.assertEqual(sync.refresh_metrics(set(), self.r, redactor.LocalCache(None, "a third")), 0)
+            with self.assertRaisesRegex(sync.TraceInputError, f"metrics rendering requires log {shas[2]}"):
+                sync.refresh_metrics(set(), self.r, redactor.LocalCache(None, "a third"))
             self.assertEqual(sync.metrics_path("s1").read_text(), "kept\n")
 
     def test_a_file_that_holds_its_per_call_tables_is_rewritten_without_them_and_the_rows_are_built_again(self):
@@ -1137,15 +1139,15 @@ class Checks(unittest.TestCase):
         stored = sync.log_path("s1", sha).read_bytes()            # the log is not here: nothing to build from, said so
         sync.log_path("s1", sha).unlink()
         code, said = events()
-        self.assertEqual((code, "has no public URL yet" in said), (1, True))
-        m["logs"][sha]["url"] = "https://made-up.example/raw-traces/s1/log.jsonl.gz"  # published: read there, and checked
+        self.assertEqual((code, "has no verified copy" in said), (1, True))
+        m["logs"][sha]["url"] = sync.log_url("s1", sha)  # published: read there, and checked
         sync.manifest_path("s1").write_text(json.dumps(m))
-        with mock.patch.object(sync, "fetch_log", return_value=data) as fetched:
+        with mock.patch.object(sync.served_logs, "fetch_gzip", return_value=stored) as fetched:
             self.assertEqual(events()[0], 0)
         self.assertEqual(fetched.call_args[0], (m["logs"][sha]["url"],))
-        with mock.patch.object(sync, "fetch_log", return_value=data + b"{}\n"):
+        with mock.patch.object(sync.served_logs, "fetch_gzip", return_value=gzip.compress(data + b"{}\n")):
             code, said = events()
-        self.assertEqual((code, "is not the content its name says" in said), (1, True))
+        self.assertEqual((code, "has no verified copy" in said), (1, True))
         sync.log_path("s1", sha).write_bytes(stored)
         sync.PRICING.write_text(json.dumps({"models": {"m-a": {"input": 10, "output": 50, "cache_read": 1, "cache_write_5m": 12.5,
                                                                "cache_write_1h": 20}}}))  # another price list: other rows
@@ -1155,6 +1157,7 @@ class Checks(unittest.TestCase):
 
     def test_metrics_are_compared_again_when_an_input_changes(self):
         m, shas = self.session()
+        m["logs"] = {sha: sync.log_info("s1", sha) for sha in shas}
         m["stats"]["usage"] = dict.fromkeys(("input_tokens", "output_tokens", "cache_read_input_tokens",
                                              "cache_creation_input_tokens"), 0)
         sync.metrics_path("s1").write_text("{}")
@@ -1328,6 +1331,14 @@ class Fingerprints(unittest.TestCase):
             rebound = sync.services()
             self.assertEqual(rebound.state.STATE, self.TOOLS)
             self.assertIs(rebound.state.Redactor, factory)
+        # A publisher using a stand-in resolves bytes through that same invocation.
+        from dataclasses import replace
+        with mock.patch.object(sync, "services", side_effect=AssertionError("rebound the reader")):
+            where = mock.Mock(return_value=self.TOOLS / "stand-in.gz")
+            invocation = replace(bound, traces=replace(bound.traces, log_path=where))
+            reader = invocation.traces.trace_reader(bound=invocation)
+            self.assertEqual(reader.paths("s1", "a" * 64)[0], self.TOOLS / "stand-in.gz")
+            where.assert_called_once_with("s1", "a" * 64)
         modules = ["checkpoint", "delegation", "promotion", "promotion_records", "rehearsal"]
         modules += ["sync_commands." + p.stem for p in (self.TOOLS / "sync_commands").glob("*.py") if p.stem != "__init__"]
         for name in modules:

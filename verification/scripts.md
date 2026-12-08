@@ -10,14 +10,14 @@ A brief, a results page or a finding that names a script is a *record*: it shows
 
 | Script | Owner | Committed jobs that run it | Tests | Other callers |
 |---|---|---|---|---|
-| `capture.py` | the pipeline | none | `test_coexistence.py`, `test_brief_queue.py`, `test_vm_inventory.py` | `jobs/pipeline.py`; `jobs/script_inventory.py`; `lib/benchmark/trusted-kernel/verdict_qualification.py`; 7 page(s), such as `jobs/schema/result.schema.json`; 3 run record(s), such as `llm-dlc/loops/in-the-loop-generic-jobs-pipeline-brief-results.md` |
-| `layout.py` | the pipeline | none | `test_coexistence.py`, `test_script_inventory.py`, `test_run.py` | `examples/tools/accept.py`; `jobs/pipeline.py`; `jobs/records.py`; 7 page(s), such as `jobs/README.md`; 5 run record(s), such as `llm-dlc/loops/in-the-loop-generic-jobs-pipeline-brief-results.md` |
+| `capture.py` | the pipeline | none | `test_coexistence.py`, `test_brief_queue.py`, `test_vm_inventory.py` | `jobs/pipeline.py`; `jobs/script_inventory.py`; `lib/benchmark/trusted-kernel/verdict_qualification.py`; 5 page(s), such as `jobs/schema/result.schema.json`; 3 run record(s), such as `llm-dlc/loops/in-the-loop-generic-jobs-pipeline-brief-results.md` |
+| `layout.py` | the pipeline | none | `test_coexistence.py`, `test_script_inventory.py`, `test_run.py` | `examples/tools/accept.py`; `jobs/pipeline.py`; `jobs/records.py`; 5 page(s), such as `jobs/README.md`; 5 run record(s), such as `llm-dlc/loops/in-the-loop-generic-jobs-pipeline-brief-results.md` |
 
 ## Compatibility entry point (1)
 
 | Script | Owner | Committed jobs that run it | Tests | Other callers |
 |---|---|---|---|---|
-| `pipeline.py` | the pipeline | none | `test_workflow.py`, `test_build.py`, `test_batch.py` | `examples/tools/accept.py`; `examples/tools/build.py`; `examples/tools/targets/workflow_handoff.py`; 33 page(s), such as `ARCHITECTURE.md`; 39 run record(s), such as `llm-dlc/loops/application-core.md` |
+| `pipeline.py` | the pipeline | none | `test_workflow.py`, `test_build.py`, `test_batch.py` | `examples/tools/accept.py`; `examples/tools/build.py`; `examples/tools/targets/workflow_handoff.py`; 29 page(s), such as `ARCHITECTURE.md`; 39 run record(s), such as `llm-dlc/loops/application-core.md` |
 
 ## Test (9)
 

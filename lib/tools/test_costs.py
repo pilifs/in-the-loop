@@ -264,6 +264,9 @@ def run_python_file(path, out):
         suite = unittest.defaultTestLoader.loadTestsFromModule(importlib.import_module(module))
     except Exception as e:  # noqa: BLE001: a file that fails to import is recorded, not fatal
         suite, load_error = unittest.TestSuite(), f"{type(e).__name__}: {e}"
+        # Said where it is run too: until 2026-12-07 only the record had it, and the console read "NO TESTS RAN" for
+        # a file whose import failed (an unknown @cost tag, say), which looks like a selection that chose nothing.
+        print(f"{path}: the file could not be loaded, so none of its tests ran: {load_error}", file=sys.stderr)
     runner = unittest.TextTestRunner(verbosity=1, resultclass=lambda *a, **k: _Recorder(*a, sampler=sampler,
                                                                                          records=records, **k))
     result = runner.run(suite)

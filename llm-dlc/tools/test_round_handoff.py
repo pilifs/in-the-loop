@@ -345,7 +345,7 @@ class Campaign(Agents):
         return self.poll(finished=True)
 
     def logged(self, *actions: str) -> list[dict]:
-        rows = [json.loads(line) for line in (self.root / brief_queue.LOG).read_text().splitlines()]
+        rows = [json.loads(line) for line in brief_queue.queue_state.journal_bytes(self.root).decode().splitlines()]
         return [r for r in rows if not actions or r["action"] in actions]
 
     def gate(self) -> dict | None:
@@ -2266,7 +2266,7 @@ class ARoundThatDoesNotComeBackWhole(Campaign):
         clean = "single_run.py: llm-dlc/loops/pr-up-12-setup.md has no `## Setup record` section; llm-dlc/loops/pr-up-12.md names it"
         self.assertIn(clean, json.loads(results)["blockers"][0]["why"])
         self.assertIn(clean, summary)
-        for text in (results, summary, (self.root / brief_queue.LOG).read_text()):
+        for text in (results, summary, brief_queue.queue_state.journal_bytes(self.root).decode()):
             self.assertNotIn(str(self.root), text)
 
     def test_a_case_whose_landing_is_refused_returns_as_blocked_with_the_refusal_and_nothing_of_it_on_the_line(self):
@@ -2553,7 +2553,7 @@ class HistoryReadAsAFamily(Campaign):
         self.drain()
         (self.root / "llm-dlc/loops/dead-letter-holds.json").write_text(json.dumps({"batches": {batch: {
             "by": "a made-up study", "reason": "its first attempts are not restarted", "until": "the study has frozen its ledger"}}}))
-        before = ((self.root / brief_queue.QUEUE).read_bytes(), (self.root / brief_queue.LOG).read_bytes(), dict(self.line_files), len(self.commits))
+        before = ((self.root / brief_queue.QUEUE).read_bytes(), brief_queue.queue_state.journal_bytes(self.root), dict(self.line_files), len(self.commits))
         code, seen, err = self.queue("rounds", "project", "--batch", batch, "--json")
         self.assertEqual(code, 0, err)
         self.assertEqual((seen["schema"], seen["readOnly"], seen["denominator"]), (round_handoff.PROJECTION, True, {
@@ -2568,7 +2568,7 @@ class HistoryReadAsAFamily(Campaign):
         self.assertEqual((totals["actualUsd"], totals["executions"], totals["referenced"]), (5.0, 7, 0), "historical cost, each execution once")
         self.assertEqual(len(seen["missing"]), 3)
         self.assertIn("ordinary, exposed attempts", seen["missing"][0])
-        after = ((self.root / brief_queue.QUEUE).read_bytes(), (self.root / brief_queue.LOG).read_bytes(), dict(self.line_files), len(self.commits))
+        after = ((self.root / brief_queue.QUEUE).read_bytes(), brief_queue.queue_state.journal_bytes(self.root), dict(self.line_files), len(self.commits))
         self.assertEqual(before, after, "the queue, its log and the line are as they were: a projection writes nothing")
         code, text, _ = self.queue("rounds", "project", "--batch", batch)
         self.assertIn("3 position(s): 1 blocked, 2 reported", text)

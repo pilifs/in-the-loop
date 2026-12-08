@@ -126,6 +126,9 @@ class Decisions:
 
 @dataclass(frozen=True)
 class Traces:
+    trace_reader: Callable
+    session_files: Callable
+    with_publications: Callable
     regenerate_projections: Callable[[], int]
     delete_log: Callable[[str, str], None]
     CHANGES: Path

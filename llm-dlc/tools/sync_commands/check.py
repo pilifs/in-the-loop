@@ -5,9 +5,26 @@ from sync_interfaces import Services
 
 from measure import perf
 import redaction_rules
+import json
 
 
 def run(services: Services, args: list[str]=(), redact=None, notes_listed: bool=True) -> int:
+    if list(args) == ["--trace-inputs", "--json"]:
+        tip, = services.repo.jj_commits("@-", must=True)
+        revision = tip["commit_id"]
+        view = services.traces.session_files(revision)
+        manifests = view.manifests(services.traces.with_publications)
+        redact = redact or services.state.Redactor(at=revision)
+        trusted = not services.state.full_audit(args)
+        checks, scans = services.state.CheckCache(redact, trusted=trusted), services.state.ScanCache(redact, trusted=trusted)
+        errors, warnings, _, _ = services.operations.check_sessions(manifests, redact, False, scans, checks, rendered=False, view=view, bound=services)
+        bindings, _ = services.operations.check_trailers(manifests, full=not trusted, revision=revision)
+        checks.save()
+        scans.save()
+        problems = errors + bindings
+        print(json.dumps({"revision": revision, "counts": {"sessions": len(manifests)}, "problems": problems,
+                          "warnings": warnings, "counters": perf.counters}))
+        return int(bool(problems))
     remote, full, rendered = "--remote" in args, services.state.full_audit(args), "--rendered" in args
     redact, errors, notes, warnings = redact or services.state.Redactor(), [], [], []
     scans, checks = services.state.ScanCache(redact, trusted=not full), services.state.CheckCache(redact, trusted=not full)
@@ -17,7 +34,7 @@ def run(services: Services, args: list[str]=(), redact=None, notes_listed: bool=
     notes += found_notes  # a proposal waits for no one since policy 10: it asks for a value back, for readability
     manifests = services.traces.all_manifests()
     with perf.phase("sessions"):
-        found_errors, found_warnings, found_notes, left_out = services.operations.check_sessions(manifests, redact, remote, scans, checks, rendered)
+        found_errors, found_warnings, found_notes, left_out = services.operations.check_sessions(manifests, redact, remote, scans, checks, rendered, bound=services)
     scans.save()
     checks.save()
     try:  # what was made of each log not yet public, as a fact with its time (promotion.py): it authorizes nothing

@@ -159,7 +159,8 @@ class Capture(Case):
         record = self.archive.seal_log(log, sha, f"llm-dlc/traces/session-a/logs/{sha}.jsonl.gz", session="session-a")
         self.assertEqual((record["kind"], record["access"], record["raw"]), ("trace-log", "ordinary", {"bytes": len(data), "sha256": sha}))
         sealed = self.archive.object_path("ordinary", sha, "gzip")
-        self.assertTrue(sealed.samefile(log))  # one file under two names: the spool's copy costs no room
+        self.assertFalse(sealed.samefile(log))
+        self.assertEqual(sealed.stat().st_mode & 0o222, 0)
         self.assertEqual(self.archive.seal_log(log, sha, "anything", session="session-a")["id"], record["id"])  # once a session
         other = self.archive.seal_log(log, sha, f"llm-dlc/traces/session-b/logs/{sha}.jsonl.gz", session="session-b")
         self.assertNotEqual(other["id"], record["id"])  # another session naming the same bytes: its own occurrence, one object
@@ -173,6 +174,7 @@ class Capture(Case):
         with self.assertRaises(artifacts.ManifestError):
             self.archive.seal_log(wrong, "a" * 64, "wrong", session="session-a")
         self.assertIsNone(artifacts.log_from_archive("a" * 64, self.dir / "no.jsonl.gz", remote=False))
+        sealed.chmod(0o600)
         sealed.write_bytes(gzip.compress(b"rotted\n"))  # the spool's copy damaged after it was sealed
         self.assertIsNone(artifacts.log_from_archive(sha, self.dir / "no.jsonl.gz", remote=False))
         self.assertFalse((self.dir / "no.jsonl.gz").exists())

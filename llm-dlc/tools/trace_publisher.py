@@ -17,6 +17,7 @@ from measure import perf
 from redactor import CheckCache, LocalCache, Redactor, sha256
 from sync_interfaces import Services
 from trace_publication import merged_manifests
+from trace_store import TraceInputError
 
 INDEX_SCHEMA = "llm-trace-index/v1"
 RUN_HEADER = re.compile(r"^Started (?P<started>[^,\n]+), .*?\bsession (?P<sid>[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})\b",
@@ -279,9 +280,50 @@ def session_metrics(services: Services, sid: str, m: dict, entries: list[dict], 
 def whole_metrics(services: Services, sid: str, m: dict, entries: list[dict], redact: Redactor,
                   subagents: list[tuple[str, list[dict]]] | None = None) -> dict:
     """Everything metrics.py makes of a session's logs, the per-call tables included."""
+    reader = None
     if subagents is None:
-        subagents = [(s["agent"], services.traces.log_entries(services.traces.load_log(sid, s["log"]["sha256"]) or b"")) for s in m.get("subagents", [])]
+        subagents = []
+        for agent in m.get("subagents", []):
+            reader = reader or services.traces.trace_reader(bound=services)
+            data, _ = reader.read(sid, agent["log"]["sha256"], m["logs"], "subagent metrics")
+            subagents.append((agent["agent"], services.traces.log_entries(data)))
+    # A historical commit contributes its cut point and sizes. Older manifests can
+    # lack these fields when the workspace that wrote them held only the newest log.
+    logs = dict(m.get("logs") or {})
+    for sha in {c.get("log_sha256") for c in m.get("commits", [])} - {None}:
+        info = logs.get(sha, {})
+        if any(info.get(k) is None for k in ("lines", "bytes", "gzip_bytes")):
+            reader = reader or services.traces.trace_reader(bound=services)
+            data, size = reader.read(sid, sha, logs, "commit metrics")
+            measured = {"bytes": len(data), "lines": data.count(b"\n"), "gzip_bytes": size}
+            logs[sha] = {**info, **{k: v for k, v in measured.items() if info.get(k) is None}}
+    m = {**m, "logs": logs}
     return metrics.session(m, entries, subagents, json.loads(services.traces.PRICING.read_text()), redact.string)
+
+
+def refresh_metrics(services: Services, here: set[str], redact: Redactor, states: LocalCache) -> int:
+    """Rewrite metrics.json of each session whose transcript is not in this checkout's Claude
+    project folder (`here`: the ids that are), from its stored logs and manifest, as `check`
+    recomputes it. Such a session was traced in another jj workspace, whose folder is named after
+    that workspace's path, and merged since; sync can't process() it, yet its metrics follow the
+    price list and metrics.py, which change here. A session is recomputed once for each set of its
+    logs: the entry under "metrics:SID" in the sync cache, whose fingerprint covers the prices and
+    the tools, so editing either recomputes every one. A missing required input stops the render. Returns how many files changed."""
+    changed, reader = 0, services.traces.trace_reader(bound=services)
+    for sid, m in services.traces.all_manifests().items():
+        if sid in here or m.get("schema") != services.traces.SCHEMA or not metrics_path(services, sid).exists():
+            continue
+        logs = [m["log"]["sha256"]] + [s["log"]["sha256"] for s in m.get("subagents", [])]
+        key = sha256(json.dumps(m, sort_keys=True).encode())
+        if complete_cut_points(m) and states.entries.get(f"metrics:{sid}") == [key, sha256(metrics_path(services, sid).read_bytes())]:
+            continue
+        data, _ = reader.read(sid, logs[0], m["logs"], "metrics rendering")
+        text = services.traces.session_metrics(sid, m, services.traces.log_entries(data), redact)
+        if services.state.write_if_changed(metrics_path(services, sid), text):
+            changed += 1
+            print(f"{sid}  metrics.json recomputed from its stored log (transcript in another workspace's folder)")
+        states.entries[f"metrics:{sid}"] = [key, sha256(text.encode())]
+    return changed
 
 
 def metrics_files(services: Services, manifests: dict[str, dict] | None = None) -> list[tuple[dict, dict]]:
@@ -334,8 +376,14 @@ def loops_warnings(services: Services) -> list[str]:
             "the commits are unaffected, and llm-dlc/tools/loop_stats.py needs a fix"] if error else []
 
 
+def complete_cut_points(m: dict) -> bool:
+    return all(all((m.get("logs") or {}).get(sha, {}).get(field) is not None
+                   for field in ("bytes", "lines", "gzip_bytes"))
+               for c in m.get("commits", []) if (sha := c.get("log_sha256")))
+
+
 def metrics_problems(services: Services, sid: str, m: dict, data, redact: Redactor, checks: CheckCache | None = None,
-                     logs: list[str | None] | None = None, rendered: bool = True) -> tuple[list[str], list[str]]:
+                     logs: list[str | None] | None = None, rendered: bool = True, view=None) -> tuple[list[str], list[str]]:
     """(errors, warnings) for a session's metrics.json. Without the log here, as in a fresh clone,
     the file can only be read. With it, the file must be what the log gives, and its token totals
     must equal the manifest's, which `summarize` counts separately. data may be a function giving
@@ -343,9 +391,10 @@ def metrics_problems(services: Services, sid: str, m: dict, data, redact: Redact
     log as stored (None for one not stored): whether the file is what they give is then worked out
     once for each set of inputs."""
     path = metrics_path(services, sid)
-    if not path.exists():
+    raw = (view or services.traces.session_files()).read(path)
+    if raw is None:
         return [f"{sid}: metrics.json is missing (run: python3 llm-dlc/tools/sync.py sync {sid})"], []
-    text = path.read_text()
+    text = raw.decode()
     doc = json.loads(text)
     errors, warnings = [], []
     if doc.get("schema") not in (metrics.SCHEMA, metrics.WHOLE_SCHEMA):  # the whole document until a rendering
@@ -357,7 +406,9 @@ def metrics_problems(services: Services, sid: str, m: dict, data, redact: Redact
         data = None
     if data is not None:
         key = same = None
-        if checks is not None and logs is not None:
+        # A legacy manifest can take its cut points and encoded sizes from the
+        # historical objects. Recompute until those dependencies are in the manifest.
+        if checks is not None and logs is not None and complete_cut_points(m):
             key = "metrics:" + sha256(json.dumps([services.state.tools_digest(), logs, m, text, services.traces.PRICING.read_text()], sort_keys=True,
                                                  ensure_ascii=False).encode())
             if (entry := checks.get(key)) is not None:
@@ -672,7 +723,7 @@ def rendered_again(services: Services, inputs: list[str]) -> tuple[list[str], li
     a session after they parted (a session committing in a second workspace while the default checkout commits
     beside it) each rendered them, from two snapshots, and the merge has both. Neither is the merged session's.
     The manifest the merge holds is, once it is one text, and the pair is rendered from it and its current log as
-    a sync of the session would, the log taken as adopt-logs takes it when it is not stored here.
+    a sync of the session would, resolving each required input through the trace reader.
 
     Nothing is rendered while anything else is in conflict under the traces (a manifest above all: that is read
     here), and a session whose log has no verified copy keeps its conflict, with the reason: a summary of some
@@ -685,26 +736,23 @@ def rendered_again(services: Services, inputs: list[str]) -> tuple[list[str], li
             views.setdefault(path.parent.name, []).append(p)
     if not views or sum(map(len, views.values())) != len(inputs):
         return inputs, []
-    def logs_of(m: dict) -> list[str]:
-        return [m["log"]["sha256"]] + [s["log"]["sha256"] for s in m.get("subagents", [])]
     manifests = {sid: services.traces.load_manifest(sid) for sid in views}
-    if any(not services.traces.log_path(sid, sha).exists() for sid, m in manifests.items() if m.get("schema") == services.traces.SCHEMA for sha in logs_of(m)):
-        for line in services.operations.adopt_logs():
-            print(f"took {line}")
+    reader = services.traces.trace_reader(bound=services)
     redact, left, reasons = services.state.Redactor(), list(inputs), []
     for sid, paths in sorted(views.items()):
         m = manifests[sid]
         if m.get("schema") != services.traces.SCHEMA:
             reasons.append(f"  ({sid}: its manifest is not one this version renders from)")
             continue
-        if missing := [sha for sha in logs_of(m) if not services.traces.log_path(sid, sha).exists()]:
-            reasons.append(f"  ({sid}: its summary and metrics are rendered from log {', '.join(s[:12] for s in missing)}, which has no "
-                           f"verified copy here, in the private archive or in a workspace of this machine: python3 "
-                           f"llm-dlc/tools/sync.py adopt-logs says where it looked)")
+        try:
+            data, _ = reader.read(sid, m["log"]["sha256"], m["logs"], "merge rendering")
+            entries = services.traces.log_entries(data)
+            text = services.traces.session_metrics(sid, m, entries, redact)
+        except TraceInputError as exc:
+            reasons.append(f"  ({exc})")
             continue
-        entries = services.traces.log_entries(services.traces.load_log(sid, m["log"]["sha256"]))
         render_summary(services, sid, m, entries, m.get("workspace") or redact.string(str(services.repo.REPO)))
-        services.state.write_if_changed(metrics_path(services, sid), services.traces.session_metrics(sid, m, entries, redact))
+        services.state.write_if_changed(metrics_path(services, sid), text)
         left = [p for p in left if p not in paths]
     return left, reasons
 
@@ -732,8 +780,6 @@ def regenerate(services: Services) -> int:
         if 0 <= start < end and all(start < at < end for at in hunks):
             services.state.atomic_write(services.traces.CHANGES_README, text[:start + len(services.traces.INDEX_BEGIN)] + "\n" + text[end:])  # write_index fills it
     services.traces.write_index()
-    for line in services.operations.adopt_logs():  # the merged sessions' logs, stored only in the workspace they ran in
-        print(f"took {line}")
     left = services.repo.conflicted_paths()
     resolved = [p for p in conflicted if p not in left]
     for p in resolved:

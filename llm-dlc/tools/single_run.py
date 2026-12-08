@@ -115,6 +115,7 @@ from __future__ import annotations
 import queue_state
 
 import argparse
+import contextlib
 import fcntl
 import json
 import os
@@ -201,15 +202,6 @@ def workspace_folder(run: Run, name: str) -> tuple[Path, bool]:
     r = run_common.jj(run.root, "workspace", "add", "--name", name, "-r", "@-", str(folder))
     if r.returncode != 0:
         raise Problem(f"could not add the workspace {name}: {r.stderr.strip()}")
-    # the session logs this checkout stores and has not uploaded: without them every commit's check in the new
-    # workspace reports each as an error, which the agent would then try to fix. A run starts whatever this finds:
-    # what is missing is said here, and `sync.py adopt-logs` in the workspace says it again.
-    try:
-        logs = landing.adopt_logs(folder)
-        for problem in (logs or {}).get("problems", [])[:10]:
-            print(f"note: {problem}", file=sys.stderr)
-    except run_common.Problem as e:
-        print(f"note: {e}", file=sys.stderr)
     return folder, True
 
 
@@ -479,7 +471,9 @@ def cmd_start(run: Run, a: argparse.Namespace, extra: dict | None = None) -> int
         raise Problem(f"the run {run.name} works in {data.get('workspace') or 'this checkout'}, where its session is: "
                       f"a run of another name works elsewhere")
     brief = brief_named(run, a.brief, workspace) if a.brief else data.get("brief")
+    workspace_began = time.time()
     folder, made = workspace_folder(run, workspace) if workspace else (run.root, False)
+    workspace_seconds = time.time() - workspace_began
     claimed, narrowed, prompt, given = claim_start_scope(run, folder, workspace, data, new, extra, prompt, given)
     onto = ready_start_workspace(run, folder, workspace, new, made)
     client, resolved, fork_folder = start_client(run, a, data, new, folder)
@@ -556,6 +550,12 @@ def cmd_start(run: Run, a: argparse.Namespace, extra: dict | None = None) -> int
                **({"queue": queued_as} if queued_as else {}),
                **({"compactAt": compact_at} if compact_at else {}),
                **({"interval": a.summary_interval} if a.summary_interval else {}), **(extra or {}))
+    # Join to the existing cycle-start event by leg. Measurements do not change
+    # the controller's replayable run record or event sequence.
+    with contextlib.suppress(OSError):
+        with (run.dir / "workspace-timing.jsonl").open("a") as stream:
+            stream.write(json.dumps({"leg": len(legs), "began": workspace_began, "created": made,
+                                     "workspaceSeconds": workspace_seconds, "launch": time.time()}) + "\n")
     pid = run_common.detached([sys.executable, str(Path(__file__).resolve()), "--root", str(run.root), "loop", run.name],
                          run.root, run.dir / "loop.log")
     run.update(loop={"pid": pid, "started": legs[-1]["started"], "log": str(run.dir / "loop.log")})

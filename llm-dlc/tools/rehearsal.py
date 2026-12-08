@@ -389,6 +389,9 @@ def _rehearse(s: Services, rev: str, base_rev: str | None, keep: bool) -> int:
         prepared = time.perf_counter()
         code = run_writer(s, checkout, head, environment(root, ident), root / "output.log")
         ended = time.perf_counter()
+        # What the record says if the checks from outside are cut off now (a caller's timeout): the writer ran. Until
+        # 2026-12-07 such a record still said "not run" (the advisor's first rehearsal of 0d384185, P93).
+        record.update(result="the writer finished; the checks from outside it did not", exit=code)
         checks, receipt, state = observe(s, root, remote, base, head, develop, tag_before)
         done = code == 0 and all(checks.values()) and (state or {}).get("stage") == "promoted"
         timing = dict((state or {}).get("timing_seconds") or {})

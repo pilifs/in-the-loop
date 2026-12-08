@@ -50,8 +50,7 @@ def replay(queue, added, started, invoke, outcome):
     def snapshot():
         data = json.loads(state.read_bytes())
         e, receipt = data["entries"][0], run.read()
-        journal = root / queue.LOG
-        events = [json.loads(line) for line in journal.read_text().splitlines()] if journal.exists() else []
+        events = [json.loads(line) for line in queue.queue_state.journal_lines(root)]
         return {"entryState": e["state"], "runs": e["runs"], "done": e["done"],
                 "settingsRecordedFor": sorted(e.get("ranWith", {})), "queueSessions": sorted(data.get("sessions", {})),
                 "journal": [{k: event[k] for k in ("action", "name", "run", "session") if k in event} for event in events],
