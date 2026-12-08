@@ -1,0 +1,532 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261207-224406-pr-junit-framework-6-review-7a5f0e13",
+  "title": "Thirteen store histories on both original JUnit #6261 archives, and the frozen library's first stop on a creator that asks for its own value",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 6m00s, peak 6.1 GiB (estimated 30m00s, 8.0 GiB); 9 output file(s) changed",
+  "attention": [
+    "step 1 (Observe thirteen store histories on both pins and record where the frozen library stops on a creator that asks for its own value) was held back 7m39s by its 4-CPU quota in 6m00s: it would run faster with more CPUs (a JVM needs 2)"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/07/20261207-224406-pr-junit-framework-6-review-7a5f0e13.json",
+    "sha256": "af3d3ed53d8266e5a8f5b6e27e803084b601ed972cd80e75735d6eaf48055881",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261207-224406-pr-junit-framework-6-review-7a5f0e13",
+      "title": "Thirteen store histories on both original JUnit #6261 archives, and the frozen library's first stop on a creator that asks for its own value",
+      "description": "JUnit #6261 adds a guard to the two reads of a deferred value in NamespacedHierarchicalStore (junit-platform-engine): a thread that asks for a value it is itself creating gets a PreconditionViolationException, where the parent waits on its own unfinished FutureTask. On the parent and the landed junit-platform-engine archive, rebuilt from the setup's bundle and bound to its receipt, this job runs thirteen registered histories, one JVM a side each, on fresh stores made with the public constructor. Ten of them start a second JVM for each of their histories (fifteen a side) which the first watches through the JDK's debugger interface, so that a line records, by identity, every entry of the supplier's two reads, the FutureTask.get() inside them, the first throw of the exception and the frames under it, and for a wait the task the actor is parked on, that task's runner and wait list and the store's map: the creator that asks again through computeIfAbsent (T6.1), through the other pairings of the two compute methods and get (T6.6, T6.9), through a child store (T6.10) and two creators deep (T6.11); a second thread that waits for the creator and gets its value, in both orders of return (T6.4); the supplier's runner inside the creator and after both exits (T6.5); a key whose toString() throws (T6.7); a put for the key being computed (T6.12); and two creators that ask for each other's key (T6.13). Three histories make public calls only (T6.2, T6.3, T6.14). Each observed line is compared with the line registered in plan revision 1 before any history ran. The same step then gives the store's classes from the same rebuilt archives to the frozen concurrency library (monitor route, compiled-interval route, callback binding, as at 4df18de2034a) and records, for T6.8, what each route answers for every instruction on the call's path and the first registered step it refuses. Nothing in the step decides a claim.",
+      "purpose": "test",
+      "workload": "generic",
+      "labels": {
+        "capability": [
+          "public:jvm",
+          "schedule-coverage:compiled-intervals"
+        ],
+        "proof-line": [
+          "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940"
+        ],
+        "proof-generation": [
+          "ac2f59dacf47df95c82a80d50244642da9d7464b6fbc1b4fe6e350fab21932f3"
+        ],
+        "proof-producer": [
+          "pr-junit-framework-6261-eae66ae90e00-brief"
+        ],
+        "proof-family": [
+          "in-the-loop-concurrency-transfer-10"
+        ]
+      },
+      "expected": "Twenty-six original-JVM observations (thirteen histories on each pin) with their predictions, and for T6.8 one record a side of what the frozen routes answered, with the first registered step each refuses and the listing it read.",
+      "case": "pr-junit-framework-6261-eae66ae90e00",
+      "batch": {
+        "id": "pr-junit-framework-6261-eae66ae90e00-proof",
+        "row": "review",
+        "work": "7a5f0e1313d13ab7db182c98196eb60c21e5200f181c8d787f3eff20f8429f04"
+      },
+      "submitted": {
+        "at": "2026-12-07T22:44:06.168664+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "1a72b5b98efb6ae9ed827770d9b6693a2b4a57f0d5571018f35b096164268c3a"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac"
+      ],
+      "resources": {
+        "cpus": 4,
+        "memory": "8G",
+        "duration": "30m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Observe thirteen store histories on both pins and record where the frozen library stops on a creator that asks for its own value",
+          "run": "python3 verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/public/adapter/review_pending_value.py 87241cac72f0e6030faccee2d0e7ecc24341bbcaa0ef15101c02222c3fd426ea",
+          "phase": "other"
+        }
+      ],
+      "outputs": [
+        "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/runs"
+      ],
+      "supersedes": "20261207-224406-pr-junit-framework-6-review-8a25fe46"
+    }
+  },
+  "sourceCommit": "49c475b347566ae63379c626a781fc629dcbbed5",
+  "runnerRoles": {
+    "source": "49c475b347566ae63379c626a781fc629dcbbed5",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "c57ca5e2626818bb16845f6c7eb7e0e8770d8b00",
+        "digest": "d032c2d70fb96d263f138b84ac3ddcbd60ecd8561987d845e6b87bdbc203dac6",
+        "formatLevel": 5
+      },
+      "inputs": [
+        {
+          "key": "1a72b5b98efb6ae9ed827770d9b6693a2b4a57f0d5571018f35b096164268c3a",
+          "bundleDigest": "bc8f4d3f841d25acdf9cdbea6704d48aaf65f6ee07de848332fe1081fbf4f9d4",
+          "resolvedBy": {
+            "job": "20261207-173201-resolve-1a72b5b98efb-t6-junit-6261-build",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "c57ca5e2626818bb16845f6c7eb7e0e8770d8b00",
+        "digest": "d032c2d70fb96d263f138b84ac3ddcbd60ecd8561987d845e6b87bdbc203dac6",
+        "formatLevel": 5
+      }
+    }
+  },
+  "startedAt": "2026-12-08T15:11:00+00:00",
+  "finishedAt": "2026-12-08T15:17:13+00:00",
+  "wallSeconds": 373.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3790466,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "d032c2d70fb96d263f138b84ac3ddcbd60ecd8561987d845e6b87bdbc203dac6",
+      "commit": "c57ca5e2626818bb16845f6c7eb7e0e8770d8b00",
+      "formatLevel": 5
+    }
+  },
+  "limits": {
+    "cpus": 4.0,
+    "memoryLimitBytes": 12884901888,
+    "timeoutSeconds": 7200.0
+  },
+  "estimate": {
+    "cpus": 4.0,
+    "memoryBytes": 8589934592,
+    "durationSeconds": 1800.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 6514761728,
+    "wallSeconds": 360.4,
+    "cpuSeconds": 1163.6,
+    "memoryOfEstimate": 0.76,
+    "durationOfEstimate": 0.2
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Observe thirteen store histories on both pins and record where the frozen library stops on a creator that asks for its own value",
+      "run": "python3 verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/public/adapter/review_pending_value.py 87241cac72f0e6030faccee2d0e7ecc24341bbcaa0ef15101c02222c3fd426ea",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 360.439,
+      "cpuSeconds": 1163.606,
+      "cpuThrottledSeconds": 459.718,
+      "peakMemoryBytes": 6514761728,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-observe-thirteen-store-histori.log",
+        "lines": 654,
+        "bytes": 50763,
+        "sha256": "a8ba25204beb66a959f4b52952ad1c9d4b29fe47eaea5aa3879ed3f0e3fa6654",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "pins parent T6.11 {'return': 'A:creator(K)[S1,no runner field];A:creator(L)[S2,no runner field];A:get[S1];A:task.get[T1:NEW,runner=A];A:parked[on=T1:NEW,runner=A,waiters=A,inside=T2+T1,map={K:S1,L:S2}]|outcome=self-wait|fallback=0'}",
+        "pins parent T6.12 {'return': 'A:creator(K)[S1,no runner field];A:get[S1];A:task.get[T1:NEW,runner=A];A:parked[on=T1:NEW,runner=A,waiters=A,inside=T1,map={K:Value(X)}]|outcome=self-wait|fallback=0'}",
+        "pins parent T6.13 {'return': 'A:creator(K)[S1,no runner field];B:creator(L)[S2,no runner field];A:get[S2];A:task.get[T2:NEW,runner=B];A:parked[on=T2:NEW,runner=B,waiters=A,inside=T1,map={K:S1,L:S2}];B:get[S1];B:task.get[T1:NEW,runner=A];B:parked[on=T1:NEW,runner=A,waiters=B,inside=T2,map={K:S1,L:S2}",
+        "pins parent T6.14 {'return': 'outer=V|put=V|get=X'}",
+        "pins fix T6.1 {'return': 'A:creator(K)[S1,runner=A];A:get[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.get];A:inner[computeIfAbsent(K) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[co",
+        "pins fix T6.2 {'return': 'outer=V|second=V|get=V|fallback=0'}",
+        "pins fix T6.3 {'return': 'events=enter(K),enter(L),inner->W,outer->V|get(K)=V|get(L)=W|creators=K:1,L:1'}",
+        "pins fix T6.4 {'return': 'second-waiter-creator-first: A:creator(K)[S1,runner=A];B:get[S1,runner=A];B:task.get[T1:NEW,runner=A];B:parked[on=T1:NEW,runner=A,waiters=B,inside=none,map={K:S1}];A:getOrThrow[S1,runner=null];A:task.get[T1:NORMAL];A:get[S1,runner=null];A:task.get[T1:NORMAL];A:outer[compute",
+        "pins fix T6.5 {'return': 'creator-returns: A:creator(K)[S1,runner=A];A:getOrThrow[S1,runner=null];A:task.get[T1:NORMAL];A:get[S1,runner=null];A:task.get[T1:NORMAL];A:outer[computeIfAbsent(K)->V];A:read[get(K)->V];A:end|outcome=completed|fallback=0 || creator-throws: A:creator(K)[S1,runner=A];A:threw",
+        "pins fix T6.6 {'return': 'A:creator(K)[S1,runner=A];A:getOrThrow[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.getOrThrow];A:inner[get(K) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[",
+        "pins fix T6.7 {'return': 'A:getOrThrow[S1,runner=null];A:task.get[T1:NORMAL];A:get[S1,runner=null];A:task.get[T1:NORMAL];A:ordinary[computeIfAbsent(U)->V];A:ordinary[get(U)->V];A:creator(U)[S2,runner=A];A:get[S2,runner=A];A:threw[E=IllegalStateException@UndisplayableKey.toString<DeferredSupplier.lam",
+        "pins fix T6.9 {'return': 'compute-asks-older-compute: A:creator(K)[S1,runner=A];A:get[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.get];A:inner[getOrComputeIfAbsent(K) threw e1];A:getOrThrow[S1,runner=null];A:ta",
+        "pins fix T6.10 {'return': 'A:creator(K)[S1,runner=A];A:get[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.get];A:inner[child.computeIfAbsent(K) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:o",
+        "pins fix T6.11 {'return': 'A:creator(K)[S1,runner=A];A:creator(L)[S2,runner=A];A:get[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.get];A:inner[computeIfAbsent(K) threw e1];A:getOrThrow[S2,runner=null];A:task.get",
+        "pins fix T6.12 {'return': 'A:creator(K)[S1,runner=A];A:get[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.get];A:inner[put(K,X) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[computeIfAb",
+        "pins fix T6.13 {'return': 'A:creator(K)[S1,runner=A];B:creator(L)[S2,runner=B];A:get[S2,runner=B];A:task.get[T2:NEW,runner=B];A:parked[on=T2:NEW,runner=B,waiters=A,inside=T1,map={K:S1,L:S2}];B:get[S1,runner=A];B:task.get[T1:NEW,runner=A];B:parked[on=T1:NEW,runner=A,waiters=B,inside=T2,map={K:S1,L:S2",
+        "pins fix T6.14 {'return': 'outer=V|put=V|get=X'}",
+        "{",
+        " \"job\": \"20261207-224406-pr-junit-framework-6-review-7a5f0e13\",",
+        " \"rows\": 28,",
+        " \"measurement\": {",
+        "  \"schema\": \"project-measurement/v1\",",
+        "  \"key\": \"b54de6af91a8cdddf9a0a164e296c58e287228020ce7074423245d3e33c7589f\",",
+        "  \"fields\": {",
+        "   \"plan\": \"dba11cbba4b4f1650f2e202a12f9629607b1d0a4e8763d4e78235f620d0052a1\",",
+        "   \"handoff\": \"92ed2738ad1ef2f739787cd7762d2d0f8f15cdf83eebc0dd97ab7c05e6939758\",",
+        "   \"jdk\": \"01388e3c529b7c7315e1337653b56a338777a87bea8b420c83ddef0489d740b1\",",
+        "   \"orderedClasspaths\": \"e7bfaaca9fd451e20d167dd9483919e2d72f12adc8c061726dfaae1eea533833\",",
+        "   \"caller\": \"362629d2dfb6284a35c347ac917f265b7688dc313329e7f0a8c1e126f952e100\",",
+        "   \"inputs\": \"4b4d1bb84d5549990a389bcdaa5df7d08fd51a30e3309dbbad2a005e47f139bb\",",
+        "   \"runtime\": \"038be79f950e4a183cf22c63fab33dfed5fa06b165eb4b948b782103c50a6cdf\",",
+        "   \"classOrigins\": \"28624c8ada0864b97410352e606bfd27015daf5f59b72b27e4e91225e3a0dbed\",",
+        "   \"measurement\": \"643cd75532149190d0f6c507c8a41d2df5d4a6e06bd8430a2c959b64cb6f4e09\"",
+        "  },",
+        "  \"records\": {",
+        "   \"observations.json\": \"955f94647a5d5b4af8d1feab4399ee5611b1ddb17d3503135a623f98a3f9ddfe\",",
+        "   \"runtime.json\": \"972cfde1044070599ee5256a1518430ae6bc95d70504679b31f8748e151f39df\"",
+        "  }",
+        " }",
+        "}"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/runs/20261207-224406-pr-junit-framework-6-review-7a5f0e13/execution.json",
+      "change": "added",
+      "bytes": 23443,
+      "sha256": "fb063a4dd09b8fe81b38691e9790551fc91554bdbc77c3eb8c18eabcf4510489",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/runs/20261207-224406-pr-junit-framework-6-review-7a5f0e13/first-stop.json",
+      "change": "added",
+      "bytes": 4890,
+      "sha256": "94f0d9e93d118a8d877bacf56480b7beb4a1cb3020c4d0d3ed344d3086c7269a",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/runs/20261207-224406-pr-junit-framework-6-review-7a5f0e13/fresh-builds.json",
+      "change": "added",
+      "bytes": 5331,
+      "sha256": "e88e5dde0863ed135a484ed8ba5ab6502daa2e6c2773fbd758ddab7ffa0f5108",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/runs/20261207-224406-pr-junit-framework-6-review-7a5f0e13/observations.json",
+      "change": "added",
+      "bytes": 17059,
+      "sha256": "955f94647a5d5b4af8d1feab4399ee5611b1ddb17d3503135a623f98a3f9ddfe",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/runs/20261207-224406-pr-junit-framework-6-review-7a5f0e13/pending-value-coverage/fix.javap.txt",
+      "change": "added",
+      "bytes": 56591,
+      "sha256": "405ffa420e61248cc2fa5f8b81c9acc3bdd0883dc64037b2f73e136c2ede5bb8",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/runs/20261207-224406-pr-junit-framework-6-review-7a5f0e13/pending-value-coverage/fix.json",
+      "change": "added",
+      "bytes": 110564,
+      "sha256": "de9bd1672bf6f65a42b9d4826145221b5c6302cf01296d81e74021edd603f4ad",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/runs/20261207-224406-pr-junit-framework-6-review-7a5f0e13/pending-value-coverage/parent.javap.txt",
+      "change": "added",
+      "bytes": 52465,
+      "sha256": "13d79c64336673772bbd11f626ce1d315c56010eaf2a60a59c746489f27e2f8f",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/runs/20261207-224406-pr-junit-framework-6-review-7a5f0e13/pending-value-coverage/parent.json",
+      "change": "added",
+      "bytes": 88840,
+      "sha256": "9adc1e8f4b01338e55e784fbb9bba0d400378d2feaf8c9fd9f9835d35312bada",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/runs/20261207-224406-pr-junit-framework-6-review-7a5f0e13/runtime.json",
+      "change": "added",
+      "bytes": 1491,
+      "sha256": "972cfde1044070599ee5256a1518430ae6bc95d70504679b31f8748e151f39df",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-08T15:18:09+00:00",
+    "applied": [
+      "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/runs/20261207-224406-pr-junit-framework-6-review-7a5f0e13/execution.json",
+      "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/runs/20261207-224406-pr-junit-framework-6-review-7a5f0e13/first-stop.json",
+      "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/runs/20261207-224406-pr-junit-framework-6-review-7a5f0e13/fresh-builds.json",
+      "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/runs/20261207-224406-pr-junit-framework-6-review-7a5f0e13/observations.json",
+      "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/runs/20261207-224406-pr-junit-framework-6-review-7a5f0e13/pending-value-coverage/fix.javap.txt",
+      "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/runs/20261207-224406-pr-junit-framework-6-review-7a5f0e13/pending-value-coverage/fix.json",
+      "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/runs/20261207-224406-pr-junit-framework-6-review-7a5f0e13/pending-value-coverage/parent.javap.txt",
+      "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/runs/20261207-224406-pr-junit-framework-6-review-7a5f0e13/pending-value-coverage/parent.json",
+      "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/runs/20261207-224406-pr-junit-framework-6-review-7a5f0e13/runtime.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "0bd4de31e9e440f15dfbe547e508290051f3a68e829c12fe42157581f79e70f0",
+    "disk": {
+      "resultBytes": 462848,
+      "retainedBytes": 17641472
+    }
+  },
+  "attempt": {
+    "id": "20261207-224406-pr-junit-framework-6-review-7a5f0e13.001.8cf5b0",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261207-224406-pr-junit-framework-6-review-7a5f0e13/001-8cf5b0",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "1a72b5b98efb6ae9ed827770d9b6693a2b4a57f0d5571018f35b096164268c3a",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261207-224406-pr-junit-framework-6-review-7a5f0e13/001-8cf5b0/readiness/1a72b5b98efb6ae9",
+      "env": "CT10_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261207-224406-pr-junit-framework-6-review-7a5f0e13/001-8cf5b0/readiness/1a72b5b98efb6ae9/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261207-224406-pr-junit-framework-6-review-7a5f0e13/001-8cf5b0/readiness/1a72b5b98efb6ae9/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261207-224406-pr-junit-framework-6-review-7a5f0e13/001-8cf5b0/readiness/1a72b5b98efb6ae9/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline"
+      },
+      "bundleDigest": "bc8f4d3f841d25acdf9cdbea6704d48aaf65f6ee07de848332fe1081fbf4f9d4",
+      "receiptAt": "2026-12-07T17:53:25+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/junit-framework.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+          "verified": true,
+          "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "files": 399,
+          "bytes": 316636509
+        },
+        {
+          "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
+          "verified": true,
+          "sha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003",
+          "files": 454,
+          "bytes": 332654293
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.cache/in-the-loop/merged-pr-links/tools/jdk-24.0.2+12",
+          "verified": true,
+          "sha256": "edba122561645bff05eb9cc52e6627d45ee7676500a9f9b651a455fb7e50dfe6",
+          "files": 369,
+          "bytes": 310934554
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261207-173201-resolve-1a72b5b98efb-t6-junit-6261-build",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "gradle"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 12.7,
+  "declared": [
+    {
+      "path": "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/runs",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 9
+      },
+      "producer": "20261207-224406-pr-junit-framework-6-review-7a5f0e13.001.8cf5b0"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 59213.8,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 373.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 12.7,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 360.4,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 1163.6,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 360.4
+    },
+    "queue": {
+      "writtenAt": "2026-12-08T15:08:27+00:00",
+      "announcedAt": "2026-12-08T15:10:28+00:00",
+      "seenAt": "2026-12-08T15:11:00+00:00",
+      "admittedAt": "2026-12-08T15:11:00+00:00",
+      "startedAt": "2026-12-08T15:11:00+00:00",
+      "runnerAtWorkWhenAnnounced": false,
+      "writtenToAnnounced": {
+        "seconds": 121.0,
+        "state": "measured"
+      },
+      "announcedToSeen": {
+        "seconds": 32.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 153.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261208T151713Z-8106421b22a8899f",
+      "outputs": "20261208T151713Z-836430dab9f0343d",
+      "diff": "20261208T151713Z-85658603445ad020"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 254648827904,
+    "peakBytes": 4517523456,
+    "endBytes": 3036139520,
+    "retainedBytes": 17612800,
+    "samples": 25,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}
