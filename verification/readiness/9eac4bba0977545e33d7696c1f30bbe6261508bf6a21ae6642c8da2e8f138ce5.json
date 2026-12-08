@@ -1,0 +1,123 @@
+{
+  "base": {
+    "path": "/usr/share/base-files",
+    "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first, then Maven Central, the Gradle plugin portal, and Central's snapshot repository for a SNAPSHOT parent or BOM a pin may name), and each build tool distribution as a pinned input in the view."
+  },
+  "view": {
+    "env": "CT10_RXJAVA_VIEW"
+  },
+  "door": {
+    "tools": [
+      "gradle"
+    ]
+  },
+  "schema": "itl-readiness-operation/v1",
+  "title": "t3-rxjava-8405: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+  "consumer": "t3-rxjava-8405",
+  "describes": {
+    "batch": "transfer-10-rxjava-jdk26",
+    "case": "t3-rxjava-8405",
+    "project": "https://github.com/ReactiveX/RxJava.git",
+    "pullRequest": "https://github.com/ReactiveX/RxJava/pull/8405",
+    "revisions": {
+      "parent": "f5ba79bb54c689918fed2345d5ba865a46b07ed4",
+      "fix": "18a771be5b165cd99535cba511d4296016171299"
+    },
+    "task": "landed-tests",
+    "jdk": "jdk-25.0.5-8-LTS",
+    "platform": "linux-x86_64",
+    "start": "empty dependency caches, the S batch's mirror first",
+    "template": "jobs/case_task.py",
+    "templateSha256": "b1168c7e0804aca58b1109c83a70250b662157fccd61d40cd9cc0785547e72f8",
+    "spec": {
+      "path": "verification/setups/transfer-10-rxjava-jdk26/cases/t3-rxjava-8405.json",
+      "sha256": "f25cf922adcee3c693a04270e52f0ed4da014909b2679a741cbac3c126c417f5"
+    },
+    "build": "gradle on JDK 25",
+    "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+    "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+    "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+    "gradleHome": "the step's own, kept between a resolution's rounds",
+    "runtime": "the runtime closure of each changed module is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+    "profile": {
+      "repository": "reactivex/rxjava",
+      "settings": []
+    }
+  },
+  "level": "tests-run",
+  "repositories": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/",
+    "https://plugins.gradle.org/m2/",
+    "https://central.sonatype.com/repository/maven-snapshots/"
+  ],
+  "reads": [
+    "~/.cache/in-the-loop/git-mirrors/RxJava.git",
+    {
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    },
+    {
+      "path": "~/.cache/in-the-loop/jdks/jdk-temurin-26",
+      "sha256": "738221399e48c0a3fa0d2791a385613d805dabc007f777175512eb7c097cd499"
+    }
+  ],
+  "pinned": [
+    {
+      "path": "downloads/gradle-9.9.2-bin.zip",
+      "url": "https://services.gradle.org/distributions/gradle-9.9.2-bin.zip",
+      "sha256": "971fcd7150ca4ba04852c0b2ca0d2d0ab9468e14b03473eab19528809914c76b"
+    }
+  ],
+  "lock": {
+    "file": "verification/setups/transfer-10-rxjava-jdk26/input-lock.json",
+    "entries": [
+      "revision:RxJava@18a771be5b165cd99535cba511d4296016171299",
+      "revision:RxJava@f5ba79bb54c689918fed2345d5ba865a46b07ed4",
+      "tool:gradle-9.9.2",
+      "tool:jdk-25.0.5-8-LTS",
+      "tool:jdk-26.0.2.1-1"
+    ]
+  },
+  "task": {
+    "steps": [
+      {
+        "name": "fix",
+        "run": "python3 jobs/case_task.py verification/setups/transfer-10-rxjava-jdk26/cases/t3-rxjava-8405.json fix \"$ITL_READINESS_OUT\""
+      },
+      {
+        "name": "parent",
+        "run": "python3 jobs/case_task.py verification/setups/transfer-10-rxjava-jdk26/cases/t3-rxjava-8405.json parent \"$ITL_READINESS_OUT\""
+      }
+    ],
+    "timeout": 5400,
+    "tests": {
+      "reports": [
+        "reports/**/TEST-*.xml"
+      ],
+      "min": 1
+    },
+    "independent": true
+  },
+  "outputs": [
+    {
+      "path": "tests-fix.json"
+    },
+    {
+      "path": "artifacts-fix.json",
+      "archives": true
+    },
+    {
+      "path": "tests-parent.json"
+    },
+    {
+      "path": "artifacts-parent.json",
+      "archives": true
+    }
+  ],
+  "resources": {
+    "cpus": 4,
+    "memory": "6G",
+    "duration": "60m"
+  }
+}
