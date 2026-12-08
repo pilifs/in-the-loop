@@ -1,0 +1,78 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a2549e-e401-7a70-8ea6-888f1b04a400",
+  "status": "open",
+  "title": null,
+  "first_prompt": null,
+  "client": {
+    "tool": "codex",
+    "version": "0.174.0"
+  },
+  "models": [
+    "codex-auto-review"
+  ],
+  "started": "2026-12-08T07:54:27.706Z",
+  "ended": "2026-12-08T07:54:31.192Z",
+  "duration_seconds": 3,
+  "stats": {
+    "turns": 0,
+    "api_calls": 1,
+    "tool_calls": 0,
+    "tool_errors": 0,
+    "compactions": 0,
+    "peak_context_tokens": 30449,
+    "usage": {
+      "input_tokens": 24561,
+      "output_tokens": 137,
+      "cache_read_input_tokens": 5888,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {},
+  "files_touched": [],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-08T07:54:27.706Z",
+      "ended": "2026-12-08T07:54:31.192Z",
+      "turns": 0,
+      "api_calls": 1,
+      "usage": {
+        "input_tokens": 24561,
+        "output_tokens": 137,
+        "cache_read_input_tokens": 5888,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 30449
+    }
+  ],
+  "log": {
+    "sha256": "ea9fa36c3ba628bfa88aa11896eb73b9e9c71f49b83771aea57c8f55add3c7fd",
+    "bytes": 194350,
+    "lines": 25,
+    "gzip_bytes": 43712,
+    "path": "llm-dlc/traces/01a2549e-e401-7a70-8ea6-888f1b04a400/logs/ea9fa36c3ba628bfa88aa11896eb73b9e9c71f49b83771aea57c8f55add3c7fd.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "uwsyrvrosumtwwuqqxuzynvysozxxpmq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register the Vert.x recycler publication comparison",
+      "body": "Pin both Jackson implementations from Vert.x PR 6112. The brief follows the racing acquire and the next public acquire by object identity, reverses the order after publication, and predicts a separate undercount for pools configured with three stripes. The plan registers original-JVM readbacks, exhaustive schedule coverage and the Java memory-model question.\n\nChecked the complete routing and earlier-work lookup, matched the 11 claims to their controls and falsifiers, and verified class and artifact digests against the existing setup. The plan and case-material checks passed. The changed-file selector found no applicable tests.",
+      "log_sha256": "ea9fa36c3ba628bfa88aa11896eb73b9e9c71f49b83771aea57c8f55add3c7fd"
+    }
+  ],
+  "logs": {
+    "ea9fa36c3ba628bfa88aa11896eb73b9e9c71f49b83771aea57c8f55add3c7fd": {
+      "bytes": 194350,
+      "lines": 25,
+      "gzip_bytes": 43712,
+      "url": null
+    }
+  },
+  "redaction_policy": 10,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-proof-line-85cfbc8b51a9eb560d"
+}

@@ -1,0 +1,154 @@
+{
+ "schema": "itl-earlier-work/v1",
+ "pullRequests": 1,
+ "repositories": [
+  {
+   "repository": "eclipse-vertx/vert.x",
+   "cases": [
+    {
+     "case": "eclipse-vertx/vert.x#6112",
+     "repository": "eclipse-vertx/vert.x",
+     "number": 6112,
+     "url": "https://github.com/eclipse-vertx/vert.x/pull/6112",
+     "before": "bbcaea29509111af4e830d6f0635a40f24582312",
+     "after": "064ee057242bae94eb9268b26045055a7ad179de",
+     "pinsFrom": "given",
+     "mirror": "vert.x.git",
+     "changed": {
+      "production": [
+       "vertx-core/src/main/java/io/vertx/core/json/jackson/HybridJacksonPool.java",
+       "vertx-core/src/main/java21/io/vertx/core/json/jackson/v3/HybridJacksonPool.java"
+      ],
+      "tests": [],
+      "other": 0
+     },
+     "notCompared": null
+    }
+   ],
+   "examples": [],
+   "projects": [
+    {
+     "pullRequest": "eclipse-vertx/vert.x#6112",
+     "number": 6112,
+     "folder": "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de",
+     "title": "Fix HybridJacksonPool stack node publication race",
+     "before": "bbcaea29509111af4e830d6f0635a40f24582312",
+     "after": "064ee057242bae94eb9268b26045055a7ad179de",
+     "stoppedAt": null,
+     "review": null,
+     "hints": null,
+     "setup": {
+      "request": "verification/setups/concurrency-transfer-10/request.json",
+      "case": "t5-vertx-6112",
+      "record": "verification/setups/concurrency-transfer-10/setup-record.json"
+     },
+     "entry": null,
+     "asset": null,
+     "runs": [],
+     "assessments": [],
+     "inInput": true
+    }
+   ],
+   "hints": [],
+   "setups": [
+    {
+     "batch": "concurrency-transfer-10",
+     "request": "verification/setups/concurrency-transfer-10/request.json",
+     "record": "verification/setups/concurrency-transfer-10/setup-record.json",
+     "title": "Concurrency transfer (10): pinned pairs, landed tests and runtime closures for T1-T6 and X1-X4",
+     "cases": [
+      {
+       "case": "t5-vertx-6112",
+       "pullRequest": "eclipse-vertx/vert.x#6112",
+       "inInput": true,
+       "revisions": {
+        "parent": "bbcaea29509111af4e830d6f0635a40f24582312",
+        "fix": "064ee057242bae94eb9268b26045055a7ad179de"
+       },
+       "ready": [
+        {
+         "task": "landed-tests",
+         "level": "builds",
+         "receipt": "verification/readiness/receipts/456cc9f17411d487f25e48dba1d2e74621beb7748b841d3a370055f93c99b615.json"
+        },
+        {
+         "task": "rebuilt-inputs",
+         "level": "builds",
+         "receipt": "verification/readiness/receipts/58d362942eea43e4ffd8f7d3052e9ebd99f642aa306e88dca5a8e39511f178cb.json"
+        }
+       ],
+       "withheld": [],
+       "judgments": [
+        3,
+        8,
+        12,
+        14,
+        15,
+        17
+       ]
+      }
+     ],
+     "judgments": [
+      {
+       "n": 2,
+       "what": "Resolve from this machine's S-batch mirror first, then Maven Central, the Gradle plugin portal, and Central's snapshot repository, behind each case's build-tool door.",
+       "cases": []
+      },
+      {
+       "n": 3,
+       "what": "Five sources (pulsar, hadoop, vert.x, flink, ratis) have no mirror on this machine and the five that do are shallow and lack most pins: pinNetwork fetch lets the pin job clone or fetch each from its GitHub URL. github.com/eclipse-vertx is not on the machine's list; it is named anyway as Vert.x's ow\u2026",
+       "cases": [
+        "t5-vertx-6112"
+       ]
+      },
+      {
+       "n": 8,
+       "what": "Accept the template's builds level for Vert.x (the landing changed no test class), and name no upstream test class in its place.",
+       "cases": [
+        "t5-vertx-6112"
+       ]
+      },
+      {
+       "n": 12,
+       "what": "Rebuild Vert.x's unreleased 5.1.0-SNAPSHOT inputs from their own repositories on the branch master, in this order: io.vertx:vertx-dependencies (eclipse-vertx/vertx-dependencies), then vertx-codegen (vertx-codegen, -api, -json, the processor) and then vertx-docgen (-api, -processor), each at the rev\u2026",
+       "cases": [
+        "t5-vertx-6112"
+       ]
+      },
+      {
+       "n": 14,
+       "what": "Corrected the repositories of two rebuilt Vert.x inputs: vertx-dependencies and vertx-docgen are taken from https://github.com/vert-x3/ (not eclipse-vertx/), vertx-codegen stays at https://github.com/eclipse-vertx/vertx-codegen.git.",
+       "cases": [
+        "t5-vertx-6112"
+       ]
+      },
+      {
+       "n": 15,
+       "what": "vertx-docgen is no longer rebuilt, and its source is removed from the request: Vert.x's rebuilt inputs are vertx-dependencies and vertx-codegen at 5.1.0-SNAPSHOT, and vertx-docgen-api and vertx-docgen-processor are resolved as the release 0.9.9 the BOM manages. This narrows J12's rebuild and J14's\u2026",
+       "cases": [
+        "t5-vertx-6112"
+       ]
+      },
+      {
+       "n": 17,
+       "what": "Accept receipt 456cc9f17411 for Vert.x's landed-tests at builds, on the rebuilt inputs, as what T5 needs from setup: both pins built offline against the reconstructed tree 6ad8b2673e7d, with vertx-core's runtime closure kept (38 entries) and both HybridJacksonPool variants in the kept jar (io/vertx\u2026",
+       "cases": [
+        "t5-vertx-6112"
+       ]
+      }
+     ]
+    }
+   ],
+   "profile": null,
+   "results": [],
+   "other": [],
+   "sharedFixtures": [],
+   "found": true
+  }
+ ],
+ "registry": {
+  "path": "verification/projects/earlier-evidence.json",
+  "problems": []
+ },
+ "askTheRunToRecord": "For each case, record in the results page what earlier evidence or fixture the run reused, from which path and at which revision, or that it reused none."
+}
