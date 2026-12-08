@@ -34,8 +34,9 @@ job_oom_score_adj = 1000
 # less what the running jobs have reserved and not yet taken, less its own reservation (resources.disk), is under
 # disk_floor, and admission then stays held until free less reserved is back at disk_recover. disk_mode: "report"
 # starts the job all the same and logs that it would have been deferred (the trial before anything is enforced),
-# "enforce" defers it, "off" measures nothing. 64G and 96G are the proof VM's calibration points (VF-099).
-disk_floor = "64G"
+# "enforce" defers it, "off" measures nothing. 64G and 96G were the proof VM's calibration points (VF-099); the floor
+# is 30G since 2026-12-08, at the user's word.
+disk_floor = "30G"
 disk_recover = "96G"
 disk_mode = "report"
 disk_sample_seconds = 15

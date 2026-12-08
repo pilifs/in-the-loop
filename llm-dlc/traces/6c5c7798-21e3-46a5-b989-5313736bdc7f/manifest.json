@@ -12,25 +12,25 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-08T11:58:45.797Z",
-  "duration_seconds": 1967479,
+  "ended": "2026-12-08T12:09:30.247Z",
+  "duration_seconds": 1968124,
   "stats": {
     "turns": 3344,
-    "api_calls": 14631,
-    "tool_calls": 12807,
+    "api_calls": 14635,
+    "tool_calls": 12813,
     "tool_errors": 133,
     "compactions": 34,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 36366,
-      "output_tokens": 5929142,
-      "cache_read_input_tokens": 4710266200,
-      "cache_creation_input_tokens": 20334651
+      "input_tokens": 36374,
+      "output_tokens": 5932427,
+      "cache_read_input_tokens": 4711865266,
+      "cache_creation_input_tokens": 20340406
     }
   },
   "tools": {
-    "Bash": 12251,
-    "SendMessage": 292,
+    "Bash": 12256,
+    "SendMessage": 293,
     "Edit": 80,
     "ToolSearch": 41,
     "Read": 37,
@@ -580,24 +580,24 @@
     {
       "index": 34,
       "started": "2026-12-08T00:48:39.868Z",
-      "ended": "2026-12-08T11:58:45.797Z",
+      "ended": "2026-12-08T12:09:30.247Z",
       "turns": 38,
-      "api_calls": 295,
+      "api_calls": 299,
       "usage": {
-        "input_tokens": 692,
-        "output_tokens": 172146,
-        "cache_read_input_tokens": 77738789,
-        "cache_creation_input_tokens": 839717
+        "input_tokens": 700,
+        "output_tokens": 175431,
+        "cache_read_input_tokens": 79337855,
+        "cache_creation_input_tokens": 845472
       },
-      "peak_context_tokens": 396896
+      "peak_context_tokens": 402651
     }
   ],
   "log": {
-    "sha256": "4ff1556173800b7e57f182af45f4dc7c8cca5fd635eb1bfd3ea05b1d1906491f",
-    "bytes": 229503148,
-    "lines": 132983,
-    "gzip_bytes": 36483138,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/4ff1556173800b7e57f182af45f4dc7c8cca5fd635eb1bfd3ea05b1d1906491f.jsonl.gz"
+    "sha256": "355ed3d635c34d51b26fc33e3c20126cb05c8d4104d73763a4e6561ac5f8af6e",
+    "bytes": 229607759,
+    "lines": 133051,
+    "gzip_bytes": 36494435,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/355ed3d635c34d51b26fc33e3c20126cb05c8d4104d73763a4e6561ac5f8af6e.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -39064,6 +39064,14 @@
       "summary": "Record the continued project phase",
       "body": "pr-commons-pool-452-37d7e79a2a12-brief reads what its jobs returned.",
       "log_sha256": "4ff1556173800b7e57f182af45f4dc7c8cca5fd635eb1bfd3ea05b1d1906491f"
+    },
+    {
+      "change_id": "wkzvqyxlykurpqlrttspsuwpwvsyutyk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Lower the runner's disk floor from 64G to 30G",
+      "body": "At the user's word (2026-12-08 ~12:20Z): verification/pipeline.toml's disk_floor, the free space under which the runner would hold a job's admission, goes from 64G (the proof VM's calibration point, VF-099) to 30G. disk_recover stays 96G and disk_mode stays report, so admission is still only logged, not deferred. pipeline.py status now reports 'floor 30.0 GiB' with 161.6 GiB free.",
+      "log_sha256": "355ed3d635c34d51b26fc33e3c20126cb05c8d4104d73763a4e6561ac5f8af6e"
     }
   ],
   "logs": {
@@ -42193,6 +42201,12 @@
       "lines": 42683,
       "gzip_bytes": 12374356,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/3552911a9546771e74788ad49cfb619eb8c293328ec326eb040b2ab2491942b5.jsonl.gz"
+    },
+    "355ed3d635c34d51b26fc33e3c20126cb05c8d4104d73763a4e6561ac5f8af6e": {
+      "bytes": 229607759,
+      "lines": 133051,
+      "gzip_bytes": 36494435,
+      "url": null
     },
     "356033339211a9c9f22cab721bcd5892011f9d229663817ddd53c14153683b5f": {
       "bytes": 50179028,
