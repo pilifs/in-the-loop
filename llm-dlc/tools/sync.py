@@ -247,6 +247,9 @@ SCHEMA = "llm-trace-manifest/v1"
 ACCEPTED_LOGS = frozenset({
     "2315687ce7e9", "2ed48e0ccf0e", "3f9d33960b46", "4e5d02bfeb4c", "5026337d0f66", "5ec7a7c2be3b", "7fe45409baf7",
     "9aa1dc1182d6", "9b6989b99898", "ad2f8907be5d", "c57cac191c00", "d0d9da508c7a", "dbfac310a6e0",
+    # 2026-12-08, the user: session 2e359813's two snapshots, whose GitHub release download link (an Azure SAS
+    # signature, issued 2026-11-01 for a public jar and long expired) the signed-url rule flags since 2026-11-29.
+    "4e63b53eff6e", "762be10c5e09",
 })
 # False positives a person has reviewed. An entry covers one kind and one exact value, so it survives
 # new log snapshots and a different value still warns.
