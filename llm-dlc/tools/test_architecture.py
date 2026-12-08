@@ -12,9 +12,13 @@ from __future__ import annotations
 import ast
 import json
 import re
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
+sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
+from cost_tier import cost  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
 PAGES = ("ARCHITECTURE.md", "README.md", "examples/tools/targets/README.md")
@@ -118,6 +122,70 @@ def limits(edges, deferred, layer):
             "deferred": {m: n for m, n in sorted(deferred.items()) if n}}
 
 
+SIZES = LAYERS.with_name("size-limits.json")
+BRANCHES = (ast.If, ast.For, ast.AsyncFor, ast.While, ast.Try, ast.TryStar, ast.With, ast.AsyncWith,
+            ast.BoolOp, ast.IfExp, ast.comprehension, ast.Match)
+
+
+def size_exceptions(sources):
+    """Physical lines and AST branch points, including the nested work a function contains."""
+    sizes = {"modules": {}, "lines": {}, "branches": {}}
+    def visit(node, name):
+        if isinstance(node, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)):
+            name += "." + node.name
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            lines = node.end_lineno - node.lineno + 1
+            branches = sum(isinstance(child, BRANCHES) for child in ast.walk(node))
+            if lines > 100:
+                sizes["lines"][name] = lines
+            if branches > 50:
+                sizes["branches"][name] = branches
+        for child in ast.iter_child_nodes(node):
+            visit(child, name)
+    for module, source in sources:
+        lines = len(source.splitlines())
+        if lines > 1500:
+            sizes["modules"][module] = lines
+        visit(ast.parse(source), module)
+    return sizes
+
+
+def production_sizes():
+    return size_exceptions((".".join(path.relative_to(LAYERS.parent).with_suffix("").parts), path.read_text())
+                           for path in sorted(LAYERS.parent.rglob("*.py"))
+                           if not path.name.startswith("test_") and path.name != "conftest.py" and "fixtures" not in path.parts)
+
+
+def increases(old, new):
+    """A removed exception cannot return, even when the aggregate stays flat."""
+    errors = []
+    for group, values in new.items():
+        before = old[group]
+        if isinstance(values, list):
+            errors.extend(f"{group}: {key}" for key in sorted(set(values) - set(before)))
+        else:
+            errors.extend(f"{group}: {key} grew to {value}" for key, value in values.items()
+                          if value > before.get(key, 0))
+    return errors
+
+
+def limit_history(path, field=None):
+    """Check successive committed budgets and the working tree, including a committed relaxation at HEAD."""
+    rel = str(path.relative_to(REPO))
+    def git(*args):
+        return subprocess.check_output(["git", "-C", str(REPO), *args], text=True)
+    revisions = git("log", "--first-parent", "--reverse", "--format=%H", "HEAD", "--", rel).split()
+    previous = None
+    errors = []
+    for rev in [*revisions, None]:
+        doc = json.loads(git("show", f"{rev}:{rel}") if rev else path.read_bytes())
+        current = doc[field] if field else doc
+        if previous is not None:
+            errors.extend(increases(previous, current))
+        previous = current
+    return errors
+
+
 # These are the workflows that operate on a queue entry in memory. Reports of the same
 # shape are built elsewhere; the durable-file check applies to every production module.
 QUEUE_WORKFLOWS = {"brief_queue", "project_submission", "proof_line", "round_handoff", "rounds",
@@ -212,6 +280,53 @@ class ImportLayers(unittest.TestCase):
         self.assertEqual(limits(edges, deferred, layer), config["limits"],
                          "remove retired exceptions alongside the dependency; a new exception needs architectural review")
 
+
+    @cost("tool")
+    def test_size_and_import_budgets_can_only_shrink(self):
+        self.assertEqual(production_sizes(), json.loads(SIZES.read_bytes()),
+                         "reduce new code or lower the recorded exception after a reduction")
+        self.assertEqual(limit_history(SIZES) + limit_history(LAYERS, "limits"), [])
+        example = "def sample():\n" + "    pass\n" * 100
+        measured = size_exceptions([("fixture", example)])
+        self.assertEqual(measured["lines"], {"fixture.sample": 101})
+        self.assertTrue(increases({"lines": {}}, {"lines": measured["lines"]}))
+        self.assertTrue(increases({"cyclic": ["a -> b"]}, {"cyclic": ["b -> a"]}))
+        self.assertFalse(increases({"deferred": {"a": 2}}, {"deferred": {"a": 1}}))
+
+    def test_storage_credentials_have_only_their_transport_archive_and_redaction_readers(self):
+        # Include path construction and imports through an alias as well as calls to the reader.
+        protected = {"R2_CREDENTIALS", "PURGE_TOKEN", "WRANGLER_CONFIGS", "ORIGINALS_CREDENTIALS",
+                     "read_r2_credentials", "cloudflare-token", "r2-credentials", "r2-originals-*",
+                     "r2-originals-writer", "r2-originals-reader", ".wrangler"}
+        readers = set()
+        for path in LAYERS.parent.rglob("*.py"):
+            if path.name.startswith("test_"):
+                continue
+            tree = ast.parse(path.read_bytes())
+            parents = {child: node for node in ast.walk(tree) for child in ast.iter_child_nodes(node)}
+            for node in ast.walk(tree):
+                if isinstance(node, ast.Constant) and isinstance(node.value, str):
+                    names = {node.value, *node.value.split("/")}
+                elif isinstance(node, ast.ImportFrom):
+                    names = {alias.name for alias in node.names}
+                else:
+                    names = {getattr(node, "id", None), getattr(node, "attr", None)}
+                if names & protected:
+                    readers.add(path.relative_to(LAYERS.parent).as_posix())
+                if "R2Client" in names and path.name != "trace_uploader.py":
+                    parent = parents.get(node)
+                    call = parents.get(parent)
+                    base = isinstance(parent, ast.ClassDef) and node in parent.bases
+                    transport = (isinstance(parent, ast.keyword) and parent.arg == "client" and isinstance(call, ast.Call)
+                                 and ast.unparse(call.func) in {"trace_uploader.delete_log", "trace_uploader.put_log",
+                                                               "trace_uploader.upload_jobs"})
+                    self.assertTrue(path.name == "sync.py" and (base or transport), str(path))
+                if "storage_literals" in names and path.name != "trace_literals.py":
+                    scope = parents.get(node)
+                    while scope and not isinstance(scope, ast.FunctionDef):
+                        scope = parents.get(scope)
+                    self.assertTrue(path.name == "sync.py" and scope and scope.name == "personal_literals", str(path))
+        self.assertEqual(readers, {"trace_uploader.py", "trace_literals.py", "artifacts.py"})
 
     def test_only_the_store_writes_the_queue_file_and_lifecycle_fields(self):
         cases = ["(root / QUEUE).write_bytes(b'x')", "p = root / 'queue.json'\np.open('w')",

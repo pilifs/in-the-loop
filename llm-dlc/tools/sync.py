@@ -96,18 +96,11 @@ Commands:
                                 the facts a promotion reads (bindings, publications), as the private archive
                                 holds them in sealed batches beside this machine's files; --restore adds what
                                 the files lack, after the state folder was lost or on a machine that takes over
-  sync.py promote --inventory (--rev REV [--base REV] | --of PROMOTION) [--json]
+  sync.py release inventory (--rev REV [--base REV] | --of PROMOTION) [--json]
                                 the release inventory of a range (promotion.py): what Git says a promotion of REV
                                 must account for (commits, trace lines, jobs) and what holds each (a recorded
                                 publication or binding, a custody receipt, or what an older record only claims);
                                 --of compares it with what a promotion already made recorded. Changes nothing
-  sync.py promote --rev REV [--dry-run]
-                                move origin's `main` forward to a commit of `develop`: the commits between
-                                them are frozen, their logs uploaded and their originals accounted for in a
-                                candidate workspace of its own, the record is a commit on top, the default
-                                run must cover that tree, and `main` moves only if it is still where the
-                                promotion found it (promote.py). --dry-run prints the review view and what
-                                would block; --skip-tests REASON is the user's alone
   sync.py check [--remote] [--full]
                                 verify hashes, trailers and redaction (--remote: re-download uploads);
                                 a log already scanned under these rules is not scanned again, --full
@@ -214,8 +207,10 @@ import decisions  # llm-dlc/tools/decisions.py
 import detections  # llm-dlc/tools/detections.py: what a scan found, by the content's digest, for the whole machine
 import codex_rollout  # llm-dlc/tools/codex_rollout.py: Codex sessions, read as Claude Code transcripts
 import loop_stats  # llm-dlc/tools/loop_stats.py
-from types import SimpleNamespace
 import sync_interfaces
+import trace_literals
+import trace_publisher
+import trace_uploader
 import decisions_store
 from decisions_store import (ALLOWLIST, ALLOWLIST_SCHEMA, NOT_HELD, NOT_SHOWN, REVIEWED, REVIEWED_SCHEMA,
                              in_agent_session, masked_excerpt)
@@ -237,21 +232,10 @@ from measure import perf  # llm-dlc/tools/measure.py
 from redactor import LocalCache, _mask, decoded, decompress, gz_digest, prefix_digests, sha256
 from redaction_rules import MARKER_ID, NEVER_REVIEWED, REDACTION_POLICY, REVIEW_PATTERNS, older_than_stamp, unkeyed_id
 
-INDEX_SCHEMA = "llm-trace-index/v1"
+INDEX_SCHEMA = trace_publisher.INDEX_SCHEMA
 LANGFUSE_ENV = CHANGES / "infra" / "langfuse" / ".env"
 EXTRA_REDACTIONS = Path.home() / ".config" / "llm-traces" / "redact.txt"
-# Cloudflare API token with Zone:Read and Cache Purge on the CDN zone; only `unpublish` uses it.
-PURGE_TOKEN = Path.home() / ".config" / "llm-traces" / "cloudflare-token"
-# An R2 API token for the llm-traces bucket (Object Read & Write): account_id=, access_key_id= and
-# secret_access_key= lines. With it, puts and deletes go to R2's S3 API (R2Client); without it, wrangler.
-R2_CREDENTIALS = Path.home() / ".config" / "llm-traces" / "r2-credentials"
-# Where the private archive of original outputs keeps its R2 tokens (llm-dlc/tools/artifacts.py): secrets of this
-# machine like the one above, so the redactor removes them from every log.
-ORIGINALS_CREDENTIALS = Path.home() / ".config" / "in-the-loop"
 SCHEMA = "llm-trace-manifest/v1"
-# Wrangler keeps its OAuth tokens here; the spec forbids printing them, redaction removes them anyway.
-WRANGLER_CONFIGS = (Path.home() / ".config" / ".wrangler" / "config" / "default.toml",
-                    Path.home() / ".wrangler" / "config" / "default.toml")
 # Published logs (SHA-256 prefixes) whose findings a person reviewed and left up, so `check` does
 # not raise them again. Listed by hash, not by policy: when a new policy flags other published
 # logs, nobody has reviewed those yet, and they should warn. See the specification's history note.
@@ -283,8 +267,8 @@ CDN_DIR = CHANGES / "infra" / "cdn"
 NODE = shutil.which("node") or str(Path.home() / ".local" / "bin" / "node")
 WRANGLER = CDN_DIR / "node_modules" / "wrangler" / "bin" / "wrangler.js"  # pinned in llm-dlc/infra/cdn/package.json
 UPLOADS = STATE / "uploads.json"  # the upload record (UploadRecord)
-UPLOAD_JOBS = 4                # logs a push handles at once (LLM_TRACES_UPLOAD_JOBS)
-PUT_JOBS = 1                   # of them, wrangler puts at once (LLM_TRACES_PUT_JOBS); see upload_jobs
+UPLOAD_JOBS = trace_uploader.UPLOAD_JOBS                # logs a push handles at once (LLM_TRACES_UPLOAD_JOBS)
+PUT_JOBS = trace_uploader.PUT_JOBS                   # of them, wrangler puts at once (LLM_TRACES_PUT_JOBS); see upload_jobs
 PERF_LOG = STATE / "perf.jsonl"  # one record per command: where its time went (`sync.py perf`)
 PERF_LOG_LINES = 2000          # kept when the file is trimmed
 # Snapshots are named by their uncompressed content, so the level changes only the .gz bytes of
@@ -324,7 +308,7 @@ def save_perf(command: str) -> dict:
 def cmd_perf(args: list[str]) -> int:
     """The last N command records (default 5), or those of one command: `perf [N] [COMMAND]`."""
     from sync_commands.perf import run as command
-    return command(args, PERF_LOG=PERF_LOG, format_perf=format_perf)
+    return command(services(), args)
 
 
 def _cmd(*args: str) -> str:
@@ -345,18 +329,6 @@ def read_env(path: Path) -> dict[str, str]:
     return env
 
 
-def read_r2_credentials(path: Path | None = None) -> dict[str, str]:
-    """The key=value lines of the R2 token file (R2_CREDENTIALS), keys lowercased; {} without it."""
-    out = {}
-    path = path or R2_CREDENTIALS
-    if path.exists():
-        for line in path.read_text().splitlines():
-            k, sep, v = line.strip().partition("=")
-            if sep and not k.startswith("#"):
-                out[k.strip().lower()] = v.strip().strip('"')
-    return out
-
-
 def _hostnames() -> set[str]:
     names = {socket.gethostname()}
     try:
@@ -367,19 +339,7 @@ def _hostnames() -> set[str]:
     return {n for n in names if len(n) >= 4 and n.lower() not in ("localhost",)}
 
 
-def rotating_literals() -> list[str]:
-    """The protected literals that change by themselves: wrangler's OAuth tokens, which wrangler replaces whenever a
-    command of it finds the access token expired (an hour after the last refresh), whoever runs that command and for
-    whichever project. They are redacted like every other secret (personal_literals). They are named apart because
-    every cached redaction, scan and check is filed under the literal set (Redactor.fingerprint), so a refresh makes
-    the next command in each workspace sync and check every session again (literals_note says so when it happens)."""
-    found = []
-    for cfg in WRANGLER_CONFIGS:
-        try:
-            found += re.findall(r'^(?:oauth_token|refresh_token)\s*=\s*"([^"]+)"', cfg.read_text(), re.M)
-        except OSError:
-            pass
-    return found
+rotating_literals = trace_literals.rotating_literals
 
 
 def home_literals() -> list[tuple[str, str]]:
@@ -425,13 +385,7 @@ def personal_literals() -> tuple[list[tuple[str, str, int, str]], str]:
     pk, sk = env.get("LANGFUSE_INIT_PROJECT_PUBLIC_KEY"), env.get("LANGFUSE_INIT_PROJECT_SECRET_KEY")
     if pk and sk:  # the Basic auth header sync.py sends to Langfuse
         secrets.append(base64.b64encode(f"{pk}:{sk}".encode()).decode())
-    if PURGE_TOKEN.exists():
-        secrets.append(PURGE_TOKEN.read_text().strip())
-    # Both keys; the account id is not a secret (it is in every R2 endpoint) and is left alone.
-    secrets += [v for k, v in read_r2_credentials().items() if k in ("access_key_id", "secret_access_key")]
-    # The private archive's tokens (artifacts.py): the writer's and each reader's.
-    for credential in sorted(ORIGINALS_CREDENTIALS.glob("r2-originals-*")) if ORIGINALS_CREDENTIALS.is_dir() else []:
-        secrets += [v for k, v in read_r2_credentials(credential).items() if k in ("access_key_id", "secret_access_key")]
+    secrets += trace_literals.storage_literals()
     secrets += rotating_literals()
     secrets.append(finding_key().hex())  # the key of the review kinds' ids: quoted anywhere, it is removed like the others
     pairs += [(v, "[REDACTED:local-secret]", 0, "local-secret") for v in secrets if len(v) >= 12]
@@ -866,7 +820,8 @@ def tools_digest() -> str:
     if _tools_digest is None:
         h = hashlib.sha256()
         commands = sorted(Path(__file__).with_name("sync_commands").glob("*.py"))
-        services = (metrics, codex_rollout, repo_context, git_objects, served_logs, trace_store, decisions_store, sync_interfaces)
+        services = (metrics, codex_rollout, repo_context, git_objects, served_logs, trace_store, decisions_store, sync_interfaces,
+                    trace_literals, trace_publisher, trace_uploader)
         for source in (Path(__file__), *(Path(module.__file__) for module in services), *commands):
             h.update(source.name.encode() + b"\0" + source.read_bytes() + b"\0")
         _tools_digest = h.hexdigest()
@@ -1025,8 +980,8 @@ def load_manifest(sid: str) -> dict:
 
 def publication_maps():
     import promotion
-    services = published_logs_services()
-    return promotion.published_urls(services), promotion.resealed(services)
+    bound = services()
+    return promotion.published_urls(bound), promotion.resealed(bound)
 
 
 def with_publications(sid: str, m: dict) -> dict:
@@ -1091,8 +1046,7 @@ def standing_sessions() -> dict[str, dict]:
 def cmd_standing(args: list[str]) -> int:
     """`sync.py standing [SESSION ROLE... | --end SESSION]`: list, record or end a standing session."""
     from sync_commands.standing import run as command
-    return command(args, STANDING=STANDING, standing_sessions=standing_sessions, write_if_changed=write_if_changed,
-                   write_index=write_index)
+    return command(services(), args)
 
 
 def redacted(transcript: Path, sid: str, known: str | None, redact: Redactor, key: str,
@@ -1427,10 +1381,7 @@ def cmd_trace(args: list[str]) -> int:
     For each: the session and its summary, and the log: public at its URL, withdrawn and why, or pending, with
     where it is stored meanwhile. Reads no working copy and contacts nothing."""
     from sync_commands.trace import run as command
-    return command(args, COMMIT_TEMPLATE=COMMIT_TEMPLATE, REPO=REPO, TRAILER_RE=TRAILER_RE,
-                   commit_summary=commit_summary, jj=jj, load_manifest=load_manifest, log_path=log_path,
-                   published_as=published_as, sealed_again=sealed_again, summary_path=summary_path,
-                   workspace_roots=workspace_roots)
+    return command(services(), args)
 
 
 def commit_summary(desc: str) -> str | None:
@@ -1533,135 +1484,32 @@ def finalize_logs(sid: str, m: dict) -> None:
 # --------------------------------------------------------------------------- summary and index
 
 def notes_path(sid: str) -> Path:
-    """An optional hand-written note on a session, for what its log and commits cannot say."""
-    return SESSION_NOTES / f"{sid}.md"
+    return trace_publisher.notes_path(services(), sid)
 
 
 def summary_path(sid: str) -> Path:
-    return session_dir(sid) / "summary.md"
+    return trace_publisher.summary_path(services(), sid)
 
 
-def _when(ts: str | None) -> str:
-    return datetime.fromisoformat(ts.replace("Z", "+00:00")).strftime("%Y-%m-%d %H:%M UTC") if ts else "?"
+_when = trace_publisher._when
 
 
-def _clip(text: str, limit: int) -> str:
-    """Shorten at a paragraph or line break, closing a code fence the cut left open."""
-    text = text.strip()
-    if len(text) <= limit:
-        return text
-    cut = text[:limit]
-    cut = cut[:max(cut.rfind("\n\n"), cut.rfind("\n"), limit // 2)].rstrip()
-    if cut.count("```") % 2:
-        cut += "\n```"
-    return cut + "\n\n*… (shortened; the log has the full text)*"
+_clip = trace_publisher._clip
 
 
-def _escape_html(text: str) -> str:
-    """Keep `<placeholder>` text visible on GitHub, which would drop it as an unknown tag.
-    Code spans and fenced blocks are left alone: they already render literally."""
-    parts = re.split(r"(```.*?```|`[^`\n]*`)", text, flags=re.S)
-    return "".join(p if i % 2 else p.replace("<", "&lt;") for i, p in enumerate(parts))
+_escape_html = trace_publisher._escape_html
 
 
 def _prompt_text(e: dict) -> str:
-    text = re.sub(r"<system-reminder>.*?</system-reminder>", "", text_of(e["message"]), flags=re.S)
-    return re.sub(r"\x1b\[[0-9;]*m", "", text).strip()
+    return trace_publisher._prompt_text(services(), e)
 
 
 def _turn_md(n: int, turn: list[dict], repo_prefix: str) -> str | None:
-    """One prompt and its outcome, or one line for a slash command; None for noise."""
-    first, text = turn[0], _prompt_text(turn[0])
-    if first.get("isCompactSummary"):
-        return f"*{_when(first.get('timestamp'))}: context compacted; the conversation continues from a summary.*"
-    if cmd := re.search(r"<command-name>(.*?)</command-name>", text):
-        out = re.search(r"<local-command-stdout>(.*?)</local-command-stdout>", text, re.S)
-        return f"*{_when(first.get('timestamp'))}: `{cmd[1]}`{': ' + out[1].strip() if out else ''}*"
-    if not text or text.startswith("<local-command") or re.fullmatch(r"/\S+", text):
-        return None
-    tools, files, reply = {}, [], ""
-    for e in turn:
-        for b in blocks(e.get("message")) if e.get("type") == "assistant" else []:
-            if b.get("type") == "tool_use":
-                tools[b.get("name")] = tools.get(b.get("name"), 0) + 1
-                for path in edited_paths(b):
-                    path = path[len(repo_prefix) + 1:] if path.startswith(repo_prefix + "/") else path
-                    files += [path] if path not in files else []
-            elif b.get("type") == "text" and b.get("text", "").strip():
-                reply = b["text"]
-    quoted = "\n".join("> " + ln if ln else ">" for ln in _escape_html(_clip(text, 800)).split("\n"))
-    parts = [f"### {n}. {_when(first.get('timestamp'))}", quoted]
-    if reply:
-        parts.append("**Reply:**\n\n" + _escape_html(_clip(reply, 1500)))
-    meta = []
-    if tools:
-        meta.append(f"{sum(tools.values())} tool calls ("
-                    + ", ".join(f"{k} {v}" for k, v in sorted(tools.items(), key=lambda kv: -kv[1])) + ")")
-    if files:
-        meta.append("edited " + ", ".join(f"`{f}`" for f in files))
-    if meta:
-        parts.append("<sub>" + " · ".join(meta) + "</sub>")
-    return "\n\n".join(parts)
+    return trace_publisher._turn_md(services(), n, turn, repo_prefix)
 
 
 def render_summary(sid: str, m: dict, entries: list[dict], repo_prefix: str) -> None:
-    """Write summary.md from the template. It is derived from the redacted log, the manifest and
-    the session's optional hand-written note, which `check` scans for secrets, so it is safe to
-    publish and can be rebuilt from a published log and this repo."""
-    s, u = m["stats"], m["stats"]["usage"]
-    repo = repo_web_url()
-    changes = []
-    for c in m.get("commits", []):
-        ref = f"[`{c['commit_id'][:12]}`]({repo}/commit/{c['commit_id']})" if c.get("commit_id") and repo \
-            else f"change `{c['change_id'][:12]}`"
-        if not c.get("summary"):  # the working copy before its first commit message
-            changes.append(f"### (in progress)\n\n{ref}, not yet described")
-            continue
-        withdrawn = c.get("log_sha256") and (m.get("logs", {}).get(c["log_sha256"]) or {}).get("withdrawn")
-        again = sealed_again(m.get("logs"), c.get("log_sha256"))  # published under another name: the link goes there
-        log_ref = (f" · log `{c['log_sha256'][:12]}` withdrawn: {_escape_html(withdrawn)}" if withdrawn
-                   else f" · log `{c['log_sha256'][:12]}`, published as [log `{again[:12]}`]({log_url(sid, again)})" if again
-                   else f" · [log `{c['log_sha256'][:12]}`]({log_url(sid, c['log_sha256'])})" if c.get("log_sha256") else "")
-        changes.append(f"### {_escape_html(c['summary'])}\n\n{ref}{log_ref}"
-                       + (f"\n\n{_escape_html(c['body'])}" if c.get("body") else ""))
-    turns, n = [], 0
-    for turn in turns_of(entries):
-        if (md := _turn_md(n + 1, turn, repo_prefix)) is not None:
-            n += md.startswith("### ")
-            turns.append(md)
-    subagents = "".join(f"\n- `{a['agent']}`: {a['stats']['turns']} turns, {a['stats']['tool_calls']} tool calls, "
-                        f"[log]({log_url(sid, a['log']['sha256'])})" for a in m.get("subagents", []))
-    note = notes_path(sid)
-    withdrawn = [f"- `{sha[:12]}`: {_escape_html(info['withdrawn'])}"
-                 for sha, info in sorted(m.get("logs", {}).items()) if info.get("withdrawn")]
-    notes = ([note.read_text().strip()] if note.exists() else []) + \
-            (["**Withdrawn logs**\n\n" + "\n".join(withdrawn)] if withdrawn else [])
-    values = {
-        "notes": "## Notes\n\n" + "\n\n".join(notes) if notes else "",
-        "runs": runs_section(sid),
-        "title": m.get("title") or (m.get("first_prompt") or "Untitled session").split("\n")[0][:80],
-        "session_id": sid, "status": m["status"],
-        "when": f"{_when(m.get('started'))} to {_when(m.get('ended'))}"
-                + (f" ({m['duration_seconds'] // 60} min)" if m.get("duration_seconds") else ""),
-        "models": ", ".join(f"`{x}`" for x in m.get("models", [])) or "?",
-        "client": f"{m['client']['tool']} {m['client']['version'] or ''}".strip(),
-        "activity": f"{s['turns']} prompts, {s['api_calls']} API calls, {s['tool_calls']} tool calls "
-                    f"({s['tool_errors']} failed), {s['compactions']} compactions",
-        "tokens": f"{u['output_tokens']:,} output, {u['input_tokens']:,} input, "
-                  f"{u['cache_read_input_tokens']:,} cache read, {u['cache_creation_input_tokens']:,} cache write; "
-                  f"peak context {s['peak_context_tokens']:,}",
-        "log_url": log_url(sid, m["log"]["sha256"]),
-        "log_sha256": m["log"]["sha256"],
-        "log_sha256_short": m["log"]["sha256"][:12],
-        "log_size": f"{m['log']['gzip_bytes'] / 1e6:.1f} MB",
-        "changes": "\n\n".join(changes) or "*No commits yet.*",
-        "turns": "\n\n".join(turns) or "*No prompts yet.*",
-        "files": "\n".join(f"- `{f}`" for f in m.get("files_touched", [])) or "*None.*",
-        "tools": ", ".join(f"{k} {v}" for k, v in m.get("tools", {}).items()) or "*None.*",
-        "subagents": subagents.strip() or "*None.*",
-    }
-    text = string.Template(SUMMARY_TEMPLATE.read_text()).safe_substitute(values)
-    write_if_changed(summary_path(sid), re.sub(r"\n{3,}", "\n\n", text).rstrip() + "\n")
+    return trace_publisher.render_summary(services(), sid, m, entries, repo_prefix)
 
 
 # --------------------------------------------------------------------------- run records
@@ -1675,156 +1523,75 @@ def render_summary(sid: str, m: dict, entries: list[dict], repo_prefix: str) -> 
 # records of a run that worked in another workspace are that workspace's until run_records.py copies
 # them into the default one, which no command of a run does today.
 
-RUN_HEADER = re.compile(r"^Started (?P<started>[^,\n]+), .*?\bsession (?P<sid>[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})\b",
-                        re.M)
-RUN_END = re.compile(r"^(?P<how>Ended|Stopped|Interrupted) (?P<when>\d{4}-\d\d-\d\d \d\d:\d\d:\d\d)(?P<rest>.*)$", re.M)
-RUN_CYCLE = re.compile(r"^- cycle \d+, ", re.M)
-RUNS_BEGIN, RUNS_END = "<!-- runs:begin (generated by llm-dlc/tools/sync.py) -->", "<!-- runs:end -->"
+RUN_HEADER = trace_publisher.RUN_HEADER
+RUN_END = trace_publisher.RUN_END
+RUN_CYCLE = trace_publisher.RUN_CYCLE
+RUNS_BEGIN = trace_publisher.RUNS_BEGIN
+RUNS_END = trace_publisher.RUNS_END
 
 
 def runs_dir(sid: str) -> Path:
-    return session_dir(sid) / "runs"
+    return trace_publisher.runs_dir(services(), sid)
 
 
 def run_copies(sid: str) -> list[Path]:
-    """A session's published run records, oldest first (their names start with the start time)."""
-    return sorted(runs_dir(sid).glob("*.md"))
+    return trace_publisher.run_copies(services(), sid)
 
 
 def publishes_runs() -> bool:
-    """Whether this checkout publishes run records: the default workspace, or a checkout without jj.
-    The default workspace is the one that holds the repository, whose .jj/repo is a directory; in a
-    workspace added later it is a file naming that one. Told without running jj, as sync runs none."""
-    return not (REPO / ".jj").is_dir() or (REPO / ".jj" / "repo").is_dir()
+    return trace_publisher.publishes_runs(services())
 
 
 def run_records() -> list[tuple[Path, str | None]]:
-    """Each record feature-loop.sh wrote in LOOP_SUMMARIES, with the session its header names (None if
-    it names none). Other files there, such as integration reports, are not runs."""
-    out = []
-    for path in sorted(LOOP_SUMMARIES.glob("*.md")) if LOOP_SUMMARIES.is_dir() else []:
-        text = path.read_text(errors="replace")
-        if text.startswith("# Feature loop:"):
-            # the session whose log holds the run: the Codex thread the record names, for a loop Codex carried
-            out.append((path, (loop_stats.record_session(text) or m["sid"]) if (m := RUN_HEADER.search(text)) else None))
-    return out
+    return trace_publisher.run_records(services())
 
 
-def redacted_record(path: Path, redact: Redactor) -> str:
-    """A run record as published: every line through the rules that redact the transcripts."""
-    return "\n".join(redact.string(line) for line in path.read_text(errors="replace").split("\n"))
+redacted_record = trace_publisher.redacted_record
 
 
 def publish_runs(redact: Redactor) -> None:
-    """Write the redacted copy of each record whose session has a trace here, if it changed."""
-    if not publishes_runs():
-        return
-    with perf.phase("run records"):
-        for path, sid in run_records():
-            if sid and manifest_path(sid).exists():
-                write_if_changed(runs_dir(sid) / path.name, redacted_record(path, redact))
-                remember_marked(redact, sid)  # a value of a review kind is a marker in the copy, as in a log
+    return trace_publisher.publish_runs(services(), redact)  # a value of a review kind is a marker in the copy, as in a log
 
 
 def run_notes(redact: Redactor | None = None) -> list[str]:
-    """For `check`: the records that are not published, or not as they stand now."""
-    records = run_records()
-    if records and not publishes_runs():
-        return [f"{len(records)} run record(s) in {LOOP_SUMMARIES.relative_to(REPO)} are not published here: "
-                f"only the default workspace publishes them"]
-    notes, redact = [], redact or Redactor()
-    for path, sid in records:
-        if sid is None:
-            notes.append(f"run record {path.name} names no session, so it is not published")
-        elif not manifest_path(sid).exists():
-            notes.append(f"run record {path.name}: its session {sid} has no trace here, so it is not published")
-        elif not (copy := runs_dir(sid) / path.name).exists() or copy.read_text() != redacted_record(path, redact):
-            notes.append(f"run record {path.name} has changed since it was last published (the next sync publishes it)")
-    return notes
+    return trace_publisher.run_notes(services(), redact)
 
 
-def run_line(copy: Path) -> str:
-    """One run in a summary's list, read from the published copy: start, end, cycles, how it ended."""
-    text = copy.read_text(errors="replace")
-    started = m["started"] if (m := RUN_HEADER.search(text)) else "?"
-    cycles = len(RUN_CYCLE.findall(text))
-    ends = list(RUN_END.finditer(text))
-    if ends:
-        end = ends[-1]
-        how = f"{end['how']}{end['rest']}".strip()
-        span, how = f"{started} to {end['when']}", how if how.endswith(".") else how + "."
-    else:
-        span, how = f"from {started}", "No end recorded: still running when last published, or stopped without a line."
-    return (f"- [{copy.stem}](runs/{copy.name}): {span}, {cycles} cycle{'' if cycles == 1 else 's'} with a commit. "
-            + _escape_html(how))
+run_line = trace_publisher.run_line
 
 
 def runs_section(sid: str) -> str:
-    """The summary's list of the session's loop runs, between markers so that a summary rendered
-    elsewhere can be brought up to date in place (splice_runs); empty for a session with none."""
-    if not (copies := run_copies(sid)):
-        return ""
-    return (f"{RUNS_BEGIN}\n## Loop runs\n\nThe runs of `llm-dlc/tools/feature-loop.sh` this session worked in, "
-            "each with its record, redacted: the instruction, a line per commit, and how the run ended.\n\n"
-            + "\n".join(run_line(c) for c in copies) + f"\n{RUNS_END}")
+    return trace_publisher.runs_section(services(), sid)
 
 
 def splice_runs(sid: str) -> bool:
-    """Bring the list of runs in a session's summary.md up to date without rendering the rest, for a
-    session whose transcript is not here to render it from. Whether the summary was written."""
-    path, block = summary_path(sid), runs_section(sid)
-    if not path.exists():
-        return False
-    text = path.read_text()
-    if RUNS_BEGIN in text and RUNS_END in text:
-        start, end = text.index(RUNS_BEGIN), text.index(RUNS_END) + len(RUNS_END)
-        text = text[:start] + block + text[end:]
-    elif block:
-        at = text.find("\n## Changes\n")
-        text = text[:at + 1] + block + "\n\n" + text[at + 1:] if at >= 0 else text.rstrip() + "\n\n" + block + "\n"
-    else:
-        return False
-    return write_if_changed(path, text)
+    return trace_publisher.splice_runs(services(), sid)
 
 
-INDEX_BEGIN, INDEX_END = "<!-- index:begin (generated by llm-dlc/tools/sync.py) -->", "<!-- index:end -->"
+INDEX_BEGIN = trace_publisher.INDEX_BEGIN
+INDEX_END = trace_publisher.INDEX_END
 
 
 def metrics_path(sid: str) -> Path:
-    return session_dir(sid) / "metrics.json"
+    return trace_publisher.metrics_path(services(), sid)
 
 
 def session_metrics(sid: str, m: dict, entries: list[dict], redact: Redactor,
                     subagents: list[tuple[str, list[dict]]] | None = None) -> str:
-    """metrics.json of a session, from its redacted logs and manifest and from the price list.
-    `subagents`: (agent, entries) of the manifest's subagent logs, when the caller has them.
-    The file leaves out the row for each model call and tool call and names their text by its digest
-    (metrics.bounded); `sync.py events SESSION` builds that text again."""
-    return metrics.dumps(metrics.bounded(whole_metrics(sid, m, entries, redact, subagents)))
+    return trace_publisher.session_metrics(services(), sid, m, entries, redact, subagents)
 
 
 def whole_metrics(sid: str, m: dict, entries: list[dict], redact: Redactor,
                   subagents: list[tuple[str, list[dict]]] | None = None) -> dict:
-    """Everything metrics.py makes of a session's logs, the per-call tables included."""
-    if subagents is None:
-        subagents = [(s["agent"], log_entries(load_log(sid, s["log"]["sha256"]) or b"")) for s in m.get("subagents", [])]
-    return metrics.session(m, entries, subagents, json.loads(PRICING.read_text()), redact.string)
+    return trace_publisher.whole_metrics(services(), sid, m, entries, redact, subagents)
 
 
 def metrics_files(manifests: dict[str, dict] | None = None) -> list[tuple[dict, dict]]:
-    """(manifest, metrics.json) of every session that has both, oldest first: what the files over all
-    sessions are made from. Read once for the lot of them."""
-    manifests = all_manifests() if manifests is None else manifests
-    found = [(m, json.loads(metrics_path(sid).read_text())) for sid, m in manifests.items()
-             if m.get("schema") == SCHEMA and metrics_path(sid).exists()]
-    found.sort(key=lambda pair: pair[0].get("started") or "")
-    return found
+    return trace_publisher.metrics_files(services(), manifests)
 
 
 def render_rollup(manifests: dict[str, dict] | None = None, found: list[tuple[dict, dict]] | None = None) -> str:
-    """llm-dlc/traces/metrics.json: a function of the session metrics files, like the overview."""
-    found = metrics_files(manifests) if found is None else found
-    return metrics.dumps(metrics.rollup(found, json.loads(PRICING.read_text())))
+    return trace_publisher.render_rollup(services(), manifests, found)
 
 
 # The loops added up (loop_stats.py): which prompts of which session were a loop's, by the published
@@ -1832,11 +1599,11 @@ def render_rollup(manifests: dict[str, dict] | None = None, found: list[tuple[di
 # constant, so that a test that points TRACES and REPO elsewhere points these there too.
 
 def loops_data_path() -> Path:
-    return TRACES / "loops.json"
+    return trace_publisher.loops_data_path(services())
 
 
 def loops_page_path() -> Path:
-    return TRACES / "loops.md"
+    return trace_publisher.loops_page_path(services())
 
 
 def proposed_sources() -> list[dict]:
@@ -1886,76 +1653,16 @@ def verification_jobs() -> list[dict]:
 
 
 def render_loops(manifests: dict[str, dict] | None = None, found: list[tuple[dict, dict]] | None = None) -> tuple[str, str]:
-    """(llm-dlc/traces/loops.json, llm-dlc/traces/loops.md): a function of the session metrics files,
-    the manifests, the published run records and the verification jobs, so a sync rewrites them
-    identically and `check` can tell when they are stale."""
-    found = metrics_files(manifests) if found is None else found
-    records = [(copy.stem, copy.read_text(errors="replace")) for m, _ in found for copy in run_copies(m["session_id"])]
-    try:
-        doc = loop_stats.loops(found, records, verification_jobs(), json.loads(PRICING.read_text()))
-        return metrics.dumps(doc), loop_stats.page(doc)
-    except Exception as e:  # noqa: BLE001: statistics must never stop a commit, least of all a loop's own
-        # Whatever a record, a session file or a job holds that loop_stats cannot read, the commit
-        # under way goes on: the two files say what failed, and `check` warns until it is fixed.
-        failed = loop_stats.failure(f"{type(e).__name__}: {e}")
-        return metrics.dumps(failed), loop_stats.page(failed)
+    return trace_publisher.render_loops(services(), manifests, found)
 
 
 def loops_warnings() -> list[str]:
-    """For `check`: the loop statistics on disk are a report of a failure, not statistics."""
-    try:
-        error = json.loads(loops_data_path().read_text()).get("error")
-    except (OSError, ValueError):
-        return []  # missing or unreadable is check_global_files' error
-    return [f"{loops_data_path().relative_to(REPO)}: the loop statistics could not be computed ({error}); "
-            "the commits are unaffected, and llm-dlc/tools/loop_stats.py needs a fix"] if error else []
+    return trace_publisher.loops_warnings(services())
 
 
 def metrics_problems(sid: str, m: dict, data, redact: Redactor, checks: CheckCache | None = None,
                      logs: list[str | None] | None = None, rendered: bool = True) -> tuple[list[str], list[str]]:
-    """(errors, warnings) for a session's metrics.json. Without the log here, as in a fresh clone,
-    the file can only be read. With it, the file must be what the log gives, and its token totals
-    must equal the manifest's, which `summarize` counts separately. data may be a function giving
-    the log. With `checks`, `logs` is the SHA-256 of the content of the log and of each subagent
-    log as stored (None for one not stored): whether the file is what they give is then worked out
-    once for each set of inputs."""
-    path = metrics_path(sid)
-    if not path.exists():
-        return [f"{sid}: metrics.json is missing (run: python3 llm-dlc/tools/sync.py sync {sid})"], []
-    text = path.read_text()
-    doc = json.loads(text)
-    errors, warnings = [], []
-    if doc.get("schema") not in (metrics.SCHEMA, metrics.WHOLE_SCHEMA):  # the whole document until a rendering
-        errors.append(f"{sid}: metrics.json has unknown schema {doc.get('schema')}")
-    elif rendered and doc.get("schema") != metrics.SCHEMA:
-        errors.append(f"{sid}: metrics.json still holds its per-call tables (run sync)")
-        data = None   # said once: it cannot be what a rendering gives
-    if not rendered:  # between two renderings the file describes an earlier log of the session (RENDERING)
-        data = None
-    if data is not None:
-        key = same = None
-        if checks is not None and logs is not None:
-            key = "metrics:" + sha256(json.dumps([tools_digest(), logs, m, text, PRICING.read_text()], sort_keys=True,
-                                                 ensure_ascii=False).encode())
-            if (entry := checks.get(key)) is not None:
-                perf.count("metrics cache hits")
-                same = entry["same"]
-        if same is None:
-            same = text == session_metrics(sid, m, log_entries(data() if callable(data) else data), redact)
-            if key:
-                checks.put(key, {"same": same})
-        if not same:
-            errors.append(f"{sid}: metrics.json does not match the log and manifest (run sync)")
-    usages = [m["stats"]["usage"]] + [s["stats"]["usage"] for s in m.get("subagents", [])]
-    pairs = (("input_tokens", "input_tokens"), ("output_tokens", "output_tokens"),
-             ("cache_read_tokens", "cache_read_input_tokens"), ("cache_write_tokens", "cache_creation_input_tokens"))
-    for ours, theirs in pairs if rendered else ():
-        if doc.get("totals", {}).get(ours) != sum(u[theirs] for u in usages):
-            errors.append(f"{sid}: {ours} in metrics.json differs from the manifest")
-    if unpriced := doc.get("totals", {}).get("unpriced_calls"):
-        models = [r["model"] for r in doc.get("by_model", []) if r["unpriced_calls"]]
-        warnings.append(f"{sid}: {unpriced} model call(s) count as $0: add {models} to llm-dlc/pricing.json")
-    return errors, warnings
+    return trace_publisher.metrics_problems(services(), sid, m, data, redact, checks, logs, rendered)
 
 
 def promotion_watermark() -> list[tuple[str, str]]:
@@ -1966,7 +1673,7 @@ def promotion_watermark() -> list[tuple[str, str]]:
     yet (`sync.py release render` brings it up). No row where the repository knows of no promotion."""
     try:
         import promotion  # llm-dlc/tools/promotion.py
-        found = promotion.latest(git_repository_services())
+        found = promotion.latest(services())
     except Exception:
         return []
     if not found or not found["record"].get("id"):
@@ -1975,168 +1682,20 @@ def promotion_watermark() -> list[tuple[str, str]]:
 
 
 def write_index() -> None:
-    """llm-dlc/index.json lists every session with the commits it made, so a reader can go from
-    a commit or a date to a session without opening every manifest. The same rows are rendered as
-    a table in llm-dlc/README.md, between the index markers."""
-    rows, manifests, standing = [], all_manifests(), standing_sessions()
-    for sid, m in manifests.items():
-        if m.get("schema") != SCHEMA:
-            continue
-        rows.append({
-            "session_id": sid, "title": m.get("title"), "status": m.get("status"),
-            **({"role": standing[sid]["role"]} if sid in standing else {}),
-            "started": m.get("started"), "ended": m.get("ended"), "models": m.get("models", []),
-            "turns": m.get("stats", {}).get("turns"),
-            "log_sha256": m.get("log", {}).get("sha256"),
-            "manifest": str(manifest_path(sid).relative_to(CHANGES)),
-            "summary": str(summary_path(sid).relative_to(CHANGES)),
-            "commits": [{k: c.get(k) for k in ("change_id", "commit_id", "summary")} for c in m.get("commits", [])],
-        })
-    rows.sort(key=lambda r: r["started"] or "")
-    index = {"schema": INDEX_SCHEMA, "sessions": rows}
-    write_if_changed(INDEX, json.dumps(index, indent=2, ensure_ascii=False) + "\n")
-    if CHANGES_README.exists():
-        # The standing sessions first, under their roles, then every other session (VF-074).
-        held = [r for r in rows if r.get("role")]
-        table = (["**Standing sessions**, meant to stay open for days in a role (`sync.py standing`):", "",
-                  "| Role | Started | Session | Prompts | Commits | Status |", "|---|---|---|---|---|---|"]
-                 + [f"| {r['role'].replace('|', '/')} | {_when(r['started'])} | "
-                    f"[{r['session_id'][:8]}]({r['summary']}) | {r['turns']} | {len(r['commits'])} | {r['status']} |"
-                    for r in sorted(held, key=lambda r: r["started"] or "")]
-                 + ["", "**Every other session:**", ""]) if held else []
-        table += ["| Started | Session | Prompts | Commits | Status |", "|---|---|---|---|---|"]
-        for r in reversed(rows):
-            if r.get("role"):
-                continue
-            title = (r["title"] or r["session_id"]).replace("|", "\\|")
-            table.append(f"| {_when(r['started'])} | [{title}]({r['summary']}) | {r['turns']} | "
-                         f"{len(r['commits'])} | {r['status']} |")
-        readme = CHANGES_README.read_text()
-        start, end = readme.find(INDEX_BEGIN), readme.find(INDEX_END)
-        if 0 <= start < end:
-            write_if_changed(CHANGES_README, readme[:start + len(INDEX_BEGIN)] + "\n" + "\n".join(table) + "\n" + readme[end:])
-    write_if_changed(TRACES_README, render_traces_readme(manifests))
-    found = metrics_files(manifests)
-    write_if_changed(METRICS_ROLLUP, render_rollup(found=found))
-    data, page = render_loops(found=found)
-    write_if_changed(loops_data_path(), data)
-    write_if_changed(loops_page_path(), page)
-    decisions.render_all(DECISIONS)
+    return trace_publisher.write_index(services())
 
 
-def _table(header: list[str], rows: list[list]) -> str:
-    """A Markdown table; a header cell ending in `>` right-aligns its numeric column."""
-    names = [h.rstrip(">") for h in header]
-    rules = ["---:" if h.endswith(">") else "---" for h in header]
-    return "\n".join("| " + " | ".join(str(c) for c in row) + " |" for row in [names, rules, *rows])
+_table = trace_publisher._table
 
 
-def _elapsed(seconds: int | None) -> str:
-    if seconds is None:
-        return "?"
-    minutes = seconds // 60
-    days, hours, mins = minutes // 1440, minutes // 60 % 24, minutes % 60
-    return f"{days} d {hours} h" if days else f"{hours} h {mins} min" if hours else f"{mins} min"
+_elapsed = trace_publisher._elapsed
 
 
-def _cached_share(u: dict) -> str:
-    read = u["input_tokens"] + u["cache_read_input_tokens"] + u["cache_creation_input_tokens"]
-    return f"{u['cache_read_input_tokens'] / read:.1%}" if read else "n/a"
+_cached_share = trace_publisher._cached_share
 
 
 def render_traces_readme(manifests: dict[str, dict] | None = None) -> str:
-    """llm-dlc/traces/README.md: every session added up. It is a function of the manifests and the
-    session notes alone, so a sync rewrites it identically and `check` can tell when it is stale."""
-    manifests = {sid: m for sid, m in (all_manifests() if manifests is None else manifests).items()
-                 if m.get("schema") == SCHEMA}
-    ordered = sorted(manifests.items(), key=lambda kv: kv[1].get("started") or "")
-    active = [(sid, m) for sid, m in ordered if m["stats"]["turns"]]
-    idle = [sid for sid, m in ordered if not m["stats"]["turns"]]
-    repo = repo_web_url()
-    short = lambda sid: f"[`{sid[:8]}`]({sid}/summary.md)"
-    title = lambda sid, m: (m.get("title") or sid).replace("|", "\\|")
-
-    usage = {k: sum(m["stats"]["usage"][k] for _, m in active) for k in
-             ("input_tokens", "output_tokens", "cache_read_input_tokens", "cache_creation_input_tokens")}
-    total = lambda key: sum(m["stats"][key] for _, m in active)
-
-    commits: dict[str, dict] = {}  # by change id, in order of first appearance
-    for sid, m in active:
-        for c in m.get("commits", []):
-            if c.get("summary"):  # not the working copy
-                entry = commits.setdefault(c["change_id"], {**c, "sessions": []})
-                entry["commit_id"] = entry.get("commit_id") or c.get("commit_id")
-                entry["sessions"].append((sid, c.get("log_sha256")))
-    rows = []
-    for n, c in enumerate(commits.values(), 1):
-        ref = f"[`{c['commit_id'][:8]}`]({repo}/commit/{c['commit_id']})" if c.get("commit_id") and repo \
-            else f"change `{c['change_id'][:8]}`"
-        traces = ", ".join(short(sid) + (f" ([log]({log_url(sid, sha)}))" if sha else "") for sid, sha in c["sessions"])
-        rows.append([n, ref, _escape_html(c["summary"]).replace("|", "\\|"), traces])
-
-    tools: dict[str, list[int]] = {}
-    for _, m in active:
-        for name, calls in m.get("tools", {}).items():
-            tools.setdefault(name, [0, 0])
-            tools[name][0] += calls
-            tools[name][1] += 1
-    calls = sum(c for c, _ in tools.values())
-
-    logs = {(sid, sha): info for sid, m in active for sha, info in m.get("logs", {}).items()}
-    gzip_mb = lambda sizes: f"{sum(n or 0 for n in sizes) / 1e6:.1f} MB"  # a log not stored here has no size yet
-    notes = [(sid, notes_path(sid).read_text().strip().split("\n")[0]) for sid in manifests if notes_path(sid).exists()]
-    dates = [m[k] for _, m in active for k in ("started", "ended") if m.get(k)]
-
-    values = {
-        "glance": "\n".join(f"| {k} | {v} |" for k, v in [
-            ("Sessions", f"{len(active)}" + (f", plus {len(idle)} empty" if idle else "")),
-            ("Period", f"{_when(min(dates))} to {_when(max(dates))}" if dates else "?"),
-            ("Prompts", f"{total('turns'):,}"),
-            ("Model calls", f"{total('api_calls'):,}"),
-            ("Tool calls", f"{total('tool_calls'):,} ({total('tool_errors'):,} failed)"),
-            ("Compactions", f"{total('compactions'):,}"),
-            ("Subagents", f"{sum(len(m.get('subagents', [])) for _, m in active):,}"),
-            ("Tokens written", f"{usage['output_tokens']:,}"),
-            ("Tokens read", f"{usage['input_tokens'] + usage['cache_read_input_tokens'] + usage['cache_creation_input_tokens']:,}"
-                            f" ({_cached_share(usage)} from cache)"),
-            ("Commits with a trace", f"{len(commits):,}"),
-            ("Log snapshots", f"{len(logs):,} ({gzip_mb(i.get('gzip_bytes', 0) for i in logs.values())} gzipped, "
-                              f"{sum(1 for i in logs.values() if i.get('url')):,} uploaded)"),
-            *promotion_watermark(),
-        ]),
-        "sessions": _table(
-            ["Started", "Session", "Status", "Elapsed", "Models", "Prompts>", "Model calls>", "Tool calls>", "Failed>",
-             "Compactions>", "Peak context>", "Commits>"],
-            [[_when(m.get("started")), f"[{title(sid, m)}]({sid}/summary.md)", m["status"],
-              _elapsed(m.get("duration_seconds")), ", ".join(f"`{x}`" for x in m.get("models", [])) or "?",
-              f"{m['stats']['turns']:,}", f"{m['stats']['api_calls']:,}", f"{m['stats']['tool_calls']:,}",
-              f"{m['stats']['tool_errors']:,}", f"{m['stats']['compactions']:,}",
-              f"{m['stats']['peak_context_tokens']:,}", sum(1 for c in m.get("commits", []) if c.get("summary"))]
-             for sid, m in active]),
-        "empty": ("Empty sessions, with no prompts: " + ", ".join(short(sid) for sid in idle) + ".") if idle else "",
-        "tokens": _table(
-            ["Session", "Written>", "Fresh input>", "Cache write>", "Cache read>", "Cached>", "Read per token written>"],
-            [[short(sid), f"{u['output_tokens']:,}", f"{u['input_tokens']:,}", f"{u['cache_creation_input_tokens']:,}",
-              f"{u['cache_read_input_tokens']:,}", _cached_share(u),
-              f"{(u['input_tokens'] + u['cache_read_input_tokens'] + u['cache_creation_input_tokens']) / u['output_tokens']:,.0f}"
-              if u["output_tokens"] else "n/a"]
-             for sid, u in ((sid, m["stats"]["usage"]) for sid, m in active)]),
-        "tools": _table(["Tool", "Calls>", "Share>", "Sessions>"],
-                        [[f"`{name}`", f"{c:,}", f"{c / calls:.1%}", s]
-                         for name, (c, s) in sorted(tools.items(), key=lambda kv: (-kv[1][0], kv[0]))]),
-        "commits": _table(["#>", "Commit", "Summary", "Sessions"], rows) if rows else "*No commits yet.*",
-        "logs": _table(
-            ["Session", "Snapshots>", "Uploaded>", "Size>", "Latest log"],
-            [[short(sid), len(m.get("logs", {})), sum(1 for i in m.get("logs", {}).values() if i.get("url")),
-              gzip_mb(i.get("gzip_bytes", 0) for i in m.get("logs", {}).values()),
-              f"[`{m['log']['sha256'][:12]}`]({log_url(sid, m['log']['sha256'])})"
-              if m["log"]["sha256"] in m.get("logs", {}) and m["logs"][m["log"]["sha256"]].get("url")
-              else f"`{m['log']['sha256'][:12]}`, not uploaded"]
-             for sid, m in active]),
-        "notes": "\n".join(f"- [`{sid[:8]}`](../session-notes/{sid}.md): {line}" for sid, line in notes) or "*None.*",
-    }
-    text = string.Template(TRACES_README_TEMPLATE.read_text()).safe_substitute(values)
-    return re.sub(r"\n{3,}", "\n\n", text).rstrip() + "\n"
+    return trace_publisher.render_traces_readme(services(), manifests)
 
 
 # --------------------------------------------------------------------------- Langfuse (OTLP/JSON)
@@ -2282,94 +1841,39 @@ def log_url(sid: str, sha: str) -> str:
 
 
 def cdn_folder() -> Path | None:
-    """The folder that stands in for the CDN and its bucket (LLM_TRACES_CDN=dir:PATH), as a rehearsal of a promotion
-    sets it (rehearsal.py); None for the real ones. It is taken only as a rehearsal sets it, all of it: the
-    rehearsal names itself (ITL_REHEARSAL), the folder is in the folder that rehearsal made and marked, and the
-    state folder is in there too, so that what a command then records of a log, a publication fact or an upload,
-    is never read as said of the CDN. Set any other way (beside the machine's own state folder, beside any state
-    folder that is not the rehearsal's, with no rehearsal named, or to anything but a folder) it is refused and
-    never passed over: whoever set it meant that nothing be published. Until 2026-12-02 any state folder but
-    `~/.local/state` was enough, and the variables of a kept rehearsal left in a shell made `sync.py upload`
-    record a log as public that was in a folder."""
-    where = os.environ.get("LLM_TRACES_CDN", "")
-    if not where:
-        return None
-    if not where.startswith("dir:") or not where[4:]:
-        raise RuntimeError("LLM_TRACES_CDN must be dir:PATH, a folder that stands in for the CDN; nothing was sent anywhere")
-    if STATE.resolve() == (Path.home() / ".local" / "state" / "llm-traces").resolve():
-        raise RuntimeError("LLM_TRACES_CDN names a stand-in for the CDN, and the state folder is this machine's own: what was recorded "
-                           "there would be read as published; nothing was sent anywhere")
-    folder, named = Path(where[4:]), os.environ.get("ITL_REHEARSAL", "")
-    root = folder.resolve().parent
-    if not named or root.name != named or not (root / REHEARSAL_MARK).is_file() or root not in STATE.resolve().parents:
-        raise RuntimeError("LLM_TRACES_CDN names a stand-in for the CDN, and this is not the rehearsal it belongs to (ITL_REHEARSAL names "
-                           "a rehearsal, whose own folder holds the stand-in and the state folder): what was recorded would be read as "
-                           "published. Nothing was sent anywhere")
-    return folder
+    return trace_uploader.cdn_folder(STATE)
 
 
-REHEARSAL_MARK = "rehearsal"                 # a file in the folder a rehearsal made, which holds its stand-ins
-REHEARSAL_CHECKOUT = "in-the-loop-rehearsal"  # a file in the .git of a rehearsal's clean clone, naming the rehearsal
+REHEARSAL_MARK = trace_uploader.REHEARSAL_MARK                 # a file in the folder a rehearsal made, which holds its stand-ins
+REHEARSAL_CHECKOUT = trace_uploader.REHEARSAL_CHECKOUT  # a file in the .git of a rehearsal's clean clone, naming the rehearsal
 
 
 def rehearsal_checkout() -> str | None:
-    """The rehearsal this checkout is the clean clone of, or None. Such a clone knows no remote but a folder, and
-    everything else it would write to is a stand-in only in the environment its rehearsal gave the writer: kept
-    with `--keep` and entered from an ordinary shell, a command there would reach the real CDN, this machine's
-    state folder and its archive."""
-    try:
-        return (REPO / ".git" / REHEARSAL_CHECKOUT).read_text().strip() or None
-    except OSError:
-        return None
+    return trace_uploader.rehearsal_checkout(services())
 
 
 def rehearsal_state() -> str | None:
-    """The rehearsal whose folder this command's state folder is in, or None. That folder holds copies of this
-    machine's facts with the rehearsal's own added: records that logs are public, at their real addresses, of logs
-    it put in a folder."""
-    try:
-        for parent in STATE.resolve().parents:
-            # The mark names the folder it is in, as a rehearsal writes it: a stray file of that name is none.
-            if (parent / REHEARSAL_MARK).is_file() and (parent / REHEARSAL_MARK).read_text().strip() == parent.name:
-                return parent.name
-    except OSError:
-        pass
-    return None
+    return trace_uploader.rehearsal_state(services())
 
 
 def rehearsal_problem() -> str | None:
-    """Why no command runs here, for what a rehearsal left, or None. Both ways: a rehearsal's clean clone is used
-    by that rehearsal alone, with its state folder, and a rehearsal's state folder by its clone alone. Until
-    2026-12-02 only the first was asked, of the clone and the rehearsal's name: with a kept rehearsal's
-    XDG_STATE_HOME left set in a shell, every command but `upload` ran in any checkout and read that the
-    rehearsal's logs were public, and a session's next sync would have written those addresses into its manifest,
-    after which nothing uploads the log."""
-    clone, state, named = rehearsal_checkout(), rehearsal_state(), os.environ.get("ITL_REHEARSAL")
-    if clone and not (named == clone == state):
-        return (f"this checkout is the clean clone of the rehearsal {clone}, kept to be looked at. No command runs in it outside "
-                "that rehearsal: its remote is a stand-in, and everything else it would write to is real")
-    if state and state != clone:
-        return (f"this command's state folder is the rehearsal {state}'s (XDG_STATE_HOME names a folder of it), and this checkout is "
-                "not that rehearsal's clone: what the folder records as public was put in a folder. Nothing was done; unset it")
-    return None
+    return trace_uploader.rehearsal_problem(services())
 
 
 def real_cdn(what: str) -> None:
-    """Refuse a request to the real CDN, its bucket or its provider while a folder stands in for them."""
-    if cdn_folder() is not None:
-        raise RuntimeError(f"{what}: a folder stands in for the CDN (LLM_TRACES_CDN), and nothing of a rehearsal reaches the real one")
+    return trace_uploader.real_cdn(what, STATE)
 
 
 def fetch_log(url: str) -> bytes:
-    return served_logs.fetch_log(url, cdn_folder=cdn_folder, base=CDN_BASE)
+    return trace_uploader.fetch_log(services(), url)
 
 
 def remote_matches(url: str, sha: str) -> bool:
-    return served_logs.remote_matches(url, sha, served=served)
+    return trace_uploader.remote_matches(services(), url, sha)
 
 
 def served(url: str, sha: str) -> str:
-    return served_logs.served(url, sha, fetch_log=fetch_log)
+    return trace_uploader.served(services(), url, sha)
 
 
 class UploadRecord(trace_store.UploadRecord):
@@ -2378,404 +1882,77 @@ class UploadRecord(trace_store.UploadRecord):
 
 
 def upload_jobs() -> tuple[int, int]:
-    """(logs handled at once, puts at once). Logs overlap their CDN reads with each other and with
-    the puts. Through R2's S3 API (R2Client) every log may put at once. Through wrangler, puts run
-    one at a time unless LLM_TRACES_PUT_JOBS says otherwise: every wrangler process uses the one
-    OAuth login, and whether several that refresh it at once keep it valid is untested."""
-    def number(name: str, default: int) -> int:
-        try:
-            return max(1, int(os.environ.get(name, default)))
-        except ValueError:
-            return default
-    # The host's budget (transfers.py) is what bounds the requests in flight, whoever makes them: these are how many
-    # threads of this command wait for its slots, and never more than it has.
-    budget = transfers.budget().settings
-    jobs = min(number("LLM_TRACES_UPLOAD_JOBS", UPLOAD_JOBS), budget["requests"])
-    return jobs, min(number("LLM_TRACES_PUT_JOBS", jobs if R2Client.configured() else PUT_JOBS), budget["writes"])
+    return trace_uploader.upload_jobs(client=R2Client)
 
 
-class R2Client:
-    """R2's S3-compatible API, signed with AWS Signature Version 4 (region "auto"), from the token in
-    R2_CREDENTIALS: PUT, DELETE and HEAD of one object, standard library only. Thread-safe: it
-    keeps no connection. Errors name the S3 error code only, never a key or a signature."""
-    SERVICE, REGION = "s3", "auto"
-
-    def __init__(self, account_id: str, access_key_id: str, secret_access_key: str) -> None:
-        if not re.fullmatch(r"[0-9a-f]{32}", account_id):
-            raise ValueError(f"{R2_CREDENTIALS}: account_id is not a Cloudflare account id")
-        self.host = f"{account_id}.r2.cloudflarestorage.com"
-        self.access_key_id, self._secret = access_key_id, secret_access_key
-
+class R2Client(trace_uploader.R2Client):
     @staticmethod
-    def configured() -> bool:
-        return R2_CREDENTIALS.exists()
-
-    @classmethod
-    def from_file(cls, path: Path | None = None) -> "R2Client":
-        c = read_r2_credentials(path)
-        missing = [k for k in ("account_id", "access_key_id", "secret_access_key") if not c.get(k)]
-        if missing:
-            raise ValueError(f"{path or R2_CREDENTIALS} lacks {', '.join(missing)}")
-        return cls(c["account_id"], c["access_key_id"], c["secret_access_key"])
-
-    def signed_headers(self, method: str, path: str, headers: dict[str, str], payload_sha256: str,
-                       at: datetime) -> dict[str, str]:
-        """headers plus host, x-amz-date, x-amz-content-sha256 and Authorization, every header signed.
-        path: the request path, already URI-encoded; no query string is used."""
-        amz_date, day = at.strftime("%Y%m%dT%H%M%SZ"), at.strftime("%Y%m%d")
-        headers = {**headers, "x-amz-date": amz_date, "x-amz-content-sha256": payload_sha256}
-        canon = {k.lower().strip(): " ".join(str(v).split()) for k, v in headers.items()}
-        canon.setdefault("host", self.host)
-        names = sorted(canon)
-        request = "\n".join([method, path, "", *(f"{k}:{canon[k]}" for k in names), "", ";".join(names), payload_sha256])
-        scope = f"{day}/{self.REGION}/{self.SERVICE}/aws4_request"
-        to_sign = "\n".join(["AWS4-HMAC-SHA256", amz_date, scope, hashlib.sha256(request.encode()).hexdigest()])
-        key = f"AWS4{self._secret}".encode()
-        for part in (day, self.REGION, self.SERVICE, "aws4_request"):
-            key = hmac.new(key, part.encode(), hashlib.sha256).digest()
-        signature = hmac.new(key, to_sign.encode(), hashlib.sha256).hexdigest()
-        return {**headers, "host": canon["host"], "Authorization":
-                f"AWS4-HMAC-SHA256 Credential={self.access_key_id}/{scope}, SignedHeaders={';'.join(names)}, Signature={signature}"}
-
-    def request(self, method: str, bucket: str, key: str, body: bytes = b"", headers: dict[str, str] | None = None,
-                timeout: float = 300) -> int:
-        """The response status; raises RuntimeError for any other than 2xx (404 too, except for HEAD)."""
-        real_cdn(f"R2 {method}")
-        path = "/" + urllib.parse.quote(f"{bucket}/{key}", safe="/-_.~")
-        signed = self.signed_headers(method, path, headers or {}, hashlib.sha256(body).hexdigest(),
-                                     datetime.now(timezone.utc))
-        signed.pop("host")  # urllib sends the same Host itself
-        req = urllib.request.Request(f"https://{self.host}{path}", data=body if method == "PUT" else None,
-                                     method=method, headers=signed)
-        perf.count(f"network requests R2 {method}")
-        with transfers.budget().admit(f"r2:{bucket}", method, write=method in ("PUT", "DELETE"),
-                                      size=len(body) if method == "PUT" else None) as slot:
-            try:
-                with urllib.request.urlopen(req, timeout=timeout) as r:
-                    r.read()
-                    return r.status
-            except urllib.error.HTTPError as e:
-                if (method == "HEAD" and e.code == 404) or (e.code == 412 and "if-none-match" in {k.lower() for k in headers or {}}):
-                    slot.record["outcome"] = transfers.classify(status=e.code)
-                    return e.code
-                code = re.search(rb"<Code>([A-Za-z]{1,64})</Code>", e.read(4096) or b"")
-                slot.record["outcome"] = transfers.classify(status=e.code)
-                raise RuntimeError(f"R2 {method} {bucket}/{key}: HTTP {e.code}"
-                                   + (f" {code.group(1).decode()}" if code else "")) from None
-
-    def put(self, bucket: str, key: str, path: Path) -> bool:
-        """Create the object if none is there: a log is named by its content, so one already under its name is
-        never written over (what it holds is judged by reading it back through the CDN). Whether it was created."""
-        return self.request("PUT", bucket, key, path.read_bytes(), {"content-type": "application/gzip", "if-none-match": "*"}) != 412
-
-    def delete(self, bucket: str, key: str) -> None:
-        self.request("DELETE", bucket, key)
-
-    def exists(self, bucket: str, key: str) -> bool:
-        return self.request("HEAD", bucket, key) != 404
+    def state_root() -> Path:
+        return STATE
 
 
 def put_log(key: str, path: Path) -> None:
-    """Put a log in R2 at key ("raw-traces/SESSION/SHA.jsonl.gz" in CDN_BUCKET): through the S3 API
-    with an R2 token, through wrangler otherwise. Raises RuntimeError if it fails. In a rehearsal the bucket is a
-    folder (cdn_folder), which like the bucket creates an object only where there is none."""
-    if (folder := cdn_folder()) is not None:
-        dest = folder / key
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        tmp = dest.with_name(f".{dest.name}.{os.getpid()}.{threading.get_ident()}")
-        shutil.copyfile(path, tmp)
-        try:
-            os.link(tmp, dest)
-        except FileExistsError:
-            pass
-        finally:
-            os.unlink(tmp)
-        perf.count("stand-in CDN puts")
-        return
-    if R2Client.configured():
-        perf.count("r2 puts")
-        R2Client.from_file().put(CDN_BUCKET, key, path)
-        return
-    if not WRANGLER.exists():
-        raise FileNotFoundError("wrangler is not installed and there is no R2 token; run: python3 llm-dlc/tools/sync.py init")
-    # wrangler's put replaces whatever is under the name, where the S3 path only creates: the bucket is asked first,
-    # and nothing is sent unless it answers that the name is free (until 2026-12-03 the fallback wrote over an object).
-    held = wrangler_holds(f"{CDN_BUCKET}/{key}", path)
-    if held == "same":
-        return  # the log is there already: nothing to put
-    if held == "other":
-        raise RuntimeError(f"the bucket holds other bytes under {key}: nothing was written over")
-    if held != "absent":
-        raise RuntimeError(f"wrangler could not say what the bucket holds under {key} ({held}): nothing was put, since its put would "
-                           "replace an object")
-    r = wrangler_put(f"{CDN_BUCKET}/{key}", path)
-    if r.returncode != 0:
-        raise RuntimeError(f"wrangler r2 object put failed:\n{r.stdout}{r.stderr}")
+    return trace_uploader.put_log(services(), key, path, client=R2Client)
 
 
 def wrangler_get(key: str, dest: Path) -> subprocess.CompletedProcess:
-    real_cdn("wrangler r2 object get")
-    perf.count("subprocess wrangler r2 get")
-    with transfers.budget().admit("wrangler", "GET") as slot:
-        r = subprocess.run([NODE, str(WRANGLER), "r2", "object", "get", key, "--remote", "--file", str(dest)],
-                           cwd=CDN_DIR, capture_output=True, text=True, timeout=300,
-                           env={**os.environ, "WRANGLER_SEND_METRICS": "false"})
-        slot.record["outcome"] = "ok" if r.returncode == 0 else "absent" if WRANGLER_ABSENT.search(r.stdout + r.stderr) else "retryable"
-        return r
+    return trace_uploader.wrangler_get(services(), key, dest)
 
 
 # What wrangler says of a key the bucket does not hold (R2's NoSuchKey). Any other failure is no answer.
-WRANGLER_ABSENT = re.compile(r"specified key does not exist|NoSuchKey|\b404\b", re.I)
+WRANGLER_ABSENT = trace_uploader.WRANGLER_ABSENT
 
 
 def wrangler_holds(key: str, path: Path) -> str:
-    """What the bucket holds under a name the fallback is about to put: `absent`, `same` (the bytes of `path`),
-    `other` (an object with other bytes), or the reason it could not be told. Two uploaders that both find the
-    name free can still both put: wrangler has no put that only creates, which the S3 path has."""
-    held = Path(tempfile.mkdtemp(prefix="held-", dir=STATE if STATE.is_dir() else None)) / "object"
-    try:
-        try:
-            r = wrangler_get(key, held)
-        except (OSError, subprocess.SubprocessError) as e:
-            return f"{type(e).__name__}: {e}"[:200]
-        if r.returncode != 0:
-            said = " ".join((r.stdout + r.stderr).split())
-            return "absent" if WRANGLER_ABSENT.search(said) else (said[-200:] or f"wrangler ended with {r.returncode}")
-        try:
-            with open(held, "rb") as theirs, open(path, "rb") as ours:
-                return "same" if hashlib.file_digest(theirs, "sha256").digest() == hashlib.file_digest(ours, "sha256").digest() else "other"
-        except OSError as e:
-            return f"what wrangler fetched could not be read ({e.strerror})"
-    finally:
-        shutil.rmtree(held.parent, ignore_errors=True)
+    return trace_uploader.wrangler_holds(services(), key, path)
 
 
 def wrangler_put(key: str, path: Path) -> subprocess.CompletedProcess:
-    real_cdn("wrangler r2 object put")
-    perf.count("subprocess wrangler r2 put")
-    with transfers.budget().admit("wrangler", "PUT", write=True, size=path.stat().st_size) as slot:
-        r = subprocess.run([NODE, str(WRANGLER), "r2", "object", "put", key, "--remote",
-                            "--file", str(path), "--content-type", "application/gzip"],
-                           cwd=CDN_DIR, capture_output=True, text=True, timeout=300,
-                           env={**os.environ, "WRANGLER_SEND_METRICS": "false"})
-        slot.record["outcome"] = "ok" if r.returncode == 0 else "retryable"
-        return r
+    return trace_uploader.wrangler_put(services(), key, path)
 
 
 def withdrawn_logs() -> set[tuple[str, str]]:
     """(session, log) of every log this machine has on record as withdrawn (promotion.py's publication facts): a log
     withheld in one workspace is then sent from none, whichever command asks and whatever its own manifest says."""
     import promotion
-    return {(sid, digest.split(":", 1)[1]) for (sid, digest), fact in promotion.publications(state_services()).items()
+    return {(sid, digest.split(":", 1)[1]) for (sid, digest), fact in promotion.publications(services()).items()
             if fact.get("disposition") == "withdrawn"}
 
 
-class UploadStopped(Exception):
-    """A log not uploaded because the upload was interrupted before its put started."""
+UploadStopped = trace_uploader.UploadStopped
 
 
-class Uploader:
-    """Puts logs in R2, several at once (upload_jobs). Each log is first looked for on the CDN; one
-    not served there is verified against its name and scanned, then put, then read back through the
-    CDN. Verifying and scanning take turns (the redactor and caches are not shared between
-    threads) and read the caches `check` keeps: by the stored .gz bytes, then by content, so a
-    log is scanned again only if check has not scanned exactly that content under these rules.
-    With LLM_TRACES_FULL=1 nothing is taken from them."""
-
+class Uploader(trace_uploader.Uploader):
     def __init__(self, redact: Redactor, scans: ScanCache | None = None, checks: CheckCache | None = None,
-                 record: UploadRecord | None = None, puts: int = 1, where=None, place=None) -> None:
-        self.redact = redact
-        self.where = where or log_path  # (session, log) -> the .gz file to send: a workspace's, or one the archive gave
-        # (session, content) -> the .gz file of a log sealed again before its upload: in this checkout's traces, or
-        # where a release keeps what it publishes, which changes no workspace.
-        self.place = place or (lambda sid, data: log_path(sid, store_log(sid, data)["sha256"]))
-        self.resealed: dict[tuple[str, str], dict] = {}  # (session, log) -> what it was sealed again as, and why
-        self.scans = scans or ScanCache(redact, path=None)
-        self.checks = checks or CheckCache(redact, path=None)
-        self.record = record or UploadRecord()
-        self.withdrawn = withdrawn_logs()
-        self.cpu, self.puts = threading.Lock(), threading.Semaphore(puts)
-        # Set on an interrupt, here or in cmd_upload: a worker freed by it would otherwise start the next
-        # queued log before the pool is shut down. A put already running finishes; none starts after.
-        self.stopped = threading.Event()
-
-    def __call__(self, sid: str, sha: str) -> str:
-        """Put one log in R2 (unless the CDN already serves it) and prove the CDN returns its bytes.
-        Nothing the current redactor would change may go public."""
-        try:
-            return self.upload(sid, sha)
-        except BaseException as e:
-            if not isinstance(e, Exception):  # KeyboardInterrupt or SystemExit in this worker
-                self.stopped.set()
-            raise
-
-    def stop_point(self, sid: str, sha: str) -> None:
-        if self.stopped.is_set():
-            raise UploadStopped(f"log {sha[:12]} of {sid} not uploaded: the upload was interrupted")
-
-    def upload(self, sid: str, sha: str) -> str:
-        self.stop_point(sid, sha)
-        if (sid, sha) in self.withdrawn:
-            raise RuntimeError(f"refusing to upload log {sha[:12]} of {sid}: it is on record as withdrawn on this machine")
-        url = log_url(sid, sha)
-        if remote_matches(url, sha):
-            transfers.note_public(f"{sid}/{sha}", None)  # a case raised when it served other bytes is over
-            self.record.mark(sid, sha, "verified")
-            return url
-        path = self.where(sid, sha)
-        with self.cpu:
-            stored = self.checks.snapshot(path, by_stat=False)  # by the bytes about to be sent, never by the file's stat
-            if stored is None:
-                raise FileNotFoundError(f"log {sha[:12]} of {sid} is neither stored locally nor on the CDN")
-            actual, size, data, gz = stored
-            if actual != sha:
-                raise RuntimeError(f"refusing to upload log {sha[:12]} of {sid}: its content does not match its name")
-            found = self.scans.hits(sid, actual, data if data is not None else (lambda gz=gz: decompress(gz)), size)
-            if leaks := self.redact.cached_leaks(found):
-                raise RuntimeError(f"refusing to upload log {sha[:12]} of {sid}: unredacted {leaks}")
-            again = self.sealed_again(sid, sha, found, data if data is not None else decompress(gz)) if self.redact.reseals(found) else None
-            del data, gz
-            if again is not None and (sid, again["sha256"]) in self.withdrawn:
-                raise RuntimeError(f"refusing to upload log {sha[:12]} of {sid}: sealed again it is log {again['sha256'][:12]}, which is "
-                                   "on record as withdrawn on this machine. The withdrawal stands for this log too")
-            if again is None:  # as it was sealed; what the rules leave for a person is said, as it always was
-                for warning in self.redact.cached_review(found):
-                    print(f"warn  {sid[:8]}/{sha[:12]}: {warning}")
-        named = sha  # the log a commit names; what goes out is that log, or the one it was sealed again as
-        if again is not None:
-            sha, path = again["sha256"], again["path"]
-            url = log_url(sid, sha)
-            print(f"note  {sid[:8]}/{named[:12]}: sealed again as {sha[:12]} before its upload: {again['restored']} marker(s) put back "
-                  f"to a value a person approved, {again['marked']} value(s) of review kinds redacted")
-        if again is None or not remote_matches(url, sha):
-            with self.puts:
-                self.stop_point(sid, named)
-                if {(sid, named), (sid, sha)} & withdrawn_logs():  # asked again here: it may have been withheld since this upload began
-                    raise RuntimeError(f"refusing to upload log {named[:12]} of {sid}: it was withdrawn on this machine while its upload waited")
-                self.record.mark(sid, sha, "attempted")
-                put_log(f"raw-traces/{sid}/{sha}.jsonl.gz", path)
-        if not remote_matches(url, sha):
-            # Verified from the served URL, apart from the put: a put that created nothing found an object under
-            # the log's name, and other bytes there are never written over. That is a person's to look at.
-            if served(url, sha) == "mismatch":
-                transfers.note_public(f"{sid}/{sha}", "the CDN serves other bytes under this log's name; nothing was written over")
-                raise RuntimeError(f"log {sha[:12]} of {sid}: the CDN serves other bytes under its name at {url}. Nothing was "
-                                   "written over; `transfers.py attention` lists it for a person")
-            raise RuntimeError(f"uploaded {url} but the CDN does not serve content with sha256 {sha}")
-        transfers.note_public(f"{sid}/{sha}", None)
-        self.record.mark(sid, sha, "verified")
-        if again is not None:
-            self.resealed[sid, named] = again  # only now: the log it was sealed again as is public
-        return url
-
-    def sealed_again(self, sid: str, sha: str, found: dict, data: bytes) -> dict | None:
-        """A log that is not public yet, brought to the decisions in force before it goes out (Rules.resealed): a
-        marker whose value a person approved since the log was made is put back to the value, and a value of a review
-        kind that nobody approved, which a log made before policy 10 holds as found, becomes its marker. The result
-        is another log, with another name: it is stored (`place`), read under the rules like any log, and sealed in
-        the private archive beside the one it replaces, which stays there as the commit named it. None when nothing
-        changes. When the result would hold what the rules remove (a value put back beside text that makes it a
-        credential), nothing is put back and that is said: the log is still sealed again for the values of review
-        kinds nobody approved, which a log of before policy 10 holds as found, so none goes out for want of a
-        restore. A published log never comes here: `upload` asks the CDN first."""
-        for restore in (True, False):
-            with perf.phase("seal logs again"):
-                new, restored, marked = self.redact.resealed(data, restore=restore)
-            remember_marked(self.redact, sid)  # the values it marked are kept here, as for a log made now
-            digest = sha256(new)
-            if digest == sha:
-                return None
-            entry = self.scans.hits(sid, digest, new)
-            if not (leaks := self.redact.cached_leaks(entry)):
-                break
-            if not restore:  # marking alone takes values out: this cannot be, and nothing unread goes out if it is
-                raise RuntimeError(f"refusing to upload log {sha[:12]} of {sid}: sealed again it would hold unredacted {leaks}")
-            print(f"warn  {sid[:8]}/{sha[:12]}: with {restored} approved value(s) put back it would hold unredacted {leaks}: "
-                  "no value is put back in it, and its markers stay")
-        del data
-        path = self.place(sid, new)
-        again = {"sha256": digest, "path": path, "restored": restored, "marked": marked, "bytes": len(new),
-                 "lines": new.count(b"\n"), "gzip_bytes": path.stat().st_size}
-        del new
-        try:  # "seal again": beside the log it replaces, when that one is in the archive (a test's made-up log is not)
-            import artifacts
-            if not artifacts.off():
-                archive = artifacts.Archive()
-                try:
-                    if archive.db.execute("SELECT 1 FROM objects WHERE access='ordinary' AND digest=? AND encoding='gzip'", (sha,)).fetchone():
-                        archive.seal_log(path, digest, f"llm-dlc/traces/{sid}/logs/{digest}.jsonl.gz", session=sid,
-                                         notes={"stage": "sealed again before its upload", "replaces": sha, "restored": restored,
-                                                "marked": marked, "workspace": REPO.name})
-                finally:
-                    archive.close()
-        except Exception:
-            log(traceback.format_exc())
-        perf.count("trace logs sealed again before their upload")
-        return again
+                     record: UploadRecord | None = None, puts: int = 1, where=None, place=None) -> None:
+        super().__init__(services(), redact, scans, checks, record, puts, where, place)
 
 
 def upload_log(sid: str, sha: str, redact: Redactor) -> str:
-    """One log, as cmd_upload would put it, without its caches."""
-    return Uploader(redact)(sid, sha)
+    return trace_uploader.upload_log(services(), sid, sha, redact)
 
 
 def cmd_upload(include_at: bool = False, full: bool = False) -> int:
     """Upload every log a commit points at (and subagent logs), then record the URLs: each in its
     manifest as soon as the CDN serves it, so an interrupted push keeps what it verified."""
     from sync_commands.upload import run as command
-    return command(include_at, full, CheckCache=CheckCache, Redactor=Redactor, SCHEMA=SCHEMA, ScanCache=ScanCache,
-                   UploadRecord=UploadRecord, UploadStopped=UploadStopped, Uploader=Uploader,
-                   all_manifests=all_manifests, commit_logs=commit_logs, full_audit=full_audit, has_jj=has_jj,
-                   jj_commits=jj_commits, published_as=published_as, real_cdn=real_cdn,
-                   record_publication=record_publication, save_manifest=save_manifest,
-                   save_previewed=save_previewed, seal_publications=seal_publications, sealed_again=sealed_again,
-                   upload_jobs=upload_jobs, withdrawn_logs=withdrawn_logs)
+    return command(services(), include_at, full)
 
 
 def cloudflare(method: str, path: str, token: str, body: dict | None = None) -> dict:
-    real_cdn("the Cloudflare API")
-    req = urllib.request.Request(f"https://api.cloudflare.com/client/v4{path}", method=method,
-                                 data=json.dumps(body).encode() if body is not None else None,
-                                 headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"})
-    perf.count("network requests Cloudflare API")
-    with transfers.budget().admit("cloudflare", method, write=method != "GET") as slot:  # a purge is a request like any other
-        try:
-            with urllib.request.urlopen(req, timeout=60) as r:
-                return json.load(r)
-        except urllib.error.HTTPError as e:
-            slot.record["outcome"] = transfers.classify(status=e.code)
-            return json.load(e)
+    return trace_uploader.cloudflare(method, path, token, body, guard=real_cdn)
+
+
+def delete_log(sid: str, sha: str) -> None:
+    trace_uploader.delete_log(services(), sid, sha, client=R2Client)
 
 
 def purge_url(url: str) -> None:
-    """Evict one URL from every Cloudflare edge cache (including Worker Cache API entries)."""
-    if not PURGE_TOKEN.exists():
-        raise FileNotFoundError(f"no Cloudflare API token at {PURGE_TOKEN} (llm-dlc/specification.md, Storage)")
-    token = PURGE_TOKEN.read_text().strip()
-    host = urllib.parse.urlsplit(url).hostname
-    zones = cloudflare("GET", f"/zones?name={host}", token)
-    if not zones.get("success") or not zones.get("result"):
-        raise RuntimeError(f"zone lookup for {host} failed: {zones.get('errors')}")
-    r = cloudflare("POST", f"/zones/{zones['result'][0]['id']}/purge_cache", token, {"files": [url]})
-    if not r.get("success"):
-        raise RuntimeError(f"cache purge failed: {r.get('errors')}")
+    return trace_uploader.purge_url(url, request=cloudflare)
 
 
 def withdrawal_occurrence(sid: str, sha: str) -> str:
-    """All withdrawals refer to a verified restore of the exact log, in restricted custody."""
-    import artifacts
-    if not re.fullmatch(r"[A-Za-z0-9_-]+", sid) or not re.fullmatch(r"[0-9a-f]{64}", sha):
-        raise ValueError("invalid session ID or log digest")
-    if artifacts.off():
-        raise RuntimeError("withdrawal requires archive capture")
-    path = log_path(sid, sha)
-    archive = artifacts.Archive()
-    try:
-        return archive.snapshot_for_withdrawal(path, str(path.relative_to(REPO)), sid, sha)
-    except artifacts.Unavailable as e:
-        raise RuntimeError(str(e)) from e
-    finally:
-        archive.close()
+    return trace_uploader.withdrawal_occurrence(services(), sid, sha)
 
 
 def cmd_unpublish(args: list[str]) -> int:
@@ -2783,11 +1960,7 @@ def cmd_unpublish(args: list[str]) -> int:
     With --reason, require a verified restore first and record the reason and occurrence in the manifest.
     The local snapshot stays in place."""
     from sync_commands.unpublish import run as command
-    return command(args, CDN_BUCKET=CDN_BUCKET, CDN_DIR=CDN_DIR, NODE=NODE, R2Client=R2Client,
-                   UploadRecord=UploadRecord, WRANGLER=WRANGLER, commit_logs=commit_logs,
-                   load_manifest=load_manifest, log_url=log_url, purge_url=purge_url, real_cdn=real_cdn,
-                   record_publication=record_publication, save_manifest=save_manifest,
-                   seal_publications=seal_publications, withdrawal_occurrence=withdrawal_occurrence, without_home=without_home)
+    return command(services(), args)
 
 
 # --------------------------------------------------------------------------- the repository coordinator
@@ -3048,7 +2221,7 @@ def process(transcript: Path, redact: Redactor, status: str, live: bool, current
 # over all sessions, index.json, the table in llm-dlc/README.md, traces/README.md, traces/metrics.json and the loops'
 # two files. Until 2026-11-21 every commit rewrote them: twelve generated files a commit, megabytes of them for a
 # long session, and a conflict in the global ones at every merge of two lines. They are now rendered when they are
-# published or asked for: by `sync.py promote` in its candidate, by `sync.py push`, and on demand by `sync.py sync`
+# published or asked for: by `sync.py release render`, by `sync.py push`, and on demand by `sync.py sync`
 # (also spelled `sync.py render`) and `sync.py regenerate`. An ordinary `sync.py commit` and the commit hook write the
 # session's manifest alone. `check` compares the generated files with their inputs only when asked (`--rendered`,
 # as a promotion and a push ask); it always scans them for what the redactor would change.
@@ -3151,7 +2324,7 @@ def cmd_langfuse(args: list[str]) -> int:
     Langfuse. The first failure stops it, and only sent turns are recorded, so a rerun resumes.
     --pending lists the sessions that may have turns to send; --all sends for all of them."""
     from sync_commands.langfuse import run as command
-    return command(args, langfuse_send=langfuse_send, langfuse_todo=langfuse_todo, log=log)
+    return command(services(), args)
 
 
 _MAY_BREAK = re.compile(rb"[\r\x0b\x0c\x1c-\x1e\x80-\xff]")
@@ -3238,8 +2411,7 @@ def cmd_hook() -> None:
     gives the same payload (`transcript_path` is the session's rollout), and so does agent_client.py after a
     turn it ran."""
     from sync_commands.hook import run as command
-    return command(Redactor=Redactor, hook_export=hook_export, langfuse_config=langfuse_config, log=log,
-                   mark_hook_unsent=mark_hook_unsent, sid_of=sid_of)
+    return command(services())
 
 
 def trace_owned(path: str) -> bool:
@@ -3257,9 +2429,7 @@ def cmd_hook_commit() -> None:
     carries this session's trailer and its manifest whichever way it was made. It reopens the new
     commit as @, syncs into it exactly as `sync.py commit` does, and returns to the working copy."""
     from sync_commands.hook_commit import run as command
-    return command(Busy=Busy, HOOK_LOCK_WAIT=HOOK_LOCK_WAIT, Operation=Operation, PLAIN_COMMIT=PLAIN_COMMIT,
-                   commit_summary=commit_summary, has_jj=has_jj, hook_commit=hook_commit, jj_commits=jj_commits,
-                   log=log, session_trailers=session_trailers, sid_of=sid_of)
+    return command(services())
 
 
 def hook_commit(transcript: Path, at: dict, parent: dict) -> None:
@@ -3296,16 +2466,7 @@ def cmd_sync(args: list[str], publishing: bool = False, redact: "Redactor | None
     calls it, only the manifests are written (see RENDERING); a session synced that way is rendered by
     the next sync that renders, whether or not it changed since."""
     from sync_commands.sync import run as command
-    return command(args, publishing, redact, render, LIVE_SECONDS=LIVE_SECONDS, Redactor=Redactor, TRACES=TRACES,
-                   bound_metrics=bound_metrics, claude_project_dir=claude_project_dir, commit_index=commit_index,
-                   current_here=current_here, describe_count=describe_count, end_idle_elsewhere=end_idle_elsewhere,
-                   full_audit=full_audit, journaled=journaled, literals_note=literals_note, process=process,
-                   publish_runs=publish_runs, refresh_metrics=refresh_metrics, render_elsewhere=render_elsewhere,
-                   running_session=running_session, running_transcript=running_transcript,
-                   seal_run_records=seal_run_records, seal_transcripts=seal_transcripts,
-                   session_state=session_state, session_transcripts=session_transcripts, sid_of=sid_of,
-                   splice_runs=splice_runs, sync_cache=sync_cache, transcript_cache=transcript_cache,
-                   transcript_of=transcript_of, write_index=write_index)
+    return command(services(), args, publishing, redact, render)
 
 
 def seal_transcripts(transcripts: list[Path]) -> None:
@@ -3361,7 +2522,7 @@ def judge_sealed(sid: str, logs: list[tuple[str, Path]], redact: Redactor) -> di
             decided[sid, sha] = "refused" if redact.cached_leaks(found) else "eligible"
     finally:
         redact.skipped = skipped
-    promotion.record_decisions(policy_state_services(), decided, scans.store.scanner[:16] if scans.store else scans.fingerprint[:16])
+    promotion.record_decisions(services(), decided, scans.store.scanner[:16] if scans.store else scans.fingerprint[:16])
     return decided
 
 
@@ -3529,32 +2690,11 @@ def cmd_events(args: list[str]) -> int:
     revision that rendered the file; a later price list or metrics.py can give another). Changes nothing in the
     checkout."""
     from sync_commands.events import run as command
-    return command(args, Redactor=Redactor, fetch_log=fetch_log, load_log=load_log, load_manifest=load_manifest,
-                   log_entries=log_entries, metrics_path=metrics_path, whole_metrics=whole_metrics)
+    return command(services(), args)
 
 
 def render_elsewhere(here: set[str], redact: Redactor, states: LocalCache) -> int:
-    """Rewrite summary.md of each session whose transcript is not in this checkout's project folder, from its stored
-    current log and its manifest: what its own workspace's sync would write, which that workspace's commits no longer
-    do (RENDERING). refresh_metrics has done its metrics.json. Only a session whose manifest records its workspace
-    is rendered, since the summary shortens paths by it: an older session's summary stays as its workspace left it.
-    Once for each manifest and log, by the entry "summary:SID" in the sync cache. Returns how many files changed."""
-    changed = 0
-    for sid, m in all_manifests().items():
-        if sid in here or m.get("schema") != SCHEMA or not m.get("workspace"):
-            continue
-        key = sha256(json.dumps([m, [s["log"]["sha256"] for s in m.get("subagents", [])]], sort_keys=True, ensure_ascii=False).encode())
-        if states.entries.get(f"summary:{sid}") == key and summary_path(sid).exists():
-            continue
-        if (data := load_log(sid, m["log"]["sha256"])) is None:
-            continue
-        before = summary_path(sid).read_bytes() if summary_path(sid).exists() else None
-        render_summary(sid, m, log_entries(data), m["workspace"])
-        if summary_path(sid).read_bytes() != before:
-            changed += 1
-            print(f"{sid}  summary.md rendered from its stored log (transcript in another workspace's folder)")
-        states.entries[f"summary:{sid}"] = key
-    return changed
+    return trace_publisher.render_elsewhere(services(), here, redact, states)
 
 
 def transcripts_of(p: Path) -> list[tuple[str, Path]]:
@@ -3597,11 +2737,7 @@ def cmd_scan(args: list[str]) -> int:
     the transcript of the session that runs it. Only what a transcript gained since its last
     `sync` is redacted, and a log `check` scanned is not scanned again; --full does it all."""
     from sync_commands.scan import run as command
-    return command(args, Redactor=Redactor, _kinds_of=_kinds_of, _skipped=_skipped,
-                   claude_project_dir=claude_project_dir, full_audit=full_audit, older_than_stamp=older_than_stamp,
-                   preview_caches=preview_caches, redacted_now=redacted_now, save_previewed=save_previewed,
-                   session_transcripts=session_transcripts, sha256=sha256, sid_of=sid_of,
-                   transcript_of=transcript_of, transcripts_of=transcripts_of)
+    return command(services(), args)
 
 
 def _skipped(redact: Redactor) -> str:
@@ -3698,8 +2834,6 @@ def remember_findings(found: dict[str, dict]) -> None:
             atomic_write(FINDINGS_CACHE, json.dumps(cache, ensure_ascii=False), private=True)
     except OSError:
         pass  # the next propose or approve reads the transcripts instead
-
-
 
 
 def shown_mask(row: dict) -> str:
@@ -3844,11 +2978,11 @@ def unrecorded_decisions(rev: str | None = None) -> dict[str, dict[str, dict]]:
         except ValueError:
             current[path] = {}  # allowlist_problems and reviewed_problems say what is wrong with the file
     import delegation
-    state.update(delegation.fingerprint(policy_state_services()))  # the watcher's record, and whether it counts
+    state.update(delegation.fingerprint(services()))  # the watcher's record, and whether it counts
     doc = load_decided()
     if state.hexdigest() in _in_order() or state.hexdigest() in doc.get("in order", []):
         return {}
-    watcher = delegation.recorded(writable_policy_state_services())
+    watcher = delegation.recorded(services())
     bases = [c["commit_id"] for c in jj_commits(f"heads({DECISIONS_PUBLISHED} & ::({rev or '@'}))")] if any(current.values()) else []
     open_ = {}
     for path, decisions in current.items():
@@ -3875,12 +3009,12 @@ def cmd_decisions(args: list[str]) -> int:
     """`sync.py decisions [--at REV]`: the decisions no person is recorded as having taken, in this working copy or
     in a commit. Status 1 when there is one: landing.py's `land` asks it of a workspace's line before merging."""
     from sync_commands.decisions import run as command
-    return command(args, decision_problems=decision_problems)
+    return command(services(), args)
 
 
 def delegation_errors():
     import delegation
-    return delegation.problems(writable_state_services())
+    return delegation.problems(services())
 
 
 def decision_problems(rev: str | None = None) -> list[str]:
@@ -3932,8 +3066,7 @@ def cmd_stamp(args: list[str]) -> int:
     about the proposal until a person approves or drops it. With --equivalent, the rules keep the
     date of their last stamp instead, if they give the same results as the stamped ones."""
     from sync_commands.stamp import run as command
-    return command(args, ALLOWABLE_KINDS=ALLOWABLE_KINDS, Redactor=Redactor, open_findings=open_findings,
-                   shown_mask=shown_mask, stamp_equivalent=stamp_equivalent)
+    return command(services(), args)
 
 
 RULES_FILE = "llm-dlc/tools/redaction_rules.py"
@@ -4088,12 +3221,7 @@ def cmd_review(args: list[str]) -> int:
     is refused for (checkpoint.reviewable): only values new to the remote's develop and main, worked out again for
     an acceptance, never one of a kind that is never waived, and never a refusal of another sort."""
     from sync_commands.review import run as command
-    return command(args, CONFIRMATION=CONFIRMATION, NEVER_REVIEWED=NEVER_REVIEWED, REPO=REPO, REVIEWED=REVIEWED,
-                   Redactor=Redactor, _cmd=_cmd, _mask=_mask, checkpoint_review=checkpoint_review,
-                   delegated_review=delegated_review, load_allowlist=load_allowlist, load_reviewed=load_reviewed,
-                   open_findings=open_findings, person_at_terminal=person_at_terminal,
-                   record_decisions=record_decisions, save_reviewed=save_reviewed, show_finding=show_finding,
-                   shown_mask=shown_mask)
+    return command(services(), args)
 
 
 def reviewed_problems() -> list[str]:
@@ -4199,15 +3327,7 @@ def cmd_allow(args: list[str]) -> int:
     are a person's decision, made at a terminal where they see the real value. None of these
     scans the logs unless a value is not known from the last scan."""
     from sync_commands.allow import run as command
-    return command(args, ALLOWLIST=ALLOWLIST, CONFIRMATION=CONFIRMATION, REPO=REPO, Redactor=Redactor, _cmd=_cmd,
-                   _mask=_mask, _resolve=_resolve, _split_reason=_split_reason, _value_problem=_value_problem,
-                   _who=_who, commit_allowlist=commit_allowlist, finding_id=finding_id,
-                   finding_key_kept=finding_key_kept, has_jj=has_jj, load_allowlist=load_allowlist,
-                   load_findings_cache=load_findings_cache, open_findings=open_findings,
-                   person_at_terminal=person_at_terminal,
-                   record_decisions=record_decisions, rekey_allowlist=rekey_allowlist,
-                   save_allowlist=save_allowlist, unkeyed_id=unkeyed_id, unrecorded_decisions=unrecorded_decisions,
-                   usage=__doc__)
+    return command(services(), args)
 
 
 def rekey_allowlist(args: list[str]) -> int:
@@ -4636,12 +3756,7 @@ def cmd_commit(args: list[str]) -> int:
     named path had a change that the commit does not hold, and when no named path has a change, in which case no
     commit is made: until 2026-12-04 that made a commit of the trace manifests alone under the message given."""
     from sync_commands.commit import run as command
-    return command(args, Ambiguous=Ambiguous, sync_beside=sync_beside,
-                   adopt_outside_view=adopt_outside_view, beside=beside, cmd_check=cmd_check, cmd_sync=cmd_sync,
-                   commit_message=commit_message,
-                   jj=jj, jj_commits=jj_commits, journaled=journaled, listed=listed,
-                   note_commit_made=note_commit_made, nudge_queue=nudge_queue, only_paths=only_paths,
-                   only_report=only_report, running_session=running_session, traces_into=traces_into)
+    return command(services(), args)
 
 
 def uncommitted_work() -> list[str]:
@@ -4657,8 +3772,7 @@ def cmd_push(args: list[str]) -> int:
     """Publish everything and leave the repo clean. Whatever the trace tools have to say goes into
     one last commit, which needs no follow-up: nothing is written after the push."""
     from sync_commands.push import run as command
-    return command(args, journaled=journaled, publish=publish, tests_gate=tests_gate,
-                   uncommitted_work=uncommitted_work, without_skip_tests=without_skip_tests)
+    return command(services(), args)
 
 
 def without_skip_tests(args: list[str]) -> tuple[list[str], str | None]:
@@ -4695,46 +3809,7 @@ def tests_gate(skipped: str | None) -> bool:
 
 
 def publish(args: list[str], step: str | None) -> int:
-    original = jj_commits("@")[0]["description"]
-    described = commit_summary(original) is not None
-    if not described:
-        jj("describe", "-r", "@", "-m", RECORD_MESSAGE)
-    uploads = lambda: {(sid, sha) for sid, m in all_manifests().items() for sha, i in m.get("logs", {}).items() if i.get("url")}
-    uploaded = uploads()
-    cmd_sync([], publishing=True)
-    if cmd_check(["--rendered"]) != 0:  # before the upload: a log with a leak must not reach the CDN
-        print("trace check failed; nothing uploaded", file=sys.stderr)
-        return 1
-    journal_update(step, stage="upload")
-    if cmd_upload(include_at=True) != 0:
-        print("log upload failed; not pushing", file=sys.stderr)
-        return 1
-    journal_update(step, stage="trace record")
-    write_index()  # the overview counts uploads
-    at = jj_commits("@")[0]["change_id"]
-    if any(c["change_id"] == at for m in all_manifests().values() for c in m.get("commits", [])) or uploads() != uploaded:
-        jj("new")
-        print(f"recorded traces in {at[:12]}")
-    else:  # only git SHAs changed: not worth a commit, which would have a new SHA of its own
-        jj("restore")
-        jj("describe", "-r", "@", "-m", original if described else "")
-    journal_update(step, stage="bookmark and push")
-    for flag, name in zip(args, args[1:]):
-        if flag in ("--bookmark", "-b") and jj("bookmark", "set", name, "-r", "@-").returncode:
-            print(f"could not move bookmark {name} to @-", file=sys.stderr)
-            return 1
-    if cmd_check(["--rendered"]) != 0:
-        print("trace check failed; not pushing", file=sys.stderr)
-        return 1
-    # The check read the files on disk; what goes out is the revision the bookmarks point at.
-    with perf.phase("publication gate"):
-        problems = publication_gate(push_revisions(args))
-    for p in problems:
-        print("ERROR", p)
-    if problems:
-        print("the revision to push is not the one checked; not pushing", file=sys.stderr)
-        return 1
-    return subprocess.run([JJ, "--config", "snapshot.max-new-file-size=100MiB", "git", "push", *args], cwd=REPO).returncode
+    return trace_publisher.publish(services(), args, step)
 
 
 def push_revisions(args: list[str]) -> str:
@@ -4773,50 +3848,7 @@ def checked_files(manifests: dict[str, dict]) -> dict[str, Path]:
 
 
 def publication_gate(revset: str) -> list[str]:
-    """Errors that make the revisions in `revset` other than what `check` passed: read from git,
-    each must hold exactly the trace files on disk, byte for byte, and no other file where trace
-    files live; and every log a commit among them or their new ancestors points at must have the
-    URL it is published at (or be withdrawn), so a pushed commit never points at a log nobody can
-    fetch. Run after `check`, on the revision that is about to be pushed."""
-    errors, manifests = [], all_manifests()
-    listed = jj("log", "--no-graph", "-r", revset, "-T", 'commit_id ++ "\\n"')
-    if listed.returncode:
-        return [f"cannot tell what the push would publish from revset {revset}: {listed.stderr.strip()}"]
-    targets = listed.stdout.split()
-    checked = checked_files(manifests)
-    scope = [str(TRACES.relative_to(REPO)), str(SESSION_NOTES.relative_to(REPO)),
-             *(str(p.relative_to(REPO)) for p in (INDEX, REVIEWED, ALLOWLIST))]
-    for commit in targets:
-        r = subprocess.run(["git", "-C", str(REPO), "ls-tree", "-r", "-z", commit, "--", *scope],
-                           capture_output=True, timeout=60)
-        perf.count("subprocess git ls-tree")
-        if r.returncode:
-            errors.append(f"commit {commit[:12]}: git cannot list its tree: {r.stderr.decode(errors='replace').strip()}")
-            continue
-        tree = {}
-        for row in filter(None, r.stdout.split(b"\0")):
-            meta, path = row.split(b"\t", 1)
-            mode, kind, oid = meta.decode().split()
-            tree[path.decode()] = (mode, kind, oid)
-        for path in sorted(tree.keys() | checked.keys()):
-            mode, kind, oid = tree.get(path, (None, None, None))
-            if path not in checked:
-                errors.append(f"commit {commit[:12]}: {path} is in the revision but was not checked")
-            elif oid is None:
-                errors.append(f"commit {commit[:12]}: {path} was checked but is not in the revision")
-            elif kind != "blob" or mode not in ("100644", "100755") or oid != git_blob_id(checked[path].read_bytes(), len(oid)):
-                errors.append(f"commit {commit[:12]}: {path} differs from the copy that was checked")
-    if targets:
-        for c in jj_commits(f"::({revset}) ~ {LOGS_PUBLISHED}"):
-            for sid, sha in TRAILER_RE.findall(c["description"]):
-                info = manifests.get(sid, {}).get("logs", {}).get(sha) if sha else None
-                again = sealed_again(manifests.get(sid, {}).get("logs"), sha)  # published under the name it was sealed again as
-                if again and published_as(manifests[sid]["logs"], sha) == (again, log_url(sid, again)):
-                    continue
-                if sha and not (info and (info.get("url") == log_url(sid, sha) or info.get("withdrawn"))):
-                    errors.append(f"change {c['change_id'][:12]}: points at log {sha[:12]} of {sid}, "
-                                  f"which is not uploaded")
-    return errors
+    return trace_publisher.publication_gate(services(), revset)
 
 
 def check_sessions(manifests: dict[str, dict], redact: Redactor, remote: bool,
@@ -5241,8 +4273,8 @@ def adoption(remote: bool = True) -> dict:
                     for sid, sha in TRAILER_RE.findall(c["description"])
                     if sha and sha not in (manifests.get(sid, {}).get("logs") or {})]
         if unlisted:
-            import promote  # llm-dlc/tools/promote.py: where a missing reference's manifest and bytes are
-            where = promote.WorkspaceLogs(workspace_traces_services())
+            import promotion_records  # where a missing reference's manifest and bytes are
+            where = promotion_records.WorkspaceLogs(services())
             for c, sid, sha in unlisted:
                 listing, copies, rejected = where.holders(sid, sha)
                 out["unbound"].append({"session": sid, "sha256": sha, "change": c["change_id"], "commit": c["commit_id"],
@@ -5348,51 +4380,15 @@ def cmd_adopt_logs(args: list[str]) -> int:
     """`sync.py adopt-logs [--json]`: exit 0 when every log a manifest names has a checked answer and every unpublished
     trace line is bound, here or in a workspace it names; 1 when bytes or a binding are missing, each said."""
     from sync_commands.adopt_logs import run as command
-    return command(args, adoption=adoption, adoption_problems=adoption_problems)
+    return command(services(), args)
 
 
 def rendered_again(inputs: list[str]) -> tuple[list[str], list[str]]:
-    """The session files still in conflict after a merge (`inputs`, as jj lists them) less each summary.md and
-    metrics.json this renders again, and why any of those was left. The two are generated from a session's manifest
-    and its logs, and a commit writes them only for a session that has none yet (RENDERING): two lines that both met
-    a session after they parted (a session committing in a second workspace while the default checkout commits
-    beside it) each rendered them, from two snapshots, and the merge has both. Neither is the merged session's.
-    The manifest the merge holds is, once it is one text, and the pair is rendered from it and its current log as
-    a sync of the session would, the log taken as adopt-logs takes it when it is not stored here.
+    return trace_publisher.rendered_again(services(), inputs)
 
-    Nothing is rendered while anything else is in conflict under the traces (a manifest above all: that is read
-    here), and a session whose log has no verified copy keeps its conflict, with the reason: a summary of some
-    other log is not written in its place. Until 2026-12-03 such a pair stopped every landing of a line whose
-    session had also committed elsewhere, though its manifest had just been united."""
-    views: dict[str, list[str]] = {}
-    for p in inputs:
-        path = (REPO / p).resolve()
-        if path.parent.parent == TRACES and path.name in (summary_path("s").name, metrics_path("s").name):
-            views.setdefault(path.parent.name, []).append(p)
-    if not views or sum(map(len, views.values())) != len(inputs):
-        return inputs, []
-    def logs_of(m: dict) -> list[str]:
-        return [m["log"]["sha256"]] + [s["log"]["sha256"] for s in m.get("subagents", [])]
-    manifests = {sid: load_manifest(sid) for sid in views}
-    if any(not log_path(sid, sha).exists() for sid, m in manifests.items() if m.get("schema") == SCHEMA for sha in logs_of(m)):
-        for line in adopt_logs():
-            print(f"took {line}")
-    redact, left, reasons = Redactor(), list(inputs), []
-    for sid, paths in sorted(views.items()):
-        m = manifests[sid]
-        if m.get("schema") != SCHEMA:
-            reasons.append(f"  ({sid}: its manifest is not one this version renders from)")
-            continue
-        if missing := [sha for sha in logs_of(m) if not log_path(sid, sha).exists()]:
-            reasons.append(f"  ({sid}: its summary and metrics are rendered from log {', '.join(s[:12] for s in missing)}, which has no "
-                           f"verified copy here, in the private archive or in a workspace of this machine: python3 "
-                           f"llm-dlc/tools/sync.py adopt-logs says where it looked)")
-            continue
-        entries = log_entries(load_log(sid, m["log"]["sha256"]))
-        render_summary(sid, m, entries, m.get("workspace") or redact.string(str(REPO)))
-        write_if_changed(metrics_path(sid), session_metrics(sid, m, entries, redact))
-        left = [p for p in left if p not in paths]
-    return left, reasons
+
+def regenerate_projections() -> int:
+    return trace_publisher.regenerate(services())
 
 
 def cmd_regenerate(args: list[str]) -> int:
@@ -5411,12 +4407,7 @@ def cmd_regenerate(args: list[str]) -> int:
     since its outputs would be read from conflict markers. A decision record in conflict keeps its
     view as it is, and both are listed. Exits 0 when no conflict is left."""
     from sync_commands.regenerate import run as command
-    return command(args, CHANGES_README=CHANGES_README, CONFLICT_MARKER_RE=CONFLICT_MARKER_RE, INDEX=INDEX,
-                   INDEX_BEGIN=INDEX_BEGIN, INDEX_END=INDEX_END, METRICS_ROLLUP=METRICS_ROLLUP, REPO=REPO,
-                   TRACES=TRACES, TRACES_README=TRACES_README, adopt_logs=adopt_logs, atomic_write=atomic_write,
-                   conflicted_paths=conflicted_paths, jj=jj, log_url=log_url, loops_data_path=loops_data_path,
-                   loops_page_path=loops_page_path, rendered_again=rendered_again,
-                   write_if_changed=write_if_changed, write_index=write_index)
+    return command(services(), args)
 
 
 def tree_files(wanted: list[tuple[str, str]], reduce=None) -> dict[tuple[str, str], bytes | None]:
@@ -5505,21 +4496,12 @@ def cmd_check(args: list[str] = (), redact: Redactor | None = None, notes_listed
     again (CheckCache); --full does all of it again, trusting no earlier result. `commit` runs it
     with notes_listed off: the notes are only counted, since they need no action."""
     from sync_commands.check import run as command
-    return command(args, redact, notes_listed, CheckCache=CheckCache, HOOK_GRACE=HOOK_GRACE, REPO=REPO,
-                   Redactor=Redactor, ScanCache=ScanCache, _skipped=_skipped, all_manifests=all_manifests,
-                   allowlist_problems=allowlist_problems, check_global_files=check_global_files,
-                   check_sessions=check_sessions, check_trailers=check_trailers,
-                   decision_problems=decision_problems, full_audit=full_audit, hook_unsent=hook_unsent, log=log,
-                   loops_warnings=loops_warnings, open_escalations=open_escalations,
-                   proposed_sources=proposed_sources,
-                   record_scan_decisions=record_scan_decisions, records_budget=records_budget,
-                   reviewed_problems=reviewed_problems, run_notes=run_notes, unbound_commits=unbound_commits,
-                   unpublished_commits=unpublished_commits, verification_layout=verification_layout)
+    return command(services(), args, redact, notes_listed)
 
 
 def cmd_init() -> None:
     from sync_commands.init import run as command
-    return command(CDN_DIR=CDN_DIR, jj=jj)
+    return command(services())
 
 
 def log(msg: str) -> None:
@@ -5568,238 +4550,182 @@ def main(argv: list[str]) -> int:
             save_perf(cmd)
 
 
-# Bind only the operations each workflow can call. Resolve checkout paths and decisions for each invocation.
-def git_repository_services() -> sync_interfaces.GitRepository:
-    return SimpleNamespace(REPO=REPO, perf=perf)
-
-
-def state_services() -> sync_interfaces.State:
-    return SimpleNamespace(STATE=STATE)
-
-
-def policy_state_services() -> sync_interfaces.PolicyState:
-    return SimpleNamespace(REDACTION_POLICY=REDACTION_POLICY, STATE=STATE)
-
-
-def writable_state_services() -> sync_interfaces.WritableState:
-    return SimpleNamespace(STATE=STATE, atomic_write=atomic_write)
-
-
-def writable_policy_state_services() -> sync_interfaces.WritablePolicyState:
-    return SimpleNamespace(REDACTION_POLICY=REDACTION_POLICY, STATE=STATE, atomic_write=atomic_write)
-
-
-def stored_manifests_services() -> sync_interfaces.StoredManifests:
-    return SimpleNamespace(STATE=STATE, all_manifests=all_manifests)
-
-
-def published_logs_services() -> sync_interfaces.PublishedLogs:
-    return SimpleNamespace(REPO=REPO, STATE=STATE, TRAILER_RE=TRAILER_RE, atomic_write=atomic_write,
-                           log_url=log_url, perf=perf)
-
-
-def workspace_traces_services() -> sync_interfaces.WorkspaceTraces:
-    return SimpleNamespace(CheckCache=CheckCache, REPO=REPO, Redactor=Redactor, TRACES=TRACES,
-                           workspace_roots=workspace_roots)
-
-
-def inventory_services() -> sync_interfaces.Inventory:
-    return SimpleNamespace(REDACTION_POLICY=REDACTION_POLICY, REPO=REPO, STATE=STATE, TRACES=TRACES,
-                           TRAILER_RE=TRAILER_RE, atomic_write=atomic_write, decision_problems=decision_problems,
-                           jj=workflow_jj, log_url=log_url, perf=perf, read_only_jj=read_only_jj,
-                           tree_files=tree_files)
-
-
-def checkpoint_review_services() -> sync_interfaces.CheckpointReview:
-    return SimpleNamespace(NEVER_REVIEWED=NEVER_REVIEWED, REPO=REPO, Redactor=Redactor, STATE=STATE, _mask=_mask,
-                           decision_problems=decision_problems, finding_id=finding_id, full_audit=full_audit,
-                           jj=workflow_jj, perf=perf, read_only_jj=read_only_jj, trace_owned=trace_owned)
-
-
-def checkpoint_services() -> sync_interfaces.Checkpoint:
-    return SimpleNamespace(REPO=REPO, Redactor=Redactor, STATE=STATE, TRAILER_RE=TRAILER_RE,
-                           atomic_write=atomic_write, decision_problems=decision_problems, finding_id=finding_id,
-                           full_audit=full_audit, jj=workflow_jj, perf=perf, read_only_jj=read_only_jj,
-                           trace_owned=trace_owned, tree_files=tree_files)
-
-
-def delegated_review_services() -> sync_interfaces.DelegatedReview:
-    return SimpleNamespace(EXTRA_REDACTIONS=EXTRA_REDACTIONS, REDACTION_POLICY=REDACTION_POLICY, STATE=STATE,
-                           UploadRecord=UploadRecord, _cmd=_cmd, _mask=_mask, _resolve=_resolve,
-                           all_manifests=all_manifests, atomic_write=atomic_write,
-                           in_agent_session=in_agent_session, load_findings_cache=load_findings_cache,
-                           load_manifest=load_manifest, log_path=log_path, person_at_terminal=person_at_terminal,
-                           save_manifest=save_manifest, withdrawal_occurrence=withdrawal_occurrence, without_home=without_home)
-
-
-def delegation_services() -> sync_interfaces.Delegation:
-    return SimpleNamespace(EXTRA_REDACTIONS=EXTRA_REDACTIONS, REDACTION_POLICY=REDACTION_POLICY, REPO=REPO,
-                           STATE=STATE, UploadRecord=UploadRecord, _cmd=_cmd, _mask=_mask, _resolve=_resolve,
-                           all_manifests=all_manifests, approve_delegated=approve_delegated,
-                           atomic_write=atomic_write, in_agent_session=in_agent_session,
-                           load_findings_cache=load_findings_cache, load_manifest=load_manifest, log_path=log_path,
-                           person_at_terminal=person_at_terminal, running_session=running_session,
-                           save_manifest=save_manifest, withdrawal_occurrence=withdrawal_occurrence, without_home=without_home)
-
-
-def rehearsal_services() -> sync_interfaces.Rehearsal:
-    return SimpleNamespace(CheckCache=CheckCache, JJ=JJ, REDACTION_POLICY=REDACTION_POLICY,
-                           REHEARSAL_CHECKOUT=REHEARSAL_CHECKOUT, REHEARSAL_MARK=REHEARSAL_MARK, REPO=REPO,
-                           Redactor=Redactor, STATE=STATE, TRACES=TRACES, TRAILER_RE=TRAILER_RE,
-                           atomic_write=atomic_write, decision_problems=decision_problems, jj=workflow_jj,
-                           log_path=log_path, log_url=log_url, perf=perf, read_only_jj=read_only_jj,
-                           tree_files=tree_files, workspace_roots=workspace_roots)
-
-
-def legacy_promotion_commands_services() -> sync_interfaces.LegacyPromotionCommands:
-    return SimpleNamespace(inside_promotion=inside_promotion, prepare_promotion=prepare_promotion,
-                           read_only_jj=read_only_jj, without_skip_tests=without_skip_tests)
-
-
-def release_commands_services() -> sync_interfaces.ReleaseCommands:
-    return SimpleNamespace(pilot_release=pilot_release, read_only_jj=read_only_jj,
-                           rehearse_release=rehearse_release, release_facts=release_facts,
-                           release_revision=release_revision, render_release=render_release,
-                           show_release=show_release, without_skip_tests=without_skip_tests)
-
-
-def release_services() -> sync_interfaces.Release:
-    return SimpleNamespace(ALLOWLIST=ALLOWLIST, CheckCache=CheckCache, JJ=JJ, REDACTION_POLICY=REDACTION_POLICY,
-                           REPO=REPO, REVIEWED=REVIEWED, Redactor=Redactor, SCAN_CACHE=SCAN_CACHE, STATE=STATE,
-                           ScanCache=ScanCache, TRACES=TRACES, TRAILER_RE=TRAILER_RE, atomic_write=atomic_write,
-                           cdn_folder=cdn_folder, decision_problems=decision_problems, decisions_at=decisions_at,
-                           jj=workflow_jj, load_allowlist=load_allowlist, log_path=log_path, log_url=log_url,
-                           perf=perf, person_at_terminal=person_at_terminal,
-                           publish_pending_logs=publish_pending_logs, rehearsal_checkout=rehearsal_checkout,
-                           rehearsal_state=rehearsal_state, tree_files=tree_files, workspace_roots=workspace_roots)
-
-
-def publish_logs_services() -> sync_interfaces.PublishLogs:
-    return SimpleNamespace(CHECK_CACHE=CHECK_CACHE, CheckCache=CheckCache, GZIP_LEVEL=GZIP_LEVEL,
-                           REDACTION_POLICY=REDACTION_POLICY, REPO=REPO, Redactor=Redactor, SCAN_CACHE=SCAN_CACHE,
-                           STATE=STATE, ScanCache=ScanCache, TRACES=TRACES, UPLOADS=UPLOADS,
-                           UploadRecord=UploadRecord, Uploader=Uploader, atomic_write=atomic_write,
-                           full_audit=full_audit, log_path=log_path, perf=perf, save_previewed=save_previewed,
-                           upload_jobs=upload_jobs, withdrawn_logs=withdrawn_logs, workspace_roots=workspace_roots)
-
-
-def render_release_services() -> sync_interfaces.RenderRelease:
-    return SimpleNamespace(REPO=REPO, STATE=STATE, TRAILER_RE=TRAILER_RE, all_manifests=all_manifests,
-                           atomic_write=atomic_write, cmd_sync=cmd_sync, log_url=log_url,
-                           manifest_path=manifest_path, perf=perf, save_manifest=save_manifest)
-
-
-def prepare_promotion_services() -> sync_interfaces.PreparePromotion:
-    return SimpleNamespace(CheckCache=CheckCache, JJ=JJ, REPO=REPO, Redactor=Redactor, STATE=STATE, TRACES=TRACES,
-                           TRAILER_RE=TRAILER_RE, atomic_write=atomic_write, decision_problems=decision_problems,
-                           jj=workflow_jj, load_allowlist=load_allowlist, perf=perf, tree_files=tree_files,
-                           workspace_roots=workspace_roots)
-
-
-def candidate_promotion_services() -> sync_interfaces.CandidatePromotion:
-    return SimpleNamespace(Operation=Operation, REDACTION_POLICY=REDACTION_POLICY, REPO=REPO, Redactor=Redactor,
-                           STATE=STATE, TRAILER_RE=TRAILER_RE, adopt_logs=adopt_logs, all_manifests=all_manifests,
-                           atomic_write=atomic_write, checkpoint_revision=checkpoint_revision, cmd_check=cmd_check,
-                           cmd_regenerate=cmd_regenerate, cmd_sync=cmd_sync, cmd_upload=cmd_upload,
-                           decision_problems=decision_problems, finding_id=finding_id, full_audit=full_audit,
-                           jj=workflow_jj, jj_commits=jj_commits, log_path=log_path, perf=perf,
-                           publication_gate=publication_gate, trace_owned=trace_owned, tree_files=tree_files,
-                           write_index=write_index)
-
-
-def approve_delegated_services() -> sync_interfaces.ApproveDelegated:
-    return SimpleNamespace(ALLOWLIST=ALLOWLIST, REDACTION_POLICY=REDACTION_POLICY, REPO=REPO, Redactor=Redactor,
-                           STATE=STATE, _decision_digest=_decision_digest, _resolve=_resolve,
-                           _value_problem=_value_problem, all_manifests=all_manifests, atomic_write=atomic_write,
-                           commit_allowlist=commit_allowlist, finding_id=finding_id,
-                           finding_key_kept=finding_key_kept, has_jj=has_jj, jj=workflow_jj,
-                           load_allowlist=load_allowlist, load_findings_cache=load_findings_cache,
-                           open_findings=open_findings, save_allowlist=save_allowlist, unkeyed_id=unkeyed_id)
+def services() -> sync_interfaces.Services:
+    """Bind this invocation’s paths, overrides and guarded jj dispatcher."""
+    return sync_interfaces.Services(
+        repo=sync_interfaces.Repository(
+            push_revisions=push_revisions, repo_web_url=repo_web_url,
+            COMMIT_TEMPLATE=COMMIT_TEMPLATE, JJ=JJ, REPO=REPO, TRAILER_RE=TRAILER_RE, commit_index=commit_index,
+            commit_message=commit_message, commit_summary=commit_summary, conflicted_paths=conflicted_paths,
+            describe_count=describe_count, has_jj=has_jj, jj=workflow_jj, jj_commits=jj_commits,
+            only_paths=only_paths, read_only_jj=read_only_jj, session_trailers=session_trailers, sha256=sha256,
+            trace_owned=trace_owned, tree_files=tree_files, unbound_commits=unbound_commits,
+            uncommitted_work=uncommitted_work, unpublished_commits=unpublished_commits,
+            workspace_roots=workspace_roots,
+        ),
+        state=sync_interfaces.LocalState(
+            remember_marked=remember_marked, tools_digest=tools_digest,
+            Ambiguous=Ambiguous, Busy=Busy, CHECK_CACHE=CHECK_CACHE, CONFIRMATION=CONFIRMATION, CheckCache=CheckCache,
+            EXTRA_REDACTIONS=EXTRA_REDACTIONS, HOOK_GRACE=HOOK_GRACE, HOOK_LOCK_WAIT=HOOK_LOCK_WAIT,
+            LIVE_SECONDS=LIVE_SECONDS, Operation=Operation, PERF_LOG=PERF_LOG, PLAIN_COMMIT=PLAIN_COMMIT,
+            REDACTION_POLICY=REDACTION_POLICY, Redactor=Redactor, SCAN_CACHE=SCAN_CACHE, STANDING=STANDING,
+            STATE=STATE, ScanCache=ScanCache, run_command=_cmd, kinds_of=_kinds_of, mask=_mask, skipped=_skipped,
+            who=_who, atomic_write=atomic_write, current_here=current_here, finding_id=finding_id,
+            finding_key_kept=finding_key_kept, format_perf=format_perf, full_audit=full_audit,
+            in_agent_session=in_agent_session, journaled=journaled, literals_note=literals_note, log=log,
+            older_than_stamp=older_than_stamp, person_at_terminal=person_at_terminal, preview_caches=preview_caches,
+            running_session=running_session, save_previewed=save_previewed, sync_cache=sync_cache,
+            transcript_cache=transcript_cache, unkeyed_id=unkeyed_id, without_home=without_home,
+            write_if_changed=write_if_changed,
+        ),
+        decisions=sync_interfaces.Decisions(
+            ALLOWABLE_KINDS=ALLOWABLE_KINDS, ALLOWLIST=ALLOWLIST, NEVER_REVIEWED=NEVER_REVIEWED, REVIEWED=REVIEWED,
+            decision_digest=_decision_digest, resolve=_resolve, split_reason=_split_reason,
+            value_problem=_value_problem, allowlist_problems=allowlist_problems, approve_delegated=approve_delegated,
+            checkpoint_review=checkpoint_review, commit_allowlist=commit_allowlist,
+            decision_problems=decision_problems, decisions_at=decisions_at, delegated_review=delegated_review,
+            load_allowlist=load_allowlist, load_findings_cache=load_findings_cache, load_reviewed=load_reviewed,
+            open_escalations=open_escalations, open_findings=open_findings, record_decisions=record_decisions,
+            record_scan_decisions=record_scan_decisions, rekey_allowlist=rekey_allowlist,
+            reviewed_problems=reviewed_problems, save_allowlist=save_allowlist, save_reviewed=save_reviewed,
+            show_finding=show_finding, shown_mask=shown_mask, stamp_equivalent=stamp_equivalent,
+            unrecorded_decisions=unrecorded_decisions,
+        ),
+        traces=sync_interfaces.Traces(
+            delete_log=delete_log, regenerate_projections=regenerate_projections,
+            CHANGES=CHANGES, DECISIONS=DECISIONS, LOGS_PUBLISHED=LOGS_PUBLISHED, LOOP_SUMMARIES=LOOP_SUMMARIES,
+            PRICING=PRICING, RECORD_MESSAGE=RECORD_MESSAGE, SESSION_NOTES=SESSION_NOTES,
+            SUMMARY_TEMPLATE=SUMMARY_TEMPLATE, TRACES_README_TEMPLATE=TRACES_README_TEMPLATE, blocks=blocks,
+            cmd_upload=cmd_upload, edited_paths=edited_paths, metrics_files=metrics_files,
+            promotion_watermark=promotion_watermark, publication_gate=publication_gate, publishes_runs=publishes_runs,
+            put_log=put_log, remote_matches=remote_matches, render_loops=render_loops, render_rollup=render_rollup,
+            render_traces_readme=render_traces_readme, served=served, session_dir=session_dir,
+            session_metrics=session_metrics, store_log=store_log, text_of=text_of, turns_of=turns_of,
+            verification_jobs=verification_jobs, wrangler_get=wrangler_get, wrangler_holds=wrangler_holds,
+            wrangler_put=wrangler_put,
+            CDN_BUCKET=CDN_BUCKET, CDN_DIR=CDN_DIR, CHANGES_README=CHANGES_README,
+            CONFLICT_MARKER_RE=CONFLICT_MARKER_RE, GZIP_LEVEL=GZIP_LEVEL, INDEX=INDEX, INDEX_BEGIN=INDEX_BEGIN,
+            INDEX_END=INDEX_END, METRICS_ROLLUP=METRICS_ROLLUP, NODE=NODE,
+            REHEARSAL_CHECKOUT=REHEARSAL_CHECKOUT, REHEARSAL_MARK=REHEARSAL_MARK, SCHEMA=SCHEMA, TRACES=TRACES,
+            TRACES_README=TRACES_README, UPLOADS=UPLOADS, UploadRecord=UploadRecord, UploadStopped=UploadStopped,
+            Uploader=Uploader, WRANGLER=WRANGLER, adoption=adoption, adoption_problems=adoption_problems,
+            all_manifests=all_manifests, bound_metrics=bound_metrics, cdn_folder=cdn_folder,
+            claude_project_dir=claude_project_dir, commit_logs=commit_logs, end_idle_elsewhere=end_idle_elsewhere,
+            fetch_log=fetch_log, hook_unsent=hook_unsent, langfuse_config=langfuse_config,
+            langfuse_send=langfuse_send, langfuse_todo=langfuse_todo, load_log=load_log, load_manifest=load_manifest,
+            log_entries=log_entries, log_path=log_path, log_url=log_url, loops_data_path=loops_data_path,
+            loops_page_path=loops_page_path, loops_warnings=loops_warnings, manifest_path=manifest_path,
+            mark_hook_unsent=mark_hook_unsent, metrics_path=metrics_path, process=process, publish=publish,
+            publish_runs=publish_runs, published_as=published_as, purge_url=purge_url, real_cdn=real_cdn,
+            record_publication=record_publication, redacted_now=redacted_now, refresh_metrics=refresh_metrics,
+            rehearsal_checkout=rehearsal_checkout, rehearsal_state=rehearsal_state, render_elsewhere=render_elsewhere,
+            rendered_again=rendered_again, run_notes=run_notes, running_transcript=running_transcript,
+            save_manifest=save_manifest, seal_publications=seal_publications, seal_run_records=seal_run_records,
+            seal_transcripts=seal_transcripts, sealed_again=sealed_again, session_state=session_state,
+            session_transcripts=session_transcripts, sid_of=sid_of, splice_runs=splice_runs,
+            standing_sessions=standing_sessions, summary_path=summary_path, transcript_of=transcript_of,
+            transcripts_of=transcripts_of, upload_jobs=upload_jobs, whole_metrics=whole_metrics,
+            withdrawal_occurrence=withdrawal_occurrence, withdrawn_logs=withdrawn_logs, write_index=write_index,
+        ),
+        operations=sync_interfaces.Operations(
+            checked_files=checked_files, journal_update=journal_update,
+            adopt_logs=adopt_logs, adopt_outside_view=adopt_outside_view, beside=beside,
+            check_global_files=check_global_files, check_sessions=check_sessions, check_trailers=check_trailers,
+            cmd_check=cmd_check, cmd_sync=cmd_sync, hook_commit=hook_commit, hook_export=hook_export, listed=listed,
+            note_commit_made=note_commit_made, nudge_queue=nudge_queue, only_report=only_report,
+            pilot_release=pilot_release, proposed_sources=proposed_sources, publish_pending_logs=publish_pending_logs,
+            record_bindings=record_bindings, records_budget=records_budget, rehearse_release=rehearse_release,
+            release_facts=release_facts, release_inventory=release_inventory, release_revision=release_revision,
+            render_release=render_release, show_release=show_release, sync_beside=sync_beside, tests_gate=tests_gate,
+            traces_into=traces_into, usage_text=__doc__, verification_layout=verification_layout,
+            without_skip_tests=without_skip_tests,
+        ),
+    )
 
 
 def rehearse_release(args):
     import rehearsal
-    return rehearsal.cmd_rehearse(rehearsal_services(), args)
+    return rehearsal.cmd_rehearse(services(), args)
 
 
 def checkpoint_revision(args):
     import checkpoint
-    return checkpoint.cmd_checkpoint(checkpoint_services(), args)
+    return checkpoint.cmd_checkpoint(services(), args)
+
+
+def record_bindings(commits, tip):
+    import promotion
+    return promotion.record_bindings(services(), commits, tip)
 
 
 def record_scan_decisions(decided: dict[tuple[str, str], str], scanner: str):
     import promotion
-    return promotion.record_decisions(policy_state_services(), decided, scanner)
+    return promotion.record_decisions(services(), decided, scanner)
 
 
 def record_publication(session: str, sha: str, disposition: str, **detail):
     import promotion
-    return promotion.record_publication(policy_state_services(), session, sha, disposition, **detail)
+    return promotion.record_publication(services(), session, sha, disposition, **detail)
 
 
 def seal_publications(rows: list[dict]):
     import promotion
-    return promotion.seal_publications(state_services(), rows)
+    return promotion.seal_publications(services(), rows)
 
 
 def checkpoint_review(redact, rev: str):
     import checkpoint
-    return checkpoint.reviewable(checkpoint_review_services(), redact, rev)
+    return checkpoint.reviewable(services(), redact, rev)
 
 
 def delegated_review(args: list[str]):
     import delegation
-    return delegation.cmd_review(delegated_review_services(), args)
+    return delegation.cmd_review(services(), args)
 
 
 def open_escalations():
     import delegation
-    return delegation.open_escalations(state_services())
+    return delegation.open_escalations(services())
+
+
+def release_inventory(args: list[str]):
+    import promotion
+    return promotion.cmd_inventory(services(), args)
 
 
 def show_release(args: list[str]):
     import promotion
-    return promotion.cmd_show(git_repository_services(), args)
+    return promotion.cmd_show(services(), args)
 
 
 def pilot_release(args: list[str]):
     import promotion
-    return promotion.cmd_pilot(stored_manifests_services(), args)
+    return promotion.cmd_pilot(services(), args)
 
 
 def render_release(args: list[str]):
     import promotion
-    return promotion.cmd_render(render_release_services(), args)
+    return promotion.cmd_render(services(), args)
 
 
 def release_facts(args: list[str]):
     import promotion
-    return promotion.cmd_facts(stored_manifests_services(), args)
+    return promotion.cmd_facts(services(), args)
 
 
 def release_revision(rev: str, dry: bool, skipped: str | None):
     import promotion
-    return promotion._release(release_services(), rev, dry, skipped)
+    return promotion._release(services(), rev, dry, skipped)
 
 
 def publish_pending_logs(state: dict, doc: dict, folder: Path):
     import promotion
-    return promotion.publish_pending(publish_logs_services(), state, doc, folder)
-
-
-def prepare_promotion(args: list[str], skipped: str | None):
-    import promote
-    return promote._promote(prepare_promotion_services(), args, skipped)
-
-
-def inside_promotion(path: Path, skipped: str | None):
-    import promote
-    return promote.inside(candidate_promotion_services(), path, skipped)
+    return promotion.publish_pending(services(), state, doc, folder)
 
 
 def approve_delegated(who: dict, args: list[str]):
     import delegation
-    return delegation.approve(approve_delegated_services(), who, args)
+    return delegation.approve(services(), who, args)
 
 
 def run(cmd: str, args: list[str]) -> int:
@@ -5828,16 +4754,10 @@ def run(cmd: str, args: list[str]) -> int:
         return cmd_push(args)
     elif cmd == "checkpoint":
         import checkpoint  # llm-dlc/tools/checkpoint.py
-        return checkpoint.cmd_checkpoint(checkpoint_services(), args)
-    elif cmd == "promote":
-        if args[:1] == ["--inventory"]:
-            import promotion  # llm-dlc/tools/promotion.py: what a promotion is expected to account for, read-only
-            return promotion.cmd_inventory(inventory_services(), args[1:])
-        import promote  # llm-dlc/tools/promote.py
-        return promote.cmd_promote(legacy_promotion_commands_services(), args)
+        return checkpoint.cmd_checkpoint(services(), args)
     elif cmd == "release":
         import promotion  # llm-dlc/tools/promotion.py: `main` moves forward to the commit itself, and a tag carries the record
-        return promotion.cmd_release(release_commands_services(), args)
+        return promotion.cmd_release(services(), args)
     elif cmd == "trace":
         return cmd_trace(args)
     elif cmd == "events":
@@ -5859,7 +4779,7 @@ def run(cmd: str, args: list[str]) -> int:
         return cmd_allow(args)
     elif cmd == "delegate":
         import delegation  # llm-dlc/tools/delegation.py
-        return delegation.cmd_delegate(delegation_services(), args)
+        return delegation.cmd_delegate(services(), args)
     elif cmd == "stamp":
         return cmd_stamp(args)
     elif cmd == "regenerate":

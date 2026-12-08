@@ -112,6 +112,29 @@ PHASE_KEYS = {"generate": ("generateClient", "generate", "generateEffort", "gene
 TEXT_KEYS = {"first": ("brief",), "continue": ("brief",), "setupFirst": ("brief", "record"), "setupContinue": ("brief", "record")}
 TEXT_MAX = 6000
 # A brief that tells the agent working it to queue it (briefs 46 and 47 began so, and were mended by hand).
+def name_for(path: Path, taken: set[str]) -> str:
+    stem = re.sub(r"[^a-z0-9]+", "-", path.stem.lower()).strip("-")
+    stem = re.sub(r"-brief$", "", stem)[:40].strip("-") or "brief"
+    name, n = stem, 2
+    while name in taken:
+        name, n = f"{stem}-{n}", n + 1
+    return name
+
+
+def placed(entries: list[dict], entry: dict, where: str | None, other: str | None) -> None:
+    if where is None:
+        entries.append(entry)
+        return
+    if where == "first":
+        at = next((i for i, e in enumerate(entries) if e["state"] == "queued"), len(entries))
+        entries.insert(at, entry)
+        return
+    i = next((i for i, e in enumerate(entries) if e["name"] == other), None)
+    if i is None:
+        raise Problem(f"no brief {other} on the queue")
+    entries.insert(i + 1 if where == "after" else i, entry)
+
+
 def settings(pairs: list[str]) -> dict:
     out = {}
     for pair in pairs:

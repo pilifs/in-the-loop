@@ -1,3 +1,5 @@
+> **Retired (2026-12-07, change `npoznkpt`):** this page names `sync.py promote`, which is no longer in the repository. See [`llm-dlc/retired.md#The earlier promotion writer`](../retired.md#The earlier promotion writer) for what replaced it and the last commit that has it.
+
 # Promoting an already verified commit: results
 
 The run of [`in-the-loop-promotion-design-proposal.md`](in-the-loop-promotion-design-proposal.md), started

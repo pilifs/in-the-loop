@@ -335,7 +335,7 @@ class Workspaces(unittest.TestCase):
             finally:
                 archive.close()
             self.assertEqual(held, [("trace-log", "ordinary", hashlib.sha256(sound).hexdigest())])
-            made = {r["digest"].split(":")[1]: r["state"] for r in promotion._read(sync, "decisions.jsonl")}
+            made = {r["digest"].split(":")[1]: r["state"] for r in promotion._read(sync.services(), "decisions.jsonl")}
             self.assertEqual(made, {hashlib.sha256(leaking).hexdigest(): "refused", hashlib.sha256(sound).hexdigest(): "eligible"})
             self.assertEqual(sync.seal_logs("session-b", m, own, redact), 0)  # and nothing is sealed of them at the next commit either
             # A log that was not judged (it could not be read at that moment) is not sealed either: only what the rules
@@ -361,18 +361,18 @@ class Workspaces(unittest.TestCase):
             take = lambda name: artifacts.log_from_archive(sha, self.base_dir / "taken" / name, remote=False)
             self.assertEqual(take("a.gz"), "spool")
             # A later check reads it under rules that would still change it, and records that.
-            promotion.record_decisions(sync, {("session-b", sha): "refused"}, "made-up-later-rules")
+            promotion.record_decisions(sync.services(), {("session-b", sha): "refused"}, "made-up-later-rules")
             self.assertEqual(take("b.gz"), None)
             sources = sync.LogSources(remote=False)
             sync.log_path("session-b", sha).unlink()
             self.assertIsNone(sources.take(sha, sync.log_path("session-b", sha)))  # an adoption finds nothing to take
             # The rules pass it again (a person's decision arrived): it is there as before.
-            promotion.record_decisions(sync, {("session-b", sha): "eligible"}, "made-up-later-rules")
+            promotion.record_decisions(sync.services(), {("session-b", sha): "eligible"}, "made-up-later-rules")
             self.assertEqual(take("c.gz"), "spool")
             # Withdrawn from publication: closed for good.
-            promotion.record_publication(sync, "session-b", sha, "withdrawn", reason="made up: a person withdrew it")
-            promotion.record_decisions(sync, {("session-b", sha): "refused"}, "made-up-third-rules")
-            promotion.record_decisions(sync, {("session-b", sha): "eligible"}, "made-up-third-rules")
+            promotion.record_publication(sync.services(), "session-b", sha, "withdrawn", reason="made up: a person withdrew it")
+            promotion.record_decisions(sync.services(), {("session-b", sha): "refused"}, "made-up-third-rules")
+            promotion.record_decisions(sync.services(), {("session-b", sha): "eligible"}, "made-up-third-rules")
             self.assertEqual(take("d.gz"), None)
 
     def test_a_log_is_named_from_its_file_a_piece_at_a_time_and_never_whole_in_memory(self):
@@ -489,13 +489,13 @@ class Workspaces(unittest.TestCase):
             # Judged as it was sealed: what the rules make of it is on record at once, and the check that follows
             # (and any later reader on this machine) finds the scan and makes none.
             import promotion
-            judged = [(r["session"], r["digest"], r["state"]) for r in promotion._read(sync, "decisions.jsonl")]
+            judged = [(r["session"], r["digest"], r["state"]) for r in promotion._read(sync.services(), "decisions.jsonl")]
             self.assertEqual(judged, [("session-b", f"sha256:{sha}", "eligible")])
-            self.assertEqual(promotion.decision_lag(sync)["within_a_minute"], 1.0)
-            self.assertEqual(promotion.decision_lag(sync)["now"], {"eligible": 1})
+            self.assertEqual(promotion.decision_lag(sync.services())["within_a_minute"], 1.0)
+            self.assertEqual(promotion.decision_lag(sync.services())["now"], {"eligible": 1})
             as_it_was = sync.manifest_path("session-b").read_text()
             sync.manifest_path("session-b").write_text(json.dumps({**mine, "logs": {sha: {"url": sync.log_url("session-b", sha)}}}, indent=2) + "\n")
-            self.assertEqual(promotion.decision_lag(sync)["now"], {})  # published since: nothing of it waits (it stayed in the tally)
+            self.assertEqual(promotion.decision_lag(sync.services())["now"], {})  # published since: nothing of it waits (it stayed in the tally)
             sync.manifest_path("session-b").write_text(as_it_was)
             later = sync.Redactor()
             with mock.patch.object(later, "raw_hits", side_effect=AssertionError("scanned again")):
