@@ -1,0 +1,45 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261208-172000-transfer-10-rxjava-j-pin-7dd04d16",
+  "title": "Pin the inputs of the setup transfer-10-rxjava-jdk26",
+  "description": "The pin job of the setup request verification/setups/transfer-10-rxjava-jdk26/request.json (jobs/setup.py). It checks that every revision the request names is in this machine's mirror of its repository by its commit id, verifies signatures with the keys the batch's setup retained (one that fails blocks the pin, a missing one and one whose key is not held are recorded), and pins each tool distribution and JDK by its digest. It writes what it found; the input lock is composed from that. It reads what this machine holds and has no network.",
+  "purpose": "resolve",
+  "labels": {
+    "setup": [
+      "transfer-10-rxjava-jdk26"
+    ]
+  },
+  "expected": "every input is pinned: nothing blocks (pins.json says `pinned`, and lists each entry)",
+  "case": "pin",
+  "batch": {
+    "id": "transfer-10-rxjava-jdk26-pin",
+    "row": "pin",
+    "work": "7dd04d164096891944f5a4f094fcac867e08b88eb2c18fb62850c32e95519aef"
+  },
+  "submitted": {
+    "by": "the domain session of llm-dlc/loops/in-the-loop-concurrency-transfer-10-brief.md, after round 1",
+    "at": "2026-12-08T17:20:00+00:00"
+  },
+  "requires": [
+    "git"
+  ],
+  "resources": {
+    "cpus": 1,
+    "memory": "1G",
+    "duration": "5m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "pin",
+      "phase": "prepare",
+      "run": "python3 jobs/setup.py pin verification/setups/transfer-10-rxjava-jdk26/request.json --run --out verification/setups/transfer-10-rxjava-jdk26/pins.json --inputs 1cee5743c569a7b3911aff575df33b9f80b10793d6c8a961cf881a6140cd1dae"
+    }
+  ],
+  "outputs": [
+    "verification/setups/transfer-10-rxjava-jdk26/pins.json"
+  ]
+}

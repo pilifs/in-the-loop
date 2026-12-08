@@ -468,6 +468,7 @@ proof.smt                                       # the certificate: what the solv
 | Reference-array cell | The pinned native route admits identity-based strong CAS, clearing exchange and volatile read on the bound array and index. A bad return cast can throw after the exchange has written. | A native result for one invocation covers that execution. A concurrent claim also needs an actor graph and a registered memory model. [Native operations](src/bmc/reference_handles.rs) · [Example 650](../examples/650-reference-array-atomics/README.md) |
 | Repeated public links and releases | Each successful CAS can select one installation. The exchange moves its permission to the releaser’s stack. Entry into the bound typed callback spends it. The graph includes failed links, the exact returning leaf and the public exits where either actor can call again. | On repaired Jackson, SC with two existing actors, one initialized recycler and two non-null pools gives at most one entry per installation across arbitrary overlap. One completed link followed by two completed releases gives exactly one entry per wave, for any number of waves. Each domain has its own JVM control and independent reconstruction. [Public claim and assumptions](../verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-8/review.md) |
 | Volatile flag and plain payload | The field checker tracks read sources and happens-before for one publisher and one reader. Reading the published flag orders the payload read. | The compiled field fixture qualifies that Java memory-model conclusion. With two plain store-buffer fields the Java-wide exclusion of two zero reads is refused. Jackson’s SC result retains its own memory assumption. [Example 651](../examples/651-volatile-publication/README.md) |
+| Any terminal observation of a small scenario on original classes | Every order of the actors' field, array, monitor, park and unsafe accesses, run on the pinned JVM itself under its debugger interface, under SC. The JDK's own classes run as they are: no summary stands in for one. A native method with no registered effect, a wait, a sleep, a thread start and a timed park are refused before any verdict. | The registered actors, one call each, from the scenario's initial state, on one JDK build. Exhaustive for that state; not symbolic, not inductive, and no Java memory-model conclusion. [Explorer](../examples/tools/targets/schedule_explorer.py) · [Independent check](python/schedule_cover.py) |
 
 Run `python3 verification/experiments/concurrency-proof-library/commission.py --read-round-8` from the checkout to read each claim’s domain, coverage counts, graph digest, control and cost from the two sealed jobs. Its `receipts` paths are relative to the reported `case` directory and lead to the primary result, private frames, independent reconstruction and actual JVM observations. With `--jdk "$JAVA_HOME"`, the reader also checks nine loaded class digests and replays each retained actor-local instruction edge against the original method bytes. The operation-count bound is removed for the two registered repaired domains. Thread construction, different callback implementations, weak memory and eventual completion require their own evidence. [Campaign gates and replay](../llm-dlc/loops/in-the-loop-concurrency-proof-library-brief-results.md#stopping-point)
 
@@ -498,6 +499,58 @@ The monitor route admits one exact counter or synchronized-map receiver, two fix
 Each new monitor receipt carries a compressed graph with one successor column per registered actor. The library checker reconstructs reachable states from the initial state, checks every enabled action and distinguishes completion from blocking. The adapter checks the full terminal observations and replays every instruction in each reported witness. The bound includes the caller's start and join actions. It assumes successful construction, fixed allocations and the admitted method bodies. Race freedom under the Java memory model, arbitrary callbacks and unbounded operation histories remain separate obligations. [Coverage checker](python/proof_coverage.py) · [Independent monitor replay](../examples/tools/targets/monitor_cover.py)
 
 Use `python3 examples/tools/build.py 342 --monitor-histories tickets-method --check-frontier PATH/TO/result.json` to recompile the pinned target and verify a version-two certificate. Keep `frontier.json.gz` next to the receipt. Version-one receipts retain their original measurements. The same domain check verifies the seat reduction's alias and call-count cases and the native selector reader's independent intervals. [Seat reduction](../examples/tools/targets/schedule_reduction.py) · [Selector intervals](../examples/tools/targets/interval_cover.py)
+
+### Every schedule on the JVM
+
+Where the routes above read a class's instructions and step them by rule, this one lets the JVM execute them. A
+**scenario** is a small Java class beside the project's own: `setup()` builds the initial state, `actor0()` to
+`actorN-1()` are one call each actor makes, and `observe()` returns the terminal observation as a string. The
+controller launches the pinned JVM under its debugger interface, holds each actor's thread at the first instruction
+of its call, and from there runs one instruction of one actor at a time. No class is rewritten and nothing is
+summarized: `AtomicReference`, `ConcurrentHashMap`, `FutureTask` and the project's own code are stepped alike.
+[Controller](../examples/tools/targets/java/schedules/ScheduleController.java) ·
+[Launcher](../examples/tools/targets/java/schedules/ScheduleMain.java) · [Fixtures](../examples/tools/targets/java/schedules/fixtures)
+
+```sh
+python3 examples/tools/targets/schedule_explorer.py explore --jdk "$JAVA_HOME" --classpath CLASSES:JARS --scenario NAME --actors 2 --out DIR
+python3 examples/tools/targets/schedule_explorer.py check DIR --allowed 'count=2'
+python3 examples/tools/targets/schedule_explorer.py witness DIR --terminal 'count=1' --only com.example
+```
+
+- **A transition** is one instruction that another thread can see, with the local instructions after it: every field
+  and array access, monitor instruction, call, return and throw heads one. Its **footprint** is what it touched: the
+  object and field of a field access (from a watchpoint set when the instruction is reached, so the JVM names the
+  object), the monitor entered or left (from the thread's owned monitors), the array or the object of an unsafe access
+  where the frame's own instructions tell which it is, and the park permit of a thread.
+- **The search** runs one schedule, reads from it which transitions of different actors touched the same thing with
+  nothing ordering them, and asks for the run that takes them the other way round, until no request is left (dynamic
+  partial-order reduction with backtrack sets). Each run is a fresh JVM, so a schedule is replayed by its list of
+  choices. The first schedule of each terminal observation is run a second time.
+- **A blocked terminal** is a state in which no actor is enabled: each waits for a monitor another actor holds, or is
+  parked with no permit. It is reported with what each actor waits for and its frames, and no timeout decides it.
+- **What is refused**, with the instruction as the first stop: a native method with no registered effect, `Object.wait`,
+  `Thread.start`, `join`, `sleep` and `interrupt`, a timed park (unless the claim registers that timed waits never
+  expire), a thread the scenario started that is no actor, and a frame the JVM entered that the instruction does not
+  call. Class loading, initialization, call-site linkage and the construction of an exception the JVM throws are run
+  whole and listed in the receipt (`ranWhole`): a scenario's `setup()` should have run each actor's path once on a
+  throwaway object, so that none of it happens between the actors.
+- **The independent check** (`schedule_cover.verify`) reads the run records alone. It requires that no instruction
+  logged inside a transition is one another thread can see, that every head carries the footprint its kind needs and
+  every native call a registered effect, that runs with the same first choices executed the same instructions, and
+  that for every race a run shows, the tree of runs holds the other order. A controller told to pass over field stores
+  reports one count for the racy counter fixture; the check refuses its records.
+- **What a result rests on**: sequential consistency; the JVM's report of the object of each field access; the
+  registered effects of native methods; class loading and linkage being the same whoever triggers them; no spurious
+  wakeup, interrupt or timeout; no JVM background thread changing what the actors see. An unsafe or array access whose
+  object the instructions do not tell is taken to conflict with every access it could alias.
+
+The conclusion is for the scenario's one initial state, its actors and the JDK build that ran. It says which terminal
+observations exist under every schedule, so a claim registers the observations it allows: the property is established
+when the exploration is complete and saw no other, and refuted by a schedule that ended outside them. In the Proof
+Workflow a case registers the question in its plan and the review reads the records again
+([`project-proof.md`](../llm-dlc/project-proof.md#schedules-on-the-jvm)). The route came out of the concurrency
+transfer study, whose ten first attempts with the routes above explored no state on six unfamiliar projects.
+[Why this route](../verification/experiments/concurrency-transfer-10/repair.md)
 
 ## How a boundary contract is checked
 

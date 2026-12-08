@@ -493,6 +493,10 @@ def collect(root, pair, view):
                 answer = qualify(root, directory, row, plan, handoff, raw, attempt, attempts, previous)
             elif row["kind"] == "finite":
                 answer = finite(directory, row, plan, raw, observations)
+            elif row["kind"] == "schedule-cover":
+                # every schedule of a registered scenario on the original classes, read again from its run records
+                import project_schedule_cover
+                answer = project_schedule_cover.qualify(root, directory, row, plan, raw, out)
             else:
                 answer = {**row, "conclusion": "open"}
                 formal = plan.get("route", {}).get("formalAttempt", {})
@@ -665,6 +669,9 @@ def render(review, directory=Path(".")):
             elif row["kind"] == "formal proof":
                 lines.append(f"**{label}.** The strict {row['engine']} checker established the property for "
                              f"`{row['assume']}`. {primary['domain']}")
+            elif row.get("scheduleCover") and row["kind"] != "open":
+                import project_schedule_cover
+                lines.append(f"**{label}.** {project_schedule_cover.sentence(row)}")
             elif "observation" in row:
                 qualified = next((q for q in review.get("qualifiedQuestions", []) if q["id"] == primary["id"]), {})
                 finite_verdict = qualified.get("sides", {}).get(side, {}).get("finiteVerdict")
@@ -700,6 +707,11 @@ def render(review, directory=Path(".")):
             message = f"- **{side}** · {row['kind']} · {row['conclusion']}."
             if detail:
                 message += " " + detail
+            if row.get("scheduleCover") and row["kind"] != "open":
+                import project_schedule_cover
+                cover = row["scheduleCover"]
+                message += (f" {project_schedule_cover.sentence(row)} Predicted: {cover['predicted']}. Original archive SHA-256 "
+                            + ", ".join(f"`{item['sha256']}`" for item in cover["originals"]) + f". [Exploration receipt]({row['receipt']})")
             if row.get("bounds"):
                 message += f" Assumption `{row['assume']}`, assertion `{row['assert']}`, bounds `{json.dumps(row['bounds'])}`."
                 message += " Original JAR SHA-256 " + ", ".join(f"`{sha}`" for sha in row["bytecode"]) + "."
