@@ -240,11 +240,11 @@ Nobody has decided what these are.
 - <a id="rc-a78e457f72"></a>**`RC-a78e457f72`** · [eclipse-vertx/vert.x #6112](https://github.com/eclipse-vertx/vert.x/pull/6112) · `T5.10` (Remaining defect) · registered as a defect; the same on both revisions
   An occupied fourth physical stripe can be missing from the public occupancy of a pool constructed for three stripes on both revisions.
   Parent `bbcaea295091` returned `calibration=[0,0,0,1]|size=0|stats=[0,0,0]|fourth-stripe=R|drain=R`. Merge `064ee057242b` returned `calibration=[0,0,0,1]|size=0|stats=[0,0,0]|fourth-stripe=R|drain=R`.
-  [Review](projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/review.md#remaining-defect--t510) · [Evidence](projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/runs/20261207-224001-pr-vert-x-6112-5bcd7-review-435a1530/observations.json)
+  [Review](projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/review.md#remaining-defect--t510) · [Evidence](projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/observations.json)
 - <a id="rc-f549d8559b"></a>**`RC-f549d8559b`** · [eclipse-vertx/vert.x #6112](https://github.com/eclipse-vertx/vert.x/pull/6112) · `T5.22` (Remaining defect) · registered as a defect; the same on both revisions
   On the Java 21 Jackson 3 pool, as on the ordinary one, a pool constructed for three stripes leaves a recycler in its fourth stack out of size() and stackStats() on both revisions.
   Parent `bbcaea295091` returned `calibration=[0,0,0,1]|size=0|stats=[0,0,0]|fourth-stripe=R|drain=R`. Merge `064ee057242b` returned `calibration=[0,0,0,1]|size=0|stats=[0,0,0]|fourth-stripe=R|drain=R`.
-  [Review](projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/review.md#remaining-defect--t522) · [Evidence](projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/runs/20261207-224001-pr-vert-x-6112-5bcd7-review-435a1530/observations.json)
+  [Review](projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/review.md#remaining-defect--t522) · [Evidence](projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/observations.json)
 - <a id="rc-f3a0e0faa4"></a>**`RC-f3a0e0faa4`** · [fasterxml/jackson-core #1619](https://github.com/fasterxml/jackson-core/pull/1619) · `q5` (Remaining defect) · registered as a defect; the same on both revisions
   Both pins are predicted to report [1,2] followed by premature null from nextValue, and expose value 3 on the subsequent nextToken.
   Parent `0d6c4707e4e9` returned `[1, 2]|3`. Merge `479765ba7abd` returned `[1, 2]|3`.
@@ -382,7 +382,7 @@ Nobody has decided what these are.
   [Review](projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/review.md)
 - <a id="rc-77ea603469"></a>**`RC-77ea603469`** · [eclipse-vertx/vert.x #6112](https://github.com/eclipse-vertx/vert.x/pull/6112) · a question for the maintainers
   Does the project intend occupancy on a non-power-of-two stripe count to include the fourth physical stack?
-  [Review](projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/review.md)
+  [Review](projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/assessments/schedule-cover-1/review.md)
 - <a id="rc-53d7a4ff54"></a>**`RC-53d7a4ff54`** · [fasterxml/jackson-core #1825](https://github.com/fasterxml/jackson-core/pull/1825) · a question for the maintainers
   When an already-linked recycler receives withPool(null), should the existing owner take precedence so callers can catch IllegalStateException, or is rejecting null first with NullPointerException the intended behavior?
   [Review](projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-8/review.md)
