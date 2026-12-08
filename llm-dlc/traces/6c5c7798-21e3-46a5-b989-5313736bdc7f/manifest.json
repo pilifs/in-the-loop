@@ -39184,6 +39184,14 @@
       "summary": "Change the settings of in-the-loop-proof-storage-current-drive on the brief queue",
       "body": "`brief_queue.py set in-the-loop-proof-storage-current-drive`: {\"holdAfter\": \"yes\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
       "log_sha256": "cb117b30f99b09ed96141a19a9b46ce98c01a42ad0f80ab28487a5e7771fd28f"
+    },
+    {
+      "change_id": "vkuswxvzrzxnwqoptlnslktpsptuwplo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Resume the queue and hold it after storage-current-drive",
+      "body": "At the user's word (2026-12-08 ~13:30Z): the hold for commit performance ends, and in-the-loop-proof-storage-current-drive gets holdAfter=yes, so the queue holds itself once that brief is done and log and disk space solutions can be revisited before storage-hardening starts. storage-current-drive is the next family after in-the-loop-concurrency-transfer-10, whose round 1 is under way.",
+      "log_sha256": "cb117b30f99b09ed96141a19a9b46ce98c01a42ad0f80ab28487a5e7771fd28f"
     }
   ],
   "logs": {
