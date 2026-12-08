@@ -1,6 +1,6 @@
 # Instructions for Claude Code
 
-This repo publishes every LLM session alongside the code it produced. Follow the procedure in [`llm-dlc/README.md`](llm-dlc/README.md#procedure-for-agents). In short:
+This repo publishes every LLM session alongside the code it produced (Claude Code, Codex, and Antigravity CLI `agy`, whose bootstrap instructions live in [`GEMINI.md`](GEMINI.md) and point here). Follow the procedure in [`llm-dlc/README.md`](llm-dlc/README.md#procedure-for-agents). In short:
 
 - The version control system is jj, colocated with git. Never run `git commit`.
 - Commit each feature as soon as it is finished and verified, without asking:
@@ -72,4 +72,4 @@ Every test, Rust and Python, has a cost tier, listed in `lib/tests/costs.json` (
 
 - [`llm-dlc/operating-notes.md`](llm-dlc/operating-notes.md) holds the rules of practice learned in earlier runs, each with its reason. Read it before a merge, a default test run, a build made apart from the checkout, a fetch from outside, or work in a fresh jj workspace.
 - Keep temporary files off `/tmp`: on the machine the loops run on it is memory with a quota per user, and when it fills, commands lose their output. Set `TMPDIR` to a folder under `~/.cache/in-the-loop/`, never one inside the checkout, and leave what is already in `/tmp` to the user.
-- A rule that another agent would need goes into this file or the operating notes, not only into a client's own memory (Claude Code's auto-memory, which Codex does not read and a fresh workspace does not have). A client's memory is for that client's conveniences and for where its own work stands.
+- A rule that another agent would need goes into this file or the operating notes, not only into a client's own memory (Claude Code's auto-memory, which Codex and Antigravity do not read and a fresh workspace does not have). A client's memory is for that client's conveniences and for where its own work stands.
