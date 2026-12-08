@@ -1,0 +1,64 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261208-180907-pr-pulsar-25988-5c13-review-476ff335",
+  "title": "Every schedule of two eviction triggers on the original Pulsar #25988 archives, with nine caller histories",
+  "description": "Apache Pulsar #25988 changes how RangeEntryCacheManagerImpl.triggerEvictionWhenNeeded() installs the future of a pending cache eviction, so that two callers that both find the marker empty share one eviction job. This is the job of the review's reassessment `schedule-cover-1`, which asks what the schedule explorer (examples/tools/targets/schedule_explorer.py, as it landed) establishes on the question the first review left open: on the landed archive, does every schedule of two triggers above the threshold return one pending future and queue one job, and does the explorer find the parent's two-job schedule itself. On the parent and the landed managed-ledger archives, rebuilt from the setup's bundle and bound to its receipt, the step first runs the nine registered caller histories of the first review, unchanged, one JVM a side each. It then explores three registered scenarios on the same archives, each two actors on the original manager with its AtomicReference marker, CompletableFuture and Optional stepped as they are and a recording executor that starts nothing: two triggers below the threshold (T2.12, the control), two triggers above it (T2.9), and two public EntryCache.insert calls above it (T2.13). The landed side keeps the explorer's limit of 20,000 runs. The parent side of T2.9 has a registered limit of 3,000 runs as this job's time bound: a check under the probe's cap made 140 runs in 257 seconds without finishing, after reaching both two-job observations in its first five runs. T2.13 is expected to stop early on both sides, because two runs of one schedule take different instructions inside the JDK's ConcurrentSkipListMap, whose index levels are random; the job records that stop with the first differing instruction. Beside each receipt the step keeps the independent checker's summary, a check that the actors that entered the original submission method are the submitters the recorder reports, and two further runs of any schedule that ended outside the allowed observations. No class of Pulsar or the JDK is replaced, rewritten or summarized.",
+  "purpose": "test",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "public:jvm",
+      "schedule-coverage:schedule-explorer"
+    ],
+    "proof-line": [
+      "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/assessments/schedule-cover-1"
+    ],
+    "proof-generation": [
+      "aa32767a12809a6e7cdafd9a32c850bda7bd99108e87532fafdf12f6e767e1a2"
+    ],
+    "proof-producer": [
+      "pr-pulsar-25988-5c13e2602dd2-brief"
+    ],
+    "proof-family": [
+      "in-the-loop-concurrency-transfer-10"
+    ]
+  },
+  "expected": "Eighteen original-JVM observations (nine histories on each pin) with their predictions; six explorations (three claims on each pin) with the explorer's receipt and run records where it wrote them, the independent checker's summary of each, and for an exploration that stopped the reason and the runs done; an open row a side for the induction.",
+  "case": "pr-pulsar-25988-5c13e2602dd2",
+  "batch": {
+    "id": "pr-pulsar-25988-5c13e2602dd2-proof",
+    "row": "review",
+    "work": "476ff335c0b7b45e1ca32a1d3578823c55e4098a4e6c2000c043f3396ecf9643"
+  },
+  "submitted": {
+    "at": "2026-12-08T18:09:07.981262+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "9552c2c0497a46eadc3fc291f5a2b2cffebcd72faf90f94622b957bb2cc8aecf"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac"
+  ],
+  "resources": {
+    "cpus": 3,
+    "memory": "6G",
+    "duration": "60m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Observe nine cache-eviction histories on both pins and explore every schedule of two eviction triggers",
+      "run": "python3 verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/assessments/schedule-cover-1/public/adapter/review_one_eviction_schedules.py 70fd995620bd7b45bb3d04166926805b0c2e7c6f76ecbcde2a74d43571befd99",
+      "phase": "other"
+    }
+  ],
+  "outputs": [
+    "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/assessments/schedule-cover-1/runs"
+  ]
+}

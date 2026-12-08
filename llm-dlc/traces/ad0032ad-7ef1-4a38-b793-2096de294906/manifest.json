@@ -12,27 +12,27 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-08T00:17:24.462Z",
-  "ended": "2026-12-08T19:43:30.863Z",
-  "duration_seconds": 69966,
+  "ended": "2026-12-08T20:25:47.469Z",
+  "duration_seconds": 72503,
   "stats": {
-    "turns": 76,
-    "api_calls": 949,
-    "tool_calls": 989,
+    "turns": 81,
+    "api_calls": 1026,
+    "tool_calls": 1072,
     "tool_errors": 11,
-    "compactions": 11,
+    "compactions": 12,
     "peak_context_tokens": 555994,
     "usage": {
-      "input_tokens": 36081,
-      "output_tokens": 1644205,
-      "cache_read_input_tokens": 278805071,
-      "cache_creation_input_tokens": 4254714
+      "input_tokens": 36237,
+      "output_tokens": 1773486,
+      "cache_read_input_tokens": 297705023,
+      "cache_creation_input_tokens": 4602986
     }
   },
   "tools": {
-    "Bash": 828,
-    "Read": 92,
-    "Write": 64,
-    "Edit": 2,
+    "Bash": 902,
+    "Read": 96,
+    "Write": 68,
+    "Edit": 3,
     "ToolSearch": 2,
     "TaskStop": 1
   },
@@ -55,6 +55,10 @@
     "verification/projects/apache/hadoop/8518/fad73328b212c4b64e0bcc0bb85bc069c2282160-e33eb713c842cd399140b6e9e9c935228f8ad194/public/caller/DirectedShortReturn.java",
     "verification/projects/apache/hadoop/8518/fad73328b212c4b64e0bcc0bb85bc069c2282160-e33eb713c842cd399140b6e9e9c935228f8ad194/public/caller/PublicCaller.java",
     "verification/projects/apache/hadoop/8518/fad73328b212c4b64e0bcc0bb85bc069c2282160-e33eb713c842cd399140b6e9e9c935228f8ad194/public/caller/org/apache/hadoop/io/erasurecode/rawcoder/EmptyChunkCalls.java",
+    "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/assessments/schedule-cover-1/evidence-notes.md",
+    "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/assessments/schedule-cover-1/fork-story.md",
+    "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/assessments/schedule-cover-1/public/adapter/review_one_eviction_schedules.py",
+    "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/assessments/schedule-cover-1/public/scenario/OneEvictionForTwoTriggers.java",
     "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/evidence-notes.md",
     "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/first-attempt.json",
     "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/fork-story.md",
@@ -252,24 +256,38 @@
     {
       "index": 11,
       "started": "2026-12-08T16:27:19.203Z",
-      "ended": "2026-12-08T19:43:30.863Z",
+      "ended": "2026-12-08T19:45:01.046Z",
       "turns": 5,
-      "api_calls": 124,
+      "api_calls": 127,
       "usage": {
-        "input_tokens": 250,
-        "output_tokens": 208049,
-        "cache_read_input_tokens": 42157740,
-        "cache_creation_input_tokens": 574086
+        "input_tokens": 256,
+        "output_tokens": 216066,
+        "cache_read_input_tokens": 43733891,
+        "cache_creation_input_tokens": 581339
       },
-      "peak_context_tokens": 523310
+      "peak_context_tokens": 530563
+    },
+    {
+      "index": 12,
+      "started": "2026-12-08T19:47:29.984Z",
+      "ended": "2026-12-08T20:25:47.469Z",
+      "turns": 5,
+      "api_calls": 74,
+      "usage": {
+        "input_tokens": 150,
+        "output_tokens": 121264,
+        "cache_read_input_tokens": 17323801,
+        "cache_creation_input_tokens": 341019
+      },
+      "peak_context_tokens": 356297
     }
   ],
   "log": {
-    "sha256": "e798319c723af4e7becc13b3128354f3c9a9ddc775f2737aa90d40028fa63252",
-    "bytes": 33128640,
-    "lines": 11129,
-    "gzip_bytes": 6316360,
-    "path": "llm-dlc/traces/ad0032ad-7ef1-4a38-b793-2096de294906/logs/e798319c723af4e7becc13b3128354f3c9a9ddc775f2737aa90d40028fa63252.jsonl.gz"
+    "sha256": "d3933877b0376eadf3356882e520fec13af3595abdcf8d19ed41319a307d547a",
+    "bytes": 36167808,
+    "lines": 12086,
+    "gzip_bytes": 6911947,
+    "path": "llm-dlc/traces/ad0032ad-7ef1-4a38-b793-2096de294906/logs/d3933877b0376eadf3356882e520fec13af3595abdcf8d19ed41319a307d547a.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -448,6 +466,86 @@
       "summary": "Propose that a schedule counterexample from a search that stopped short is run a second time",
       "body": "A proposal for the integration writer, kept under the Commons Pool #452 reassessment's proposals/ (60d0625fd3b1, base d38131bc809f): no shared file is changed by this commit. The schedule explorer runs each observation's first schedule a second time only when its search completed, while the review row writes replayed: true for every refuted row and the review says the explorer ran the schedule a second time. A parent exploration that stops at its run limit after reaching an observation outside the allowed ones is such a row; the case's job step runs that schedule twice more itself, so its own review is not affected.\n\nThe proposed change: schedule_explorer.cover makes the second run after a search that stopped short as well, and schedule_cover.verify lets an outside observation of an incomplete exploration refute only when that second run is in the records, leaving the row open otherwise with the observation listed as unrepeated. Verified in a scratch copy of the shared folders outside the checkout: the explorer's tests (15 run, the proof-tier one skipped) and the review row's tests (6) pass with one test changed and two added, and the patched explorer gave a refuted verdict with the replay in its receipt on the unlimited scenario with the cached parent archive at three runs. The case's notes and fork story name the proposal. Job 20261208-180758-pr-commons-pool-452-review-2d727fd8 was running when this was committed.",
       "log_sha256": "e798319c723af4e7becc13b3128354f3c9a9ddc775f2737aa90d40028fa63252"
+    },
+    {
+      "change_id": "zxrllwmtnrnkypxmqpuywnpusormokqp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the setup of Resilience4j #2506 schedule-cover-1",
+      "body": "The setup phase of pr-resilience4j-2506-5b07519d9213-brief reuses the request its comparison names (verification/setups/concurrency-transfer-10/request.json, case x4-resilience4j-2506), with its lock 079be08e and receipt 8907c68e197d (landed-tests at tests-run, 189 tests executed) unchanged. No job was submitted and no request, operation or lock was written.\n\nVerified read-only: setup.py check reports no problems. The handoff the landing will write was computed in memory and completes, binding the exact Temurin 21.0.13+9-LTS tree (254e8d04, with jdk.jdi) for all four roles. The environment admission gate on this assessment's plan makes all 20 claims (X4.1-X4.20) eligible, with no role or route stop. The bound SemaphoreBulkhead class members and the runtime record f0ffc2e6 match the brief and plan. The routing sibling (191a6d02) is recorded on the page rather than in the shared request. setup.py record wrote the page's Setup record. The shared batch record it also rewrote was restored, because of the reuse tool gap the page describes for the integration writer.",
+      "log_sha256": "d3933877b0376eadf3356882e520fec13af3595abdcf8d19ed41319a307d547a"
+    },
+    {
+      "change_id": "ytuoozoxuxwsopkktyxqonqwqutwpnrp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the admitted project phase",
+      "body": "pr-resilience4j-2506-5b07519d9213-brief-setup owns the setup phase of its pinned comparison.",
+      "log_sha256": "d3933877b0376eadf3356882e520fec13af3595abdcf8d19ed41319a307d547a"
+    },
+    {
+      "change_id": "wlnwmyrlmqmzpxmxqrytltrwznrroyyt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the watcher’s decisions and queue log for pr-resilience4j-2506-5b07519d9213-brief-setup",
+      "body": "Record the watcher’s progress on the single-agent run pr-resilience4j-2506-5b07519d9213-brief-setup before landing its work.",
+      "log_sha256": "d3933877b0376eadf3356882e520fec13af3595abdcf8d19ed41319a307d547a"
+    },
+    {
+      "change_id": "olvqylovrksouzosvrvxxtlxuxvntqvw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run pr-resilience4j-2506-5b07519d9213-brief-setup into the line",
+      "body": "The single-agent run pr-resilience4j-2506-5b07519d9213-brief-setup (session 0bd32f62-7630-4f8d-8686-046d123c4831) worked in the workspace proof-line-d790aec187eacb0a27 while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "d3933877b0376eadf3356882e520fec13af3595abdcf8d19ed41319a307d547a"
+    },
+    {
+      "change_id": "lkptnkmyqtnqtuwntvxlkwzqrzlxnptq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the completed project phase",
+      "body": "pr-resilience4j-2506-5b07519d9213-brief-setup finished its pinned setup phase.",
+      "log_sha256": "d3933877b0376eadf3356882e520fec13af3595abdcf8d19ed41319a307d547a"
+    },
+    {
+      "change_id": "oryvukpylkppnyyxumysllplnpqmzwmm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Put the setup record of pr-resilience4j-2506-5b07519d9213-brief into its brief",
+      "body": "The setup run pr-resilience4j-2506-5b07519d9213-brief-setup left a 'Setup record' section in its record (jobs/setup.py writes it, in five fixed sections), and brief_queue.py put it into verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/assessments/schedule-cover-1/pr-resilience4j-2506-5b07519d9213-brief.md and ~/code/in-the-loop/verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/assessments/schedule-cover-1/pr-resilience4j-2506-5b07519d9213-brief.md, for the domain agent.",
+      "log_sha256": "d3933877b0376eadf3356882e520fec13af3595abdcf8d19ed41319a307d547a"
+    },
+    {
+      "change_id": "snsvwpywsrxsqtxrxwkvsxzlklwtqyqr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 2 job(s)",
+      "body": "Outputs applied for 2 of the 2 job(s). 20261208-172000-transfer-10-rxjava-j-t3-rxjava-8405-lande-dc3d84f5: passed: 3 passed step(s) in 1m33s, peak 1.9 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261208-180203-resolve-9eac4bba0977-t3-rxjava-8405-buil: passed: 1 passed step(s) in 1m57s, peak 2.9 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the pr-commons-pool-452-7e8962975580-brief run, which keeps the queue while the run is under way.",
+      "log_sha256": "d3933877b0376eadf3356882e520fec13af3595abdcf8d19ed41319a307d547a"
+    },
+    {
+      "change_id": "nnmqykrvynlomrwlwwrszkymwtsmmzxx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run pr-commons-pool-452-7e8962975580-brief into the line",
+      "body": "The single-agent run pr-commons-pool-452-7e8962975580-brief (session ad0032ad-7ef1-4a38-b793-2096de294906) worked in the workspace proof-line-proving-45ad0255b641 while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "d3933877b0376eadf3356882e520fec13af3595abdcf8d19ed41319a307d547a"
+    },
+    {
+      "change_id": "llprrsmkzyunyltusxsoszrnvusqrrmm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bring the script inventory up to the landed scripts",
+      "body": "The landing of the workspace proof-line-proving-45ad0255b641 left verification/scripts.md and scripts.json behind the scripts under verification/ (added verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-1/public/adapter/review_idle_place_schedules.py). landing.py rendered them again with `jobs/script_inventory.py --write`, as it does when a landed line has a script the inventory lacks or lacks one it lists (VF-097 item 8), so that jobs/test_script_inventory.py holds on the line without anyone running it by hand.",
+      "log_sha256": "d3933877b0376eadf3356882e520fec13af3595abdcf8d19ed41319a307d547a"
+    },
+    {
+      "change_id": "oonulstnxukwrvympxvplqyrwrxrlszy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register the Pulsar #25988 schedule scenarios and queue their review job (verification pending)",
+      "body": "Reassessment schedule-cover-1 of apache/pulsar#25988 (round 2 of the concurrency transfer study, T2): what the schedule explorer, as landed, establishes on 'two callers of triggerEvictionWhenNeeded() share one eviction'. Plan revision 1, registered before any evidence, pins schedule-cover.json with three case-owned scenarios on the original managed-ledger archives: T2.9, two triggers above the threshold (parent predicted refuted, landing established, parent limit 3,000 runs); T2.12, a new control with two triggers below the threshold (established on both); and T2.13, the same property through two public EntryCache.insert calls, which is expected to stay open because two runs of one schedule take different instructions inside the JDK's ConcurrentSkipListMap. The first review's caller, its nine histories and its runtime manifest are byte-for-byte copies under the assessment's own public/ folder, which the route's asset now names; the sealed first review is not written.\n\nThe job is 20261208-180907-pr-pulsar-25988-5c13-review-476ff335 (batch pr-pulsar-25988-5c13e2602dd2-proof): one step, public/adapter/review_one_eviction_schedules.py, which runs the nine caller histories on both pins and then explores each scenario on each side, keeps the independent checker's summary and an installer check beside each receipt, runs any schedule that ends outside the allowed observations twice more, and writes an open row a side for the induction T2.10.\n\nVerified so far: the tests chosen for the change pass (3 targets, 59 tests). Nothing is measured yet. Capped probes on the setup's cached archives, which are not evidence, showed the landed side of T2.9 complete in 22 runs with only the two allowed observations, the parent reaching both two-job observations within five runs and unfinished at 140, the control complete in one run on each side, and the public-insert scenario stopping at its second or third run; the job step's schedule part was rehearsed in a scratch copy outside the checkout. evidence-notes.md says where the case stands and what the next leg does; fork-story.md is the story so far.",
+      "log_sha256": "d3933877b0376eadf3356882e520fec13af3595abdcf8d19ed41319a307d547a"
     }
   ],
   "logs": {
@@ -539,6 +637,12 @@
       "bytes": 18355895,
       "lines": 5845,
       "gzip_bytes": 3618746,
+      "url": null
+    },
+    "d3933877b0376eadf3356882e520fec13af3595abdcf8d19ed41319a307d547a": {
+      "bytes": 36167808,
+      "lines": 12086,
+      "gzip_bytes": 6911947,
       "url": null
     },
     "d4a43bc0655e66eb1ddc93453fa95e84f8af783baa08dfa18b776fcf6445b542": {
