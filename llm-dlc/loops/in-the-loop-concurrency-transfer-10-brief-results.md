@@ -142,12 +142,14 @@ committed, and is not on the line.
 
 - **For the watcher:** round 2 (six reassessments under the key `schedule-cover-1`, plan `2753b9b33ab6`,
   [declaration](rounds/in-the-loop-concurrency-transfer-10/2/declaration.json) · [its hint](../../verification/experiments/concurrency-transfer-10/round-2.md))
-  waits for the word `await-round` once this turn has landed. Two jobs are queued: the
-  explorer's proof-tier test (`20261208-172437-schedule-explorer-every-schedule-of-five-a3cc5589342d`) and the pin
-  job of RxJava's second setup (batch `transfer-10-rxjava-jdk26-pin`).
-- **RxJava (T3)** needs the rest of its setup after the pin job: `setup.py lock`, `tasks`, their jobs and `record`
-  for `verification/setups/transfer-10-rxjava-jdk26`. The first setup's lock is left as it is, since the other
-  cases' handoffs pin it. T3 is then declared as a reassessment of its blocked slot.
+  waits for the word `await-round` once this turn has landed. One batch is queued: `transfer-10-rxjava-jdk26`, the
+  task of RxJava's second setup, whose resolution job the queue's keeper admits. The explorer's proof-tier test
+  (`20261208-172437-schedule-explorer-every-schedule-of-five-a3cc5589342d`) passed in 49 s: every schedule of the five
+  fixtures on the JVM, and the blinded control refused.
+- **RxJava (T3):** its second setup (`verification/setups/transfer-10-rxjava-jdk26`) has its input lock, with
+  Temurin 26.0.2.1+1 pinned as itself, and its one task queued. When the receipt is ready, `setup.py record` writes
+  the setup record and T3 is declared as a reassessment of its blocked slot. The first setup's lock is left as it
+  is, since the other cases' handoffs pin it.
 - **Flink, Lucene and Ratis** have no attempt and, under the policy for a provider's filter stop, get none as they
   are. Whether the study replaces them with three other pull requests, or reports the stretch tier as one attempted
   of four, is the user's decision.
