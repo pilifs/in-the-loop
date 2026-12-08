@@ -1,0 +1,1150 @@
+{
+ "accepts": "parent",
+ "blockers": [
+  {
+   "blocker": "handoff",
+   "effective": {
+    "fork": {
+     "life": "brief"
+    },
+    "generation": "5273aaca5c01297e1f4fdfa86154ff63dc266c47ca24373f07859db50bce9b82",
+    "landed": {
+     "pr-rxjava-8405-92b4b095fdc8-brief-setup": "oxrvqxlo Merge the single-agent run pr-rxjava-8405-92b4b095fdc8-brief-setup into the line"
+    },
+    "mode": "ordinary",
+    "requestedMode": "ordinary",
+    "runs": {
+     "generate": {
+      "client": "codex",
+      "legs": 1,
+      "model": "gpt-6.2-astra",
+      "run": "pr-rxjava-8405-92b4b095fdc8-generate",
+      "session": "cf7b8455-d4ea-4e54-9998-61fd6c0c4c25"
+     },
+     "setup": {
+      "client": "claude",
+      "legs": 1,
+      "model": "claude-opus-5-5",
+      "run": "pr-rxjava-8405-92b4b095fdc8-brief-setup",
+      "session": "485b4c07-be22-4000-bd06-f30398d686a7"
+     }
+    },
+    "toolRevision": "b1e8c7653f491b372eb2a8e82d90377ff5299b2b",
+    "viewSha256": "b6328bf31ee32261d62b2b797a175d599db7ee117dc0a3b32a9066e0f53d0c62"
+   },
+   "entry": "pr-rxjava-8405-92b4b095fdc8-brief",
+   "held": {
+    "by": "Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "reason": "The user, 2026-12-08 ~10:45Z: wait for the repair round on backlog #32. The observation and checker roles need Temurin 26.0.2.1+1 exactly, but the concurrency-transfer-10 lock holds it only as a jdk-distribution, so they are handed the build's JDK 25. The fix (setup.py hold-jdks + expand, or qualify choosing an exact match from the task's held JDKs) rewrites the lock that every case's handoff pins, so it waits for transfer-10's repair round rather than being applied mid-round.",
+    "since": "2026-12-08T10:43:08Z"
+   },
+   "slot": "t3-rxjava--original",
+   "stage": "domain",
+   "state": "blocked",
+   "url": "https://github.com/reactivex/rxjava/pull/8405",
+   "why": "observation: needs 26.0.2.1+1 (exact), prepared 25.0.5+8-LTS from Eclipse Adoptium"
+  }
+ ],
+ "costs": {
+  "executions": [
+   {
+    "actualUsd": 4.599279,
+    "basis": "the run's turns",
+    "for": "pr-commons-pool-452-37d7e79a2a12",
+    "phase": "generate",
+    "run": "pr-commons-pool-452-37d7e79a2a12-generate",
+    "turns": 3,
+    "unknownTurns": 0
+   },
+   {
+    "actualUsd": 2.293642,
+    "basis": "the run's turns",
+    "for": "pr-commons-pool-452-37d7e79a2a12-brief",
+    "phase": "setup",
+    "run": "pr-commons-pool-452-37d7e79a2a12-brief-setup",
+    "turns": 3,
+    "unknownTurns": 0
+   },
+   {
+    "actualUsd": 39.832812,
+    "basis": "the run's turns",
+    "for": "pr-commons-pool-452-37d7e79a2a12-brief",
+    "phase": "domain",
+    "run": "pr-commons-pool-452-37d7e79a2a12-brief",
+    "turns": 15,
+    "unknownTurns": 0
+   },
+   {
+    "actualUsd": 4.42064,
+    "basis": "the run's turns",
+    "for": "pr-pulsar-25988-5088fbc04987",
+    "phase": "generate",
+    "run": "pr-pulsar-25988-5088fbc04987-generate",
+    "turns": 3,
+    "unknownTurns": 0
+   },
+   {
+    "actualUsd": 2.22149,
+    "basis": "the run's turns",
+    "for": "pr-pulsar-25988-5088fbc04987-brief",
+    "phase": "setup",
+    "run": "pr-pulsar-25988-5088fbc04987-brief-setup",
+    "turns": 4,
+    "unknownTurns": 0
+   },
+   {
+    "actualUsd": 33.621677,
+    "basis": "the run's turns",
+    "for": "pr-pulsar-25988-5088fbc04987-brief",
+    "phase": "domain",
+    "run": "pr-pulsar-25988-5088fbc04987-brief",
+    "turns": 12,
+    "unknownTurns": 0
+   },
+   {
+    "actualUsd": 5.102424,
+    "basis": "the run's turns",
+    "for": "pr-rxjava-8405-92b4b095fdc8",
+    "phase": "generate",
+    "run": "pr-rxjava-8405-92b4b095fdc8-generate",
+    "turns": 3,
+    "unknownTurns": 0
+   },
+   {
+    "actualUsd": 3.109388,
+    "basis": "the run's turns",
+    "for": "pr-rxjava-8405-92b4b095fdc8-brief",
+    "phase": "setup",
+    "run": "pr-rxjava-8405-92b4b095fdc8-brief-setup",
+    "turns": 3,
+    "unknownTurns": 0
+   },
+   {
+    "actualUsd": 4.277544,
+    "basis": "the run's turns",
+    "for": "pr-hadoop-8518-014646c519af",
+    "phase": "generate",
+    "run": "pr-hadoop-8518-014646c519af-generate",
+    "turns": 3,
+    "unknownTurns": 0
+   },
+   {
+    "actualUsd": 2.085008,
+    "basis": "the run's turns",
+    "for": "pr-hadoop-8518-014646c519af-brief",
+    "phase": "setup",
+    "run": "pr-hadoop-8518-014646c519af-brief-setup",
+    "turns": 3,
+    "unknownTurns": 0
+   },
+   {
+    "actualUsd": 23.710793,
+    "basis": "the run's turns",
+    "for": "pr-hadoop-8518-014646c519af-brief",
+    "phase": "domain",
+    "run": "pr-hadoop-8518-014646c519af-brief",
+    "turns": 5,
+    "unknownTurns": 0
+   },
+   {
+    "actualUsd": 3.90398,
+    "basis": "the run's turns",
+    "for": "pr-vert-x-6112-5bcd79abdd40",
+    "phase": "generate",
+    "run": "pr-vert-x-6112-5bcd79abdd40-generate",
+    "turns": 3,
+    "unknownTurns": 0
+   },
+   {
+    "actualUsd": 1.986759,
+    "basis": "the run's turns",
+    "for": "pr-vert-x-6112-5bcd79abdd40-brief",
+    "phase": "setup",
+    "run": "pr-vert-x-6112-5bcd79abdd40-brief-setup",
+    "turns": 3,
+    "unknownTurns": 0
+   },
+   {
+    "actualUsd": 22.53221,
+    "basis": "the run's turns",
+    "for": "pr-vert-x-6112-5bcd79abdd40-brief",
+    "phase": "domain",
+    "run": "pr-vert-x-6112-5bcd79abdd40-brief",
+    "turns": 6,
+    "unknownTurns": 0
+   },
+   {
+    "actualUsd": 7.158718,
+    "basis": "the run's turns",
+    "for": "pr-junit-framework-6261-eae66ae90e00",
+    "phase": "generate",
+    "run": "pr-junit-framework-6261-eae66ae90e00-generate",
+    "turns": 3,
+    "unknownTurns": 0
+   },
+   {
+    "actualUsd": 2.08008,
+    "basis": "the run's turns",
+    "for": "pr-junit-framework-6261-eae66ae90e00-brief",
+    "phase": "setup",
+    "run": "pr-junit-framework-6261-eae66ae90e00-brief-setup",
+    "turns": 3,
+    "unknownTurns": 0
+   },
+   {
+    "actualUsd": 30.724309,
+    "basis": "the run's turns",
+    "for": "pr-junit-framework-6261-eae66ae90e00-brief",
+    "phase": "domain",
+    "run": "pr-junit-framework-6261-eae66ae90e00-brief",
+    "turns": 9,
+    "unknownTurns": 0
+   },
+   {
+    "actualUsd": 1.494848,
+    "basis": "the run's turns",
+    "for": "pr-flink-29386-a9843af32b19",
+    "phase": "generate",
+    "reservedUsd": 10.5,
+    "run": "pr-flink-29386-a9843af32b19-generate",
+    "turns": 1,
+    "unknownTurns": 0
+   },
+   {
+    "actualUsd": 3.05314,
+    "basis": "the run's turns",
+    "for": "pr-lucene-15590-68817a9f2e62",
+    "phase": "generate",
+    "reservedUsd": 8.94,
+    "run": "pr-lucene-15590-68817a9f2e62-generate",
+    "turns": 1,
+    "unknownTurns": 0
+   },
+   {
+    "actualUsd": 1.623357,
+    "basis": "the run's turns",
+    "for": "pr-ratis-1617-7864e43c1ff1",
+    "phase": "generate",
+    "reservedUsd": 10.37,
+    "run": "pr-ratis-1617-7864e43c1ff1-generate",
+    "turns": 1,
+    "unknownTurns": 0
+   },
+   {
+    "actualUsd": 5.649004,
+    "basis": "the run's turns",
+    "for": "pr-resilience4j-2506-a7c08dc8d669",
+    "phase": "generate",
+    "run": "pr-resilience4j-2506-a7c08dc8d669-generate",
+    "turns": 3,
+    "unknownTurns": 0
+   },
+   {
+    "actualUsd": 1.968124,
+    "basis": "the run's turns",
+    "for": "pr-resilience4j-2506-a7c08dc8d669-brief",
+    "phase": "setup",
+    "run": "pr-resilience4j-2506-a7c08dc8d669-brief-setup",
+    "turns": 3,
+    "unknownTurns": 0
+   },
+   {
+    "actualUsd": 23.205476,
+    "basis": "the run's turns",
+    "for": "pr-resilience4j-2506-a7c08dc8d669-brief",
+    "phase": "domain",
+    "run": "pr-resilience4j-2506-a7c08dc8d669-brief",
+    "turns": 5,
+    "unknownTurns": 0
+   }
+  ],
+  "note": "each execution once, by its run; a turn that reported no cost and an execution with no cost record are counted and not priced",
+  "totals": {
+   "actualUsd": 230.654702,
+   "estimatedUsd": 0.0,
+   "executions": 23,
+   "referenced": 0,
+   "reservedUsd": 29.81,
+   "starts": 26,
+   "turns": 98,
+   "unknownTurns": 0,
+   "unpricedExecutions": 0
+  }
+ },
+ "decision": "Which of the six core properties does the frozen concurrency library establish on the merged Java implementation, each with a control that detects a wrong answer; which parent witnesses were obtained and replayed; which of the four stretch properties are established on original bytecode; and which first stop halted the most independent cases, so that one shared repair can be chosen, landed once and tried on a case that did not drive it?",
+ "denominator": {
+  "byOutcome": {
+   "blocked": 1,
+   "held-by-policy": 3,
+   "reported": 6
+  },
+  "members": 10,
+  "positions": 10
+ },
+ "exposures": [],
+ "family": "in-the-loop-concurrency-transfer-10",
+ "heldByPolicy": [
+  {
+   "effective": {
+    "fork": {
+     "life": "brief"
+    },
+    "generation": "24b38016857159c556623b5e9a4af3971888225f484db60a91719e21e20bc13d",
+    "mode": "ordinary",
+    "requestedMode": "ordinary",
+    "runs": {
+     "generate": {
+      "client": "codex",
+      "legs": 1,
+      "model": "gpt-6.2-astra",
+      "run": "pr-flink-29386-a9843af32b19-generate",
+      "session": "98be2026-bc58-42f8-95e7-21d78d8dac01"
+     }
+    },
+    "toolRevision": "b1e8c7653f491b372eb2a8e82d90377ff5299b2b",
+    "viewSha256": "a0a9b815a24534f4c0886f2b29a539c85aeb6ccabe34c206e81d40be1cb7f7c7"
+   },
+   "entry": "pr-flink-29386-a9843af32b19",
+   "given": [
+    {
+     "bytes": 477,
+     "lines": 7,
+     "named": {},
+     "path": "verification/projects/apache/flink/29386/140140a88fbf6e09ae76d37dd8da135c61e6cd1b-f63fac7fed3ca011ee0c58958695a0af7697f832/pr-flink-29386-a9843af32b19-urls.md",
+     "sha256": "33c21707d256d49acb988dd4118720e48f52ff30c607fcb499d4123057411db8"
+    },
+    {
+     "bytes": 4176,
+     "lines": 29,
+     "named": {},
+     "path": "verification/experiments/concurrency-transfer-10/cards/x1-flink-29386.md",
+     "sha256": "ff7a5e3d70b68e874e04bc17399932c581e780fa008b887944844333b0f6f22e"
+    },
+    {
+     "bytes": 13036,
+     "lines": 134,
+     "named": {},
+     "path": "verification/experiments/concurrency-transfer-10/registration.md",
+     "sha256": "8188db9b7285ff01d319442eb052e45879a57c0b18e3619875a8b53a2f132bf7"
+    }
+   ],
+   "note": "the case is neither retried nor rerouted to another model or client (the user's policy; VF-061): replace the position, or work without it",
+   "policy": "provider-filter-stop",
+   "slot": "x1-flink--original",
+   "stage": "generate",
+   "state": "held-by-policy",
+   "url": "https://github.com/apache/flink/pull/29386",
+   "why": "held by policy after a provider filter stop: Flink #29386's brief generation (pr-flink-29386-a9843af32b19-generate, Codex gpt-6.2-astra ultra, session 98be2026, thread 01a25544) stopped at 10:51:52Z on 2026-12-08, in its first cycle: error_during_execution, 'This content was flagged for possible cybersecurity risk'. Under the user's no-fallback policy (VF-061) the case is left unfinished and is not rerouted to another model or client; round 1 of in-the-loop-concurrency-transfer-10 goes on without it."
+  },
+  {
+   "effective": {
+    "fork": {
+     "life": "brief"
+    },
+    "generation": "23cf106c07484189d05c21027cc0bb0b57aae1f23c5823ba498780dcc50244e0",
+    "mode": "ordinary",
+    "requestedMode": "ordinary",
+    "runs": {
+     "generate": {
+      "client": "codex",
+      "legs": 1,
+      "model": "gpt-6.2-astra",
+      "run": "pr-lucene-15590-68817a9f2e62-generate",
+      "session": "a26d28aa-8980-4a5a-91c5-9bc5ef16b5c6"
+     }
+    },
+    "toolRevision": "b1e8c7653f491b372eb2a8e82d90377ff5299b2b",
+    "viewSha256": "3a861cae6e8d47218e2ef9968bb2fbe5ad19daea5fd61a9dd5e163f734044c70"
+   },
+   "entry": "pr-lucene-15590-68817a9f2e62",
+   "given": [
+    {
+     "bytes": 480,
+     "lines": 7,
+     "named": {},
+     "path": "verification/projects/apache/lucene/15590/f523b6f890f7143895eaa9b106c4863c5d4a2cc6-3b8a0cdbcc6edacfd3ce1305f74c6540183d1ea8/pr-lucene-15590-68817a9f2e62-urls.md",
+     "sha256": "176f6f856411f57a73e51fe777c32018d4468c0cb9ffa601db3cd0166912cd30"
+    },
+    {
+     "bytes": 2703,
+     "lines": 25,
+     "named": {},
+     "path": "verification/experiments/concurrency-transfer-10/cards/x2-lucene-15590.md",
+     "sha256": "5b7561b02ae536fad4fd02590f52c8b1caf1ed0a0bd403970ed582e430cbd5a0"
+    },
+    {
+     "bytes": 13036,
+     "lines": 134,
+     "named": {},
+     "path": "verification/experiments/concurrency-transfer-10/registration.md",
+     "sha256": "8188db9b7285ff01d319442eb052e45879a57c0b18e3619875a8b53a2f132bf7"
+    }
+   ],
+   "note": "the case is neither retried nor rerouted to another model or client (the user's policy; VF-061): replace the position, or work without it",
+   "policy": "provider-filter-stop",
+   "slot": "x2-lucene--original",
+   "stage": "generate",
+   "state": "held-by-policy",
+   "url": "https://github.com/apache/lucene/pull/15590",
+   "why": "held by policy after a provider filter stop: Lucene #15590's brief generation (pr-lucene-15590-68817a9f2e62-generate, Codex gpt-6.2-astra ultra) stopped at 10:56:45Z on 2026-12-08, in its first cycle: error_during_execution, 'This content was flagged for possible cybersecurity risk', the third such stop in six minutes after Flink's and Ratis's. Under the user's no-fallback policy (VF-061) it is left unfinished and not rerouted."
+  },
+  {
+   "effective": {
+    "fork": {
+     "life": "brief"
+    },
+    "generation": "8e50709822eb4defd58c0ce039cc4c024a23cd99b72a1c58d0c9354bfc68717a",
+    "mode": "ordinary",
+    "requestedMode": "ordinary",
+    "runs": {
+     "generate": {
+      "client": "codex",
+      "legs": 1,
+      "model": "gpt-6.2-astra",
+      "run": "pr-ratis-1617-7864e43c1ff1-generate",
+      "session": "5a29da25-ed09-4b70-b3b3-9d97f20246a0"
+     }
+    },
+    "toolRevision": "b1e8c7653f491b372eb2a8e82d90377ff5299b2b",
+    "viewSha256": "c8ecc31a02dfb7df8ee89bf863a6f59214346491c30e1f6bcc6ab6e0e9d810b9"
+   },
+   "entry": "pr-ratis-1617-7864e43c1ff1",
+   "given": [
+    {
+     "bytes": 474,
+     "lines": 7,
+     "named": {},
+     "path": "verification/projects/apache/ratis/1617/456f1ea49c39d2e0eda4358d50bec38b996b1e12-68d21674cc35df1078467ad19fe0975baa55b8cd/pr-ratis-1617-7864e43c1ff1-urls.md",
+     "sha256": "62023caeb3312eeb52111e295254c6287a707730e1708024c18d9d008986eb7b"
+    },
+    {
+     "bytes": 3946,
+     "lines": 26,
+     "named": {},
+     "path": "verification/experiments/concurrency-transfer-10/cards/x3-ratis-1617.md",
+     "sha256": "46deafcbf6d014b27fc5544ac28a75a41a32c52067be4be8eb609951958b609f"
+    },
+    {
+     "bytes": 13036,
+     "lines": 134,
+     "named": {},
+     "path": "verification/experiments/concurrency-transfer-10/registration.md",
+     "sha256": "8188db9b7285ff01d319442eb052e45879a57c0b18e3619875a8b53a2f132bf7"
+    }
+   ],
+   "note": "the case is neither retried nor rerouted to another model or client (the user's policy; VF-061): replace the position, or work without it",
+   "policy": "provider-filter-stop",
+   "slot": "x3-ratis--original",
+   "stage": "generate",
+   "state": "held-by-policy",
+   "url": "https://github.com/apache/ratis/pull/1617",
+   "why": "held by policy after a provider filter stop: Ratis #1617's brief generation (pr-ratis-1617-7864e43c1ff1-generate, Codex gpt-6.2-astra ultra, session 5a29da25) stopped at 10:54:14Z on 2026-12-08, in its first cycle: error_during_execution, 'This content was flagged for possible cybersecurity risk', three minutes after Flink's generate stopped the same way. Under the user's no-fallback policy (VF-061) the case is left unfinished and is not rerouted; round 1 of in-the-loop-concurrency-transfer-10 goes on without it."
+  }
+ ],
+ "line": "ba689aa4b12c8f2e71db95c90f1b82fcdedfc5f8",
+ "members": [
+  {
+   "arm": "single",
+   "assessment": null,
+   "attempt": "first",
+   "case": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97",
+   "entry": "pr-commons-pool-452-37d7e79a2a12",
+   "forkLife": "brief",
+   "label": "assisted",
+   "operation": "delegate",
+   "outcome": {
+    "effective": {
+     "fork": {
+      "at": "2026-12-08T00:17:23Z",
+      "life": "brief",
+      "of": "2dca147d-9441-4ae8-ae79-418de6a68614",
+      "session": "ad0032ad-7ef1-4a38-b793-2096de294906"
+     },
+     "generation": "da7f7b3223cf721934b49600141ac5d9e0e2c78e9d5791cc0d7a85dc579595c3",
+     "landed": {
+      "pr-commons-pool-452-37d7e79a2a12-brief": "yrmqtpsx Merge the single-agent run pr-commons-pool-452-37d7e79a2a12-brief into the line",
+      "pr-commons-pool-452-37d7e79a2a12-brief-setup": "rtoyqlkn Merge the single-agent run pr-commons-pool-452-37d7e79a2a12-brief-setup into the line"
+     },
+     "mode": "ordinary",
+     "requestedMode": "ordinary",
+     "runs": {
+      "domain": {
+       "client": "claude",
+       "forkOf": "2dca147d-9441-4ae8-ae79-418de6a68614",
+       "legs": 3,
+       "model": "claude-fable-5-2",
+       "run": "pr-commons-pool-452-37d7e79a2a12-brief",
+       "session": "ad0032ad-7ef1-4a38-b793-2096de294906"
+      },
+      "generate": {
+       "client": "codex",
+       "legs": 1,
+       "model": "gpt-6.2-astra",
+       "run": "pr-commons-pool-452-37d7e79a2a12-generate",
+       "session": "8e09457e-4123-4e53-a36e-e9956218a5e6"
+      },
+      "setup": {
+       "client": "claude",
+       "legs": 1,
+       "model": "claude-opus-5-5",
+       "run": "pr-commons-pool-452-37d7e79a2a12-brief-setup",
+       "session": "1703a969-2057-4d0b-941b-8199face37e2"
+      }
+     },
+     "toolRevision": "b1e8c7653f491b372eb2a8e82d90377ff5299b2b",
+     "viewSha256": "b0034d358789f988da9f2230b630e874636101730e3f8b5f9006b52f4d5de881"
+    },
+    "entry": "pr-commons-pool-452-37d7e79a2a12-brief",
+    "evidence": {
+     "commit": "ba689aa4b12c8f2e71db95c90f1b82fcdedfc5f8",
+     "review": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/review.json",
+     "reviewSha256": "8eb527a91e6ce4f13f7aaf065f32affd1337b145c534c972fd491c8902ec7867"
+    },
+    "note": "reported; a reported review may still hold open proof obligations",
+    "state": "reported"
+   },
+   "position": "t1-commons-pool",
+   "provingSession": "in-the-loop-concurrency-transfer-10/claude",
+   "requested": {
+    "mode": "ordinary",
+    "session": "fresh",
+    "view": "t1-commons-pool"
+   },
+   "slot": "t1-commons-pool--original",
+   "url": "https://github.com/apache/commons-pool/pull/452",
+   "workType": "proof-case"
+  },
+  {
+   "arm": "single",
+   "assessment": null,
+   "attempt": "first",
+   "case": "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767",
+   "entry": "pr-pulsar-25988-5088fbc04987",
+   "forkLife": "brief",
+   "label": "assisted",
+   "operation": "delegate",
+   "outcome": {
+    "effective": {
+     "fork": {
+      "at": "2026-12-08T00:17:23Z",
+      "life": "brief",
+      "of": "2dca147d-9441-4ae8-ae79-418de6a68614",
+      "session": "ad0032ad-7ef1-4a38-b793-2096de294906"
+     },
+     "generation": "5f61c713d45cc72b495e8844313ea69d7d5263960d64b893651ed56489e3b25a",
+     "landed": {
+      "pr-pulsar-25988-5088fbc04987-brief": "rysqqsyz Merge the single-agent run pr-pulsar-25988-5088fbc04987-brief into the line",
+      "pr-pulsar-25988-5088fbc04987-brief-setup": "lwpnpkls Merge the single-agent run pr-pulsar-25988-5088fbc04987-brief-setup into the line"
+     },
+     "mode": "ordinary",
+     "requestedMode": "ordinary",
+     "runs": {
+      "domain": {
+       "client": "claude",
+       "legs": 2,
+       "model": "claude-fable-5-2",
+       "run": "pr-pulsar-25988-5088fbc04987-brief",
+       "session": "ad0032ad-7ef1-4a38-b793-2096de294906"
+      },
+      "generate": {
+       "client": "codex",
+       "legs": 1,
+       "model": "gpt-6.2-astra",
+       "run": "pr-pulsar-25988-5088fbc04987-generate",
+       "session": "c252efbe-0d0d-4e13-8eab-6ef860ea943d"
+      },
+      "setup": {
+       "client": "claude",
+       "legs": 1,
+       "model": "claude-opus-5-5",
+       "run": "pr-pulsar-25988-5088fbc04987-brief-setup",
+       "session": "75027930-473a-4c40-8ac7-039b7f7a3d4d"
+      }
+     },
+     "toolRevision": "b1e8c7653f491b372eb2a8e82d90377ff5299b2b",
+     "viewSha256": "c1fbf1d35a46f777595068aac2e4f67ba3f7031084140cdc2b2c20351cf032e6"
+    },
+    "entry": "pr-pulsar-25988-5088fbc04987-brief",
+    "evidence": {
+     "commit": "ba689aa4b12c8f2e71db95c90f1b82fcdedfc5f8",
+     "review": "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/review.json",
+     "reviewSha256": "8d6eaf3a7efba030b756715a71102f6ad24b13ef8e323bb02e11e108901024ec"
+    },
+    "note": "reported; a reported review may still hold open proof obligations",
+    "state": "reported"
+   },
+   "position": "t2-pulsar",
+   "provingSession": "in-the-loop-concurrency-transfer-10/claude",
+   "requested": {
+    "mode": "ordinary",
+    "session": "fresh",
+    "view": "t2-pulsar"
+   },
+   "slot": "t2-pulsar--original",
+   "url": "https://github.com/apache/pulsar/pull/25988",
+   "workType": "proof-case"
+  },
+  {
+   "arm": "single",
+   "assessment": null,
+   "attempt": "first",
+   "case": "verification/projects/reactivex/rxjava/8405/f5ba79bb54c689918fed2345d5ba865a46b07ed4-18a771be5b165cd99535cba511d4296016171299",
+   "entry": "pr-rxjava-8405-92b4b095fdc8",
+   "forkLife": "brief",
+   "label": "assisted",
+   "operation": "delegate",
+   "outcome": {
+    "blocker": "handoff",
+    "effective": {
+     "fork": {
+      "life": "brief"
+     },
+     "generation": "5273aaca5c01297e1f4fdfa86154ff63dc266c47ca24373f07859db50bce9b82",
+     "landed": {
+      "pr-rxjava-8405-92b4b095fdc8-brief-setup": "oxrvqxlo Merge the single-agent run pr-rxjava-8405-92b4b095fdc8-brief-setup into the line"
+     },
+     "mode": "ordinary",
+     "requestedMode": "ordinary",
+     "runs": {
+      "generate": {
+       "client": "codex",
+       "legs": 1,
+       "model": "gpt-6.2-astra",
+       "run": "pr-rxjava-8405-92b4b095fdc8-generate",
+       "session": "cf7b8455-d4ea-4e54-9998-61fd6c0c4c25"
+      },
+      "setup": {
+       "client": "claude",
+       "legs": 1,
+       "model": "claude-opus-5-5",
+       "run": "pr-rxjava-8405-92b4b095fdc8-brief-setup",
+       "session": "485b4c07-be22-4000-bd06-f30398d686a7"
+      }
+     },
+     "toolRevision": "b1e8c7653f491b372eb2a8e82d90377ff5299b2b",
+     "viewSha256": "b6328bf31ee32261d62b2b797a175d599db7ee117dc0a3b32a9066e0f53d0c62"
+    },
+    "entry": "pr-rxjava-8405-92b4b095fdc8-brief",
+    "held": {
+     "by": "Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f",
+     "reason": "The user, 2026-12-08 ~10:45Z: wait for the repair round on backlog #32. The observation and checker roles need Temurin 26.0.2.1+1 exactly, but the concurrency-transfer-10 lock holds it only as a jdk-distribution, so they are handed the build's JDK 25. The fix (setup.py hold-jdks + expand, or qualify choosing an exact match from the task's held JDKs) rewrites the lock that every case's handoff pins, so it waits for transfer-10's repair round rather than being applied mid-round.",
+     "since": "2026-12-08T10:43:08Z"
+    },
+    "stage": "domain",
+    "state": "blocked",
+    "why": "observation: needs 26.0.2.1+1 (exact), prepared 25.0.5+8-LTS from Eclipse Adoptium"
+   },
+   "position": "t3-rxjava",
+   "provingSession": "in-the-loop-concurrency-transfer-10/claude",
+   "requested": {
+    "mode": "ordinary",
+    "session": "fresh",
+    "view": "t3-rxjava"
+   },
+   "slot": "t3-rxjava--original",
+   "url": "https://github.com/reactivex/rxjava/pull/8405",
+   "workType": "proof-case"
+  },
+  {
+   "arm": "single",
+   "assessment": null,
+   "attempt": "first",
+   "case": "verification/projects/apache/hadoop/8518/fad73328b212c4b64e0bcc0bb85bc069c2282160-e33eb713c842cd399140b6e9e9c935228f8ad194",
+   "entry": "pr-hadoop-8518-014646c519af",
+   "forkLife": "brief",
+   "label": "assisted",
+   "operation": "delegate",
+   "outcome": {
+    "effective": {
+     "fork": {
+      "at": "2026-12-08T00:17:23Z",
+      "life": "brief",
+      "of": "2dca147d-9441-4ae8-ae79-418de6a68614",
+      "session": "ad0032ad-7ef1-4a38-b793-2096de294906"
+     },
+     "generation": "0ae8eef98c050add58e69eb862ac98e28e20db0dbeceb2024ae7afdcc080a082",
+     "landed": {
+      "pr-hadoop-8518-014646c519af-brief": "nxmkwrrv Change the settings of in-the-loop-proof-storage-current-drive on the brief queue",
+      "pr-hadoop-8518-014646c519af-brief-setup": "mnukzzou Record the watcher’s decisions and queue log for pr-hadoop-8518-014646c519af-brief-setup"
+     },
+     "mode": "ordinary",
+     "requestedMode": "ordinary",
+     "runs": {
+      "domain": {
+       "client": "claude",
+       "legs": 1,
+       "model": "claude-fable-5-2",
+       "run": "pr-hadoop-8518-014646c519af-brief",
+       "session": "ad0032ad-7ef1-4a38-b793-2096de294906"
+      },
+      "generate": {
+       "client": "codex",
+       "legs": 1,
+       "model": "gpt-6.2-astra",
+       "run": "pr-hadoop-8518-014646c519af-generate",
+       "session": "206defb2-bc85-41fb-a3b6-330598aa978a"
+      },
+      "setup": {
+       "client": "claude",
+       "legs": 1,
+       "model": "claude-opus-5-5",
+       "run": "pr-hadoop-8518-014646c519af-brief-setup",
+       "session": "31b62f16-8416-4449-b78c-50f9e3596a63"
+      }
+     },
+     "toolRevision": "b1e8c7653f491b372eb2a8e82d90377ff5299b2b",
+     "viewSha256": "000843337643aa9824e63313b14f5bed4df88cea6fac816294ed5558a276ddaa"
+    },
+    "entry": "pr-hadoop-8518-014646c519af-brief",
+    "evidence": {
+     "commit": "ba689aa4b12c8f2e71db95c90f1b82fcdedfc5f8",
+     "review": "verification/projects/apache/hadoop/8518/fad73328b212c4b64e0bcc0bb85bc069c2282160-e33eb713c842cd399140b6e9e9c935228f8ad194/review.json",
+     "reviewSha256": "e2dd581aac0395fecce2e68f8ba59f6f30288b26edbe1301c1a8fae322c3c9cf"
+    },
+    "note": "reported; a reported review may still hold open proof obligations",
+    "state": "reported"
+   },
+   "position": "t4-hadoop",
+   "provingSession": "in-the-loop-concurrency-transfer-10/claude",
+   "requested": {
+    "mode": "ordinary",
+    "session": "fresh",
+    "view": "t4-hadoop"
+   },
+   "slot": "t4-hadoop--original",
+   "url": "https://github.com/apache/hadoop/pull/8518",
+   "workType": "proof-case"
+  },
+  {
+   "arm": "single",
+   "assessment": null,
+   "attempt": "first",
+   "case": "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de",
+   "entry": "pr-vert-x-6112-5bcd79abdd40",
+   "forkLife": "brief",
+   "label": "assisted",
+   "operation": "delegate",
+   "outcome": {
+    "effective": {
+     "fork": {
+      "at": "2026-12-08T00:17:23Z",
+      "life": "brief",
+      "of": "2dca147d-9441-4ae8-ae79-418de6a68614",
+      "session": "ad0032ad-7ef1-4a38-b793-2096de294906"
+     },
+     "generation": "3fb92c9690aa062f18336a890353d5ac4b46e4ea36adbf4eee40f12cffa28ccd",
+     "landed": {
+      "pr-vert-x-6112-5bcd79abdd40-brief": "okopupns Merge the single-agent run pr-vert-x-6112-5bcd79abdd40-brief into the line",
+      "pr-vert-x-6112-5bcd79abdd40-brief-setup": "owlwzksz Record the watcher’s decisions and queue log for pr-vert-x-6112-5bcd79abdd40-brief-setup"
+     },
+     "mode": "ordinary",
+     "requestedMode": "ordinary",
+     "runs": {
+      "domain": {
+       "client": "claude",
+       "legs": 1,
+       "model": "claude-fable-5-2",
+       "run": "pr-vert-x-6112-5bcd79abdd40-brief",
+       "session": "ad0032ad-7ef1-4a38-b793-2096de294906"
+      },
+      "generate": {
+       "client": "codex",
+       "legs": 1,
+       "model": "gpt-6.2-astra",
+       "run": "pr-vert-x-6112-5bcd79abdd40-generate",
+       "session": "85792e36-242b-45ec-8ea7-d834ef61dedc"
+      },
+      "setup": {
+       "client": "claude",
+       "legs": 1,
+       "model": "claude-opus-5-5",
+       "run": "pr-vert-x-6112-5bcd79abdd40-brief-setup",
+       "session": "1c0bd23f-2337-4f05-8960-d3c666979819"
+      }
+     },
+     "toolRevision": "b1e8c7653f491b372eb2a8e82d90377ff5299b2b",
+     "viewSha256": "a850d3425dbca36c424142b1474af62feddf6ccc0c72cd1400d383f11644e10e"
+    },
+    "entry": "pr-vert-x-6112-5bcd79abdd40-brief",
+    "evidence": {
+     "commit": "ba689aa4b12c8f2e71db95c90f1b82fcdedfc5f8",
+     "review": "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/review.json",
+     "reviewSha256": "07405e7dfa3dfbfb1e96953c1edb6ef1462ba3d965a533f178bd40291c7f7fb7"
+    },
+    "note": "reported; a reported review may still hold open proof obligations",
+    "state": "reported"
+   },
+   "position": "t5-vertx",
+   "provingSession": "in-the-loop-concurrency-transfer-10/claude",
+   "requested": {
+    "mode": "ordinary",
+    "session": "fresh",
+    "view": "t5-vertx"
+   },
+   "slot": "t5-vertx--original",
+   "url": "https://github.com/eclipse-vertx/vert.x/pull/6112",
+   "workType": "proof-case"
+  },
+  {
+   "arm": "single",
+   "assessment": null,
+   "attempt": "first",
+   "case": "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940",
+   "entry": "pr-junit-framework-6261-eae66ae90e00",
+   "forkLife": "brief",
+   "label": "assisted",
+   "operation": "delegate",
+   "outcome": {
+    "effective": {
+     "fork": {
+      "at": "2026-12-08T00:17:23Z",
+      "life": "brief",
+      "of": "2dca147d-9441-4ae8-ae79-418de6a68614",
+      "session": "ad0032ad-7ef1-4a38-b793-2096de294906"
+     },
+     "generation": "ac2f59dacf47df95c82a80d50244642da9d7464b6fbc1b4fe6e350fab21932f3",
+     "landed": {
+      "pr-junit-framework-6261-eae66ae90e00-brief": "rmxlrqtp Merge the single-agent run pr-junit-framework-6261-eae66ae90e00-brief into the line",
+      "pr-junit-framework-6261-eae66ae90e00-brief-setup": "lqzvvzvz Merge the single-agent run pr-junit-framework-6261-eae66ae90e00-brief-setup into the line"
+     },
+     "mode": "ordinary",
+     "requestedMode": "ordinary",
+     "runs": {
+      "domain": {
+       "client": "claude",
+       "legs": 1,
+       "model": "claude-fable-5-2",
+       "run": "pr-junit-framework-6261-eae66ae90e00-brief",
+       "session": "ad0032ad-7ef1-4a38-b793-2096de294906"
+      },
+      "generate": {
+       "client": "codex",
+       "legs": 1,
+       "model": "gpt-6.2-astra",
+       "run": "pr-junit-framework-6261-eae66ae90e00-generate",
+       "session": "b0811a48-a62f-42b0-bf21-c92bd2b6fb8c"
+      },
+      "setup": {
+       "client": "claude",
+       "legs": 1,
+       "model": "claude-opus-5-5",
+       "run": "pr-junit-framework-6261-eae66ae90e00-brief-setup",
+       "session": "7671d953-c563-4553-8df7-88ddfa8bf021"
+      }
+     },
+     "toolRevision": "b1e8c7653f491b372eb2a8e82d90377ff5299b2b",
+     "viewSha256": "a69221532f1707ef2cca09f1273872025242d60854d15a18730a37429964d442"
+    },
+    "entry": "pr-junit-framework-6261-eae66ae90e00-brief",
+    "evidence": {
+     "commit": "ba689aa4b12c8f2e71db95c90f1b82fcdedfc5f8",
+     "review": "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/review.json",
+     "reviewSha256": "99ad14b0099196a948d12c073d307519a83f3cf204141271d7d09a138bc7c43d"
+    },
+    "note": "reported; a reported review may still hold open proof obligations",
+    "state": "reported"
+   },
+   "position": "t6-junit",
+   "provingSession": "in-the-loop-concurrency-transfer-10/claude",
+   "requested": {
+    "mode": "ordinary",
+    "session": "fresh",
+    "view": "t6-junit"
+   },
+   "slot": "t6-junit--original",
+   "url": "https://github.com/junit-team/junit-framework/pull/6261",
+   "workType": "proof-case"
+  },
+  {
+   "arm": "single",
+   "assessment": null,
+   "attempt": "first",
+   "case": "verification/projects/apache/flink/29386/140140a88fbf6e09ae76d37dd8da135c61e6cd1b-f63fac7fed3ca011ee0c58958695a0af7697f832",
+   "entry": "pr-flink-29386-a9843af32b19",
+   "forkLife": "brief",
+   "label": "assisted",
+   "operation": "delegate",
+   "outcome": {
+    "effective": {
+     "fork": {
+      "life": "brief"
+     },
+     "generation": "24b38016857159c556623b5e9a4af3971888225f484db60a91719e21e20bc13d",
+     "mode": "ordinary",
+     "requestedMode": "ordinary",
+     "runs": {
+      "generate": {
+       "client": "codex",
+       "legs": 1,
+       "model": "gpt-6.2-astra",
+       "run": "pr-flink-29386-a9843af32b19-generate",
+       "session": "98be2026-bc58-42f8-95e7-21d78d8dac01"
+      }
+     },
+     "toolRevision": "b1e8c7653f491b372eb2a8e82d90377ff5299b2b",
+     "viewSha256": "a0a9b815a24534f4c0886f2b29a539c85aeb6ccabe34c206e81d40be1cb7f7c7"
+    },
+    "entry": "pr-flink-29386-a9843af32b19",
+    "given": [
+     {
+      "bytes": 477,
+      "lines": 7,
+      "named": {},
+      "path": "verification/projects/apache/flink/29386/140140a88fbf6e09ae76d37dd8da135c61e6cd1b-f63fac7fed3ca011ee0c58958695a0af7697f832/pr-flink-29386-a9843af32b19-urls.md",
+      "sha256": "33c21707d256d49acb988dd4118720e48f52ff30c607fcb499d4123057411db8"
+     },
+     {
+      "bytes": 4176,
+      "lines": 29,
+      "named": {},
+      "path": "verification/experiments/concurrency-transfer-10/cards/x1-flink-29386.md",
+      "sha256": "ff7a5e3d70b68e874e04bc17399932c581e780fa008b887944844333b0f6f22e"
+     },
+     {
+      "bytes": 13036,
+      "lines": 134,
+      "named": {},
+      "path": "verification/experiments/concurrency-transfer-10/registration.md",
+      "sha256": "8188db9b7285ff01d319442eb052e45879a57c0b18e3619875a8b53a2f132bf7"
+     }
+    ],
+    "note": "the case is neither retried nor rerouted to another model or client (the user's policy; VF-061): replace the position, or work without it",
+    "policy": "provider-filter-stop",
+    "stage": "generate",
+    "state": "held-by-policy",
+    "why": "held by policy after a provider filter stop: Flink #29386's brief generation (pr-flink-29386-a9843af32b19-generate, Codex gpt-6.2-astra ultra, session 98be2026, thread 01a25544) stopped at 10:51:52Z on 2026-12-08, in its first cycle: error_during_execution, 'This content was flagged for possible cybersecurity risk'. Under the user's no-fallback policy (VF-061) the case is left unfinished and is not rerouted to another model or client; round 1 of in-the-loop-concurrency-transfer-10 goes on without it."
+   },
+   "position": "x1-flink",
+   "provingSession": "in-the-loop-concurrency-transfer-10/claude",
+   "requested": {
+    "mode": "ordinary",
+    "session": "fresh",
+    "view": "x1-flink"
+   },
+   "slot": "x1-flink--original",
+   "url": "https://github.com/apache/flink/pull/29386",
+   "workType": "proof-case"
+  },
+  {
+   "arm": "single",
+   "assessment": null,
+   "attempt": "first",
+   "case": "verification/projects/apache/lucene/15590/f523b6f890f7143895eaa9b106c4863c5d4a2cc6-3b8a0cdbcc6edacfd3ce1305f74c6540183d1ea8",
+   "entry": "pr-lucene-15590-68817a9f2e62",
+   "forkLife": "brief",
+   "label": "assisted",
+   "operation": "delegate",
+   "outcome": {
+    "effective": {
+     "fork": {
+      "life": "brief"
+     },
+     "generation": "23cf106c07484189d05c21027cc0bb0b57aae1f23c5823ba498780dcc50244e0",
+     "mode": "ordinary",
+     "requestedMode": "ordinary",
+     "runs": {
+      "generate": {
+       "client": "codex",
+       "legs": 1,
+       "model": "gpt-6.2-astra",
+       "run": "pr-lucene-15590-68817a9f2e62-generate",
+       "session": "a26d28aa-8980-4a5a-91c5-9bc5ef16b5c6"
+      }
+     },
+     "toolRevision": "b1e8c7653f491b372eb2a8e82d90377ff5299b2b",
+     "viewSha256": "3a861cae6e8d47218e2ef9968bb2fbe5ad19daea5fd61a9dd5e163f734044c70"
+    },
+    "entry": "pr-lucene-15590-68817a9f2e62",
+    "given": [
+     {
+      "bytes": 480,
+      "lines": 7,
+      "named": {},
+      "path": "verification/projects/apache/lucene/15590/f523b6f890f7143895eaa9b106c4863c5d4a2cc6-3b8a0cdbcc6edacfd3ce1305f74c6540183d1ea8/pr-lucene-15590-68817a9f2e62-urls.md",
+      "sha256": "176f6f856411f57a73e51fe777c32018d4468c0cb9ffa601db3cd0166912cd30"
+     },
+     {
+      "bytes": 2703,
+      "lines": 25,
+      "named": {},
+      "path": "verification/experiments/concurrency-transfer-10/cards/x2-lucene-15590.md",
+      "sha256": "5b7561b02ae536fad4fd02590f52c8b1caf1ed0a0bd403970ed582e430cbd5a0"
+     },
+     {
+      "bytes": 13036,
+      "lines": 134,
+      "named": {},
+      "path": "verification/experiments/concurrency-transfer-10/registration.md",
+      "sha256": "8188db9b7285ff01d319442eb052e45879a57c0b18e3619875a8b53a2f132bf7"
+     }
+    ],
+    "note": "the case is neither retried nor rerouted to another model or client (the user's policy; VF-061): replace the position, or work without it",
+    "policy": "provider-filter-stop",
+    "stage": "generate",
+    "state": "held-by-policy",
+    "why": "held by policy after a provider filter stop: Lucene #15590's brief generation (pr-lucene-15590-68817a9f2e62-generate, Codex gpt-6.2-astra ultra) stopped at 10:56:45Z on 2026-12-08, in its first cycle: error_during_execution, 'This content was flagged for possible cybersecurity risk', the third such stop in six minutes after Flink's and Ratis's. Under the user's no-fallback policy (VF-061) it is left unfinished and not rerouted."
+   },
+   "position": "x2-lucene",
+   "provingSession": "in-the-loop-concurrency-transfer-10/claude",
+   "requested": {
+    "mode": "ordinary",
+    "session": "fresh",
+    "view": "x2-lucene"
+   },
+   "slot": "x2-lucene--original",
+   "url": "https://github.com/apache/lucene/pull/15590",
+   "workType": "proof-case"
+  },
+  {
+   "arm": "single",
+   "assessment": null,
+   "attempt": "first",
+   "case": "verification/projects/apache/ratis/1617/456f1ea49c39d2e0eda4358d50bec38b996b1e12-68d21674cc35df1078467ad19fe0975baa55b8cd",
+   "entry": "pr-ratis-1617-7864e43c1ff1",
+   "forkLife": "brief",
+   "label": "assisted",
+   "operation": "delegate",
+   "outcome": {
+    "effective": {
+     "fork": {
+      "life": "brief"
+     },
+     "generation": "8e50709822eb4defd58c0ce039cc4c024a23cd99b72a1c58d0c9354bfc68717a",
+     "mode": "ordinary",
+     "requestedMode": "ordinary",
+     "runs": {
+      "generate": {
+       "client": "codex",
+       "legs": 1,
+       "model": "gpt-6.2-astra",
+       "run": "pr-ratis-1617-7864e43c1ff1-generate",
+       "session": "5a29da25-ed09-4b70-b3b3-9d97f20246a0"
+      }
+     },
+     "toolRevision": "b1e8c7653f491b372eb2a8e82d90377ff5299b2b",
+     "viewSha256": "c8ecc31a02dfb7df8ee89bf863a6f59214346491c30e1f6bcc6ab6e0e9d810b9"
+    },
+    "entry": "pr-ratis-1617-7864e43c1ff1",
+    "given": [
+     {
+      "bytes": 474,
+      "lines": 7,
+      "named": {},
+      "path": "verification/projects/apache/ratis/1617/456f1ea49c39d2e0eda4358d50bec38b996b1e12-68d21674cc35df1078467ad19fe0975baa55b8cd/pr-ratis-1617-7864e43c1ff1-urls.md",
+      "sha256": "62023caeb3312eeb52111e295254c6287a707730e1708024c18d9d008986eb7b"
+     },
+     {
+      "bytes": 3946,
+      "lines": 26,
+      "named": {},
+      "path": "verification/experiments/concurrency-transfer-10/cards/x3-ratis-1617.md",
+      "sha256": "46deafcbf6d014b27fc5544ac28a75a41a32c52067be4be8eb609951958b609f"
+     },
+     {
+      "bytes": 13036,
+      "lines": 134,
+      "named": {},
+      "path": "verification/experiments/concurrency-transfer-10/registration.md",
+      "sha256": "8188db9b7285ff01d319442eb052e45879a57c0b18e3619875a8b53a2f132bf7"
+     }
+    ],
+    "note": "the case is neither retried nor rerouted to another model or client (the user's policy; VF-061): replace the position, or work without it",
+    "policy": "provider-filter-stop",
+    "stage": "generate",
+    "state": "held-by-policy",
+    "why": "held by policy after a provider filter stop: Ratis #1617's brief generation (pr-ratis-1617-7864e43c1ff1-generate, Codex gpt-6.2-astra ultra, session 5a29da25) stopped at 10:54:14Z on 2026-12-08, in its first cycle: error_during_execution, 'This content was flagged for possible cybersecurity risk', three minutes after Flink's generate stopped the same way. Under the user's no-fallback policy (VF-061) the case is left unfinished and is not rerouted; round 1 of in-the-loop-concurrency-transfer-10 goes on without it."
+   },
+   "position": "x3-ratis",
+   "provingSession": "in-the-loop-concurrency-transfer-10/claude",
+   "requested": {
+    "mode": "ordinary",
+    "session": "fresh",
+    "view": "x3-ratis"
+   },
+   "slot": "x3-ratis--original",
+   "url": "https://github.com/apache/ratis/pull/1617",
+   "workType": "proof-case"
+  },
+  {
+   "arm": "single",
+   "assessment": null,
+   "attempt": "first",
+   "case": "verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8",
+   "entry": "pr-resilience4j-2506-a7c08dc8d669",
+   "forkLife": "brief",
+   "label": "assisted",
+   "operation": "delegate",
+   "outcome": {
+    "effective": {
+     "fork": {
+      "at": "2026-12-08T00:17:23Z",
+      "life": "brief",
+      "of": "2dca147d-9441-4ae8-ae79-418de6a68614",
+      "session": "ad0032ad-7ef1-4a38-b793-2096de294906"
+     },
+     "generation": "983ecdd4b6ce9385731cf4e57994f452d8421c35b3da32ea1959777e1869bc56",
+     "landed": {
+      "pr-resilience4j-2506-a7c08dc8d669-brief": "pxzkrnvv Merge the single-agent run pr-resilience4j-2506-a7c08dc8d669-brief into the line",
+      "pr-resilience4j-2506-a7c08dc8d669-brief-setup": "krlylmyv Merge the single-agent run pr-resilience4j-2506-a7c08dc8d669-brief-setup into the line"
+     },
+     "mode": "ordinary",
+     "requestedMode": "ordinary",
+     "runs": {
+      "domain": {
+       "client": "claude",
+       "legs": 1,
+       "model": "claude-fable-5-2",
+       "run": "pr-resilience4j-2506-a7c08dc8d669-brief",
+       "session": "ad0032ad-7ef1-4a38-b793-2096de294906"
+      },
+      "generate": {
+       "client": "codex",
+       "legs": 1,
+       "model": "gpt-6.2-astra",
+       "run": "pr-resilience4j-2506-a7c08dc8d669-generate",
+       "session": "7bf11f75-fd2c-470c-b70a-f2de5d236f54"
+      },
+      "setup": {
+       "client": "claude",
+       "legs": 1,
+       "model": "claude-opus-5-5",
+       "run": "pr-resilience4j-2506-a7c08dc8d669-brief-setup",
+       "session": "7d33a07d-fe38-4328-adc4-5144cac096c5"
+      }
+     },
+     "toolRevision": "b1e8c7653f491b372eb2a8e82d90377ff5299b2b",
+     "viewSha256": "45f6fd0f4c945369bb83898fefb4054fbac0d92e8a1395e313f51e930ea551ac"
+    },
+    "entry": "pr-resilience4j-2506-a7c08dc8d669-brief",
+    "evidence": {
+     "commit": "ba689aa4b12c8f2e71db95c90f1b82fcdedfc5f8",
+     "review": "verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/review.json",
+     "reviewSha256": "8596c1bcfeb4abc7145102d0babc1c251131064f8bd3acd0d1eeb4d4b4fb9227"
+    },
+    "note": "reported; a reported review may still hold open proof obligations",
+    "state": "reported"
+   },
+   "position": "x4-resilience4j",
+   "provingSession": "in-the-loop-concurrency-transfer-10/claude",
+   "requested": {
+    "mode": "ordinary",
+    "session": "fresh",
+    "view": "x4-resilience4j"
+   },
+   "slot": "x4-resilience4j--original",
+   "url": "https://github.com/resilience4j/resilience4j/pull/2506",
+   "workType": "proof-case"
+  }
+ ],
+ "pairs": [],
+ "parent": "in-the-loop-concurrency-transfer-10",
+ "planSha256": "bf09d2bb5e391fb1a0fb11ef4c90ca5341b5f3d11daf5fcd49bc01cf9842cfac",
+ "round": "1",
+ "schema": "round-results/v1",
+ "sealSha256": "8e477b14bb150b3ed90181a0ea592c0c496bb2ef917a1b3c5f80478c14f72125",
+ "sealedAt": "2026-12-08T16:36:03Z",
+ "waited": {
+  "since": "2026-12-07T22:26:02Z",
+  "until": "2026-12-08T16:36:03Z"
+ }
+}
