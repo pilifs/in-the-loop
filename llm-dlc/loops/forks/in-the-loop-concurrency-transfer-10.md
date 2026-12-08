@@ -18,7 +18,7 @@ Who writes what:
 <!-- facts family -->
 - **Family** `in-the-loop-concurrency-transfer-10`. This page is `llm-dlc/loops/forks/in-the-loop-concurrency-transfer-10.md`; new entries and stories follow `llm-dlc/fork-record-template.md`.
 - **Proving session of `in-the-loop-concurrency-transfer-10/claude` now**: `ad0032ad-7ef1-4a38-b793-2096de294906`, in the workspace `proof-line-proving-45ad0255b641`.
-<!-- state {"entries":{"ad0032ad-7ef1-4a38-b793-2096de294906":{"stories":{"pr-commons-pool-452-37d7e79a2a12-brief":["80d280364787b54a0df22d4e67d98aea30286264ecc04290856801ea47ec9f8f","9a2e6ee36227a7707ee7263f141be812c21c37a22202b3468f929b21ce19c8d0"],"pr-hadoop-8518-014646c519af-brief":["d2707bfac53c4195148f8b693fcc3889d937318857265519bd368dba6019e72f"],"pr-junit-framework-6261-eae66ae90e00-brief":["a1dadcd9039ba42db9cd63e6b1bf63a2a10312ad351c2fd2df17fd0b0ae4ee55"],"pr-pulsar-25988-5088fbc04987-brief":["0869f15b8301329338182ed1e2f5602ed01100818ad87085922617a698bb7d7b"],"pr-vert-x-6112-5bcd79abdd40-brief":["17036d78a352b2942ea3983f1019b66bd1e8d4f1e755a11d3139ac85357cdc33"]}}}} -->
+<!-- state {"entries":{"ad0032ad-7ef1-4a38-b793-2096de294906":{"stories":{"pr-commons-pool-452-37d7e79a2a12-brief":["80d280364787b54a0df22d4e67d98aea30286264ecc04290856801ea47ec9f8f","9a2e6ee36227a7707ee7263f141be812c21c37a22202b3468f929b21ce19c8d0"],"pr-hadoop-8518-014646c519af-brief":["d2707bfac53c4195148f8b693fcc3889d937318857265519bd368dba6019e72f"],"pr-junit-framework-6261-eae66ae90e00-brief":["a1dadcd9039ba42db9cd63e6b1bf63a2a10312ad351c2fd2df17fd0b0ae4ee55"],"pr-pulsar-25988-5088fbc04987-brief":["0869f15b8301329338182ed1e2f5602ed01100818ad87085922617a698bb7d7b"],"pr-resilience4j-2506-a7c08dc8d669-brief":["aa9a88c73dad79635e72598163c46460e937488491eee40388126ffa7244da35"],"pr-vert-x-6112-5bcd79abdd40-brief":["17036d78a352b2942ea3983f1019b66bd1e8d4f1e755a11d3139ac85357cdc33"]}}}} -->
 <!-- /facts family -->
 
 ## The parent's section
@@ -59,16 +59,17 @@ One entry for each session that worked this family's cases, oldest first.
 <!-- facts ad0032ad-7ef1-4a38-b793-2096de294906 -->
 - **Session** `ad0032ad-7ef1-4a38-b793-2096de294906` on claude (model `claude-fable-5-2`, effort xhigh): a fork of the parent session `2dca147d-9441-4ae8-ae79-418de6a68614` (the brief `in-the-loop-concurrency-transfer-10`, its run `in-the-loop-concurrency-transfer-10`), taken 2026-12-08T00:17:23Z; fork life `brief`. Key `in-the-loop-concurrency-transfer-10/claude`.
 - **Rounds**: 1 of `in-the-loop-concurrency-transfer-10`. **Workspace** `proof-line-proving-45ad0255b641`, generation 0. **Began** 2026-12-08T00:17:23Z; not ended: it is its key's session.
-- **Cost**: $150.42 over 47 turn(s) of 5 case run(s).
-- **Case turns**: 5.
+- **Cost**: $173.63 over 52 turn(s) of 6 case run(s).
+- **Case turns**: 6.
   1. `pr-commons-pool-452-37d7e79a2a12-brief`, begun 2026-12-08T00:17:23Z (round 1, slot `t1-commons-pool--original`): case `verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97`; pull request https://github.com/apache/commons-pool/pull/452; outcome **reported**; landed as `yrmqtpsx`; results `verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/review.md`, `verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/review.json`; its run `pr-commons-pool-452-37d7e79a2a12-brief`: `llm-dlc/loop-summaries/single-pr-commons-pool-452-37d7e79a2a12-brief/loop.log`, `llm-dlc/loop-summaries/single-pr-commons-pool-452-37d7e79a2a12-brief/events.jsonl` (in the watcher's checkout); member record `llm-dlc/loops/rounds/in-the-loop-concurrency-transfer-10/1/members/t1-commons-pool--original.json`; story added (sha256 `9a2e6ee36227`, 2 versions).
   2. `pr-pulsar-25988-5088fbc04987-brief`, begun 2026-12-08T09:14:00Z (round 1, slot `t2-pulsar--original`): case `verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767`; pull request https://github.com/apache/pulsar/pull/25988; outcome **reported**; landed as `rysqqsyz`; results `verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/review.md`, `verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/review.json`; its run `pr-pulsar-25988-5088fbc04987-brief`: `llm-dlc/loop-summaries/single-pr-pulsar-25988-5088fbc04987-brief/loop.log`, `llm-dlc/loop-summaries/single-pr-pulsar-25988-5088fbc04987-brief/events.jsonl` (in the watcher's checkout); member record `llm-dlc/loops/rounds/in-the-loop-concurrency-transfer-10/1/members/t2-pulsar--original.json`; story added (sha256 `0869f15b8301`).
   3. `pr-hadoop-8518-014646c519af-brief`, begun 2026-12-08T12:33:04Z (round 1, slot `t4-hadoop--original`): case `verification/projects/apache/hadoop/8518/fad73328b212c4b64e0bcc0bb85bc069c2282160-e33eb713c842cd399140b6e9e9c935228f8ad194`; pull request https://github.com/apache/hadoop/pull/8518; outcome **reported**; landed as `nxmkwrrv`; results `verification/projects/apache/hadoop/8518/fad73328b212c4b64e0bcc0bb85bc069c2282160-e33eb713c842cd399140b6e9e9c935228f8ad194/review.md`, `verification/projects/apache/hadoop/8518/fad73328b212c4b64e0bcc0bb85bc069c2282160-e33eb713c842cd399140b6e9e9c935228f8ad194/review.json`; its run `pr-hadoop-8518-014646c519af-brief`: `llm-dlc/loop-summaries/single-pr-hadoop-8518-014646c519af-brief/loop.log`, `llm-dlc/loop-summaries/single-pr-hadoop-8518-014646c519af-brief/events.jsonl` (in the watcher's checkout); member record `llm-dlc/loops/rounds/in-the-loop-concurrency-transfer-10/1/members/t4-hadoop--original.json`; story added (sha256 `d2707bfac53c`).
   4. `pr-vert-x-6112-5bcd79abdd40-brief`, begun 2026-12-08T13:50:37Z (round 1, slot `t5-vertx--original`): case `verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de`; pull request https://github.com/eclipse-vertx/vert.x/pull/6112; outcome **reported**; landed as `okopupns`; results `verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/review.md`, `verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/review.json`; its run `pr-vert-x-6112-5bcd79abdd40-brief`: `llm-dlc/loop-summaries/single-pr-vert-x-6112-5bcd79abdd40-brief/loop.log`, `llm-dlc/loop-summaries/single-pr-vert-x-6112-5bcd79abdd40-brief/events.jsonl` (in the watcher's checkout); member record `llm-dlc/loops/rounds/in-the-loop-concurrency-transfer-10/1/members/t5-vertx--original.json`; story added (sha256 `17036d78a352`).
-  5. `pr-junit-framework-6261-eae66ae90e00-brief`, begun 2026-12-08T14:33:55Z (round 1, slot `t6-junit--original`): case `verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940`; pull request https://github.com/junit-team/junit-framework/pull/6261; outcome **landed, not reported yet**; landed as `rmxlrqtp`; results `verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/review.md`, `verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/review.json`; its run `pr-junit-framework-6261-eae66ae90e00-brief`: `llm-dlc/loop-summaries/single-pr-junit-framework-6261-eae66ae90e00-brief/loop.log`, `llm-dlc/loop-summaries/single-pr-junit-framework-6261-eae66ae90e00-brief/events.jsonl` (in the watcher's checkout); member record `llm-dlc/loops/rounds/in-the-loop-concurrency-transfer-10/1/members/t6-junit--original.json`; story added (sha256 `a1dadcd9039b`).
+  5. `pr-junit-framework-6261-eae66ae90e00-brief`, begun 2026-12-08T14:33:55Z (round 1, slot `t6-junit--original`): case `verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940`; pull request https://github.com/junit-team/junit-framework/pull/6261; outcome **reported**; landed as `rmxlrqtp`; results `verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/review.md`, `verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/review.json`; its run `pr-junit-framework-6261-eae66ae90e00-brief`: `llm-dlc/loop-summaries/single-pr-junit-framework-6261-eae66ae90e00-brief/loop.log`, `llm-dlc/loop-summaries/single-pr-junit-framework-6261-eae66ae90e00-brief/events.jsonl` (in the watcher's checkout); member record `llm-dlc/loops/rounds/in-the-loop-concurrency-transfer-10/1/members/t6-junit--original.json`; story added (sha256 `a1dadcd9039b`).
+  6. `pr-resilience4j-2506-a7c08dc8d669-brief`, begun 2026-12-08T15:47:02Z (round 1, slot `x4-resilience4j--original`): case `verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8`; pull request https://github.com/resilience4j/resilience4j/pull/2506; outcome **landed, not reported yet**; landed as `pxzkrnvv`; results `verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/review.md`, `verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/review.json`; its run `pr-resilience4j-2506-a7c08dc8d669-brief`: `llm-dlc/loop-summaries/single-pr-resilience4j-2506-a7c08dc8d669-brief/loop.log`, `llm-dlc/loop-summaries/single-pr-resilience4j-2506-a7c08dc8d669-brief/events.jsonl` (in the watcher's checkout); member record `llm-dlc/loops/rounds/in-the-loop-concurrency-transfer-10/1/members/x4-resilience4j--original.json`; story added (sha256 `aa9a88c73dad`).
 - **Deeper**: summary `llm-dlc/traces/ad0032ad-7ef1-4a38-b793-2096de294906/summary.md`; redacted log snapshots `llm-dlc/traces/ad0032ad-7ef1-4a38-b793-2096de294906/logs/` (`python3 llm-dlc/tools/sync.py adopt-logs` brings them when they are missing).
 - **Curation**: nothing to curate yet: no round of it is back.
-<!-- state {"client":"claude","effort":"xhigh","flagged":false,"model":"claude-fable-5-2","rounds":["in-the-loop-concurrency-transfer-10/1"],"source":"queue","stories":{"pr-commons-pool-452-37d7e79a2a12-brief":["80d280364787b54a0df22d4e67d98aea30286264ecc04290856801ea47ec9f8f","9a2e6ee36227a7707ee7263f141be812c21c37a22202b3468f929b21ce19c8d0"],"pr-hadoop-8518-014646c519af-brief":["d2707bfac53c4195148f8b693fcc3889d937318857265519bd368dba6019e72f"],"pr-junit-framework-6261-eae66ae90e00-brief":["a1dadcd9039ba42db9cd63e6b1bf63a2a10312ad351c2fd2df17fd0b0ae4ee55"],"pr-pulsar-25988-5088fbc04987-brief":["0869f15b8301329338182ed1e2f5602ed01100818ad87085922617a698bb7d7b"],"pr-vert-x-6112-5bcd79abdd40-brief":["17036d78a352b2942ea3983f1019b66bd1e8d4f1e755a11d3139ac85357cdc33"]},"workspace":"proof-line-proving-45ad0255b641"} -->
+<!-- state {"client":"claude","effort":"xhigh","flagged":false,"model":"claude-fable-5-2","rounds":["in-the-loop-concurrency-transfer-10/1"],"source":"queue","stories":{"pr-commons-pool-452-37d7e79a2a12-brief":["80d280364787b54a0df22d4e67d98aea30286264ecc04290856801ea47ec9f8f","9a2e6ee36227a7707ee7263f141be812c21c37a22202b3468f929b21ce19c8d0"],"pr-hadoop-8518-014646c519af-brief":["d2707bfac53c4195148f8b693fcc3889d937318857265519bd368dba6019e72f"],"pr-junit-framework-6261-eae66ae90e00-brief":["a1dadcd9039ba42db9cd63e6b1bf63a2a10312ad351c2fd2df17fd0b0ae4ee55"],"pr-pulsar-25988-5088fbc04987-brief":["0869f15b8301329338182ed1e2f5602ed01100818ad87085922617a698bb7d7b"],"pr-resilience4j-2506-a7c08dc8d669-brief":["aa9a88c73dad79635e72598163c46460e937488491eee40388126ffa7244da35"],"pr-vert-x-6112-5bcd79abdd40-brief":["17036d78a352b2942ea3983f1019b66bd1e8d4f1e755a11d3139ac85357cdc33"]},"workspace":"proof-line-proving-45ad0255b641"} -->
 <!-- /facts ad0032ad-7ef1-4a38-b793-2096de294906 -->
 
 #### Story of `pr-commons-pool-452-37d7e79a2a12-brief`
@@ -397,6 +398,57 @@ Numbers: `evidence-notes.md`, `first-attempt.json`.
 - Open: whether the first stop is the first registered step (`jdk-summary`, the map read) or the first instruction
   refused from the entry (`operation`, index 0); whether the parent's wait, observed by its edge on the original
   classes, counts as the card's parent witness; the maintainer question on `put` (T6.12).
+
+#### Story of `pr-resilience4j-2506-a7c08dc8d669-brief`
+
+*From `verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/fork-story.md` (sha256 `aa9a88c73dad`), in the fork's own words; the parent corrects and trims it.*
+
+##### What I set out to do, the approach I took, and what worked
+
+X4, Resilience4j #2506: caller histories on both original bulkhead archives, and the stretch claim (X4.6, with its
+mutant control X4.7) given to the frozen library as it is. One leg, one plan revision, one job: 20 of 20 observations
+as registered, X4.6 open at its first stop. Numbers: `evidence-notes.md`, `first-attempt.json`.
+
+- Every predicted line was written from the source before anything ran (a Python mirror of the caller's line
+  grammar), with the frozen summary kept as each line's head. The first harness run then matched all of them.
+- Gates are breakpoints at method entries (`tryGrant`, `CompletableFuture.cancel`, `completeExceptionally`), armed
+  for one actor and one hit. `thisObject()` says which request, with no bytecode index and no local-variable table.
+- The mutant is compiled by the caller, in its own JVM, from the fix's pinned source kept as a fixture (held to its
+  git blob id), with an unchanged recompilation as a control. Digests were stable between my probe and the job.
+- Reading the sibling paths of the drain gave seven more claims, registered in the same revision as the first job.
+
+##### Major snags
+
+- **The frozen plan named a numbered target nobody wrote** (`route.kind: numbered-target`, asset `target/`, a task
+  name on every claim). Solved in revision 1: a public comparison under `public/`, as the round's other cases have,
+  with the reason in its `why`. 20 minutes. Search `numbered-target`; commit `xuxqswmowokq`.
+- **The publisher has no word for a side on which the entry does not exist.** An unmeasured parent side comes out
+  "open: prepare and run the registered claim". Half solved: the job reads the parent archive and writes each such
+  claim a parent row that says the entry is absent. The review's head still says "nothing says yet what the other
+  revision does". 15 minutes. Search `parent_rows`, `one-side`.
+- **A second row for a claim that already has a finite one is refused** ("successful attempts disagree"), so X4.7's
+  route-level half is carried by X4.6's open row. Read in `project_review.py` before the job; no cost.
+- **W1's timeout task sits behind a JDK wrapper** (`Executors.newSingleThreadScheduledExecutor`). Solved: the second
+  JVM is started with `--add-opens java.base/java.util.concurrent=ALL-UNNAMED` and the fixture takes the earlier of
+  the two queued tasks. 20 minutes. Search `firstScheduled`.
+- **`classpath.py lay` wants the receipt's bundle**, `~/.cache/in-the-loop/readiness/bundles/RECEIPT_KEY`, not the
+  work folder's `view-1`. 5 minutes. Search `lay exit`.
+
+##### What to reuse
+
+- `public/caller/GatedHandoff.java`: `Session` (one hook method for ordinary stops, one-shot entry gates, private
+  reads at a gate), `scheduled`, and `compiled`/`subjects` for a diagnostic class built from a source fixture.
+- `public/caller/PermitHistories.java`: `Run`, a trail of `step[snapshot]` checkpoints under a summary head.
+- `public/adapter/permit_handoff_coverage.py`: several actors' paths, registered steps in execution order (`walk`).
+- `public/adapter/review_permit_handoff.py`: `parent_rows`, for claims registered on one side only.
+
+##### What I would tell the next fork, and open questions
+
+- Read the frozen plan's `route` before anything else, and a question's `omit` for a side a history cannot run on.
+- Nothing under `public/`, `plan.json` or `comparison.json` may change between `project-job` and the result. Notes
+  and the story are outside the work key; publish once more after the notes are final, so the review binds them.
+- Open: whether X4 owes the strict checker's own stop (unwind 32, array bound 96), which no case of this round ran;
+  whether the holder's first registered step or the entry's first instruction is the stop to rank.
 
 <!-- /entry ad0032ad-7ef1-4a38-b793-2096de294906 -->
 
