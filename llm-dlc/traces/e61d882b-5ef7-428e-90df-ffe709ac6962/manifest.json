@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-08T12:10:32.596Z",
-  "duration_seconds": 1812769,
+  "ended": "2026-12-08T12:26:39.403Z",
+  "duration_seconds": 1813736,
   "stats": {
     "turns": 756,
-    "api_calls": 8068,
-    "tool_calls": 7072,
+    "api_calls": 8079,
+    "tool_calls": 7082,
     "tool_errors": 66,
     "compactions": 28,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 118829,
-      "output_tokens": 5431791,
-      "cache_read_input_tokens": 2643418850,
-      "cache_creation_input_tokens": 15784502
+      "input_tokens": 118853,
+      "output_tokens": 5440025,
+      "cache_read_input_tokens": 2646685337,
+      "cache_creation_input_tokens": 15796628
     }
   },
   "tools": {
-    "Bash": 6315,
+    "Bash": 6325,
     "SendMessage": 279,
     "Edit": 129,
     "Read": 97,
@@ -568,24 +568,24 @@
     {
       "index": 28,
       "started": "2026-12-08T10:20:31.847Z",
-      "ended": "2026-12-08T12:10:32.596Z",
+      "ended": "2026-12-08T12:26:39.403Z",
       "turns": 6,
-      "api_calls": 109,
+      "api_calls": 120,
       "usage": {
-        "input_tokens": 232,
-        "output_tokens": 84762,
-        "cache_read_input_tokens": 22597472,
-        "cache_creation_input_tokens": 277860
+        "input_tokens": 256,
+        "output_tokens": 92996,
+        "cache_read_input_tokens": 25863959,
+        "cache_creation_input_tokens": 289986
       },
-      "peak_context_tokens": 292108
+      "peak_context_tokens": 304234
     }
   ],
   "log": {
-    "sha256": "aca756d703b21764483dc81ed3905b49c7e9a6d419004f6d4ecf530196d5d40a",
-    "bytes": 145034911,
-    "lines": 70127,
-    "gzip_bytes": 24827137,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/aca756d703b21764483dc81ed3905b49c7e9a6d419004f6d4ecf530196d5d40a.jsonl.gz"
+    "sha256": "de3d3b0eceb060e3e3a88377f768f806b55d8b0e5f7034a32632a0152dee25f2",
+    "bytes": 145159828,
+    "lines": 70226,
+    "gzip_bytes": 24841763,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/de3d3b0eceb060e3e3a88377f768f806b55d8b0e5f7034a32632a0152dee25f2.jsonl.gz"
   },
   "subagents": [
     {
@@ -34469,6 +34469,22 @@
       "summary": "Record the watcher’s decisions and queue log for pr-commons-pool-452-37d7e79a2a12-brief",
       "body": "Record the watcher’s progress on the single-agent run pr-commons-pool-452-37d7e79a2a12-brief before landing its work.",
       "log_sha256": "aca756d703b21764483dc81ed3905b49c7e9a6d419004f6d4ecf530196d5d40a"
+    },
+    {
+      "change_id": "zvxromsysopxnrrmnzqmqtlnrwqrmnqq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Publish the Commons Pool #452 review with the preparePool overfill and the waiting borrow observed",
+      "body": "The Proof Workflow review of Apache Commons Pool #452 (parent baa9891e9d05, landing e2c3d1f7eefb) is published from its second job, 20261207-222620-pr-commons-pool-452-review-0a76ddb2, under plan revision 3, and is final for this case. The job passed in 268 s with a peak of 905 MB. All twenty-eight original-JVM observations (fourteen histories on each revision) match their registered predictions: the twenty-two of the first job again, and the three claims revision 3 registered before they ran. Two overlapping preparePool() calls leave two idle objects in the one idle place on both revisions (T1.13), and serially leave one (T1.14). A second caller's nonblocking borrowObject() returns during another caller's preload callback on the parent and waits for it on the landing (T1.15).\n\nT1.12, the two-caller coverage claim given to the concurrency library frozen at 4df18de2034a, stays open on both revisions at the same first stop as in the first job: the monitor route does not admit the entry addObject()V, with 0 states, 0 transitions and no witness. first-attempt.json now carries the second job's numbers and says the registration's diff test is empty at both job sources. T1 is not a core transfer in round 1.\n\nThe notes record one further defect read from the source and deliberately left unregistered and unrun: addIdleObject leaves a created object counted and never destroyed when its passivation callback throws, on both revisions. The case has no leg left in which a job could measure it, so it is written down for whoever takes it up, to be registered before any measurement. fork-story.md covers the three legs.\n\nVerified by reading the collected job against the plan: 28 of 28 strings equal the registered ones, first-stop.json equals the first job's apart from its receipt paths, and the two disassemblies have the first job's digests. brief_queue.py project-publish reports 28 finite original-JVM sides and 2 open, and binds the final notes by digest. test_costs.py run --changed chose no test for a case's own files.",
+      "log_sha256": "de3d3b0eceb060e3e3a88377f768f806b55d8b0e5f7034a32632a0152dee25f2"
+    },
+    {
+      "change_id": "yrmqtpsxmvoynrovnsrkqztzwzkplxqk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run pr-commons-pool-452-37d7e79a2a12-brief into the line",
+      "body": "The single-agent run pr-commons-pool-452-37d7e79a2a12-brief (session ad0032ad-7ef1-4a38-b793-2096de294906) worked in the workspace proof-line-proving-45ad0255b641 while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "de3d3b0eceb060e3e3a88377f768f806b55d8b0e5f7034a32632a0152dee25f2"
     }
   ],
   "logs": {
@@ -40130,6 +40146,12 @@
       "bytes": 105987745,
       "lines": 51290,
       "gzip_bytes": 17871191,
+      "url": null
+    },
+    "de3d3b0eceb060e3e3a88377f768f806b55d8b0e5f7034a32632a0152dee25f2": {
+      "bytes": 145159828,
+      "lines": 70226,
+      "gzip_bytes": 24841763,
       "url": null
     },
     "de44b67ac6921d76a2eea7c2ea816105c5f92f3bddcc8e20f0603fc579c3455f": {

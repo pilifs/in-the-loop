@@ -38,6 +38,7 @@
     "baseline": "4df18de2034a842f2e8ffde2e9b51dc1af3f67e1",
     "route": "examples/tools/targets/monitor_histories.py",
     "frozenFilesCheckedInTheJob": true,
+    "registrationDiffAtTheJobSource": "empty at 91450a7ca25892546dcdb6533ad9da6749a21151, for lib/src, lib/python and examples/tools/targets and for the six publishers",
     "newSharedSemantics": "none",
     "suppliedByTheCase": "The class, the entry and the receiver's name. No transition rule, no JDK summary, no stand-in for the pool."
   },
@@ -126,8 +127,43 @@
     "sharedFilesChanged": 0,
     "proposals": ["proposals/af7235cd64b6ddbd4058eaf32c42801a512bda17d4d2d184198c51c4be6dc7cd/proposal.json"]
   },
-  "legs": 2,
-  "afterTheFirstAttempt": "Plan revision 3 registered three further caller claims (T1.13, T1.14, T1.15). A second job measures them and repeats this attempt unchanged; it is not a repair and changes nothing in this row.",
+  "legs": 3,
+  "afterTheFirstAttempt": {
+    "what": "Plan revision 3 registered three further caller claims (T1.13, T1.14, T1.15) before they ran. A second job measured them and repeated this attempt unchanged. It is not a repair and changes nothing above in this row.",
+    "job": {
+      "id": "20261207-222620-pr-commons-pool-452-review-0a76ddb2",
+      "status": "passed",
+      "sourceCommit": "429fa7d14647316e2dc856549c53f52afcee4c49",
+      "planRevision": 3,
+      "stepSeconds": 268.0,
+      "elapsedSeconds": 295.0,
+      "cpuSeconds": 94.6,
+      "peakMemoryBytes": 905121792,
+      "routeAttempt": {
+        "parent": {"wallSeconds": 0.254, "peakProcessKiB": 50464},
+        "fix": {"wallSeconds": 0.242, "peakProcessKiB": 50464}
+      },
+      "registrationDiffAtTheJobSource": "empty, as at the first job",
+      "receipt": "verification/results/2026/12/07/20261207-222620-pr-commons-pool-452-review-0a76ddb2/result.json"
+    },
+    "firstStop": "the same on both pins: first-stop.json equals the first job's apart from the two receipt paths; 0 states, 0 transitions, 0 schedules, no witness",
+    "callerObservations": {
+      "histories": 14,
+      "sides": 28,
+      "asPredicted": 28,
+      "controls": ["T1.3", "T1.4", "T1.5", "T1.10", "T1.11", "T1.14"],
+      "registeredDefectsObserved": {
+        "changedByTheMerge": ["T1.7", "T1.15"],
+        "leftInPlace": ["T1.8", "T1.9", "T1.13"]
+      },
+      "record": "runs/20261207-222620-pr-commons-pool-452-review-0a76ddb2/observations.json"
+    },
+    "observerAtThatJob": [
+      {"path": "public/caller/PublicCaller.java", "lines": 446},
+      {"path": "public/caller/OverlappingReturns.java", "lines": 198}
+    ],
+    "readAndNotRegistered": "One further defect is predicted from the source (a preload whose passivation callback throws leaves its object counted and never destroyed, on both pins) and was neither registered nor run: evidence-notes.md, at 'Read from the source and not registered'."
+  },
   "review": "review.md",
   "reviewOfTheFirstJob": "review-under-revision-2.md",
   "notes": "evidence-notes.md",

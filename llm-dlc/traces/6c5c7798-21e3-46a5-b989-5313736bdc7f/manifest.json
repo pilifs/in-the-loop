@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
-  "status": "open",
+  "status": "ended",
   "title": "Moonshot loop status",
   "first_prompt": "Inspect the state of the currently running moonshot loop -- share # of turns, tokens used so far, and summarize changes / issues",
   "client": {
@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-08T12:10:58.506Z",
-  "duration_seconds": 1968212,
+  "ended": "2026-12-08T12:15:20.437Z",
+  "duration_seconds": 1968474,
   "stats": {
-    "turns": 3345,
-    "api_calls": 14640,
-    "tool_calls": 12816,
+    "turns": 3346,
+    "api_calls": 14644,
+    "tool_calls": 12819,
     "tool_errors": 133,
     "compactions": 34,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 36386,
-      "output_tokens": 5933936,
-      "cache_read_input_tokens": 4713887055,
-      "cache_creation_input_tokens": 20344296
+      "input_tokens": 36396,
+      "output_tokens": 5935205,
+      "cache_read_input_tokens": 4715515988,
+      "cache_creation_input_tokens": 20346634
     }
   },
   "tools": {
-    "Bash": 12259,
+    "Bash": 12262,
     "SendMessage": 293,
     "Edit": 80,
     "ToolSearch": 41,
@@ -580,24 +580,24 @@
     {
       "index": 34,
       "started": "2026-12-08T00:48:39.868Z",
-      "ended": "2026-12-08T12:10:58.506Z",
-      "turns": 39,
-      "api_calls": 304,
+      "ended": "2026-12-08T12:15:20.437Z",
+      "turns": 40,
+      "api_calls": 308,
       "usage": {
-        "input_tokens": 712,
-        "output_tokens": 176940,
-        "cache_read_input_tokens": 81359644,
-        "cache_creation_input_tokens": 849362
+        "input_tokens": 722,
+        "output_tokens": 178209,
+        "cache_read_input_tokens": 82988577,
+        "cache_creation_input_tokens": 851700
       },
-      "peak_context_tokens": 406541
+      "peak_context_tokens": 408879
     }
   ],
   "log": {
-    "sha256": "d238dfcfac38134f14fdf4f18a366ec1d8acb555bca5ed742cc11aef840c94d6",
-    "bytes": 229674716,
-    "lines": 133108,
-    "gzip_bytes": 36503646,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/d238dfcfac38134f14fdf4f18a366ec1d8acb555bca5ed742cc11aef840c94d6.jsonl.gz"
+    "sha256": "6798ab9503ae583eb2f82d8271de5b9f0aae3a7e1a63d24fe2fb659eb792ba00",
+    "bytes": 229709636,
+    "lines": 133140,
+    "gzip_bytes": 36507666,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/6798ab9503ae583eb2f82d8271de5b9f0aae3a7e1a63d24fe2fb659eb792ba00.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -39080,6 +39080,22 @@
       "summary": "Record the watcher’s decisions and queue log for pr-commons-pool-452-37d7e79a2a12-brief",
       "body": "Record the watcher’s progress on the single-agent run pr-commons-pool-452-37d7e79a2a12-brief before landing its work.",
       "log_sha256": "d238dfcfac38134f14fdf4f18a366ec1d8acb555bca5ed742cc11aef840c94d6"
+    },
+    {
+      "change_id": "zvxromsysopxnrrmnzqmqtlnrwqrmnqq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Publish the Commons Pool #452 review with the preparePool overfill and the waiting borrow observed",
+      "body": "The Proof Workflow review of Apache Commons Pool #452 (parent baa9891e9d05, landing e2c3d1f7eefb) is published from its second job, 20261207-222620-pr-commons-pool-452-review-0a76ddb2, under plan revision 3, and is final for this case. The job passed in 268 s with a peak of 905 MB. All twenty-eight original-JVM observations (fourteen histories on each revision) match their registered predictions: the twenty-two of the first job again, and the three claims revision 3 registered before they ran. Two overlapping preparePool() calls leave two idle objects in the one idle place on both revisions (T1.13), and serially leave one (T1.14). A second caller's nonblocking borrowObject() returns during another caller's preload callback on the parent and waits for it on the landing (T1.15).\n\nT1.12, the two-caller coverage claim given to the concurrency library frozen at 4df18de2034a, stays open on both revisions at the same first stop as in the first job: the monitor route does not admit the entry addObject()V, with 0 states, 0 transitions and no witness. first-attempt.json now carries the second job's numbers and says the registration's diff test is empty at both job sources. T1 is not a core transfer in round 1.\n\nThe notes record one further defect read from the source and deliberately left unregistered and unrun: addIdleObject leaves a created object counted and never destroyed when its passivation callback throws, on both revisions. The case has no leg left in which a job could measure it, so it is written down for whoever takes it up, to be registered before any measurement. fork-story.md covers the three legs.\n\nVerified by reading the collected job against the plan: 28 of 28 strings equal the registered ones, first-stop.json equals the first job's apart from its receipt paths, and the two disassemblies have the first job's digests. brief_queue.py project-publish reports 28 finite original-JVM sides and 2 open, and binds the final notes by digest. test_costs.py run --changed chose no test for a case's own files.",
+      "log_sha256": "6798ab9503ae583eb2f82d8271de5b9f0aae3a7e1a63d24fe2fb659eb792ba00"
+    },
+    {
+      "change_id": "yrmqtpsxmvoynrovnsrkqztzwzkplxqk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run pr-commons-pool-452-37d7e79a2a12-brief into the line",
+      "body": "The single-agent run pr-commons-pool-452-37d7e79a2a12-brief (session ad0032ad-7ef1-4a38-b793-2096de294906) worked in the workspace proof-line-proving-45ad0255b641 while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "6798ab9503ae583eb2f82d8271de5b9f0aae3a7e1a63d24fe2fb659eb792ba00"
     }
   ],
   "logs": {
@@ -45141,6 +45157,12 @@
       "lines": 64163,
       "gzip_bytes": 16902095,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/67780745215e3ee058dfcd491e4eec0cf43035364af84b954d1688dea38a4d10.jsonl.gz"
+    },
+    "6798ab9503ae583eb2f82d8271de5b9f0aae3a7e1a63d24fe2fb659eb792ba00": {
+      "bytes": 229709636,
+      "lines": 133140,
+      "gzip_bytes": 36507666,
+      "url": null
     },
     "67aa385c55918b961b0b294f7e5ebcd2d06a756199dcbc88dddf8c1469b42d4e": {
       "bytes": 12981410,

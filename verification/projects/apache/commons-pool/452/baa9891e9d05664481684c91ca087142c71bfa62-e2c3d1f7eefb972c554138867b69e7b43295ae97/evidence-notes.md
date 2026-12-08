@@ -7,24 +7,22 @@ library frozen at `4df18de2034a`. [Registered plan](plan.json) · [Plan revision
 
 ## Where this case stands
 
-**Leg 2, 2026-12-08.** The first job is collected and its review was published under revision 2: all twenty-two
-observations as predicted, T1.12 open at its first stop on both pins (see *What was observed*). Plan revision 3 then
-registered three further claims read from the pinned sources (T1.13, T1.14, T1.15). The plan is in force at
-revision 3 and one job is submitted and not yet collected:
-`20261207-222620-pr-commons-pool-452-review-0a76ddb2` (batch `pr-commons-pool-452-37d7e79a2a12-proof`, row `review`,
-superseding the first job in that row).
+**Leg 3, 2026-12-08, the last.** The review is published and final for this case, under plan revision 3, from the
+second job (`20261207-222620-pr-commons-pool-452-review-0a76ddb2`): twenty-eight observations on the original JVM as
+predicted (fourteen histories on each pin), and T1.12 open on both pins at the same first stop as in the first job.
+No job is pending and no leg is asked for. The first job's review stays beside it as
+[`review-under-revision-2.md`](review-under-revision-2.md).
 
-`review.md` is as rendered just before the commit that queued that job: it still says the job's file is in no
-commit, and it records the digest these notes had then. It could not be rendered again after the commit (see
-*Publishing while a job is only queued* under *Open beside the claims*); leg 3 renders it from the collected job.
+This leg registered nothing and ran nothing of the project: it read the collected job, published, and wrote these
+notes, the campaign row and the fork story. One further prediction was read from the source and is left
+unregistered, since the case has no leg left in which a job could measure it (see *Read from the source and not
+registered*).
 
-**Next action, on resuming (leg 3, the last).** Read this file, `plan.json` and the job's state
-(`python3 jobs/pipeline.py view --batch pr-commons-pool-452-37d7e79a2a12-proof`). When the job is collected, run
-`python3 llm-dlc/tools/brief_queue.py project-publish https://github.com/apache/commons-pool/pull/452 --revision e2c3d1f7eefb972c554138867b69e7b43295ae97`
-(it reads a result recorded on the line from its commit and lays the job's outputs here by digest), read `review.md`
-against the fifteen claims, add the second job's numbers under *What was observed*, check `first-attempt.json` against
-the second job's T1.12 records, and finish. The case has no leg after that: a stop of the second job is recorded
-where it occurred, and the first job's review stays beside it as `review-under-revision-2.md`.
+| Leg | What it did |
+|---|---|
+| 1 | Probe of the frozen route, plan revisions 1 and 2, the caller and the adapter, first job queued. |
+| 2 | First job collected and published (22 of 22, T1.12 open). Revision 3 registered T1.13, T1.14 and T1.15 before they ran. Second job queued. |
+| 3 | Second job collected and published (28 of 28, T1.12 open at the same stop). Notes, row and story finished. |
 
 ## What each claim is checked by
 
@@ -62,7 +60,7 @@ on the original parent through a public callback gate, as finite JVM observation
 the route. Exhaustive SC coverage of the original bytecode, Java memory-model evidence, an inductive result: see
 *What was observed*.
 
-## What was done before the job, in order
+## What was done before each job, in order
 
 Before the first job (leg 1):
 
@@ -76,6 +74,14 @@ Before the first job (leg 1):
    of the fixture and is not the evidence: the review job rebuilds both pins from the bundle and measures again.
 4. Plan revision 2 pinned `public/runtime.json`, the class path of module `.` as the receipt records it
    (`python3 jobs/classpath.py write 26fb5522f53f --module .`).
+
+Before the second job (leg 2):
+
+5. The first job was collected and published under revision 2.
+6. Plan revision 3 (2026-12-08T07:36:56Z) registered T1.13, T1.14 and T1.15, read from the pinned sources. None of
+   the three histories had run.
+7. The three histories, and T1.1, T1.2 and T1.6 again, were then run once on the cached archives as a check of the
+   fixture. That run is not the evidence either.
 
 ## Reused, and from where
 
@@ -98,17 +104,53 @@ Before the first job (leg 1):
 - **`TestGenericObjectPool.java`** is scoped by pinned source. The setup ran the class natively on both pins (104 and
   109 tests) and the landed tests on the parent's code, where the two negative-limit tests failed and the ten-caller
   test passed.
-
 - **Publishing while a job is only queued** (a shared limitation, not of this case). First failed operation:
-  `brief_queue.py project-publish` on this comparison at commit `76b0a491e65f`, with the second job `queued` and
-  not yet seen by a runner. The queue's view gives such a job `"why": null`, `project_review.collect` passes that to
+  `brief_queue.py project-publish` on this comparison in leg 2, with the second job `queued` and not yet seen by a
+  runner. The queue's view gives such a job `"why": null`, `project_review.collect` passes that to
   `project_pr.public_reason`, and `re.sub` raises `TypeError: expected string or bytes-like object, got 'NoneType'`
   (`llm-dlc/tools/project_review.py` line 340, `project_pr.py` line 39). The same publication succeeds once the job
-  has a reason or a result. The line's tip (`e9ee68b02c33`) has the same two lines. A one-line edit of
-  `project_pr.py` (`reason or ""`) is left as proposal
-  [`af7235cd64b6`](proposals/af7235cd64b6ddbd4058eaf32c42801a512bda17d4d2d184198c51c4be6dc7cd/proposal.json), with its base and the new file by digest. Tried on a temporary copy,
-  it let the publication through ("awaiting a collected job receipt"); the copy and what it rendered were
-  discarded, and nothing in this case was published with it.
+  has a reason or a result, as it did in leg 3. A one-line edit of `project_pr.py` (`reason or ""`) is left as
+  proposal
+  [`af7235cd64b6`](proposals/af7235cd64b6ddbd4058eaf32c42801a512bda17d4d2d184198c51c4be6dc7cd/proposal.json), with
+  its base and the new file by digest. Tried on a temporary copy, it let the publication through ("awaiting a
+  collected job receipt"); the copy and what it rendered were discarded, and nothing in this case was published
+  with it.
+- **No maintainer question is registered**, in the frozen plan or in a revision. Two follow from what was observed
+  and are left to whoever classifies the candidates: whether `preparePool()` is meant to keep `maxIdle` when two
+  callers overlap (T1.13), and whether a nonblocking `borrowObject()` may wait for another caller's factory callback
+  (T1.15). The brief records that the maintainer later removed the outer lock because it extended across user
+  factory calls, which bears on the second; that later commit is outside this comparison.
+- **Which word names T1.12's first stop.** The route refuses the entry before any instruction. The row files it
+  under `operation` and keeps the reason as given; whether entry admission deserves a word of its own in the
+  registration's list is the parent's to say. It will meet every case whose entry is not `()I` on a plain receiver.
+
+## Read from the source and not registered
+
+Leg 3 read the changed method and its helpers once more (`addObject`, `addIdleObject`, `create`, `ensureIdle`,
+`returnObject`, `clear`, `close`, in the pinned sources of both revisions). No listing is kept: the passages are a
+few lines each and are named here by method.
+
+- **A preload whose passivation callback throws: the code predicts a defect, and it is not registered.**
+  `addIdleObject` has the same text on both revisions. It calls `factory.passivateObject(p)` with no handler,
+  after `create()` has counted the object and put it in `allObjects`, and before the insertion into the idle
+  deque. If the callback throws, `addObject()` throws and the object is neither idle nor lent:
+  `getNumActive()` (`allObjects.size() - idleObjects.size()`) counts it with no loan outstanding, it keeps a place
+  of `maxTotal`, and neither `clear()` nor `close()` destroys it, since both take objects from the idle deque alone.
+  `returnObject` handles the same failure by destroying the object. Predicted on both revisions, with the fixture's
+  `maxTotal=2`: after one such add, zero idle, one active, nothing destroyed; one nonblocking borrow then succeeds
+  and the next throws `NoSuchElementException` with a single object lent. Its control would be a return whose
+  passivation throws: the object is destroyed once and its place is free again.
+  Why it is not registered: the brief's fixture is a factory that always succeeds, a registration needs a third
+  job under a fourth plan revision, and round 1 gives a case three legs. No runner was at work in this leg, so the
+  job could not have come back in it. **Nothing of this prediction has run, inline or in a job**, so whoever takes
+  it up still registers it before any measurement.
+- **The wait inside `create()`: no defect predicted.** `create()` waits on `makeObjectCountLock` when its own
+  increment passes `maxTotal` while another creation is in progress, and a wait releases the monitor however often
+  it was entered, the landing's outer entry in `addObject` included. A landed add does not get there with a fixed
+  `maxTotal`: it holds the monitor from its `createCount.get() < maxTotal` check to that increment, and every
+  increment of `createCount` is made under the same monitor.
+- **Mixed overlaps: nothing new to establish.** An add beside a `preparePool()`, or beside a return on another
+  thread, overfills by the path of T1.13 or of T1.8 and T1.9.
 
 ## What was observed
 
@@ -215,4 +257,55 @@ attempt concludes only under the plan it ran under.
 
 ### Second job: `20261207-222620-pr-commons-pool-452-review-0a76ddb2`, under plan revision 3
 
-To be written from the collected job.
+Passed, one step, from the source of jj change `rrzypnzukmms` (commit `429fa7d14647` when the job ran); 268 s for
+the step (295 s with preparation), 95 s of CPU, peak 905 MB (905,121,792 bytes), no network.
+[Receipt](../../../../../results/2026/12/07/20261207-222620-pr-commons-pool-452-review-0a76ddb2/result.json) ·
+[Observations](runs/20261207-222620-pr-commons-pool-452-review-0a76ddb2/observations.json) ·
+[Execution](runs/20261207-222620-pr-commons-pool-452-review-0a76ddb2/execution.json) ·
+[Review](review.md)
+
+**T1.1 to T1.11 again: the same twenty-two strings as in the first job**, each matched to its prediction.
+
+**T1.13, T1.14 and T1.15: six observations, all as predicted.**
+
+| Claim | Parent `baa9891e9d05` | Landing `e2c3d1f7eefb` |
+|---|---|---|
+| T1.13 | `created=2\|idle=2\|borrowed=[B,A]\|gate=peer-returned` | the same |
+| T1.14 | `created=1\|idle=1\|borrowed=[A]` | the same |
+| T1.15 | `created=2\|idle=1\|borrowed=[A]\|loan=B\|gate=borrower-returned` | `created=2\|idle=1\|borrowed=[A]\|loan=B\|gate=borrower-blocked` |
+
+What these establish and what they do not. `preparePool()` overfills the one idle place on both revisions when two
+callers overlap in the creation callback (T1.13), and keeps one object when the calls are serial (T1.14): the
+landing's monitor covers `addObject` and not the other public preload. On the landing a second caller's nonblocking
+`borrowObject()` was seen BLOCKED in `GenericObjectPool.create` on the monitor the preloading caller took in
+`addObject`, for as long as that caller's passivation callback was held; on the parent it returned its own new
+object meanwhile (T1.15). That is the caller-visible side of what T1.7 reads. Each is one schedule on one JVM.
+
+The review's first lines sort the five registered defects by what the two revisions did. T1.7 and T1.15 differ
+between them: the review reads those as candidate regressions until someone classifies them. T1.8, T1.9 and T1.13
+are the same on both: left in place by the pull request.
+
+**T1.12 again: open on both pins, the same first stop.** `first-stop.json` equals the first job's apart from the
+two receipt paths; the two side records equal the first job's apart from time and memory (0.25 s and 0.24 s,
+50,464 KiB). States 0, transitions 0, schedules 0, no witness. The disassemblies are byte for byte the first job's.
+[First stop](runs/20261207-222620-pr-commons-pool-452-review-0a76ddb2/first-stop.json) ·
+[Parent record](runs/20261207-222620-pr-commons-pool-452-review-0a76ddb2/one-idle-place-coverage/parent.json) ·
+[Landing record](runs/20261207-222620-pr-commons-pool-452-review-0a76ddb2/one-idle-place-coverage/fix.json)
+
+**The frozen library, at both jobs.** `git diff --stat 4df18de2034a842f2e8ffde2e9b51dc1af3f67e1 JOB_COMMIT -- lib/src
+lib/python examples/tools/targets`, and the same for the six publishers the registration names, are both empty at
+the first job's source (`91450a7ca258`) and at the second's (`429fa7d14647`). Each side record also holds the
+digests of the five route files the attempt loaded, and marks `monitor_histories.py`, `monitor_cover.py` and
+`proof_coverage.py` as equal to the baseline's.
+
+**Raw listings kept by the jobs.** Each is `javap -c -p` of `GenericObjectPool.class` from the pool archive the job
+rebuilt for that pin, and is what the instruction indices in these notes are read from. Both jobs kept the same
+bytes.
+
+| File, under `runs/JOB/one-idle-place-coverage/` | SHA-256 | Lines | Shows |
+|---|---|---|---|
+| `parent.javap.txt` | `d53d3572668fba8e56c85903553ccd346b594036e061f367ef1661513177f6f2` | 1693 | The parent's pool class: `addObject` with no monitor instruction. |
+| `fix.javap.txt` | `1bf48a419a47d48cd5f2e7df261ec84848604bffc84c9880f4fb193375af578d` | 1716 | The landing's pool class: `addObject` entering `makeObjectCountLock` at index 27, around `create` and `addIdleObject`. |
+
+**Case-local effort at the second job.** The adapter is unchanged (144 and 118 lines). The observer grew with the
+three histories: `public/caller/PublicCaller.java` is 446 lines, `public/caller/OverlappingReturns.java` 198.
