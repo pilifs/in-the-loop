@@ -219,7 +219,7 @@ def event(e):
             # Not recorded: the figure as the client gives it, with what that client means by it.
             say(head + "$%.2f as the client reports it (%s)" % (
                 e.get("total_cost_usd", 0) or 0,
-                "the cost of this turn alone" if e.get("client") == "codex" or "turn_cost_usd" in e
+                "the cost of this turn alone" if e.get("client") in ("codex", "agy") or "turn_cost_usd" in e
                 else "the running total of its session, not the cost of this turn"))
 
 try:

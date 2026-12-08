@@ -1170,8 +1170,8 @@ def session_there(q, root: Path, record: dict) -> str | None:
     session, folder = record.get("session"), Path(record.get("folder") or root)
     if not session:
         return "the run has no session on record"
-    if (record.get("client") or "claude") == "codex":
-        return None if q.single_run.agent_client.binding(session, folder) else f"the Codex thread of session {session} is no longer bound in {folder}"
+    if (client := record.get("client") or "claude") in ("codex", "agy"):
+        return None if q.single_run.agent_client.binding(session, folder) else f"the {'Codex thread' if client == 'codex' else 'Agy conversation'} of session {session} is no longer bound in {folder}"
     return None if q.run_common.transcript(folder, session).exists() else f"the transcript of session {session} is gone from {folder}"
 
 

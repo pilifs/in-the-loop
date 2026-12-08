@@ -52,7 +52,7 @@ RECORD_STARTED = re.compile(
     r"(?P<model>\S+) at (?P<effort>\S+) effort", re.M)
 # A session carried by Codex is traced under Codex's thread id, not the id the loop gave it: the record says which
 # (feature-loop.sh writes the line once the thread exists), and the thread is then the session the run's turns are in.
-RECORD_THREAD = re.compile(rf"^Codex thread (?P<thread>{UUID}) carries session (?P<sid>{UUID})\.$", re.M)
+RECORD_THREAD = re.compile(rf"^(?:Codex thread|Agy conversation) (?P<thread>{UUID}) carries session (?P<sid>{UUID})\.$", re.M)
 RECORD_CYCLE = re.compile(rf"^- cycle (?P<n>\d+), (?:item (?P<item>[^,]*), )?(?P<when>{STAMP}), `(?P<change>[a-z]+)`: (?P<summary>.*)$")
 RECORD_NO_COMMIT = re.compile(rf"^- cycle \d+, {STAMP}: no commit$")  # a single-agent run's: what follows is not the last commit's
 RECORD_DECIDED = re.compile(r"^  - decided to (?P<decision>continue|stop|unclear)\b")

@@ -211,7 +211,7 @@ def reckon(event: dict, rows: list[dict], *, root: str | Path = ".", client: str
     client = event.get("client") or client or seen.get("client") or "claude"
     own_given = "turn_cost_usd" in event
     reported = number(event.get("turn_cost_usd") if own_given else event.get("total_cost_usd"))
-    means = "turn" if own_given or client == "codex" else "session-total"
+    means = "turn" if own_given or client in ("codex", "agy") else "session-total"
     earlier = session_total(rows)
     row = {"session": session, "client": client, "turnUsd": None, "sessionUsd": earlier, "reportedUsd": reported,
            "reportedMeans": means if reported is not None else None}
@@ -401,7 +401,7 @@ def call_kind(name: str | None, command: str | None) -> str:
     if name in ("sleep", "Sleep"):
         return "sleep"
     command = command or ""
-    if name not in ("Bash", "Monitor", "exec", "shell", "local_shell_call") and not command:
+    if name not in ("Bash", "Monitor", "exec", "shell", "local_shell_call", "run_command") and not command:
         return "other"
     if TESTS.search(command):
         return "tests"
@@ -609,7 +609,7 @@ def said(row: dict) -> str:
 NEW_LINE = re.compile(r"turn done: .*?, (?:\$(?P<turn>\d+(?:\.\d+)?) this turn|this turn's cost unknown), session \$(?P<session>\d+(?:\.\d+)?)")
 OLD_LINE = re.compile(r"turn done: .*, \$(?P<figure>\d+(?:\.\d+)?)\s*$")
 NO_COST = re.compile(r"turn done: .*\bcost unknown")
-OLD_MEANS = {"claude": "session-total", "codex": "turn"}
+OLD_MEANS = {"claude": "session-total", "codex": "turn", "agy": "turn"}
 
 
 def read_line(text: str, client: str | None = None) -> dict | None:

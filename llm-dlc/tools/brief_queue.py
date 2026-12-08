@@ -1588,7 +1588,7 @@ def fork_view(root: Path, data: dict, family: str) -> list[dict]:
                     else None if named_ == "new" else named_)
             will = {"setting": named_, "session": will or "a new session"}
         binding = None
-        if parent.get("session") and parent.get("client") == "codex" and parent.get("folder"):
+        if parent.get("session") and parent.get("client") in ("codex", "agy") and parent.get("folder"):
             bound = single_run.agent_client.binding(parent["session"], Path(parent["folder"])) or {}
             binding = {"thread": bound.get("thread"), "folder": recordable(root, bound.get("folder") or parent["folder"])} if bound else None
         rows.append({"family": family, "brief": brief["name"], "state": brief.get("state"),
@@ -1596,7 +1596,7 @@ def fork_view(root: Path, data: dict, family: str) -> list[dict]:
                      "members": {"session": of_family.get("session") or "fresh",
                                  "forkLife": of_family.get("forkLife") or ("round" if of_family.get("session") == rounds.PARENT_FORK else None)},
                      "parent": {"client": client, "model": s.get("model"), "effort": s.get("effort"), "run": parent.get("run"),
-                                "session": parent.get("session"), **({"codexThread": binding} if binding else {}),
+                                "session": parent.get("session"), **({"agyConversation" if parent.get("client") == "agy" else "codexThread": binding} if binding else {}),
                                 **({"willRunIn": will} if will else {}),
                                 **({"sessionClient": parent["client"]} if parent.get("client") and parent["client"] != client else {})},
                      # What a case's domain run would be worked by: the brief's client, and its model and effort
@@ -1624,7 +1624,7 @@ def fork_view_text(rows: list[dict]) -> str:
         lines.append(f"{row['family']}: {row['brief']} is {parent['client']} {parent['model']} at {parent['effort']}, session "
                      + (parent.get("session") or f"none yet (its first domain leg will run in {parent['willRunIn']['session']}, by "
                                                  f"session={parent['willRunIn']['setting']}; its cases fork the session it then has)")
-                     + (f" (Codex thread {parent['codexThread']['thread']})" if parent.get("codexThread") else "")
+                     + (f" (Codex thread {parent['codexThread']['thread']})" if parent.get("codexThread") else f" (Agy conversation {parent['agyConversation']['thread']})" if parent.get("agyConversation") else "")
                      + f"; proofMode={row['proofMode']}; forking is {'on' if row['on'] else 'off'} (members.domain.session={row['members']['session']}"
                      + (f", forkLife={row['members']['forkLife']}" if row["members"].get("forkLife") else "") + ")"
                      + f"; its cases' domain runs: {cases['client']} {cases['model']} at {cases['effort']}, proving session "

@@ -58,7 +58,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 SCHEMA = "itl-delegation/v1"
-CLIENTS = ("claude", "codex")
+CLIENTS = ("claude", "codex", "agy")
 CONFIRM = "delegate"
 EVIDENCE = {
     "main-file": "PATH: the value is in that file as `main` already publishes it",

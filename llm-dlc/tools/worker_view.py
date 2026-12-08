@@ -104,6 +104,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+import agy_transcript
 import rounds
 
 REPO = Path(__file__).resolve().parents[2]
@@ -745,14 +746,20 @@ def logs_of(q, root: Path, run: str) -> tuple[list[Path], str | None]:
     session, folder = record.get("session"), Path(record.get("folder") or root)
     if not session:
         return [], f"{run} has no session on record"
-    if (record.get("client") or "claude") == "codex":
+    client, bound = record.get("client") or "claude", None
+    if client == "codex":
         bound = q.single_run.agent_client.binding(session, folder)
         path = q.single_run.agent_client.rollout_of(bound["thread"]) if bound else None
+    elif client == "agy":
+        bound = q.single_run.agent_client.binding(session, folder)
+        path = q.single_run.agent_client.agy_log_of(bound["thread"]) if bound else None
     else:
         path = next((p for p in (q.run_common.transcript(folder, session), q.run_common.transcript(root, session)) if p.is_file()), None)
     if path is None or not path.is_file():
         return [], f"the log of {run}'s session {session} is not on this machine"
-    return [path, *sorted((path.with_suffix("") / "subagents").rglob("*.jsonl"))], None   # a subagent's own subagents too
+    subs = ([p for _, p in agy_transcript.subagent_transcripts(bound["thread"])] if client == "agy" and bound else
+            sorted((path.with_suffix("") / "subagents").rglob("*.jsonl")))
+    return [path, *subs], None   # a subagent's own subagents too
 
 
 def authored(name: str) -> bool:
