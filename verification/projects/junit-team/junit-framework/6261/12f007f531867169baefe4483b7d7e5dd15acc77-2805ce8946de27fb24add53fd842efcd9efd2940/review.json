@@ -412,7 +412,7 @@
       "role": "Remaining defect",
       "subjectId": "subject-af0190bfc1b8",
       "statement": "Both pins lack the property “a request that only a creator waiting for the requester could answer is rejected.” When A's creator for K asks for L while B's creator for L asks for K, each waits on the other's unfinished task, on the parent and on the fix. The pull request limits itself to simple self-waits; this is the nearest case it leaves.",
-      "domain": "History two-creators: A calls computeIfAbsent for K and B computeIfAbsent for L on one store. Each stands at the first statement of its creator until both are there. Then A's creator calls computeIfAbsent for L and, once A is seen waiting, B's creator calls computeIfAbsent for K, each with a counted fallback.",
+      "domain": "History two-creators: A calls computeIfAbsent for K and B computeIfAbsent for L on one store. Each stands at the first statement of its creator until both are there. Then A's creator calls computeIfAbsent for L and, once A is seen waiting, B's creator calls computeIfAbsent for K, each with a counted fallback. The line leaves the supplier's own runner field out on both pins, so the two revisions are predicted to give the same line. On the fix the task.get stop is at bytecode index 8, after the guard has returned.",
       "basis": "rejectSimpleDeadlock() rejects only when the supplier's runner is the calling thread. Here each supplier's runner is the other actor, so both calls pass the guard and reach FutureTask.get() on a task that only the other actor can finish.",
       "falsifier": "On either pin one of the nested calls throws, returns or runs its fallback, or a wait is on a task whose runner is not the other actor.",
       "control": "T6.4",
@@ -421,10 +421,10 @@
       ],
       "expected": {
         "parent": {
-          "return": "A:creator(K)[S1,no runner field];B:creator(L)[S2,no runner field];A:get[S2];A:task.get[T2:NEW,runner=B];A:parked[on=T2:NEW,runner=B,waiters=A,inside=T1,map={K:S1,L:S2}];B:get[S1];B:task.get[T1:NEW,runner=A];B:parked[on=T1:NEW,runner=A,waiters=B,inside=T2,map={K:S1,L:S2}]|outcome=wait-cycle|fallback=0"
+          "return": "A:creator(K)[S1];B:creator(L)[S2];A:get[S2];A:task.get[T2:NEW,runner=B];A:parked[on=T2:NEW,runner=B,waiters=A,inside=T1,map={K:S1,L:S2}];B:get[S1];B:task.get[T1:NEW,runner=A];B:parked[on=T1:NEW,runner=A,waiters=B,inside=T2,map={K:S1,L:S2}]|outcome=wait-cycle|fallback=0"
         },
         "fix": {
-          "return": "A:creator(K)[S1,runner=A];B:creator(L)[S2,runner=B];A:get[S2,runner=B];A:task.get[T2:NEW,runner=B];A:parked[on=T2:NEW,runner=B,waiters=A,inside=T1,map={K:S1,L:S2}];B:get[S1,runner=A];B:task.get[T1:NEW,runner=A];B:parked[on=T1:NEW,runner=A,waiters=B,inside=T2,map={K:S1,L:S2}]|outcome=wait-cycle|fallback=0"
+          "return": "A:creator(K)[S1];B:creator(L)[S2];A:get[S2];A:task.get[T2:NEW,runner=B];A:parked[on=T2:NEW,runner=B,waiters=A,inside=T1,map={K:S1,L:S2}];B:get[S1];B:task.get[T1:NEW,runner=A];B:parked[on=T1:NEW,runner=A,waiters=B,inside=T2,map={K:S1,L:S2}]|outcome=wait-cycle|fallback=0"
         }
       },
       "sides": {
@@ -521,6 +521,251 @@
     },
     {
       "job": "20261207-224406-pr-junit-framework-6-review-7a5f0e13",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "49c475b347566ae63379c626a781fc629dcbbed5",
+      "finishedAt": "2026-12-08T15:17:13+00:00",
+      "receiptSha256": "b5346bd1c99c6a63aa31e6e1298289fbe2ff4b5871dfe971e399469105c6ab40",
+      "specification": "../../../../../jobs/2026/12/07/20261207-224406-pr-junit-framework-6-review-7a5f0e13.json",
+      "wallSeconds": 360.4,
+      "firstStopReceipt": "runs/20261207-224406-pr-junit-framework-6-review-7a5f0e13/first-stop.json",
+      "previousRegistration": "recorded against the preceding version of the plan or setup",
+      "evidence": "runs/20261207-224406-pr-junit-framework-6-review-7a5f0e13/execution.json",
+      "gradedAgainst": {
+        "revision": 1,
+        "planSha256": "20197536879a94916794c3ba2bd673ab5479f3fa88ddda4d38bfcd985cd0d437",
+        "rows": [
+          {
+            "claim": "T6.1",
+            "side": "parent",
+            "conclusion": "matched",
+            "observation": {
+              "return": "A:creator(K)[S1,no runner field];A:get[S1];A:task.get[T1:NEW,runner=A];A:parked[on=T1:NEW,runner=A,waiters=A,inside=T1,map={K:S1}]|outcome=self-wait|fallback=0"
+            }
+          },
+          {
+            "claim": "T6.2",
+            "side": "parent",
+            "conclusion": "matched",
+            "observation": {
+              "return": "outer=V|second=V|get=V|fallback=0"
+            }
+          },
+          {
+            "claim": "T6.3",
+            "side": "parent",
+            "conclusion": "matched",
+            "observation": {
+              "return": "events=enter(K),enter(L),inner->W,outer->V|get(K)=V|get(L)=W|creators=K:1,L:1"
+            }
+          },
+          {
+            "claim": "T6.4",
+            "side": "parent",
+            "conclusion": "matched",
+            "observation": {
+              "return": "second-waiter-creator-first: A:creator(K)[S1,no runner field];B:get[S1];B:task.get[T1:NEW,runner=A];B:parked[on=T1:NEW,runner=A,waiters=B,inside=none,map={K:S1}];A:getOrThrow[S1];A:task.get[T1:NORMAL];A:get[S1];A:task.get[T1:NORMAL];A:outer[computeIfAbsent(K)->V];A:end;B:get[S1];B:task.get[T1:NORMAL];B:outer[computeIfAbsent(K)->V];B:end;main:read[get(K)->V]|outcome=completed|fallback=0 || second-waiter-waiter-first: A:creator(K)[S1,no runner field];B:get[S1];B:task.get[T1:NEW,runner=A];B:parked[on=T1:NEW,runner=A,waiters=B,inside=none,map={K:S1}];A:getOrThrow[S1];B:get[S1];B:task.get[T1:NORMAL];B:outer[computeIfAbsent(K)->V];B:end;A:task.get[T1:NORMAL];A:get[S1];A:task.get[T1:NORMAL];A:outer[computeIfAbsent(K)->V];A:end;main:read[get(K)->V]|outcome=completed|fallback=0"
+            }
+          },
+          {
+            "claim": "T6.5",
+            "side": "parent",
+            "conclusion": "matched",
+            "observation": {
+              "return": "creator-returns: A:creator(K)[S1,no runner field];A:getOrThrow[S1];A:task.get[T1:NORMAL];A:get[S1];A:task.get[T1:NORMAL];A:outer[computeIfAbsent(K)->V];A:read[get(K)->V];A:end|outcome=completed|fallback=0 || creator-throws: A:creator(K)[S1,no runner field];A:threw[E=CreatorFailure@PendingValueRequests.fail<DeferredSupplier.run];A:getOrThrow[S1];A:task.get[T1:EXCEPTIONAL];A:outer[computeIfAbsent(K) threw E];A:get[S1];A:task.get[T1:EXCEPTIONAL];A:read[get(K)->null];A:get[S1];A:task.get[T1:EXCEPTIONAL];A:get[S1];A:task.get[T1:EXCEPTIONAL];A:creator(K)[S2,no runner field];A:getOrThrow[S2];A:task.get[T2:NORMAL];A:get[S2];A:task.get[T2:NORMAL];A:retry[computeIfAbsent(K)->V];A:read[get(K)->V];A:end|outcome=completed|fallback=0"
+            }
+          },
+          {
+            "claim": "T6.6",
+            "side": "parent",
+            "conclusion": "matched",
+            "observation": {
+              "return": "A:creator(K)[S1,no runner field];A:getOrThrow[S1];A:task.get[T1:NEW,runner=A];A:parked[on=T1:NEW,runner=A,waiters=A,inside=T1,map={K:S1}]|outcome=self-wait|fallback=0"
+            }
+          },
+          {
+            "claim": "T6.7",
+            "side": "parent",
+            "conclusion": "matched",
+            "observation": {
+              "return": "A:getOrThrow[S1];A:task.get[T1:NORMAL];A:get[S1];A:task.get[T1:NORMAL];A:ordinary[computeIfAbsent(U)->V];A:ordinary[get(U)->V];A:creator(U)[S2,no runner field];A:get[S2];A:task.get[T2:NEW,runner=A];A:parked[on=T2:NEW,runner=A,waiters=A,inside=T2,map={U:S2}]|outcome=self-wait|fallback=0"
+            }
+          },
+          {
+            "claim": "T6.9",
+            "side": "parent",
+            "conclusion": "matched",
+            "observation": {
+              "return": "compute-asks-older-compute: A:creator(K)[S1,no runner field];A:get[S1];A:task.get[T1:NEW,runner=A];A:parked[on=T1:NEW,runner=A,waiters=A,inside=T1,map={K:S1}]|outcome=self-wait|fallback=0 || compute-asks-get: A:creator(K)[S1,no runner field];A:get[S1];A:task.get[T1:NEW,runner=A];A:parked[on=T1:NEW,runner=A,waiters=A,inside=T1,map={K:S1}]|outcome=self-wait|fallback=0 || older-compute-asks-compute: A:creator(K)[S1,no runner field];A:getOrThrow[S1];A:task.get[T1:NEW,runner=A];A:parked[on=T1:NEW,runner=A,waiters=A,inside=T1,map={K:S1}]|outcome=self-wait|fallback=0 || older-compute-asks-older-compute: A:creator(K)[S1,no runner field];A:getOrThrow[S1];A:task.get[T1:NEW,runner=A];A:parked[on=T1:NEW,runner=A,waiters=A,inside=T1,map={K:S1}]|outcome=self-wait|fallback=0"
+            }
+          },
+          {
+            "claim": "T6.10",
+            "side": "parent",
+            "conclusion": "matched",
+            "observation": {
+              "return": "A:creator(K)[S1,no runner field];A:get[S1];A:task.get[T1:NEW,runner=A];A:parked[on=T1:NEW,runner=A,waiters=A,inside=T1,map={K:S1}]|outcome=self-wait|fallback=0"
+            }
+          },
+          {
+            "claim": "T6.11",
+            "side": "parent",
+            "conclusion": "matched",
+            "observation": {
+              "return": "A:creator(K)[S1,no runner field];A:creator(L)[S2,no runner field];A:get[S1];A:task.get[T1:NEW,runner=A];A:parked[on=T1:NEW,runner=A,waiters=A,inside=T2+T1,map={K:S1,L:S2}]|outcome=self-wait|fallback=0"
+            }
+          },
+          {
+            "claim": "T6.12",
+            "side": "parent",
+            "conclusion": "matched",
+            "observation": {
+              "return": "A:creator(K)[S1,no runner field];A:get[S1];A:task.get[T1:NEW,runner=A];A:parked[on=T1:NEW,runner=A,waiters=A,inside=T1,map={K:Value(X)}]|outcome=self-wait|fallback=0"
+            }
+          },
+          {
+            "claim": "T6.13",
+            "side": "parent",
+            "conclusion": "matched",
+            "observation": {
+              "return": "A:creator(K)[S1,no runner field];B:creator(L)[S2,no runner field];A:get[S2];A:task.get[T2:NEW,runner=B];A:parked[on=T2:NEW,runner=B,waiters=A,inside=T1,map={K:S1,L:S2}];B:get[S1];B:task.get[T1:NEW,runner=A];B:parked[on=T1:NEW,runner=A,waiters=B,inside=T2,map={K:S1,L:S2}]|outcome=wait-cycle|fallback=0"
+            }
+          },
+          {
+            "claim": "T6.14",
+            "side": "parent",
+            "conclusion": "matched",
+            "observation": {
+              "return": "outer=V|put=V|get=X"
+            }
+          },
+          {
+            "claim": "T6.1",
+            "side": "fix",
+            "conclusion": "matched",
+            "observation": {
+              "return": "A:creator(K)[S1,runner=A];A:get[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.get];A:inner[computeIfAbsent(K) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[computeIfAbsent(K) threw e1];A:end|outcome=completed|fallback=0|message(e1)=Thread [<A>] can not get the stored value for [CompositeKey[namespace=extensions, key=K]] while computing it."
+            }
+          },
+          {
+            "claim": "T6.2",
+            "side": "fix",
+            "conclusion": "matched",
+            "observation": {
+              "return": "outer=V|second=V|get=V|fallback=0"
+            }
+          },
+          {
+            "claim": "T6.3",
+            "side": "fix",
+            "conclusion": "matched",
+            "observation": {
+              "return": "events=enter(K),enter(L),inner->W,outer->V|get(K)=V|get(L)=W|creators=K:1,L:1"
+            }
+          },
+          {
+            "claim": "T6.4",
+            "side": "fix",
+            "conclusion": "matched",
+            "observation": {
+              "return": "second-waiter-creator-first: A:creator(K)[S1,runner=A];B:get[S1,runner=A];B:task.get[T1:NEW,runner=A];B:parked[on=T1:NEW,runner=A,waiters=B,inside=none,map={K:S1}];A:getOrThrow[S1,runner=null];A:task.get[T1:NORMAL];A:get[S1,runner=null];A:task.get[T1:NORMAL];A:outer[computeIfAbsent(K)->V];A:end;B:get[S1,runner=null];B:task.get[T1:NORMAL];B:outer[computeIfAbsent(K)->V];B:end;main:read[get(K)->V]|outcome=completed|fallback=0 || second-waiter-waiter-first: A:creator(K)[S1,runner=A];B:get[S1,runner=A];B:task.get[T1:NEW,runner=A];B:parked[on=T1:NEW,runner=A,waiters=B,inside=none,map={K:S1}];A:getOrThrow[S1,runner=null];B:get[S1,runner=null];B:task.get[T1:NORMAL];B:outer[computeIfAbsent(K)->V];B:end;A:task.get[T1:NORMAL];A:get[S1,runner=null];A:task.get[T1:NORMAL];A:outer[computeIfAbsent(K)->V];A:end;main:read[get(K)->V]|outcome=completed|fallback=0"
+            }
+          },
+          {
+            "claim": "T6.5",
+            "side": "fix",
+            "conclusion": "matched",
+            "observation": {
+              "return": "creator-returns: A:creator(K)[S1,runner=A];A:getOrThrow[S1,runner=null];A:task.get[T1:NORMAL];A:get[S1,runner=null];A:task.get[T1:NORMAL];A:outer[computeIfAbsent(K)->V];A:read[get(K)->V];A:end|outcome=completed|fallback=0 || creator-throws: A:creator(K)[S1,runner=A];A:threw[E=CreatorFailure@PendingValueRequests.fail<DeferredSupplier.run];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[computeIfAbsent(K) threw E];A:get[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:read[get(K)->null];A:get[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:get[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:creator(K)[S2,runner=A];A:getOrThrow[S2,runner=null];A:task.get[T2:NORMAL];A:get[S2,runner=null];A:task.get[T2:NORMAL];A:retry[computeIfAbsent(K)->V];A:read[get(K)->V];A:end|outcome=completed|fallback=0"
+            }
+          },
+          {
+            "claim": "T6.6",
+            "side": "fix",
+            "conclusion": "matched",
+            "observation": {
+              "return": "A:creator(K)[S1,runner=A];A:getOrThrow[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.getOrThrow];A:inner[get(K) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[getOrComputeIfAbsent(K) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:read[get(K) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:read[remove(K) threw e1];A:read[get(K)->null];A:end|outcome=completed|fallback=0|message(e1)=Thread [<A>] can not get the stored value for [CompositeKey[namespace=extensions, key=K]] while computing it."
+            }
+          },
+          {
+            "claim": "T6.7",
+            "side": "fix",
+            "conclusion": "matched",
+            "observation": {
+              "return": "A:getOrThrow[S1,runner=null];A:task.get[T1:NORMAL];A:get[S1,runner=null];A:task.get[T1:NORMAL];A:ordinary[computeIfAbsent(U)->V];A:ordinary[get(U)->V];A:creator(U)[S2,runner=A];A:get[S2,runner=A];A:threw[E=IllegalStateException@UndisplayableKey.toString<DeferredSupplier.lambda$rejectSimpleDeadlock$0<Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.get];A:inner[computeIfAbsent(U) threw E];A:getOrThrow[S2,runner=null];A:task.get[T2:EXCEPTIONAL];A:outer[computeIfAbsent(U) threw E];A:end|outcome=completed|fallback=0"
+            }
+          },
+          {
+            "claim": "T6.9",
+            "side": "fix",
+            "conclusion": "matched",
+            "observation": {
+              "return": "compute-asks-older-compute: A:creator(K)[S1,runner=A];A:get[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.get];A:inner[getOrComputeIfAbsent(K) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[computeIfAbsent(K) threw e1];A:end|outcome=completed|fallback=0|message(e1)=Thread [<A>] can not get the stored value for [CompositeKey[namespace=extensions, key=K]] while computing it. || compute-asks-get: A:creator(K)[S1,runner=A];A:get[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.get];A:inner[get(K) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[computeIfAbsent(K) threw e1];A:end|outcome=completed|fallback=0|message(e1)=Thread [<A>] can not get the stored value for [CompositeKey[namespace=extensions, key=K]] while computing it. || older-compute-asks-compute: A:creator(K)[S1,runner=A];A:getOrThrow[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.getOrThrow];A:inner[computeIfAbsent(K) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[getOrComputeIfAbsent(K) threw e1];A:end|outcome=completed|fallback=0|message(e1)=Thread [<A>] can not get the stored value for [CompositeKey[namespace=extensions, key=K]] while computing it. || older-compute-asks-older-compute: A:creator(K)[S1,runner=A];A:getOrThrow[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.getOrThrow];A:inner[getOrComputeIfAbsent(K) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[getOrComputeIfAbsent(K) threw e1];A:end|outcome=completed|fallback=0|message(e1)=Thread [<A>] can not get the stored value for [CompositeKey[namespace=extensions, key=K]] while computing it."
+            }
+          },
+          {
+            "claim": "T6.10",
+            "side": "fix",
+            "conclusion": "matched",
+            "observation": {
+              "return": "A:creator(K)[S1,runner=A];A:get[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.get];A:inner[child.computeIfAbsent(K) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[computeIfAbsent(K) threw e1];A:end|outcome=completed|fallback=0|message(e1)=Thread [<A>] can not get the stored value for [CompositeKey[namespace=extensions, key=K]] while computing it."
+            }
+          },
+          {
+            "claim": "T6.11",
+            "side": "fix",
+            "conclusion": "matched",
+            "observation": {
+              "return": "A:creator(K)[S1,runner=A];A:creator(L)[S2,runner=A];A:get[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.get];A:inner[computeIfAbsent(K) threw e1];A:getOrThrow[S2,runner=null];A:task.get[T2:EXCEPTIONAL];A:inner[computeIfAbsent(L) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[computeIfAbsent(K) threw e1];A:end|outcome=completed|fallback=0|message(e1)=Thread [<A>] can not get the stored value for [CompositeKey[namespace=extensions, key=K]] while computing it."
+            }
+          },
+          {
+            "claim": "T6.12",
+            "side": "fix",
+            "conclusion": "matched",
+            "observation": {
+              "return": "A:creator(K)[S1,runner=A];A:get[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.get];A:inner[put(K,X) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[computeIfAbsent(K) threw e1];A:read[get(K)->X];A:end|outcome=completed|fallback=0|message(e1)=Thread [<A>] can not get the stored value for [CompositeKey[namespace=extensions, key=K]] while computing it."
+            }
+          },
+          {
+            "claim": "T6.13",
+            "side": "fix",
+            "conclusion": "matched",
+            "observation": {
+              "return": "A:creator(K)[S1,runner=A];B:creator(L)[S2,runner=B];A:get[S2,runner=B];A:task.get[T2:NEW,runner=B];A:parked[on=T2:NEW,runner=B,waiters=A,inside=T1,map={K:S1,L:S2}];B:get[S1,runner=A];B:task.get[T1:NEW,runner=A];B:parked[on=T1:NEW,runner=A,waiters=B,inside=T2,map={K:S1,L:S2}]|outcome=wait-cycle|fallback=0"
+            }
+          },
+          {
+            "claim": "T6.14",
+            "side": "fix",
+            "conclusion": "matched",
+            "observation": {
+              "return": "outer=V|put=V|get=X"
+            }
+          }
+        ],
+        "basis": "the attempt's own collected outcomes, held to the predictions of the plan it ran under; its artifacts' binding to the setup is not checked again here"
+      },
+      "openPairedClaims": {}
+    },
+    {
+      "job": "20261207-224406-pr-junit-framework-6-review-e584a0fc",
       "state": "uncommitted",
       "blocker": "its file is in the working copy and in no commit of the queue: commit it to queue it"
     }
@@ -561,7 +806,7 @@
     "sideConclusions": {
       "open": 28
     },
-    "timeToFirstUsefulSeconds": null,
+    "timeToFirstUsefulSeconds": 59586.831336,
     "maintainerQuestions": 1,
     "openFormalSides": 2
   },
@@ -570,8 +815,8 @@
   ],
   "priorWork": null,
   "planRevision": {
-    "revision": 1,
-    "planSha256": "20197536879a94916794c3ba2bd673ab5479f3fa88ddda4d38bfcd985cd0d437",
+    "revision": 2,
+    "planSha256": "5e3162be6689290f6c25f4f0a8354e0e9676d3d6653a6dcba6a975173131e6f5",
     "frozenSha256": "e41a0ab4b03233126a67f988206351d7bc58747aff272dc8c9d5ac4e42b1e901",
     "revisions": [
       {
@@ -607,15 +852,39 @@
           "T6.7",
           "T6.9"
         ]
+      },
+      {
+        "revision": 2,
+        "by": {
+          "phase": "domain",
+          "run": "pr-junit-framework-6261-eae66ae90e00-brief"
+        },
+        "at": "2026-12-08T15:21:48Z",
+        "what": "T6.13's registered line no longer carries the supplier's runner field, so it is the same line on both revisions. No other claim changes.",
+        "why": "Registered after job 20261207-224406-pr-junit-framework-6-review-7a5f0e13, which observed T6.13 as revision 1 registered it on both pins: A waits on L's task, whose runner is B, and B waits on K's task, whose runner is A. The two registered lines differed in one reading only, the supplier's own runner field, which the fix's class declares and the parent's does not (creator(K)[S1,runner=A] against creator(K)[S1,no runner field], get[S2,runner=B] against get[S2]). A review reads any difference between the two observations of a Remaining defect as a change made by the merge and heads it as a candidate regression; for T6.13 that would be wrong, since the pull request leaves this wait as it was. The behaviour predicted is unchanged. The history two-creators now leaves that field out of its stops on both pins; the runner FutureTask itself records, which both pins have, stays in the line, and on the fix the task.get stop still lies after the guard. T6.7 and T6.12 keep their lines: there the two revisions do differ, the parent waits and the fix throws. The caller changes with the line, so every history runs again in a new job.",
+        "kinds": [
+          "check",
+          "prediction",
+          "question"
+        ],
+        "planSha256": "5e3162be6689290f6c25f4f0a8354e0e9676d3d6653a6dcba6a975173131e6f5",
+        "registers": [
+          "*",
+          "T6.13"
+        ],
+        "afterEvidence": true,
+        "evidenceSeen": [
+          "20261207-224406-pr-junit-framework-6-review-7a5f0e13"
+        ]
       }
     ]
   },
-  "planSha256": "20197536879a94916794c3ba2bd673ab5479f3fa88ddda4d38bfcd985cd0d437",
+  "planSha256": "5e3162be6689290f6c25f4f0a8354e0e9676d3d6653a6dcba6a975173131e6f5",
   "assessment": null,
   "originalDeployment": "original-deployment.json",
   "evidenceNotes": {
     "path": "evidence-notes.md",
-    "sha256": "56dfe4b2c6521a627c79b31e0376f230b34e784f6c8349d5c28cef0106c31e90"
+    "sha256": "cfe9e6ad7a616f998203e67ad29536568521392b30996a9c5ee88dca162c3047"
   },
   "routing": {
     "schema": "project-routing/v1",
@@ -1173,7 +1442,7 @@
     },
     {
       "id": "T6.13",
-      "domain": "History two-creators: A calls computeIfAbsent for K and B computeIfAbsent for L on one store. Each stands at the first statement of its creator until both are there. Then A's creator calls computeIfAbsent for L and, once A is seen waiting, B's creator calls computeIfAbsent for K, each with a counted fallback.",
+      "domain": "History two-creators: A calls computeIfAbsent for K and B computeIfAbsent for L on one store. Each stands at the first statement of its creator until both are there. Then A's creator calls computeIfAbsent for L and, once A is seen waiting, B's creator calls computeIfAbsent for K, each with a counted fallback. The line leaves the supplier's own runner field out on both pins, so the two revisions are predicted to give the same line. On the fix the task.get stop is at bytecode index 8, after the guard has returned.",
       "role": "Remaining defect",
       "population": "new",
       "statement": "Both pins lack the property “a request that only a creator waiting for the requester could answer is rejected.” When A's creator for K asks for L while B's creator for L asks for K, each waits on the other's unfinished task, on the parent and on the fix. The pull request limits itself to simple self-waits; this is the nearest case it leaves.",
@@ -1182,14 +1451,14 @@
       "control": "T6.4",
       "subject": "shipped-runtime",
       "evidenceClass": "unmeasured",
-      "expectedRelation": "predicted difference",
+      "expectedRelation": "predicted preservation",
       "adverseBehavior": "not adjudicated",
       "expected": {
         "parent": {
-          "return": "A:creator(K)[S1,no runner field];B:creator(L)[S2,no runner field];A:get[S2];A:task.get[T2:NEW,runner=B];A:parked[on=T2:NEW,runner=B,waiters=A,inside=T1,map={K:S1,L:S2}];B:get[S1];B:task.get[T1:NEW,runner=A];B:parked[on=T1:NEW,runner=A,waiters=B,inside=T2,map={K:S1,L:S2}]|outcome=wait-cycle|fallback=0"
+          "return": "A:creator(K)[S1];B:creator(L)[S2];A:get[S2];A:task.get[T2:NEW,runner=B];A:parked[on=T2:NEW,runner=B,waiters=A,inside=T1,map={K:S1,L:S2}];B:get[S1];B:task.get[T1:NEW,runner=A];B:parked[on=T1:NEW,runner=A,waiters=B,inside=T2,map={K:S1,L:S2}]|outcome=wait-cycle|fallback=0"
         },
         "fix": {
-          "return": "A:creator(K)[S1,runner=A];B:creator(L)[S2,runner=B];A:get[S2,runner=B];A:task.get[T2:NEW,runner=B];A:parked[on=T2:NEW,runner=B,waiters=A,inside=T1,map={K:S1,L:S2}];B:get[S1,runner=A];B:task.get[T1:NEW,runner=A];B:parked[on=T1:NEW,runner=A,waiters=B,inside=T2,map={K:S1,L:S2}]|outcome=wait-cycle|fallback=0"
+          "return": "A:creator(K)[S1];B:creator(L)[S2];A:get[S2];A:task.get[T2:NEW,runner=B];A:parked[on=T2:NEW,runner=B,waiters=A,inside=T1,map={K:S1,L:S2}];B:get[S1];B:task.get[T1:NEW,runner=A];B:parked[on=T1:NEW,runner=A,waiters=B,inside=T2,map={K:S1,L:S2}]|outcome=wait-cycle|fallback=0"
         }
       },
       "sides": {

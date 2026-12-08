@@ -88,6 +88,10 @@ import org.junit.platform.engine.support.store.NamespacedHierarchicalStore;
  * it waits on) or "wait-cycle" (two parked actors, each the runner of the task the other waits on). fallback is how
  * often a fallback creator ran, and message(e1) the first precondition violation's message with each thread shown as
  * its name. A history whose stops were not seen as scripted gives "unobserved(...)", which matches no prediction.
+ *
+ * In the history "two-creators" the supplier's runner field is left out of every stop, on both pins: creator(K)[S1],
+ * get[S2]. That history is registered to give the same line on both revisions, and the parent's supplier has no such
+ * field to show. The runner FutureTask itself records, which both pins have, stays in task.get[..] and parked[..].
  */
 public class PendingValueRequests {
     static final long LIMIT_SECONDS = 25;
@@ -372,7 +376,7 @@ public class PendingValueRequests {
         final List<String> line = new ArrayList<>();
         ReferenceType fixture;
         Method ready, creator, seen, counted, get, getOrThrow;
-        boolean fix, connected = true;
+        boolean fix, connected = true, fields = true;
         long taskGet;
         int violations;
         Integer fallbacks;
@@ -610,7 +614,8 @@ public class PendingValueRequests {
             }
             if (method.equals(creator)) {
                 ObjectReference supplier = running(thread);
-                return "creator(" + ((StringReference) arguments.get(0)).value() + ")[" + supplier(supplier) + (fix ? ",runner=" + runnerOf(supplier) : ",no runner field") + "]";
+                return "creator(" + ((StringReference) arguments.get(0)).value() + ")[" + supplier(supplier)
+                        + (!fields ? "" : fix ? ",runner=" + runnerOf(supplier) : ",no runner field") + "]";
             }
             if (method.equals(seen)) {
                 ObjectReference failed = (ObjectReference) arguments.get(3);
@@ -618,7 +623,7 @@ public class PendingValueRequests {
                         + (failed != null ? " threw " + failure(failed) : "->" + value((ObjectReference) arguments.get(2))) + "]";
             }
             ObjectReference supplier = frame.thisObject();
-            if (location.codeIndex() == 0) return method.name() + "[" + supplier(supplier) + (fix ? ",runner=" + runnerOf(supplier) : "") + "]";
+            if (location.codeIndex() == 0) return method.name() + "[" + supplier(supplier) + (fix && fields ? ",runner=" + runnerOf(supplier) : "") + "]";
             supplier(supplier);
             return "task.get[" + task((ObjectReference) read(supplier, "task")) + "]";
         }
@@ -727,6 +732,7 @@ public class PendingValueRequests {
 
         void play(String history) throws Exception {
             boolean two = history.startsWith("second-waiter") || history.equals("two-creators");
+            fields = !history.equals("two-creators");
             for (String who : two ? new String[] {"A", "B"} : new String[] {"A"})
                 if (!next(who).equals("ready")) throw new Unobserved(who + " did not first stop where it starts");
             switch (history) {

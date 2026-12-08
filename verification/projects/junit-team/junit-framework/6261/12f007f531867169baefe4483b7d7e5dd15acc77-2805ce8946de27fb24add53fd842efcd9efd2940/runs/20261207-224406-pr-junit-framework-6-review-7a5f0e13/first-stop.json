@@ -1,0 +1,96 @@
+{
+  "claims": [
+    {
+      "claim": "T6.8",
+      "operation": "Cover every path of one computeIfAbsent whose creator asks for the same key on the original store classes with the frozen library",
+      "sides": {
+        "parent": {
+          "class": "jdk-summary",
+          "owner": "org.junit.platform.engine.support.store.NamespacedHierarchicalStore",
+          "method": "getStoredValue(Lorg/junit/platform/engine/support/store/NamespacedHierarchicalStore$CompositeKey;)Lorg/junit/platform/engine/support/store/NamespacedHierarchicalStore$StoredValue;",
+          "bytecodeIndex": 5,
+          "instruction": "invokeinterface",
+          "member": "java/util/concurrent/ConcurrentMap.get:(Ljava/lang/Object;)Ljava/lang/Object;",
+          "step": "read of the store's map for the key",
+          "reason": "unsupported frame transfer at getStoredValue PC 5",
+          "reachedThrough": {
+            "method": "computeIfAbsent(Ljava/lang/Object;Ljava/lang/Object;Ljava/util/function/Function;)Ljava/lang/Object;",
+            "bytecodeIndex": 21,
+            "instruction": "invokevirtual"
+          },
+          "taskWait": {
+            "class": "wait",
+            "owner": "org.junit.platform.engine.support.store.NamespacedHierarchicalStore$DeferredSupplier",
+            "method": "get()Ljava/lang/Object;",
+            "bytecodeIndex": 4,
+            "instruction": "invokevirtual",
+            "member": "java/util/concurrent/FutureTask.get:()Ljava/lang/Object;",
+            "step": "wait for the task",
+            "reason": "unsupported frame transfer at get PC 4"
+          },
+          "rejection": null,
+          "guard": null,
+          "firstRefusedFromEntry": {
+            "bytecodeIndex": 0,
+            "instruction": "aload_3",
+            "operand": "",
+            "reason": "unsupported frame transfer at computeIfAbsent PC 0"
+          },
+          "receipt": "runs/20261207-224406-pr-junit-framework-6-review-7a5f0e13/pending-value-coverage/parent.json"
+        },
+        "fix": {
+          "class": "jdk-summary",
+          "owner": "org.junit.platform.engine.support.store.NamespacedHierarchicalStore",
+          "method": "getStoredValue(Lorg/junit/platform/engine/support/store/NamespacedHierarchicalStore$CompositeKey;)Lorg/junit/platform/engine/support/store/NamespacedHierarchicalStore$StoredValue;",
+          "bytecodeIndex": 5,
+          "instruction": "invokeinterface",
+          "member": "java/util/concurrent/ConcurrentMap.get:(Ljava/lang/Object;)Ljava/lang/Object;",
+          "step": "read of the store's map for the key",
+          "reason": "unsupported frame transfer at getStoredValue PC 5",
+          "reachedThrough": {
+            "method": "computeIfAbsent(Ljava/lang/Object;Ljava/lang/Object;Ljava/util/function/Function;)Ljava/lang/Object;",
+            "bytecodeIndex": 21,
+            "instruction": "invokevirtual"
+          },
+          "taskWait": {
+            "class": "wait",
+            "owner": "org.junit.platform.engine.support.store.NamespacedHierarchicalStore$DeferredSupplier",
+            "method": "get()Ljava/lang/Object;",
+            "bytecodeIndex": 8,
+            "instruction": "invokevirtual",
+            "member": "java/util/concurrent/FutureTask.get:()Ljava/lang/Object;",
+            "step": "wait for the task",
+            "reason": "unsupported frame transfer at get PC 8"
+          },
+          "rejection": {
+            "class": "exception",
+            "owner": "org.junit.platform.engine.support.store.NamespacedHierarchicalStore$DeferredSupplier",
+            "method": "rejectSimpleDeadlock()V",
+            "bytecodeIndex": 21,
+            "instruction": "invokestatic",
+            "member": "org/junit/platform/commons/util/Preconditions.condition:(ZLjava/util/function/Supplier;)V",
+            "step": "rejection through Commons' precondition, which throws",
+            "reason": "unsupported frame transfer at rejectSimpleDeadlock PC 21"
+          },
+          "guard": {
+            "class": "operation",
+            "owner": "org.junit.platform.engine.support.store.NamespacedHierarchicalStore$DeferredSupplier",
+            "method": "rejectSimpleDeadlock()V",
+            "bytecodeIndex": 1,
+            "instruction": "getfield",
+            "member": "org/junit/platform/engine/support/store/NamespacedHierarchicalStore$DeferredSupplier.runner:Ljava/lang/Thread;",
+            "step": "read of the supplier's runner",
+            "reason": "unsupported frame transfer at rejectSimpleDeadlock PC 1"
+          },
+          "firstRefusedFromEntry": {
+            "bytecodeIndex": 0,
+            "instruction": "aload_3",
+            "operand": "",
+            "reason": "unsupported frame transfer at computeIfAbsent PC 0"
+          },
+          "receipt": "runs/20261207-224406-pr-junit-framework-6-review-7a5f0e13/pending-value-coverage/fix.json"
+        }
+      }
+    }
+  ]
+}

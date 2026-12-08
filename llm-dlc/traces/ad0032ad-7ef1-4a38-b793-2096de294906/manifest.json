@@ -12,26 +12,26 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-08T00:17:24.462Z",
-  "ended": "2026-12-08T15:10:16.275Z",
-  "duration_seconds": 53572,
+  "ended": "2026-12-08T15:24:07.272Z",
+  "duration_seconds": 54403,
   "stats": {
-    "turns": 59,
-    "api_calls": 689,
-    "tool_calls": 722,
+    "turns": 61,
+    "api_calls": 714,
+    "tool_calls": 746,
     "tool_errors": 9,
     "compactions": 9,
-    "peak_context_tokens": 488874,
+    "peak_context_tokens": 523672,
     "usage": {
-      "input_tokens": 35543,
-      "output_tokens": 1157524,
-      "cache_read_input_tokens": 185750002,
-      "cache_creation_input_tokens": 3153333
+      "input_tokens": 35597,
+      "output_tokens": 1183323,
+      "cache_read_input_tokens": 198259545,
+      "cache_creation_input_tokens": 3194724
     }
   },
   "tools": {
-    "Bash": 599,
-    "Read": 73,
-    "Write": 47,
+    "Bash": 620,
+    "Read": 75,
+    "Write": 48,
     "Edit": 2,
     "ToolSearch": 1
   },
@@ -76,6 +76,7 @@
     "~/.cache/in-the-loop/t1-commons-pool-452/work/notes_leg2.py",
     "~/.cache/in-the-loop/t6-junit-6261/tmp/fork-story.draft.md",
     "~/.cache/in-the-loop/t6-junit-6261/tools/first_attempt.py",
+    "~/.cache/in-the-loop/t6-junit-6261/tools/make_extra.py",
     "~/.cache/in-the-loop/t6-junit-6261/tools/register.py"
   ],
   "context_windows": [
@@ -208,24 +209,24 @@
     {
       "index": 9,
       "started": "2026-12-08T14:25:58.338Z",
-      "ended": "2026-12-08T15:10:16.275Z",
-      "turns": 6,
-      "api_calls": 96,
+      "ended": "2026-12-08T15:24:07.272Z",
+      "turns": 8,
+      "api_calls": 121,
       "usage": {
-        "input_tokens": 196,
-        "output_tokens": 215273,
-        "cache_read_input_tokens": 30859503,
-        "cache_creation_input_tokens": 467003
+        "input_tokens": 250,
+        "output_tokens": 241072,
+        "cache_read_input_tokens": 43369046,
+        "cache_creation_input_tokens": 508394
       },
-      "peak_context_tokens": 482281
+      "peak_context_tokens": 523672
     }
   ],
   "log": {
-    "sha256": "73423a8b0079b26274eb72007ba686a113f347bbc5d8fa80b8f562d37e8d0227",
-    "bytes": 25153777,
-    "lines": 8134,
-    "gzip_bytes": 4898742,
-    "path": "llm-dlc/traces/ad0032ad-7ef1-4a38-b793-2096de294906/logs/73423a8b0079b26274eb72007ba686a113f347bbc5d8fa80b8f562d37e8d0227.jsonl.gz"
+    "sha256": "725012b2125e0b613fddad544b22b93d71e15911164b49205d4237e4bc28e7a0",
+    "bytes": 25539970,
+    "lines": 8377,
+    "gzip_bytes": 4941666,
+    "path": "llm-dlc/traces/ad0032ad-7ef1-4a38-b793-2096de294906/logs/725012b2125e0b613fddad544b22b93d71e15911164b49205d4237e4bc28e7a0.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -356,6 +357,14 @@
       "summary": "Queue the corrected JUnit #6261 review job after the first refused its own inputs (verification pending)",
       "body": "The first review job of junit-team/junit-framework #6261, 20261207-224406-pr-junit-framework-6-review-8a25fe46, failed in 0.4 s at the step's own input guard (The job inputs differ from the registered comparison or readiness task): the work key in its command had been written before a last wording edit to the step's file, public/adapter/review_pending_value.py, which is one of the key's inputs. No archive was rebuilt, no history ran and the frozen library was not asked. This is a harness stop, and the registration allows one corrected attempt for it.\n\nThe corrected attempt is job 20261207-224406-pr-junit-framework-6-review-7a5f0e13 (batch pr-junit-framework-6261-eae66ae90e00-proof): the same step with the current work key. The plan (revision 1), the caller, the adapter and the comparison are unchanged. Its estimate is raised to 8 GiB and 30 minutes, because the step repeats the setup task's three build steps, which took about ten minutes and 6.0 GiB in the setup job.\n\nThe review published from the first job is kept as the first attempt: every row is open, it lists both jobs, and it is in the state waiting for jobs. The evidence notes say where the case stands and what comes next. Verified: the step's admission checks pass when run here against the registered plan and handoff, and the work key in the new command equals the key computed from the files as committed.",
       "log_sha256": "73423a8b0079b26274eb72007ba686a113f347bbc5d8fa80b8f562d37e8d0227"
+    },
+    {
+      "change_id": "zuupsupszlrlqwrtqrwwkuovqspovust",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register one line for the JUnit #6261 two-creator wait on both pins and queue its job (verification pending)",
+      "body": "The corrected review job of junit-team/junit-framework #6261, 20261207-224406-pr-junit-framework-6-review-7a5f0e13, passed (6m00s, peak 6.1 GiB): 26 of 26 original-JVM observations came back as plan revision 1 registered them, and T6.8 is open on both pins at the frozen library's first stop, ConcurrentMap.get at bytecode index 5 of getStoredValue (0 states, 0 transitions). Its outputs are laid under the case's runs folder by digest.\n\nThe review published from that job headed all three Remaining defect claims as changed by the merge, because it reads any difference between a defect's two observations as a change. For T6.7 (a key that cannot be displayed) and T6.12 (a put for the key being computed) the two pins do differ: the parent waits on its own task and the fix throws. For T6.13 (two creators that ask for each other's key) they do not: both pins show the same wait cycle, and the two registered lines differed only in the supplier's runner field, which the parent's class does not declare. Plan revision 2, registered after that evidence and recorded as such, leaves the field out of that one history on both pins, so T6.13 has one line. The predicted behaviour is unchanged.\n\nThe caller changed with the line, so every history runs again: job 20261207-224406-pr-junit-framework-6-review-e584a0fc (batch pr-junit-framework-6261-eae66ae90e00-proof), the same step under revision 2. Verified so far: the caller compiles on both pins, a harness check on the setup's cached archives gave 26 of 26 lines as registered (not evidence), the work key in the job's command equals the key computed from the files as committed, and the tests of what changed pass (4 targets, 174 tests). The review is in the state waiting for jobs and lists the three jobs.",
+      "log_sha256": "725012b2125e0b613fddad544b22b93d71e15911164b49205d4237e4bc28e7a0"
     }
   ],
   "logs": {
@@ -387,6 +396,12 @@
       "bytes": 24746239,
       "lines": 7893,
       "gzip_bytes": 4849558,
+      "url": null
+    },
+    "725012b2125e0b613fddad544b22b93d71e15911164b49205d4237e4bc28e7a0": {
+      "bytes": 25539970,
+      "lines": 8377,
+      "gzip_bytes": 4941666,
       "url": null
     },
     "73423a8b0079b26274eb72007ba686a113f347bbc5d8fa80b8f562d37e8d0227": {

@@ -7,20 +7,26 @@ Position `t6-junit` of round 1 of `in-the-loop-concurrency-transfer-10`. Parent
 
 ## Where this case stands
 
-Leg 1. Plan revision 1 is registered (2026-12-08T15:00:17Z, before any history ran).
+Leg 1. Plan revision 1 was registered before any history ran (2026-12-08T15:00:17Z); revision 2 after the second job
+(15:21:48Z, `afterEvidence: true`).
 
 - **First job, `…-review-8a25fe46`: failed at its own input guard, a `harness` stop.** The step ended in 0.4 s with
   "The job inputs differ from the registered comparison or readiness task": the work key in its command
   (`84308c52…`) had been written by `project-job` before a last wording edit to the step's own file
   (`public/adapter/review_pending_value.py`), which is one of the key's inputs. No archive was rebuilt, no history
-  ran and no route was asked. The review published from it has every row open and says the declared output was not
-  produced; it is committed as the first attempt.
-- **Corrected attempt, `…-review-7a5f0e13`: queued.** The same step with the current key (`87241cac…`); nothing of
-  the plan, the caller, the adapter or the comparison changed. Its estimate is 8 GiB and 30 minutes, because the job
-  repeats the setup task's three build steps (about ten minutes and 6.0 GiB in the setup job). This is the one
-  corrected attempt the registration allows for a harness stop.
+  ran and no route was asked.
+- **Corrected attempt, `…-review-7a5f0e13`: passed** (6m00s, peak 6.1 GiB). The same step with the current key;
+  nothing of the plan, the caller, the adapter or the comparison had changed. 26 of 26 observations as revision 1
+  registered them, and T6.8 open on both pins at the frozen library's first stop. This is the one corrected attempt
+  the registration allows for a harness stop.
+- **Revision 2 and a third job, `…-review-e584a0fc`: queued.** The review from the second job headed all three
+  `Remaining defect` claims "Changed by the merge": it reads any difference between a defect's two observations as a
+  change. For T6.7 and T6.12 the two pins do differ (the parent waits, the fix throws). For T6.13 they do not: the
+  lines differed only in the supplier's `runner` field, which the parent's class does not declare. Revision 2 leaves
+  that field out of the `two-creators` history on both pins, so T6.13 is registered with one line. The behaviour
+  predicted is unchanged. The caller changed with the line, so every history runs again.
 
-**Next action:** when the batch `pr-junit-framework-6261-eae66ae90e00-proof` shows the second job collected, publish
+**Next action:** when the batch `pr-junit-framework-6261-eae66ae90e00-proof` shows the third job collected, publish
 the review (`brief_queue.py project-publish URL --revision 2805ce89…`), write `first-attempt.json` and finish these
 notes and `fork-story.md`.
 

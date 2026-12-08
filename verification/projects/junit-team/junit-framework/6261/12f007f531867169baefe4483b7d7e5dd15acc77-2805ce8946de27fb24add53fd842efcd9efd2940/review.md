@@ -12,9 +12,10 @@ When does a caller waiting for a namespaced store value depend on its own unfini
 
 [Pinned source and consumers](routing.json)
 
-**Plan in force: revision 1** of the plan the generate stage froze. [Plan in force](plan.json) · [Plan as frozen](plan-revisions/frozen.json)
+**Plan in force: revision 2** of the plan the generate stage froze. [Plan in force](plan.json) · [Plan as frozen](plan-revisions/frozen.json)
 
 - Revision 1, by the domain phase (`pr-junit-framework-6261-eae66ae90e00-brief`), 2026-12-08T15:00:17Z: Six claims are added (T6.9 to T6.14), the seven measured claims of the brief get the line their observer must return, the caller's class path is pinned with three providers, and one question for the maintainers is added. Why: Registered before any history ran and before any job, from the two original store classes read index by index and from the two pinned sources. (1) T6.1 to T6.7 keep their statements, bases and falsifiers; their expected values, which were descriptions, are now the exact line of the observer: every stop of the actor at the supplier's two reads and at the FutureTask.get() inside them, the first throw of a tracked exception with the frames under it, each public call's result by identity, and for a wait the task the actor is parked on, that task's runner and wait list, and the store's map. A line that matches therefore shows that the wait or the rejection was seen where the claim says. T6.4 runs both orders of return after publication, and T6.5 both exits. (2) T6.9: the four other pairings of the two public compute methods with a nested compute or read, since the change guards two reads and the brief's rows exercise one pairing each. (3) T6.10: the nested call made on a child store, which reads the root's pending value. (4) T6.11: the request made two creators deep on one thread. (5) T6.12, Remaining defect, with its control T6.14: put() stores its value before it evaluates the entry it displaced, so a put for the key being computed changes the store and then waits (parent) or throws (fix). (6) T6.13, Remaining defect: two creators that ask for each other's key wait on each other on both pins; the guard compares one supplier's runner with the calling thread. Its control is T6.4. (7) The class path is the receipt's three entries a side in their order, written out because the handoff names no sides, with the store, its DeferredSupplier and Commons' Preconditions as providers. (8) One question: whether a put for the key being computed is meant to take effect before the call is rejected. T6.8 is unchanged. Changes: check, control, observation, prediction, question. [Record](plan-revisions/1.json)
+- Revision 2, by the domain phase (`pr-junit-framework-6261-eae66ae90e00-brief`), 2026-12-08T15:21:48Z: T6.13's registered line no longer carries the supplier's runner field, so it is the same line on both revisions. No other claim changes. Why: Registered after job 20261207-224406-pr-junit-framework-6-review-7a5f0e13, which observed T6.13 as revision 1 registered it on both pins: A waits on L's task, whose runner is B, and B waits on K's task, whose runner is A. The two registered lines differed in one reading only, the supplier's own runner field, which the fix's class declares and the parent's does not (creator(K)[S1,runner=A] against creator(K)[S1,no runner field], get[S2,runner=B] against get[S2]). A review reads any difference between the two observations of a Remaining defect as a change made by the merge and heads it as a candidate regression; for T6.13 that would be wrong, since the pull request leaves this wait as it was. The behaviour predicted is unchanged. The history two-creators now leaves that field out of its stops on both pins; the runner FutureTask itself records, which both pins have, stays in the line, and on the fix the task.get stop still lies after the guard. T6.7 and T6.12 keep their lines: there the two revisions do differ, the parent waits and the fix throws. The caller changes with the line, so every history runs again in a new job. Changes: check, prediction, question. **Made after results were collected** for what it registers (`20261207-224406-pr-junit-framework-6-review-7a5f0e13`): an attempt made under an earlier plan is listed under Execution, graded against the plan it ran under where it recorded finite observations. [Record](plan-revisions/2.json)
 
 ## Maintainer input
 
@@ -212,7 +213,7 @@ Independent control — T6.14
 
 Both pins lack the property “a request that only a creator waiting for the requester could answer is rejected.” When A's creator for K asks for L while B's creator for L asks for K, each waits on the other's unfinished task, on the parent and on the fix. The pull request limits itself to simple self-waits; this is the nearest case it leaves.
 
-History two-creators: A calls computeIfAbsent for K and B computeIfAbsent for L on one store. Each stands at the first statement of its creator until both are there. Then A's creator calls computeIfAbsent for L and, once A is seen waiting, B's creator calls computeIfAbsent for K, each with a counted fallback.
+History two-creators: A calls computeIfAbsent for K and B computeIfAbsent for L on one store. Each stands at the first statement of its creator until both are there. Then A's creator calls computeIfAbsent for L and, once A is seen waiting, B's creator calls computeIfAbsent for K, each with a counted fallback. The line leaves the supplier's own runner field out on both pins, so the two revisions are predicted to give the same line. On the fix the task.get stop is at bytecode index 8, after the guard has returned.
 
 rejectSimpleDeadlock() rejects only when the supplier's runner is the calling thread. Here each supplier's runner is the other actor, so both calls pass the guard and reach FutureTask.get() on a task that only the other actor can finish.
 
@@ -248,15 +249,26 @@ The changed-method denominator is unknown.
 
 ## Execution
 
-2 job attempt(s). 1 maintainer question(s).
+3 job attempt(s). 1 maintainer question(s).
 
 [Setup-bound original artifacts in launch order, JDK and task receipt](original-deployment.json)
+The first useful job result arrived 993.1 minutes after submission.
 
 Earlier stop in `20261207-224406-pr-junit-framework-6-review-8a25fe46`. declared output verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/runs was not produced
 
 [`20261207-224406-pr-junit-framework-6-review-8a25fe46` job specification](../../../../../jobs/2026/12/07/20261207-224406-pr-junit-framework-6-review-8a25fe46.json)
 
-Earlier stop in `20261207-224406-pr-junit-framework-6-review-7a5f0e13`. its file is in the working copy and in no commit of the queue: commit it to queue it
+Attempt `20261207-224406-pr-junit-framework-6-review-7a5f0e13` used an earlier registration. [Original execution](runs/20261207-224406-pr-junit-framework-6-review-7a5f0e13/execution.json)
+
+Attempt `20261207-224406-pr-junit-framework-6-review-7a5f0e13` ran under revision 1 of the plan, and is graded against it: none of its 26 finite observation(s) contradicts that plan's predictions. This grades the attempt's own collected outcomes, held to the predictions of the plan it ran under; its artifacts' binding to the setup is not checked again here.
+
+[First failed operation](runs/20261207-224406-pr-junit-framework-6-review-7a5f0e13/first-stop.json)
+
+[`20261207-224406-pr-junit-framework-6-review-7a5f0e13` job specification](../../../../../jobs/2026/12/07/20261207-224406-pr-junit-framework-6-review-7a5f0e13.json)
+
+Earlier stop in `20261207-224406-pr-junit-framework-6-review-e584a0fc`. its file is in the working copy and in no commit of the queue: commit it to queue it
+
+[Execution record and original classpath](runs/20261207-224406-pr-junit-framework-6-review-7a5f0e13/execution.json)
 
 [Original obligations, independent controls and supporting receipts](evidence-notes.md)
 

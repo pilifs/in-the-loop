@@ -1,0 +1,3011 @@
+{
+  "schema": "pending-value-coverage/v1",
+  "claims": [
+    "T6.8"
+  ],
+  "class": "org.junit.platform.engine.support.store.NamespacedHierarchicalStore",
+  "entry": "computeIfAbsent(Ljava/lang/Object;Ljava/lang/Object;Ljava/util/function/Function;)Ljava/lang/Object;",
+  "jarSha256": "0ee1c55daa0f25ad1234169c8f4ada64894235ba19e0d471a5d95c6014be57ff",
+  "classSha256": {
+    "org/junit/platform/engine/support/store/NamespacedHierarchicalStore.class": "a48dd808cbcfc0558cbc93fbaf77a3a83248f43cd458cbbca75160f61e8ff133",
+    "org/junit/platform/engine/support/store/NamespacedHierarchicalStore$DeferredSupplier.class": "0cf32ee1cf32e0ee7bb5cb3abbb089e289d5e3dcdc90fd7edb82fe9efacfd792",
+    "org/junit/platform/engine/support/store/NamespacedHierarchicalStore$StoredValue.class": "4fa95b8b844cb5b47e4b487f22221128ee17e65bd5b400e6febfbbf2658f713b",
+    "org/junit/platform/engine/support/store/NamespacedHierarchicalStore$StoredValue$DeferredOptionalValue.class": "b79f0d3345915919a47eec75bc3732e6f77734421a721ec0261f4f3fafc03c9e"
+  },
+  "frozenFiles": {
+    "examples/tools/targets/monitor_histories.py": "d600bfdffe7a44e32223c151225a89d81e238635fa08b5942c82e070d70b8252",
+    "examples/tools/targets/frame_transfer.py": "ed6d1dc22186ef5716507b3add30d1325a2fff9aa26dda020701386430946645",
+    "examples/tools/targets/exchange_entry.py": "5766071bf5901024970e2384702cd96b79bf39ce1e1f678b7d4503c9937347f2",
+    "examples/tools/targets/callback_entry.py": "581d051a65b4553b6d81124f7eb8d0dffbff0a0b979a3f2e463cfa80b01feaee",
+    "examples/tools/targets/field_order.py": "fdc499fd0ffc9edf7767dc77f880f75ed57314c694317b4fa6463eb529d638b6",
+    "examples/tools/targets/memory_order.py": "c6672a7f95852e65dc81c1ccb608f7ef1a7cf0af918041c8804cbf1dd0853161",
+    "examples/tools/targets/change_inventory.py": "ed5d0e64e74ad7399ec854dc9cfa88f0a53baed50544a4e82c92461d24f7d903",
+    "examples/tools/targets/runtime_jar.py": "3583c96043401fdb1efcac3f0141fb4794ff7e7aa6ff00197daaa47a6443bdcd",
+    "lib/python/proof_coverage.py": "7fd2cab205d611697847d4512f43ed2f4ddbb1c7ad0dbf169400e962522139df",
+    "lib/python/jvm_disassembly.py": "3b719786240728a3d5215a230bf08a8b8c38bcce225512c35e4cf40dc52ea66d"
+  },
+  "classShape": {
+    "superClass": "java/lang/Object",
+    "interfaces": [
+      "java/lang/AutoCloseable"
+    ]
+  },
+  "monitorRoute": {
+    "route": "examples/tools/targets/monitor_histories.py",
+    "entryAdmission": {
+      "counter": {
+        "admitted": false,
+        "reason": "counter requires entry descriptor ()I, found (Ljava/lang/Object;Ljava/lang/Object;Ljava/util/function/Function;)Ljava/lang/Object;"
+      },
+      "synchronized-map": {
+        "admitted": false,
+        "reason": "synchronized-map requires entry descriptor (Ljava/lang/String;Ljava/lang/String;)Z, found (Ljava/lang/Object;Ljava/lang/Object;Ljava/util/function/Function;)Ljava/lang/Object;"
+      }
+    }
+  },
+  "disassembly": {
+    "file": "fix.javap.txt",
+    "sha256": "405ffa420e61248cc2fa5f8b81c9acc3bdd0883dc64037b2f73e136c2ede5bb8",
+    "lines": 917
+  },
+  "frameRoute": {
+    "route": "examples/tools/targets/frame_transfer.py",
+    "methods": [
+      "NamespacedHierarchicalStore.computeIfAbsent(Ljava/lang/Object;Ljava/lang/Object;Ljava/util/function/Function;)Ljava/lang/Object;",
+      "NamespacedHierarchicalStore.getStoredValue(Lorg/junit/platform/engine/support/store/NamespacedHierarchicalStore$CompositeKey;)Lorg/junit/platform/engine/support/store/NamespacedHierarchicalStore$StoredValue;",
+      "NamespacedHierarchicalStore$StoredValue.isNonNullAndPresent(Lorg/junit/platform/engine/support/store/NamespacedHierarchicalStore$StoredValue;)Z",
+      "NamespacedHierarchicalStore$StoredValue.evaluateIfNotNull(Lorg/junit/platform/engine/support/store/NamespacedHierarchicalStore$StoredValue;)Ljava/lang/Object;",
+      "NamespacedHierarchicalStore.lambda$computeIfAbsent$1(Lorg/junit/platform/engine/support/store/NamespacedHierarchicalStore$StoredValue$DeferredOptionalValue;Lorg/junit/platform/engine/support/store/NamespacedHierarchicalStore$CompositeKey;Lorg/junit/platform/engine/support/store/NamespacedHierarchicalStore$StoredValue;)Lorg/junit/platform/engine/support/store/NamespacedHierarchicalStore$StoredValue;",
+      "NamespacedHierarchicalStore$StoredValue$DeferredOptionalValue.execute()Ljava/lang/Object;",
+      "NamespacedHierarchicalStore$DeferredSupplier.run()V",
+      "NamespacedHierarchicalStore.lambda$computeIfAbsent$0(Ljava/util/function/Function;Ljava/lang/Object;)Ljava/lang/Object;",
+      "NamespacedHierarchicalStore$StoredValue$DeferredOptionalValue.isPresent()Z",
+      "NamespacedHierarchicalStore$StoredValue$DeferredOptionalValue.evaluate()Ljava/lang/Object;",
+      "NamespacedHierarchicalStore$DeferredSupplier.get()Ljava/lang/Object;",
+      "NamespacedHierarchicalStore$DeferredSupplier.rejectSimpleDeadlock()V",
+      "NamespacedHierarchicalStore$DeferredSupplier.lambda$rejectSimpleDeadlock$0()Ljava/lang/String;",
+      "NamespacedHierarchicalStore$DeferredSupplier.getOrThrow()Ljava/lang/Object;"
+    ],
+    "absent": [],
+    "steps": {
+      "NamespacedHierarchicalStore.computeIfAbsent(Ljava/lang/Object;Ljava/lang/Object;Ljava/util/function/Function;)Ljava/lang/Object;": [
+        {
+          "bytecodeIndex": 0,
+          "opcode": "0x2d",
+          "instruction": "aload_3",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at computeIfAbsent PC 0"
+        },
+        {
+          "bytecodeIndex": 1,
+          "opcode": "0x12",
+          "instruction": "ldc",
+          "operand": "String defaultCreator must not be null",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at computeIfAbsent PC 1"
+        },
+        {
+          "bytecodeIndex": 3,
+          "opcode": "0xb8",
+          "instruction": "invokestatic",
+          "operand": "Method org/junit/platform/commons/util/Preconditions.notNull:(Ljava/lang/Object;Ljava/lang/String;)Ljava/lang/Object;",
+          "member": [
+            "org/junit/platform/commons/util/Preconditions",
+            "notNull",
+            "(Ljava/lang/Object;Ljava/lang/String;)Ljava/lang/Object;"
+          ],
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at computeIfAbsent PC 3"
+        },
+        {
+          "bytecodeIndex": 6,
+          "opcode": "0x57",
+          "instruction": "pop",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at computeIfAbsent PC 6"
+        },
+        {
+          "bytecodeIndex": 7,
+          "opcode": "0xbb",
+          "instruction": "new",
+          "operand": "class org/junit/platform/engine/support/store/NamespacedHierarchicalStore$CompositeKey",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at computeIfAbsent PC 7"
+        },
+        {
+          "bytecodeIndex": 10,
+          "opcode": "0x59",
+          "instruction": "dup",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at computeIfAbsent PC 10"
+        },
+        {
+          "bytecodeIndex": 11,
+          "opcode": "0x2b",
+          "instruction": "aload_1",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at computeIfAbsent PC 11"
+        },
+        {
+          "bytecodeIndex": 12,
+          "opcode": "0x2c",
+          "instruction": "aload_2",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at computeIfAbsent PC 12"
+        },
+        {
+          "bytecodeIndex": 13,
+          "opcode": "0xb7",
+          "instruction": "invokespecial",
+          "operand": "Method org/junit/platform/engine/support/store/NamespacedHierarchicalStore$CompositeKey.\"<init>\":(Ljava/lang/Object;Ljava/lang/Object;)V",
+          "member": [
+            "org/junit/platform/engine/support/store/NamespacedHierarchicalStore$CompositeKey",
+            "<init>",
+            "(Ljava/lang/Object;Ljava/lang/Object;)V"
+          ],
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at computeIfAbsent PC 13"
+        },
+        {
+          "bytecodeIndex": 16,
+          "opcode": "0x3a",
+          "instruction": "astore",
+          "operand": "4",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at computeIfAbsent PC 16"
+        },
+        {
+          "bytecodeIndex": 18,
+          "opcode": "0x2a",
+          "instruction": "aload_0",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at computeIfAbsent PC 18"
+        },
+        {
+          "bytecodeIndex": 19,
+          "opcode": "0x19",
+          "instruction": "aload",
+          "operand": "4",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at computeIfAbsent PC 19"
+        },
+        {
+          "bytecodeIndex": 21,
+          "opcode": "0xb6",
+          "instruction": "invokevirtual",
+          "operand": "Method getStoredValue:(Lorg/junit/platform/engine/support/store/NamespacedHierarchicalStore$CompositeKey;)Lorg/junit/platform/engine/support/store/NamespacedHierarchicalStore$StoredValue;",
+          "member": [
+            "org/junit/platform/engine/support/store/NamespacedHierarchicalStore",
+            "getStoredValue",
+            "(Lorg/junit/platform/engine/support/store/NamespacedHierarchicalStore$CompositeKey;)Lorg/junit/platform/engine/support/store/NamespacedHierarchicalStore$StoredValue;"
+          ],
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at computeIfAbsent PC 21"
+        },
+        {
+          "bytecodeIndex": 24,
+          "opcode": "0x3a",
+          "instruction": "astore",
+          "operand": "5",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at computeIfAbsent PC 24"
+        },
+        {
+          "bytecodeIndex": 26,
+          "opcode": "0x19",
+          "instruction": "aload",
+          "operand": "5",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at computeIfAbsent PC 26"
+        },
+        {
+          "bytecodeIndex": 28,
+          "opcode": "0xb8",
+          "instruction": "invokestatic",
+          "operand": "InterfaceMethod org/junit/platform/engine/support/store/NamespacedHierarchicalStore$StoredValue.evaluateIfNotNull:(Lorg/junit/platform/engine/support/store/NamespacedHierarchicalStore$StoredValue;)Ljava/lang/Object;",
+          "member": [
+            "org/junit/platform/engine/support/store/NamespacedHierarchicalStore$StoredValue",
+            "evaluateIfNotNull",
+            "(Lorg/junit/platform/engine/support/store/NamespacedHierarchicalStore$StoredValue;)Ljava/lang/Object;"
+          ],
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at computeIfAbsent PC 28"
+        },
+        {
+          "bytecodeIndex": 31,
+          "opcode": "0x3a",
+          "instruction": "astore",
+          "operand": "6",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at computeIfAbsent PC 31"
+        },
+        {
+          "bytecodeIndex": 33,
+          "opcode": "0x19",
+          "instruction": "aload",
+          "operand": "6",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at computeIfAbsent PC 33"
+        },
+        {
+          "bytecodeIndex": 35,
+          "opcode": "0xc6",
+          "instruction": "ifnull",
+          "operand": "41",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at computeIfAbsent PC 35"
+        },
+        {
+          "bytecodeIndex": 38,
+          "opcode": "0x19",
+          "instruction": "aload",
+          "operand": "6",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at computeIfAbsent PC 38"
+        },
+        {
+          "bytecodeIndex": 40,
+          "opcode": "0xb0",
+          "instruction": "areturn",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at computeIfAbsent PC 40"
+        },
+        {
+          "bytecodeIndex": 41,
+          "opcode": "0x2a",
+          "instruction": "aload_0",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at computeIfAbsent PC 41"
+        },
+        {
+          "bytecodeIndex": 42,
+          "opcode": "0x19",
+          "instruction": "aload",
+          "operand": "4",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at computeIfAbsent PC 42"
+        },
+        {
+          "bytecodeIndex": 44,
+          "opcode": "0x2a",
+          "instruction": "aload_0",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at computeIfAbsent PC 44"
+        },
+        {
+          "bytecodeIndex": 45,
+          "opcode": "0x2d",
+          "instruction": "aload_3",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at computeIfAbsent PC 45"
+        },
+        {
+          "bytecodeIndex": 46,
+          "opcode": "0x2c",
+          "instruction": "aload_2",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at computeIfAbsent PC 46"
+        },
+        {
+          "bytecodeIndex": 47,
+          "opcode": "0xba",
+          "instruction": "invokedynamic",
+          "operand": "InvokeDynamic #6:get:(Lorg/junit/platform/engine/support/store/NamespacedHierarchicalStore;Ljava/util/function/Function;Ljava/lang/Object;)Ljava/util/function/Supplier;",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at computeIfAbsent PC 47"
+        },
+        {
+          "bytecodeIndex": 52,
+          "opcode": "0xb6",
+          "instruction": "invokevirtual",
+          "operand": "Method newStoredSuppliedValue:(Lorg/junit/platform/engine/support/store/NamespacedHierarchicalStore$CompositeKey;Ljava/util/function/Supplier;)Lorg/junit/platform/engine/support/store/NamespacedHierarchicalStore$StoredValue$DeferredOptionalValue;",
+          "member": [
+            "org/junit/platform/engine/support/store/NamespacedHierarchicalStore",
+            "newStoredSuppliedValue",
+            "(Lorg/junit/platform/engine/support/store/NamespacedHierarchicalStore$CompositeKey;Ljava/util/function/Supplier;)Lorg/junit/platform/engine/support/store/NamespacedHierarchicalStore$StoredValue$DeferredOptionalValue;"
+          ],
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at computeIfAbsent PC 52"
+        },
+        {
+          "bytecodeIndex": 55,
+          "opcode": "0x3a",
+          "instruction": "astore",
+          "operand": "7",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at computeIfAbsent PC 55"
+        },
+        {
+          "bytecodeIndex": 57,
+          "opcode": "0x2a",
+          "instruction": "aload_0",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at computeIfAbsent PC 57"
+        },
+        {
+          "bytecodeIndex": 58,
+          "opcode": "0xb4",
+          "instruction": "getfield",
+          "operand": "Field storedValues:Ljava/util/concurrent/ConcurrentMap;",
+          "member": [
+            "org/junit/platform/engine/support/store/NamespacedHierarchicalStore",
+            "storedValues",
+            "Ljava/util/concurrent/ConcurrentMap;"
+          ],
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at computeIfAbsent PC 58"
+        },
+        {
+          "bytecodeIndex": 61,
+          "opcode": "0x19",
+          "instruction": "aload",
+          "operand": "4",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at computeIfAbsent PC 61"
+        },
+        {
+          "bytecodeIndex": 63,
+          "opcode": "0x2a",
+          "instruction": "aload_0",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at computeIfAbsent PC 63"
+        },
+        {
+          "bytecodeIndex": 64,
+          "opcode": "0x19",
+          "instruction": "aload",
+          "operand": "7",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at computeIfAbsent PC 64"
+        },
+        {
+          "bytecodeIndex": 66,
+          "opcode": "0xba",
+          "instruction": "invokedynamic",
+          "operand": "InvokeDynamic #7:apply:(Lorg/junit/platform/engine/support/store/NamespacedHierarchicalStore;Lorg/junit/platform/engine/support/store/NamespacedHierarchicalStore$StoredValue$DeferredOptionalValue;)Ljava/util/function/BiFunction;",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at computeIfAbsent PC 66"
+        },
+        {
+          "bytecodeIndex": 71,
+          "opcode": "0xb9",
+          "instruction": "invokeinterface",
+          "operand": "InterfaceMethod java/util/concurrent/ConcurrentMap.compute:(Ljava/lang/Object;Ljava/util/function/BiFunction;)Ljava/lang/Object;",
+          "member": [
+            "java/util/concurrent/ConcurrentMap",
+            "compute",
+            "(Ljava/lang/Object;Ljava/util/function/BiFunction;)Ljava/lang/Object;"
+          ],
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at computeIfAbsent PC 71"
+        },
+        {
+          "bytecodeIndex": 76,
+          "opcode": "0xc0",
+          "instruction": "checkcast",
+          "operand": "class org/junit/platform/engine/support/store/NamespacedHierarchicalStore$StoredValue",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at computeIfAbsent PC 76"
+        },
+        {
+          "bytecodeIndex": 79,
+          "opcode": "0x3a",
+          "instruction": "astore",
+          "operand": "8",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at computeIfAbsent PC 79"
+        },
+        {
+          "bytecodeIndex": 81,
+          "opcode": "0x19",
+          "instruction": "aload",
+          "operand": "7",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at computeIfAbsent PC 81"
+        },
+        {
+          "bytecodeIndex": 83,
+          "opcode": "0x19",
+          "instruction": "aload",
+          "operand": "8",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at computeIfAbsent PC 83"
+        },
+        {
+          "bytecodeIndex": 85,
+          "opcode": "0xb6",
+          "instruction": "invokevirtual",
+          "operand": "Method java/lang/Object.equals:(Ljava/lang/Object;)Z",
+          "member": [
+            "java/lang/Object",
+            "equals",
+            "(Ljava/lang/Object;)Z"
+          ],
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at computeIfAbsent PC 85"
+        },
+        {
+          "bytecodeIndex": 88,
+          "opcode": "0x99",
+          "instruction": "ifeq",
+          "operand": "132",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at computeIfAbsent PC 88"
+        },
+        {
+          "bytecodeIndex": 91,
+          "opcode": "0x19",
+          "instruction": "aload",
+          "operand": "7",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at computeIfAbsent PC 91"
+        },
+        {
+          "bytecodeIndex": 93,
+          "opcode": "0xb6",
+          "instruction": "invokevirtual",
+          "operand": "Method org/junit/platform/engine/support/store/NamespacedHierarchicalStore$StoredValue$DeferredOptionalValue.execute:()Ljava/lang/Object;",
+          "member": [
+            "org/junit/platform/engine/support/store/NamespacedHierarchicalStore$StoredValue$DeferredOptionalValue",
+            "execute",
+            "()Ljava/lang/Object;"
+          ],
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at computeIfAbsent PC 93"
+        },
+        {
+          "bytecodeIndex": 96,
+          "opcode": "0x3a",
+          "instruction": "astore",
+          "operand": "9",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at computeIfAbsent PC 96"
+        },
+        {
+          "bytecodeIndex": 98,
+          "opcode": "0x19",
+          "instruction": "aload",
+          "operand": "7",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at computeIfAbsent PC 98"
+        },
+        {
+          "bytecodeIndex": 100,
+          "opcode": "0xb6",
+          "instruction": "invokevirtual",
+          "operand": "Method org/junit/platform/engine/support/store/NamespacedHierarchicalStore$StoredValue$DeferredOptionalValue.isPresent:()Z",
+          "member": [
+            "org/junit/platform/engine/support/store/NamespacedHierarchicalStore$StoredValue$DeferredOptionalValue",
+            "isPresent",
+            "()Z"
+          ],
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at computeIfAbsent PC 100"
+        },
+        {
+          "bytecodeIndex": 103,
+          "opcode": "0x99",
+          "instruction": "ifeq",
+          "operand": "129",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at computeIfAbsent PC 103"
+        },
+        {
+          "bytecodeIndex": 106,
+          "opcode": "0x2a",
+          "instruction": "aload_0",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at computeIfAbsent PC 106"
+        },
+        {
+          "bytecodeIndex": 107,
+          "opcode": "0xb4",
+          "instruction": "getfield",
+          "operand": "Field storedValues:Ljava/util/concurrent/ConcurrentMap;",
+          "member": [
+            "org/junit/platform/engine/support/store/NamespacedHierarchicalStore",
+            "storedValues",
+            "Ljava/util/concurrent/ConcurrentMap;"
+          ],
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at computeIfAbsent PC 107"
+        },
+        {
+          "bytecodeIndex": 110,
+          "opcode": "0x19",
+          "instruction": "aload",
+          "operand": "4",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at computeIfAbsent PC 110"
+        },
+        {
+          "bytecodeIndex": 112,
+          "opcode": "0x19",
+          "instruction": "aload",
+          "operand": "8",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at computeIfAbsent PC 112"
+        },
+        {
+          "bytecodeIndex": 114,
+          "opcode": "0x2a",
+          "instruction": "aload_0",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at computeIfAbsent PC 114"
+        },
+        {
+          "bytecodeIndex": 115,
+          "opcode": "0x19",
+          "instruction": "aload",
+          "operand": "9",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at computeIfAbsent PC 115"
+        },
+        {
+          "bytecodeIndex": 117,
+          "opcode": "0xb6",
+          "instruction": "invokevirtual",
+          "operand": "Method newStoredValue:(Ljava/lang/Object;)Lorg/junit/platform/engine/support/store/NamespacedHierarchicalStore$StoredValue$Value;",
+          "member": [
+            "org/junit/platform/engine/support/store/NamespacedHierarchicalStore",
+            "newStoredValue",
+            "(Ljava/lang/Object;)Lorg/junit/platform/engine/support/store/NamespacedHierarchicalStore$StoredValue$Value;"
+          ],
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at computeIfAbsent PC 117"
+        },
+        {
+          "bytecodeIndex": 120,
+          "opcode": "0xb8",
+          "instruction": "invokestatic",
+          "operand": "Method compareAndPut:(Lorg/junit/platform/engine/support/store/NamespacedHierarchicalStore$StoredValue;Lorg/junit/platform/engine/support/store/NamespacedHierarchicalStore$StoredValue;)Ljava/util/function/BiFunction;",
+          "member": [
+            "org/junit/platform/engine/support/store/NamespacedHierarchicalStore",
+            "compareAndPut",
+            "(Lorg/junit/platform/engine/support/store/NamespacedHierarchicalStore$StoredValue;Lorg/junit/platform/engine/support/store/NamespacedHierarchicalStore$StoredValue;)Ljava/util/function/BiFunction;"
+          ],
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at computeIfAbsent PC 120"
+        },
+        {
+          "bytecodeIndex": 123,
+          "opcode": "0xb9",
+          "instruction": "invokeinterface",
+          "operand": "InterfaceMethod java/util/concurrent/ConcurrentMap.computeIfPresent:(Ljava/lang/Object;Ljava/util/function/BiFunction;)Ljava/lang/Object;",
+          "member": [
+            "java/util/concurrent/ConcurrentMap",
+            "computeIfPresent",
+            "(Ljava/lang/Object;Ljava/util/function/BiFunction;)Ljava/lang/Object;"
+          ],
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at computeIfAbsent PC 123"
+        },
+        {
+          "bytecodeIndex": 128,
+          "opcode": "0x57",
+          "instruction": "pop",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at computeIfAbsent PC 128"
+        },
+        {
+          "bytecodeIndex": 129,
+          "opcode": "0x19",
+          "instruction": "aload",
+          "operand": "9",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at computeIfAbsent PC 129"
+        },
+        {
+          "bytecodeIndex": 131,
+          "opcode": "0xb0",
+          "instruction": "areturn",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at computeIfAbsent PC 131"
+        },
+        {
+          "bytecodeIndex": 132,
+          "opcode": "0x19",
+          "instruction": "aload",
+          "operand": "8",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at computeIfAbsent PC 132"
+        },
+        {
+          "bytecodeIndex": 134,
+          "opcode": "0xb9",
+          "instruction": "invokeinterface",
+          "operand": "InterfaceMethod org/junit/platform/engine/support/store/NamespacedHierarchicalStore$StoredValue.evaluate:()Ljava/lang/Object;",
+          "member": [
+            "org/junit/platform/engine/support/store/NamespacedHierarchicalStore$StoredValue",
+            "evaluate",
+            "()Ljava/lang/Object;"
+          ],
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at computeIfAbsent PC 134"
+        },
+        {
+          "bytecodeIndex": 139,
+          "opcode": "0x3a",
+          "instruction": "astore",
+          "operand": "9",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at computeIfAbsent PC 139"
+        },
+        {
+          "bytecodeIndex": 141,
+          "opcode": "0x19",
+          "instruction": "aload",
+          "operand": "9",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at computeIfAbsent PC 141"
+        },
+        {
+          "bytecodeIndex": 143,
+          "opcode": "0xc6",
+          "instruction": "ifnull",
+          "operand": "149",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at computeIfAbsent PC 143"
+        },
+        {
+          "bytecodeIndex": 146,
+          "opcode": "0x19",
+          "instruction": "aload",
+          "operand": "9",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at computeIfAbsent PC 146"
+        },
+        {
+          "bytecodeIndex": 148,
+          "opcode": "0xb0",
+          "instruction": "areturn",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at computeIfAbsent PC 148"
+        },
+        {
+          "bytecodeIndex": 149,
+          "opcode": "0xa7",
+          "instruction": "goto",
+          "operand": "57",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at computeIfAbsent PC 149"
+        }
+      ],
+      "NamespacedHierarchicalStore.getStoredValue(Lorg/junit/platform/engine/support/store/NamespacedHierarchicalStore$CompositeKey;)Lorg/junit/platform/engine/support/store/NamespacedHierarchicalStore$StoredValue;": [
+        {
+          "bytecodeIndex": 0,
+          "opcode": "0x2a",
+          "instruction": "aload_0",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at getStoredValue PC 0"
+        },
+        {
+          "bytecodeIndex": 1,
+          "opcode": "0xb4",
+          "instruction": "getfield",
+          "operand": "Field storedValues:Ljava/util/concurrent/ConcurrentMap;",
+          "member": [
+            "org/junit/platform/engine/support/store/NamespacedHierarchicalStore",
+            "storedValues",
+            "Ljava/util/concurrent/ConcurrentMap;"
+          ],
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at getStoredValue PC 1"
+        },
+        {
+          "bytecodeIndex": 4,
+          "opcode": "0x2b",
+          "instruction": "aload_1",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at getStoredValue PC 4"
+        },
+        {
+          "bytecodeIndex": 5,
+          "opcode": "0xb9",
+          "instruction": "invokeinterface",
+          "operand": "InterfaceMethod java/util/concurrent/ConcurrentMap.get:(Ljava/lang/Object;)Ljava/lang/Object;",
+          "member": [
+            "java/util/concurrent/ConcurrentMap",
+            "get",
+            "(Ljava/lang/Object;)Ljava/lang/Object;"
+          ],
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at getStoredValue PC 5"
+        },
+        {
+          "bytecodeIndex": 10,
+          "opcode": "0xc0",
+          "instruction": "checkcast",
+          "operand": "class org/junit/platform/engine/support/store/NamespacedHierarchicalStore$StoredValue",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at getStoredValue PC 10"
+        },
+        {
+          "bytecodeIndex": 13,
+          "opcode": "0x4d",
+          "instruction": "astore_2",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": true
+        },
+        {
+          "bytecodeIndex": 14,
+          "opcode": "0x2c",
+          "instruction": "aload_2",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at getStoredValue PC 14"
+        },
+        {
+          "bytecodeIndex": 15,
+          "opcode": "0xb8",
+          "instruction": "invokestatic",
+          "operand": "InterfaceMethod org/junit/platform/engine/support/store/NamespacedHierarchicalStore$StoredValue.isNonNullAndPresent:(Lorg/junit/platform/engine/support/store/NamespacedHierarchicalStore$StoredValue;)Z",
+          "member": [
+            "org/junit/platform/engine/support/store/NamespacedHierarchicalStore$StoredValue",
+            "isNonNullAndPresent",
+            "(Lorg/junit/platform/engine/support/store/NamespacedHierarchicalStore$StoredValue;)Z"
+          ],
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at getStoredValue PC 15"
+        },
+        {
+          "bytecodeIndex": 18,
+          "opcode": "0x99",
+          "instruction": "ifeq",
+          "operand": "23",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at getStoredValue PC 18"
+        },
+        {
+          "bytecodeIndex": 21,
+          "opcode": "0x2c",
+          "instruction": "aload_2",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at getStoredValue PC 21"
+        },
+        {
+          "bytecodeIndex": 22,
+          "opcode": "0xb0",
+          "instruction": "areturn",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at getStoredValue PC 22"
+        },
+        {
+          "bytecodeIndex": 23,
+          "opcode": "0x2a",
+          "instruction": "aload_0",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at getStoredValue PC 23"
+        },
+        {
+          "bytecodeIndex": 24,
+          "opcode": "0xb4",
+          "instruction": "getfield",
+          "operand": "Field parentStore:Lorg/junit/platform/engine/support/store/NamespacedHierarchicalStore;",
+          "member": [
+            "org/junit/platform/engine/support/store/NamespacedHierarchicalStore",
+            "parentStore",
+            "Lorg/junit/platform/engine/support/store/NamespacedHierarchicalStore;"
+          ],
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at getStoredValue PC 24"
+        },
+        {
+          "bytecodeIndex": 27,
+          "opcode": "0xc6",
+          "instruction": "ifnull",
+          "operand": "39",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at getStoredValue PC 27"
+        },
+        {
+          "bytecodeIndex": 30,
+          "opcode": "0x2a",
+          "instruction": "aload_0",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at getStoredValue PC 30"
+        },
+        {
+          "bytecodeIndex": 31,
+          "opcode": "0xb4",
+          "instruction": "getfield",
+          "operand": "Field parentStore:Lorg/junit/platform/engine/support/store/NamespacedHierarchicalStore;",
+          "member": [
+            "org/junit/platform/engine/support/store/NamespacedHierarchicalStore",
+            "parentStore",
+            "Lorg/junit/platform/engine/support/store/NamespacedHierarchicalStore;"
+          ],
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at getStoredValue PC 31"
+        },
+        {
+          "bytecodeIndex": 34,
+          "opcode": "0x2b",
+          "instruction": "aload_1",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at getStoredValue PC 34"
+        },
+        {
+          "bytecodeIndex": 35,
+          "opcode": "0xb6",
+          "instruction": "invokevirtual",
+          "operand": "Method getStoredValue:(Lorg/junit/platform/engine/support/store/NamespacedHierarchicalStore$CompositeKey;)Lorg/junit/platform/engine/support/store/NamespacedHierarchicalStore$StoredValue;",
+          "member": [
+            "org/junit/platform/engine/support/store/NamespacedHierarchicalStore",
+            "getStoredValue",
+            "(Lorg/junit/platform/engine/support/store/NamespacedHierarchicalStore$CompositeKey;)Lorg/junit/platform/engine/support/store/NamespacedHierarchicalStore$StoredValue;"
+          ],
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at getStoredValue PC 35"
+        },
+        {
+          "bytecodeIndex": 38,
+          "opcode": "0xb0",
+          "instruction": "areturn",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at getStoredValue PC 38"
+        },
+        {
+          "bytecodeIndex": 39,
+          "opcode": "0x01",
+          "instruction": "aconst_null",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at getStoredValue PC 39"
+        },
+        {
+          "bytecodeIndex": 40,
+          "opcode": "0xb0",
+          "instruction": "areturn",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at getStoredValue PC 40"
+        }
+      ],
+      "NamespacedHierarchicalStore$StoredValue.isNonNullAndPresent(Lorg/junit/platform/engine/support/store/NamespacedHierarchicalStore$StoredValue;)Z": [
+        {
+          "bytecodeIndex": 0,
+          "opcode": "0x2a",
+          "instruction": "aload_0",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at isNonNullAndPresent PC 0"
+        },
+        {
+          "bytecodeIndex": 1,
+          "opcode": "0xc6",
+          "instruction": "ifnull",
+          "operand": "17",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at isNonNullAndPresent PC 1"
+        },
+        {
+          "bytecodeIndex": 4,
+          "opcode": "0x2a",
+          "instruction": "aload_0",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at isNonNullAndPresent PC 4"
+        },
+        {
+          "bytecodeIndex": 5,
+          "opcode": "0xb9",
+          "instruction": "invokeinterface",
+          "operand": "InterfaceMethod isPresent:()Z",
+          "member": [
+            "org/junit/platform/engine/support/store/NamespacedHierarchicalStore$StoredValue",
+            "isPresent",
+            "()Z"
+          ],
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at isNonNullAndPresent PC 5"
+        },
+        {
+          "bytecodeIndex": 10,
+          "opcode": "0x99",
+          "instruction": "ifeq",
+          "operand": "17",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at isNonNullAndPresent PC 10"
+        },
+        {
+          "bytecodeIndex": 13,
+          "opcode": "0x04",
+          "instruction": "iconst_1",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at isNonNullAndPresent PC 13"
+        },
+        {
+          "bytecodeIndex": 14,
+          "opcode": "0xa7",
+          "instruction": "goto",
+          "operand": "18",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at isNonNullAndPresent PC 14"
+        },
+        {
+          "bytecodeIndex": 17,
+          "opcode": "0x03",
+          "instruction": "iconst_0",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at isNonNullAndPresent PC 17"
+        },
+        {
+          "bytecodeIndex": 18,
+          "opcode": "0xac",
+          "instruction": "ireturn",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at isNonNullAndPresent PC 18"
+        }
+      ],
+      "NamespacedHierarchicalStore$StoredValue.evaluateIfNotNull(Lorg/junit/platform/engine/support/store/NamespacedHierarchicalStore$StoredValue;)Ljava/lang/Object;": [
+        {
+          "bytecodeIndex": 0,
+          "opcode": "0x2a",
+          "instruction": "aload_0",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at evaluateIfNotNull PC 0"
+        },
+        {
+          "bytecodeIndex": 1,
+          "opcode": "0xc6",
+          "instruction": "ifnull",
+          "operand": "13",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at evaluateIfNotNull PC 1"
+        },
+        {
+          "bytecodeIndex": 4,
+          "opcode": "0x2a",
+          "instruction": "aload_0",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at evaluateIfNotNull PC 4"
+        },
+        {
+          "bytecodeIndex": 5,
+          "opcode": "0xb9",
+          "instruction": "invokeinterface",
+          "operand": "InterfaceMethod evaluate:()Ljava/lang/Object;",
+          "member": [
+            "org/junit/platform/engine/support/store/NamespacedHierarchicalStore$StoredValue",
+            "evaluate",
+            "()Ljava/lang/Object;"
+          ],
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at evaluateIfNotNull PC 5"
+        },
+        {
+          "bytecodeIndex": 10,
+          "opcode": "0xa7",
+          "instruction": "goto",
+          "operand": "14",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at evaluateIfNotNull PC 10"
+        },
+        {
+          "bytecodeIndex": 13,
+          "opcode": "0x01",
+          "instruction": "aconst_null",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at evaluateIfNotNull PC 13"
+        },
+        {
+          "bytecodeIndex": 14,
+          "opcode": "0xb0",
+          "instruction": "areturn",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at evaluateIfNotNull PC 14"
+        }
+      ],
+      "NamespacedHierarchicalStore.lambda$computeIfAbsent$1(Lorg/junit/platform/engine/support/store/NamespacedHierarchicalStore$StoredValue$DeferredOptionalValue;Lorg/junit/platform/engine/support/store/NamespacedHierarchicalStore$CompositeKey;Lorg/junit/platform/engine/support/store/NamespacedHierarchicalStore$StoredValue;)Lorg/junit/platform/engine/support/store/NamespacedHierarchicalStore$StoredValue;": [
+        {
+          "bytecodeIndex": 0,
+          "opcode": "0x2d",
+          "instruction": "aload_3",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at lambda$computeIfAbsent$1 PC 0"
+        },
+        {
+          "bytecodeIndex": 1,
+          "opcode": "0xc6",
+          "instruction": "ifnull",
+          "operand": "24",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at lambda$computeIfAbsent$1 PC 1"
+        },
+        {
+          "bytecodeIndex": 4,
+          "opcode": "0x2d",
+          "instruction": "aload_3",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at lambda$computeIfAbsent$1 PC 4"
+        },
+        {
+          "bytecodeIndex": 5,
+          "opcode": "0xb9",
+          "instruction": "invokeinterface",
+          "operand": "InterfaceMethod org/junit/platform/engine/support/store/NamespacedHierarchicalStore$StoredValue.isDone:()Z",
+          "member": [
+            "org/junit/platform/engine/support/store/NamespacedHierarchicalStore$StoredValue",
+            "isDone",
+            "()Z"
+          ],
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at lambda$computeIfAbsent$1 PC 5"
+        },
+        {
+          "bytecodeIndex": 10,
+          "opcode": "0x99",
+          "instruction": "ifeq",
+          "operand": "22",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at lambda$computeIfAbsent$1 PC 10"
+        },
+        {
+          "bytecodeIndex": 13,
+          "opcode": "0x2d",
+          "instruction": "aload_3",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at lambda$computeIfAbsent$1 PC 13"
+        },
+        {
+          "bytecodeIndex": 14,
+          "opcode": "0xb9",
+          "instruction": "invokeinterface",
+          "operand": "InterfaceMethod org/junit/platform/engine/support/store/NamespacedHierarchicalStore$StoredValue.evaluate:()Ljava/lang/Object;",
+          "member": [
+            "org/junit/platform/engine/support/store/NamespacedHierarchicalStore$StoredValue",
+            "evaluate",
+            "()Ljava/lang/Object;"
+          ],
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at lambda$computeIfAbsent$1 PC 14"
+        },
+        {
+          "bytecodeIndex": 19,
+          "opcode": "0xc6",
+          "instruction": "ifnull",
+          "operand": "24",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at lambda$computeIfAbsent$1 PC 19"
+        },
+        {
+          "bytecodeIndex": 22,
+          "opcode": "0x2d",
+          "instruction": "aload_3",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at lambda$computeIfAbsent$1 PC 22"
+        },
+        {
+          "bytecodeIndex": 23,
+          "opcode": "0xb0",
+          "instruction": "areturn",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at lambda$computeIfAbsent$1 PC 23"
+        },
+        {
+          "bytecodeIndex": 24,
+          "opcode": "0x2a",
+          "instruction": "aload_0",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at lambda$computeIfAbsent$1 PC 24"
+        },
+        {
+          "bytecodeIndex": 25,
+          "opcode": "0xb6",
+          "instruction": "invokevirtual",
+          "operand": "Method rejectIfClosed:()V",
+          "member": [
+            "org/junit/platform/engine/support/store/NamespacedHierarchicalStore",
+            "rejectIfClosed",
+            "()V"
+          ],
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at lambda$computeIfAbsent$1 PC 25"
+        },
+        {
+          "bytecodeIndex": 28,
+          "opcode": "0x2b",
+          "instruction": "aload_1",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at lambda$computeIfAbsent$1 PC 28"
+        },
+        {
+          "bytecodeIndex": 29,
+          "opcode": "0xb0",
+          "instruction": "areturn",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at lambda$computeIfAbsent$1 PC 29"
+        }
+      ],
+      "NamespacedHierarchicalStore$StoredValue$DeferredOptionalValue.execute()Ljava/lang/Object;": [
+        {
+          "bytecodeIndex": 0,
+          "opcode": "0x2a",
+          "instruction": "aload_0",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at execute PC 0"
+        },
+        {
+          "bytecodeIndex": 1,
+          "opcode": "0xb4",
+          "instruction": "getfield",
+          "operand": "Field delegate:Lorg/junit/platform/engine/support/store/NamespacedHierarchicalStore$DeferredSupplier;",
+          "member": [
+            "org/junit/platform/engine/support/store/NamespacedHierarchicalStore$StoredValue$DeferredOptionalValue",
+            "delegate",
+            "Lorg/junit/platform/engine/support/store/NamespacedHierarchicalStore$DeferredSupplier;"
+          ],
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at execute PC 1"
+        },
+        {
+          "bytecodeIndex": 4,
+          "opcode": "0xb6",
+          "instruction": "invokevirtual",
+          "operand": "Method org/junit/platform/engine/support/store/NamespacedHierarchicalStore$DeferredSupplier.run:()V",
+          "member": [
+            "org/junit/platform/engine/support/store/NamespacedHierarchicalStore$DeferredSupplier",
+            "run",
+            "()V"
+          ],
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at execute PC 4"
+        },
+        {
+          "bytecodeIndex": 7,
+          "opcode": "0x2a",
+          "instruction": "aload_0",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at execute PC 7"
+        },
+        {
+          "bytecodeIndex": 8,
+          "opcode": "0xb4",
+          "instruction": "getfield",
+          "operand": "Field delegate:Lorg/junit/platform/engine/support/store/NamespacedHierarchicalStore$DeferredSupplier;",
+          "member": [
+            "org/junit/platform/engine/support/store/NamespacedHierarchicalStore$StoredValue$DeferredOptionalValue",
+            "delegate",
+            "Lorg/junit/platform/engine/support/store/NamespacedHierarchicalStore$DeferredSupplier;"
+          ],
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at execute PC 8"
+        },
+        {
+          "bytecodeIndex": 11,
+          "opcode": "0xb6",
+          "instruction": "invokevirtual",
+          "operand": "Method org/junit/platform/engine/support/store/NamespacedHierarchicalStore$DeferredSupplier.getOrThrow:()Ljava/lang/Object;",
+          "member": [
+            "org/junit/platform/engine/support/store/NamespacedHierarchicalStore$DeferredSupplier",
+            "getOrThrow",
+            "()Ljava/lang/Object;"
+          ],
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at execute PC 11"
+        },
+        {
+          "bytecodeIndex": 14,
+          "opcode": "0xb8",
+          "instruction": "invokestatic",
+          "operand": "Method java/util/Objects.requireNonNull:(Ljava/lang/Object;)Ljava/lang/Object;",
+          "member": [
+            "java/util/Objects",
+            "requireNonNull",
+            "(Ljava/lang/Object;)Ljava/lang/Object;"
+          ],
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at execute PC 14"
+        },
+        {
+          "bytecodeIndex": 17,
+          "opcode": "0xb0",
+          "instruction": "areturn",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at execute PC 17"
+        }
+      ],
+      "NamespacedHierarchicalStore$DeferredSupplier.run()V": [
+        {
+          "bytecodeIndex": 0,
+          "opcode": "0x2a",
+          "instruction": "aload_0",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at run PC 0"
+        },
+        {
+          "bytecodeIndex": 1,
+          "opcode": "0xb8",
+          "instruction": "invokestatic",
+          "operand": "Method java/lang/Thread.currentThread:()Ljava/lang/Thread;",
+          "member": [
+            "java/lang/Thread",
+            "currentThread",
+            "()Ljava/lang/Thread;"
+          ],
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at run PC 1"
+        },
+        {
+          "bytecodeIndex": 4,
+          "opcode": "0xb5",
+          "instruction": "putfield",
+          "operand": "Field runner:Ljava/lang/Thread;",
+          "member": [
+            "org/junit/platform/engine/support/store/NamespacedHierarchicalStore$DeferredSupplier",
+            "runner",
+            "Ljava/lang/Thread;"
+          ],
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at run PC 4"
+        },
+        {
+          "bytecodeIndex": 7,
+          "opcode": "0x2a",
+          "instruction": "aload_0",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at run PC 7"
+        },
+        {
+          "bytecodeIndex": 8,
+          "opcode": "0xb4",
+          "instruction": "getfield",
+          "operand": "Field task:Ljava/util/concurrent/FutureTask;",
+          "member": [
+            "org/junit/platform/engine/support/store/NamespacedHierarchicalStore$DeferredSupplier",
+            "task",
+            "Ljava/util/concurrent/FutureTask;"
+          ],
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at run PC 8"
+        },
+        {
+          "bytecodeIndex": 11,
+          "opcode": "0xb6",
+          "instruction": "invokevirtual",
+          "operand": "Method java/util/concurrent/FutureTask.run:()V",
+          "member": [
+            "java/util/concurrent/FutureTask",
+            "run",
+            "()V"
+          ],
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at run PC 11"
+        },
+        {
+          "bytecodeIndex": 14,
+          "opcode": "0x2a",
+          "instruction": "aload_0",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at run PC 14"
+        },
+        {
+          "bytecodeIndex": 15,
+          "opcode": "0x01",
+          "instruction": "aconst_null",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at run PC 15"
+        },
+        {
+          "bytecodeIndex": 16,
+          "opcode": "0xb5",
+          "instruction": "putfield",
+          "operand": "Field runner:Ljava/lang/Thread;",
+          "member": [
+            "org/junit/platform/engine/support/store/NamespacedHierarchicalStore$DeferredSupplier",
+            "runner",
+            "Ljava/lang/Thread;"
+          ],
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at run PC 16"
+        },
+        {
+          "bytecodeIndex": 19,
+          "opcode": "0xa7",
+          "instruction": "goto",
+          "operand": "30",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at run PC 19"
+        },
+        {
+          "bytecodeIndex": 22,
+          "opcode": "0x4c",
+          "instruction": "astore_1",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": true
+        },
+        {
+          "bytecodeIndex": 23,
+          "opcode": "0x2a",
+          "instruction": "aload_0",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at run PC 23"
+        },
+        {
+          "bytecodeIndex": 24,
+          "opcode": "0x01",
+          "instruction": "aconst_null",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at run PC 24"
+        },
+        {
+          "bytecodeIndex": 25,
+          "opcode": "0xb5",
+          "instruction": "putfield",
+          "operand": "Field runner:Ljava/lang/Thread;",
+          "member": [
+            "org/junit/platform/engine/support/store/NamespacedHierarchicalStore$DeferredSupplier",
+            "runner",
+            "Ljava/lang/Thread;"
+          ],
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at run PC 25"
+        },
+        {
+          "bytecodeIndex": 28,
+          "opcode": "0x2b",
+          "instruction": "aload_1",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at run PC 28"
+        },
+        {
+          "bytecodeIndex": 29,
+          "opcode": "0xbf",
+          "instruction": "athrow",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at run PC 29"
+        },
+        {
+          "bytecodeIndex": 30,
+          "opcode": "0xb1",
+          "instruction": "return",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at run PC 30"
+        }
+      ],
+      "NamespacedHierarchicalStore.lambda$computeIfAbsent$0(Ljava/util/function/Function;Ljava/lang/Object;)Ljava/lang/Object;": [
+        {
+          "bytecodeIndex": 0,
+          "opcode": "0x2a",
+          "instruction": "aload_0",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at lambda$computeIfAbsent$0 PC 0"
+        },
+        {
+          "bytecodeIndex": 1,
+          "opcode": "0xb6",
+          "instruction": "invokevirtual",
+          "operand": "Method rejectIfClosed:()V",
+          "member": [
+            "org/junit/platform/engine/support/store/NamespacedHierarchicalStore",
+            "rejectIfClosed",
+            "()V"
+          ],
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at lambda$computeIfAbsent$0 PC 1"
+        },
+        {
+          "bytecodeIndex": 4,
+          "opcode": "0x2b",
+          "instruction": "aload_1",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at lambda$computeIfAbsent$0 PC 4"
+        },
+        {
+          "bytecodeIndex": 5,
+          "opcode": "0x2c",
+          "instruction": "aload_2",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at lambda$computeIfAbsent$0 PC 5"
+        },
+        {
+          "bytecodeIndex": 6,
+          "opcode": "0xb9",
+          "instruction": "invokeinterface",
+          "operand": "InterfaceMethod java/util/function/Function.apply:(Ljava/lang/Object;)Ljava/lang/Object;",
+          "member": [
+            "java/util/function/Function",
+            "apply",
+            "(Ljava/lang/Object;)Ljava/lang/Object;"
+          ],
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at lambda$computeIfAbsent$0 PC 6"
+        },
+        {
+          "bytecodeIndex": 11,
+          "opcode": "0x13",
+          "instruction": "ldc_w",
+          "operand": "String defaultCreator must not return null",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at lambda$computeIfAbsent$0 PC 11"
+        },
+        {
+          "bytecodeIndex": 14,
+          "opcode": "0xb8",
+          "instruction": "invokestatic",
+          "operand": "Method org/junit/platform/commons/util/Preconditions.notNull:(Ljava/lang/Object;Ljava/lang/String;)Ljava/lang/Object;",
+          "member": [
+            "org/junit/platform/commons/util/Preconditions",
+            "notNull",
+            "(Ljava/lang/Object;Ljava/lang/String;)Ljava/lang/Object;"
+          ],
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at lambda$computeIfAbsent$0 PC 14"
+        },
+        {
+          "bytecodeIndex": 17,
+          "opcode": "0xb0",
+          "instruction": "areturn",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at lambda$computeIfAbsent$0 PC 17"
+        }
+      ],
+      "NamespacedHierarchicalStore$StoredValue$DeferredOptionalValue.isPresent()Z": [
+        {
+          "bytecodeIndex": 0,
+          "opcode": "0x2a",
+          "instruction": "aload_0",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at isPresent PC 0"
+        },
+        {
+          "bytecodeIndex": 1,
+          "opcode": "0xb6",
+          "instruction": "invokevirtual",
+          "operand": "Method evaluate:()Ljava/lang/Object;",
+          "member": [
+            "org/junit/platform/engine/support/store/NamespacedHierarchicalStore$StoredValue$DeferredOptionalValue",
+            "evaluate",
+            "()Ljava/lang/Object;"
+          ],
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at isPresent PC 1"
+        },
+        {
+          "bytecodeIndex": 4,
+          "opcode": "0xc6",
+          "instruction": "ifnull",
+          "operand": "11",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at isPresent PC 4"
+        },
+        {
+          "bytecodeIndex": 7,
+          "opcode": "0x04",
+          "instruction": "iconst_1",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at isPresent PC 7"
+        },
+        {
+          "bytecodeIndex": 8,
+          "opcode": "0xa7",
+          "instruction": "goto",
+          "operand": "12",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at isPresent PC 8"
+        },
+        {
+          "bytecodeIndex": 11,
+          "opcode": "0x03",
+          "instruction": "iconst_0",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at isPresent PC 11"
+        },
+        {
+          "bytecodeIndex": 12,
+          "opcode": "0xac",
+          "instruction": "ireturn",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at isPresent PC 12"
+        }
+      ],
+      "NamespacedHierarchicalStore$StoredValue$DeferredOptionalValue.evaluate()Ljava/lang/Object;": [
+        {
+          "bytecodeIndex": 0,
+          "opcode": "0x2a",
+          "instruction": "aload_0",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at evaluate PC 0"
+        },
+        {
+          "bytecodeIndex": 1,
+          "opcode": "0xb4",
+          "instruction": "getfield",
+          "operand": "Field delegate:Lorg/junit/platform/engine/support/store/NamespacedHierarchicalStore$DeferredSupplier;",
+          "member": [
+            "org/junit/platform/engine/support/store/NamespacedHierarchicalStore$StoredValue$DeferredOptionalValue",
+            "delegate",
+            "Lorg/junit/platform/engine/support/store/NamespacedHierarchicalStore$DeferredSupplier;"
+          ],
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at evaluate PC 1"
+        },
+        {
+          "bytecodeIndex": 4,
+          "opcode": "0xb6",
+          "instruction": "invokevirtual",
+          "operand": "Method org/junit/platform/engine/support/store/NamespacedHierarchicalStore$DeferredSupplier.get:()Ljava/lang/Object;",
+          "member": [
+            "org/junit/platform/engine/support/store/NamespacedHierarchicalStore$DeferredSupplier",
+            "get",
+            "()Ljava/lang/Object;"
+          ],
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at evaluate PC 4"
+        },
+        {
+          "bytecodeIndex": 7,
+          "opcode": "0xb0",
+          "instruction": "areturn",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at evaluate PC 7"
+        }
+      ],
+      "NamespacedHierarchicalStore$DeferredSupplier.get()Ljava/lang/Object;": [
+        {
+          "bytecodeIndex": 0,
+          "opcode": "0x2a",
+          "instruction": "aload_0",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at get PC 0"
+        },
+        {
+          "bytecodeIndex": 1,
+          "opcode": "0xb6",
+          "instruction": "invokevirtual",
+          "operand": "Method rejectSimpleDeadlock:()V",
+          "member": [
+            "org/junit/platform/engine/support/store/NamespacedHierarchicalStore$DeferredSupplier",
+            "rejectSimpleDeadlock",
+            "()V"
+          ],
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at get PC 1"
+        },
+        {
+          "bytecodeIndex": 4,
+          "opcode": "0x2a",
+          "instruction": "aload_0",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at get PC 4"
+        },
+        {
+          "bytecodeIndex": 5,
+          "opcode": "0xb4",
+          "instruction": "getfield",
+          "operand": "Field task:Ljava/util/concurrent/FutureTask;",
+          "member": [
+            "org/junit/platform/engine/support/store/NamespacedHierarchicalStore$DeferredSupplier",
+            "task",
+            "Ljava/util/concurrent/FutureTask;"
+          ],
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at get PC 5"
+        },
+        {
+          "bytecodeIndex": 8,
+          "opcode": "0xb6",
+          "instruction": "invokevirtual",
+          "operand": "Method java/util/concurrent/FutureTask.get:()Ljava/lang/Object;",
+          "member": [
+            "java/util/concurrent/FutureTask",
+            "get",
+            "()Ljava/lang/Object;"
+          ],
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at get PC 8"
+        },
+        {
+          "bytecodeIndex": 11,
+          "opcode": "0xb0",
+          "instruction": "areturn",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at get PC 11"
+        },
+        {
+          "bytecodeIndex": 12,
+          "opcode": "0x4c",
+          "instruction": "astore_1",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": true
+        },
+        {
+          "bytecodeIndex": 13,
+          "opcode": "0xb8",
+          "instruction": "invokestatic",
+          "operand": "Method java/lang/Thread.currentThread:()Ljava/lang/Thread;",
+          "member": [
+            "java/lang/Thread",
+            "currentThread",
+            "()Ljava/lang/Thread;"
+          ],
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at get PC 13"
+        },
+        {
+          "bytecodeIndex": 16,
+          "opcode": "0xb6",
+          "instruction": "invokevirtual",
+          "operand": "Method java/lang/Thread.interrupt:()V",
+          "member": [
+            "java/lang/Thread",
+            "interrupt",
+            "()V"
+          ],
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at get PC 16"
+        },
+        {
+          "bytecodeIndex": 19,
+          "opcode": "0x2b",
+          "instruction": "aload_1",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at get PC 19"
+        },
+        {
+          "bytecodeIndex": 20,
+          "opcode": "0xb8",
+          "instruction": "invokestatic",
+          "operand": "Method org/junit/platform/commons/util/ExceptionUtils.throwAsUncheckedException:(Ljava/lang/Throwable;)Ljava/lang/RuntimeException;",
+          "member": [
+            "org/junit/platform/commons/util/ExceptionUtils",
+            "throwAsUncheckedException",
+            "(Ljava/lang/Throwable;)Ljava/lang/RuntimeException;"
+          ],
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at get PC 20"
+        },
+        {
+          "bytecodeIndex": 23,
+          "opcode": "0xbf",
+          "instruction": "athrow",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at get PC 23"
+        },
+        {
+          "bytecodeIndex": 24,
+          "opcode": "0x4c",
+          "instruction": "astore_1",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": true
+        },
+        {
+          "bytecodeIndex": 25,
+          "opcode": "0x2b",
+          "instruction": "aload_1",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at get PC 25"
+        },
+        {
+          "bytecodeIndex": 26,
+          "opcode": "0xb6",
+          "instruction": "invokevirtual",
+          "operand": "Method java/util/concurrent/ExecutionException.getCause:()Ljava/lang/Throwable;",
+          "member": [
+            "java/util/concurrent/ExecutionException",
+            "getCause",
+            "()Ljava/lang/Throwable;"
+          ],
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at get PC 26"
+        },
+        {
+          "bytecodeIndex": 29,
+          "opcode": "0xb8",
+          "instruction": "invokestatic",
+          "operand": "Method java/util/Objects.requireNonNull:(Ljava/lang/Object;)Ljava/lang/Object;",
+          "member": [
+            "java/util/Objects",
+            "requireNonNull",
+            "(Ljava/lang/Object;)Ljava/lang/Object;"
+          ],
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at get PC 29"
+        },
+        {
+          "bytecodeIndex": 32,
+          "opcode": "0xc0",
+          "instruction": "checkcast",
+          "operand": "class java/lang/Throwable",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at get PC 32"
+        },
+        {
+          "bytecodeIndex": 35,
+          "opcode": "0x4d",
+          "instruction": "astore_2",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": true
+        },
+        {
+          "bytecodeIndex": 36,
+          "opcode": "0x2c",
+          "instruction": "aload_2",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at get PC 36"
+        },
+        {
+          "bytecodeIndex": 37,
+          "opcode": "0xb8",
+          "instruction": "invokestatic",
+          "operand": "Method org/junit/platform/commons/util/UnrecoverableExceptions.rethrowIfUnrecoverable:(Ljava/lang/Throwable;)V",
+          "member": [
+            "org/junit/platform/commons/util/UnrecoverableExceptions",
+            "rethrowIfUnrecoverable",
+            "(Ljava/lang/Throwable;)V"
+          ],
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at get PC 37"
+        },
+        {
+          "bytecodeIndex": 40,
+          "opcode": "0x01",
+          "instruction": "aconst_null",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at get PC 40"
+        },
+        {
+          "bytecodeIndex": 41,
+          "opcode": "0xb0",
+          "instruction": "areturn",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at get PC 41"
+        }
+      ],
+      "NamespacedHierarchicalStore$DeferredSupplier.rejectSimpleDeadlock()V": [
+        {
+          "bytecodeIndex": 0,
+          "opcode": "0x2a",
+          "instruction": "aload_0",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at rejectSimpleDeadlock PC 0"
+        },
+        {
+          "bytecodeIndex": 1,
+          "opcode": "0xb4",
+          "instruction": "getfield",
+          "operand": "Field runner:Ljava/lang/Thread;",
+          "member": [
+            "org/junit/platform/engine/support/store/NamespacedHierarchicalStore$DeferredSupplier",
+            "runner",
+            "Ljava/lang/Thread;"
+          ],
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at rejectSimpleDeadlock PC 1"
+        },
+        {
+          "bytecodeIndex": 4,
+          "opcode": "0xb8",
+          "instruction": "invokestatic",
+          "operand": "Method java/lang/Thread.currentThread:()Ljava/lang/Thread;",
+          "member": [
+            "java/lang/Thread",
+            "currentThread",
+            "()Ljava/lang/Thread;"
+          ],
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at rejectSimpleDeadlock PC 4"
+        },
+        {
+          "bytecodeIndex": 7,
+          "opcode": "0xa5",
+          "instruction": "if_acmpeq",
+          "operand": "14",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at rejectSimpleDeadlock PC 7"
+        },
+        {
+          "bytecodeIndex": 10,
+          "opcode": "0x04",
+          "instruction": "iconst_1",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at rejectSimpleDeadlock PC 10"
+        },
+        {
+          "bytecodeIndex": 11,
+          "opcode": "0xa7",
+          "instruction": "goto",
+          "operand": "15",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at rejectSimpleDeadlock PC 11"
+        },
+        {
+          "bytecodeIndex": 14,
+          "opcode": "0x03",
+          "instruction": "iconst_0",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at rejectSimpleDeadlock PC 14"
+        },
+        {
+          "bytecodeIndex": 15,
+          "opcode": "0x2a",
+          "instruction": "aload_0",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at rejectSimpleDeadlock PC 15"
+        },
+        {
+          "bytecodeIndex": 16,
+          "opcode": "0xba",
+          "instruction": "invokedynamic",
+          "operand": "InvokeDynamic #1:get:(Lorg/junit/platform/engine/support/store/NamespacedHierarchicalStore$DeferredSupplier;)Ljava/util/function/Supplier;",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at rejectSimpleDeadlock PC 16"
+        },
+        {
+          "bytecodeIndex": 21,
+          "opcode": "0xb8",
+          "instruction": "invokestatic",
+          "operand": "Method org/junit/platform/commons/util/Preconditions.condition:(ZLjava/util/function/Supplier;)V",
+          "member": [
+            "org/junit/platform/commons/util/Preconditions",
+            "condition",
+            "(ZLjava/util/function/Supplier;)V"
+          ],
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at rejectSimpleDeadlock PC 21"
+        },
+        {
+          "bytecodeIndex": 24,
+          "opcode": "0xb1",
+          "instruction": "return",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at rejectSimpleDeadlock PC 24"
+        }
+      ],
+      "NamespacedHierarchicalStore$DeferredSupplier.lambda$rejectSimpleDeadlock$0()Ljava/lang/String;": [
+        {
+          "bytecodeIndex": 0,
+          "opcode": "0x12",
+          "instruction": "ldc",
+          "operand": "String Thread [%s] can not get the stored value for [%s] while computing it.",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at lambda$rejectSimpleDeadlock$0 PC 0"
+        },
+        {
+          "bytecodeIndex": 2,
+          "opcode": "0x05",
+          "instruction": "iconst_2",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at lambda$rejectSimpleDeadlock$0 PC 2"
+        },
+        {
+          "bytecodeIndex": 3,
+          "opcode": "0xbd",
+          "instruction": "anewarray",
+          "operand": "class java/lang/Object",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at lambda$rejectSimpleDeadlock$0 PC 3"
+        },
+        {
+          "bytecodeIndex": 6,
+          "opcode": "0x59",
+          "instruction": "dup",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at lambda$rejectSimpleDeadlock$0 PC 6"
+        },
+        {
+          "bytecodeIndex": 7,
+          "opcode": "0x03",
+          "instruction": "iconst_0",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at lambda$rejectSimpleDeadlock$0 PC 7"
+        },
+        {
+          "bytecodeIndex": 8,
+          "opcode": "0x2a",
+          "instruction": "aload_0",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at lambda$rejectSimpleDeadlock$0 PC 8"
+        },
+        {
+          "bytecodeIndex": 9,
+          "opcode": "0xb4",
+          "instruction": "getfield",
+          "operand": "Field runner:Ljava/lang/Thread;",
+          "member": [
+            "org/junit/platform/engine/support/store/NamespacedHierarchicalStore$DeferredSupplier",
+            "runner",
+            "Ljava/lang/Thread;"
+          ],
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at lambda$rejectSimpleDeadlock$0 PC 9"
+        },
+        {
+          "bytecodeIndex": 12,
+          "opcode": "0x53",
+          "instruction": "aastore",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at lambda$rejectSimpleDeadlock$0 PC 12"
+        },
+        {
+          "bytecodeIndex": 13,
+          "opcode": "0x59",
+          "instruction": "dup",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at lambda$rejectSimpleDeadlock$0 PC 13"
+        },
+        {
+          "bytecodeIndex": 14,
+          "opcode": "0x04",
+          "instruction": "iconst_1",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at lambda$rejectSimpleDeadlock$0 PC 14"
+        },
+        {
+          "bytecodeIndex": 15,
+          "opcode": "0x2a",
+          "instruction": "aload_0",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at lambda$rejectSimpleDeadlock$0 PC 15"
+        },
+        {
+          "bytecodeIndex": 16,
+          "opcode": "0xb4",
+          "instruction": "getfield",
+          "operand": "Field compositeKey:Lorg/junit/platform/engine/support/store/NamespacedHierarchicalStore$CompositeKey;",
+          "member": [
+            "org/junit/platform/engine/support/store/NamespacedHierarchicalStore$DeferredSupplier",
+            "compositeKey",
+            "Lorg/junit/platform/engine/support/store/NamespacedHierarchicalStore$CompositeKey;"
+          ],
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at lambda$rejectSimpleDeadlock$0 PC 16"
+        },
+        {
+          "bytecodeIndex": 19,
+          "opcode": "0x53",
+          "instruction": "aastore",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at lambda$rejectSimpleDeadlock$0 PC 19"
+        },
+        {
+          "bytecodeIndex": 20,
+          "opcode": "0xb6",
+          "instruction": "invokevirtual",
+          "operand": "Method java/lang/String.formatted:([Ljava/lang/Object;)Ljava/lang/String;",
+          "member": [
+            "java/lang/String",
+            "formatted",
+            "([Ljava/lang/Object;)Ljava/lang/String;"
+          ],
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at lambda$rejectSimpleDeadlock$0 PC 20"
+        },
+        {
+          "bytecodeIndex": 23,
+          "opcode": "0xb0",
+          "instruction": "areturn",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at lambda$rejectSimpleDeadlock$0 PC 23"
+        }
+      ],
+      "NamespacedHierarchicalStore$DeferredSupplier.getOrThrow()Ljava/lang/Object;": [
+        {
+          "bytecodeIndex": 0,
+          "opcode": "0x2a",
+          "instruction": "aload_0",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at getOrThrow PC 0"
+        },
+        {
+          "bytecodeIndex": 1,
+          "opcode": "0xb6",
+          "instruction": "invokevirtual",
+          "operand": "Method rejectSimpleDeadlock:()V",
+          "member": [
+            "org/junit/platform/engine/support/store/NamespacedHierarchicalStore$DeferredSupplier",
+            "rejectSimpleDeadlock",
+            "()V"
+          ],
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at getOrThrow PC 1"
+        },
+        {
+          "bytecodeIndex": 4,
+          "opcode": "0x2a",
+          "instruction": "aload_0",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at getOrThrow PC 4"
+        },
+        {
+          "bytecodeIndex": 5,
+          "opcode": "0xb4",
+          "instruction": "getfield",
+          "operand": "Field task:Ljava/util/concurrent/FutureTask;",
+          "member": [
+            "org/junit/platform/engine/support/store/NamespacedHierarchicalStore$DeferredSupplier",
+            "task",
+            "Ljava/util/concurrent/FutureTask;"
+          ],
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at getOrThrow PC 5"
+        },
+        {
+          "bytecodeIndex": 8,
+          "opcode": "0xb6",
+          "instruction": "invokevirtual",
+          "operand": "Method java/util/concurrent/FutureTask.get:()Ljava/lang/Object;",
+          "member": [
+            "java/util/concurrent/FutureTask",
+            "get",
+            "()Ljava/lang/Object;"
+          ],
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at getOrThrow PC 8"
+        },
+        {
+          "bytecodeIndex": 11,
+          "opcode": "0xb0",
+          "instruction": "areturn",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at getOrThrow PC 11"
+        },
+        {
+          "bytecodeIndex": 12,
+          "opcode": "0x4c",
+          "instruction": "astore_1",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": true
+        },
+        {
+          "bytecodeIndex": 13,
+          "opcode": "0xb8",
+          "instruction": "invokestatic",
+          "operand": "Method java/lang/Thread.currentThread:()Ljava/lang/Thread;",
+          "member": [
+            "java/lang/Thread",
+            "currentThread",
+            "()Ljava/lang/Thread;"
+          ],
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at getOrThrow PC 13"
+        },
+        {
+          "bytecodeIndex": 16,
+          "opcode": "0xb6",
+          "instruction": "invokevirtual",
+          "operand": "Method java/lang/Thread.interrupt:()V",
+          "member": [
+            "java/lang/Thread",
+            "interrupt",
+            "()V"
+          ],
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at getOrThrow PC 16"
+        },
+        {
+          "bytecodeIndex": 19,
+          "opcode": "0x2b",
+          "instruction": "aload_1",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at getOrThrow PC 19"
+        },
+        {
+          "bytecodeIndex": 20,
+          "opcode": "0xb8",
+          "instruction": "invokestatic",
+          "operand": "Method org/junit/platform/commons/util/ExceptionUtils.throwAsUncheckedException:(Ljava/lang/Throwable;)Ljava/lang/RuntimeException;",
+          "member": [
+            "org/junit/platform/commons/util/ExceptionUtils",
+            "throwAsUncheckedException",
+            "(Ljava/lang/Throwable;)Ljava/lang/RuntimeException;"
+          ],
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at getOrThrow PC 20"
+        },
+        {
+          "bytecodeIndex": 23,
+          "opcode": "0xbf",
+          "instruction": "athrow",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at getOrThrow PC 23"
+        },
+        {
+          "bytecodeIndex": 24,
+          "opcode": "0x4c",
+          "instruction": "astore_1",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": true
+        },
+        {
+          "bytecodeIndex": 25,
+          "opcode": "0x2b",
+          "instruction": "aload_1",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at getOrThrow PC 25"
+        },
+        {
+          "bytecodeIndex": 26,
+          "opcode": "0xb6",
+          "instruction": "invokevirtual",
+          "operand": "Method java/util/concurrent/ExecutionException.getCause:()Ljava/lang/Throwable;",
+          "member": [
+            "java/util/concurrent/ExecutionException",
+            "getCause",
+            "()Ljava/lang/Throwable;"
+          ],
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at getOrThrow PC 26"
+        },
+        {
+          "bytecodeIndex": 29,
+          "opcode": "0xb8",
+          "instruction": "invokestatic",
+          "operand": "Method java/util/Objects.requireNonNull:(Ljava/lang/Object;)Ljava/lang/Object;",
+          "member": [
+            "java/util/Objects",
+            "requireNonNull",
+            "(Ljava/lang/Object;)Ljava/lang/Object;"
+          ],
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at getOrThrow PC 29"
+        },
+        {
+          "bytecodeIndex": 32,
+          "opcode": "0xc0",
+          "instruction": "checkcast",
+          "operand": "class java/lang/Throwable",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at getOrThrow PC 32"
+        },
+        {
+          "bytecodeIndex": 35,
+          "opcode": "0x4d",
+          "instruction": "astore_2",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": true
+        },
+        {
+          "bytecodeIndex": 36,
+          "opcode": "0x2c",
+          "instruction": "aload_2",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at getOrThrow PC 36"
+        },
+        {
+          "bytecodeIndex": 37,
+          "opcode": "0xb8",
+          "instruction": "invokestatic",
+          "operand": "Method org/junit/platform/commons/util/UnrecoverableExceptions.rethrowIfUnrecoverable:(Ljava/lang/Throwable;)V",
+          "member": [
+            "org/junit/platform/commons/util/UnrecoverableExceptions",
+            "rethrowIfUnrecoverable",
+            "(Ljava/lang/Throwable;)V"
+          ],
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at getOrThrow PC 37"
+        },
+        {
+          "bytecodeIndex": 40,
+          "opcode": "0x2c",
+          "instruction": "aload_2",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at getOrThrow PC 40"
+        },
+        {
+          "bytecodeIndex": 41,
+          "opcode": "0xb8",
+          "instruction": "invokestatic",
+          "operand": "Method org/junit/platform/commons/util/ExceptionUtils.throwAsUncheckedException:(Ljava/lang/Throwable;)Ljava/lang/RuntimeException;",
+          "member": [
+            "org/junit/platform/commons/util/ExceptionUtils",
+            "throwAsUncheckedException",
+            "(Ljava/lang/Throwable;)Ljava/lang/RuntimeException;"
+          ],
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at getOrThrow PC 41"
+        },
+        {
+          "bytecodeIndex": 44,
+          "opcode": "0xbf",
+          "instruction": "athrow",
+          "operand": "",
+          "member": null,
+          "bound": true,
+          "stepped": false,
+          "reason": "unsupported frame transfer at getOrThrow PC 44"
+        }
+      ]
+    },
+    "instructions": {
+      "NamespacedHierarchicalStore.computeIfAbsent(Ljava/lang/Object;Ljava/lang/Object;Ljava/util/function/Function;)Ljava/lang/Object;": 68,
+      "NamespacedHierarchicalStore.getStoredValue(Lorg/junit/platform/engine/support/store/NamespacedHierarchicalStore$CompositeKey;)Lorg/junit/platform/engine/support/store/NamespacedHierarchicalStore$StoredValue;": 21,
+      "NamespacedHierarchicalStore$StoredValue.isNonNullAndPresent(Lorg/junit/platform/engine/support/store/NamespacedHierarchicalStore$StoredValue;)Z": 9,
+      "NamespacedHierarchicalStore$StoredValue.evaluateIfNotNull(Lorg/junit/platform/engine/support/store/NamespacedHierarchicalStore$StoredValue;)Ljava/lang/Object;": 7,
+      "NamespacedHierarchicalStore.lambda$computeIfAbsent$1(Lorg/junit/platform/engine/support/store/NamespacedHierarchicalStore$StoredValue$DeferredOptionalValue;Lorg/junit/platform/engine/support/store/NamespacedHierarchicalStore$CompositeKey;Lorg/junit/platform/engine/support/store/NamespacedHierarchicalStore$StoredValue;)Lorg/junit/platform/engine/support/store/NamespacedHierarchicalStore$StoredValue;": 14,
+      "NamespacedHierarchicalStore$StoredValue$DeferredOptionalValue.execute()Ljava/lang/Object;": 8,
+      "NamespacedHierarchicalStore$DeferredSupplier.run()V": 17,
+      "NamespacedHierarchicalStore.lambda$computeIfAbsent$0(Ljava/util/function/Function;Ljava/lang/Object;)Ljava/lang/Object;": 8,
+      "NamespacedHierarchicalStore$StoredValue$DeferredOptionalValue.isPresent()Z": 7,
+      "NamespacedHierarchicalStore$StoredValue$DeferredOptionalValue.evaluate()Ljava/lang/Object;": 4,
+      "NamespacedHierarchicalStore$DeferredSupplier.get()Ljava/lang/Object;": 22,
+      "NamespacedHierarchicalStore$DeferredSupplier.rejectSimpleDeadlock()V": 11,
+      "NamespacedHierarchicalStore$DeferredSupplier.lambda$rejectSimpleDeadlock$0()Ljava/lang/String;": 15,
+      "NamespacedHierarchicalStore$DeferredSupplier.getOrThrow()Ljava/lang/Object;": 23
+    },
+    "stepped": {
+      "NamespacedHierarchicalStore.computeIfAbsent(Ljava/lang/Object;Ljava/lang/Object;Ljava/util/function/Function;)Ljava/lang/Object;": 0,
+      "NamespacedHierarchicalStore.getStoredValue(Lorg/junit/platform/engine/support/store/NamespacedHierarchicalStore$CompositeKey;)Lorg/junit/platform/engine/support/store/NamespacedHierarchicalStore$StoredValue;": 1,
+      "NamespacedHierarchicalStore$StoredValue.isNonNullAndPresent(Lorg/junit/platform/engine/support/store/NamespacedHierarchicalStore$StoredValue;)Z": 0,
+      "NamespacedHierarchicalStore$StoredValue.evaluateIfNotNull(Lorg/junit/platform/engine/support/store/NamespacedHierarchicalStore$StoredValue;)Ljava/lang/Object;": 0,
+      "NamespacedHierarchicalStore.lambda$computeIfAbsent$1(Lorg/junit/platform/engine/support/store/NamespacedHierarchicalStore$StoredValue$DeferredOptionalValue;Lorg/junit/platform/engine/support/store/NamespacedHierarchicalStore$CompositeKey;Lorg/junit/platform/engine/support/store/NamespacedHierarchicalStore$StoredValue;)Lorg/junit/platform/engine/support/store/NamespacedHierarchicalStore$StoredValue;": 0,
+      "NamespacedHierarchicalStore$StoredValue$DeferredOptionalValue.execute()Ljava/lang/Object;": 0,
+      "NamespacedHierarchicalStore$DeferredSupplier.run()V": 1,
+      "NamespacedHierarchicalStore.lambda$computeIfAbsent$0(Ljava/util/function/Function;Ljava/lang/Object;)Ljava/lang/Object;": 0,
+      "NamespacedHierarchicalStore$StoredValue$DeferredOptionalValue.isPresent()Z": 0,
+      "NamespacedHierarchicalStore$StoredValue$DeferredOptionalValue.evaluate()Ljava/lang/Object;": 0,
+      "NamespacedHierarchicalStore$DeferredSupplier.get()Ljava/lang/Object;": 3,
+      "NamespacedHierarchicalStore$DeferredSupplier.rejectSimpleDeadlock()V": 0,
+      "NamespacedHierarchicalStore$DeferredSupplier.lambda$rejectSimpleDeadlock$0()Ljava/lang/String;": 0,
+      "NamespacedHierarchicalStore$DeferredSupplier.getOrThrow()Ljava/lang/Object;": 3
+    },
+    "firstRefusedFromEntry": {
+      "bytecodeIndex": 0,
+      "instruction": "aload_3",
+      "operand": "",
+      "reason": "unsupported frame transfer at computeIfAbsent PC 0"
+    }
+  },
+  "domainSteps": [
+    {
+      "step": "update of the store's map that installs or keeps the pending value",
+      "owner": "org.junit.platform.engine.support.store.NamespacedHierarchicalStore",
+      "method": "computeIfAbsent(Ljava/lang/Object;Ljava/lang/Object;Ljava/util/function/Function;)Ljava/lang/Object;",
+      "bytecodeIndex": 71,
+      "instruction": "invokeinterface",
+      "member": "java/util/concurrent/ConcurrentMap.compute:(Ljava/lang/Object;Ljava/util/function/BiFunction;)Ljava/lang/Object;",
+      "stepped": false,
+      "reason": "unsupported frame transfer at computeIfAbsent PC 71",
+      "class": "jdk-summary"
+    },
+    {
+      "step": "replacement of the completed value in the store's map",
+      "owner": "org.junit.platform.engine.support.store.NamespacedHierarchicalStore",
+      "method": "computeIfAbsent(Ljava/lang/Object;Ljava/lang/Object;Ljava/util/function/Function;)Ljava/lang/Object;",
+      "bytecodeIndex": 123,
+      "instruction": "invokeinterface",
+      "member": "java/util/concurrent/ConcurrentMap.computeIfPresent:(Ljava/lang/Object;Ljava/util/function/BiFunction;)Ljava/lang/Object;",
+      "stepped": false,
+      "reason": "unsupported frame transfer at computeIfAbsent PC 123",
+      "class": "jdk-summary"
+    },
+    {
+      "step": "read of the store's map for the key",
+      "owner": "org.junit.platform.engine.support.store.NamespacedHierarchicalStore",
+      "method": "getStoredValue(Lorg/junit/platform/engine/support/store/NamespacedHierarchicalStore$CompositeKey;)Lorg/junit/platform/engine/support/store/NamespacedHierarchicalStore$StoredValue;",
+      "bytecodeIndex": 5,
+      "instruction": "invokeinterface",
+      "member": "java/util/concurrent/ConcurrentMap.get:(Ljava/lang/Object;)Ljava/lang/Object;",
+      "stepped": false,
+      "reason": "unsupported frame transfer at getStoredValue PC 5",
+      "class": "jdk-summary"
+    },
+    {
+      "step": "read of the current thread",
+      "owner": "org.junit.platform.engine.support.store.NamespacedHierarchicalStore$DeferredSupplier",
+      "method": "run()V",
+      "bytecodeIndex": 1,
+      "instruction": "invokestatic",
+      "member": "java/lang/Thread.currentThread:()Ljava/lang/Thread;",
+      "stepped": false,
+      "reason": "unsupported frame transfer at run PC 1",
+      "class": "jdk-summary"
+    },
+    {
+      "step": "store of the supplier's runner",
+      "owner": "org.junit.platform.engine.support.store.NamespacedHierarchicalStore$DeferredSupplier",
+      "method": "run()V",
+      "bytecodeIndex": 4,
+      "instruction": "putfield",
+      "member": "org/junit/platform/engine/support/store/NamespacedHierarchicalStore$DeferredSupplier.runner:Ljava/lang/Thread;",
+      "stepped": false,
+      "reason": "unsupported frame transfer at run PC 4",
+      "class": "operation"
+    },
+    {
+      "step": "run of the task by the thread that installed it",
+      "owner": "org.junit.platform.engine.support.store.NamespacedHierarchicalStore$DeferredSupplier",
+      "method": "run()V",
+      "bytecodeIndex": 11,
+      "instruction": "invokevirtual",
+      "member": "java/util/concurrent/FutureTask.run:()V",
+      "stepped": false,
+      "reason": "unsupported frame transfer at run PC 11",
+      "class": "jdk-summary"
+    },
+    {
+      "step": "store of the supplier's runner",
+      "owner": "org.junit.platform.engine.support.store.NamespacedHierarchicalStore$DeferredSupplier",
+      "method": "run()V",
+      "bytecodeIndex": 16,
+      "instruction": "putfield",
+      "member": "org/junit/platform/engine/support/store/NamespacedHierarchicalStore$DeferredSupplier.runner:Ljava/lang/Thread;",
+      "stepped": false,
+      "reason": "unsupported frame transfer at run PC 16",
+      "class": "operation"
+    },
+    {
+      "step": "store of the supplier's runner",
+      "owner": "org.junit.platform.engine.support.store.NamespacedHierarchicalStore$DeferredSupplier",
+      "method": "run()V",
+      "bytecodeIndex": 25,
+      "instruction": "putfield",
+      "member": "org/junit/platform/engine/support/store/NamespacedHierarchicalStore$DeferredSupplier.runner:Ljava/lang/Thread;",
+      "stepped": false,
+      "reason": "unsupported frame transfer at run PC 25",
+      "class": "operation"
+    },
+    {
+      "step": "call of the creator",
+      "owner": "org.junit.platform.engine.support.store.NamespacedHierarchicalStore",
+      "method": "lambda$computeIfAbsent$0(Ljava/util/function/Function;Ljava/lang/Object;)Ljava/lang/Object;",
+      "bytecodeIndex": 6,
+      "instruction": "invokeinterface",
+      "member": "java/util/function/Function.apply:(Ljava/lang/Object;)Ljava/lang/Object;",
+      "stepped": false,
+      "reason": "unsupported frame transfer at lambda$computeIfAbsent$0 PC 6",
+      "class": "operation"
+    },
+    {
+      "step": "wait for the task",
+      "owner": "org.junit.platform.engine.support.store.NamespacedHierarchicalStore$DeferredSupplier",
+      "method": "get()Ljava/lang/Object;",
+      "bytecodeIndex": 8,
+      "instruction": "invokevirtual",
+      "member": "java/util/concurrent/FutureTask.get:()Ljava/lang/Object;",
+      "stepped": false,
+      "reason": "unsupported frame transfer at get PC 8",
+      "class": "wait"
+    },
+    {
+      "step": "read of the supplier's runner",
+      "owner": "org.junit.platform.engine.support.store.NamespacedHierarchicalStore$DeferredSupplier",
+      "method": "rejectSimpleDeadlock()V",
+      "bytecodeIndex": 1,
+      "instruction": "getfield",
+      "member": "org/junit/platform/engine/support/store/NamespacedHierarchicalStore$DeferredSupplier.runner:Ljava/lang/Thread;",
+      "stepped": false,
+      "reason": "unsupported frame transfer at rejectSimpleDeadlock PC 1",
+      "class": "operation"
+    },
+    {
+      "step": "read of the current thread",
+      "owner": "org.junit.platform.engine.support.store.NamespacedHierarchicalStore$DeferredSupplier",
+      "method": "rejectSimpleDeadlock()V",
+      "bytecodeIndex": 4,
+      "instruction": "invokestatic",
+      "member": "java/lang/Thread.currentThread:()Ljava/lang/Thread;",
+      "stepped": false,
+      "reason": "unsupported frame transfer at rejectSimpleDeadlock PC 4",
+      "class": "jdk-summary"
+    },
+    {
+      "step": "comparison of the supplier's runner with the current thread",
+      "owner": "org.junit.platform.engine.support.store.NamespacedHierarchicalStore$DeferredSupplier",
+      "method": "rejectSimpleDeadlock()V",
+      "bytecodeIndex": 7,
+      "instruction": "if_acmpeq",
+      "member": null,
+      "stepped": false,
+      "reason": "unsupported frame transfer at rejectSimpleDeadlock PC 7",
+      "class": "operation"
+    },
+    {
+      "step": "rejection through Commons' precondition, which throws",
+      "owner": "org.junit.platform.engine.support.store.NamespacedHierarchicalStore$DeferredSupplier",
+      "method": "rejectSimpleDeadlock()V",
+      "bytecodeIndex": 21,
+      "instruction": "invokestatic",
+      "member": "org/junit/platform/commons/util/Preconditions.condition:(ZLjava/util/function/Supplier;)V",
+      "stepped": false,
+      "reason": "unsupported frame transfer at rejectSimpleDeadlock PC 21",
+      "class": "exception"
+    },
+    {
+      "step": "read of the supplier's runner",
+      "owner": "org.junit.platform.engine.support.store.NamespacedHierarchicalStore$DeferredSupplier",
+      "method": "lambda$rejectSimpleDeadlock$0()Ljava/lang/String;",
+      "bytecodeIndex": 9,
+      "instruction": "getfield",
+      "member": "org/junit/platform/engine/support/store/NamespacedHierarchicalStore$DeferredSupplier.runner:Ljava/lang/Thread;",
+      "stepped": false,
+      "reason": "unsupported frame transfer at lambda$rejectSimpleDeadlock$0 PC 9",
+      "class": "operation"
+    },
+    {
+      "step": "wait for the task",
+      "owner": "org.junit.platform.engine.support.store.NamespacedHierarchicalStore$DeferredSupplier",
+      "method": "getOrThrow()Ljava/lang/Object;",
+      "bytecodeIndex": 8,
+      "instruction": "invokevirtual",
+      "member": "java/util/concurrent/FutureTask.get:()Ljava/lang/Object;",
+      "stepped": false,
+      "reason": "unsupported frame transfer at getOrThrow PC 8",
+      "class": "wait"
+    },
+    {
+      "step": "rethrow of the creator's failure",
+      "owner": "org.junit.platform.engine.support.store.NamespacedHierarchicalStore$DeferredSupplier",
+      "method": "getOrThrow()Ljava/lang/Object;",
+      "bytecodeIndex": 41,
+      "instruction": "invokestatic",
+      "member": "org/junit/platform/commons/util/ExceptionUtils.throwAsUncheckedException:(Ljava/lang/Throwable;)Ljava/lang/RuntimeException;",
+      "stepped": false,
+      "reason": "unsupported frame transfer at getOrThrow PC 41",
+      "class": "exception"
+    }
+  ],
+  "callbackRoute": {
+    "route": "examples/tools/targets/callback_entry.py",
+    "caller": "lambda$computeIfAbsent$0(Ljava/util/function/Function;Ljava/lang/Object;)Ljava/lang/Object;",
+    "creatorCall": {
+      "bytecodeIndex": 6,
+      "member": "java/util/function/Function.apply:(Ljava/lang/Object;)Ljava/lang/Object;"
+    },
+    "callerAdmission": {
+      "admitted": false,
+      "reason": "org/junit/platform/engine/support/store/NamespacedHierarchicalStore.lambda$computeIfAbsent$0(Ljava/util/function/Function;Ljava/lang/Object;)Ljava/lang/Object; needs a public, concrete, unsynchronized instance method"
+    }
+  },
+  "firstStop": {
+    "first": {
+      "class": "jdk-summary",
+      "owner": "org.junit.platform.engine.support.store.NamespacedHierarchicalStore",
+      "method": "getStoredValue(Lorg/junit/platform/engine/support/store/NamespacedHierarchicalStore$CompositeKey;)Lorg/junit/platform/engine/support/store/NamespacedHierarchicalStore$StoredValue;",
+      "bytecodeIndex": 5,
+      "instruction": "invokeinterface",
+      "member": "java/util/concurrent/ConcurrentMap.get:(Ljava/lang/Object;)Ljava/lang/Object;",
+      "step": "read of the store's map for the key",
+      "reason": "unsupported frame transfer at getStoredValue PC 5",
+      "reachedThrough": {
+        "method": "computeIfAbsent(Ljava/lang/Object;Ljava/lang/Object;Ljava/util/function/Function;)Ljava/lang/Object;",
+        "bytecodeIndex": 21,
+        "instruction": "invokevirtual"
+      }
+    },
+    "taskWait": {
+      "class": "wait",
+      "owner": "org.junit.platform.engine.support.store.NamespacedHierarchicalStore$DeferredSupplier",
+      "method": "get()Ljava/lang/Object;",
+      "bytecodeIndex": 8,
+      "instruction": "invokevirtual",
+      "member": "java/util/concurrent/FutureTask.get:()Ljava/lang/Object;",
+      "step": "wait for the task",
+      "reason": "unsupported frame transfer at get PC 8"
+    },
+    "rejection": {
+      "class": "exception",
+      "owner": "org.junit.platform.engine.support.store.NamespacedHierarchicalStore$DeferredSupplier",
+      "method": "rejectSimpleDeadlock()V",
+      "bytecodeIndex": 21,
+      "instruction": "invokestatic",
+      "member": "org/junit/platform/commons/util/Preconditions.condition:(ZLjava/util/function/Supplier;)V",
+      "step": "rejection through Commons' precondition, which throws",
+      "reason": "unsupported frame transfer at rejectSimpleDeadlock PC 21"
+    },
+    "guard": {
+      "class": "operation",
+      "owner": "org.junit.platform.engine.support.store.NamespacedHierarchicalStore$DeferredSupplier",
+      "method": "rejectSimpleDeadlock()V",
+      "bytecodeIndex": 1,
+      "instruction": "getfield",
+      "member": "org/junit/platform/engine/support/store/NamespacedHierarchicalStore$DeferredSupplier.runner:Ljava/lang/Thread;",
+      "step": "read of the supplier's runner",
+      "reason": "unsupported frame transfer at rejectSimpleDeadlock PC 1"
+    }
+  },
+  "coverage": {
+    "states": 0,
+    "transitions": 0,
+    "paths": 0,
+    "witness": null
+  },
+  "side": "fix",
+  "revision": "2805ce8946de27fb24add53fd842efcd9efd2940",
+  "baseline": "4df18de2034a842f2e8ffde2e9b51dc1af3f67e1",
+  "frozenFilesAtBaseline": {
+    "examples/tools/targets/monitor_histories.py": true,
+    "examples/tools/targets/frame_transfer.py": true,
+    "examples/tools/targets/exchange_entry.py": true,
+    "examples/tools/targets/callback_entry.py": true,
+    "examples/tools/targets/field_order.py": true,
+    "examples/tools/targets/memory_order.py": true,
+    "lib/python/proof_coverage.py": true
+  },
+  "wallSeconds": 0.755,
+  "peakProcessKiB": 47224
+}
