@@ -1,0 +1,83 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "7671d953-c563-4553-8df7-88ddfa8bf021",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are the SETUP AGENT for `verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/pr-junit-framework-6261-eae66ae90e0",
+  "client": {
+    "tool": "claude-code",
+    "version": "2.1.339"
+  },
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-08T10:46:47.070Z",
+  "ended": "2026-12-08T10:49:41.264Z",
+  "duration_seconds": 174,
+  "stats": {
+    "turns": 1,
+    "api_calls": 20,
+    "tool_calls": 21,
+    "tool_errors": 1,
+    "compactions": 0,
+    "peak_context_tokens": 121290,
+    "usage": {
+      "input_tokens": 40,
+      "output_tokens": 11277,
+      "cache_read_input_tokens": 1787488,
+      "cache_creation_input_tokens": 109527
+    }
+  },
+  "tools": {
+    "Bash": 20,
+    "Write": 1
+  },
+  "files_touched": [
+    "llm-dlc/loops/pr-junit-framework-6261-eae66ae90e00-brief-setup.md"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-08T10:46:47.070Z",
+      "ended": "2026-12-08T10:49:41.264Z",
+      "turns": 1,
+      "api_calls": 20,
+      "usage": {
+        "input_tokens": 40,
+        "output_tokens": 11277,
+        "cache_read_input_tokens": 1787488,
+        "cache_creation_input_tokens": 109527
+      },
+      "peak_context_tokens": 121290
+    }
+  ],
+  "log": {
+    "sha256": "286499f7f45ec6123326a231bb865d85ecca4dd3ebab5e5ce7e83ea1231e5b5c",
+    "bytes": 1038161,
+    "lines": 234,
+    "gzip_bytes": 222824,
+    "path": "llm-dlc/traces/7671d953-c563-4553-8df7-88ddfa8bf021/logs/286499f7f45ec6123326a231bb865d85ecca4dd3ebab5e5ce7e83ea1231e5b5c.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "rxptuutzowzsnxsqvtwvoooyswsxsxyv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the setup of the JUnit #6261 brief: reuse the ready concurrency-transfer-10 setup",
+      "body": "The comparison names the existing request verification/setups/concurrency-transfer-10/request.json, case t6-junit-6261 (setup.created: false). Its plan's only task, landed-tests (route setupTask and the observation and checker roles), is ready at tests-run by receipt 1a72b5b98efb (job 20261206-023956-...-2d1a5172 passed: 154 tests across the fix and the parent). Each side's engine jar holds NamespacedHierarchicalStore.class and its DeferredSupplier at the brief's member digests, and the runtime closure of junit-platform-engine (opentest4j 1.3.0, the sibling commons jar) is kept on both sides. No job was submitted and nothing was pinned again. Checked read-only: the handoff the landing writes completes (lock 079be08e, JDK tool:jdk-25.0.5-8-LTS at tree 034f84cf, every role's pin), and the admission gate admits T6.1-T6.8 with no role or route stopped. The setup record was written by jobs/setup.py record --into. The shared batch's own record, which the tool also rewrote because the reused case names no comparison, differed only in signature wording and was restored unchanged. The decisions are on the page in prose, since judge would write into the shared folder.",
+      "log_sha256": "286499f7f45ec6123326a231bb865d85ecca4dd3ebab5e5ce7e83ea1231e5b5c"
+    }
+  ],
+  "logs": {
+    "286499f7f45ec6123326a231bb865d85ecca4dd3ebab5e5ce7e83ea1231e5b5c": {
+      "bytes": 1038161,
+      "lines": 234,
+      "gzip_bytes": 222824,
+      "url": null
+    }
+  },
+  "redaction_policy": 10,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-proof-line-5bcc35fc78dc993528"
+}

@@ -1,0 +1,51 @@
+{
+  "schema": "llm-trace-metrics/v2",
+  "session_id": "7671d953-c563-4553-8df7-88ddfa8bf021",
+  "source": {"log_sha256":"286499f7f45ec6123326a231bb865d85ecca4dd3ebab5e5ce7e83ea1231e5b5c","log_lines":234,"redaction_policy":10},
+  "pricing_as_of": "2026-11-15",
+  "totals": {"prompts":1,"commands":0,"commits":1,"compactions":0,"subagents":0,"tool_errors":1,"peak_context_tokens":121290,"api_calls":20,"tool_calls":21,"input_tokens":40,"output_tokens":11277,"thinking_tokens":1238,"cache_read_tokens":1787488,"cache_write_tokens":109527,"cache_write_5m_tokens":0,"cache_write_1h_tokens":109527,"usd":1.459415,"uncached_usd":7.81376,"unpriced_calls":0},
+  "after_last_commit": {"api_calls":0,"tool_calls":0,"input_tokens":0,"output_tokens":0,"thinking_tokens":0,"cache_read_tokens":0,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":0.0,"uncached_usd":0.0,"unpriced_calls":0},
+  "time": {"elapsed_ms":174194,"agent_ms":173177,"model_ms":92029,"tool_ms":68457,"busy_ms":159791,"compaction_ms":0,"paused_ms":0},
+  "reported": null,
+  "by_model": [
+    {"model":"claude-opus-5-5","api_calls":20,"tool_calls":21,"input_tokens":40,"output_tokens":11277,"thinking_tokens":1238,"cache_read_tokens":1787488,"cache_write_tokens":109527,"cache_write_5m_tokens":0,"cache_write_1h_tokens":109527,"usd":1.459415,"uncached_usd":7.81376,"unpriced_calls":0}
+  ],
+  "by_effort": [
+    {"effort":"high","api_calls":20,"tool_calls":21,"input_tokens":40,"output_tokens":11277,"thinking_tokens":1238,"cache_read_tokens":1787488,"cache_write_tokens":109527,"cache_write_5m_tokens":0,"cache_write_1h_tokens":109527,"usd":1.459415,"uncached_usd":7.81376,"unpriced_calls":0}
+  ],
+  "by_tool": [
+    {"name":"Bash","calls":20,"errors":1,"no_result":1,"total_ms":74512,"median_ms":737,"max_ms":14155,"result_chars":147815},
+    {"name":"Write","calls":1,"errors":0,"no_result":0,"total_ms":37,"median_ms":37,"max_ms":37,"result_chars":210}
+  ],
+  "by_bash_family": [
+    {"family":"python3","calls":7,"errors":0,"no_result":1,"total_ms":42065,"median_ms":13131,"max_ms":14155,"result_chars":20367},
+    {"family":"ls","calls":5,"errors":1,"no_result":0,"total_ms":8885,"median_ms":633,"max_ms":6787,"result_chars":39194},
+    {"family":"cat","calls":3,"errors":0,"no_result":0,"total_ms":7586,"median_ms":776,"max_ms":6214,"result_chars":48311},
+    {"family":"grep","calls":1,"errors":0,"no_result":0,"total_ms":428,"median_ms":428,"max_ms":428,"result_chars":6609},
+    {"family":"jj","calls":1,"errors":0,"no_result":0,"total_ms":1528,"median_ms":1528,"max_ms":1528,"result_chars":9948},
+    {"family":"mkdir","calls":1,"errors":0,"no_result":0,"total_ms":12718,"median_ms":12718,"max_ms":12718,"result_chars":1832},
+    {"family":"sed","calls":1,"errors":0,"no_result":0,"total_ms":859,"median_ms":859,"max_ms":859,"result_chars":18320},
+    {"family":"sha256sum","calls":1,"errors":0,"no_result":0,"total_ms":443,"median_ms":443,"max_ms":443,"result_chars":3234}
+  ],
+  "by_cache_cause": [
+    {"cause":"session_start","events":1,"tokens":35815,"write_usd":0.28652,"excess_usd":0.279357,"reread_usd":0}
+  ],
+  "by_day": [
+    {"date":"2026-12-08","api_calls":20,"tool_calls":21,"input_tokens":40,"output_tokens":11277,"thinking_tokens":1238,"cache_read_tokens":1787488,"cache_write_tokens":109527,"cache_write_5m_tokens":0,"cache_write_1h_tokens":109527,"usd":1.459415,"uncached_usd":7.81376,"unpriced_calls":0}
+  ],
+  "windows": [
+    {"index":0,"started":"2026-12-08T10:47:01.089Z","ended":"2026-12-08T10:49:41.264Z","prompts":1,"peak_context_tokens":121290,"api_calls":20,"tool_calls":21,"input_tokens":40,"output_tokens":11277,"thinking_tokens":1238,"cache_read_tokens":1787488,"cache_write_tokens":109527,"cache_write_5m_tokens":0,"cache_write_1h_tokens":109527,"usd":1.459415,"uncached_usd":7.81376,"unpriced_calls":0}
+  ],
+  "compactions": [],
+  "pauses": [],
+  "commits": [
+    {"index":0,"change_id":"rxptuutzowzsnxsqvtwvoooyswsxsxyv","summary":"Record the setup of the JUnit #6261 brief: reuse the ready concurrency-transfer-10 setup","log_sha256":"286499f7f45ec6123326a231bb865d85ecca4dd3ebab5e5ce7e83ea1231e5b5c","log_lines":234,"log_bytes":1038161,"log_gzip_bytes":222824,"ts":"2026-12-08T10:49:41.264Z","api_calls":20,"tool_calls":21,"input_tokens":40,"output_tokens":11277,"thinking_tokens":1238,"cache_read_tokens":1787488,"cache_write_tokens":109527,"cache_write_5m_tokens":0,"cache_write_1h_tokens":109527,"usd":1.459415,"uncached_usd":7.81376,"unpriced_calls":0,"prompts":1,"agent_ms":173177,"tool_errors":1}
+  ],
+  "prompts": [
+    {"index":0,"kind":"human","ts":"2026-12-08T10:46:48.087Z","end":"2026-12-08T10:49:41.264Z","line":6,"window":0,"commit":0,"chars":9981,"text":"You are the SETUP AGENT for `verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/pr-junit-framework-6261-eae66ae90e…","api_calls":20,"tool_calls":21,"input_tokens":40,"output_tokens":11277,"thinking_tokens":1238,"cache_read_tokens":1787488,"cache_write_tokens":109527,"cache_write_5m_tokens":0,"cache_write_1h_tokens":109527,"usd":1.459415,"uncached_usd":7.81376,"unpriced_calls":0,"tool_errors":1,"models":["claude-opus-5-5"],"agent_ms":173177,"model_ms":92029,"tool_ms":68457,"busy_ms":159791,"peak_context_tokens":121290,"efforts":["high"],"by_model":[{"model":"claude-opus-5-5","api_calls":20,"usd":1.459415}]}
+  ],
+  "events": {"schema":"llm-trace-metrics-events/v1","calls":20,"tools":21,"bytes":16577,"sha256":"742edcecd2c51e41f301f4ca17376cf4a95b939d51d3955ce66e700f37262572"},
+  "cache_events": [
+    {"seq":0,"agent":null,"start":"2026-12-08T10:47:01.089Z","window":0,"prompt":0,"cause":"session_start","also":[],"tokens":35815,"cache_read_tokens":11761,"previous_context_tokens":null,"gap_ms":null,"after_tools":[],"later_calls":0,"write_usd":0.28652,"excess_usd":0.279357,"reread_usd":0}
+  ]
+}
