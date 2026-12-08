@@ -1,0 +1,1753 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/apache/pulsar/pull/25988",
+  "kind": "landed",
+  "summary": "Do all sequentially consistent orders of two above-threshold calls on the landed manager return one pending future and admit one job, and can the same explorer witness two on the parent?",
+  "revisions": {
+    "parent": "94de2b6806bbc39bddf9c32bde6755ee3a206716",
+    "fix": "fbcfacf324ef02c7c6fe639056fc7aa779262767"
+  },
+  "compare": "https://github.com/apache/pulsar/compare/94de2b6806bbc39bddf9c32bde6755ee3a206716...fbcfacf324ef02c7c6fe639056fc7aa779262767",
+  "submittedHead": "891e76a85c13491b8560bac76919a3d2598218dc",
+  "targetTip": "94de2b6806bbc39bddf9c32bde6755ee3a206716",
+  "previousReport": "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/review.md",
+  "state": "reported",
+  "claims": [
+    {
+      "id": "T2.1",
+      "role": "Intent",
+      "subjectId": "subject-af0190bfc1b8",
+      "statement": "Parent lacks single ownership. A and B return distinct pending handles, with jobs [A,B]. On the landing both return A’s pending handle, with jobs [A].",
+      "domain": "Both triggers read empty. Release A, then B. Read both returns and the admission log before dispatch.",
+      "basis": "While A is still pending, an insertion requesting the same cycle should join its owner. The executor separately records who submitted.",
+      "falsifier": "A missing or completed handle, different equality, or a different ordered log after the witnessed prefix on either side.",
+      "control": "T2.5",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "present=both|owners=[A,B]|same=false|done=[false,false]|jobs=[A,B]|gate=both-read-empty"
+        },
+        "fix": {
+          "return": "present=both|owners=[A,A]|same=true|done=[false,false]|jobs=[A]|gate=both-read-empty"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "T2.1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "present=both|owners=[A,B]|same=false|done=[false,false]|jobs=[A,B]|gate=both-read-empty"
+          },
+          "receipt": "runs/20261208-180907-pr-pulsar-25988-5c13-review-476ff335/observations.json"
+        },
+        "fix": {
+          "claim": "T2.1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "present=both|owners=[A,A]|same=true|done=[false,false]|jobs=[A]|gate=both-read-empty"
+          },
+          "receipt": "runs/20261208-180907-pr-pulsar-25988-5c13-review-476ff335/observations.json"
+        }
+      }
+    },
+    {
+      "id": "T2.2",
+      "role": "Variation",
+      "subjectId": "subject-af0190bfc1b8",
+      "statement": "On the parent each returns its own pending handle, with jobs [B,A]. On the landing both return B’s pending handle, with jobs [B].",
+      "domain": "Repeat T2.1, releasing B through return, then A. Keep the initial read order, receiver, inputs and worker gate fixed.",
+      "basis": "Reversing who can install first changes the owner’s identity. The same owner rule applies.",
+      "falsifier": "A returns a different handle from B on the landing, or either revision differs in submitter order, handle presence, identity or completion.",
+      "control": "T2.5",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "present=both|owners=[A,B]|same=false|done=[false,false]|jobs=[B,A]|gate=both-read-empty"
+        },
+        "fix": {
+          "return": "present=both|owners=[B,B]|same=true|done=[false,false]|jobs=[B]|gate=both-read-empty"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "T2.2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "present=both|owners=[A,B]|same=false|done=[false,false]|jobs=[B,A]|gate=both-read-empty"
+          },
+          "receipt": "runs/20261208-180907-pr-pulsar-25988-5c13-review-476ff335/observations.json"
+        },
+        "fix": {
+          "claim": "T2.2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "present=both|owners=[B,B]|same=true|done=[false,false]|jobs=[B]|gate=both-read-empty"
+          },
+          "receipt": "runs/20261208-180907-pr-pulsar-25988-5c13-review-476ff335/observations.json"
+        }
+      }
+    },
+    {
+      "id": "T2.3",
+      "role": "Control",
+      "subjectId": "subject-af0190bfc1b8",
+      "statement": "Both return empty, retain size 97 and admit zero jobs.",
+      "domain": "At 97 bytes with maximum 100 and no pending job, call the trigger once.",
+      "basis": "97 is below the strict threshold of 98.",
+      "falsifier": "A present optional, a submission or a size change.",
+      "control": "T2.5",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "present=false|size=97|jobs=[]"
+        },
+        "fix": {
+          "return": "present=false|size=97|jobs=[]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "T2.3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "present=false|size=97|jobs=[]"
+          },
+          "receipt": "runs/20261208-180907-pr-pulsar-25988-5c13-review-476ff335/observations.json"
+        },
+        "fix": {
+          "claim": "T2.3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "present=false|size=97|jobs=[]"
+          },
+          "receipt": "runs/20261208-180907-pr-pulsar-25988-5c13-review-476ff335/observations.json"
+        }
+      }
+    },
+    {
+      "id": "T2.4",
+      "role": "Control",
+      "subjectId": "subject-af0190bfc1b8",
+      "statement": "Both complete A’s future normally. Size stays 99. B receives a fresh pending future, with cumulative jobs [A,B].",
+      "domain": "At 99 bytes trigger A, run its queued job through cleanup, then trigger B.",
+      "basis": "After clearing, the marker is available for a new cycle. The admission log witnesses the second cycle.",
+      "falsifier": "A stays incomplete or completes exceptionally, B returns A’s future, the size changes, or the log differs.",
+      "control": "T2.3",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "firstPending=true|firstCompletedNormally=true|sizeAfterWorker=99|freshPending=true|same=false|jobs=[A,B]"
+        },
+        "fix": {
+          "return": "firstPending=true|firstCompletedNormally=true|sizeAfterWorker=99|freshPending=true|same=false|jobs=[A,B]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "T2.4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "firstPending=true|firstCompletedNormally=true|sizeAfterWorker=99|freshPending=true|same=false|jobs=[A,B]"
+          },
+          "receipt": "runs/20261208-180907-pr-pulsar-25988-5c13-review-476ff335/observations.json"
+        },
+        "fix": {
+          "claim": "T2.4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "firstPending=true|firstCompletedNormally=true|sizeAfterWorker=99|freshPending=true|same=false|jobs=[A,B]"
+          },
+          "receipt": "runs/20261208-180907-pr-pulsar-25988-5c13-review-476ff335/observations.json"
+        }
+      }
+    },
+    {
+      "id": "T2.5",
+      "role": "Control",
+      "subjectId": "subject-af0190bfc1b8",
+      "statement": "Both return true twice. At 98 bytes the log is []. At 99 it is [Y].",
+      "domain": "From 97 bytes, X and then Y each publicly insert one byte at a new position. Read size and admissions at each return.",
+      "basis": "The public boundary crosses the strict threshold only on Y’s insert.",
+      "falsifier": "A false return, a wrong size, an admission at equality or missing Y’s single admission.",
+      "control": "T2.3",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "inserted=[true,true]|sizes=[98,99]|jobsAt98=[]|jobsAt99=[Y]"
+        },
+        "fix": {
+          "return": "inserted=[true,true]|sizes=[98,99]|jobsAt98=[]|jobsAt99=[Y]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "T2.5",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "inserted=[true,true]|sizes=[98,99]|jobsAt98=[]|jobsAt99=[Y]"
+          },
+          "receipt": "runs/20261208-180907-pr-pulsar-25988-5c13-review-476ff335/observations.json"
+        },
+        "fix": {
+          "claim": "T2.5",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "inserted=[true,true]|sizes=[98,99]|jobsAt98=[]|jobsAt99=[Y]"
+          },
+          "receipt": "runs/20261208-180907-pr-pulsar-25988-5c13-review-476ff335/observations.json"
+        }
+      }
+    },
+    {
+      "id": "T2.6",
+      "role": "Challenge",
+      "subjectId": "subject-af0190bfc1b8",
+      "statement": "On both, B returns A’s identical, now normally completed future. Size is 99 and jobs stay [A].",
+      "domain": "At 99 bytes, A owns a pending job. Hold B after it has selected A’s non-null handle. Finish A’s worker through clearing, then let B return.",
+      "basis": "Completion changes the selected object’s state. Clearing the marker cannot change the reference B has already read.",
+      "falsifier": "B returns empty, a fresh or incomplete handle, or a second job is accepted.",
+      "control": "T2.4",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "same=true|completedNormally=true|size=99|jobs=[A]|gate=selected-then-cleared"
+        },
+        "fix": {
+          "return": "same=true|completedNormally=true|size=99|jobs=[A]|gate=selected-then-cleared"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "T2.6",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "same=true|completedNormally=true|size=99|jobs=[A]|gate=selected-then-cleared"
+          },
+          "receipt": "runs/20261208-180907-pr-pulsar-25988-5c13-review-476ff335/observations.json"
+        },
+        "fix": {
+          "claim": "T2.6",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "same=true|completedNormally=true|size=99|jobs=[A]|gate=selected-then-cleared"
+          },
+          "receipt": "runs/20261208-180907-pr-pulsar-25988-5c13-review-476ff335/observations.json"
+        }
+      }
+    },
+    {
+      "id": "T2.7",
+      "role": "Remaining defect",
+      "subjectId": "subject-af0190bfc1b8",
+      "statement": "Both lack coalescing across the pass. Both inserts succeed, final size is 101, and two threshold jobs remain queued in order [A,B].",
+      "domain": "Queue an already-due periodic pass. A publicly inserts one byte at size 99. Run only the periodic pass, keeping entries fresh. At size 100 with zero threshold-job starts, B inserts one byte.",
+      "basis": "The periodic call writes its own marker and clears it on exit. The executor still holds A’s original job.",
+      "falsifier": "With the stated intermediate size and zero starts, B joins A and only [A] remains, or the predicted ordered readbacks differ.",
+      "control": "T2.5",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "inserted=[true,true]|sizeAfterTimer=100|finalSize=101|thresholdJobsStarted=0|thresholdJobsPending=[A,B]"
+        },
+        "fix": {
+          "return": "inserted=[true,true]|sizeAfterTimer=100|finalSize=101|thresholdJobsStarted=0|thresholdJobsPending=[A,B]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "T2.7",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "inserted=[true,true]|sizeAfterTimer=100|finalSize=101|thresholdJobsStarted=0|thresholdJobsPending=[A,B]"
+          },
+          "receipt": "runs/20261208-180907-pr-pulsar-25988-5c13-review-476ff335/observations.json"
+        },
+        "fix": {
+          "claim": "T2.7",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "inserted=[true,true]|sizeAfterTimer=100|finalSize=101|thresholdJobsStarted=0|thresholdJobsPending=[A,B]"
+          },
+          "receipt": "runs/20261208-180907-pr-pulsar-25988-5c13-review-476ff335/observations.json"
+        }
+      }
+    },
+    {
+      "id": "T2.8",
+      "role": "Remaining defect",
+      "subjectId": "subject-af0190bfc1b8",
+      "statement": "Both lack access to the in-progress handle below the new threshold. B gets empty while A is pending. Jobs stay [A], and A completes normally on drain.",
+      "domain": "A triggers at 99. Raise maximum from 100 to 200. Before dispatch, call the trigger as B, then drain A’s job.",
+      "basis": "The method’s return documentation includes an eviction already in progress. Raising the threshold to 196 leaves the accepted job pending.",
+      "falsifier": "B receives A’s handle, A is already settled, another job appears, or A fails to complete normally on drain.",
+      "control": "T2.4",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "secondPresent=false|firstStillPending=true|jobs=[A]|firstCompletedNormallyOnDrain=true"
+        },
+        "fix": {
+          "return": "secondPresent=false|firstStillPending=true|jobs=[A]|firstCompletedNormallyOnDrain=true"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "T2.8",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "secondPresent=false|firstStillPending=true|jobs=[A]|firstCompletedNormallyOnDrain=true"
+          },
+          "receipt": "runs/20261208-180907-pr-pulsar-25988-5c13-review-476ff335/observations.json"
+        },
+        "fix": {
+          "claim": "T2.8",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "secondPresent=false|firstStillPending=true|jobs=[A]|firstCompletedNormallyOnDrain=true"
+          },
+          "receipt": "runs/20261208-180907-pr-pulsar-25988-5c13-review-476ff335/observations.json"
+        }
+      }
+    },
+    {
+      "id": "T2.9",
+      "role": "Formal obligation",
+      "subjectId": "subject-af0190bfc1b8",
+      "statement": "Parent lacks universal coalescing. The explorer should find a two-admission, distinct-handle schedule. Every landed schedule should return normally with the same pending handle and just the installer’s job. Serial A then B coalesces on both.",
+      "domain": "Cover two already-running actors, one trigger each at size 99, in every enabled SC order. No threshold changes, timer, worker or other writer. Read both returns and the executor ledger.",
+      "basis": "Check the actual submissions independently of future identity. An independent checker must account for dependent transition orders on the original classes and verify terminal replays.",
+      "falsifier": "A qualifying contrary terminal on the landing, or a complete checked parent cover permitting only coalescence. Missing coverage or an unreplayed witness leaves the corresponding conclusion open.",
+      "control": "T2.5",
+      "requiresRoles": [
+        "compile",
+        "observation",
+        "checker"
+      ],
+      "predictions": {
+        "parent": "Refuted. Some schedule returns two distinct pending handles with two actual admissions. Require the explorer to find the witness and run it twice on the original parent. Serial A then B instead coalesces to A.",
+        "fix": "Established. Every terminal in the independently checked cover has two normal returns of the same pending future, zero starts and exactly one ordered admission by its installer."
+      },
+      "sides": {
+        "parent": {
+          "claim": "T2.9",
+          "side": "parent",
+          "receipt": "runs/20261208-180907-pr-pulsar-25988-5c13-review-476ff335/schedule-cover/T2.9/parent/receipt.json",
+          "scheduleCover": {
+            "verdict": "refuted",
+            "predicted": "refuted",
+            "scenario": "OneEvictionForTwoTriggers",
+            "actors": 2,
+            "memoryModel": "sequential consistency",
+            "runs": 3000,
+            "transitions": 1025298,
+            "instructions": 2568434,
+            "allowed": [
+              "A=pending B=pending handles=same jobs=[A] started=0",
+              "A=pending B=pending handles=same jobs=[B] started=0"
+            ],
+            "terminals": [
+              {
+                "terminal": "A=pending B=pending handles=same jobs=[A] started=0 | returned,returned",
+                "kind": "complete",
+                "runs": 4,
+                "first": 0
+              },
+              {
+                "terminal": "A=pending B=pending handles=distinct jobs=[B,A] started=0 | returned,returned",
+                "kind": "complete",
+                "runs": 1483,
+                "first": 1
+              },
+              {
+                "terminal": "A=pending B=pending handles=distinct jobs=[A,B] started=0 | returned,returned",
+                "kind": "complete",
+                "runs": 1512,
+                "first": 4
+              },
+              {
+                "terminal": "A=pending B=pending handles=same jobs=[B] started=0 | returned,returned",
+                "kind": "complete",
+                "runs": 1,
+                "first": 1515
+              }
+            ],
+            "outside": [
+              "A=pending B=pending handles=distinct jobs=[B,A] started=0 | returned,returned",
+              "A=pending B=pending handles=distinct jobs=[A,B] started=0 | returned,returned"
+            ],
+            "restsOn": [
+              "sequential consistency",
+              "the JVM's report of the object and field of each field access",
+              "the registered effects of native methods",
+              "class loading, initialization and linkage run whole",
+              "no spurious wakeup, no interrupt, no timeout"
+            ],
+            "jdk": {
+              "JAVA_RUNTIME_VERSION": "25.0.5+8-LTS",
+              "JAVA_VERSION": "25.0.5",
+              "IMPLEMENTOR": "Eclipse Adoptium"
+            },
+            "originals": [
+              {
+                "file": "managed-ledger-5.0.0-M1-SNAPSHOT.jar",
+                "sha256": "197a3d5245010fae74bdb45090e6481117a15e10b424ef865e2662c5feb54c08"
+              },
+              {
+                "file": "pulsar-metadata-5.0.0-M1-SNAPSHOT.jar",
+                "sha256": "1a42b0e0276b3b2e3f04062ca50e4eb7905ec4289594e42c3e8f94bc93ab5d05"
+              },
+              {
+                "file": "pulsar-common-5.0.0-M1-SNAPSHOT.jar",
+                "sha256": "ea5e70785971962e348794ace66c70aeb08cc0df1e65b6392dabf3fa7306cfdd"
+              },
+              {
+                "file": "pulsar-opentelemetry-5.0.0-M1-SNAPSHOT.jar",
+                "sha256": "7fc8fda4378e788bb4baeb9086952aee802148f94db749713507e2a310d09eaf"
+              },
+              {
+                "file": "pulsar-client-admin-api-5.0.0-M1-SNAPSHOT.jar",
+                "sha256": "a0e18652b30f3f27b3a1c60a415448f839d0843466cfd9868369961e747374ef"
+              },
+              {
+                "file": "pulsar-client-api-5.0.0-M1-SNAPSHOT.jar",
+                "sha256": "c644e4122544d44fe15d9052138d12511e6ab8e6457994e7e0b7b30b0e4e2832"
+              }
+            ],
+            "ranWhole": [],
+            "seconds": 5115.5,
+            "witness": {
+              "observation": "A=pending B=pending handles=distinct jobs=[B,A] started=0",
+              "ends": "returned,returned",
+              "kind": "complete",
+              "transitions": 358,
+              "run": 1,
+              "replayed": true
+            }
+          },
+          "kind": "schedule counterexample",
+          "conclusion": "matched"
+        },
+        "fix": {
+          "claim": "T2.9",
+          "side": "fix",
+          "receipt": "runs/20261208-180907-pr-pulsar-25988-5c13-review-476ff335/schedule-cover/T2.9/fix/receipt.json",
+          "scheduleCover": {
+            "verdict": "established",
+            "predicted": "established",
+            "scenario": "OneEvictionForTwoTriggers",
+            "actors": 2,
+            "memoryModel": "sequential consistency",
+            "runs": 22,
+            "transitions": 3798,
+            "instructions": 9054,
+            "allowed": [
+              "A=pending B=pending handles=same jobs=[A] started=0",
+              "A=pending B=pending handles=same jobs=[B] started=0"
+            ],
+            "terminals": [
+              {
+                "terminal": "A=pending B=pending handles=same jobs=[A] started=0 | returned,returned",
+                "kind": "complete",
+                "runs": 12,
+                "first": 0
+              },
+              {
+                "terminal": "A=pending B=pending handles=same jobs=[B] started=0 | returned,returned",
+                "kind": "complete",
+                "runs": 10,
+                "first": 1
+              }
+            ],
+            "outside": [],
+            "restsOn": [
+              "sequential consistency",
+              "the JVM's report of the object and field of each field access",
+              "the registered effects of native methods",
+              "class loading, initialization and linkage run whole",
+              "no spurious wakeup, no interrupt, no timeout"
+            ],
+            "jdk": {
+              "JAVA_RUNTIME_VERSION": "25.0.5+8-LTS",
+              "JAVA_VERSION": "25.0.5",
+              "IMPLEMENTOR": "Eclipse Adoptium"
+            },
+            "originals": [
+              {
+                "file": "managed-ledger-5.0.0-M1-SNAPSHOT.jar",
+                "sha256": "a9e3f69ffdec9ad4a1cb2b167d43078c1043945e06cc798f4b20b788319470d9"
+              },
+              {
+                "file": "pulsar-metadata-5.0.0-M1-SNAPSHOT.jar",
+                "sha256": "1a42b0e0276b3b2e3f04062ca50e4eb7905ec4289594e42c3e8f94bc93ab5d05"
+              },
+              {
+                "file": "pulsar-common-5.0.0-M1-SNAPSHOT.jar",
+                "sha256": "ea5e70785971962e348794ace66c70aeb08cc0df1e65b6392dabf3fa7306cfdd"
+              },
+              {
+                "file": "pulsar-opentelemetry-5.0.0-M1-SNAPSHOT.jar",
+                "sha256": "7fc8fda4378e788bb4baeb9086952aee802148f94db749713507e2a310d09eaf"
+              },
+              {
+                "file": "pulsar-client-admin-api-5.0.0-M1-SNAPSHOT.jar",
+                "sha256": "a0e18652b30f3f27b3a1c60a415448f839d0843466cfd9868369961e747374ef"
+              },
+              {
+                "file": "pulsar-client-api-5.0.0-M1-SNAPSHOT.jar",
+                "sha256": "c644e4122544d44fe15d9052138d12511e6ab8e6457994e7e0b7b30b0e4e2832"
+              }
+            ],
+            "ranWhole": [],
+            "seconds": 35.9
+          },
+          "kind": "schedule cover",
+          "conclusion": "matched"
+        }
+      }
+    },
+    {
+      "id": "T2.10",
+      "role": "Induction",
+      "subjectId": "subject-af0190bfc1b8",
+      "statement": "Parent violates ownership within one epoch. On the landing, only the installer submits, its marker persists until owner cleanup, and a caller returns the handle it selected even if cleanup intervenes. This is a separate prediction over arbitrarily many epochs.",
+      "domain": "Across successive epochs with the same two callers, admit each submitted job once and execute its real cleanup. Separate installation, submission, selection, completion and clearing. Exclude timer, external mutation and configuration changes.",
+      "basis": "Check each original transition against the ownership invariant. T2.4 and T2.6 exercise both cleanup boundaries. The certificate checker must reject the parent’s losing write.",
+      "falsifier": "A non-owner submission or clear, a substituted selected handle, or acceptance of the parent write as preserving the invariant.",
+      "control": "T2.4",
+      "requiresRoles": [
+        "compile",
+        "observation",
+        "checker"
+      ],
+      "predictions": {
+        "parent": "The losing update clears the owner while its job is pending; reject that transition in the per-epoch invariant and replay the distinguishing finite history.",
+        "fix": "Over arbitrarily many epochs with the registered callers, only the installer submits, the marker is its handle until its cleanup clears it, and a local that observed a non-null handle returns it even across completion and clearing. Require a checked simulation of the original steps and rejection of the parent write. Identify exactly which bound was removed."
+      },
+      "sides": {
+        "parent": {
+          "claim": "T2.10",
+          "side": "parent",
+          "kind": "open",
+          "blocker": "No induction was attempted in this reassessment, and no certificate exists. Its route, the schedule explorer, covers one initial state and one call an actor, which is one eviction epoch of two callers: the T2.9 cover removes neither the history bound nor the actor bound. The first review's first stop for this row stands (the frozen routes refused the conditional update of `triggerEvictionWhenNeeded`).",
+          "receipt": "runs/20261208-180907-pr-pulsar-25988-5c13-review-476ff335/induction-open.json",
+          "conclusion": "open"
+        },
+        "fix": {
+          "claim": "T2.10",
+          "side": "fix",
+          "kind": "open",
+          "blocker": "No induction was attempted in this reassessment, and no certificate exists. Its route, the schedule explorer, covers one initial state and one call an actor, which is one eviction epoch of two callers: the T2.9 cover removes neither the history bound nor the actor bound. The first review's first stop for this row stands (the frozen routes refused the conditional update of `triggerEvictionWhenNeeded`).",
+          "receipt": "runs/20261208-180907-pr-pulsar-25988-5c13-review-476ff335/induction-open.json",
+          "conclusion": "open"
+        }
+      }
+    },
+    {
+      "id": "T2.11",
+      "role": "Remaining defect",
+      "subjectId": "subject-af0190bfc1b8",
+      "statement": "Both lack fresh work for C’s insertion. At size 100 C succeeds, gets A’s completed handle from the adapter, and jobs stay [A]. After A exits there is no pending work at 100. D succeeds after clearing and the cumulative log becomes [A,D].",
+      "domain": "Pause A’s worker after it completes its future and before it clears the marker at size 99. C publicly inserts one byte and calls the adapter. Finish A, then have D insert one byte at a new position.",
+      "basis": "A finished its size check before C inserted. The still-present handle is complete. D witnesses the same public boundary after clearing.",
+      "falsifier": "With that window witnessed, a submission for C, another handle, work still pending after A exits, or failure of D to submit.",
+      "control": "T2.4",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "inserted=[true,true]|sizeInWindow=100|jobsInWindow=[A]|windowHandle=same-completed|pendingAfterWorker=[]|sizeAfterWorker=100|jobsAfterClearing=[A,D]|gate=completed-not-cleared"
+        },
+        "fix": {
+          "return": "inserted=[true,true]|sizeInWindow=100|jobsInWindow=[A]|windowHandle=same-completed|pendingAfterWorker=[]|sizeAfterWorker=100|jobsAfterClearing=[A,D]|gate=completed-not-cleared"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "T2.11",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "inserted=[true,true]|sizeInWindow=100|jobsInWindow=[A]|windowHandle=same-completed|pendingAfterWorker=[]|sizeAfterWorker=100|jobsAfterClearing=[A,D]|gate=completed-not-cleared"
+          },
+          "receipt": "runs/20261208-180907-pr-pulsar-25988-5c13-review-476ff335/observations.json"
+        },
+        "fix": {
+          "claim": "T2.11",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "inserted=[true,true]|sizeInWindow=100|jobsInWindow=[A]|windowHandle=same-completed|pendingAfterWorker=[]|sizeAfterWorker=100|jobsAfterClearing=[A,D]|gate=completed-not-cleared"
+          },
+          "receipt": "runs/20261208-180907-pr-pulsar-25988-5c13-review-476ff335/observations.json"
+        }
+      }
+    },
+    {
+      "id": "T2.12",
+      "role": "Control",
+      "subjectId": "subject-af0190bfc1b8",
+      "statement": "Below the threshold two overlapping triggers start no eviction on either revision: in every schedule both calls return an empty optional and the eviction executor accepts nothing.",
+      "domain": "Cover two already-running actors, one triggerEvictionWhenNeeded() each through the package adapter, at size 97 with maximum 100, threshold 98 and an empty marker, in every enabled SC order. No threshold change, timer, worker or other writer. Scenario NoEvictionBelowThreshold; the only allowed observation is `A=empty B=empty handles=none jobs=[] started=0`.",
+      "basis": "97 is below the strict threshold of 98 (T2.3 observes one such call). The change touches only the branch above the threshold, so the same scenario fixture and readback that T2.9 uses must give this one observation on both revisions; the recorder counts admissions independently of the returned optionals.",
+      "falsifier": "A terminal with a present optional or an accepted job on either revision, or an exploration the independent checker does not accept as complete.",
+      "control": "T2.3",
+      "requiresRoles": [
+        "compile",
+        "observation",
+        "checker"
+      ],
+      "predictions": {
+        "parent": "Established. Every schedule ends in `A=empty B=empty handles=none jobs=[] started=0`.",
+        "fix": "Established. Every schedule ends in `A=empty B=empty handles=none jobs=[] started=0`."
+      },
+      "sides": {
+        "parent": {
+          "claim": "T2.12",
+          "side": "parent",
+          "receipt": "runs/20261208-180907-pr-pulsar-25988-5c13-review-476ff335/schedule-cover/T2.12/parent/receipt.json",
+          "scheduleCover": {
+            "verdict": "established",
+            "predicted": "established",
+            "scenario": "NoEvictionBelowThreshold",
+            "actors": 2,
+            "memoryModel": "sequential consistency",
+            "runs": 1,
+            "transitions": 32,
+            "instructions": 52,
+            "allowed": [
+              "A=empty B=empty handles=none jobs=[] started=0"
+            ],
+            "terminals": [
+              {
+                "terminal": "A=empty B=empty handles=none jobs=[] started=0 | returned,returned",
+                "kind": "complete",
+                "runs": 1,
+                "first": 0
+              }
+            ],
+            "outside": [],
+            "restsOn": [
+              "sequential consistency",
+              "the JVM's report of the object and field of each field access",
+              "the registered effects of native methods",
+              "class loading, initialization and linkage run whole",
+              "no spurious wakeup, no interrupt, no timeout"
+            ],
+            "jdk": {
+              "JAVA_RUNTIME_VERSION": "25.0.5+8-LTS",
+              "JAVA_VERSION": "25.0.5",
+              "IMPLEMENTOR": "Eclipse Adoptium"
+            },
+            "originals": [
+              {
+                "file": "managed-ledger-5.0.0-M1-SNAPSHOT.jar",
+                "sha256": "197a3d5245010fae74bdb45090e6481117a15e10b424ef865e2662c5feb54c08"
+              },
+              {
+                "file": "pulsar-metadata-5.0.0-M1-SNAPSHOT.jar",
+                "sha256": "1a42b0e0276b3b2e3f04062ca50e4eb7905ec4289594e42c3e8f94bc93ab5d05"
+              },
+              {
+                "file": "pulsar-common-5.0.0-M1-SNAPSHOT.jar",
+                "sha256": "ea5e70785971962e348794ace66c70aeb08cc0df1e65b6392dabf3fa7306cfdd"
+              },
+              {
+                "file": "pulsar-opentelemetry-5.0.0-M1-SNAPSHOT.jar",
+                "sha256": "7fc8fda4378e788bb4baeb9086952aee802148f94db749713507e2a310d09eaf"
+              },
+              {
+                "file": "pulsar-client-admin-api-5.0.0-M1-SNAPSHOT.jar",
+                "sha256": "a0e18652b30f3f27b3a1c60a415448f839d0843466cfd9868369961e747374ef"
+              },
+              {
+                "file": "pulsar-client-api-5.0.0-M1-SNAPSHOT.jar",
+                "sha256": "c644e4122544d44fe15d9052138d12511e6ab8e6457994e7e0b7b30b0e4e2832"
+              }
+            ],
+            "ranWhole": [],
+            "seconds": 3.6
+          },
+          "kind": "schedule cover",
+          "conclusion": "matched"
+        },
+        "fix": {
+          "claim": "T2.12",
+          "side": "fix",
+          "receipt": "runs/20261208-180907-pr-pulsar-25988-5c13-review-476ff335/schedule-cover/T2.12/fix/receipt.json",
+          "scheduleCover": {
+            "verdict": "established",
+            "predicted": "established",
+            "scenario": "NoEvictionBelowThreshold",
+            "actors": 2,
+            "memoryModel": "sequential consistency",
+            "runs": 1,
+            "transitions": 32,
+            "instructions": 52,
+            "allowed": [
+              "A=empty B=empty handles=none jobs=[] started=0"
+            ],
+            "terminals": [
+              {
+                "terminal": "A=empty B=empty handles=none jobs=[] started=0 | returned,returned",
+                "kind": "complete",
+                "runs": 1,
+                "first": 0
+              }
+            ],
+            "outside": [],
+            "restsOn": [
+              "sequential consistency",
+              "the JVM's report of the object and field of each field access",
+              "the registered effects of native methods",
+              "class loading, initialization and linkage run whole",
+              "no spurious wakeup, no interrupt, no timeout"
+            ],
+            "jdk": {
+              "JAVA_RUNTIME_VERSION": "25.0.5+8-LTS",
+              "JAVA_VERSION": "25.0.5",
+              "IMPLEMENTOR": "Eclipse Adoptium"
+            },
+            "originals": [
+              {
+                "file": "managed-ledger-5.0.0-M1-SNAPSHOT.jar",
+                "sha256": "a9e3f69ffdec9ad4a1cb2b167d43078c1043945e06cc798f4b20b788319470d9"
+              },
+              {
+                "file": "pulsar-metadata-5.0.0-M1-SNAPSHOT.jar",
+                "sha256": "1a42b0e0276b3b2e3f04062ca50e4eb7905ec4289594e42c3e8f94bc93ab5d05"
+              },
+              {
+                "file": "pulsar-common-5.0.0-M1-SNAPSHOT.jar",
+                "sha256": "ea5e70785971962e348794ace66c70aeb08cc0df1e65b6392dabf3fa7306cfdd"
+              },
+              {
+                "file": "pulsar-opentelemetry-5.0.0-M1-SNAPSHOT.jar",
+                "sha256": "7fc8fda4378e788bb4baeb9086952aee802148f94db749713507e2a310d09eaf"
+              },
+              {
+                "file": "pulsar-client-admin-api-5.0.0-M1-SNAPSHOT.jar",
+                "sha256": "a0e18652b30f3f27b3a1c60a415448f839d0843466cfd9868369961e747374ef"
+              },
+              {
+                "file": "pulsar-client-api-5.0.0-M1-SNAPSHOT.jar",
+                "sha256": "c644e4122544d44fe15d9052138d12511e6ab8e6457994e7e0b7b30b0e4e2832"
+              }
+            ],
+            "ranWhole": [],
+            "seconds": 3.5
+          },
+          "kind": "schedule cover",
+          "conclusion": "matched"
+        }
+      }
+    },
+    {
+      "id": "T2.13",
+      "role": "Formal obligation",
+      "subjectId": "subject-af0190bfc1b8",
+      "statement": "Through the public call alone: two overlapping EntryCache.insert calls above the threshold queue one eviction job on the landing in every schedule, and on the parent some schedule queues two.",
+      "domain": "Cover two already-running actors, one public EntryCache.insert of a one-byte entry each at positions of their own, at size 99 with maximum 100, threshold 98 and an empty marker, in every enabled SC order. The entries are made in setup. No threshold change, timer, worker or other writer. Scenario OneEvictionForTwoInserts; allowed are `A=inserted B=inserted size=101 jobs=[A] started=0` and the same with `jobs=[B]`.",
+      "basis": "Each insert adds its byte and calls the trigger above the threshold, so the property of T2.9 should hold for the public call, observed by the recorder's admissions alone. This is the broader obligation: T2.9 calls the method through the package adapter. A probe on the setup's cached landed archive before this registration (not evidence) completed one run and then stopped: the explorer requires a run to repeat the instructions of the run it continues, and two runs of one schedule differed inside java.util.concurrent.ConcurrentSkipListMap.doPut, which RangeCache's put reaches and whose index levels the JDK draws at random. The row is therefore expected to stay open at that stop on both revisions, and is registered so that the job records the first failed operation with a receipt.",
+      "falsifier": "A terminal with two accepted jobs, a refused insert or another size on the landing; or a complete checked parent cover with one job in every schedule. An exploration that stops before completing leaves the claim open on that side.",
+      "control": "T2.5",
+      "requiresRoles": [
+        "compile",
+        "observation",
+        "checker"
+      ],
+      "predictions": {
+        "parent": "Refuted if the exploration runs: some schedule ends with two accepted jobs. Expected to stay open at the explorer's stop on a run that does not repeat.",
+        "fix": "Established if the exploration completes: every schedule ends with both inserts true, size 101 and one accepted job by its submitter. Expected to stay open at the explorer's stop on a run that does not repeat."
+      },
+      "sides": {
+        "parent": {
+          "claim": "T2.13",
+          "side": "parent",
+          "kind": "open",
+          "receipt": "runs/20261208-180907-pr-pulsar-25988-5c13-review-476ff335/schedule-cover/T2.13/parent/check.json",
+          "blocker": "First stop, `harness`: the exploration of `OneEvictionForTwoInserts` on this side wrote no receipt. Stop: run 1 did not repeat the instructions of the run it continues: the scenario is not deterministic under a schedule. The first schedule, run again by the explorer's controller, executed the same instructions for 1217 transitions and then other ones, from `java.util.concurrent.ConcurrentSkipListMap.doPut(Ljava/lang/Object;Ljava/lang/Object;Z)Ljava/lang/Object;:100` on.",
+          "conclusion": "open"
+        },
+        "fix": {
+          "claim": "T2.13",
+          "side": "fix",
+          "kind": "open",
+          "receipt": "runs/20261208-180907-pr-pulsar-25988-5c13-review-476ff335/schedule-cover/T2.13/fix/check.json",
+          "blocker": "First stop, `harness`: the exploration of `OneEvictionForTwoInserts` on this side wrote no receipt. Stop: run 2 did not repeat the instructions of the run it continues: the scenario is not deterministic under a schedule. The first schedule, run again by the explorer's controller, executed the same instructions for 3056 transitions and then other ones, from `java.util.concurrent.ConcurrentSkipListMap.doPut(Ljava/lang/Object;Ljava/lang/Object;Z)Ljava/lang/Object;:540` on.",
+          "conclusion": "open"
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261208-180907-pr-pulsar-25988-5c13-review-476ff335",
+      "state": "collected",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "da63b8185736e6a9d47d7a779cbd6d94b9b7af65",
+      "finishedAt": "2026-12-08T21:57:51+00:00",
+      "receiptSha256": "d84022ce6177315b0f6a5192504b52c8f9903316fd13e33662bc7214865cdbe7",
+      "specification": "../../../../../../../jobs/2026/12/08/20261208-180907-pr-pulsar-25988-5c13-review-476ff335.json",
+      "wallSeconds": 5406.0,
+      "evidence": "runs/20261208-180907-pr-pulsar-25988-5c13-review-476ff335/execution.json"
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/concurrency-transfer-10/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-25.0.5-8-LTS",
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "builds",
+        "receipt": "verification/readiness/receipts/9552c2c0497a46eadc3fc291f5a2b2cffebcd72faf90f94622b957bb2cc8aecf.json",
+        "job": "20261206-023956-concurrency-transfer-t2-pulsar-25988-land-2ea369f2",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "T2.3",
+      "T2.4",
+      "T2.5",
+      "T2.12"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 18,
+      "schedule counterexample": 1,
+      "schedule cover": 3,
+      "open": 4
+    },
+    "timeToFirstUsefulSeconds": 13723.018738,
+    "maintainerQuestions": 2,
+    "openFormalSides": 2
+  },
+  "questions": [
+    "Does the return documentation promise the in-progress handle even if a configuration change raises the threshold above the current size (T2.8)?",
+    "Is an insertion above the threshold that meets a completed, not yet cleared marker meant to get no eviction cycle of its own, until the next insertion or periodic pass (T2.11)?"
+  ],
+  "priorWork": "Assisted reassessment of the same revisions. The previous public caller, nine finite histories, classpath and observation strings are retained. The initial compiled route explored zero states. See [the preceding review](../../review.md) and [first attempt](../../first-attempt.json). The caller, its nine histories, the runtime manifest and the question file are byte-for-byte copies under this assessment's public/ folder, which the route's asset now names; the sealed first review's folder is read and not written.",
+  "planRevision": {
+    "revision": 1,
+    "planSha256": "5cdef9e1347579afd7e3ef254b46918c2f0b50cc4f0e4e343e67ce4a49f7486f",
+    "frozenSha256": "c296e15d4e1f8dffe328a4122f690fbf8a35851ef3dacc070cba53996334d44c",
+    "revisions": [
+      {
+        "revision": 1,
+        "by": {
+          "phase": "domain",
+          "run": "pr-pulsar-25988-5c13e2602dd2-brief"
+        },
+        "at": "2026-12-08T20:23:18Z",
+        "what": "Registers the schedule questions of this reassessment before any job: route.scheduleCover pins schedule-cover.json, which names three case-owned scenario classes by digest, their allowed observations, each side's prediction and run limit. T2.9 (two triggers above the threshold, OneEvictionForTwoTriggers): parent refuted, landing established, parent limit 3,000 runs. New T2.12 (Control, two triggers below the threshold, NoEvictionBelowThreshold): established on both. New T2.13 (Formal obligation, two public inserts above the threshold, OneEvictionForTwoInserts): the T2.9 property through the public call, expected to stay open at the explorer's stop on a run that does not repeat. The route's asset becomes this assessment's own public/ folder, which holds byte-for-byte copies of the first review's caller, question file and runtime manifest beside the scenarios and the job step. scheduleCoverage gains what was shaped in the scenarios, the parent run limit and the installer check the job step records.",
+        "why": "Round 2 asks what the schedule explorer, as landed, establishes on the card's property, registered before its job. The brief's T2.9 calls the method through the package adapter; the public insert is the call a user of the cache makes, so the same property is registered for it as the broader obligation (T2.13) and is expected to stay open: a probe on the setup's cached archives (not evidence) showed two runs of one schedule differ inside ConcurrentSkipListMap.doPut, whose index levels the JDK draws at random. T2.12 gives the cover a control in its own method: the same fixture and readback below the threshold, one allowed observation on both revisions. The parent run limit bounds the job's time: the same kind of probe made 140 runs of the parent exploration in 257 seconds without finishing, after finding both two-job observations in its first five runs. The first review's folder is sealed, so the files this job reads and the scenario and step it adds live under the assessment, and the asset names them there. No prediction of the nine caller histories changes.",
+        "kinds": [
+          "check",
+          "control",
+          "observation",
+          "other",
+          "question"
+        ],
+        "planSha256": "5cdef9e1347579afd7e3ef254b46918c2f0b50cc4f0e4e343e67ce4a49f7486f",
+        "registers": [
+          "*",
+          "T2.12",
+          "T2.13"
+        ]
+      }
+    ]
+  },
+  "planSha256": "5cdef9e1347579afd7e3ef254b46918c2f0b50cc4f0e4e343e67ce4a49f7486f",
+  "assessment": "schedule-cover-1",
+  "previousAssessment": "../../review.md",
+  "originalDeployment": "original-deployment.json",
+  "evidenceNotes": {
+    "path": "evidence-notes.md",
+    "sha256": "db69f02afd17cb6b2d58f8dbad90e849e08395cca81d62c2075f8efc7ed67963"
+  },
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/apache/pulsar/pull/25988",
+    "revisions": {
+      "parent": "94de2b6806bbc39bddf9c32bde6755ee3a206716",
+      "fix": "fbcfacf324ef02c7c6fe639056fc7aa779262767"
+    },
+    "trees": {
+      "parent": "10b749a55214246f5f3242c5690a486facfbde2f",
+      "fix": "710358336c5d6875e629d7df555b7246ea8d6d21"
+    },
+    "changedFiles": 1,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-af0190bfc1b8",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "controlled-schedule",
+        "decision": "build-proof",
+        "minimumInput": "original implementation and a registered concurrency invariant",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "managed-ledger/src/main/java/org/apache/bookkeeper/mledger/impl/cache/RangeEntryCacheManagerImpl.java",
+            "blob": "d1d9955fe6a9dd7110c3d4d23eb3d45e7e479796",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "managed-ledger/src/main/java/org/apache/bookkeeper/mledger/impl/cache/RangeEntryCacheManagerImpl.java",
+            "blob": "4b85687a531377f2d2796152e799c448aab8d675",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "T2.1",
+      "domain": "Both triggers read empty. Release A, then B. Read both returns and the admission log before dispatch.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "Parent lacks single ownership. A and B return distinct pending handles, with jobs [A,B]. On the landing both return A’s pending handle, with jobs [A].",
+      "basis": "While A is still pending, an insertion requesting the same cycle should join its owner. The executor separately records who submitted.",
+      "falsifier": "A missing or completed handle, different equality, or a different ordered log after the witnessed prefix on either side.",
+      "control": "T2.5",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "present=both|owners=[A,B]|same=false|done=[false,false]|jobs=[A,B]|gate=both-read-empty"
+        },
+        "fix": {
+          "return": "present=both|owners=[A,A]|same=true|done=[false,false]|jobs=[A]|gate=both-read-empty"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261208-180907-pr-pulsar-25988-5c13-review-476ff335/observations.json",
+          "observed": {
+            "return": "present=both|owners=[A,B]|same=false|done=[false,false]|jobs=[A,B]|gate=both-read-empty"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261208-180907-pr-pulsar-25988-5c13-review-476ff335/observations.json",
+          "observed": {
+            "return": "present=both|owners=[A,A]|same=true|done=[false,false]|jobs=[A]|gate=both-read-empty"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "T2.2",
+      "domain": "Repeat T2.1, releasing B through return, then A. Keep the initial read order, receiver, inputs and worker gate fixed.",
+      "role": "Variation",
+      "population": "new",
+      "statement": "On the parent each returns its own pending handle, with jobs [B,A]. On the landing both return B’s pending handle, with jobs [B].",
+      "basis": "Reversing who can install first changes the owner’s identity. The same owner rule applies.",
+      "falsifier": "A returns a different handle from B on the landing, or either revision differs in submitter order, handle presence, identity or completion.",
+      "control": "T2.5",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "present=both|owners=[A,B]|same=false|done=[false,false]|jobs=[B,A]|gate=both-read-empty"
+        },
+        "fix": {
+          "return": "present=both|owners=[B,B]|same=true|done=[false,false]|jobs=[B]|gate=both-read-empty"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261208-180907-pr-pulsar-25988-5c13-review-476ff335/observations.json",
+          "observed": {
+            "return": "present=both|owners=[A,B]|same=false|done=[false,false]|jobs=[B,A]|gate=both-read-empty"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261208-180907-pr-pulsar-25988-5c13-review-476ff335/observations.json",
+          "observed": {
+            "return": "present=both|owners=[B,B]|same=true|done=[false,false]|jobs=[B]|gate=both-read-empty"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "T2.3",
+      "domain": "At 97 bytes with maximum 100 and no pending job, call the trigger once.",
+      "role": "Control",
+      "population": "new",
+      "statement": "Both return empty, retain size 97 and admit zero jobs.",
+      "basis": "97 is below the strict threshold of 98.",
+      "falsifier": "A present optional, a submission or a size change.",
+      "control": "T2.5",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "present=false|size=97|jobs=[]"
+        },
+        "fix": {
+          "return": "present=false|size=97|jobs=[]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261208-180907-pr-pulsar-25988-5c13-review-476ff335/observations.json",
+          "observed": {
+            "return": "present=false|size=97|jobs=[]"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261208-180907-pr-pulsar-25988-5c13-review-476ff335/observations.json",
+          "observed": {
+            "return": "present=false|size=97|jobs=[]"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "T2.4",
+      "domain": "At 99 bytes trigger A, run its queued job through cleanup, then trigger B.",
+      "role": "Control",
+      "population": "new",
+      "statement": "Both complete A’s future normally. Size stays 99. B receives a fresh pending future, with cumulative jobs [A,B].",
+      "basis": "After clearing, the marker is available for a new cycle. The admission log witnesses the second cycle.",
+      "falsifier": "A stays incomplete or completes exceptionally, B returns A’s future, the size changes, or the log differs.",
+      "control": "T2.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "firstPending=true|firstCompletedNormally=true|sizeAfterWorker=99|freshPending=true|same=false|jobs=[A,B]"
+        },
+        "fix": {
+          "return": "firstPending=true|firstCompletedNormally=true|sizeAfterWorker=99|freshPending=true|same=false|jobs=[A,B]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261208-180907-pr-pulsar-25988-5c13-review-476ff335/observations.json",
+          "observed": {
+            "return": "firstPending=true|firstCompletedNormally=true|sizeAfterWorker=99|freshPending=true|same=false|jobs=[A,B]"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261208-180907-pr-pulsar-25988-5c13-review-476ff335/observations.json",
+          "observed": {
+            "return": "firstPending=true|firstCompletedNormally=true|sizeAfterWorker=99|freshPending=true|same=false|jobs=[A,B]"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "T2.5",
+      "domain": "From 97 bytes, X and then Y each publicly insert one byte at a new position. Read size and admissions at each return.",
+      "role": "Control",
+      "population": "new",
+      "statement": "Both return true twice. At 98 bytes the log is []. At 99 it is [Y].",
+      "basis": "The public boundary crosses the strict threshold only on Y’s insert.",
+      "falsifier": "A false return, a wrong size, an admission at equality or missing Y’s single admission.",
+      "control": "T2.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "inserted=[true,true]|sizes=[98,99]|jobsAt98=[]|jobsAt99=[Y]"
+        },
+        "fix": {
+          "return": "inserted=[true,true]|sizes=[98,99]|jobsAt98=[]|jobsAt99=[Y]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261208-180907-pr-pulsar-25988-5c13-review-476ff335/observations.json",
+          "observed": {
+            "return": "inserted=[true,true]|sizes=[98,99]|jobsAt98=[]|jobsAt99=[Y]"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261208-180907-pr-pulsar-25988-5c13-review-476ff335/observations.json",
+          "observed": {
+            "return": "inserted=[true,true]|sizes=[98,99]|jobsAt98=[]|jobsAt99=[Y]"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "T2.6",
+      "domain": "At 99 bytes, A owns a pending job. Hold B after it has selected A’s non-null handle. Finish A’s worker through clearing, then let B return.",
+      "role": "Challenge",
+      "population": "new",
+      "statement": "On both, B returns A’s identical, now normally completed future. Size is 99 and jobs stay [A].",
+      "basis": "Completion changes the selected object’s state. Clearing the marker cannot change the reference B has already read.",
+      "falsifier": "B returns empty, a fresh or incomplete handle, or a second job is accepted.",
+      "control": "T2.4",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "same=true|completedNormally=true|size=99|jobs=[A]|gate=selected-then-cleared"
+        },
+        "fix": {
+          "return": "same=true|completedNormally=true|size=99|jobs=[A]|gate=selected-then-cleared"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261208-180907-pr-pulsar-25988-5c13-review-476ff335/observations.json",
+          "observed": {
+            "return": "same=true|completedNormally=true|size=99|jobs=[A]|gate=selected-then-cleared"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261208-180907-pr-pulsar-25988-5c13-review-476ff335/observations.json",
+          "observed": {
+            "return": "same=true|completedNormally=true|size=99|jobs=[A]|gate=selected-then-cleared"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "T2.7",
+      "domain": "Queue an already-due periodic pass. A publicly inserts one byte at size 99. Run only the periodic pass, keeping entries fresh. At size 100 with zero threshold-job starts, B inserts one byte.",
+      "role": "Remaining defect",
+      "population": "new",
+      "statement": "Both lack coalescing across the pass. Both inserts succeed, final size is 101, and two threshold jobs remain queued in order [A,B].",
+      "basis": "The periodic call writes its own marker and clears it on exit. The executor still holds A’s original job.",
+      "falsifier": "With the stated intermediate size and zero starts, B joins A and only [A] remains, or the predicted ordered readbacks differ.",
+      "control": "T2.5",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not adjudicated",
+      "expected": {
+        "parent": {
+          "return": "inserted=[true,true]|sizeAfterTimer=100|finalSize=101|thresholdJobsStarted=0|thresholdJobsPending=[A,B]"
+        },
+        "fix": {
+          "return": "inserted=[true,true]|sizeAfterTimer=100|finalSize=101|thresholdJobsStarted=0|thresholdJobsPending=[A,B]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261208-180907-pr-pulsar-25988-5c13-review-476ff335/observations.json",
+          "observed": {
+            "return": "inserted=[true,true]|sizeAfterTimer=100|finalSize=101|thresholdJobsStarted=0|thresholdJobsPending=[A,B]"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261208-180907-pr-pulsar-25988-5c13-review-476ff335/observations.json",
+          "observed": {
+            "return": "inserted=[true,true]|sizeAfterTimer=100|finalSize=101|thresholdJobsStarted=0|thresholdJobsPending=[A,B]"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "T2.8",
+      "domain": "A triggers at 99. Raise maximum from 100 to 200. Before dispatch, call the trigger as B, then drain A’s job.",
+      "role": "Remaining defect",
+      "population": "new",
+      "statement": "Both lack access to the in-progress handle below the new threshold. B gets empty while A is pending. Jobs stay [A], and A completes normally on drain.",
+      "basis": "The method’s return documentation includes an eviction already in progress. Raising the threshold to 196 leaves the accepted job pending.",
+      "falsifier": "B receives A’s handle, A is already settled, another job appears, or A fails to complete normally on drain.",
+      "control": "T2.4",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not adjudicated",
+      "expected": {
+        "parent": {
+          "return": "secondPresent=false|firstStillPending=true|jobs=[A]|firstCompletedNormallyOnDrain=true"
+        },
+        "fix": {
+          "return": "secondPresent=false|firstStillPending=true|jobs=[A]|firstCompletedNormallyOnDrain=true"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261208-180907-pr-pulsar-25988-5c13-review-476ff335/observations.json",
+          "observed": {
+            "return": "secondPresent=false|firstStillPending=true|jobs=[A]|firstCompletedNormallyOnDrain=true"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261208-180907-pr-pulsar-25988-5c13-review-476ff335/observations.json",
+          "observed": {
+            "return": "secondPresent=false|firstStillPending=true|jobs=[A]|firstCompletedNormallyOnDrain=true"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "T2.9",
+      "domain": "Cover two already-running actors, one trigger each at size 99, in every enabled SC order. No threshold changes, timer, worker or other writer. Read both returns and the executor ledger.",
+      "role": "Formal obligation",
+      "population": "new",
+      "statement": "Parent lacks universal coalescing. The explorer should find a two-admission, distinct-handle schedule. Every landed schedule should return normally with the same pending handle and just the installer’s job. Serial A then B coalesces on both.",
+      "basis": "Check the actual submissions independently of future identity. An independent checker must account for dependent transition orders on the original classes and verify terminal replays.",
+      "falsifier": "A qualifying contrary terminal on the landing, or a complete checked parent cover permitting only coalescence. Missing coverage or an unreplayed witness leaves the corresponding conclusion open.",
+      "control": "T2.5",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "unmeasured",
+      "adverseBehavior": "not asserted",
+      "expected": null,
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261208-180907-pr-pulsar-25988-5c13-review-476ff335/schedule-cover/T2.9/parent/receipt.json"
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261208-180907-pr-pulsar-25988-5c13-review-476ff335/schedule-cover/T2.9/fix/receipt.json"
+        }
+      },
+      "verdict": "open",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "T2.10",
+      "domain": "Across successive epochs with the same two callers, admit each submitted job once and execute its real cleanup. Separate installation, submission, selection, completion and clearing. Exclude timer, external mutation and configuration changes.",
+      "role": "Induction",
+      "population": "new",
+      "statement": "Parent violates ownership within one epoch. On the landing, only the installer submits, its marker persists until owner cleanup, and a caller returns the handle it selected even if cleanup intervenes. This is a separate prediction over arbitrarily many epochs.",
+      "basis": "Check each original transition against the ownership invariant. T2.4 and T2.6 exercise both cleanup boundaries. The certificate checker must reject the parent’s losing write.",
+      "falsifier": "A non-owner submission or clear, a substituted selected handle, or acceptance of the parent write as preserving the invariant.",
+      "control": "T2.4",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "unmeasured",
+      "adverseBehavior": "not asserted",
+      "expected": null,
+      "sides": {
+        "parent": {
+          "outcome": "open",
+          "receipt": "runs/20261208-180907-pr-pulsar-25988-5c13-review-476ff335/induction-open.json"
+        },
+        "fix": {
+          "outcome": "open",
+          "receipt": "runs/20261208-180907-pr-pulsar-25988-5c13-review-476ff335/induction-open.json"
+        }
+      },
+      "verdict": "open",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": "No induction was attempted in this reassessment, and no certificate exists. Its route, the schedule explorer, covers one initial state and one call an actor, which is one eviction epoch of two callers: the T2.9 cover removes neither the history bound nor the actor bound. The first review's first stop for this row stands (the frozen routes refused the conditional update of `triggerEvictionWhenNeeded`)."
+    },
+    {
+      "id": "T2.11",
+      "domain": "Pause A’s worker after it completes its future and before it clears the marker at size 99. C publicly inserts one byte and calls the adapter. Finish A, then have D insert one byte at a new position.",
+      "role": "Remaining defect",
+      "population": "new",
+      "statement": "Both lack fresh work for C’s insertion. At size 100 C succeeds, gets A’s completed handle from the adapter, and jobs stay [A]. After A exits there is no pending work at 100. D succeeds after clearing and the cumulative log becomes [A,D].",
+      "basis": "A finished its size check before C inserted. The still-present handle is complete. D witnesses the same public boundary after clearing.",
+      "falsifier": "With that window witnessed, a submission for C, another handle, work still pending after A exits, or failure of D to submit.",
+      "control": "T2.4",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not adjudicated",
+      "expected": {
+        "parent": {
+          "return": "inserted=[true,true]|sizeInWindow=100|jobsInWindow=[A]|windowHandle=same-completed|pendingAfterWorker=[]|sizeAfterWorker=100|jobsAfterClearing=[A,D]|gate=completed-not-cleared"
+        },
+        "fix": {
+          "return": "inserted=[true,true]|sizeInWindow=100|jobsInWindow=[A]|windowHandle=same-completed|pendingAfterWorker=[]|sizeAfterWorker=100|jobsAfterClearing=[A,D]|gate=completed-not-cleared"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261208-180907-pr-pulsar-25988-5c13-review-476ff335/observations.json",
+          "observed": {
+            "return": "inserted=[true,true]|sizeInWindow=100|jobsInWindow=[A]|windowHandle=same-completed|pendingAfterWorker=[]|sizeAfterWorker=100|jobsAfterClearing=[A,D]|gate=completed-not-cleared"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261208-180907-pr-pulsar-25988-5c13-review-476ff335/observations.json",
+          "observed": {
+            "return": "inserted=[true,true]|sizeInWindow=100|jobsInWindow=[A]|windowHandle=same-completed|pendingAfterWorker=[]|sizeAfterWorker=100|jobsAfterClearing=[A,D]|gate=completed-not-cleared"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "T2.12",
+      "domain": "Cover two already-running actors, one triggerEvictionWhenNeeded() each through the package adapter, at size 97 with maximum 100, threshold 98 and an empty marker, in every enabled SC order. No threshold change, timer, worker or other writer. Scenario NoEvictionBelowThreshold; the only allowed observation is `A=empty B=empty handles=none jobs=[] started=0`.",
+      "role": "Control",
+      "population": "new",
+      "statement": "Below the threshold two overlapping triggers start no eviction on either revision: in every schedule both calls return an empty optional and the eviction executor accepts nothing.",
+      "basis": "97 is below the strict threshold of 98 (T2.3 observes one such call). The change touches only the branch above the threshold, so the same scenario fixture and readback that T2.9 uses must give this one observation on both revisions; the recorder counts admissions independently of the returned optionals.",
+      "falsifier": "A terminal with a present optional or an accepted job on either revision, or an exploration the independent checker does not accept as complete.",
+      "control": "T2.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": null,
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261208-180907-pr-pulsar-25988-5c13-review-476ff335/schedule-cover/T2.12/parent/receipt.json"
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261208-180907-pr-pulsar-25988-5c13-review-476ff335/schedule-cover/T2.12/fix/receipt.json"
+        }
+      },
+      "verdict": "open",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "T2.13",
+      "domain": "Cover two already-running actors, one public EntryCache.insert of a one-byte entry each at positions of their own, at size 99 with maximum 100, threshold 98 and an empty marker, in every enabled SC order. The entries are made in setup. No threshold change, timer, worker or other writer. Scenario OneEvictionForTwoInserts; allowed are `A=inserted B=inserted size=101 jobs=[A] started=0` and the same with `jobs=[B]`.",
+      "role": "Formal obligation",
+      "population": "new",
+      "statement": "Through the public call alone: two overlapping EntryCache.insert calls above the threshold queue one eviction job on the landing in every schedule, and on the parent some schedule queues two.",
+      "basis": "Each insert adds its byte and calls the trigger above the threshold, so the property of T2.9 should hold for the public call, observed by the recorder's admissions alone. This is the broader obligation: T2.9 calls the method through the package adapter. A probe on the setup's cached landed archive before this registration (not evidence) completed one run and then stopped: the explorer requires a run to repeat the instructions of the run it continues, and two runs of one schedule differed inside java.util.concurrent.ConcurrentSkipListMap.doPut, which RangeCache's put reaches and whose index levels the JDK draws at random. The row is therefore expected to stay open at that stop on both revisions, and is registered so that the job records the first failed operation with a receipt.",
+      "falsifier": "A terminal with two accepted jobs, a refused insert or another size on the landing; or a complete checked parent cover with one job in every schedule. An exploration that stops before completing leaves the claim open on that side.",
+      "control": "T2.5",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "unmeasured",
+      "adverseBehavior": "not asserted",
+      "expected": null,
+      "sides": {
+        "parent": {
+          "outcome": "open",
+          "receipt": "runs/20261208-180907-pr-pulsar-25988-5c13-review-476ff335/schedule-cover/T2.13/parent/check.json"
+        },
+        "fix": {
+          "outcome": "open",
+          "receipt": "runs/20261208-180907-pr-pulsar-25988-5c13-review-476ff335/schedule-cover/T2.13/fix/check.json"
+        }
+      },
+      "verdict": "open",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": "First stop, `harness`: the exploration of `OneEvictionForTwoInserts` on this side wrote no receipt. Stop: run 1 did not repeat the instructions of the run it continues: the scenario is not deterministic under a schedule. The first schedule, run again by the explorer's controller, executed the same instructions for 1217 transitions and then other ones, from `java.util.concurrent.ConcurrentSkipListMap.doPut(Ljava/lang/Object;Ljava/lang/Object;Z)Ljava/lang/Object;:100` on."
+    }
+  ],
+  "primaryOutcome": "covered",
+  "evidenceClasses": {
+    "finite original JVM": 13
+  },
+  "pairedProductProofs": 0,
+  "environmentAdmission": {
+    "eligible": [
+      "T2.1",
+      "T2.2",
+      "T2.3",
+      "T2.4",
+      "T2.5",
+      "T2.6",
+      "T2.7",
+      "T2.8",
+      "T2.9",
+      "T2.10",
+      "T2.11",
+      "T2.12",
+      "T2.13"
+    ],
+    "blocked": {},
+    "prepared": {
+      "compile": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "jdkId": "tool:jdk-25.0.5-8-LTS",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "resolved": {
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "receiptKey": "9552c2c0497a46eadc3fc291f5a2b2cffebcd72faf90f94622b957bb2cc8aecf",
+        "jobReceiptSha256": "56a77246d87963f2ba265789d614325ff9b366581e551864f4c6426ddac3547d",
+        "revisions": {
+          "parent": "94de2b6806bbc39bddf9c32bde6755ee3a206716",
+          "fix": "fbcfacf324ef02c7c6fe639056fc7aa779262767"
+        }
+      },
+      "observation": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "jdkId": "tool:jdk-25.0.5-8-LTS",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "artifacts": {
+            "parent": {
+              "managed-ledger-5.0.0-M1-SNAPSHOT.jar": "197a3d5245010fae74bdb45090e6481117a15e10b424ef865e2662c5feb54c08"
+            },
+            "fix": {
+              "managed-ledger-5.0.0-M1-SNAPSHOT.jar": "a9e3f69ffdec9ad4a1cb2b167d43078c1043945e06cc798f4b20b788319470d9"
+            }
+          }
+        },
+        "resolved": {
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "receiptKey": "9552c2c0497a46eadc3fc291f5a2b2cffebcd72faf90f94622b957bb2cc8aecf",
+        "jobReceiptSha256": "56a77246d87963f2ba265789d614325ff9b366581e551864f4c6426ddac3547d",
+        "revisions": {
+          "parent": "94de2b6806bbc39bddf9c32bde6755ee3a206716",
+          "fix": "fbcfacf324ef02c7c6fe639056fc7aa779262767"
+        }
+      },
+      "checker": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "jdkId": "tool:jdk-25.0.5-8-LTS",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "artifacts": {
+            "parent": {
+              "managed-ledger-5.0.0-M1-SNAPSHOT.jar": "197a3d5245010fae74bdb45090e6481117a15e10b424ef865e2662c5feb54c08"
+            },
+            "fix": {
+              "managed-ledger-5.0.0-M1-SNAPSHOT.jar": "a9e3f69ffdec9ad4a1cb2b167d43078c1043945e06cc798f4b20b788319470d9"
+            }
+          }
+        },
+        "resolved": {
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "receiptKey": "9552c2c0497a46eadc3fc291f5a2b2cffebcd72faf90f94622b957bb2cc8aecf",
+        "jobReceiptSha256": "56a77246d87963f2ba265789d614325ff9b366581e551864f4c6426ddac3547d",
+        "revisions": {
+          "parent": "94de2b6806bbc39bddf9c32bde6755ee3a206716",
+          "fix": "fbcfacf324ef02c7c6fe639056fc7aa779262767"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "limitation": "No induction was attempted in this reassessment, and no certificate exists. Its route, the schedule explorer, covers one initial state and one call an actor, which is one eviction epoch of two callers: the T2.9 cover removes neither the history bound nor the actor bound. The first review's first stop for this row stands (the frozen routes refused the conditional update of `triggerEvictionWhenNeeded`).",
+  "findings": [
+    {
+      "id": "RC-153b6e4e8d",
+      "kind": "remaining-defect",
+      "shape": "both",
+      "claim": "T2.7",
+      "role": "Remaining defect",
+      "statement": "Both lack coalescing across the pass. Both inserts succeed, final size is 101, and two threshold jobs remain queued in order [A,B].",
+      "domain": "Queue an already-due periodic pass. A publicly inserts one byte at size 99. Run only the periodic pass, keeping entries fresh. At size 100 with zero threshold-job starts, B inserts one byte.",
+      "observed": {
+        "parent": {
+          "return": "inserted=[true,true]|sizeAfterTimer=100|finalSize=101|thresholdJobsStarted=0|thresholdJobsPending=[A,B]"
+        },
+        "fix": {
+          "return": "inserted=[true,true]|sizeAfterTimer=100|finalSize=101|thresholdJobsStarted=0|thresholdJobsPending=[A,B]"
+        }
+      },
+      "standing": {
+        "parent": "held",
+        "fix": "held"
+      },
+      "conclusions": {
+        "parent": "matched",
+        "fix": "matched"
+      },
+      "evidence": {
+        "parent": "runs/20261208-180907-pr-pulsar-25988-5c13-review-476ff335/observations.json",
+        "fix": "runs/20261208-180907-pr-pulsar-25988-5c13-review-476ff335/observations.json"
+      },
+      "observedSha256": "821e7c7bda3284011ba0eaf60f53ad6bb400c14966ec7563601a5b843fcf53f9",
+      "expected": {
+        "parent": {
+          "return": "inserted=[true,true]|sizeAfterTimer=100|finalSize=101|thresholdJobsStarted=0|thresholdJobsPending=[A,B]"
+        },
+        "fix": {
+          "return": "inserted=[true,true]|sizeAfterTimer=100|finalSize=101|thresholdJobsStarted=0|thresholdJobsPending=[A,B]"
+        }
+      }
+    },
+    {
+      "id": "RC-ad7f9728d7",
+      "kind": "remaining-defect",
+      "shape": "both",
+      "claim": "T2.8",
+      "role": "Remaining defect",
+      "statement": "Both lack access to the in-progress handle below the new threshold. B gets empty while A is pending. Jobs stay [A], and A completes normally on drain.",
+      "domain": "A triggers at 99. Raise maximum from 100 to 200. Before dispatch, call the trigger as B, then drain A’s job.",
+      "observed": {
+        "parent": {
+          "return": "secondPresent=false|firstStillPending=true|jobs=[A]|firstCompletedNormallyOnDrain=true"
+        },
+        "fix": {
+          "return": "secondPresent=false|firstStillPending=true|jobs=[A]|firstCompletedNormallyOnDrain=true"
+        }
+      },
+      "standing": {
+        "parent": "held",
+        "fix": "held"
+      },
+      "conclusions": {
+        "parent": "matched",
+        "fix": "matched"
+      },
+      "evidence": {
+        "parent": "runs/20261208-180907-pr-pulsar-25988-5c13-review-476ff335/observations.json",
+        "fix": "runs/20261208-180907-pr-pulsar-25988-5c13-review-476ff335/observations.json"
+      },
+      "observedSha256": "fa64e0e12b40ee895fd8948096277150a9eccd85bc078523eee8e97c8e8faa21",
+      "expected": {
+        "parent": {
+          "return": "secondPresent=false|firstStillPending=true|jobs=[A]|firstCompletedNormallyOnDrain=true"
+        },
+        "fix": {
+          "return": "secondPresent=false|firstStillPending=true|jobs=[A]|firstCompletedNormallyOnDrain=true"
+        }
+      }
+    },
+    {
+      "id": "RC-c91e199513",
+      "kind": "remaining-defect",
+      "shape": "both",
+      "claim": "T2.11",
+      "role": "Remaining defect",
+      "statement": "Both lack fresh work for C’s insertion. At size 100 C succeeds, gets A’s completed handle from the adapter, and jobs stay [A]. After A exits there is no pending work at 100. D succeeds after clearing and the cumulative log becomes [A,D].",
+      "domain": "Pause A’s worker after it completes its future and before it clears the marker at size 99. C publicly inserts one byte and calls the adapter. Finish A, then have D insert one byte at a new position.",
+      "observed": {
+        "parent": {
+          "return": "inserted=[true,true]|sizeInWindow=100|jobsInWindow=[A]|windowHandle=same-completed|pendingAfterWorker=[]|sizeAfterWorker=100|jobsAfterClearing=[A,D]|gate=completed-not-cleared"
+        },
+        "fix": {
+          "return": "inserted=[true,true]|sizeInWindow=100|jobsInWindow=[A]|windowHandle=same-completed|pendingAfterWorker=[]|sizeAfterWorker=100|jobsAfterClearing=[A,D]|gate=completed-not-cleared"
+        }
+      },
+      "standing": {
+        "parent": "held",
+        "fix": "held"
+      },
+      "conclusions": {
+        "parent": "matched",
+        "fix": "matched"
+      },
+      "evidence": {
+        "parent": "runs/20261208-180907-pr-pulsar-25988-5c13-review-476ff335/observations.json",
+        "fix": "runs/20261208-180907-pr-pulsar-25988-5c13-review-476ff335/observations.json"
+      },
+      "observedSha256": "23ba9ddad514c8b05b1d37e3a42d11c4deba870cab44bbabfeede4f76a813e5e",
+      "expected": {
+        "parent": {
+          "return": "inserted=[true,true]|sizeInWindow=100|jobsInWindow=[A]|windowHandle=same-completed|pendingAfterWorker=[]|sizeAfterWorker=100|jobsAfterClearing=[A,D]|gate=completed-not-cleared"
+        },
+        "fix": {
+          "return": "inserted=[true,true]|sizeInWindow=100|jobsInWindow=[A]|windowHandle=same-completed|pendingAfterWorker=[]|sizeAfterWorker=100|jobsAfterClearing=[A,D]|gate=completed-not-cleared"
+        }
+      }
+    },
+    {
+      "id": "RC-ce7704309e",
+      "kind": "question",
+      "shape": "question",
+      "question": "Does the return documentation promise the in-progress handle even if a configuration change raises the threshold above the current size (T2.8)?",
+      "observedSha256": "d074fd0ecf00c3cd49f4270363dc9d3247ebe00b27f88a91d65af7be84d8f3e2"
+    },
+    {
+      "id": "RC-32990e68ea",
+      "kind": "question",
+      "shape": "question",
+      "question": "Is an insertion above the threshold that meets a completed, not yet cleared marker meant to get no eviction cycle of its own, until the next insertion or periodic pass (T2.11)?",
+      "observedSha256": "939d60e4b720c1d54b51c0d241db992f4b9bae52935f9e76b5a90af1bb296152"
+    }
+  ]
+}

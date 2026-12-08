@@ -12,24 +12,24 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-08T00:17:24.462Z",
-  "ended": "2026-12-08T22:56:52.450Z",
-  "duration_seconds": 81568,
+  "ended": "2026-12-08T23:03:23.772Z",
+  "duration_seconds": 81959,
   "stats": {
     "turns": 102,
-    "api_calls": 1320,
-    "tool_calls": 1382,
+    "api_calls": 1338,
+    "tool_calls": 1400,
     "tool_errors": 16,
     "compactions": 16,
     "peak_context_tokens": 555994,
     "usage": {
-      "input_tokens": 36835,
-      "output_tokens": 2224935,
-      "cache_read_input_tokens": 368093906,
-      "cache_creation_input_tokens": 5951476
+      "input_tokens": 36871,
+      "output_tokens": 2260251,
+      "cache_read_input_tokens": 373611177,
+      "cache_creation_input_tokens": 6006631
     }
   },
   "tools": {
-    "Bash": 1172,
+    "Bash": 1190,
     "Read": 126,
     "Write": 78,
     "Edit": 3,
@@ -333,24 +333,24 @@
     {
       "index": 16,
       "started": "2026-12-08T22:33:27.619Z",
-      "ended": "2026-12-08T22:56:52.450Z",
+      "ended": "2026-12-08T23:03:23.772Z",
       "turns": 5,
-      "api_calls": 62,
+      "api_calls": 80,
       "usage": {
-        "input_tokens": 126,
-        "output_tokens": 75782,
-        "cache_read_input_tokens": 12119125,
-        "cache_creation_input_tokens": 264192
+        "input_tokens": 162,
+        "output_tokens": 111098,
+        "cache_read_input_tokens": 17636396,
+        "cache_creation_input_tokens": 319347
       },
-      "peak_context_tokens": 279470
+      "peak_context_tokens": 334625
     }
   ],
   "log": {
-    "sha256": "1f334731f9034b4af0d39865722606e27b5a7eff2af7b87cdc956d70a7eedbbd",
-    "bytes": 47724238,
-    "lines": 15756,
-    "gzip_bytes": 9181221,
-    "path": "llm-dlc/traces/ad0032ad-7ef1-4a38-b793-2096de294906/logs/1f334731f9034b4af0d39865722606e27b5a7eff2af7b87cdc956d70a7eedbbd.jsonl.gz"
+    "sha256": "d60a9fd20697bd4dde224088393f9cbd7a7d0531211e500a1d73b452a866fdf2",
+    "bytes": 48115649,
+    "lines": 15947,
+    "gzip_bytes": 9231824,
+    "path": "llm-dlc/traces/ad0032ad-7ef1-4a38-b793-2096de294906/logs/d60a9fd20697bd4dde224088393f9cbd7a7d0531211e500a1d73b452a866fdf2.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -697,6 +697,14 @@
       "summary": "Publish the first Pulsar #25988 schedule review and queue a second job for the parent's search (verification pending)",
       "body": "Reassessment schedule-cover-1 of apache/pulsar#25988 (round 2 of the concurrency transfer study, T2). The first job, 20261208-180907-pr-pulsar-25988-5c13-review-476ff335, passed in 1h30m at a 3.6 GiB peak, and review.md is the published report of it under plan revision 1. On the landed archive the schedule explorer covered two triggers above the threshold completely in 22 runs, every one with both callers returned, one shared pending future and one accepted job by its installer, and the independent checker accepted the records (T2.9, established as predicted). On the parent it found the two-job schedule at its runs 1 and 4 (refuted as predicted) and stopped at the 3,000 runs registered as its time bound, not complete, so the job step ran each of those schedules twice more with the explorer's controller. The control below the threshold (T2.12) is covered in one run on each side. The public-insert claim (T2.13) is open on both sides as expected: two runs of one schedule take different instructions in the JDK's ConcurrentSkipListMap. The 18 caller observations matched their predictions and the induction row (T2.10) stays open.\n\nPlan revision 2 raises the parent's registered limit for T2.9 from 3,000 to 6,000 runs and registers what the second job's search is predicted to show: complete between about 3,030 and 3,300 runs, refuted, the four observations the first job saw, each first schedule repeated by the explorer itself. It was made after the first job's evidence for T2.9, and its record and the review label it so; no prediction, scenario, digest or allowed observation changed. The basis is the first job's run records: the runs come in blocks of 126 and the search's shallowest switches before run 1,515 return in the opposite order after it.\n\nThe second job is 20261208-180907-pr-pulsar-25988-5c13-review-f2b94b60 (batch pr-pulsar-25988-5c13e2602dd2-proof), the same step on plan revision 2; it is job 2 of at most 3. Verified: the review was written by project-publish from the collected job; the step's path for a complete exploration that is refuted, which the first job never took, was rehearsed in a scratch copy on the setup's cached landed archive with one allowed observation removed (22 runs, the explorer's own repetition recognised, the shared review row accepted it); the tests of what changed chose nothing. The notes say what to do when the job is back.",
       "log_sha256": "1f334731f9034b4af0d39865722606e27b5a7eff2af7b87cdc956d70a7eedbbd"
+    },
+    {
+      "change_id": "wtmltuyyqwrwxmwykoultvxtmmvzwnsu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record what the first Pulsar #25988 schedule job measured, in the case notes and the round's record",
+      "body": "Reassessment schedule-cover-1 of apache/pulsar#25988 (round 2 of the concurrency transfer study, T2). evidence-notes.md now holds what job 20261208-180907-pr-pulsar-25988-5c13-review-476ff335 measured: the landed archive covered in 22 runs with one shared pending future and one accepted job in each; the parent refuted by the explorer's own search at its runs 1 and 4, with the first witness schedule written out by position (a caller whose compare-and-set fails reads the winner's future inside updateAndGet and stores null over it, then installs its own); the search stopped at its registered 3,000 runs; the control covered on both sides; the public-insert claim open on both sides at the explorer's stop inside ConcurrentSkipListMap.doPut; eighteen caller observations as registered; the induction row open. The notes also say why a second job was queued, from a reading of the first job's run records, keep the five kinds of evidence apart, and list each open claim with its first stop and each remaining defect and maintainer question with what was observed.\n\nrepaired-attempt.json is the round's record after the first job: a repaired core transfer by the round's three conditions (a complete landed exploration with only registered observations, the independent check, the parent's counterexample found by the explorer itself), with the qualification that the parent's search was not complete, so the two further runs of each witness schedule were the job step's, made with the explorer's controller. Scoring is the parent session's. review-under-revision-1.md and .json keep the first job's report, since the second job (20261208-180907-pr-pulsar-25988-5c13-review-f2b94b60, running) will be published over review.md. No further Remaining defect claim is registered: the one candidate the code gives, the job's unconditional clearing of the marker after T2.7's history, was judged in the first review to be T2.7's defect one step further, and nothing measured changes that.\n\nVerified: the record is generated from the job's summary, its collected receipt and the published review; the three kinds of parent run named in the notes were checked against the marker accesses of one run of each in the records; the tests of what changed chose nothing. fork-story.md covers both legs.",
+      "log_sha256": "d60a9fd20697bd4dde224088393f9cbd7a7d0531211e500a1d73b452a866fdf2"
     }
   ],
   "logs": {
@@ -836,6 +844,12 @@
       "bytes": 3845933,
       "lines": 1026,
       "gzip_bytes": 825420,
+      "url": null
+    },
+    "d60a9fd20697bd4dde224088393f9cbd7a7d0531211e500a1d73b452a866fdf2": {
+      "bytes": 48115649,
+      "lines": 15947,
+      "gzip_bytes": 9231824,
       "url": null
     },
     "d737997841383ddbe88280b470524b86ff44f7373dce9294964c9606c8be76ae": {
