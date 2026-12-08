@@ -2429,28 +2429,63 @@ def sealed_inode(root, sha, st):
         return False
 
 
+def _trace_receipt(sha):
+    # Older writers replace a single identity. Keep their file readable during
+    # migration without letting them overwrite a receipt holding several copies.
+    root = home() / "trace-verification"
+    key = root / sha[:2] / (sha + ".identities.json")
+    try:
+        try:
+            saved = json.loads(key.read_bytes())
+            identities = saved["identities"]
+        except FileNotFoundError:
+            saved = json.loads(key.with_name(sha + ".json").read_bytes())
+            identities = [saved["identity"]]
+        length = saved["bytes"]
+        if saved["sha256"] == sha and type(length) is int and length >= 0 and isinstance(identities, list):
+            if all(isinstance(row, list) and len(row) == 5 and all(type(n) is int for n in row)
+                   for row in identities):
+                return key, length, identities
+    except (OSError, ValueError, TypeError, KeyError):
+        pass
+    return key, None, []
+
+
+def _remember_trace(sha, length, identity):
+    # Installation may already hold the object lock. Serialize just the receipt
+    # merge under a separate lock, after the expensive verification.
+    with trace_lock(home() / "trace-verification", sha):
+        key, previous_length, identities = _trace_receipt(sha)
+        if previous_length != length:
+            identities = []
+        if identity in identities and key.is_file():
+            return
+        # A later timestamp on the same inode replaces its obsolete identity.
+        identities = [i for i in identities if i[:2] != identity[:2]]
+        write_durably(key, json.dumps({"sha256": sha, "bytes": length, "identities": identities + [identity]}).encode())
+
+
 def verified_trace(path: Path, sha: str, *, trust=True, meter=None):
     """Recognize exactly the retained read-only inode, independently of redaction policy."""
     st = path.lstat()
     if st.st_nlink != 1 or st.st_mode & 0o222 or not stat_.S_ISREG(st.st_mode):
         return None
-    key = home() / "trace-verification" / sha[:2] / (sha + ".json")
     identity = trace_identity(st)
     if trust:
-        try:
-            saved = json.loads(key.read_bytes())
-            if saved["identity"] == identity and saved["sha256"] == sha:
-                return saved["bytes"]
-        except (OSError, ValueError, KeyError, TypeError):
-            pass
+        _, length, identities = _trace_receipt(sha)
+        if identity in identities:
+            if meter is not None:
+                meter.count("archive snapshot byte verifications", 0)
+            return length
     actual, length = Archive._decode_hash(path, "gzip")
-    if meter:
+    if meter is not None:
+        meter.count("archive snapshot byte verifications", 1)
         meter.count("trace compressed bytes read", st.st_size)
         meter.count("trace verification bytes inflated", length)
-    if actual != sha or trace_identity(path.stat()) != identity:
+    if actual != sha or trace_identity(path.lstat()) != identity:
         return None
     with contextlib.suppress(OSError):
-        write_durably(key, json.dumps({"identity": identity, "sha256": sha, "bytes": length}).encode())
+        _remember_trace(sha, length, identity)
     return length
 
 
@@ -2492,8 +2527,7 @@ def retain_log(source: Path, dest: Path, sha: str, stored_sha: str | None = None
                 # Bind the receipt to the verified inode even if another process
                 # replaces the name immediately after installation.
                 identity = trace_identity(os.fstat(stream.fileno()))
-                write_durably(home() / "trace-verification" / sha[:2] / (sha + ".json"),
-                              json.dumps({"identity": identity, "sha256": sha, "bytes": length}).encode())
+                _remember_trace(sha, length, identity)
         return length
     finally:
         tmp.unlink(missing_ok=True)

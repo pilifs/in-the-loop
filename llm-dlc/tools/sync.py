@@ -1517,7 +1517,7 @@ def finalize_logs(sid: str, m: dict) -> None:
         if sha not in keep and re.fullmatch(r"[0-9a-f]{64}", sha):
             # Another reachable tree can still name this snapshot. Only retire a
             # workspace copy after verifying a surviving host object.
-            if not artifacts.off() and any(p.is_file() and artifacts.verified_trace(p, sha) is not None
+            if not artifacts.off() and any(p.is_file() and artifacts.verified_trace(p, sha, meter=perf) is not None
                                            for p in artifacts.ordinary_log_paths(sha)):
                 path.unlink()
     save_manifest(sid, m)
@@ -4522,7 +4522,7 @@ class TraceReader:
                     # invalidate its receipt or require a replacement on every run.
                     dest = paths[-1]
                     with self.archive.trace_lock(self.archive.home(), sha):
-                        if dest != path and dest.is_file() and self.archive.verified_trace(dest, sha) is not None:
+                        if dest != path and dest.is_file() and self.archive.verified_trace(dest, sha, meter=perf) is not None:
                             path = dest
                         else:
                             self.archive.retain_log(path, dest, sha, meter=perf, encoding=self.closures.encoding(sha))
