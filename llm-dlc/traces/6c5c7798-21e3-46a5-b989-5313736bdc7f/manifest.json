@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
-  "status": "ended",
+  "status": "open",
   "title": "Moonshot loop status",
   "first_prompt": "Inspect the state of the currently running moonshot loop -- share # of turns, tokens used so far, and summarize changes / issues",
   "client": {
@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-08T21:15:44.536Z",
-  "duration_seconds": 2000898,
+  "ended": "2026-12-08T21:51:38.253Z",
+  "duration_seconds": 2003052,
   "stats": {
-    "turns": 3408,
-    "api_calls": 14868,
-    "tool_calls": 12995,
+    "turns": 3412,
+    "api_calls": 14880,
+    "tool_calls": 13004,
     "tool_errors": 135,
     "compactions": 35,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 36968,
-      "output_tokens": 6013147,
-      "cache_read_input_tokens": 4778899381,
-      "cache_creation_input_tokens": 20613402
+      "input_tokens": 37000,
+      "output_tokens": 6016693,
+      "cache_read_input_tokens": 4781607524,
+      "cache_creation_input_tokens": 20620284
     }
   },
   "tools": {
-    "Bash": 12438,
+    "Bash": 12447,
     "SendMessage": 293,
     "Edit": 80,
     "ToolSearch": 41,
@@ -594,24 +594,24 @@
     {
       "index": 35,
       "started": "2026-12-08T16:17:58.888Z",
-      "ended": "2026-12-08T21:15:44.536Z",
-      "turns": 37,
-      "api_calls": 133,
+      "ended": "2026-12-08T21:51:38.253Z",
+      "turns": 41,
+      "api_calls": 145,
       "usage": {
-        "input_tokens": 338,
-        "output_tokens": 46716,
-        "cache_read_input_tokens": 23481470,
-        "cache_creation_input_tokens": 208788
+        "input_tokens": 370,
+        "output_tokens": 50262,
+        "cache_read_input_tokens": 26189613,
+        "cache_creation_input_tokens": 215670
       },
-      "peak_context_tokens": 222522
+      "peak_context_tokens": 229404
     }
   ],
   "log": {
-    "sha256": "fd4edf18b3967c295b90382ffb309b343fb597bc867e0811389898e82cd536bb",
-    "bytes": 233949205,
-    "lines": 135631,
-    "gzip_bytes": 37243777,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/fd4edf18b3967c295b90382ffb309b343fb597bc867e0811389898e82cd536bb.jsonl.gz"
+    "sha256": "e604eebf533814cb99a9153adc64fda4238423e404cff9acb8e5e74cff875d43",
+    "bytes": 234077364,
+    "lines": 135755,
+    "gzip_bytes": 37256495,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/e604eebf533814cb99a9153adc64fda4238423e404cff9acb8e5e74cff875d43.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -40454,6 +40454,14 @@
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261208-180950-pr-hadoop-8518-a4632-review-9aea36eb: passed: 1 passed step(s) in 3m33s, peak 2.3 GiB (estimated 15m00s, 4.0 GiB); 39 output file(s) changed Applied 39 output(s). Collected by the watcher of the pr-hadoop-8518-a4632fba7da9-brief run, which keeps the queue while the run is under way.",
       "log_sha256": "fd4edf18b3967c295b90382ffb309b343fb597bc867e0811389898e82cd536bb"
+    },
+    {
+      "change_id": "tqlqxsqnqxsywylrkwwpvttmlsllklss",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the watcher’s decisions and queue log for pr-hadoop-8518-a4632fba7da9-brief",
+      "body": "Record the watcher’s progress on the single-agent run pr-hadoop-8518-a4632fba7da9-brief before landing its work.",
+      "log_sha256": "e604eebf533814cb99a9153adc64fda4238423e404cff9acb8e5e74cff875d43"
     }
   ],
   "logs": {
@@ -53795,6 +53803,12 @@
       "lines": 56301,
       "gzip_bytes": 15618667,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/e60418589f27a90ad6143b1dc0ff4f094947e33e795af807a289f8c238979f33.jsonl.gz"
+    },
+    "e604eebf533814cb99a9153adc64fda4238423e404cff9acb8e5e74cff875d43": {
+      "bytes": 234077364,
+      "lines": 135755,
+      "gzip_bytes": 37256495,
+      "url": null
     },
     "e62b35d3e4b54a8829b6efbd877810b7231322476288af58859b25d60b900ff3": {
       "bytes": 195380848,
