@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-08T10:08:20.315Z",
-  "duration_seconds": 1960854,
+  "ended": "2026-12-08T10:13:03.562Z",
+  "duration_seconds": 1961137,
   "stats": {
     "turns": 3325,
-    "api_calls": 14512,
-    "tool_calls": 12697,
+    "api_calls": 14519,
+    "tool_calls": 12703,
     "tool_errors": 131,
     "compactions": 34,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 36090,
-      "output_tokens": 5867614,
-      "cache_read_input_tokens": 4668976598,
-      "cache_creation_input_tokens": 20231860
+      "input_tokens": 36104,
+      "output_tokens": 5872248,
+      "cache_read_input_tokens": 4671052435,
+      "cache_creation_input_tokens": 20237672
     }
   },
   "tools": {
-    "Bash": 12143,
+    "Bash": 12149,
     "SendMessage": 291,
     "Edit": 80,
     "ToolSearch": 41,
@@ -580,24 +580,24 @@
     {
       "index": 34,
       "started": "2026-12-08T00:48:39.868Z",
-      "ended": "2026-12-08T10:08:20.315Z",
+      "ended": "2026-12-08T10:13:03.562Z",
       "turns": 19,
-      "api_calls": 176,
+      "api_calls": 183,
       "usage": {
-        "input_tokens": 416,
-        "output_tokens": 110618,
-        "cache_read_input_tokens": 36449187,
-        "cache_creation_input_tokens": 736926
+        "input_tokens": 430,
+        "output_tokens": 115252,
+        "cache_read_input_tokens": 38525024,
+        "cache_creation_input_tokens": 742738
       },
-      "peak_context_tokens": 294023
+      "peak_context_tokens": 299835
     }
   ],
   "log": {
-    "sha256": "a09aa9b7ef4b8a83793b25ce611352e9980d1e67e85ecff80d36811cef9fa40d",
-    "bytes": 227733710,
-    "lines": 131725,
-    "gzip_bytes": 36246387,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/a09aa9b7ef4b8a83793b25ce611352e9980d1e67e85ecff80d36811cef9fa40d.jsonl.gz"
+    "sha256": "4b88a91c3c3698302dd0e77ac28b5423bf518e809fdfc48575cf2971aa8465c4",
+    "bytes": 227813862,
+    "lines": 131780,
+    "gzip_bytes": 36256247,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/4b88a91c3c3698302dd0e77ac28b5423bf518e809fdfc48575cf2971aa8465c4.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -38514,6 +38514,14 @@
       "log_sha256": "fc40d7b706d1190e2141e3b675a353f87c4097872530f3f5b7b23a43618967d5"
     },
     {
+      "change_id": "qlwovuqtlosopzlulkwvvxpwktnqwpzn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bring Commons Pool's proving session manifest up to the logs the line's commits name",
+      "body": "Since the queue landed pr-commons-pool-452-37d7e79a2a12-brief at 09:37 (changes kprummyvxtyx and kxqxyrvnmtyy), the line's commits pointed at log c493077bc22d of session ad0032ad-7ef1-4a38-b793-2096de294906, which the line's manifest did not list: check reported both as errors, the kind of lag that also refused Hadoop's setup landing. The proving workspace proof-line-proving-45ad0255b641 holds the session's manifest with every log the line's copy has and two more (5e0fb8232d52, c493077bc22d); that copy is taken here, as a merge of that workspace would bring it, and sync.py regenerate renders the generated files. check: 0 errors.",
+      "log_sha256": "fbc209712211044d819fe37331b0b68c27124ea4fccf8537dbec0bbf1509d450"
+    },
+    {
       "change_id": "xklrsvtqylkwyrnxspsnzyrxxkmrkqnx",
       "commit_id": null,
       "immutable": false,
@@ -38528,6 +38536,30 @@
       "summary": "Merge the single-agent run pr-junit-framework-6261-eae66ae90e00-generate into the line",
       "body": "The single-agent run pr-junit-framework-6261-eae66ae90e00-generate (session b0811a48-a62f-42b0-bf21-c92bd2b6fb8c) worked in the workspace proof-line-5bcc35fc78dc993528 while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "a09aa9b7ef4b8a83793b25ce611352e9980d1e67e85ecff80d36811cef9fa40d"
+    },
+    {
+      "change_id": "rlmnvpyousokumlxnylsxxvtrxnmovuk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep archive verification for every verified copy of a trace",
+      "body": "Sealing and checking can read independent read-only copies of the same snapshot. Keep their file identities together under the uncompressed digest and merge concurrent observations. Import existing verification evidence while older workspaces continue writing their own cache.\n\nVerified with the changed test suites, alternating seal and check passes on a stand-in archive, concurrent copies, a same-size corruption, and an appended snapshot. The warm proof-host sample reused both copies of ten watcher snapshots.",
+      "log_sha256": "de37368224b86b55219d93bfd605e77e65ee35e0989e459736a7de897a0e9b1e"
+    },
+    {
+      "change_id": "ruwmrlzswsoppwxrtpvzyvpxtstkntyv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the trace verification fix: keep archive verification for every verified copy of a trace",
+      "body": "Brings rlmnvpyousok (a4afb6229228, the user's trace-verification workspace): the archive keeps a list of verified file identities per digest, concurrent writers keep each other's entries, older workspaces may still write single-identity receipts, and the checked-commit summary and sync.py perf report byte verifications (the counter stays out of commit messages). On the proof host's replay of the 267 watcher snapshots behind the stall, the warm check covered all 534 archive copies in 6.5 ms with no payload reads, where checking both copies had inflated 111.24 GB; its workspace ran 2,117 selected tests, all passed. Landed without a watcher test round at the user's word (2026-12-08: land it with skip tests when ready). Only 01a252e4's manifest conflicted; merge_resolution.py regenerated it with the union of both sides (35 digests).",
+      "log_sha256": "de37368224b86b55219d93bfd605e77e65ee35e0989e459736a7de897a0e9b1e"
+    },
+    {
+      "change_id": "kuuvnsynwrkrxpyqyxxplsuvnxowstvy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set the blocked entry pr-junit-framework-6261-eae66ae90e00 aside",
+      "body": "pr-junit-framework-6261-eae66ae90e00 is blocked at generate-land: single_run.py land pr-junit-framework-6261-eae66ae90e00-generate: single_run.py: the merge is made but its commit reported: the check after commit zqstvysllszs found errors: fix them and commit the fix. It leaves the brief queue for the dead-letter list, with its state, its records and its place, so that the queue reaches what is behind it. After each landing its blocker is asked again against the landed line.",
+      "log_sha256": "4b88a91c3c3698302dd0e77ac28b5423bf518e809fdfc48575cf2971aa8465c4"
     }
   ],
   "logs": {
@@ -42902,6 +42934,12 @@
       "lines": 40612,
       "gzip_bytes": 11879779,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/4b4f41f18935c7de37d85e028bc2f30502a3039b26adacf1532f507ac9888a0b.jsonl.gz"
+    },
+    "4b88a91c3c3698302dd0e77ac28b5423bf518e809fdfc48575cf2971aa8465c4": {
+      "bytes": 227813862,
+      "lines": 131780,
+      "gzip_bytes": 36256247,
+      "url": null
     },
     "4b8b3fd98a2fb44553ed97b345fecc3e6c49b44b84fa2998202a8775989d2f06": {
       "bytes": 140736771,
@@ -51028,6 +51066,12 @@
       "gzip_bytes": 8132595,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/de27cd8c952c8a43a2c8aecec9ed291fb9bb5f211fa853b2266480242f7db670.jsonl.gz"
     },
+    "de37368224b86b55219d93bfd605e77e65ee35e0989e459736a7de897a0e9b1e": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
+    },
     "de85a6b82c45b8ffed675f11c1e5c8e840b4994c20b69f411354eb875d73d387": {
       "bytes": 116175039,
       "lines": 68227,
@@ -52778,6 +52822,12 @@
       "lines": 84078,
       "gzip_bytes": 21833008,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/fb971a1c4bebd457aafbff07dbc1c0378a0381dbb668381a0453fffbd0ea3b94.jsonl.gz"
+    },
+    "fbc209712211044d819fe37331b0b68c27124ea4fccf8537dbec0bbf1509d450": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
     },
     "fbd0db1c61f05fe35c2b05b355939f3b1ecd573b6dcd5ba076459757bdbd3e1f": {
       "bytes": 107856942,
