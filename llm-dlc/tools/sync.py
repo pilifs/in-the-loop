@@ -547,6 +547,7 @@ def claude_project_dir() -> Path:
 
 
 def sid_of(path: Path) -> str:
+    """A transcript's session id: its name, or for a Codex rollout or Antigravity transcript the id in it."""
     return agy_transcript.session_id(path) or codex_rollout.session_id(path)
 
 
@@ -579,13 +580,16 @@ def codex_transcripts() -> list[Path]:
 
 
 def session_transcripts() -> list[Path]:
-    """Every session of this checkout: Claude Code transcripts, Codex rollouts, and Antigravity conversations."""
+    """Every session of this checkout: its Claude Code transcripts, the rollouts of the Codex sessions
+    started in the repo, and the Antigravity (agy) conversations whose workspace is this repo."""
     return sorted(claude_project_dir().glob("*.jsonl")) + codex_transcripts() + agy_transcript.conversations_in(REPO)
 
 
 def transcript_of(sid: str) -> Path:
-    """A session's transcript: Claude Code, Antigravity, Codex rollout, or wherever it is on this machine
-    (another workspace's project folder, so `sync.py sync SESSION` can re-render after a merge)."""
+    """A session's transcript: Claude Code's if there is one, else the Antigravity (agy) transcript or Codex rollout
+    with that id, else the transcript wherever it is on this machine (another workspace's project folder). The last is
+    what lets `sync.py sync SESSION` re-render a session that ran in another workspace after a merge left its manifest
+    in conflict (2026-11-27: the merge of a promotion's record with the line, on the Fable session's manifest)."""
     claude = claude_project_dir() / f"{sid}.jsonl"
     if claude.exists():
         return claude
@@ -604,12 +608,14 @@ def current_here(sid: str, live: bool, transcript: Path, me: str | None) -> bool
 
 
 def own_transcript(transcript: Path) -> bool:
-    """Whether a transcript is one of this checkout's own: Claude Code, Codex rollout, or Antigravity session."""
+    """Whether a transcript is one of this checkout's own: in its project folder, a Codex rollout started in it,
+    or an Antigravity (agy) conversation whose workspace is this checkout."""
     return transcript.parent == claude_project_dir() or transcript in codex_transcripts() or transcript in agy_transcript.conversations_in(REPO)
 
 
 def log_entries(data: bytes) -> list[dict]:
-    """A log's entries: Codex rollouts and Antigravity transcripts translated to Claude Code entries."""
+    """A log's entries, a Codex rollout's (codex_rollout.claude_view) or Antigravity transcript's
+    (agy_transcript.claude_view) as Claude Code transcript entries."""
     entries = read_jsonl(data)
     return (codex_rollout.claude_view(entries) if codex_rollout.looks_like_rollout(entries)
             else agy_transcript.claude_view(entries) if agy_transcript.looks_like_agy(entries) else entries)
@@ -1000,7 +1006,9 @@ def all_manifests() -> dict[str, dict]:
 
 
 def transcript_anywhere(sid: str) -> Path | None:
-    """A session's transcript wherever it is on this machine (Claude Code, Codex, or Antigravity), or None."""
+    """A session's transcript wherever it is on this machine: in any Claude Code project folder (every workspace
+    has its own), Codex's rollout of that thread, or Antigravity's transcript of that conversation. None when this
+    machine has none (it ran on another)."""
     found = sorted((Path.home() / ".claude" / "projects").glob(f"*/{sid}.jsonl"))
     if not found:
         home = Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex")
@@ -1177,7 +1185,9 @@ def session_state(transcript: Path, status: str, current: bool, index: list[dict
 
 
 def running_session() -> str | None:
-    """The session that runs this command, as Antigravity, Codex, or Claude Code tells its tools."""
+    """The session that runs this command, as Antigravity, Codex, or Claude Code tells its tools. Antigravity and
+    Codex first: a session started from a Claude Code session passes the Claude session's variables on to its
+    commands."""
     return os.environ.get("ANTIGRAVITY_CONVERSATION_ID") or os.environ.get("CODEX_THREAD_ID") or os.environ.get("CLAUDE_CODE_SESSION_ID") or None
 
 
@@ -2355,7 +2365,7 @@ def hook_export(transcript: Path, redact: Redactor, live: bool = False) -> int:
     sid, fingerprint = sid_of(transcript), sha256(f"{redact.fingerprint()}\0{tools_digest()}".encode())
     raw = transcript.read_bytes()
     if codex_rollout.is_rollout(transcript) or agy_transcript.is_agy_transcript(transcript):
-        # A Codex log is read whole: a line means what it means only among the others (which response an item
+        # A Codex or agy log is read whole: a line means what it means only among the others (which response an item
         # belongs to), so there is no cursor to read on from. What was sent is remembered by each prompt's id.
         with perf.phase("redact"):
             log = redacted_incrementally(raw, sid, sid, redact, None if full_audit([]) else transcript_cache(redact))

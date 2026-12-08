@@ -12,31 +12,31 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-08T03:11:43.903Z",
-  "duration_seconds": 1935857,
+  "ended": "2026-12-08T07:09:23.768Z",
+  "duration_seconds": 1950117,
   "stats": {
     "turns": 3318,
-    "api_calls": 14431,
-    "tool_calls": 12621,
+    "api_calls": 14434,
+    "tool_calls": 12625,
     "tool_errors": 131,
     "compactions": 34,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 35898,
-      "output_tokens": 5815973,
-      "cache_read_input_tokens": 4648671793,
-      "cache_creation_input_tokens": 19699987
+      "input_tokens": 35906,
+      "output_tokens": 5817675,
+      "cache_read_input_tokens": 4649117643,
+      "cache_creation_input_tokens": 19909869
     }
   },
   "tools": {
-    "Bash": 12073,
-    "SendMessage": 286,
+    "Bash": 12075,
+    "SendMessage": 287,
     "Edit": 80,
     "ToolSearch": 41,
     "Read": 37,
     "Write": 33,
     "TaskStop": 23,
-    "AskUserQuestion": 21,
+    "AskUserQuestion": 22,
     "ListAgents": 10,
     "Skill": 5,
     "PushNotification": 4,
@@ -580,24 +580,24 @@
     {
       "index": 34,
       "started": "2026-12-08T00:48:39.868Z",
-      "ended": "2026-12-08T03:11:43.903Z",
+      "ended": "2026-12-08T07:09:23.768Z",
       "turns": 12,
-      "api_calls": 95,
+      "api_calls": 98,
       "usage": {
-        "input_tokens": 224,
-        "output_tokens": 58977,
-        "cache_read_input_tokens": 16144382,
-        "cache_creation_input_tokens": 205053
+        "input_tokens": 232,
+        "output_tokens": 60679,
+        "cache_read_input_tokens": 16590232,
+        "cache_creation_input_tokens": 414935
       },
-      "peak_context_tokens": 216780
+      "peak_context_tokens": 219551
     }
   ],
   "log": {
-    "sha256": "302e9526c5884e0e0df430a3781b1f421929f2c3dbf3df3b01f164c07a6f31a0",
-    "bytes": 226326272,
-    "lines": 130850,
-    "gzip_bytes": 36050227,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/302e9526c5884e0e0df430a3781b1f421929f2c3dbf3df3b01f164c07a6f31a0.jsonl.gz"
+    "sha256": "dbdada428dffbfdf6da89043dcd259f007f6294c74e5d6c221e4af9225a68c68",
+    "bytes": 226396340,
+    "lines": 130887,
+    "gzip_bytes": 36056847,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/dbdada428dffbfdf6da89043dcd259f007f6294c74e5d6c221e4af9225a68c68.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -38120,6 +38120,14 @@
       "summary": "Document Antigravity CLI (agy) support and update test-cost inventory",
       "body": "Update ARCHITECTURE.md (agy client boundary, transcript/guard primitives, session_costs.py, sync.py, families forks), CLAUDE.md (mention GEMINI.md and agy alongside Claude Code and Codex), and llm-dlc/specification.md (agy trace collection, cost accounting, and workflow). Record llm-dlc/tools/test_agy.py tiers in lib/tests/costs.json via test_costs.py estimate.\n\nVerified:\n- python3 lib/tools/test_costs.py lint (pass)\n- python3 -B lib/tools/test_tier_lint.py (12/12 pass)\n- python3 -B llm-dlc/tools/test_architecture.py (8/8 pass)\n- python3 -B llm-dlc/tools/test_agy.py (12/12 pass)\n- python3 -B llm-dlc/tools/test_agent_client.py (37/37) & test_sign_in.py (6/6)\n- python3 -B llm-dlc/tools/agent_client.py instructions --client agy & --client codex (0 problems)",
       "log_sha256": "302e9526c5884e0e0df430a3781b1f421929f2c3dbf3df3b01f164c07a6f31a0"
+    },
+    {
+      "change_id": "sktqksntnlttqxvymvnrtpqyyxplswtl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Restore docstrings and comments shortened for removed size limits",
+      "body": "Restore the docstrings and comments that had been condensed to fit llm-dlc/tools/size-limits.json (which is deleted on the line being landed), updated to cover Antigravity (agy):\n- llm-dlc/tools/single_run.py: has_session, fork_source, start_client fork/readiness/missing-binding comments (including the 2026-12-06 family parent-client citation), and session_context docstring\n- llm-dlc/tools/artifacts.py: transcript_key and in_agent_session docstrings\n- llm-dlc/tools/sync.py: sid_of, session_transcripts, transcript_of (including the 2026-11-27 merge/Fable note), own_transcript, log_entries, transcript_anywhere, running_session, and hook_export comment\n- llm-dlc/tools/agent_client.py: turn_split and priced_turn docstrings\n\nLeave llm-dlc/tools/size-limits.json and llm-dlc/tools/import-layers.json untouched for the merge that deletes both.\n\nVerified:\n- python3 -B llm-dlc/tools/test_agy.py (12/12)\n- python3 -B llm-dlc/tools/test_single_run.py (48/48)\n- python3 -B llm-dlc/tools/test_agent_client.py (37/37) & test_sign_in.py (6/6)\n- python3 -B llm-dlc/tools/test_performance.py Fingerprints (6/6)\n- llm-dlc/tools/test_artifacts.py on host (58/58)\n- python3 lib/tools/test_costs.py lint (pass)\n- non-size-budget tests in llm-dlc/tools/test_architecture.py (7/7)\n- agent_client.py instructions --client agy & --client codex (0 problems)",
+      "log_sha256": "dbdada428dffbfdf6da89043dcd259f007f6294c74e5d6c221e4af9225a68c68"
     }
   ],
   "logs": {
@@ -50387,6 +50395,12 @@
       "lines": 84147,
       "gzip_bytes": 21839074,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/dbd3a1cc4f91b5f9b0b9af367f675d7d320169f0c3509a2e20d6ba1e6bb29f54.jsonl.gz"
+    },
+    "dbdada428dffbfdf6da89043dcd259f007f6294c74e5d6c221e4af9225a68c68": {
+      "bytes": 226396340,
+      "lines": 130887,
+      "gzip_bytes": 36056847,
+      "url": null
     },
     "dc0affca27d36c492542e1d93757fec30ed8743ec3c965982518531ce870d03c": {
       "bytes": 214063711,

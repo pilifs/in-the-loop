@@ -498,7 +498,10 @@ def agy_log_of(conversation: str | None) -> Path | None:
 def turn_split(path: Path | None, since: str) -> dict | None:
     """Where the time of a Codex or agy turn went (turn-split/v1, session_costs.py): its seconds in tests, in waits
     on the job queue and in the rest, from the calls the session's log holds at or after SINCE (the turn's start,
-    ISO UTC). None when the log cannot be read or holds no call of the turn: not measured, which is not zero."""
+    ISO UTC). The stream Codex or agy prints says when a command starts and not when it ends, and names no sleep at
+    all, so the display's clock cannot measure a Codex or agy turn as it measures a Claude Code one; the log has each
+    call with both times. None when the log cannot be read or holds no call of the turn: not measured, which is not
+    zero."""
     if path is None:
         return None
     try:
@@ -522,8 +525,10 @@ def turn_split(path: Path | None, since: str) -> dict | None:
 
 def priced_turn(path: Path | None, since: str, pricing_file: Path | None = None) -> float | None:
     """What a Codex or agy turn's API calls cost at list price, from the session's log: each call at or after SINCE
-    (the turn's start, ISO UTC), priced per call as the session metrics price it. None when the log, a price or a
-    call cannot be read: unknown stays unknown, and never a partial figure."""
+    (the turn's start, ISO UTC), priced per call as the session metrics price it (metrics.costs, with OpenAI's
+    long-context rates for a request over 272K tokens). None when the log, a price or a call cannot be read: unknown
+    stays unknown, and never a partial figure. The loop's turn line said "cost unknown" for every Codex turn before
+    2026-11-27, though the session metrics had the same calls priced."""
     if path is None:
         return None
     try:

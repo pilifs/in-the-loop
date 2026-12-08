@@ -259,7 +259,7 @@ def claim_workspace(folder: Path, workspace: str, marker: Path, scope: str, clai
 
 
 def has_session(folder: Path, client: str, session: str) -> bool:
-    """Whether SESSION exists for CLIENT in FOLDER: Claude Code's transcript, or a binding for Codex/agy."""
+    """Whether SESSION exists for CLIENT in FOLDER: Claude Code's transcript of it there, or a binding to a Codex thread or Agy conversation."""
     if client in ("codex", "agy"):
         bound = agent_client.binding(session, folder)
         return bound is not None and bound.get("client") == client
@@ -267,9 +267,13 @@ def has_session(folder: Path, client: str, session: str) -> bool:
 
 
 def fork_source(root: Path, client: str, session: str) -> Path | None:
-    """The folder holding SESSION for CLIENT (ROOT or a workspace of its repository): Claude Code's transcript, or
-    a Codex/agy binding. None when none has. A fork is made on the parent's client, so a session of another client
-    is no source; nothing is written and only the binding is read."""
+    """The folder that holds SESSION for CLIENT, for a run that is to start as a fork of it: ROOT or a workspace of
+    its repository, whichever has Claude Code's transcript of the session (claude) or the binding of the session to
+    a Codex thread (codex) or Agy conversation (agy). None when none has. A fork is made on the client of the session
+    it copies, so a session found for another client alone is no source. For Codex and agy the folder is what the fork
+    needs (agent_client.py fork --of-cwd); Claude Code finds a transcript wherever on the machine it is, and the
+    folder only says whose it is. Nothing is written, and only the binding is read. The brief queue asks the same
+    before it starts a family's proving session as a fork of the session its cases come from."""
     folders = [root, *(f for f in run_common.workspaces(root).values() if f and f != root)]
     for folder in folders:
         if folder.is_dir() and has_session(folder, client, session) \
@@ -390,7 +394,10 @@ def start_client(run, a, data, new, folder):
         resolved = agent_client.plan(client, a.model or data.get("model") or MODEL, a.effort or data.get("effort") or EFFORT)
     except agent_client.Problem as e:
         raise Problem(str(e))
-    # A fork is made on the client of the session it copies; Codex and agy fork their bound thread/conversation.
+    # A fork is made on the client of the session it copies (the user, 2026-12-06: a family's cases follow their
+    # parent's client). Codex and agy fork the thread or conversation a session is bound to, so the binding has to be
+    # found, in this checkout or a workspace of its repository; a session that only Claude Code has is refused, and
+    # so is the reverse.
     projects = run_common.transcript(folder, "x").parents[1]
     fork_folder, label = None, ("Codex" if client == "codex" else "Agy" if client == "agy" else "Claude Code")
     if new and a.fork and client in ("codex", "agy"):
@@ -407,9 +414,14 @@ def start_client(run, a, data, new, folder):
             raise Problem(f"session {a.fork} is a {'Codex' if other == 'codex' else 'Agy'} session, and a Claude Code session cannot start as a fork of one: a fork "
                           f"is made on the parent's own client. Start this run with --client {other}")
     if client in ("codex", "agy"):
+        # As a brief's run checks before a Codex or agy stream starts: the client is there, and in the folder the
+        # agent works in it is given this checkout's instruction file whole (CLAUDE.md for Codex, GEMINI.md for agy;
+        # nothing shadows it, nothing is cut off).
         problems = run_common.codex_ready(folder) if client == "codex" else run_common.agy_ready(folder)
         if problems:
             raise Problem("; ".join(problems))
+        # A run that has had a thread or conversation continues it. With its binding gone, the loop would start a new
+        # one and give it the continue message: a session that knows nothing of the run, with nothing to say so.
         if not new and thread_named(data) and not agent_client.binding(data.get("session") or "", folder):
             unit = "Codex thread" if client == "codex" else "Agy conversation"
             raise Problem(f"the run {run.name} had a {unit} ({thread_named(data)}), and the folder no longer says which "
@@ -595,18 +607,30 @@ def lines_from_the_end(path: Path, block: int = 1 << 20):
 
 
 def session_context(folder: Path, client: str, session: str) -> dict:
-    """The size of a session's context as it stands now (`contextTokens`, or None with `compactedSince` / `basis`),
-    read from usage counts and compaction marks only (claude transcript, codex rollout, or agy transcript_full)."""
+    """The size of a session's context as it stands now, for whoever is about to continue it: `contextTokens`, from
+    the usage of its last model call (what that call read, and what it wrote), or None with `compactedSince` when
+    the session was compacted after that call (what is left is the compaction's summary, whose size no line of the
+    log gives), or None when it cannot be known; `basis` says which. Only the usage counts and the compaction marks
+    of the session's log are read: no text of it is kept, returned or printed.
+      claude: Claude Code's transcript of the session in FOLDER. A call reads input_tokens, cache_read_input_tokens
+              and cache_creation_input_tokens (as metrics.py counts a call's context) and adds its output_tokens.
+      codex:  the log of the thread bound to the session in FOLDER: the last `token_usage_record`'s total_tokens,
+              the figure a `compacted` line gives for the context it replaced.
+      agy:    the log of the conversation bound to the session in FOLDER: the last `PLANNER_RESPONSE`'s input, cache
+              and output tokens, or a `CHECKPOINT` after it."""
     unknown = {"contextTokens": None}
     try:
         if client == "codex":
             thread = (agent_client.binding(session, folder) or {}).get("thread")
-            path, marks = (agent_client.rollout_of(thread) if thread else None), (b'"token_usage_record"', b'"compacted"')
+            path = agent_client.rollout_of(thread) if thread else None
+            marks = (b'"token_usage_record"', b'"compacted"')
         elif client == "agy":
             thread = (agent_client.binding(session, folder) or {}).get("thread")
-            path, marks = (agent_client.agy_log_of(thread) if thread else None), (b'"PLANNER_RESPONSE"', b'"CHECKPOINT"')
+            path = agent_client.agy_log_of(thread) if thread else None
+            marks = (b'"PLANNER_RESPONSE"', b'"CHECKPOINT"')
         else:
-            path, marks = run_common.transcript(folder, session), (b'"usage"', b'"compact_boundary"')
+            path = run_common.transcript(folder, session)
+            marks = (b'"usage"', b'"compact_boundary"')
         if path is None or not path.is_file():
             return {**unknown, "basis": f"no log of the session {session} for {folder}"}
         for line in lines_from_the_end(path):
