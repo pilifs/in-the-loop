@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-08T18:37:50.017Z",
-  "duration_seconds": 1991423,
+  "ended": "2026-12-08T18:49:45.419Z",
+  "duration_seconds": 1992139,
   "stats": {
-    "turns": 3389,
-    "api_calls": 14806,
-    "tool_calls": 12948,
+    "turns": 3390,
+    "api_calls": 14809,
+    "tool_calls": 12950,
     "tool_errors": 135,
     "compactions": 35,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 36806,
-      "output_tokens": 5992884,
-      "cache_read_input_tokens": 4766337017,
-      "cache_creation_input_tokens": 20576133
+      "input_tokens": 36814,
+      "output_tokens": 5993516,
+      "cache_read_input_tokens": 4766894321,
+      "cache_creation_input_tokens": 20577531
     }
   },
   "tools": {
-    "Bash": 12391,
+    "Bash": 12393,
     "SendMessage": 293,
     "Edit": 80,
     "ToolSearch": 41,
@@ -594,24 +594,24 @@
     {
       "index": 35,
       "started": "2026-12-08T16:17:58.888Z",
-      "ended": "2026-12-08T18:37:50.017Z",
-      "turns": 18,
-      "api_calls": 71,
+      "ended": "2026-12-08T18:49:45.419Z",
+      "turns": 19,
+      "api_calls": 74,
       "usage": {
-        "input_tokens": 176,
-        "output_tokens": 26453,
-        "cache_read_input_tokens": 10919106,
-        "cache_creation_input_tokens": 171519
+        "input_tokens": 184,
+        "output_tokens": 27085,
+        "cache_read_input_tokens": 11476410,
+        "cache_creation_input_tokens": 172917
       },
-      "peak_context_tokens": 185253
+      "peak_context_tokens": 186651
     }
   ],
   "log": {
-    "sha256": "adbcb9e9d6b5552aecfa26203d7fcb3c2f5bf095a9155c6328c09adcd5d51cc0",
-    "bytes": 233306243,
-    "lines": 135034,
-    "gzip_bytes": 37181130,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/adbcb9e9d6b5552aecfa26203d7fcb3c2f5bf095a9155c6328c09adcd5d51cc0.jsonl.gz"
+    "sha256": "4beb0ca4989d3d9614c3552b9181a5576f5eef0874cda74f159aead7c8d92b2c",
+    "bytes": 233333283,
+    "lines": 135053,
+    "gzip_bytes": 37183752,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/4beb0ca4989d3d9614c3552b9181a5576f5eef0874cda74f159aead7c8d92b2c.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -39968,6 +39968,22 @@
       "log_sha256": "adbcb9e9d6b5552aecfa26203d7fcb3c2f5bf095a9155c6328c09adcd5d51cc0"
     },
     {
+      "change_id": "qzpsqkkmsylpomnyxukltznsqtnzqqvv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set up the schedule-cover-1 assessment of apache/hadoop#8518 from its existing request",
+      "body": "The comparison names the concurrency-transfer-10 request (case t4-hadoop-8518, setup.created false). That request is reused without change: no job, request, operation or lock was written. The plan's one task, landed-tests, is ready under its own name at tests-run by receipt 0d50af0c2848 (15 tests, transplant run, runtime closure of hadoop-common kept, CoderUtil.class at the digests the brief binds), on the pinned Temurin 21.0.13+9-LTS, whose tree also has jdk.jdi and jdwp for the schedule explorer.\n\nVerified read-only: setup.py check reports no problems; the in-memory handoff completes with no refusal on lock 079be08e; the admission gate admits all 14 claims T4.1-T4.14 and stops no role. setup.py record --into wrote the page's Setup record section. Its rewrite of the shared batch record (signature wording only) was restored, as the first assessment did, because the tool does not read this shared request as reused (same tool gap). A first record run read the pin output as missing; a second run, and direct reads of the lock, found it, so the record is from the second run.",
+      "log_sha256": "4beb0ca4989d3d9614c3552b9181a5576f5eef0874cda74f159aead7c8d92b2c"
+    },
+    {
+      "change_id": "vxpyttwxvluxxyvtyrvsqmwxpkuxomsz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the setup of pr-pulsar-25988-5c13e2602dd2-brief",
+      "body": "The schedule-cover-1 reassessment of apache/pulsar#25988 reuses the first assessment's request (verification/setups/concurrency-transfer-10/request.json, case t2-pulsar-25988), its input lock and its receipt 9552c2c0497a unchanged: its plan's route and environments are the first plan's, and the plan's one task, landed-tests, is ready at builds on the pinned Temurin 25.0.5+8-LTS with managed-ledger's runtime closure kept on both sides. No job was submitted. The setup record section was written by jobs/setup.py record --into; the shared batch's record files it also rewrote (renderer wording only) were restored. The handoff the landing will write was computed in memory and is not refused, and the environment admission gate admits all eleven claims (T2.1-T2.11) with no role stopped. Decisions are on the page rather than in judge, because the shared case names no comparison and judge would write into the first assessment's folder (the known for_this_assessment gap).",
+      "log_sha256": "4beb0ca4989d3d9614c3552b9181a5576f5eef0874cda74f159aead7c8d92b2c"
+    },
+    {
       "change_id": "xwnnxsutowqvpqmnqmmsmkwmsvwstozv",
       "commit_id": null,
       "immutable": false,
@@ -39992,6 +40008,14 @@
       "log_sha256": "adbcb9e9d6b5552aecfa26203d7fcb3c2f5bf095a9155c6328c09adcd5d51cc0"
     },
     {
+      "change_id": "qtvkowxvwzvlkkszqtomvlpzpvxvuryx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the watcher’s decisions and queue log for pr-hadoop-8518-a4632fba7da9-brief-setup",
+      "body": "Record the watcher’s progress on the single-agent run pr-hadoop-8518-a4632fba7da9-brief-setup before landing its work.",
+      "log_sha256": "4beb0ca4989d3d9614c3552b9181a5576f5eef0874cda74f159aead7c8d92b2c"
+    },
+    {
       "change_id": "yklowuqqwunspzlovvolmwmokkyvqzzk",
       "commit_id": null,
       "immutable": false,
@@ -40006,6 +40030,38 @@
       "summary": "Record the completed project phase",
       "body": "pr-hadoop-8518-a4632fba7da9-brief-setup finished its pinned setup phase.",
       "log_sha256": "adbcb9e9d6b5552aecfa26203d7fcb3c2f5bf095a9155c6328c09adcd5d51cc0"
+    },
+    {
+      "change_id": "uyszpkuwkqrxrqzxmzynwurmouzkrmom",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Put the setup record of pr-hadoop-8518-a4632fba7da9-brief into its brief",
+      "body": "The setup run pr-hadoop-8518-a4632fba7da9-brief-setup left a 'Setup record' section in its record (jobs/setup.py writes it, in five fixed sections), and brief_queue.py put it into verification/projects/apache/hadoop/8518/fad73328b212c4b64e0bcc0bb85bc069c2282160-e33eb713c842cd399140b6e9e9c935228f8ad194/assessments/schedule-cover-1/pr-hadoop-8518-a4632fba7da9-brief.md and ~/code/in-the-loop/verification/projects/apache/hadoop/8518/fad73328b212c4b64e0bcc0bb85bc069c2282160-e33eb713c842cd399140b6e9e9c935228f8ad194/assessments/schedule-cover-1/pr-hadoop-8518-a4632fba7da9-brief.md, for the domain agent.",
+      "log_sha256": "4beb0ca4989d3d9614c3552b9181a5576f5eef0874cda74f159aead7c8d92b2c"
+    },
+    {
+      "change_id": "olvzmqmxnzltmoooswxlmqlplynnvovu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the admitted project phase",
+      "body": "pr-commons-pool-452-7e8962975580-brief owns the domain phase of its pinned comparison.",
+      "log_sha256": "4beb0ca4989d3d9614c3552b9181a5576f5eef0874cda74f159aead7c8d92b2c"
+    },
+    {
+      "change_id": "vtpyptoxqtnrplkvlmsppwksnlnnpxup",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the admitted project phase",
+      "body": "pr-resilience4j-2506-5b07519d9213-generate owns the generate phase of its pinned comparison.",
+      "log_sha256": "4beb0ca4989d3d9614c3552b9181a5576f5eef0874cda74f159aead7c8d92b2c"
+    },
+    {
+      "change_id": "nnukrssyrnvsnunuxwlsymwmvwmxnlku",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the watcher’s decisions and queue log for pr-vert-x-6112-16ba7ab77bc6-generate",
+      "body": "Record the watcher’s progress on the single-agent run pr-vert-x-6112-16ba7ab77bc6-generate before landing its work.",
+      "log_sha256": "4beb0ca4989d3d9614c3552b9181a5576f5eef0874cda74f159aead7c8d92b2c"
     }
   ],
   "logs": {
@@ -44518,6 +44574,12 @@
       "lines": 73519,
       "gzip_bytes": 19056088,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/4bdeb8c17b1794191c7fa9a19990f40e1ccb7b8f3cb6502d1b387d8e3f26b2db.jsonl.gz"
+    },
+    "4beb0ca4989d3d9614c3552b9181a5576f5eef0874cda74f159aead7c8d92b2c": {
+      "bytes": 233333283,
+      "lines": 135053,
+      "gzip_bytes": 37183752,
+      "url": null
     },
     "4c1d37cf57e33310fe5189bf744a17271827d5d5e301b71e5b2dd20a4ef2dfd7": {
       "bytes": 59711864,
