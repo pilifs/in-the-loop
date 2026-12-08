@@ -2571,7 +2571,7 @@ that did not execute can also cause refusal.
 
 ## Decided and closed
 
-### VF-NEW-github-release-signed-url: two published logs of session `2e359813…` hold a GitHub release download's Azure SAS signature, printed by curl's `%{url_effective}`
+### VF-129: two published logs of session `2e359813…` hold a GitHub release download's Azure SAS signature, printed by curl's `%{url_effective}`
 
 - **Status**: closed by user decision on 2026-12-08. The user accepted the expired download link in both published snapshots, which stay up: their prefixes are in `ACCEPTED_LOGS` in `sync.py`, and `check` now counts them as a note needing no action.
 - **Raised**: 2026-12-08 on `claude-vm`, by the advisor session at the user's word. The user traced the origin. The watcher's check of the landing `ktwzrnls` (log adoption, which audits published inputs under the rules in force) showed two new warnings:

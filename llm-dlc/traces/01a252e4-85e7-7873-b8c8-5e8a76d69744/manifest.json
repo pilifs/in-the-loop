@@ -473,6 +473,38 @@
       "summary": "Keep archive verification for every verified copy of a trace",
       "body": "Sealing and checking can read independent read-only copies of the same snapshot. Keep their file identities together under the uncompressed digest and merge concurrent observations. Import existing verification evidence while older workspaces continue writing their own cache.\n\nVerified with the changed test suites, alternating seal and check passes on a stand-in archive, concurrent copies, a same-size corruption, and an appended snapshot. The warm proof-host sample reused both copies of ten watcher snapshots.",
       "log_sha256": "bd8070b0e4b2d040db542875ad9a8dcef903e9ca3b8275b8d6ec9b83a54fd463"
+    },
+    {
+      "change_id": "xsyqzvpvolnzrsxyyyupymvwtpuuxmyn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Build a test's made-up credential at run time: say so in CLAUDE.md, GEMINI.md and the operating notes",
+      "body": "At the user's word (2026-12-08), the rule that a test's made-up credential is assembled from pieces when it runs, never held in the source as one literal, is now written where every client reads it. It lived only in one Claude Code session's own memory (since 2026-12-01), which Codex, Antigravity and a fresh workspace never see, and Antigravity's first port tripped on it.\n\nCLAUDE.md's secrets bullet and GEMINI.md's copy of it now say that each made-up value is built from pieces at run time and never written as one literal, because the checkpoint refuses a credential-shaped value new to the remote, made up or not, and link to a new operating-notes section, 'A test's made-up credential is built at run time'. That section gives the rule with the two examples in the tree (test_checkpoint.py's signed URL, test_agy.py's OAuth token) and the reason: nothing before the checkpoint reads a test file for such a value, so the refusal comes after the landing, and on 2026-12-01 (three signed-URL fixtures) and 2026-12-08 (agy's fake OAuth token) a landed commit and everything after it had to be rewritten.",
+      "log_sha256": "60787d5d9dffe7a25f8cb409f5f264f138afd9b324d775809d1e2d73c204d466"
+    },
+    {
+      "change_id": "wwqlwruvtnvwvvwvqslynpvmsstxtklm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the GitHub release download's signed URL in two published logs of session 2e359813 as an open finding for the user",
+      "body": "At the user's word, VF-NEW-github-release-signed-url records where check's two new warnings come from. They are published logs 4e63b53eff6e and 762be10c5e09 of session 2e359813, 'unredacted signed-url, not reviewed'. On 2026-11-01 23:50 UTC that session ran curl -sIL with -w '%{url_effective}' on a GitHub release download of the TLA+ tools jar, and the effective URL after GitHub's redirect to release-assets.githubusercontent.com carried a short-lived Azure SAS query (sig=, jwt=). The snapshots predate the signed-url rule (VF-088, 2026-11-29), and log adoption's audit of published inputs under current rules is what surfaced them on 2026-12-08. A log sealed today masks the value at sealing, so no rule or tool change is needed. The entry names the two decisions check offers, which are the user's alone: add the two prefixes to ACCEPTED_LOGS (VF-088's precedent for expired download credentials of public artifacts), or sync.py unpublish --reason each.",
+      "log_sha256": "60787d5d9dffe7a25f8cb409f5f264f138afd9b324d775809d1e2d73c204d466"
+    },
+    {
+      "change_id": "uqwruntqxtypxorxswqykuwsvlrwnzkk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Accept session 2e359813's two published logs with GitHub's expired download link, at the user's word",
+      "body": "The user decided on 2026-12-08 to keep the published snapshots 4e63b53eff6e and 762be10c5e09 of session 2e359813 up, as for VF-088's expired download links. Their GitHub release download link (an Azure SAS signature from curl's %{url_effective}, issued on 2026-11-01 for the public TLA+ tools jar and long expired) is flagged by the signed-url rule of 2026-11-29. Both prefixes are added to ACCEPTED_LOGS in sync.py, with a comment saying whose decision and why, so check reports them as a note ('2 published log(s) have findings that were reviewed and accepted'), not a warning. VF-NEW-github-release-signed-url moves to Decided and closed as closed by user decision, and the specification's history note on ACCEPTED_LOGS gains a sentence for the two.",
+      "log_sha256": "60787d5d9dffe7a25f8cb409f5f264f138afd9b324d775809d1e2d73c204d466"
+    },
+    {
+      "change_id": "znvomtuxnurlusmynrumltnwpwntqwyp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the made-up-credential rule and the user's decision on two published logs",
+      "body": "Brings three commits the advisor made at the user's word (2026-12-08) in its small-fixes workspace. xsyqzvpvolnz: CLAUDE.md (wording the user approved), GEMINI.md and llm-dlc/operating-notes.md now say that a test's made-up credential is built from pieces at run time and never written as one literal, because the develop checkpoint refuses a credential-shaped value new to the remote, made up or not (2026-12-01's signed-url fixtures; today's fake ya29 token in test_agy.py, which the watcher split before develop's checkpoint at a6ecc50d). wwqlwruvtnvw: verification/findings.md records VF-NEW-github-release-signed-url, the two published logs 4e63b53eff6e and 762be10c5e09 of session 2e359813 that hold a GitHub release download's short-lived Azure SAS query (2026-11-01, a curl -sIL of tla2tools.jar), surfaced by log adoption's audit of published inputs. uqwruntqxtyp: the user decided to keep both logs public, so ACCEPTED_LOGS in llm-dlc/tools/sync.py gains them with the reason, the finding moves to Decided and closed, and specification.md's history note says so. Only e61d882b's manifest conflicted; merge_resolution.py regenerated it with the union of both sides (1062 digests). Verified: test_costs.py run --changed --from 9df86d5b24eb, 67 of 67 test files passed. This supersedes the watcher's earlier merge of the first two commits (ykyxxyvt), which never landed.",
+      "log_sha256": "60787d5d9dffe7a25f8cb409f5f264f138afd9b324d775809d1e2d73c204d466"
     }
   ],
   "logs": {

@@ -12,25 +12,25 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-08T10:22:33.913Z",
-  "duration_seconds": 844604,
+  "ended": "2026-12-08T10:28:24.926Z",
+  "duration_seconds": 844955,
   "stats": {
     "turns": 81,
-    "api_calls": 3548,
-    "tool_calls": 7108,
-    "tool_errors": 182,
+    "api_calls": 3577,
+    "tool_calls": 7165,
+    "tool_errors": 183,
     "compactions": 9,
     "peak_context_tokens": 551532,
     "usage": {
-      "input_tokens": 8421847,
-      "output_tokens": 1585755,
-      "cache_read_input_tokens": 1074011008,
+      "input_tokens": 8438666,
+      "output_tokens": 1597410,
+      "cache_read_input_tokens": 1078531712,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 3610,
-    "exec": 3261,
+    "Bash": 3638,
+    "exec": 3290,
     "wait": 164,
     "apply_patch": 48,
     "sleep": 10,
@@ -209,24 +209,24 @@
     {
       "index": 9,
       "started": "2026-12-08T01:27:57.561Z",
-      "ended": "2026-12-08T10:22:33.913Z",
+      "ended": "2026-12-08T10:28:24.926Z",
       "turns": 3,
-      "api_calls": 101,
+      "api_calls": 130,
       "usage": {
-        "input_tokens": 200175,
-        "output_tokens": 26105,
-        "cache_read_input_tokens": 9154688,
+        "input_tokens": 216994,
+        "output_tokens": 37760,
+        "cache_read_input_tokens": 13675392,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 142965
+      "peak_context_tokens": 166936
     }
   ],
   "log": {
-    "sha256": "0f5e16b3c9f7e10d1e613585e67e403dd8ef7a72ad6a09dfb1fef83609abe9ca",
-    "bytes": 55712115,
-    "lines": 26820,
-    "gzip_bytes": 10560478,
-    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/0f5e16b3c9f7e10d1e613585e67e403dd8ef7a72ad6a09dfb1fef83609abe9ca.jsonl.gz"
+    "sha256": "3fe581c5be1e002626ace323142ffad9f1d4fe4a9f2aeb213eee5f28668dc16a",
+    "bytes": 56017320,
+    "lines": 27044,
+    "gzip_bytes": 10606280,
+    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/3fe581c5be1e002626ace323142ffad9f1d4fe4a9f2aeb213eee5f28668dc16a.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -6501,6 +6501,70 @@
       "summary": "Record the queue's last journal line before the landing",
       "body": "One line of llm-dlc/loops/queue-journal the dispatcher wrote at 10:19Z, under the watcher's brief hold, after setting pr-junit-framework-6261-eae66ae90e00 aside; committed so the landing that follows starts from a clean working copy.",
       "log_sha256": "0f5e16b3c9f7e10d1e613585e67e403dd8ef7a72ad6a09dfb1fef83609abe9ca"
+    },
+    {
+      "change_id": "rlmnvpyousokumlxnylsxxvtrxnmovuk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep archive verification for every verified copy of a trace",
+      "body": "Sealing and checking can read independent read-only copies of the same snapshot. Keep their file identities together under the uncompressed digest and merge concurrent observations. Import existing verification evidence while older workspaces continue writing their own cache.\n\nVerified with the changed test suites, alternating seal and check passes on a stand-in archive, concurrent copies, a same-size corruption, and an appended snapshot. The warm proof-host sample reused both copies of ten watcher snapshots.",
+      "log_sha256": "3fe581c5be1e002626ace323142ffad9f1d4fe4a9f2aeb213eee5f28668dc16a"
+    },
+    {
+      "change_id": "xsyqzvpvolnzrsxyyyupymvwtpuuxmyn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Build a test's made-up credential at run time: say so in CLAUDE.md, GEMINI.md and the operating notes",
+      "body": "At the user's word (2026-12-08), the rule that a test's made-up credential is assembled from pieces when it runs, never held in the source as one literal, is now written where every client reads it. It lived only in one Claude Code session's own memory (since 2026-12-01), which Codex, Antigravity and a fresh workspace never see, and Antigravity's first port tripped on it.\n\nCLAUDE.md's secrets bullet and GEMINI.md's copy of it now say that each made-up value is built from pieces at run time and never written as one literal, because the checkpoint refuses a credential-shaped value new to the remote, made up or not, and link to a new operating-notes section, 'A test's made-up credential is built at run time'. That section gives the rule with the two examples in the tree (test_checkpoint.py's signed URL, test_agy.py's OAuth token) and the reason: nothing before the checkpoint reads a test file for such a value, so the refusal comes after the landing, and on 2026-12-01 (three signed-URL fixtures) and 2026-12-08 (agy's fake OAuth token) a landed commit and everything after it had to be rewritten.",
+      "log_sha256": "3fe581c5be1e002626ace323142ffad9f1d4fe4a9f2aeb213eee5f28668dc16a"
+    },
+    {
+      "change_id": "wwqlwruvtnvwvvwvqslynpvmsstxtklm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the GitHub release download's signed URL in two published logs of session 2e359813 as an open finding for the user",
+      "body": "At the user's word, VF-NEW-github-release-signed-url records where check's two new warnings come from. They are published logs 4e63b53eff6e and 762be10c5e09 of session 2e359813, 'unredacted signed-url, not reviewed'. On 2026-11-01 23:50 UTC that session ran curl -sIL with -w '%{url_effective}' on a GitHub release download of the TLA+ tools jar, and the effective URL after GitHub's redirect to release-assets.githubusercontent.com carried a short-lived Azure SAS query (sig=, jwt=). The snapshots predate the signed-url rule (VF-088, 2026-11-29), and log adoption's audit of published inputs under current rules is what surfaced them on 2026-12-08. A log sealed today masks the value at sealing, so no rule or tool change is needed. The entry names the two decisions check offers, which are the user's alone: add the two prefixes to ACCEPTED_LOGS (VF-088's precedent for expired download credentials of public artifacts), or sync.py unpublish --reason each.",
+      "log_sha256": "3fe581c5be1e002626ace323142ffad9f1d4fe4a9f2aeb213eee5f28668dc16a"
+    },
+    {
+      "change_id": "uqwruntqxtypxorxswqykuwsvlrwnzkk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Accept session 2e359813's two published logs with GitHub's expired download link, at the user's word",
+      "body": "The user decided on 2026-12-08 to keep the published snapshots 4e63b53eff6e and 762be10c5e09 of session 2e359813 up, as for VF-088's expired download links. Their GitHub release download link (an Azure SAS signature from curl's %{url_effective}, issued on 2026-11-01 for the public TLA+ tools jar and long expired) is flagged by the signed-url rule of 2026-11-29. Both prefixes are added to ACCEPTED_LOGS in sync.py, with a comment saying whose decision and why, so check reports them as a note ('2 published log(s) have findings that were reviewed and accepted'), not a warning. VF-NEW-github-release-signed-url moves to Decided and closed as closed by user decision, and the specification's history note on ACCEPTED_LOGS gains a sentence for the two.",
+      "log_sha256": "3fe581c5be1e002626ace323142ffad9f1d4fe4a9f2aeb213eee5f28668dc16a"
+    },
+    {
+      "change_id": "znvomtuxnurlusmynrumltnwpwntqwyp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the made-up-credential rule and the user's decision on two published logs",
+      "body": "Brings three commits the advisor made at the user's word (2026-12-08) in its small-fixes workspace. xsyqzvpvolnz: CLAUDE.md (wording the user approved), GEMINI.md and llm-dlc/operating-notes.md now say that a test's made-up credential is built from pieces at run time and never written as one literal, because the develop checkpoint refuses a credential-shaped value new to the remote, made up or not (2026-12-01's signed-url fixtures; today's fake ya29 token in test_agy.py, which the watcher split before develop's checkpoint at a6ecc50d). wwqlwruvtnvw: verification/findings.md records VF-NEW-github-release-signed-url, the two published logs 4e63b53eff6e and 762be10c5e09 of session 2e359813 that hold a GitHub release download's short-lived Azure SAS query (2026-11-01, a curl -sIL of tla2tools.jar), surfaced by log adoption's audit of published inputs. uqwruntqxtyp: the user decided to keep both logs public, so ACCEPTED_LOGS in llm-dlc/tools/sync.py gains them with the reason, the finding moves to Decided and closed, and specification.md's history note says so. Only e61d882b's manifest conflicted; merge_resolution.py regenerated it with the union of both sides (1062 digests). Verified: test_costs.py run --changed --from 9df86d5b24eb, 67 of 67 test files passed. This supersedes the watcher's earlier merge of the first two commits (ykyxxyvt), which never landed.",
+      "log_sha256": "3fe581c5be1e002626ace323142ffad9f1d4fe4a9f2aeb213eee5f28668dc16a"
+    },
+    {
+      "change_id": "qlwovuqtlosopzlulkwvvxpwktnqwpzn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bring Commons Pool's proving session manifest up to the logs the line's commits name",
+      "body": "Since the queue landed pr-commons-pool-452-37d7e79a2a12-brief at 09:37 (changes kprummyvxtyx and kxqxyrvnmtyy), the line's commits pointed at log c493077bc22d of session ad0032ad-7ef1-4a38-b793-2096de294906, which the line's manifest did not list: check reported both as errors, the kind of lag that also refused Hadoop's setup landing. The proving workspace proof-line-proving-45ad0255b641 holds the session's manifest with every log the line's copy has and two more (5e0fb8232d52, c493077bc22d); that copy is taken here, as a merge of that workspace would bring it, and sync.py regenerate renders the generated files. check: 0 errors.",
+      "log_sha256": "3fe581c5be1e002626ace323142ffad9f1d4fe4a9f2aeb213eee5f28668dc16a"
+    },
+    {
+      "change_id": "ruwmrlzswsoppwxrtpvzyvpxtstkntyv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the trace verification fix: keep archive verification for every verified copy of a trace",
+      "body": "Brings rlmnvpyousok (a4afb6229228, the user's trace-verification workspace): the archive keeps a list of verified file identities per digest, concurrent writers keep each other's entries, older workspaces may still write single-identity receipts, and the checked-commit summary and sync.py perf report byte verifications (the counter stays out of commit messages). On the proof host's replay of the 267 watcher snapshots behind the stall, the warm check covered all 534 archive copies in 6.5 ms with no payload reads, where checking both copies had inflated 111.24 GB; its workspace ran 2,117 selected tests, all passed. Landed without a watcher test round at the user's word (2026-12-08: land it with skip tests when ready). Only 01a252e4's manifest conflicted; merge_resolution.py regenerated it with the union of both sides (35 digests).",
+      "log_sha256": "3fe581c5be1e002626ace323142ffad9f1d4fe4a9f2aeb213eee5f28668dc16a"
+    },
+    {
+      "change_id": "nnnnuwyprnxvotltztxyosvnnlmxpknz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Number the findings the landing brought",
+      "body": "A finding is written under a provisional id and numbered on the line, where one writer works at a time, so that two sessions never take the same number (llm-dlc/tools/finding_numbers.py): VF-NEW-github-release-signed-url is VF-129. The ids were rewritten in 2 file(s), and verification/finding-ids.json records each, for the commit messages and logs that keep the provisional id.",
+      "log_sha256": "3fe581c5be1e002626ace323142ffad9f1d4fe4a9f2aeb213eee5f28668dc16a"
     }
   ],
   "logs": {
@@ -6862,6 +6926,12 @@
       "bytes": 55082158,
       "lines": 26533,
       "gzip_bytes": 10442348,
+      "url": null
+    },
+    "3fe581c5be1e002626ace323142ffad9f1d4fe4a9f2aeb213eee5f28668dc16a": {
+      "bytes": 56017320,
+      "lines": 27044,
+      "gzip_bytes": 10606280,
       "url": null
     },
     "4004745d6148472bbab44c1ea83a68de9d979e5d2fd34f8d616eff6a8a6b4792": {

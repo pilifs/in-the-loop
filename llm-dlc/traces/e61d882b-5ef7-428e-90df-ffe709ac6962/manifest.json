@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-08T10:20:31.812Z",
-  "duration_seconds": 1806168,
+  "ended": "2026-12-08T10:27:31.321Z",
+  "duration_seconds": 1806588,
   "stats": {
-    "turns": 753,
-    "api_calls": 7959,
-    "tool_calls": 6970,
+    "turns": 754,
+    "api_calls": 7995,
+    "tool_calls": 7005,
     "tool_errors": 64,
     "compactions": 28,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 118597,
-      "output_tokens": 5347029,
-      "cache_read_input_tokens": 2620821378,
-      "cache_creation_input_tokens": 15506642
+      "input_tokens": 118671,
+      "output_tokens": 5378612,
+      "cache_read_input_tokens": 2626010379,
+      "cache_creation_input_tokens": 15680315
     }
   },
   "tools": {
-    "Bash": 6217,
+    "Bash": 6252,
     "SendMessage": 278,
     "Edit": 129,
     "Read": 96,
@@ -567,24 +567,24 @@
     {
       "index": 28,
       "started": "2026-12-08T10:20:31.847Z",
-      "ended": "2026-12-08T10:20:31.812Z",
-      "turns": 3,
-      "api_calls": 0,
+      "ended": "2026-12-08T10:27:31.321Z",
+      "turns": 4,
+      "api_calls": 36,
       "usage": {
-        "input_tokens": 0,
-        "output_tokens": 0,
-        "cache_read_input_tokens": 0,
-        "cache_creation_input_tokens": 0
+        "input_tokens": 74,
+        "output_tokens": 31583,
+        "cache_read_input_tokens": 5189001,
+        "cache_creation_input_tokens": 173673
       },
-      "peak_context_tokens": 0
+      "peak_context_tokens": 187407
     }
   ],
   "log": {
-    "sha256": "a9d11583d49a97bbc649da3e69b0f095ba7397df7a3f5f7529a3ad246f3c6d43",
-    "bytes": 142833446,
-    "lines": 69061,
-    "gzip_bytes": 24427765,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/a9d11583d49a97bbc649da3e69b0f095ba7397df7a3f5f7529a3ad246f3c6d43.jsonl.gz"
+    "sha256": "6eae72266543ad68dca18c8d59399a7e2968ae49377d73c638952b2a963b792c",
+    "bytes": 143987300,
+    "lines": 69511,
+    "gzip_bytes": 24683036,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/6eae72266543ad68dca18c8d59399a7e2968ae49377d73c638952b2a963b792c.jsonl.gz"
   },
   "subagents": [
     {
@@ -34060,6 +34060,46 @@
       "summary": "Record the queue's last journal line before the landing",
       "body": "One line of llm-dlc/loops/queue-journal the dispatcher wrote at 10:19Z, under the watcher's brief hold, after setting pr-junit-framework-6261-eae66ae90e00 aside; committed so the landing that follows starts from a clean working copy.",
       "log_sha256": "a9d11583d49a97bbc649da3e69b0f095ba7397df7a3f5f7529a3ad246f3c6d43"
+    },
+    {
+      "change_id": "znvomtuxnurlusmynrumltnwpwntqwyp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the made-up-credential rule and the user's decision on two published logs",
+      "body": "Brings three commits the advisor made at the user's word (2026-12-08) in its small-fixes workspace. xsyqzvpvolnz: CLAUDE.md (wording the user approved), GEMINI.md and llm-dlc/operating-notes.md now say that a test's made-up credential is built from pieces at run time and never written as one literal, because the develop checkpoint refuses a credential-shaped value new to the remote, made up or not (2026-12-01's signed-url fixtures; today's fake ya29 token in test_agy.py, which the watcher split before develop's checkpoint at a6ecc50d). wwqlwruvtnvw: verification/findings.md records VF-NEW-github-release-signed-url, the two published logs 4e63b53eff6e and 762be10c5e09 of session 2e359813 that hold a GitHub release download's short-lived Azure SAS query (2026-11-01, a curl -sIL of tla2tools.jar), surfaced by log adoption's audit of published inputs. uqwruntqxtyp: the user decided to keep both logs public, so ACCEPTED_LOGS in llm-dlc/tools/sync.py gains them with the reason, the finding moves to Decided and closed, and specification.md's history note says so. Only e61d882b's manifest conflicted; merge_resolution.py regenerated it with the union of both sides (1062 digests). Verified: test_costs.py run --changed --from 9df86d5b24eb, 67 of 67 test files passed. This supersedes the watcher's earlier merge of the first two commits (ykyxxyvt), which never landed.",
+      "log_sha256": "6eae72266543ad68dca18c8d59399a7e2968ae49377d73c638952b2a963b792c"
+    },
+    {
+      "change_id": "qlwovuqtlosopzlulkwvvxpwktnqwpzn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bring Commons Pool's proving session manifest up to the logs the line's commits name",
+      "body": "Since the queue landed pr-commons-pool-452-37d7e79a2a12-brief at 09:37 (changes kprummyvxtyx and kxqxyrvnmtyy), the line's commits pointed at log c493077bc22d of session ad0032ad-7ef1-4a38-b793-2096de294906, which the line's manifest did not list: check reported both as errors, the kind of lag that also refused Hadoop's setup landing. The proving workspace proof-line-proving-45ad0255b641 holds the session's manifest with every log the line's copy has and two more (5e0fb8232d52, c493077bc22d); that copy is taken here, as a merge of that workspace would bring it, and sync.py regenerate renders the generated files. check: 0 errors.",
+      "log_sha256": "6eae72266543ad68dca18c8d59399a7e2968ae49377d73c638952b2a963b792c"
+    },
+    {
+      "change_id": "rlmnvpyousokumlxnylsxxvtrxnmovuk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep archive verification for every verified copy of a trace",
+      "body": "Sealing and checking can read independent read-only copies of the same snapshot. Keep their file identities together under the uncompressed digest and merge concurrent observations. Import existing verification evidence while older workspaces continue writing their own cache.\n\nVerified with the changed test suites, alternating seal and check passes on a stand-in archive, concurrent copies, a same-size corruption, and an appended snapshot. The warm proof-host sample reused both copies of ten watcher snapshots.",
+      "log_sha256": "6eae72266543ad68dca18c8d59399a7e2968ae49377d73c638952b2a963b792c"
+    },
+    {
+      "change_id": "ruwmrlzswsoppwxrtpvzyvpxtstkntyv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the trace verification fix: keep archive verification for every verified copy of a trace",
+      "body": "Brings rlmnvpyousok (a4afb6229228, the user's trace-verification workspace): the archive keeps a list of verified file identities per digest, concurrent writers keep each other's entries, older workspaces may still write single-identity receipts, and the checked-commit summary and sync.py perf report byte verifications (the counter stays out of commit messages). On the proof host's replay of the 267 watcher snapshots behind the stall, the warm check covered all 534 archive copies in 6.5 ms with no payload reads, where checking both copies had inflated 111.24 GB; its workspace ran 2,117 selected tests, all passed. Landed without a watcher test round at the user's word (2026-12-08: land it with skip tests when ready). Only 01a252e4's manifest conflicted; merge_resolution.py regenerated it with the union of both sides (35 digests).",
+      "log_sha256": "6eae72266543ad68dca18c8d59399a7e2968ae49377d73c638952b2a963b792c"
+    },
+    {
+      "change_id": "nnnnuwyprnxvotltztxyosvnnlmxpknz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Number the findings the landing brought",
+      "body": "A finding is written under a provisional id and numbered on the line, where one writer works at a time, so that two sessions never take the same number (llm-dlc/tools/finding_numbers.py): VF-NEW-github-release-signed-url is VF-129. The ids were rewritten in 2 file(s), and verification/finding-ids.json records each, for the commit messages and logs that keep the provisional id.",
+      "log_sha256": "6eae72266543ad68dca18c8d59399a7e2968ae49377d73c638952b2a963b792c"
     }
   ],
   "logs": {
@@ -36698,6 +36738,12 @@
       "lines": 21486,
       "gzip_bytes": 7988579,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/6e4c72a3f4c9295e8b3f97846b81ce7c62b01497870988806e60d31d5765e8a6.jsonl.gz"
+    },
+    "6eae72266543ad68dca18c8d59399a7e2968ae49377d73c638952b2a963b792c": {
+      "bytes": 143987300,
+      "lines": 69511,
+      "gzip_bytes": 24683036,
+      "url": null
     },
     "6f0e041a33ec1a9b3c9bb1c7d2332c7884222665dac73488a919030be6058472": {
       "bytes": 123857921,
