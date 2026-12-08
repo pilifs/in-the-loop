@@ -1,0 +1,627 @@
+{
+ "schema": "concurrency-transfer-10/first-attempt/v1",
+ "campaign": "in-the-loop-concurrency-transfer-10",
+ "round": 1,
+ "position": "t6-junit",
+ "tier": "core",
+ "url": "https://github.com/junit-team/junit-framework/pull/6261",
+ "revisions": {
+  "parent": "12f007f531867169baefe4483b7d7e5dd15acc77",
+  "fix": "2805ce8946de27fb24add53fd842efcd9efd2940"
+ },
+ "property": {
+  "claim": "T6.8",
+  "statement": "One actor calls computeIfAbsent(namespace, key, creator) on an empty NamespacedHierarchicalStore, and the creator calls computeIfAbsent again with the same namespace and key. On the fix, on every path of that call, the inner call throws PreconditionViolationException before the actor waits on anything and the fallback creator never runs. On the parent the actor reaches a wait on the unfinished FutureTask it is itself running.",
+  "actors": 1,
+  "bounds": "One outer and one nested call, an empty store with no parent, an ordinary key, no interruption and no cancellation.",
+  "assumptions": "Sequential consistency; the domain starts from an already-running actor and initialized classes."
+ },
+ "exposure": {
+  "module": "junit-platform-engine",
+  "artifact": "junit-platform-engine-6.2.0-SNAPSHOT.jar",
+  "class": "org.junit.platform.engine.support.store.NamespacedHierarchicalStore",
+  "entry": "computeIfAbsent(Ljava/lang/Object;Ljava/lang/Object;Ljava/util/function/Function;)Ljava/lang/Object;",
+  "classSha256": {
+   "parent": {
+    "org/junit/platform/engine/support/store/NamespacedHierarchicalStore.class": "b65df6fcf3112c8e385b2ef9e712bf6a3fdca0cef01de3c23d388c7ae41cfc99",
+    "org/junit/platform/engine/support/store/NamespacedHierarchicalStore$DeferredSupplier.class": "8312ad97e75ef388bc3d3dc8884f43490e1c5a181605548cea348061374160ad",
+    "org/junit/platform/engine/support/store/NamespacedHierarchicalStore$StoredValue.class": "0bd8e867d40d560b69b779bbd2bc0e8be2dbc4d62c8d99424dec339f2c9c6dd5",
+    "org/junit/platform/engine/support/store/NamespacedHierarchicalStore$StoredValue$DeferredOptionalValue.class": "4abe54cca605496895a0276362c9c645b743bdc4d8729f546d7628bad567feb2"
+   },
+   "fix": {
+    "org/junit/platform/engine/support/store/NamespacedHierarchicalStore.class": "a48dd808cbcfc0558cbc93fbaf77a3a83248f43cd458cbbca75160f61e8ff133",
+    "org/junit/platform/engine/support/store/NamespacedHierarchicalStore$DeferredSupplier.class": "0cf32ee1cf32e0ee7bb5cb3abbb089e289d5e3dcdc90fd7edb82fe9efacfd792",
+    "org/junit/platform/engine/support/store/NamespacedHierarchicalStore$StoredValue.class": "4fa95b8b844cb5b47e4b487f22221128ee17e65bd5b400e6febfbbf2658f713b",
+    "org/junit/platform/engine/support/store/NamespacedHierarchicalStore$StoredValue$DeferredOptionalValue.class": "b79f0d3345915919a47eec75bc3732e6f77734421a721ec0261f4f3fafc03c9e"
+   }
+  },
+  "caller": "public: the constructor NamespacedHierarchicalStore<String>(null), computeIfAbsent, getOrComputeIfAbsent, get, put, remove and newChild(). No package-local adapter. The observer reads the supplier, its task, the thread's park blocker and the store's map through the debugger interface and calls nothing.",
+  "jdk": "Eclipse Temurin 25.0.5+8-LTS",
+  "jarSha256AsRebuiltInTheJob": {
+   "parent": "97e6244f81bbfe897f49b6617a8481f58a167fd10b5a8e99551b4f0a271eae7f",
+   "fix": "e5689c5cbc8c9a3a29a4c1c9e0e7d86c819d19a632ff304106a8007fa0a98bd1"
+  },
+  "binding": "The job rebuilt both pins from the setup's bundle. Each rebuilt junit-platform-engine and junit-platform-commons archive differs from the setup job's in META-INF/MANIFEST.MF only and is bound by a fresh-build receipt (fresh-builds.json in the job's run folder); NamespacedHierarchicalStore and its DeferredSupplier have the digests the plan registers on both pins.",
+  "classPath": "the receipt's runtime scope of junit-platform-engine: the engine jar, opentest4j-1.3.0.jar and the junit-platform-commons jar of the side, no exception (caller-classpath.json)",
+  "setup": {
+   "request": "verification/setups/concurrency-transfer-10/request.json",
+   "case": "t6-junit-6261",
+   "task": "landed-tests",
+   "receipt": "1a72b5b98efb6ae9ed827770d9b6693a2b4a57f0d5571018f35b096164268c3a"
+  }
+ },
+ "library": {
+  "baseline": "4df18de2034a842f2e8ffde2e9b51dc1af3f67e1",
+  "route": "examples/tools/targets/frame_transfer.py",
+  "otherRoutesAsked": [
+   "examples/tools/targets/monitor_histories.py",
+   "examples/tools/targets/callback_entry.py"
+  ],
+  "routesNotAsked": {
+   "examples/tools/targets/exchange_entry.py": "the claim has no reference-array cell",
+   "examples/tools/targets/field_order.py": "the claim is registered under sequential consistency with one actor"
+  },
+  "frozenFilesCheckedInTheJob": true,
+  "frozenFilesAtBaseline": [
+   "examples/tools/targets/callback_entry.py",
+   "examples/tools/targets/exchange_entry.py",
+   "examples/tools/targets/field_order.py",
+   "examples/tools/targets/frame_transfer.py",
+   "examples/tools/targets/memory_order.py",
+   "examples/tools/targets/monitor_histories.py",
+   "lib/python/proof_coverage.py"
+  ],
+  "registrationDiffAtTheJobSource": {
+   "command": "git diff --stat 4df18de2034a842f2e8ffde2e9b51dc1af3f67e1 d19c58dfee1e209105b24cc452fb695c46429015 -- lib/src lib/python examples/tools/targets and the six publishers",
+   "empty": false,
+   "files": [
+    "examples/tools/targets/test_workflow.py",
+    "lib/src/jbmc.rs"
+   ],
+   "publishers": "unchanged",
+   "loadedByThisAttempt": "neither",
+   "changedBy": "aaad2f75cf and 9a6b7089c4 on the line, not this case"
+  },
+  "newSharedSemantics": "none",
+  "suppliedByTheCase": "The four classes, the methods on the call's path and their instruction boundaries. No transition rule, no JDK summary, no stand-in for the store."
+ },
+ "result": {
+  "coreTransfer": false,
+  "why": "The frozen compiled-interval route refuses the first registered step of the call on both pins (ConcurrentMap.get in getStoredValue), so there is no coverage of the fix and no parent witness by the route. The wait itself and the exception's unwinding are further steps it has no rule for.",
+  "landedCoverage": {
+   "disposition": "open",
+   "states": 0,
+   "transitions": 0,
+   "paths": 0
+  },
+  "parentWitnessByTheRoute": {
+   "disposition": "open",
+   "witness": null,
+   "replayed": false
+  }
+ },
+ "firstStop": {
+  "class": "jdk-summary",
+  "owner": "org.junit.platform.engine.support.store.NamespacedHierarchicalStore",
+  "method": "getStoredValue(Lorg/junit/platform/engine/support/store/NamespacedHierarchicalStore$CompositeKey;)Lorg/junit/platform/engine/support/store/NamespacedHierarchicalStore$StoredValue;",
+  "bytecodeIndex": 5,
+  "member": "java/util/concurrent/ConcurrentMap.get:(Ljava/lang/Object;)Ljava/lang/Object;",
+  "step": "read of the store's map for the key",
+  "reason": "unsupported frame transfer at getStoredValue PC 5",
+  "reachedThrough": {
+   "method": "computeIfAbsent(Ljava/lang/Object;Ljava/lang/Object;Ljava/util/function/Function;)Ljava/lang/Object;",
+   "bytecodeIndex": 21,
+   "instruction": "invokevirtual"
+  },
+  "sameOnBothPins": true,
+  "cardsOpenOperations": {
+   "concurrentHashMap": "ConcurrentMap.get, compute and computeIfPresent: jdk-summary",
+   "futureTask": "FutureTask.run, and FutureTask.get in the supplier's two reads (the blocked actor): jdk-summary and wait",
+   "exceptionUnwinding": "Preconditions.condition in rejectSimpleDeadlock, and the rethrow in getOrThrow: exception",
+   "fieldOfASharedObject": "putfield and getfield of DeferredSupplier.runner, and the comparison with the current thread: operation",
+   "callback": "Function.apply in lambda$computeIfAbsent$0: operation; the callback binding refuses the private caller",
+   "threadConstruction": "not reached: the domain starts from an already-running actor"
+  },
+  "parent": {
+   "first": {
+    "class": "jdk-summary",
+    "owner": "org.junit.platform.engine.support.store.NamespacedHierarchicalStore",
+    "method": "getStoredValue(Lorg/junit/platform/engine/support/store/NamespacedHierarchicalStore$CompositeKey;)Lorg/junit/platform/engine/support/store/NamespacedHierarchicalStore$StoredValue;",
+    "bytecodeIndex": 5,
+    "instruction": "invokeinterface",
+    "member": "java/util/concurrent/ConcurrentMap.get:(Ljava/lang/Object;)Ljava/lang/Object;",
+    "step": "read of the store's map for the key",
+    "reason": "unsupported frame transfer at getStoredValue PC 5",
+    "reachedThrough": {
+     "method": "computeIfAbsent(Ljava/lang/Object;Ljava/lang/Object;Ljava/util/function/Function;)Ljava/lang/Object;",
+     "bytecodeIndex": 21,
+     "instruction": "invokevirtual"
+    }
+   },
+   "taskWait": {
+    "class": "wait",
+    "owner": "org.junit.platform.engine.support.store.NamespacedHierarchicalStore$DeferredSupplier",
+    "method": "get()Ljava/lang/Object;",
+    "bytecodeIndex": 4,
+    "instruction": "invokevirtual",
+    "member": "java/util/concurrent/FutureTask.get:()Ljava/lang/Object;",
+    "step": "wait for the task",
+    "reason": "unsupported frame transfer at get PC 4"
+   },
+   "rejection": null,
+   "guard": null,
+   "firstRefusedFromEntry": {
+    "bytecodeIndex": 0,
+    "instruction": "aload_3",
+    "operand": "",
+    "reason": "unsupported frame transfer at computeIfAbsent PC 0"
+   },
+   "stepped": "7 of 190 instructions in 12 methods on the call's path",
+   "methodsAbsentOnThisPin": [
+    "NamespacedHierarchicalStore$DeferredSupplier.rejectSimpleDeadlock",
+    "NamespacedHierarchicalStore$DeferredSupplier.lambda$rejectSimpleDeadlock$0"
+   ],
+   "refusedRegisteredSteps": [
+    {
+     "step": "update of the store's map that installs or keeps the pending value",
+     "method": "computeIfAbsent(Ljava/lang/Object;Ljava/lang/Object;Ljava/util/function/Function;)Ljava/lang/Object;",
+     "bytecodeIndex": 69,
+     "class": "jdk-summary"
+    },
+    {
+     "step": "replacement of the completed value in the store's map",
+     "method": "computeIfAbsent(Ljava/lang/Object;Ljava/lang/Object;Ljava/util/function/Function;)Ljava/lang/Object;",
+     "bytecodeIndex": 121,
+     "class": "jdk-summary"
+    },
+    {
+     "step": "read of the store's map for the key",
+     "method": "getStoredValue(Lorg/junit/platform/engine/support/store/NamespacedHierarchicalStore$CompositeKey;)Lorg/junit/platform/engine/support/store/NamespacedHierarchicalStore$StoredValue;",
+     "bytecodeIndex": 5,
+     "class": "jdk-summary"
+    },
+    {
+     "step": "run of the task by the thread that installed it",
+     "method": "run()V",
+     "bytecodeIndex": 4,
+     "class": "jdk-summary"
+    },
+    {
+     "step": "call of the creator",
+     "method": "lambda$computeIfAbsent$0(Ljava/util/function/Function;Ljava/lang/Object;)Ljava/lang/Object;",
+     "bytecodeIndex": 6,
+     "class": "operation"
+    },
+    {
+     "step": "wait for the task",
+     "method": "get()Ljava/lang/Object;",
+     "bytecodeIndex": 4,
+     "class": "wait"
+    },
+    {
+     "step": "wait for the task",
+     "method": "getOrThrow()Ljava/lang/Object;",
+     "bytecodeIndex": 4,
+     "class": "wait"
+    },
+    {
+     "step": "rethrow of the creator's failure",
+     "method": "getOrThrow()Ljava/lang/Object;",
+     "bytecodeIndex": 37,
+     "class": "exception"
+    }
+   ],
+   "monitorRoute": "counter requires entry descriptor ()I, found (Ljava/lang/Object;Ljava/lang/Object;Ljava/util/function/Function;)Ljava/lang/Object;",
+   "callbackRoute": {
+    "caller": "lambda$computeIfAbsent$0(Ljava/util/function/Function;Ljava/lang/Object;)Ljava/lang/Object;",
+    "creatorCall": {
+     "bytecodeIndex": 6,
+     "member": "java/util/function/Function.apply:(Ljava/lang/Object;)Ljava/lang/Object;"
+    },
+    "reason": "org/junit/platform/engine/support/store/NamespacedHierarchicalStore.lambda$computeIfAbsent$0(Ljava/util/function/Function;Ljava/lang/Object;)Ljava/lang/Object; needs a public, concrete, unsynchronized instance method"
+   },
+   "receipt": "runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/pending-value-coverage/parent.json",
+   "listing": {
+    "file": "runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/pending-value-coverage/parent.javap.txt",
+    "sha256": "13d79c64336673772bbd11f626ce1d315c56010eaf2a60a59c746489f27e2f8f",
+    "lines": 849
+   }
+  },
+  "fix": {
+   "first": {
+    "class": "jdk-summary",
+    "owner": "org.junit.platform.engine.support.store.NamespacedHierarchicalStore",
+    "method": "getStoredValue(Lorg/junit/platform/engine/support/store/NamespacedHierarchicalStore$CompositeKey;)Lorg/junit/platform/engine/support/store/NamespacedHierarchicalStore$StoredValue;",
+    "bytecodeIndex": 5,
+    "instruction": "invokeinterface",
+    "member": "java/util/concurrent/ConcurrentMap.get:(Ljava/lang/Object;)Ljava/lang/Object;",
+    "step": "read of the store's map for the key",
+    "reason": "unsupported frame transfer at getStoredValue PC 5",
+    "reachedThrough": {
+     "method": "computeIfAbsent(Ljava/lang/Object;Ljava/lang/Object;Ljava/util/function/Function;)Ljava/lang/Object;",
+     "bytecodeIndex": 21,
+     "instruction": "invokevirtual"
+    }
+   },
+   "taskWait": {
+    "class": "wait",
+    "owner": "org.junit.platform.engine.support.store.NamespacedHierarchicalStore$DeferredSupplier",
+    "method": "get()Ljava/lang/Object;",
+    "bytecodeIndex": 8,
+    "instruction": "invokevirtual",
+    "member": "java/util/concurrent/FutureTask.get:()Ljava/lang/Object;",
+    "step": "wait for the task",
+    "reason": "unsupported frame transfer at get PC 8"
+   },
+   "rejection": {
+    "class": "exception",
+    "owner": "org.junit.platform.engine.support.store.NamespacedHierarchicalStore$DeferredSupplier",
+    "method": "rejectSimpleDeadlock()V",
+    "bytecodeIndex": 21,
+    "instruction": "invokestatic",
+    "member": "org/junit/platform/commons/util/Preconditions.condition:(ZLjava/util/function/Supplier;)V",
+    "step": "rejection through Commons' precondition, which throws",
+    "reason": "unsupported frame transfer at rejectSimpleDeadlock PC 21"
+   },
+   "guard": {
+    "class": "operation",
+    "owner": "org.junit.platform.engine.support.store.NamespacedHierarchicalStore$DeferredSupplier",
+    "method": "rejectSimpleDeadlock()V",
+    "bytecodeIndex": 1,
+    "instruction": "getfield",
+    "member": "org/junit/platform/engine/support/store/NamespacedHierarchicalStore$DeferredSupplier.runner:Ljava/lang/Thread;",
+    "step": "read of the supplier's runner",
+    "reason": "unsupported frame transfer at rejectSimpleDeadlock PC 1"
+   },
+   "firstRefusedFromEntry": {
+    "bytecodeIndex": 0,
+    "instruction": "aload_3",
+    "operand": "",
+    "reason": "unsupported frame transfer at computeIfAbsent PC 0"
+   },
+   "stepped": "8 of 234 instructions in 14 methods on the call's path",
+   "methodsAbsentOnThisPin": [],
+   "refusedRegisteredSteps": [
+    {
+     "step": "update of the store's map that installs or keeps the pending value",
+     "method": "computeIfAbsent(Ljava/lang/Object;Ljava/lang/Object;Ljava/util/function/Function;)Ljava/lang/Object;",
+     "bytecodeIndex": 71,
+     "class": "jdk-summary"
+    },
+    {
+     "step": "replacement of the completed value in the store's map",
+     "method": "computeIfAbsent(Ljava/lang/Object;Ljava/lang/Object;Ljava/util/function/Function;)Ljava/lang/Object;",
+     "bytecodeIndex": 123,
+     "class": "jdk-summary"
+    },
+    {
+     "step": "read of the store's map for the key",
+     "method": "getStoredValue(Lorg/junit/platform/engine/support/store/NamespacedHierarchicalStore$CompositeKey;)Lorg/junit/platform/engine/support/store/NamespacedHierarchicalStore$StoredValue;",
+     "bytecodeIndex": 5,
+     "class": "jdk-summary"
+    },
+    {
+     "step": "read of the current thread",
+     "method": "run()V",
+     "bytecodeIndex": 1,
+     "class": "jdk-summary"
+    },
+    {
+     "step": "store of the supplier's runner",
+     "method": "run()V",
+     "bytecodeIndex": 4,
+     "class": "operation"
+    },
+    {
+     "step": "run of the task by the thread that installed it",
+     "method": "run()V",
+     "bytecodeIndex": 11,
+     "class": "jdk-summary"
+    },
+    {
+     "step": "store of the supplier's runner",
+     "method": "run()V",
+     "bytecodeIndex": 16,
+     "class": "operation"
+    },
+    {
+     "step": "store of the supplier's runner",
+     "method": "run()V",
+     "bytecodeIndex": 25,
+     "class": "operation"
+    },
+    {
+     "step": "call of the creator",
+     "method": "lambda$computeIfAbsent$0(Ljava/util/function/Function;Ljava/lang/Object;)Ljava/lang/Object;",
+     "bytecodeIndex": 6,
+     "class": "operation"
+    },
+    {
+     "step": "wait for the task",
+     "method": "get()Ljava/lang/Object;",
+     "bytecodeIndex": 8,
+     "class": "wait"
+    },
+    {
+     "step": "read of the supplier's runner",
+     "method": "rejectSimpleDeadlock()V",
+     "bytecodeIndex": 1,
+     "class": "operation"
+    },
+    {
+     "step": "read of the current thread",
+     "method": "rejectSimpleDeadlock()V",
+     "bytecodeIndex": 4,
+     "class": "jdk-summary"
+    },
+    {
+     "step": "comparison of the supplier's runner with the current thread",
+     "method": "rejectSimpleDeadlock()V",
+     "bytecodeIndex": 7,
+     "class": "operation"
+    },
+    {
+     "step": "rejection through Commons' precondition, which throws",
+     "method": "rejectSimpleDeadlock()V",
+     "bytecodeIndex": 21,
+     "class": "exception"
+    },
+    {
+     "step": "read of the supplier's runner",
+     "method": "lambda$rejectSimpleDeadlock$0()Ljava/lang/String;",
+     "bytecodeIndex": 9,
+     "class": "operation"
+    },
+    {
+     "step": "wait for the task",
+     "method": "getOrThrow()Ljava/lang/Object;",
+     "bytecodeIndex": 8,
+     "class": "wait"
+    },
+    {
+     "step": "rethrow of the creator's failure",
+     "method": "getOrThrow()Ljava/lang/Object;",
+     "bytecodeIndex": 41,
+     "class": "exception"
+    }
+   ],
+   "monitorRoute": "counter requires entry descriptor ()I, found (Ljava/lang/Object;Ljava/lang/Object;Ljava/util/function/Function;)Ljava/lang/Object;",
+   "callbackRoute": {
+    "caller": "lambda$computeIfAbsent$0(Ljava/util/function/Function;Ljava/lang/Object;)Ljava/lang/Object;",
+    "creatorCall": {
+     "bytecodeIndex": 6,
+     "member": "java/util/function/Function.apply:(Ljava/lang/Object;)Ljava/lang/Object;"
+    },
+    "reason": "org/junit/platform/engine/support/store/NamespacedHierarchicalStore.lambda$computeIfAbsent$0(Ljava/util/function/Function;Ljava/lang/Object;)Ljava/lang/Object; needs a public, concrete, unsynchronized instance method"
+   },
+   "receipt": "runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/pending-value-coverage/fix.json",
+   "listing": {
+    "file": "runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/pending-value-coverage/fix.javap.txt",
+    "sha256": "405ffa420e61248cc2fa5f8b81c9acc3bdd0883dc64037b2f73e136c2ede5bb8",
+    "lines": 917
+   }
+  },
+  "receipts": {
+   "firstStop": "runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/first-stop.json"
+  }
+ },
+ "evidenceKinds": {
+  "legalModelWitness": "none: no model of the store was written, since one made by hand would be a surrogate",
+  "replayOnOriginalJava": "T6.1 runs the card's call on the original parent classes and exhibits the wait by its edge: the actor is parked in FutureTask.awaitDone of the task that is its park blocker, that task is unfinished, FutureTask records the actor as its runner, the actor is the one thread in the task's wait list, the task's run() is on the actor's own stack, and the store's map holds that supplier for the key. T6.6, T6.7, T6.9, T6.10, T6.11 and T6.12 exhibit the same edge through other calls. It is the card's own call observed through the debugger, not a witness the frozen route produced.",
+  "exhaustiveScCoverage": "none",
+  "javaMemoryModel": "none: not registered for this case",
+  "inductive": "none"
+ },
+ "callerObservations": {
+  "kind": "finite original JVM",
+  "histories": 13,
+  "sides": 26,
+  "asPredicted": 26,
+  "theChange": [
+   "T6.1",
+   "T6.6",
+   "T6.9",
+   "T6.10",
+   "T6.11"
+  ],
+  "sameOnBothPins": [
+   "T6.2"
+  ],
+  "controls": [
+   "T6.3",
+   "T6.4",
+   "T6.5",
+   "T6.14"
+  ],
+  "registeredDefectsObserved": {
+   "theTwoRevisionsDiffer": [
+    "T6.7",
+    "T6.12"
+   ],
+   "leftInPlace": [
+    "T6.13"
+   ],
+   "candidates": {
+    "T6.7": "RC-fea1677984",
+    "T6.12": "RC-7648f054ed",
+    "T6.13": "RC-d302482aec"
+   },
+   "note": "T6.7 and T6.12 lack their property on both pins in different ways: the parent waits on its own task, the fix throws. T6.13 is the same wait on both."
+  },
+  "maintainerQuestions": [
+   "Is a put for the key whose value is being computed, made by that value's creator, meant to replace the pending entry before the call is rejected? On the fix put() throws the precondition violation after it has stored its value (T6.12)."
+  ],
+  "record": "runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/observations.json"
+ },
+ "job": {
+  "id": "20261207-224406-pr-junit-framework-6-review-e584a0fc",
+  "status": "passed",
+  "sourceCommit": "d19c58dfee1e209105b24cc452fb695c46429015",
+  "sourceChange": "zuupsupszlrl",
+  "planRevision": 2,
+  "stepSeconds": 353.9,
+  "elapsedSeconds": 367.0,
+  "preparationSeconds": 12.8,
+  "cpuSeconds": 1129.6,
+  "peakMemoryBytes": 6522490880,
+  "written": "2026-12-08T15:22:34+00:00",
+  "announcedByCommit": "2026-12-08T15:24:19+00:00",
+  "started": "2026-12-08T15:24:51+00:00",
+  "finished": "2026-12-08T15:30:58+00:00",
+  "receipt": "verification/assembly/attempts/20261207-224406-pr-junit-framework-6-review-e584a0fc/20261207-224406-pr-junit-framework-6-review-e584a0fc.001.65ee2b/receipt.json",
+  "receiptSha256": "805f53a287fe4677506147a6e82b1d07d94936d06ba2341e925d5eb9890690d8",
+  "resultSha256": "b30f3b4bd27ada78e1561e9d053654ec7ea70a14208f21f14e8e4717fcb49870",
+  "recordedIn": "the collecting checkout's commit, not on this line (ee916080af06, jj change rmxlrqtpmnrp, when this leg ended); the publisher laid the job's outputs here by digest",
+  "firstJob": {
+   "id": "20261207-224406-pr-junit-framework-6-review-8a25fe46",
+   "status": "failed",
+   "sourceCommit": "fafd56527733dc7d439b60801440ed55e92d800c",
+   "sourceChange": "oxnstvklzsmt",
+   "planRevision": 1,
+   "stepSeconds": 0.4,
+   "elapsedSeconds": 14.0,
+   "preparationSeconds": 13.2,
+   "cpuSeconds": 0.3,
+   "peakMemoryBytes": 50749440,
+   "written": "2026-12-08T15:01:56+00:00",
+   "announcedByCommit": "2026-12-08T15:04:10+00:00",
+   "started": "2026-12-08T15:05:14+00:00",
+   "finished": "2026-12-08T15:05:28+00:00",
+   "receipt": "verification/assembly/attempts/20261207-224406-pr-junit-framework-6-review-8a25fe46/20261207-224406-pr-junit-framework-6-review-8a25fe46.001.8db0f4/receipt.json",
+   "receiptSha256": "80024e0899c7c4b89ed50780f6e76986f610009447b88f12967edb034a709de7",
+   "resultSha256": "4ae7f0342a64c6e773003b2109edc91a7c575186486614389b9f117e224e818f",
+   "stop": "harness",
+   "reason": "the step's input guard: the work key in its command (84308c52…) was written before the last edit of public/adapter/review_pending_value.py, an input of the key; nothing was rebuilt, run or asked"
+  },
+  "secondJob": {
+   "id": "20261207-224406-pr-junit-framework-6-review-7a5f0e13",
+   "status": "passed",
+   "sourceCommit": "49c475b347566ae63379c626a781fc629dcbbed5",
+   "sourceChange": "qvpxuuvltyqv",
+   "planRevision": 1,
+   "stepSeconds": 360.4,
+   "elapsedSeconds": 373.0,
+   "preparationSeconds": 12.7,
+   "cpuSeconds": 1163.6,
+   "peakMemoryBytes": 6514761728,
+   "written": "2026-12-08T15:08:27+00:00",
+   "announcedByCommit": "2026-12-08T15:10:28+00:00",
+   "started": "2026-12-08T15:11:00+00:00",
+   "finished": "2026-12-08T15:17:13+00:00",
+   "receipt": "verification/assembly/attempts/20261207-224406-pr-junit-framework-6-review-7a5f0e13/20261207-224406-pr-junit-framework-6-review-7a5f0e13.001.8cf5b0/receipt.json",
+   "receiptSha256": "0bd4de31e9e440f15dfbe547e508290051f3a68e829c12fe42157581f79e70f0",
+   "resultSha256": "b5346bd1c99c6a63aa31e6e1298289fbe2ff4b5871dfe971e399469105c6ab40",
+   "role": "the corrected attempt for the harness stop: the same step with the current work key, nothing else changed",
+   "outcome": "26 of 26 observations as revision 1 registered them; T6.8 open on both pins at the same first stop"
+  },
+  "routeAttempt": {
+   "parent": {
+    "wallSeconds": 0.779,
+    "peakProcessKiB": 47420
+   },
+   "fix": {
+    "wallSeconds": 0.794,
+    "peakProcessKiB": 47420
+   }
+  }
+ },
+ "agentCost": {
+  "known": false,
+  "where": "The queue records the session and its cost for the run single-pr-junit-framework-6261-eae66ae90e00-brief."
+ },
+ "caseLocalEffort": {
+  "adapter": [
+   {
+    "path": "public/adapter/pending_value_coverage.py",
+    "lines": 225
+   },
+   {
+    "path": "public/adapter/review_pending_value.py",
+    "lines": 137
+   }
+  ],
+  "observer": [
+   {
+    "path": "public/caller/PublicCaller.java",
+    "lines": 129
+   },
+   {
+    "path": "public/caller/PendingValueRequests.java",
+    "lines": 854
+   }
+  ],
+  "sharedFilesChanged": 0,
+  "proposals": []
+ },
+ "planRevisions": [
+  {
+   "revision": 1,
+   "at": "2026-12-08T15:00:17Z",
+   "afterEvidence": false,
+   "what": "Six claims are added (T6.9 to T6.14), the seven measured claims of the brief get the line their observer must return, the caller's class path is pinned with three providers, and one question for the maintainers is added."
+  },
+  {
+   "revision": 2,
+   "at": "2026-12-08T15:21:48Z",
+   "afterEvidence": true,
+   "what": "T6.13's registered line no longer carries the supplier's runner field, so it is the same line on both revisions. No other claim changes."
+  }
+ ],
+ "jobs": 3,
+ "legs": 1,
+ "harnessCorrections": 1,
+ "harnessCorrection": {
+  "stop": "harness",
+  "firstJob": {
+   "id": "20261207-224406-pr-junit-framework-6-review-8a25fe46",
+   "status": "failed",
+   "sourceCommit": "fafd56527733dc7d439b60801440ed55e92d800c",
+   "sourceChange": "oxnstvklzsmt",
+   "planRevision": 1,
+   "stepSeconds": 0.4,
+   "elapsedSeconds": 14.0,
+   "preparationSeconds": 13.2,
+   "cpuSeconds": 0.3,
+   "peakMemoryBytes": 50749440,
+   "written": "2026-12-08T15:01:56+00:00",
+   "announcedByCommit": "2026-12-08T15:04:10+00:00",
+   "started": "2026-12-08T15:05:14+00:00",
+   "finished": "2026-12-08T15:05:28+00:00",
+   "receipt": "verification/assembly/attempts/20261207-224406-pr-junit-framework-6-review-8a25fe46/20261207-224406-pr-junit-framework-6-review-8a25fe46.001.8db0f4/receipt.json",
+   "receiptSha256": "80024e0899c7c4b89ed50780f6e76986f610009447b88f12967edb034a709de7",
+   "resultSha256": "4ae7f0342a64c6e773003b2109edc91a7c575186486614389b9f117e224e818f",
+   "stop": "harness",
+   "reason": "the step's input guard: the work key in its command (84308c52…) was written before the last edit of public/adapter/review_pending_value.py, an input of the key; nothing was rebuilt, run or asked"
+  },
+  "corrected": "the same step queued again with the current work key; plan, caller, adapter and comparison unchanged",
+  "correctedJob": {
+   "id": "20261207-224406-pr-junit-framework-6-review-7a5f0e13",
+   "status": "passed",
+   "sourceCommit": "49c475b347566ae63379c626a781fc629dcbbed5",
+   "sourceChange": "qvpxuuvltyqv",
+   "planRevision": 1,
+   "stepSeconds": 360.4,
+   "elapsedSeconds": 373.0,
+   "preparationSeconds": 12.7,
+   "cpuSeconds": 1163.6,
+   "peakMemoryBytes": 6514761728,
+   "written": "2026-12-08T15:08:27+00:00",
+   "announcedByCommit": "2026-12-08T15:10:28+00:00",
+   "started": "2026-12-08T15:11:00+00:00",
+   "finished": "2026-12-08T15:17:13+00:00",
+   "receipt": "verification/assembly/attempts/20261207-224406-pr-junit-framework-6-review-7a5f0e13/20261207-224406-pr-junit-framework-6-review-7a5f0e13.001.8cf5b0/receipt.json",
+   "receiptSha256": "0bd4de31e9e440f15dfbe547e508290051f3a68e829c12fe42157581f79e70f0",
+   "resultSha256": "b5346bd1c99c6a63aa31e6e1298289fbe2ff4b5871dfe971e399469105c6ab40",
+   "role": "the corrected attempt for the harness stop: the same step with the current work key, nothing else changed",
+   "outcome": "26 of 26 observations as revision 1 registered them; T6.8 open on both pins at the same first stop"
+  },
+  "callerCorrections": 0
+ },
+ "reusedFromEarlierCases": [
+  "the second-JVM launch, attach and event pump of this fork's Vert.x case (DirectedPublication.java)",
+  "frame_answer and the record shape of its published_link_coverage.py, and its job step"
+ ],
+ "review": "review.md",
+ "notes": "evidence-notes.md",
+ "openQuestion": "Whether the first stop to rank is the call's first registered step (jdk-summary: ConcurrentMap.get at index 5 of getStoredValue) or the first instruction the compiled-interval route refuses from the entry (operation: aload_3 at index 0). Whether T6.1's observed parent wait counts as the card's parent witness when the route produced none."
+}

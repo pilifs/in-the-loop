@@ -1,0 +1,411 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/junit-team/junit-framework/pull/6261",
+  "revisions": {
+    "parent": "12f007f531867169baefe4483b7d7e5dd15acc77",
+    "fix": "2805ce8946de27fb24add53fd842efcd9efd2940"
+  },
+  "routingSha256": "0e243164f81d82e1b5d6bc7d55eea497d829f15911a022645f23d3844f855963",
+  "brief": "llm-dlc/loops/pr-junit-framework-6261-eae66ae90e00-brief.md",
+  "summary": "When does a caller waiting for a namespaced store value depend on its own unfinished computation?",
+  "entry": "On a fresh public NamespacedHierarchicalStore with no parent, call computeIfAbsent with a creator that reenters the store. Record each caller, value and exception by identity.",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/public",
+    "setupTask": "landed-tests",
+    "module": "junit-platform-engine",
+    "provider": "org.junit.platform.engine.support.store.NamespacedHierarchicalStore",
+    "runtimeSha256": "7b3dcb84b5d1406a5f2cff2ecc6a9467110d1908b5212db845943dd50623429c"
+  },
+  "environments": {
+    "observation": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "25.0.5+8-LTS",
+      "vendor": "Eclipse Adoptium",
+      "jdkId": "tool:jdk-25.0.5-8-LTS",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    },
+    "checker": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "25.0.5+8-LTS",
+      "vendor": "Eclipse Adoptium",
+      "jdkId": "tool:jdk-25.0.5-8-LTS",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    }
+  },
+  "sourceScope": [
+    {
+      "subjectId": "subject-4ad396ecf24c",
+      "subject": "documentation",
+      "consumer": "API readers",
+      "method": "pinned-source",
+      "decision": "scope",
+      "minimumInput": "changed source blobs",
+      "observation": "The Antora 6.2.0-M1 release note adds rejection of simple store deadlocks under JUnit Platform."
+    },
+    {
+      "subjectId": "subject-c40c0dab7f39",
+      "subject": "repository-test",
+      "consumer": "upstream test authors",
+      "method": "pinned-source",
+      "decision": "scope",
+      "minimumInput": "test invocation or oracle in the pinned blobs",
+      "observation": "The landed test class retains unequal-key recursion, adds same-key rejection for both public compute methods and assertions for both deferred reads. The public tests check the precondition exception and diagnostic within a timeout."
+    }
+  ],
+  "runtimeSubject": {
+    "subjectId": "subject-af0190bfc1b8",
+    "subject": "shipped-runtime",
+    "consumer": "callers of the shipped API",
+    "method": "original-jvm",
+    "decision": "build-proof",
+    "minimumInput": "original module, ordered dependencies and observation JVM"
+  },
+  "fixture": {
+    "store": "For each history the already-running actor uses a new NamespacedHierarchicalStore<String>(null), namespace extensions, no close action. Empty store, ordinary non-null keys, no third-party mutation, interruption, cancellation or concurrent close. V and W are distinct non-null object identities. Use a fresh ordinary unchecked marker for an exceptional exit.",
+    "primary": "One actor A calls computeIfAbsent for K. Its creator nominally returns V. The second compute for K has a counted fallback returning W. The one schedule input executes that same second call inside the creator or just after the outer call returns. The creator does not use its value. Record any inner exception by identity and rethrow unchanged.",
+    "identity": "Use immutable K and L with distinct equality labels and hash code 42. Preassign display names and actor identities. T6.7 changes only K's rendering, and the observer records that key without formatting it. Verify a fresh ordinary compute and read succeed with that instance.",
+    "wait": "Establish the positive edge by binding the parked actor's blocker to the unfinished original FutureTask and its runner. A stack name or deadline alone is inconclusive. In T6.4 the observer of B's actual wait opens the creator's gate. Capture the two API returns in their actual order and read back after both. In the one-actor domain an observer takes no product action.",
+    "runner": "On the fixed original supplier bind its runner field and retain the supplier identity. Observe it while the creator executes and immediately after run finishes, before getOrThrow reads the result. The JDK task records an ordinary creator exception as exceptional completion. On the parent measure both public histories and verify absence of the wrapper field separately.",
+    "observation": "Capture events from the active inner call through its outcome. Bind a fixed rejection to the original guard before any wait. Compare references, match the thread and composite key in the ordinary diagnostic. Terminal descriptions in expected describe checked event records. A timeout or a missed wait without a conclusive outcome is open. An early public rejection while A is still computing is a refutation of T6.4, even if B never parks.",
+    "observer": "How a wait and a rejection are observed. A history in which a thread asks for a value that is still being created runs in a second JVM on the same ordered class path, and the first JVM watches its actors through the JDK's debugger interface (JDWP on 127.0.0.1). The original bytecode runs; a stop is a breakpoint for one actor's thread, which stands there until the script lets it go on, and the observer calls no method of the second JVM and never formats a key. Every actor is running before the store is made. The line is every stop of every actor in the order the script took them: creator(K)[S1,runner=A] is the first statement of the creator for K inside DeferredSupplier.run() of supplier S1, with that supplier's runner field (the parent's supplier has none); get[S1,runner=A] and getOrThrow[S1,runner=A] are the entries of the supplier's two reads; task.get[T1:NEW,runner=A] is the invokevirtual of FutureTask.get() inside that read (bytecode index 4 on the parent, 8 on the fix) about to execute, with the task's state and, while it is NEW, the thread FutureTask records as its runner; threw[e1=Type@a<b<c] is the first throw of a PreconditionViolationException (e1) or of the fixture's own exception (E), with the throwing method and the frames of DeferredSupplier and Commons' Preconditions under it; inner[..], outer[..], read[..], retry[..] and ordinary[..] are what a public call of the fixture returned (V, W, X, null, by reference) or threw; parked[on=T1:NEW,runner=A,waiters=A,inside=T1,map={K:S1}] is an actor sampled in the WAITING state inside FutureTask.awaitDone of T1 with Thread.parkBlocker equal to T1, with the threads in T1's own wait list, the tasks whose FutureTask.run is on the actor's stack and the store's entries as its ConcurrentHashMap holds them; end is the end of the actor's thread. outcome is completed (every actor ended), self-wait (the one parked actor is the runner of the unfinished task it waits on) or wait-cycle (two parked actors, each the runner of the task the other waits on); fallback counts runs of a fallback creator; message(e1) is the first precondition violation's message with each thread shown as its name. A history whose stops were not seen as scripted gives unobserved(...), which matches no prediction. T6.2, T6.3 and T6.14 make public calls only, in the launcher's own JVM, and a call that throws is written threw Type. In the history two-creators the supplier's runner field is left out of every stop on both pins (creator(K)[S1], get[S2]), so that the two revisions give one line; the runner FutureTask itself records stays in task.get[..] and parked[..].",
+    "callerClassPath": "The caller's class path is the receipt's runtime scope of junit-platform-engine: the side's engine jar, opentest4j-1.3.0.jar and the side's junit-platform-commons jar, in that order, with no exception. It is written out in public/runtime.json and pinned by route.runtimeSha256, with three providers checked by the class-load log of every history: the store and its DeferredSupplier from the engine jar, and Commons' Preconditions from the commons jar."
+  },
+  "claims": [
+    {
+      "id": "T6.1",
+      "role": "Intent",
+      "subjectId": "subject-af0190bfc1b8",
+      "domain": "A enters its creator and makes the second call for K before it can return V. History compute-asks-compute: both calls are computeIfAbsent for K.",
+      "statement": "The parent lacks prompt rejection. A waits on the unfinished task whose runner is A. On the fix the inner call throws org.junit.platform.commons.PreconditionViolationException before any task wait. Its diagnostic identifies A and the namespace/key. The same exception escapes the outer call. The fallback never runs on either pin.",
+      "basis": "Only this creator can finish its own task, and the nested call must finish before the creator can return. The landed public regression asserts the exception and diagnostic.",
+      "falsifier": "Another runner owns the parent’s awaited task, the fix first waits, the inner call returns, a fallback runs, or the exception type, origin, identity or diagnostic differs.",
+      "control": "T6.3",
+      "requiresRoles": [
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "A:creator(K)[S1,no runner field];A:get[S1];A:task.get[T1:NEW,runner=A];A:parked[on=T1:NEW,runner=A,waiters=A,inside=T1,map={K:S1}]|outcome=self-wait|fallback=0"
+        },
+        "fix": {
+          "return": "A:creator(K)[S1,runner=A];A:get[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.get];A:inner[computeIfAbsent(K) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[computeIfAbsent(K) threw e1];A:end|outcome=completed|fallback=0|message(e1)=Thread [<A>] can not get the stored value for [CompositeKey[namespace=extensions, key=K]] while computing it."
+        }
+      }
+    },
+    {
+      "id": "T6.2",
+      "role": "Variation",
+      "subjectId": "subject-af0190bfc1b8",
+      "domain": "Reverse only the order of the second call and creator completion. A now makes that same call immediately after the outer call returns. History second-call-after-return, public calls only.",
+      "statement": "Both pins return V from the outer call, then V from the second call, then V from get(\"extensions\", K). Fallback count is zero.",
+      "basis": "The documented operation returns an existing non-null mapping. The first call installed V.",
+      "falsifier": "Wrong return identity or order, an exception, or a fallback invocation on either pin.",
+      "control": "T6.3",
+      "requiresRoles": [
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "outer=V|second=V|get=V|fallback=0"
+        },
+        "fix": {
+          "return": "outer=V|second=V|get=V|fallback=0"
+        }
+      }
+    },
+    {
+      "id": "T6.3",
+      "role": "Control",
+      "subjectId": "subject-af0190bfc1b8",
+      "domain": "Keep the nesting. Give the inner call an unequal key L whose hash also equals 42. Its creator returns W. History unequal-key-same-hash, public calls only: events lists the two creator entries and the two returns in order.",
+      "statement": "Both pins enter K’s creator, enter L’s creator, return W from the inner call, then V from the outer call. Each creator runs once. Subsequent get calls for K then L return V then W.",
+      "basis": "The store identifies entries by namespace and key equality. A hash collision can select the same map bucket for two different keys. The unchanged upstream test covers that distinction.",
+      "falsifier": "False rejection, either missing call, a swapped or missing value, or a different nested return order.",
+      "control": "T6.4",
+      "requiresRoles": [
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "events=enter(K),enter(L),inner->W,outer->V|get(K)=V|get(L)=W|creators=K:1,L:1"
+        },
+        "fix": {
+          "return": "events=enter(K),enter(L),inner->W,outer->V|get(K)=V|get(L)=W|creators=K:1,L:1"
+        }
+      }
+    },
+    {
+      "id": "T6.4",
+      "role": "Control",
+      "subjectId": "subject-af0190bfc1b8",
+      "domain": "A’s creator is held before returning V. A second already-running actor B requests the same key with the counted fallback. Verify B is waiting on A’s actual pending task, then release A. Two histories, second-waiter-creator-first and second-waiter-waiter-first: in both A stands at the first statement of its creator while B is seen waiting; in the first A then returns before B goes on, in the second B returns while A stands at the entry of its own result read, after its task has published V. The read after both calls is made by the second JVM's main thread.",
+      "statement": "Both pins allow B to wait. After the creator returns V and the task publishes it, both public calls return V, B’s fallback count is zero, and a read after both calls returns V.",
+      "basis": "An independent creator can finish this task. The thread-safe store shares a single computation for the key. The pinned race test checks a single creator but does not require an observed wait.",
+      "falsifier": "B throws or returns while A is still held inside the creator, a second creator runs, or the published result differs. A confirmed wait with no path to resume after publication also refutes the claim.",
+      "control": "T6.3",
+      "requiresRoles": [
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "second-waiter-creator-first: A:creator(K)[S1,no runner field];B:get[S1];B:task.get[T1:NEW,runner=A];B:parked[on=T1:NEW,runner=A,waiters=B,inside=none,map={K:S1}];A:getOrThrow[S1];A:task.get[T1:NORMAL];A:get[S1];A:task.get[T1:NORMAL];A:outer[computeIfAbsent(K)->V];A:end;B:get[S1];B:task.get[T1:NORMAL];B:outer[computeIfAbsent(K)->V];B:end;main:read[get(K)->V]|outcome=completed|fallback=0 || second-waiter-waiter-first: A:creator(K)[S1,no runner field];B:get[S1];B:task.get[T1:NEW,runner=A];B:parked[on=T1:NEW,runner=A,waiters=B,inside=none,map={K:S1}];A:getOrThrow[S1];B:get[S1];B:task.get[T1:NORMAL];B:outer[computeIfAbsent(K)->V];B:end;A:task.get[T1:NORMAL];A:get[S1];A:task.get[T1:NORMAL];A:outer[computeIfAbsent(K)->V];A:end;main:read[get(K)->V]|outcome=completed|fallback=0"
+        },
+        "fix": {
+          "return": "second-waiter-creator-first: A:creator(K)[S1,runner=A];B:get[S1,runner=A];B:task.get[T1:NEW,runner=A];B:parked[on=T1:NEW,runner=A,waiters=B,inside=none,map={K:S1}];A:getOrThrow[S1,runner=null];A:task.get[T1:NORMAL];A:get[S1,runner=null];A:task.get[T1:NORMAL];A:outer[computeIfAbsent(K)->V];A:end;B:get[S1,runner=null];B:task.get[T1:NORMAL];B:outer[computeIfAbsent(K)->V];B:end;main:read[get(K)->V]|outcome=completed|fallback=0 || second-waiter-waiter-first: A:creator(K)[S1,runner=A];B:get[S1,runner=A];B:task.get[T1:NEW,runner=A];B:parked[on=T1:NEW,runner=A,waiters=B,inside=none,map={K:S1}];A:getOrThrow[S1,runner=null];B:get[S1,runner=null];B:task.get[T1:NORMAL];B:outer[computeIfAbsent(K)->V];B:end;A:task.get[T1:NORMAL];A:get[S1,runner=null];A:task.get[T1:NORMAL];A:outer[computeIfAbsent(K)->V];A:end;main:read[get(K)->V]|outcome=completed|fallback=0"
+        }
+      }
+    },
+    {
+      "id": "T6.5",
+      "role": "Control",
+      "subjectId": "subject-af0190bfc1b8",
+      "domain": "On fresh stores let A’s creator return V or throw a specific ordinary exception E. Retain the identity of the running deferred supplier in each history. Two histories, creator-returns and creator-throws. The supplier is S1 in each; the retry after the failure makes S2.",
+      "statement": "Both pins return V then read back V on success. On failure the outer call throws E, get returns null and a fresh compute can install V. On the fix the supplier’s runner equals A inside the creator and is null on both exits, before the post-run result read. The parent lacks this supplier field.",
+      "basis": "The independent inputs V and E identify the two public outcomes. A passive read on the very same supplier distinguishes actual cleanup from the map replacing a successful entry.",
+      "falsifier": "Wrong public outcome on either pin, wrong owner inside the fixed creator, or a retained thread on either fixed exit.",
+      "control": "T6.3",
+      "requiresRoles": [
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "creator-returns: A:creator(K)[S1,no runner field];A:getOrThrow[S1];A:task.get[T1:NORMAL];A:get[S1];A:task.get[T1:NORMAL];A:outer[computeIfAbsent(K)->V];A:read[get(K)->V];A:end|outcome=completed|fallback=0 || creator-throws: A:creator(K)[S1,no runner field];A:threw[E=CreatorFailure@PendingValueRequests.fail<DeferredSupplier.run];A:getOrThrow[S1];A:task.get[T1:EXCEPTIONAL];A:outer[computeIfAbsent(K) threw E];A:get[S1];A:task.get[T1:EXCEPTIONAL];A:read[get(K)->null];A:get[S1];A:task.get[T1:EXCEPTIONAL];A:get[S1];A:task.get[T1:EXCEPTIONAL];A:creator(K)[S2,no runner field];A:getOrThrow[S2];A:task.get[T2:NORMAL];A:get[S2];A:task.get[T2:NORMAL];A:retry[computeIfAbsent(K)->V];A:read[get(K)->V];A:end|outcome=completed|fallback=0"
+        },
+        "fix": {
+          "return": "creator-returns: A:creator(K)[S1,runner=A];A:getOrThrow[S1,runner=null];A:task.get[T1:NORMAL];A:get[S1,runner=null];A:task.get[T1:NORMAL];A:outer[computeIfAbsent(K)->V];A:read[get(K)->V];A:end|outcome=completed|fallback=0 || creator-throws: A:creator(K)[S1,runner=A];A:threw[E=CreatorFailure@PendingValueRequests.fail<DeferredSupplier.run];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[computeIfAbsent(K) threw E];A:get[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:read[get(K)->null];A:get[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:get[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:creator(K)[S2,runner=A];A:getOrThrow[S2,runner=null];A:task.get[T2:NORMAL];A:get[S2,runner=null];A:task.get[T2:NORMAL];A:retry[computeIfAbsent(K)->V];A:read[get(K)->V];A:end|outcome=completed|fallback=0"
+        }
+      }
+    },
+    {
+      "id": "T6.6",
+      "role": "Challenge",
+      "subjectId": "subject-af0190bfc1b8",
+      "domain": "Use the deprecated public getOrComputeIfAbsent for the outer call. Inside its creator call public get for K. Let any failure escape, then call get, remove, and get on K in that order. History older-compute-asks-get.",
+      "statement": "Parent reaches its own unfinished task at the inner read. On the fix the inner read rejects before waiting. The outer call, first post-failure read and removal throw the identical inner exception. The final read returns null.",
+      "basis": "This crosses a second public boundary and exercises the other deferred-read method. The older API preserves creator failures. Removing the entry lets the final read test the resulting state independently.",
+      "falsifier": "A different owner on parent, or on fix a wait, a lost or substituted exception, or an entry surviving removal.",
+      "control": "T6.3",
+      "requiresRoles": [
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "A:creator(K)[S1,no runner field];A:getOrThrow[S1];A:task.get[T1:NEW,runner=A];A:parked[on=T1:NEW,runner=A,waiters=A,inside=T1,map={K:S1}]|outcome=self-wait|fallback=0"
+        },
+        "fix": {
+          "return": "A:creator(K)[S1,runner=A];A:getOrThrow[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.getOrThrow];A:inner[get(K) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[getOrComputeIfAbsent(K) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:read[get(K) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:read[remove(K) threw e1];A:read[get(K)->null];A:end|outcome=completed|fallback=0|message(e1)=Thread [<A>] can not get the stored value for [CompositeKey[namespace=extensions, key=K]] while computing it."
+        }
+      }
+    },
+    {
+      "id": "T6.7",
+      "role": "Remaining defect",
+      "subjectId": "subject-af0190bfc1b8",
+      "domain": "Repeat T6.1 with a key whose toString() throws a particular IllegalStateException E. Keep its identity, equality and hash behavior valid. An ordinary compute and read with this key must work on a fresh store. Record identities without formatting the key. History undisplayable-key: the ordinary compute and read use a second fresh store, on the same actor, before the measured call.",
+      "statement": "Both pins lack the property “recursive access reports the store’s precondition violation even if its key cannot be displayed.” Parent still reaches the self-wait. The fix rejects the access but formatting the diagnostic throws E, which escapes the inner and outer calls unchanged.",
+      "basis": "The public API accepts a non-null Object key. The guard formats its composite record before Commons constructs the precondition exception. This is a diagnostic robustness prediction outside the ordinary-key core claim.",
+      "falsifier": "A matched parent history yields the specified rejection, or the fix returns, waits, throws the precondition exception, or throws a different object from E.",
+      "control": "T6.3",
+      "requiresRoles": [
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "A:getOrThrow[S1];A:task.get[T1:NORMAL];A:get[S1];A:task.get[T1:NORMAL];A:ordinary[computeIfAbsent(U)->V];A:ordinary[get(U)->V];A:creator(U)[S2,no runner field];A:get[S2];A:task.get[T2:NEW,runner=A];A:parked[on=T2:NEW,runner=A,waiters=A,inside=T2,map={U:S2}]|outcome=self-wait|fallback=0"
+        },
+        "fix": {
+          "return": "A:getOrThrow[S1,runner=null];A:task.get[T1:NORMAL];A:get[S1,runner=null];A:task.get[T1:NORMAL];A:ordinary[computeIfAbsent(U)->V];A:ordinary[get(U)->V];A:creator(U)[S2,runner=A];A:get[S2,runner=A];A:threw[E=IllegalStateException@UndisplayableKey.toString<DeferredSupplier.lambda$rejectSimpleDeadlock$0<Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.get];A:inner[computeIfAbsent(U) threw E];A:getOrThrow[S2,runner=null];A:task.get[T2:EXCEPTIONAL];A:outer[computeIfAbsent(U) threw E];A:end|outcome=completed|fallback=0"
+        }
+      }
+    },
+    {
+      "id": "T6.8",
+      "role": "Formal obligation",
+      "subjectId": "subject-af0190bfc1b8",
+      "domain": "T6.1 on original compiled classes, with one already-running actor, one nested call, empty store, ordinary key and sequential consistency. No external interruption or cancellation.",
+      "statement": "Parent admits the self-wait edge, reproducible on its original JVM. On every registered fixed path the inner precondition exception precedes any task wait and the fallback cannot run.",
+      "basis": "The waiter, task and completing actor have identities independent of the clock. T6.3 tests task identity and T6.4 tests actor identity.",
+      "falsifier": "A legal fixed path waits or runs the fallback. Complete parent coverage excluding its self-wait refutes the parent prediction. Missing transitions leave coverage open.",
+      "control": "T6.3",
+      "requiresRoles": [
+        "observation",
+        "checker"
+      ],
+      "predictions": {
+        "parent": "Exhibit an original parent wait edge from A through its pending task back to A and replay that witness on the original JVM.",
+        "fix": "Every registered SC path reaches the inner precondition exception before waiting. No fallback call is reached."
+      }
+    },
+    {
+      "id": "T6.9",
+      "role": "Variation",
+      "subjectId": "subject-af0190bfc1b8",
+      "statement": "The four other pairings of the two public compute methods with a nested compute or read for the same key behave as T6.1 and T6.6 do: on the parent the creator waits on its own unfinished task, and on the fix the nested call is rejected before any wait and the outer call throws the same exception.",
+      "domain": "Four histories on fresh stores, each for K with a counted fallback where the nested call takes one: computeIfAbsent whose creator calls getOrComputeIfAbsent (compute-asks-older-compute), computeIfAbsent whose creator calls get (compute-asks-get), getOrComputeIfAbsent whose creator calls computeIfAbsent (older-compute-asks-compute), and getOrComputeIfAbsent whose creator calls getOrComputeIfAbsent (older-compute-asks-older-compute).",
+      "basis": "computeIfAbsent installs a DeferredOptionalValue, whose presence check evaluates through DeferredSupplier.get(); getOrComputeIfAbsent installs a DeferredValue, which every later call evaluates through getOrThrow(). The change guards both reads, so the pairing decides only which read rejects.",
+      "falsifier": "A pairing on the parent returns or throws without a wait on the actor's own task, or on the fix waits, returns, runs a fallback, rejects in the other read, or lets a different exception escape the outer call.",
+      "control": "T6.3",
+      "requiresRoles": [
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "compute-asks-older-compute: A:creator(K)[S1,no runner field];A:get[S1];A:task.get[T1:NEW,runner=A];A:parked[on=T1:NEW,runner=A,waiters=A,inside=T1,map={K:S1}]|outcome=self-wait|fallback=0 || compute-asks-get: A:creator(K)[S1,no runner field];A:get[S1];A:task.get[T1:NEW,runner=A];A:parked[on=T1:NEW,runner=A,waiters=A,inside=T1,map={K:S1}]|outcome=self-wait|fallback=0 || older-compute-asks-compute: A:creator(K)[S1,no runner field];A:getOrThrow[S1];A:task.get[T1:NEW,runner=A];A:parked[on=T1:NEW,runner=A,waiters=A,inside=T1,map={K:S1}]|outcome=self-wait|fallback=0 || older-compute-asks-older-compute: A:creator(K)[S1,no runner field];A:getOrThrow[S1];A:task.get[T1:NEW,runner=A];A:parked[on=T1:NEW,runner=A,waiters=A,inside=T1,map={K:S1}]|outcome=self-wait|fallback=0"
+        },
+        "fix": {
+          "return": "compute-asks-older-compute: A:creator(K)[S1,runner=A];A:get[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.get];A:inner[getOrComputeIfAbsent(K) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[computeIfAbsent(K) threw e1];A:end|outcome=completed|fallback=0|message(e1)=Thread [<A>] can not get the stored value for [CompositeKey[namespace=extensions, key=K]] while computing it. || compute-asks-get: A:creator(K)[S1,runner=A];A:get[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.get];A:inner[get(K) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[computeIfAbsent(K) threw e1];A:end|outcome=completed|fallback=0|message(e1)=Thread [<A>] can not get the stored value for [CompositeKey[namespace=extensions, key=K]] while computing it. || older-compute-asks-compute: A:creator(K)[S1,runner=A];A:getOrThrow[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.getOrThrow];A:inner[computeIfAbsent(K) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[getOrComputeIfAbsent(K) threw e1];A:end|outcome=completed|fallback=0|message(e1)=Thread [<A>] can not get the stored value for [CompositeKey[namespace=extensions, key=K]] while computing it. || older-compute-asks-older-compute: A:creator(K)[S1,runner=A];A:getOrThrow[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.getOrThrow];A:inner[getOrComputeIfAbsent(K) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[getOrComputeIfAbsent(K) threw e1];A:end|outcome=completed|fallback=0|message(e1)=Thread [<A>] can not get the stored value for [CompositeKey[namespace=extensions, key=K]] while computing it."
+        }
+      }
+    },
+    {
+      "id": "T6.10",
+      "role": "Caller consequence",
+      "subjectId": "subject-af0190bfc1b8",
+      "statement": "A creator running for a root store that asks a child of that store for the same key meets the root's pending value: the parent waits on its own task through the child, and the fix rejects the child's call.",
+      "domain": "History child-asks-for-root-value: A makes child = root.newChild(), then calls root.computeIfAbsent for K; the creator calls child.computeIfAbsent for K with a counted fallback. map is the root's.",
+      "basis": "A store that holds no present value for a key reads its parent store's entry (getStoredValue), so the child's call evaluates the root's DeferredSupplier. The store is hierarchical by its public API (newChild(), getParent()).",
+      "falsifier": "On either pin the child's call returns or runs its fallback; the parent's wait is on another task than the root's; or the fix waits or lets a different exception escape.",
+      "control": "T6.3",
+      "requiresRoles": [
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "A:creator(K)[S1,no runner field];A:get[S1];A:task.get[T1:NEW,runner=A];A:parked[on=T1:NEW,runner=A,waiters=A,inside=T1,map={K:S1}]|outcome=self-wait|fallback=0"
+        },
+        "fix": {
+          "return": "A:creator(K)[S1,runner=A];A:get[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.get];A:inner[child.computeIfAbsent(K) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[computeIfAbsent(K) threw e1];A:end|outcome=completed|fallback=0|message(e1)=Thread [<A>] can not get the stored value for [CompositeKey[namespace=extensions, key=K]] while computing it."
+        }
+      }
+    },
+    {
+      "id": "T6.11",
+      "role": "Variation",
+      "subjectId": "subject-af0190bfc1b8",
+      "statement": "The request is also recognised two creators deep on one thread: K's creator computes L, and L's creator asks for K. The parent waits on K's task; the fix rejects the innermost call, and the same exception fails L's computation and then K's.",
+      "domain": "History two-levels: A calls computeIfAbsent for K; its creator calls computeIfAbsent for L; L's creator calls computeIfAbsent for K with a counted fallback. Each creator lets a failure through unchanged.",
+      "basis": "K's supplier keeps A as its runner while A runs L's creator, and the innermost call reads K's supplier, not L's.",
+      "falsifier": "On the fix the innermost call waits or returns, the call for L is the one rejected, or a different exception escapes either enclosing call; on the parent A is not seen waiting on K's task while inside both tasks.",
+      "control": "T6.3",
+      "requiresRoles": [
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "A:creator(K)[S1,no runner field];A:creator(L)[S2,no runner field];A:get[S1];A:task.get[T1:NEW,runner=A];A:parked[on=T1:NEW,runner=A,waiters=A,inside=T2+T1,map={K:S1,L:S2}]|outcome=self-wait|fallback=0"
+        },
+        "fix": {
+          "return": "A:creator(K)[S1,runner=A];A:creator(L)[S2,runner=A];A:get[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.get];A:inner[computeIfAbsent(K) threw e1];A:getOrThrow[S2,runner=null];A:task.get[T2:EXCEPTIONAL];A:inner[computeIfAbsent(L) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[computeIfAbsent(K) threw e1];A:end|outcome=completed|fallback=0|message(e1)=Thread [<A>] can not get the stored value for [CompositeKey[namespace=extensions, key=K]] while computing it."
+        }
+      }
+    },
+    {
+      "id": "T6.12",
+      "role": "Remaining defect",
+      "subjectId": "subject-af0190bfc1b8",
+      "statement": "Both pins lack the property “a put that does not return normally leaves the store as it was.” A put for K made by K's creator replaces K's pending entry with X and only then evaluates the entry it displaced. The parent's actor then waits on its own task with X already stored. On the fix put throws the precondition violation with X stored, the outer call throws the same exception, and get then returns X.",
+      "domain": "History compute-puts: A calls computeIfAbsent for K; its creator calls put(extensions, K, X) and lets a failure through; after the outer call A calls get for K. On the parent the store's map is read while A waits.",
+      "basis": "put() stores the new value with ConcurrentMap.put and then evaluates the previous StoredValue to return it. For a pending DeferredOptionalValue that evaluation is DeferredSupplier.get(), where the parent waits and the fix's guard throws. The guard's message says the thread cannot get the stored value; it does not say that the value was replaced.",
+      "falsifier": "Either pin leaves K's pending entry in the map when put does not return; the parent's put returns or throws; or the fix's put returns normally, waits, or leaves anything other than X for get to return.",
+      "control": "T6.14",
+      "requiresRoles": [
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "A:creator(K)[S1,no runner field];A:get[S1];A:task.get[T1:NEW,runner=A];A:parked[on=T1:NEW,runner=A,waiters=A,inside=T1,map={K:Value(X)}]|outcome=self-wait|fallback=0"
+        },
+        "fix": {
+          "return": "A:creator(K)[S1,runner=A];A:get[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.get];A:inner[put(K,X) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[computeIfAbsent(K) threw e1];A:read[get(K)->X];A:end|outcome=completed|fallback=0|message(e1)=Thread [<A>] can not get the stored value for [CompositeKey[namespace=extensions, key=K]] while computing it."
+        }
+      }
+    },
+    {
+      "id": "T6.13",
+      "role": "Remaining defect",
+      "subjectId": "subject-af0190bfc1b8",
+      "statement": "Both pins lack the property “a request that only a creator waiting for the requester could answer is rejected.” When A's creator for K asks for L while B's creator for L asks for K, each waits on the other's unfinished task, on the parent and on the fix. The pull request limits itself to simple self-waits; this is the nearest case it leaves.",
+      "domain": "History two-creators: A calls computeIfAbsent for K and B computeIfAbsent for L on one store. Each stands at the first statement of its creator until both are there. Then A's creator calls computeIfAbsent for L and, once A is seen waiting, B's creator calls computeIfAbsent for K, each with a counted fallback. The line leaves the supplier's own runner field out on both pins, so the two revisions are predicted to give the same line. On the fix the task.get stop is at bytecode index 8, after the guard has returned.",
+      "basis": "rejectSimpleDeadlock() rejects only when the supplier's runner is the calling thread. Here each supplier's runner is the other actor, so both calls pass the guard and reach FutureTask.get() on a task that only the other actor can finish.",
+      "falsifier": "On either pin one of the nested calls throws, returns or runs its fallback, or a wait is on a task whose runner is not the other actor.",
+      "control": "T6.4",
+      "requiresRoles": [
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "A:creator(K)[S1];B:creator(L)[S2];A:get[S2];A:task.get[T2:NEW,runner=B];A:parked[on=T2:NEW,runner=B,waiters=A,inside=T1,map={K:S1,L:S2}];B:get[S1];B:task.get[T1:NEW,runner=A];B:parked[on=T1:NEW,runner=A,waiters=B,inside=T2,map={K:S1,L:S2}]|outcome=wait-cycle|fallback=0"
+        },
+        "fix": {
+          "return": "A:creator(K)[S1];B:creator(L)[S2];A:get[S2];A:task.get[T2:NEW,runner=B];A:parked[on=T2:NEW,runner=B,waiters=A,inside=T1,map={K:S1,L:S2}];B:get[S1];B:task.get[T1:NEW,runner=A];B:parked[on=T1:NEW,runner=A,waiters=B,inside=T2,map={K:S1,L:S2}]|outcome=wait-cycle|fallback=0"
+        }
+      }
+    },
+    {
+      "id": "T6.14",
+      "role": "Control",
+      "subjectId": "subject-af0190bfc1b8",
+      "statement": "A put for K after K's computation has returned gives back V and stores X on both pins.",
+      "domain": "History put-after-return, public calls only: A calls computeIfAbsent for K (the creator returns V), then put(extensions, K, X), then get.",
+      "basis": "The same put on a completed value: the previous entry evaluates with no wait and no guard. It shows that the put of T6.12 fails for the pending entry, not for the key or the value.",
+      "falsifier": "put returns anything but V or throws, or get returns anything but X, on either pin.",
+      "control": "T6.5",
+      "requiresRoles": [
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "outer=V|put=V|get=X"
+        },
+        "fix": {
+          "return": "outer=V|put=V|get=X"
+        }
+      }
+    }
+  ],
+  "scheduleCoverage": {
+    "claim": "T6.8",
+    "card": "verification/experiments/concurrency-transfer-10/cards/t6-junit-6261.md",
+    "registration": "verification/experiments/concurrency-transfer-10/registration.md",
+    "baseline": "4df18de2034a842f2e8ffde2e9b51dc1af3f67e1",
+    "domain": "One already-running actor under SC, initialized classes and store, one outer and one reentrant same-key call. No interruption, cancellation or other creator. T6.4 is a distinct two-actor control. T6.7 is a diagnostic prediction outside this ordinary-key score.",
+    "success": "Exhaust the enabled paths on original fixed bytecode, bind the inner exception before any task wait, and exhibit the parent self-wait through the same route. Count the original-parent JVM replay separately.",
+    "controls": [
+      "T6.3 distinguishes a different pending value even in the same bucket. T6.4 requires a real wait whose task has a different runner and eventually publishes V.",
+      "An observer must distinguish an actor parked at a fixture gate from an actor waiting on its own task. Missing wait edges and swapped task or actor identities invalidate coverage."
+    ],
+    "firstStop": "Record the first unsupported class, method and bytecode index, the registration category and receipt. Unqualified FutureTask or ConcurrentHashMap semantics, a missing blocked actor or unsupported unwinding leave the obligation open. One diagnosed correction for a harness or setup stop is allowed by the registration.",
+    "report": "Report number of states and transitions, runtime, peak memory, adapter files and lines, and agent cost where known. Give separate dispositions for model, finite original JVM, exhaustive original SC bytecode coverage, JMM and induction."
+  },
+  "evidence": {
+    "setup": {
+      "request": "verification/setups/concurrency-transfer-10/request.json",
+      "case": "t6-junit-6261",
+      "record": "verification/setups/concurrency-transfer-10/setup-record.json"
+    },
+    "readinessReceipt": "verification/readiness/receipts/1a72b5b98efb6ae9ed827770d9b6693a2b4a57f0d5571018f35b096164268c3a.json",
+    "setupResult": "verification/results/2026/12/06/20261206-023956-concurrency-transfer-t6-junit-6261-landed-2d1a5172/result.json",
+    "runtimeOrder": [
+      "side/junit-platform-engine-6.2.0-SNAPSHOT.jar",
+      "dependencies/opentest4j-1.3.0.jar",
+      "side/junit-platform-commons-6.2.0-SNAPSHOT.jar"
+    ],
+    "engineMembers": {
+      "org/junit/platform/engine/support/store/NamespacedHierarchicalStore.class": {
+        "parent": "b65df6fcf3112c8e385b2ef9e712bf6a3fdca0cef01de3c23d388c7ae41cfc99",
+        "fix": "a48dd808cbcfc0558cbc93fbaf77a3a83248f43cd458cbbca75160f61e8ff133"
+      },
+      "org/junit/platform/engine/support/store/NamespacedHierarchicalStore$DeferredSupplier.class": {
+        "parent": "8312ad97e75ef388bc3d3dc8884f43490e1c5a181605548cea348061374160ad",
+        "fix": "0cf32ee1cf32e0ee7bb5cb3abbb089e289d5e3dcdc90fd7edb82fe9efacfd792"
+      }
+    },
+    "upstream": "75 native parent tests and 79 native fixed tests passed. The landed class transplanted onto the parent failed to compile because CompositeKey was private. That trial ran zero tests."
+  },
+  "questions": [
+    "Is a put for the key whose value is being computed, made by that value's creator, meant to replace the pending entry before the call is rejected? On the fix put() throws the precondition violation after it has stored its value (T6.12)."
+  ]
+}

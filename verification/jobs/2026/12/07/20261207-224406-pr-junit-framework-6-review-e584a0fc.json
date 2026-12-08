@@ -1,0 +1,65 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261207-224406-pr-junit-framework-6-review-e584a0fc",
+  "title": "Thirteen store histories on both original JUnit #6261 archives, and the frozen library's first stop on a creator that asks for its own value",
+  "description": "JUnit #6261 adds a guard to the two reads of a deferred value in NamespacedHierarchicalStore (junit-platform-engine): a thread that asks for a value it is itself creating gets a PreconditionViolationException, where the parent waits on its own unfinished FutureTask. On the parent and the landed junit-platform-engine archive, rebuilt from the setup's bundle and bound to its receipt, this job runs thirteen registered histories, one JVM a side each, on fresh stores made with the public constructor. Ten of them start a second JVM for each of their histories (fifteen a side) which the first watches through the JDK's debugger interface, so that a line records, by identity, every entry of the supplier's two reads, the FutureTask.get() inside them, the first throw of the exception and the frames under it, and for a wait the task the actor is parked on, that task's runner and wait list and the store's map: the creator that asks again through computeIfAbsent (T6.1), through the other pairings of the two compute methods and get (T6.6, T6.9), through a child store (T6.10) and two creators deep (T6.11); a second thread that waits for the creator and gets its value, in both orders of return (T6.4); the supplier's runner inside the creator and after both exits (T6.5); a key whose toString() throws (T6.7); a put for the key being computed (T6.12); and two creators that ask for each other's key (T6.13). Three histories make public calls only (T6.2, T6.3, T6.14). Each observed line is compared with the line registered in the plan: revision 1, before any history ran, and for T6.13 revision 2, registered after the job before this one had observed it, which leaves the supplier's runner field out of that history's stops so that the two revisions give one line. The same step then gives the store's classes from the same rebuilt archives to the frozen concurrency library (monitor route, compiled-interval route, callback binding, as at 4df18de2034a) and records, for T6.8, what each route answers for every instruction on the call's path and the first registered step it refuses. Nothing in the step decides a claim.",
+  "purpose": "test",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "public:jvm",
+      "schedule-coverage:compiled-intervals"
+    ],
+    "proof-line": [
+      "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940"
+    ],
+    "proof-generation": [
+      "ac2f59dacf47df95c82a80d50244642da9d7464b6fbc1b4fe6e350fab21932f3"
+    ],
+    "proof-producer": [
+      "pr-junit-framework-6261-eae66ae90e00-brief"
+    ],
+    "proof-family": [
+      "in-the-loop-concurrency-transfer-10"
+    ]
+  },
+  "expected": "Twenty-six original-JVM observations (thirteen histories on each pin) with their predictions, and for T6.8 one record a side of what the frozen routes answered, with the first registered step each refuses and the listing it read.",
+  "case": "pr-junit-framework-6261-eae66ae90e00",
+  "batch": {
+    "id": "pr-junit-framework-6261-eae66ae90e00-proof",
+    "row": "review",
+    "work": "e584a0fc9e83eedb3fc02a634a302d5830d4edec023dd85aa4f13e608227c322"
+  },
+  "submitted": {
+    "at": "2026-12-07T22:44:06.168664+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "1a72b5b98efb6ae9ed827770d9b6693a2b4a57f0d5571018f35b096164268c3a"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac"
+  ],
+  "resources": {
+    "cpus": 4,
+    "memory": "8G",
+    "duration": "30m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Observe thirteen store histories on both pins and record where the frozen library stops on a creator that asks for its own value",
+      "run": "python3 verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/public/adapter/review_pending_value.py 0689d512f963c98ea959b146902b636df99a875dbf14d63a1bc971651b483393",
+      "phase": "other"
+    }
+  ],
+  "outputs": [
+    "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/runs"
+  ],
+  "supersedes": "20261207-224406-pr-junit-framework-6-review-7a5f0e13"
+}
