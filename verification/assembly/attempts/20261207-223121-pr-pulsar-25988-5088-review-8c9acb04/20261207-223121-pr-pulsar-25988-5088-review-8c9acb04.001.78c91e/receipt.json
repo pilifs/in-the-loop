@@ -1,0 +1,482 @@
+{
+  "$schema": "../../schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261207-223121-pr-pulsar-25988-5088-review-8c9acb04",
+  "title": "Nine eviction-trigger histories, one an insertion before the marker is cleared, and the frozen library's first stop on the original Pulsar #25988 archives",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 3m09s, peak 3.4 GiB (estimated 20m00s, 6.0 GiB); 8 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/07/20261207-223121-pr-pulsar-25988-5088-review-8c9acb04.json",
+    "sha256": "634f8b44320032bd05143114da05dfd5e8e2781ebb29e4f6ae5704d1ab2425cf",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261207-223121-pr-pulsar-25988-5088-review-8c9acb04",
+      "title": "Nine eviction-trigger histories, one an insertion before the marker is cleared, and the frozen library's first stop on the original Pulsar #25988 archives",
+      "description": "Apache Pulsar #25988 changes how RangeEntryCacheManagerImpl.triggerEvictionWhenNeeded() installs its in-progress marker: the parent calls AtomicReference.updateAndGet with a function that writes null when it finds an owner, the landing uses compareAndSet(null, future) and retries. This is the case's second job, under plan revision 2. On the parent and the landed managed-ledger archive, rebuilt from the setup's bundle and bound to its receipt, it runs the newly registered history T2.11, one JVM a side: a threshold job is held, through the JDK's debugger interface in a second JVM, after it completed its future and before it clears the marker (the first instruction of line 166 of the job's body), one byte is inserted publicly, and the recorder is read for whether that insertion got an eviction job; an insertion after the job ended is the comparison. It also runs again, unchanged, the eight histories the first job measured (T2.1 to T2.8: two callers stopped after both read the marker empty and released in either order, a trigger below the threshold, a new owner after cleanup, the strict threshold through public inserts, a caller that selected the handle before the worker finished, the periodic pass between two public inserts, a threshold raised under a pending job), and gives the frozen concurrency library (examples/tools/targets/frame_transfer.py, monitor_histories.py, exchange_entry.py, at the baseline 4df18de2034a) the original manager class of each pin for the two-caller coverage claim (T2.9) and the per-installation induction (T2.10), recording the first instruction each route refuses. No transition rule, JDK summary or stand-in for the manager is supplied.",
+      "purpose": "test",
+      "workload": "generic",
+      "labels": {
+        "capability": [
+          "public:jvm",
+          "schedule-coverage:frame-transfer"
+        ],
+        "proof-line": [
+          "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767"
+        ],
+        "proof-generation": [
+          "5f61c713d45cc72b495e8844313ea69d7d5263960d64b893651ed56489e3b25a"
+        ],
+        "proof-producer": [
+          "pr-pulsar-25988-5088fbc04987-brief"
+        ],
+        "proof-family": [
+          "in-the-loop-concurrency-transfer-10"
+        ]
+      },
+      "expected": "Eighteen original-JVM observations (nine histories on each pin) with their predictions, and for the coverage and induction claims one record a side of what the frozen routes answered, with the first registered step each refuses and the disassembly it read.",
+      "case": "pr-pulsar-25988-5088fbc04987",
+      "batch": {
+        "id": "pr-pulsar-25988-5088fbc04987-proof",
+        "row": "review",
+        "work": "8c9acb04f83d4c510e19bcd813ed6b65dc7022e55cb6c900962b70d396adb255"
+      },
+      "submitted": {
+        "at": "2026-12-07T22:31:21.887533+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "9552c2c0497a46eadc3fc291f5a2b2cffebcd72faf90f94622b957bb2cc8aecf"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac"
+      ],
+      "resources": {
+        "cpus": 4,
+        "memory": "6G",
+        "duration": "20m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Observe nine eviction-trigger histories on both pins and record where the frozen library stops on triggerEvictionWhenNeeded",
+          "run": "python3 verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/public/adapter/review_shared_eviction.py 809747b9593d3875e33d6311dec351b8cee1424485b36865f3e05995ec2b069c",
+          "phase": "other"
+        }
+      ],
+      "outputs": [
+        "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/runs"
+      ],
+      "supersedes": "20261207-223121-pr-pulsar-25988-5088-review-a9f129ca"
+    }
+  },
+  "sourceCommit": "debc8870287d3788de99c8c70e71c910f75d2168",
+  "runnerRoles": {
+    "source": "debc8870287d3788de99c8c70e71c910f75d2168",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "74e6ee8aca72e8e6fecac91b788f8720543cb4c8",
+        "digest": "d032c2d70fb96d263f138b84ac3ddcbd60ecd8561987d845e6b87bdbc203dac6",
+        "formatLevel": 5
+      },
+      "inputs": [
+        {
+          "key": "9552c2c0497a46eadc3fc291f5a2b2cffebcd72faf90f94622b957bb2cc8aecf",
+          "bundleDigest": "c2b41b68a858dd56120298e4449245c80520a8da27d425afe16a24e74d232acd",
+          "resolvedBy": {
+            "job": "20261207-173201-resolve-9552c2c0497a-t2-pulsar-25988-bui",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "74e6ee8aca72e8e6fecac91b788f8720543cb4c8",
+        "digest": "d032c2d70fb96d263f138b84ac3ddcbd60ecd8561987d845e6b87bdbc203dac6",
+        "formatLevel": 5
+      }
+    }
+  },
+  "startedAt": "2026-12-08T11:36:48+00:00",
+  "finishedAt": "2026-12-08T11:40:11+00:00",
+  "wallSeconds": 203.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2328240,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "d032c2d70fb96d263f138b84ac3ddcbd60ecd8561987d845e6b87bdbc203dac6",
+      "commit": "74e6ee8aca72e8e6fecac91b788f8720543cb4c8",
+      "formatLevel": 5
+    }
+  },
+  "limits": {
+    "cpus": 4.0,
+    "memoryLimitBytes": 9663676416,
+    "timeoutSeconds": 4800.0
+  },
+  "estimate": {
+    "cpus": 4.0,
+    "memoryBytes": 6442450944,
+    "durationSeconds": 1200.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 3690119168,
+    "wallSeconds": 189.4,
+    "cpuSeconds": 493.3,
+    "memoryOfEstimate": 0.57,
+    "durationOfEstimate": 0.16
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Observe nine eviction-trigger histories on both pins and record where the frozen library stops on triggerEvictionWhenNeeded",
+      "run": "python3 verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/public/adapter/review_shared_eviction.py 809747b9593d3875e33d6311dec351b8cee1424485b36865f3e05995ec2b069c",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 4800.0,
+      "cancelled": false,
+      "wallSeconds": 189.444,
+      "cpuSeconds": 493.266,
+      "cpuThrottledSeconds": 43.66,
+      "peakMemoryBytes": 3690119168,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-observe-nine-eviction-trigger.log",
+        "lines": 247,
+        "bytes": 18586,
+        "sha256": "460a1ada48ad0ec78a6c69eff63a3bd4475efb228a6b9085738ed30c1d967a22",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "pins parent T2.8 {'return': 'secondPresent=false|firstStillPending=true|jobs=[A]|firstCompletedNormallyOnDrain=true'}",
+        "pins parent T2.11 {'return': 'inserted=[true,true]|sizeInWindow=100|jobsInWindow=[A]|windowHandle=same-completed|pendingAfterWorker=[]|sizeAfterWorker=100|jobsAfterClearing=[A,D]|gate=completed-not-cleared'}",
+        "pins fix T2.1 {'return': 'present=both|owners=[A,A]|same=true|done=[false,false]|jobs=[A]|gate=both-read-empty'}",
+        "pins fix T2.2 {'return': 'present=both|owners=[B,B]|same=true|done=[false,false]|jobs=[B]|gate=both-read-empty'}",
+        "pins fix T2.3 {'return': 'present=false|size=97|jobs=[]'}",
+        "pins fix T2.4 {'return': 'firstPending=true|firstCompletedNormally=true|sizeAfterWorker=99|freshPending=true|same=false|jobs=[A,B]'}",
+        "pins fix T2.5 {'return': 'inserted=[true,true]|sizes=[98,99]|jobsAt98=[]|jobsAt99=[Y]'}",
+        "pins fix T2.6 {'return': 'same=true|completedNormally=true|size=99|jobs=[A]|gate=selected-then-cleared'}",
+        "pins fix T2.7 {'return': 'inserted=[true,true]|sizeAfterTimer=100|finalSize=101|thresholdJobsStarted=0|thresholdJobsPending=[A,B]'}",
+        "pins fix T2.8 {'return': 'secondPresent=false|firstStillPending=true|jobs=[A]|firstCompletedNormallyOnDrain=true'}",
+        "pins fix T2.11 {'return': 'inserted=[true,true]|sizeInWindow=100|jobsInWindow=[A]|windowHandle=same-completed|pendingAfterWorker=[]|sizeAfterWorker=100|jobsAfterClearing=[A,D]|gate=completed-not-cleared'}",
+        "{",
+        " \"job\": \"20261207-223121-pr-pulsar-25988-5088-review-8c9acb04\",",
+        " \"rows\": 22,",
+        " \"measurement\": {",
+        "  \"schema\": \"project-measurement/v1\",",
+        "  \"key\": \"ae0a42c31fdad31cb8efa07bef7f4daf5d737b773d20e7b08dcd468d1f8b2c02\",",
+        "  \"fields\": {",
+        "   \"plan\": \"2b476a1ce7e633d10a3c55c85466d4921417fc2592cb302324e744c11e164349\",",
+        "   \"handoff\": \"951c79a95debc148816342ff4d73f1b369e82347df57b1e46b600fb02031f9fa\",",
+        "   \"jdk\": \"01388e3c529b7c7315e1337653b56a338777a87bea8b420c83ddef0489d740b1\",",
+        "   \"orderedClasspaths\": \"345acacd24219dd04fd1cddc9a1c14f3daad9d49191f994e56d1c36db23d1a2a\",",
+        "   \"caller\": \"03f993035a83553dd759fbbeb0e0764d78c306c754f02e9ee1bb122ca144a32d\",",
+        "   \"inputs\": \"3d67f8878c299666a47aeb24a0f910fb6669ce0eaff3ed2a681949ad6eac7b6c\",",
+        "   \"runtime\": \"e2f640428ca199de214d0a8257f0da28e506000734733626e63391071728b326\",",
+        "   \"classOrigins\": \"5c9fe8b3b47f03c0c2e815896fec8c227d897aa4e6ef3388bfb61572c5a26173\",",
+        "   \"measurement\": \"643cd75532149190d0f6c507c8a41d2df5d4a6e06bd8430a2c959b64cb6f4e09\"",
+        "  },",
+        "  \"measuredAnew\": [",
+        "   {",
+        "    \"job\": \"20261207-223121-pr-pulsar-25988-5088-review-a9f129ca\",",
+        "    \"why\": \"no collected receipt vouches for its execution record: collect the receipt for job 20261207-223121-pr-pulsar-25988-5088-review-a9f129ca\"",
+        "   }",
+        "  ],",
+        "  \"records\": {",
+        "   \"observations.json\": \"7d73f36c0f828304ca82340c0c9411a99e619eb7016cda68af58937a467707d4\",",
+        "   \"runtime.json\": \"40104b0ed98330ee8ab3b538b58a117ff345d7ff20ef6ca3b4213c82591267a3\"",
+        "  }",
+        " }",
+        "}"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/runs/20261207-223121-pr-pulsar-25988-5088-review-8c9acb04/execution.json",
+      "change": "added",
+      "bytes": 64042,
+      "sha256": "0ef586820b019144e9d8aba50e530b6f311de8dcb30ee9c4bdb57cdf00962ef9",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/runs/20261207-223121-pr-pulsar-25988-5088-review-8c9acb04/first-stop.json",
+      "change": "added",
+      "bytes": 2825,
+      "sha256": "30f1eed34181800daab0ac674b6057b854d0cde3b4d4202d07d5290f895b9836",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/runs/20261207-223121-pr-pulsar-25988-5088-review-8c9acb04/observations.json",
+      "change": "added",
+      "bytes": 6822,
+      "sha256": "7d73f36c0f828304ca82340c0c9411a99e619eb7016cda68af58937a467707d4",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/runs/20261207-223121-pr-pulsar-25988-5088-review-8c9acb04/runtime.json",
+      "change": "added",
+      "bytes": 35394,
+      "sha256": "40104b0ed98330ee8ab3b538b58a117ff345d7ff20ef6ca3b4213c82591267a3",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/runs/20261207-223121-pr-pulsar-25988-5088-review-8c9acb04/shared-eviction-coverage/fix.javap.txt",
+      "change": "added",
+      "bytes": 34103,
+      "sha256": "fa4cfb3f789a62316768a7cd814787bd9d919e747c03c610ebaba73c938ccf47",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/runs/20261207-223121-pr-pulsar-25988-5088-review-8c9acb04/shared-eviction-coverage/fix.json",
+      "change": "added",
+      "bytes": 31060,
+      "sha256": "b9cb96a6e36eb74a03f1f2eaf0397294d3ce555f8cf80b4de177b98ce57cb412",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/runs/20261207-223121-pr-pulsar-25988-5088-review-8c9acb04/shared-eviction-coverage/parent.javap.txt",
+      "change": "added",
+      "bytes": 34596,
+      "sha256": "d9cdf0d1ec32ab340e2e02e42ae079d93d69e9e65ac7b0c837abcee4f9f88fc7",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/runs/20261207-223121-pr-pulsar-25988-5088-review-8c9acb04/shared-eviction-coverage/parent.json",
+      "change": "added",
+      "bytes": 29912,
+      "sha256": "dd2f7545e6eabbb818b86f6a4525cb7138eb2b982277ae8abf0cc31a2d11acd5",
+      "sourceSha256": null
+    }
+  ],
+  "collected": null,
+  "attempt": {
+    "id": "20261207-223121-pr-pulsar-25988-5088-review-8c9acb04.001.78c91e",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261207-223121-pr-pulsar-25988-5088-review-8c9acb04/001-78c91e",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "9552c2c0497a46eadc3fc291f5a2b2cffebcd72faf90f94622b957bb2cc8aecf",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261207-223121-pr-pulsar-25988-5088-review-8c9acb04/001-78c91e/readiness/9552c2c0497a46ea",
+      "env": "CT10_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261207-223121-pr-pulsar-25988-5088-review-8c9acb04/001-78c91e/readiness/9552c2c0497a46ea/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261207-223121-pr-pulsar-25988-5088-review-8c9acb04/001-78c91e/readiness/9552c2c0497a46ea/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261207-223121-pr-pulsar-25988-5088-review-8c9acb04/001-78c91e/readiness/9552c2c0497a46ea/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline"
+      },
+      "bundleDigest": "c2b41b68a858dd56120298e4449245c80520a8da27d425afe16a24e74d232acd",
+      "receiptAt": "2026-12-07T18:06:08+00:00",
+      "level": "builds",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/pulsar.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+          "verified": true,
+          "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "files": 399,
+          "bytes": 316636509
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261207-173201-resolve-9552c2c0497a-t2-pulsar-25988-bui",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "gradle"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 13.2,
+  "declared": [
+    {
+      "path": "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/runs",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 8,
+        "unchanged": 8
+      },
+      "producer": "20261207-223121-pr-pulsar-25988-5088-review-8c9acb04.001.78c91e"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 47126.1,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 203.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 13.2,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 189.4,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 493.3,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 189.4
+    },
+    "queue": {
+      "writtenAt": "2026-12-08T11:17:30+00:00",
+      "announcedAt": "2026-12-08T11:21:58+00:00",
+      "seenAt": "2026-12-08T11:36:48+00:00",
+      "admittedAt": "2026-12-08T11:36:48+00:00",
+      "startedAt": "2026-12-08T11:36:48+00:00",
+      "runnerAtWorkWhenAnnounced": false,
+      "writtenToAnnounced": {
+        "seconds": 268.0,
+        "state": "measured"
+      },
+      "announcedToSeen": {
+        "seconds": 890.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 1158.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261208T114011Z-522982cfe97bc944",
+      "outputs": "20261208T114011Z-563544c357a67799",
+      "diff": "20261208T114011Z-5967148772c4302c"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 174221856768,
+    "peakBytes": 4210372608,
+    "endBytes": 3025747968,
+    "retainedBytes": 19943424,
+    "samples": 15,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}

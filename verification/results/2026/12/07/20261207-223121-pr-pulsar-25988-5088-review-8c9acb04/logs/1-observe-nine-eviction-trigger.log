@@ -1,0 +1,247 @@
+case=t2-pulsar-25988 step=fix revision=fbcfacf324ef02c7c6fe639056fc7aa779262767 tool=gradle door=http://127.0.0.1:18480/ phase=offline
+jdks: jdk-25.0.5-8-LTS=25.0.5+8-LTS; the build runs on jdk-25.0.5-8-LTS
+main modules: managed-ledger; landed test classes at this pin: 
+build: /tmp/pulsar-25988-63978jwx/build/.build-t2-pulsar-25988-fix-eq_4x25_/gradle-dist-9.5.1/gradle-9.5.1/bin/gradle -I /home/filip/code/in-the-loop/verification/.state/attempts/20261207-223121-pr-pulsar-25988-5088-review-8c9acb04/001-78c91e/readiness/9552c2c0497a46ea/itl-readiness.init.gradle -I /tmp/pulsar-25988-63978jwx/build/.build-t2-pulsar-25988-fix-eq_4x25_/runtime.init.gradle --no-daemon --console=plain --max-workers=4 --no-build-cache -Dorg.gradle.caching=false --no-configuration-cache --no-scan -Pkotlin.compiler.execution.strategy=in-process -Porg.gradle.java.installations.auto-detect=false -Porg.gradle.java.installations.auto-download=false -Porg.gradle.java.installations.paths=/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem -Dmaven.repo.local=/tmp/pulsar-25988-63978jwx/build/.build-t2-pulsar-25988-fix-eq_4x25_/mavenlocal-empty --continue :managed-ledger:jar :managed-ledger:itlRuntimeClasspath
+
+Welcome to Gradle 9.5.1!
+
+Here are the highlights of this release:
+ - Task provenance in reports and failure messages
+ - Type-safe accessors for precompiled Kotlin Settings plugins
+
+For more details see https://docs.gradle.org/9.5.1/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.5.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+Configuration on demand is an incubating feature.
+> Task :build-logic:conventions:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :build-logic:conventions:generateExternalPluginSpecBuilders
+> Task :build-logic:conventions:extractPrecompiledScriptPluginPlugins
+> Task :build-logic:conventions:generateScriptPluginAdapters
+> Task :build-logic:conventions:pluginDescriptors
+> Task :build-logic:conventions:processResources
+> Task :build-logic:conventions:compilePluginsBlocks
+> Task :build-logic:conventions:generatePrecompiledScriptPluginAccessors
+> Task :build-logic:conventions:compileKotlin
+> Task :build-logic:conventions:compileJava NO-SOURCE
+> Task :build-logic:conventions:classes
+> Task :build-logic:conventions:jar
+> Task :managed-ledger:generateLightProto
+> Task :managed-ledger:processResources NO-SOURCE
+> Task :pulsar-client-admin-api:processResources NO-SOURCE
+> Task :pulsar-metadata:processResources
+> Task :pulsar-common:generateLightProto
+> Task :pulsar-common:generatePulsarBuildInfo
+> Task :pulsar-common:processResources
+
+> Task :pulsar-client-api:compileJava
+/tmp/pulsar-25988-63978jwx/build/.build-t2-pulsar-25988-fix-eq_4x25_/tree/pulsar-client-api/src/main/java/org/apache/pulsar/client/api/ProducerBuilder.java:564: warning: [unchecked] Possible heap pollution from parameterized vararg type ProducerInterceptor<T>
+    ProducerBuilder<T> intercept(ProducerInterceptor<T> ... interceptors);
+                                                            ^
+  where T is a type-variable:
+    T extends Object declared in interface ProducerBuilder
+/tmp/pulsar-25988-63978jwx/build/.build-t2-pulsar-25988-fix-eq_4x25_/tree/pulsar-client-api/src/main/java/org/apache/pulsar/client/api/ConsumerBuilder.java:640: warning: [unchecked] Possible heap pollution from parameterized vararg type ConsumerInterceptor<T>
+    ConsumerBuilder<T> intercept(ConsumerInterceptor<T> ...interceptors);
+                                                           ^
+  where T is a type-variable:
+    T extends Object declared in interface ConsumerBuilder
+/tmp/pulsar-25988-63978jwx/build/.build-t2-pulsar-25988-fix-eq_4x25_/tree/pulsar-client-api/src/main/java/org/apache/pulsar/client/api/ReaderBuilder.java:345: warning: [unchecked] Possible heap pollution from parameterized vararg type ReaderInterceptor<T>
+    ReaderBuilder<T> intercept(ReaderInterceptor<T>... interceptors);
+                                                       ^
+  where T is a type-variable:
+    T extends Object declared in interface ReaderBuilder
+3 warnings
+
+> Task :pulsar-opentelemetry:compileJava
+> Task :pulsar-opentelemetry:processResources NO-SOURCE
+> Task :pulsar-opentelemetry:classes
+> Task :pulsar-opentelemetry:jar
+> Task :pulsar-client-api:processResources
+> Task :pulsar-client-api:classes
+> Task :pulsar-client-api:jar
+> Task :pulsar-client-admin-api:compileJava
+> Task :pulsar-client-admin-api:classes
+> Task :pulsar-client-admin-api:jar
+
+> Task :pulsar-common:compileJava
+/tmp/pulsar-25988-63978jwx/build/.build-t2-pulsar-25988-fix-eq_4x25_/tree/pulsar-common/src/main/java/org/apache/pulsar/common/naming/NamespaceName.java:42: warning: [deprecation] expireAfterAccess(long,TimeUnit) in CacheBuilder has been deprecated
+            .expireAfterAccess(30, TimeUnit.MINUTES).build(new CacheLoader<String, NamespaceName>() {
+            ^
+  where K,V are type-variables:
+    K extends Object declared in class CacheBuilder
+    V extends Object declared in class CacheBuilder
+1 warning
+
+> Task :pulsar-common:classes
+> Task :pulsar-common:jar
+> Task :pulsar-metadata:compileJava
+> Task :pulsar-metadata:classes
+> Task :pulsar-metadata:jar
+> Task :managed-ledger:compileJava
+> Task :managed-ledger:classes
+> Task :managed-ledger:jar
+> Task :managed-ledger:itlRuntimeClasspath
+
+[Incubating] Problems report is available at: file:///tmp/pulsar-25988-63978jwx/build/.build-t2-pulsar-25988-fix-eq_4x25_/tree/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.5.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 1m 22s
+28 actionable tasks: 28 executed
+build-exit=0
+{"buildExit": 0, "case": "t2-pulsar-25988", "decisions": {"agentPreload": {"agents": [], "asked": false, "jvms": 0}, "buildOn": "jdk-25.0.5-8-LTS", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "gradleHome": "the step's own, removed with the step", "jdks": {"jdk-25.0.5-8-LTS": {"feature": 25, "implementor": "Eclipse Adoptium", "version": "25.0.5+8-LTS"}}, "profile": [], "runtime": {"managed-ledger": {"entries": 142, "siblings": ["pulsar-client-admin-api-5.0.0-M1-SNAPSHOT.jar", "pulsar-client-api-5.0.0-M1-SNAPSHOT.jar", "pulsar-common-5.0.0-M1-SNAPSHOT.jar", "pulsar-metadata-5.0.0-M1-SNAPSHOT.jar", "pulsar-opentelemetry-5.0.0-M1-SNAPSHOT.jar"]}}}, "errors": 0, "failing": [], "failures": 0, "landedClasses": [], "reports": 0, "revision": "fbcfacf324ef02c7c6fe639056fc7aa779262767", "skipped": 0, "step": "fix", "tests": 0}
+binding control on managed-ledger-5.0.0-M1-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/apache/bookkeeper/mledger/impl/cache/RangeEntryCacheManagerImpl.class changed it is not bound
+6 jar(s) kept; changed classes found: 1
+case=t2-pulsar-25988 step=parent revision=94de2b6806bbc39bddf9c32bde6755ee3a206716 tool=gradle door=http://127.0.0.1:18480/ phase=offline
+jdks: jdk-25.0.5-8-LTS=25.0.5+8-LTS; the build runs on jdk-25.0.5-8-LTS
+main modules: managed-ledger; landed test classes at this pin: 
+build: /tmp/pulsar-25988-63978jwx/build/.build-t2-pulsar-25988-parent-49c4mh5y/gradle-dist-9.5.1/gradle-9.5.1/bin/gradle -I /home/filip/code/in-the-loop/verification/.state/attempts/20261207-223121-pr-pulsar-25988-5088-review-8c9acb04/001-78c91e/readiness/9552c2c0497a46ea/itl-readiness.init.gradle -I /tmp/pulsar-25988-63978jwx/build/.build-t2-pulsar-25988-parent-49c4mh5y/runtime.init.gradle --no-daemon --console=plain --max-workers=4 --no-build-cache -Dorg.gradle.caching=false --no-configuration-cache --no-scan -Pkotlin.compiler.execution.strategy=in-process -Porg.gradle.java.installations.auto-detect=false -Porg.gradle.java.installations.auto-download=false -Porg.gradle.java.installations.paths=/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem -Dmaven.repo.local=/tmp/pulsar-25988-63978jwx/build/.build-t2-pulsar-25988-parent-49c4mh5y/mavenlocal-empty --continue :managed-ledger:jar :managed-ledger:itlRuntimeClasspath
+
+Welcome to Gradle 9.5.1!
+
+Here are the highlights of this release:
+ - Task provenance in reports and failure messages
+ - Type-safe accessors for precompiled Kotlin Settings plugins
+
+For more details see https://docs.gradle.org/9.5.1/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.5.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+Configuration on demand is an incubating feature.
+> Task :build-logic:conventions:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :build-logic:conventions:generateExternalPluginSpecBuilders
+> Task :build-logic:conventions:extractPrecompiledScriptPluginPlugins
+> Task :build-logic:conventions:generateScriptPluginAdapters
+> Task :build-logic:conventions:pluginDescriptors
+> Task :build-logic:conventions:processResources
+> Task :build-logic:conventions:compilePluginsBlocks
+> Task :build-logic:conventions:generatePrecompiledScriptPluginAccessors
+> Task :build-logic:conventions:compileKotlin
+> Task :build-logic:conventions:compileJava NO-SOURCE
+> Task :build-logic:conventions:classes
+> Task :build-logic:conventions:jar
+> Task :managed-ledger:generateLightProto
+> Task :managed-ledger:processResources NO-SOURCE
+> Task :pulsar-client-admin-api:processResources NO-SOURCE
+> Task :pulsar-metadata:processResources
+> Task :pulsar-common:generateLightProto
+> Task :pulsar-common:generatePulsarBuildInfo
+> Task :pulsar-common:processResources
+
+> Task :pulsar-client-api:compileJava
+/tmp/pulsar-25988-63978jwx/build/.build-t2-pulsar-25988-parent-49c4mh5y/tree/pulsar-client-api/src/main/java/org/apache/pulsar/client/api/ProducerBuilder.java:564: warning: [unchecked] Possible heap pollution from parameterized vararg type ProducerInterceptor<T>
+    ProducerBuilder<T> intercept(ProducerInterceptor<T> ... interceptors);
+                                                            ^
+  where T is a type-variable:
+    T extends Object declared in interface ProducerBuilder
+/tmp/pulsar-25988-63978jwx/build/.build-t2-pulsar-25988-parent-49c4mh5y/tree/pulsar-client-api/src/main/java/org/apache/pulsar/client/api/ConsumerBuilder.java:640: warning: [unchecked] Possible heap pollution from parameterized vararg type ConsumerInterceptor<T>
+    ConsumerBuilder<T> intercept(ConsumerInterceptor<T> ...interceptors);
+                                                           ^
+  where T is a type-variable:
+    T extends Object declared in interface ConsumerBuilder
+/tmp/pulsar-25988-63978jwx/build/.build-t2-pulsar-25988-parent-49c4mh5y/tree/pulsar-client-api/src/main/java/org/apache/pulsar/client/api/ReaderBuilder.java:345: warning: [unchecked] Possible heap pollution from parameterized vararg type ReaderInterceptor<T>
+    ReaderBuilder<T> intercept(ReaderInterceptor<T>... interceptors);
+                                                       ^
+  where T is a type-variable:
+    T extends Object declared in interface ReaderBuilder
+3 warnings
+
+> Task :pulsar-opentelemetry:compileJava
+> Task :pulsar-opentelemetry:processResources NO-SOURCE
+> Task :pulsar-opentelemetry:classes
+> Task :pulsar-opentelemetry:jar
+> Task :pulsar-client-api:processResources
+> Task :pulsar-client-api:classes
+> Task :pulsar-client-api:jar
+> Task :pulsar-client-admin-api:compileJava
+> Task :pulsar-client-admin-api:classes
+> Task :pulsar-client-admin-api:jar
+
+> Task :pulsar-common:compileJava
+/tmp/pulsar-25988-63978jwx/build/.build-t2-pulsar-25988-parent-49c4mh5y/tree/pulsar-common/src/main/java/org/apache/pulsar/common/naming/NamespaceName.java:42: warning: [deprecation] expireAfterAccess(long,TimeUnit) in CacheBuilder has been deprecated
+            .expireAfterAccess(30, TimeUnit.MINUTES).build(new CacheLoader<String, NamespaceName>() {
+            ^
+  where K,V are type-variables:
+    K extends Object declared in class CacheBuilder
+    V extends Object declared in class CacheBuilder
+1 warning
+
+> Task :pulsar-common:classes
+> Task :pulsar-common:jar
+> Task :pulsar-metadata:compileJava
+> Task :pulsar-metadata:classes
+> Task :pulsar-metadata:jar
+> Task :managed-ledger:compileJava
+> Task :managed-ledger:classes
+> Task :managed-ledger:jar
+> Task :managed-ledger:itlRuntimeClasspath
+
+[Incubating] Problems report is available at: file:///tmp/pulsar-25988-63978jwx/build/.build-t2-pulsar-25988-parent-49c4mh5y/tree/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.5.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 1m 23s
+28 actionable tasks: 28 executed
+build-exit=0
+{"buildExit": 0, "case": "t2-pulsar-25988", "decisions": {"agentPreload": {"agents": [], "asked": false, "jvms": 0}, "buildOn": "jdk-25.0.5-8-LTS", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "gradleHome": "the step's own, removed with the step", "jdks": {"jdk-25.0.5-8-LTS": {"feature": 25, "implementor": "Eclipse Adoptium", "version": "25.0.5+8-LTS"}}, "parentSide": {"mode": "build-only", "said": "the landing changed no test class", "why": "absent"}, "profile": [], "runtime": {"managed-ledger": {"entries": 142, "siblings": ["pulsar-client-admin-api-5.0.0-M1-SNAPSHOT.jar", "pulsar-client-api-5.0.0-M1-SNAPSHOT.jar", "pulsar-common-5.0.0-M1-SNAPSHOT.jar", "pulsar-metadata-5.0.0-M1-SNAPSHOT.jar", "pulsar-opentelemetry-5.0.0-M1-SNAPSHOT.jar"]}}}, "errors": 0, "failing": [], "failures": 0, "landedClasses": [], "reports": 0, "revision": "94de2b6806bbc39bddf9c32bde6755ee3a206716", "skipped": 0, "step": "parent", "tests": 0}
+binding control on managed-ledger-5.0.0-M1-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/apache/bookkeeper/mledger/impl/cache/RangeEntryCacheManagerImpl.class changed it is not bound
+6 jar(s) kept; changed classes found: 1
+/tmp/pulsar-25988-63978jwx/public/caller/PublicCaller.java:111: warning: ReflectionFactory is internal proprietary API and may be removed in a future release
+        return (T) sun.reflect.ReflectionFactory.getReflectionFactory()
+                              ^
+1 warning
+pins parent T2.1 {'return': 'present=both|owners=[A,B]|same=false|done=[false,false]|jobs=[A,B]|gate=both-read-empty'}
+pins parent T2.2 {'return': 'present=both|owners=[A,B]|same=false|done=[false,false]|jobs=[B,A]|gate=both-read-empty'}
+pins parent T2.3 {'return': 'present=false|size=97|jobs=[]'}
+pins parent T2.4 {'return': 'firstPending=true|firstCompletedNormally=true|sizeAfterWorker=99|freshPending=true|same=false|jobs=[A,B]'}
+pins parent T2.5 {'return': 'inserted=[true,true]|sizes=[98,99]|jobsAt98=[]|jobsAt99=[Y]'}
+pins parent T2.6 {'return': 'same=true|completedNormally=true|size=99|jobs=[A]|gate=selected-then-cleared'}
+pins parent T2.7 {'return': 'inserted=[true,true]|sizeAfterTimer=100|finalSize=101|thresholdJobsStarted=0|thresholdJobsPending=[A,B]'}
+pins parent T2.8 {'return': 'secondPresent=false|firstStillPending=true|jobs=[A]|firstCompletedNormallyOnDrain=true'}
+pins parent T2.11 {'return': 'inserted=[true,true]|sizeInWindow=100|jobsInWindow=[A]|windowHandle=same-completed|pendingAfterWorker=[]|sizeAfterWorker=100|jobsAfterClearing=[A,D]|gate=completed-not-cleared'}
+pins fix T2.1 {'return': 'present=both|owners=[A,A]|same=true|done=[false,false]|jobs=[A]|gate=both-read-empty'}
+pins fix T2.2 {'return': 'present=both|owners=[B,B]|same=true|done=[false,false]|jobs=[B]|gate=both-read-empty'}
+pins fix T2.3 {'return': 'present=false|size=97|jobs=[]'}
+pins fix T2.4 {'return': 'firstPending=true|firstCompletedNormally=true|sizeAfterWorker=99|freshPending=true|same=false|jobs=[A,B]'}
+pins fix T2.5 {'return': 'inserted=[true,true]|sizes=[98,99]|jobsAt98=[]|jobsAt99=[Y]'}
+pins fix T2.6 {'return': 'same=true|completedNormally=true|size=99|jobs=[A]|gate=selected-then-cleared'}
+pins fix T2.7 {'return': 'inserted=[true,true]|sizeAfterTimer=100|finalSize=101|thresholdJobsStarted=0|thresholdJobsPending=[A,B]'}
+pins fix T2.8 {'return': 'secondPresent=false|firstStillPending=true|jobs=[A]|firstCompletedNormallyOnDrain=true'}
+pins fix T2.11 {'return': 'inserted=[true,true]|sizeInWindow=100|jobsInWindow=[A]|windowHandle=same-completed|pendingAfterWorker=[]|sizeAfterWorker=100|jobsAfterClearing=[A,D]|gate=completed-not-cleared'}
+{
+ "job": "20261207-223121-pr-pulsar-25988-5088-review-8c9acb04",
+ "rows": 22,
+ "measurement": {
+  "schema": "project-measurement/v1",
+  "key": "ae0a42c31fdad31cb8efa07bef7f4daf5d737b773d20e7b08dcd468d1f8b2c02",
+  "fields": {
+   "plan": "2b476a1ce7e633d10a3c55c85466d4921417fc2592cb302324e744c11e164349",
+   "handoff": "951c79a95debc148816342ff4d73f1b369e82347df57b1e46b600fb02031f9fa",
+   "jdk": "01388e3c529b7c7315e1337653b56a338777a87bea8b420c83ddef0489d740b1",
+   "orderedClasspaths": "345acacd24219dd04fd1cddc9a1c14f3daad9d49191f994e56d1c36db23d1a2a",
+   "caller": "03f993035a83553dd759fbbeb0e0764d78c306c754f02e9ee1bb122ca144a32d",
+   "inputs": "3d67f8878c299666a47aeb24a0f910fb6669ce0eaff3ed2a681949ad6eac7b6c",
+   "runtime": "e2f640428ca199de214d0a8257f0da28e506000734733626e63391071728b326",
+   "classOrigins": "5c9fe8b3b47f03c0c2e815896fec8c227d897aa4e6ef3388bfb61572c5a26173",
+   "measurement": "643cd75532149190d0f6c507c8a41d2df5d4a6e06bd8430a2c959b64cb6f4e09"
+  },
+  "measuredAnew": [
+   {
+    "job": "20261207-223121-pr-pulsar-25988-5088-review-a9f129ca",
+    "why": "no collected receipt vouches for its execution record: collect the receipt for job 20261207-223121-pr-pulsar-25988-5088-review-a9f129ca"
+   }
+  ],
+  "records": {
+   "observations.json": "7d73f36c0f828304ca82340c0c9411a99e619eb7016cda68af58937a467707d4",
+   "runtime.json": "40104b0ed98330ee8ab3b538b58a117ff345d7ff20ef6ca3b4213c82591267a3"
+  }
+ }
+}
