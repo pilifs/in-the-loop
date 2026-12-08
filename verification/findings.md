@@ -18,25 +18,6 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 
 ## Open
 
-### VF-NEW-github-release-signed-url: two published logs of session `2e359813…` hold a GitHub release download's Azure SAS signature, printed by curl's `%{url_effective}`
-
-- **Status**: open: a decision for the user.
-- **Raised**: 2026-12-08 on `claude-vm`, by the advisor session at the user's word. The user traced the origin. The watcher's check of the landing `ktwzrnls` (log adoption, which audits published inputs under the rules in force) showed two new warnings:
-  `published log 4e63b53eff6e has unredacted ['signed-url'] and is not reviewed: withdraw it with unpublish --reason, or add it to ACCEPTED_LOGS in sync.py`, and the same for `762be10c5e09`.
-- **Found**:
-  - **What ran.** Session `2e359813-25c2-4259-888b-42d3a5f0eee6` ("JVM contract bytecode verification skill", 2026-11-01 21:47 to 11-02 00:48 UTC) ran a Bash command at 2026-11-01 23:50 UTC that ended with `curl -sIL -o /dev/null -w '%{http_code} %{url_effective}\n' https://github.com/tlaplus/tlaplus/releases/latest/download/tla2tools.jar`.
-    - `%{url_effective}` prints the final URL after redirects.
-    - GitHub sends a release download to `release-assets.githubusercontent.com` with a short-lived Azure SAS query attached, so the tool output held that URL, `sig=` and `jwt=` included.
-    - The `sig=` value is what the `signed-url` rule catches.
-  - **What it grants.** The link was GitHub's anonymous download credential for a public release asset, the TLA+ tools jar. GitHub issues it for a single redirect, and it expires shortly after. This is the same class as [VF-088](#vf-088-s3-presigned-urls-pass-the-redaction-rules-with-their-security-token-and-two-transcripts-hold-them): a storage host's short-lived download credential handed out on a redirect. VF-088's was S3 through `repo.spring.io`; this one is Azure through GitHub.
-  - **Where.** Two published snapshots of that session's log are on the CDN: `4e63b53eff6e` (the one its summary links) and `762be10c5e09` (an earlier one).
-  - **Why only now.** The snapshots were sealed and published on 2026-11-01/02, before the `signed-url` rule existed (added for VF-088 on 2026-11-29; it names Azure SAS `sig`). Log adoption, landed 2026-12-08, reads published inputs again under current rules, and `check` then began warning.
-  - **Going forward.** A log sealed since 2026-11-29 has the `sig` value masked at sealing (`[REDACTED:signed-url]`, the parameter's name kept). The `jwt` rule matches a JWT value. So the same command run today leaves a marker, not a credential, and no rule or tool change is needed.
-- **Needs**: the user's decision, as for VF-088's links. Agents don't take it. The two ways `check` names:
-  - **Leave them up:** the user reviews the two snapshots and adds their prefixes to `ACCEPTED_LOGS` in `sync.py`. The VF-088 precedent was to keep expired download credentials of public artifacts.
-  - **Withdraw them:** `sync.py unpublish --reason TEXT` for each, which requires a verified restore first. The session's summary then loses its log link.
-- **Closes when**: `check` reports neither warning.
-
 ### VF-127: the concurrency proof library closed after round 8 at the user's word; its open gates wait for the efficiency fixes, and this is what resuming needs
 
 - **Status**: open (parked by the user; resume after the round machinery is made efficient)
@@ -2589,6 +2570,22 @@ that did not execute can also cause refusal.
   through `run()`; then resubmit 147 and 148 unchanged. VF-002 stays open.
 
 ## Decided and closed
+
+### VF-NEW-github-release-signed-url: two published logs of session `2e359813…` hold a GitHub release download's Azure SAS signature, printed by curl's `%{url_effective}`
+
+- **Status**: closed by user decision on 2026-12-08. The user accepted the expired download link in both published snapshots, which stay up: their prefixes are in `ACCEPTED_LOGS` in `sync.py`, and `check` now counts them as a note needing no action.
+- **Raised**: 2026-12-08 on `claude-vm`, by the advisor session at the user's word. The user traced the origin. The watcher's check of the landing `ktwzrnls` (log adoption, which audits published inputs under the rules in force) showed two new warnings:
+  `published log 4e63b53eff6e has unredacted ['signed-url'] and is not reviewed: withdraw it with unpublish --reason, or add it to ACCEPTED_LOGS in sync.py`, and the same for `762be10c5e09`.
+- **Found**:
+  - **What ran.** Session `2e359813-25c2-4259-888b-42d3a5f0eee6` ("JVM contract bytecode verification skill", 2026-11-01 21:47 to 11-02 00:48 UTC) ran a Bash command at 2026-11-01 23:50 UTC that ended with `curl -sIL -o /dev/null -w '%{http_code} %{url_effective}\n' https://github.com/tlaplus/tlaplus/releases/latest/download/tla2tools.jar`.
+    - `%{url_effective}` prints the final URL after redirects.
+    - GitHub sends a release download to `release-assets.githubusercontent.com` with a short-lived Azure SAS query attached, so the tool output held that URL, `sig=` and `jwt=` included.
+    - The `sig=` value is what the `signed-url` rule catches.
+  - **What it grants.** The link was GitHub's anonymous download credential for a public release asset, the TLA+ tools jar. GitHub issues it for a single redirect, and it expires shortly after. This is the same class as [VF-088](#vf-088-s3-presigned-urls-pass-the-redaction-rules-with-their-security-token-and-two-transcripts-hold-them): a storage host's short-lived download credential handed out on a redirect. VF-088's was S3 through `repo.spring.io`; this one is Azure through GitHub.
+  - **Where.** Two published snapshots of that session's log are on the CDN: `4e63b53eff6e` (the one its summary links) and `762be10c5e09` (an earlier one).
+  - **Why only now.** The snapshots were sealed and published on 2026-11-01/02, before the `signed-url` rule existed (added for VF-088 on 2026-11-29; it names Azure SAS `sig`). Log adoption, landed 2026-12-08, reads published inputs again under current rules, and `check` then began warning.
+  - **Going forward.** A log sealed since 2026-11-29 has the `sig` value masked at sealing (`[REDACTED:signed-url]`, the parameter's name kept). The `jwt` rule matches a JWT value. So the same command run today leaves a marker, not a credential, and no rule or tool change is needed.
+- **Decision**: the user's, on 2026-12-08, as for VF-088's links: keep the expired download credential of a public artifact rather than withdraw the logs. The other way `check` names, `sync.py unpublish --reason` for each, was not taken.
 
 ### VF-107: "a test run leaves nothing" counts another live session's transcript as the tests' doing
 
