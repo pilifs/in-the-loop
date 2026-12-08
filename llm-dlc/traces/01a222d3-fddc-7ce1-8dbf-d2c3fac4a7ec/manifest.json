@@ -12,25 +12,25 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-08T11:15:19.315Z",
-  "duration_seconds": 847769,
+  "ended": "2026-12-08T11:16:19.633Z",
+  "duration_seconds": 847830,
   "stats": {
     "turns": 81,
-    "api_calls": 3678,
-    "tool_calls": 7330,
+    "api_calls": 3679,
+    "tool_calls": 7331,
     "tool_errors": 184,
     "compactions": 9,
     "peak_context_tokens": 551532,
     "usage": {
-      "input_tokens": 8472684,
-      "output_tokens": 1617323,
-      "cache_read_input_tokens": 1097836544,
+      "input_tokens": 8472909,
+      "output_tokens": 1617471,
+      "cache_read_input_tokens": 1098040192,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
     "Bash": 3701,
-    "exec": 3392,
+    "exec": 3393,
     "wait": 164,
     "apply_patch": 48,
     "sleep": 10,
@@ -209,24 +209,24 @@
     {
       "index": 9,
       "started": "2026-12-08T01:27:57.561Z",
-      "ended": "2026-12-08T11:15:19.315Z",
+      "ended": "2026-12-08T11:16:19.633Z",
       "turns": 3,
-      "api_calls": 231,
+      "api_calls": 232,
       "usage": {
-        "input_tokens": 251012,
-        "output_tokens": 57673,
-        "cache_read_input_tokens": 32980224,
+        "input_tokens": 251237,
+        "output_tokens": 57821,
+        "cache_read_input_tokens": 33183872,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 203751
+      "peak_context_tokens": 203873
     }
   ],
   "log": {
-    "sha256": "36a4fc182bae88a905a10c9005f31c47454b25d15acb729422f51c5b5e87c047",
-    "bytes": 56595433,
-    "lines": 27738,
-    "gzip_bytes": 10678340,
-    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/36a4fc182bae88a905a10c9005f31c47454b25d15acb729422f51c5b5e87c047.jsonl.gz"
+    "sha256": "8dadaa8a77075b5d6ce61b71e7c4c846fa4d556cb8f3499c08ad8d18c7cd1d3b",
+    "bytes": 56600908,
+    "lines": 27746,
+    "gzip_bytes": 10679150,
+    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/8dadaa8a77075b5d6ce61b71e7c4c846fa4d556cb8f3499c08ad8d18c7cd1d3b.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -6853,6 +6853,30 @@
       "summary": "Release pr-resilience4j-2506-a7c08dc8d669 from its hold in the dead-letter list",
       "body": "`brief_queue.py release pr-resilience4j-2506-a7c08dc8d669`: it returns to the brief queue at its place, at the line's 351b2dff4641.",
       "log_sha256": "36a4fc182bae88a905a10c9005f31c47454b25d15acb729422f51c5b5e87c047"
+    },
+    {
+      "change_id": "xsnvmrnyyxvspzwwnrsrooymrztwkmnk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register the one-permit handoff for Resilience4j #2506",
+      "body": "The brief and comparison plan register the cancellation and grant reversal, logical expiry, reentrant release and a distinguishing lost-permit control. The shared synchronous control runs on both pins. The async claims record the absent parent API and separate three listener-failure predictions from the stretch proof.\n\nThe complete submitted patch matches the landed comparison. Checked all eleven claim rows, the routing and reuse records, source links and class digests against the pinned evidence. The material check passed and the changed-test selector selected no tests.",
+      "log_sha256": "8dadaa8a77075b5d6ce61b71e7c4c846fa4d556cb8f3499c08ad8d18c7cd1d3b"
+    },
+    {
+      "change_id": "mronlnnxnquozlqwmuttupqosnxxqrum",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the trace check for the Resilience4j handoff",
+      "body": "The brief check passed. The repository-wide check found seven ancestor trace bindings whose manifests are in the default workspace. The generation record identifies the integration dependency and outstanding warnings for the owner of the landing.",
+      "log_sha256": "8dadaa8a77075b5d6ce61b71e7c4c846fa4d556cb8f3499c08ad8d18c7cd1d3b"
+    },
+    {
+      "change_id": "rsxmpzmxwmwuxrmmoypkuymvvknlzkzk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run pr-resilience4j-2506-a7c08dc8d669-generate into the line",
+      "body": "The single-agent run pr-resilience4j-2506-a7c08dc8d669-generate (session 7bf11f75-fd2c-470c-b70a-f2de5d236f54) worked in the workspace proof-line-5fb364080b15210b27 while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "8dadaa8a77075b5d6ce61b71e7c4c846fa4d556cb8f3499c08ad8d18c7cd1d3b"
     }
   ],
   "logs": {
@@ -7886,6 +7910,12 @@
       "bytes": 32536205,
       "lines": 14304,
       "gzip_bytes": 6457602,
+      "url": null
+    },
+    "8dadaa8a77075b5d6ce61b71e7c4c846fa4d556cb8f3499c08ad8d18c7cd1d3b": {
+      "bytes": 56600908,
+      "lines": 27746,
+      "gzip_bytes": 10679150,
       "url": null
     },
     "8ef4cdb36c3ae9958572bca9326a8125bf0f1a7e3f2d5abbb92d17b319177e68": {
