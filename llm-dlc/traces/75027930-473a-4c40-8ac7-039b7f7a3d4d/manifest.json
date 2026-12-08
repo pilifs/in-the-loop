@@ -1,0 +1,83 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "75027930-473a-4c40-8ac7-039b7f7a3d4d",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are the SETUP AGENT for `verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/pr-pulsar-25988-5088fbc04987-brief.md`. Your ro",
+  "client": {
+    "tool": "claude-code",
+    "version": "2.1.339"
+  },
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-08T00:29:41.250Z",
+  "ended": "2026-12-08T00:34:12.223Z",
+  "duration_seconds": 271,
+  "stats": {
+    "turns": 1,
+    "api_calls": 27,
+    "tool_calls": 29,
+    "tool_errors": 0,
+    "compactions": 0,
+    "peak_context_tokens": 106371,
+    "usage": {
+      "input_tokens": 54,
+      "output_tokens": 13956,
+      "cache_read_input_tokens": 2218028,
+      "cache_creation_input_tokens": 92567
+    }
+  },
+  "tools": {
+    "Bash": 28,
+    "Write": 1
+  },
+  "files_touched": [
+    "llm-dlc/loops/pr-pulsar-25988-5088fbc04987-brief-setup.md"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-08T00:29:41.250Z",
+      "ended": "2026-12-08T00:34:12.223Z",
+      "turns": 1,
+      "api_calls": 27,
+      "usage": {
+        "input_tokens": 54,
+        "output_tokens": 13956,
+        "cache_read_input_tokens": 2218028,
+        "cache_creation_input_tokens": 92567
+      },
+      "peak_context_tokens": 106371
+    }
+  ],
+  "log": {
+    "sha256": "1c2e9403107ab523365fd9c74c2cb7ee0a301384d84d13d00854987c597d7bbf",
+    "bytes": 1058057,
+    "lines": 294,
+    "gzip_bytes": 220371,
+    "path": "llm-dlc/traces/75027930-473a-4c40-8ac7-039b7f7a3d4d/logs/1c2e9403107ab523365fd9c74c2cb7ee0a301384d84d13d00854987c597d7bbf.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "umykswnplnymmmxtpunmqtlpvnpkqxnk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set up pulsar#25988 from the existing concurrency-transfer-10 request",
+      "body": "The setup phase of the generated Proof Workflow brief for apache/pulsar#25988 (parent 94de2b68, fix fbcfacf3). The comparison names the existing request verification/setups/concurrency-transfer-10/request.json, case t2-pulsar-25988 (setup.created false), so this setup reuses its input lock and its landed-tests receipt 9552c2c0497a unchanged and submits no job. The plan names only landed-tests, for its route and for its three roles, each pinned to Temurin 25.0.5+8-LTS. That task is ready at builds on that JDK, with the managed-ledger runtime closure kept on both sides. The landing changed no test and no claim needs a project test to run, so builds is enough. Verified read-only: setup.py check passes, and the handoff the landing will write computes in memory (lock 079be08e, the pinned JDK tree, the plan's jar digests). The admission gate admits T2.1-T2.10 with no role blocked. expand and record rewrote the shared request and its batch record, because the shared case names no comparison (the same tool gap the commons-pool #452 setup reported). Those writes were restored and are not committed. The decisions are recorded in the page, not with judge, which would write into the shared folder.",
+      "log_sha256": "1c2e9403107ab523365fd9c74c2cb7ee0a301384d84d13d00854987c597d7bbf"
+    }
+  ],
+  "logs": {
+    "1c2e9403107ab523365fd9c74c2cb7ee0a301384d84d13d00854987c597d7bbf": {
+      "bytes": 1058057,
+      "lines": 294,
+      "gzip_bytes": 220371,
+      "url": null
+    }
+  },
+  "redaction_policy": 10,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-proof-line-7e6e0928cac829d041"
+}
