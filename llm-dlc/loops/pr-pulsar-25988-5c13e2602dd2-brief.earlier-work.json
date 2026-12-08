@@ -1,0 +1,118 @@
+{
+ "schema": "itl-earlier-work/v1",
+ "pullRequests": 1,
+ "repositories": [
+  {
+   "repository": "apache/pulsar",
+   "cases": [
+    {
+     "case": "apache/pulsar#25988",
+     "repository": "apache/pulsar",
+     "number": 25988,
+     "url": "https://github.com/apache/pulsar/pull/25988",
+     "before": "94de2b6806bbc39bddf9c32bde6755ee3a206716",
+     "after": "fbcfacf324ef02c7c6fe639056fc7aa779262767",
+     "pinsFrom": "given",
+     "mirror": "pulsar.git",
+     "changed": {
+      "production": [
+       "managed-ledger/src/main/java/org/apache/bookkeeper/mledger/impl/cache/RangeEntryCacheManagerImpl.java"
+      ],
+      "tests": [],
+      "other": 0
+     },
+     "notCompared": null
+    }
+   ],
+   "examples": [],
+   "projects": [
+    {
+     "pullRequest": "apache/pulsar#25988",
+     "number": 25988,
+     "folder": "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767",
+     "title": "[fix][ml] Fix eviction trigger race that cleared the in-progress marker",
+     "before": "94de2b6806bbc39bddf9c32bde6755ee3a206716",
+     "after": "fbcfacf324ef02c7c6fe639056fc7aa779262767",
+     "stoppedAt": null,
+     "review": "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/review.md",
+     "hints": null,
+     "setup": {
+      "request": "verification/setups/concurrency-transfer-10/request.json",
+      "case": "t2-pulsar-25988",
+      "record": "verification/setups/concurrency-transfer-10/setup-record.json"
+     },
+     "entry": "Call EntryCache.insert on a cache from the original RangeEntryCacheManagerImpl.getEntryCache. For future identity and the no-work optional, a same-package adapter calls original triggerEvictionWhenNeeded. A recording executor observes submissions independently.",
+     "asset": "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/public",
+     "runs": [
+      "20261207-223121-pr-pulsar-25988-5088-review-8c9acb04",
+      "20261207-223121-pr-pulsar-25988-5088-review-a9f129ca"
+     ],
+     "assessments": [
+      "schedule-cover-1"
+     ],
+     "inInput": true
+    }
+   ],
+   "hints": [],
+   "setups": [
+    {
+     "batch": "concurrency-transfer-10",
+     "request": "verification/setups/concurrency-transfer-10/request.json",
+     "record": "verification/setups/concurrency-transfer-10/setup-record.json",
+     "title": "Concurrency transfer (10): pinned pairs, landed tests and runtime closures for T1-T6 and X1-X4",
+     "cases": [
+      {
+       "case": "t2-pulsar-25988",
+       "pullRequest": "apache/pulsar#25988",
+       "inInput": true,
+       "revisions": {
+        "parent": "94de2b6806bbc39bddf9c32bde6755ee3a206716",
+        "fix": "fbcfacf324ef02c7c6fe639056fc7aa779262767"
+       },
+       "ready": [
+        {
+         "task": "landed-tests",
+         "level": "builds",
+         "receipt": "verification/readiness/receipts/9552c2c0497a46eadc3fc291f5a2b2cffebcd72faf90f94622b957bb2cc8aecf.json"
+        }
+       ],
+       "withheld": [],
+       "judgments": [
+        7
+       ]
+      }
+     ],
+     "judgments": [
+      {
+       "n": 3,
+       "what": "Five sources (pulsar, hadoop, vert.x, flink, ratis) have no mirror on this machine and the five that do are shallow and lack most pins: pinNetwork fetch lets the pin job clone or fetch each from its GitHub URL. github.com/eclipse-vertx is not on the machine's list; it is named anyway as Vert.x's ow\u2026",
+       "cases": []
+      },
+      {
+       "n": 6,
+       "what": "The pin job is estimated at 2 CPUs, 3G and 60 minutes (pinResources) instead of the default 1 CPU, 1G, 5 minutes.",
+       "cases": []
+      },
+      {
+       "n": 7,
+       "what": "Accept the template's builds level for Pulsar (landed-tests with no test class to run), and name no upstream test class in its place.",
+       "cases": [
+        "t2-pulsar-25988"
+       ]
+      }
+     ]
+    }
+   ],
+   "profile": null,
+   "results": [],
+   "other": [],
+   "sharedFixtures": [],
+   "found": true
+  }
+ ],
+ "registry": {
+  "path": "verification/projects/earlier-evidence.json",
+  "problems": []
+ },
+ "askTheRunToRecord": "For each case, record in the results page what earlier evidence or fixture the run reused, from which path and at which revision, or that it reused none."
+}
