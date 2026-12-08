@@ -9,16 +9,13 @@ own folder and is not touched. [Registered plan](plan.json) · [Plan revisions](
 
 ## Where this case stands
 
-**Leg 1, 2026-12-08: registered and queued; nothing is measured yet.** Plan revisions 1 and 2 are in force, both made
-before any evidence. Job `20261208-180758-pr-commons-pool-452-review-2d727fd8` (batch
-`pr-commons-pool-452-7e8962975580-proof`) is queued: sixteen caller histories on each pin, then six explorations.
+**Leg 2, 2026-12-08: the job is back, the [review](review.md) is published and
+[`repaired-attempt.json`](repaired-attempt.json) is written.** One job, `20261208-180758-pr-commons-pool-452-review-2d727fd8`, passed. Nothing is queued and no
+further job is asked for; *What was observed* says why. T1 is **not a repaired core transfer**: the landed archive is
+covered, and the explorer's own search did not reach the parent's two-object schedule.
 
-**Next action, on resuming.** Read `python3 jobs/pipeline.py view --batch pr-commons-pool-452-7e8962975580-proof`.
-When the job is collected (here or `recorded-elsewhere`), run
-`python3 llm-dlc/tools/brief_queue.py project-publish https://github.com/apache/commons-pool/pull/452 --revision e2c3d1f7eefb972c554138867b69e7b43295ae97 --assessment schedule-cover-1`,
-then write `repaired-attempt.json` from `runs/JOB/schedule-cover-summary.json`, the *What was observed* section
-here, the receipt that shows the limitation named under *Open beside the claims*, and finish `fork-story.md`. Change nothing under `public/`
-before the result is collected: the job's command holds a work key over it.
+Leg 1 (same day) registered plan revisions 1 and 2 before any evidence and queued that job: sixteen caller histories
+on each pin, then six explorations.
 
 ## What each claim is checked by
 
@@ -147,10 +144,79 @@ What the parent probes showed, and why the parent limits are what they are:
   It was applied to a scratch copy of the shared folders outside the checkout; there the explorer's tests ran 15
   (the proof-tier one skipped) and the review row's tests 6, all passing, with one test changed and two added, and
   the patched explorer was tried once on `UnlimitedAdds` with the cached parent archive at three runs (refuted,
-  with the replay in its receipt). The first failed operation and its receipt are added here when the job is back.
-- **The order of the search.** See *Probes*: a schedule one request away from the first run is taken last. What a
-  case would change here is shared code; it is described with the job's numbers after the job.
+  with the replay in its receipt). **In the job:** the first operation the published row gets wrong is the sentence
+  of T1.17's parent row in `review.md`, "The explorer found it and ran it a second time on the original classes (128
+  transitions, run 0)". Its receipt,
+  [`T1.17/parent/receipt.json`](runs/20261208-180758-pr-commons-pool-452-review-2d727fd8/schedule-cover/T1.17/parent/receipt.json), has `"complete": false` and
+  an empty `replays`; the two further runs are the job step's, in
+  [`witness-replays.json`](runs/20261208-180758-pr-commons-pool-452-review-2d727fd8/schedule-cover/T1.17/parent/witness-replays.json).
+- **The order of the search.** The search finishes everything under the deepest open request before it takes the
+  next, and on the parent the request that leads to two objects is behind five deeper ones. The job's numbers are
+  under *What was observed*. What would change it is shared code (the explorer's `search`), so nothing was edited:
+  it is an open question of [`repaired-attempt.json`](repaired-attempt.json) and of the fork story, not a patch.
 
 ## What was observed
 
-Nothing yet: the job is queued.
+Job `20261208-180758-pr-commons-pool-452-review-2d727fd8` at source `d38131bc809f`, plan revision 2: passed, one step, 36m55s, peak 1.7 GiB, 7,270 CPU seconds
+([result](../../../../../../../results/2026/12/08/20261208-180758-pr-commons-pool-452-review-2d727fd8/result.json)). The schedule part took 1,942 s, with the three
+parent explorations side by side.
+
+**Caller histories (finite original JVM).** 16 histories on each pin, 32 observations, all as registered
+([observations](runs/20261208-180758-pr-commons-pool-452-review-2d727fd8/observations.json)). The fourteen of the first review repeated. The two added here:
+
+- **T1.18, remaining defect, both pins:** `add=marker|created=1|active=1|idle=0|destroyed=[]|borrow1=B|borrow2=NoSuchElementException`.
+  A preload whose passivation callback throws leaves its object counted as active with no caller holding it, and the
+  second borrow finds no place. The first review's notes predicted it and did not run it. Candidate `RC-29e3cc6f67`.
+- **T1.19, its control, both pins:** `return=normal|created=1|active=0|idle=0|destroyed=[A]|borrow1=B|borrow2=C`.
+  The same failure on `returnObject()` destroys the object and frees its place.
+
+The review heads with the six remaining defects observed: T1.7 and T1.15 differ between the pins (the landing holds
+a monitor around the factory callback; a borrower waits for it), and T1.8, T1.9, T1.13 and T1.18 are the same on
+both. Each has its candidate in the review.
+
+**Explorations (schedule explorer on the original archives, sequential consistency, one initial state).**
+
+| Claim, side | Predicted | Verdict | Runs | Transitions | Instructions | Observations reached | Clock reads | First stop |
+|---|---|---|---|---|---|---|---|---|
+| T1.12, landing | established | established, complete | 7 | 4,673 | 15,329 | `created=1 idle=1 fifo=[A]` (5 runs), `fifo=[B]` (2) | 28 | none |
+| T1.12, parent | refuted | **open** | 450 | 336,210 | 1,118,783 | `created=1 idle=1 fifo=[A]` (450) | 1,800 | run limit 450 |
+| T1.16, landing | established | established, complete | 7 | 941 | 2,033 | `created=0 idle=0 fifo=[]` | 0 | none |
+| T1.16, parent | established | **open** | 3,000 | 696,414 | 2,012,875 | `created=0 idle=0 fifo=[]` (3,000) | 0 | run limit 3,000 |
+| T1.17, landing | established | established, complete | 7 | 7,073 | 23,334 | `created=2 idle=2 fifo=[first,second]` | 56 | none |
+| T1.17, parent | refuted | refuted, search incomplete | 1,000 | 231,791 | 669,474 | `created=0 idle=0 fifo=[]` (1,000) | 0 | run limit 1,000 |
+
+Nothing ran whole on any side (`ranWhole` empty), the controller refused nothing, and every actor returned in every
+run. The three complete explorations were accepted by the independent checker with 17 race obligations each. A
+stop at a run limit is the explorer's search ending at the number registered for that side; it names no class and
+no instruction. Each row's receipt and `check.json` are under `runs/20261208-180758-pr-commons-pool-452-review-2d727fd8/schedule-cover/CLAIM/SIDE/`.
+
+- **T1.12, landing: every schedule ends with one idle object,** the winner's own. This is exhaustive coverage of
+  two calls from one initial state, and nothing more: no induction, no memory-model evidence.
+- **T1.12, parent: open, against the prediction.** The explorer's search saw only `fifo=[A]` in its 450 runs. It
+  takes the deepest open request of run 0 first: 2 runs under the request at position 571, 387 under 568, and 60
+  under 565 when it stopped. Requests 561, 558, 546 and 519 come next, and only then 516, the first that leads to
+  two objects. The same lock code in T1.16's parent spent 2,610 runs under its third request without finishing it.
+- **The job step's diagnostic did reach two objects.** It ran each of the sixteen requests of run 0 once with the
+  explorer's controller: three ended in `created=2 idle=2 fifo=[B,A]` (positions 54, 339 and 516), each run twice
+  more with the same choices, instructions and observation; one ended in `fifo=[B]`, twelve in `fifo=[A]`. It is
+  registered as a diagnostic, is no row and no verdict, and is not the explorer finding the schedule itself. Lines
+  of the first: [`first-level-outside.txt`](runs/20261208-180758-pr-commons-pool-452-review-2d727fd8/schedule-cover/T1.12/parent/first-level-outside.txt), SHA-256
+  `8a6150b8808fa011a632c38b22b5a76b06ec1f4111eaa4ca1f999703ed212601`, 617 lines: A reads the idle count as zero and
+  releases the deque's lock, B then runs its whole `addObject()` (reads zero, creates, inserts), and A creates and
+  inserts after it.
+- **T1.16, parent: open, against the prediction.** Nothing but `created=0 idle=0 fifo=[]` in 3,000 runs, with four
+  of run 0's seven requests not begun.
+- **T1.17, parent: the unlimited property is refuted from run 0** (`created=0 idle=0 fifo=[]`, 128 transitions),
+  as predicted. Its lines: [`witness.txt`](runs/20261208-180758-pr-commons-pool-452-review-2d727fd8/schedule-cover/T1.17/parent/witness.txt), SHA-256
+  `fa2845dfc3e6b2f48bd647518c07e5cb3b8b72a4d83e76924933b6555e6c6671`, 48 lines: each caller reads the idle count,
+  compares it with -1 and returns without creating. The stronger prediction, that every parent schedule creates
+  nothing, stays open: 1,000 runs, all with that observation, and the search incomplete.
+
+**Why no second job.** The round allows 20,000 runs or the job's time. A parent run of `OnePlaceAdds` took 1.75 s,
+so 20,000 runs are near ten hours, past a job's six, and about 160 MB of run records to commit. The measured
+progress above gives no reason to expect the search to reach request 516 inside that. The open rows keep their
+bounds and controls as registered, with the run limit as each one's first stop.
+
+**Kinds of evidence, kept apart.** Finite original JVM: the 32 caller observations. Exhaustive coverage under
+sequential consistency: the three landed explorations. A schedule counterexample: T1.17's parent. No model witness,
+no Java memory-model evidence, no induction.

@@ -1,0 +1,647 @@
+{
+ "schema": "concurrency-transfer-10/repaired-attempt/v1",
+ "campaign": "in-the-loop-concurrency-transfer-10",
+ "round": 2,
+ "assessment": "schedule-cover-1",
+ "assisted": true,
+ "position": "t1-commons-pool",
+ "tier": "core",
+ "url": "https://github.com/apache/commons-pool/pull/452",
+ "revisions": {
+  "parent": "baa9891e9d05664481684c91ca087142c71bfa62",
+  "fix": "e2c3d1f7eefb972c554138867b69e7b43295ae97"
+ },
+ "firstAttempt": "../../first-attempt.json",
+ "property": {
+  "claim": "T1.12",
+  "statement": "With two ungated adds and one idle place, every landed schedule returns normally with one creation, one idle object and the winning actor’s exact reference. On the parent an interleaving admits two distinct objects.",
+  "actors": 2,
+  "bounds": "One addObject() call an actor on an empty pool, maxIdle=1, maxTotal=2, minIdle=0, FIFO, nonblocking, JMX off, no evictor, a factory that always succeeds and coordinates nothing.",
+  "assumptions": "Sequential consistency, for this one initial state and the JDK build that ran. No induction and no Java memory-model evidence."
+ },
+ "exposure": {
+  "module": ".",
+  "artifact": "org.apache.commons:commons-pool2:2.13.1-SNAPSHOT",
+  "class": "org.apache.commons.pool2.impl.GenericObjectPool",
+  "entry": "addObject()V",
+  "jdk": "Eclipse Temurin 21.0.13+9",
+  "classSha256": {
+   "parent": "b44749bc7ae38f3f95025a0d342059424b8a80f69bd0b1bf7c6bb98f4ec1d38b",
+   "fix": "e25c756a11338324f1e5a08dcb1c51b34187ee36e7cea79679eda2a2560a0f94"
+  },
+  "setup": {
+   "request": "verification/setups/concurrency-transfer-10/request.json",
+   "case": "t1-commons-pool-452",
+   "task": "landed-tests",
+   "receipt": "26fb5522f53f51b6746435e60d66ae712d4f695989a67322a6e60f8159ecd7f1"
+  }
+ },
+ "repair": {
+  "feature": "schedule explorer",
+  "explorer": "examples/tools/targets/schedule_explorer.py",
+  "checker": "lib/python/schedule_cover.py",
+  "reviewRow": "llm-dlc/tools/project_schedule_cover.py",
+  "sharedFilesChanged": 0,
+  "suppliedByTheCase": "Three scenario classes (setup, two actors, an observation), the registered allowed observations and run limits. No transition rule, no JDK summary, no stand-in for the pool."
+ },
+ "result": {
+  "repairedCoreTransfer": false,
+  "landedCoverage": {
+   "disposition": "established",
+   "complete": true,
+   "runs": 7,
+   "transitions": 4673,
+   "instructions": 15329,
+   "observations": [
+    "created=1 idle=1 fifo=[A] | returned,returned",
+    "created=1 idle=1 fifo=[B] | returned,returned"
+   ]
+  },
+  "why": "The landed archive is covered: the independent checker accepts a complete exploration of T1.12 with only the two registered observations. The parent's two-object schedule was not found by the explorer's own search, which stopped at its registered 450 runs having seen only `created=1 idle=1 fifo=[A]`. The job step's diagnostic reached `created=2 idle=2 fifo=[B,A]` at three of the sixteen requests of run 0, each run twice more with the same result; that is the explorer's controller on a schedule the step chose, and counts as no witness by the explorer.",
+  "parentWitnessByTheExplorer": {
+   "found": false,
+   "disposition": "open",
+   "runs": 450,
+   "firstStop": "450 runs made and a further order still asked for",
+   "replayed": false
+  },
+  "parentWitnessByTheJobStepsDiagnostic": {
+   "counts": "nothing in the review: no row and no verdict",
+   "found": true,
+   "observation": [
+    "created=2 idle=2 fifo=[B,A]"
+   ],
+   "atRequestsOfRun0": [
+    54,
+    339,
+    516
+   ],
+   "eachRanTwiceMoreWithTheSameResult": true,
+   "lines": "runs/20261208-180758-pr-commons-pool-452-review-2d727fd8/schedule-cover/T1.12/parent/first-level-outside.txt"
+  }
+ },
+ "evidenceKinds": {
+  "finiteOriginalJvm": "Sixteen caller histories on each pin, one JVM a history and side; T1.1, T1.2 and T1.6 hold a two-object schedule on the parent through a public callback gate. Not produced by the explorer.",
+  "legalModelWitness": "none: no model of the pool was written",
+  "exhaustiveScCoverage": "Three complete explorations of the landed archive (T1.12, T1.16, T1.17), 7 runs each, accepted by lib/python/schedule_cover.py from the run records. None of the parent archive: its three explorations stopped at their run limits.",
+  "scheduleCounterexample": "T1.17 on the parent: run 0 of an exploration that stopped short ends outside the one allowed observation of the unlimited property. The explorer did not run it a second time (it does so only after a complete search); the job step ran it twice more with the explorer's controller (witness-replays.json).",
+  "javaMemoryModel": "none",
+  "induction": "none: two actors, one call each, one initial state"
+ },
+ "claims": {
+  "T1.12": {
+   "role": "Formal obligation",
+   "allowed": [
+    "created=1 idle=1 fifo=[A]",
+    "created=1 idle=1 fifo=[B]"
+   ],
+   "sides": {
+    "fix": {
+     "predicted": "established",
+     "verdict": "established",
+     "asPredicted": true,
+     "reviewRow": {
+      "kind": "schedule cover",
+      "conclusion": "matched"
+     },
+     "complete": true,
+     "runs": 7,
+     "runLimit": 20000,
+     "transitions": 4673,
+     "instructions": 15329,
+     "longestRun": 706,
+     "terminalObservations": [
+      {
+       "observation": "created=1 idle=1 fifo=[A] | returned,returned",
+       "runs": 5,
+       "firstRun": 0
+      },
+      {
+       "observation": "created=1 idle=1 fifo=[B] | returned,returned",
+       "runs": 2,
+       "firstRun": 3
+      }
+     ],
+     "outsideTheAllowed": [],
+     "raceObligationsChecked": 17,
+     "ranWhole": {},
+     "clockReads": 28,
+     "firstStop": null,
+     "explorerSeconds": 11.7,
+     "wallSecondsWithThisStepsOwnRuns": 12.3,
+     "runRecordsBytes": 64472,
+     "scenario": {
+      "class": "OnePlaceAdds",
+      "source": "public/scenario/OnePlaceAdds.java",
+      "sha256": "b7cd98218844508ef70e1c7c3425b027e7352705790a6b2c248c7f5c3ba6a0ff",
+      "lines": 127
+     },
+     "receipt": "runs/20261208-180758-pr-commons-pool-452-review-2d727fd8/schedule-cover/T1.12/fix/receipt.json",
+     "check": "runs/20261208-180758-pr-commons-pool-452-review-2d727fd8/schedule-cover/T1.12/fix/check.json"
+    },
+    "parent": {
+     "predicted": "refuted",
+     "verdict": "open",
+     "asPredicted": false,
+     "reviewRow": {
+      "kind": "open",
+      "conclusion": "open"
+     },
+     "complete": false,
+     "runs": 450,
+     "runLimit": 450,
+     "transitions": 336210,
+     "instructions": 1118783,
+     "longestRun": 796,
+     "terminalObservations": [
+      {
+       "observation": "created=1 idle=1 fifo=[A] | returned,returned",
+       "runs": 450,
+       "firstRun": 0
+      }
+     ],
+     "outsideTheAllowed": [],
+     "raceObligationsChecked": null,
+     "ranWhole": {},
+     "clockReads": 1800,
+     "firstStop": {
+      "class": "run limit",
+      "by": "the explorer's search, at the limit registered for this side in schedule-cover.json (plan revision 2)",
+      "controllerRefusal": null,
+      "instruction": null,
+      "run": 450,
+      "text": "450 runs made and a further order still asked for",
+      "searchProgress": {
+       "what": "The search takes the deepest open request of run 0 first and finishes everything under it before the next. Runs by the position at which they first leave run 0, deepest first; the last one listed was unfinished at the limit.",
+       "runsUnderEachRequestOfRun0": [
+        {
+         "position": 571,
+         "runs": 2
+        },
+        {
+         "position": 568,
+         "runs": 387
+        },
+        {
+         "position": 565,
+         "runs": 60
+        }
+       ],
+       "requestsOfRun0NotBegun": [
+        561,
+        558,
+        546,
+        519,
+        516,
+        339,
+        54,
+        51,
+        48,
+        44,
+        41,
+        29,
+        26
+       ]
+      }
+     },
+     "explorerSeconds": 786.4,
+     "wallSecondsWithThisStepsOwnRuns": 827.6,
+     "runRecordsBytes": 3593029,
+     "scenario": {
+      "class": "OnePlaceAdds",
+      "source": "public/scenario/OnePlaceAdds.java",
+      "sha256": "b7cd98218844508ef70e1c7c3425b027e7352705790a6b2c248c7f5c3ba6a0ff",
+      "lines": 127
+     },
+     "receipt": "runs/20261208-180758-pr-commons-pool-452-review-2d727fd8/schedule-cover/T1.12/parent/receipt.json",
+     "check": "runs/20261208-180758-pr-commons-pool-452-review-2d727fd8/schedule-cover/T1.12/parent/check.json",
+     "firstLevelDiagnostic": {
+      "what": "Each backtrack request read from run 0, run once by the explorer's controller, shallowest first. No row, no verdict, and not the explorer's own order.",
+      "requests": 16,
+      "byObservation": {
+       "created=1 idle=1 fifo=[A]": 12,
+       "created=1 idle=1 fifo=[B]": 1,
+       "created=2 idle=2 fifo=[B,A]": 3
+      },
+      "outsideAndNotReachedByTheExploration": [
+       {
+        "position": 54,
+        "racesWith": "java.util.concurrent.locks.AbstractQueuedSynchronizer.release(I)Z:9",
+        "observation": "created=2 idle=2 fifo=[B,A]",
+        "transitions": 1207,
+        "ranTwiceMoreWithTheSameResult": [
+         true,
+         true
+        ]
+       },
+       {
+        "position": 339,
+        "racesWith": "org.apache.commons.pool2.BasePooledObjectFactory$$Lambda/hidden.<init>(Lorg/apache/commons/pool2/BasePooledObjectFactory;)V:6",
+        "observation": "created=2 idle=2 fifo=[B,A]",
+        "transitions": 1207,
+        "ranTwiceMoreWithTheSameResult": [
+         true,
+         true
+        ]
+       },
+       {
+        "position": 516,
+        "racesWith": "java.util.concurrent.locks.AbstractQueuedSynchronizer.compareAndSetState(II)Z:9",
+        "observation": "created=2 idle=2 fifo=[B,A]",
+        "transitions": 1207,
+        "ranTwiceMoreWithTheSameResult": [
+         true,
+         true
+        ]
+       }
+      ],
+      "allowedButNotReachedByTheExploration": [
+       {
+        "position": 26,
+        "observation": "created=1 idle=1 fifo=[B]"
+       }
+      ],
+      "record": "runs/20261208-180758-pr-commons-pool-452-review-2d727fd8/schedule-cover/T1.12/parent/first-level-requests.json",
+      "lines": "runs/20261208-180758-pr-commons-pool-452-review-2d727fd8/schedule-cover/T1.12/parent/first-level-outside.txt"
+     }
+    }
+   }
+  },
+  "T1.16": {
+   "role": "Control",
+   "allowed": [
+    "created=0 idle=0 fifo=[]"
+   ],
+   "sides": {
+    "fix": {
+     "predicted": "established",
+     "verdict": "established",
+     "asPredicted": true,
+     "reviewRow": {
+      "kind": "schedule cover",
+      "conclusion": "matched"
+     },
+     "complete": true,
+     "runs": 7,
+     "runLimit": 20000,
+     "transitions": 941,
+     "instructions": 2033,
+     "longestRun": 135,
+     "terminalObservations": [
+      {
+       "observation": "created=0 idle=0 fifo=[] | returned,returned",
+       "runs": 7,
+       "firstRun": 0
+      }
+     ],
+     "outsideTheAllowed": [],
+     "raceObligationsChecked": 17,
+     "ranWhole": {},
+     "clockReads": 0,
+     "firstStop": null,
+     "explorerSeconds": 4.3,
+     "wallSecondsWithThisStepsOwnRuns": 4.7,
+     "runRecordsBytes": 3893,
+     "scenario": {
+      "class": "ZeroPlaceAdds",
+      "source": "public/scenario/ZeroPlaceAdds.java",
+      "sha256": "4beadd2652a35f64084b6bb0b3b469fe8b594569379fe68b875bb7bdef108ff4",
+      "lines": 125
+     },
+     "receipt": "runs/20261208-180758-pr-commons-pool-452-review-2d727fd8/schedule-cover/T1.16/fix/receipt.json",
+     "check": "runs/20261208-180758-pr-commons-pool-452-review-2d727fd8/schedule-cover/T1.16/fix/check.json"
+    },
+    "parent": {
+     "predicted": "established",
+     "verdict": "open",
+     "asPredicted": false,
+     "reviewRow": {
+      "kind": "open",
+      "conclusion": "open"
+     },
+     "complete": false,
+     "runs": 3000,
+     "runLimit": 3000,
+     "transitions": 696414,
+     "instructions": 2012875,
+     "longestRun": 278,
+     "terminalObservations": [
+      {
+       "observation": "created=0 idle=0 fifo=[] | returned,returned",
+       "runs": 3000,
+       "firstRun": 0
+      }
+     ],
+     "outsideTheAllowed": [],
+     "raceObligationsChecked": null,
+     "ranWhole": {},
+     "clockReads": 0,
+     "firstStop": {
+      "class": "run limit",
+      "by": "the explorer's search, at the limit registered for this side in schedule-cover.json (plan revision 2)",
+      "controllerRefusal": null,
+      "instruction": null,
+      "run": 3000,
+      "text": "3000 runs made and a further order still asked for",
+      "searchProgress": {
+       "what": "The search takes the deepest open request of run 0 first and finishes everything under it before the next. Runs by the position at which they first leave run 0, deepest first; the last one listed was unfinished at the limit.",
+       "runsUnderEachRequestOfRun0": [
+        {
+         "position": 54,
+         "runs": 2
+        },
+        {
+         "position": 51,
+         "runs": 387
+        },
+        {
+         "position": 48,
+         "runs": 2610
+        }
+       ],
+       "requestsOfRun0NotBegun": [
+        44,
+        41,
+        29,
+        26
+       ]
+      }
+     },
+     "explorerSeconds": 1901.6,
+     "wallSecondsWithThisStepsOwnRuns": 1909.8,
+     "runRecordsBytes": 5754427,
+     "scenario": {
+      "class": "ZeroPlaceAdds",
+      "source": "public/scenario/ZeroPlaceAdds.java",
+      "sha256": "4beadd2652a35f64084b6bb0b3b469fe8b594569379fe68b875bb7bdef108ff4",
+      "lines": 125
+     },
+     "receipt": "runs/20261208-180758-pr-commons-pool-452-review-2d727fd8/schedule-cover/T1.16/parent/receipt.json",
+     "check": "runs/20261208-180758-pr-commons-pool-452-review-2d727fd8/schedule-cover/T1.16/parent/check.json",
+     "firstLevelDiagnostic": {
+      "what": "Each backtrack request read from run 0, run once by the explorer's controller, shallowest first. No row, no verdict, and not the explorer's own order.",
+      "requests": 7,
+      "byObservation": {
+       "created=0 idle=0 fifo=[]": 7
+      },
+      "outsideAndNotReachedByTheExploration": [],
+      "allowedButNotReachedByTheExploration": [],
+      "record": "runs/20261208-180758-pr-commons-pool-452-review-2d727fd8/schedule-cover/T1.16/parent/first-level-requests.json"
+     }
+    }
+   }
+  },
+  "T1.17": {
+   "role": "Control",
+   "allowed": [
+    "created=2 idle=2 fifo=[first,second]"
+   ],
+   "sides": {
+    "fix": {
+     "predicted": "established",
+     "verdict": "established",
+     "asPredicted": true,
+     "reviewRow": {
+      "kind": "schedule cover",
+      "conclusion": "matched"
+     },
+     "complete": true,
+     "runs": 7,
+     "runLimit": 20000,
+     "transitions": 7073,
+     "instructions": 23334,
+     "longestRun": 1011,
+     "terminalObservations": [
+      {
+       "observation": "created=2 idle=2 fifo=[first,second] | returned,returned",
+       "runs": 7,
+       "firstRun": 0
+      }
+     ],
+     "outsideTheAllowed": [],
+     "raceObligationsChecked": 17,
+     "ranWhole": {},
+     "clockReads": 56,
+     "firstStop": null,
+     "explorerSeconds": 14.0,
+     "wallSecondsWithThisStepsOwnRuns": 14.7,
+     "runRecordsBytes": 97491,
+     "scenario": {
+      "class": "UnlimitedAdds",
+      "source": "public/scenario/UnlimitedAdds.java",
+      "sha256": "c1784fa5f749ab758a5e8c442a696ada408db935b92e67bf6e5f230404f681a1",
+      "lines": 127
+     },
+     "receipt": "runs/20261208-180758-pr-commons-pool-452-review-2d727fd8/schedule-cover/T1.17/fix/receipt.json",
+     "check": "runs/20261208-180758-pr-commons-pool-452-review-2d727fd8/schedule-cover/T1.17/fix/check.json"
+    },
+    "parent": {
+     "predicted": "refuted",
+     "verdict": "refuted",
+     "asPredicted": true,
+     "reviewRow": {
+      "kind": "schedule counterexample",
+      "conclusion": "matched"
+     },
+     "complete": false,
+     "runs": 1000,
+     "runLimit": 1000,
+     "transitions": 231791,
+     "instructions": 669474,
+     "longestRun": 278,
+     "terminalObservations": [
+      {
+       "observation": "created=0 idle=0 fifo=[] | returned,returned",
+       "runs": 1000,
+       "firstRun": 0
+      }
+     ],
+     "outsideTheAllowed": [
+      "created=0 idle=0 fifo=[] | returned,returned"
+     ],
+     "raceObligationsChecked": null,
+     "ranWhole": {},
+     "clockReads": 0,
+     "firstStop": {
+      "class": "run limit",
+      "by": "the explorer's search, at the limit registered for this side in schedule-cover.json (plan revision 2)",
+      "controllerRefusal": null,
+      "instruction": null,
+      "run": 1000,
+      "text": "1000 runs made and a further order still asked for",
+      "searchProgress": {
+       "what": "The search takes the deepest open request of run 0 first and finishes everything under it before the next. Runs by the position at which they first leave run 0, deepest first; the last one listed was unfinished at the limit.",
+       "runsUnderEachRequestOfRun0": [
+        {
+         "position": 54,
+         "runs": 2
+        },
+        {
+         "position": 51,
+         "runs": 387
+        },
+        {
+         "position": 48,
+         "runs": 610
+        }
+       ],
+       "requestsOfRun0NotBegun": [
+        44,
+        41,
+        29,
+        26
+       ]
+      }
+     },
+     "explorerSeconds": 755.0,
+     "wallSecondsWithThisStepsOwnRuns": 764.2,
+     "runRecordsBytes": 1911024,
+     "scenario": {
+      "class": "UnlimitedAdds",
+      "source": "public/scenario/UnlimitedAdds.java",
+      "sha256": "c1784fa5f749ab758a5e8c442a696ada408db935b92e67bf6e5f230404f681a1",
+      "lines": 127
+     },
+     "receipt": "runs/20261208-180758-pr-commons-pool-452-review-2d727fd8/schedule-cover/T1.17/parent/receipt.json",
+     "check": "runs/20261208-180758-pr-commons-pool-452-review-2d727fd8/schedule-cover/T1.17/parent/check.json",
+     "additionalCheck": {
+      "allowed": [
+       "created=0 idle=0 fifo=[]"
+      ],
+      "expected": "established",
+      "verdict": "open",
+      "complete": false,
+      "outside": [],
+      "raceObligations": null
+     },
+     "witness": [
+      {
+       "observation": "created=0 idle=0 fifo=[] | returned,returned",
+       "run": 0,
+       "transitions": 128,
+       "replayedByTheExplorationItself": false,
+       "furtherRunsByTheJobStep": [
+        true,
+        true
+       ],
+       "lines": "runs/20261208-180758-pr-commons-pool-452-review-2d727fd8/schedule-cover/T1.17/parent/witness.txt"
+      }
+     ],
+     "firstLevelDiagnostic": {
+      "what": "Each backtrack request read from run 0, run once by the explorer's controller, shallowest first. No row, no verdict, and not the explorer's own order.",
+      "requests": 7,
+      "byObservation": {
+       "created=0 idle=0 fifo=[]": 7
+      },
+      "outsideAndNotReachedByTheExploration": [],
+      "allowedButNotReachedByTheExploration": [],
+      "record": "runs/20261208-180758-pr-commons-pool-452-review-2d727fd8/schedule-cover/T1.17/parent/first-level-requests.json"
+     }
+    }
+   }
+  }
+ },
+ "callerObservations": {
+  "kind": "finite original JVM",
+  "histories": 16,
+  "sides": 32,
+  "asPredicted": 32,
+  "notAsPredicted": [],
+  "record": "runs/20261208-180758-pr-commons-pool-452-review-2d727fd8/observations.json"
+ },
+ "job": {
+  "id": "20261208-180758-pr-commons-pool-452-review-2d727fd8",
+  "status": "passed",
+  "sourceCommit": "d38131bc809ffd5cbfdc20651ed1fb96784d442b",
+  "planSha256": "dbb8785851903afcf7f531fe2e5fa3959079fbb2192f82eabdd3cc4688ef29e0",
+  "planRevision": 2,
+  "startedAt": "2026-12-08T19:37:26+00:00",
+  "finishedAt": "2026-12-08T20:14:36+00:00",
+  "elapsedSeconds": 2230.0,
+  "stepSeconds": 2215.3,
+  "cpuSeconds": 7269.6,
+  "peakMemoryBytes": 1784881152,
+  "summary": "passed: 1 passed step(s) in 36m55s, peak 1.7 GiB (estimated 50m00s, 4.0 GiB); 37 output file(s) changed",
+  "scheduleStepWallSeconds": 1941.7,
+  "peakChildProcessKiB": 1529228,
+  "parentExplorationsRanSideBySide": [
+   "T1.16/parent",
+   "T1.17/parent",
+   "T1.12/parent"
+  ],
+  "receipt": "verification/results/2026/12/08/20261208-180758-pr-commons-pool-452-review-2d727fd8/result.json"
+ },
+ "caseLocalEffort": {
+  "scenarios": [
+   {
+    "path": "public/scenario/OnePlaceAdds.java",
+    "lines": 127
+   },
+   {
+    "path": "public/scenario/ZeroPlaceAdds.java",
+    "lines": 125
+   },
+   {
+    "path": "public/scenario/UnlimitedAdds.java",
+    "lines": 127
+   }
+  ],
+  "jobStep": [
+   {
+    "path": "public/adapter/review_idle_place_schedules.py",
+    "lines": 292
+   }
+  ],
+  "observer": [
+   {
+    "path": "public/caller/PublicCaller.java",
+    "lines": 533
+   },
+   {
+    "path": "public/caller/OverlappingReturns.java",
+    "lines": 198
+   }
+  ],
+  "proposals": [
+   "proposals/60d0625fd3b136005d743a121dc86adc6d7c7323a3a5b82a075deab208c874d3/proposal.json"
+  ]
+ },
+ "legs": 2,
+ "jobs": 1,
+ "planRevisions": [
+  1,
+  2
+ ],
+ "reused": [
+  {
+   "what": "The first review's caller and runtime manifest: PublicCaller.java kept whole with 87 lines added for T1.18 and T1.19, OverlappingReturns.java and runtime.json byte for byte",
+   "from": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/public/",
+   "at": "bda8374257a2649d621fdbd20ee564be58d318bb"
+  },
+  {
+   "what": "EW-1, through that caller: the pool, token and borrow-by-reference readback",
+   "from": "examples/414-commons-pool-idle-validation/caller/PublicCaller.java",
+   "at": "f4205bdfeb7870f5992ef45700c64be7f9d1a664"
+  },
+  {
+   "what": "The scenario's shape (warm-up on a throwaway object, identities by name); no scenario code of another case",
+   "from": "verification/experiments/concurrency-transfer-10/driver/PoolLink.java",
+   "at": "d38131bc809ffd5cbfdc20651ed1fb96784d442b"
+  },
+  {
+   "what": "Setup: nothing prepared again",
+   "from": "verification/setups/concurrency-transfer-10/request.json, case t1-commons-pool-452, task landed-tests",
+   "at": "receipt 26fb5522f53f51b6746435e60d66ae712d4f695989a67322a6e60f8159ecd7f1"
+  }
+ ],
+ "openQuestions": [
+  "Whether the explorer should look at each new backtrack request once before it descends (the parent's two-object schedule is one request from run 0 and the depth-first order takes it after five subtrees of deeper requests, of which the search had finished none and begun one when it stopped).",
+  "Whether a search bounded by a run limit should still run its outside observations a second time itself (proposal 60d0625fd3b1)."
+ ],
+ "agentCost": {
+  "known": false,
+  "where": "The queue records the session and its cost for the run pr-commons-pool-452-7e8962975580-brief."
+ },
+ "review": "review.md",
+ "notes": "evidence-notes.md"
+}
