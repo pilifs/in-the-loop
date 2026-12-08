@@ -12,25 +12,25 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-12-07T23:44:58.683Z",
-  "ended": "2026-12-08T12:51:08.442Z",
-  "duration_seconds": 47170,
+  "ended": "2026-12-08T12:54:12.976Z",
+  "duration_seconds": 47354,
   "stats": {
-    "turns": 6,
-    "api_calls": 409,
-    "tool_calls": 770,
+    "turns": 7,
+    "api_calls": 417,
+    "tool_calls": 799,
     "tool_errors": 26,
     "compactions": 1,
     "peak_context_tokens": 516862,
     "usage": {
-      "input_tokens": 631193,
-      "output_tokens": 189428,
-      "cache_read_input_tokens": 111167360,
+      "input_tokens": 844636,
+      "output_tokens": 194066,
+      "cache_read_input_tokens": 112659584,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 386,
-    "Bash": 368,
+    "exec": 394,
+    "Bash": 389,
     "wait": 15,
     "request_user_input_async": 1
   },
@@ -53,24 +53,24 @@
     {
       "index": 1,
       "started": "2026-12-08T01:45:30.743Z",
-      "ended": "2026-12-08T12:51:08.442Z",
-      "turns": 4,
-      "api_calls": 113,
+      "ended": "2026-12-08T12:54:12.976Z",
+      "turns": 5,
+      "api_calls": 121,
       "usage": {
-        "input_tokens": 235423,
-        "output_tokens": 29827,
-        "cache_read_input_tokens": 17513472,
+        "input_tokens": 448866,
+        "output_tokens": 34465,
+        "cache_read_input_tokens": 19005696,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 197198
+      "peak_context_tokens": 227930
     }
   ],
   "log": {
-    "sha256": "b3201ebd1ac3f4040aa35465345ded09deb5cdd176dab77882d065d8326bdd4c",
-    "bytes": 6849193,
-    "lines": 3277,
-    "gzip_bytes": 1222208,
-    "path": "llm-dlc/traces/01a252e4-85e7-7873-b8c8-5e8a76d69744/logs/b3201ebd1ac3f4040aa35465345ded09deb5cdd176dab77882d065d8326bdd4c.jsonl.gz"
+    "sha256": "c8b5b1ff1420cc2db7216e9259046124672b2578a753f66e64b88bb71044d479",
+    "bytes": 7108019,
+    "lines": 3354,
+    "gzip_bytes": 1270533,
+    "path": "llm-dlc/traces/01a252e4-85e7-7873-b8c8-5e8a76d69744/logs/c8b5b1ff1420cc2db7216e9259046124672b2578a753f66e64b88bb71044d479.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -524,35 +524,43 @@
     },
     {
       "change_id": "xsmrqynskykxnksktqlsuzxuorwzossl",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "b24a999344337017a64284b83a4f348746f23e84",
+      "immutable": true,
       "summary": "Mask hash-shaped URL query values in session logs",
       "body": "Policy 11 keeps ordinary query values and seven-character Git abbreviations readable. A hash under any HTTP query parameter becomes a permanent marker. The uploader uses the existing successor mapping for older pending logs, checks the final bytes and honors withdrawals. Previously served logs keep their addresses.\n\nAll 64 changed suites passed on the stamped tree, and 25 workflow cases matched. The historical preview found 569 affected pending snapshots including 567 named by commits. A local replay from each of the three affected sessions produced a scrubbed and idempotent successor. The stand-in upload replay covers approvals, cached prefixes, retry, withdrawals and a separate credential that must still block.",
       "log_sha256": "b3201ebd1ac3f4040aa35465345ded09deb5cdd176dab77882d065d8326bdd4c"
     },
     {
       "change_id": "ysmwrlovsmsmwkqqxxxsmvnmrqxytlps",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "afed41e9e16ffbd8305c9f821e8333769273c191",
+      "immutable": true,
       "summary": "Record the admitted project phase",
       "body": "pr-hadoop-8518-014646c519af-brief owns the domain phase of its pinned comparison.",
       "log_sha256": "b3201ebd1ac3f4040aa35465345ded09deb5cdd176dab77882d065d8326bdd4c"
     },
     {
       "change_id": "urmvpvwxlnpsmvzkyktrmssvlrlyvrrp",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "35f4cd192e85e9cac12c9b8897a94804f2bf3853",
+      "immutable": true,
       "summary": "Merge redaction policy 11: mask hash-shaped URL query values in session logs",
       "body": "Brings xsmrqynskykx (41a0e85d802f, the user's url-query-plan workspace): a hash-shaped value under any HTTP(S) query parameter is masked for good, with no allow-list or restoration path, while seven-character Git abbreviations, ordinary page numbers and filters stay readable. Its author's rollout check: of 1,119 pending snapshots, 569 hold matching values (567 named by commits); one real snapshot from each affected session replayed with identical bytes on a second redaction pass; published logs keep their bytes and URLs. The rules file carries its stamp (generated 2026-12-08T10:51:24Z). Only 01a222d3's manifest conflicted; merge_resolution.py regenerated it with the union of both sides (337 digests). Verified on the merged tree: replay_workflows.py, 25 workflow cases matched; test_costs.py run --changed --from e83c53f8aeee, 65 of 65 test files passed.",
       "log_sha256": "b3201ebd1ac3f4040aa35465345ded09deb5cdd176dab77882d065d8326bdd4c"
     },
     {
       "change_id": "nvxtxtxqpppssoqlqmrwzyukqlkpqquz",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "b984f913f195d784f6a90ff36a681e3de022c272",
+      "immutable": true,
       "summary": "Record the queue's journal lines from Hadoop's start",
       "body": "Lines of llm-dlc/loops/queue-journal the queue wrote 12:32-12:33Z when it landed Pulsar #25988's proving work and started Hadoop #8518's proving turn (round 1 of in-the-loop-concurrency-transfer-10), carried onto redaction policy 11's landing and committed by the watcher.",
       "log_sha256": "b3201ebd1ac3f4040aa35465345ded09deb5cdd176dab77882d065d8326bdd4c"
+    },
+    {
+      "change_id": "voqpmqqlwvvytmuzoqwxmsywturltzkt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Hold the queue to work on commit performance",
+      "body": "At the user's word (2026-12-08 ~12:55Z), after redaction policy 11 landed and develop was checkpointed at b984f913, the watcher held the brief queue so that the performance of commits can be addressed. Hadoop #8518's proving turn, under way, finishes and is landed while held; nothing new starts until resume.",
+      "log_sha256": "c8b5b1ff1420cc2db7216e9259046124672b2578a753f66e64b88bb71044d479"
     }
   ],
   "logs": {
@@ -740,6 +748,12 @@
       "bytes": 6764659,
       "lines": 3186,
       "gzip_bytes": 1210696,
+      "url": null
+    },
+    "c8b5b1ff1420cc2db7216e9259046124672b2578a753f66e64b88bb71044d479": {
+      "bytes": 7108019,
+      "lines": 3354,
+      "gzip_bytes": 1270533,
       "url": null
     },
     "ce025150d3fa927a6a6ef998fccb86e9e7a089509657e37c79c4fe81f6e44a41": {
