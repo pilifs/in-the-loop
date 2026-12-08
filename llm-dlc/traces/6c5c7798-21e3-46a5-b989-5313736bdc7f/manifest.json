@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-08T10:34:50.416Z",
-  "duration_seconds": 1962444,
+  "ended": "2026-12-08T10:43:08.011Z",
+  "duration_seconds": 1962941,
   "stats": {
-    "turns": 3327,
-    "api_calls": 14548,
-    "tool_calls": 12731,
+    "turns": 3328,
+    "api_calls": 14549,
+    "tool_calls": 12732,
     "tool_errors": 131,
     "compactions": 34,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 36166,
-      "output_tokens": 5887972,
-      "cache_read_input_tokens": 4680095023,
-      "cache_creation_input_tokens": 20263981
+      "input_tokens": 36170,
+      "output_tokens": 5889271,
+      "cache_read_input_tokens": 4680421165,
+      "cache_creation_input_tokens": 20264580
     }
   },
   "tools": {
-    "Bash": 12176,
+    "Bash": 12177,
     "SendMessage": 292,
     "Edit": 80,
     "ToolSearch": 41,
@@ -580,24 +580,24 @@
     {
       "index": 34,
       "started": "2026-12-08T00:48:39.868Z",
-      "ended": "2026-12-08T10:34:50.416Z",
-      "turns": 21,
-      "api_calls": 212,
+      "ended": "2026-12-08T10:43:08.011Z",
+      "turns": 22,
+      "api_calls": 213,
       "usage": {
-        "input_tokens": 492,
-        "output_tokens": 130976,
-        "cache_read_input_tokens": 47567612,
-        "cache_creation_input_tokens": 769047
+        "input_tokens": 496,
+        "output_tokens": 132275,
+        "cache_read_input_tokens": 47893754,
+        "cache_creation_input_tokens": 769646
       },
-      "peak_context_tokens": 326144
+      "peak_context_tokens": 326745
     }
   ],
   "log": {
-    "sha256": "b573d476d2b6a2a47aab6c9502fe172e5b431232b8f1862e650f66aa9f097c73",
-    "bytes": 228214445,
-    "lines": 132072,
-    "gzip_bytes": 36307543,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/b573d476d2b6a2a47aab6c9502fe172e5b431232b8f1862e650f66aa9f097c73.jsonl.gz"
+    "sha256": "2f64ebb30e72351dfe1cb03c7a5d5559ef7b7571ca89a27a724fd68c3155c9ae",
+    "bytes": 228237707,
+    "lines": 132087,
+    "gzip_bytes": 36311136,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/2f64ebb30e72351dfe1cb03c7a5d5559ef7b7571ca89a27a724fd68c3155c9ae.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -38664,6 +38664,14 @@
       "summary": "Record the watcher’s decisions and queue log for pr-vert-x-6112-5bcd79abdd40-brief-setup",
       "body": "Record the watcher’s progress on the single-agent run pr-vert-x-6112-5bcd79abdd40-brief-setup before landing its work.",
       "log_sha256": "b573d476d2b6a2a47aab6c9502fe172e5b431232b8f1862e650f66aa9f097c73"
+    },
+    {
+      "change_id": "wywmxvosvzoutrmswozmxvumksmtukwk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Hold pr-rxjava-8405-92b4b095fdc8-brief in the dead-letter list",
+      "body": "pr-rxjava-8405-92b4b095fdc8-brief stays in the brief queue's dead-letter list whatever the line does: The user, 2026-12-08 ~10:45Z: wait for the repair round on backlog #32. The observation and checker roles need Temurin 26.0.2.1+1 exactly, but the concurrency-transfer-10 lock holds it only as a jdk-distribution, so they are handed the build's JDK 25. The fix (setup.py hold-jdks + expand, or qualify choosing an exact match from the task's held JDKs) rewrites the lock that every case's handoff pins, so it waits for transfer-10's repair round rather than being applied mid-round.. `brief_queue.py release pr-rxjava-8405-92b4b095fdc8-brief` ends the hold.",
+      "log_sha256": "2f64ebb30e72351dfe1cb03c7a5d5559ef7b7571ca89a27a724fd68c3155c9ae"
     }
   ],
   "logs": {
@@ -41381,6 +41389,12 @@
       "lines": 110651,
       "gzip_bytes": 29268981,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/2f5cb4ab5ae8ec94f7ac7f10db8970a925273139fac3d93be5d124a6c3aa8d09.jsonl.gz"
+    },
+    "2f64ebb30e72351dfe1cb03c7a5d5559ef7b7571ca89a27a724fd68c3155c9ae": {
+      "bytes": 228237707,
+      "lines": 132087,
+      "gzip_bytes": 36311136,
+      "url": null
     },
     "2f68cf15430aa386b6d8c2af9a9fe76c3d004aa275e8d3cd0dfefedfcef12542": {
       "bytes": 108419955,
