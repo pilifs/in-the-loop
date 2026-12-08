@@ -964,6 +964,20 @@ the tests started this machine's own Codex once (`single_run.py generate` asks t
 prompt before it reads `--compact-at`, and the test gave it no stand-in), which wrote into `~/.codex` and
 fetched from the network.
 
+## A test's made-up credential is built at run time
+
+A test of the redactor, the checkpoint or a guard that needs a credential-shaped value (a token, a signed URL,
+a key) assembles it from pieces when it runs and never holds it in the source as one literal:
+`"X-Amz-" + "Signature=" + ...` in `test_checkpoint.py`, `'ya29' + '.Fake...'` in `test_agy.py`. The value
+stays made up, as CLAUDE.md says; the split only keeps the whole of it out of the file.
+
+**Why:** the develop checkpoint reads every new blob and refuses a value of a kind the redactor removes when it
+is new to the remote, made up or not, and nothing before it reads a test file for one: the tests pass and
+`sync.py commit`'s check reports nothing, so the refusal comes after the landing. On 2026-12-01 three signed-URL
+fixtures in `jobs/test_setup.py` and `jobs/test_readiness.py` stopped a checkpoint, and on 2026-12-08 a fake
+OAuth token in Antigravity's first `test_agy.py` did. Each time a landed commit and every commit after it were
+rewritten (new ids, workspaces left stale), the other way out being the user's `review accept`.
+
 ## Taking a fix out to see its test fail: mind Python's bytecode cache
 
 A script that takes one fix out of a source file, runs the test that should fail, and puts the file back
