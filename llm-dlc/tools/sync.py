@@ -209,6 +209,7 @@ from pathlib import Path
 import decisions  # llm-dlc/tools/decisions.py
 import detections  # llm-dlc/tools/detections.py: what a scan found, by the content's digest, for the whole machine
 import codex_rollout  # llm-dlc/tools/codex_rollout.py: Codex sessions, read as Claude Code transcripts
+import agy_transcript  # llm-dlc/tools/agy_transcript.py: Antigravity (agy) sessions, read as Claude Code transcripts
 import loop_stats  # llm-dlc/tools/loop_stats.py
 import sync_interfaces
 import trace_literals
@@ -264,7 +265,8 @@ LINK_TRAILERS = ("LLM-Trace-Summary", "LLM-Trace-Log")  # convenience links next
 DEFAULT_BRANCH = "main"        # summary links point at the published copy on this branch
 MAX_ATTR = 64 * 1024           # truncate large tool outputs sent to Langfuse
 LIVE_SECONDS = 600             # a transcript written this recently may have an unfinished turn
-EDIT_TOOLS = {"Edit", "Write", "NotebookEdit", "MultiEdit", "apply_patch"}  # apply_patch: Codex
+EDIT_TOOLS = {"Edit", "Write", "NotebookEdit", "MultiEdit", "apply_patch",  # apply_patch: Codex
+              "edit_file", "write_file", "replace_file_content", "multi_replace_file_content", "write_to_file"}  # agy
 # Logs are served from R2 by the Worker in llm-dlc/infra/cdn; the URL path is the object key.
 CDN_BUCKET = "llm-traces"
 CDN_DIR = CHANGES / "infra" / "cdn"
@@ -548,7 +550,9 @@ def claude_project_dir() -> Path:
     return Path.home() / ".claude" / "projects" / re.sub(r"[^A-Za-z0-9]", "-", str(REPO))
 
 
-sid_of = codex_rollout.session_id  # a transcript's session id: its name, or for a Codex rollout the id in it
+def sid_of(path: Path) -> str:
+    """A transcript's session id: its name, or for a Codex rollout or Antigravity transcript the id in it."""
+    return agy_transcript.session_id(path) or codex_rollout.session_id(path)
 
 
 _ASKED: frozenset[str] | None = None
@@ -580,19 +584,21 @@ def codex_transcripts() -> list[Path]:
 
 
 def session_transcripts() -> list[Path]:
-    """Every session of this checkout: its Claude Code transcripts, then the rollouts of the Codex
-    sessions started in the repo."""
-    return sorted(claude_project_dir().glob("*.jsonl")) + codex_transcripts()
+    """Every session of this checkout: its Claude Code transcripts, the rollouts of the Codex sessions
+    started in the repo, and the Antigravity (agy) conversations whose workspace is this repo."""
+    return sorted(claude_project_dir().glob("*.jsonl")) + codex_transcripts() + agy_transcript.conversations_in(REPO)
 
 
 def transcript_of(sid: str) -> Path:
-    """A session's transcript: Claude Code's if there is one, else the Codex rollout with that id, else the transcript
-    wherever it is on this machine (another workspace's project folder). The last is what lets `sync.py sync SESSION`
-    re-render a session that ran in another workspace after a merge left its manifest in conflict (2026-11-27: the
-    merge of a promotion's record with the line, on the Fable session's manifest)."""
+    """A session's transcript: Claude Code's if there is one, else the Antigravity (agy) transcript or Codex rollout
+    with that id, else the transcript wherever it is on this machine (another workspace's project folder). The last is
+    what lets `sync.py sync SESSION` re-render a session that ran in another workspace after a merge left its manifest
+    in conflict (2026-11-27: the merge of a promotion's record with the line, on the Fable session's manifest)."""
     claude = claude_project_dir() / f"{sid}.jsonl"
     if claude.exists():
         return claude
+    if (agy := agy_transcript.transcript_for(sid)) is not None:
+        return agy
     elsewhere = transcript_anywhere(sid) if sid not in asked_threads() else None  # a thread only asked is no session here
     return next((p for p in codex_transcripts() if sid_of(p) == sid), None) or elsewhere or claude
 
@@ -606,14 +612,17 @@ def current_here(sid: str, live: bool, transcript: Path, me: str | None) -> bool
 
 
 def own_transcript(transcript: Path) -> bool:
-    """Whether a transcript is one of this checkout's own: in its project folder, or a Codex rollout started in it."""
-    return transcript.parent == claude_project_dir() or transcript in codex_transcripts()
+    """Whether a transcript is one of this checkout's own: in its project folder, a Codex rollout started in it,
+    or an Antigravity (agy) conversation whose workspace is this checkout."""
+    return transcript.parent == claude_project_dir() or transcript in codex_transcripts() or transcript in agy_transcript.conversations_in(REPO)
 
 
 def log_entries(data: bytes) -> list[dict]:
-    """A log's entries, a Codex rollout's as Claude Code transcript entries (codex_rollout.claude_view)."""
+    """A log's entries, a Codex rollout's (codex_rollout.claude_view) or Antigravity transcript's
+    (agy_transcript.claude_view) as Claude Code transcript entries."""
     entries = read_jsonl(data)
-    return codex_rollout.claude_view(entries) if codex_rollout.looks_like_rollout(entries) else entries
+    return (codex_rollout.claude_view(entries) if codex_rollout.looks_like_rollout(entries)
+            else agy_transcript.claude_view(entries) if agy_transcript.looks_like_agy(entries) else entries)
 
 
 def edited_paths(b: dict) -> list[str]:
@@ -712,7 +721,7 @@ def summarize(entries: list[dict], repo_prefix: str) -> dict:
     started, ended = windows[0]["started"], windows[-1]["ended"]
     return {
         "title": title, "first_prompt": first_prompt,
-        "client": {"tool": "codex" if codex_rollout.looks_like_view(entries) else "claude-code", "version": version},
+        "client": {"tool": "codex" if codex_rollout.looks_like_view(entries) else "agy" if agy_transcript.looks_like_view(entries) else "claude-code", "version": version},
         "models": sorted(models),
         "started": started, "ended": ended,
         "duration_seconds": round((ts_ns(ended) - ts_ns(started)) / 1e9) if started and ended else None,
@@ -824,7 +833,7 @@ def tools_digest() -> str:
     if _tools_digest is None:
         h = hashlib.sha256()
         commands = sorted(Path(__file__).with_name("sync_commands").glob("*.py"))
-        services = (metrics, codex_rollout, repo_context, git_objects, served_logs, trace_store, decisions_store, sync_interfaces,
+        services = (metrics, codex_rollout, agy_transcript, repo_context, git_objects, served_logs, trace_store, decisions_store, sync_interfaces,
                     trace_literals, trace_publisher, trace_uploader)
         for source in (Path(__file__), *(Path(module.__file__) for module in services), *commands):
             h.update(source.name.encode() + b"\0" + source.read_bytes() + b"\0")
@@ -1024,11 +1033,14 @@ def all_manifests() -> dict[str, dict]:
 
 def transcript_anywhere(sid: str) -> Path | None:
     """A session's transcript wherever it is on this machine: in any Claude Code project folder (every workspace
-    has its own), or Codex's rollout of that thread. None when this machine has none (it ran on another)."""
+    has its own), Codex's rollout of that thread, or Antigravity's transcript of that conversation. None when this
+    machine has none (it ran on another)."""
     found = sorted((Path.home() / ".claude" / "projects").glob(f"*/{sid}.jsonl"))
     if not found:
         home = Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex")
         found = sorted((home / "sessions").glob(f"*/*/*/rollout-*{sid}.jsonl"))
+    if not found and (agy := agy_transcript.transcript_for(sid)) is not None:
+        found = [agy]
     return max(found, key=lambda f: f.stat().st_mtime) if found else None
 
 
@@ -1180,8 +1192,7 @@ def session_state(transcript: Path, status: str, current: bool, index: list[dict
         except OSError:
             return None
 
-    subdir = transcript.parent / sid / "subagents"
-    sources = [[p.name, stat(p)] for p in [transcript, *(sorted(subdir.glob("*.jsonl")) if subdir.is_dir() else [])]]
+    sources = [[name, stat(p)] for name, p in [(transcript.name, transcript), *agy_transcript.subagent_files(transcript, sid)]]
     files = [[p.name, digest(p)] for p in (manifest_path(sid), summary_path(sid), metrics_path(sid), notes_path(sid),
                                            *run_copies(sid))]
     logs = sorted(p.name for p in (session_dir(sid) / "logs").glob("*.jsonl.gz"))
@@ -1200,9 +1211,10 @@ def session_state(transcript: Path, status: str, current: bool, index: list[dict
 
 
 def running_session() -> str | None:
-    """The session that runs this command, as Claude Code or Codex tells its tools. Codex first: a
-    Codex started from a Claude Code session passes the Claude session's variables on to its commands."""
-    return os.environ.get("CODEX_THREAD_ID") or os.environ.get("CLAUDE_CODE_SESSION_ID") or None
+    """The session that runs this command, as Antigravity, Codex, or Claude Code tells its tools. Antigravity and
+    Codex first: a session started from a Claude Code session passes the Claude session's variables on to its
+    commands."""
+    return os.environ.get("ANTIGRAVITY_CONVERSATION_ID") or os.environ.get("CODEX_THREAD_ID") or os.environ.get("CLAUDE_CODE_SESSION_ID") or None
 
 
 def running_transcript(me: str | None, paths: list[Path]) -> Path | None:
@@ -1283,14 +1295,13 @@ def sync_session(transcript: Path, redact: Redactor, status: str,
     log = store_log(sid, data)
     known_subagents = {s["agent"]: s["log"]["sha256"] for s in old.get("subagents", [])}
     subagents, subagent_entries = [], []
-    subdir = transcript.parent / sid / "subagents"
-    for sub in sorted(subdir.glob("*.jsonl")) if subdir.is_dir() else []:
-        sub_data = redacted(sub, sid, known_subagents.get(sub.stem), redact, f"{sid}/{sub.stem}", cache)
+    for sub_name, sub in agy_transcript.subagent_files(transcript, sid):
+        sub_data = redacted(sub, sid, known_subagents.get(sub_name), redact, f"{sid}/{sub_name}", cache)
         sub_entries = log_entries(sub_data)
         s = summarize(sub_entries, redact.string(str(REPO)))
-        subagents.append({"agent": sub.stem, "models": s["models"], "stats": s["stats"],
+        subagents.append({"agent": sub_name, "models": s["models"], "stats": s["stats"],
                           "log": store_log(sid, sub_data)})
-        subagent_entries.append((sub.stem, sub_entries))
+        subagent_entries.append((sub_name, sub_entries))
     m = {
         "schema": SCHEMA,
         "session_id": sid,
@@ -2384,8 +2395,8 @@ def hook_export(transcript: Path, redact: Redactor, live: bool = False) -> int:
     live: the last turn may still be running, so it is not sent and the cursor stays before it."""
     sid, fingerprint = sid_of(transcript), sha256(f"{redact.fingerprint()}\0{tools_digest()}".encode())
     raw = transcript.read_bytes()
-    if codex_rollout.is_rollout(transcript):
-        # A Codex log is read whole: a line means what it means only among the others (which response an item
+    if codex_rollout.is_rollout(transcript) or agy_transcript.is_agy_transcript(transcript):
+        # A Codex or agy log is read whole: a line means what it means only among the others (which response an item
         # belongs to), so there is no cursor to read on from. What was sent is remembered by each prompt's id.
         with perf.phase("redact"):
             log = redacted_incrementally(raw, sid, sid, redact, None if full_audit([]) else transcript_cache(redact))
@@ -2714,8 +2725,7 @@ def render_elsewhere(here: set[str], redact: Redactor, states: LocalCache) -> in
 def transcripts_of(p: Path) -> list[tuple[str, Path]]:
     """A session's transcript and its subagents', each with its key in the transcript cache."""
     sid = sid_of(p)
-    subdir = p.parent / sid / "subagents"
-    return [(sid, p)] + ([(f"{sid}/{s.stem}", s) for s in sorted(subdir.glob("*.jsonl"))] if subdir.is_dir() else [])
+    return [(sid, p)] + [(f"{sid}/{name}", s) for name, s in agy_transcript.subagent_files(p, sid)]
 
 
 def redacted_now(path: Path, sid: str, key: str, redact: Redactor, cache: LocalCache | None) -> tuple[bytes, bytes]:

@@ -168,11 +168,11 @@ MODEL_ASKED=$MODEL
 AGENT_CLIENT=$ROOT/llm-dlc/tools/agent_client.py
 case "$CLIENT" in
   claude) ;;
-  codex)
-    MODEL=$(python3 "$AGENT_CLIENT" resolve --client codex "$MODEL") || exit 2
-    python3 "$AGENT_CLIENT" plan --client codex --model "$MODEL" --effort "$EFFORT" >/dev/null || exit 2
+  codex|agy)
+    MODEL=$(python3 "$AGENT_CLIENT" resolve --client "$CLIENT" "$MODEL") || exit 2
+    python3 "$AGENT_CLIENT" plan --client "$CLIENT" --model "$MODEL" --effort "$EFFORT" >/dev/null || exit 2
     ;;
-  *) echo "feature-loop.sh: '$CLIENT' is not a client (claude, codex)" >&2; exit 2 ;;
+  *) echo "feature-loop.sh: '$CLIENT' is not a client (claude, codex, agy)" >&2; exit 2 ;;
 esac
 MEMORY_MAX=${FEATURE_LOOP_MEMORY_MAX:-$MEMORY_MAX}
 JUDGE_WAIT=${FEATURE_LOOP_JUDGE_WAIT:-300}
@@ -205,7 +205,7 @@ clear_leftovers() {
   [[ -n "$group" && -r "$CGROUPS$group/cgroup.procs" ]] || return 1
   for pid in $(cat "$CGROUPS$group/cgroup.procs" 2>/dev/null); do
     cmd=$(tr '\0' ' ' <"/proc/$pid/cmdline" 2>/dev/null)
-    if [[ "$cmd" == *feature-loop.* || "$cmd" == *agent_client.py* || "$cmd" =~ (^|/)(claude|codex)( |$) ]]; then
+    if [[ "$cmd" == *feature-loop.* || "$cmd" == *agent_client.py* || "$cmd" =~ (^|/)(claude|codex|agy)( |$) ]]; then
       log "$SCOPE.scope: pid $pid is a loop or an agent at work (${cmd:0:80})"
       return 1
     fi
@@ -278,13 +278,13 @@ FRESH=
 if [[ "$SESSION_ID" == new ]]; then
   SESSION_ID=$(python3 -c 'import uuid; print(uuid.uuid4())') || exit 1
   FRESH=1
-elif [[ "$CLIENT" == codex ]]; then
-  # Codex names its thread itself: the session is bound to it on the first turn (agent_client.py).
-  if ! python3 "$AGENT_CLIENT" exists --client codex --session "$SESSION_ID" --cwd "$ROOT"; then
+elif [[ "$CLIENT" == codex || "$CLIENT" == agy ]]; then
+  # Codex and agy name their own thread/conversation: the session is bound to it on the first turn (agent_client.py).
+  if ! python3 "$AGENT_CLIENT" exists --client "$CLIENT" --session "$SESSION_ID" --cwd "$ROOT"; then
     if [[ -n "$FORK_FROM" && -n "$FORK_FOLDER" ]]; then
-      log "session $SESSION_ID has no Codex thread yet: the fork of session $FORK_FROM gives it one"
+      log "session $SESSION_ID has no $CLIENT session yet: the fork of session $FORK_FROM gives it one"
     else
-      log "session $SESSION_ID has no Codex thread yet: the first turn starts one"
+      log "session $SESSION_ID has no $CLIENT session yet: the first turn starts one"
     fi
     FRESH=1
   fi
@@ -292,19 +292,25 @@ elif [[ ! -e "$(project_dir "$ROOT")/$SESSION_ID.jsonl" ]]; then
   log "session $SESSION_ID has no transcript yet: the first turn creates it"
   FRESH=1
 fi
-if [[ "$CLIENT" == codex && -n "$FORK_FROM" && -n "$FRESH" && -z "$FORK_FOLDER" ]]; then
-  # With FEATURE_LOOP_FORK_FOLDER the session to fork is a Codex one, bound there, and fork_codex copies it below.
-  echo "feature-loop.sh: session $SESSION_ID is to start as a fork of $FORK_FROM, a Claude Code conversation, and Codex cannot continue one: a Codex worker starts from the written handoff (the run's texts and its brief). Drop the fork, or run this loop with Claude Code" >&2
+if [[ ( "$CLIENT" == codex || "$CLIENT" == agy ) && -n "$FORK_FROM" && -n "$FRESH" && -z "$FORK_FOLDER" ]]; then
+  # With FEATURE_LOOP_FORK_FOLDER the session to fork is bound there, and fork_codex copies it below.
+  CLIENT_NAME="Codex"; [[ "$CLIENT" == agy ]] && CLIENT_NAME="Agy"
+  echo "feature-loop.sh: session $SESSION_ID is to start as a fork of $FORK_FROM, a Claude Code conversation, and $CLIENT_NAME cannot continue one: a $CLIENT_NAME worker starts from the written handoff (the run's texts and its brief). Drop the fork, or run this loop with Claude Code" >&2
   exit 2
 fi
 
-# A session carried by Codex is traced under Codex's own thread id, which the record has to name for the run's
-# statistics and its published copy to find the session (loop_stats.py, sync.py). A session that is continued has
-# its thread already; a new one has it once its first turn has started, and the line is added then.
+# A session carried by Codex or agy is traced under its client's own id, which the record names for loop_stats.py and sync.py.
 CODEX_THREAD=
-if [[ "$CLIENT" == codex ]]; then
+if [[ "$CLIENT" == codex || "$CLIENT" == agy ]]; then
   CODEX_THREAD=$(python3 "$AGENT_CLIENT" thread --session "$SESSION_ID" --cwd "$ROOT" 2>/dev/null) || CODEX_THREAD=
 fi
+thread_line() {
+  if [[ "$CLIENT" == agy ]]; then
+    echo "Agy conversation $1 carries session $SESSION_ID."
+  else
+    echo "Codex thread $1 carries session $SESSION_ID."
+  fi
+}
 {
   echo "# Feature loop: $PROMPT"
   echo
@@ -314,7 +320,7 @@ fi
     echo "The session's turns are carried by $CLIENT$([[ "$MODEL" != "$MODEL_ASKED" ]] && echo ", which runs $MODEL for the $MODEL_ASKED this loop asks for")."
     echo
     if [[ -n "$CODEX_THREAD" ]]; then
-      echo "Codex thread $CODEX_THREAD carries session $SESSION_ID."
+      thread_line "$CODEX_THREAD"
       echo
     fi
   fi
@@ -458,16 +464,16 @@ run_claude() {
     # (2026-11-17). The first and the last prefix are those of two retired workflows, whose variables an old
     # shell may still hold.
     unset "${!RUN_STREAMS_@}" "${!FEATURE_LOOP_@}" "${!LOOP_WATCH_@}" "${!PROVE_LOOP_@}" LOOP_CONDUCTOR
-    if [[ "$CLIENT" == codex ]]; then
+    if [[ "$CLIENT" == codex || "$CLIENT" == agy ]]; then
       # The same instruction, through the other client: agent_client.py prints the stream this pipe reads.
       # Compacting is an operation of the client's, not a text the model is sent.
       if [[ "$1" == /compact ]]; then
-        exec python3 "$AGENT_CLIENT" compact --client codex --session "$SESSION_ID" --cwd "$ROOT"
+        exec python3 "$AGENT_CLIENT" compact --client "$CLIENT" --session "$SESSION_ID" --cwd "$ROOT"
       fi
-      exec python3 "$AGENT_CLIENT" run --client codex --session "$SESSION_ID" --model "$MODEL" --effort "$EFFORT" \
+      exec python3 "$AGENT_CLIENT" run --client "$CLIENT" --session "$SESSION_ID" --model "$MODEL" --effort "$EFFORT" \
         --cwd "$ROOT" "${codex_compact[@]}" "$1"
     fi
-    unset CODEX_THREAD_ID CODEX_SESSION_ID  # a Codex session that started this loop is not this session
+    unset CODEX_THREAD_ID CODEX_SESSION_ID "${!ANTIGRAVITY_@}"  # a Codex or agy session that started this loop is not this session
     exec claude -p "$1" "${session[@]}" --model "$MODEL" --effort "$EFFORT" "${compact[@]}" \
       --permission-mode auto --output-format stream-json --verbose </dev/null
   ) | tee ${2:+"$2"} | LOOP_TURN_SESSION=$SESSION_ID LOOP_TURN_CLIENT=$CLIENT LOOP_TURN_KIND=${3:-turn} LOOP_TURN_FRESH=$fresh show_progress
@@ -742,12 +748,12 @@ fork_session() {
 fork_codex() {
   local compact=() status signed_out
   [[ -n "$COMPACT_FIRST" ]] && compact=(--compact)
-  log "starting session $SESSION_ID as a fork of $FORK_FROM, the Codex session bound in $FORK_FOLDER${COMPACT_FIRST:+; its copy is compacted before the first text}"
+  log "starting session $SESSION_ID as a fork of $FORK_FROM, the $CLIENT session bound in $FORK_FOLDER${COMPACT_FIRST:+; its copy is compacted before the first text}"
   (
     unset "${!RUN_STREAMS_@}" "${!FEATURE_LOOP_@}" "${!LOOP_WATCH_@}" "${!PROVE_LOOP_@}" LOOP_CONDUCTOR
-    exec python3 "$AGENT_CLIENT" fork --client codex --session "$SESSION_ID" --of "$FORK_FROM" --of-cwd "$FORK_FOLDER" \
+    exec python3 "$AGENT_CLIENT" fork --client "$CLIENT" --session "$SESSION_ID" --of "$FORK_FROM" --of-cwd "$FORK_FOLDER" \
       --cwd "$ROOT" --model "$MODEL" --effort "$EFFORT" "${compact[@]}"
-  ) | tee "$STATE.fork" | LOOP_TURN_SESSION=$SESSION_ID LOOP_TURN_CLIENT=codex LOOP_TURN_KIND=fork LOOP_TURN_FORK_OF=$FORK_FROM show_progress
+  ) | tee "$STATE.fork" | LOOP_TURN_SESSION=$SESSION_ID LOOP_TURN_CLIENT=$CLIENT LOOP_TURN_KIND=fork LOOP_TURN_FORK_OF=$FORK_FROM show_progress
   status=${PIPESTATUS[0]}
   if (( status != 0 )) && signed_out=$(turn_sign_in "$STATE.fork"); then
     rm -f "$STATE.fork"
@@ -785,7 +791,7 @@ print(state)
   FORKED=1
   note "Session $SESSION_ID was forked from session $FORK_FROM."
   note
-  note "Codex thread $CODEX_THREAD carries session $SESSION_ID."
+  note "$(thread_line "$CODEX_THREAD")"
   note
   if [[ "$parent_log" == changed ]]; then
     log "the fork wrote to the log of the session it copied ($FORK_FROM): its size, its time or the file itself is not what it was before the fork; the copy stands, and session $FORK_FROM is to be looked at"
@@ -795,7 +801,7 @@ print(state)
 FORKED=
 fork_compaction=
 if [[ -n "$FRESH" && -n "$FORK_FROM" ]]; then
-  if [[ "$CLIENT" == codex ]]; then
+  if [[ "$CLIENT" == codex || "$CLIENT" == agy ]]; then
     fork_codex || { note "Stopped $(stamp): the fork of session $FORK_FROM failed."; exit 1; }
   else
     fork_session || { note "Stopped $(stamp): the fork of session $FORK_FROM failed."; exit 1; }
@@ -826,7 +832,7 @@ with_state standing
 # fork to make: the copy is then compacted here, by either client's own compaction, and said in the same words.
 if [[ -n "$COMPACT_FIRST" ]]; then
   if [[ -n "$FORKED" || ( -n "$FORK_FROM" && -z "$FRESH" ) ]]; then
-    if [[ -n "$FORKED" && "$CLIENT" == codex ]]; then
+    if [[ -n "$FORKED" && ( "$CLIENT" == codex || "$CLIENT" == agy ) ]]; then
       failure=$fork_compaction
     else
       compact_session "before cycle 1 (the copy of session $FORK_FROM that session $SESSION_ID began as)"
@@ -893,14 +899,14 @@ while :; do
   export LOOP_WATCH_STOP=$STOP_ON_COMPACT
   export LOOP_WATCH_CYCLE=$cycle LOOP_WATCH_SESSION=$SESSION_ID
   export LOOP_WATCH_TRANSCRIPT="$(project_dir "$ROOT")/$SESSION_ID.jsonl"
-  [[ "$CLIENT" == codex ]] && export LOOP_WATCH_TRANSCRIPT="$ROOT/llm-dlc/loop-summaries/agent-sessions/$SESSION_ID.json"
+  [[ "$CLIENT" == codex || "$CLIENT" == agy ]] && export LOOP_WATCH_TRANSCRIPT="$ROOT/llm-dlc/loop-summaries/agent-sessions/$SESSION_ID.json"
   # What the cycle is told, by digest: the same task given to another client shows the same one.
   log "cycle $cycle: the instruction is ${#INSTRUCTION} characters, sha256 $(printf '%s' "$INSTRUCTION" | sha256sum | cut -c1-16), carried by $CLIENT ($MODEL at $EFFORT effort)"
   run_claude "$INSTRUCTION" "$STATE.turn" cycle || log "cycle $cycle: $CLIENT exited with status $?"
-  if [[ "$CLIENT" == codex && -z "$CODEX_THREAD" ]]; then
+  if [[ ( "$CLIENT" == codex || "$CLIENT" == agy ) && -z "$CODEX_THREAD" ]]; then
     CODEX_THREAD=$(python3 "$AGENT_CLIENT" thread --session "$SESSION_ID" --cwd "$ROOT" 2>/dev/null) || CODEX_THREAD=
     if [[ -n "$CODEX_THREAD" ]]; then
-      note "Codex thread $CODEX_THREAD carries session $SESSION_ID."
+      note "$(thread_line "$CODEX_THREAD")"
       note
     fi
   fi

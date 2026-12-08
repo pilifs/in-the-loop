@@ -12,38 +12,38 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-08T01:37:39.417Z",
-  "duration_seconds": 1774796,
+  "ended": "2026-12-08T04:11:17.428Z",
+  "duration_seconds": 1784014,
   "stats": {
-    "turns": 690,
-    "api_calls": 7625,
-    "tool_calls": 6698,
-    "tool_errors": 56,
-    "compactions": 26,
+    "turns": 737,
+    "api_calls": 7797,
+    "tool_calls": 6832,
+    "tool_errors": 61,
+    "compactions": 27,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 117761,
-      "output_tokens": 5146533,
-      "cache_read_input_tokens": 2532695805,
-      "cache_creation_input_tokens": 15079662
+      "input_tokens": 118209,
+      "output_tokens": 5245805,
+      "cache_read_input_tokens": 2562842301,
+      "cache_creation_input_tokens": 15337423
     }
   },
   "tools": {
-    "Bash": 5997,
-    "SendMessage": 266,
-    "Edit": 115,
+    "Bash": 6101,
+    "SendMessage": 271,
+    "Edit": 122,
     "Write": 89,
-    "Read": 85,
-    "ToolSearch": 45,
-    "AskUserQuestion": 25,
+    "Read": 88,
+    "ToolSearch": 48,
+    "AskUserQuestion": 26,
     "ListAgents": 20,
+    "TaskStop": 16,
     "CronCreate": 13,
     "CronDelete": 11,
-    "TaskStop": 11,
+    "Monitor": 9,
     "Agent": 8,
     "CronList": 5,
-    "Monitor": 4,
-    "PushNotification": 1,
+    "PushNotification": 2,
     "Skill": 1,
     "WebFetch": 1,
     "WebSearch": 1
@@ -52,7 +52,9 @@
     "/tmp/claude-1001/-home-user-code-in-the-loop/e61d882b-5ef7-428e-90df-ffe709ac6962/scratchpad/chrome-for-testing.apparmor",
     "/tmp/claude-1001/-home-user-code-in-the-loop/e61d882b-5ef7-428e-90df-ffe709ac6962/scratchpad/mcp_smoke.py",
     "/tmp/claude-1001/-home-user-code-in-the-loop/e61d882b-5ef7-428e-90df-ffe709ac6962/scratchpad/spring-setup-watch.md",
-    "verification/findings.md",
+    "GEMINI.md",
+    "llm-dlc/tools/agy_guard.py",
+    "llm-dlc/tools/test_agy.py",
     "~/.cache/in-the-loop/advisor/agent-started-runs-writeup.md",
     "~/.cache/in-the-loop/advisor/brief-generation-quality-takeaway.md",
     "~/.cache/in-the-loop/advisor/domain-prompt-scaffold-first.md",
@@ -142,6 +144,7 @@
     "~/code/in-the-loop-conflict-free-journal/llm-dlc/tools/test_merge_resolution.py",
     "~/code/in-the-loop-project-structure/examples/tools/targets/README.md",
     "~/code/in-the-loop-setup-phase/llm-dlc/loops/setup-agent-template.md",
+    "~/code/in-the-loop/verification/findings.md",
     "~/code/scripts/analysis/guided-java-pr-calibration-10-brief.md",
     "~/code/scripts/analysis/in-the-loop-forked-proving-sessions-brief.md",
     "~/code/scripts/analysis/in-the-loop-line-writer-brief.md",
@@ -541,14 +544,28 @@
         "cache_creation_input_tokens": 349610
       },
       "peak_context_tokens": 364131
+    },
+    {
+      "index": 27,
+      "started": "2026-12-08T01:55:38.486Z",
+      "ended": "2026-12-08T04:11:17.428Z",
+      "turns": 47,
+      "api_calls": 172,
+      "usage": {
+        "input_tokens": 448,
+        "output_tokens": 99272,
+        "cache_read_input_tokens": 30146496,
+        "cache_creation_input_tokens": 257761
+      },
+      "peak_context_tokens": 272095
     }
   ],
   "log": {
-    "sha256": "d64b11657681f811e8c8dd3e9066cc9a6d5596ce4b6f76f5c998075add05036a",
-    "bytes": 136775533,
-    "lines": 65851,
-    "gzip_bytes": 23356366,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/d64b11657681f811e8c8dd3e9066cc9a6d5596ce4b6f76f5c998075add05036a.jsonl.gz"
+    "sha256": "262e3e6a768301dc6eaa508590bc816ffd26295230c1a9ffeeaa32b3a441ef08",
+    "bytes": 140079503,
+    "lines": 67588,
+    "gzip_bytes": 23960113,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/262e3e6a768301dc6eaa508590bc816ffd26295230c1a9ffeeaa32b3a441ef08.jsonl.gz"
   },
   "subagents": [
     {
@@ -33618,6 +33635,22 @@
       "log_sha256": "a283415e0006c04da5461e4bb1179c94123bec97cca176d65051c9f87c9d283b"
     },
     {
+      "change_id": "wxsrvrqporplystxpvkslonpywmmvsrz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the workflow services refactor: trace publishing and CDN transport out of sync, invocation-scoped services, tool budgets",
+      "body": "Brings change nsuurznkxzwn (5ab67e116858) and the four commits beneath it onto the default line, at the user's word (2026-12-07): trace publishing and guarded CDN transport separated from sync.py (llm-dlc/tools/trace_uploader.py owns the R2 credentials, the cache-purge token and the transfer budget; trace_publisher.py renders summaries, indexes and run records and applies the publication gate), trace commands and workflows bound to five invocation-scoped services, the candidate promotion writer retired with its record readers kept, decreasing size and import budgets enforced for workflow tools, and the workflow limits reconciled with the landed setup loop. Five generated files conflicted (llm-dlc/README.md, llm-dlc/index.json, llm-dlc/traces/README.md, llm-dlc/traces/metrics.json and the session manifest of 01a222d3); sync.py regenerate settled all of them, and the manifest holds the union of both sides' log digests (265). verification/scripts.json and scripts.md rewritten with jobs/script_inventory.py --write (260 scripts). Verified on the resolved tree: python3 verification/replay/replay_workflows.py, 25 workflow cases matched; test_costs.py run --changed --from the line's tip (bcc71673), 75 of 75 test files passed. Built in the merge-fixes workspace.\n\nRebased onto the line's tip ea0bfee40db7 (2026-12-08 ~01:15Z, the queue held for the landing): the same five generated files conflicted and sync.py regenerate settled them; 01a222d3's manifest keeps the union of both sides (293 digests); the watcher's own session manifest (6c5c7798) took the tip's side, a superset of the merge's (2372 against 2360, none only in the merge). Verified again on the rebased tree: 25 workflow cases matched; test_costs.py run --changed --from ea0bfee4, 75 test files, all passed (test_performance.py, which failed once while the resolution was still outside the conflicted merge commit and the git reader and jj file show read that commit differently, passed 136 of 136 after the squash).",
+      "log_sha256": "d64b11657681f811e8c8dd3e9066cc9a6d5596ce4b6f76f5c998075add05036a"
+    },
+    {
+      "change_id": "kulyzmxzlkywsmntulwkknrxturlrxst",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Point the promotion-log-throughput brief at trace_uploader.py and trace_publisher.py",
+      "body": "At the user's word (2026-12-07 ~23:30Z), once the workflow services refactor (nsuurznkxzwn) had landed: section 0 of in-the-loop-promotion-log-throughput (queue entry 142) still said the uploader lives in sync.py and told the agent to copy a per-workflow Protocol and builder that the refactor replaced. The bullet now names trace_uploader.py (the CDN transport: immutable writes with read-back verification, withdrawals, the R2 credentials and cache-purge token, the transfer budget) and trace_publisher.py (summaries, indexes, run records, the publication gate) as what the parallel publisher calls and extends, says that the brief's sync.py permalinks are pinned to the incident's release 0d384185 and that Uploader.upload, put_log, upload_jobs and served are now in trace_uploader.py, and has the publisher take its dependencies as the Services record of sync_interfaces.py. The size of sync.py in the same section is corrected from about 7,000 to about 4,800 lines. The brief's source (~/code/scripts/analysis/in-the-loop-promotion-log-throughput-brief.md) was changed identically, so source and copy still match.",
+      "log_sha256": "d64b11657681f811e8c8dd3e9066cc9a6d5596ce4b6f76f5c998075add05036a"
+    },
+    {
       "change_id": "mslmlunzrrsoxsxynzlvkkvuzxmtqnym",
       "commit_id": null,
       "immutable": false,
@@ -33650,23 +33683,53 @@
       "log_sha256": "9e12463a614b3b79b3178096bd4ddd39791f75ace1bee3ba11b42846937a9d3b"
     },
     {
-      "change_id": "wxsrvrqporplystxpvkslonpywmmvsrz",
+      "change_id": "ovuzolpkrronurvlnvpplypzxnuvqqsw",
       "commit_id": null,
       "immutable": false,
-      "summary": "Merge the workflow services refactor: trace publishing and CDN transport out of sync, invocation-scoped services, tool budgets",
-      "body": "Brings change nsuurznkxzwn (5ab67e116858) and the four commits beneath it onto the default line, at the user's word (2026-12-07): trace publishing and guarded CDN transport separated from sync.py (llm-dlc/tools/trace_uploader.py owns the R2 credentials, the cache-purge token and the transfer budget; trace_publisher.py renders summaries, indexes and run records and applies the publication gate), trace commands and workflows bound to five invocation-scoped services, the candidate promotion writer retired with its record readers kept, decreasing size and import budgets enforced for workflow tools, and the workflow limits reconciled with the landed setup loop. Five generated files conflicted (llm-dlc/README.md, llm-dlc/index.json, llm-dlc/traces/README.md, llm-dlc/traces/metrics.json and the session manifest of 01a222d3); sync.py regenerate settled all of them, and the manifest holds the union of both sides' log digests (265). verification/scripts.json and scripts.md rewritten with jobs/script_inventory.py --write (260 scripts). Verified on the resolved tree: python3 verification/replay/replay_workflows.py, 25 workflow cases matched; test_costs.py run --changed --from the line's tip (bcc71673), 75 of 75 test files passed. Built in the merge-fixes workspace.\n\nRebased onto the line's tip ea0bfee40db7 (2026-12-08 ~01:15Z, the queue held for the landing): the same five generated files conflicted and sync.py regenerate settled them; 01a222d3's manifest keeps the union of both sides (293 digests); the watcher's own session manifest (6c5c7798) took the tip's side, a superset of the merge's (2372 against 2360, none only in the merge). Verified again on the rebased tree: 25 workflow cases matched; test_costs.py run --changed --from ea0bfee4, 75 test files, all passed (test_performance.py, which failed once while the resolution was still outside the conflicted merge commit and the git reader and jj file show read that commit differently, passed 136 of 136 after the squash).",
-      "log_sha256": "d64b11657681f811e8c8dd3e9066cc9a6d5596ce4b6f76f5c998075add05036a"
+      "summary": "Add Antigravity CLI (agy) transcript, hooks, guardrails, identity, and pricing",
+      "body": "Adds first-class Antigravity CLI (agy) session tracing, safety guardrails, agent identity detection, and Gemini 4 pricing across llm-dlc and jobs/pipeline.py.\n\nAdded:\n- llm-dlc/tools/agy_transcript.py: discovers top-level and subagent agy transcripts under ~/.gemini/antigravity-cli/brain/<id>/ via conversation_summaries.db and projects them 1:1 to Claude Code transcript entries (splitting model/effort suffixes, normalizing tool names/args, tracking Completed At timestamps, and mapping CHECKPOINT to compact_boundary).\n- llm-dlc/tools/agy_guard.py and .agents/hooks.json: PreToolUse safety guard (empty stdout on passthrough per agy 1.5.25 contract; JSON deny on person-only commands/files and secret paths) plus PostToolUse commit-trace and Stop Langfuse hooks.\n- GEMINI.md, .agents/skills.json (excluding orchestrate-run per VF-045 and unused built-ins), .agents/agents/in-the-loop-worker.md, and .agents/agents/in-the-loop.md (no AGENTS.md at repo root to preserve Codex instruction parity).\n\nUpdated:\n- llm-dlc/pricing.json: added published Gemini 4 API Standard Tier list prices (gemini-4-carbon, gemini-4-neon, gemini-4-hydrogen; as_of 2026-12-08).\n- llm-dlc/tools/sync.py, sync_commands/hook.py, sync_commands/hook_commit.py, sync_commands/standing.py, artifacts.py: trace discovery, subagents, transcript_key, camelCase hook payloads preferring transcript_full.jsonl, and tools_digest coverage.\n- llm-dlc/tools/decisions_store.py, run_record.py, prune_workspaces.py, review_candidates.py, queue_state.py, jobs/pipeline.py: recognize ANTIGRAVITY_AGENT / ANTIGRAVITY_CONVERSATION_ID in person_at_terminal, in_agent_session, running_session, submitted_by, asked_by, and who.\n- llm-dlc/tools/import-layers.json: registered agy_guard and agy_transcript in primitives.\n- Updated env-var stripping in existing terminal/session tests (test_artifacts.py, test_ask_codex.py, test_brief_queue.py, test_performance.py, test_phase_outputs.py, test_redact_by_default.py, test_review_candidates.py, test_shared_working_copy.py, jobs/test_delayed_setup.py, verification/test_pipeline.py) so tests run cleanly inside an agy session.\n\nVerified:\n- python3 -B llm-dlc/tools/test_architecture.py (8/8 passed)\n- python3 -B llm-dlc/tools/agent_client.py instructions --client codex (0 problems)\n- python3 -B llm-dlc/tools/test_agent_client.py (37/37) and test_sign_in.py (6/6)\n- All 103 Python test files selected by test_costs.py run --changed passed (including host verification of test_artifacts.py, jobs/test_view.py, jobs/test_formats.py, verification/test_workflow_replay.py, and verification/test_pipeline.py).",
+      "log_sha256": "95889b8a69f9423a8f5eb5cbaee436df40c6ae0b59ac470ddaad0935d5fe277e"
     },
     {
-      "change_id": "kulyzmxzlkywsmntulwkknrxturlrxst",
+      "change_id": "xouwtplpxxwtozknxykpsrsnpqutvmlk",
       "commit_id": null,
       "immutable": false,
-      "summary": "Point the promotion-log-throughput brief at trace_uploader.py and trace_publisher.py",
-      "body": "At the user's word (2026-12-07 ~23:30Z), once the workflow services refactor (nsuurznkxzwn) had landed: section 0 of in-the-loop-promotion-log-throughput (queue entry 142) still said the uploader lives in sync.py and told the agent to copy a per-workflow Protocol and builder that the refactor replaced. The bullet now names trace_uploader.py (the CDN transport: immutable writes with read-back verification, withdrawals, the R2 credentials and cache-purge token, the transfer budget) and trace_publisher.py (summaries, indexes, run records, the publication gate) as what the parallel publisher calls and extends, says that the brief's sync.py permalinks are pinned to the incident's release 0d384185 and that Uploader.upload, put_log, upload_jobs and served are now in trace_uploader.py, and has the publisher take its dependencies as the Services record of sync_interfaces.py. The size of sync.py in the same section is corrected from about 7,000 to about 4,800 lines. The brief's source (~/code/scripts/analysis/in-the-loop-promotion-log-throughput-brief.md) was changed identically, so source and copy still match.",
-      "log_sha256": "d64b11657681f811e8c8dd3e9066cc9a6d5596ce4b6f76f5c998075add05036a"
+      "summary": "Add Antigravity CLI (agy) headless client, loop support, and queue/round parity",
+      "body": "Adds headless Antigravity CLI (agy) execution, compaction, forking, loop/cost/stats integration, queue/round parity, and end-to-end stand-in tests.\n\nAdded:\n- llm-dlc/tools/agy_client.py: agy -p stream-json execution, agy acp JSON-RPC compaction and forking, sandbox --settings (read-only toolchains, writable jj/trace state, unsandboxed sync.py/pipeline.py allow rules, deny rules for person-only files/commands and secrets), effort clamping (Carbon -> high, Neon/Hydrogen -> xhigh), and instructions_agy parity checks. Extracted as a primitive imported at top level by agent_client.py so agent_client.py stays standalone for minimal checkout copies and under the 1,500-line module budget with zero new deferred imports.\n- llm-dlc/tools/agy_standin.py: wire-protocol stand-in for agy 1.5.25 (-p stream-json and acp JSON-RPC).\n- llm-dlc/tools/test_agy.py: 12 tests covering agy_transcript, agy_guard, camelCase hooks, agent_client --client agy (run, resume, delta tokens, compact, fork, sign-in errors, instructions), single_run.session_context, feature-loop.sh, and queue/round parity.\n\nUpdated:\n- llm-dlc/tools/agent_client.py: added agy to CLIENTS, AGY_MODELS (claude-fable-5-2 -> gemini-4-carbon, claude-opus-5-5 -> gemini-4-neon), AGY_MAX_EFFORT, agy_log_of (top-level try/import agy_transcript with stdlib fallback), ANTIGRAVITY_* stripping in child_env, Turn/priced_turn/turn_split agy support, and delegation to agy_client.\n- llm-dlc/tools/feature-loop.sh, loop-common.sh, single_run.py, run_common.py, loop_stats.py, tool_time.py, session_costs.py, doctor.py: full --client agy support (Agy conversation record lines, per-turn cost reckoning, run_command tool split, context measurement, fork/compact routing, optional agy doctor check).\n- Queue/round parity: added agy to CLIENTS in delegation.py and rounds.py; updated brief_queue.py (families forks), round_handoff.py (session_there), worker_view.py (logs_of + agy subagents), and fork_record.py (bound conversation resolution, labels, seeding, and explicit unsupported message for ask).\n- llm-dlc/tools/import-layers.json and size-limits.json: registered agy_client (primitives) and agy_standin (orchestrators), and lowered single_run module size limit from 1991 to 1982.\n\nVerified:\n- python3 -B llm-dlc/tools/test_agy.py (12/12 passed)\n- python3 -B llm-dlc/tools/test_architecture.py (8/8 passed)\n- python3 -B llm-dlc/tools/agent_client.py instructions --client agy and --client codex (0 problems)\n- python3 -B llm-dlc/tools/test_agent_client.py (37/37) and test_sign_in.py (6/6)\n- python3 lib/tools/test_costs.py run --changed (68/68 sandbox-compatible test files passed; only test_tier_lint pending Commit 3 cost inventory update for test_agy.py).",
+      "log_sha256": "2db981bad57b0eeac86fa77cfb2f34fcadaf519493151be03c2eb737ff3d5f33"
+    },
+    {
+      "change_id": "onzxvqnuoopvqkukklspuxuxypmzknux",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Document Antigravity CLI (agy) support and update test-cost inventory",
+      "body": "Update ARCHITECTURE.md (agy client boundary, transcript/guard primitives, session_costs.py, sync.py, families forks), CLAUDE.md (mention GEMINI.md and agy alongside Claude Code and Codex), and llm-dlc/specification.md (agy trace collection, cost accounting, and workflow). Record llm-dlc/tools/test_agy.py tiers in lib/tests/costs.json via test_costs.py estimate.\n\nVerified:\n- python3 lib/tools/test_costs.py lint (pass)\n- python3 -B lib/tools/test_tier_lint.py (12/12 pass)\n- python3 -B llm-dlc/tools/test_architecture.py (8/8 pass)\n- python3 -B llm-dlc/tools/test_agy.py (12/12 pass)\n- python3 -B llm-dlc/tools/test_agent_client.py (37/37) & test_sign_in.py (6/6)\n- python3 -B llm-dlc/tools/agent_client.py instructions --client agy & --client codex (0 problems)",
+      "log_sha256": "002d94a6e96112005c7631e200bbf3cce117be4a04137af3489accc5af0eccf1"
+    },
+    {
+      "change_id": "sktqksntnlttqxvymvnrtpqyyxplswtl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Restore docstrings and comments shortened for removed size limits",
+      "body": "Restore the docstrings and comments that had been condensed to fit llm-dlc/tools/size-limits.json (which is deleted on the line being landed), updated to cover Antigravity (agy):\n- llm-dlc/tools/single_run.py: has_session, fork_source, start_client fork/readiness/missing-binding comments (including the 2026-12-06 family parent-client citation), and session_context docstring\n- llm-dlc/tools/artifacts.py: transcript_key and in_agent_session docstrings\n- llm-dlc/tools/sync.py: sid_of, session_transcripts, transcript_of (including the 2026-11-27 merge/Fable note), own_transcript, log_entries, transcript_anywhere, running_session, and hook_export comment\n- llm-dlc/tools/agent_client.py: turn_split and priced_turn docstrings\n\nLeave llm-dlc/tools/size-limits.json and llm-dlc/tools/import-layers.json untouched for the merge that deletes both.\n\nVerified:\n- python3 -B llm-dlc/tools/test_agy.py (12/12)\n- python3 -B llm-dlc/tools/test_single_run.py (48/48)\n- python3 -B llm-dlc/tools/test_agent_client.py (37/37) & test_sign_in.py (6/6)\n- python3 -B llm-dlc/tools/test_performance.py Fingerprints (6/6)\n- llm-dlc/tools/test_artifacts.py on host (58/58)\n- python3 lib/tools/test_costs.py lint (pass)\n- non-size-budget tests in llm-dlc/tools/test_architecture.py (7/7)\n- agent_client.py instructions --client agy & --client codex (0 problems)",
+      "log_sha256": "e514bc2c4aacaddaef6809cf20b6952586bd77dc2c3216bc024e8e747de98121"
+    },
+    {
+      "change_id": "qmxknvmlvvowvrqslyvmvmnvymknyuqv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Hold agy to CLAUDE.md's secrets wording and --skip-tests, and run its hooks from the workspace root",
+      "body": "At the user's word, three corrections to the Antigravity (agy) port (sktqksnt). GEMINI.md's secrets rule now uses CLAUDE.md's own wording: the files it lists, the tokens in ~/.config/in-the-loop/, and the key of the finding ids and the record of redacted values in the tools' state folder, never read, printed or named in a command (the earlier text named the key's file and left out the record). GEMINI.md also says --skip-tests REASON is for the user alone, and agy_guard.py now denies sync.py push or release with --skip-tests (test_agy.py adds two denied forms and an allowed release --dry-run).\n\nThe three hook commands in .agents/hooks.json ran python3 ../llm-dlc/tools/..., which reaches the tools only when agy starts a hook inside .agents/; from anywhere else the guard would not run, and agy 1.5.25 fails a PreToolUse hook open. They now resolve the workspace root the way Codex's hooks do, $(jj workspace root || git rev-parse --show-toplevel || pwd), so every workspace runs its own guard and its own sync.py (which finds its checkout from its own location), not the default checkout's. The user chose this over a fixed ~/code/in-the-loop path for that reason.",
+      "log_sha256": "262e3e6a768301dc6eaa508590bc816ffd26295230c1a9ffeeaa32b3a441ef08"
     }
   ],
   "logs": {
+    "002d94a6e96112005c7631e200bbf3cce117be4a04137af3489accc5af0eccf1": {
+      "bytes": 139414033,
+      "lines": 67148,
+      "gzip_bytes": 23870399,
+      "url": null
+    },
     "0061d7059088d43ccdbfed9c48f1052710b25eb7963fa0a056c1a1a7fd27e4cf": {
       "bytes": 136122264,
       "lines": 65505,
@@ -34406,6 +34469,12 @@
       "gzip_bytes": 14170660,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/256399a3b80046466092c05fe870d2639b6664abcebd4ba3e6e296bea477cb4e.jsonl.gz"
     },
+    "262e3e6a768301dc6eaa508590bc816ffd26295230c1a9ffeeaa32b3a441ef08": {
+      "bytes": 140079503,
+      "lines": 67588,
+      "gzip_bytes": 23960113,
+      "url": null
+    },
     "26308b556a5e4252db307b45d773bce34c9c7f1db07788859f6fbe9cdb21bea6": {
       "bytes": 121561194,
       "lines": 58870,
@@ -34628,6 +34697,12 @@
       "lines": 12762,
       "gzip_bytes": 5536009,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/2db8d8fe4768fcfe740414d71f7361ec724a1e3906a8ad01100485067b8845fa.jsonl.gz"
+    },
+    "2db981bad57b0eeac86fa77cfb2f34fcadaf519493151be03c2eb737ff3d5f33": {
+      "bytes": 139217769,
+      "lines": 67009,
+      "gzip_bytes": 23840887,
+      "url": null
     },
     "2dbf4d2c10259393dfe485c7b9a9da651808eabe231a7b2efb7c98ecda6d99e5": {
       "bytes": 55605487,
@@ -37269,6 +37344,12 @@
       "gzip_bytes": 17821279,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/95874926f4acf0fc35f5a2056f5791f30e64499ff2770c517d7abb7f40ee356e.jsonl.gz"
     },
+    "95889b8a69f9423a8f5eb5cbaee436df40c6ae0b59ac470ddaad0935d5fe277e": {
+      "bytes": 138990995,
+      "lines": 66802,
+      "gzip_bytes": 23813393,
+      "url": null
+    },
     "95d07d79f1fcb67ceb6c8641de22201d1e259b0aa0b9636a35df97786b0c1e97": {
       "bytes": 127287342,
       "lines": 61528,
@@ -39329,6 +39410,12 @@
       "lines": 17394,
       "gzip_bytes": 6937263,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/e50ff4a1d22e8d5f8043a3e379d099dfc30de198fc2af10984e0f4bef178ee71.jsonl.gz"
+    },
+    "e514bc2c4aacaddaef6809cf20b6952586bd77dc2c3216bc024e8e747de98121": {
+      "bytes": 139545765,
+      "lines": 67269,
+      "gzip_bytes": 23886968,
+      "url": null
     },
     "e54363ad2a75d03170605edd2a7971417e1d05355b4b1440da71135e3be78d32": {
       "bytes": 19782470,

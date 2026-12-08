@@ -94,7 +94,7 @@ PHASE_FIELDS = {"generate": ("client", "model", "effort"), "setup": ("model", "e
 SETTING_KEYS = {("generate", "client"): "generateClient", ("generate", "model"): "generate", ("generate", "effort"): "generateEffort",
                 ("setup", "model"): "setup", ("setup", "effort"): "setupEffort",
                 ("domain", "client"): "client", ("domain", "model"): "model", ("domain", "effort"): "effort"}
-CLIENTS = ("claude", "codex")
+CLIENTS = ("claude", "codex", "agy")
 SESSION_KEY = re.compile(r"[a-z0-9][a-z0-9-]{0,47}/(?:" + "|".join(CLIENTS) + ")")
 # `domain.session`: `fresh` (a session of the case's own, the default), `family` (the family's proving session for
 # the phase's client, which starts knowing nothing), `parent-fork` (since 2026-12-06: the family's proving session,

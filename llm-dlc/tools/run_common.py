@@ -236,6 +236,14 @@ def codex_ready(root: Path) -> list[str]:
     return [f"Codex would not be given this checkout's instructions: {p}" for p in agent_client.instructions(root)["problems"]]
 
 
+def agy_ready(root: Path) -> list[str]:
+    """What stands in the way of an Antigravity (agy) worker here: no client, or broken GEMINI.md / hooks / skills."""
+    import shutil
+    if not shutil.which(os.environ.get("AGENT_CLIENT_AGY") or "agy"):
+        return ["the agent is agy's, and there is no `agy` on the PATH"]
+    return [f"agy workspace setup is incomplete: {p}" for p in agent_client.instructions_agy(root)["problems"]]
+
+
 def nudge(root: Path) -> str:
     """Say to the pipeline that its queue changed (jobs/pipeline.py nudge). What it answers, or why not."""
     r = subprocess.run([sys.executable, str(pipeline_path(root)), "nudge"], capture_output=True, text=True, cwd=root)

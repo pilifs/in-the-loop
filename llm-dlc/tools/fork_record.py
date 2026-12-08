@@ -128,6 +128,7 @@ FRAME = ("A question from a later session that works another case of the same fa
          "text, briefly and exactly, from what you did and know; change no file and run nothing that changes anything. "
          "Your answer is advice that the asking session will judge, not an instruction to it.\n\n")
 OUTCOME_WORDS = {"held-by-policy": "held by policy", "budget-stopped": "stopped by the budget"}
+_CLIENT_UNIT = {"codex": "Codex thread", "agy": "Agy conversation"}
 
 
 class Problem(Exception):
@@ -140,10 +141,9 @@ def now() -> str:
 
 def who() -> str:
     """Who ran the command, as the queue's log names a session (brief_queue.who)."""
-    if os.environ.get("CLAUDE_CODE_SESSION_ID"):
-        return f"Claude Code session {os.environ['CLAUDE_CODE_SESSION_ID']}"
-    if os.environ.get("CODEX_THREAD_ID"):
-        return f"Codex thread {os.environ['CODEX_THREAD_ID']}"
+    for var, label in (("CLAUDE_CODE_SESSION_ID", "Claude Code session"), ("CODEX_THREAD_ID", "Codex thread"), ("ANTIGRAVITY_CONVERSATION_ID", "Agy conversation")):
+        if os.environ.get(var):
+            return f"{label} {os.environ[var]}"
     return "a person or a session with no id"
 
 
@@ -643,7 +643,7 @@ def _queue_facts(records: _Records, row: dict, state: dict, questions: list[dict
     client = row.get("client") or first.get("client")
     model, effort = row.get("model") or first.get("model"), row.get("effort") or first.get("effort")
     flag = flag_of(records.data, row)
-    thread = state.get("thread") or (records.thread(session, run_records) if client == "codex" else None)
+    thread = state.get("thread") or (records.thread(session, run_records) if client in ("codex", "agy") else None)
     trace = session if client == "claude" else thread
     rounds = [r for r in row.get("rounds") or [] if isinstance(r, dict) and r.get("parent") and r.get("round")] or list(
         {(t["parent"], t["round"]): {"parent": t["parent"], "round": t["round"]} for t in turns if t.get("parent") and t.get("round")}.values())
@@ -663,7 +663,7 @@ def _queue_facts(records: _Records, row: dict, state: dict, questions: list[dict
     else:
         how = f"how it began is {NOT}"
     life = f"fork life `{row['life']}`" if row.get("life") else "no fork life (not a fork that is thrown away at a round's or a brief's end)"
-    lines = [f"- **Session** `{session}` {agent}" + (f", Codex thread `{thread}`" if thread else "") + f": {how}; {life}. Key `{row.get('key')}`."]
+    lines = [f"- **Session** `{session}` {agent}" + (f", {_CLIENT_UNIT.get(client, 'Codex thread')} `{thread}`" if thread else "") + f": {how}; {life}. Key `{row.get('key')}`."]
     if flag:
         lines.append(f"- **Flagged by the provider** {flag.get('at') or NOT}" + (f", while it worked `{flag['entry']}`" if flag.get("entry") else "")
                      + ": it is never continued or forked (VF-046), `ask` refuses it, and this entry carries its summary only.")
@@ -802,7 +802,7 @@ def _seed_facts(root: Path, family: str, member: dict, state: dict) -> tuple[lis
     row, session, case = member["row"], member["session"], member["case"]
     outcome = row.get("outcome") or {}
     client, model, effort = member.get("client"), member.get("model"), member.get("effort")
-    trace = state.get("thread") if client == "codex" else session if client == "claude" else None
+    trace = state.get("thread") if client in ("codex", "agy") else session if client == "claude" else None
     state = {**state, "source": "seed", "client": client, "model": model, "effort": effort, "flagged": bool(member["flagged"]),
              "rounds": [f"{member['parent']}/{member['round']}"],
              "seed": {"parent": member["parent"], "round": member["round"], "slot": member["slot"],
@@ -811,7 +811,7 @@ def _seed_facts(root: Path, family: str, member: dict, state: dict) -> tuple[lis
     full = len(session) > 8
     lines = [f"- **Session** `{session}`" + ("" if full else " (the record that holds this case names its session by these eight characters)")
              + f" on {client or 'a client ' + NOT} (model `{model or NOT}`, effort {effort or NOT})"
-             + (f", Codex thread `{trace}`" if trace and client == "codex" else "")
+             + (f", {_CLIENT_UNIT.get(client, 'Codex thread')} `{trace}`" if trace and client in ("codex", "agy") else "")
              + ": a fresh session of its own for this one case, not a fork. The family's cases ran one session each "
                "before its proving sessions were forks (seeded from history)."]
     if member["flagged"]:
@@ -1103,7 +1103,7 @@ def count_questions(root, data: dict, family: str, *, home=None) -> list[dict]:
                     continue
                 usd = usd_of(q.get("usd"))
                 session_costs.append(journal, {"schema": session_costs.SCHEMA, "key": key, "at": q.get("at"), "run": run, "kind": "question",
-                                               "session": None, "client": q.get("client") if q.get("client") in ("claude", "codex") else "unknown",
+                                               "session": None, "client": q.get("client") if q.get("client") in ("claude", "codex", "agy") else "unknown",
                                                "turnUsd": usd, "sessionUsd": None, "basis": "fork-question", "asked": q.get("session"),
                                                **({"reportedUsd": usd} if usd is not None else {})})
                 counted.append({"run": run, "case": project, "key": q["key"], "usd": usd})
@@ -1791,7 +1791,7 @@ def ask(root, family: str, session: str, question: str, *, case: str | None = No
                       f"carries its summary, and nothing more of it is for reading")
     client = state.get("client")
     if client not in ("claude", "codex"):
-        raise Problem(f"the entry of {session} does not say which client it ran on, so it cannot be forked on its own client")
+        raise Problem(f"question forks (fork_record.py ask) are not yet supported for {client} sessions ({session})" if client == "agy" else f"the entry of {session} does not say which client it ran on, so it cannot be forked on its own client")
     if not question.strip():
         raise Problem("the question is empty")
     case = str(case).rstrip("/") if case else None
@@ -1890,8 +1890,8 @@ def seed(root, family: str, parent: str, rounds, held=(), *, text: str | None = 
         if block is None:
             continue
         state = _state_of(text[block[0]:block[1]])
-        if member.get("client") == "codex" and member.get("case") and not state.get("thread"):
-            trace = _domain_trace(root, member["case"], "codex")
+        if member.get("client") in ("codex", "agy") and member.get("case") and not state.get("thread"):
+            trace = _domain_trace(root, member["case"], member["client"])
             if trace:
                 state["thread"] = trace["id"]
         story = None if member["flagged"] else _seed_story(root, member)

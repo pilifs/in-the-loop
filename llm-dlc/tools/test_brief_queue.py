@@ -119,12 +119,14 @@ class TheQueuesRules(unittest.TestCase):
             os.utime(folder / "originals" / "trusted-kernel-brief.md", (5000, 5000))  # an edit to the original
             self.assertEqual([p.name for p in brief_queue.inbox_briefs(folder)],
                              ["trusted-kernel-brief.md", "beyond-jbmc-brief.md", "a-copy-brief.md"])
-        clean = {k: v for k, v in os.environ.items() if k not in ("CLAUDE_CODE_SESSION_ID", "CODEX_THREAD_ID")}
+        clean = {k: v for k, v in os.environ.items() if k not in ("CLAUDE_CODE_SESSION_ID", "CODEX_THREAD_ID", "ANTIGRAVITY_AGENT", "ANTIGRAVITY_CONVERSATION_ID")}
         with mock.patch.object(brief_queue.single_run, "person_at_terminal", lambda: False):
             with mock.patch.dict(os.environ, {**clean, "CLAUDE_CODE_SESSION_ID": "6c5c7798-made-up"}, clear=True):
                 self.assertEqual(brief_queue.who(), "Claude Code session 6c5c7798-made-up")
             with mock.patch.dict(os.environ, {**clean, "CODEX_THREAD_ID": "thread-made-up"}, clear=True):
                 self.assertEqual(brief_queue.who(), "Codex thread thread-made-up")
+            with mock.patch.dict(os.environ, {**clean, "ANTIGRAVITY_CONVERSATION_ID": "conv-made-up"}, clear=True):
+                self.assertEqual(brief_queue.who(), "Agy conversation conv-made-up")
             with mock.patch.dict(os.environ, clean, clear=True):
                 self.assertEqual(brief_queue.who(), "a session")
         with mock.patch.object(brief_queue.single_run, "person_at_terminal", lambda: True):
@@ -417,7 +419,7 @@ class ANextThatLandsTheQueuesOwnCode(unittest.TestCase):
         (self.root / "llm-dlc/loops").mkdir(parents=True)
         self.entry = an_entry(self.root)
         (self.root / self.entry["project"] / "review.json").write_text(json.dumps(a_review()))
-        self.env = {**{k: v for k, v in os.environ.items() if k not in ("CLAUDE_CODE_SESSION_ID", "CODEX_THREAD_ID", "ITL_QUEUE_NEXT_CARRY")},
+        self.env = {**{k: v for k, v in os.environ.items() if k not in ("CLAUDE_CODE_SESSION_ID", "CODEX_THREAD_ID", "ANTIGRAVITY_AGENT", "ANTIGRAVITY_CONVERSATION_ID", "ITL_QUEUE_NEXT_CARRY")},
                     "JJ_USER": "Made Up", "JJ_EMAIL": "made@up.invalid", "JJ_CONFIG": os.devnull, "HOME": str(self.tmp / "home"),
                     "BRIEF_QUEUE_INBOX": str(self.tmp / "inbox"), "XDG_STATE_HOME": str(self.tmp / "state"),
                     "STANDIN_MADE": str(self.made), "PYTHONDONTWRITEBYTECODE": "1"}

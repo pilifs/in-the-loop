@@ -1,0 +1,39 @@
+{
+  "llm-dlc-guard": {
+    "PreToolUse": [
+      {
+        "matcher": "run_command|read_file|view_file|edit_file|write_file|replace_file_content|multi_replace_file_content|write_to_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$(jj workspace root 2>/dev/null || git rev-parse --show-toplevel 2>/dev/null || pwd)/llm-dlc/tools/agy_guard.py\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  },
+  "llm-dlc-commit-trace": {
+    "PostToolUse": [
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$(jj workspace root 2>/dev/null || git rev-parse --show-toplevel 2>/dev/null || pwd)/llm-dlc/tools/sync.py\" hook-commit",
+            "timeout": 60
+          }
+        ]
+      }
+    ]
+  },
+  "llm-dlc-turn-trace": {
+    "Stop": [
+      {
+        "type": "command",
+        "command": "python3 \"$(jj workspace root 2>/dev/null || git rev-parse --show-toplevel 2>/dev/null || pwd)/llm-dlc/tools/sync.py\" hook",
+        "timeout": 60
+      }
+    ]
+  }
+}

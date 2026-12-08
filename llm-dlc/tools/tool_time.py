@@ -43,6 +43,7 @@ import sys
 import urllib.request
 from pathlib import Path
 
+import agy_transcript  # Antigravity (agy) sessions' logs, read as Claude Code transcripts
 import codex_rollout  # Codex sessions' logs, read as Claude Code transcripts
 import metrics
 
@@ -99,7 +100,7 @@ def discover(root: Path) -> dict[str, str]:
     return found
 
 
-THREAD = re.compile(r"^Codex thread ([0-9a-f]{8}-[0-9a-f-]{27}) carries session ([0-9a-f]{8}-[0-9a-f-]{27})\.$", re.M)
+THREAD = re.compile(r"^(?:Codex thread|Agy conversation) ([0-9a-f]{8}-[0-9a-f-]{27}) carries session ([0-9a-f]{8}-[0-9a-f-]{27})\.$", re.M)
 
 
 def loop_of(brief: str, briefs: set[str]) -> str:
@@ -140,8 +141,12 @@ def load_entries(root: Path, sid: str, fetch: bool, cache: Path = CACHE) -> list
     if data is None or hashlib.sha256(data).hexdigest() != sha:
         return None
     entries = read_jsonl(data)
-    # a Codex session's log is its rollout: read as sync.py reads it, one transcript entry per line
-    return codex_rollout.claude_view(entries) if codex_rollout.looks_like_rollout(entries) else entries
+    # Codex rollouts and Antigravity transcripts are read as sync.py reads them, one transcript entry per line
+    if codex_rollout.looks_like_rollout(entries):
+        return codex_rollout.claude_view(entries)
+    if agy_transcript.looks_like_agy(entries):
+        return agy_transcript.claude_view(entries)
+    return entries
 
 
 def read_jsonl(data: bytes) -> list[dict]:

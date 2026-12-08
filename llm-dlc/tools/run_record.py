@@ -71,8 +71,10 @@ class Run(run_common.Run):
 
 def person_at_terminal() -> bool:
     """Whether a person is typing this command (as sync.py's person_at_terminal): a session's shell is not one,
-    Claude Code's or Codex's, whose commands may have a terminal but carry its mark."""
-    return sys.stdin.isatty() and sys.stdout.isatty() and not (os.environ.get("CLAUDECODE") or os.environ.get("CODEX_THREAD_ID") or os.environ.get("CODEX_SESSION_ID"))
+    Claude Code's, Codex's, or Antigravity's, whose commands may have a terminal but carry its mark."""
+    return sys.stdin.isatty() and sys.stdout.isatty() and not (
+        os.environ.get("CLAUDECODE") or os.environ.get("CODEX_THREAD_ID") or os.environ.get("CODEX_SESSION_ID")
+        or os.environ.get("ANTIGRAVITY_AGENT") or os.environ.get("ANTIGRAVITY_CONVERSATION_ID"))
 
 
 def thread_named(data: dict) -> str | None:

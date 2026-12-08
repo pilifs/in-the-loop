@@ -1027,14 +1027,15 @@ class Withdrawals(Case):
                     mock.patch.object(artifacts, "kick") as kick, mock.patch("builtins.input", return_value=typed), \
                     mock.patch.object(artifacts.sys, "stdin", mock.Mock(isatty=lambda: terminal)), \
                     mock.patch.object(out, "isatty", lambda: terminal, create=True):
-                for mark in ("CLAUDECODE", "CODEX_THREAD_ID", "CODEX_SESSION_ID"):
+                for mark in ("CLAUDECODE", "CODEX_THREAD_ID", "CODEX_SESSION_ID", "ANTIGRAVITY_AGENT", "ANTIGRAVITY_CONVERSATION_ID"):
                     if mark not in env:
                         os.environ.pop(mark, None)
                 code = artifacts.main(["withdraw", *argv])
             return code, out.getvalue(), err.getvalue(), kick.call_count
         standing = lambda: [i for i in made if self.state(i) != "withdrawn"]
         # An agent's session, even at a terminal, and anyone without one: refused, and nothing changes.
-        for how in ({"terminal": True, "CLAUDECODE": "1"}, {"terminal": True, "CODEX_THREAD_ID": "made-up"}, {"terminal": False}):
+        for how in ({"terminal": True, "CLAUDECODE": "1"}, {"terminal": True, "CODEX_THREAD_ID": "made-up"},
+                    {"terminal": True, "ANTIGRAVITY_AGENT": "1"}, {"terminal": False}):
             code, out, err, kicked = run("--session", "s1", "--reason", "made up", "--yes", **how)
             self.assertEqual((code, kicked, standing()), (2, 0, made), how)
             self.assertIn("refused: withdrawing archive records is a person's decision", err)

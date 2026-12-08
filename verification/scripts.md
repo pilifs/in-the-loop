@@ -10,28 +10,28 @@ A brief, a results page or a finding that names a script is a *record*: it shows
 
 | Script | Owner | Committed jobs that run it | Tests | Other callers |
 |---|---|---|---|---|
-| `capture.py` | the pipeline | none | `test_coexistence.py`, `test_brief_queue.py`, `test_vm_inventory.py` | `jobs/pipeline.py`; `jobs/script_inventory.py`; `lib/benchmark/trusted-kernel/verdict_qualification.py`; 7 page(s), such as `jobs/schema/result.schema.json`; 3 run record(s), such as `llm-dlc/loops/in-the-loop-generic-jobs-pipeline-brief-results.md` |
-| `layout.py` | the pipeline | none | `test_coexistence.py`, `test_script_inventory.py`, `test_run.py` | `examples/tools/accept.py`; `jobs/pipeline.py`; `jobs/records.py`; 7 page(s), such as `jobs/README.md`; 5 run record(s), such as `llm-dlc/loops/in-the-loop-generic-jobs-pipeline-brief-results.md` |
+| `capture.py` | the pipeline | none | `test_coexistence.py`, `test_brief_queue.py`, `test_vm_inventory.py` | `jobs/pipeline.py`; `jobs/script_inventory.py`; `lib/benchmark/trusted-kernel/verdict_qualification.py`; 5 page(s), such as `jobs/schema/result.schema.json`; 3 run record(s), such as `llm-dlc/loops/in-the-loop-generic-jobs-pipeline-brief-results.md` |
+| `layout.py` | the pipeline | none | `test_coexistence.py`, `test_script_inventory.py`, `test_run.py` | `examples/tools/accept.py`; `jobs/pipeline.py`; `jobs/records.py`; 5 page(s), such as `jobs/README.md`; 5 run record(s), such as `llm-dlc/loops/in-the-loop-generic-jobs-pipeline-brief-results.md` |
 
 ## Compatibility entry point (1)
 
 | Script | Owner | Committed jobs that run it | Tests | Other callers |
 |---|---|---|---|---|
-| `pipeline.py` | the pipeline | none | `test_workflow.py`, `test_build.py`, `test_batch.py` | `examples/tools/accept.py`; `examples/tools/build.py`; `examples/tools/targets/workflow_handoff.py`; 33 page(s), such as `ARCHITECTURE.md`; 39 run record(s), such as `llm-dlc/loops/application-core.md` |
+| `pipeline.py` | the pipeline | none | `test_workflow.py`, `test_build.py`, `test_batch.py` | `examples/tools/accept.py`; `examples/tools/build.py`; `examples/tools/targets/workflow_handoff.py`; 31 page(s), such as `ARCHITECTURE.md`; 39 run record(s), such as `llm-dlc/loops/application-core.md` |
 
 ## Test (9)
 
 | Script | Owner | Committed jobs that run it | Tests | Other callers |
 |---|---|---|---|---|
-| `merged-pr-links/s01-s50/door-online/test_check.py` | merged-pr-links | none | none | 1 page(s), such as `lib/tests/costs.json` |
-| `merged-pr-links/s01-s50/maven-war/test_replay.py` | merged-pr-links | none | none | 1 page(s), such as `lib/tests/costs.json` |
-| `merged-pr-links/t01-t10/test_audit.py` | merged-pr-links | none | none | 3 page(s), such as `lib/tests/costs.json` |
-| `projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-4/test_frame_readback.py` | projects | none | none | 4 page(s), such as `lib/tests/costs.json` |
-| `test_capture.py` | the pipeline | none | `test_attempts.py`, `test_brief_queue.py`, `test_pipeline.py` | 5 page(s), such as `jobs/README.md`; 2 run record(s), such as `llm-dlc/loops/in-the-loop-generic-jobs-pipeline-brief-results.md` |
-| `test_layout.py` | the pipeline | none | none | 4 page(s), such as `lib/tests/costs.json` |
-| `test_merged_pr_qualification.py` | the pipeline | none | `test_script_inventory.py` | `jobs/script_inventory.py`; 3 page(s), such as `lib/tests/costs.json`; 3 run record(s), such as `llm-dlc/loops/in-the-loop-generic-jobs-pipeline-brief-results.md` |
-| `test_pipeline.py` | the pipeline | 2, the last `20261203-080659-vf-097-items-1-and-2-replayed-the-free-d` (passed) | `test_assembly_publication.py`, `test_formats.py`, `test_test_costs.py` | `jobs/pipeline.py`; 5 page(s), such as `lib/README.md`; 10 run record(s), such as `llm-dlc/loops/build-orchestration.md` |
-| `test_workflow_replay.py` | the pipeline | none | none | 2 page(s), such as `lib/tests/costs.json` |
+| `merged-pr-links/s01-s50/door-online/test_check.py` | merged-pr-links | none | none | 3 page(s), such as `lib/tests/costs.json` |
+| `merged-pr-links/s01-s50/maven-war/test_replay.py` | merged-pr-links | none | none | 3 page(s), such as `lib/tests/costs.json` |
+| `merged-pr-links/t01-t10/test_audit.py` | merged-pr-links | none | none | 5 page(s), such as `lib/tests/costs.json` |
+| `projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-4/test_frame_readback.py` | projects | none | none | 6 page(s), such as `lib/tests/costs.json` |
+| `test_capture.py` | the pipeline | none | `test_attempts.py`, `test_brief_queue.py`, `test_pipeline.py` | 7 page(s), such as `jobs/README.md`; 2 run record(s), such as `llm-dlc/loops/in-the-loop-generic-jobs-pipeline-brief-results.md` |
+| `test_layout.py` | the pipeline | none | none | 6 page(s), such as `lib/tests/costs.json` |
+| `test_merged_pr_qualification.py` | the pipeline | none | `test_script_inventory.py` | `jobs/script_inventory.py`; 5 page(s), such as `lib/tests/costs.json`; 3 run record(s), such as `llm-dlc/loops/in-the-loop-generic-jobs-pipeline-brief-results.md` |
+| `test_pipeline.py` | the pipeline | 2, the last `20261203-080659-vf-097-items-1-and-2-replayed-the-free-d` (passed) | `test_assembly_publication.py`, `test_formats.py`, `test_test_costs.py` | `jobs/pipeline.py`; 7 page(s), such as `lib/README.md`; 10 run record(s), such as `llm-dlc/loops/build-orchestration.md` |
+| `test_workflow_replay.py` | the pipeline | none | none | 4 page(s), such as `lib/tests/costs.json` |
 
 ## Supported campaign replay (150)
 
@@ -91,7 +91,7 @@ A brief, a results page or a finding that names a script is a *record*: it shows
 | `experiments/pr-intake-routing/inspect_bytecode.py` | experiments | 2, the last `20261202-220400-pr-intake-routing-by-landed-word-read-gua-dffc8d11` (passed) | `test_case_material.py` | `verification/experiments/pr-intake-routing/cold_target.py`; `verification/experiments/pr-intake-routing/startup_target.py`; 5 page(s), such as `llm-dlc/operating-notes.md`; 2 run record(s), such as `llm-dlc/loops/in-the-loop-round-workflow-fixes-brief.md` |
 | `experiments/pr-intake-routing/observe.py` | experiments | 10, the last `20261202-230757-pr-guava-8921-f690cc-guava-8921-e9a0d86e` (passed) | none | `verification/experiments/pr-intake-routing/register.py`; 13 page(s), such as `verification/experiments/pr-intake-routing/observations.manifest.json`; 1 run record(s), such as `verification/findings.md` |
 | `experiments/pr-intake-routing/protocol_model.py` | experiments | 2, the last `20261203-013629-pr-intake-routing-se-kafka-24425-df54f63f` (passed) | none | `examples/650-reference-array-atomics/protocol/trial.py`; `verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-3/model_controls.py`; 5 page(s), such as `examples/650-reference-array-atomics/protocol/protocol-question.json` |
-| `experiments/pr-intake-routing/register.py` | experiments | none | none | `verification/experiments/pr-intake-routing/evaluate.py`; 2 page(s), such as `ARCHITECTURE.md`; 1 run record(s), such as `llm-dlc/loops/in-the-loop-pr-intake-classification-and-proof-routing-brief-results.md` |
+| `experiments/pr-intake-routing/register.py` | experiments | none | none | `verification/experiments/pr-intake-routing/evaluate.py`; 4 page(s), such as `ARCHITECTURE.md`; 1 run record(s), such as `llm-dlc/loops/in-the-loop-pr-intake-classification-and-proof-routing-brief-results.md` |
 | `experiments/pr-intake-routing/startup_target.py` | experiments | 1, the last `20261202-232002-pr-intake-routing-pa-guava-8921-9f406885` (passed) | `test_case_material.py` | 2 page(s), such as `verification/projects/google/guava/8921/0934bda08fa75a2d3bfb30ba721904b436dd82d3-9d7e29c251d8ad9ae0401a5b21f795409661c99c/assessments/routing-1/bytecode-question.json` |
 | `experiments/proof-assembly-line/deployment.py` | experiments | 2, the last `20261201-015531-assembly-eclipse-col-pr-eclipse-collect-1-08b3a988` (passed) | none | 8 page(s), such as `verification/readiness/4323475354e29bc1f813431af9474bf38c2f0f8b1b9d567a8bc7a2ec5b55676b.json` |
 | `experiments/proof-assembly-line/replay.py` | experiments | none | `test_proof_line.py` | `verification/experiments/proof-assembly-line/mixed.py`; 1 run record(s), such as `llm-dlc/loops/in-the-loop-proof-assembly-line-brief-results.md` |

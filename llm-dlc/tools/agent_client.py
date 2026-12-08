@@ -78,15 +78,33 @@ import sys
 import time
 from pathlib import Path
 
-CLIENTS = ("claude", "codex")
+try:
+    import agy_transcript
+except ImportError:
+    agy_transcript = None
+try:
+    import agy_client
+except ImportError:
+    agy_client = None
+
+CLIENTS = ("claude", "codex", "agy")
 # The operator's equivalences (2026-11-18): what Codex runs for a role a brief names by its Claude model.
 MODELS = {"claude-fable-5-2": "gpt-6.2-astra", "claude-opus-5-5": "gpt-6.2-sol"}
+# Antigravity (agy) model equivalences for roles named by their Claude model.
+AGY_MODELS = {"claude-fable-5-2": "gemini-4-carbon", "claude-opus-5-5": "gemini-4-neon"}
 EFFORTS = ("low", "medium", "high", "xhigh", "max", "ultra")
 # Codex's alone: "maximum reasoning with automatic task delegation" (its model catalog, 2026-11-25). The brief author
-# runs at it (single_run.py generate); Claude Code has no such level.
+# runs at it (single_run.py generate); Claude Code and agy have no such level.
 CODEX_ONLY_EFFORTS = ("ultra",)
 SESSION = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
 INSTRUCTIONS = "CLAUDE.md"
+AGY_INSTRUCTIONS = agy_client.AGY_INSTRUCTIONS if agy_client else "GEMINI.md"
+AGY_DOC_BUDGET = agy_client.AGY_DOC_BUDGET if agy_client else 24_000
+AGY_WORKER_AGENT = agy_client.AGY_WORKER_AGENT if agy_client else "in-the-loop-worker"
+AGY_MAX_EFFORT = agy_client.AGY_MAX_EFFORT if agy_client else {
+    "gemini-4-carbon": "high", "gemini-4-neon": "xhigh", "gemini-4-hydrogen": "xhigh",
+    "claude-opus-5-5": "high", "claude-sonnet-5-5": "high",
+}
 NOTES = ("llm-dlc/operating-notes.md",)
 SHADOWS = ("AGENTS.override.md", "AGENTS.md")  # Codex reads these before any fallback name
 DOC_BUDGET = 32 * 1024  # Codex's default project_doc_max_bytes
@@ -121,7 +139,13 @@ def settings_object(settings) -> dict:
 
 
 # A parent session's identity, which a child of another client must not carry (see the docstring).
-PARENT_MARKERS = ("CLAUDECODE", "CLAUDE_CODE_SESSION_ID", "CLAUDE_CODE_ENTRYPOINT", "CODEX_THREAD_ID", "CODEX_SESSION_ID")
+PARENT_MARKERS = ("CLAUDECODE", "CLAUDE_CODE_SESSION_ID", "CLAUDE_CODE_ENTRYPOINT",
+                  "CODEX_THREAD_ID", "CODEX_SESSION_ID",
+                  "ANTIGRAVITY_AGENT", "ANTIGRAVITY_AGENTAPI_EXE", "ANTIGRAVITY_APP_DATA_DIR",
+                  "ANTIGRAVITY_CONVERSATION_ID", "ANTIGRAVITY_CSRF_TOKEN", "ANTIGRAVITY_LS_ADDRESS",
+                  "ANTIGRAVITY_LS_VERSION", "ANTIGRAVITY_PROJECT_ID", "ANTIGRAVITY_SOURCE_METADATA",
+                  "ANTIGRAVITY_TRAJECTORY_ID")
+PARENT_PREFIXES = ("ANTIGRAVITY_",)
 
 
 class Problem(Exception):
@@ -136,6 +160,13 @@ def resolve(client: str, model: str) -> str:
         if not model.startswith("claude-"):
             raise Problem(f"{model} is not a Claude model: a loop run by Claude Code names one (claude-...)")
         return model
+    if client == "agy":
+        if model in AGY_MODELS:
+            return AGY_MODELS[model]
+        if model.startswith(("gemini-", "claude-")):
+            return model
+        raise Problem(f"no agy model stands for {model}: the equivalences cover {', '.join(AGY_MODELS)}. Name an agy "
+                      f"model outright (gemini-... or claude-...), or run the role with its own client")
     if model in MODELS:
         return MODELS[model]
     if model.startswith("gpt-"):
@@ -149,12 +180,17 @@ def plan(client: str, model: str, effort: str) -> dict:
         raise Problem(f"{effort!r} is not an effort ({', '.join(EFFORTS)})")
     if effort in CODEX_ONLY_EFFORTS and client != "codex":
         raise Problem(f"{effort!r} is an effort of Codex's alone: {client} has {', '.join(e for e in EFFORTS if e not in CODEX_ONLY_EFFORTS)}")
-    return {"client": client, "model": resolve(client, model), "effort": effort, **({"for": model} if resolve(client, model) != model else {})}
+    resolved = resolve(client, model)
+    eff = agy_effort(resolved, effort) if client == "agy" else effort
+    return {"client": client, "model": resolved, "effort": eff, **({"for": model} if resolved != model else {})}
 
 
 def root_of(cwd: Path) -> Path:
-    r = subprocess.run(["jj", "--ignore-working-copy", "workspace", "root"], cwd=cwd, capture_output=True, text=True)
-    return Path(r.stdout.strip()) if r.returncode == 0 and r.stdout.strip() else cwd
+    try:
+        r = subprocess.run(["jj", "--ignore-working-copy", "workspace", "root"], cwd=cwd, capture_output=True, text=True)
+        return Path(r.stdout.strip()) if r.returncode == 0 and r.stdout.strip() else cwd
+    except OSError:
+        return cwd
 
 
 def state_dir(cwd: Path) -> Path:
@@ -205,11 +241,13 @@ def child_env(session: str | None = None) -> tuple[dict, dict | None]:
     its own for temporary files; and that identity, for the binding."""
     env = dict(os.environ)
     parent = None
-    if env.get("CLAUDE_CODE_SESSION_ID"):
+    if env.get("ANTIGRAVITY_CONVERSATION_ID"):
+        parent = {"client": "agy", "conversation": env["ANTIGRAVITY_CONVERSATION_ID"]}
+    elif env.get("CLAUDE_CODE_SESSION_ID"):
         parent = {"client": "claude", "session": env["CLAUDE_CODE_SESSION_ID"]}
     elif env.get("CODEX_THREAD_ID"):
         parent = {"client": "codex", "thread": env["CODEX_THREAD_ID"]}
-    for key in [k for k in env if k in PARENT_MARKERS or k in RUN_NAMES or k.startswith(RUN_PREFIXES)]:
+    for key in [k for k in env if k in PARENT_MARKERS or k.startswith(PARENT_PREFIXES) or k in RUN_NAMES or k.startswith(RUN_PREFIXES)]:
         del env[key]
     if session:
         tmp = tmp_of(session)
@@ -272,8 +310,8 @@ def translate(event: dict, session: str) -> list[dict]:
 class Turn:
     """One attempt at a turn: the child, what it said, and how it ended."""
 
-    def __init__(self, session: str, cwd: Path, attempt: Path):
-        self.session, self.cwd, self.attempt = session, cwd, attempt
+    def __init__(self, session: str, cwd: Path, attempt: Path, client: str = "codex"):
+        self.session, self.cwd, self.attempt, self.client = session, cwd, attempt, client
         self.thread = self.last_text = self.error = None
         self.usage: dict | None = None
         self.items = 0
@@ -282,18 +320,19 @@ class Turn:
         self.started_at = time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime())  # the log's timestamps carry fractions
 
     def result(self, subtype: str, text: str, model: str | None = None) -> dict:
-        # Codex reports tokens, not dollars: priced here from the thread's log, call by call; unknown stays None.
+        # Codex and agy report tokens, not dollars: priced here from the session's log, call by call; unknown stays None.
         # The figure is **this turn's own cost**, and `turn_cost_usd` says so by its name. `total_cost_usd` holds the
         # same figure, as it has since 2026-11-27, though Claude Code means the session's running total by that
         # field: nothing may add either client's up from it. session_costs.py records every turn under one meaning.
-        own = priced_turn(rollout_of(self.thread), self.started_at) if self.thread else None
+        log = agy_log_of(self.thread) if self.client == "agy" else rollout_of(self.thread) if self.thread else None
+        own = priced_turn(log, self.started_at) if self.thread else None
         # Where the turn's time went, read off the same log (turn_split): kept in the turn's row beside its cost.
-        went = turn_split(rollout_of(self.thread), self.started_at) if self.thread else None
+        went = turn_split(log, self.started_at) if self.thread else None
         return {"type": "result", "subtype": subtype, "is_error": subtype != "success", "result": text,
                 **({"split": went} if went else {}),
                 "session_id": self.session, "num_turns": self.items, "duration_ms": int((time.monotonic() - self.started) * 1000),
                 "total_cost_usd": own, "turn_cost_usd": own,
-                "usage": self.usage, "client": "codex", "thread_id": self.thread, "attempt": str(self.attempt),
+                "usage": self.usage, "client": self.client, "thread_id": self.thread, "attempt": str(self.attempt),
                 **({"model": model} if model else {})}
 
 
@@ -307,13 +346,13 @@ class Turn:
 # way. These are the words each client is known to say it with: Claude Code in its result's text, Codex in the
 # error of a turn that failed or on its standard error when it starts no turn at all.
 SIGN_IN_WORDS = re.compile(
-    r"failed to authenticate|authentication[_ ]error|authentication[_ ]failed|invalid api key|please run /login|"
+    r"failed to authenticate|authentication[_ ]error|authentication[_ ]failed|authentication required|invalid api key|please run /login|"
     r"claude auth login|not logged in|codex login|sign in again|log in again|401 unauthorized|"
     r"\b(?:status|code)(?: code)?:? 401\b|token_expired|"
     r"\b(?:oauth|access|refresh|id) token\b.{0,60}\b(?:expired|revoked|invalid|reused|already (?:been )?used)\b", re.I | re.S)
 SIGN_IN_SUBTYPE = "error_authentication"
 AGENTS_WORDS = ("error_cancelled",)  # results whose text is the agent's last message, not the client's account of the end
-SIGN_IN_COMMANDS = {"claude": "claude auth login", "codex": "codex login"}
+SIGN_IN_COMMANDS = {"claude": "claude auth login", "codex": "codex login", "agy": "agy"}
 
 
 def sign_in_words(text: str | None) -> str | None:
@@ -442,12 +481,27 @@ def rollout_of(thread: str) -> Path | None:
     return found[-1] if found else None
 
 
+def agy_log_of(conversation: str | None) -> Path | None:
+    """The file Antigravity (agy) keeps a conversation's log in."""
+    if not conversation:
+        return None
+    if agy_transcript is not None:
+        return agy_transcript.transcript_for(conversation)
+    base = Path(os.environ.get("AGY_HOME") or (Path.home() / ".gemini" / "antigravity-cli")) / "brain" / conversation / ".system_generated" / "logs"
+    for name in ("transcript_full.jsonl", "transcript.jsonl"):
+        p = base / name
+        if p.is_file():
+            return p
+    return None
+
+
 def turn_split(path: Path | None, since: str) -> dict | None:
-    """Where the time of a Codex turn went (turn-split/v1, session_costs.py): its seconds in tests, in waits on the
-    job queue and in the rest, from the calls the thread's log holds at or after SINCE (the turn's start, ISO UTC).
-    The stream Codex prints says when a command starts and not when it ends, and names no sleep at all, so the
-    display's clock cannot measure a Codex turn as it measures a Claude Code one; the log has each call with both
-    times. None when the log cannot be read or holds no call of the turn: not measured, which is not zero."""
+    """Where the time of a Codex or agy turn went (turn-split/v1, session_costs.py): its seconds in tests, in waits
+    on the job queue and in the rest, from the calls the session's log holds at or after SINCE (the turn's start,
+    ISO UTC). The stream Codex or agy prints says when a command starts and not when it ends, and names no sleep at
+    all, so the display's clock cannot measure a Codex or agy turn as it measures a Claude Code one; the log has each
+    call with both times. None when the log cannot be read or holds no call of the turn: not measured, which is not
+    zero."""
     if path is None:
         return None
     try:
@@ -457,20 +511,24 @@ def turn_split(path: Path | None, since: str) -> dict | None:
         import codex_rollout
         import tool_time
         entries = tool_time.read_jsonl(Path(path).read_bytes())
-        if not codex_rollout.looks_like_rollout(entries):
+        if codex_rollout.looks_like_rollout(entries):
+            view = codex_rollout.claude_view(entries)
+        elif agy_transcript is not None and agy_transcript.looks_like_agy(entries):
+            view = agy_transcript.claude_view(entries)
+        else:
             return None
-        return tool_time.turn_split(codex_rollout.claude_view(entries), since + "+00:00" if since[-1:].isdigit() else since,
+        return tool_time.turn_split(view, since + "+00:00" if since[-1:].isdigit() else since,
                                     time.strftime("%Y-%m-%dT%H:%M:%S+00:00", time.gmtime()))
     except Exception:  # noqa: BLE001: an account of the turn, never a reason for it to fail
         return None
 
 
 def priced_turn(path: Path | None, since: str, pricing_file: Path | None = None) -> float | None:
-    """What a Codex turn's API calls cost at list price, from the thread's log: each call at or after SINCE (the turn's
-    start, ISO UTC), priced per call as the session metrics price it (metrics.costs, with OpenAI's long-context rates
-    for a request over 272K tokens). None when the log, a price or a call cannot be read: unknown stays unknown, and
-    never a partial figure. The loop's turn line said "cost unknown" for every Codex turn before 2026-11-27, though the
-    session metrics had the same calls priced."""
+    """What a Codex or agy turn's API calls cost at list price, from the session's log: each call at or after SINCE
+    (the turn's start, ISO UTC), priced per call as the session metrics price it (metrics.costs, with OpenAI's
+    long-context rates for a request over 272K tokens). None when the log, a price or a call cannot be read: unknown
+    stays unknown, and never a partial figure. The loop's turn line said "cost unknown" for every Codex turn before
+    2026-11-27, though the session metrics had the same calls priced."""
     if path is None:
         return None
     try:
@@ -480,19 +538,25 @@ def priced_turn(path: Path | None, since: str, pricing_file: Path | None = None)
         import codex_rollout
         import metrics
         pricing = json.loads((pricing_file or here.parent / "pricing.json").read_text())
-        entries = []
+        raw_entries = []
         with open(path, errors="replace") as f:
             for line in f:
-                if '"timestamp"' not in line:
-                    continue
                 try:
                     entry = json.loads(line)
                 except ValueError:
                     continue
-                # The session's metadata and model context hold for the calls after them: kept whenever written.
-                if str(entry.get("timestamp") or "") >= since or entry.get("type") in ("session_meta", "turn_context"):
-                    entries.append(entry)
-        calls = metrics.read_transcript(codex_rollout.claude_view(entries), None, lambda text: text)["calls"]
+                if isinstance(entry, dict):
+                    raw_entries.append(entry)
+        if codex_rollout.looks_like_rollout(raw_entries):
+            filtered = [e for e in raw_entries if str(e.get("timestamp") or "") >= since
+                        or e.get("type") in ("session_meta", "turn_context")]
+            view = codex_rollout.claude_view(filtered)
+        elif agy_transcript is not None and agy_transcript.looks_like_agy(raw_entries):
+            filtered = [e for e in raw_entries if str(e.get("created_at") or "") >= since]
+            view = agy_transcript.claude_view(filtered)
+        else:
+            return None
+        calls = metrics.read_transcript(view, None, lambda text: text)["calls"]
         total = 0.0
         for call in calls:
             usd, _ = metrics.costs(call, pricing)
@@ -1088,6 +1152,62 @@ def skills(root: Path, rendered: str, problems: list[str], sources: list[dict]) 
     return out
 
 
+# -- Antigravity CLI (agy) delegation wrappers (implementation in agy_client.py)
+
+def _need_agy_client():
+    if agy_client is None:
+        raise Problem("agy_client.py is not available beside agent_client.py")
+    return agy_client
+
+
+def agy_effort(model: str, effort: str) -> str:
+    if agy_client is not None:
+        return agy_client.agy_effort(model, effort)
+    order = ("low", "medium", "high", "xhigh", "max")
+    cap = AGY_MAX_EFFORT.get(model)
+    return cap if cap and effort in order and order.index(effort) > order.index(cap) else effort
+
+
+def agy_turn_tokens(reported: dict, before: dict | None) -> tuple[dict, dict]:
+    return _need_agy_client().agy_turn_tokens(reported, before)
+
+
+def agy_usage_of(u: dict) -> dict:
+    return _need_agy_client().agy_usage_of(u)
+
+
+def agy_model_args(model: str, effort: str) -> list[str]:
+    return _need_agy_client().agy_model_args(model, effort)
+
+
+def agy_model_slug(model: str | None, effort: str | None) -> str | None:
+    return _need_agy_client().agy_model_slug(model, effort)
+
+
+def agy_settings(cwd: Path, session: str | None, sandbox: str) -> dict:
+    return _need_agy_client().agy_settings(cwd, session, sandbox, root_of=root_of, trace_state=TRACE_STATE, tmp_of=tmp_of)
+
+
+def agy_argv(model: str, effort: str, conv_id: str | None, cwd: Path, session: str | None, sandbox: str, prompt: str) -> list[str]:
+    return _need_agy_client().agy_argv(model, effort, conv_id, cwd, session, sandbox, prompt, root_of=root_of, trace_state=TRACE_STATE, tmp_of=tmp_of)
+
+
+def instructions_agy(cwd: Path) -> dict:
+    return _need_agy_client().instructions_agy(sys.modules[__name__], cwd)
+
+
+def cmd_run_agy(session: str, model: str, effort: str, cwd: Path, sandbox: str, prompt: str, compact_at: int | None = None) -> int:
+    return _need_agy_client().cmd_run_agy(sys.modules[__name__], session, model, effort, cwd, sandbox, prompt, compact_at)
+
+
+def cmd_compact_agy(session: str, cwd: Path, timeout: float) -> int:
+    return _need_agy_client().cmd_compact_agy(sys.modules[__name__], session, cwd, timeout)
+
+
+def cmd_fork_agy(session: str, of: str, of_cwd: Path, cwd: Path, compact: bool, timeout: float, model: str | None = None, effort: str | None = None) -> int:
+    return _need_agy_client().cmd_fork_agy(sys.modules[__name__], session, of, of_cwd, cwd, compact, timeout, model, effort)
+
+
 def _strings(value) -> list[str]:
     if isinstance(value, str):
         return [value]
@@ -1115,7 +1235,7 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--effort", required=True)
     r.add_argument("--sandbox", default=os.environ.get("AGENT_CLIENT_SANDBOX") or "auto",
                    help="auto (the default: workspace-write, requests to leave it reviewed automatically), or a "
-                        "Codex sandbox named outright: read-only, workspace-write")
+                        "sandbox named outright: read-only, workspace-write, danger-full-access")
     r.add_argument("--compact-at", help="the tokens at which the thread compacts itself (600k), over the machine's own setting")
     r.add_argument("prompt", help="the turn's text; - reads it from stdin")
     c = sub.add_parser("compact")
@@ -1156,7 +1276,7 @@ def main(argv: list[str] | None = None) -> int:
             print(json.dumps(plan(a.client, a.model, a.effort)))
             return 0
         cwd = Path(a.cwd).resolve()
-        if a.command == "thread":  # the Codex thread a loop's session is bound to, for the loop's record
+        if a.command == "thread":  # the Codex thread or agy conversation a loop's session is bound to, for the loop's record
             bound = binding(a.session, cwd) or {}
             if not bound.get("thread"):
                 return 1
@@ -1166,23 +1286,26 @@ def main(argv: list[str] | None = None) -> int:
             print(json.dumps(binding(a.session, cwd), indent=1))
             return 0
         if a.command == "instructions":
-            out = instructions(cwd)
+            out = instructions_agy(cwd) if a.client == "agy" else instructions(cwd)
             print(json.dumps(out, indent=1))
             return 1 if out["problems"] else 0
         if not SESSION.fullmatch(a.session):
             raise Problem(f"not a session id: {a.session}")
-        if a.client != "codex":
-            raise Problem("Claude Code's turns are started by the loops themselves, as they always were: this runs Codex's")
+        if a.client not in ("codex", "agy"):
+            raise Problem("Claude Code's turns are started by the loops themselves, as they always were: this runs Codex's and agy's")
         if a.command == "exists":
-            return 0 if binding(a.session, cwd) else 1
+            bound = binding(a.session, cwd)
+            return 0 if bound and bound.get("client") == a.client else 1
         if a.command == "compact":
-            return cmd_compact(a.session, cwd, a.timeout)
+            return cmd_compact_agy(a.session, cwd, a.timeout) if a.client == "agy" else cmd_compact(a.session, cwd, a.timeout)
         if a.command == "fork":
             if not SESSION.fullmatch(a.of):
                 raise Problem(f"not a session id: {a.of}")
-            return cmd_fork(a.session, a.of, Path(a.of_cwd).resolve(), cwd, a.compact, a.timeout, a.model, a.effort)
+            fn = cmd_fork_agy if a.client == "agy" else cmd_fork
+            return fn(a.session, a.of, Path(a.of_cwd).resolve(), cwd, a.compact, a.timeout, a.model, a.effort)
         prompt = sys.stdin.read() if a.prompt == "-" else a.prompt
-        return cmd_run(a.session, a.model, a.effort, cwd, a.sandbox, prompt, tokens(a.compact_at))
+        fn = cmd_run_agy if a.client == "agy" else cmd_run
+        return fn(a.session, a.model, a.effort, cwd, a.sandbox, prompt, tokens(a.compact_at))
     except Problem as e:
         print(f"agent_client.py: {e}", file=sys.stderr)
         return 2

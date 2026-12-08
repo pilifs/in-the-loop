@@ -388,6 +388,9 @@ class AllowList(unittest.TestCase):
         out, err = io.StringIO(), io.StringIO()
         env = {"CLAUDECODE": "1"} if agent else {}
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err), mock.patch.dict(os.environ, env):
+            if not agent:
+                for mark in ("CLAUDECODE", "CODEX_THREAD_ID", "CODEX_SESSION_ID", "ANTIGRAVITY_AGENT", "ANTIGRAVITY_CONVERSATION_ID"):
+                    os.environ.pop(mark, None)
             code = sync.cmd_allow(list(args))
         return code, out.getvalue(), err.getvalue()
 

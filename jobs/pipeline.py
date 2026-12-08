@@ -710,9 +710,10 @@ def grant_source(path, url, reason, at):
 
 def person_at_terminal():
     """A check that an agent's shell fails, as sync.py's does for the allow list: it has no terminal, and Claude
-    Code and Codex each mark the environment of the commands they run."""
+    Code, Codex, and Antigravity each mark the environment of the commands they run."""
     return sys.stdin.isatty() and sys.stdout.isatty() and not \
-        (os.environ.get("CLAUDECODE") or os.environ.get("CODEX_THREAD_ID") or os.environ.get("CODEX_SESSION_ID"))
+        (os.environ.get("CLAUDECODE") or os.environ.get("CODEX_THREAD_ID") or os.environ.get("CODEX_SESSION_ID")
+         or os.environ.get("ANTIGRAVITY_AGENT") or os.environ.get("ANTIGRAVITY_CONVERSATION_ID"))
 
 
 def load_config(args=None):
@@ -2611,7 +2612,7 @@ def asked_by(args) -> dict:
     except (ImportError, KeyError, OSError):
         user = os.environ.get("USER")
     by = {"pid": os.getpid(), "host": socket.gethostname(), "user": user}
-    if session := os.environ.get("CODEX_THREAD_ID") or os.environ.get("CLAUDE_CODE_SESSION_ID"):
+    if session := os.environ.get("ANTIGRAVITY_CONVERSATION_ID") or os.environ.get("CODEX_THREAD_ID") or os.environ.get("CLAUDE_CODE_SESSION_ID"):
         by["session"] = session
     if run := submitting_run(os.environ.get("VERIFY_CGROUP_FILE") or "/proc/self/cgroup"):
         by["run"] = run
@@ -5161,7 +5162,7 @@ def submitted_by(args, at, before=None):
     # The session that submits: Codex marks its commands with its thread, and one started from a Claude Code session
     # may still carry that session's id beside it, so its own comes first. The loop statistics
     # (llm-dlc/tools/loop_stats.py) tie a job to the loop cycle that submitted it by this id.
-    if session := getattr(args, "session", None) or os.environ.get("CODEX_THREAD_ID") or os.environ.get("CLAUDE_CODE_SESSION_ID"):
+    if session := getattr(args, "session", None) or os.environ.get("ANTIGRAVITY_CONVERSATION_ID") or os.environ.get("CODEX_THREAD_ID") or os.environ.get("CLAUDE_CODE_SESSION_ID"):
         submitted["session"] = session
     if getattr(args, "by", None):
         submitted["by"] = args.by

@@ -203,6 +203,10 @@ def tools() -> list[dict]:
          "blocking", "a run is a loop of headless sessions, which may start as a fork of this one (llm-dlc/tools/feature-loop.sh)",
          "update Claude Code" + (f": this one lacks {', '.join(flags)}" if helped and flags else ""),
          ok=bool(helped) and not flags)
+    agy_found = "agy installed" if shutil.which("agy") else None
+    tool("agy", agy_found, "Antigravity CLI (optional client: --client agy)",
+         "limits", "enables Antigravity agents for interactive sessions and --client agy headless runs",
+         "install agy CLI into ~/.local/bin")
     systemd = None
     if shutil.which("systemd-run"):
         try:

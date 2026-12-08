@@ -227,7 +227,7 @@ class AGenerateRunToItsLand(unittest.TestCase):
                "XDG_STATE_HOME": str(self.tmp / "state"), "XDG_CACHE_HOME": str(self.tmp / "cache"), "XDG_RUNTIME_DIR": str(self.tmp),
                "JJ_USER": "Made Up", "JJ_EMAIL": "made@up.invalid", "JJ_CONFIG": os.devnull, "ITL_NOTIFY": "off"}
         self.enterContext(mock.patch.dict(os.environ, env))
-        for key in [k for k in os.environ if k.startswith(("RUN_STREAMS_", "FEATURE_LOOP_", "LOOP_WATCH_", "STANDIN_STRAY", "STANDIN_MOVE"))] + \
+        for key in [k for k in os.environ if k.startswith(("RUN_STREAMS_", "FEATURE_LOOP_", "LOOP_WATCH_", "STANDIN_STRAY", "STANDIN_MOVE", "ANTIGRAVITY_"))] + \
                 ["LOOP_CONDUCTOR", "TMUX", "TMUX_PANE", "IN_THE_LOOP_MODE", "ITL_PROOF_SCOPE", "ITL_PROOF_VIEW", "CLAUDECODE", "CLAUDE_CODE_SESSION_ID",
                  "CLAUDE_CODE_ENTRYPOINT", "CODEX_THREAD_ID", "CODEX_SESSION_ID"]:
             os.environ.pop(key, None)
