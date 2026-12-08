@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "e61d882b-5ef7-428e-90df-ffe709ac6962",
-  "status": "ended",
+  "status": "open",
   "title": "/run-brief invocation options",
   "first_prompt": "<command-name>/clear</command-name>\n            <command-message>clear</command-message>\n            <command-args></command-args>",
   "client": {
@@ -12,27 +12,27 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-08T09:33:02.562Z",
-  "duration_seconds": 1803319,
+  "ended": "2026-12-08T09:48:56.989Z",
+  "duration_seconds": 1804274,
   "stats": {
-    "turns": 744,
-    "api_calls": 7906,
-    "tool_calls": 6922,
-    "tool_errors": 62,
+    "turns": 746,
+    "api_calls": 7920,
+    "tool_calls": 6938,
+    "tool_errors": 63,
     "compactions": 27,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 118473,
-      "output_tokens": 5315386,
-      "cache_read_input_tokens": 2598548232,
-      "cache_creation_input_tokens": 15458295
+      "input_tokens": 118507,
+      "output_tokens": 5326596,
+      "cache_read_input_tokens": 2604194990,
+      "cache_creation_input_tokens": 15474835
     }
   },
   "tools": {
-    "Bash": 6179,
-    "SendMessage": 274,
-    "Edit": 126,
-    "Read": 93,
+    "Bash": 6187,
+    "SendMessage": 276,
+    "Edit": 129,
+    "Read": 96,
     "Write": 89,
     "ToolSearch": 48,
     "AskUserQuestion": 26,
@@ -145,7 +145,9 @@
     "~/code/in-the-loop-small-fixes/CLAUDE.md",
     "~/code/in-the-loop-small-fixes/GEMINI.md",
     "~/code/in-the-loop-small-fixes/llm-dlc/operating-notes.md",
+    "~/code/in-the-loop-small-fixes/llm-dlc/specification.md",
     "~/code/in-the-loop-small-fixes/llm-dlc/tools/agy_guard.py",
+    "~/code/in-the-loop-small-fixes/llm-dlc/tools/sync.py",
     "~/code/in-the-loop-small-fixes/llm-dlc/tools/test_agy.py",
     "~/code/in-the-loop-small-fixes/verification/findings.md",
     "~/code/scripts/analysis/guided-java-pr-calibration-10-brief.md",
@@ -551,24 +553,24 @@
     {
       "index": 27,
       "started": "2026-12-08T01:55:38.486Z",
-      "ended": "2026-12-08T09:33:02.562Z",
-      "turns": 54,
-      "api_calls": 281,
+      "ended": "2026-12-08T09:48:56.989Z",
+      "turns": 56,
+      "api_calls": 295,
       "usage": {
-        "input_tokens": 712,
-        "output_tokens": 168853,
-        "cache_read_input_tokens": 65852427,
-        "cache_creation_input_tokens": 378633
+        "input_tokens": 746,
+        "output_tokens": 180063,
+        "cache_read_input_tokens": 71499185,
+        "cache_creation_input_tokens": 395173
       },
-      "peak_context_tokens": 393608
+      "peak_context_tokens": 411922
     }
   ],
   "log": {
-    "sha256": "19826e54d3a295364086de9901d021b41083299ff6b9a7ac02a72eb10ad6c7c4",
-    "bytes": 141519049,
-    "lines": 68559,
-    "gzip_bytes": 24171505,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/19826e54d3a295364086de9901d021b41083299ff6b9a7ac02a72eb10ad6c7c4.jsonl.gz"
+    "sha256": "971e9e2a98ecf180fe70ed05dffabe4a76e4e8b47a73d807552e42fd7b2bc975",
+    "bytes": 141786817,
+    "lines": 68712,
+    "gzip_bytes": 24213519,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/971e9e2a98ecf180fe70ed05dffabe4a76e4e8b47a73d807552e42fd7b2bc975.jsonl.gz"
   },
   "subagents": [
     {
@@ -33830,14 +33832,6 @@
       "log_sha256": "05510ceac42f1fce41c5f71150e41c6ed7c0483dc1c90e205579c70e2cecdafc"
     },
     {
-      "change_id": "xsyqzvpvolnzrsxyyyupymvwtpuuxmyn",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Build a test's made-up credential at run time: say so in CLAUDE.md, GEMINI.md and the operating notes",
-      "body": "At the user's word (2026-12-08), the rule that a test's made-up credential is assembled from pieces when it runs, never held in the source as one literal, is now written where every client reads it. It lived only in one Claude Code session's own memory (since 2026-12-01), which Codex, Antigravity and a fresh workspace never see, and Antigravity's first port tripped on it.\n\nCLAUDE.md's secrets bullet and GEMINI.md's copy of it now say that each made-up value is built from pieces at run time and never written as one literal, because the checkpoint refuses a credential-shaped value new to the remote, made up or not, and link to a new operating-notes section, 'A test's made-up credential is built at run time'. That section gives the rule with the two examples in the tree (test_checkpoint.py's signed URL, test_agy.py's OAuth token) and the reason: nothing before the checkpoint reads a test file for such a value, so the refusal comes after the landing, and on 2026-12-01 (three signed-URL fixtures) and 2026-12-08 (agy's fake OAuth token) a landed commit and everything after it had to be rewritten.",
-      "log_sha256": "7d83bc8bc8794e9234bcbc999b4475fae2291d3db00c6b07698db26c464e6ef7"
-    },
-    {
       "change_id": "sklzstzopvkwssyoqutkxqkllsymtnyy",
       "commit_id": "718fec59f3e63d7bfe29cf5d36381277edf377b1",
       "immutable": true,
@@ -33884,14 +33878,6 @@
       "summary": "Record that publishing stops on a queued Commons Pool #452 job, with a proposal",
       "body": "After the commit that queued job 20261207-222620-pr-commons-pool-452-review-0a76ddb2, the review of Apache Commons Pool #452 could not be rendered again: brief_queue.py project-publish ends in a TypeError, because the queue's view gives a job that is queued and not yet seen by a runner no reason (why: null) and project_pr.public_reason passes that to re.sub. The line's tip has the same code. This is a limitation of a shared tool, not of the case, so nothing shared is changed here.\n\nThe case keeps the one-line edit (reason or \"\") as a proposal under its proposals/ folder, in the proof-line-patch/v1 form with its base commit and the new file by digest, for the integration writer. On a temporary copy of the tool the edit let the publication through; the copy and what it rendered were discarded. The case notes name the first failed operation, and say that review.md is as rendered just before the queueing commit. The fork story is brought to its length and first-attempt.json names the proposal.\n\nJob 20261207-222620-pr-commons-pool-452-review-0a76ddb2 is still pending; the next leg publishes from it. test_costs.py run --changed chose no test for these files.",
       "log_sha256": "dc59c9a227af0b51374dd4308bbba2a7cfac80c68e8730cf4a95c5075941cad8"
-    },
-    {
-      "change_id": "wwqlwruvtnvwvvwvqslynpvmsstxtklm",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Record the GitHub release download's signed URL in two published logs of session 2e359813 as an open finding for the user",
-      "body": "At the user's word, VF-NEW-github-release-signed-url records where check's two new warnings come from. They are published logs 4e63b53eff6e and 762be10c5e09 of session 2e359813, 'unredacted signed-url, not reviewed'. On 2026-11-01 23:50 UTC that session ran curl -sIL with -w '%{url_effective}' on a GitHub release download of the TLA+ tools jar, and the effective URL after GitHub's redirect to release-assets.githubusercontent.com carried a short-lived Azure SAS query (sig=, jwt=). The snapshots predate the signed-url rule (VF-088, 2026-11-29), and log adoption's audit of published inputs under current rules is what surfaced them on 2026-12-08. A log sealed today masks the value at sealing, so no rule or tool change is needed. The entry names the two decisions check offers, which are the user's alone: add the two prefixes to ACCEPTED_LOGS (VF-088's precedent for expired download credentials of public artifacts), or sync.py unpublish --reason each.",
-      "log_sha256": "659383776c48b6db1374f3009bc7430425075ded09d3d26ca749ed71d3c767ad"
     },
     {
       "change_id": "kxqxyrvnmtyypmptzronmklpluvtpprz",
@@ -33956,6 +33942,38 @@
       "summary": "Record the setup of the Hadoop #8518 brief: reuse the ready concurrency-transfer-10 setup",
       "body": "The comparison names the existing request verification/setups/concurrency-transfer-10/request.json, case t4-hadoop-8518 (setup.created: false). Its plan's only task, landed-tests, is ready at tests-run by receipt 0d50af0c2848 (job 20261206-023956-...-1359275e passed: 15 tests, transplant run, 95-entry runtime closure of hadoop-common on both sides, CoderUtil.class at the plan's digests). No job was submitted and nothing was pinned again. The setup record was written by jobs/setup.py record --into; the shared batch's own record, which the tool also rewrote because the reused case names no comparison, was restored unchanged. Checked read-only: the handoff the landing writes completes (lock 079be08e, JDK tool:jdk-21.0.13-9-LTS at tree 254e8d04, every role's pin) and the admission gate admits T4.1-T4.8 with no role stopped. Decisions are on the page in prose, since judge would write into the shared folder.",
       "log_sha256": "19826e54d3a295364086de9901d021b41083299ff6b9a7ac02a72eb10ad6c7c4"
+    },
+    {
+      "change_id": "xsyqzvpvolnzrsxyyyupymvwtpuuxmyn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Build a test's made-up credential at run time: say so in CLAUDE.md, GEMINI.md and the operating notes",
+      "body": "At the user's word (2026-12-08), the rule that a test's made-up credential is assembled from pieces when it runs, never held in the source as one literal, is now written where every client reads it. It lived only in one Claude Code session's own memory (since 2026-12-01), which Codex, Antigravity and a fresh workspace never see, and Antigravity's first port tripped on it.\n\nCLAUDE.md's secrets bullet and GEMINI.md's copy of it now say that each made-up value is built from pieces at run time and never written as one literal, because the checkpoint refuses a credential-shaped value new to the remote, made up or not, and link to a new operating-notes section, 'A test's made-up credential is built at run time'. That section gives the rule with the two examples in the tree (test_checkpoint.py's signed URL, test_agy.py's OAuth token) and the reason: nothing before the checkpoint reads a test file for such a value, so the refusal comes after the landing, and on 2026-12-01 (three signed-URL fixtures) and 2026-12-08 (agy's fake OAuth token) a landed commit and everything after it had to be rewritten.",
+      "log_sha256": "7d83bc8bc8794e9234bcbc999b4475fae2291d3db00c6b07698db26c464e6ef7"
+    },
+    {
+      "change_id": "wwqlwruvtnvwvvwvqslynpvmsstxtklm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the GitHub release download's signed URL in two published logs of session 2e359813 as an open finding for the user",
+      "body": "At the user's word, VF-NEW-github-release-signed-url records where check's two new warnings come from. They are published logs 4e63b53eff6e and 762be10c5e09 of session 2e359813, 'unredacted signed-url, not reviewed'. On 2026-11-01 23:50 UTC that session ran curl -sIL with -w '%{url_effective}' on a GitHub release download of the TLA+ tools jar, and the effective URL after GitHub's redirect to release-assets.githubusercontent.com carried a short-lived Azure SAS query (sig=, jwt=). The snapshots predate the signed-url rule (VF-088, 2026-11-29), and log adoption's audit of published inputs under current rules is what surfaced them on 2026-12-08. A log sealed today masks the value at sealing, so no rule or tool change is needed. The entry names the two decisions check offers, which are the user's alone: add the two prefixes to ACCEPTED_LOGS (VF-088's precedent for expired download credentials of public artifacts), or sync.py unpublish --reason each.",
+      "log_sha256": "659383776c48b6db1374f3009bc7430425075ded09d3d26ca749ed71d3c767ad"
+    },
+    {
+      "change_id": "vnslqmktyqzxrzknplwptxrorszzqwtm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set the blocked entry pr-hadoop-8518-014646c519af-brief aside",
+      "body": "pr-hadoop-8518-014646c519af-brief is blocked at setup-land: single_run.py land pr-hadoop-8518-014646c519af-brief-setup: single_run.py: the merge is made but its commit reported: the check after commit pqqlpxqoslpm found errors: fix them and commit the fix. It leaves the brief queue for the dead-letter list, with its state, its records and its place, so that the queue reaches what is behind it. After each landing its blocker is asked again against the landed line.",
+      "log_sha256": "971e9e2a98ecf180fe70ed05dffabe4a76e4e8b47a73d807552e42fd7b2bc975"
+    },
+    {
+      "change_id": "ortnqkurqmzlqttryzlwvqktoywvywpv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the watcher’s decisions and queue log for pr-vert-x-6112-5bcd79abdd40-brief-setup",
+      "body": "Record the watcher’s progress on the single-agent run pr-vert-x-6112-5bcd79abdd40-brief-setup before landing its work.",
+      "log_sha256": "971e9e2a98ecf180fe70ed05dffabe4a76e4e8b47a73d807552e42fd7b2bc975"
     }
   ],
   "logs": {
@@ -37674,6 +37692,12 @@
       "lines": 44631,
       "gzip_bytes": 15236255,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/9717bfe51d975f92b1541383df520d07d032069365baad656608ad865b01a1bc.jsonl.gz"
+    },
+    "971e9e2a98ecf180fe70ed05dffabe4a76e4e8b47a73d807552e42fd7b2bc975": {
+      "bytes": 141786817,
+      "lines": 68712,
+      "gzip_bytes": 24213519,
+      "url": null
     },
     "97241f4b68a75f76f547cfb7708e3cc39898d3b4984d5e336b8c42d39acb9767": {
       "bytes": 45762249,

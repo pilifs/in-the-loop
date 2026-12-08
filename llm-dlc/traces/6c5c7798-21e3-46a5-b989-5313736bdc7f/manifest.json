@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-08T09:33:45.426Z",
-  "duration_seconds": 1958779,
+  "ended": "2026-12-08T09:46:58.791Z",
+  "duration_seconds": 1959572,
   "stats": {
     "turns": 3321,
-    "api_calls": 14481,
-    "tool_calls": 12670,
+    "api_calls": 14484,
+    "tool_calls": 12673,
     "tool_errors": 131,
     "compactions": 34,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 36012,
-      "output_tokens": 5850308,
-      "cache_read_input_tokens": 4660294998,
-      "cache_creation_input_tokens": 20204719
+      "input_tokens": 36018,
+      "output_tokens": 5852386,
+      "cache_read_input_tokens": 4661098316,
+      "cache_creation_input_tokens": 20207426
     }
   },
   "tools": {
-    "Bash": 12118,
+    "Bash": 12121,
     "SendMessage": 289,
     "Edit": 80,
     "ToolSearch": 41,
@@ -580,24 +580,24 @@
     {
       "index": 34,
       "started": "2026-12-08T00:48:39.868Z",
-      "ended": "2026-12-08T09:33:45.426Z",
+      "ended": "2026-12-08T09:46:58.791Z",
       "turns": 15,
-      "api_calls": 145,
+      "api_calls": 148,
       "usage": {
-        "input_tokens": 338,
-        "output_tokens": 93312,
-        "cache_read_input_tokens": 27767587,
-        "cache_creation_input_tokens": 709785
+        "input_tokens": 344,
+        "output_tokens": 95390,
+        "cache_read_input_tokens": 28570905,
+        "cache_creation_input_tokens": 712492
       },
-      "peak_context_tokens": 266780
+      "peak_context_tokens": 269487
     }
   ],
   "log": {
-    "sha256": "357aa5eaba7479119001729cd87a3cf960207c4a1bcad27b55ed494f114c4e7d",
-    "bytes": 227150788,
-    "lines": 131379,
-    "gzip_bytes": 36161084,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/357aa5eaba7479119001729cd87a3cf960207c4a1bcad27b55ed494f114c4e7d.jsonl.gz"
+    "sha256": "a91f1138d5fe59ef705287ca9174a2ee04b42fc519f461e580a952bbfa878356",
+    "bytes": 227254312,
+    "lines": 131414,
+    "gzip_bytes": 36178833,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/a91f1138d5fe59ef705287ca9174a2ee04b42fc519f461e580a952bbfa878356.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -38426,12 +38426,44 @@
       "log_sha256": "357aa5eaba7479119001729cd87a3cf960207c4a1bcad27b55ed494f114c4e7d"
     },
     {
+      "change_id": "xsyqzvpvolnzrsxyyyupymvwtpuuxmyn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Build a test's made-up credential at run time: say so in CLAUDE.md, GEMINI.md and the operating notes",
+      "body": "At the user's word (2026-12-08), the rule that a test's made-up credential is assembled from pieces when it runs, never held in the source as one literal, is now written where every client reads it. It lived only in one Claude Code session's own memory (since 2026-12-01), which Codex, Antigravity and a fresh workspace never see, and Antigravity's first port tripped on it.\n\nCLAUDE.md's secrets bullet and GEMINI.md's copy of it now say that each made-up value is built from pieces at run time and never written as one literal, because the checkpoint refuses a credential-shaped value new to the remote, made up or not, and link to a new operating-notes section, 'A test's made-up credential is built at run time'. That section gives the rule with the two examples in the tree (test_checkpoint.py's signed URL, test_agy.py's OAuth token) and the reason: nothing before the checkpoint reads a test file for such a value, so the refusal comes after the landing, and on 2026-12-01 (three signed-URL fixtures) and 2026-12-08 (agy's fake OAuth token) a landed commit and everything after it had to be rewritten.",
+      "log_sha256": "aab16a058645939cca22ca83e49ed1d627d4ed0248f327c175929125126fa1fc"
+    },
+    {
+      "change_id": "wwqlwruvtnvwvvwvqslynpvmsstxtklm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the GitHub release download's signed URL in two published logs of session 2e359813 as an open finding for the user",
+      "body": "At the user's word, VF-NEW-github-release-signed-url records where check's two new warnings come from. They are published logs 4e63b53eff6e and 762be10c5e09 of session 2e359813, 'unredacted signed-url, not reviewed'. On 2026-11-01 23:50 UTC that session ran curl -sIL with -w '%{url_effective}' on a GitHub release download of the TLA+ tools jar, and the effective URL after GitHub's redirect to release-assets.githubusercontent.com carried a short-lived Azure SAS query (sig=, jwt=). The snapshots predate the signed-url rule (VF-088, 2026-11-29), and log adoption's audit of published inputs under current rules is what surfaced them on 2026-12-08. A log sealed today masks the value at sealing, so no rule or tool change is needed. The entry names the two decisions check offers, which are the user's alone: add the two prefixes to ACCEPTED_LOGS (VF-088's precedent for expired download credentials of public artifacts), or sync.py unpublish --reason each.",
+      "log_sha256": "aab16a058645939cca22ca83e49ed1d627d4ed0248f327c175929125126fa1fc"
+    },
+    {
+      "change_id": "ykyxxyvtysxrtzptxowzltzrwwspwlyr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the made-up-credential rule and the open finding on two published logs",
+      "body": "Brings two commits the advisor made at the user's word (2026-12-08) in its small-fixes workspace. xsyqzvpvolnz: CLAUDE.md (wording the user approved), GEMINI.md and llm-dlc/operating-notes.md now say that a test's made-up credential is built from pieces at run time and never written as one literal, because the develop checkpoint refuses a credential-shaped value new to the remote, made up or not (2026-12-01's signed-url fixtures, and today's fake ya29 token in test_agy.py, which the watcher split before develop's checkpoint at a6ecc50d). wwqlwruvtnvw: verification/findings.md gains VF-NEW-github-release-signed-url, the two published logs 4e63b53eff6e and 762be10c5e09 of session 2e359813 that hold a GitHub release download's short-lived Azure SAS query (2026-11-01, a curl -sIL of tla2tools.jar), surfaced by log adoption's audit of published inputs; ACCEPTED_LOGS or unpublish is the user's decision. The finding is numbered in the default workspace after this lands. Only e61d882b's manifest conflicted; merge_resolution.py regenerated it with the union of both sides (1058 digests). Verified: test_costs.py run --changed --from daefdae4ef0b, 62 of 62 test files passed (test_performance.py failed once in test_the_span_covers_what_jj_counts_as_made while the queue's dispatcher committed in the same repository, and passed on its recorded retry).",
+      "log_sha256": "aab16a058645939cca22ca83e49ed1d627d4ed0248f327c175929125126fa1fc"
+    },
+    {
       "change_id": "vnslqmktyqzxrzknplwptxrorszzqwtm",
       "commit_id": null,
       "immutable": false,
       "summary": "Set the blocked entry pr-hadoop-8518-014646c519af-brief aside",
       "body": "pr-hadoop-8518-014646c519af-brief is blocked at setup-land: single_run.py land pr-hadoop-8518-014646c519af-brief-setup: single_run.py: the merge is made but its commit reported: the check after commit pqqlpxqoslpm found errors: fix them and commit the fix. It leaves the brief queue for the dead-letter list, with its state, its records and its place, so that the queue reaches what is behind it. After each landing its blocker is asked again against the landed line.",
       "log_sha256": "357aa5eaba7479119001729cd87a3cf960207c4a1bcad27b55ed494f114c4e7d"
+    },
+    {
+      "change_id": "ortnqkurqmzlqttryzlwvqktoywvywpv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the watcher’s decisions and queue log for pr-vert-x-6112-5bcd79abdd40-brief-setup",
+      "body": "Record the watcher’s progress on the single-agent run pr-vert-x-6112-5bcd79abdd40-brief-setup before landing its work.",
+      "log_sha256": "a91f1138d5fe59ef705287ca9174a2ee04b42fc519f461e580a952bbfa878356"
     }
   ],
   "logs": {
@@ -47881,6 +47913,12 @@
       "gzip_bytes": 6593662,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/a90e8da76e31170e0cd41386381821b7d3da1d86ebc792ed529a0ec7cb2c4b68.jsonl.gz"
     },
+    "a91f1138d5fe59ef705287ca9174a2ee04b42fc519f461e580a952bbfa878356": {
+      "bytes": 227254312,
+      "lines": 131414,
+      "gzip_bytes": 36178833,
+      "url": null
+    },
     "a9265d397fe3a656816e483cd668482653d2dbef262de6d1fe2eca81e0d6955e": {
       "bytes": 184727380,
       "lines": 109137,
@@ -47981,6 +48019,12 @@
       "bytes": 202882423,
       "lines": 118951,
       "gzip_bytes": 31741205,
+      "url": null
+    },
+    "aab16a058645939cca22ca83e49ed1d627d4ed0248f327c175929125126fa1fc": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
       "url": null
     },
     "aad60a16e80b5da89a858ab39b54ab77712aa5f37dba57122e138640a013d746": {
