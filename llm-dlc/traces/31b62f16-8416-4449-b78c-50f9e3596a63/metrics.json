@@ -1,0 +1,51 @@
+{
+  "schema": "llm-trace-metrics/v2",
+  "session_id": "31b62f16-8416-4449-b78c-50f9e3596a63",
+  "source": {"log_sha256":"498e3aca565ab407ec00ef72ab327d590f9d31dc6b17580f74f825ec3377a90d","log_lines":252,"redaction_policy":10},
+  "pricing_as_of": "2026-11-15",
+  "totals": {"prompts":1,"commands":0,"commits":1,"compactions":0,"subagents":0,"tool_errors":0,"peak_context_tokens":113007,"api_calls":23,"tool_calls":24,"input_tokens":46,"output_tokens":11100,"thinking_tokens":2053,"cache_read_tokens":1915316,"cache_write_tokens":101244,"cache_write_5m_tokens":0,"cache_write_1h_tokens":101244,"usd":1.415198,"uncached_usd":8.288424,"unpriced_calls":0},
+  "after_last_commit": {"api_calls":0,"tool_calls":0,"input_tokens":0,"output_tokens":0,"thinking_tokens":0,"cache_read_tokens":0,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":0.0,"uncached_usd":0.0,"unpriced_calls":0},
+  "time": {"elapsed_ms":143721,"agent_ms":142921,"model_ms":94088,"tool_ms":38354,"busy_ms":131290,"compaction_ms":0,"paused_ms":0},
+  "reported": null,
+  "by_model": [
+    {"model":"claude-opus-5-5","api_calls":23,"tool_calls":24,"input_tokens":46,"output_tokens":11100,"thinking_tokens":2053,"cache_read_tokens":1915316,"cache_write_tokens":101244,"cache_write_5m_tokens":0,"cache_write_1h_tokens":101244,"usd":1.415198,"uncached_usd":8.288424,"unpriced_calls":0}
+  ],
+  "by_effort": [
+    {"effort":"high","api_calls":23,"tool_calls":24,"input_tokens":46,"output_tokens":11100,"thinking_tokens":2053,"cache_read_tokens":1915316,"cache_write_tokens":101244,"cache_write_5m_tokens":0,"cache_write_1h_tokens":101244,"usd":1.415198,"uncached_usd":8.288424,"unpriced_calls":0}
+  ],
+  "by_tool": [
+    {"name":"Bash","calls":23,"errors":0,"no_result":1,"total_ms":38687,"median_ms":472,"max_ms":12450,"result_chars":101118},
+    {"name":"Read","calls":1,"errors":0,"no_result":0,"total_ms":122,"median_ms":122,"max_ms":122,"result_chars":35812}
+  ],
+  "by_bash_family": [
+    {"family":"python3","calls":7,"errors":0,"no_result":1,"total_ms":26355,"median_ms":818,"max_ms":12450,"result_chars":12505},
+    {"family":"sed","calls":5,"errors":0,"no_result":0,"total_ms":735,"median_ms":145,"max_ms":167,"result_chars":27455},
+    {"family":"grep","calls":4,"errors":0,"no_result":0,"total_ms":1349,"median_ms":470,"max_ms":587,"result_chars":20982},
+    {"family":"cat","calls":2,"errors":0,"no_result":0,"total_ms":5828,"median_ms":5680,"max_ms":5680,"result_chars":25730},
+    {"family":"ls","calls":2,"errors":0,"no_result":0,"total_ms":2075,"median_ms":1607,"max_ms":1607,"result_chars":2693},
+    {"family":"jj","calls":1,"errors":0,"no_result":0,"total_ms":1293,"median_ms":1293,"max_ms":1293,"result_chars":9527},
+    {"family":"mkdir","calls":1,"errors":0,"no_result":0,"total_ms":580,"median_ms":580,"max_ms":580,"result_chars":1260},
+    {"family":"sha256sum","calls":1,"errors":0,"no_result":0,"total_ms":472,"median_ms":472,"max_ms":472,"result_chars":966}
+  ],
+  "by_cache_cause": [
+    {"cause":"session_start","events":1,"tokens":35629,"write_usd":0.285032,"excess_usd":0.277906,"reread_usd":0}
+  ],
+  "by_day": [
+    {"date":"2026-12-08","api_calls":23,"tool_calls":24,"input_tokens":46,"output_tokens":11100,"thinking_tokens":2053,"cache_read_tokens":1915316,"cache_write_tokens":101244,"cache_write_5m_tokens":0,"cache_write_1h_tokens":101244,"usd":1.415198,"uncached_usd":8.288424,"unpriced_calls":0}
+  ],
+  "windows": [
+    {"index":0,"started":"2026-12-08T09:17:58.518Z","ended":"2026-12-08T09:20:10.117Z","prompts":1,"peak_context_tokens":113007,"api_calls":23,"tool_calls":24,"input_tokens":46,"output_tokens":11100,"thinking_tokens":2053,"cache_read_tokens":1915316,"cache_write_tokens":101244,"cache_write_5m_tokens":0,"cache_write_1h_tokens":101244,"usd":1.415198,"uncached_usd":8.288424,"unpriced_calls":0}
+  ],
+  "compactions": [],
+  "pauses": [],
+  "commits": [
+    {"index":0,"change_id":"trwvwpmpwstwwqrknonyklzurqnmwnmu","summary":"Record the setup of the Hadoop #8518 brief: reuse the ready concurrency-transfer-10 setup","log_sha256":"498e3aca565ab407ec00ef72ab327d590f9d31dc6b17580f74f825ec3377a90d","log_lines":252,"log_bytes":1066167,"log_gzip_bytes":237846,"ts":"2026-12-08T09:20:10.117Z","api_calls":23,"tool_calls":24,"input_tokens":46,"output_tokens":11100,"thinking_tokens":2053,"cache_read_tokens":1915316,"cache_write_tokens":101244,"cache_write_5m_tokens":0,"cache_write_1h_tokens":101244,"usd":1.415198,"uncached_usd":8.288424,"unpriced_calls":0,"prompts":1,"agent_ms":142921,"tool_errors":0}
+  ],
+  "prompts": [
+    {"index":0,"kind":"human","ts":"2026-12-08T09:17:47.196Z","end":"2026-12-08T09:20:10.117Z","line":6,"window":0,"commit":0,"chars":9804,"text":"You are the SETUP AGENT for `verification/projects/apache/hadoop/8518/fad73328b212c4b64e0bcc0bb85bc069c2282160-e33eb713c842cd399140b6e9e9c935228f8ad194/pr-hadoop-8518-014646c519af-brief.md`. Your rol…","api_calls":23,"tool_calls":24,"input_tokens":46,"output_tokens":11100,"thinking_tokens":2053,"cache_read_tokens":1915316,"cache_write_tokens":101244,"cache_write_5m_tokens":0,"cache_write_1h_tokens":101244,"usd":1.415198,"uncached_usd":8.288424,"unpriced_calls":0,"tool_errors":0,"models":["claude-opus-5-5"],"agent_ms":142921,"model_ms":94088,"tool_ms":38354,"busy_ms":131290,"peak_context_tokens":113007,"efforts":["high"],"by_model":[{"model":"claude-opus-5-5","api_calls":23,"usd":1.415198}]}
+  ],
+  "events": {"schema":"llm-trace-metrics-events/v1","calls":23,"tools":24,"bytes":18682,"sha256":"f10d46c1bb7bf177805a1703f39424094d1994f69317c2520eaf2063276cdcc3"},
+  "cache_events": [
+    {"seq":0,"agent":null,"start":"2026-12-08T09:17:58.518Z","window":0,"prompt":0,"cause":"session_start","also":[],"tokens":35629,"cache_read_tokens":11761,"previous_context_tokens":null,"gap_ms":null,"after_tools":[],"later_calls":0,"write_usd":0.285032,"excess_usd":0.277906,"reread_usd":0}
+  ]
+}
