@@ -1,0 +1,81 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "31b62f16-8416-4449-b78c-50f9e3596a63",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are the SETUP AGENT for `verification/projects/apache/hadoop/8518/fad73328b212c4b64e0bcc0bb85bc069c2282160-e33eb713c842cd399140b6e9e9c935228f8ad194/pr-hadoop-8518-014646c519af-brief.md`. Your role",
+  "client": {
+    "tool": "claude-code",
+    "version": "2.1.339"
+  },
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-08T09:17:46.396Z",
+  "ended": "2026-12-08T09:20:10.117Z",
+  "duration_seconds": 144,
+  "stats": {
+    "turns": 1,
+    "api_calls": 23,
+    "tool_calls": 24,
+    "tool_errors": 0,
+    "compactions": 0,
+    "peak_context_tokens": 113007,
+    "usage": {
+      "input_tokens": 46,
+      "output_tokens": 11100,
+      "cache_read_input_tokens": 1915316,
+      "cache_creation_input_tokens": 101244
+    }
+  },
+  "tools": {
+    "Bash": 23,
+    "Read": 1
+  },
+  "files_touched": [],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-08T09:17:46.396Z",
+      "ended": "2026-12-08T09:20:10.117Z",
+      "turns": 1,
+      "api_calls": 23,
+      "usage": {
+        "input_tokens": 46,
+        "output_tokens": 11100,
+        "cache_read_input_tokens": 1915316,
+        "cache_creation_input_tokens": 101244
+      },
+      "peak_context_tokens": 113007
+    }
+  ],
+  "log": {
+    "sha256": "498e3aca565ab407ec00ef72ab327d590f9d31dc6b17580f74f825ec3377a90d",
+    "bytes": 1066167,
+    "lines": 252,
+    "gzip_bytes": 237846,
+    "path": "llm-dlc/traces/31b62f16-8416-4449-b78c-50f9e3596a63/logs/498e3aca565ab407ec00ef72ab327d590f9d31dc6b17580f74f825ec3377a90d.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "trwvwpmpwstwwqrknonyklzurqnmwnmu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the setup of the Hadoop #8518 brief: reuse the ready concurrency-transfer-10 setup",
+      "body": "The comparison names the existing request verification/setups/concurrency-transfer-10/request.json, case t4-hadoop-8518 (setup.created: false). Its plan's only task, landed-tests, is ready at tests-run by receipt 0d50af0c2848 (job 20261206-023956-...-1359275e passed: 15 tests, transplant run, 95-entry runtime closure of hadoop-common on both sides, CoderUtil.class at the plan's digests). No job was submitted and nothing was pinned again. The setup record was written by jobs/setup.py record --into; the shared batch's own record, which the tool also rewrote because the reused case names no comparison, was restored unchanged. Checked read-only: the handoff the landing writes completes (lock 079be08e, JDK tool:jdk-21.0.13-9-LTS at tree 254e8d04, every role's pin) and the admission gate admits T4.1-T4.8 with no role stopped. Decisions are on the page in prose, since judge would write into the shared folder.",
+      "log_sha256": "498e3aca565ab407ec00ef72ab327d590f9d31dc6b17580f74f825ec3377a90d"
+    }
+  ],
+  "logs": {
+    "498e3aca565ab407ec00ef72ab327d590f9d31dc6b17580f74f825ec3377a90d": {
+      "bytes": 1066167,
+      "lines": 252,
+      "gzip_bytes": 237846,
+      "url": null
+    }
+  },
+  "redaction_policy": 10,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-proof-line-c7489cee451a410f39"
+}

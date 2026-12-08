@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "01a2549a-6876-7a00-9309-198a1fa6e0d7",
-  "status": "open",
+  "status": "ended",
   "title": null,
   "first_prompt": "You are the BRIEF AUTHOR for the pull requests listed in `verification/projects/apache/hadoop/8518/fad73328b212c4b64e0bcc0bb85bc069c2282160-e33eb713c842cd399140b6e9e9c935228f8ad194/pr-hadoop-8518-0146",
   "client": {
@@ -12,25 +12,25 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-12-08T07:42:16.548Z",
-  "ended": "2026-12-08T07:53:35.282Z",
-  "duration_seconds": 679,
+  "ended": "2026-12-08T07:56:42.967Z",
+  "duration_seconds": 866,
   "stats": {
-    "turns": 1,
-    "api_calls": 38,
-    "tool_calls": 133,
-    "tool_errors": 3,
-    "compactions": 0,
-    "peak_context_tokens": 136632,
+    "turns": 2,
+    "api_calls": 57,
+    "tool_calls": 165,
+    "tool_errors": 5,
+    "compactions": 1,
+    "peak_context_tokens": 139148,
     "usage": {
-      "input_tokens": 105116,
-      "output_tokens": 22428,
-      "cache_read_input_tokens": 3508352,
+      "input_tokens": 147974,
+      "output_tokens": 26561,
+      "cache_read_input_tokens": 5078272,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 99,
-    "exec": 27,
+    "Bash": 115,
+    "exec": 43,
     "apply_patch": 3,
     "spawn_agent": 3,
     "followup_task": 1
@@ -44,37 +44,65 @@
     {
       "index": 0,
       "started": "2026-12-08T07:42:16.548Z",
-      "ended": "2026-12-08T07:53:35.282Z",
+      "ended": "2026-12-08T07:55:09.532Z",
       "turns": 1,
-      "api_calls": 38,
+      "api_calls": 46,
       "usage": {
-        "input_tokens": 105116,
-        "output_tokens": 22428,
-        "cache_read_input_tokens": 3508352,
+        "input_tokens": 107584,
+        "output_tokens": 24282,
+        "cache_read_input_tokens": 4608000,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 136632
+      "peak_context_tokens": 139148
+    },
+    {
+      "index": 1,
+      "started": "2026-12-08T07:55:09.539Z",
+      "ended": "2026-12-08T07:56:42.967Z",
+      "turns": 1,
+      "api_calls": 11,
+      "usage": {
+        "input_tokens": 40390,
+        "output_tokens": 2279,
+        "cache_read_input_tokens": 470272,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 54420
     }
   ],
   "log": {
-    "sha256": "3e92313c8c79b390523d054bd6eb5587760a305b56fadf07fa8c1d136e1bed91",
-    "bytes": 1269881,
-    "lines": 360,
-    "gzip_bytes": 294819,
-    "path": "llm-dlc/traces/01a2549a-6876-7a00-9309-198a1fa6e0d7/logs/3e92313c8c79b390523d054bd6eb5587760a305b56fadf07fa8c1d136e1bed91.jsonl.gz"
+    "sha256": "0b0a532d9c3e9e4f9af6786796ace03ed0a005a1715a1be41005aefd48bcd445",
+    "bytes": 1829987,
+    "lines": 512,
+    "gzip_bytes": 414548,
+    "path": "llm-dlc/traces/01a2549a-6876-7a00-9309-198a1fa6e0d7/logs/0b0a532d9c3e9e4f9af6786796ace03ed0a005a1715a1be41005aefd48bcd445.jsonl.gz"
   },
   "subagents": [],
   "commits": [
     {
       "change_id": "lvqmpkxrvxwrloksnvqqonrvtmnqmxul",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "f9f067e5ce0ee3ecd0d385516d27bac35fd0d334",
+      "immutable": true,
       "summary": "Register the Hadoop 8518 zero-buffer verification brief",
       "body": "Freeze the complete two-file routing and eight claims for the landed Hadoop comparison. The brief distinguishes the waiting caller’s returned length, the retained cache capacity and the parity visible through the Java encoder. It records the existing setup, the parent transplant result and the limits of the two-caller sequential consistency claim.\n\nCompared the submitted and landed patch digests, validated the plan and its claim IDs, checked the local links and ran the case-material and changed-file checks. No project build or verification job was run during authoring.",
       "log_sha256": "3e92313c8c79b390523d054bd6eb5587760a305b56fadf07fa8c1d136e1bed91"
+    },
+    {
+      "change_id": "lsxvuzzkklmztzktxtmxlpuvvnztllvz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record that publishing stops on a queued Commons Pool #452 job, with a proposal",
+      "body": "After the commit that queued job 20261207-222620-pr-commons-pool-452-review-0a76ddb2, the review of Apache Commons Pool #452 could not be rendered again: brief_queue.py project-publish ends in a TypeError, because the queue's view gives a job that is queued and not yet seen by a runner no reason (why: null) and project_pr.public_reason passes that to re.sub. The line's tip has the same code. This is a limitation of a shared tool, not of the case, so nothing shared is changed here.\n\nThe case keeps the one-line edit (reason or \"\") as a proposal under its proposals/ folder, in the proof-line-patch/v1 form with its base commit and the new file by digest, for the integration writer. On a temporary copy of the tool the edit let the publication through; the copy and what it rendered were discarded. The case notes name the first failed operation, and say that review.md is as rendered just before the queueing commit. The fork story is brought to its length and first-attempt.json names the proposal.\n\nJob 20261207-222620-pr-commons-pool-452-review-0a76ddb2 is still pending; the next leg publishes from it. test_costs.py run --changed chose no test for these files.",
+      "log_sha256": "0b0a532d9c3e9e4f9af6786796ace03ed0a005a1715a1be41005aefd48bcd445"
     }
   ],
   "logs": {
+    "0b0a532d9c3e9e4f9af6786796ace03ed0a005a1715a1be41005aefd48bcd445": {
+      "bytes": 1829987,
+      "lines": 512,
+      "gzip_bytes": 414548,
+      "url": null
+    },
     "3e92313c8c79b390523d054bd6eb5587760a305b56fadf07fa8c1d136e1bed91": {
       "bytes": 1269881,
       "lines": 360,

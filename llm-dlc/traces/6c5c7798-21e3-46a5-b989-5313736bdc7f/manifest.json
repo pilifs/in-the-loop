@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
-  "status": "ended",
+  "status": "open",
   "title": "Moonshot loop status",
   "first_prompt": "Inspect the state of the currently running moonshot loop -- share # of turns, tokens used so far, and summarize changes / issues",
   "client": {
@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-08T08:23:21.961Z",
-  "duration_seconds": 1954555,
+  "ended": "2026-12-08T09:33:45.426Z",
+  "duration_seconds": 1958779,
   "stats": {
     "turns": 3321,
-    "api_calls": 14474,
-    "tool_calls": 12663,
+    "api_calls": 14481,
+    "tool_calls": 12670,
     "tool_errors": 131,
     "compactions": 34,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 35996,
-      "output_tokens": 5846445,
-      "cache_read_input_tokens": 4658695480,
-      "cache_creation_input_tokens": 19949481
+      "input_tokens": 36012,
+      "output_tokens": 5850308,
+      "cache_read_input_tokens": 4660294998,
+      "cache_creation_input_tokens": 20204719
     }
   },
   "tools": {
-    "Bash": 12111,
+    "Bash": 12118,
     "SendMessage": 289,
     "Edit": 80,
     "ToolSearch": 41,
@@ -580,24 +580,24 @@
     {
       "index": 34,
       "started": "2026-12-08T00:48:39.868Z",
-      "ended": "2026-12-08T08:23:21.961Z",
+      "ended": "2026-12-08T09:33:45.426Z",
       "turns": 15,
-      "api_calls": 138,
+      "api_calls": 145,
       "usage": {
-        "input_tokens": 322,
-        "output_tokens": 89449,
-        "cache_read_input_tokens": 26168069,
-        "cache_creation_input_tokens": 454547
+        "input_tokens": 338,
+        "output_tokens": 93312,
+        "cache_read_input_tokens": 27767587,
+        "cache_creation_input_tokens": 709785
       },
-      "peak_context_tokens": 259163
+      "peak_context_tokens": 266780
     }
   ],
   "log": {
-    "sha256": "3ff46b7ed98b7feca2e0b38a17fa5a6c629ba72799f69ce81e8535b28fcf4a8b",
-    "bytes": 227052358,
-    "lines": 131302,
-    "gzip_bytes": 36151340,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/3ff46b7ed98b7feca2e0b38a17fa5a6c629ba72799f69ce81e8535b28fcf4a8b.jsonl.gz"
+    "sha256": "357aa5eaba7479119001729cd87a3cf960207c4a1bcad27b55ed494f114c4e7d",
+    "bytes": 227150788,
+    "lines": 131379,
+    "gzip_bytes": 36161084,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/357aa5eaba7479119001729cd87a3cf960207c4a1bcad27b55ed494f114c4e7d.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -38370,6 +38370,14 @@
       "log_sha256": "3ff46b7ed98b7feca2e0b38a17fa5a6c629ba72799f69ce81e8535b28fcf4a8b"
     },
     {
+      "change_id": "qwnkvlppulkyvunwouxzptztsoxlxztq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the admitted project phase",
+      "body": "pr-hadoop-8518-014646c519af-brief-setup owns the setup phase of its pinned comparison.",
+      "log_sha256": "357aa5eaba7479119001729cd87a3cf960207c4a1bcad27b55ed494f114c4e7d"
+    },
+    {
       "change_id": "vrxuwoqwrzlntorllkwxlptnzrkkqrlr",
       "commit_id": null,
       "immutable": false,
@@ -38392,6 +38400,22 @@
       "summary": "Record the watcher’s decisions and queue log for pr-hadoop-8518-014646c519af-brief-setup",
       "body": "Record the watcher’s progress on the single-agent run pr-hadoop-8518-014646c519af-brief-setup before landing its work.",
       "log_sha256": "3ff46b7ed98b7feca2e0b38a17fa5a6c629ba72799f69ce81e8535b28fcf4a8b"
+    },
+    {
+      "change_id": "trwvwpmpwstwwqrknonyklzurqnmwnmu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the setup of the Hadoop #8518 brief: reuse the ready concurrency-transfer-10 setup",
+      "body": "The comparison names the existing request verification/setups/concurrency-transfer-10/request.json, case t4-hadoop-8518 (setup.created: false). Its plan's only task, landed-tests, is ready at tests-run by receipt 0d50af0c2848 (job 20261206-023956-...-1359275e passed: 15 tests, transplant run, 95-entry runtime closure of hadoop-common on both sides, CoderUtil.class at the plan's digests). No job was submitted and nothing was pinned again. The setup record was written by jobs/setup.py record --into; the shared batch's own record, which the tool also rewrote because the reused case names no comparison, was restored unchanged. Checked read-only: the handoff the landing writes completes (lock 079be08e, JDK tool:jdk-21.0.13-9-LTS at tree 254e8d04, every role's pin) and the admission gate admits T4.1-T4.8 with no role stopped. Decisions are on the page in prose, since judge would write into the shared folder.",
+      "log_sha256": "357aa5eaba7479119001729cd87a3cf960207c4a1bcad27b55ed494f114c4e7d"
+    },
+    {
+      "change_id": "pqqlpxqoslpmsqswnyyrvpynnouqlprv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run pr-hadoop-8518-014646c519af-brief-setup into the line",
+      "body": "The single-agent run pr-hadoop-8518-014646c519af-brief-setup (session 31b62f16-8416-4449-b78c-50f9e3596a63) worked in the workspace proof-line-c7489cee451a410f39 while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "357aa5eaba7479119001729cd87a3cf960207c4a1bcad27b55ed494f114c4e7d"
     }
   ],
   "logs": {
@@ -41497,6 +41521,12 @@
       "lines": 55636,
       "gzip_bytes": 15524759,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/3577817ec61a76ede653cc28815a59d6251271c090c5503860f6e9d6ff4f55ba.jsonl.gz"
+    },
+    "357aa5eaba7479119001729cd87a3cf960207c4a1bcad27b55ed494f114c4e7d": {
+      "bytes": 227150788,
+      "lines": 131379,
+      "gzip_bytes": 36161084,
+      "url": null
     },
     "358c144d4bb99d491a49c986c10cb016d63b5bd3b652291a22c6a3c9151d17dd": {
       "bytes": 203379972,
