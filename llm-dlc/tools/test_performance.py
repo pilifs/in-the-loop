@@ -1281,7 +1281,7 @@ class Fingerprints(unittest.TestCase):
 
     TOOLS = Path(__file__).resolve().parent
     SOURCES = ("sync.py", "redactor.py", "redaction_rules.py", "measure.py", "metrics.py", "loop_stats.py",
-               "trace_uploader.py", "trace_literals.py", "trace_publisher.py", "trace_publication.py", "repo_context.py", "git_objects.py", "served_logs.py", "trace_store.py", "decisions_store.py", "sync_interfaces.py", "decisions.py", "codex_rollout.py", "transfers.py", "transfer_budget.py", "artifacts.py", "policy_client.py", "detections.py")
+               "trace_uploader.py", "trace_literals.py", "trace_publisher.py", "trace_publication.py", "repo_context.py", "git_objects.py", "served_logs.py", "trace_store.py", "decisions_store.py", "sync_interfaces.py", "decisions.py", "codex_rollout.py", "agy_transcript.py", "transfers.py", "transfer_budget.py", "artifacts.py", "policy_client.py", "detections.py")
 
     def imports(self, name: str) -> set[str]:
         tree = ast.parse((self.TOOLS / name).read_text())
@@ -1370,7 +1370,7 @@ class Fingerprints(unittest.TestCase):
         before = self.fingerprints(None)
         self.assertEqual(self.fingerprints(None), before)  # by content, not by path
         for edited, redactor_changes, tools_change in (("sync.py", False, True), ("sync_commands/scan.py", False, True), ("metrics.py", False, True),
-                                                     *((name + ".py", False, True) for name in ("repo_context", "git_objects", "served_logs",
+                                                     *((name + ".py", False, True) for name in ("agy_transcript", "repo_context", "git_objects", "served_logs",
                                                                                               "trace_store", "decisions_store", "sync_interfaces", "trace_publisher", "trace_uploader", "trace_literals")),
                                                        ("measure.py", False, False), ("redactor.py", True, False),
                                                        ("redaction_rules.py", True, False)):
@@ -1409,7 +1409,7 @@ class SyncFixture(unittest.TestCase):
                         mock.patch.object(sync, "claude_project_dir", return_value=self.src),
                         mock.patch.object(sync, "Redactor", MadeUpRedactor),
                         mock.patch.object(sync, "write_index"),
-                        mock.patch.dict(sync.os.environ, {"CLAUDE_CODE_SESSION_ID": "", "CODEX_THREAD_ID": ""}),
+                        mock.patch.dict(sync.os.environ, {"CLAUDE_CODE_SESSION_ID": "", "CODEX_THREAD_ID": "", "ANTIGRAVITY_AGENT": "", "ANTIGRAVITY_CONVERSATION_ID": ""}),
                         mock.patch("sys.stdout", io.StringIO())]
         for p in self.patches:
             p.start()

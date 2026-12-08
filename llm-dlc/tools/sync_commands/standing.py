@@ -27,7 +27,7 @@ def run(services: Services, args: list[str]) -> int:
         was = entries.get(sid) or {}
         entries[sid] = {"role": role, "since": was.get("since") or datetime.now(timezone.utc).strftime("%Y-%m-%d"),
                         "recordedBy": os.environ.get("CLAUDE_CODE_SESSION_ID") or os.environ.get("CODEX_THREAD_ID")
-                        or "a person, at their terminal"}
+                        or os.environ.get("ANTIGRAVITY_CONVERSATION_ID") or "a person, at their terminal"}
     elif args:
         print("usage: sync.py standing [SESSION ROLE... | --end SESSION]", file=sys.stderr)
         return 2

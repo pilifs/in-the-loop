@@ -66,8 +66,9 @@ def shown_mask(row: dict, *, person_at_terminal) -> str:
 
 
 def in_agent_session() -> bool:
-    """Whether this command was started by an agent's session, Claude Code's or Codex's."""
-    return bool(os.environ.get("CLAUDECODE") or os.environ.get("CODEX_THREAD_ID") or os.environ.get("CODEX_SESSION_ID"))
+    """Whether this command was started by an agent's session (Claude Code, Codex, or Antigravity)."""
+    return bool(os.environ.get("CLAUDECODE") or os.environ.get("CODEX_THREAD_ID") or os.environ.get("CODEX_SESSION_ID")
+                or os.environ.get("ANTIGRAVITY_AGENT") or os.environ.get("ANTIGRAVITY_CONVERSATION_ID"))
 
 
 def person_at_terminal(*, in_agent_session=in_agent_session) -> bool:

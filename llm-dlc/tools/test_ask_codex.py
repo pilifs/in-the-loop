@@ -35,7 +35,7 @@ class Fixture(unittest.TestCase):
         patched = mock.patch.dict(os.environ, env)
         patched.start()
         self.addCleanup(patched.stop)
-        for key in ("CODEX_STANDIN_MODES", "CODEX_THREAD_ID", "CODEX_SESSION_ID"):
+        for key in ("CODEX_STANDIN_MODES", "CODEX_THREAD_ID", "CODEX_SESSION_ID", "ANTIGRAVITY_AGENT", "ANTIGRAVITY_CONVERSATION_ID"):
             os.environ.pop(key, None)
 
     def tool(self, *args) -> tuple[int, object, str]:

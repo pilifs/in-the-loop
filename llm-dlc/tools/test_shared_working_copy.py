@@ -80,7 +80,7 @@ class SharedCheckout(unittest.TestCase):
                                            "HOME": str(self.tmp / "home"), "XDG_STATE_HOME": str(self.tmp / "state")})
         env.start()
         self.addCleanup(env.stop)
-        for key in ("STANDIN_DURING_SYNC", "CLAUDE_CODE_SESSION_ID", "CODEX_THREAD_ID"):
+        for key in ("STANDIN_DURING_SYNC", "CLAUDE_CODE_SESSION_ID", "CODEX_THREAD_ID", "ANTIGRAVITY_AGENT", "ANTIGRAVITY_CONVERSATION_ID"):
             os.environ.pop(key, None)
         (self.tmp / "home").mkdir()
         for path, text in ((".gitignore", "llm-dlc/loop-summaries/\n"), ("llm-dlc/tools/sync.py", SYNC), ("lib/a.txt", "one\n"),

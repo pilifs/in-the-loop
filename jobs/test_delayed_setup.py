@@ -58,7 +58,7 @@ class APersonsAnswer(unittest.TestCase):
         against a slip, and not a lock: a process that gives itself a terminal and drops the marks passes it."""
         import pipeline
         terminal, pipe = mock.Mock(isatty=lambda: True), mock.Mock(isatty=lambda: False)
-        marks = ("CLAUDECODE", "CODEX_THREAD_ID", "CODEX_SESSION_ID")
+        marks = ("CLAUDECODE", "CODEX_THREAD_ID", "CODEX_SESSION_ID", "ANTIGRAVITY_AGENT", "ANTIGRAVITY_CONVERSATION_ID")
         with mock.patch.dict(os.environ, {k: v for k, v in os.environ.items() if k not in marks}, clear=True):
             with mock.patch.object(sys, "stdin", terminal), mock.patch.object(sys, "stdout", terminal):
                 at_terminal = bool(pipeline.person_at_terminal())
@@ -70,7 +70,7 @@ class APersonsAnswer(unittest.TestCase):
             for stdin, stdout in ((pipe, terminal), (terminal, pipe), (pipe, pipe)):
                 with mock.patch.object(sys, "stdin", stdin), mock.patch.object(sys, "stdout", stdout):
                     without.append(bool(pipeline.person_at_terminal()))
-        self.assertEqual((at_terminal, with_each, without), (True, [False] * 3, [False] * 3))
+        self.assertEqual((at_terminal, with_each, without), (True, [False] * len(marks), [False] * 3))
 
 
 @cost("tool")

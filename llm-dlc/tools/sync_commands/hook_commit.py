@@ -10,11 +10,35 @@ import sys
 import json
 
 
+def _transcript_path(payload: dict) -> Path | None:
+    raw = payload.get("transcript_path") or payload.get("transcriptPath")
+    if not raw:
+        return None
+    p = Path(raw)
+    if p.name == "transcript.jsonl":
+        full = p.with_name("transcript_full.jsonl")
+        if full.is_file():
+            return full
+    return p
+
+
+def _command_of(payload: dict) -> str:
+    # Claude Code / Codex: {"tool_input": {"command": "..."}}
+    if isinstance(payload.get("tool_input"), dict):
+        return str(payload["tool_input"].get("command") or "")
+    # Antigravity (agy): {"toolCall": {"name": "run_command", "args": {"CommandLine": "..."}}}
+    call = payload.get("toolCall") if isinstance(payload.get("toolCall"), dict) else {}
+    args = call.get("args") if isinstance(call.get("args"), dict) else {}
+    return str(args.get("CommandLine") or args.get("command") or "")
+
+
 def run(services: Services) -> None:
+    is_agy = False
     try:
         payload = json.load(sys.stdin)
-        transcript = Path(payload["transcript_path"])
-        if not services.state.PLAIN_COMMIT.search(payload.get("tool_input", {}).get("command", "")) or not services.repo.has_jj():
+        is_agy = isinstance(payload, dict) and ("hookEventName" in payload or "transcriptPath" in payload or "toolCall" in payload)
+        transcript = _transcript_path(payload) if isinstance(payload, dict) else None
+        if transcript is None or not services.state.PLAIN_COMMIT.search(_command_of(payload)) or not services.repo.has_jj():
             return
         at = services.repo.jj_commits("@")[0]
         parents = services.repo.jj_commits("parents(@)")
@@ -33,3 +57,6 @@ def run(services: Services) -> None:
             lock.__exit__(*sys.exc_info())
     except Exception:
         services.state.log(traceback.format_exc())
+    finally:
+        if is_agy:
+            print("{}")

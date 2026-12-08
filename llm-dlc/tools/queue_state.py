@@ -34,6 +34,8 @@ def who(terminal=run_record.person_at_terminal) -> str:
         return f"Claude Code session {os.environ['CLAUDE_CODE_SESSION_ID']}"
     if os.environ.get("CODEX_THREAD_ID"):
         return f"Codex thread {os.environ['CODEX_THREAD_ID']}"
+    if os.environ.get("ANTIGRAVITY_CONVERSATION_ID"):
+        return f"Agy conversation {os.environ['ANTIGRAVITY_CONVERSATION_ID']}"
     return "a session"
 
 

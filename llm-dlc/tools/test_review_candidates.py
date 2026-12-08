@@ -259,6 +259,8 @@ class WhatSomebodyDecided(Checkout):
             self.assertEqual(register.who(), "Claude Code session made-up-session")
         with mock.patch.dict(register.os.environ, {"CODEX_THREAD_ID": "made-up-thread"}, clear=True):
             self.assertEqual(register.who(), "Codex thread made-up-thread")
+        with mock.patch.dict(register.os.environ, {"ANTIGRAVITY_CONVERSATION_ID": "made-up-conv"}, clear=True):
+            self.assertEqual(register.who(), "Agy conversation made-up-conv")
         with mock.patch.dict(register.os.environ, {}, clear=True), mock.patch.object(register.sys.stdin, "isatty", lambda: True, create=True):
             self.assertEqual(register.who(), "a person, at their terminal")
         record = self.root / register.DECISIONS

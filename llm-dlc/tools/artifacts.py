@@ -282,15 +282,15 @@ def access_of(kind: str) -> str:
 
 
 def transcript_key(path: Path) -> str | None:
-    """The stream a client's transcript file is sealed under, or None for a file that is not in a client's own
-    session store (a test's, a copy): Claude Code's by its place under ~/.claude/projects, a Codex rollout by name."""
+    """The stream a client's transcript file is sealed under (Claude Code, Codex, or Antigravity), or None."""
     path = Path(path).resolve()
     claude, codex = (Path.home() / ".claude" / "projects").resolve(), (Path.home() / ".codex").resolve()
+    agy = (Path(os.environ.get("AGY_HOME") or Path.home() / ".gemini" / "antigravity-cli") / "brain").resolve()
     if claude in path.parents:
         return f"claude/{path.relative_to(claude).as_posix()}"
     if codex in path.parents:
         return f"codex/{path.name}"
-    return None
+    return f"agy/{path.relative_to(agy).as_posix()}" if agy in path.parents else None
 
 
 def canonical(doc) -> bytes:
@@ -772,8 +772,8 @@ CREATE INDEX IF NOT EXISTS closures_object ON closures (digest, encoding);
 
 
 def in_agent_session() -> bool:
-    """Whether this command was started by an agent's session, Claude Code's or Codex's (as sync.py tells it)."""
-    return bool(os.environ.get("CLAUDECODE") or os.environ.get("CODEX_THREAD_ID") or os.environ.get("CODEX_SESSION_ID"))
+    """Whether this command was started by an agent's session (Claude Code, Codex, or Antigravity)."""
+    return bool(os.environ.get("CLAUDECODE") or os.environ.get("CODEX_THREAD_ID") or os.environ.get("CODEX_SESSION_ID") or os.environ.get("ANTIGRAVITY_AGENT") or os.environ.get("ANTIGRAVITY_CONVERSATION_ID"))
 
 
 def person_at_terminal() -> bool:
