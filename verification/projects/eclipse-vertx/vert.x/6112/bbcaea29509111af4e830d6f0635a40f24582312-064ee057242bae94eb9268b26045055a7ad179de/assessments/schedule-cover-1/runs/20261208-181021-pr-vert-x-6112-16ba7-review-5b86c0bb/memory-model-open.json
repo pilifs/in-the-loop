@@ -1,0 +1,122 @@
+{
+  "schema": "vertx-6112-memory-model-open/v1",
+  "claim": "T5.9",
+  "route": "none in this assessment",
+  "why": "The schedule explorer, this assessment's one route, runs the original classes under sequential consistency. It derives no happens-before order and enumerates no read source, so a result of it is no evidence under the Java memory model. No other route was asked: the first review's read-source route refused the pool's receiver.",
+  "predecessor": {
+    "predecessorStatus": "open on parent and fix",
+    "firstOperation": "The frozen read-source checker refused the ordinary StripedLockFreePool receiver and could not bind the AtomicReferenceArray cell to the plain Node.next read. No read-source enumeration or race check qualified either original revision.",
+    "evidence": "verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/runs/20261207-224001-pr-vert-x-6112-5bcd7-review-435a1530/published-link-coverage",
+    "required": "Keep the read-source and happens-before qualification separate. A conclusion on the landing requires a checked argument for the actual publishing CAS and the acquiring read of the same cell, the link’s plain store and read, and retries. The schedule explorer admits SC only."
+  },
+  "sides": {
+    "parent": {
+      "from": "runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.7/parent/check.json",
+      "memoryModelOfTheReceipt": "sequential consistency",
+      "runs": 28,
+      "complete": true,
+      "sites": {
+        "the acquire's compare-and-set of the head array, called at": {
+          "io.vertx.core.json.jackson.HybridJacksonPool$StripedLockFreePool.acquirePooled()Lcom/fasterxml/jackson/core/util/BufferRecycler;:43": 40
+        },
+        "the acquire's compare-and-set of the head array, executed at": {
+          "java.lang.invoke.VarHandleReferences$Array.compareAndSet(Ljava/lang/invoke/VarHandle;Ljava/lang/Object;ILjava/lang/Object;Ljava/lang/Object;)Z:67": 40
+        },
+        "the acquire's plain read of a head node's link": {
+          "io.vertx.core.json.jackson.HybridJacksonPool$StripedLockFreePool.acquirePooled()Lcom/fasterxml/jackson/core/util/BufferRecycler;:40": 40
+        },
+        "the acquire's volatile read of the head array, called at": {
+          "io.vertx.core.json.jackson.HybridJacksonPool$StripedLockFreePool.acquirePooled()Lcom/fasterxml/jackson/core/util/BufferRecycler;:13": 28,
+          "io.vertx.core.json.jackson.HybridJacksonPool$StripedLockFreePool.acquirePooled()Lcom/fasterxml/jackson/core/util/BufferRecycler;:64": 12
+        },
+        "the acquire's volatile read of the head array, executed at": {
+          "java.lang.invoke.VarHandleReferences$Array.getVolatile(Ljava/lang/invoke/VarHandle;Ljava/lang/Object;I)Ljava/lang/Object;:45": 40
+        },
+        "the release's compare-and-set of the head array, called at": {
+          "io.vertx.core.json.jackson.HybridJacksonPool$StripedLockFreePool.releasePooled(Lcom/fasterxml/jackson/core/util/BufferRecycler;)V:61": 31
+        },
+        "the release's compare-and-set of the head array, executed at": {
+          "java.lang.invoke.VarHandleReferences$Array.compareAndSet(Ljava/lang/invoke/VarHandle;Ljava/lang/Object;ILjava/lang/Object;Ljava/lang/Object;)Z:67": 31
+        },
+        "the release's plain store of its node's link": {
+          "io.vertx.core.json.jackson.HybridJacksonPool$StripedLockFreePool.releasePooled(Lcom/fasterxml/jackson/core/util/BufferRecycler;)V:70": 28
+        },
+        "the release's volatile read of the head array, called at": {
+          "io.vertx.core.json.jackson.HybridJacksonPool$StripedLockFreePool.releasePooled(Lcom/fasterxml/jackson/core/util/BufferRecycler;)V:22": 28,
+          "io.vertx.core.json.jackson.HybridJacksonPool$StripedLockFreePool.releasePooled(Lcom/fasterxml/jackson/core/util/BufferRecycler;)V:82": 3
+        },
+        "the release's volatile read of the head array, executed at": {
+          "java.lang.invoke.VarHandleReferences$Array.getVolatile(Ljava/lang/invoke/VarHandle;Ljava/lang/Object;I)Ljava/lang/Object;:45": 31
+        }
+      },
+      "answers": {
+        "linkStoredBeforeEveryAttempt": "no run",
+        "readsOfTheNewNodesLinkBeforeItsStore": "exactly the runs that end in the loss observation",
+        "releaseRetryReached": true,
+        "acquireRetryReached": true
+      },
+      "runsWhereTheAcquireReadTheNewNodesLinkBeforeItsStore": {
+        "runs": 12,
+        "first": 1
+      },
+      "runsWhereAnAttemptHadNoLinkStoreBeforeIt": {
+        "runs": 28,
+        "first": 0
+      }
+    },
+    "fix": {
+      "from": "runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.7/fix/check.json",
+      "memoryModelOfTheReceipt": "sequential consistency",
+      "runs": 10,
+      "complete": true,
+      "sites": {
+        "the acquire's compare-and-set of the head array, called at": {
+          "io.vertx.core.json.jackson.HybridJacksonPool$StripedLockFreePool.acquirePooled()Lcom/fasterxml/jackson/core/util/BufferRecycler;:43": 13
+        },
+        "the acquire's compare-and-set of the head array, executed at": {
+          "java.lang.invoke.VarHandleReferences$Array.compareAndSet(Ljava/lang/invoke/VarHandle;Ljava/lang/Object;ILjava/lang/Object;Ljava/lang/Object;)Z:67": 13
+        },
+        "the acquire's plain read of a head node's link": {
+          "io.vertx.core.json.jackson.HybridJacksonPool$StripedLockFreePool.acquirePooled()Lcom/fasterxml/jackson/core/util/BufferRecycler;:40": 13
+        },
+        "the acquire's volatile read of the head array, called at": {
+          "io.vertx.core.json.jackson.HybridJacksonPool$StripedLockFreePool.acquirePooled()Lcom/fasterxml/jackson/core/util/BufferRecycler;:13": 10,
+          "io.vertx.core.json.jackson.HybridJacksonPool$StripedLockFreePool.acquirePooled()Lcom/fasterxml/jackson/core/util/BufferRecycler;:64": 3
+        },
+        "the acquire's volatile read of the head array, executed at": {
+          "java.lang.invoke.VarHandleReferences$Array.getVolatile(Ljava/lang/invoke/VarHandle;Ljava/lang/Object;I)Ljava/lang/Object;:45": 13
+        },
+        "the release's compare-and-set of the head array, called at": {
+          "io.vertx.core.json.jackson.HybridJacksonPool$StripedLockFreePool.releasePooled(Lcom/fasterxml/jackson/core/util/BufferRecycler;)V:67": 13
+        },
+        "the release's compare-and-set of the head array, executed at": {
+          "java.lang.invoke.VarHandleReferences$Array.compareAndSet(Ljava/lang/invoke/VarHandle;Ljava/lang/Object;ILjava/lang/Object;Ljava/lang/Object;)Z:67": 13
+        },
+        "the release's plain store of its node's link": {
+          "io.vertx.core.json.jackson.HybridJacksonPool$StripedLockFreePool.releasePooled(Lcom/fasterxml/jackson/core/util/BufferRecycler;)V:53": 13
+        },
+        "the release's volatile read of the head array, called at": {
+          "io.vertx.core.json.jackson.HybridJacksonPool$StripedLockFreePool.releasePooled(Lcom/fasterxml/jackson/core/util/BufferRecycler;)V:22": 10,
+          "io.vertx.core.json.jackson.HybridJacksonPool$StripedLockFreePool.releasePooled(Lcom/fasterxml/jackson/core/util/BufferRecycler;)V:82": 3
+        },
+        "the release's volatile read of the head array, executed at": {
+          "java.lang.invoke.VarHandleReferences$Array.getVolatile(Ljava/lang/invoke/VarHandle;Ljava/lang/Object;I)Ljava/lang/Object;:45": 13
+        }
+      },
+      "answers": {
+        "linkStoredBeforeEveryAttempt": "every run",
+        "readsOfTheNewNodesLinkBeforeItsStore": "none",
+        "releaseRetryReached": true,
+        "acquireRetryReached": true
+      },
+      "runsWhereTheAcquireReadTheNewNodesLinkBeforeItsStore": {
+        "runs": 0,
+        "first": null
+      },
+      "runsWhereAnAttemptHadNoLinkStoreBeforeIt": {
+        "runs": 0,
+        "first": null
+      }
+    }
+  }
+}

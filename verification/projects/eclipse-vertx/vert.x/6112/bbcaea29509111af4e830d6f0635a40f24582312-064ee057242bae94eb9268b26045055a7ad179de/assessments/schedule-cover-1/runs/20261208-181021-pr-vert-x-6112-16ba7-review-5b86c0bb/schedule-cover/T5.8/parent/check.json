@@ -1,0 +1,192 @@
+{
+  "schema": "vertx-6112-schedule-check/v1",
+  "claim": "T5.8",
+  "side": "parent",
+  "binding": "java21",
+  "allowed": [
+    "acquired=A chain=[B]",
+    "acquired=B chain=[A]"
+  ],
+  "verdict": "refuted",
+  "predicted": "refuted",
+  "complete": true,
+  "runs": 28,
+  "transitions": 6984,
+  "instructions": 19345,
+  "longestRun": 289,
+  "terminals": [
+    {
+      "terminal": "acquired=B chain=[A] | returned,returned",
+      "kind": "complete",
+      "runs": 12,
+      "first": 0
+    },
+    {
+      "terminal": "acquired=B chain=[] | returned,returned",
+      "kind": "complete",
+      "runs": 12,
+      "first": 1
+    },
+    {
+      "terminal": "acquired=A chain=[B] | returned,returned",
+      "kind": "complete",
+      "runs": 4,
+      "first": 4
+    }
+  ],
+  "outside": [
+    "acquired=B chain=[] | returned,returned"
+  ],
+  "firstStop": null,
+  "runLimit": 20000,
+  "observationsReached": [
+    "acquired=A chain=[B]",
+    "acquired=B chain=[A]",
+    "acquired=B chain=[]"
+  ],
+  "observationsPredicted": [
+    "acquired=A chain=[B]",
+    "acquired=B chain=[A]",
+    "acquired=B chain=[]"
+  ],
+  "reachedAsPredicted": true,
+  "bothActorsReturnedInEveryRun": true,
+  "everyRunCallsTheBoundPoolClass": true,
+  "transitionsInTheOtherBindingsPoolClass": 0,
+  "raceObligations": 94,
+  "ranWhole": {},
+  "memoryModel": "sequential consistency",
+  "clockReads": 0,
+  "replaysInReceipt": 3,
+  "recordsBytes": 55278,
+  "scenarioSha256": "f454d34b5e1539e4cbb9612e76880a9789aab5f8de64069188c5eaff9b2a3edd",
+  "scenarioLines": 110,
+  "explorerSeconds": 20.2,
+  "linkOrderCheck": {
+    "what": "Per explored run, from its record: actor 0's putfield transitions on io.vertx.core.json.jackson.v3.HybridJacksonPool$StripedLockFreePool$Node.next in releasePooled (the store of its new node's link), each of its compareAndSetReference transitions on the head array (an attempt to publish the node; the last one succeeded, since the release returned), actor 1's getfield transitions on io.vertx.core.json.jackson.v3.HybridJacksonPool$StripedLockFreePool$Node.next of that same node in acquirePooled, its own compareAndSetReference transitions, and whether its putfield of a popped node's link was on that node.",
+    "lossObservation": "acquired=B chain=[]",
+    "runsByShape": {
+      "releaseAttempts=1 acquireAttempts=1 linkStoredBeforeEachAttempt=False acquireReadTheNewNodesLinkBeforeItsStore=False acquireTookTheNewNode=False observation=acquired=A chain=[B]": 1,
+      "releaseAttempts=1 acquireAttempts=1 linkStoredBeforeEachAttempt=False acquireReadTheNewNodesLinkBeforeItsStore=False acquireTookTheNewNode=True observation=acquired=B chain=[A]": 6,
+      "releaseAttempts=1 acquireAttempts=1 linkStoredBeforeEachAttempt=False acquireReadTheNewNodesLinkBeforeItsStore=True acquireTookTheNewNode=True observation=acquired=B chain=[]": 6,
+      "releaseAttempts=1 acquireAttempts=2 linkStoredBeforeEachAttempt=False acquireReadTheNewNodesLinkBeforeItsStore=False acquireTookTheNewNode=True observation=acquired=B chain=[A]": 6,
+      "releaseAttempts=1 acquireAttempts=2 linkStoredBeforeEachAttempt=False acquireReadTheNewNodesLinkBeforeItsStore=True acquireTookTheNewNode=True observation=acquired=B chain=[]": 6,
+      "releaseAttempts=2 acquireAttempts=1 linkStoredBeforeEachAttempt=False acquireReadTheNewNodesLinkBeforeItsStore=False acquireTookTheNewNode=False observation=acquired=A chain=[B]": 3
+    },
+    "runsWhereAnAttemptHadNoLinkStoreBeforeIt": {
+      "runs": 28,
+      "first": 0
+    },
+    "runsWhereTheAcquireReadTheNewNodesLinkBeforeItsStore": {
+      "runs": 12,
+      "first": 1
+    },
+    "runsWhereTheAcquireReadTheNewNodesLinkBeforeItsPublication": {
+      "runs": 0,
+      "first": null
+    },
+    "runsEndingInTheLossObservation": {
+      "runs": 12,
+      "first": 1
+    },
+    "runsWithAReleaseRetry": {
+      "runs": 3,
+      "first": 4
+    },
+    "runsWithAnAcquireRetry": {
+      "runs": 12,
+      "first": 5
+    },
+    "headArraysTouchedInOneRun": [
+      1
+    ],
+    "sites": {
+      "the acquire's compare-and-set of the head array, called at": {
+        "io.vertx.core.json.jackson.v3.HybridJacksonPool$StripedLockFreePool.acquirePooled()Ltools/jackson/core/util/BufferRecycler;:43": 40
+      },
+      "the acquire's compare-and-set of the head array, executed at": {
+        "java.lang.invoke.VarHandleReferences$Array.compareAndSet(Ljava/lang/invoke/VarHandle;Ljava/lang/Object;ILjava/lang/Object;Ljava/lang/Object;)Z:67": 40
+      },
+      "the acquire's plain read of a head node's link": {
+        "io.vertx.core.json.jackson.v3.HybridJacksonPool$StripedLockFreePool.acquirePooled()Ltools/jackson/core/util/BufferRecycler;:40": 40
+      },
+      "the acquire's volatile read of the head array, called at": {
+        "io.vertx.core.json.jackson.v3.HybridJacksonPool$StripedLockFreePool.acquirePooled()Ltools/jackson/core/util/BufferRecycler;:13": 28,
+        "io.vertx.core.json.jackson.v3.HybridJacksonPool$StripedLockFreePool.acquirePooled()Ltools/jackson/core/util/BufferRecycler;:64": 12
+      },
+      "the acquire's volatile read of the head array, executed at": {
+        "java.lang.invoke.VarHandleReferences$Array.getVolatile(Ljava/lang/invoke/VarHandle;Ljava/lang/Object;I)Ljava/lang/Object;:45": 40
+      },
+      "the release's compare-and-set of the head array, called at": {
+        "io.vertx.core.json.jackson.v3.HybridJacksonPool$StripedLockFreePool.releasePooled(Ltools/jackson/core/util/BufferRecycler;)V:61": 31
+      },
+      "the release's compare-and-set of the head array, executed at": {
+        "java.lang.invoke.VarHandleReferences$Array.compareAndSet(Ljava/lang/invoke/VarHandle;Ljava/lang/Object;ILjava/lang/Object;Ljava/lang/Object;)Z:67": 31
+      },
+      "the release's plain store of its node's link": {
+        "io.vertx.core.json.jackson.v3.HybridJacksonPool$StripedLockFreePool.releasePooled(Ltools/jackson/core/util/BufferRecycler;)V:70": 28
+      },
+      "the release's volatile read of the head array, called at": {
+        "io.vertx.core.json.jackson.v3.HybridJacksonPool$StripedLockFreePool.releasePooled(Ltools/jackson/core/util/BufferRecycler;)V:22": 28,
+        "io.vertx.core.json.jackson.v3.HybridJacksonPool$StripedLockFreePool.releasePooled(Ltools/jackson/core/util/BufferRecycler;)V:82": 3
+      },
+      "the release's volatile read of the head array, executed at": {
+        "java.lang.invoke.VarHandleReferences$Array.getVolatile(Ljava/lang/invoke/VarHandle;Ljava/lang/Object;I)Ljava/lang/Object;:45": 31
+      }
+    },
+    "runsNotRead": [],
+    "answers": {
+      "linkStoredBeforeEveryAttempt": "no run",
+      "readsOfTheNewNodesLinkBeforeItsStore": "exactly the runs that end in the loss observation",
+      "releaseRetryReached": true,
+      "acquireRetryReached": true
+    },
+    "expected": {
+      "linkStoredBeforeEveryAttempt": "no run",
+      "readsOfTheNewNodesLinkBeforeItsStore": "exactly the runs that end in the loss observation",
+      "releaseRetryReached": true,
+      "acquireRetryReached": true
+    },
+    "asExpected": true
+  },
+  "witnessReplays": [
+    {
+      "terminal": "acquired=B chain=[] | returned,returned",
+      "run": 1,
+      "transitions": 204,
+      "runsEndingHere": 12,
+      "scheduleSha256": "cf0b69489bd4f8d8db607181920803ec827ba14c13f51d26450dfac5d718dd79",
+      "replayedByTheExplorationItself": true,
+      "replaysByThisStep": [
+        {
+          "attempt": 1,
+          "sameChoicesInstructionsAndObservation": true,
+          "observation": "acquired=B chain=[]",
+          "ends": "returned,returned",
+          "kind": "complete",
+          "transitions": 204,
+          "clockReads": 0
+        },
+        {
+          "attempt": 2,
+          "sameChoicesInstructionsAndObservation": true,
+          "observation": "acquired=B chain=[]",
+          "ends": "returned,returned",
+          "kind": "complete",
+          "transitions": 204,
+          "clockReads": 0
+        }
+      ]
+    }
+  ],
+  "wallSeconds": 21.9,
+  "boundMembers": {
+    "archive": "vertx-core-5.1.0-SNAPSHOT.jar",
+    "archiveSha256": "7ed38a615b67da48acbcd3314ae460ebd78d4419b08c7d960135ebe496534e34",
+    "members": {
+      "META-INF/versions/21/io/vertx/core/json/jackson/v3/HybridJacksonPool$StripedLockFreePool$Node.class": "947c34b88f016ff0654797c48eb7a2fa7cc81567c1daeaa8eb0d418b73d4b1aa",
+      "META-INF/versions/21/io/vertx/core/json/jackson/v3/HybridJacksonPool$StripedLockFreePool.class": "fab395547a889cae38eb4dd8bf1e8e3cb3ff1f8665ba4ec06f80d7456b20afa9"
+    },
+    "otherProvidersOnTheClassPath": 0
+  }
+}

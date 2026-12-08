@@ -9,23 +9,22 @@ frozen library. This assessment asks what the schedule explorer, as landed, esta
 
 ## Where this case stands
 
-**Leg 1, registered and queued; nothing is measured yet.** Plan revision 1 is in force (SHA-256
-`f160b25d9ae4a0b147d51a5cde2769c6d2f54994252e2e6bd321d6156e6069a5`), and one job is queued:
-`20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb`, batch `pr-vert-x-6112-16ba7ab77bc6-proof`, job 1 of at most
-three.
+**Done in one leg, with one job of at most three.** The review is published ([review.md](review.md), state
+`reported`), and [repaired-attempt.json](repaired-attempt.json) holds the record round 2 asks for.
 
-Next actions, in order, for whoever resumes:
+- All 50 review rows are as predicted: 40 caller observations, 6 schedule covers, 2 schedule counterexamples, and
+  T5.9's 2 open rows.
+- By round 2's rule this is a **repaired core transfer**: the landing's exploration is complete with only
+  registered observations, the independent check accepts it, and the explorer itself found the parent's losing
+  schedule and ran it twice. It is counted *with a new shared feature*, never added to round 1's 0, and apart from
+  the transfer count, since this case drove the repair. Scoring is the parent session's.
+- The Java 21 binding (T5.8) gives the same result on its own scenario and receipts.
+- Plan revision 1 is in force (SHA-256 `f160b25d9ae4a0b147d51a5cde2769c6d2f54994252e2e6bd321d6156e6069a5`). No
+  proposal was needed and no shared file changed.
 
-1. `python3 jobs/pipeline.py view --batch pr-vert-x-6112-16ba7ab77bc6-proof`. The result may be recorded on another
-   line (`recorded-elsewhere`, with the commit); the publisher reads it from there.
-2. Change nothing under `public/`, in `plan.json` or in `comparison.json` before the result is collected: the job's
-   command carries a work key over them.
-3. `python3 llm-dlc/tools/brief_queue.py project-publish https://github.com/eclipse-vertx/vert.x/pull/6112
-   --revision 064ee057242bae94eb9268b26045055a7ad179de --assessment schedule-cover-1`.
-4. Write `repaired-attempt.json` (the Hadoop case's `repaired_attempt.py` under
-   `~/.cache/in-the-loop/t4-hadoop-8518-sc1/tools/` is the model), fill *What was observed* below, finish
-   `fork-story.md`, run `python3 lib/tools/test_costs.py run --changed`, commit.
-5. A `harness` or `setup` failure gets one diagnosis and one corrected attempt (job 2).
+The job is `20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb` (batch `pr-vert-x-6112-16ba7ab77bc6-proof`). Its
+result is recorded on the collecting line, in commit `57b884af8cba` (change `svplxknmopnz`); the publisher laid the
+54 run files from there, and they are byte-identical to that commit.
 
 ## The change, as the two pins have it
 
@@ -170,17 +169,94 @@ stays an argument until a tool checks it.
   files), `public/comparison.json`, `public/runtime.json` and `caller-classpath.json`, byte for byte.
 - From `verification/experiments/concurrency-transfer-10/driver/PoolLink.java` (the scenario the repair was built
   against, named by round 2's rules): the shape of the scenario. The four scenarios are this case's own classes.
-- From this session's Hadoop reassessment: the structure of the job step and of the tools under
-  `~/.cache/in-the-loop/t5-vertx-6112-sc1/tools/` (`probe.py`, `register.py`, `adapter_check.py`, `queue.py`). No
-  scenario code.
+- From this session's Hadoop reassessment (landed as `bce7b0b7`): the structure of the job step and of the tools
+  under `~/.cache/in-the-loop/t5-vertx-6112-sc1/tools/` (`probe.py`, `register.py`, `adapter_check.py`, `queue.py`,
+  `repaired_attempt.py`). No scenario code.
+- The first review's shared limitation still applies and was not met again: the caller's class path is its 36
+  entries with three declared exceptions (`caller-classpath.json`), so nothing was laid anew.
 
 ## What was observed
 
-Nothing yet: the job is queued.
+Job `20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb`: passed in 3m23s (step 203.6 s, 424 CPU-seconds), peak
+1.1 GiB, from source commit `c6e6b112b6e0`. The schedule part took 147.8 s.
+[Execution](runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/execution.json) · [Summary of the explorations](runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover-summary.json) ·
+[Controls](runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/evidence-controls.json) · [T5.9's record](runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/memory-model-open.json)
+
+**Caller histories.** All 40 observations (20 histories on each pin) are as registered, as in the first review.
+T5.10 and T5.22 again read `size=0|stats=[0,0,0]` with the recycler in the fourth stack, on both revisions.
+
+**Explorations.** Each is complete and accepted by the independent checker. Both actors returned in every run,
+nothing ran whole between them, no clock was read and there is no first stop.
+
+| Claim, side | Verdict (predicted) | Runs | Transitions | Instructions | Observations reached (runs) |
+|---|---|---|---|---|---|
+| T5.7, landing | established (established) | 10 | 2,553 | 7,072 | `acquired=B chain=[A]` (6), `acquired=A chain=[B]` (4) |
+| T5.7, parent | refuted (refuted) | 28 | 6,984 | 19,345 | `acquired=B chain=[A]` (12), `acquired=B chain=[]` (12), `acquired=A chain=[B]` (4) |
+| T5.8, landing | established (established) | 10 | 2,553 | 7,072 | as T5.7's landing |
+| T5.8, parent | refuted (refuted) | 28 | 6,984 | 19,345 | as T5.7's parent |
+| T5.24, landing | established (established) | 3 | 575 | 1,569 | `acquired=B chain=[]` (2), `acquired=fresh chain=[B]` (1) |
+| T5.24, parent | established (established) | 9 | 1,781 | 4,887 | `acquired=B chain=[]` (8), `acquired=fresh chain=[B]` (1) |
+| T5.25, landing | established (established) | 3 | 575 | 1,569 | as T5.24's landing |
+| T5.25, parent | established (established) | 9 | 1,781 | 4,887 | as T5.24's parent |
+
+**The parent's witness.** The explorer's own search reached `acquired=B chain=[]` first in its run 1 (204
+transitions) and ran that schedule a second time itself; the step ran it twice more, each time with the same
+instructions and observation. The same holds for the Java 21 class.
+
+| File under `runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/` | SHA-256 | Shows |
+|---|---|---|
+| `T5.7/parent/witness.txt` (79 lines) | `449bcf673a8f5467859a6bf149274a50232ad1084b130c2d5433b8a779ea9464` | the schedule's transitions in the ordinary pool class, its node and the array access |
+| `T5.7/parent/witness-replays.json` | `20e4a5830637e756acc64ed72b5957fb31916caae5fa0e31e1788f155e0d9587` | the explorer's own second run and the step's two |
+| `T5.8/parent/witness.txt` (79 lines) | `35658e0cdb274142a5442b5ed7fe0cb123686f14f83d79353d7a3a8081dcacfa` | the same for the Java 21 class |
+| `T5.8/parent/witness-replays.json` | `15173bb61c7eab8a7e8cc67a9ea407c9a7671a066a02b816e878d0779eae2b0d` | its replays |
+
+The schedule, by position in the run (the ordinary class; the Java 21 run has the same positions):
+
+1. Position 40: the release reads the head, A's node.
+2. Position 93: the release's compare-and-set (called at `releasePooled` index 61) installs its new node as head.
+   The node's link is not stored yet.
+3. Position 141: the acquire reads the head and gets the new node.
+4. Position 150: the acquire reads that node's link (`getfield` at `acquirePooled` index 40) and gets none.
+5. Position 191: the acquire's compare-and-set replaces the head by that empty link. It will return B, and A's node
+   is no longer reachable.
+6. Position 195: the acquire clears the node's link (`putfield` at index 51).
+7. Position 200: the release stores A's node into the link of its node (`putfield` at index 70), which is no longer
+   in the stack.
+
+**The link-order check**, as registered on all eight sides.
+
+- Landing, all four claims: a link store precedes every compare-and-set of the release in every run, and no run
+  has the acquire read the new node's link before its store.
+- Parent, T5.7 and T5.8: no attempt has a link store before it, in all 28 runs. The acquire reads the new node's
+  link before its store in 12 runs, and those are exactly the 12 runs that end in `acquired=B chain=[]`.
+- Parent, T5.24 and T5.25: no attempt has a link store before it, in all 9 runs. The acquire reads the link early
+  in 4 runs, each ending in `acquired=B chain=[]`, which is allowed there: the stack was empty.
+- Retries: in T5.7 and T5.8 the release's compare-and-set fails and is retried in 3 runs on each side, and the
+  acquire's in 3 runs on the landing and 12 on the parent. T5.24 and T5.25 have none.
+- Sites as executed, the same in both bindings: the link store at `releasePooled` index 53 on the landing and 70
+  on the parent; the release's compare-and-set called at 67 and 61; the acquire's link read at index 40 and its
+  compare-and-set called at 43.
+
+**The binding.** On each side the pool class and its `Node` were the registered archive members by digest, with no
+other provider on the class path, and every run executed the bound class and no instruction of the other binding's.
+
+**The controls**, all as registered, deciding no row.
+
+- Dropped order (T5.7 and T5.8, landing): without the 6 runs that take the other actor at position 40, the 4 runs
+  left still show both allowed observations, and the checker refuses them: "run 1 shows a race at position 40 whose
+  other order (actor 1) no run takes".
+- Next public acquires, landing: 10 runs, `… chain=[A] drain=A then=fresh` (6) and `… chain=[B] drain=B then=fresh`
+  (4), on each binding.
+- Next public acquires, parent: 28 runs; besides those two (12 and 4), `acquired=B chain=[] drain=fresh then=fresh`
+  in 12. After the loss the next two public callers each get a new recycler, and neither gets A.
+
+**T5.9.** Open on both revisions, with the sites above in its record. Nothing under the Java memory model was
+measured.
 
 ## What stays open
 
 - T5.9, as above.
+- Whether the controls count for anything in round 2's score.
 - Any induction: more than one call an actor, more than two actors, more than one stripe.
 - Every schedule through `HybridJacksonPool.getInstance()` with a virtual thread. T5.20 and T5.21 observe one
   directed history of it; no exploration of that entry is registered.

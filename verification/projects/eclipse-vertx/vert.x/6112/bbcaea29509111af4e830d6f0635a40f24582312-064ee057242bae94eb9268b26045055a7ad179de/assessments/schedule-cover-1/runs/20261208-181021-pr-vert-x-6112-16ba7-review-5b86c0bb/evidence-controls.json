@@ -1,0 +1,189 @@
+{
+  "schema": "vertx-6112-evidence-controls/v1",
+  "decides": "no claim and no row",
+  "claims": {
+    "T5.7": {
+      "binding": "ordinary",
+      "what": "NextAcquiresReturnTheKeptRecycler on each side's archives: the pool, A, B, the two actors and the reading of the chain are BothRecyclersKeptByReleaseAndAcquire's own, and the observer then calls acquirePooled() twice more on the same pool. drain= is what the first of those returned and then= the second; fresh is a recycler that is none of A, B, the racing acquire's return and the drain before it.",
+      "controls": {
+        "droppedOrder": {
+          "what": "The independent checker on the landed side's records without every run that takes the other actor at the first position where a later run leaves the first run, with the receipt's run count, transition count and terminal list made to fit what is left.",
+          "position": 40,
+          "actorOfTheFirstRunThere": 0,
+          "runsDropped": 6,
+          "runsKept": 4,
+          "observationsLeft": [
+            "acquired=A chain=[B]",
+            "acquired=B chain=[A]"
+          ],
+          "refused": "run 1 shows a race at position 40 whose other order (actor 1) no run takes",
+          "verdict": null,
+          "complete": null,
+          "expected": "refused",
+          "asExpected": true
+        },
+        "nextPublicAcquires/fix": {
+          "scenario": {
+            "class": "NextAcquiresReturnTheKeptRecycler",
+            "source": "public/scenario/NextAcquiresReturnTheKeptRecycler.java",
+            "sha256": "3ee04c03c05299d0c80d1eb91b85db334127ba0cec693cfa906c87e022bcf4bc"
+          },
+          "complete": true,
+          "runs": 10,
+          "transitions": 2593,
+          "instructions": 7112,
+          "observationsReached": [
+            "acquired=A chain=[B] drain=B then=fresh",
+            "acquired=B chain=[A] drain=A then=fresh"
+          ],
+          "expectedObservations": [
+            "acquired=A chain=[B] drain=B then=fresh",
+            "acquired=B chain=[A] drain=A then=fresh"
+          ],
+          "chainObservationsReached": [
+            "acquired=A chain=[B]",
+            "acquired=B chain=[A]"
+          ],
+          "runsByObservation": {
+            "acquired=B chain=[A] drain=A then=fresh": 6,
+            "acquired=A chain=[B] drain=B then=fresh": 4
+          },
+          "bothActorsReturnedInEveryRun": true,
+          "asExpected": true,
+          "receipt": "runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.7/next-acquires-fix/receipt.json",
+          "ranWhole": {},
+          "explorerSeconds": 8.9
+        },
+        "nextPublicAcquires/parent": {
+          "scenario": {
+            "class": "NextAcquiresReturnTheKeptRecycler",
+            "source": "public/scenario/NextAcquiresReturnTheKeptRecycler.java",
+            "sha256": "3ee04c03c05299d0c80d1eb91b85db334127ba0cec693cfa906c87e022bcf4bc"
+          },
+          "complete": true,
+          "runs": 28,
+          "transitions": 7096,
+          "instructions": 19457,
+          "observationsReached": [
+            "acquired=A chain=[B] drain=B then=fresh",
+            "acquired=B chain=[A] drain=A then=fresh",
+            "acquired=B chain=[] drain=fresh then=fresh"
+          ],
+          "expectedObservations": [
+            "acquired=A chain=[B] drain=B then=fresh",
+            "acquired=B chain=[A] drain=A then=fresh",
+            "acquired=B chain=[] drain=fresh then=fresh"
+          ],
+          "chainObservationsReached": [
+            "acquired=A chain=[B]",
+            "acquired=B chain=[A]",
+            "acquired=B chain=[]"
+          ],
+          "runsByObservation": {
+            "acquired=B chain=[A] drain=A then=fresh": 12,
+            "acquired=B chain=[] drain=fresh then=fresh": 12,
+            "acquired=A chain=[B] drain=B then=fresh": 4
+          },
+          "bothActorsReturnedInEveryRun": true,
+          "asExpected": true,
+          "receipt": "runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.7/next-acquires-parent/receipt.json",
+          "ranWhole": {},
+          "explorerSeconds": 20.3
+        }
+      },
+      "allAsExpected": true
+    },
+    "T5.8": {
+      "binding": "java21",
+      "what": "NextAcquiresReturnTheKeptRecyclerJava21 on each side's archives: the pool, A, B, the two actors and the reading of the chain are BothRecyclersKeptByReleaseAndAcquireJava21's own, and the observer then calls acquirePooled() twice more on the same pool. drain= is what the first of those returned and then= the second; fresh is a recycler that is none of A, B, the racing acquire's return and the drain before it.",
+      "controls": {
+        "droppedOrder": {
+          "what": "The independent checker on the landed side's records without every run that takes the other actor at the first position where a later run leaves the first run, with the receipt's run count, transition count and terminal list made to fit what is left.",
+          "position": 40,
+          "actorOfTheFirstRunThere": 0,
+          "runsDropped": 6,
+          "runsKept": 4,
+          "observationsLeft": [
+            "acquired=A chain=[B]",
+            "acquired=B chain=[A]"
+          ],
+          "refused": "run 1 shows a race at position 40 whose other order (actor 1) no run takes",
+          "verdict": null,
+          "complete": null,
+          "expected": "refused",
+          "asExpected": true
+        },
+        "nextPublicAcquires/fix": {
+          "scenario": {
+            "class": "NextAcquiresReturnTheKeptRecyclerJava21",
+            "source": "public/scenario/NextAcquiresReturnTheKeptRecyclerJava21.java",
+            "sha256": "7849d21efcbdce33f9830d93d95d0bf0e4bba258ea58cc2144814e4aca55f0b8"
+          },
+          "complete": true,
+          "runs": 10,
+          "transitions": 2593,
+          "instructions": 7112,
+          "observationsReached": [
+            "acquired=A chain=[B] drain=B then=fresh",
+            "acquired=B chain=[A] drain=A then=fresh"
+          ],
+          "expectedObservations": [
+            "acquired=A chain=[B] drain=B then=fresh",
+            "acquired=B chain=[A] drain=A then=fresh"
+          ],
+          "chainObservationsReached": [
+            "acquired=A chain=[B]",
+            "acquired=B chain=[A]"
+          ],
+          "runsByObservation": {
+            "acquired=B chain=[A] drain=A then=fresh": 6,
+            "acquired=A chain=[B] drain=B then=fresh": 4
+          },
+          "bothActorsReturnedInEveryRun": true,
+          "asExpected": true,
+          "receipt": "runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.8/next-acquires-fix/receipt.json",
+          "ranWhole": {},
+          "explorerSeconds": 8.7
+        },
+        "nextPublicAcquires/parent": {
+          "scenario": {
+            "class": "NextAcquiresReturnTheKeptRecyclerJava21",
+            "source": "public/scenario/NextAcquiresReturnTheKeptRecyclerJava21.java",
+            "sha256": "7849d21efcbdce33f9830d93d95d0bf0e4bba258ea58cc2144814e4aca55f0b8"
+          },
+          "complete": true,
+          "runs": 28,
+          "transitions": 7096,
+          "instructions": 19457,
+          "observationsReached": [
+            "acquired=A chain=[B] drain=B then=fresh",
+            "acquired=B chain=[A] drain=A then=fresh",
+            "acquired=B chain=[] drain=fresh then=fresh"
+          ],
+          "expectedObservations": [
+            "acquired=A chain=[B] drain=B then=fresh",
+            "acquired=B chain=[A] drain=A then=fresh",
+            "acquired=B chain=[] drain=fresh then=fresh"
+          ],
+          "chainObservationsReached": [
+            "acquired=A chain=[B]",
+            "acquired=B chain=[A]",
+            "acquired=B chain=[]"
+          ],
+          "runsByObservation": {
+            "acquired=B chain=[A] drain=A then=fresh": 12,
+            "acquired=B chain=[] drain=fresh then=fresh": 12,
+            "acquired=A chain=[B] drain=B then=fresh": 4
+          },
+          "bothActorsReturnedInEveryRun": true,
+          "asExpected": true,
+          "receipt": "runs/20261208-181021-pr-vert-x-6112-16ba7-review-5b86c0bb/schedule-cover/T5.8/next-acquires-parent/receipt.json",
+          "ranWhole": {},
+          "explorerSeconds": 20.7
+        }
+      },
+      "allAsExpected": true
+    }
+  },
+  "allAsExpected": true
+}
