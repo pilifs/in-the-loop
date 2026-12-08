@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 ../llm-dlc/tools/agy_guard.py",
+            "command": "python3 \"$(jj workspace root 2>/dev/null || git rev-parse --show-toplevel 2>/dev/null || pwd)/llm-dlc/tools/agy_guard.py\"",
             "timeout": 10
           }
         ]
@@ -20,7 +20,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 ../llm-dlc/tools/sync.py hook-commit",
+            "command": "python3 \"$(jj workspace root 2>/dev/null || git rev-parse --show-toplevel 2>/dev/null || pwd)/llm-dlc/tools/sync.py\" hook-commit",
             "timeout": 60
           }
         ]
@@ -31,7 +31,7 @@
     "Stop": [
       {
         "type": "command",
-        "command": "python3 ../llm-dlc/tools/sync.py hook",
+        "command": "python3 \"$(jj workspace root 2>/dev/null || git rev-parse --show-toplevel 2>/dev/null || pwd)/llm-dlc/tools/sync.py\" hook",
         "timeout": 60
       }
     ]

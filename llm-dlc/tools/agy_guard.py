@@ -56,6 +56,8 @@ DENIED_COMMAND_PATTERNS = (
      "Allowing external sources or stand-ins is person-only (run from your own terminal)."),
     (re.compile(r"\bartifacts\.py\s+withdraw\b(?!.*--dry-run)"),
      "Withdrawing archive records is person-only (use --dry-run to preview)."),
+    (re.compile(r"\bsync\.py\s+(?:push|release)\b.*--skip-tests\b"),
+     "`--skip-tests REASON` is for the user alone (run from your own terminal)."),
     (re.compile(r"(?:^|[\s'\"/])(?:llm-dlc/)?reviewed-findings\.json\b"),
      "Direct shell access to reviewed-findings.json is blocked; use sync.py review accept from your own terminal."),
     (re.compile(r"(?:>|>>|\b(?:tee|sed|perl|python3?|mv|cp|rm|truncate|jq)\b).*(?:^|[\s'\"/])(?:llm-dlc/)?allowlist\.json\b"),

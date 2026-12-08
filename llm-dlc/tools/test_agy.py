@@ -202,6 +202,8 @@ class AgySafetyAndHooksTests(unittest.TestCase):
             {"toolCall": {"name": "run_command", "args": {"CommandLine": "python3 llm-dlc/tools/single_run.py message foo --file bar"}}, "cwd": "/repo"},
             {"toolCall": {"name": "run_command", "args": {"CommandLine": "python3 jobs/pipeline.py sources allow https://x.example"}}, "cwd": "/repo"},
             {"toolCall": {"name": "run_command", "args": {"CommandLine": "python3 llm-dlc/tools/artifacts.py withdraw abc --reason x"}}, "cwd": "/repo"},
+            {"toolCall": {"name": "run_command", "args": {"CommandLine": "python3 llm-dlc/tools/sync.py release --rev abc --skip-tests 'x'"}}, "cwd": "/repo"},
+            {"toolCall": {"name": "run_command", "args": {"CommandLine": "python3 llm-dlc/tools/sync.py push --bookmark main --skip-tests=x"}}, "cwd": "/repo"},
         ]
         for payload in deny_cases:
             res = agy_guard.check(payload)
@@ -213,6 +215,7 @@ class AgySafetyAndHooksTests(unittest.TestCase):
             {"toolCall": {"name": "run_command", "args": {"CommandLine": "python3 llm-dlc/tools/sync.py allow propose deadbeef --reason 'ok'"}}, "cwd": "/repo"},
             {"toolCall": {"name": "run_command", "args": {"CommandLine": "python3 llm-dlc/tools/artifacts.py withdraw abc --reason x --dry-run"}}, "cwd": "/repo"},
             {"toolCall": {"name": "run_command", "args": {"CommandLine": "python3 llm-dlc/tools/single_run.py message foo"}}, "cwd": "/repo"},
+            {"toolCall": {"name": "run_command", "args": {"CommandLine": "python3 llm-dlc/tools/sync.py release --rev abc --dry-run"}}, "cwd": "/repo"},
         ]
         for payload in allow_cases:
             self.assertIsNone(agy_guard.check(payload), f"Expected passthrough None for {payload}")
