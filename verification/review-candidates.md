@@ -6,7 +6,7 @@ A candidate is something a review found beyond the pull request's own question: 
 
 To record what a candidate is: `python3 llm-dlc/tools/review_candidates.py classify ID --as KIND --why TEXT [--evidence LINK] [--entry N]`, where KIND is one of `regression` (a regression introduced by the change), `left-in-place` (a defect the pull request left in place), `artefact` (a harness or fixture artefact), `intended` (intended behaviour), `question` (a question for the maintainers), and `--entry N` names the entry of VF-065 that holds it. An entry of VF-065 that cites a candidate's id is recognised without the command.
 
-**96 candidates** from 59 reviews of 57 pull requests: 31 regression candidate(s) on a merged revision, 46 more to classify, 4 classified, 9 in the register, 6 registered prediction(s) that nothing observed.
+**99 candidates** from 60 reviews of 58 pull requests: 31 regression candidate(s) on a merged revision, 49 more to classify, 4 classified, 9 in the register, 6 registered prediction(s) that nothing observed.
 
 ## Regression candidates on a merged revision
 
@@ -143,7 +143,7 @@ The merge changed each of these. One classified a regression is ready to be conf
 
 Nobody has decided what these are.
 
-### The same on both revisions (38)
+### The same on both revisions (40)
 
 - <a id="rc-1672a1ddd2"></a>**`RC-1672a1ddd2`** · [apache/commons-codec #448](https://github.com/apache/commons-codec/pull/448) · `q5` (Remaining defect) · registered as a defect; the same on both revisions
   Both revisions are predicted to return `true` with an empty encoding. This leaves a discrepancy if the domain requires every name cleaned to empty to be unmatchable.
@@ -225,6 +225,14 @@ Nobody has decided what these are.
   Both lose the trigger of an insertion that meets a completed, uncleared marker: C's insert returns true at size 100, the executor accepts no job for it, a trigger there returns A's already completed future, and when A's job ends no threshold job is pending at 100 bytes. The same insertion after clearing is accepted, [A,D].
   Parent `94de2b6806bb` returned `inserted=[true,true]|sizeInWindow=100|jobsInWindow=[A]|windowHandle=same-completed|pendingAfterWorker=[]|sizeAfterWorker=100|jobsAfterClearing=[A,D]|gate=completed-not-cleared`. Merge `fbcfacf324ef` returned `inserted=[true,true]|sizeInWindow=100|jobsInWindow=[A]|windowHandle=same-completed|pendingAfterWorker=[]|sizeAfterWorker=100|jobsAfterClearing=[A,D]|gate=completed-not-cleared`.
   [Review](projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/review.md#remaining-defect--t211) · [Evidence](projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/runs/20261207-223121-pr-pulsar-25988-5088-review-8c9acb04/observations.json)
+- <a id="rc-a78e457f72"></a>**`RC-a78e457f72`** · [eclipse-vertx/vert.x #6112](https://github.com/eclipse-vertx/vert.x/pull/6112) · `T5.10` (Remaining defect) · registered as a defect; the same on both revisions
+  An occupied fourth physical stripe can be missing from the public occupancy of a pool constructed for three stripes on both revisions.
+  Parent `bbcaea295091` returned `calibration=[0,0,0,1]|size=0|stats=[0,0,0]|fourth-stripe=R|drain=R`. Merge `064ee057242b` returned `calibration=[0,0,0,1]|size=0|stats=[0,0,0]|fourth-stripe=R|drain=R`.
+  [Review](projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/review.md#remaining-defect--t510) · [Evidence](projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/runs/20261207-224001-pr-vert-x-6112-5bcd7-review-435a1530/observations.json)
+- <a id="rc-f549d8559b"></a>**`RC-f549d8559b`** · [eclipse-vertx/vert.x #6112](https://github.com/eclipse-vertx/vert.x/pull/6112) · `T5.22` (Remaining defect) · registered as a defect; the same on both revisions
+  On the Java 21 Jackson 3 pool, as on the ordinary one, a pool constructed for three stripes leaves a recycler in its fourth stack out of size() and stackStats() on both revisions.
+  Parent `bbcaea295091` returned `calibration=[0,0,0,1]|size=0|stats=[0,0,0]|fourth-stripe=R|drain=R`. Merge `064ee057242b` returned `calibration=[0,0,0,1]|size=0|stats=[0,0,0]|fourth-stripe=R|drain=R`.
+  [Review](projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/review.md#remaining-defect--t522) · [Evidence](projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/runs/20261207-224001-pr-vert-x-6112-5bcd7-review-435a1530/observations.json)
 - <a id="rc-f3a0e0faa4"></a>**`RC-f3a0e0faa4`** · [fasterxml/jackson-core #1619](https://github.com/fasterxml/jackson-core/pull/1619) · `q5` (Remaining defect) · registered as a defect; the same on both revisions
   Both pins are predicted to report [1,2] followed by premature null from nextValue, and expose value 3 on the subsequent nextToken.
   Parent `0d6c4707e4e9` returned `[1, 2]|3`. Merge `479765ba7abd` returned `[1, 2]|3`.
@@ -312,7 +320,7 @@ Nobody has decided what these are.
   Parent `340b50c30ef3` violated the property at `3`, `4`, `6`, `7`, `8`. Submitted revision `b263d66d990f` violated the property at `6`, `7`, `8`.
   [Review](projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/review.md#formal-obligation--all-padding) · [Evidence](projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/runs/20261130-001320-pr-commons-cli-443-4-review-fa3238f9/native-fix.json) · [Evidence](projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/runs/20261130-001320-pr-commons-cli-443-4-review-fa3238f9/native-parent.json)
 
-### Questions for the maintainers (6)
+### Questions for the maintainers (7)
 
 - <a id="rc-86be0c1034"></a>**`RC-86be0c1034`** · [apache/commons-imaging #551](https://github.com/apache/commons-imaging/pull/551) · a question for the maintainers
   Should the list budget include the parent's fixed 24-byte allowance, or only the per-slot charge? At capacity three the answer determines whether the change in admission is a regression.
@@ -326,6 +334,9 @@ Nobody has decided what these are.
 - <a id="rc-32990e68ea"></a>**`RC-32990e68ea`** · [apache/pulsar #25988](https://github.com/apache/pulsar/pull/25988) · a question for the maintainers
   Is an insertion above the threshold that meets a completed, not yet cleared marker meant to get no eviction cycle of its own, until the next insertion or periodic pass (T2.11)?
   [Review](projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/review.md)
+- <a id="rc-77ea603469"></a>**`RC-77ea603469`** · [eclipse-vertx/vert.x #6112](https://github.com/eclipse-vertx/vert.x/pull/6112) · a question for the maintainers
+  Does the project intend occupancy on a non-power-of-two stripe count to include the fourth physical stack?
+  [Review](projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/review.md)
 - <a id="rc-53d7a4ff54"></a>**`RC-53d7a4ff54`** · [fasterxml/jackson-core #1825](https://github.com/fasterxml/jackson-core/pull/1825) · a question for the maintainers
   When an already-linked recycler receives withPool(null), should the existing owner take precedence so callers can catch IllegalStateException, or is rejecting null first with NullPointerException the intended behavior?
   [Review](projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-8/review.md)
