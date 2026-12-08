@@ -1,0 +1,124 @@
+--- /dev/null
++++ b/verification/setups/transfer-10-rxjava-jdk26/pins.json
+@@ -0,0 +1,121 @@
++{
++  "schema": "itl-input-pins/v1",
++  "batch": "transfer-10-rxjava-jdk26",
++  "state": "pinned",
++  "pinnedAt": "2026-12-08T17:51:46+00:00",
++  "job": "20261208-172000-transfer-10-rxjava-j-pin-7dd04d16",
++  "inputs": "1cee5743c569a7b3911aff575df33b9f80b10793d6c8a961cf881a6140cd1dae",
++  "keys": "~/.cache/in-the-loop/spring-boot-pr-links-s01-s50/keys",
++  "entries": [
++    {
++      "id": "source:RxJava",
++      "kind": "git-mirror",
++      "name": "RxJava",
++      "mirror": "~/.cache/in-the-loop/git-mirrors/RxJava.git",
++      "url": "https://github.com/ReactiveX/RxJava.git",
++      "how": "held"
++    },
++    {
++      "id": "revision:RxJava@f5ba79bb54c689918fed2345d5ba865a46b07ed4",
++      "kind": "revision",
++      "source": "RxJava",
++      "commit": "f5ba79bb54c689918fed2345d5ba865a46b07ed4",
++      "cases": [
++        {
++          "case": "t3-rxjava-8405",
++          "as": "parent"
++        }
++      ],
++      "inMirror": true,
++      "tree": "6ad590bcccf80129b2fe7e76f353f7b55bae63f2",
++      "wrapper": {
++        "distributionUrl": "https://services.gradle.org/distributions/gradle-9.9.2-bin.zip",
++        "buildPins": false,
++        "pinnedAs": "tool:gradle-9.9.2"
++      },
++      "signature": {
++        "state": "verified",
++        "kind": "openpgp",
++        "key": "B5690EEEBB952194",
++        "fingerprint": "968479A1AFF927E37D1A566BB5690EEEBB952194",
++        "signer": "GitHub <noreply@github.com>",
++        "by": "gpgv with the batch's keys"
++      }
++    },
++    {
++      "id": "revision:RxJava@18a771be5b165cd99535cba511d4296016171299",
++      "kind": "revision",
++      "source": "RxJava",
++      "commit": "18a771be5b165cd99535cba511d4296016171299",
++      "cases": [
++        {
++          "case": "t3-rxjava-8405",
++          "as": "fix"
++        }
++      ],
++      "inMirror": true,
++      "tree": "e88d1bdfe9a7a4154fc1bc9696eeb0a893ae8f62",
++      "wrapper": {
++        "distributionUrl": "https://services.gradle.org/distributions/gradle-9.9.2-bin.zip",
++        "buildPins": false,
++        "pinnedAs": "tool:gradle-9.9.2"
++      },
++      "signature": {
++        "state": "verified",
++        "kind": "openpgp",
++        "key": "B5690EEEBB952194",
++        "fingerprint": "968479A1AFF927E37D1A566BB5690EEEBB952194",
++        "signer": "GitHub <noreply@github.com>",
++        "by": "gpgv with the batch's keys"
++      }
++    },
++    {
++      "id": "tool:jdk-25.0.5-8-LTS",
++      "kind": "jdk",
++      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
++      "tree": {
++        "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
++        "files": 399,
++        "bytes": 316636509
++      },
++      "release": {
++        "JAVA_VERSION": "25.0.5",
++        "IMPLEMENTOR": "Eclipse Adoptium",
++        "JAVA_RUNTIME_VERSION": "25.0.5+8-LTS"
++      }
++    },
++    {
++      "id": "tool:jdk-26.0.2.1-1",
++      "kind": "jdk",
++      "path": "~/.cache/in-the-loop/jdks/jdk-temurin-26",
++      "tree": {
++        "sha256": "738221399e48c0a3fa0d2791a385613d805dabc007f777175512eb7c097cd499",
++        "files": 392,
++        "bytes": 323099146
++      },
++      "release": {
++        "JAVA_VERSION": "26.0.2.1",
++        "IMPLEMENTOR": "Eclipse Adoptium",
++        "JAVA_RUNTIME_VERSION": "26.0.2.1+1"
++      }
++    },
++    {
++      "id": "tool:gradle-9.9.2",
++      "kind": "gradle-distribution",
++      "version": "9.9.2",
++      "wrapperOf": {
++        "source": "RxJava",
++        "revision": "f5ba79bb54c689918fed2345d5ba865a46b07ed4",
++        "distributionUrl": "https://services.gradle.org/distributions/gradle-9.9.2-bin.zip",
++        "buildPins": false
++      },
++      "url": "https://services.gradle.org/distributions/gradle-9.9.2-bin.zip",
++      "sha256": "971fcd7150ca4ba04852c0b2ca0d2d0ab9468e14b03473eab19528809914c76b",
++      "pinnedBy": [
++        "the publisher's checksum, kept at ~/.cache/in-the-loop/spring-boot-pr-links-s01-s50/dl/gradle/gradle-9.9.2-bin.zip.sha256"
++      ],
++      "as": "downloads/gradle-9.9.2-bin.zip"
++    }
++  ],
++  "problems": []
++}
