@@ -1,0 +1,83 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a256fd-c233-7470-85f1-f8a098e6f6aa",
+  "status": "ended",
+  "title": null,
+  "first_prompt": null,
+  "client": {
+    "tool": "codex",
+    "version": "0.174.0"
+  },
+  "models": [
+    "gpt-6.2-astra"
+  ],
+  "started": "2026-12-08T18:50:00.637Z",
+  "ended": "2026-12-08T18:51:17.414Z",
+  "duration_seconds": 77,
+  "stats": {
+    "turns": 0,
+    "api_calls": 10,
+    "tool_calls": 33,
+    "tool_errors": 0,
+    "compactions": 0,
+    "peak_context_tokens": 80185,
+    "usage": {
+      "input_tokens": 23860,
+      "output_tokens": 2545,
+      "cache_read_input_tokens": 619904,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "Bash": 18,
+    "exec": 9,
+    "send_message": 3,
+    "spawn_agent": 3
+  },
+  "files_touched": [],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-08T18:50:00.637Z",
+      "ended": "2026-12-08T18:51:17.414Z",
+      "turns": 0,
+      "api_calls": 10,
+      "usage": {
+        "input_tokens": 23860,
+        "output_tokens": 2545,
+        "cache_read_input_tokens": 619904,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 80185
+    }
+  ],
+  "log": {
+    "sha256": "4cc194ad1d44f4fce11dac4b2d78c8cbf1133306043167e4a03a95b92806bffe",
+    "bytes": 648820,
+    "lines": 111,
+    "gzip_bytes": 146594,
+    "path": "llm-dlc/traces/01a256fd-c233-7470-85f1-f8a098e6f6aa/logs/4cc194ad1d44f4fce11dac4b2d78c8cbf1133306043167e4a03a95b92806bffe.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "nnkovvpmnsvlllpqrrmvrkqomnyumyrm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register the Resilience4j #2506 permit handoff reassessment",
+      "body": "Freeze the one-permit cancellation, expiry and reentrant-release questions for the landed bulkhead. Reuse the same-pair finite caller, distinguish its ordered histories from the three fix-only schedule questions and register the diagnostic lost-permit control separately. The parent lacks the async entry.\n\nVerified the complete 13-path routing, stable patch identity, 17 finite expectations, 20 claim registrations, role prerequisites, source links and earlier-evidence coverage. The material check passed and the changed-test selector found no applicable tests.",
+      "log_sha256": "4cc194ad1d44f4fce11dac4b2d78c8cbf1133306043167e4a03a95b92806bffe"
+    }
+  ],
+  "logs": {
+    "4cc194ad1d44f4fce11dac4b2d78c8cbf1133306043167e4a03a95b92806bffe": {
+      "bytes": 648820,
+      "lines": 111,
+      "gzip_bytes": 146594,
+      "url": null
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-proof-line-d790aec187eacb0a27"
+}

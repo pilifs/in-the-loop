@@ -1,0 +1,50 @@
+{
+  "schema": "llm-trace-metrics/v2",
+  "session_id": "01a256fd-3097-70e1-888c-eccf30cc1755",
+  "source": {"log_sha256":"7157733629b3e13926d82eb88a79445ec1c7d17194dac50ced2c03550b308ca6","log_lines":430,"redaction_policy":11},
+  "pricing_as_of": "2026-11-15",
+  "totals": {"prompts":1,"commands":0,"commits":1,"compactions":0,"subagents":0,"tool_errors":2,"peak_context_tokens":171931,"api_calls":46,"tool_calls":164,"input_tokens":138421,"output_tokens":23885,"thinking_tokens":2969,"cache_read_tokens":5503616,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":4.264213,"uncached_usd":46.091696,"unpriced_calls":0},
+  "after_last_commit": {"api_calls":0,"tool_calls":0,"input_tokens":0,"output_tokens":0,"thinking_tokens":0,"cache_read_tokens":0,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":0.0,"uncached_usd":0.0,"unpriced_calls":0},
+  "time": {"elapsed_ms":620876,"agent_ms":619717,"model_ms":593752,"tool_ms":30027,"busy_ms":619717,"compaction_ms":0,"paused_ms":0},
+  "reported": null,
+  "by_model": [
+    {"model":"gpt-6.2-astra","api_calls":46,"tool_calls":164,"input_tokens":138421,"output_tokens":23885,"thinking_tokens":2969,"cache_read_tokens":5503616,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":4.264213,"uncached_usd":46.091696,"unpriced_calls":0}
+  ],
+  "by_effort": [
+    {"effort":"ultra","api_calls":46,"tool_calls":164,"input_tokens":138421,"output_tokens":23885,"thinking_tokens":2969,"cache_read_tokens":5503616,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":4.264213,"uncached_usd":46.091696,"unpriced_calls":0}
+  ],
+  "by_tool": [
+    {"name":"Bash","calls":119,"errors":2,"no_result":0,"total_ms":13300,"median_ms":0,"max_ms":12481,"result_chars":743780},
+    {"name":"exec","calls":37,"errors":0,"no_result":0,"total_ms":29771,"median_ms":281,"max_ms":12632,"result_chars":443000},
+    {"name":"apply_patch","calls":3,"errors":0,"no_result":0,"total_ms":112,"median_ms":37,"max_ms":39,"result_chars":419},
+    {"name":"spawn_agent","calls":3,"errors":0,"no_result":0,"total_ms":168,"median_ms":48,"max_ms":74,"result_chars":114},
+    {"name":"followup_task","calls":2,"errors":0,"no_result":0,"total_ms":88,"median_ms":74,"max_ms":74,"result_chars":0}
+  ],
+  "by_bash_family": [
+    {"family":"python3","calls":30,"errors":1,"no_result":0,"total_ms":13183,"median_ms":0,"max_ms":12481,"result_chars":83168},
+    {"family":"rg","calls":25,"errors":1,"no_result":0,"total_ms":22,"median_ms":0,"max_ms":6,"result_chars":114674},
+    {"family":"cat","calls":24,"errors":0,"no_result":0,"total_ms":18,"median_ms":1,"max_ms":3,"result_chars":373875},
+    {"family":"sed","calls":21,"errors":0,"no_result":0,"total_ms":10,"median_ms":0,"max_ms":2,"result_chars":135825},
+    {"family":"git","calls":12,"errors":0,"no_result":0,"total_ms":12,"median_ms":1,"max_ms":2,"result_chars":29638},
+    {"family":"ls","calls":4,"errors":0,"no_result":0,"total_ms":1,"median_ms":0,"max_ms":1,"result_chars":5213},
+    {"family":"jj","calls":2,"errors":0,"no_result":0,"total_ms":50,"median_ms":27,"max_ms":27,"result_chars":679},
+    {"family":"sha256sum","calls":1,"errors":0,"no_result":0,"total_ms":4,"median_ms":4,"max_ms":4,"result_chars":708}
+  ],
+  "by_cache_cause": [],
+  "by_day": [
+    {"date":"2026-12-08","api_calls":46,"tool_calls":164,"input_tokens":138421,"output_tokens":23885,"thinking_tokens":2969,"cache_read_tokens":5503616,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":4.264213,"uncached_usd":46.091696,"unpriced_calls":0}
+  ],
+  "windows": [
+    {"index":0,"started":"2026-12-08T18:49:25.091Z","ended":"2026-12-08T18:59:39.823Z","prompts":1,"peak_context_tokens":171931,"api_calls":46,"tool_calls":164,"input_tokens":138421,"output_tokens":23885,"thinking_tokens":2969,"cache_read_tokens":5503616,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":4.264213,"uncached_usd":46.091696,"unpriced_calls":0}
+  ],
+  "compactions": [],
+  "pauses": [],
+  "commits": [
+    {"index":0,"change_id":"nnkovvpmnsvlllpqrrmvrkqomnyumyrm","summary":"Register the Resilience4j #2506 permit handoff reassessment","log_sha256":"7157733629b3e13926d82eb88a79445ec1c7d17194dac50ced2c03550b308ca6","log_lines":430,"log_bytes":1921867,"log_gzip_bytes":468085,"ts":"2026-12-08T18:59:44.811Z","api_calls":46,"tool_calls":164,"input_tokens":138421,"output_tokens":23885,"thinking_tokens":2969,"cache_read_tokens":5503616,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":4.264213,"uncached_usd":46.091696,"unpriced_calls":0,"prompts":1,"agent_ms":619717,"tool_errors":2}
+  ],
+  "prompts": [
+    {"index":0,"kind":"human","ts":"2026-12-08T18:49:25.091Z","end":"2026-12-08T18:59:44.808Z","line":13,"window":0,"commit":0,"chars":13745,"text":"You are the BRIEF AUTHOR for the pull requests listed in `verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/assess…","api_calls":46,"tool_calls":164,"input_tokens":138421,"output_tokens":23885,"thinking_tokens":2969,"cache_read_tokens":5503616,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":4.264213,"uncached_usd":46.091696,"unpriced_calls":0,"tool_errors":2,"models":["gpt-6.2-astra"],"agent_ms":619717,"model_ms":593752,"tool_ms":30027,"busy_ms":619717,"peak_context_tokens":171931,"efforts":["ultra"],"by_model":[{"model":"gpt-6.2-astra","api_calls":46,"usd":4.264213}]}
+  ],
+  "events": {"schema":"llm-trace-metrics-events/v1","calls":46,"tools":164,"bytes":70917,"sha256":"d3d773590aeb7525d30cf97e99f0fb8e4825cc5d1c8baedb080c90b01180fd65"},
+  "cache_events": []
+}
