@@ -12,20 +12,20 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-08T10:43:08.011Z",
-  "duration_seconds": 1962941,
+  "ended": "2026-12-08T10:44:15.145Z",
+  "duration_seconds": 1963008,
   "stats": {
     "turns": 3328,
-    "api_calls": 14549,
+    "api_calls": 14550,
     "tool_calls": 12732,
     "tool_errors": 131,
     "compactions": 34,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 36170,
-      "output_tokens": 5889271,
-      "cache_read_input_tokens": 4680421165,
-      "cache_creation_input_tokens": 20264580
+      "input_tokens": 36172,
+      "output_tokens": 5889416,
+      "cache_read_input_tokens": 4680747906,
+      "cache_creation_input_tokens": 20265901
     }
   },
   "tools": {
@@ -580,24 +580,24 @@
     {
       "index": 34,
       "started": "2026-12-08T00:48:39.868Z",
-      "ended": "2026-12-08T10:43:08.011Z",
+      "ended": "2026-12-08T10:44:15.145Z",
       "turns": 22,
-      "api_calls": 213,
+      "api_calls": 214,
       "usage": {
-        "input_tokens": 496,
-        "output_tokens": 132275,
-        "cache_read_input_tokens": 47893754,
-        "cache_creation_input_tokens": 769646
+        "input_tokens": 498,
+        "output_tokens": 132420,
+        "cache_read_input_tokens": 48220495,
+        "cache_creation_input_tokens": 770967
       },
-      "peak_context_tokens": 326745
+      "peak_context_tokens": 328064
     }
   ],
   "log": {
-    "sha256": "2f64ebb30e72351dfe1cb03c7a5d5559ef7b7571ca89a27a724fd68c3155c9ae",
-    "bytes": 228237707,
-    "lines": 132087,
-    "gzip_bytes": 36311136,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/2f64ebb30e72351dfe1cb03c7a5d5559ef7b7571ca89a27a724fd68c3155c9ae.jsonl.gz"
+    "sha256": "2870bd3ec4c3b7315612434417c7ad77f25bb6483c17975efe59446fae0769a0",
+    "bytes": 228265683,
+    "lines": 132103,
+    "gzip_bytes": 36315746,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/2870bd3ec4c3b7315612434417c7ad77f25bb6483c17975efe59446fae0769a0.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -38672,6 +38672,14 @@
       "summary": "Hold pr-rxjava-8405-92b4b095fdc8-brief in the dead-letter list",
       "body": "pr-rxjava-8405-92b4b095fdc8-brief stays in the brief queue's dead-letter list whatever the line does: The user, 2026-12-08 ~10:45Z: wait for the repair round on backlog #32. The observation and checker roles need Temurin 26.0.2.1+1 exactly, but the concurrency-transfer-10 lock holds it only as a jdk-distribution, so they are handed the build's JDK 25. The fix (setup.py hold-jdks + expand, or qualify choosing an exact match from the task's held JDKs) rewrites the lock that every case's handoff pins, so it waits for transfer-10's repair round rather than being applied mid-round.. `brief_queue.py release pr-rxjava-8405-92b4b095fdc8-brief` ends the hold.",
       "log_sha256": "2f64ebb30e72351dfe1cb03c7a5d5559ef7b7571ca89a27a724fd68c3155c9ae"
+    },
+    {
+      "change_id": "rkullnmymmtnryztosxxxmtrmoxpxvzv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the completed project phase",
+      "body": "pr-vert-x-6112-5bcd79abdd40-brief-setup finished its pinned setup phase.",
+      "log_sha256": "2870bd3ec4c3b7315612434417c7ad77f25bb6483c17975efe59446fae0769a0"
     }
   ],
   "logs": {
@@ -41027,6 +41035,12 @@
       "lines": 51242,
       "gzip_bytes": 14445539,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/2820e9293ce08c72e0b70687a1bbfaebbaa4d619656696b4a592f6e4a5e3ed08.jsonl.gz"
+    },
+    "2870bd3ec4c3b7315612434417c7ad77f25bb6483c17975efe59446fae0769a0": {
+      "bytes": 228265683,
+      "lines": 132103,
+      "gzip_bytes": 36315746,
+      "url": null
     },
     "289363aa7884285bcdd01776bc0aed767507501257495b1e7c21b0b6f618ff4c": {
       "bytes": 220186952,
