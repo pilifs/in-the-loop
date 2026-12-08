@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
-  "status": "ended",
+  "status": "open",
   "title": "Moonshot loop status",
   "first_prompt": "Inspect the state of the currently running moonshot loop -- share # of turns, tokens used so far, and summarize changes / issues",
   "client": {
@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-08T14:20:59.357Z",
-  "duration_seconds": 1976013,
+  "ended": "2026-12-08T14:34:46.806Z",
+  "duration_seconds": 1976840,
   "stats": {
-    "turns": 3359,
-    "api_calls": 14698,
-    "tool_calls": 12863,
+    "turns": 3360,
+    "api_calls": 14701,
+    "tool_calls": 12867,
     "tool_errors": 133,
     "compactions": 34,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 36532,
-      "output_tokens": 5955185,
-      "cache_read_input_tokens": 4738564088,
-      "cache_creation_input_tokens": 20382287
+      "input_tokens": 36540,
+      "output_tokens": 5956605,
+      "cache_read_input_tokens": 4739899517,
+      "cache_creation_input_tokens": 20384478
     }
   },
   "tools": {
-    "Bash": 12306,
+    "Bash": 12310,
     "SendMessage": 293,
     "Edit": 80,
     "ToolSearch": 41,
@@ -580,24 +580,24 @@
     {
       "index": 34,
       "started": "2026-12-08T00:48:39.868Z",
-      "ended": "2026-12-08T14:20:59.357Z",
-      "turns": 53,
-      "api_calls": 362,
+      "ended": "2026-12-08T14:34:46.806Z",
+      "turns": 54,
+      "api_calls": 365,
       "usage": {
-        "input_tokens": 858,
-        "output_tokens": 198189,
-        "cache_read_input_tokens": 106036677,
-        "cache_creation_input_tokens": 887353
+        "input_tokens": 866,
+        "output_tokens": 199609,
+        "cache_read_input_tokens": 107372106,
+        "cache_creation_input_tokens": 889544
       },
-      "peak_context_tokens": 444616
+      "peak_context_tokens": 446807
     }
   ],
   "log": {
-    "sha256": "7aeab43e540be3ed16955cc383d0995e674f7eb2b2985202749ea10ca00aa73a",
-    "bytes": 230535512,
-    "lines": 133723,
-    "gzip_bytes": 36616426,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/7aeab43e540be3ed16955cc383d0995e674f7eb2b2985202749ea10ca00aa73a.jsonl.gz"
+    "sha256": "866f9129451f6c3baff1203c7b4642a68745fd5cf42b68502550ffbd0a0829e2",
+    "bytes": 230577493,
+    "lines": 133754,
+    "gzip_bytes": 36620193,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/866f9129451f6c3baff1203c7b4642a68745fd5cf42b68502550ffbd0a0829e2.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -39328,6 +39328,14 @@
       "summary": "Record the admitted project phase",
       "body": "pr-junit-framework-6261-eae66ae90e00-brief owns the domain phase of its pinned comparison.",
       "log_sha256": "7aeab43e540be3ed16955cc383d0995e674f7eb2b2985202749ea10ca00aa73a"
+    },
+    {
+      "change_id": "nzttuoksxqllrvvyusqnuqkmqqvzlkow",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the queue's journal lines from Vert.x's landing and JUnit's start",
+      "body": "Lines of llm-dlc/loops/queue-journal the queue wrote when it landed Vert.x #6112's proving work (the case is done) and started JUnit #6261's proving turn, round 1 of in-the-loop-concurrency-transfer-10.",
+      "log_sha256": "866f9129451f6c3baff1203c7b4642a68745fd5cf42b68502550ffbd0a0829e2"
     }
   ],
   "logs": {
@@ -47045,6 +47053,12 @@
       "bytes": 194467351,
       "lines": 114275,
       "gzip_bytes": 30316287,
+      "url": null
+    },
+    "866f9129451f6c3baff1203c7b4642a68745fd5cf42b68502550ffbd0a0829e2": {
+      "bytes": 230577493,
+      "lines": 133754,
+      "gzip_bytes": 36620193,
       "url": null
     },
     "867a3e5c8da92c806a6be45c19ea2b164afee2ece3f47abc4f3de48574d24047": {
