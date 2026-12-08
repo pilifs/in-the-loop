@@ -40441,74 +40441,82 @@
     },
     {
       "change_id": "zkpqxnmkwouvzovnxlxzputqptvlvzku",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "e7e61211b78b917982d334a7a3d2703ddcab7d35",
+      "immutable": true,
       "summary": "Record the admitted project phase",
       "body": "pr-hadoop-8518-a4632fba7da9-brief owns the domain phase of its pinned comparison.",
       "log_sha256": "85353e1ea37ad804403d5b56f4c1cdcd84f8ee4ca263a14a261b60a6dbe1e3e6"
     },
     {
       "change_id": "ulplqrxxysmltrmmqprtuywmzqqpnuxt",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "c8bdff928d5973abc9d2948addb1269796399bae",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261208-180950-pr-hadoop-8518-a4632-review-9aea36eb: passed: 1 passed step(s) in 3m33s, peak 2.3 GiB (estimated 15m00s, 4.0 GiB); 39 output file(s) changed Applied 39 output(s). Collected by the watcher of the pr-hadoop-8518-a4632fba7da9-brief run, which keeps the queue while the run is under way.",
       "log_sha256": "fd4edf18b3967c295b90382ffb309b343fb597bc867e0811389898e82cd536bb"
     },
     {
       "change_id": "tqlqxsqnqxsywylrkwwpvttmlsllklss",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "fd57ac12fbdb36a88374097073032e90a1555e18",
+      "immutable": true,
       "summary": "Record the watcher’s decisions and queue log for pr-hadoop-8518-a4632fba7da9-brief",
       "body": "Record the watcher’s progress on the single-agent run pr-hadoop-8518-a4632fba7da9-brief before landing its work.",
       "log_sha256": "e604eebf533814cb99a9153adc64fda4238423e404cff9acb8e5e74cff875d43"
     },
     {
       "change_id": "rkwsxvnpqzprsylnyrpmmqsnvtxwpvlo",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "6cb4eceb3999be81fd25314982e644a4bc67ac72",
+      "immutable": true,
       "summary": "Register the Hadoop #8518 schedule scenarios and queue their review job (verification pending)",
       "body": "Reassessment schedule-cover-1 of apache/hadoop#8518 (round 2 of the concurrency transfer study, T4): what the schedule explorer, as landed, establishes on 'two concurrent callers of CoderUtil.getEmptyChunk(int) each get enough zero bytes and the cache keeps the larger capacity'. Plan revision 1, registered before any evidence, pins schedule-cover.json with three case-owned scenarios on the original hadoop-common archives, each two actors with one call to the original helper from its 4,096-byte cache: T4.7, an 8,194-byte and a 4,097-byte request with no gate (parent predicted refuted, landing established); T4.13, the smaller caller owning the class monitor around its call (established on both); T4.14, two equal requests (established on both). The claims, allowed observations and verdict predictions are the generated plan's, unchanged. The first review's caller, its eleven histories and its runtime manifest are byte-for-byte copies under the assessment's own public/ folder, which the route's asset now names; the sealed first review is not written. The setup handoff was written with brief_queue.py project-setup.\n\nThe job is 20261208-180950-pr-hadoop-8518-a4632-review-9aea36eb (batch pr-hadoop-8518-a4632fba7da9-proof): one step, public/adapter/review_larger_zero_buffer_schedules.py, which runs the eleven caller histories on both pins and then explores each scenario on each side. Beside each receipt it keeps the independent checker's summary, a reading of every run's stores into the cache and of the lengths returned, for T4.13 which caller took the class monitor first and one directed history, and two further runs of any schedule that ends outside the allowed observations. It also records three registered controls of T4.7's evidence that decide no row: the checker with the actors' labels swapped, the checker on the records with one order removed, and an exploration of the parent with an observer that calls the helper again before reading the capacity.\n\nVerified so far: the tests chosen for the change pass (3 targets, 59 tests). Nothing is measured yet. Capped probes on the setup's cached archives, which are not evidence, completed every scenario in under a hundred runs with the predicted observations (the parent side of T4.7 reached both the shrunk cache and the short return to the larger caller); the job step's schedule part was rehearsed in a scratch copy outside the checkout and its six rows passed the publisher's own qualification. evidence-notes.md says where the case stands and what the next leg does; fork-story.md is the story so far.",
       "log_sha256": "e604eebf533814cb99a9153adc64fda4238423e404cff9acb8e5e74cff875d43"
     },
     {
       "change_id": "zsuxoxqmztyromxrqtrnywwxkmupwuwp",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "8af3bd2545e4c6e340eaeb2222729d21c2eab2ea",
+      "immutable": true,
       "summary": "Publish the Hadoop #8518 schedule review: the landing is covered and the explorer finds the parent's shrink and short return",
       "body": "Reassessment schedule-cover-1 of apache/hadoop#8518 (round 2 of the concurrency transfer study, T4). The review job 20261208-180950-pr-hadoop-8518-a4632-review-9aea36eb passed in 3m33s at a 2.3 GiB peak, and the published review has all 28 rows as predicted: 22 caller observations (eleven histories on each pin), five schedule covers and one schedule counterexample. For T4.7, one 8,194-byte and one 4,097-byte request to the original CoderUtil.getEmptyChunk(int) from its 4,096-byte cache, the explorer's search of the landed hadoop-common archive is complete in 31 runs (666 transitions, 1,914 instructions), the independent checker accepts it, and every schedule ends in a registered observation. On the parent archive its search is complete in 85 runs and reached two observations outside them, each at a schedule the explorer ran a second time itself: 8194,4097,4097 (the 4,097-byte array replaced the 8,194-byte one) and 4097,4097,4097 (the larger caller's own call returned the 4,097-byte array). The controls T4.13 (the smaller caller owns the class monitor) and T4.14 (equal requests) are covered on both pins. By round 2's rule this is a repaired core transfer, with a new shared feature and never added to round 1's count; the scoring is the parent session's.\n\nRecorded beside the receipts and deciding no row: the stores into the cache in every run (the landing never stores a smaller array after a larger one; the parent does in 45 of 85 runs, and in 15 of those the larger caller is handed 4,097 bytes); for T4.13 who took the monitor first, with a directed history in which the larger caller blocks before the smaller one calls the helper; and three controls of T4.7's evidence, all as registered: swapped actor labels turn the cover into refuted, the checker refuses the records with one order removed, and an observer that calls the helper again before reading the capacity reports all 30 shrink-only schedules of the parent as allowed.\n\nHow it was verified: the job's result is recorded in commit ba2a6309945a of the main line; project-publish read it from there, checked the run records again with the independent checker and laid the 39 run files into this checkout, where they are byte-identical to that commit's. repaired-attempt.json is generated from the job's files and the review; evidence-notes.md says what was observed and what stays open (the Java memory model for the plain read outside the monitor, any induction, and every schedule of the public encode calls); fork-story.md is the story. The tests of what changed choose nothing, since a case's files are run by its jobs. No shared file changed and nothing is proposed.",
       "log_sha256": "e604eebf533814cb99a9153adc64fda4238423e404cff9acb8e5e74cff875d43"
     },
     {
       "change_id": "ztpvvyumkyzurtlvrlnxwqmurpxqypym",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "bf3117eecd47da0bbdcc96367bcb538d9ec5571a",
+      "immutable": true,
       "summary": "Merge the single-agent run pr-hadoop-8518-a4632fba7da9-brief into the line",
       "body": "The single-agent run pr-hadoop-8518-a4632fba7da9-brief (session ad0032ad-7ef1-4a38-b793-2096de294906) worked in the workspace proof-line-proving-45ad0255b641 while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "e604eebf533814cb99a9153adc64fda4238423e404cff9acb8e5e74cff875d43"
     },
     {
       "change_id": "snovlvsqvlyolzwtryllunlnwznzmzky",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "325eff35827801ba4f5d4bd9bb11cd4941e7b75a",
+      "immutable": true,
       "summary": "Bring the script inventory up to the landed scripts",
       "body": "The landing of the workspace proof-line-proving-45ad0255b641 left verification/scripts.md and scripts.json behind the scripts under verification/ (added verification/projects/apache/hadoop/8518/fad73328b212c4b64e0bcc0bb85bc069c2282160-e33eb713c842cd399140b6e9e9c935228f8ad194/assessments/schedule-cover-1/public/adapter/review_larger_zero_buffer_schedules.py). landing.py rendered them again with `jobs/script_inventory.py --write`, as it does when a landed line has a script the inventory lacks or lacks one it lists (VF-097 item 8), so that jobs/test_script_inventory.py holds on the line without anyone running it by hand.",
       "log_sha256": "e604eebf533814cb99a9153adc64fda4238423e404cff9acb8e5e74cff875d43"
     },
     {
       "change_id": "loslmuttrryyottnzruvzsxzvvtqplws",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "4b54c11a347b75d99b36df6e7a7c85c5e8e4fd3e",
+      "immutable": true,
       "summary": "Record the completed project phase",
       "body": "pr-hadoop-8518-a4632fba7da9-brief finished its pinned domain phase.",
       "log_sha256": "e604eebf533814cb99a9153adc64fda4238423e404cff9acb8e5e74cff875d43"
     },
     {
       "change_id": "vnzurkzqlolwmozzorpuzmvqkqqulqku",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "5c2c6c35e45e622ef6a97acccef36a8ca93d8472",
+      "immutable": true,
       "summary": "Bring the record of in-the-loop-concurrency-transfer-10's forks up to da",
       "body": "pr-hadoop-8518-a4632fba7da9-brief landed its turn of the family's forked proving session. `llm-dlc/loops/forks/in-the-loop-concurrency-transfer-10.md` is the family's record of its past fork sessions: the facts of each are written from the queue's and the runs' records, and a case's story is taken from the file its fork wrote in the case's folder.",
+      "log_sha256": "e604eebf533814cb99a9153adc64fda4238423e404cff9acb8e5e74cff875d43"
+    },
+    {
+      "change_id": "lwxxtzvwquqswyuvyvqwxvypvvpwkqsq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the admitted project phase",
+      "body": "pr-vert-x-6112-16ba7ab77bc6-brief owns the domain phase of its pinned comparison.",
       "log_sha256": "e604eebf533814cb99a9153adc64fda4238423e404cff9acb8e5e74cff875d43"
     }
   ],
