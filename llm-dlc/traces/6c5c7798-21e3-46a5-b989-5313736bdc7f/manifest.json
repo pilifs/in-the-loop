@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
-  "status": "ended",
+  "status": "open",
   "title": "Moonshot loop status",
   "first_prompt": "Inspect the state of the currently running moonshot loop -- share # of turns, tokens used so far, and summarize changes / issues",
   "client": {
@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-08T22:57:48.523Z",
-  "duration_seconds": 2007022,
+  "ended": "2026-12-08T23:42:37.492Z",
+  "duration_seconds": 2009711,
   "stats": {
-    "turns": 3421,
-    "api_calls": 14910,
-    "tool_calls": 13027,
+    "turns": 3423,
+    "api_calls": 14916,
+    "tool_calls": 13031,
     "tool_errors": 135,
     "compactions": 35,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 37078,
-      "output_tokens": 6024627,
-      "cache_read_input_tokens": 4788706119,
-      "cache_creation_input_tokens": 20636050
+      "input_tokens": 37094,
+      "output_tokens": 6026185,
+      "cache_read_input_tokens": 4790185033,
+      "cache_creation_input_tokens": 20639109
     }
   },
   "tools": {
-    "Bash": 12470,
+    "Bash": 12474,
     "SendMessage": 293,
     "Edit": 80,
     "ToolSearch": 41,
@@ -594,24 +594,24 @@
     {
       "index": 35,
       "started": "2026-12-08T16:17:58.888Z",
-      "ended": "2026-12-08T22:57:48.523Z",
-      "turns": 50,
-      "api_calls": 175,
+      "ended": "2026-12-08T23:42:37.492Z",
+      "turns": 52,
+      "api_calls": 181,
       "usage": {
-        "input_tokens": 448,
-        "output_tokens": 58196,
-        "cache_read_input_tokens": 33288208,
-        "cache_creation_input_tokens": 231436
+        "input_tokens": 464,
+        "output_tokens": 59754,
+        "cache_read_input_tokens": 34767122,
+        "cache_creation_input_tokens": 234495
       },
-      "peak_context_tokens": 245170
+      "peak_context_tokens": 248229
     }
   ],
   "log": {
-    "sha256": "234554d0311b93db8a771c23af7191411f9dd6e0ec660f963fee43f65d5d77a5",
-    "bytes": 234371384,
-    "lines": 136031,
-    "gzip_bytes": 37285048,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/234554d0311b93db8a771c23af7191411f9dd6e0ec660f963fee43f65d5d77a5.jsonl.gz"
+    "sha256": "a34ecfc357ceb252b7e8f9d5f547b035160c7d80a9f84b928da82bf837ebc32b",
+    "bytes": 234435890,
+    "lines": 136091,
+    "gzip_bytes": 37291264,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/a34ecfc357ceb252b7e8f9d5f547b035160c7d80a9f84b928da82bf837ebc32b.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -40616,6 +40616,14 @@
       "log_sha256": "0b4ef987922b48e1626acd315471b74b67f4b8f1617234c8502e29126a769971"
     },
     {
+      "change_id": "wtmltuyyqwrwxmwykoultvxtmmvzwnsu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record what the first Pulsar #25988 schedule job measured, in the case notes and the round's record",
+      "body": "Reassessment schedule-cover-1 of apache/pulsar#25988 (round 2 of the concurrency transfer study, T2). evidence-notes.md now holds what job 20261208-180907-pr-pulsar-25988-5c13-review-476ff335 measured: the landed archive covered in 22 runs with one shared pending future and one accepted job in each; the parent refuted by the explorer's own search at its runs 1 and 4, with the first witness schedule written out by position (a caller whose compare-and-set fails reads the winner's future inside updateAndGet and stores null over it, then installs its own); the search stopped at its registered 3,000 runs; the control covered on both sides; the public-insert claim open on both sides at the explorer's stop inside ConcurrentSkipListMap.doPut; eighteen caller observations as registered; the induction row open. The notes also say why a second job was queued, from a reading of the first job's run records, keep the five kinds of evidence apart, and list each open claim with its first stop and each remaining defect and maintainer question with what was observed.\n\nrepaired-attempt.json is the round's record after the first job: a repaired core transfer by the round's three conditions (a complete landed exploration with only registered observations, the independent check, the parent's counterexample found by the explorer itself), with the qualification that the parent's search was not complete, so the two further runs of each witness schedule were the job step's, made with the explorer's controller. Scoring is the parent session's. review-under-revision-1.md and .json keep the first job's report, since the second job (20261208-180907-pr-pulsar-25988-5c13-review-f2b94b60, running) will be published over review.md. No further Remaining defect claim is registered: the one candidate the code gives, the job's unconditional clearing of the marker after T2.7's history, was judged in the first review to be T2.7's defect one step further, and nothing measured changes that.\n\nVerified: the record is generated from the job's summary, its collected receipt and the published review; the three kinds of parent run named in the notes were checked against the marker accesses of one run of each in the records; the tests of what changed chose nothing. fork-story.md covers both legs.",
+      "log_sha256": "a34ecfc357ceb252b7e8f9d5f547b035160c7d80a9f84b928da82bf837ebc32b"
+    },
+    {
       "change_id": "qyvsqpplrwlotxuslzukzppupnytnroo",
       "commit_id": null,
       "immutable": false,
@@ -40638,6 +40646,14 @@
       "summary": "Record the admitted project phase",
       "body": "pr-junit-framework-6261-f0a17aca1ea5-brief owns the domain phase of its pinned comparison.",
       "log_sha256": "234554d0311b93db8a771c23af7191411f9dd6e0ec660f963fee43f65d5d77a5"
+    },
+    {
+      "change_id": "zwtklklunypuyuumrllzntvvolxmmmyz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261208-181053-pr-junit-framework-6-review-e8fa692f: passed: 1 passed step(s) in 10m11s, peak 6.1 GiB (estimated 45m00s, 8.0 GiB); 39 output file(s) changed Applied 39 output(s). Collected by the watcher of the pr-junit-framework-6261-f0a17aca1ea5-brief run, which keeps the queue while the run is under way.",
+      "log_sha256": "a34ecfc357ceb252b7e8f9d5f547b035160c7d80a9f84b928da82bf837ebc32b"
     }
   ],
   "logs": {
@@ -50073,6 +50089,12 @@
       "lines": 110701,
       "gzip_bytes": 29275163,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/a338aa8b364c773a209ac1415b8e98cc69778c96586a768eabb2997fadde4449.jsonl.gz"
+    },
+    "a34ecfc357ceb252b7e8f9d5f547b035160c7d80a9f84b928da82bf837ebc32b": {
+      "bytes": 234435890,
+      "lines": 136091,
+      "gzip_bytes": 37291264,
+      "url": null
     },
     "a353ceb83b44adf120f0082fd7f8d800a523721ac95cba3d5fa48895a3c9e078": {
       "bytes": 53188009,

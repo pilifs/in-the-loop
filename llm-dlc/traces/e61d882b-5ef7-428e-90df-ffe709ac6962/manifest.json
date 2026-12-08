@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "e61d882b-5ef7-428e-90df-ffe709ac6962",
-  "status": "open",
+  "status": "ended",
   "title": "/run-brief invocation options",
   "first_prompt": "<command-name>/clear</command-name>\n            <command-message>clear</command-message>\n            <command-args></command-args>",
   "client": {
@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-08T23:01:33.633Z",
-  "duration_seconds": 1851830,
+  "ended": "2026-12-08T23:25:48.996Z",
+  "duration_seconds": 1853286,
   "stats": {
     "turns": 760,
-    "api_calls": 8191,
-    "tool_calls": 7171,
+    "api_calls": 8195,
+    "tool_calls": 7174,
     "tool_errors": 66,
     "compactions": 28,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 119127,
-      "output_tokens": 5507735,
-      "cache_read_input_tokens": 2688621117,
-      "cache_creation_input_tokens": 15927638
+      "input_tokens": 119137,
+      "output_tokens": 5509775,
+      "cache_read_input_tokens": 2690370846,
+      "cache_creation_input_tokens": 15931381
     }
   },
   "tools": {
-    "Bash": 6413,
+    "Bash": 6416,
     "SendMessage": 279,
     "Edit": 129,
     "Read": 97,
@@ -569,24 +569,24 @@
     {
       "index": 28,
       "started": "2026-12-08T10:20:31.847Z",
-      "ended": "2026-12-08T23:01:33.633Z",
+      "ended": "2026-12-08T23:25:48.996Z",
       "turns": 10,
-      "api_calls": 232,
+      "api_calls": 236,
       "usage": {
-        "input_tokens": 530,
-        "output_tokens": 160706,
-        "cache_read_input_tokens": 67799739,
-        "cache_creation_input_tokens": 420996
+        "input_tokens": 540,
+        "output_tokens": 162746,
+        "cache_read_input_tokens": 69549468,
+        "cache_creation_input_tokens": 424739
       },
-      "peak_context_tokens": 436176
+      "peak_context_tokens": 439919
     }
   ],
   "log": {
-    "sha256": "7d55a474b1c0de0cfe89ad1999d71807062f26cf8660a56c10c3cfbdd8dc29c0",
-    "bytes": 146746529,
-    "lines": 71183,
-    "gzip_bytes": 25066568,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/7d55a474b1c0de0cfe89ad1999d71807062f26cf8660a56c10c3cfbdd8dc29c0.jsonl.gz"
+    "sha256": "6cbaf3f59c37b4c06498d270cabbaa439b1205f7d8bdc94ae9961eb023889cff",
+    "bytes": 146790497,
+    "lines": 71213,
+    "gzip_bytes": 25072977,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/6cbaf3f59c37b4c06498d270cabbaa439b1205f7d8bdc94ae9961eb023889cff.jsonl.gz"
   },
   "subagents": [
     {
@@ -35456,19 +35456,19 @@
       "log_sha256": "7d55a474b1c0de0cfe89ad1999d71807062f26cf8660a56c10c3cfbdd8dc29c0"
     },
     {
-      "change_id": "wtmltuyyqwrwxmwykoultvxtmmvzwnsu",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Record what the first Pulsar #25988 schedule job measured, in the case notes and the round's record",
-      "body": "Reassessment schedule-cover-1 of apache/pulsar#25988 (round 2 of the concurrency transfer study, T2). evidence-notes.md now holds what job 20261208-180907-pr-pulsar-25988-5c13-review-476ff335 measured: the landed archive covered in 22 runs with one shared pending future and one accepted job in each; the parent refuted by the explorer's own search at its runs 1 and 4, with the first witness schedule written out by position (a caller whose compare-and-set fails reads the winner's future inside updateAndGet and stores null over it, then installs its own); the search stopped at its registered 3,000 runs; the control covered on both sides; the public-insert claim open on both sides at the explorer's stop inside ConcurrentSkipListMap.doPut; eighteen caller observations as registered; the induction row open. The notes also say why a second job was queued, from a reading of the first job's run records, keep the five kinds of evidence apart, and list each open claim with its first stop and each remaining defect and maintainer question with what was observed.\n\nrepaired-attempt.json is the round's record after the first job: a repaired core transfer by the round's three conditions (a complete landed exploration with only registered observations, the independent check, the parent's counterexample found by the explorer itself), with the qualification that the parent's search was not complete, so the two further runs of each witness schedule were the job step's, made with the explorer's controller. Scoring is the parent session's. review-under-revision-1.md and .json keep the first job's report, since the second job (20261208-180907-pr-pulsar-25988-5c13-review-f2b94b60, running) will be published over review.md. No further Remaining defect claim is registered: the one candidate the code gives, the job's unconditional clearing of the marker after T2.7's history, was judged in the first review to be T2.7's defect one step further, and nothing measured changes that.\n\nVerified: the record is generated from the job's summary, its collected receipt and the published review; the three kinds of parent run named in the notes were checked against the marker accesses of one run of each in the records; the tests of what changed chose nothing. fork-story.md covers both legs.",
-      "log_sha256": "7d55a474b1c0de0cfe89ad1999d71807062f26cf8660a56c10c3cfbdd8dc29c0"
-    },
-    {
       "change_id": "suplyxvzxzsstwnmsotwuqmoovooouko",
       "commit_id": null,
       "immutable": false,
       "summary": "Record the continued project phase",
       "body": "pr-pulsar-25988-5c13e2602dd2-brief reads what its jobs returned.",
+      "log_sha256": "7d55a474b1c0de0cfe89ad1999d71807062f26cf8660a56c10c3cfbdd8dc29c0"
+    },
+    {
+      "change_id": "wtmltuyyqwrwxmwykoultvxtmmvzwnsu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record what the first Pulsar #25988 schedule job measured, in the case notes and the round's record",
+      "body": "Reassessment schedule-cover-1 of apache/pulsar#25988 (round 2 of the concurrency transfer study, T2). evidence-notes.md now holds what job 20261208-180907-pr-pulsar-25988-5c13-review-476ff335 measured: the landed archive covered in 22 runs with one shared pending future and one accepted job in each; the parent refuted by the explorer's own search at its runs 1 and 4, with the first witness schedule written out by position (a caller whose compare-and-set fails reads the winner's future inside updateAndGet and stores null over it, then installs its own); the search stopped at its registered 3,000 runs; the control covered on both sides; the public-insert claim open on both sides at the explorer's stop inside ConcurrentSkipListMap.doPut; eighteen caller observations as registered; the induction row open. The notes also say why a second job was queued, from a reading of the first job's run records, keep the five kinds of evidence apart, and list each open claim with its first stop and each remaining defect and maintainer question with what was observed.\n\nrepaired-attempt.json is the round's record after the first job: a repaired core transfer by the round's three conditions (a complete landed exploration with only registered observations, the independent check, the parent's counterexample found by the explorer itself), with the qualification that the parent's search was not complete, so the two further runs of each witness schedule were the job step's, made with the explorer's controller. Scoring is the parent session's. review-under-revision-1.md and .json keep the first job's report, since the second job (20261208-180907-pr-pulsar-25988-5c13-review-f2b94b60, running) will be published over review.md. No further Remaining defect claim is registered: the one candidate the code gives, the job's unconditional clearing of the marker after T2.7's history, was judged in the first review to be T2.7's defect one step further, and nothing measured changes that.\n\nVerified: the record is generated from the job's summary, its collected receipt and the published review; the three kinds of parent run named in the notes were checked against the marker accesses of one run of each in the records; the tests of what changed chose nothing. fork-story.md covers both legs.",
       "log_sha256": "7d55a474b1c0de0cfe89ad1999d71807062f26cf8660a56c10c3cfbdd8dc29c0"
     },
     {
@@ -35486,6 +35486,14 @@
       "summary": "Bring the review candidates up to the landed reviews",
       "body": "The landing brought reviews whose findings verification/review-candidates.md did not list yet, or no longer lists as they are: review_candidates.py rendered it again from every published review (0 candidate(s) new to the page). The page is generated; what was decided about a candidate is in verification/review-candidates.json.",
       "log_sha256": "7d55a474b1c0de0cfe89ad1999d71807062f26cf8660a56c10c3cfbdd8dc29c0"
+    },
+    {
+      "change_id": "xwwvzumtpwnuvmqyywmoyrrnovnxxzpq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the admitted project phase",
+      "body": "pr-junit-framework-6261-f0a17aca1ea5-brief owns the domain phase of its pinned comparison.",
+      "log_sha256": "6cbaf3f59c37b4c06498d270cabbaa439b1205f7d8bdc94ae9961eb023889cff"
     }
   ],
   "logs": {
@@ -38165,6 +38173,12 @@
       "bytes": 145763711,
       "lines": 70583,
       "gzip_bytes": 24936440,
+      "url": null
+    },
+    "6cbaf3f59c37b4c06498d270cabbaa439b1205f7d8bdc94ae9961eb023889cff": {
+      "bytes": 146790497,
+      "lines": 71213,
+      "gzip_bytes": 25072977,
       "url": null
     },
     "6cc9dfb3ae3f3a7d552613e768fb3916841199a9c00bccc6c5231fd2aab13ff1": {
