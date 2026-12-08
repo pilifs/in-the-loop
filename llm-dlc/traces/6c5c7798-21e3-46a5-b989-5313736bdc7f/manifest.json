@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
-  "status": "open",
+  "status": "ended",
   "title": "Moonshot loop status",
   "first_prompt": "Inspect the state of the currently running moonshot loop -- share # of turns, tokens used so far, and summarize changes / issues",
   "client": {
@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-08T13:03:47.405Z",
-  "duration_seconds": 1971381,
+  "ended": "2026-12-08T13:07:29.833Z",
+  "duration_seconds": 1971603,
   "stats": {
-    "turns": 3350,
-    "api_calls": 14664,
-    "tool_calls": 12836,
+    "turns": 3351,
+    "api_calls": 14667,
+    "tool_calls": 12838,
     "tool_errors": 133,
     "compactions": 34,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 36446,
-      "output_tokens": 5942908,
-      "cache_read_input_tokens": 4723822068,
-      "cache_creation_input_tokens": 20360011
+      "input_tokens": 36454,
+      "output_tokens": 5943592,
+      "cache_read_input_tokens": 4725090327,
+      "cache_creation_input_tokens": 20361404
     }
   },
   "tools": {
-    "Bash": 12279,
+    "Bash": 12281,
     "SendMessage": 293,
     "Edit": 80,
     "ToolSearch": 41,
@@ -580,24 +580,24 @@
     {
       "index": 34,
       "started": "2026-12-08T00:48:39.868Z",
-      "ended": "2026-12-08T13:03:47.405Z",
-      "turns": 44,
-      "api_calls": 328,
+      "ended": "2026-12-08T13:07:29.833Z",
+      "turns": 45,
+      "api_calls": 331,
       "usage": {
-        "input_tokens": 772,
-        "output_tokens": 185912,
-        "cache_read_input_tokens": 91294657,
-        "cache_creation_input_tokens": 865077
+        "input_tokens": 780,
+        "output_tokens": 186596,
+        "cache_read_input_tokens": 92562916,
+        "cache_creation_input_tokens": 866470
       },
-      "peak_context_tokens": 422256
+      "peak_context_tokens": 423649
     }
   ],
   "log": {
-    "sha256": "0b4c5c7c084c1759b34c66f07feeeee8afc64f028b1b4ad0e17d70f9e6f46b3f",
-    "bytes": 230037048,
-    "lines": 133364,
-    "gzip_bytes": 36552022,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/0b4c5c7c084c1759b34c66f07feeeee8afc64f028b1b4ad0e17d70f9e6f46b3f.jsonl.gz"
+    "sha256": "5c7b94dbe8502bc332beed5960e8b44767bbc27c2ea334b94068e743852b5a03",
+    "bytes": 230062488,
+    "lines": 133385,
+    "gzip_bytes": 36554977,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/5c7b94dbe8502bc332beed5960e8b44767bbc27c2ea334b94068e743852b5a03.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -39152,6 +39152,22 @@
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261207-223657-pr-hadoop-8518-01464-review-16146219: passed: 1 passed step(s) in 1m45s, peak 2.0 GiB (estimated 20m00s, 6.0 GiB); 11 output file(s) changed Applied 11 output(s). Collected by the watcher of the pr-hadoop-8518-014646c519af-brief run, which keeps the queue while the run is under way.",
       "log_sha256": "0b4c5c7c084c1759b34c66f07feeeee8afc64f028b1b4ad0e17d70f9e6f46b3f"
+    },
+    {
+      "change_id": "szwouznzrytopvlllukvuxnnklswpuwr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register the Hadoop #8518 histories and queue their review job (verification pending)",
+      "body": "The Proof Workflow case for Apache Hadoop #8518 (HADOOP-19900; parent fad73328b212, landing e33eb713c842), position t4-hadoop of round 1 of the concurrency transfer campaign. The change is to CoderUtil.getEmptyChunk(int), the shared zero array the Java erasure coders clear their parity output from. The case now has its caller (public/caller), a job step and a frozen-library adapter (public/adapter), its notes and three plan revisions, all registered before any job ran.\n\nWhat the plan adds to the brief's eight claims, read from the two class files: the parent's return reads the static field again after it has left the class monitor (bytecode index 33), so a caller can be handed an array another caller stored after it. T4.9 holds the larger caller at that instruction through the JDK's debugger interface while the smaller caller's whole call runs, and predicts a 4097-byte array for a request of 8194 on the parent and the 8194-byte array on the landing. T4.10 and T4.12 predict what the public encoder then does on the parent: ArrayIndexOutOfBoundsException through byte arrays, IndexOutOfBoundsException through direct buffers, the output unwritten. T4.11 is the direct-buffer control. T4.6 (the landed race test, compiled from the pinned blob unchanged) and T4.8 (two overlapping encodes) get predicted strings so a review job measures them. T4.1 to T4.3 carry the gate event their observer must see. Revision 2 corrects how the debugger sees a thread waiting for the class monitor (HotSpot reports it at the index after the monitorenter); no predicted string changed. No Remaining defect claim is registered: the notes say what was considered.\n\nThe review job is 20261207-223657-pr-hadoop-8518-01464-review-16146219 (batch pr-hadoop-8518-014646c519af-proof): eleven histories on each of the two original hadoop-common archives, then the original CoderUtil class of each pin given to the frozen monitor route and read-source route for the coverage claim T4.7. A probe on the setup's cached class files says where that will stop: the monitor route does not admit the entry getEmptyChunk(I)[B, and its stepper refuses the static field read at index 0.\n\nVerified so far: the caller compiles against the receipt's class path; a harness check on the setup's cached archives after the last registration gave 22 of 22 strings as registered, which is not evidence; project-job accepted the plan and launch manifest; python3 lib/tools/test_costs.py run --changed passed its three chosen targets. The observations themselves are the job's to make.",
+      "log_sha256": "5c7b94dbe8502bc332beed5960e8b44767bbc27c2ea334b94068e743852b5a03"
+    },
+    {
+      "change_id": "qtkqxkrvovlswxumpsptmkyrnuwoyssm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run pr-hadoop-8518-014646c519af-brief into the line",
+      "body": "The single-agent run pr-hadoop-8518-014646c519af-brief (session ad0032ad-7ef1-4a38-b793-2096de294906) worked in the workspace proof-line-proving-45ad0255b641 while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "5c7b94dbe8502bc332beed5960e8b44767bbc27c2ea334b94068e743852b5a03"
     }
   ],
   "logs": {
@@ -44548,6 +44564,12 @@
       "lines": 94562,
       "gzip_bytes": 24447765,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/5c633c6d353918641ca403279c5f386521d98215db64c83d68290e67af78cb19.jsonl.gz"
+    },
+    "5c7b94dbe8502bc332beed5960e8b44767bbc27c2ea334b94068e743852b5a03": {
+      "bytes": 230062488,
+      "lines": 133385,
+      "gzip_bytes": 36554977,
+      "url": null
     },
     "5c822f2dce860fce3746baf3711901b5df195e408a545ef6e946c7802c5decb5": {
       "bytes": 68677917,
