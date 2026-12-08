@@ -10,7 +10,9 @@ import unittest
 from unittest import mock
 
 import cost_observations
+import default_run
 import run_evidence
+import rust_test_run
 import test_costs
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "jobs"))
@@ -119,7 +121,7 @@ class Feedback(unittest.TestCase):
                 "if '--list' in sys.argv: print('same: test\\n1 test, 0 benchmarks'); sys.exit(0)\n"
                 "if Path(sys.argv[0]).name=='crash': sys.exit(int(os.getenv('CRASH','7')))\n"
                 "retry='--exact' in sys.argv\nmatched=not retry or 'MATCH' in os.environ\n"
-                "if matched: print('test same ... '+('ok' if retry else 'FAILED'))\n"
+                "if matched: print('test same - should panic ... '+('ok' if retry else 'FAILED'))\n"
                 "counts=(int(retry and matched),int(not retry))\n"
                 "print(('test result: ok.' if retry else 'test result: FAILED.')+' %d passed; %d failed; 0 ignored; 0 measured'%counts)\n"
                 "sys.exit(0 if retry else 101)\n"
@@ -160,6 +162,22 @@ class Feedback(unittest.TestCase):
         )
         self.assertEqual(rust, ["new"])
         self.assertIn("test_live.py", python)
+        (self.root / "lib/src").mkdir()
+        (self.root / "lib/src/lib.rs").touch()
+        (self.root / "lib/src/main.rs").touch()
+        self.assertEqual(
+            rust_test_run.missing_targets(self.root, [("lib/tests/new.rs", [], self.root, {})], set()),
+            {"lib/src/lib.rs", "lib/src/main.rs"},
+        )
+
+    def test_a_partial_timing_update_keeps_the_other_suites_in_the_schedule(self):
+        path = self.root / "cache" / "times.json"
+        path.parent.mkdir()
+        path.write_text("[]")
+        self.assertEqual(run_evidence.timings(path), {})
+        run_evidence.save_timings(path, {"slow": 120, "medium": 30})
+        run_evidence.save_timings(path, {"medium": 32, "new": 0.25})
+        self.assertEqual(json.loads(path.read_bytes()), {"slow": 120, "medium": 32, "new": 0.25})
 
     def test_investigation_requires_a_clean_repeat_of_the_original_input_and_identity(self):
         original, replay = "a" * 32, "b" * 32
@@ -171,18 +189,38 @@ class Feedback(unittest.TestCase):
         issue = {"tree": "old-tree", "started": "01", "investigate": [{"target": "one", "names": ["case"]}]}
         run_evidence.save(home / "investigations" / (original + ".json"), issue)
         self.assertEqual(run_evidence.pending(lambda tree: tree == "old-tree"), [original])
+        # A previous covering receipt and starting another full run must both respect an open investigation.
+        with (
+            mock.patch.object(default_run, "tree_of", return_value=("old-tree", "commit")),
+            mock.patch.object(
+                default_run, "last", return_value={"tree": "old-tree", "when": "then", "tally": "passed"}
+            ),
+            mock.patch.object(subprocess, "run", side_effect=AssertionError("tried to run past the hold")),
+        ):
+            allowed, reason = default_run.gate("@-", run=True, root=self.root)
+        self.assertFalse(allowed)
+        self.assertIn(original, reason)
+
         for tree, status, name in (
             ("wrong", "passed", "case"),
             ("old-tree", "skipped", "case"),
             ("old-tree", "passed", "unrelated"),
             ("old-tree", "passed", "case"),
         ):
-            run_evidence.save(second / "run.json", {"tree": tree, "started": "02", "result": "clean-pass"})
+            run_evidence.save(
+                second / "run.json", {"tree": tree, "treeVerified": True, "started": "02", "result": "clean-pass"}
+            )
             run_evidence.save(
                 second / "attempt/attempt.json",
                 {"target": "one", "complete": True, "exit": 0, "cases": [{"name": name, "status": status}]},
             )
             if tree == "old-tree" and name == "case" and status == "passed":
+                run_record = second / "run.json"
+                stable = json.loads(run_record.read_bytes())
+                run_evidence.save(run_record, {**stable, "treeVerified": False})
+                with self.assertRaises(ValueError):
+                    run_evidence.investigate(original, replay, "source changed during replay")
+                run_evidence.save(run_record, stable)
                 run_evidence.investigate(original, replay, "compared the failed assertion with its original input")
             else:
                 with self.assertRaises(ValueError):

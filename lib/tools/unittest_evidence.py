@@ -1,6 +1,8 @@
 """Run the ordinary unittest CLI with a machine-readable result next to its diagnostic log."""
 
+import hashlib
 import json
+import traceback
 import os
 import sys
 import time
@@ -31,6 +33,18 @@ class CaseResult(unittest.TextTestResult):
                 self.current["status"] = status
             if err:
                 self.current["exception"] = err[0].__name__
+                frames = traceback.extract_tb(err[2])
+                user_frames = [f for f in frames if Path(f.filename).parent.name != "unittest"]
+                site = (user_frames or frames)[-1] if frames else None
+                signature = [
+                    err[0].__name__,
+                    Path(site.filename).name if site else None,
+                    site.name if site else None,
+                    site.lineno if site else None,
+                ]
+                self.current.setdefault("signatures", []).append(
+                    hashlib.sha256(json.dumps(signature).encode()).hexdigest()[:16]
+                )
 
     def addFailure(self, test, err):
         self.mark(test, "failed", err)

@@ -486,17 +486,16 @@ pub fn run(run: &JbmcRun) -> Result<JbmcResult, Error> {
 /// [`run`], with the Z3 for the second attempt named, or none for a run without one, and how long the run goes
 /// before that attempt.
 pub(crate) fn run_with(run: &JbmcRun, z3: Option<&Path>, patience: Duration) -> Result<JbmcResult, Error> {
-    run_checking(run, z3, patience, &run.class, &run.function)
+    run_checking(run, z3, patience, &run.class, &run.function, memory_limit_mb())
 }
 
 /// An input factory has its own scalar entry point, while the checked
 /// assertion still belongs to the original, unmodified property harness.
 pub(crate) fn run_for_property(run: &JbmcRun, class: &str, function: &str) -> Result<JbmcResult, Error> {
-    run_checking(run, crate::congruence::solver().as_deref(), crate::congruence::patience(run.timeout), class, function)
+    run_checking(run, crate::congruence::solver().as_deref(), crate::congruence::patience(run.timeout), class, function, memory_limit_mb())
 }
 
-fn run_checking(run: &JbmcRun, z3: Option<&Path>, patience: Duration, class: &str, function: &str) -> Result<JbmcResult, Error> {
-    let memory_mb = memory_limit_mb();
+fn run_checking(run: &JbmcRun, z3: Option<&Path>, patience: Duration, class: &str, function: &str, memory_mb: Option<u64>) -> Result<JbmcResult, Error> {
     let cmd = limited(command(run), memory_mb);
     if !available(&run.executable) {
         return Ok(JbmcResult {
@@ -563,16 +562,20 @@ fn run_checking(run: &JbmcRun, z3: Option<&Path>, patience: Duration, class: &st
     result.log = run.log.clone();
     result.seconds = seconds;
     result.profile = crate::phases::of_jbmc(&items, seconds);
+    apply_termination(&mut result, &output, run.timeout, memory_mb);
+    Ok(result)
+}
+
+fn apply_termination(result: &mut JbmcResult, output: &str, timeout: Duration, memory_mb: Option<u64>) {
     if output.contains("did not finish within") {
         result.verdict = Verdict::Unverifiable;
         result.ending = Ending::Timeout;
-        result.problem = Some(format!("JBMC did not finish within {} s", crate::deadline::seconds(run.timeout)));
-    } else if let Some((ending, problem)) = abnormal_end(&output, memory_mb) {
+        result.problem = Some(format!("JBMC did not finish within {} s", crate::deadline::seconds(timeout)));
+    } else if let Some((ending, problem)) = abnormal_end(output, memory_mb) {
         result.verdict = Verdict::Unverifiable;
         result.ending = ending;
         result.problem = Some(problem);
     }
-    Ok(result)
 }
 
 /// A result of JBMC's with nothing in it yet.
@@ -1224,7 +1227,7 @@ mod tests {
         let body = body.replace("$PROVED", &format!("cat '{}'", dir.join("proved.json").display()));
         std::fs::write(&executable, format!("#!/bin/sh\n[ \"$1\" = --version ] && exit 0\n{body}\n")).unwrap();
         std::fs::set_permissions(&executable, std::fs::Permissions::from_mode(0o755)).unwrap();
-        run(&JbmcRun {
+        let request = JbmcRun {
             executable: executable.to_string_lossy().into_owned(),
             class: "PropertyHarness".into(),
             function: "check".into(),
@@ -1237,8 +1240,8 @@ mod tests {
             log: dir.join(format!("{name}.log")),
             extra_args: Vec::new(),
             tells_exceptions: true,
-        })
-        .unwrap()
+        };
+        run_checking(&request, None, request.timeout, &request.class, &request.function, Some(256)).unwrap()
     }
 
     /// A run of a stand-in for JBMC that knows the three ways the second attempt calls it (crate::congruence): asked
@@ -1357,28 +1360,38 @@ mod tests {
         assert_eq!(r.verdict, Verdict::Verified, "{:?}", r.problem);
 
         let r = stand_in(dir.path(), "killed", &format!("{proved}\nkill -9 $$"));
-        assert_eq!(r.verdict, Verdict::Unverifiable);
-        assert!(r.problem.unwrap().contains("killed before it finished"));
+        let log = std::fs::read_to_string(&r.log).unwrap();
+        assert!(log.contains("SUCCESS"), "the stand-in must print a proof before the signal: {log}");
+        assert_eq!((r.verdict, r.ending), (Verdict::Unverifiable, Ending::Killed), "{:?}: {log}", r.problem);
+        assert!(r.problem.as_deref().unwrap_or("").contains("killed before it finished"), "{:?}: {log}", r.problem);
 
-        let r = stand_in(dir.path(), "starved", &format!("{proved}\necho 'Out of memory'\nexit 6"));
-        assert_eq!(r.verdict, Verdict::Unverifiable);
-        assert!(r.problem.unwrap().contains("ran out of memory"));
-
-        let solver = "echo 'SAT checker ran out of memory'; $PROVED; exit 6";
-        let r = stand_in(dir.path(), "solver", solver);
-        assert_eq!(r.verdict, Verdict::Unverifiable);
-        assert!(r.problem.unwrap().contains("ran out of memory"));
     }
 
-    #[cfg(unix)]
+    #[test]
+    fn termination_overrides_a_printed_proof_for_each_abnormal_ending() {
+        let id = "java::PropertyHarness.check:(I)V.assertion.1";
+        let proof = json_run(&property(id, "SUCCESS", None), Some("success"));
+        for (diagnostic, ending) in [("Out of memory", Ending::MemoryExhausted), ("SAT checker ran out of memory", Ending::MemoryExhausted),
+                                      ("bad_alloc", Ending::MemoryExhausted), (crate::tla::KILLED_BY_SIGNAL, Ending::Killed),
+                                      ("did not finish within", Ending::Timeout)] {
+            for text in [format!("{diagnostic}\n{proof}"), format!("{proof}\n{diagnostic}")] {
+                let mut result = parse_json(&proof, "PropertyHarness", "check", 16, None);
+                assert_eq!(result.verdict, Verdict::Verified);
+                apply_termination(&mut result, &text, Duration::from_secs(30), Some(256));
+                assert_eq!((result.verdict,result.ending),(Verdict::Unverifiable,ending), "{diagnostic}");
+            }
+        }
+    }
+
+    #[cfg(target_os = "linux")]
     #[test]
     fn a_run_is_limited_and_goes_first_when_memory_runs_out() {
         crate::tool_tier!();
         let dir = tempfile::tempdir().unwrap();
         let r = stand_in(dir.path(), "probe", "ulimit -v; cat /proc/self/oom_score_adj; $PROVED");
-        assert_eq!(r.verdict, Verdict::Verified, "{:?}", r.problem);
         let log = std::fs::read_to_string(&r.log).unwrap();
-        assert!(log.lines().next().unwrap().parse::<u64>().unwrap() < u64::MAX / 1024, "{log}");
+        assert_eq!(r.verdict, Verdict::Verified, "{:?}: {log}", r.problem);
+        assert_eq!(log.lines().next(), Some("262144"), "the child sees the requested 256 MiB address-space limit: {log}");
         assert_eq!(log.lines().nth(1), Some("1000"), "{log}");
     }
 

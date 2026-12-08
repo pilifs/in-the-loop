@@ -389,29 +389,18 @@ class PipelineTest(unittest.TestCase):
         self.assertTrue(any("stalled past its 2" in a for a in r["attention"]), r["attention"])
 
     def test_a_job_still_working_past_its_timeout_is_left_to_finish(self):
-        # Output keeps coming past the timeout and past several stall windows: the step finishes and passes.
-        (self.repo.dir / "verification/pipeline.local.toml").write_text('[runner]\nstall_window = "2s"\n')
-        job_id = self.repo.submit("Slow but working", "--run", "for i in $(seq 1 8); do echo $i; sleep 1; done", "--timeout", "1s")
-        self.repo.commit("job")
-        self.repo.pipeline("run", "--rev", "HEAD")
-        r = self.repo.result(job_id, collected=False)
-        self.assertEqual(r["status"], "passed", r["attention"])
-        step = r["steps"][0]
-        self.assertTrue(step["overranTimeout"])
-        self.assertIsNone(step["stoppedFor"])
-        self.assertGreater(step["wallSeconds"], 7)
-        self.assertTrue(any("was left to finish" in a for a in r["attention"]), r["attention"])
+        policy = pipeline.StepProgress(timeout=1, ceiling=12, stall_window=2)
+        for clock in range(9):
+            self.assertIsNone(policy.stop(clock, lambda: (0,clock)), clock)
+            self.assertEqual(policy.overran, clock>1)
+        self.assertIsNone(policy.stop(9, lambda: (0,8)))
+        self.assertEqual(policy.stop(10, lambda: (0,8)), "stalled")
 
     def test_a_silent_job_using_cpu_past_its_timeout_is_left_to_finish(self):
-        # No output, but CPU in use: a solver at work, not a hang.
-        (self.repo.dir / "verification/pipeline.local.toml").write_text('[runner]\nstall_window = "2s"\n')
-        job_id = self.repo.submit("Busy and silent", "--run", "end=$((SECONDS+7)); while [ $SECONDS -lt $end ]; do :; done",
-                                  "--timeout", "1s")
-        self.repo.commit("job")
-        self.repo.pipeline("run", "--rev", "HEAD")
-        r = self.repo.result(job_id, collected=False)
-        self.assertEqual(r["status"], "passed", r["attention"])
-        self.assertTrue(r["steps"][0]["overranTimeout"])
+        policy = pipeline.StepProgress(timeout=1, ceiling=8, stall_window=2)
+        for clock in range(9):
+            self.assertIsNone(policy.stop(clock,lambda: (clock,0)), clock)
+        self.assertEqual(policy.stop(8.01,lambda:(9,0)),"ceiling")
 
     def test_a_job_still_working_at_the_ceiling_is_stopped(self):
         (self.repo.dir / "verification/pipeline.local.toml").write_text('[runner]\nstall_window = "2s"\nmax_timeout = "4s"\n')

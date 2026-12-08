@@ -6,6 +6,7 @@ from pathlib import Path
 import re
 import threading
 import time
+import tomllib
 
 import run_evidence as evidence
 
@@ -99,7 +100,41 @@ def target(unit, journal, retry, print_lock):
     return record, cleared, first["seconds"]
 
 
+def missing_targets(root, units, wanted):
+    sources = {name for name, *_ in units}
+    if wanted:
+        # The CLI's --test arguments select integration targets. Cargo validates the requested names.
+        return wanted - {Path(name).stem for name in sources}
+    package = root / "lib"
+    manifest_path = package / "Cargo.toml"
+    manifest = tomllib.loads(manifest_path.read_text()) if manifest_path.exists() else {}
+    settings = manifest.get("package", {})
+    expected = set()
+    if settings.get("autotests", True):
+        expected.update((package / "tests").glob("*.rs"))
+        expected.update((package / "tests").glob("*/main.rs"))
+    if settings.get("autobins", True):
+        expected.update((package / "src/bin").glob("*.rs"))
+        expected.update((package / "src/bin").glob("*/main.rs"))
+        if (package / "src/main.rs").is_file():
+            expected.add(package / "src/main.rs")
+    library = manifest.get("lib", {})
+    if library.get("test", True) and (library or settings.get("autolib", True)):
+        source = package / library.get("path", "src/lib.rs")
+        if source.is_file():
+            expected.add(source)
+    for entry in [*manifest.get("bin", []), *manifest.get("test", [])]:
+        if "path" in entry:
+            source = package / entry["path"]
+            if entry.get("test", True) and not entry.get("required-features"):
+                expected.add(source)
+            else:
+                expected.discard(source)
+    return {p.relative_to(root).as_posix() for p in expected} - sources
+
+
 def run(command, env, cwd, jobs, seconds, root, journal, retry, cache_name):
+    jobs = max(1, jobs)
     split = command.index("--") if "--" in command else len(command)
     front, args = command[:split], command[split + 1 :]
     build, output = journal.attempt(
@@ -109,8 +144,7 @@ def run(command, env, cwd, jobs, seconds, root, journal, retry, cache_name):
     wanted = {front[i + 1] for i, arg in enumerate(front) if arg == "--test"}
     # This package uses Cargo's ordinary integration-test discovery. Even a successful build must supply
     # the requested targets before an empty or partial selection can confer a passing result.
-    expected = wanted or {p.stem for p in (root / "lib/tests").glob("*.rs")}
-    missing = expected - {Path(name).stem for name, *_ in units}
+    missing = missing_targets(root, units, wanted)
     if build["exit"] != 0 or not units or missing:
         print(
             f"cargo discovery incomplete: {sorted(missing) or 'build or missing executables'}; diagnostic {journal.folder / build['log']}"
@@ -121,10 +155,7 @@ def run(command, env, cwd, jobs, seconds, root, journal, retry, cache_name):
 
     executable = Path(units[0][1][0]).resolve()
     cache = (executable.parents[2] if executable.parent.name == "deps" else root / "lib/target") / cache_name
-    try:
-        seconds = {**seconds, **json.loads(cache.read_bytes())}
-    except (ValueError, OSError):
-        pass
+    seconds = {**seconds, **evidence.timings(cache)}
     units.sort(key=lambda u: -seconds.get(u[0], 0))
     if not wanted and "--ignored" not in args:
         units.append(("--doc", front + ["--doc", "--", *args], cwd, env))
@@ -137,7 +168,7 @@ def run(command, env, cwd, jobs, seconds, root, journal, retry, cache_name):
     if not wanted:
         durations = {r["target"]: round(seconds, 1) for r, _, seconds in results if r["target"] != "--doc"}
         try:
-            evidence.save(cache, durations)
+            evidence.save_timings(cache, durations)
         except OSError:
             pass
     records = [record for record, _, _ in results]

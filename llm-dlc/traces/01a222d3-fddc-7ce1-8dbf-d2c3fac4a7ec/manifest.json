@@ -12,26 +12,26 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-08T00:13:45.822Z",
-  "duration_seconds": 808076,
+  "ended": "2026-12-08T00:51:30.528Z",
+  "duration_seconds": 810340,
   "stats": {
     "turns": 77,
-    "api_calls": 3281,
-    "tool_calls": 6608,
-    "tool_errors": 175,
+    "api_calls": 3399,
+    "tool_calls": 6836,
+    "tool_errors": 177,
     "compactions": 8,
     "peak_context_tokens": 551532,
     "usage": {
-      "input_tokens": 8159901,
-      "output_tokens": 1468737,
-      "cache_read_input_tokens": 984154240,
+      "input_tokens": 8202704,
+      "output_tokens": 1539923,
+      "cache_read_input_tokens": 1039297664,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 3371,
-    "exec": 3018,
-    "wait": 147,
+    "Bash": 3481,
+    "exec": 3131,
+    "wait": 152,
     "apply_patch": 48,
     "sleep": 10,
     "followup_task": 4,
@@ -195,24 +195,24 @@
     {
       "index": 8,
       "started": "2026-12-07T22:15:00.241Z",
-      "ended": "2026-12-08T00:13:45.822Z",
+      "ended": "2026-12-08T00:51:30.528Z",
       "turns": 1,
-      "api_calls": 403,
+      "api_calls": 521,
       "usage": {
-        "input_tokens": 276256,
-        "output_tokens": 154213,
-        "cache_read_input_tokens": 94527488,
+        "input_tokens": 319059,
+        "output_tokens": 225399,
+        "cache_read_input_tokens": 149670912,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 414688
+      "peak_context_tokens": 519594
     }
   ],
   "log": {
-    "sha256": "e41de3e0c2b172b8891f1a7216a6f31e1ca42e437b9803ac2a0a4afa593a096c",
-    "bytes": 52729308,
-    "lines": 24782,
-    "gzip_bytes": 10029691,
-    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/e41de3e0c2b172b8891f1a7216a6f31e1ca42e437b9803ac2a0a4afa593a096c.jsonl.gz"
+    "sha256": "27cdd17f250d217f57350d60c13e6a758972f326b0cd1ecb8f412cf79cd1b24a",
+    "bytes": 53820517,
+    "lines": 25784,
+    "gzip_bytes": 10186600,
+    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/27cdd17f250d217f57350d60c13e6a758972f326b0cd1ecb8f412cf79cd1b24a.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -5961,6 +5961,134 @@
       "log_sha256": "5a59b05f2f56844e0e32131e9b7d2363aacbfdf7daa62dfdb8bc3c219a8e8519"
     },
     {
+      "change_id": "mtxsplzwrookkqxylxyooopvkuowwuww",
+      "commit_id": "03d13878cf7616def6984e680265056ac03bb2ae",
+      "immutable": true,
+      "summary": "Record the completed project phase",
+      "body": "pr-commons-pool-452-37d7e79a2a12-generate finished its pinned generate phase.",
+      "log_sha256": "c2cf3332d4e9a3c6e99810a880b445fcff24f1704c18d2278bf844429ea398f9"
+    },
+    {
+      "change_id": "xxrnrlkvluyyxsmrklkqynnwuvpsvxxw",
+      "commit_id": "61f04eca2c3b504c369e7c0aef465cc95ded7b5d",
+      "immutable": true,
+      "summary": "Queue the brief pr-commons-pool-452-37d7e79a2a12-brief",
+      "body": "The brief ~/code/in-the-loop/verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/pr-commons-pool-452-37d7e79a2a12-brief.md is copied unchanged to verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/pr-commons-pool-452-37d7e79a2a12-brief.md and put on the brief queue (llm-dlc/tools/brief_queue.py), after pr-commons-pool-452-37d7e79a2a12, with its own settings {\"setup\": \"claude-opus-5-5\", \"setupEffort\": \"high\", \"client\": \"claude\", \"model\": \"claude-fable-5-2\", \"effort\": \"xhigh\", \"generate\": \"none\"}. It was written by the generation run pr-commons-pool-452-37d7e79a2a12-generate from the pull requests of ~/code/in-the-loop/verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/pr-commons-pool-452-37d7e79a2a12-urls.md.",
+      "log_sha256": "b12b92d1ecc7c10f1ce3270974f9341ac55b66ce3962d8de1764685cb35f74a7"
+    },
+    {
+      "change_id": "qnlslkvkyzuwtwrlmlslypzsroslklmq",
+      "commit_id": "207061d3571b6d7c7a38f4fa8d8606e760f63483",
+      "immutable": true,
+      "summary": "Freeze the generated project brief",
+      "body": "The domain handoff uses these exact authored questions.",
+      "log_sha256": "b426aec2a9e62bd911a25768b09c95fddbbf35ef25798d00420a3e08f0bff735"
+    },
+    {
+      "change_id": "tuynqoorplskzzlrlrylvqvnvluuxmxl",
+      "commit_id": "6c73e1df985e7737ce44741e0eba547473b81a0e",
+      "immutable": true,
+      "summary": "Record the admitted project phase",
+      "body": "pr-commons-pool-452-37d7e79a2a12-brief-setup owns the setup phase of its pinned comparison.",
+      "log_sha256": "86626d829201a7362146bc79548d802faf6559409eb33871a734660c9834325e"
+    },
+    {
+      "change_id": "vluqyswnkwxmklqnltyrwvzsxmwrvnzo",
+      "commit_id": "da6e9cd88824a49fc629857c4ef721ee31bbdfd1",
+      "immutable": true,
+      "summary": "Record the admitted project phase",
+      "body": "pr-pulsar-25988-5088fbc04987-generate owns the generate phase of its pinned comparison.",
+      "log_sha256": "91352f30a57ab796de06b38fadacc568f0ba9a272bba48fe9e2af43acedb400b"
+    },
+    {
+      "change_id": "mupmyooozsnoxwlryqurmurtzmvspntv",
+      "commit_id": "91a4b49f1c15202efafeeb1223b07f35eee1f65b",
+      "immutable": true,
+      "summary": "Record the watcher’s decisions and queue log for pr-commons-pool-452-37d7e79a2a12-brief-setup",
+      "body": "Record the watcher’s progress on the single-agent run pr-commons-pool-452-37d7e79a2a12-brief-setup before landing its work.",
+      "log_sha256": "be49dc2f2093d1fea8ea7102190a4ba001630152a180bbf7a694bee6cfa8e14e"
+    },
+    {
+      "change_id": "zpxoskpkmnnskzxoxmulnsuqzqnytqmq",
+      "commit_id": "5423c54b7f57ba36fb2c918101690112fcb11bfe",
+      "immutable": true,
+      "summary": "Setup of commons-pool #452: reuse the concurrency-transfer-10 request",
+      "body": "The comparison names verification/setups/concurrency-transfer-10/request.json, case t1-commons-pool-452 (created: false). The plan's only task, landed-tests, serves the route and all four roles. It is ready at tests-run by receipt 26fb5522f53f: 213 tests ran, the runtime closure was kept, and each side's jar matches the plan's digests, on the pinned Temurin 21.0.13+9. No job was submitted and nothing in the shared request changed. An in-memory handoff binds lock 079be08e and passes plan coverage, and the admission gate admits T1.1-T1.12. The page records the decisions, among them no routingIndex in a request shared by ten cases. It also records a tool gap: a reused case without a comparison field gets expand and record writing into the shared folder, and those writes were restored by hand.",
+      "log_sha256": "e8ad5496d8f4da8fd1099c9870c223d8e4f0d2644495e64ab5fd0a4b6c974110"
+    },
+    {
+      "change_id": "rtoyqlknqltvxvnmyuxzxylnxymnkpst",
+      "commit_id": "7c88cee0b65bd053037ecb727d8cf941076c8921",
+      "immutable": true,
+      "summary": "Merge the single-agent run pr-commons-pool-452-37d7e79a2a12-brief-setup into the line",
+      "body": "The single-agent run pr-commons-pool-452-37d7e79a2a12-brief-setup (session 1703a969-2057-4d0b-941b-8199face37e2) worked in the workspace proof-line-2ebb39f5ad95b56189 while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "e8ad5496d8f4da8fd1099c9870c223d8e4f0d2644495e64ab5fd0a4b6c974110"
+    },
+    {
+      "change_id": "mmrnspynpsmllpqnpxslqwywlssuwnqk",
+      "commit_id": "8bcf948ccbd3e70ea16df1ef3224db556954318e",
+      "immutable": true,
+      "summary": "Record the completed project phase",
+      "body": "pr-commons-pool-452-37d7e79a2a12-brief-setup finished its pinned setup phase.",
+      "log_sha256": "e62205311d88097c003c2747b38dbe4c31a8542f5cdebc6ff0cdad35b3a92b9c"
+    },
+    {
+      "change_id": "kltrtprrwpwpxpmwzlqmxyzkxxpmyovv",
+      "commit_id": "6d5da0540baf3a82c0228306f696743bc55398f1",
+      "immutable": true,
+      "summary": "Put the setup record of pr-commons-pool-452-37d7e79a2a12-brief into its brief",
+      "body": "The setup run pr-commons-pool-452-37d7e79a2a12-brief-setup left a 'Setup record' section in its record (jobs/setup.py writes it, in five fixed sections), and brief_queue.py put it into verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/pr-commons-pool-452-37d7e79a2a12-brief.md and ~/code/in-the-loop/verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/pr-commons-pool-452-37d7e79a2a12-brief.md, for the domain agent.",
+      "log_sha256": "9e2d659896a476c8e1f43002770a48e7dc53f81afbc57f44e43db02b5135f0ab"
+    },
+    {
+      "change_id": "vyvyqyxvtsoqqtxzwqxtrvmntnzvttxo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bind test recovery and job evidence to the cases that actually ran",
+      "body": "Discover Cargo targets before execution and retry an identified failed case only in its original executable. Record both attempts and their diagnostics, count executed and skipped Python methods from the qualifying attempt, and retain subtest and fixture failures. The promotion gate requires an investigation and a matching clean replay for a checker or evidence failure. The changed selector includes new tests, deleted imports and current Rust targets.\n\nThe run guard gives its process tree private client and state roots. Its controls distinguish an unrelated host writer from a test write. Real stand-in suites now use fixture-owned client directories. All 105 selected test groups passed without retry, including the mixed Rust failure and the ten-method Python run whose three executions cannot meet a promise of ten.",
+      "log_sha256": "e41de3e0c2b172b8891f1a7216a6f31e1ca42e437b9803ac2a0a4afa593a096c"
+    },
+    {
+      "change_id": "oxvmqmvtovsrptywlnwrtxruovznqzwn",
+      "commit_id": "b09fbd28b40b2195799169c7f105ffc010f77729",
+      "immutable": true,
+      "summary": "Record the admitted project phase",
+      "body": "pr-commons-pool-452-37d7e79a2a12-brief owns the domain phase of its pinned comparison.",
+      "log_sha256": "88c2b04ef7bc3c65f685d485a278f65e7905d92713789583a1a8cf14112ca6a9"
+    },
+    {
+      "change_id": "nqnzswqvqmrnmpmlkwmzwozuxyvptnyq",
+      "commit_id": "97a02b5518a375a65bde788ac7ed8c7f0d9ce968",
+      "immutable": true,
+      "summary": "Record the watcher’s decisions and queue log for pr-pulsar-25988-5088fbc04987-generate",
+      "body": "Record the watcher’s progress on the single-agent run pr-pulsar-25988-5088fbc04987-generate before landing its work.",
+      "log_sha256": "a960178b90c9ef5ff35ec82a7d292493ebc821767dafc93d5ffc58432aafac6b"
+    },
+    {
+      "change_id": "xwqvprlokvwtmowqmrrkykysuqtsuspv",
+      "commit_id": "c950076bf43fea2eaeb65f833b5db456815260cc",
+      "immutable": true,
+      "summary": "Register the Pulsar #25988 eviction ownership brief",
+      "body": "Pin the single-file landing and register ten claims about eviction submissions and completion handles. The brief separates the reversed two-caller race, periodic eviction and threshold changes from the exhaustive schedule and induction obligations.\n\nChecked the submitted edits against the landing, both class digests against the build receipt, and the plan against its routing, setup roles and brief. The case-material check passed and the changed-file selector found no tests. The behavioral predictions await verification.",
+      "log_sha256": "5f98c13a0622e7a3fe89636075517cff1c36e17578506327537bfd600f3d61f2"
+    },
+    {
+      "change_id": "rwlvqxmxqpsmookurqznzwtkpzvrquwr",
+      "commit_id": "e989d50a4b2d6aa546e9d560fe7869c7325371c1",
+      "immutable": true,
+      "summary": "Merge the single-agent run pr-pulsar-25988-5088fbc04987-generate into the line",
+      "body": "The single-agent run pr-pulsar-25988-5088fbc04987-generate (session c252efbe-0d0d-4e13-8eab-6ef860ea943d) worked in the workspace proof-line-7e6e0928cac829d041 while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "5f98c13a0622e7a3fe89636075517cff1c36e17578506327537bfd600f3d61f2"
+    },
+    {
+      "change_id": "uronzmlrnkkmoxluxwvsvyownntnvnlr",
+      "commit_id": "5301838b78812da363deb4e161a2f859b119bc88",
+      "immutable": true,
+      "summary": "Record the completed project phase",
+      "body": "pr-pulsar-25988-5088fbc04987-generate finished its pinned generate phase.",
+      "log_sha256": "f8a2bfa07a4e6c34ba62c8da11a61ecf5ef9bc13e6adb788818d7f6218fa68a0"
+    },
+    {
       "change_id": "pyrmurwyzsknxrzlxnppkokqxprywumt",
       "commit_id": null,
       "immutable": false,
@@ -6001,92 +6129,44 @@
       "log_sha256": "3cf5365b6abd349758ac3c51c59bd572ee407777ab75ed8992968a38d081d62c"
     },
     {
-      "change_id": "mtxsplzwrookkqxylxyooopvkuowwuww",
-      "commit_id": "03d13878cf7616def6984e680265056ac03bb2ae",
+      "change_id": "lvvzstpvyzzzpmvtormzokytszxnnplq",
+      "commit_id": "0eb1395963cb796ef17f83e070d7418a496b94f6",
       "immutable": true,
-      "summary": "Record the completed project phase",
-      "body": "pr-commons-pool-452-37d7e79a2a12-generate finished its pinned generate phase.",
-      "log_sha256": "c2cf3332d4e9a3c6e99810a880b445fcff24f1704c18d2278bf844429ea398f9"
+      "summary": "Queue the brief pr-pulsar-25988-5088fbc04987-brief",
+      "body": "The brief ~/code/in-the-loop/verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/pr-pulsar-25988-5088fbc04987-brief.md is copied unchanged to verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/pr-pulsar-25988-5088fbc04987-brief.md and put on the brief queue (llm-dlc/tools/brief_queue.py), after pr-pulsar-25988-5088fbc04987, with its own settings {\"setup\": \"claude-opus-5-5\", \"setupEffort\": \"high\", \"client\": \"claude\", \"model\": \"claude-fable-5-2\", \"effort\": \"xhigh\", \"generate\": \"none\"}. It was written by the generation run pr-pulsar-25988-5088fbc04987-generate from the pull requests of ~/code/in-the-loop/verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/pr-pulsar-25988-5088fbc04987-urls.md.",
+      "log_sha256": "3e1cd3340ece05ac73c0188ce9d3bbab972d9e8a3de45c906283cf6aa8f4ecbf"
     },
     {
-      "change_id": "xxrnrlkvluyyxsmrklkqynnwuvpsvxxw",
-      "commit_id": "61f04eca2c3b504c369e7c0aef465cc95ded7b5d",
-      "immutable": true,
-      "summary": "Queue the brief pr-commons-pool-452-37d7e79a2a12-brief",
-      "body": "The brief ~/code/in-the-loop/verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/pr-commons-pool-452-37d7e79a2a12-brief.md is copied unchanged to verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/pr-commons-pool-452-37d7e79a2a12-brief.md and put on the brief queue (llm-dlc/tools/brief_queue.py), after pr-commons-pool-452-37d7e79a2a12, with its own settings {\"setup\": \"claude-opus-5-5\", \"setupEffort\": \"high\", \"client\": \"claude\", \"model\": \"claude-fable-5-2\", \"effort\": \"xhigh\", \"generate\": \"none\"}. It was written by the generation run pr-commons-pool-452-37d7e79a2a12-generate from the pull requests of ~/code/in-the-loop/verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/pr-commons-pool-452-37d7e79a2a12-urls.md.",
-      "log_sha256": "b12b92d1ecc7c10f1ce3270974f9341ac55b66ce3962d8de1764685cb35f74a7"
-    },
-    {
-      "change_id": "qnlslkvkyzuwtwrlmlslypzsroslklmq",
-      "commit_id": "207061d3571b6d7c7a38f4fa8d8606e760f63483",
+      "change_id": "untntxzmvtklzpmwlommkzwlkkuumqrw",
+      "commit_id": "88b631847996d0a1b11f500db67e94d2ce8d1fef",
       "immutable": true,
       "summary": "Freeze the generated project brief",
       "body": "The domain handoff uses these exact authored questions.",
-      "log_sha256": "b426aec2a9e62bd911a25768b09c95fddbbf35ef25798d00420a3e08f0bff735"
+      "log_sha256": "c5af5458a0f018c8c19d6ae0c66196b5683c37a71e7b254235a9925b9acf37a2"
     },
     {
-      "change_id": "tuynqoorplskzzlrlrylvqvnvluuxmxl",
+      "change_id": "mxuuzpvummrlytrrksnyompkrnuuppws",
       "commit_id": null,
       "immutable": false,
       "summary": "Record the admitted project phase",
-      "body": "pr-commons-pool-452-37d7e79a2a12-brief-setup owns the setup phase of its pinned comparison.",
-      "log_sha256": "86626d829201a7362146bc79548d802faf6559409eb33871a734660c9834325e"
+      "body": "pr-pulsar-25988-5088fbc04987-brief-setup owns the setup phase of its pinned comparison.",
+      "log_sha256": "b83298e63c0b655859a9a3931e405c0dca788503da6992a2cbe27be8e762aae4"
     },
     {
-      "change_id": "vluqyswnkwxmklqnltyrwvzsxmwrvnzo",
+      "change_id": "tunysnwwwqltvkppxmpslmpqzqnwklkz",
       "commit_id": null,
       "immutable": false,
       "summary": "Record the admitted project phase",
-      "body": "pr-pulsar-25988-5088fbc04987-generate owns the generate phase of its pinned comparison.",
-      "log_sha256": "91352f30a57ab796de06b38fadacc568f0ba9a272bba48fe9e2af43acedb400b"
+      "body": "pr-rxjava-8405-92b4b095fdc8-generate owns the generate phase of its pinned comparison.",
+      "log_sha256": "605b4a27077f7c75cc7ed75618428e1d1b6fc22c42a4e57b0f1efdfb66fab797"
     },
     {
-      "change_id": "mupmyooozsnoxwlryqurmurtzmvspntv",
+      "change_id": "rwktwtwtwltszlsquxoylqlvnrsxrwqv",
       "commit_id": null,
       "immutable": false,
-      "summary": "Record the watcher’s decisions and queue log for pr-commons-pool-452-37d7e79a2a12-brief-setup",
-      "body": "Record the watcher’s progress on the single-agent run pr-commons-pool-452-37d7e79a2a12-brief-setup before landing its work.",
-      "log_sha256": "be49dc2f2093d1fea8ea7102190a4ba001630152a180bbf7a694bee6cfa8e14e"
-    },
-    {
-      "change_id": "zpxoskpkmnnskzxoxmulnsuqzqnytqmq",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Setup of commons-pool #452: reuse the concurrency-transfer-10 request",
-      "body": "The comparison names verification/setups/concurrency-transfer-10/request.json, case t1-commons-pool-452 (created: false). The plan's only task, landed-tests, serves the route and all four roles. It is ready at tests-run by receipt 26fb5522f53f: 213 tests ran, the runtime closure was kept, and each side's jar matches the plan's digests, on the pinned Temurin 21.0.13+9. No job was submitted and nothing in the shared request changed. An in-memory handoff binds lock 079be08e and passes plan coverage, and the admission gate admits T1.1-T1.12. The page records the decisions, among them no routingIndex in a request shared by ten cases. It also records a tool gap: a reused case without a comparison field gets expand and record writing into the shared folder, and those writes were restored by hand.",
-      "log_sha256": "e8ad5496d8f4da8fd1099c9870c223d8e4f0d2644495e64ab5fd0a4b6c974110"
-    },
-    {
-      "change_id": "rtoyqlknqltvxvnmyuxzxylnxymnkpst",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Merge the single-agent run pr-commons-pool-452-37d7e79a2a12-brief-setup into the line",
-      "body": "The single-agent run pr-commons-pool-452-37d7e79a2a12-brief-setup (session 1703a969-2057-4d0b-941b-8199face37e2) worked in the workspace proof-line-2ebb39f5ad95b56189 while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
-      "log_sha256": "e8ad5496d8f4da8fd1099c9870c223d8e4f0d2644495e64ab5fd0a4b6c974110"
-    },
-    {
-      "change_id": "mmrnspynpsmllpqnpxslqwywlssuwnqk",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Record the completed project phase",
-      "body": "pr-commons-pool-452-37d7e79a2a12-brief-setup finished its pinned setup phase.",
-      "log_sha256": "e62205311d88097c003c2747b38dbe4c31a8542f5cdebc6ff0cdad35b3a92b9c"
-    },
-    {
-      "change_id": "kltrtprrwpwpxpmwzlqmxyzkxxpmyovv",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Put the setup record of pr-commons-pool-452-37d7e79a2a12-brief into its brief",
-      "body": "The setup run pr-commons-pool-452-37d7e79a2a12-brief-setup left a 'Setup record' section in its record (jobs/setup.py writes it, in five fixed sections), and brief_queue.py put it into verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/pr-commons-pool-452-37d7e79a2a12-brief.md and ~/code/in-the-loop/verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/pr-commons-pool-452-37d7e79a2a12-brief.md, for the domain agent.",
-      "log_sha256": "9e2d659896a476c8e1f43002770a48e7dc53f81afbc57f44e43db02b5135f0ab"
-    },
-    {
-      "change_id": "vyvyqyxvtsoqqtxzwqxtrvmntnzvttxo",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Bind test recovery and job evidence to the cases that actually ran",
-      "body": "Discover Cargo targets before execution and retry an identified failed case only in its original executable. Record both attempts and their diagnostics, count executed and skipped Python methods from the qualifying attempt, and retain subtest and fixture failures. The promotion gate requires an investigation and a matching clean replay for a checker or evidence failure. The changed selector includes new tests, deleted imports and current Rust targets.\n\nThe run guard gives its process tree private client and state roots. Its controls distinguish an unrelated host writer from a test write. Real stand-in suites now use fixture-owned client directories. All 105 selected test groups passed without retry, including the mixed Rust failure and the ten-method Python run whose three executions cannot meet a promise of ten.",
-      "log_sha256": "e41de3e0c2b172b8891f1a7216a6f31e1ca42e437b9803ac2a0a4afa593a096c"
+      "summary": "Share Java fixture classes and make timeout and flaky-test controls reproducible",
+      "body": "The two application-core targets build immutable class trees on demand. Source snapshots, javac and JDK identity, and flags determine the key. Concurrent callers publish once and an interrupted build cannot supply partial classes. The pipeline checks timed progress with scripted observations while retaining real timeout and signal tests. The JBMC fixtures now run with explicit child limits and preserve killed-child coverage.\n\nThe strict guard observed zero writes across all 73 session-tool suites. The full default test groups passed without a retry. The matched Java runs covered 19 variants and 97 byte-identical class files, with 19 cold builds and zero warm builds. The feedback study records timings and decisions for all 56 proof-cost cases still in the default tier. VF-107 is closed. VF-085 retains its historical closure rule.",
+      "log_sha256": "27cdd17f250d217f57350d60c13e6a758972f326b0cd1ecb8f412cf79cd1b24a"
     }
   ],
   "logs": {
@@ -6103,9 +6183,9 @@
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/00d1324c378c2f961ab23fdba90c26392eac31e09fb24b389d0080c262b5e8bd.jsonl.gz"
     },
     "0138f4cfe499ceae9d86fceba0e860a93bcc98699db8701db4019ad8070d6c78": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 49669770,
+      "lines": 22809,
+      "gzip_bytes": 9510855,
       "url": null
     },
     "03131d2bc637fb8ff32c011357a3e2e341507df3b30e6b97ce46cbdeb3be7341": {
@@ -6145,9 +6225,9 @@
       "url": null
     },
     "10a2a3f3390cdcc6a176664e0691e6bff5887e91c42d534f814e1d7c53ab0ac5": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 49567674,
+      "lines": 22681,
+      "gzip_bytes": 9499771,
       "url": null
     },
     "125657ad21e76a8f7ce85f1d9933ab52f2f5c46f9f1664125dde25dc644a8e7b": {
@@ -6157,9 +6237,9 @@
       "url": null
     },
     "12a01163b95ee1779e2e0955f2a777a837ddfe33470b35da1325ecd7d09e7ad5": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 49691909,
+      "lines": 22833,
+      "gzip_bytes": 9513949,
       "url": null
     },
     "141dbe1492a943a1c9e1e775493236f1c8ea04ee10c631caae80f55bdfe1c081": {
@@ -6300,6 +6380,12 @@
       "gzip_bytes": 4663293,
       "url": null
     },
+    "27cdd17f250d217f57350d60c13e6a758972f326b0cd1ecb8f412cf79cd1b24a": {
+      "bytes": 53820517,
+      "lines": 25784,
+      "gzip_bytes": 10186600,
+      "url": null
+    },
     "291f5e7ea1bf023e0be9e10ac53ce72cc7471a05ec2b3b066d751500588c5f3b": {
       "bytes": 32418958,
       "lines": 14220,
@@ -6319,9 +6405,9 @@
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/2a593415d49f7889410b02fcef674808e4231a7a45541c3598b0d0f154b9e503.jsonl.gz"
     },
     "2a9c8fb02aa703c0edef95aa39e30792f0f7b6bece37b6efc77240927ab6281a": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 49484175,
+      "lines": 22584,
+      "gzip_bytes": 9488679,
       "url": null
     },
     "2b4f0d2a6dcc03cf6cad9c6535d8be202fc482bc0ca1efc027ef07cdddee5355": {
@@ -6397,6 +6483,12 @@
       "url": null
     },
     "3cf5365b6abd349758ac3c51c59bd572ee407777ab75ed8992968a38d081d62c": {
+      "bytes": 49533966,
+      "lines": 22644,
+      "gzip_bytes": 9495518,
+      "url": null
+    },
+    "3e1cd3340ece05ac73c0188ce9d3bbab972d9e8a3de45c906283cf6aa8f4ecbf": {
       "bytes": null,
       "lines": null,
       "gzip_bytes": null,
@@ -6505,9 +6597,9 @@
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/5a11467b2c254880d5103874e1084575568147c80d019c0c02d357fb6c167b67.jsonl.gz"
     },
     "5a59b05f2f56844e0e32131e9b7d2363aacbfdf7daa62dfdb8bc3c219a8e8519": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 50490379,
+      "lines": 23233,
+      "gzip_bytes": 9685216,
       "url": null
     },
     "5a9589492f54dd4fa1a34026b34749a07ca4a08a1df02d4e28bd3785892740c0": {
@@ -6535,9 +6627,9 @@
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/5b3f114b29adb30fa3008968b80cba830510e2f4d2df51a3af54272cca1ba38c.jsonl.gz"
     },
     "5b470201fc3582dbc49d05e8493f787eee87f487ef47504f2b2577544fdf8f28": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 49425759,
+      "lines": 22510,
+      "gzip_bytes": 9481296,
       "url": null
     },
     "5d3bc85d5a91a7a87a51f615beb2f119c84121db117aea95a4916d8cd2b094ff": {
@@ -6553,9 +6645,9 @@
       "url": null
     },
     "5e0d48b3207673f3c50c83ee787c95ade6b395f381c691bdc74ad5cb8ab1739a": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 49748095,
+      "lines": 22916,
+      "gzip_bytes": 9519980,
       "url": null
     },
     "5e4393dd140976026487fa97d0038a8af1e812c178a748b23748967f4a7e5464": {
@@ -6576,6 +6668,18 @@
       "gzip_bytes": 4354689,
       "url": null
     },
+    "5f98c13a0622e7a3fe89636075517cff1c36e17578506327537bfd600f3d61f2": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
+    },
+    "605b4a27077f7c75cc7ed75618428e1d1b6fc22c42a4e57b0f1efdfb66fab797": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
+    },
     "60c2310a199b50e6b64cd4dcf6ae25014fe3fa7e34d41136c122dd0e3f167cb6": {
       "bytes": 14343372,
       "lines": 7046,
@@ -6589,9 +6693,9 @@
       "url": null
     },
     "6310dd7dd38d23d15a59d0bc9de31dc4166f84f3fc16427cd110921552d3a340": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 49730325,
+      "lines": 22889,
+      "gzip_bytes": 9518233,
       "url": null
     },
     "6349b910a76e2510c9e0243bf1c56c2b8733d435bd25cab0265b9044f8899295": {
@@ -6625,15 +6729,15 @@
       "url": null
     },
     "67afda74f40642db262e0a4ed53b14f76125ebe7d60323cc9ed771c0aa18576e": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 49470014,
+      "lines": 22567,
+      "gzip_bytes": 9486632,
       "url": null
     },
     "68bc288a9772446d224c4805bb2b4e604990e8582e9f4a4c047e910c078197f5": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 49736684,
+      "lines": 22899,
+      "gzip_bytes": 9518859,
       "url": null
     },
     "69ad636b04419fecf983a04a69f1dea16299fd8f3e76af39e187e598d599bc10": {
@@ -6745,9 +6849,9 @@
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/76d2e4a938a6855638c65c39e2f67bd1fb6ade9d1b95763c098a55949c65d7d4.jsonl.gz"
     },
     "785961cb8f32239e77e9089e9e495d751fab8e8aeb51aeb3a4d3fcaae69cce0b": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 49756595,
+      "lines": 22930,
+      "gzip_bytes": 9520804,
       "url": null
     },
     "7890a187fe0f8dff002136b1c6c8f930e954116e0d1c8b1985dd6fdccb5cebff": {
@@ -6853,9 +6957,9 @@
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/8359b9e829106433a8b82939d64ea87779d69b2cd34f6b5eee86333d690d58ba.jsonl.gz"
     },
     "840071fe15338d376bd87348e92461d9c9fa1b239888a822f9fd0af80a5a0758": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 49291880,
+      "lines": 22366,
+      "gzip_bytes": 9463859,
       "url": null
     },
     "8539da44faee3fff9df4e01348fa0f2aef30b168ffb4e67ef280bd22bb37abb7": {
@@ -6865,9 +6969,9 @@
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/8539da44faee3fff9df4e01348fa0f2aef30b168ffb4e67ef280bd22bb37abb7.jsonl.gz"
     },
     "86626d829201a7362146bc79548d802faf6559409eb33871a734660c9834325e": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 51010788,
+      "lines": 23488,
+      "gzip_bytes": 9773532,
       "url": null
     },
     "8678b016b8afc126cb42812e9d82031a5024e903ebe3aec926be8d87621908cc": {
@@ -6898,6 +7002,12 @@
       "bytes": 27544157,
       "lines": 11682,
       "gzip_bytes": 5530973,
+      "url": null
+    },
+    "88c2b04ef7bc3c65f685d485a278f65e7905d92713789583a1a8cf14112ca6a9": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
       "url": null
     },
     "894609f5a136c8273b550444e6fa24ec050b3a89edbd41fa505bcd5f21939cff": {
@@ -6943,9 +7053,9 @@
       "url": null
     },
     "91352f30a57ab796de06b38fadacc568f0ba9a272bba48fe9e2af43acedb400b": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 51739287,
+      "lines": 24010,
+      "gzip_bytes": 9881699,
       "url": null
     },
     "913b51c281b83d4f5a40543ac59fb84c687533008f5550b789d3b022180f9a12": {
@@ -7021,9 +7131,9 @@
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/9bf5e9dd2d0780ebcd22016a25f733bf601bd61970d54a098d00137b77559ebc.jsonl.gz"
     },
     "9d1d7ef05c8475d332246c6d7d7a97c64fce9e9ac3c6d033171c689108112ec1": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 49651956,
+      "lines": 22787,
+      "gzip_bytes": 9508973,
       "url": null
     },
     "9db4da69edab795f644ddfe548b658a237c07c71bb87617d856777470ada6f57": {
@@ -7033,9 +7143,9 @@
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/9db4da69edab795f644ddfe548b658a237c07c71bb87617d856777470ada6f57.jsonl.gz"
     },
     "9e2d659896a476c8e1f43002770a48e7dc53f81afbc57f44e43db02b5135f0ab": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 52253888,
+      "lines": 24372,
+      "gzip_bytes": 9961317,
       "url": null
     },
     "9f9a148cbedb62c09696ead409bfa846facd691e0972df9a93c9ed55e92a1ef4": {
@@ -7045,15 +7155,15 @@
       "url": null
     },
     "a0e24717196305aac853191eb1ea6583a2b654c2f2af7799abb9b722def045e2": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 49712325,
+      "lines": 22862,
+      "gzip_bytes": 9516366,
       "url": null
     },
     "a237844de494298963212ab7b3dd511d5ec6128ddc38662425bd7f774d6d0554": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 49607946,
+      "lines": 22730,
+      "gzip_bytes": 9504752,
       "url": null
     },
     "a284bf7bdb3ed30a8b4705fef771bcd36441392920f4eeab5497043bbb4c49c2": {
@@ -7122,6 +7232,12 @@
       "gzip_bytes": 8583354,
       "url": null
     },
+    "a960178b90c9ef5ff35ec82a7d292493ebc821767dafc93d5ffc58432aafac6b": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
+    },
     "aad1dcc82b5cb6074d594a30e036353a6e7e3bdd953e803f05945d6bff68c64b": {
       "bytes": 7624659,
       "lines": 3694,
@@ -7141,9 +7257,9 @@
       "url": null
     },
     "ae8443fd6ce74800f442a283947ad63ed3e355c4038238d5efbcc2c10ed09d85": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 49718681,
+      "lines": 22872,
+      "gzip_bytes": 9517004,
       "url": null
     },
     "af6f6ede368bfbc0bfe1d08603b27902d38f07aaa050a180ce01db6727782711": {
@@ -7159,15 +7275,15 @@
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/afae1f0712018667a221c7d331d4d82847967a7f36d6133a2eeb06ad2c0f8610.jsonl.gz"
     },
     "b0135c3644c3c56b98dd92a7f80152914f9e9bda31786f36bac89d552c4e0859": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 49773759,
+      "lines": 22953,
+      "gzip_bytes": 9522772,
       "url": null
     },
     "b12b92d1ecc7c10f1ce3270974f9341ac55b66ce3962d8de1764685cb35f74a7": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 50782460,
+      "lines": 23355,
+      "gzip_bytes": 9734252,
       "url": null
     },
     "b1346e20a95d0df645465c7e6a700ffba6b824a95e7fcbb8e2e46e8e6d92919c": {
@@ -7189,15 +7305,21 @@
       "url": null
     },
     "b426aec2a9e62bd911a25768b09c95fddbbf35ef25798d00420a3e08f0bff735": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 50882245,
+      "lines": 23405,
+      "gzip_bytes": 9752868,
       "url": null
     },
     "b7262f37cbf1da7cce627485f783503a5ed074bdb2ceb3d9acb5c0ebab58440b": {
       "bytes": 30438320,
       "lines": 13256,
       "gzip_bytes": 6066702,
+      "url": null
+    },
+    "b83298e63c0b655859a9a3931e405c0dca788503da6992a2cbe27be8e762aae4": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
       "url": null
     },
     "b8cda7ae91d28aa6f00db04591b53348c19b7caf55ba3a457caaafd9586ee7eb": {
@@ -7243,9 +7365,9 @@
       "url": null
     },
     "be49dc2f2093d1fea8ea7102190a4ba001630152a180bbf7a694bee6cfa8e14e": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 51967859,
+      "lines": 24167,
+      "gzip_bytes": 9917056,
       "url": null
     },
     "bf29a553bfd317b00bf170eb55e835b57737e9d6378c7e09df0de943aad38a60": {
@@ -7255,9 +7377,9 @@
       "url": null
     },
     "bf967aa48cbc4ff428bb744cc2225cf6fb5f324e545c5c9cf671115aedcedb52": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 49499485,
+      "lines": 22606,
+      "gzip_bytes": 9490270,
       "url": null
     },
     "bfb73d95122d481b489d66f9bfa1aac34480c48243b1ab057737ff82829f18ed": {
@@ -7303,9 +7425,9 @@
       "url": null
     },
     "c2cf3332d4e9a3c6e99810a880b445fcff24f1704c18d2278bf844429ea398f9": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 50646451,
+      "lines": 23291,
+      "gzip_bytes": 9711708,
       "url": null
     },
     "c3d5b13f6c381d13a279c11d2f8f7f68442ba4ed060f59b6f88f3355ce42aeff": {
@@ -7332,6 +7454,12 @@
       "gzip_bytes": 2901280,
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/c4de2041cb5d808a0c93cadfe5b105f04cae3af90439ce1d305103e4d7d18d2b.jsonl.gz"
     },
+    "c5af5458a0f018c8c19d6ae0c66196b5683c37a71e7b254235a9925b9acf37a2": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
+    },
     "c981bc44f8505389341fab44cb1dc9a32999bb83e9b872ae5006d9b82d939cab": {
       "bytes": 6293571,
       "lines": 3103,
@@ -7357,9 +7485,9 @@
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/cbd76adc285a7190d546926688c9e2a0cfbfd091bedd62c273860774470a37d4.jsonl.gz"
     },
     "cc1ce2db80c4d99aa3fa2237e31682ba914b949ee1faad69d727463ebfaa7af3": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 49446882,
+      "lines": 22538,
+      "gzip_bytes": 9484026,
       "url": null
     },
     "cc8355b08fbe13603ccb444fb53bc439a13150be580a6cbd99a03499bb01ebfb": {
@@ -7393,9 +7521,9 @@
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/cdb8040bca19c6ca25ad4abe57dc7835429aef42c784444286e36976ac9ad07e.jsonl.gz"
     },
     "ce235a28042e70e7adb2eac40090d5f5ec8b1af8da3f2483f78c993eccc7e664": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 49858737,
+      "lines": 23062,
+      "gzip_bytes": 9533037,
       "url": null
     },
     "ceed53fc598e8bf5e8d4c9a481be75e68170016d60ce4b22107747f970ccdd0a": {
@@ -7429,9 +7557,9 @@
       "url": null
     },
     "d16564e76b9b0879ad00d98c93fa2277958eff4b20e6bcc7bb8c26ac360553f4": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 49194031,
+      "lines": 22273,
+      "gzip_bytes": 9448484,
       "url": null
     },
     "d1fe125e9fcf3278611f6c7cfff51f8e34955f2d8b38f1dcff5adb3282ca092e": {
@@ -7567,9 +7695,9 @@
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/e1fa69798c758df391ac4395331019b5ce19a1957a2bb593b65a553d9b564a2e.jsonl.gz"
     },
     "e28fa51899b2d84e2bc1d8442b9c0163c5a8da38f147e1ee29342bfb8bedacb7": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 49634152,
+      "lines": 22765,
+      "gzip_bytes": 9507103,
       "url": null
     },
     "e41de3e0c2b172b8891f1a7216a6f31e1ca42e437b9803ac2a0a4afa593a096c": {
@@ -7585,9 +7713,9 @@
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/e566e19a0c6a95afd03d0730f590e47c05fa9f99f1ac606047e6e491504e60da.jsonl.gz"
     },
     "e62205311d88097c003c2747b38dbe4c31a8542f5cdebc6ff0cdad35b3a92b9c": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 52197758,
+      "lines": 24319,
+      "gzip_bytes": 9953750,
       "url": null
     },
     "e658e6e32ce29df80953da3ca15af542ed20fe9a3d35bb8fb611cc983bcfc0c1": {
@@ -7603,9 +7731,9 @@
       "url": null
     },
     "e8ad5496d8f4da8fd1099c9870c223d8e4f0d2644495e64ab5fd0a4b6c974110": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 52091307,
+      "lines": 24249,
+      "gzip_bytes": 9935705,
       "url": null
     },
     "e96fd94b0bb117485b7b09a8f72abc3d00addcac76307e9dbd67bbffa14a4496": {
@@ -7657,9 +7785,9 @@
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/ef742e9aa276620cecb3384019fd70178aaf095f31d1cd361a125394ce6a314b.jsonl.gz"
     },
     "efec075bd6a6301c51ce525a6ff8c8bc7e63bb73f29cb36229af49735b2ab486": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 49368913,
+      "lines": 22448,
+      "gzip_bytes": 9473653,
       "url": null
     },
     "f0bf02d4bcb4391853e822ea97edb93fc14ed9ec68fbe2562abf1785cdb343f5": {
@@ -7702,6 +7830,12 @@
       "bytes": 29744517,
       "lines": 12873,
       "gzip_bytes": 5917808,
+      "url": null
+    },
+    "f8a2bfa07a4e6c34ba62c8da11a61ecf5ef9bc13e6adb788818d7f6218fa68a0": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
       "url": null
     },
     "fa16ac25fcb0f4bc76035ef6adab79d127e1373b61395c48f0b67839abf21763": {

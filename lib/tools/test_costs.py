@@ -1219,10 +1219,7 @@ def python_results(runs, journal, retry, python_jobs, root, keep_times):
     if python_jobs > 1 and len(python) > 1:
         # The longest first, by what each file took the last time here: the last files to start then end with the
         # rest, and one long file doesn't set the end alone.
-        try:
-            last = json.loads(kept.read_text()) if kept else {}
-        except (OSError, ValueError):
-            last = {}
+        last = run_evidence.timings(kept)
         python.sort(key=lambda r: -last.get(r[0], 0) if isinstance(last.get(r[0], 0), (int, float)) else 0)
     out_lock, took_s, again_later = _OUT, {}, []
 
@@ -1285,8 +1282,7 @@ def python_results(runs, journal, retry, python_jobs, root, keep_times):
         rerun(*item)
     if kept and keep_times and len(python) > 1:
         try:
-            kept.parent.mkdir(parents=True, exist_ok=True)
-            kept.write_text(json.dumps(took_s, indent=1, sort_keys=True) + "\n")
+            run_evidence.save_timings(kept, took_s)
         except OSError:
             pass
     order = [r[0] for r in runs]
@@ -1361,7 +1357,7 @@ def run_tier(
         scope,
         [r[0] for r in runs],
         identity[0] if identity else os.getenv("VERIFY_SOURCE_TREE"),
-        {"rust": rust_jobs, "python": python_jobs, "testThreads": test_threads},
+        {"rust": 1 if serial or tier == "proof" else max(1, rust_jobs), "python": max(1, python_jobs), "testThreads": test_threads},
         lock_wait,
         workload="fixture" if Path(root) != ROOT and workload == "ordinary" else workload,
     )
@@ -1398,6 +1394,10 @@ def run_tier(
         finally:
             if background:
                 background.shutdown()
+    if identity:
+        end = default_run.tree_of("@", root)
+        journal.doc["endTree"] = end[0] if end else None
+        journal.doc["treeVerified"] = bool(end and default_run.covers(identity[0],end[0],root))
     journal.finish(sorted(suites, key=lambda r: r["target"]), failed, flaky)
     if evidence is not None:
         evidence.update(journal.doc)
@@ -1406,10 +1406,12 @@ def run_tier(
         + (f"; failed: {', '.join(failed)}" if failed else "")
         + (f"; flaky: {', '.join(flaky)}" if flaky else "")
     )
+    if journal.doc.get("treeVerified") is False:
+        line += "; incomplete: the tested inputs changed during execution"
     print(line)
     if tally is not None:  # the caller's list, given the summary line
         tally.append(line)
-    return 1 if failed else 0
+    return int(journal.doc["result"] == "failed/incomplete")
 
 
 # --- the lint: the tags, the sources and the inventory agree ----------------------------------------------------

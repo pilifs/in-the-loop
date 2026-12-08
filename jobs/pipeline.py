@@ -1396,6 +1396,35 @@ def session_cpu_seconds(sid):
     return total / tick
 
 
+class StepProgress:
+    """Decide when an overdue step has stalled. The caller supplies monotonic elapsed time and samples."""
+    def __init__(self, timeout, ceiling, stall_window):
+        self.timeout, self.ceiling, self.stall_window = timeout, ceiling, stall_window
+        self.overran = False
+        self.progress = None
+        self.checked = 0.0
+
+    def stop(self, elapsed, sample):
+        if elapsed > self.ceiling:
+            return "ceiling"
+        if elapsed <= self.timeout:
+            return None
+        self.overran = True
+        if self.progress is not None and elapsed - self.checked < min(self.stall_window, 30):
+            return None
+        self.checked = elapsed
+        cpu, size = sample()
+        if self.progress is None:
+            self.progress = (cpu or 0, size, elapsed)
+            return None
+        prior_cpu, prior_size, when = self.progress
+        if cpu is None or cpu - prior_cpu > 0.01 * (elapsed - when) or size != prior_size:
+            self.progress = (cpu or 0, size, elapsed)
+        elif elapsed - when >= self.stall_window:
+            return "stalled"
+        return None
+
+
 class Step:
     """One step, run to its end or until it is stopped: past its timeout once it has stalled (no CPU, no output for
     the stall window), and at the hard ceiling whatever it is doing. The timeout is where a hang starts to be looked
@@ -1451,9 +1480,8 @@ class Step:
         started = time.monotonic()
         polled = {}
         timed_out, terminating, kill_at = False, False, float("inf")
-        stopped_for, overran = None, False
-        progress = None          # (cpu seconds, log bytes, when) at the start of the current stall window
-        checked = 0.0            # when progress was last looked at: every 30 s at most, since it reads /proc or a cgroup
+        stopped_for = None
+        policy = StepProgress(timeout, self.ceiling, self.stall_window)
         with open(log_path, "wb") as log:
             proc = subprocess.Popen(self.command(wrapper), stdout=log, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
                                     env=env, start_new_session=True)
@@ -1479,18 +1507,9 @@ class Step:
                 stop = None
                 if not terminating and self.cancelled:
                     stop = "cancelled"
-                elif not terminating and elapsed > self.ceiling:
-                    stop = "ceiling"
-                elif not terminating and elapsed > timeout:
-                    overran = True
-                    if progress is None or now_ - checked >= min(self.stall_window, 30):
-                        checked = now_
-                        cpu = self.cpu_seconds(cgroup, proc.pid)
-                        size = log_path.stat().st_size if log_path.exists() else 0
-                        if progress is None or cpu is None or cpu - progress[0] > 0.01 * (now_ - progress[2]) or size != progress[1]:
-                            progress = (cpu or 0, size, now_)    # working: a new window starts
-                        elif now_ - progress[2] >= self.stall_window:
-                            stop = "stalled"
+                elif not terminating:
+                    stop = policy.stop(elapsed, lambda: (self.cpu_seconds(cgroup, proc.pid),
+                                                         log_path.stat().st_size if log_path.exists() else 0))
                 if stop and self.urgent:
                     timed_out, terminating, stopped_for = False, True, stop
                     self.stop(signal.SIGKILL)
@@ -1520,7 +1539,7 @@ class Step:
             "signal": signal.Signals(-code).name if code < 0 else None,
             "timedOut": timed_out,
             "stoppedFor": stopped_for if stopped_for != "cancelled" else None,
-            "overranTimeout": overran,
+            "overranTimeout": policy.overran,
             "timeoutSeconds": timeout,
             "cancelled": self.cancelled,
             "wallSeconds": round(wall, 3),

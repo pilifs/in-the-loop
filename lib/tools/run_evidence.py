@@ -3,6 +3,7 @@
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
 import hashlib
+import fcntl
 import json
 import math
 import os
@@ -43,11 +44,45 @@ def save(path, doc):
             Path(tmp.name).unlink(missing_ok=True)
 
 
+def timings(path):
+    try:
+        old = json.loads(path.read_bytes()) if path else {}
+    except (OSError, ValueError):
+        return {}
+    if not isinstance(old, dict):
+        return {}
+    return {
+        name: value
+        for name, value in old.items()
+        if type(value) in (int, float) and value >= 0 and math.isfinite(value)
+    }
+
+
+def save_timings(path, measured):
+    """A subset or a concurrent workspace can update its own scheduling hints without evicting the others."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.with_suffix(path.suffix + ".lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        save(path, {**timings(path), **measured})
+
+
 def rust_result(output):
     cases = [
-        {"name": name, "status": {"ok": "passed", "FAILED": "failed", "ignored": "skipped"}[status]}
+        # libtest appends this display annotation to result lines but never to the --list or --exact identity.
+        {
+            "name": name.removesuffix(" - should panic"),
+            "status": {"ok": "passed", "FAILED": "failed", "ignored": "skipped"}[status],
+        }
         for name, status in RUST_CASE.findall(output.partition("\nfailures:\n")[0])
     ]
+    sections = re.split(r"^---- (.+?) stdout ----$", output, flags=re.M)
+    diagnostics = dict(zip(sections[1::2], sections[2::2]))
+    for case in cases:
+        if case["status"] == "failed":
+            body = diagnostics.get(case["name"], "")
+            panic = re.search(r"panicked at ([^\n]+?:\d+:\d+)", body)
+            site = panic[1] if panic else "no recorded panic site"
+            case["signatures"] = [hashlib.sha256((case["name"] + " " + site).encode()).hexdigest()[:16]]
     totals = RUST_TOTAL.findall(output)
     counts = Counter(c["status"] for c in cases)
     complete = bool(totals) and tuple(sum(int(n) for n in col) for col in zip(*totals)) == tuple(
@@ -266,7 +301,11 @@ class Run:
         self.sampler.join()
         self.doc["sampledPeakTreeRssMiB"] = round(self.peak, 1)
         self.doc.update(
-            result="failed/incomplete" if failed else "verified-retry" if flaky else "clean-pass",
+            result="failed/incomplete"
+            if failed or self.doc.get("treeVerified") is False
+            else "verified-retry"
+            if flaky
+            else "clean-pass",
             elapsedSeconds=time.monotonic() - self.begin,
             suites=suites,
             failed=failed,
@@ -315,14 +354,21 @@ class Run:
             issues_dir.mkdir(exist_ok=True)
             save(issues_dir / (self.id + ".json"), {k: self.doc[k] for k in ("tree", "started", "seed", "investigate")})
         save(self.folder / "run.json", self.doc)
-        print(
-            PREFIX
-            + json.dumps(
-                dict(schema="test-evidence/v1", run=self.id, outcome=self.doc["result"], suites=suites),
-                separators=(",", ":"),
-            ),
-            flush=True,
+        # The ordinary terminal already has a line per target. The private run record keeps every identity.
+        # A step log still carries exact qualifying counts even when read away from its private archive.
+        clean = [s for s in suites if s["state"] == "clean-pass"]
+        summary = dict(
+            schema="test-evidence/v2",
+            run=self.id,
+            outcome=self.doc["result"],
+            clean={
+                "targets": len(clean),
+                "executed": sum(s["executed"] for s in clean),
+                "skipped": sum(s["skipped"] for s in clean),
+            },
+            suites=[s for s in suites if s["state"] != "clean-pass"],
         )
+        print(PREFIX + json.dumps(summary, separators=(",", ":")), flush=True)
 
 
 def suite(target, row, state, first=None):
@@ -398,8 +444,12 @@ def report():
                 if run["tree"]:
                     changes[row["target"]].add(run["tree"])
                 if row.get("signature"):
-                    for name in failure_names(row) or {None}:
-                        signatures[(row["target"], name, row["signature"], row["failureKind"])] += 1
+                    failed_cases = [c for c in row["cases"] if c["status"] in ("error", "failed")]
+                    if not failed_cases:
+                        signatures[(row["target"], None, row["signature"], row["failureKind"])] += 1
+                    for case in failed_cases:
+                        for signature in set(case.get("signatures", [row["signature"]])):
+                            signatures[(row["target"], case["name"], signature, row["failureKind"])] += 1
             for suite in run.get("suites", []):
                 totals["unresolvedSuites"] += suite["state"] == "failed/incomplete"
                 totals["unexecutedTargets"] += len(suite.get("unexecutedTargets", []))
@@ -472,7 +522,8 @@ def investigate(original, replay, reason):
     issue = json.loads((home() / "investigations" / (original + ".json")).read_bytes())
     check = json.loads((home() / replay / "run.json").read_bytes())
     if (
-        check["tree"] != issue["tree"]
+        check.get("treeVerified") is not True
+        or check["tree"] != issue["tree"]
         or check["result"] != "clean-pass"
         or check["started"] <= issue["started"]
         or check.get("seed") != issue.get("seed")

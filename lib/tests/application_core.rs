@@ -33,64 +33,8 @@ fn golden(name: &str) -> CanonicalClaim {
     serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap_or_else(|e| panic!("{}: {e}", path.display()))
 }
 
-/// Every build of every family, compiled once: `before`, `after`, and each defect overlaid on `after`. The
-/// contract needs `javac`: without it, it fails rather than pass by skipping.
-fn builds() -> &'static Path {
-    static DIR: OnceLock<PathBuf> = OnceLock::new();
-    DIR.get_or_init(|| {
-        let root = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("application-core");
-        let _ = std::fs::remove_dir_all(&root);
-        // The builds are independent (each its own sources and its own folder), so their compilers run four at a
-        // time and not one after another: enough to shorten the wait, few enough JVMs to stay small beside the
-        // other test binaries.
-        let mut builds = Vec::new();
-        for family in ["quote", "throttle", "basket"] {
-            let dir = fixtures().join(family);
-            let mut names = vec!["before".to_string(), "after".to_string()];
-            names.extend(std::fs::read_dir(dir.join("defects")).unwrap().map(|e| e.unwrap().file_name().to_string_lossy().into_owned()));
-            builds.extend(names.into_iter().map(|name| (family, dir.clone(), name)));
-        }
-        let builds = std::sync::Mutex::new(builds);
-        std::thread::scope(|scope| {
-            for _ in 0..4 {
-                scope.spawn(|| loop {
-                    let Some((family, dir, name)) = builds.lock().unwrap().pop() else { break };
-                    let base = dir.join(if name == "before" { "before" } else { "after" });
-                    let mut files = std::collections::BTreeMap::new();
-                    for f in java_files(&base) {
-                        files.insert(f.strip_prefix(&base).unwrap().to_path_buf(), f.clone());
-                    }
-                    let overlay = dir.join("defects").join(&name);
-                    for f in java_files(&overlay) {
-                        files.insert(f.strip_prefix(&overlay).unwrap().to_path_buf(), f.clone());
-                    }
-                    let out = root.join(family).join(&name);
-                    let status = Command::new("javac").args(["-g", "-parameters", "-proc:none", "-nowarn", "-d"]).arg(&out).args(files.values()).status().expect("the contract needs javac");
-                    assert!(status.success(), "{family}/{name} compiles");
-                });
-            }
-        });
-        root
-    })
-}
-
-fn java_files(dir: &Path) -> Vec<PathBuf> {
-    let mut out = Vec::new();
-    let Ok(entries) = std::fs::read_dir(dir) else { return out };
-    for e in entries {
-        let p = e.unwrap().path();
-        if p.is_dir() {
-            out.extend(java_files(&p));
-        } else if p.extension().is_some_and(|x| x == "java") {
-            out.push(p);
-        }
-    }
-    out
-}
-
-fn build(family: &str, name: &str) -> PathBuf {
-    builds().join(family).join(name)
-}
+mod application_build;
+use application_build::{build, fresh};
 
 /// The builds a family's expectations name for `case` (a claim, or a method under `regressions`), with what each
 /// must reach.
@@ -142,9 +86,7 @@ fn regression(family: &str, build_name: &str, target: &str, bound: Option<u32>) 
     }
     options.engine = jvmcontract::Engine::Native;
     options.jbmc = NO_JBMC.into();
-    let work = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("application-core-work").join(format!("{}-{build_name}", target.replace(['#', '.'], "-")));
-    let _ = std::fs::remove_dir_all(&work);
-    options.work = Some(work);
+    options.work = Some(fresh(&format!("{}-{build_name}", target.replace(['#', '.'], "-"))));
     equivalence::run(&options).unwrap()
 }
 
@@ -193,15 +135,29 @@ fn the_frozen_claims_are_the_shared_types() {
 #[test]
 fn every_build_compiles_and_every_case_has_its_verdict() {
     jvmcontract::tool_tier!();
+    let mut requested = Vec::new();
     for family in ["quote", "throttle", "basket"] {
-        let mut names: Vec<String> = std::fs::read_dir(builds().join(family)).unwrap().map(|e| e.unwrap().file_name().to_string_lossy().into_owned()).filter(|n| n != "before").collect();
+        let mut names: Vec<String> = std::fs::read_dir(fixtures().join(family).join("defects")).unwrap().map(|e| e.unwrap().file_name().to_string_lossy().into_owned()).filter(|n| n != "before").collect();
+        names.push("after".into());
         names.sort();
+        requested.push((family, "before".to_string()));
+        requested.extend(names.iter().cloned().map(|name| (family, name)));
         for (case, cases) in expected()[family].as_object().unwrap() {
             let mut named: Vec<String> = cases.as_object().unwrap().keys().cloned().collect();
             named.sort();
             assert_eq!(named, names, "{family} {case}");
         }
     }
+    // This contract explicitly requests every variant. Other tests still build only the variants they use.
+    let pending = std::sync::Mutex::new(requested);
+    std::thread::scope(|scope| {
+        for _ in 0..4 {
+            scope.spawn(|| loop {
+                let Some((family, variant)) = pending.lock().unwrap().pop() else { break };
+                build(family, &variant);
+            });
+        }
+    });
 }
 
 /// G0: the gate that validates the supported domain. A domain made field by field or of invariants, or by
@@ -211,7 +167,7 @@ fn every_build_compiles_and_every_case_has_its_verdict() {
 fn g0_an_unsupported_domain_policy_is_refused_before_any_verdict() {
     jvmcontract::tool_tier!();
     let fixture = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/foundations");
-    let root = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("application-core-g0");
+    let root = fresh("g0");
     let _ = std::fs::remove_dir_all(&root);
     for (name, classes) in [("before", vec!["Pricing", "Quote"]), ("after", vec!["Pricing", "Quote", "Money"])] {
         let files: Vec<PathBuf> = classes.iter().map(|c| fixture.join(name).join(format!("shop/{c}.java"))).collect();
@@ -331,7 +287,7 @@ fn e2_a_nullable_returned_dto() {
 #[test]
 fn r1_the_native_property_cache() {
     jvmcontract::tool_tier!(pending);
-    let cache = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("application-core-r1-cache");
+    let cache = fresh("r1-cache");
     let _ = std::fs::remove_dir_all(&cache);
     for run in ["cold", "rerun"] {
         let mut options = property::Options::new(&[build("quote", "after")], "quotes.QuoteService#units");

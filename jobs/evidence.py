@@ -103,21 +103,45 @@ def runner_attempts(text: str) -> dict | None:
     )
     seen = set()
     files = set()
+    target_runs = 0
     for line in re.findall(r"^ITL test evidence (.*)$", text, re.M):
         try:
             doc = json.loads(line)
-            if doc["schema"] != "test-evidence/v1" or doc["run"] not in starts or doc["run"] in seen:
+            if (
+                doc["schema"] not in ("test-evidence/v1", "test-evidence/v2")
+                or doc["run"] not in starts
+                or doc["run"] in seen
+            ):
                 raise ValueError("unexpected or duplicate run identity")
             seen.add(doc["run"])
+            if doc["schema"] == "test-evidence/v2":
+                clean = doc["clean"]
+                if any(type(clean[k]) is not int or clean[k] < 0 for k in ("targets", "executed", "skipped")):
+                    raise ValueError("invalid clean target counts")
+                if clean["targets"] == 0 and (clean["executed"] or clean["skipped"]):
+                    raise ValueError("counts without an observed target")
+                target_runs += clean["targets"] + len(doc["suites"])
+                result["executed"] += clean["executed"]
+                result["skipped"] += clean["skipped"]
+                result.setdefault("runRecords", []).append(
+                    {"id": doc["run"], "targetCount": clean["targets"] + len(doc["suites"])}
+                )
+            else:
+                target_runs += len(doc["suites"])
             targets = set()
             for suite in doc["suites"]:
                 state = suite["state"]
-                if suite["target"] in targets or state not in ("clean-pass","verified-retry","failed/incomplete"):
+                if suite["target"] in targets or state not in ("clean-pass", "verified-retry", "failed/incomplete"):
                     raise ValueError("invalid or repeated suite")
                 targets.add(suite["target"])
-                if (state=="failed/incomplete" and doc["outcome"]!="failed/incomplete"
-                        or state=="verified-retry" and (doc["outcome"]=="clean-pass" or not suite.get("firstFailure"))
-                        or state!="failed/incomplete" and (suite["failed"] or suite["errors"])):
+                if (
+                    state == "failed/incomplete"
+                    and doc["outcome"] != "failed/incomplete"
+                    or state == "verified-retry"
+                    and (doc["outcome"] == "clean-pass" or not suite.get("firstFailure"))
+                    or state != "failed/incomplete"
+                    and (suite["failed"] or suite["errors"])
+                ):
                     raise ValueError("suite contradicts its completion")
                 if not isinstance(suite["target"], str) or any(
                     type(suite[k]) is not int or suite[k] < 0 for k in ("executed", "failed", "errors", "skipped")
@@ -140,7 +164,7 @@ def runner_attempts(text: str) -> dict | None:
                 result["unreadable"].append(f"run {doc['run']} has unresolved failures")
         except (ValueError, KeyError, TypeError):
             result["unreadable"].append("invalid structured runner evidence")
-    result.update(suites=sorted(files), files=len(files), runs=len(seen))
+    result.update(suites=sorted(files), files=target_runs, runs=len(seen))
     if seen != set(starts) or len(starts) != len(seen):
         result["unreadable"].append("missing or duplicate test run completion")
     return result
