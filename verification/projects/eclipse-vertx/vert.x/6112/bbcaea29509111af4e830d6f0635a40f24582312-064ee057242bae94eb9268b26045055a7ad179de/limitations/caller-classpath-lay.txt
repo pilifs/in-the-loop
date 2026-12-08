@@ -1,0 +1,10 @@
+$ python3 jobs/classpath.py write 456cc9f17411 --module vertx-core --out classpath-39.json
+classpath-39.json: vertx-core from receipt 456cc9f17411: 39 entries at the fix, 39 entries at the parent; no exception
+$ python3 jobs/classpath.py lay classpath-39.json --jars WORK/out-1/artifacts --m2 BUNDLE/m2 --view BUNDLE --to laid --json   (BUNDLE: ~/.cache/in-the-loop/readiness/bundles/456cc9f17411…, the bundle the receipt names)
+classpath: the view holds no vertx-codegen-api-5.1.0-SNAPSHOT.jar with the digest the receipt records (3009377e1063)
+exit 1
+
+The three entries the document records with no place in the bundle ("bundle": null), from classpath-39.json:
+  io.vertx:vertx-codegen-api:5.1.0-SNAPSHOT dependencies/vertx-codegen-api-5.1.0-SNAPSHOT.jar 3009377e106333e16982ba685819842835055d172a92ca987a1d4e5c3fc329a8
+  io.vertx:vertx-codegen-json:5.1.0-SNAPSHOT dependencies/vertx-codegen-json-5.1.0-SNAPSHOT.jar 7ab30437e29f173c5267005cbfe052578a8edb7079e3ab9abe021269b81ea4cf
+  io.vertx:vertx-codegen-processor:5.1.0-SNAPSHOT dependencies/vertx-codegen-processor-5.1.0-SNAPSHOT.jar a9a80790367928a7498310af4fc1f1c19d54d2d62607f532a06ff9b78db36545
