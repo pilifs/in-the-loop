@@ -12,25 +12,25 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-08T11:00:31.409Z",
-  "duration_seconds": 846881,
+  "ended": "2026-12-08T11:01:39.904Z",
+  "duration_seconds": 846950,
   "stats": {
     "turns": 81,
-    "api_calls": 3654,
-    "tool_calls": 7296,
+    "api_calls": 3656,
+    "tool_calls": 7299,
     "tool_errors": 184,
     "compactions": 9,
     "peak_context_tokens": 551532,
     "usage": {
-      "input_tokens": 8466502,
-      "output_tokens": 1614448,
-      "cache_read_input_tokens": 1093006848,
+      "input_tokens": 8467019,
+      "output_tokens": 1614806,
+      "cache_read_input_tokens": 1093404672,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 3691,
-    "exec": 3368,
+    "Bash": 3692,
+    "exec": 3370,
     "wait": 164,
     "apply_patch": 48,
     "sleep": 10,
@@ -209,24 +209,24 @@
     {
       "index": 9,
       "started": "2026-12-08T01:27:57.561Z",
-      "ended": "2026-12-08T11:00:31.409Z",
+      "ended": "2026-12-08T11:01:39.904Z",
       "turns": 3,
-      "api_calls": 207,
+      "api_calls": 209,
       "usage": {
-        "input_tokens": 244830,
-        "output_tokens": 54798,
-        "cache_read_input_tokens": 28150528,
+        "input_tokens": 245347,
+        "output_tokens": 55156,
+        "cache_read_input_tokens": 28548352,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 198792
+      "peak_context_tokens": 199373
     }
   ],
   "log": {
-    "sha256": "21e0a38e8dd1196d387fd665fbd157a002608c5fad3d926063511cb467b2910b",
-    "bytes": 56486011,
-    "lines": 27582,
-    "gzip_bytes": 10666697,
-    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/21e0a38e8dd1196d387fd665fbd157a002608c5fad3d926063511cb467b2910b.jsonl.gz"
+    "sha256": "88897c358afb8527be60b67552070155d63678d450f4684c7af89dfe275c3632",
+    "bytes": 56496994,
+    "lines": 27595,
+    "gzip_bytes": 10667971,
+    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/88897c358afb8527be60b67552070155d63678d450f4684c7af89dfe275c3632.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -6727,6 +6727,14 @@
       "log_sha256": "0ae0d7f167c4efbedf738fc8b85278ba7607755b1568324c4cc50bc437374891"
     },
     {
+      "change_id": "xsmrqynskykxnksktqlsuzxuorwzossl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Mask hash-shaped URL query values in session logs",
+      "body": "Policy 11 keeps ordinary query values and seven-character Git abbreviations readable. A hash under any HTTP query parameter becomes a permanent marker. The uploader uses the existing successor mapping for older pending logs, checks the final bytes and honors withdrawals. Previously served logs keep their addresses.\n\nAll 64 changed suites passed on the stamped tree, and 25 workflow cases matched. The historical preview found 569 affected pending snapshots including 567 named by commits. A local replay from each of the three affected sessions produced a scrubbed and idempotent successor. The stand-in upload replay covers approvals, cached prefixes, retry, withdrawals and a separate credential that must still block.",
+      "log_sha256": "f27fc1721bbd061edef0818e254275a66fb406de59ba94016f7748bd7a6822c3"
+    },
+    {
       "change_id": "rxptuutzowzsnxsqvtwvoooyswsxsxyv",
       "commit_id": null,
       "immutable": false,
@@ -6783,14 +6791,6 @@
       "log_sha256": "fe3da14439e1bcc1d77c67ac30ebac5f0b4871c6234596dcc14307204fff5bf6"
     },
     {
-      "change_id": "xsmrqynskykxnksktqlsuzxuorwzossl",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Mask hash-shaped URL query values in session logs",
-      "body": "Policy 11 keeps ordinary query values and seven-character Git abbreviations readable. A hash under any HTTP query parameter becomes a permanent marker. The uploader uses the existing successor mapping for older pending logs, checks the final bytes and honors withdrawals. Previously served logs keep their addresses.\n\nAll 64 changed suites passed on the stamped tree, and 25 workflow cases matched. The historical preview found 569 affected pending snapshots including 567 named by commits. A local replay from each of the three affected sessions produced a scrubbed and idempotent successor. The stand-in upload replay covers approvals, cached prefixes, retry, withdrawals and a separate credential that must still block.",
-      "log_sha256": "f27fc1721bbd061edef0818e254275a66fb406de59ba94016f7748bd7a6822c3"
-    },
-    {
       "change_id": "zptywqpzoxptzxtysmksruwylrmvlpks",
       "commit_id": null,
       "immutable": false,
@@ -6805,6 +6805,14 @@
       "summary": "Hold pr-resilience4j-2506-a7c08dc8d669 in the dead-letter list",
       "body": "pr-resilience4j-2506-a7c08dc8d669 stays in the brief queue's dead-letter list whatever the line does: Held by the watcher (2026-12-08 ~10:58Z) before its brief generation starts, while the user decides how it is routed: two of the last three generations of transfer-10's round 1 on Codex Astra 6.2 ultra (Flink at 10:51Z, Ratis at 10:54Z) were stopped by the provider's cybersecurity filter (VF-061). Released as soon as the user has decided.. `brief_queue.py release pr-resilience4j-2506-a7c08dc8d669` ends the hold.",
       "log_sha256": "21e0a38e8dd1196d387fd665fbd157a002608c5fad3d926063511cb467b2910b"
+    },
+    {
+      "change_id": "oorqqlrxnmpvtzulosvpkqoyzyulzpsm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Hold pr-lucene-15590-68817a9f2e62 in the dead-letter list",
+      "body": "pr-lucene-15590-68817a9f2e62 stays in the brief queue's dead-letter list whatever the line does: Lucene #15590's brief generation (pr-lucene-15590-68817a9f2e62-generate, Codex gpt-6.2-astra ultra) stopped at 10:56:45Z on 2026-12-08, in its first cycle: error_during_execution, 'This content was flagged for possible cybersecurity risk', the third such stop in six minutes after Flink's and Ratis's. Under the user's no-fallback policy (VF-061) it is left unfinished and not rerouted.. `brief_queue.py release pr-lucene-15590-68817a9f2e62` ends the hold.",
+      "log_sha256": "88897c358afb8527be60b67552070155d63678d450f4684c7af89dfe275c3632"
     }
   ],
   "logs": {
@@ -7784,6 +7792,12 @@
       "bytes": 27544157,
       "lines": 11682,
       "gzip_bytes": 5530973,
+      "url": null
+    },
+    "88897c358afb8527be60b67552070155d63678d450f4684c7af89dfe275c3632": {
+      "bytes": 56496994,
+      "lines": 27595,
+      "gzip_bytes": 10667971,
       "url": null
     },
     "88c2b04ef7bc3c65f685d485a278f65e7905d92713789583a1a8cf14112ca6a9": {
