@@ -1,0 +1,343 @@
+{
+ "schema": "itl-earlier-work/v1",
+ "pullRequests": 1,
+ "repositories": [
+  {
+   "repository": "resilience4j/resilience4j",
+   "cases": [
+    {
+     "case": "resilience4j/resilience4j#2506",
+     "repository": "resilience4j/resilience4j",
+     "number": 2506,
+     "url": "https://github.com/resilience4j/resilience4j/pull/2506",
+     "before": "fc5636b379e5d94247fe1ad8d7521241eb26e9ea",
+     "after": "7e3ab5252ed380b596e25240f19376a4435570b8",
+     "pinsFrom": "given",
+     "mirror": "resilience4j.git",
+     "changed": {
+      "production": [
+       "resilience4j-bulkhead/src/main/java/io/github/resilience4j/bulkhead/Bulkhead.java",
+       "resilience4j-bulkhead/src/main/java/io/github/resilience4j/bulkhead/BulkheadConfig.java",
+       "resilience4j-bulkhead/src/main/java/io/github/resilience4j/bulkhead/internal/SchedulerFactory.java",
+       "resilience4j-bulkhead/src/main/java/io/github/resilience4j/bulkhead/internal/SemaphoreBulkhead.java",
+       "resilience4j-reactor/src/main/java/io/github/resilience4j/reactor/bulkhead/operator/BulkheadOperator.java",
+       "resilience4j-reactor/src/main/java/io/github/resilience4j/reactor/bulkhead/operator/FluxBulkhead.java",
+       "resilience4j-reactor/src/main/java/io/github/resilience4j/reactor/bulkhead/operator/MonoBulkhead.java",
+       "resilience4j-reactor/src/main/java/io/github/resilience4j/reactor/bulkhead/operator/PermissionAwaitingSubscription.java"
+      ],
+      "tests": [
+       "resilience4j-bulkhead/src/test/java/io/github/resilience4j/bulkhead/BulkheadTest.java",
+       "resilience4j-bulkhead/src/test/java/io/github/resilience4j/bulkhead/internal/SemaphoreBulkheadTest.java",
+       "resilience4j-reactor/src/test/java/io/github/resilience4j/reactor/bulkhead/operator/BulkheadOperatorQueueingTest.java",
+       "resilience4j-reactor/src/test/java/io/github/resilience4j/reactor/bulkhead/operator/FluxBulkheadTest.java",
+       "resilience4j-reactor/src/test/java/io/github/resilience4j/reactor/bulkhead/operator/MonoBulkheadTest.java"
+      ],
+      "other": 0
+     },
+     "notCompared": null
+    }
+   ],
+   "examples": [
+    {
+     "example": "582",
+     "folder": "examples/582-resilience-async-stop-event",
+     "title": "A retry interval of zero and a negative stopping interval have different outcomes",
+     "symbol": "Retry.decorateCompletionStage",
+     "url": "https://github.com/resilience4j/resilience4j/pull/2067",
+     "revisions": {
+      "parent": "12f66a31d7b4619ed0ffd1fddee9da683c41b9b7",
+      "fix": "a1a4acb85c83dbd1b1a67cd97dac994fb8bb034c"
+     },
+     "tags": [
+      "pull-request-review",
+      "resilience",
+      "stale-messages"
+     ],
+     "bearsOn": []
+    },
+    {
+     "example": "583",
+     "folder": "examples/583-feign-lambda-fallback",
+     "title": "Invoke a lambda fallback supplied by a Feign fallback factory",
+     "symbol": "Resilience4jFeign.builder",
+     "url": "https://github.com/resilience4j/resilience4j/pull/1999",
+     "revisions": {
+      "parent": "e328decc50954d70420359acea78491fce539d20",
+      "fix": "17dc97b1c8e472e1c295f112b8b761298cd1321a"
+     },
+     "tags": [
+      "exceptions",
+      "pull-request-review",
+      "resilience"
+     ],
+     "bearsOn": []
+    }
+   ],
+   "projects": [
+    {
+     "pullRequest": "resilience4j/resilience4j#2506",
+     "number": 2506,
+     "folder": "verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8",
+     "title": "Issue #1592: Non-blocking Bulkhead permission acquisition and non-blocking Reactor Bulkhead operator",
+     "before": "fc5636b379e5d94247fe1ad8d7521241eb26e9ea",
+     "after": "7e3ab5252ed380b596e25240f19376a4435570b8",
+     "stoppedAt": null,
+     "review": null,
+     "hints": null,
+     "setup": {
+      "request": "verification/setups/concurrency-transfer-10/request.json",
+      "case": "x4-resilience4j-2506",
+      "record": "verification/setups/concurrency-transfer-10/setup-record.json"
+     },
+     "entry": null,
+     "asset": null,
+     "runs": [],
+     "assessments": [],
+     "inInput": true
+    },
+    {
+     "pullRequest": "resilience4j/resilience4j#2507",
+     "number": 2507,
+     "folder": "verification/projects/resilience4j/resilience4j/2507/158b64c235ecec44791923e4155d7e74e1217c30-cec580d01b3fc33dcb501043463f18ca881b9779",
+     "title": "Fix ThreadPoolBulkheadConfig.from() mutating base config",
+     "before": "158b64c235ecec44791923e4155d7e74e1217c30",
+     "after": "cec580d01b3fc33dcb501043463f18ca881b9779",
+     "stoppedAt": null,
+     "review": "verification/projects/resilience4j/resilience4j/2507/158b64c235ecec44791923e4155d7e74e1217c30-cec580d01b3fc33dcb501043463f18ca881b9779/review.md",
+     "hints": null,
+     "setup": {
+      "request": "verification/setups/pr-resilience4j-2507-4668470137f7/request.json",
+      "case": "pr-2507",
+      "record": "verification/setups/pr-resilience4j-2507-4668470137f7/setup-record.json"
+     },
+     "entry": "Give each history a fresh base made with ThreadPoolBulkheadConfig.custom().maxThreadPoolSize(4).coreThreadPoolSize(2).queueCapacity(10).keepAliveDuration(Duration.ofSeconds(30)).writableStackTraceEnabled(false).rejectedExecutionHandler(H).contextPropagator(A).build(). H is one caller-owned ThreadPoolExecutor.DiscardPolicy. A, B, C and D are four distinct caller-owned no-op ContextPropagator<Object> instances. Use the instance varargs overload throughout. Retain H and the four references across all calls within the history. 10[ABC] means getQueueCapacity() == 10 and getContextPropagator() contains exactly the objects A, B, C in that index order, compared by ==. Take value snapshots at each read. For every readable config also require getMaxThreadPoolSize() == 4, getCoreThreadPoolSize() == 2 (except for the explicitly recorded invalid state), getKeepAliveDuration().equals(Duration.ofSeconds(30)), !isWritableStackTraceEnabled(), and getRejectedExecutionHandler() == H. same compares base and child with ==. distinct compares the second result to the base in the failed-derivation history. IAE means java.lang.IllegalArgumentException at build().",
+     "asset": "verification/projects/resilience4j/resilience4j/2507/158b64c235ecec44791923e4155d7e74e1217c30-cec580d01b3fc33dcb501043463f18ca881b9779/public",
+     "runs": [
+      "20261203-224308-pr-resilience4j-2507-review-8bedd101"
+     ],
+     "assessments": [],
+     "inInput": false
+    },
+    {
+     "pullRequest": "resilience4j/resilience4j#2510",
+     "number": 2510,
+     "folder": "verification/projects/resilience4j/resilience4j/2510/a8a33164256ddb6e4bbc168f5c47ac34a348ee7f-158b64c235ecec44791923e4155d7e74e1217c30",
+     "title": "Issue #2299: Fixed missing Timer metrics in Prometheus",
+     "before": "a8a33164256ddb6e4bbc168f5c47ac34a348ee7f",
+     "after": "158b64c235ecec44791923e4155d7e74e1217c30",
+     "stoppedAt": null,
+     "review": "verification/projects/resilience4j/resilience4j/2510/a8a33164256ddb6e4bbc168f5c47ac34a348ee7f-158b64c235ecec44791923e4155d7e74e1217c30/review.md",
+     "hints": null,
+     "setup": {
+      "request": "verification/setups/pr-resilience4j-2510-508c5babb80c/request.json",
+      "case": "pr-2510",
+      "record": "verification/setups/pr-resilience4j-2510-508c5babb80c/setup-record.json"
+     },
+     "entry": "For each runtime history use a fresh PrometheusMeterRegistry(PrometheusConfig.DEFAULT) with a nonthrowing registration-failure recorder. Timer.of(\"backendA\", registry) times S = executeSupplier(() -> token) and F = executeSupplier(() -> { throw failure; }), with one retained Object and one retained IllegalStateException. Check identity before scraping after every completion. Read every resilience4j_timer_calls_seconds_count for backendA. Brackets in expected returns list all count lines in successful, failed reporting slots, independent of text line positions. Check label keys in the emitted order (kind,name or failure,kind,name), name=backendA and exact kind, failure value and count. Keep absence of a series distinct from a zero count, and absence of the failure key distinct from an empty value. Record callback ID and reason, normalized to kind and key mismatch. Close the registry at the end of each history. For q4 register onStart, onSuccess and onFailure listeners and compare the ordered event prefixes and the counts captured inside each terminal callback to the snapshots immediately after the corresponding calls.",
+     "asset": "verification/projects/resilience4j/resilience4j/2510/a8a33164256ddb6e4bbc168f5c47ac34a348ee7f-158b64c235ecec44791923e4155d7e74e1217c30/public",
+     "runs": [],
+     "assessments": [],
+     "inInput": false
+    }
+   ],
+   "hints": [],
+   "setups": [
+    {
+     "batch": "concurrency-transfer-10",
+     "request": "verification/setups/concurrency-transfer-10/request.json",
+     "record": "verification/setups/concurrency-transfer-10/setup-record.json",
+     "title": "Concurrency transfer (10): pinned pairs, landed tests and runtime closures for T1-T6 and X1-X4",
+     "cases": [
+      {
+       "case": "x4-resilience4j-2506",
+       "pullRequest": "resilience4j/resilience4j#2506",
+       "inInput": true,
+       "revisions": {
+        "parent": "fc5636b379e5d94247fe1ad8d7521241eb26e9ea",
+        "fix": "7e3ab5252ed380b596e25240f19376a4435570b8"
+       },
+       "ready": [
+        {
+         "task": "landed-tests",
+         "level": "tests-run",
+         "receipt": "verification/readiness/receipts/8907c68e197d1ef5f6a2e796e74d817a5f734498f62a68f7d6c052ad10d552d4.json"
+        }
+       ],
+       "withheld": [],
+       "judgments": [
+        4
+       ]
+      }
+     ],
+     "judgments": [
+      {
+       "n": 3,
+       "what": "Five sources (pulsar, hadoop, vert.x, flink, ratis) have no mirror on this machine and the five that do are shallow and lack most pins: pinNetwork fetch lets the pin job clone or fetch each from its GitHub URL. github.com/eclipse-vertx is not on the machine's list; it is named anyway as Vert.x's ow\u2026",
+       "cases": []
+      },
+      {
+       "n": 4,
+       "what": "Run the landed-tests build on JDK 21 (template option jdk: 21) rather than the template's Gradle default of 25.",
+       "cases": [
+        "x4-resilience4j-2506"
+       ]
+      }
+     ]
+    },
+    {
+     "batch": "pr-resilience4j-2507-4668470137f7",
+     "request": "verification/setups/pr-resilience4j-2507-4668470137f7/request.json",
+     "record": "verification/setups/pr-resilience4j-2507-4668470137f7/setup-record.json",
+     "title": "Fix ThreadPoolBulkheadConfig.from() mutating base config",
+     "cases": [
+      {
+       "case": "pr-2507",
+       "pullRequest": "resilience4j/resilience4j#2507",
+       "inInput": false,
+       "revisions": {
+        "parent": "158b64c235ecec44791923e4155d7e74e1217c30",
+        "fix": "cec580d01b3fc33dcb501043463f18ca881b9779"
+       },
+       "ready": [
+        {
+         "task": "landed-tests",
+         "level": "tests-run",
+         "receipt": "verification/readiness/receipts/426c29e0afc406421d548c3ea09e16657475385f8fce85b4a17c9448dd5cb2ab.json"
+        }
+       ],
+       "withheld": [],
+       "judgments": [
+        1,
+        2,
+        3,
+        4,
+        5
+       ]
+      }
+     ],
+     "judgments": [
+      {
+       "n": 1,
+       "what": "The request's mirror path corrected to the bare mirror this machine holds, ~/.cache/in-the-loop/git-mirrors/resilience4j.git; the pin job brings both pins into it from github.com/resilience4j (an allowed source)",
+       "cases": [
+        "pr-2507"
+       ]
+      },
+      {
+       "n": 2,
+       "what": "One task from the template landed-tests with runtime: true, at tests-run, for the routing subject subject-af0190bfc1b8 (shipped-runtime); the scope row subject-c40c0dab7f39 (repository test, pinned source) gets no task",
+       "cases": [
+        "pr-2507"
+       ]
+      },
+      {
+       "n": 3,
+       "what": "Resolve from this machine's S-batch mirror first, then Maven Central and the Gradle plugin portal, behind a Gradle door",
+       "cases": [
+        "pr-2507"
+       ]
+      },
+      {
+       "n": 4,
+       "what": "Run the landed-tests build on JDK 21 (template option jdk: 21) instead of the template's Gradle default of 25.",
+       "cases": [
+        "pr-2507"
+       ]
+      },
+      {
+       "n": 5,
+       "what": "The landed-tests receipt 426c29e0afc4 at tests-run is enough setup for claims .1-.7: the domain agent's Java 21 observer takes each pin's class path from the receipt (python3 jobs/classpath.py write 426c29e0afc4 --module resilience4j-bulkhead), which holds the pin's own resilience4j-bulkhead jar, i\u2026",
+       "cases": [
+        "pr-2507"
+       ]
+      }
+     ]
+    },
+    {
+     "batch": "pr-resilience4j-2510-508c5babb80c",
+     "request": "verification/setups/pr-resilience4j-2510-508c5babb80c/request.json",
+     "record": "verification/setups/pr-resilience4j-2510-508c5babb80c/setup-record.json",
+     "title": "Issue #2299: Fixed missing Timer metrics in Prometheus",
+     "cases": [
+      {
+       "case": "pr-2510",
+       "pullRequest": "resilience4j/resilience4j#2510",
+       "inInput": false,
+       "revisions": {
+        "parent": "a8a33164256ddb6e4bbc168f5c47ac34a348ee7f",
+        "fix": "158b64c235ecec44791923e4155d7e74e1217c30"
+       },
+       "ready": [
+        {
+         "task": "landed-tests",
+         "level": "tests-run",
+         "receipt": "verification/readiness/receipts/765c7612fc3114f039dbca0d68cd3de4184574704e77983532f67c0e7ceac467.json"
+        },
+        {
+         "task": "micrometer-configurations",
+         "level": "builds",
+         "receipt": "verification/readiness/receipts/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87.json"
+        }
+       ],
+       "withheld": [],
+       "judgments": [
+        1,
+        2,
+        3,
+        4,
+        5
+       ]
+      }
+     ],
+     "judgments": [
+      {
+       "n": 1,
+       "what": "The build runs on JDK 21 (template option jdk: 21), not the template's default JDK 25 for a Gradle build that names no daemon JVM or toolchain.",
+       "cases": [
+        "pr-2510"
+       ]
+      },
+      {
+       "n": 2,
+       "what": "Beside the template's landed-tests task (with the runtime closure of resilience4j-micrometer), a hand-written task micrometer-configurations (level builds; configurations.py and configurations.gradle in this folder) records, per pin, the ordered artifacts of :resilience4j-micrometer's unmodified te\u2026",
+       "cases": [
+        "pr-2510"
+       ]
+      },
+      {
+       "n": 3,
+       "what": "The template case takes parentFailures: allowed. At the parent, the landed-tests step records its own copies of the three changed config tests failing (CircuitBreakerConfigTest.testToString, HedgeConfigTest.configToString and shouldInitializeFromOtherConfig, TimeLimiterConfigTest.configToString: 16\u2026",
+       "cases": [
+        "pr-2510"
+       ]
+      },
+      {
+       "n": 4,
+       "what": "The template case skips the three changed config test classes (skipTests: CircuitBreakerConfigTest, HedgeConfigTest, TimeLimiterConfigTest) and no longer takes parentFailures. The fix runs TimerPrometheusTest, the one landed test class a row of the brief rests on; the parent, which holds no TimerPr\u2026",
+       "cases": [
+        "pr-2510"
+       ]
+      },
+      {
+       "n": 5,
+       "what": "The two ready receipts are enough for the brief's seven rows: landed-tests (765c7612, tests-run) for rows 1-5, micrometer-configurations (e8fb55f9, builds) for rows 6-7; no further task is asked. The repository-test subject is a pinned-source read and needs no task.",
+       "cases": [
+        "pr-2510"
+       ]
+      }
+     ]
+    }
+   ],
+   "profile": null,
+   "results": [],
+   "other": [],
+   "sharedFixtures": [],
+   "found": true
+  }
+ ],
+ "registry": {
+  "path": "verification/projects/earlier-evidence.json",
+  "problems": []
+ },
+ "askTheRunToRecord": "For each case, record in the results page what earlier evidence or fixture the run reused, from which path and at which revision, or that it reused none."
+}
