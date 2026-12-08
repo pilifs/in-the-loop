@@ -25,3 +25,5 @@ The single input has one case section. Reviewed every row for a public observati
 | Orders left open | 1 | X4.4, cross-thread rejection of W1 versus grant of W2 in the overlapping expiry-wins history. |
 | Observations needing more than a public call | 3 | X4.4 actual timeout at logical time, X4.6 exhaustive original schedules, X4.7 controlled overlap on original and mutant. |
 | Remaining defect rows | 3 | X4.8 finished listener and handoff, X4.9 immediate grant and ownership, X4.10 identity of the propagated failure. |
+
+The brief commit is jj change `xsnvmrnyyxvs`. Its repository-wide check reported seven ancestor trace-binding errors involving two older manifests. The default workspace holds both missing bindings. The documented recovery brings the manifests in with a merge by the integration owner. The check also reported five unpriced model calls and two previously used sources awaiting a decision (Google’s Ajax CDN and the Gradle snapshots distribution directory). The watcher’s decision record `12c4f7b2b0` says the Resilience4j generation may finish and return to the round.
