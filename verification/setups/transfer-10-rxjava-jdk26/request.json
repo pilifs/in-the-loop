@@ -1,0 +1,184 @@
+{
+  "schema": "itl-setup-request/v1",
+  "batch": "transfer-10-rxjava-jdk26",
+  "created": "2026-12-08T17:20:00+00:00",
+  "title": "Concurrency transfer (10), RxJava #8405 again: the same two pins with Temurin 26.0.2.1+1 named as an installed JDK",
+  "askedBy": "the domain session of llm-dlc/loops/in-the-loop-concurrency-transfer-10-brief.md, after round 1",
+  "keys": "~/.cache/in-the-loop/spring-boot-pr-links-s01-s50/keys",
+  "resolveFrom": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/",
+    "https://plugins.gradle.org/m2/",
+    "https://central.sonatype.com/repository/maven-snapshots/"
+  ],
+  "sources": [
+    {
+      "name": "RxJava",
+      "url": "https://github.com/ReactiveX/RxJava.git",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/RxJava.git"
+    }
+  ],
+  "operation": {
+    "base": {
+      "path": "/usr/share/base-files",
+      "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first, then Maven Central, the Gradle plugin portal, and Central's snapshot repository for a SNAPSHOT parent or BOM a pin may name), and each build tool distribution as a pinned input in the view."
+    },
+    "view": {
+      "env": "CT10_RXJAVA_VIEW"
+    },
+    "describes": {
+      "platform": "linux-x86_64",
+      "start": "empty dependency caches, the S batch's mirror first"
+    }
+  },
+  "cases": [
+    {
+      "case": "t3-rxjava-8405",
+      "source": "RxJava",
+      "pullRequest": "https://github.com/ReactiveX/RxJava/pull/8405",
+      "revisions": {
+        "parent": "f5ba79bb54c689918fed2345d5ba865a46b07ed4",
+        "fix": "18a771be5b165cd99535cba511d4296016171299"
+      },
+      "template": {
+        "task": "landed-tests",
+        "runtime": true
+      },
+      "operation": {
+        "door": {
+          "tools": [
+            "gradle"
+          ]
+        }
+      },
+      "jdk": "jdk-25.0.5-8-LTS",
+      "tools": [
+        "jdk-25.0.5-8-LTS",
+        "jdk-26.0.2.1-1",
+        "gradle-9.9.2"
+      ],
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 5400,
+          "title": "t3-rxjava-8405: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/transfer-10-rxjava-jdk26/cases/t3-rxjava-8405.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/transfer-10-rxjava-jdk26/cases/t3-rxjava-8405.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/**/TEST-*.xml"
+            ],
+            "min": 1
+          },
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            }
+          ],
+          "resources": {
+            "cpus": 4,
+            "memory": "6G",
+            "duration": "60m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "templateSha256": "b1168c7e0804aca58b1109c83a70250b662157fccd61d40cd9cc0785547e72f8",
+            "spec": {
+              "path": "verification/setups/transfer-10-rxjava-jdk26/cases/t3-rxjava-8405.json",
+              "sha256": "f25cf922adcee3c693a04270e52f0ed4da014909b2679a741cbac3c126c417f5"
+            },
+            "build": "gradle on JDK 25",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "gradleHome": "the step's own, kept between a resolution's rounds",
+            "runtime": "the runtime closure of each changed module is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+            "profile": {
+              "repository": "reactivex/rxjava",
+              "settings": []
+            }
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/transfer-10-rxjava-jdk26/cases/t3-rxjava-8405.json fix verification/setups/transfer-10-rxjava-jdk26/out/t3-rxjava-8405/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 1,
+                    "reports": [
+                      "verification/setups/transfer-10-rxjava-jdk26/out/t3-rxjava-8405/landed-tests/reports/fix/**/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/transfer-10-rxjava-jdk26/cases/t3-rxjava-8405.json parent verification/setups/transfer-10-rxjava-jdk26/out/t3-rxjava-8405/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/transfer-10-rxjava-jdk26/cases/t3-rxjava-8405.json transplant verification/setups/transfer-10-rxjava-jdk26/out/t3-rxjava-8405/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/transfer-10-rxjava-jdk26/out/t3-rxjava-8405/landed-tests/tests-fix.json",
+              "verification/setups/transfer-10-rxjava-jdk26/out/t3-rxjava-8405/landed-tests/artifacts-fix.json",
+              "verification/setups/transfer-10-rxjava-jdk26/out/t3-rxjava-8405/landed-tests/tests-parent.json",
+              "verification/setups/transfer-10-rxjava-jdk26/out/t3-rxjava-8405/landed-tests/artifacts-parent.json",
+              "verification/setups/transfer-10-rxjava-jdk26/out/t3-rxjava-8405/landed-tests/tests-transplant.json"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "tools": [
+    {
+      "id": "jdk-25.0.5-8-LTS",
+      "kind": "jdk",
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem"
+    },
+    {
+      "id": "jdk-26.0.2.1-1",
+      "kind": "jdk",
+      "path": "~/.cache/in-the-loop/jdks/jdk-temurin-26"
+    },
+    {
+      "id": "gradle-9.9.2",
+      "kind": "gradle-distribution",
+      "version": "9.9.2",
+      "wrapperOf": {
+        "source": "RxJava",
+        "revision": "f5ba79bb54c689918fed2345d5ba865a46b07ed4"
+      },
+      "as": "downloads/gradle-9.9.2-bin.zip",
+      "checksumFile": "~/.cache/in-the-loop/spring-boot-pr-links-s01-s50/dl/gradle/gradle-9.9.2-bin.zip.sha256"
+    }
+  ]
+}

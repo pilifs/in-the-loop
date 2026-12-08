@@ -8907,12 +8907,12 @@
       "status": "open",
       "role": "the brief queue's watcher: runs and lands the queued briefs",
       "started": "2026-11-15T17:27:26.715Z",
-      "ended": "2026-12-08T16:18:01.286Z",
+      "ended": "2026-12-08T18:06:08.371Z",
       "models": [
         "claude-opus-5-5"
       ],
-      "turns": 3372,
-      "log_sha256": "5356bdcc813a30052578e35718c1164be723266c2b6c8f7e5c71fb5273da7d57",
+      "turns": 3386,
+      "log_sha256": "634a69f57927285b0afa4fc0682aee39434bd05342c5198a4223042553695444",
       "manifest": "traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/manifest.json",
       "summary": "traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/summary.md",
       "commits": [
@@ -33188,18 +33188,93 @@
         },
         {
           "change_id": "ulvvuxzwytuqszxmlvsnxolnswlknsyx",
-          "commit_id": null,
+          "commit_id": "d33d58bcbb8ab5fb0ae3da20121e552ef14bee34",
           "summary": "Record the admitted project phase"
         },
         {
           "change_id": "lpuzoyrqsvuumusuxruprltxxwxpxovq",
-          "commit_id": null,
+          "commit_id": "32cc311d4762b26d14bf6e778c0cf5f2c382b16b",
           "summary": "Record the queue's journal lines from JUnit's turn and Resilience4j's start"
         },
         {
+          "change_id": "xuxqswmowokqqzzoruxprtwrqtpymtkv",
+          "commit_id": "074be2f97dcb0f61f2ca017bd607e124741470a1",
+          "summary": "Register the Resilience4j #2506 permit histories and queue their review job (verification pending)"
+        },
+        {
+          "change_id": "kqvtrlltwkqqvvxoxpnqzyvswwqklxkm",
+          "commit_id": "bdfd98eb2dcffa6d8a376128a88d1d5d40167538",
+          "summary": "Publish the Resilience4j #2506 review: one decision for each queued permit request, and five listener-failure defects on the new entry"
+        },
+        {
           "change_id": "omtkwwksyorsvpnssxynzoqvqtwntosu",
+          "commit_id": "9c9a60c3aace92b24cad57fc89c7b63248d65c5e",
+          "summary": "Record verification results for 1 job(s)"
+        },
+        {
+          "change_id": "pxzkrnvvkkrnptzstrtuwzkmpxwylzzn",
+          "commit_id": "0d60677058ece120c8024af3178eed7f0df1db5d",
+          "summary": "Merge the single-agent run pr-resilience4j-2506-a7c08dc8d669-brief into the line"
+        },
+        {
+          "change_id": "znnurlvvomktvpokqvwwwloypyxutror",
+          "commit_id": "7f3fc8db3aa7a3e13f7c92487de2d2ee97571852",
+          "summary": "Bring the script inventory up to the landed scripts"
+        },
+        {
+          "change_id": "vovwmzrttytpsmmqvsyyyrkzrykmrowz",
+          "commit_id": "8f6137c694742763539c82121ce531ec8df9650b",
+          "summary": "Bring the review candidates up to the landed reviews"
+        },
+        {
+          "change_id": "wylmmlwxqxyyvkwqvznzmswqpqxvnyrv",
+          "commit_id": "3ca8600d62e949d9a5f03770da5f23d586099fc3",
+          "summary": "Record the completed project phase"
+        },
+        {
+          "change_id": "tytlwmoqlwvwmxkywopsusqlotvqrusl",
+          "commit_id": "60e02b47f200c5c56714d4993023b2f51caa66a1",
+          "summary": "Bring the record of in-the-loop-concurrency-transfer-10's forks up to da"
+        },
+        {
+          "change_id": "msxtrropqqqwtyqloyrmzpmslpvxpvmw",
+          "commit_id": null,
+          "summary": "Seal round 1 of in-the-loop-concurrency-transfer-10"
+        },
+        {
+          "change_id": "mmxtwlntnwrousrywuxuwmkttoorltny",
+          "commit_id": null,
+          "summary": "Bring the record of in-the-loop-concurrency-transfer-10's forks up to da"
+        },
+        {
+          "change_id": "wovtlonkuzsqkuxqowlkmnstqqqlnynl",
+          "commit_id": null,
+          "summary": "Record the brief queue's handover"
+        },
+        {
+          "change_id": "qyqnxkoxnuryvtozwsvxyomkmvxwvost",
+          "commit_id": null,
+          "summary": "Stage round 2 of in-the-loop-concurrency-transfer-10"
+        },
+        {
+          "change_id": "xounsxmrmuslmmwspkkyyzrqsnlovqwx",
           "commit_id": null,
           "summary": "Record verification results for 1 job(s)"
+        },
+        {
+          "change_id": "lvxxvoxtqwlkxvtwoslklwtvursovmxo",
+          "commit_id": null,
+          "summary": "Record verification results for 1 job(s)"
+        },
+        {
+          "change_id": "xpzppmysuzlsqxnpysntrpysprsumotm",
+          "commit_id": null,
+          "summary": "Queue the resolution of 1 readiness request(s) (verification pending)"
+        },
+        {
+          "change_id": "tsxsotzsstwvwqnxlnomlxvnpvpvozkx",
+          "commit_id": null,
+          "summary": "Record the watcher’s decisions and queue log for in-the-loop-concurrency-transfer-10"
         }
       ]
     },
@@ -36533,15 +36608,15 @@
     {
       "session_id": "e61d882b-5ef7-428e-90df-ffe709ac6962",
       "title": "/run-brief invocation options",
-      "status": "ended",
+      "status": "open",
       "role": "the advisor: monitors the brief queue, relays the user, builds product fixes in its own workspaces",
       "started": "2026-11-17T12:37:43.460Z",
-      "ended": "2026-12-08T16:01:29.817Z",
+      "ended": "2026-12-08T18:01:47.503Z",
       "models": [
         "claude-opus-5-5"
       ],
       "turns": 760,
-      "log_sha256": "e80ff03674efbed3d89b2fad408cac7136bd3e57b096cd2ca53cecb80d3e6502",
+      "log_sha256": "45d923545f4adf4715b11bc54110c2cbc50577dd087282dcbaf57c5508ba1ad8",
       "manifest": "traces/e61d882b-5ef7-428e-90df-ffe709ac6962/manifest.json",
       "summary": "traces/e61d882b-5ef7-428e-90df-ffe709ac6962/summary.md",
       "commits": [
@@ -57757,13 +57832,73 @@
         },
         {
           "change_id": "ulvvuxzwytuqszxmlvsnxolnswlknsyx",
-          "commit_id": null,
+          "commit_id": "d33d58bcbb8ab5fb0ae3da20121e552ef14bee34",
           "summary": "Record the admitted project phase"
         },
         {
           "change_id": "lpuzoyrqsvuumusuxruprltxxwxpxovq",
-          "commit_id": null,
+          "commit_id": "32cc311d4762b26d14bf6e778c0cf5f2c382b16b",
           "summary": "Record the queue's journal lines from JUnit's turn and Resilience4j's start"
+        },
+        {
+          "change_id": "xuxqswmowokqqzzoruxprtwrqtpymtkv",
+          "commit_id": "074be2f97dcb0f61f2ca017bd607e124741470a1",
+          "summary": "Register the Resilience4j #2506 permit histories and queue their review job (verification pending)"
+        },
+        {
+          "change_id": "kqvtrlltwkqqvvxoxpnqzyvswwqklxkm",
+          "commit_id": "bdfd98eb2dcffa6d8a376128a88d1d5d40167538",
+          "summary": "Publish the Resilience4j #2506 review: one decision for each queued permit request, and five listener-failure defects on the new entry"
+        },
+        {
+          "change_id": "omtkwwksyorsvpnssxynzoqvqtwntosu",
+          "commit_id": "9c9a60c3aace92b24cad57fc89c7b63248d65c5e",
+          "summary": "Record verification results for 1 job(s)"
+        },
+        {
+          "change_id": "pxzkrnvvkkrnptzstrtuwzkmpxwylzzn",
+          "commit_id": "0d60677058ece120c8024af3178eed7f0df1db5d",
+          "summary": "Merge the single-agent run pr-resilience4j-2506-a7c08dc8d669-brief into the line"
+        },
+        {
+          "change_id": "znnurlvvomktvpokqvwwwloypyxutror",
+          "commit_id": "7f3fc8db3aa7a3e13f7c92487de2d2ee97571852",
+          "summary": "Bring the script inventory up to the landed scripts"
+        },
+        {
+          "change_id": "msxtrropqqqwtyqloyrmzpmslpvxpvmw",
+          "commit_id": null,
+          "summary": "Seal round 1 of in-the-loop-concurrency-transfer-10"
+        },
+        {
+          "change_id": "mmxtwlntnwrousrywuxuwmkttoorltny",
+          "commit_id": null,
+          "summary": "Bring the record of in-the-loop-concurrency-transfer-10's forks up to da"
+        },
+        {
+          "change_id": "wovtlonkuzsqkuxqowlkmnstqqqlnynl",
+          "commit_id": null,
+          "summary": "Record the brief queue's handover"
+        },
+        {
+          "change_id": "qyqnxkoxnuryvtozwsvxyomkmvxwvost",
+          "commit_id": null,
+          "summary": "Stage round 2 of in-the-loop-concurrency-transfer-10"
+        },
+        {
+          "change_id": "xounsxmrmuslmmwspkkyyzrqsnlovqwx",
+          "commit_id": null,
+          "summary": "Record verification results for 1 job(s)"
+        },
+        {
+          "change_id": "lvxxvoxtqwlkxvtwoslklwtvursovmxo",
+          "commit_id": null,
+          "summary": "Record verification results for 1 job(s)"
+        },
+        {
+          "change_id": "xpzppmysuzlsqxnpysntrpysprsumotm",
+          "commit_id": null,
+          "summary": "Queue the resolution of 1 readiness request(s) (verification pending)"
         }
       ]
     },
@@ -89888,12 +90023,12 @@
       "title": null,
       "status": "open",
       "started": "2026-12-02T12:05:31.147Z",
-      "ended": "2026-12-07T22:16:11.132Z",
+      "ended": "2026-12-08T18:02:02.789Z",
       "models": [
         "claude-fable-5-2"
       ],
-      "turns": 228,
-      "log_sha256": "6a7621c1d17c5e7eb6e375b6e32e7381ee37b55833481a4553b2aafb4a66237f",
+      "turns": 234,
+      "log_sha256": "04a40f88ec423158c1b6ccba557167401e135027991fba7ea7de9b123c27d098",
       "manifest": "traces/2dca147d-9441-4ae8-ae79-418de6a68614/manifest.json",
       "summary": "traces/2dca147d-9441-4ae8-ae79-418de6a68614/summary.md",
       "commits": [
@@ -90344,8 +90479,48 @@
         },
         {
           "change_id": "kwkvmrkrpsyltxnyuvnmknkovsnwxlvo",
-          "commit_id": null,
+          "commit_id": "429ab1c5aace330f913b302d15d82a57af786410",
           "summary": "Register the concurrency transfer study and stage its round 1"
+        },
+        {
+          "change_id": "msxtrropqqqwtyqloyrmzpmslpvxpvmw",
+          "commit_id": null,
+          "summary": "Seal round 1 of in-the-loop-concurrency-transfer-10"
+        },
+        {
+          "change_id": "mmxtwlntnwrousrywuxuwmkttoorltny",
+          "commit_id": null,
+          "summary": "Bring the record of in-the-loop-concurrency-transfer-10's forks up to da"
+        },
+        {
+          "change_id": "oxskzuxoxwtrwowvquuukzkyqnuslpsk",
+          "commit_id": null,
+          "summary": "Score round 1 of the concurrency transfer study and land its one shared repair, a schedule explorer (verification pending)"
+        },
+        {
+          "change_id": "wovtlonkuzsqkuxqowlkmnstqqqlnynl",
+          "commit_id": null,
+          "summary": "Record the brief queue's handover"
+        },
+        {
+          "change_id": "qyqnxkoxnuryvtozwsvxyomkmvxwvost",
+          "commit_id": null,
+          "summary": "Stage round 2 of in-the-loop-concurrency-transfer-10"
+        },
+        {
+          "change_id": "pzkxyxzrlxyqomnrpvryumpwwwprlvkt",
+          "commit_id": null,
+          "summary": "Declare round 2 of the concurrency transfer study: six reassessments on the schedule explorer"
+        },
+        {
+          "change_id": "lrmxqukptostmkqlwkmkvusoyozuwxsv",
+          "commit_id": null,
+          "summary": "Lock the inputs of RxJava's own setup on its exact JDK 26 and queue its task (verification pending)"
+        },
+        {
+          "change_id": "qzsmqzmpxolsuwtyqvtmxxlyvznysttt",
+          "commit_id": null,
+          "summary": "Bring the concurrency transfer study's waiting list up to date"
         }
       ]
     },

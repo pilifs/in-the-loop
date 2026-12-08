@@ -1,20 +1,82 @@
 # Do concurrency proofs transfer to new Java projects?
 
-**No case has a result yet.** Round 1 is declared: ten first attempts, one for each pull request of the
-[brief](in-the-loop-concurrency-transfer-10-brief.md), each measured against the concurrency library as it stood
-when this campaign began. This page says what was fixed before any proof ran, what is prepared for each case, and
-what it took to get all ten to a real first attempt. The scores are filled in when the round is sealed.
+**Not as the library stood: it established 0 of the 6 core properties.** Round 1 is sealed. In the six cases that
+ran, no route of the frozen library explored a single state: each refused the case's entry or the first instruction
+it was asked about. RxJava was blocked at setup, and Flink, Lucene and Ratis were never attempted. The measured
+score stands, and the bar set beforehand (4 of 6, one stretch property, one replayed parent counterexample) is
+missed on all three counts.
+
+What the round did show is which repair would transfer. One shared feature is now built from it: an explorer that
+runs every schedule of a few calls on the JVM itself, with no rule an instruction and no summary a JDK class. On the
+case that drove it, Vert.x, a probe establishes the property on the original fix and finds the parent's losing
+schedule by itself. Round 2 measures whether that carries to the five cases that did not drive it.
+[Seal `8e477b14bb15`](rounds/in-the-loop-concurrency-transfer-10/1/results/8e477b14bb150b3ed90181a0ea592c0c496bb2ef917a1b3c5f80478c14f72125.md) ·
+[Ranking, decisions and the repair](../../verification/experiments/concurrency-transfer-10/repair.md)
 
 ## Stopping point
 
 | Step of the brief | Where it stands |
 |---|---|
-| Freeze the library the cases are compared against | **Done.** The line at `4df18de2034a`, with its routes, limits and open capabilities. [Registration](../../verification/experiments/concurrency-transfer-10/registration.md) |
-| Freeze each case's question, actors, initial state, assumptions, memory model, observations and control | **Done**, as one card a case, written before any plan or job. [Cards](../../verification/experiments/concurrency-transfer-10/cards/) |
-| Set the bar before results | **Done.** At least 4 of 6 core transfers without new shared semantics, at least one stretch property on original bytecode, one compiled-schedule counterexample replayed on an original parent. |
-| Ten first attempts, sealed before any shared repair | **Declared as round 1; not run.** [Declaration](rounds/in-the-loop-concurrency-transfer-10/1/declaration.json) |
-| One shared repair, tried on a second case | Not started. It is chosen from round 1's first stops. |
-| Cross-project table and recommendation | Not started. |
+| Freeze the library, each case's question and the bar | **Done** before any proof ran. [Registration](../../verification/experiments/concurrency-transfer-10/registration.md) · [Cards](../../verification/experiments/concurrency-transfer-10/cards/) |
+| Ten first attempts, sealed before any shared repair | **Done: 6 reported, 1 blocked, 3 held by policy.** The table below. |
+| Rank the blockers and fund one repair | **Done.** The explorer is on the line with its negative controls; its proof-tier job is queued. [Repair record](../../verification/experiments/concurrency-transfer-10/repair.md) |
+| Rerun under a new assessor version, and show what transferred to a second case | **Declared as round 2; not run.** Six reassessments: the driver and five cases that did not drive the repair. |
+| RxJava's first attempt | **Waits for its setup.** A setup of its own with the exact JDK is queued; it is declared when that is ready. |
+| Cross-project table and recommendation | The first-attempt table is below. The repaired table and the recommendation follow round 2. |
+
+## Round 1: the ten first attempts
+
+Every number is from the case's sealed row and job. *States* is what the frozen library explored. *Case-local code* is the case's adapter to the frozen routes plus its own JVM callers. *Observed* is the
+ordinary caller on both original revisions, which is a control and never the transfer. *Parent schedule* says
+whether the card's schedule was staged by hand and seen to give the wrong answer on the original parent.
+
+| Case | Frozen route asked | First stop | States | Observed as predicted | Parent schedule | Job: time, peak | Case-local code | Cost |
+|---|---|---|---|---|---|---|---|---|
+| T1 Commons Pool #452 | monitor histories | `operation`: entry admission, `addObject()V` is no `()I` counter entry | 0 | 28 of 28 | staged, two idle objects | 310 s, 0.9 GB | 262 + 644 lines | $46.73 |
+| T2 Pulsar #25988 | compiled intervals | `jdk-summary`: `AtomicReference.get` at index 27 of `triggerEvictionWhenNeeded` | 0 | 16 of 16 | staged, two jobs and two futures | 227 s, 3.9 GB | 305 + 775 lines | $40.26 |
+| T3 RxJava #8405 | none | `setup`: the observation role needs Temurin 26.0.2.1+1 exactly, 25.0.5+8 was handed over | none | none | none | none | none | $8.21 |
+| T4 Hadoop #8518 | monitor histories | `operation`: entry admission, `getEmptyChunk(I)[B`; then `getstatic` at index 0 and the class monitor at 16 | 0 | 22 of 22 | staged, the cache shrinks and a caller gets a short array | 119 s, 2.2 GB | 325 + 637 lines | $30.07 |
+| T5 Vert.x #6112 | compiled intervals | `jdk-summary`: `AtomicReferenceArray.get` at index 22 of `releasePooled` | 0 | 40 of 40 | staged, A stranded | 70 s, 1.1 GB | 359 + 911 lines | $28.42 |
+| T6 JUnit #6261 | compiled intervals | `jdk-summary`: `ConcurrentMap.get` at index 5 of `getStoredValue` | 0 | 26 of 26 | observed: the actor parked on its own task | 367 s, 6.5 GB | 362 + 983 lines | $39.96 |
+| X1 Flink #29386 | none | held by policy: the provider's filter stopped the brief's generation | none | none | none | none | none | $1.49 |
+| X2 Lucene #15590 | none | held by policy, the same | none | none | none | none | none | $3.05 |
+| X3 Ratis #1617 | none | held by policy, the same | none | none | none | none | none | $1.62 |
+| X4 Resilience4j #2506 | compiled intervals | `jdk-summary`: `Semaphore.release` at index 4 of `releasePermission`, `AtomicInteger.compareAndSet` at 6 of `cancel` | 0 | 20 of 20 | inapplicable: the entry is new | 88 s, 1.6 GB | 376 + 1,000 lines | $30.82 |
+
+Reviews and rows: T1 [review](../../verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/review.md) · [row](../../verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/first-attempt.json) · T2 [review](../../verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/review.md) · [row](../../verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/first-attempt.json) · T4 [review](../../verification/projects/apache/hadoop/8518/fad73328b212c4b64e0bcc0bb85bc069c2282160-e33eb713c842cd399140b6e9e9c935228f8ad194/review.md) · [row](../../verification/projects/apache/hadoop/8518/fad73328b212c4b64e0bcc0bb85bc069c2282160-e33eb713c842cd399140b6e9e9c935228f8ad194/first-attempt.json) · T5 [review](../../verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/review.md) · [row](../../verification/projects/eclipse-vertx/vert.x/6112/bbcaea29509111af4e830d6f0635a40f24582312-064ee057242bae94eb9268b26045055a7ad179de/first-attempt.json) · T6 [review](../../verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/review.md) · [row](../../verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/first-attempt.json) · X4 [review](../../verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/review.md) · [row](../../verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/first-attempt.json).
+The round cost $230.65 over 98 turns of 23 executions.
+
+| Count | Result | Bar |
+|---|---|---|
+| Core properties established on the merged bytecode by the frozen library | **0 of 6** | 4 of 6 |
+| Parent witnesses the library produced and replayed | **0 of 6** (5 staged by hand from the card and seen on the original parent) | one |
+| Stretch properties established on original bytecode | **0 of 4** (1 attempted, 3 held by policy) | one |
+| Pulsar induction | open at the installation of an epoch; neither the history bound nor the actor bound removed | apart |
+| Vert.x Java memory-model qualification | open: the read-source route refuses the receiver | apart |
+
+Each review also found things the pull request did not ask about, registered as defects before they were observed:
+for example a `put` in JUnit that stores its value and then throws, and a Resilience4j permit left idle beside a
+queued request when a listener throws. They are in the reviews' first lines and the list of review candidates, and
+are not part of this study's score.
+
+## The repair, and what round 2 asks
+
+The first stops rank the same way from either side: no frozen route takes an unfamiliar entry (six of six cases),
+and none knows a `java.util.concurrent` class (six of six, four as the named stop). Both come from stepping
+instructions by rule. The repair executes them instead: the original classes run on the pinned JVM under its
+debugger interface, one instruction of one actor at a time, and every order of the transitions that touch the same
+field, array, monitor or park permit is run. An independent checker reads the run records and refuses an exploration
+that skipped an order or let a shared access pass inside a step. [Method and limits](../../lib/README.md#every-schedule-on-the-jvm)
+
+| Driver probe: Vert.x #6112 on its original archives | Runs | Transitions | Result |
+|---|---|---|---|
+| fix `064ee057242b` | 10 | 2,543 | both allowed observations and no other: conservation holds on every schedule |
+| parent `bbcaea295091` | 28 | 6,956 | `acquired=B chain=[]` found and run twice: A is neither returned nor reachable |
+
+Round 2 is six reassessments under the line with the explorer: T5, which drove it, and T1, T2, T4, T6 and X4, which
+did not. A result there is reported as *with a new shared feature* and is never added to the frozen 0. A case whose
+exploration meets something the explorer refuses reports that instruction as its first stop. The Pulsar induction
+and the Vert.x memory-model row are outside what the explorer can show and stay open.
 
 ## What the first attempts are measured against
 
@@ -78,12 +140,18 @@ committed, and is not on the line.
 
 ## What waits
 
-- **One decision to check before the round is released.** Flink and Ratis are in round 1 with the other eight. The
-  watcher's record of the earlier stop (D001) left open whether the two return to this brief once their setup
-  worked. They are included because their setup was ready before the round was declared, the brief counts ten first
-  attempts, and a first attempt made in a later round would no longer be against the frozen library once a repair
-  has landed. To keep them out, hold the entries of the
-  positions `x1-flink` and `x3-ratis` before `await-round`; the other eight do not depend on them.
-- **For the watcher:** round 1 waits for the word `await-round` once this turn has landed.
-- **For the round:** ten dispositions. A case that stops at an unsupported operation names it exactly; that list is
-  what the repair is chosen from.
+- **For the watcher:** round 2 (six reassessments under the key `schedule-cover-1`, plan `2753b9b33ab6`,
+  [declaration](rounds/in-the-loop-concurrency-transfer-10/2/declaration.json) · [its hint](../../verification/experiments/concurrency-transfer-10/round-2.md))
+  waits for the word `await-round` once this turn has landed. One batch is queued: `transfer-10-rxjava-jdk26`, the
+  task of RxJava's second setup, whose resolution job the queue's keeper admits. The explorer's proof-tier test
+  (`20261208-172437-schedule-explorer-every-schedule-of-five-a3cc5589342d`) passed in 49 s: every schedule of the five
+  fixtures on the JVM, and the blinded control refused.
+- **RxJava (T3):** its second setup (`verification/setups/transfer-10-rxjava-jdk26`) has its input lock, with
+  Temurin 26.0.2.1+1 pinned as itself, and its one task queued. When the receipt is ready, `setup.py record` writes
+  the setup record and T3 is declared as a reassessment of its blocked slot. The first setup's lock is left as it
+  is, since the other cases' handoffs pin it.
+- **Flink, Lucene and Ratis** have no attempt and, under the policy for a provider's filter stop, get none as they
+  are. Whether the study replaces them with three other pull requests, or reports the stretch tier as one attempted
+  of four, is the user's decision.
+- **After round 2:** the repaired cross-project table, and the recommendation: which capability transferred
+  unchanged, which needed the new feature, and which caller-visible property is still out of reach.
