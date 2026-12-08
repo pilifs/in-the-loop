@@ -12,25 +12,25 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-12-07T23:44:58.683Z",
-  "ended": "2026-12-08T13:40:44.409Z",
-  "duration_seconds": 50146,
+  "ended": "2026-12-08T13:46:14.172Z",
+  "duration_seconds": 50475,
   "stats": {
-    "turns": 9,
-    "api_calls": 446,
-    "tool_calls": 878,
+    "turns": 10,
+    "api_calls": 451,
+    "tool_calls": 891,
     "tool_errors": 28,
     "compactions": 1,
     "peak_context_tokens": 516862,
     "usage": {
-      "input_tokens": 904290,
-      "output_tokens": 225420,
-      "cache_read_input_tokens": 120327808,
+      "input_tokens": 914710,
+      "output_tokens": 228068,
+      "cache_read_input_tokens": 121574784,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 442,
-    "exec": 420,
+    "Bash": 451,
+    "exec": 424,
     "wait": 15,
     "request_user_input_async": 1
   },
@@ -53,24 +53,24 @@
     {
       "index": 1,
       "started": "2026-12-08T01:45:30.743Z",
-      "ended": "2026-12-08T13:40:44.409Z",
-      "turns": 7,
-      "api_calls": 150,
+      "ended": "2026-12-08T13:46:14.172Z",
+      "turns": 8,
+      "api_calls": 155,
       "usage": {
-        "input_tokens": 508520,
-        "output_tokens": 65819,
-        "cache_read_input_tokens": 26673920,
+        "input_tokens": 518940,
+        "output_tokens": 68467,
+        "cache_read_input_tokens": 27920896,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 305029
+      "peak_context_tokens": 318975
     }
   ],
   "log": {
-    "sha256": "b68df19b1e0afecd33bc29284a6e5fd437976d0be42da8a64717efeb63746529",
-    "bytes": 7870269,
-    "lines": 3642,
-    "gzip_bytes": 1423696,
-    "path": "llm-dlc/traces/01a252e4-85e7-7873-b8c8-5e8a76d69744/logs/b68df19b1e0afecd33bc29284a6e5fd437976d0be42da8a64717efeb63746529.jsonl.gz"
+    "sha256": "a1911dbc59cd9dfab6dbcb77e8303641d7c880073e710fccc78bff98d1fe150f",
+    "bytes": 8017497,
+    "lines": 3688,
+    "gzip_bytes": 1455807,
+    "path": "llm-dlc/traces/01a252e4-85e7-7873-b8c8-5e8a76d69744/logs/a1911dbc59cd9dfab6dbcb77e8303641d7c880073e710fccc78bff98d1fe150f.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -601,6 +601,22 @@
       "summary": "Change the settings of in-the-loop-proof-storage-current-drive on the brief queue",
       "body": "`brief_queue.py set in-the-loop-proof-storage-current-drive`: {\"holdAfter\": \"yes\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
       "log_sha256": "b68df19b1e0afecd33bc29284a6e5fd437976d0be42da8a64717efeb63746529"
+    },
+    {
+      "change_id": "vkuswxvzrzxnwqoptlnslktpsptuwplo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Resume the queue and hold it after storage-current-drive",
+      "body": "At the user's word (2026-12-08 ~13:30Z): the hold for commit performance ends, and in-the-loop-proof-storage-current-drive gets holdAfter=yes, so the queue holds itself once that brief is done and log and disk space solutions can be revisited before storage-hardening starts. storage-current-drive is the next family after in-the-loop-concurrency-transfer-10, whose round 1 is under way.",
+      "log_sha256": "a1911dbc59cd9dfab6dbcb77e8303641d7c880073e710fccc78bff98d1fe150f"
+    },
+    {
+      "change_id": "vsrzvuorlxsznyvtyqtnzxqqnzowyzqr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bring the script inventory up to the landed scripts",
+      "body": "The landing of the workspace proof-line-proving-45ad0255b641 left verification/scripts.md and scripts.json behind the scripts under verification/ (added verification/projects/apache/hadoop/8518/fad73328b212c4b64e0bcc0bb85bc069c2282160-e33eb713c842cd399140b6e9e9c935228f8ad194/public/adapter/larger_zero_buffer_coverage.py, verification/projects/apache/hadoop/8518/fad73328b212c4b64e0bcc0bb85bc069c2282160-e33eb713c842cd399140b6e9e9c935228f8ad194/public/adapter/review_larger_zero_buffer.py). landing.py rendered them again with `jobs/script_inventory.py --write`, as it does when a landed line has a script the inventory lacks or lacks one it lists (VF-097 item 8), so that jobs/test_script_inventory.py holds on the line without anyone running it by hand.",
+      "log_sha256": "a1911dbc59cd9dfab6dbcb77e8303641d7c880073e710fccc78bff98d1fe150f"
     }
   ],
   "logs": {
@@ -782,6 +798,12 @@
       "bytes": 3283614,
       "lines": 1259,
       "gzip_bytes": 606838,
+      "url": null
+    },
+    "a1911dbc59cd9dfab6dbcb77e8303641d7c880073e710fccc78bff98d1fe150f": {
+      "bytes": 8017497,
+      "lines": 3688,
+      "gzip_bytes": 1455807,
       "url": null
     },
     "ae41aae47a4dfe9bc3b507b7b892324eba365ef588b8d21bbf6eff851164dcc0": {

@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-08T13:38:45.705Z",
-  "duration_seconds": 1818062,
+  "ended": "2026-12-08T13:46:11.487Z",
+  "duration_seconds": 1818508,
   "stats": {
-    "turns": 758,
-    "api_calls": 8100,
-    "tool_calls": 7099,
+    "turns": 759,
+    "api_calls": 8105,
+    "tool_calls": 7104,
     "tool_errors": 66,
     "compactions": 28,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 118903,
-      "output_tokens": 5454228,
-      "cache_read_input_tokens": 2653330263,
-      "cache_creation_input_tokens": 15820189
+      "input_tokens": 118915,
+      "output_tokens": 5460710,
+      "cache_read_input_tokens": 2654994908,
+      "cache_creation_input_tokens": 15831618
     }
   },
   "tools": {
-    "Bash": 6342,
+    "Bash": 6347,
     "SendMessage": 279,
     "Edit": 129,
     "Read": 97,
@@ -568,24 +568,24 @@
     {
       "index": 28,
       "started": "2026-12-08T10:20:31.847Z",
-      "ended": "2026-12-08T13:38:45.705Z",
-      "turns": 8,
-      "api_calls": 141,
+      "ended": "2026-12-08T13:46:11.487Z",
+      "turns": 9,
+      "api_calls": 146,
       "usage": {
-        "input_tokens": 306,
-        "output_tokens": 107199,
-        "cache_read_input_tokens": 32508885,
-        "cache_creation_input_tokens": 313547
+        "input_tokens": 318,
+        "output_tokens": 113681,
+        "cache_read_input_tokens": 34173530,
+        "cache_creation_input_tokens": 324976
       },
-      "peak_context_tokens": 328624
+      "peak_context_tokens": 340053
     }
   ],
   "log": {
-    "sha256": "53e16bc38a56065567c2df5b3c66ffd977e4a216b131107410b736fa9de22e49",
-    "bytes": 145443719,
-    "lines": 70404,
-    "gzip_bytes": 24885719,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/53e16bc38a56065567c2df5b3c66ffd977e4a216b131107410b736fa9de22e49.jsonl.gz"
+    "sha256": "0796c99b92434197c6bfd38ee00f7e6fefc8df3776facf5e0b72b8588f984c33",
+    "bytes": 145556197,
+    "lines": 70458,
+    "gzip_bytes": 24905145,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/0796c99b92434197c6bfd38ee00f7e6fefc8df3776facf5e0b72b8588f984c33.jsonl.gz"
   },
   "subagents": [
     {
@@ -34573,6 +34573,14 @@
       "summary": "Resume the queue and hold it after storage-current-drive",
       "body": "At the user's word (2026-12-08 ~13:30Z): the hold for commit performance ends, and in-the-loop-proof-storage-current-drive gets holdAfter=yes, so the queue holds itself once that brief is done and log and disk space solutions can be revisited before storage-hardening starts. storage-current-drive is the next family after in-the-loop-concurrency-transfer-10, whose round 1 is under way.",
       "log_sha256": "53e16bc38a56065567c2df5b3c66ffd977e4a216b131107410b736fa9de22e49"
+    },
+    {
+      "change_id": "vsrzvuorlxsznyvtyqtnzxqqnzowyzqr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bring the script inventory up to the landed scripts",
+      "body": "The landing of the workspace proof-line-proving-45ad0255b641 left verification/scripts.md and scripts.json behind the scripts under verification/ (added verification/projects/apache/hadoop/8518/fad73328b212c4b64e0bcc0bb85bc069c2282160-e33eb713c842cd399140b6e9e9c935228f8ad194/public/adapter/larger_zero_buffer_coverage.py, verification/projects/apache/hadoop/8518/fad73328b212c4b64e0bcc0bb85bc069c2282160-e33eb713c842cd399140b6e9e9c935228f8ad194/public/adapter/review_larger_zero_buffer.py). landing.py rendered them again with `jobs/script_inventory.py --write`, as it does when a landed line has a script the inventory lacks or lacks one it lists (VF-097 item 8), so that jobs/test_script_inventory.py holds on the line without anyone running it by hand.",
+      "log_sha256": "0796c99b92434197c6bfd38ee00f7e6fefc8df3776facf5e0b72b8588f984c33"
     }
   ],
   "logs": {
@@ -34754,6 +34762,12 @@
       "lines": 31523,
       "gzip_bytes": 10681162,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/078dc2e30224a5cac8c925f0f34568b86fd7fdbc6c7918604968bba6cc4d08ef.jsonl.gz"
+    },
+    "0796c99b92434197c6bfd38ee00f7e6fefc8df3776facf5e0b72b8588f984c33": {
+      "bytes": 145556197,
+      "lines": 70458,
+      "gzip_bytes": 24905145,
+      "url": null
     },
     "08773679ab9a3cdacb30c2a2977009964d771d8c6921c2ffc2dda6a0940b8dc0": {
       "bytes": 11823407,
