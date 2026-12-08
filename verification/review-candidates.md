@@ -6,13 +6,13 @@ A candidate is something a review found beyond the pull request's own question: 
 
 To record what a candidate is: `python3 llm-dlc/tools/review_candidates.py classify ID --as KIND --why TEXT [--evidence LINK] [--entry N]`, where KIND is one of `regression` (a regression introduced by the change), `left-in-place` (a defect the pull request left in place), `artefact` (a harness or fixture artefact), `intended` (intended behaviour), `question` (a question for the maintainers), and `--entry N` names the entry of VF-065 that holds it. An entry of VF-065 that cites a candidate's id is recognised without the command.
 
-**99 candidates** from 60 reviews of 58 pull requests: 31 regression candidate(s) on a merged revision, 49 more to classify, 4 classified, 9 in the register, 6 registered prediction(s) that nothing observed.
+**103 candidates** from 61 reviews of 59 pull requests: 33 regression candidate(s) on a merged revision, 51 more to classify, 4 classified, 9 in the register, 6 registered prediction(s) that nothing observed.
 
 ## Regression candidates on a merged revision
 
 The merge changed each of these. One classified a regression is ready to be confirmed and written up for the register; one nobody has classified may be a regression or the change the pull request intended.
 
-### Changed by the merge, not yet classified (31)
+### Changed by the merge, not yet classified (33)
 
 - <a id="rc-754380be4d"></a>**`RC-754380be4d`** · [apache/commons-collections #696](https://github.com/apache/commons-collections/pull/696) · `q5` (Remaining defect) · registered as a defect; the two revisions differ
   Parent iterates both ordered keys and returns "first". Predict the merge returns "second" because copying into LinkedHashMap coalesces these keys.
@@ -102,6 +102,14 @@ The merge changed each of these. One classified a regression is ready to be conf
   Parent iterates and returns [a=1,b=2]. Landed is predicted to return an empty map without obtaining the iterator.
   Parent `9d7e29c251d8` returned `[a=1, b=2]|iterated=true`. Merge `616f95b51edc` returned `[]|iterated=false`.
   [Review](projects/google/guava/8882/9d7e29c251d8ad9ae0401a5b21f795409661c99c-616f95b51edc6814c33d2d9e465049bd605f9327/assessments/routing-1/review.md) · [Evidence](projects/google/guava/8882/9d7e29c251d8ad9ae0401a5b21f795409661c99c-616f95b51edc6814c33d2d9e465049bd605f9327/runs/20261201-180000-java-pr-intake-2026-guava-8882-6c823b05/observations.json)
+- <a id="rc-fea1677984"></a>**`RC-fea1677984`** · [junit-team/junit-framework #6261](https://github.com/junit-team/junit-framework/pull/6261) · `T6.7` (Remaining defect) · registered as a defect; the two revisions differ
+  Both pins lack the property “recursive access reports the store’s precondition violation even if its key cannot be displayed.” Parent still reaches the self-wait. The fix rejects the access but formatting the diagnostic throws E, which escapes the inner and outer calls unchanged.
+  Parent `12f007f53186` returned `A:getOrThrow[S1];A:task.get[T1:NORMAL];A:get[S1];A:task.get[T1:NORMAL];A:ordinary[computeIfAbsent(U)->V];A:ordinary[get(U)->V];A:creator(U)[S2,no runner field];A:get[S2];A:task.get[T2:NEW,runner=A];A:parked[on=T2:NEW,runner=A,waiters=A,insi…`. Merge `2805ce8946de` returned `A:getOrThrow[S1,runner=null];A:task.get[T1:NORMAL];A:get[S1,runner=null];A:task.get[T1:NORMAL];A:ordinary[computeIfAbsent(U)->V];A:ordinary[get(U)->V];A:creator(U)[S2,runner=A];A:get[S2,runner=A];A:threw[E=IllegalStateException@Undisplayabl…`.
+  [Review](projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/review.md#remaining-defect--t67) · [Evidence](projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/observations.json)
+- <a id="rc-7648f054ed"></a>**`RC-7648f054ed`** · [junit-team/junit-framework #6261](https://github.com/junit-team/junit-framework/pull/6261) · `T6.12` (Remaining defect) · registered as a defect; the two revisions differ
+  Both pins lack the property “a put that does not return normally leaves the store as it was.” A put for K made by K's creator replaces K's pending entry with X and only then evaluates the entry it displaced. The parent's actor then waits on its own task with X already stored. On the fix put throws the precondition violation with X stored, the outer call throws the same exception, and get then returns X.
+  Parent `12f007f53186` returned `A:creator(K)[S1,no runner field];A:get[S1];A:task.get[T1:NEW,runner=A];A:parked[on=T1:NEW,runner=A,waiters=A,inside=T1,map={K:Value(X)}]|outcome=self-wait|fallback=0`. Merge `2805ce8946de` returned `A:creator(K)[S1,runner=A];A:get[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.get];A:inner[put(K,X) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1…`.
+  [Review](projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/review.md#remaining-defect--t612) · [Evidence](projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/observations.json)
 - <a id="rc-8c69506abe"></a>**`RC-8c69506abe`** · [junit-team/junit-framework #6281](https://github.com/junit-team/junit-framework/pull/6281) · `q1` (Intent) · the fix side did not behave as predicted
   Parent should record [A-in,A-out,B,test,after]. Merge should record [A-in,A-out,after].
   Parent `d5bb51782c9c` returned `[A-in, A-out, B, test, after]`. Merge `7d2f611ee153` returned `[A-in, A-out]`, predicted to return `[A-in, A-out, after]`.
@@ -143,7 +151,7 @@ The merge changed each of these. One classified a regression is ready to be conf
 
 Nobody has decided what these are.
 
-### The same on both revisions (40)
+### The same on both revisions (41)
 
 - <a id="rc-1672a1ddd2"></a>**`RC-1672a1ddd2`** · [apache/commons-codec #448](https://github.com/apache/commons-codec/pull/448) · `q5` (Remaining defect) · registered as a defect; the same on both revisions
   Both revisions are predicted to return `true` with an empty encoding. This leaves a discrepancy if the domain requires every name cleaned to empty to be unmatchable.
@@ -273,6 +281,10 @@ Nobody has decided what these are.
   Both should accept the factor as at least one, yet return a zero maximum with positive parallelism.
   Parent `6c686ef812a7` returned `0,true`. Merge `eb84c3c12895` returned `0,true`.
   [Review](projects/junit-team/junit-framework/6111/6c686ef812a7830217bbd8b75e9213aa78880352-eb84c3c12895b8346f6a9f2faa0f703720e199d7/review.md#remaining-defect--q5) · [Evidence](projects/junit-team/junit-framework/6111/6c686ef812a7830217bbd8b75e9213aa78880352-eb84c3c12895b8346f6a9f2faa0f703720e199d7/runs/20261201-074000-java-pr-fast-follow-junit-framework-6111-4d0a1af6/observations.json)
+- <a id="rc-d302482aec"></a>**`RC-d302482aec`** · [junit-team/junit-framework #6261](https://github.com/junit-team/junit-framework/pull/6261) · `T6.13` (Remaining defect) · registered as a defect; the same on both revisions
+  Both pins lack the property “a request that only a creator waiting for the requester could answer is rejected.” When A's creator for K asks for L while B's creator for L asks for K, each waits on the other's unfinished task, on the parent and on the fix. The pull request limits itself to simple self-waits; this is the nearest case it leaves.
+  Parent `12f007f53186` returned `A:creator(K)[S1];B:creator(L)[S2];A:get[S2];A:task.get[T2:NEW,runner=B];A:parked[on=T2:NEW,runner=B,waiters=A,inside=T1,map={K:S1,L:S2}];B:get[S1];B:task.get[T1:NEW,runner=A];B:parked[on=T1:NEW,runner=A,waiters=B,inside=T2,map={K:S1,L:S2}]|…`. Merge `2805ce8946de` returned `A:creator(K)[S1];B:creator(L)[S2];A:get[S2];A:task.get[T2:NEW,runner=B];A:parked[on=T2:NEW,runner=B,waiters=A,inside=T1,map={K:S1,L:S2}];B:get[S1];B:task.get[T1:NEW,runner=A];B:parked[on=T1:NEW,runner=A,waiters=B,inside=T2,map={K:S1,L:S2}]|…`.
+  [Review](projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/review.md#remaining-defect--t613) · [Evidence](projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/runs/20261207-224406-pr-junit-framework-6-review-e584a0fc/observations.json)
 - <a id="rc-93572f87a6"></a>**`RC-93572f87a6`** · [qos-ch/logback #1072](https://github.com/qos-ch/logback/pull/1072) · `q5` (Remaining defect) · registered as a defect; the same on both revisions
   Both are predicted to mark the appender stopped on the write error and return from stop with the stream still unclosed and encoder still started.
   Parent `1c6f0bd52888` returned `H,false,true,[]`. Merge `564e55695d01` returned `H,false,true,[]`.
@@ -320,7 +332,7 @@ Nobody has decided what these are.
   Parent `340b50c30ef3` violated the property at `3`, `4`, `6`, `7`, `8`. Submitted revision `b263d66d990f` violated the property at `6`, `7`, `8`.
   [Review](projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/review.md#formal-obligation--all-padding) · [Evidence](projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/runs/20261130-001320-pr-commons-cli-443-4-review-fa3238f9/native-fix.json) · [Evidence](projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/runs/20261130-001320-pr-commons-cli-443-4-review-fa3238f9/native-parent.json)
 
-### Questions for the maintainers (7)
+### Questions for the maintainers (8)
 
 - <a id="rc-86be0c1034"></a>**`RC-86be0c1034`** · [apache/commons-imaging #551](https://github.com/apache/commons-imaging/pull/551) · a question for the maintainers
   Should the list budget include the parent's fixed 24-byte allowance, or only the per-slot charge? At capacity three the answer determines whether the change in admission is a regression.
@@ -340,6 +352,9 @@ Nobody has decided what these are.
 - <a id="rc-53d7a4ff54"></a>**`RC-53d7a4ff54`** · [fasterxml/jackson-core #1825](https://github.com/fasterxml/jackson-core/pull/1825) · a question for the maintainers
   When an already-linked recycler receives withPool(null), should the existing owner take precedence so callers can catch IllegalStateException, or is rejecting null first with NullPointerException the intended behavior?
   [Review](projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-8/review.md)
+- <a id="rc-e8af21bd4d"></a>**`RC-e8af21bd4d`** · [junit-team/junit-framework #6261](https://github.com/junit-team/junit-framework/pull/6261) · a question for the maintainers
+  Is a put for the key whose value is being computed, made by that value's creator, meant to replace the pending entry before the call is rejected? On the fix put() throws the precondition violation after it has stored its value (T6.12).
+  [Review](projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/review.md)
 - <a id="rc-01a1cc5d0e"></a>**`RC-01a1cc5d0e`** · [resilience4j/resilience4j #2507](https://github.com/resilience4j/resilience4j/pull/2507) · a question for the maintainers
   Is repeated build() on a configured ThreadPoolBulkheadConfig.Builder supported? Its Javadoc gives no reuse guarantee.
   [Review](projects/resilience4j/resilience4j/2507/158b64c235ecec44791923e4155d7e74e1217c30-cec580d01b3fc33dcb501043463f18ca881b9779/review.md)
