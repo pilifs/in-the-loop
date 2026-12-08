@@ -1,0 +1,81 @@
+{
+  "schema": "schedule-cover-question/v1",
+  "claims": [
+    {
+      "claim": "T2.9",
+      "actors": 2,
+      "scenario": {
+        "class": "OneEvictionForTwoTriggers",
+        "source": "public/scenario/OneEvictionForTwoTriggers.java",
+        "sha256": "7630ec328a935e0a0ebd72faa0e85768abae744b2540e95e0bed7e8824218982"
+      },
+      "allowed": [
+        "A=pending B=pending handles=same jobs=[A] started=0",
+        "A=pending B=pending handles=same jobs=[B] started=0"
+      ],
+      "expected": {
+        "parent": "refuted",
+        "fix": "established"
+      },
+      "runLimits": {
+        "parent": 3000,
+        "fix": 20000
+      },
+      "with": [
+        {
+          "source": "public/caller/org/apache/bookkeeper/mledger/impl/cache/EvictionTrigger.java",
+          "sha256": "7a7547816a883216279020797297141693f0f74ace3e175d6922627bf5ed3d2d"
+        }
+      ],
+      "installerCheck": true
+    },
+    {
+      "claim": "T2.12",
+      "actors": 2,
+      "scenario": {
+        "class": "NoEvictionBelowThreshold",
+        "source": "public/scenario/NoEvictionBelowThreshold.java",
+        "sha256": "891984d42a7b1a95b37644310e54d03d77a39ec8ef67ceb751368b48ab06321c"
+      },
+      "allowed": [
+        "A=empty B=empty handles=none jobs=[] started=0"
+      ],
+      "expected": {
+        "parent": "established",
+        "fix": "established"
+      },
+      "runLimits": {
+        "parent": 20000,
+        "fix": 20000
+      },
+      "with": [
+        {
+          "source": "public/caller/org/apache/bookkeeper/mledger/impl/cache/EvictionTrigger.java",
+          "sha256": "7a7547816a883216279020797297141693f0f74ace3e175d6922627bf5ed3d2d"
+        }
+      ],
+      "installerCheck": true
+    },
+    {
+      "claim": "T2.13",
+      "actors": 2,
+      "scenario": {
+        "class": "OneEvictionForTwoInserts",
+        "source": "public/scenario/OneEvictionForTwoInserts.java",
+        "sha256": "dea9fda9cf74a1dd2dccab776f200705b3779398a3f992fd15a1516f6009032c"
+      },
+      "allowed": [
+        "A=inserted B=inserted size=101 jobs=[A] started=0",
+        "A=inserted B=inserted size=101 jobs=[B] started=0"
+      ],
+      "expected": {
+        "parent": "refuted",
+        "fix": "established"
+      },
+      "runLimits": {
+        "parent": 200,
+        "fix": 200
+      }
+    }
+  ]
+}

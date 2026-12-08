@@ -11,11 +11,15 @@
   "entry": "Call EntryCache.insert on a cache from the original RangeEntryCacheManagerImpl.getEntryCache. For future identity and the no-work optional, a same-package adapter calls original triggerEvictionWhenNeeded. A recording executor observes submissions independently.",
   "route": {
     "kind": "public-comparison",
-    "asset": "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/public",
+    "asset": "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/assessments/schedule-cover-1/public",
     "setupTask": "landed-tests",
     "module": "managed-ledger",
     "provider": "org.apache.bookkeeper.mledger.impl.cache.RangeEntryCacheManagerImpl",
-    "runtimeSha256": "3ed1a39071bebc7d2ff81a95fb73f51feb3bb246c3698cacd6c1d5b0cf630834"
+    "runtimeSha256": "3ed1a39071bebc7d2ff81a95fb73f51feb3bb246c3698cacd6c1d5b0cf630834",
+    "scheduleCover": {
+      "path": "schedule-cover.json",
+      "sha256": "9d5e02ae918ca60228e0271d51e65dcd9fcfa07de5ee0577efe3fa7ddc543b0e"
+    }
   },
   "environments": {
     "compile": {
@@ -308,6 +312,44 @@
           "return": "inserted=[true,true]|sizeInWindow=100|jobsInWindow=[A]|windowHandle=same-completed|pendingAfterWorker=[]|sizeAfterWorker=100|jobsAfterClearing=[A,D]|gate=completed-not-cleared"
         }
       }
+    },
+    {
+      "id": "T2.12",
+      "role": "Control",
+      "subjectId": "subject-af0190bfc1b8",
+      "statement": "Below the threshold two overlapping triggers start no eviction on either revision: in every schedule both calls return an empty optional and the eviction executor accepts nothing.",
+      "domain": "Cover two already-running actors, one triggerEvictionWhenNeeded() each through the package adapter, at size 97 with maximum 100, threshold 98 and an empty marker, in every enabled SC order. No threshold change, timer, worker or other writer. Scenario NoEvictionBelowThreshold; the only allowed observation is `A=empty B=empty handles=none jobs=[] started=0`.",
+      "basis": "97 is below the strict threshold of 98 (T2.3 observes one such call). The change touches only the branch above the threshold, so the same scenario fixture and readback that T2.9 uses must give this one observation on both revisions; the recorder counts admissions independently of the returned optionals.",
+      "falsifier": "A terminal with a present optional or an accepted job on either revision, or an exploration the independent checker does not accept as complete.",
+      "control": "T2.3",
+      "requiresRoles": [
+        "compile",
+        "observation",
+        "checker"
+      ],
+      "predictions": {
+        "parent": "Established. Every schedule ends in `A=empty B=empty handles=none jobs=[] started=0`.",
+        "fix": "Established. Every schedule ends in `A=empty B=empty handles=none jobs=[] started=0`."
+      }
+    },
+    {
+      "id": "T2.13",
+      "role": "Formal obligation",
+      "subjectId": "subject-af0190bfc1b8",
+      "statement": "Through the public call alone: two overlapping EntryCache.insert calls above the threshold queue one eviction job on the landing in every schedule, and on the parent some schedule queues two.",
+      "domain": "Cover two already-running actors, one public EntryCache.insert of a one-byte entry each at positions of their own, at size 99 with maximum 100, threshold 98 and an empty marker, in every enabled SC order. The entries are made in setup. No threshold change, timer, worker or other writer. Scenario OneEvictionForTwoInserts; allowed are `A=inserted B=inserted size=101 jobs=[A] started=0` and the same with `jobs=[B]`.",
+      "basis": "Each insert adds its byte and calls the trigger above the threshold, so the property of T2.9 should hold for the public call, observed by the recorder's admissions alone. This is the broader obligation: T2.9 calls the method through the package adapter. A probe on the setup's cached landed archive before this registration (not evidence) completed one run and then stopped: the explorer requires a run to repeat the instructions of the run it continues, and two runs of one schedule differed inside java.util.concurrent.ConcurrentSkipListMap.doPut, which RangeCache's put reaches and whose index levels the JDK draws at random. The row is therefore expected to stay open at that stop on both revisions, and is registered so that the job records the first failed operation with a receipt.",
+      "falsifier": "A terminal with two accepted jobs, a refused insert or another size on the landing; or a complete checked parent cover with one job in every schedule. An exploration that stops before completing leaves the claim open on that side.",
+      "control": "T2.5",
+      "requiresRoles": [
+        "compile",
+        "observation",
+        "checker"
+      ],
+      "predictions": {
+        "parent": "Refuted if the exploration runs: some schedule ends with two accepted jobs. Expected to stay open at the explorer's stop on a run that does not repeat.",
+        "fix": "Established if the exploration completes: every schedule ends with both inserts true, size 101 and one accepted job by its submitter. Expected to stay open at the explorer's stop on a run that does not repeat."
+      }
     }
   ],
   "scheduleCoverage": {
@@ -335,7 +377,15 @@
       "Have lib/python/schedule_cover.py independently verify the recorded dependent transition orders and terminal replays. A repaired transfer requires a complete qualifying fix cover and the explorer’s own duplicate on the parent, observed twice on the same schedule."
     ],
     "firstStop": "Report the controller refusal with its class, instruction and run. An unfinished search at 20,000 runs or the job time limit cannot establish the cover. A harness or setup failure gets one diagnosed correction under the round’s three-job ceiling.",
-    "report": "Record verdict against prediction, runs, transitions, instructions, terminal observations, whole operations, clock reads, first stop or witness, time, peak memory, scenario and job-step lines, legs and cost in repaired-attempt.json. Count a repaired transfer separately from round 1. T2.10 remains a separate induction obligation."
+    "report": "Record verdict against prediction, runs, transitions, instructions, terminal observations, whole operations, clock reads, first stop or witness, time, peak memory, scenario and job-step lines, legs and cost in repaired-attempt.json. Count a repaired transfer separately from round 1. T2.10 remains a separate induction obligation.",
+    "scenarios": {
+      "T2.9": "OneEvictionForTwoTriggers: two triggers at 99 bytes. Allowed: A=pending B=pending handles=same jobs=[A] started=0 ; A=pending B=pending handles=same jobs=[B] started=0. Parent refuted, landing established.",
+      "T2.12": "NoEvictionBelowThreshold: two triggers at 97 bytes. Allowed: A=empty B=empty handles=none jobs=[] started=0. Established on both.",
+      "T2.13": "OneEvictionForTwoInserts: two public one-byte inserts at 99 bytes. Allowed: A=inserted B=inserted size=101 jobs=[A] started=0 ; A=inserted B=inserted size=101 jobs=[B] started=0. Parent refuted, landing established; expected to stay open (see the claim)."
+    },
+    "shaped": "The scenarios are case-owned classes under public/scenario/, registered by digest in schedule-cover.json. Their eviction executor is a recorder that accepts each execute once under its own lock, keeps the submitting thread and the runnable, and starts nothing. The ordered scheduler the manager's constructor asks for is built, handed over and shut down inside setup(), and setup() ends by shutting the Log4j context down, which ends the scheduler thread its configuration keeps: the controller admits no thread besides the actors. The trigger reads neither.",
+    "parentRunLimit": "The job's time bound for the exploration of T2.9 on the parent archives is 3,000 runs (runLimits in schedule-cover.json). A probe on the setup's cached parent archive under the probe cap (not evidence) made 140 runs in 257 seconds and was not finished; the explorer's own limit of 20,000 runs would be about ten hours at that rate. The landed side keeps 20,000. An exploration that stops at its limit is not complete: an observation outside the allowed ones that it reached still refutes, and the job step runs that schedule twice more with the explorer's controller, since the explorer repeats a first schedule itself only after a complete search.",
+    "installerCheck": "For T2.9 and T2.12 the job step reads every explored run's record and requires that the actors with a transition in the original triggerEvictionToMakeSpace (reached only after a successful update of the marker) are the submitters the recorder reports, and that the order in which the actors left the recorder's lock is the reported order. It is recorded in check.json beside the receipt and decides no row."
   },
   "induction": {
     "claim": "T2.10",
@@ -367,5 +417,5 @@
     "firstAttempt": "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/first-attempt.json"
   },
   "assessment": "schedule-cover-1",
-  "priorWork": "Assisted reassessment of the same revisions. The previous public caller, nine finite histories, classpath and observation strings are retained. The initial compiled route explored zero states. See [the preceding review](../../review.md) and [first attempt](../../first-attempt.json)."
+  "priorWork": "Assisted reassessment of the same revisions. The previous public caller, nine finite histories, classpath and observation strings are retained. The initial compiled route explored zero states. See [the preceding review](../../review.md) and [first attempt](../../first-attempt.json). The caller, its nine histories, the runtime manifest and the question file are byte-for-byte copies under this assessment's public/ folder, which the route's asset now names; the sealed first review's folder is read and not written."
 }

@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "e61d882b-5ef7-428e-90df-ffe709ac6962",
-  "status": "open",
+  "status": "ended",
   "title": "/run-brief invocation options",
   "first_prompt": "<command-name>/clear</command-name>\n            <command-message>clear</command-message>\n            <command-args></command-args>",
   "client": {
@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-08T20:01:35.613Z",
-  "duration_seconds": 1841032,
+  "ended": "2026-12-08T20:25:32.335Z",
+  "duration_seconds": 1842469,
   "stats": {
     "turns": 760,
-    "api_calls": 8166,
-    "tool_calls": 7152,
+    "api_calls": 8171,
+    "tool_calls": 7156,
     "tool_errors": 66,
     "compactions": 28,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 119065,
-      "output_tokens": 5496306,
-      "cache_read_input_tokens": 2678001178,
-      "cache_creation_input_tokens": 15905468
+      "input_tokens": 119077,
+      "output_tokens": 5497820,
+      "cache_read_input_tokens": 2680080195,
+      "cache_creation_input_tokens": 15908968
     }
   },
   "tools": {
-    "Bash": 6394,
+    "Bash": 6398,
     "SendMessage": 279,
     "Edit": 129,
     "Read": 97,
@@ -569,24 +569,24 @@
     {
       "index": 28,
       "started": "2026-12-08T10:20:31.847Z",
-      "ended": "2026-12-08T20:01:35.613Z",
+      "ended": "2026-12-08T20:25:32.335Z",
       "turns": 10,
-      "api_calls": 207,
+      "api_calls": 212,
       "usage": {
-        "input_tokens": 468,
-        "output_tokens": 149277,
-        "cache_read_input_tokens": 57179800,
-        "cache_creation_input_tokens": 398826
+        "input_tokens": 480,
+        "output_tokens": 150791,
+        "cache_read_input_tokens": 59258817,
+        "cache_creation_input_tokens": 402326
       },
-      "peak_context_tokens": 414006
+      "peak_context_tokens": 417506
     }
   ],
   "log": {
-    "sha256": "1de6aae68e452e461231cded15e85b45682d44539bd3dab5622323b815c71809",
-    "bytes": 146330428,
-    "lines": 70986,
-    "gzip_bytes": 25014641,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/1de6aae68e452e461231cded15e85b45682d44539bd3dab5622323b815c71809.jsonl.gz"
+    "sha256": "fab127e68ad5be7a503cac9755aa45776a64505327130b92180c764ee86fb4fb",
+    "bytes": 146375388,
+    "lines": 71019,
+    "gzip_bytes": 25020914,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/fab127e68ad5be7a503cac9755aa45776a64505327130b92180c764ee86fb4fb.jsonl.gz"
   },
   "subagents": [
     {
@@ -35232,14 +35232,6 @@
       "log_sha256": "672433e4a6ec3e3980c5c35e82c8b223c3b77791f258de2f4b9b52f285eaae1a"
     },
     {
-      "change_id": "ytuoozoxuxwsopkktyxqonqwqutwpnrp",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Record the admitted project phase",
-      "body": "pr-resilience4j-2506-5b07519d9213-brief-setup owns the setup phase of its pinned comparison.",
-      "log_sha256": "672433e4a6ec3e3980c5c35e82c8b223c3b77791f258de2f4b9b52f285eaae1a"
-    },
-    {
       "change_id": "tkqkktynttytqtmzruptvkklzonxyvtz",
       "commit_id": null,
       "immutable": false,
@@ -35248,12 +35240,28 @@
       "log_sha256": "2c985e09d8a0f8e7c88761ce36c1a687de210a9fc1f4fd1e19a1c7693dba425a"
     },
     {
+      "change_id": "snwmvwsskwrqnumlvpuwtutllnonumxw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Propose that a schedule counterexample from a search that stopped short is run a second time",
+      "body": "A proposal for the integration writer, kept under the Commons Pool #452 reassessment's proposals/ (60d0625fd3b1, base d38131bc809f): no shared file is changed by this commit. The schedule explorer runs each observation's first schedule a second time only when its search completed, while the review row writes replayed: true for every refuted row and the review says the explorer ran the schedule a second time. A parent exploration that stops at its run limit after reaching an observation outside the allowed ones is such a row; the case's job step runs that schedule twice more itself, so its own review is not affected.\n\nThe proposed change: schedule_explorer.cover makes the second run after a search that stopped short as well, and schedule_cover.verify lets an outside observation of an incomplete exploration refute only when that second run is in the records, leaving the row open otherwise with the observation listed as unrepeated. Verified in a scratch copy of the shared folders outside the checkout: the explorer's tests (15 run, the proof-tier one skipped) and the review row's tests (6) pass with one test changed and two added, and the patched explorer gave a refuted verdict with the replay in its receipt on the unlimited scenario with the cached parent archive at three runs. The case's notes and fork story name the proposal. Job 20261208-180758-pr-commons-pool-452-review-2d727fd8 was running when this was committed.",
+      "log_sha256": "1de6aae68e452e461231cded15e85b45682d44539bd3dab5622323b815c71809"
+    },
+    {
       "change_id": "zxrllwmtnrnkypxmqpuywnpusormokqp",
       "commit_id": null,
       "immutable": false,
       "summary": "Record the setup of Resilience4j #2506 schedule-cover-1",
       "body": "The setup phase of pr-resilience4j-2506-5b07519d9213-brief reuses the request its comparison names (verification/setups/concurrency-transfer-10/request.json, case x4-resilience4j-2506), with its lock 079be08e and receipt 8907c68e197d (landed-tests at tests-run, 189 tests executed) unchanged. No job was submitted and no request, operation or lock was written.\n\nVerified read-only: setup.py check reports no problems. The handoff the landing will write was computed in memory and completes, binding the exact Temurin 21.0.13+9-LTS tree (254e8d04, with jdk.jdi) for all four roles. The environment admission gate on this assessment's plan makes all 20 claims (X4.1-X4.20) eligible, with no role or route stop. The bound SemaphoreBulkhead class members and the runtime record f0ffc2e6 match the brief and plan. The routing sibling (191a6d02) is recorded on the page rather than in the shared request. setup.py record wrote the page's Setup record. The shared batch record it also rewrote was restored, because of the reuse tool gap the page describes for the integration writer.",
       "log_sha256": "2c985e09d8a0f8e7c88761ce36c1a687de210a9fc1f4fd1e19a1c7693dba425a"
+    },
+    {
+      "change_id": "ytuoozoxuxwsopkktyxqonqwqutwpnrp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the admitted project phase",
+      "body": "pr-resilience4j-2506-5b07519d9213-brief-setup owns the setup phase of its pinned comparison.",
+      "log_sha256": "672433e4a6ec3e3980c5c35e82c8b223c3b77791f258de2f4b9b52f285eaae1a"
     },
     {
       "change_id": "wlnwmyrlmqmzpxmxqrytltrwznrroyyt",
@@ -35296,14 +35304,6 @@
       "log_sha256": "2c985e09d8a0f8e7c88761ce36c1a687de210a9fc1f4fd1e19a1c7693dba425a"
     },
     {
-      "change_id": "snwmvwsskwrqnumlvpuwtutllnonumxw",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Propose that a schedule counterexample from a search that stopped short is run a second time",
-      "body": "A proposal for the integration writer, kept under the Commons Pool #452 reassessment's proposals/ (60d0625fd3b1, base d38131bc809f): no shared file is changed by this commit. The schedule explorer runs each observation's first schedule a second time only when its search completed, while the review row writes replayed: true for every refuted row and the review says the explorer ran the schedule a second time. A parent exploration that stops at its run limit after reaching an observation outside the allowed ones is such a row; the case's job step runs that schedule twice more itself, so its own review is not affected.\n\nThe proposed change: schedule_explorer.cover makes the second run after a search that stopped short as well, and schedule_cover.verify lets an outside observation of an incomplete exploration refute only when that second run is in the records, leaving the row open otherwise with the observation listed as unrepeated. Verified in a scratch copy of the shared folders outside the checkout: the explorer's tests (15 run, the proof-tier one skipped) and the review row's tests (6) pass with one test changed and two added, and the patched explorer gave a refuted verdict with the replay in its receipt on the unlimited scenario with the cached parent archive at three runs. The case's notes and fork story name the proposal. Job 20261208-180758-pr-commons-pool-452-review-2d727fd8 was running when this was committed.",
-      "log_sha256": "1de6aae68e452e461231cded15e85b45682d44539bd3dab5622323b815c71809"
-    },
-    {
       "change_id": "nnmqykrvynlomrwlwwrszkymwtsmmzxx",
       "commit_id": null,
       "immutable": false,
@@ -35334,6 +35334,22 @@
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261208-180758-pr-commons-pool-452-review-2d727fd8: passed: 1 passed step(s) in 36m55s, peak 1.7 GiB (estimated 50m00s, 4.0 GiB); 37 output file(s) changed Applied 37 output(s). Collected by the watcher of the pr-pulsar-25988-5c13e2602dd2-brief run, which keeps the queue while the run is under way.",
       "log_sha256": "1de6aae68e452e461231cded15e85b45682d44539bd3dab5622323b815c71809"
+    },
+    {
+      "change_id": "oonulstnxukwrvympxvplqyrwrxrlszy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register the Pulsar #25988 schedule scenarios and queue their review job (verification pending)",
+      "body": "Reassessment schedule-cover-1 of apache/pulsar#25988 (round 2 of the concurrency transfer study, T2): what the schedule explorer, as landed, establishes on 'two callers of triggerEvictionWhenNeeded() share one eviction'. Plan revision 1, registered before any evidence, pins schedule-cover.json with three case-owned scenarios on the original managed-ledger archives: T2.9, two triggers above the threshold (parent predicted refuted, landing established, parent limit 3,000 runs); T2.12, a new control with two triggers below the threshold (established on both); and T2.13, the same property through two public EntryCache.insert calls, which is expected to stay open because two runs of one schedule take different instructions inside the JDK's ConcurrentSkipListMap. The first review's caller, its nine histories and its runtime manifest are byte-for-byte copies under the assessment's own public/ folder, which the route's asset now names; the sealed first review is not written.\n\nThe job is 20261208-180907-pr-pulsar-25988-5c13-review-476ff335 (batch pr-pulsar-25988-5c13e2602dd2-proof): one step, public/adapter/review_one_eviction_schedules.py, which runs the nine caller histories on both pins and then explores each scenario on each side, keeps the independent checker's summary and an installer check beside each receipt, runs any schedule that ends outside the allowed observations twice more, and writes an open row a side for the induction T2.10.\n\nVerified so far: the tests chosen for the change pass (3 targets, 59 tests). Nothing is measured yet. Capped probes on the setup's cached archives, which are not evidence, showed the landed side of T2.9 complete in 22 runs with only the two allowed observations, the parent reaching both two-job observations within five runs and unfinished at 140, the control complete in one run on each side, and the public-insert scenario stopping at its second or third run; the job step's schedule part was rehearsed in a scratch copy outside the checkout. evidence-notes.md says where the case stands and what the next leg does; fork-story.md is the story so far.",
+      "log_sha256": "fab127e68ad5be7a503cac9755aa45776a64505327130b92180c764ee86fb4fb"
+    },
+    {
+      "change_id": "yxqmtxmquvnvymmvwxtztpukrqupwvrk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run pr-pulsar-25988-5c13e2602dd2-brief into the line",
+      "body": "The single-agent run pr-pulsar-25988-5c13e2602dd2-brief (session ad0032ad-7ef1-4a38-b793-2096de294906) worked in the workspace proof-line-proving-45ad0255b641 while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "fab127e68ad5be7a503cac9755aa45776a64505327130b92180c764ee86fb4fb"
     }
   ],
   "logs": {
@@ -41819,6 +41835,12 @@
       "lines": 45660,
       "gzip_bytes": 15518520,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/fa50b5e345ddae054c981de05bb9cadb286d0561811f7fc2bccbc1ce0aa07769.jsonl.gz"
+    },
+    "fab127e68ad5be7a503cac9755aa45776a64505327130b92180c764ee86fb4fb": {
+      "bytes": 146375388,
+      "lines": 71019,
+      "gzip_bytes": 25020914,
+      "url": null
     },
     "fabe4f3412f1b46a56c7b69a57726b5f556ee687d9ac4970837c2d12a698122c": {
       "bytes": 28061630,
