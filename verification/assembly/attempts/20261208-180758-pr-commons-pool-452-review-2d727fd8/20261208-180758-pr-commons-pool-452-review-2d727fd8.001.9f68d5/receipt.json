@@ -1,0 +1,691 @@
+{
+  "$schema": "../../schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261208-180758-pr-commons-pool-452-review-2d727fd8",
+  "title": "Every schedule of two preloads on the original Commons Pool #452 archives at three idle limits, with sixteen caller histories",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 36m55s, peak 1.7 GiB (estimated 50m00s, 4.0 GiB); 37 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/08/20261208-180758-pr-commons-pool-452-review-2d727fd8.json",
+    "sha256": "ba2c55fc04a764dd232294d65f6f0efad3c8a62baf9b55c25865284353251541",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261208-180758-pr-commons-pool-452-review-2d727fd8",
+      "title": "Every schedule of two preloads on the original Commons Pool #452 archives at three idle limits, with sixteen caller histories",
+      "description": "Apache Commons Pool #452 makes GenericObjectPool.addObject() respect maxIdle when two callers preload at once, and restores preloading when maxIdle is negative. This is the job of the review's reassessment `schedule-cover-1`, which asks what the schedule explorer (examples/tools/targets/schedule_explorer.py, as it landed) establishes on the question the first review left open: on the landed archive, does every schedule of two addObject() calls on an empty pool with one idle place leave exactly one idle object, and does the explorer find the parent's two-object schedule itself. On the parent and the landed archive, rebuilt from the setup's bundle and bound to its receipt, the step first runs the sixteen registered caller histories, one JVM a side each: the fourteen of the first review, unchanged, and two added ones in which one passivation callback throws once, inside a preload (T1.18) and inside a return (T1.19). It then explores three registered scenarios on the same archives, each two actors with one addObject() each on the original pool, its factory, atomics, monitor and idle deque stepped as they are: maxIdle=0 (T1.16), maxIdle=-1 (T1.17) and maxIdle=1 (T1.12). The landed side keeps the explorer's limit of 20,000 runs. The parent side has registered limits of 3,000, 1,000 and 450 runs as this job's time bound, because a check under the probe's cap showed that two size() calls on the idle deque's ReentrantLock alone give several hundred runs for one backtrack request. The three parent explorations run side by side. Beside each receipt the step keeps the independent checker's summary, two further runs of any schedule that ended outside the allowed observations, and, where an exploration stopped at its limit, one run of each backtrack request read from its first run (a diagnostic that is no row). No class of the pool or the JDK is replaced, rewritten or summarized.",
+      "purpose": "test",
+      "workload": "generic",
+      "labels": {
+        "capability": [
+          "public:jvm",
+          "schedule-coverage:schedule-explorer"
+        ],
+        "proof-line": [
+          "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-1"
+        ],
+        "proof-generation": [
+          "cc3fcd6e464f7b0137437d1954ebd750d7d9eb7a08e60fb29d0060411b3b7bfe"
+        ],
+        "proof-producer": [
+          "pr-commons-pool-452-7e8962975580-brief"
+        ],
+        "proof-family": [
+          "in-the-loop-concurrency-transfer-10"
+        ]
+      },
+      "expected": "Thirty-two original-JVM observations (sixteen histories on each pin) with their predictions; six explorations (three claims on each pin) with the explorer's receipt and run records, the independent checker's summary of each, and for an exploration that stopped at its run limit the runs done and what each first-level backtrack request gave.",
+      "case": "pr-commons-pool-452-7e8962975580",
+      "batch": {
+        "id": "pr-commons-pool-452-7e8962975580-proof",
+        "row": "review",
+        "work": "2d727fd8e9092b0d0d47a286d5ccfa3ccbf70f958a25f786d402e94c7d872cb7"
+      },
+      "submitted": {
+        "at": "2026-12-08T18:07:58.700584+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "26fb5522f53f51b6746435e60d66ae712d4f695989a67322a6e60f8159ecd7f1"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac"
+      ],
+      "resources": {
+        "cpus": 6,
+        "memory": "4G",
+        "duration": "50m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Observe sixteen pool histories on both pins and explore every schedule of two preloads at three idle limits",
+          "run": "python3 verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-1/public/adapter/review_idle_place_schedules.py 8cb5a1977f8b0c0af2256bd355d46a0e0b8b10e9e5644cb8b4df4a33fc3b7ba0",
+          "phase": "other"
+        }
+      ],
+      "outputs": [
+        "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-1/runs"
+      ]
+    }
+  },
+  "sourceCommit": "d38131bc809ffd5cbfdc20651ed1fb96784d442b",
+  "runnerRoles": {
+    "source": "d38131bc809ffd5cbfdc20651ed1fb96784d442b",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "fad8e10034b7bfd3faaf3ad8e237330331ff241e",
+        "digest": "d032c2d70fb96d263f138b84ac3ddcbd60ecd8561987d845e6b87bdbc203dac6",
+        "formatLevel": 5
+      },
+      "inputs": [
+        {
+          "key": "26fb5522f53f51b6746435e60d66ae712d4f695989a67322a6e60f8159ecd7f1",
+          "bundleDigest": "2f7138a3efb98317dfe7f67d9a5a485d05334c435777e608ec65089c60c7de63",
+          "resolvedBy": {
+            "job": "20261207-173201-resolve-26fb5522f53f-t1-commons-pool-452",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "fad8e10034b7bfd3faaf3ad8e237330331ff241e",
+        "digest": "d032c2d70fb96d263f138b84ac3ddcbd60ecd8561987d845e6b87bdbc203dac6",
+        "formatLevel": 5
+      }
+    }
+  },
+  "startedAt": "2026-12-08T19:37:26+00:00",
+  "finishedAt": "2026-12-08T20:14:36+00:00",
+  "wallSeconds": 2230.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3809028,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "d032c2d70fb96d263f138b84ac3ddcbd60ecd8561987d845e6b87bdbc203dac6",
+      "commit": "fad8e10034b7bfd3faaf3ad8e237330331ff241e",
+      "formatLevel": 5
+    }
+  },
+  "limits": {
+    "cpus": 6.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 12000.0
+  },
+  "estimate": {
+    "cpus": 6.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 3000.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 1784881152,
+    "wallSeconds": 2215.3,
+    "cpuSeconds": 7269.6,
+    "memoryOfEstimate": 0.42,
+    "durationOfEstimate": 0.74
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Observe sixteen pool histories on both pins and explore every schedule of two preloads at three idle limits",
+      "run": "python3 verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-1/public/adapter/review_idle_place_schedules.py 8cb5a1977f8b0c0af2256bd355d46a0e0b8b10e9e5644cb8b4df4a33fc3b7ba0",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 12000.0,
+      "cancelled": false,
+      "wallSeconds": 2215.286,
+      "cpuSeconds": 7269.625,
+      "cpuThrottledSeconds": 510.644,
+      "peakMemoryBytes": 1784881152,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-observe-sixteen-pool-histories.log",
+        "lines": 409,
+        "bytes": 32748,
+        "sha256": "1a0e39736f245e803150d83bba3df1011662d72fb4fa19ac0e589f1bbb8f1294",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "  T1.16 parent: 2200 runs, 511245 transitions, 1440 s",
+        "  T1.16 parent: 2250 runs, 522909 transitions, 1469 s",
+        "  T1.16 parent: 2300 runs, 534609 transitions, 1499 s",
+        "  T1.16 parent: 2350 runs, 545408 transitions, 1527 s",
+        "  T1.16 parent: 2400 runs, 557185 transitions, 1557 s",
+        "  T1.16 parent: 2450 runs, 568859 transitions, 1586 s",
+        "  T1.16 parent: 2500 runs, 580545 transitions, 1616 s",
+        "  T1.16 parent: 2550 runs, 592216 transitions, 1646 s",
+        "  T1.16 parent: 2600 runs, 603894 transitions, 1676 s",
+        "  T1.16 parent: 2650 runs, 615590 transitions, 1706 s",
+        "  T1.16 parent: 2700 runs, 626944 transitions, 1733 s",
+        "  T1.16 parent: 2750 runs, 638023 transitions, 1761 s",
+        "  T1.16 parent: 2800 runs, 649687 transitions, 1789 s",
+        "  T1.16 parent: 2850 runs, 661383 transitions, 1817 s",
+        "  T1.16 parent: 2900 runs, 673062 transitions, 1846 s",
+        "  T1.16 parent: 2950 runs, 684732 transitions, 1875 s",
+        "  T1.16 parent: {\"verdict\": \"open\", \"complete\": false, \"runs\": 3000, \"transitions\": 696414, \"outside\": [], \"firstStop\": \"3000 runs made and a further order still asked for\", \"harnessFailure\": null}",
+        "{",
+        " \"job\": \"20261208-180758-pr-commons-pool-452-review-2d727fd8\",",
+        " \"rows\": 38,",
+        " \"measurement\": {",
+        "  \"schema\": \"project-measurement/v1\",",
+        "  \"key\": \"5dc2fbfbfbeadde9e104e138c61e5b434ac9d8c6eef9b4021013bea4c7b33753\",",
+        "  \"fields\": {",
+        "   \"plan\": \"b436f1d09e195c865ec2c5b6d1e68bd313bebe2dfc7f425cd11aa08a5267dff8\",",
+        "   \"handoff\": \"47ccb257475e7d697c5bb461e72d024e3457587f89f17ab1c7d5658c6dc1a034\",",
+        "   \"jdk\": \"f642a1d96f0205454e4a3b7e54d29c411cafba122776421056f082b22b9e27ee\",",
+        "   \"orderedClasspaths\": \"f8ce867189c116a3bbb71a54726606d8a7e54844bc35895ec398c74d6d9d77c1\",",
+        "   \"caller\": \"f1a4a7ae0c05f4ab55f192251e7482fd2bf7bdf1a2211f1d54dd3ecd087e87d0\",",
+        "   \"inputs\": \"c78abbd4f0a3a465f57c9249367c09e49a9861275b12e2757869322fd573534c\",",
+        "   \"runtime\": \"314d3c6fdc325392f3f992f532d803ad316706a42625d69e0920865c0ce8a8e1\",",
+        "   \"classOrigins\": \"6c9da10ae9aa9ffddf6e36923dbe68eb56b106a57f881e9eeb51e513a0370f99\",",
+        "   \"measurement\": \"643cd75532149190d0f6c507c8a41d2df5d4a6e06bd8430a2c959b64cb6f4e09\"",
+        "  },",
+        "  \"records\": {",
+        "   \"observations.json\": \"75450eada52b4d1dc39d651f8a8169c6b02b0ae3d42d6f69d6ff55f722a12a5e\",",
+        "   \"runtime.json\": \"f3eaa1c9046445c0e7fec81fcd8df268983f67e109e5c90d514f1a949c841f67\"",
+        "  }",
+        " }",
+        "}"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-1/runs/20261208-180758-pr-commons-pool-452-review-2d727fd8/execution.json",
+      "change": "added",
+      "bytes": 15405,
+      "sha256": "3845d8cd1870452c2954d1791f67a56ee146eec28f27d187ebcc8bd2c3c786ee",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-1/runs/20261208-180758-pr-commons-pool-452-review-2d727fd8/observations.json",
+      "change": "added",
+      "bytes": 8728,
+      "sha256": "75450eada52b4d1dc39d651f8a8169c6b02b0ae3d42d6f69d6ff55f722a12a5e",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-1/runs/20261208-180758-pr-commons-pool-452-review-2d727fd8/runtime.json",
+      "change": "added",
+      "bytes": 1665,
+      "sha256": "f3eaa1c9046445c0e7fec81fcd8df268983f67e109e5c90d514f1a949c841f67",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-1/runs/20261208-180758-pr-commons-pool-452-review-2d727fd8/schedule-cover/T1.12/fix/check.json",
+      "change": "added",
+      "bytes": 962,
+      "sha256": "97a9a3e79d745eefab2b8cd8e29e5b36ad55592b88ffb45b11aa28ea68c66f4e",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-1/runs/20261208-180758-pr-commons-pool-452-review-2d727fd8/schedule-cover/T1.12/fix/classpath.json",
+      "change": "added",
+      "bytes": 1594,
+      "sha256": "2712957bd29164f17290991a83fc8cf41a460918e17dae58d4e89e0ab85c7e8b",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-1/runs/20261208-180758-pr-commons-pool-452-review-2d727fd8/schedule-cover/T1.12/fix/receipt.json",
+      "change": "added",
+      "bytes": 31530,
+      "sha256": "daa01dee1bc14d4fcf2c1e13fa64c62c69e92ecb7753c4f5ff11e55b7d0b8185",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-1/runs/20261208-180758-pr-commons-pool-452-review-2d727fd8/schedule-cover/T1.12/fix/runs.jsonl.gz",
+      "change": "added",
+      "bytes": 64472,
+      "sha256": "d0c02255415fcc1247ef91ff506c6defd06f000bf212db8101299f5a683ae023",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-1/runs/20261208-180758-pr-commons-pool-452-review-2d727fd8/schedule-cover/T1.12/parent/check.json",
+      "change": "added",
+      "bytes": 12902,
+      "sha256": "8d32c56a77800934a24f4bbaa0bde6bcf2512b97bb39a49a9a8d325180f9db1a",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-1/runs/20261208-180758-pr-commons-pool-452-review-2d727fd8/schedule-cover/T1.12/parent/classpath.json",
+      "change": "added",
+      "bytes": 1597,
+      "sha256": "34ed38f8fc854ae2b2a61cf63ebbf4947859cb6dfba3276836c41269d2406840",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-1/runs/20261208-180758-pr-commons-pool-452-review-2d727fd8/schedule-cover/T1.12/parent/first-level-outside.txt",
+      "change": "added",
+      "bytes": 94246,
+      "sha256": "8a6150b8808fa011a632c38b22b5a76b06ec1f4111eaa4ca1f999703ed212601",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-1/runs/20261208-180758-pr-commons-pool-452-review-2d727fd8/schedule-cover/T1.12/parent/first-level-requests.json",
+      "change": "added",
+      "bytes": 12367,
+      "sha256": "05c66bd566a810a7d948afb19b6e1b5a672fee87d0f7836218e1babf5db132ef",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-1/runs/20261208-180758-pr-commons-pool-452-review-2d727fd8/schedule-cover/T1.12/parent/first-level-runs.jsonl.gz",
+      "change": "added",
+      "bytes": 149771,
+      "sha256": "777625a250f639e9a8058a97221b9c3f1238c69ade4dcfb7f6af14e6eb0d0885",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-1/runs/20261208-180758-pr-commons-pool-452-review-2d727fd8/schedule-cover/T1.12/parent/receipt.json",
+      "change": "added",
+      "bytes": 8336,
+      "sha256": "1a94691b736a1e22846771ca3744f97e83448b027e1b26f7e0447f5941ef6cb5",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-1/runs/20261208-180758-pr-commons-pool-452-review-2d727fd8/schedule-cover/T1.12/parent/runs.jsonl.gz",
+      "change": "added",
+      "bytes": 3593029,
+      "sha256": "7da0457c6a2c5b5c75ecddb40bde40791b01cb1712ed7dcb441dd0e53fb388a3",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-1/runs/20261208-180758-pr-commons-pool-452-review-2d727fd8/schedule-cover/T1.16/fix/check.json",
+      "change": "added",
+      "bytes": 781,
+      "sha256": "271f42281dc19566c867da675b29e88bb26d6c7b8d1cf61c3d0b4e1a781223ed",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-1/runs/20261208-180758-pr-commons-pool-452-review-2d727fd8/schedule-cover/T1.16/fix/classpath.json",
+      "change": "added",
+      "bytes": 1596,
+      "sha256": "5f30a266a1052cfa6875445805ec4ec22fab13f15f2d69b134ab32f7dbeefe58",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-1/runs/20261208-180758-pr-commons-pool-452-review-2d727fd8/schedule-cover/T1.16/fix/receipt.json",
+      "change": "added",
+      "bytes": 4268,
+      "sha256": "7f6d7fd4361a4c333458ff123087d7ebddab29136c97bd646c640348c7e97c2c",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-1/runs/20261208-180758-pr-commons-pool-452-review-2d727fd8/schedule-cover/T1.16/fix/runs.jsonl.gz",
+      "change": "added",
+      "bytes": 3893,
+      "sha256": "f60357c70e4dec3cf27832b7129905ee11b5623c726c18bdf4565fe34ee51de5",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-1/runs/20261208-180758-pr-commons-pool-452-review-2d727fd8/schedule-cover/T1.16/parent/check.json",
+      "change": "added",
+      "bytes": 5296,
+      "sha256": "6c93ccd66d56a657316a829d01eda842f0284c929987fd2a80fbc02f27cde0a7",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-1/runs/20261208-180758-pr-commons-pool-452-review-2d727fd8/schedule-cover/T1.16/parent/classpath.json",
+      "change": "added",
+      "bytes": 1599,
+      "sha256": "bba9e094d89dff9ec96c66444c015be123b4552ad4070e6e9a08feddac5237aa",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-1/runs/20261208-180758-pr-commons-pool-452-review-2d727fd8/schedule-cover/T1.16/parent/first-level-requests.json",
+      "change": "added",
+      "bytes": 4790,
+      "sha256": "3f2195960e12faf1673152a6b44c99d7ce2ed98c8d7d568609f6f70daef5b2da",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-1/runs/20261208-180758-pr-commons-pool-452-review-2d727fd8/schedule-cover/T1.16/parent/first-level-runs.jsonl.gz",
+      "change": "added",
+      "bytes": 15617,
+      "sha256": "5f9f62c7ac71c07346548680f28da3198b46c1545ea662dc600bca810d6e2afb",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-1/runs/20261208-180758-pr-commons-pool-452-review-2d727fd8/schedule-cover/T1.16/parent/receipt.json",
+      "change": "added",
+      "bytes": 2642,
+      "sha256": "77ec5e0c4313cdd3394aca6716ec97a7829d84c3f1380eb6ec99c04b0742ae2f",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-1/runs/20261208-180758-pr-commons-pool-452-review-2d727fd8/schedule-cover/T1.16/parent/runs.jsonl.gz",
+      "change": "added",
+      "bytes": 5754427,
+      "sha256": "0573e0fe32e6de05ca744a2f09f5466c00866ea0a3431327069914aa5dc5e21c",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-1/runs/20261208-180758-pr-commons-pool-452-review-2d727fd8/schedule-cover/T1.17/fix/check.json",
+      "change": "added",
+      "bytes": 812,
+      "sha256": "2d1fafa9ad50f4e67cf02026e0c9f84c649656b67481ff4bed936c3c1b1de236",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-1/runs/20261208-180758-pr-commons-pool-452-review-2d727fd8/schedule-cover/T1.17/fix/classpath.json",
+      "change": "added",
+      "bytes": 1596,
+      "sha256": "1262a3b4ceb832564a92d07ac52d37430151f439fbd262d329e5b4fd21953458",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-1/runs/20261208-180758-pr-commons-pool-452-review-2d727fd8/schedule-cover/T1.17/fix/receipt.json",
+      "change": "added",
+      "bytes": 23567,
+      "sha256": "6917dd03c6f8f720d65c465afeca982b92f103777b81ab529d8272c05d05ba2a",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-1/runs/20261208-180758-pr-commons-pool-452-review-2d727fd8/schedule-cover/T1.17/fix/runs.jsonl.gz",
+      "change": "added",
+      "bytes": 97491,
+      "sha256": "5cfde7aaaa698b6533171910de84f03b95e0e53b30e77fff3d0489d696e8cc08",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-1/runs/20261208-180758-pr-commons-pool-452-review-2d727fd8/schedule-cover/T1.17/parent/check.json",
+      "change": "added",
+      "bytes": 6456,
+      "sha256": "1e6a2c06831a52746cc91dacc9dbf4e8781dcc22bee9c523999fdf8bcca0bf72",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-1/runs/20261208-180758-pr-commons-pool-452-review-2d727fd8/schedule-cover/T1.17/parent/classpath.json",
+      "change": "added",
+      "bytes": 1599,
+      "sha256": "a1c2641ff5a50267dda9852feae571f59cff92f50608b7e05a9038173f30e83f",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-1/runs/20261208-180758-pr-commons-pool-452-review-2d727fd8/schedule-cover/T1.17/parent/first-level-requests.json",
+      "change": "added",
+      "bytes": 4797,
+      "sha256": "aa8755a05d8c194d3b6456a2c95d93bf68f3ea6a2d5cd05f589ef7f46e111b8a",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-1/runs/20261208-180758-pr-commons-pool-452-review-2d727fd8/schedule-cover/T1.17/parent/first-level-runs.jsonl.gz",
+      "change": "added",
+      "bytes": 15607,
+      "sha256": "dfbce3491027f5afc0752d6b1a5223322b706632ae4f86248c9bb4c3db6b15a2",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-1/runs/20261208-180758-pr-commons-pool-452-review-2d727fd8/schedule-cover/T1.17/parent/receipt.json",
+      "change": "added",
+      "bytes": 2641,
+      "sha256": "5c17f5e2002a51c2d6ecd495b7d593591f436240a4587fcbf1c8df7c3fbfd44e",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-1/runs/20261208-180758-pr-commons-pool-452-review-2d727fd8/schedule-cover/T1.17/parent/runs.jsonl.gz",
+      "change": "added",
+      "bytes": 1911024,
+      "sha256": "623d4b269849a1a3516c6f8eab7042c3cadfef4631a012ee4a36775c1dc6a57d",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-1/runs/20261208-180758-pr-commons-pool-452-review-2d727fd8/schedule-cover/T1.17/parent/witness-replays.json",
+      "change": "added",
+      "bytes": 972,
+      "sha256": "b2b9f7aca2991116ddb08b573b5403049806661206382d1a80443084f1cd92d5",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-1/runs/20261208-180758-pr-commons-pool-452-review-2d727fd8/schedule-cover/T1.17/parent/witness.txt",
+      "change": "added",
+      "bytes": 5601,
+      "sha256": "fa2845dfc3e6b2f48bd647518c07e5cb3b8b72a4d83e76924933b6555e6c6671",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-1/runs/20261208-180758-pr-commons-pool-452-review-2d727fd8/schedule-cover-summary.json",
+      "change": "added",
+      "bytes": 30821,
+      "sha256": "09f5ca0ae06eb513aa25e390b050f929905faee4e19020faf77acabd1372b51f",
+      "sourceSha256": null
+    }
+  ],
+  "collected": null,
+  "attempt": {
+    "id": "20261208-180758-pr-commons-pool-452-review-2d727fd8.001.9f68d5",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261208-180758-pr-commons-pool-452-review-2d727fd8/001-9f68d5",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "26fb5522f53f51b6746435e60d66ae712d4f695989a67322a6e60f8159ecd7f1",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261208-180758-pr-commons-pool-452-review-2d727fd8/001-9f68d5/readiness/26fb5522f53f51b6",
+      "env": "CT10_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261208-180758-pr-commons-pool-452-review-2d727fd8/001-9f68d5/readiness/26fb5522f53f51b6/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261208-180758-pr-commons-pool-452-review-2d727fd8/001-9f68d5/readiness/26fb5522f53f51b6/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261208-180758-pr-commons-pool-452-review-2d727fd8/001-9f68d5/readiness/26fb5522f53f51b6/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml"
+      },
+      "bundleDigest": "2f7138a3efb98317dfe7f67d9a5a485d05334c435777e608ec65089c60c7de63",
+      "receiptAt": "2026-12-07T17:56:28+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/commons-pool.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261207-173201-resolve-26fb5522f53f-t1-commons-pool-452",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 13.6,
+  "declared": [
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-1/runs",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 37
+      },
+      "producer": "20261208-180758-pr-commons-pool-452-review-2d727fd8.001.9f68d5"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 5367.3,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 2230.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 13.6,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 2215.3,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 7269.6,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 2215.3
+    },
+    "queue": {
+      "writtenAt": "2026-12-08T19:34:21+00:00",
+      "announcedAt": "2026-12-08T19:36:40+00:00",
+      "seenAt": "2026-12-08T19:37:26+00:00",
+      "admittedAt": "2026-12-08T19:37:26+00:00",
+      "startedAt": "2026-12-08T19:37:26+00:00",
+      "runnerAtWorkWhenAnnounced": false,
+      "writtenToAnnounced": {
+        "seconds": 139.0,
+        "state": "measured"
+      },
+      "announcedToSeen": {
+        "seconds": 46.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 185.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261208T201436Z-20800513c1ee56b5",
+      "outputs": "20261208T201436Z-28006820a600d7fa",
+      "diff": "20261208T201436Z-2982448aead6873d"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 196277751808,
+    "peakBytes": 3242409984,
+    "endBytes": 3082043392,
+    "retainedBytes": 44429312,
+    "samples": 143,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}

@@ -1,0 +1,206 @@
+{
+  "schema": "pool-452-schedule-check/v1",
+  "claim": "T1.16",
+  "side": "parent",
+  "allowed": [
+    "created=0 idle=0 fifo=[]"
+  ],
+  "verdict": "open",
+  "predicted": "established",
+  "complete": false,
+  "runs": 3000,
+  "transitions": 696414,
+  "instructions": 2012875,
+  "longestRun": 278,
+  "terminals": [
+    {
+      "terminal": "created=0 idle=0 fifo=[] | returned,returned",
+      "kind": "complete",
+      "runs": 3000,
+      "first": 0
+    }
+  ],
+  "outside": [],
+  "firstStop": "3000 runs made and a further order still asked for",
+  "runLimit": 3000,
+  "raceObligations": null,
+  "ranWhole": {},
+  "clockReads": 0,
+  "replaysInReceipt": 0,
+  "recordsBytes": 5754427,
+  "scenarioSha256": "4beadd2652a35f64084b6bb0b3b469fe8b594569379fe68b875bb7bdef108ff4",
+  "scenarioLines": 125,
+  "explorerSeconds": 1901.6,
+  "firstLevelRequests": [
+    {
+      "position": 26,
+      "actor": 1,
+      "racesWith": {
+        "actor": 0,
+        "at": "java.util.concurrent.locks.AbstractQueuedSynchronizer.compareAndSetState(II)Z:9",
+        "footprint": [
+          [
+            "u",
+            409,
+            "compareAndSetInt",
+            "rw",
+            "object"
+          ]
+        ]
+      },
+      "kind": "complete",
+      "observation": "created=0 idle=0 fifo=[]",
+      "ends": "returned,returned",
+      "transitions": 128,
+      "ranWhole": 0,
+      "clockReads": 0,
+      "allowed": true,
+      "reachedByTheExploration": true
+    },
+    {
+      "position": 29,
+      "actor": 1,
+      "racesWith": {
+        "actor": 0,
+        "at": "java.util.concurrent.locks.AbstractOwnableSynchronizer.setExclusiveOwnerThread(Ljava/lang/Thread;)V:2",
+        "footprint": [
+          [
+            "f",
+            409,
+            "java.util.concurrent.locks.AbstractOwnableSynchronizer.exclusiveOwnerThread",
+            "w"
+          ]
+        ]
+      },
+      "kind": "complete",
+      "observation": "created=0 idle=0 fifo=[]",
+      "ends": "returned,returned",
+      "transitions": 278,
+      "ranWhole": 0,
+      "clockReads": 0,
+      "allowed": true,
+      "reachedByTheExploration": true
+    },
+    {
+      "position": 41,
+      "actor": 1,
+      "racesWith": {
+        "actor": 0,
+        "at": "java.util.concurrent.locks.AbstractQueuedSynchronizer.getState()I:1",
+        "footprint": [
+          [
+            "f",
+            409,
+            "java.util.concurrent.locks.AbstractQueuedSynchronizer.state",
+            "r"
+          ]
+        ]
+      },
+      "kind": "complete",
+      "observation": "created=0 idle=0 fifo=[]",
+      "ends": "returned,returned",
+      "transitions": 278,
+      "ranWhole": 0,
+      "clockReads": 0,
+      "allowed": true,
+      "reachedByTheExploration": true
+    },
+    {
+      "position": 44,
+      "actor": 1,
+      "racesWith": {
+        "actor": 0,
+        "at": "java.util.concurrent.locks.AbstractOwnableSynchronizer.getExclusiveOwnerThread()Ljava/lang/Thread;:1",
+        "footprint": [
+          [
+            "f",
+            409,
+            "java.util.concurrent.locks.AbstractOwnableSynchronizer.exclusiveOwnerThread",
+            "r"
+          ]
+        ]
+      },
+      "kind": "complete",
+      "observation": "created=0 idle=0 fifo=[]",
+      "ends": "returned,returned",
+      "transitions": 278,
+      "ranWhole": 0,
+      "clockReads": 0,
+      "allowed": true,
+      "reachedByTheExploration": true
+    },
+    {
+      "position": 48,
+      "actor": 1,
+      "racesWith": {
+        "actor": 0,
+        "at": "java.util.concurrent.locks.AbstractOwnableSynchronizer.setExclusiveOwnerThread(Ljava/lang/Thread;)V:2",
+        "footprint": [
+          [
+            "f",
+            409,
+            "java.util.concurrent.locks.AbstractOwnableSynchronizer.exclusiveOwnerThread",
+            "w"
+          ]
+        ]
+      },
+      "kind": "complete",
+      "observation": "created=0 idle=0 fifo=[]",
+      "ends": "returned,returned",
+      "transitions": 278,
+      "ranWhole": 0,
+      "clockReads": 0,
+      "allowed": true,
+      "reachedByTheExploration": true
+    },
+    {
+      "position": 51,
+      "actor": 1,
+      "racesWith": {
+        "actor": 0,
+        "at": "java.util.concurrent.locks.AbstractQueuedSynchronizer.setState(I)V:2",
+        "footprint": [
+          [
+            "f",
+            409,
+            "java.util.concurrent.locks.AbstractQueuedSynchronizer.state",
+            "w"
+          ]
+        ]
+      },
+      "kind": "complete",
+      "observation": "created=0 idle=0 fifo=[]",
+      "ends": "returned,returned",
+      "transitions": 278,
+      "ranWhole": 0,
+      "clockReads": 0,
+      "allowed": true,
+      "reachedByTheExploration": true
+    },
+    {
+      "position": 54,
+      "actor": 1,
+      "racesWith": {
+        "actor": 0,
+        "at": "java.util.concurrent.locks.AbstractQueuedSynchronizer.release(I)Z:9",
+        "footprint": [
+          [
+            "f",
+            409,
+            "java.util.concurrent.locks.AbstractQueuedSynchronizer.head",
+            "r"
+          ]
+        ]
+      },
+      "kind": "complete",
+      "observation": "created=0 idle=0 fifo=[]",
+      "ends": "returned,returned",
+      "transitions": 128,
+      "ranWhole": 0,
+      "clockReads": 0,
+      "allowed": true,
+      "reachedByTheExploration": true
+    }
+  ],
+  "wallSeconds": 1909.8
+}

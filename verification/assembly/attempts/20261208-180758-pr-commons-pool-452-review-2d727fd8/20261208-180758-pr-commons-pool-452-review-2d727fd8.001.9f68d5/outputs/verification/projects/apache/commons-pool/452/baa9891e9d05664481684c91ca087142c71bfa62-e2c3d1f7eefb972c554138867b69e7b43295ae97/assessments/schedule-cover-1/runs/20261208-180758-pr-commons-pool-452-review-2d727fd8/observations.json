@@ -1,0 +1,285 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "8c4e8cf3c458d57e75715826a93fd2ff0c96d541b62d71125457ab68f35638b8",
+  "runtimeSha256": "f3eaa1c9046445c0e7fec81fcd8df268983f67e109e5c90d514f1a949c841f67",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/OverlappingReturns.java": "6c3d7faf2fc3bbefa0f5acaeddcaa35bf6da9ddbb655dad988decd2e2976b2bf",
+    "caller/PublicCaller.java": "c4c511726839ae2e1e011b4e974b90a1376d3bfd6b83435f214d5d432959c90b"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "OverlappingReturns.class": "708dc4a88878e3a8f37a22a48ccf442c455968368cea5410941d9dec93e6cb20",
+        "PublicCaller$Actor$Call.class": "e13226371d0c37c7704c1cfe7fb97206556690eacc2ee17729850c15b777dc69",
+        "PublicCaller$Actor.class": "fbb37927076abf3d27c9bec83a27228bb43232bf2a7c664c0bfbc33cf3e910c3",
+        "PublicCaller$Hook.class": "994650cc1e9b0ecfe8a5d8cb2f6c6a7e8f4d0078f0bf10e8ccd8326b7951fcbb",
+        "PublicCaller$Marker.class": "8c233256eb7e40dacb2e4ad58e89fa16434af31bce9ae3013c0554fd743bbe7f",
+        "PublicCaller$MonitorReading.class": "a75809fd7f5b42961caf98f489d67f7cee7cc765e0c10d3b53afa88abec5fa5a",
+        "PublicCaller$Recorder.class": "b1404911ee2c6ba46b24c82ff4914f427ed83e766ded4adfdac0947b5bd8c482",
+        "PublicCaller$Sentinel.class": "4c267b4db5ad71faa9b82e8b00356d481c721b863a2573786d768955b2126f49",
+        "PublicCaller$Token.class": "dfee6f48560c9203afba88ef5600a56d720becc2d3e689cca5db8aed0b9b30cd",
+        "PublicCaller.class": "2cead2ae19a4f96fba9aca1d44c1700340f7af32f0b23db7f31b945a8b8865f2",
+        "UpgradeObservation.class": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "T1.1",
+          "outcome": {
+            "return": "created=2|idle=2|borrowed=[B,A]|gate=peer-returned"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "T1.2",
+          "outcome": {
+            "return": "created=2|idle=2|borrowed=[A,B]|gate=peer-returned"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "T1.3",
+          "outcome": {
+            "return": "created=1|idle=1|borrowed=[A]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "T1.4",
+          "outcome": {
+            "return": "created=0|idle=0|borrowed=[]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "T1.5",
+          "outcome": {
+            "return": "created=0|idle=0|borrowed=[]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "T1.6",
+          "outcome": {
+            "return": "created=2|idle=2|borrowed=[A,B]|gate=peer-returned"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "T1.7",
+          "outcome": {
+            "return": "created=1|idle=1|borrowed=[A]|sentinel=true|addMonitor=false"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "T1.8",
+          "outcome": {
+            "return": "created=2|idle=2|borrowed=[A,B]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "T1.9",
+          "outcome": {
+            "return": "created=2|idle=2|borrowed=[A,B]|gate=both-admitted-at-idle-0"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "T1.10",
+          "outcome": {
+            "return": "created=2|idle=1|borrowed=[A]|destroyed=[B]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "T1.11",
+          "outcome": {
+            "return": "created=1|idle=0|borrowed=[A]|active=1|sentinel=true|addMonitor=false"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "T1.13",
+          "outcome": {
+            "return": "created=2|idle=2|borrowed=[B,A]|gate=peer-returned"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "T1.14",
+          "outcome": {
+            "return": "created=1|idle=1|borrowed=[A]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "T1.15",
+          "outcome": {
+            "return": "created=2|idle=1|borrowed=[A]|loan=B|gate=borrower-returned"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "T1.18",
+          "outcome": {
+            "return": "add=marker|created=1|active=1|idle=0|destroyed=[]|borrow1=B|borrow2=NoSuchElementException"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "T1.19",
+          "outcome": {
+            "return": "return=normal|created=1|active=0|idle=0|destroyed=[A]|borrow1=B|borrow2=C"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "T1.1",
+          "outcome": {
+            "return": "created=1|idle=1|borrowed=[A]|gate=peer-blocked"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "T1.2",
+          "outcome": {
+            "return": "created=1|idle=1|borrowed=[B]|gate=peer-blocked"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "T1.3",
+          "outcome": {
+            "return": "created=1|idle=1|borrowed=[A]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "T1.4",
+          "outcome": {
+            "return": "created=0|idle=0|borrowed=[]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "T1.5",
+          "outcome": {
+            "return": "created=2|idle=2|borrowed=[A,B]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "T1.6",
+          "outcome": {
+            "return": "created=1|idle=1|borrowed=[A]|gate=peer-blocked"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "T1.7",
+          "outcome": {
+            "return": "created=1|idle=1|borrowed=[A]|sentinel=true|addMonitor=true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "T1.8",
+          "outcome": {
+            "return": "created=2|idle=2|borrowed=[A,B]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "T1.9",
+          "outcome": {
+            "return": "created=2|idle=2|borrowed=[A,B]|gate=both-admitted-at-idle-0"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "T1.10",
+          "outcome": {
+            "return": "created=2|idle=1|borrowed=[A]|destroyed=[B]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "T1.11",
+          "outcome": {
+            "return": "created=1|idle=0|borrowed=[A]|active=1|sentinel=true|addMonitor=false"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "T1.13",
+          "outcome": {
+            "return": "created=2|idle=2|borrowed=[B,A]|gate=peer-returned"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "T1.14",
+          "outcome": {
+            "return": "created=1|idle=1|borrowed=[A]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "T1.15",
+          "outcome": {
+            "return": "created=2|idle=1|borrowed=[A]|loan=B|gate=borrower-blocked"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "T1.18",
+          "outcome": {
+            "return": "add=marker|created=1|active=1|idle=0|destroyed=[]|borrow1=B|borrow2=NoSuchElementException"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "T1.19",
+          "outcome": {
+            "return": "return=normal|created=1|active=0|idle=0|destroyed=[A]|borrow1=B|borrow2=C"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

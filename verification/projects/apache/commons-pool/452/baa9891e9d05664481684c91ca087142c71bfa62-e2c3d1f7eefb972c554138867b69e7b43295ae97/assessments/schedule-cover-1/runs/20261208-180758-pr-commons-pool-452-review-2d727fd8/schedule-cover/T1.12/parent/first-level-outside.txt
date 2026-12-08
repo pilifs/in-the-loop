@@ -1,0 +1,617 @@
+# request at position 54 for actor 1: created=2 idle=2 fifo=[B,A] | returned,returned, 1207 transitions, 615 of them in org.apache.commons.pool2 or with a footprint
+    0  actor 0  OnePlaceAdds.actor0()V:0  getstatic  [["s", "OnePlaceAdds.pool", "r"]]
+    2  actor 0  org.apache.commons.pool2.impl.GenericObjectPool.addObject()V:1  invokevirtual
+    3  actor 0  org.apache.commons.pool2.impl.BaseGenericObjectPool.assertOpen()V:1  invokevirtual
+    4  actor 0  org.apache.commons.pool2.impl.BaseGenericObjectPool.isClosed()Z:1  getfield  [["f", 420, "org.apache.commons.pool2.impl.BaseGenericObjectPool.closed", "r"]]
+    5  actor 0  org.apache.commons.pool2.impl.BaseGenericObjectPool.isClosed()Z:4  ireturn
+    6  actor 0  org.apache.commons.pool2.impl.BaseGenericObjectPool.assertOpen()V:17  return
+    7  actor 0  org.apache.commons.pool2.impl.GenericObjectPool.addObject()V:5  getfield  [["f", 420, "org.apache.commons.pool2.impl.GenericObjectPool.factory", "r"]]
+    8  actor 0  org.apache.commons.pool2.impl.GenericObjectPool.addObject()V:22  invokevirtual
+    9  actor 0  org.apache.commons.pool2.impl.BaseGenericObjectPool.getMaxTotal()I:1  getfield  [["f", 420, "org.apache.commons.pool2.impl.BaseGenericObjectPool.maxTotal", "r"]]
+   10  actor 0  org.apache.commons.pool2.impl.BaseGenericObjectPool.getMaxTotal()I:4  ireturn
+   11  actor 0  org.apache.commons.pool2.impl.GenericObjectPool.addObject()V:27  invokevirtual
+   12  actor 0  org.apache.commons.pool2.impl.GenericObjectPool.getMaxIdle()I:1  getfield  [["f", 420, "org.apache.commons.pool2.impl.GenericObjectPool.maxIdle", "r"]]
+   13  actor 0  org.apache.commons.pool2.impl.GenericObjectPool.getMaxIdle()I:4  ireturn
+   14  actor 0  org.apache.commons.pool2.impl.GenericObjectPool.addObject()V:32  invokevirtual
+   15  actor 0  org.apache.commons.pool2.impl.GenericObjectPool.getNumIdle()I:1  getfield  [["f", 420, "org.apache.commons.pool2.impl.GenericObjectPool.idleObjects", "r"]]
+   16  actor 0  org.apache.commons.pool2.impl.GenericObjectPool.getNumIdle()I:4  invokevirtual
+   17  actor 0  org.apache.commons.pool2.impl.LinkedBlockingDeque.size()I:1  getfield  [["f", 424, "org.apache.commons.pool2.impl.LinkedBlockingDeque.lock", "r"]]
+   18  actor 0  org.apache.commons.pool2.impl.LinkedBlockingDeque.size()I:4  invokevirtual
+   19  actor 0  java.util.concurrent.locks.ReentrantLock.lock()V:1  getfield  [["f", 432, "java.util.concurrent.locks.ReentrantLock.sync", "r"]]
+   24  actor 0  java.util.concurrent.locks.AbstractQueuedSynchronizer.compareAndSetState(II)Z:0  getstatic  [["s", "java.util.concurrent.locks.AbstractQueuedSynchronizer.U", "r"]]
+   25  actor 0  java.util.concurrent.locks.AbstractQueuedSynchronizer.compareAndSetState(II)Z:4  getstatic  [["s", "java.util.concurrent.locks.AbstractQueuedSynchronizer.STATE", "r"]]
+   26  actor 0  java.util.concurrent.locks.AbstractQueuedSynchronizer.compareAndSetState(II)Z:9  invokevirtual  [["u", 435, "compareAndSetInt", "rw", "object"]]
+   29  actor 0  java.util.concurrent.locks.AbstractOwnableSynchronizer.setExclusiveOwnerThread(Ljava/lang/Thread;)V:2  putfield  [["f", 435, "java.util.concurrent.locks.AbstractOwnableSynchronizer.exclusiveOwnerThread", "w"]]
+   34  actor 0  org.apache.commons.pool2.impl.LinkedBlockingDeque.size()I:8  getfield  [["f", 424, "org.apache.commons.pool2.impl.LinkedBlockingDeque.count", "r"]]
+   35  actor 0  org.apache.commons.pool2.impl.LinkedBlockingDeque.size()I:13  getfield  [["f", 424, "org.apache.commons.pool2.impl.LinkedBlockingDeque.lock", "r"]]
+   36  actor 0  org.apache.commons.pool2.impl.LinkedBlockingDeque.size()I:16  invokevirtual
+   37  actor 0  java.util.concurrent.locks.ReentrantLock.unlock()V:1  getfield  [["f", 432, "java.util.concurrent.locks.ReentrantLock.sync", "r"]]
+   41  actor 0  java.util.concurrent.locks.AbstractQueuedSynchronizer.getState()I:1  getfield  [["f", 435, "java.util.concurrent.locks.AbstractQueuedSynchronizer.state", "r"]]
+   44  actor 0  java.util.concurrent.locks.AbstractOwnableSynchronizer.getExclusiveOwnerThread()Ljava/lang/Thread;:1  getfield  [["f", 435, "java.util.concurrent.locks.AbstractOwnableSynchronizer.exclusiveOwnerThread", "r"]]
+   48  actor 0  java.util.concurrent.locks.AbstractOwnableSynchronizer.setExclusiveOwnerThread(Ljava/lang/Thread;)V:2  putfield  [["f", 435, "java.util.concurrent.locks.AbstractOwnableSynchronizer.exclusiveOwnerThread", "w"]]
+   51  actor 0  java.util.concurrent.locks.AbstractQueuedSynchronizer.setState(I)V:2  putfield  [["f", 435, "java.util.concurrent.locks.AbstractQueuedSynchronizer.state", "w"]]
+   54  actor 1  OnePlaceAdds.actor1()V:0  getstatic  [["s", "OnePlaceAdds.pool", "r"]]
+   56  actor 1  org.apache.commons.pool2.impl.GenericObjectPool.addObject()V:1  invokevirtual
+   57  actor 1  org.apache.commons.pool2.impl.BaseGenericObjectPool.assertOpen()V:1  invokevirtual
+   58  actor 1  org.apache.commons.pool2.impl.BaseGenericObjectPool.isClosed()Z:1  getfield  [["f", 420, "org.apache.commons.pool2.impl.BaseGenericObjectPool.closed", "r"]]
+   59  actor 1  org.apache.commons.pool2.impl.BaseGenericObjectPool.isClosed()Z:4  ireturn
+   60  actor 1  org.apache.commons.pool2.impl.BaseGenericObjectPool.assertOpen()V:17  return
+   61  actor 1  org.apache.commons.pool2.impl.GenericObjectPool.addObject()V:5  getfield  [["f", 420, "org.apache.commons.pool2.impl.GenericObjectPool.factory", "r"]]
+   62  actor 1  org.apache.commons.pool2.impl.GenericObjectPool.addObject()V:22  invokevirtual
+   63  actor 1  org.apache.commons.pool2.impl.BaseGenericObjectPool.getMaxTotal()I:1  getfield  [["f", 420, "org.apache.commons.pool2.impl.BaseGenericObjectPool.maxTotal", "r"]]
+   64  actor 1  org.apache.commons.pool2.impl.BaseGenericObjectPool.getMaxTotal()I:4  ireturn
+   65  actor 1  org.apache.commons.pool2.impl.GenericObjectPool.addObject()V:27  invokevirtual
+   66  actor 1  org.apache.commons.pool2.impl.GenericObjectPool.getMaxIdle()I:1  getfield  [["f", 420, "org.apache.commons.pool2.impl.GenericObjectPool.maxIdle", "r"]]
+   67  actor 1  org.apache.commons.pool2.impl.GenericObjectPool.getMaxIdle()I:4  ireturn
+   68  actor 1  org.apache.commons.pool2.impl.GenericObjectPool.addObject()V:32  invokevirtual
+   69  actor 1  org.apache.commons.pool2.impl.GenericObjectPool.getNumIdle()I:1  getfield  [["f", 420, "org.apache.commons.pool2.impl.GenericObjectPool.idleObjects", "r"]]
+   70  actor 1  org.apache.commons.pool2.impl.GenericObjectPool.getNumIdle()I:4  invokevirtual
+   71  actor 1  org.apache.commons.pool2.impl.LinkedBlockingDeque.size()I:1  getfield  [["f", 424, "org.apache.commons.pool2.impl.LinkedBlockingDeque.lock", "r"]]
+   72  actor 1  org.apache.commons.pool2.impl.LinkedBlockingDeque.size()I:4  invokevirtual
+   73  actor 1  java.util.concurrent.locks.ReentrantLock.lock()V:1  getfield  [["f", 432, "java.util.concurrent.locks.ReentrantLock.sync", "r"]]
+   78  actor 1  java.util.concurrent.locks.AbstractQueuedSynchronizer.compareAndSetState(II)Z:0  getstatic  [["s", "java.util.concurrent.locks.AbstractQueuedSynchronizer.U", "r"]]
+   79  actor 1  java.util.concurrent.locks.AbstractQueuedSynchronizer.compareAndSetState(II)Z:4  getstatic  [["s", "java.util.concurrent.locks.AbstractQueuedSynchronizer.STATE", "r"]]
+   80  actor 1  java.util.concurrent.locks.AbstractQueuedSynchronizer.compareAndSetState(II)Z:9  invokevirtual  [["u", 435, "compareAndSetInt", "rw", "object"]]
+   83  actor 1  java.util.concurrent.locks.AbstractOwnableSynchronizer.setExclusiveOwnerThread(Ljava/lang/Thread;)V:2  putfield  [["f", 435, "java.util.concurrent.locks.AbstractOwnableSynchronizer.exclusiveOwnerThread", "w"]]
+   88  actor 1  org.apache.commons.pool2.impl.LinkedBlockingDeque.size()I:8  getfield  [["f", 424, "org.apache.commons.pool2.impl.LinkedBlockingDeque.count", "r"]]
+   89  actor 1  org.apache.commons.pool2.impl.LinkedBlockingDeque.size()I:13  getfield  [["f", 424, "org.apache.commons.pool2.impl.LinkedBlockingDeque.lock", "r"]]
+   90  actor 1  org.apache.commons.pool2.impl.LinkedBlockingDeque.size()I:16  invokevirtual
+   91  actor 1  java.util.concurrent.locks.ReentrantLock.unlock()V:1  getfield  [["f", 432, "java.util.concurrent.locks.ReentrantLock.sync", "r"]]
+   95  actor 1  java.util.concurrent.locks.AbstractQueuedSynchronizer.getState()I:1  getfield  [["f", 435, "java.util.concurrent.locks.AbstractQueuedSynchronizer.state", "r"]]
+   98  actor 1  java.util.concurrent.locks.AbstractOwnableSynchronizer.getExclusiveOwnerThread()Ljava/lang/Thread;:1  getfield  [["f", 435, "java.util.concurrent.locks.AbstractOwnableSynchronizer.exclusiveOwnerThread", "r"]]
+  102  actor 1  java.util.concurrent.locks.AbstractOwnableSynchronizer.setExclusiveOwnerThread(Ljava/lang/Thread;)V:2  putfield  [["f", 435, "java.util.concurrent.locks.AbstractOwnableSynchronizer.exclusiveOwnerThread", "w"]]
+  105  actor 1  java.util.concurrent.locks.AbstractQueuedSynchronizer.setState(I)V:2  putfield  [["f", 435, "java.util.concurrent.locks.AbstractQueuedSynchronizer.state", "w"]]
+  108  actor 1  java.util.concurrent.locks.AbstractQueuedSynchronizer.release(I)Z:9  getfield  [["f", 435, "java.util.concurrent.locks.AbstractQueuedSynchronizer.head", "r"]]
+  113  actor 1  org.apache.commons.pool2.impl.LinkedBlockingDeque.size()I:20  ireturn
+  114  actor 1  org.apache.commons.pool2.impl.GenericObjectPool.getNumIdle()I:7  ireturn
+  115  actor 1  org.apache.commons.pool2.impl.GenericObjectPool.addObject()V:44  getfield  [["f", 420, "org.apache.commons.pool2.impl.GenericObjectPool.createCount", "r"]]
+  116  actor 1  org.apache.commons.pool2.impl.GenericObjectPool.addObject()V:47  invokevirtual
+  117  actor 1  java.util.concurrent.atomic.AtomicLong.get()J:1  getfield  [["f", 444, "java.util.concurrent.atomic.AtomicLong.value", "r"]]
+  119  actor 1  org.apache.commons.pool2.impl.GenericObjectPool.addObject()V:59  invokevirtual
+  120  actor 1  org.apache.commons.pool2.impl.BaseGenericObjectPool.getMaxWaitDuration()Ljava/time/Duration;:1  getfield  [["f", 420, "org.apache.commons.pool2.impl.BaseGenericObjectPool.maxWaitDuration", "r"]]
+  121  actor 1  org.apache.commons.pool2.impl.BaseGenericObjectPool.getMaxWaitDuration()Ljava/time/Duration;:4  areturn
+  122  actor 1  org.apache.commons.pool2.impl.GenericObjectPool.addObject()V:62  invokespecial
+  123  actor 1  org.apache.commons.pool2.impl.GenericObjectPool.create(Ljava/time/Duration;)Lorg/apache/commons/pool2/PooledObject;:0  invokestatic
+  125  actor 1  java.time.Clock.currentInstant()Ljava/time/Instant;:0  getstatic  [["s", "java.time.Clock.offset", "r"]]
+  138  actor 1  java.time.Instant.<init>(JI)V:6  putfield  [["f", 450, "java.time.Instant.seconds", "w"]]
+  139  actor 1  java.time.Instant.<init>(JI)V:11  putfield  [["f", 450, "java.time.Instant.nanos", "w"]]
+  145  actor 1  org.apache.commons.pool2.impl.GenericObjectPool.create(Ljava/time/Duration;)Lorg/apache/commons/pool2/PooledObject;:5  invokevirtual
+  146  actor 1  java.time.Duration.isNegative()Z:1  getfield  [["f", 446, "java.time.Duration.seconds", "r"]]
+  148  actor 1  org.apache.commons.pool2.impl.GenericObjectPool.create(Ljava/time/Duration;)Lorg/apache/commons/pool2/PooledObject;:11  getstatic  [["s", "java.time.Duration.ZERO", "r"]]
+  149  actor 1  org.apache.commons.pool2.impl.GenericObjectPool.create(Ljava/time/Duration;)Lorg/apache/commons/pool2/PooledObject;:20  invokevirtual
+  150  actor 1  org.apache.commons.pool2.impl.BaseGenericObjectPool.getMaxTotal()I:1  getfield  [["f", 420, "org.apache.commons.pool2.impl.BaseGenericObjectPool.maxTotal", "r"]]
+  151  actor 1  org.apache.commons.pool2.impl.BaseGenericObjectPool.getMaxTotal()I:4  ireturn
+  152  actor 1  org.apache.commons.pool2.impl.GenericObjectPool.create(Ljava/time/Duration;)Lorg/apache/commons/pool2/PooledObject;:35  invokestatic
+  154  actor 1  java.time.Clock.currentInstant()Ljava/time/Instant;:0  getstatic  [["s", "java.time.Clock.offset", "r"]]
+  167  actor 1  java.time.Instant.<init>(JI)V:6  putfield  [["f", 452, "java.time.Instant.seconds", "w"]]
+  168  actor 1  java.time.Instant.<init>(JI)V:11  putfield  [["f", 452, "java.time.Instant.nanos", "w"]]
+  174  actor 1  org.apache.commons.pool2.impl.GenericObjectPool.create(Ljava/time/Duration;)Lorg/apache/commons/pool2/PooledObject;:51  invokevirtual
+  175  actor 1  org.apache.commons.pool2.impl.BaseGenericObjectPool.durationSince(Ljava/time/Instant;)Ljava/time/Duration;:1  invokestatic
+  177  actor 1  java.time.Clock.currentInstant()Ljava/time/Instant;:0  getstatic  [["s", "java.time.Clock.offset", "r"]]
+  190  actor 1  java.time.Instant.<init>(JI)V:6  putfield  [["f", 453, "java.time.Instant.seconds", "w"]]
+  191  actor 1  java.time.Instant.<init>(JI)V:11  putfield  [["f", 453, "java.time.Instant.nanos", "w"]]
+  197  actor 1  org.apache.commons.pool2.impl.BaseGenericObjectPool.durationSince(Ljava/time/Instant;)Ljava/time/Duration;:4  invokestatic
+  198  actor 1  java.time.Duration.between(Ljava/time/temporal/Temporal;Ljava/time/temporal/Temporal;)Ljava/time/Duration;:2  getstatic  [["s", "java.time.temporal.ChronoUnit.NANOS", "r"]]
+  202  actor 1  java.time.Instant.until(Ljava/time/temporal/Temporal;Ljava/time/temporal/TemporalUnit;)J:18  getstatic  [["s", "java.time.Instant$1.$SwitchMap$java$time$temporal$ChronoUnit", "r"]]
+  204  actor 1  java.lang.Enum.ordinal()I:1  getfield  [["f", 456, "java.lang.Enum.ordinal", "r"]]
+  206  actor 1  java.time.Instant.until(Ljava/time/temporal/Temporal;Ljava/time/temporal/TemporalUnit;)J:26  iaload  [["a", "i", "r", 457]]
+  208  actor 1  java.time.Instant.nanosUntil(Ljava/time/Instant;)J:1  getfield  [["f", 453, "java.time.Instant.seconds", "r"]]
+  209  actor 1  java.time.Instant.nanosUntil(Ljava/time/Instant;)J:5  getfield  [["f", 450, "java.time.Instant.seconds", "r"]]
+  218  actor 1  java.time.Instant.nanosUntil(Ljava/time/Instant;)J:24  getfield  [["f", 453, "java.time.Instant.nanos", "r"]]
+  219  actor 1  java.time.Instant.nanosUntil(Ljava/time/Instant;)J:28  getfield  [["f", 450, "java.time.Instant.nanos", "r"]]
+  229  actor 1  java.time.Duration.<init>(JI)V:6  putfield  [["f", 458, "java.time.Duration.seconds", "w"]]
+  230  actor 1  java.time.Duration.<init>(JI)V:11  putfield  [["f", 458, "java.time.Duration.nanos", "w"]]
+  235  actor 1  org.apache.commons.pool2.impl.BaseGenericObjectPool.durationSince(Ljava/time/Instant;)Ljava/time/Duration;:7  areturn
+  236  actor 1  org.apache.commons.pool2.impl.GenericObjectPool.create(Ljava/time/Duration;)Lorg/apache/commons/pool2/PooledObject;:54  invokevirtual
+  238  actor 1  java.time.Duration.getSeconds()J:1  getfield  [["f", 458, "java.time.Duration.seconds", "r"]]
+  241  actor 1  java.time.Duration.getNano()I:1  getfield  [["f", 458, "java.time.Duration.nanos", "r"]]
+  244  actor 1  java.time.Duration.plus(JJ)Ljava/time/Duration;:11  getfield  [["f", 451, "java.time.Duration.seconds", "r"]]
+  249  actor 1  java.time.Duration.plus(JJ)Ljava/time/Duration;:39  getfield  [["f", 451, "java.time.Duration.nanos", "r"]]
+  261  actor 1  java.time.Duration.<init>(JI)V:6  putfield  [["f", 459, "java.time.Duration.seconds", "w"]]
+  262  actor 1  java.time.Duration.<init>(JI)V:11  putfield  [["f", 459, "java.time.Duration.nanos", "w"]]
+  268  actor 1  org.apache.commons.pool2.impl.GenericObjectPool.create(Ljava/time/Duration;)Lorg/apache/commons/pool2/PooledObject;:60  getfield  [["f", 420, "org.apache.commons.pool2.impl.GenericObjectPool.makeObjectCountLock", "r"]]
+  269  actor 1  org.apache.commons.pool2.impl.GenericObjectPool.create(Ljava/time/Duration;)Lorg/apache/commons/pool2/PooledObject;:66  monitorenter  [["m", 460, "acq"]]
+  270  actor 1  org.apache.commons.pool2.impl.GenericObjectPool.create(Ljava/time/Duration;)Lorg/apache/commons/pool2/PooledObject;:68  getfield  [["f", 420, "org.apache.commons.pool2.impl.GenericObjectPool.createCount", "r"]]
+  271  actor 1  org.apache.commons.pool2.impl.GenericObjectPool.create(Ljava/time/Duration;)Lorg/apache/commons/pool2/PooledObject;:71  invokevirtual
+  272  actor 1  java.util.concurrent.atomic.AtomicLong.incrementAndGet()J:0  getstatic  [["s", "java.util.concurrent.atomic.AtomicLong.U", "r"]]
+  273  actor 1  java.util.concurrent.atomic.AtomicLong.incrementAndGet()J:4  getstatic  [["s", "java.util.concurrent.atomic.AtomicLong.VALUE", "r"]]
+  275  actor 1  jdk.internal.misc.Unsafe.getAndAddLong(Ljava/lang/Object;JJ)J:3  invokevirtual  [["u", 444, "getLongVolatile", "r", "object"]]
+  277  actor 1  jdk.internal.misc.Unsafe.weakCompareAndSetLong(Ljava/lang/Object;JJJ)Z:7  invokevirtual  [["u", 444, "compareAndSetLong", "rw", "object"]]
+  281  actor 1  org.apache.commons.pool2.impl.GenericObjectPool.create(Ljava/time/Duration;)Lorg/apache/commons/pool2/PooledObject;:125  getfield  [["f", 420, "org.apache.commons.pool2.impl.GenericObjectPool.makeObjectCount", "r"]]
+  282  actor 1  org.apache.commons.pool2.impl.GenericObjectPool.create(Ljava/time/Duration;)Lorg/apache/commons/pool2/PooledObject;:130  putfield  [["f", 420, "org.apache.commons.pool2.impl.GenericObjectPool.makeObjectCount", "w"]]
+  283  actor 1  org.apache.commons.pool2.impl.GenericObjectPool.create(Ljava/time/Duration;)Lorg/apache/commons/pool2/PooledObject;:133  getstatic  [["s", "java.lang.Boolean.TRUE", "r"]]
+  284  actor 1  org.apache.commons.pool2.impl.GenericObjectPool.create(Ljava/time/Duration;)Lorg/apache/commons/pool2/PooledObject;:140  monitorexit  [["m", 460, "rel"]]
+  285  actor 1  org.apache.commons.pool2.impl.GenericObjectPool.create(Ljava/time/Duration;)Lorg/apache/commons/pool2/PooledObject;:192  invokevirtual
+  286  actor 1  java.lang.Boolean.booleanValue()Z:1  getfield  [["f", 462, "java.lang.Boolean.value", "r"]]
+  288  actor 1  org.apache.commons.pool2.impl.GenericObjectPool.create(Ljava/time/Duration;)Lorg/apache/commons/pool2/PooledObject;:201  getfield  [["f", 420, "org.apache.commons.pool2.impl.GenericObjectPool.factory", "r"]]
+  289  actor 1  org.apache.commons.pool2.impl.GenericObjectPool.create(Ljava/time/Duration;)Lorg/apache/commons/pool2/PooledObject;:204  invokeinterface
+  290  actor 1  org.apache.commons.pool2.BasePooledObjectFactory.makeObject()Lorg/apache/commons/pool2/PooledObject;:2  invokevirtual
+  298  actor 1  java.lang.Thread.getName()Ljava/lang/String;:1  getfield  [["f", 411, "java.lang.Thread.name", "r"]]
+  301  actor 1  java.lang.String.length()I:1  getfield  [["f", 463, "java.lang.String.value", "r"]]
+  303  actor 1  java.lang.String.coder()B:0  getstatic  [["s", "java.lang.String.COMPACT_STRINGS", "r"]]
+  304  actor 1  java.lang.String.coder()B:7  getfield  [["f", 463, "java.lang.String.coder", "r"]]
+  309  actor 1  java.lang.String.isLatin1()Z:0  getstatic  [["s", "java.lang.String.COMPACT_STRINGS", "r"]]
+  310  actor 1  java.lang.String.isLatin1()Z:7  getfield  [["f", 463, "java.lang.String.coder", "r"]]
+  312  actor 1  java.lang.String.charAt(I)C:8  getfield  [["f", 463, "java.lang.String.value", "r"]]
+  315  actor 1  java.lang.String.checkIndex(II)V:2  getstatic  [["s", "jdk.internal.util.Preconditions.SIOOBE_FORMATTER", "r"]]
+  319  actor 1  java.lang.StringLatin1.charAt([BI)C:8  baload  [["a", "b", "r", 467]]
+  325  actor 1  java.lang.String.length()I:1  getfield  [["f", 463, "java.lang.String.value", "r"]]
+  327  actor 1  java.lang.String.coder()B:0  getstatic  [["s", "java.lang.String.COMPACT_STRINGS", "r"]]
+  328  actor 1  java.lang.String.coder()B:7  getfield  [["f", 463, "java.lang.String.coder", "r"]]
+  332  actor 1  java.lang.String.length()I:1  getfield  [["f", 471, "java.lang.String.value", "r"]]
+  334  actor 1  java.lang.String.coder()B:0  getstatic  [["s", "java.lang.String.COMPACT_STRINGS", "r"]]
+  335  actor 1  java.lang.String.coder()B:7  getfield  [["f", 471, "java.lang.String.coder", "r"]]
+  338  actor 1  java.lang.String.startsWith(Ljava/lang/String;I)Z:20  getfield  [["f", 463, "java.lang.String.value", "r"]]
+  339  actor 1  java.lang.String.startsWith(Ljava/lang/String;I)Z:25  getfield  [["f", 471, "java.lang.String.value", "r"]]
+  341  actor 1  java.lang.String.coder()B:0  getstatic  [["s", "java.lang.String.COMPACT_STRINGS", "r"]]
+  342  actor 1  java.lang.String.coder()B:7  getfield  [["f", 463, "java.lang.String.coder", "r"]]
+  345  actor 1  java.lang.String.coder()B:0  getstatic  [["s", "java.lang.String.COMPACT_STRINGS", "r"]]
+  346  actor 1  java.lang.String.coder()B:7  getfield  [["f", 471, "java.lang.String.coder", "r"]]
+  349  actor 1  jdk.internal.util.ArraysSupport.mismatch([BI[BII)I:12  baload  [["a", "b", "r", 467]]
+  350  actor 1  jdk.internal.util.ArraysSupport.mismatch([BI[BII)I:15  baload  [["a", "b", "r", 472]]
+  351  actor 1  jdk.internal.util.ArraysSupport.mismatch([BI[BII)I:21  getstatic  [["s", "jdk.internal.misc.Unsafe.ARRAY_BYTE_BASE_OFFSET", "r"]]
+  352  actor 1  jdk.internal.util.ArraysSupport.mismatch([BI[BII)I:28  getstatic  [["s", "jdk.internal.misc.Unsafe.ARRAY_BYTE_BASE_OFFSET", "r"]]
+  353  actor 1  jdk.internal.util.ArraysSupport.mismatch([BI[BII)I:45  getstatic  [["s", "jdk.internal.util.ArraysSupport.LOG2_ARRAY_BYTE_INDEX_SCALE", "r"]]
+  355  actor 1  jdk.internal.util.ArraysSupport.vectorizedMismatch(Ljava/lang/Object;JLjava/lang/Object;JII)I:0  getstatic  [["s", "jdk.internal.util.ArraysSupport.LOG2_ARRAY_LONG_INDEX_SCALE", "r"]]
+  356  actor 1  jdk.internal.util.ArraysSupport.vectorizedMismatch(Ljava/lang/Object;JLjava/lang/Object;JII)I:24  getstatic  [["s", "jdk.internal.util.ArraysSupport.LOG2_ARRAY_LONG_INDEX_SCALE", "r"]]
+  357  actor 1  jdk.internal.util.ArraysSupport.vectorizedMismatch(Ljava/lang/Object;JLjava/lang/Object;JII)I:30  getstatic  [["s", "jdk.internal.util.ArraysSupport.U", "r"]]
+  359  actor 1  jdk.internal.misc.Unsafe.getLongUnaligned(Ljava/lang/Object;J)J:13  invokevirtual  [["u", 467, "getLong", "r", "array"]]
+  361  actor 1  jdk.internal.util.ArraysSupport.vectorizedMismatch(Ljava/lang/Object;JLjava/lang/Object;JII)I:43  getstatic  [["s", "jdk.internal.util.ArraysSupport.U", "r"]]
+  363  actor 1  jdk.internal.misc.Unsafe.getLongUnaligned(Ljava/lang/Object;J)J:13  invokevirtual  [["u", 472, "getLong", "r", "array"]]
+  365  actor 1  jdk.internal.util.ArraysSupport.vectorizedMismatch(Ljava/lang/Object;JLjava/lang/Object;JII)I:134  getstatic  [["s", "jdk.internal.util.ArraysSupport.LOG2_ARRAY_INT_INDEX_SCALE", "r"]]
+  366  actor 1  jdk.internal.util.ArraysSupport.vectorizedMismatch(Ljava/lang/Object;JLjava/lang/Object;JII)I:141  getstatic  [["s", "jdk.internal.util.ArraysSupport.LOG2_ARRAY_INT_INDEX_SCALE", "r"]]
+  368  actor 1  jdk.internal.util.ArraysSupport.mismatch([BI[BII)I:82  baload  [["a", "b", "r", 467]]
+  369  actor 1  jdk.internal.util.ArraysSupport.mismatch([BI[BII)I:88  baload  [["a", "b", "r", 472]]
+  370  actor 1  jdk.internal.util.ArraysSupport.mismatch([BI[BII)I:82  baload  [["a", "b", "r", 467]]
+  371  actor 1  jdk.internal.util.ArraysSupport.mismatch([BI[BII)I:88  baload  [["a", "b", "r", 472]]
+  378  actor 1  java.lang.String.length()I:1  getfield  [["f", 463, "java.lang.String.value", "r"]]
+  380  actor 1  java.lang.String.coder()B:0  getstatic  [["s", "java.lang.String.COMPACT_STRINGS", "r"]]
+  381  actor 1  java.lang.String.coder()B:7  getfield  [["f", 463, "java.lang.String.coder", "r"]]
+  385  actor 1  java.lang.String.length()I:1  getfield  [["f", 471, "java.lang.String.value", "r"]]
+  387  actor 1  java.lang.String.coder()B:0  getstatic  [["s", "java.lang.String.COMPACT_STRINGS", "r"]]
+  388  actor 1  java.lang.String.coder()B:7  getfield  [["f", 471, "java.lang.String.coder", "r"]]
+  391  actor 1  java.lang.String.startsWith(Ljava/lang/String;I)Z:20  getfield  [["f", 463, "java.lang.String.value", "r"]]
+  392  actor 1  java.lang.String.startsWith(Ljava/lang/String;I)Z:25  getfield  [["f", 471, "java.lang.String.value", "r"]]
+  394  actor 1  java.lang.String.coder()B:0  getstatic  [["s", "java.lang.String.COMPACT_STRINGS", "r"]]
+  395  actor 1  java.lang.String.coder()B:7  getfield  [["f", 463, "java.lang.String.coder", "r"]]
+  398  actor 1  java.lang.String.coder()B:0  getstatic  [["s", "java.lang.String.COMPACT_STRINGS", "r"]]
+  399  actor 1  java.lang.String.coder()B:7  getfield  [["f", 471, "java.lang.String.coder", "r"]]
+  402  actor 1  jdk.internal.util.ArraysSupport.mismatch([BI[BII)I:12  baload  [["a", "b", "r", 467]]
+  403  actor 1  jdk.internal.util.ArraysSupport.mismatch([BI[BII)I:15  baload  [["a", "b", "r", 472]]
+  404  actor 1  jdk.internal.util.ArraysSupport.mismatch([BI[BII)I:21  getstatic  [["s", "jdk.internal.misc.Unsafe.ARRAY_BYTE_BASE_OFFSET", "r"]]
+  405  actor 1  jdk.internal.util.ArraysSupport.mismatch([BI[BII)I:28  getstatic  [["s", "jdk.internal.misc.Unsafe.ARRAY_BYTE_BASE_OFFSET", "r"]]
+  406  actor 1  jdk.internal.util.ArraysSupport.mismatch([BI[BII)I:45  getstatic  [["s", "jdk.internal.util.ArraysSupport.LOG2_ARRAY_BYTE_INDEX_SCALE", "r"]]
+  408  actor 1  jdk.internal.util.ArraysSupport.vectorizedMismatch(Ljava/lang/Object;JLjava/lang/Object;JII)I:0  getstatic  [["s", "jdk.internal.util.ArraysSupport.LOG2_ARRAY_LONG_INDEX_SCALE", "r"]]
+  409  actor 1  jdk.internal.util.ArraysSupport.vectorizedMismatch(Ljava/lang/Object;JLjava/lang/Object;JII)I:24  getstatic  [["s", "jdk.internal.util.ArraysSupport.LOG2_ARRAY_LONG_INDEX_SCALE", "r"]]
+  410  actor 1  jdk.internal.util.ArraysSupport.vectorizedMismatch(Ljava/lang/Object;JLjava/lang/Object;JII)I:30  getstatic  [["s", "jdk.internal.util.ArraysSupport.U", "r"]]
+  412  actor 1  jdk.internal.misc.Unsafe.getLongUnaligned(Ljava/lang/Object;J)J:13  invokevirtual  [["u", 467, "getLong", "r", "array"]]
+  414  actor 1  jdk.internal.util.ArraysSupport.vectorizedMismatch(Ljava/lang/Object;JLjava/lang/Object;JII)I:43  getstatic  [["s", "jdk.internal.util.ArraysSupport.U", "r"]]
+  416  actor 1  jdk.internal.misc.Unsafe.getLongUnaligned(Ljava/lang/Object;J)J:13  invokevirtual  [["u", 472, "getLong", "r", "array"]]
+  418  actor 1  jdk.internal.util.ArraysSupport.vectorizedMismatch(Ljava/lang/Object;JLjava/lang/Object;JII)I:134  getstatic  [["s", "jdk.internal.util.ArraysSupport.LOG2_ARRAY_INT_INDEX_SCALE", "r"]]
+  419  actor 1  jdk.internal.util.ArraysSupport.vectorizedMismatch(Ljava/lang/Object;JLjava/lang/Object;JII)I:141  getstatic  [["s", "jdk.internal.util.ArraysSupport.LOG2_ARRAY_INT_INDEX_SCALE", "r"]]
+  421  actor 1  jdk.internal.util.ArraysSupport.mismatch([BI[BII)I:82  baload  [["a", "b", "r", 467]]
+  422  actor 1  jdk.internal.util.ArraysSupport.mismatch([BI[BII)I:88  baload  [["a", "b", "r", 472]]
+  423  actor 1  jdk.internal.util.ArraysSupport.mismatch([BI[BII)I:82  baload  [["a", "b", "r", 467]]
+  424  actor 1  jdk.internal.util.ArraysSupport.mismatch([BI[BII)I:88  baload  [["a", "b", "r", 472]]
+  428  actor 1  OnePlaceAdds$Recorder.create()LOnePlaceAdds$Token;:76  getfield  [["f", 423, "OnePlaceAdds$Recorder.madeByB", "r"]]
+  429  actor 1  OnePlaceAdds$Recorder.create()LOnePlaceAdds$Token;:81  putfield  [["f", 423, "OnePlaceAdds$Recorder.madeByB", "w"]]
+  430  actor 1  OnePlaceAdds$Recorder.create()LOnePlaceAdds$Token;:86  putfield  [["f", 423, "OnePlaceAdds$Recorder.byB", "w"]]
+  433  actor 1  org.apache.commons.pool2.BasePooledObjectFactory.makeObject()Lorg/apache/commons/pool2/PooledObject;:6  invokedynamic
+  436  actor 1  java.lang.invoke.DirectMethodHandle.allocateInstance(Ljava/lang/Object;)Ljava/lang/Object;:5  getstatic  [["s", "java.lang.invoke.MethodHandleStatics.UNSAFE", "r"]]
+  437  actor 1  java.lang.invoke.DirectMethodHandle.allocateInstance(Ljava/lang/Object;)Ljava/lang/Object;:9  getfield  [["f", 477, "java.lang.invoke.DirectMethodHandle$Constructor.instanceClass", "r"]]
+  441  actor 1  java.lang.invoke.DirectMethodHandle.constructorMethod(Ljava/lang/Object;)Ljava/lang/Object;:6  getfield  [["f", 477, "java.lang.invoke.DirectMethodHandle$Constructor.initMethod", "r"]]
+  444  actor 1  org.apache.commons.pool2.BasePooledObjectFactory$$Lambda/hidden.<init>(Lorg/apache/commons/pool2/BasePooledObjectFactory;)V:1  invokespecial
+  446  actor 1  org.apache.commons.pool2.BasePooledObjectFactory$$Lambda/hidden.<init>(Lorg/apache/commons/pool2/BasePooledObjectFactory;)V:6  putfield  [["F", "org.apache.commons.pool2.BasePooledObjectFactory$$Lambda+0x00007dd660005208.arg$1", "w"]]
+  447  actor 1  org.apache.commons.pool2.BasePooledObjectFactory$$Lambda/hidden.<init>(Lorg/apache/commons/pool2/BasePooledObjectFactory;)V:9  return
+  450  actor 1  org.apache.commons.pool2.BasePooledObjectFactory.makeObject()Lorg/apache/commons/pool2/PooledObject;:11  invokestatic
+  452  actor 1  org.apache.commons.pool2.BasePooledObjectFactory.makeObject()Lorg/apache/commons/pool2/PooledObject;:14  invokevirtual
+  455  actor 1  org.apache.commons.pool2.impl.DefaultPooledObject.<init>(Ljava/lang/Object;)V:1  invokespecial
+  457  actor 1  org.apache.commons.pool2.impl.DefaultPooledObject.<init>(Ljava/lang/Object;)V:5  getstatic  [["s", "org.apache.commons.pool2.PooledObjectState.IDLE", "r"]]
+  458  actor 1  org.apache.commons.pool2.impl.DefaultPooledObject.<init>(Ljava/lang/Object;)V:8  putfield  [["f", 482, "org.apache.commons.pool2.impl.DefaultPooledObject.state", "w"]]
+  459  actor 1  org.apache.commons.pool2.impl.DefaultPooledObject.<init>(Ljava/lang/Object;)V:12  invokestatic
+  460  actor 1  java.time.Clock.systemUTC()Ljava/time/Clock;:0  getstatic  [["s", "java.time.Clock$SystemClock.UTC", "r"]]
+  462  actor 1  org.apache.commons.pool2.impl.DefaultPooledObject.<init>(Ljava/lang/Object;)V:15  putfield  [["f", 482, "org.apache.commons.pool2.impl.DefaultPooledObject.systemClock", "w"]]
+  463  actor 1  org.apache.commons.pool2.impl.DefaultPooledObject.<init>(Ljava/lang/Object;)V:20  invokespecial
+  464  actor 1  org.apache.commons.pool2.impl.DefaultPooledObject.now()Ljava/time/Instant;:1  getfield  [["f", 482, "org.apache.commons.pool2.impl.DefaultPooledObject.systemClock", "r"]]
+  465  actor 1  org.apache.commons.pool2.impl.DefaultPooledObject.now()Ljava/time/Instant;:4  invokevirtual
+  467  actor 1  java.time.Clock.currentInstant()Ljava/time/Instant;:0  getstatic  [["s", "java.time.Clock.offset", "r"]]
+  480  actor 1  java.time.Instant.<init>(JI)V:6  putfield  [["f", 484, "java.time.Instant.seconds", "w"]]
+  481  actor 1  java.time.Instant.<init>(JI)V:11  putfield  [["f", 484, "java.time.Instant.nanos", "w"]]
+  487  actor 1  org.apache.commons.pool2.impl.DefaultPooledObject.now()Ljava/time/Instant;:7  areturn
+  488  actor 1  org.apache.commons.pool2.impl.DefaultPooledObject.<init>(Ljava/lang/Object;)V:23  putfield  [["f", 482, "org.apache.commons.pool2.impl.DefaultPooledObject.createInstant", "w"]]
+  489  actor 1  org.apache.commons.pool2.impl.DefaultPooledObject.<init>(Ljava/lang/Object;)V:28  getfield  [["f", 482, "org.apache.commons.pool2.impl.DefaultPooledObject.createInstant", "r"]]
+  490  actor 1  org.apache.commons.pool2.impl.DefaultPooledObject.<init>(Ljava/lang/Object;)V:31  putfield  [["f", 482, "org.apache.commons.pool2.impl.DefaultPooledObject.lastBorrowInstant", "w"]]
+  491  actor 1  org.apache.commons.pool2.impl.DefaultPooledObject.<init>(Ljava/lang/Object;)V:36  getfield  [["f", 482, "org.apache.commons.pool2.impl.DefaultPooledObject.createInstant", "r"]]
+  492  actor 1  org.apache.commons.pool2.impl.DefaultPooledObject.<init>(Ljava/lang/Object;)V:39  putfield  [["f", 482, "org.apache.commons.pool2.impl.DefaultPooledObject.lastUseInstant", "w"]]
+  493  actor 1  org.apache.commons.pool2.impl.DefaultPooledObject.<init>(Ljava/lang/Object;)V:44  getfield  [["f", 482, "org.apache.commons.pool2.impl.DefaultPooledObject.createInstant", "r"]]
+  494  actor 1  org.apache.commons.pool2.impl.DefaultPooledObject.<init>(Ljava/lang/Object;)V:47  putfield  [["f", 482, "org.apache.commons.pool2.impl.DefaultPooledObject.lastReturnInstant", "w"]]
+  495  actor 1  org.apache.commons.pool2.impl.DefaultPooledObject.<init>(Ljava/lang/Object;)V:51  getstatic  [["s", "org.apache.commons.pool2.impl.NoOpCallStack.INSTANCE", "r"]]
+  496  actor 1  org.apache.commons.pool2.impl.DefaultPooledObject.<init>(Ljava/lang/Object;)V:54  putfield  [["f", 482, "org.apache.commons.pool2.impl.DefaultPooledObject.borrowedBy", "w"]]
+  497  actor 1  org.apache.commons.pool2.impl.DefaultPooledObject.<init>(Ljava/lang/Object;)V:58  getstatic  [["s", "org.apache.commons.pool2.impl.NoOpCallStack.INSTANCE", "r"]]
+  498  actor 1  org.apache.commons.pool2.impl.DefaultPooledObject.<init>(Ljava/lang/Object;)V:61  putfield  [["f", 482, "org.apache.commons.pool2.impl.DefaultPooledObject.usedBy", "w"]]
+  499  actor 1  org.apache.commons.pool2.impl.DefaultPooledObject.<init>(Ljava/lang/Object;)V:66  putfield  [["f", 482, "org.apache.commons.pool2.impl.DefaultPooledObject.object", "w"]]
+  500  actor 1  org.apache.commons.pool2.impl.DefaultPooledObject.<init>(Ljava/lang/Object;)V:69  return
+  503  actor 1  org.apache.commons.pool2.BasePooledObjectFactory.makeObject()Lorg/apache/commons/pool2/PooledObject;:17  areturn
+  504  actor 1  org.apache.commons.pool2.impl.GenericObjectPool.create(Ljava/time/Duration;)Lorg/apache/commons/pool2/PooledObject;:213  invokestatic
+  505  actor 1  org.apache.commons.pool2.PooledObject.isNull(Lorg/apache/commons/pool2/PooledObject;)Z:1  invokestatic
+  506  actor 1  org.apache.commons.pool2.PooledObject.getObject(Lorg/apache/commons/pool2/PooledObject;)Ljava/lang/Object;:5  invokeinterface
+  507  actor 1  org.apache.commons.pool2.impl.DefaultPooledObject.getObject()Ljava/lang/Object;:1  getfield  [["f", 482, "org.apache.commons.pool2.impl.DefaultPooledObject.object", "r"]]
+  508  actor 1  org.apache.commons.pool2.impl.DefaultPooledObject.getObject()Ljava/lang/Object;:4  areturn
+  509  actor 1  org.apache.commons.pool2.PooledObject.getObject(Lorg/apache/commons/pool2/PooledObject;)Ljava/lang/Object;:14  areturn
+  510  actor 1  org.apache.commons.pool2.PooledObject.isNull(Lorg/apache/commons/pool2/PooledObject;)Z:12  ireturn
+  511  actor 1  org.apache.commons.pool2.impl.GenericObjectPool.create(Ljava/time/Duration;)Lorg/apache/commons/pool2/PooledObject;:261  invokevirtual
+  512  actor 1  org.apache.commons.pool2.impl.BaseGenericObjectPool.getTestOnCreate()Z:1  getfield  [["f", 420, "org.apache.commons.pool2.impl.BaseGenericObjectPool.testOnCreate", "r"]]
+  513  actor 1  org.apache.commons.pool2.impl.BaseGenericObjectPool.getTestOnCreate()Z:4  ireturn
+  514  actor 1  org.apache.commons.pool2.impl.GenericObjectPool.create(Ljava/time/Duration;)Lorg/apache/commons/pool2/PooledObject;:335  getfield  [["f", 420, "org.apache.commons.pool2.impl.GenericObjectPool.makeObjectCountLock", "r"]]
+  515  actor 1  org.apache.commons.pool2.impl.GenericObjectPool.create(Ljava/time/Duration;)Lorg/apache/commons/pool2/PooledObject;:341  monitorenter  [["m", 460, "acq"]]
+  516  actor 1  org.apache.commons.pool2.impl.GenericObjectPool.create(Ljava/time/Duration;)Lorg/apache/commons/pool2/PooledObject;:344  getfield  [["f", 420, "org.apache.commons.pool2.impl.GenericObjectPool.makeObjectCount", "r"]]
+  517  actor 1  org.apache.commons.pool2.impl.GenericObjectPool.create(Ljava/time/Duration;)Lorg/apache/commons/pool2/PooledObject;:349  putfield  [["f", 420, "org.apache.commons.pool2.impl.GenericObjectPool.makeObjectCount", "w"]]
+  518  actor 1  org.apache.commons.pool2.impl.GenericObjectPool.create(Ljava/time/Duration;)Lorg/apache/commons/pool2/PooledObject;:353  getfield  [["f", 420, "org.apache.commons.pool2.impl.GenericObjectPool.makeObjectCountLock", "r"]]
+  519  actor 1  org.apache.commons.pool2.impl.GenericObjectPool.create(Ljava/time/Duration;)Lorg/apache/commons/pool2/PooledObject;:356  invokevirtual
+  520  actor 1  org.apache.commons.pool2.impl.GenericObjectPool.create(Ljava/time/Duration;)Lorg/apache/commons/pool2/PooledObject;:361  monitorexit  [["m", 460, "rel"]]
+  521  actor 1  org.apache.commons.pool2.impl.GenericObjectPool.create(Ljava/time/Duration;)Lorg/apache/commons/pool2/PooledObject;:434  getfield  [["f", 420, "org.apache.commons.pool2.impl.BaseGenericObjectPool.abandonedConfig", "r"]]
+  522  actor 1  org.apache.commons.pool2.impl.GenericObjectPool.create(Ljava/time/Duration;)Lorg/apache/commons/pool2/PooledObject;:473  getfield  [["f", 420, "org.apache.commons.pool2.impl.BaseGenericObjectPool.createdCount", "r"]]
+  523  actor 1  org.apache.commons.pool2.impl.GenericObjectPool.create(Ljava/time/Duration;)Lorg/apache/commons/pool2/PooledObject;:476  invokevirtual
+  524  actor 1  java.util.concurrent.atomic.AtomicLong.incrementAndGet()J:0  getstatic  [["s", "java.util.concurrent.atomic.AtomicLong.U", "r"]]
+  525  actor 1  java.util.concurrent.atomic.AtomicLong.incrementAndGet()J:4  getstatic  [["s", "java.util.concurrent.atomic.AtomicLong.VALUE", "r"]]
+  527  actor 1  jdk.internal.misc.Unsafe.getAndAddLong(Ljava/lang/Object;JJ)J:3  invokevirtual  [["u", 486, "getLongVolatile", "r", "object"]]
+  529  actor 1  jdk.internal.misc.Unsafe.weakCompareAndSetLong(Ljava/lang/Object;JJJ)Z:7  invokevirtual  [["u", 486, "compareAndSetLong", "rw", "object"]]
+  533  actor 1  org.apache.commons.pool2.impl.GenericObjectPool.create(Ljava/time/Duration;)Lorg/apache/commons/pool2/PooledObject;:481  getfield  [["f", 420, "org.apache.commons.pool2.impl.GenericObjectPool.allObjects", "r"]]
+  534  actor 1  org.apache.commons.pool2.impl.GenericObjectPool.create(Ljava/time/Duration;)Lorg/apache/commons/pool2/PooledObject;:486  invokestatic
+  535  actor 1  org.apache.commons.pool2.impl.BaseGenericObjectPool$IdentityWrapper.unwrap(Lorg/apache/commons/pool2/PooledObject;)Lorg/apache/commons/pool2/impl/BaseGenericObjectPool$IdentityWrapper;:5  invokeinterface
+  536  actor 1  org.apache.commons.pool2.impl.DefaultPooledObject.getObject()Ljava/lang/Object;:1  getfield  [["f", 482, "org.apache.commons.pool2.impl.DefaultPooledObject.object", "r"]]
+  537  actor 1  org.apache.commons.pool2.impl.DefaultPooledObject.getObject()Ljava/lang/Object;:4  areturn
+  538  actor 1  org.apache.commons.pool2.impl.BaseGenericObjectPool$IdentityWrapper.unwrap(Lorg/apache/commons/pool2/PooledObject;)Lorg/apache/commons/pool2/impl/BaseGenericObjectPool$IdentityWrapper;:10  invokespecial
+  539  actor 1  org.apache.commons.pool2.impl.BaseGenericObjectPool$IdentityWrapper.<init>(Ljava/lang/Object;)V:1  invokespecial
+  541  actor 1  org.apache.commons.pool2.impl.BaseGenericObjectPool$IdentityWrapper.<init>(Ljava/lang/Object;)V:6  putfield  [["f", 488, "org.apache.commons.pool2.impl.BaseGenericObjectPool$IdentityWrapper.object", "w"]]
+  542  actor 1  org.apache.commons.pool2.impl.BaseGenericObjectPool$IdentityWrapper.<init>(Ljava/lang/Object;)V:9  return
+  543  actor 1  org.apache.commons.pool2.impl.BaseGenericObjectPool$IdentityWrapper.unwrap(Lorg/apache/commons/pool2/PooledObject;)Lorg/apache/commons/pool2/impl/BaseGenericObjectPool$IdentityWrapper;:13  areturn
+  544  actor 1  org.apache.commons.pool2.impl.GenericObjectPool.create(Ljava/time/Duration;)Lorg/apache/commons/pool2/PooledObject;:491  invokevirtual
+  547  actor 1  org.apache.commons.pool2.impl.BaseGenericObjectPool$IdentityWrapper.hashCode()I:1  getfield  [["f", 488, "org.apache.commons.pool2.impl.BaseGenericObjectPool$IdentityWrapper.object", "r"]]
+  548  actor 1  org.apache.commons.pool2.impl.BaseGenericObjectPool$IdentityWrapper.hashCode()I:4  invokestatic
+  549  actor 1  org.apache.commons.pool2.impl.BaseGenericObjectPool$IdentityWrapper.hashCode()I:7  ireturn
+  552  actor 1  java.util.concurrent.ConcurrentHashMap.putVal(Ljava/lang/Object;Ljava/lang/Object;Z)Ljava/lang/Object;:29  getfield  [["f", 487, "java.util.concurrent.ConcurrentHashMap.table", "r"]]
+  554  actor 1  java.util.concurrent.ConcurrentHashMap.initTable()[Ljava/util/concurrent/ConcurrentHashMap$Node;:1  getfield  [["f", 487, "java.util.concurrent.ConcurrentHashMap.table", "r"]]
+  555  actor 1  java.util.concurrent.ConcurrentHashMap.initTable()[Ljava/util/concurrent/ConcurrentHashMap$Node;:15  getfield  [["f", 487, "java.util.concurrent.ConcurrentHashMap.sizeCtl", "r"]]
+  556  actor 1  java.util.concurrent.ConcurrentHashMap.initTable()[Ljava/util/concurrent/ConcurrentHashMap$Node;:29  getstatic  [["s", "java.util.concurrent.ConcurrentHashMap.U", "r"]]
+  557  actor 1  java.util.concurrent.ConcurrentHashMap.initTable()[Ljava/util/concurrent/ConcurrentHashMap$Node;:33  getstatic  [["s", "java.util.concurrent.ConcurrentHashMap.SIZECTL", "r"]]
+  558  actor 1  java.util.concurrent.ConcurrentHashMap.initTable()[Ljava/util/concurrent/ConcurrentHashMap$Node;:38  invokevirtual  [["u", 487, "compareAndSetInt", "rw", "object"]]
+  559  actor 1  java.util.concurrent.ConcurrentHashMap.initTable()[Ljava/util/concurrent/ConcurrentHashMap$Node;:45  getfield  [["f", 487, "java.util.concurrent.ConcurrentHashMap.table", "r"]]
+  560  actor 1  java.util.concurrent.ConcurrentHashMap.initTable()[Ljava/util/concurrent/ConcurrentHashMap$Node;:80  putfield  [["f", 487, "java.util.concurrent.ConcurrentHashMap.table", "w"]]
+  561  actor 1  java.util.concurrent.ConcurrentHashMap.initTable()[Ljava/util/concurrent/ConcurrentHashMap$Node;:91  putfield  [["f", 487, "java.util.concurrent.ConcurrentHashMap.sizeCtl", "w"]]
+  564  actor 1  java.util.concurrent.ConcurrentHashMap.tabAt([Ljava/util/concurrent/ConcurrentHashMap$Node;I)Ljava/util/concurrent/ConcurrentHashMap$Node;:0  getstatic  [["s", "java.util.concurrent.ConcurrentHashMap.U", "r"]]
+  565  actor 1  java.util.concurrent.ConcurrentHashMap.tabAt([Ljava/util/concurrent/ConcurrentHashMap$Node;I)Ljava/util/concurrent/ConcurrentHashMap$Node;:6  getstatic  [["s", "java.util.concurrent.ConcurrentHashMap.ASHIFT", "r"]]
+  566  actor 1  java.util.concurrent.ConcurrentHashMap.tabAt([Ljava/util/concurrent/ConcurrentHashMap$Node;I)Ljava/util/concurrent/ConcurrentHashMap$Node;:10  getstatic  [["s", "java.util.concurrent.ConcurrentHashMap.ABASE", "r"]]
+  568  actor 1  jdk.internal.misc.Unsafe.getReferenceAcquire(Ljava/lang/Object;J)Ljava/lang/Object;:3  invokevirtual  [["u", 494, "getReferenceVolatile", "r", "array"]]
+  574  actor 1  java.util.concurrent.ConcurrentHashMap$Node.<init>(ILjava/lang/Object;Ljava/lang/Object;)V:6  putfield  [["f", 497, "java.util.concurrent.ConcurrentHashMap$Node.hash", "w"]]
+  575  actor 1  java.util.concurrent.ConcurrentHashMap$Node.<init>(ILjava/lang/Object;Ljava/lang/Object;)V:11  putfield  [["f", 497, "java.util.concurrent.ConcurrentHashMap$Node.key", "w"]]
+  576  actor 1  java.util.concurrent.ConcurrentHashMap$Node.<init>(ILjava/lang/Object;Ljava/lang/Object;)V:16  putfield  [["f", 497, "java.util.concurrent.ConcurrentHashMap$Node.val", "w"]]
+  579  actor 1  java.util.concurrent.ConcurrentHashMap.casTabAt([Ljava/util/concurrent/ConcurrentHashMap$Node;ILjava/util/concurrent/ConcurrentHashMap$Node;Ljava/util/concurrent/ConcurrentHashMap$Node;)Z:0  getstatic  [["s", "java.util.concurrent.ConcurrentHashMap.U", "r"]]
+  580  actor 1  java.util.concurrent.ConcurrentHashMap.casTabAt([Ljava/util/concurrent/ConcurrentHashMap$Node;ILjava/util/concurrent/ConcurrentHashMap$Node;Ljava/util/concurrent/ConcurrentHashMap$Node;)Z:6  getstatic  [["s", "java.util.concurrent.ConcurrentHashMap.ASHIFT", "r"]]
+  581  actor 1  java.util.concurrent.ConcurrentHashMap.casTabAt([Ljava/util/concurrent/ConcurrentHashMap$Node;ILjava/util/concurrent/ConcurrentHashMap$Node;Ljava/util/concurrent/ConcurrentHashMap$Node;)Z:10  getstatic  [["s", "java.util.concurrent.ConcurrentHashMap.ABASE", "r"]]
+  582  actor 1  java.util.concurrent.ConcurrentHashMap.casTabAt([Ljava/util/concurrent/ConcurrentHashMap$Node;ILjava/util/concurrent/ConcurrentHashMap$Node;Ljava/util/concurrent/ConcurrentHashMap$Node;)Z:17  invokevirtual  [["u", 494, "compareAndSetReference", "rw", "array"]]
+  585  actor 1  java.util.concurrent.ConcurrentHashMap.addCount(JI)V:1  getfield  [["f", 487, "java.util.concurrent.ConcurrentHashMap.counterCells", "r"]]
+  586  actor 1  java.util.concurrent.ConcurrentHashMap.addCount(JI)V:10  getstatic  [["s", "java.util.concurrent.ConcurrentHashMap.U", "r"]]
+  587  actor 1  java.util.concurrent.ConcurrentHashMap.addCount(JI)V:14  getstatic  [["s", "java.util.concurrent.ConcurrentHashMap.BASECOUNT", "r"]]
+  588  actor 1  java.util.concurrent.ConcurrentHashMap.addCount(JI)V:18  getfield  [["f", 487, "java.util.concurrent.ConcurrentHashMap.baseCount", "r"]]
+  589  actor 1  java.util.concurrent.ConcurrentHashMap.addCount(JI)V:31  invokevirtual  [["u", 487, "compareAndSetLong", "rw", "object"]]
+  590  actor 1  java.util.concurrent.ConcurrentHashMap.addCount(JI)V:127  getfield  [["f", 487, "java.util.concurrent.ConcurrentHashMap.sizeCtl", "r"]]
+  594  actor 1  org.apache.commons.pool2.impl.GenericObjectPool.create(Ljava/time/Duration;)Lorg/apache/commons/pool2/PooledObject;:497  areturn
+  595  actor 1  org.apache.commons.pool2.impl.GenericObjectPool.addObject()V:65  invokespecial
+  596  actor 1  org.apache.commons.pool2.impl.GenericObjectPool.addIdleObject(Lorg/apache/commons/pool2/PooledObject;)V:1  invokestatic
+  597  actor 1  org.apache.commons.pool2.PooledObject.nonNull(Lorg/apache/commons/pool2/PooledObject;)Z:1  invokestatic
+  598  actor 1  org.apache.commons.pool2.PooledObject.getObject(Lorg/apache/commons/pool2/PooledObject;)Ljava/lang/Object;:5  invokeinterface
+  599  actor 1  org.apache.commons.pool2.impl.DefaultPooledObject.getObject()Ljava/lang/Object;:1  getfield  [["f", 482, "org.apache.commons.pool2.impl.DefaultPooledObject.object", "r"]]
+  600  actor 1  org.apache.commons.pool2.impl.DefaultPooledObject.getObject()Ljava/lang/Object;:4  areturn
+  601  actor 1  org.apache.commons.pool2.PooledObject.getObject(Lorg/apache/commons/pool2/PooledObject;)Ljava/lang/Object;:14  areturn
+  602  actor 1  org.apache.commons.pool2.PooledObject.nonNull(Lorg/apache/commons/pool2/PooledObject;)Z:12  ireturn
+  603  actor 1  org.apache.commons.pool2.impl.GenericObjectPool.addIdleObject(Lorg/apache/commons/pool2/PooledObject;)V:8  getfield  [["f", 420, "org.apache.commons.pool2.impl.GenericObjectPool.factory", "r"]]
+  604  actor 1  org.apache.commons.pool2.impl.GenericObjectPool.addIdleObject(Lorg/apache/commons/pool2/PooledObject;)V:12  invokeinterface
+  605  actor 1  org.apache.commons.pool2.BasePooledObjectFactory.passivateObject(Lorg/apache/commons/pool2/PooledObject;)V:0  return
+  606  actor 1  org.apache.commons.pool2.impl.GenericObjectPool.addIdleObject(Lorg/apache/commons/pool2/PooledObject;)V:18  invokevirtual
+  607  actor 1  org.apache.commons.pool2.impl.BaseGenericObjectPool.getLifo()Z:1  getfield  [["f", 420, "org.apache.commons.pool2.impl.BaseGenericObjectPool.lifo", "r"]]
+  608  actor 1  org.apache.commons.pool2.impl.BaseGenericObjectPool.getLifo()Z:4  ireturn
+  609  actor 1  org.apache.commons.pool2.impl.GenericObjectPool.addIdleObject(Lorg/apache/commons/pool2/PooledObject;)V:36  getfield  [["f", 420, "org.apache.commons.pool2.impl.GenericObjectPool.idleObjects", "r"]]
+  610  actor 1  org.apache.commons.pool2.impl.GenericObjectPool.addIdleObject(Lorg/apache/commons/pool2/PooledObject;)V:40  invokevirtual
+  611  actor 1  org.apache.commons.pool2.impl.LinkedBlockingDeque.addLast(Ljava/lang/Object;)V:2  invokevirtual
+  612  actor 1  org.apache.commons.pool2.impl.LinkedBlockingDeque.offerLast(Ljava/lang/Object;)Z:3  invokestatic
+  614  actor 1  org.apache.commons.pool2.impl.LinkedBlockingDeque.offerLast(Ljava/lang/Object;)Z:8  getfield  [["f", 424, "org.apache.commons.pool2.impl.LinkedBlockingDeque.lock", "r"]]
+  615  actor 1  org.apache.commons.pool2.impl.LinkedBlockingDeque.offerLast(Ljava/lang/Object;)Z:11  invokevirtual
+  616  actor 1  java.util.concurrent.locks.ReentrantLock.lock()V:1  getfield  [["f", 432, "java.util.concurrent.locks.ReentrantLock.sync", "r"]]
+  621  actor 1  java.util.concurrent.locks.AbstractQueuedSynchronizer.compareAndSetState(II)Z:0  getstatic  [["s", "java.util.concurrent.locks.AbstractQueuedSynchronizer.U", "r"]]
+  622  actor 1  java.util.concurrent.locks.AbstractQueuedSynchronizer.compareAndSetState(II)Z:4  getstatic  [["s", "java.util.concurrent.locks.AbstractQueuedSynchronizer.STATE", "r"]]
+  623  actor 1  java.util.concurrent.locks.AbstractQueuedSynchronizer.compareAndSetState(II)Z:9  invokevirtual  [["u", 435, "compareAndSetInt", "rw", "object"]]
+  626  actor 1  java.util.concurrent.locks.AbstractOwnableSynchronizer.setExclusiveOwnerThread(Ljava/lang/Thread;)V:2  putfield  [["f", 435, "java.util.concurrent.locks.AbstractOwnableSynchronizer.exclusiveOwnerThread", "w"]]
+  631  actor 1  org.apache.commons.pool2.impl.LinkedBlockingDeque.offerLast(Ljava/lang/Object;)Z:16  invokespecial
+  632  actor 1  org.apache.commons.pool2.impl.LinkedBlockingDeque.linkLast(Ljava/lang/Object;)Z:1  getfield  [["f", 424, "org.apache.commons.pool2.impl.LinkedBlockingDeque.count", "r"]]
+  633  actor 1  org.apache.commons.pool2.impl.LinkedBlockingDeque.linkLast(Ljava/lang/Object;)Z:5  getfield  [["f", 424, "org.apache.commons.pool2.impl.LinkedBlockingDeque.capacity", "r"]]
+  634  actor 1  org.apache.commons.pool2.impl.LinkedBlockingDeque.linkLast(Ljava/lang/Object;)Z:14  getfield  [["f", 424, "org.apache.commons.pool2.impl.LinkedBlockingDeque.last", "r"]]
+  635  actor 1  org.apache.commons.pool2.impl.LinkedBlockingDeque.linkLast(Ljava/lang/Object;)Z:25  invokespecial
+  636  actor 1  org.apache.commons.pool2.impl.LinkedBlockingDeque$Node.<init>(Ljava/lang/Object;Lorg/apache/commons/pool2/impl/LinkedBlockingDeque$Node;Lorg/apache/commons/pool2/impl/LinkedBlockingDeque$Node;)V:1  invokespecial
+  638  actor 1  org.apache.commons.pool2.impl.LinkedBlockingDeque$Node.<init>(Ljava/lang/Object;Lorg/apache/commons/pool2/impl/LinkedBlockingDeque$Node;Lorg/apache/commons/pool2/impl/LinkedBlockingDeque$Node;)V:6  putfield  [["f", 498, "org.apache.commons.pool2.impl.LinkedBlockingDeque$Node.item", "w"]]
+  639  actor 1  org.apache.commons.pool2.impl.LinkedBlockingDeque$Node.<init>(Ljava/lang/Object;Lorg/apache/commons/pool2/impl/LinkedBlockingDeque$Node;Lorg/apache/commons/pool2/impl/LinkedBlockingDeque$Node;)V:11  putfield  [["f", 498, "org.apache.commons.pool2.impl.LinkedBlockingDeque$Node.prev", "w"]]
+  640  actor 1  org.apache.commons.pool2.impl.LinkedBlockingDeque$Node.<init>(Ljava/lang/Object;Lorg/apache/commons/pool2/impl/LinkedBlockingDeque$Node;Lorg/apache/commons/pool2/impl/LinkedBlockingDeque$Node;)V:16  putfield  [["f", 498, "org.apache.commons.pool2.impl.LinkedBlockingDeque$Node.next", "w"]]
+  641  actor 1  org.apache.commons.pool2.impl.LinkedBlockingDeque$Node.<init>(Ljava/lang/Object;Lorg/apache/commons/pool2/impl/LinkedBlockingDeque$Node;Lorg/apache/commons/pool2/impl/LinkedBlockingDeque$Node;)V:19  return
+  642  actor 1  org.apache.commons.pool2.impl.LinkedBlockingDeque.linkLast(Ljava/lang/Object;)Z:31  putfield  [["f", 424, "org.apache.commons.pool2.impl.LinkedBlockingDeque.last", "w"]]
+  643  actor 1  org.apache.commons.pool2.impl.LinkedBlockingDeque.linkLast(Ljava/lang/Object;)Z:35  getfield  [["f", 424, "org.apache.commons.pool2.impl.LinkedBlockingDeque.first", "r"]]
+  644  actor 1  org.apache.commons.pool2.impl.LinkedBlockingDeque.linkLast(Ljava/lang/Object;)Z:43  putfield  [["f", 424, "org.apache.commons.pool2.impl.LinkedBlockingDeque.first", "w"]]
+  645  actor 1  org.apache.commons.pool2.impl.LinkedBlockingDeque.linkLast(Ljava/lang/Object;)Z:56  getfield  [["f", 424, "org.apache.commons.pool2.impl.LinkedBlockingDeque.count", "r"]]
+  646  actor 1  org.apache.commons.pool2.impl.LinkedBlockingDeque.linkLast(Ljava/lang/Object;)Z:61  putfield  [["f", 424, "org.apache.commons.pool2.impl.LinkedBlockingDeque.count", "w"]]
+  647  actor 1  org.apache.commons.pool2.impl.LinkedBlockingDeque.linkLast(Ljava/lang/Object;)Z:65  getfield  [["f", 424, "org.apache.commons.pool2.impl.LinkedBlockingDeque.notEmpty", "r"]]
+  648  actor 1  org.apache.commons.pool2.impl.LinkedBlockingDeque.linkLast(Ljava/lang/Object;)Z:68  invokeinterface
+  649  actor 1  java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.signal()V:1  getfield  [["f", 499, "java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.firstWaiter", "r"]]
+  650  actor 1  java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.signal()V:6  getfield  [["f", 499, "java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.this$0", "r"]]
+  653  actor 1  java.util.concurrent.locks.AbstractOwnableSynchronizer.getExclusiveOwnerThread()Ljava/lang/Thread;:1  getfield  [["f", 435, "java.util.concurrent.locks.AbstractOwnableSynchronizer.exclusiveOwnerThread", "r"]]
+  658  actor 1  org.apache.commons.pool2.impl.LinkedBlockingDeque.linkLast(Ljava/lang/Object;)Z:74  ireturn
+  659  actor 1  org.apache.commons.pool2.impl.LinkedBlockingDeque.offerLast(Ljava/lang/Object;)Z:21  getfield  [["f", 424, "org.apache.commons.pool2.impl.LinkedBlockingDeque.lock", "r"]]
+  660  actor 1  org.apache.commons.pool2.impl.LinkedBlockingDeque.offerLast(Ljava/lang/Object;)Z:24  invokevirtual
+  661  actor 1  java.util.concurrent.locks.ReentrantLock.unlock()V:1  getfield  [["f", 432, "java.util.concurrent.locks.ReentrantLock.sync", "r"]]
+  665  actor 1  java.util.concurrent.locks.AbstractQueuedSynchronizer.getState()I:1  getfield  [["f", 435, "java.util.concurrent.locks.AbstractQueuedSynchronizer.state", "r"]]
+  668  actor 1  java.util.concurrent.locks.AbstractOwnableSynchronizer.getExclusiveOwnerThread()Ljava/lang/Thread;:1  getfield  [["f", 435, "java.util.concurrent.locks.AbstractOwnableSynchronizer.exclusiveOwnerThread", "r"]]
+  672  actor 1  java.util.concurrent.locks.AbstractOwnableSynchronizer.setExclusiveOwnerThread(Ljava/lang/Thread;)V:2  putfield  [["f", 435, "java.util.concurrent.locks.AbstractOwnableSynchronizer.exclusiveOwnerThread", "w"]]
+  675  actor 1  java.util.concurrent.locks.AbstractQueuedSynchronizer.setState(I)V:2  putfield  [["f", 435, "java.util.concurrent.locks.AbstractQueuedSynchronizer.state", "w"]]
+  678  actor 1  java.util.concurrent.locks.AbstractQueuedSynchronizer.release(I)Z:9  getfield  [["f", 435, "java.util.concurrent.locks.AbstractQueuedSynchronizer.head", "r"]]
+  683  actor 1  org.apache.commons.pool2.impl.LinkedBlockingDeque.offerLast(Ljava/lang/Object;)Z:28  ireturn
+  684  actor 1  org.apache.commons.pool2.impl.LinkedBlockingDeque.addLast(Ljava/lang/Object;)V:18  return
+  685  actor 1  org.apache.commons.pool2.impl.GenericObjectPool.addIdleObject(Lorg/apache/commons/pool2/PooledObject;)V:43  return
+  686  actor 1  org.apache.commons.pool2.impl.GenericObjectPool.addObject()V:68  return
+  687  actor 1  OnePlaceAdds.actor1()V:7  putstatic  [["s", "OnePlaceAdds.returnedB", "w"]]
+  689  actor 0  java.util.concurrent.locks.AbstractQueuedSynchronizer.release(I)Z:9  getfield  [["f", 435, "java.util.concurrent.locks.AbstractQueuedSynchronizer.head", "r"]]
+  694  actor 0  org.apache.commons.pool2.impl.LinkedBlockingDeque.size()I:20  ireturn
+  695  actor 0  org.apache.commons.pool2.impl.GenericObjectPool.getNumIdle()I:7  ireturn
+  696  actor 0  org.apache.commons.pool2.impl.GenericObjectPool.addObject()V:44  getfield  [["f", 420, "org.apache.commons.pool2.impl.GenericObjectPool.createCount", "r"]]
+  697  actor 0  org.apache.commons.pool2.impl.GenericObjectPool.addObject()V:47  invokevirtual
+  698  actor 0  java.util.concurrent.atomic.AtomicLong.get()J:1  getfield  [["f", 444, "java.util.concurrent.atomic.AtomicLong.value", "r"]]
+  700  actor 0  org.apache.commons.pool2.impl.GenericObjectPool.addObject()V:59  invokevirtual
+  701  actor 0  org.apache.commons.pool2.impl.BaseGenericObjectPool.getMaxWaitDuration()Ljava/time/Duration;:1  getfield  [["f", 420, "org.apache.commons.pool2.impl.BaseGenericObjectPool.maxWaitDuration", "r"]]
+  702  actor 0  org.apache.commons.pool2.impl.BaseGenericObjectPool.getMaxWaitDuration()Ljava/time/Duration;:4  areturn
+  703  actor 0  org.apache.commons.pool2.impl.GenericObjectPool.addObject()V:62  invokespecial
+  704  actor 0  org.apache.commons.pool2.impl.GenericObjectPool.create(Ljava/time/Duration;)Lorg/apache/commons/pool2/PooledObject;:0  invokestatic
+  706  actor 0  java.time.Clock.currentInstant()Ljava/time/Instant;:0  getstatic  [["s", "java.time.Clock.offset", "r"]]
+  719  actor 0  java.time.Instant.<init>(JI)V:6  putfield  [["f", 502, "java.time.Instant.seconds", "w"]]
+  720  actor 0  java.time.Instant.<init>(JI)V:11  putfield  [["f", 502, "java.time.Instant.nanos", "w"]]
+  726  actor 0  org.apache.commons.pool2.impl.GenericObjectPool.create(Ljava/time/Duration;)Lorg/apache/commons/pool2/PooledObject;:5  invokevirtual
+  727  actor 0  java.time.Duration.isNegative()Z:1  getfield  [["f", 446, "java.time.Duration.seconds", "r"]]
+  729  actor 0  org.apache.commons.pool2.impl.GenericObjectPool.create(Ljava/time/Duration;)Lorg/apache/commons/pool2/PooledObject;:11  getstatic  [["s", "java.time.Duration.ZERO", "r"]]
+  730  actor 0  org.apache.commons.pool2.impl.GenericObjectPool.create(Ljava/time/Duration;)Lorg/apache/commons/pool2/PooledObject;:20  invokevirtual
+  731  actor 0  org.apache.commons.pool2.impl.BaseGenericObjectPool.getMaxTotal()I:1  getfield  [["f", 420, "org.apache.commons.pool2.impl.BaseGenericObjectPool.maxTotal", "r"]]
+  732  actor 0  org.apache.commons.pool2.impl.BaseGenericObjectPool.getMaxTotal()I:4  ireturn
+  733  actor 0  org.apache.commons.pool2.impl.GenericObjectPool.create(Ljava/time/Duration;)Lorg/apache/commons/pool2/PooledObject;:35  invokestatic
+  735  actor 0  java.time.Clock.currentInstant()Ljava/time/Instant;:0  getstatic  [["s", "java.time.Clock.offset", "r"]]
+  748  actor 0  java.time.Instant.<init>(JI)V:6  putfield  [["f", 503, "java.time.Instant.seconds", "w"]]
+  749  actor 0  java.time.Instant.<init>(JI)V:11  putfield  [["f", 503, "java.time.Instant.nanos", "w"]]
+  755  actor 0  org.apache.commons.pool2.impl.GenericObjectPool.create(Ljava/time/Duration;)Lorg/apache/commons/pool2/PooledObject;:51  invokevirtual
+  756  actor 0  org.apache.commons.pool2.impl.BaseGenericObjectPool.durationSince(Ljava/time/Instant;)Ljava/time/Duration;:1  invokestatic
+  758  actor 0  java.time.Clock.currentInstant()Ljava/time/Instant;:0  getstatic  [["s", "java.time.Clock.offset", "r"]]
+  771  actor 0  java.time.Instant.<init>(JI)V:6  putfield  [["f", 504, "java.time.Instant.seconds", "w"]]
+  772  actor 0  java.time.Instant.<init>(JI)V:11  putfield  [["f", 504, "java.time.Instant.nanos", "w"]]
+  778  actor 0  org.apache.commons.pool2.impl.BaseGenericObjectPool.durationSince(Ljava/time/Instant;)Ljava/time/Duration;:4  invokestatic
+  779  actor 0  java.time.Duration.between(Ljava/time/temporal/Temporal;Ljava/time/temporal/Temporal;)Ljava/time/Duration;:2  getstatic  [["s", "java.time.temporal.ChronoUnit.NANOS", "r"]]
+  783  actor 0  java.time.Instant.until(Ljava/time/temporal/Temporal;Ljava/time/temporal/TemporalUnit;)J:18  getstatic  [["s", "java.time.Instant$1.$SwitchMap$java$time$temporal$ChronoUnit", "r"]]
+  785  actor 0  java.lang.Enum.ordinal()I:1  getfield  [["f", 456, "java.lang.Enum.ordinal", "r"]]
+  787  actor 0  java.time.Instant.until(Ljava/time/temporal/Temporal;Ljava/time/temporal/TemporalUnit;)J:26  iaload  [["a", "i", "r", 457]]
+  789  actor 0  java.time.Instant.nanosUntil(Ljava/time/Instant;)J:1  getfield  [["f", 504, "java.time.Instant.seconds", "r"]]
+  790  actor 0  java.time.Instant.nanosUntil(Ljava/time/Instant;)J:5  getfield  [["f", 502, "java.time.Instant.seconds", "r"]]
+  799  actor 0  java.time.Instant.nanosUntil(Ljava/time/Instant;)J:24  getfield  [["f", 504, "java.time.Instant.nanos", "r"]]
+  800  actor 0  java.time.Instant.nanosUntil(Ljava/time/Instant;)J:28  getfield  [["f", 502, "java.time.Instant.nanos", "r"]]
+  810  actor 0  java.time.Duration.<init>(JI)V:6  putfield  [["f", 505, "java.time.Duration.seconds", "w"]]
+  811  actor 0  java.time.Duration.<init>(JI)V:11  putfield  [["f", 505, "java.time.Duration.nanos", "w"]]
+  816  actor 0  org.apache.commons.pool2.impl.BaseGenericObjectPool.durationSince(Ljava/time/Instant;)Ljava/time/Duration;:7  areturn
+  817  actor 0  org.apache.commons.pool2.impl.GenericObjectPool.create(Ljava/time/Duration;)Lorg/apache/commons/pool2/PooledObject;:54  invokevirtual
+  819  actor 0  java.time.Duration.getSeconds()J:1  getfield  [["f", 505, "java.time.Duration.seconds", "r"]]
+  822  actor 0  java.time.Duration.getNano()I:1  getfield  [["f", 505, "java.time.Duration.nanos", "r"]]
+  825  actor 0  java.time.Duration.plus(JJ)Ljava/time/Duration;:11  getfield  [["f", 451, "java.time.Duration.seconds", "r"]]
+  830  actor 0  java.time.Duration.plus(JJ)Ljava/time/Duration;:39  getfield  [["f", 451, "java.time.Duration.nanos", "r"]]
+  842  actor 0  java.time.Duration.<init>(JI)V:6  putfield  [["f", 506, "java.time.Duration.seconds", "w"]]
+  843  actor 0  java.time.Duration.<init>(JI)V:11  putfield  [["f", 506, "java.time.Duration.nanos", "w"]]
+  849  actor 0  org.apache.commons.pool2.impl.GenericObjectPool.create(Ljava/time/Duration;)Lorg/apache/commons/pool2/PooledObject;:60  getfield  [["f", 420, "org.apache.commons.pool2.impl.GenericObjectPool.makeObjectCountLock", "r"]]
+  850  actor 0  org.apache.commons.pool2.impl.GenericObjectPool.create(Ljava/time/Duration;)Lorg/apache/commons/pool2/PooledObject;:66  monitorenter  [["m", 460, "acq"]]
+  851  actor 0  org.apache.commons.pool2.impl.GenericObjectPool.create(Ljava/time/Duration;)Lorg/apache/commons/pool2/PooledObject;:68  getfield  [["f", 420, "org.apache.commons.pool2.impl.GenericObjectPool.createCount", "r"]]
+  852  actor 0  org.apache.commons.pool2.impl.GenericObjectPool.create(Ljava/time/Duration;)Lorg/apache/commons/pool2/PooledObject;:71  invokevirtual
+  853  actor 0  java.util.concurrent.atomic.AtomicLong.incrementAndGet()J:0  getstatic  [["s", "java.util.concurrent.atomic.AtomicLong.U", "r"]]
+  854  actor 0  java.util.concurrent.atomic.AtomicLong.incrementAndGet()J:4  getstatic  [["s", "java.util.concurrent.atomic.AtomicLong.VALUE", "r"]]
+  856  actor 0  jdk.internal.misc.Unsafe.getAndAddLong(Ljava/lang/Object;JJ)J:3  invokevirtual  [["u", 444, "getLongVolatile", "r", "object"]]
+  858  actor 0  jdk.internal.misc.Unsafe.weakCompareAndSetLong(Ljava/lang/Object;JJJ)Z:7  invokevirtual  [["u", 444, "compareAndSetLong", "rw", "object"]]
+  862  actor 0  org.apache.commons.pool2.impl.GenericObjectPool.create(Ljava/time/Duration;)Lorg/apache/commons/pool2/PooledObject;:125  getfield  [["f", 420, "org.apache.commons.pool2.impl.GenericObjectPool.makeObjectCount", "r"]]
+  863  actor 0  org.apache.commons.pool2.impl.GenericObjectPool.create(Ljava/time/Duration;)Lorg/apache/commons/pool2/PooledObject;:130  putfield  [["f", 420, "org.apache.commons.pool2.impl.GenericObjectPool.makeObjectCount", "w"]]
+  864  actor 0  org.apache.commons.pool2.impl.GenericObjectPool.create(Ljava/time/Duration;)Lorg/apache/commons/pool2/PooledObject;:133  getstatic  [["s", "java.lang.Boolean.TRUE", "r"]]
+  865  actor 0  org.apache.commons.pool2.impl.GenericObjectPool.create(Ljava/time/Duration;)Lorg/apache/commons/pool2/PooledObject;:140  monitorexit  [["m", 460, "rel"]]
+  866  actor 0  org.apache.commons.pool2.impl.GenericObjectPool.create(Ljava/time/Duration;)Lorg/apache/commons/pool2/PooledObject;:192  invokevirtual
+  867  actor 0  java.lang.Boolean.booleanValue()Z:1  getfield  [["f", 462, "java.lang.Boolean.value", "r"]]
+  869  actor 0  org.apache.commons.pool2.impl.GenericObjectPool.create(Ljava/time/Duration;)Lorg/apache/commons/pool2/PooledObject;:201  getfield  [["f", 420, "org.apache.commons.pool2.impl.GenericObjectPool.factory", "r"]]
+  870  actor 0  org.apache.commons.pool2.impl.GenericObjectPool.create(Ljava/time/Duration;)Lorg/apache/commons/pool2/PooledObject;:204  invokeinterface
+  871  actor 0  org.apache.commons.pool2.BasePooledObjectFactory.makeObject()Lorg/apache/commons/pool2/PooledObject;:2  invokevirtual
+  879  actor 0  java.lang.Thread.getName()Ljava/lang/String;:1  getfield  [["f", 412, "java.lang.Thread.name", "r"]]
+  882  actor 0  java.lang.String.length()I:1  getfield  [["f", 507, "java.lang.String.value", "r"]]
+  884  actor 0  java.lang.String.coder()B:0  getstatic  [["s", "java.lang.String.COMPACT_STRINGS", "r"]]
+  885  actor 0  java.lang.String.coder()B:7  getfield  [["f", 507, "java.lang.String.coder", "r"]]
+  890  actor 0  java.lang.String.isLatin1()Z:0  getstatic  [["s", "java.lang.String.COMPACT_STRINGS", "r"]]
+  891  actor 0  java.lang.String.isLatin1()Z:7  getfield  [["f", 507, "java.lang.String.coder", "r"]]
+  893  actor 0  java.lang.String.charAt(I)C:8  getfield  [["f", 507, "java.lang.String.value", "r"]]
+  896  actor 0  java.lang.String.checkIndex(II)V:2  getstatic  [["s", "jdk.internal.util.Preconditions.SIOOBE_FORMATTER", "r"]]
+  900  actor 0  java.lang.StringLatin1.charAt([BI)C:8  baload  [["a", "b", "r", 508]]
+  906  actor 0  java.lang.String.length()I:1  getfield  [["f", 507, "java.lang.String.value", "r"]]
+  908  actor 0  java.lang.String.coder()B:0  getstatic  [["s", "java.lang.String.COMPACT_STRINGS", "r"]]
+  909  actor 0  java.lang.String.coder()B:7  getfield  [["f", 507, "java.lang.String.coder", "r"]]
+  913  actor 0  java.lang.String.length()I:1  getfield  [["f", 471, "java.lang.String.value", "r"]]
+  915  actor 0  java.lang.String.coder()B:0  getstatic  [["s", "java.lang.String.COMPACT_STRINGS", "r"]]
+  916  actor 0  java.lang.String.coder()B:7  getfield  [["f", 471, "java.lang.String.coder", "r"]]
+  919  actor 0  java.lang.String.startsWith(Ljava/lang/String;I)Z:20  getfield  [["f", 507, "java.lang.String.value", "r"]]
+  920  actor 0  java.lang.String.startsWith(Ljava/lang/String;I)Z:25  getfield  [["f", 471, "java.lang.String.value", "r"]]
+  922  actor 0  java.lang.String.coder()B:0  getstatic  [["s", "java.lang.String.COMPACT_STRINGS", "r"]]
+  923  actor 0  java.lang.String.coder()B:7  getfield  [["f", 507, "java.lang.String.coder", "r"]]
+  926  actor 0  java.lang.String.coder()B:0  getstatic  [["s", "java.lang.String.COMPACT_STRINGS", "r"]]
+  927  actor 0  java.lang.String.coder()B:7  getfield  [["f", 471, "java.lang.String.coder", "r"]]
+  930  actor 0  jdk.internal.util.ArraysSupport.mismatch([BI[BII)I:12  baload  [["a", "b", "r", 508]]
+  931  actor 0  jdk.internal.util.ArraysSupport.mismatch([BI[BII)I:15  baload  [["a", "b", "r", 472]]
+  932  actor 0  jdk.internal.util.ArraysSupport.mismatch([BI[BII)I:21  getstatic  [["s", "jdk.internal.misc.Unsafe.ARRAY_BYTE_BASE_OFFSET", "r"]]
+  933  actor 0  jdk.internal.util.ArraysSupport.mismatch([BI[BII)I:28  getstatic  [["s", "jdk.internal.misc.Unsafe.ARRAY_BYTE_BASE_OFFSET", "r"]]
+  934  actor 0  jdk.internal.util.ArraysSupport.mismatch([BI[BII)I:45  getstatic  [["s", "jdk.internal.util.ArraysSupport.LOG2_ARRAY_BYTE_INDEX_SCALE", "r"]]
+  936  actor 0  jdk.internal.util.ArraysSupport.vectorizedMismatch(Ljava/lang/Object;JLjava/lang/Object;JII)I:0  getstatic  [["s", "jdk.internal.util.ArraysSupport.LOG2_ARRAY_LONG_INDEX_SCALE", "r"]]
+  937  actor 0  jdk.internal.util.ArraysSupport.vectorizedMismatch(Ljava/lang/Object;JLjava/lang/Object;JII)I:24  getstatic  [["s", "jdk.internal.util.ArraysSupport.LOG2_ARRAY_LONG_INDEX_SCALE", "r"]]
+  938  actor 0  jdk.internal.util.ArraysSupport.vectorizedMismatch(Ljava/lang/Object;JLjava/lang/Object;JII)I:30  getstatic  [["s", "jdk.internal.util.ArraysSupport.U", "r"]]
+  940  actor 0  jdk.internal.misc.Unsafe.getLongUnaligned(Ljava/lang/Object;J)J:13  invokevirtual  [["u", 508, "getLong", "r", "array"]]
+  942  actor 0  jdk.internal.util.ArraysSupport.vectorizedMismatch(Ljava/lang/Object;JLjava/lang/Object;JII)I:43  getstatic  [["s", "jdk.internal.util.ArraysSupport.U", "r"]]
+  944  actor 0  jdk.internal.misc.Unsafe.getLongUnaligned(Ljava/lang/Object;J)J:13  invokevirtual  [["u", 472, "getLong", "r", "array"]]
+  946  actor 0  jdk.internal.util.ArraysSupport.vectorizedMismatch(Ljava/lang/Object;JLjava/lang/Object;JII)I:134  getstatic  [["s", "jdk.internal.util.ArraysSupport.LOG2_ARRAY_INT_INDEX_SCALE", "r"]]
+  947  actor 0  jdk.internal.util.ArraysSupport.vectorizedMismatch(Ljava/lang/Object;JLjava/lang/Object;JII)I:141  getstatic  [["s", "jdk.internal.util.ArraysSupport.LOG2_ARRAY_INT_INDEX_SCALE", "r"]]
+  949  actor 0  jdk.internal.util.ArraysSupport.mismatch([BI[BII)I:82  baload  [["a", "b", "r", 508]]
+  950  actor 0  jdk.internal.util.ArraysSupport.mismatch([BI[BII)I:88  baload  [["a", "b", "r", 472]]
+  951  actor 0  jdk.internal.util.ArraysSupport.mismatch([BI[BII)I:82  baload  [["a", "b", "r", 508]]
+  952  actor 0  jdk.internal.util.ArraysSupport.mismatch([BI[BII)I:88  baload  [["a", "b", "r", 472]]
+  956  actor 0  OnePlaceAdds$Recorder.create()LOnePlaceAdds$Token;:43  getfield  [["f", 423, "OnePlaceAdds$Recorder.madeByA", "r"]]
+  957  actor 0  OnePlaceAdds$Recorder.create()LOnePlaceAdds$Token;:48  putfield  [["f", 423, "OnePlaceAdds$Recorder.madeByA", "w"]]
+  958  actor 0  OnePlaceAdds$Recorder.create()LOnePlaceAdds$Token;:53  putfield  [["f", 423, "OnePlaceAdds$Recorder.byA", "w"]]
+  961  actor 0  org.apache.commons.pool2.BasePooledObjectFactory.makeObject()Lorg/apache/commons/pool2/PooledObject;:6  invokedynamic
+  964  actor 0  java.lang.invoke.DirectMethodHandle.allocateInstance(Ljava/lang/Object;)Ljava/lang/Object;:5  getstatic  [["s", "java.lang.invoke.MethodHandleStatics.UNSAFE", "r"]]
+  965  actor 0  java.lang.invoke.DirectMethodHandle.allocateInstance(Ljava/lang/Object;)Ljava/lang/Object;:9  getfield  [["f", 477, "java.lang.invoke.DirectMethodHandle$Constructor.instanceClass", "r"]]
+  969  actor 0  java.lang.invoke.DirectMethodHandle.constructorMethod(Ljava/lang/Object;)Ljava/lang/Object;:6  getfield  [["f", 477, "java.lang.invoke.DirectMethodHandle$Constructor.initMethod", "r"]]
+  972  actor 0  org.apache.commons.pool2.BasePooledObjectFactory$$Lambda/hidden.<init>(Lorg/apache/commons/pool2/BasePooledObjectFactory;)V:1  invokespecial
+  974  actor 0  org.apache.commons.pool2.BasePooledObjectFactory$$Lambda/hidden.<init>(Lorg/apache/commons/pool2/BasePooledObjectFactory;)V:6  putfield  [["F", "org.apache.commons.pool2.BasePooledObjectFactory$$Lambda+0x00007dd660005208.arg$1", "w"]]
+  975  actor 0  org.apache.commons.pool2.BasePooledObjectFactory$$Lambda/hidden.<init>(Lorg/apache/commons/pool2/BasePooledObjectFactory;)V:9  return
+  978  actor 0  org.apache.commons.pool2.BasePooledObjectFactory.makeObject()Lorg/apache/commons/pool2/PooledObject;:11  invokestatic
+  980  actor 0  org.apache.commons.pool2.BasePooledObjectFactory.makeObject()Lorg/apache/commons/pool2/PooledObject;:14  invokevirtual
+  983  actor 0  org.apache.commons.pool2.impl.DefaultPooledObject.<init>(Ljava/lang/Object;)V:1  invokespecial
+  985  actor 0  org.apache.commons.pool2.impl.DefaultPooledObject.<init>(Ljava/lang/Object;)V:5  getstatic  [["s", "org.apache.commons.pool2.PooledObjectState.IDLE", "r"]]
+  986  actor 0  org.apache.commons.pool2.impl.DefaultPooledObject.<init>(Ljava/lang/Object;)V:8  putfield  [["f", 511, "org.apache.commons.pool2.impl.DefaultPooledObject.state", "w"]]
+  987  actor 0  org.apache.commons.pool2.impl.DefaultPooledObject.<init>(Ljava/lang/Object;)V:12  invokestatic
+  988  actor 0  java.time.Clock.systemUTC()Ljava/time/Clock;:0  getstatic  [["s", "java.time.Clock$SystemClock.UTC", "r"]]
+  990  actor 0  org.apache.commons.pool2.impl.DefaultPooledObject.<init>(Ljava/lang/Object;)V:15  putfield  [["f", 511, "org.apache.commons.pool2.impl.DefaultPooledObject.systemClock", "w"]]
+  991  actor 0  org.apache.commons.pool2.impl.DefaultPooledObject.<init>(Ljava/lang/Object;)V:20  invokespecial
+  992  actor 0  org.apache.commons.pool2.impl.DefaultPooledObject.now()Ljava/time/Instant;:1  getfield  [["f", 511, "org.apache.commons.pool2.impl.DefaultPooledObject.systemClock", "r"]]
+  993  actor 0  org.apache.commons.pool2.impl.DefaultPooledObject.now()Ljava/time/Instant;:4  invokevirtual
+  995  actor 0  java.time.Clock.currentInstant()Ljava/time/Instant;:0  getstatic  [["s", "java.time.Clock.offset", "r"]]
+ 1008  actor 0  java.time.Instant.<init>(JI)V:6  putfield  [["f", 512, "java.time.Instant.seconds", "w"]]
+ 1009  actor 0  java.time.Instant.<init>(JI)V:11  putfield  [["f", 512, "java.time.Instant.nanos", "w"]]
+ 1015  actor 0  org.apache.commons.pool2.impl.DefaultPooledObject.now()Ljava/time/Instant;:7  areturn
+ 1016  actor 0  org.apache.commons.pool2.impl.DefaultPooledObject.<init>(Ljava/lang/Object;)V:23  putfield  [["f", 511, "org.apache.commons.pool2.impl.DefaultPooledObject.createInstant", "w"]]
+ 1017  actor 0  org.apache.commons.pool2.impl.DefaultPooledObject.<init>(Ljava/lang/Object;)V:28  getfield  [["f", 511, "org.apache.commons.pool2.impl.DefaultPooledObject.createInstant", "r"]]
+ 1018  actor 0  org.apache.commons.pool2.impl.DefaultPooledObject.<init>(Ljava/lang/Object;)V:31  putfield  [["f", 511, "org.apache.commons.pool2.impl.DefaultPooledObject.lastBorrowInstant", "w"]]
+ 1019  actor 0  org.apache.commons.pool2.impl.DefaultPooledObject.<init>(Ljava/lang/Object;)V:36  getfield  [["f", 511, "org.apache.commons.pool2.impl.DefaultPooledObject.createInstant", "r"]]
+ 1020  actor 0  org.apache.commons.pool2.impl.DefaultPooledObject.<init>(Ljava/lang/Object;)V:39  putfield  [["f", 511, "org.apache.commons.pool2.impl.DefaultPooledObject.lastUseInstant", "w"]]
+ 1021  actor 0  org.apache.commons.pool2.impl.DefaultPooledObject.<init>(Ljava/lang/Object;)V:44  getfield  [["f", 511, "org.apache.commons.pool2.impl.DefaultPooledObject.createInstant", "r"]]
+ 1022  actor 0  org.apache.commons.pool2.impl.DefaultPooledObject.<init>(Ljava/lang/Object;)V:47  putfield  [["f", 511, "org.apache.commons.pool2.impl.DefaultPooledObject.lastReturnInstant", "w"]]
+ 1023  actor 0  org.apache.commons.pool2.impl.DefaultPooledObject.<init>(Ljava/lang/Object;)V:51  getstatic  [["s", "org.apache.commons.pool2.impl.NoOpCallStack.INSTANCE", "r"]]
+ 1024  actor 0  org.apache.commons.pool2.impl.DefaultPooledObject.<init>(Ljava/lang/Object;)V:54  putfield  [["f", 511, "org.apache.commons.pool2.impl.DefaultPooledObject.borrowedBy", "w"]]
+ 1025  actor 0  org.apache.commons.pool2.impl.DefaultPooledObject.<init>(Ljava/lang/Object;)V:58  getstatic  [["s", "org.apache.commons.pool2.impl.NoOpCallStack.INSTANCE", "r"]]
+ 1026  actor 0  org.apache.commons.pool2.impl.DefaultPooledObject.<init>(Ljava/lang/Object;)V:61  putfield  [["f", 511, "org.apache.commons.pool2.impl.DefaultPooledObject.usedBy", "w"]]
+ 1027  actor 0  org.apache.commons.pool2.impl.DefaultPooledObject.<init>(Ljava/lang/Object;)V:66  putfield  [["f", 511, "org.apache.commons.pool2.impl.DefaultPooledObject.object", "w"]]
+ 1028  actor 0  org.apache.commons.pool2.impl.DefaultPooledObject.<init>(Ljava/lang/Object;)V:69  return
+ 1031  actor 0  org.apache.commons.pool2.BasePooledObjectFactory.makeObject()Lorg/apache/commons/pool2/PooledObject;:17  areturn
+ 1032  actor 0  org.apache.commons.pool2.impl.GenericObjectPool.create(Ljava/time/Duration;)Lorg/apache/commons/pool2/PooledObject;:213  invokestatic
+ 1033  actor 0  org.apache.commons.pool2.PooledObject.isNull(Lorg/apache/commons/pool2/PooledObject;)Z:1  invokestatic
+ 1034  actor 0  org.apache.commons.pool2.PooledObject.getObject(Lorg/apache/commons/pool2/PooledObject;)Ljava/lang/Object;:5  invokeinterface
+ 1035  actor 0  org.apache.commons.pool2.impl.DefaultPooledObject.getObject()Ljava/lang/Object;:1  getfield  [["f", 511, "org.apache.commons.pool2.impl.DefaultPooledObject.object", "r"]]
+ 1036  actor 0  org.apache.commons.pool2.impl.DefaultPooledObject.getObject()Ljava/lang/Object;:4  areturn
+ 1037  actor 0  org.apache.commons.pool2.PooledObject.getObject(Lorg/apache/commons/pool2/PooledObject;)Ljava/lang/Object;:14  areturn
+ 1038  actor 0  org.apache.commons.pool2.PooledObject.isNull(Lorg/apache/commons/pool2/PooledObject;)Z:12  ireturn
+ 1039  actor 0  org.apache.commons.pool2.impl.GenericObjectPool.create(Ljava/time/Duration;)Lorg/apache/commons/pool2/PooledObject;:261  invokevirtual
+ 1040  actor 0  org.apache.commons.pool2.impl.BaseGenericObjectPool.getTestOnCreate()Z:1  getfield  [["f", 420, "org.apache.commons.pool2.impl.BaseGenericObjectPool.testOnCreate", "r"]]
+ 1041  actor 0  org.apache.commons.pool2.impl.BaseGenericObjectPool.getTestOnCreate()Z:4  ireturn
+ 1042  actor 0  org.apache.commons.pool2.impl.GenericObjectPool.create(Ljava/time/Duration;)Lorg/apache/commons/pool2/PooledObject;:335  getfield  [["f", 420, "org.apache.commons.pool2.impl.GenericObjectPool.makeObjectCountLock", "r"]]
+ 1043  actor 0  org.apache.commons.pool2.impl.GenericObjectPool.create(Ljava/time/Duration;)Lorg/apache/commons/pool2/PooledObject;:341  monitorenter  [["m", 460, "acq"]]
+ 1044  actor 0  org.apache.commons.pool2.impl.GenericObjectPool.create(Ljava/time/Duration;)Lorg/apache/commons/pool2/PooledObject;:344  getfield  [["f", 420, "org.apache.commons.pool2.impl.GenericObjectPool.makeObjectCount", "r"]]
+ 1045  actor 0  org.apache.commons.pool2.impl.GenericObjectPool.create(Ljava/time/Duration;)Lorg/apache/commons/pool2/PooledObject;:349  putfield  [["f", 420, "org.apache.commons.pool2.impl.GenericObjectPool.makeObjectCount", "w"]]
+ 1046  actor 0  org.apache.commons.pool2.impl.GenericObjectPool.create(Ljava/time/Duration;)Lorg/apache/commons/pool2/PooledObject;:353  getfield  [["f", 420, "org.apache.commons.pool2.impl.GenericObjectPool.makeObjectCountLock", "r"]]
+ 1047  actor 0  org.apache.commons.pool2.impl.GenericObjectPool.create(Ljava/time/Duration;)Lorg/apache/commons/pool2/PooledObject;:356  invokevirtual
+ 1048  actor 0  org.apache.commons.pool2.impl.GenericObjectPool.create(Ljava/time/Duration;)Lorg/apache/commons/pool2/PooledObject;:361  monitorexit  [["m", 460, "rel"]]
+ 1049  actor 0  org.apache.commons.pool2.impl.GenericObjectPool.create(Ljava/time/Duration;)Lorg/apache/commons/pool2/PooledObject;:434  getfield  [["f", 420, "org.apache.commons.pool2.impl.BaseGenericObjectPool.abandonedConfig", "r"]]
+ 1050  actor 0  org.apache.commons.pool2.impl.GenericObjectPool.create(Ljava/time/Duration;)Lorg/apache/commons/pool2/PooledObject;:473  getfield  [["f", 420, "org.apache.commons.pool2.impl.BaseGenericObjectPool.createdCount", "r"]]
+ 1051  actor 0  org.apache.commons.pool2.impl.GenericObjectPool.create(Ljava/time/Duration;)Lorg/apache/commons/pool2/PooledObject;:476  invokevirtual
+ 1052  actor 0  java.util.concurrent.atomic.AtomicLong.incrementAndGet()J:0  getstatic  [["s", "java.util.concurrent.atomic.AtomicLong.U", "r"]]
+ 1053  actor 0  java.util.concurrent.atomic.AtomicLong.incrementAndGet()J:4  getstatic  [["s", "java.util.concurrent.atomic.AtomicLong.VALUE", "r"]]
+ 1055  actor 0  jdk.internal.misc.Unsafe.getAndAddLong(Ljava/lang/Object;JJ)J:3  invokevirtual  [["u", 486, "getLongVolatile", "r", "object"]]
+ 1057  actor 0  jdk.internal.misc.Unsafe.weakCompareAndSetLong(Ljava/lang/Object;JJJ)Z:7  invokevirtual  [["u", 486, "compareAndSetLong", "rw", "object"]]
+ 1061  actor 0  org.apache.commons.pool2.impl.GenericObjectPool.create(Ljava/time/Duration;)Lorg/apache/commons/pool2/PooledObject;:481  getfield  [["f", 420, "org.apache.commons.pool2.impl.GenericObjectPool.allObjects", "r"]]
+ 1062  actor 0  org.apache.commons.pool2.impl.GenericObjectPool.create(Ljava/time/Duration;)Lorg/apache/commons/pool2/PooledObject;:486  invokestatic
+ 1063  actor 0  org.apache.commons.pool2.impl.BaseGenericObjectPool$IdentityWrapper.unwrap(Lorg/apache/commons/pool2/PooledObject;)Lorg/apache/commons/pool2/impl/BaseGenericObjectPool$IdentityWrapper;:5  invokeinterface
+ 1064  actor 0  org.apache.commons.pool2.impl.DefaultPooledObject.getObject()Ljava/lang/Object;:1  getfield  [["f", 511, "org.apache.commons.pool2.impl.DefaultPooledObject.object", "r"]]
+ 1065  actor 0  org.apache.commons.pool2.impl.DefaultPooledObject.getObject()Ljava/lang/Object;:4  areturn
+ 1066  actor 0  org.apache.commons.pool2.impl.BaseGenericObjectPool$IdentityWrapper.unwrap(Lorg/apache/commons/pool2/PooledObject;)Lorg/apache/commons/pool2/impl/BaseGenericObjectPool$IdentityWrapper;:10  invokespecial
+ 1067  actor 0  org.apache.commons.pool2.impl.BaseGenericObjectPool$IdentityWrapper.<init>(Ljava/lang/Object;)V:1  invokespecial
+ 1069  actor 0  org.apache.commons.pool2.impl.BaseGenericObjectPool$IdentityWrapper.<init>(Ljava/lang/Object;)V:6  putfield  [["f", 513, "org.apache.commons.pool2.impl.BaseGenericObjectPool$IdentityWrapper.object", "w"]]
+ 1070  actor 0  org.apache.commons.pool2.impl.BaseGenericObjectPool$IdentityWrapper.<init>(Ljava/lang/Object;)V:9  return
+ 1071  actor 0  org.apache.commons.pool2.impl.BaseGenericObjectPool$IdentityWrapper.unwrap(Lorg/apache/commons/pool2/PooledObject;)Lorg/apache/commons/pool2/impl/BaseGenericObjectPool$IdentityWrapper;:13  areturn
+ 1072  actor 0  org.apache.commons.pool2.impl.GenericObjectPool.create(Ljava/time/Duration;)Lorg/apache/commons/pool2/PooledObject;:491  invokevirtual
+ 1075  actor 0  org.apache.commons.pool2.impl.BaseGenericObjectPool$IdentityWrapper.hashCode()I:1  getfield  [["f", 513, "org.apache.commons.pool2.impl.BaseGenericObjectPool$IdentityWrapper.object", "r"]]
+ 1076  actor 0  org.apache.commons.pool2.impl.BaseGenericObjectPool$IdentityWrapper.hashCode()I:4  invokestatic
+ 1077  actor 0  org.apache.commons.pool2.impl.BaseGenericObjectPool$IdentityWrapper.hashCode()I:7  ireturn
+ 1080  actor 0  java.util.concurrent.ConcurrentHashMap.putVal(Ljava/lang/Object;Ljava/lang/Object;Z)Ljava/lang/Object;:29  getfield  [["f", 487, "java.util.concurrent.ConcurrentHashMap.table", "r"]]
+ 1082  actor 0  java.util.concurrent.ConcurrentHashMap.tabAt([Ljava/util/concurrent/ConcurrentHashMap$Node;I)Ljava/util/concurrent/ConcurrentHashMap$Node;:0  getstatic  [["s", "java.util.concurrent.ConcurrentHashMap.U", "r"]]
+ 1083  actor 0  java.util.concurrent.ConcurrentHashMap.tabAt([Ljava/util/concurrent/ConcurrentHashMap$Node;I)Ljava/util/concurrent/ConcurrentHashMap$Node;:6  getstatic  [["s", "java.util.concurrent.ConcurrentHashMap.ASHIFT", "r"]]
+ 1084  actor 0  java.util.concurrent.ConcurrentHashMap.tabAt([Ljava/util/concurrent/ConcurrentHashMap$Node;I)Ljava/util/concurrent/ConcurrentHashMap$Node;:10  getstatic  [["s", "java.util.concurrent.ConcurrentHashMap.ABASE", "r"]]
+ 1086  actor 0  jdk.internal.misc.Unsafe.getReferenceAcquire(Ljava/lang/Object;J)Ljava/lang/Object;:3  invokevirtual  [["u", 494, "getReferenceVolatile", "r", "array"]]
+ 1092  actor 0  java.util.concurrent.ConcurrentHashMap$Node.<init>(ILjava/lang/Object;Ljava/lang/Object;)V:6  putfield  [["f", 514, "java.util.concurrent.ConcurrentHashMap$Node.hash", "w"]]
+ 1093  actor 0  java.util.concurrent.ConcurrentHashMap$Node.<init>(ILjava/lang/Object;Ljava/lang/Object;)V:11  putfield  [["f", 514, "java.util.concurrent.ConcurrentHashMap$Node.key", "w"]]
+ 1094  actor 0  java.util.concurrent.ConcurrentHashMap$Node.<init>(ILjava/lang/Object;Ljava/lang/Object;)V:16  putfield  [["f", 514, "java.util.concurrent.ConcurrentHashMap$Node.val", "w"]]
+ 1097  actor 0  java.util.concurrent.ConcurrentHashMap.casTabAt([Ljava/util/concurrent/ConcurrentHashMap$Node;ILjava/util/concurrent/ConcurrentHashMap$Node;Ljava/util/concurrent/ConcurrentHashMap$Node;)Z:0  getstatic  [["s", "java.util.concurrent.ConcurrentHashMap.U", "r"]]
+ 1098  actor 0  java.util.concurrent.ConcurrentHashMap.casTabAt([Ljava/util/concurrent/ConcurrentHashMap$Node;ILjava/util/concurrent/ConcurrentHashMap$Node;Ljava/util/concurrent/ConcurrentHashMap$Node;)Z:6  getstatic  [["s", "java.util.concurrent.ConcurrentHashMap.ASHIFT", "r"]]
+ 1099  actor 0  java.util.concurrent.ConcurrentHashMap.casTabAt([Ljava/util/concurrent/ConcurrentHashMap$Node;ILjava/util/concurrent/ConcurrentHashMap$Node;Ljava/util/concurrent/ConcurrentHashMap$Node;)Z:10  getstatic  [["s", "java.util.concurrent.ConcurrentHashMap.ABASE", "r"]]
+ 1100  actor 0  java.util.concurrent.ConcurrentHashMap.casTabAt([Ljava/util/concurrent/ConcurrentHashMap$Node;ILjava/util/concurrent/ConcurrentHashMap$Node;Ljava/util/concurrent/ConcurrentHashMap$Node;)Z:17  invokevirtual  [["u", 494, "compareAndSetReference", "rw", "array"]]
+ 1103  actor 0  java.util.concurrent.ConcurrentHashMap.addCount(JI)V:1  getfield  [["f", 487, "java.util.concurrent.ConcurrentHashMap.counterCells", "r"]]
+ 1104  actor 0  java.util.concurrent.ConcurrentHashMap.addCount(JI)V:10  getstatic  [["s", "java.util.concurrent.ConcurrentHashMap.U", "r"]]
+ 1105  actor 0  java.util.concurrent.ConcurrentHashMap.addCount(JI)V:14  getstatic  [["s", "java.util.concurrent.ConcurrentHashMap.BASECOUNT", "r"]]
+ 1106  actor 0  java.util.concurrent.ConcurrentHashMap.addCount(JI)V:18  getfield  [["f", 487, "java.util.concurrent.ConcurrentHashMap.baseCount", "r"]]
+ 1107  actor 0  java.util.concurrent.ConcurrentHashMap.addCount(JI)V:31  invokevirtual  [["u", 487, "compareAndSetLong", "rw", "object"]]
+ 1108  actor 0  java.util.concurrent.ConcurrentHashMap.addCount(JI)V:127  getfield  [["f", 487, "java.util.concurrent.ConcurrentHashMap.sizeCtl", "r"]]
+ 1112  actor 0  org.apache.commons.pool2.impl.GenericObjectPool.create(Ljava/time/Duration;)Lorg/apache/commons/pool2/PooledObject;:497  areturn
+ 1113  actor 0  org.apache.commons.pool2.impl.GenericObjectPool.addObject()V:65  invokespecial
+ 1114  actor 0  org.apache.commons.pool2.impl.GenericObjectPool.addIdleObject(Lorg/apache/commons/pool2/PooledObject;)V:1  invokestatic
+ 1115  actor 0  org.apache.commons.pool2.PooledObject.nonNull(Lorg/apache/commons/pool2/PooledObject;)Z:1  invokestatic
+ 1116  actor 0  org.apache.commons.pool2.PooledObject.getObject(Lorg/apache/commons/pool2/PooledObject;)Ljava/lang/Object;:5  invokeinterface
+ 1117  actor 0  org.apache.commons.pool2.impl.DefaultPooledObject.getObject()Ljava/lang/Object;:1  getfield  [["f", 511, "org.apache.commons.pool2.impl.DefaultPooledObject.object", "r"]]
+ 1118  actor 0  org.apache.commons.pool2.impl.DefaultPooledObject.getObject()Ljava/lang/Object;:4  areturn
+ 1119  actor 0  org.apache.commons.pool2.PooledObject.getObject(Lorg/apache/commons/pool2/PooledObject;)Ljava/lang/Object;:14  areturn
+ 1120  actor 0  org.apache.commons.pool2.PooledObject.nonNull(Lorg/apache/commons/pool2/PooledObject;)Z:12  ireturn
+ 1121  actor 0  org.apache.commons.pool2.impl.GenericObjectPool.addIdleObject(Lorg/apache/commons/pool2/PooledObject;)V:8  getfield  [["f", 420, "org.apache.commons.pool2.impl.GenericObjectPool.factory", "r"]]
+ 1122  actor 0  org.apache.commons.pool2.impl.GenericObjectPool.addIdleObject(Lorg/apache/commons/pool2/PooledObject;)V:12  invokeinterface
+ 1123  actor 0  org.apache.commons.pool2.BasePooledObjectFactory.passivateObject(Lorg/apache/commons/pool2/PooledObject;)V:0  return
+ 1124  actor 0  org.apache.commons.pool2.impl.GenericObjectPool.addIdleObject(Lorg/apache/commons/pool2/PooledObject;)V:18  invokevirtual
+ 1125  actor 0  org.apache.commons.pool2.impl.BaseGenericObjectPool.getLifo()Z:1  getfield  [["f", 420, "org.apache.commons.pool2.impl.BaseGenericObjectPool.lifo", "r"]]
+ 1126  actor 0  org.apache.commons.pool2.impl.BaseGenericObjectPool.getLifo()Z:4  ireturn
+ 1127  actor 0  org.apache.commons.pool2.impl.GenericObjectPool.addIdleObject(Lorg/apache/commons/pool2/PooledObject;)V:36  getfield  [["f", 420, "org.apache.commons.pool2.impl.GenericObjectPool.idleObjects", "r"]]
+ 1128  actor 0  org.apache.commons.pool2.impl.GenericObjectPool.addIdleObject(Lorg/apache/commons/pool2/PooledObject;)V:40  invokevirtual
+ 1129  actor 0  org.apache.commons.pool2.impl.LinkedBlockingDeque.addLast(Ljava/lang/Object;)V:2  invokevirtual
+ 1130  actor 0  org.apache.commons.pool2.impl.LinkedBlockingDeque.offerLast(Ljava/lang/Object;)Z:3  invokestatic
+ 1132  actor 0  org.apache.commons.pool2.impl.LinkedBlockingDeque.offerLast(Ljava/lang/Object;)Z:8  getfield  [["f", 424, "org.apache.commons.pool2.impl.LinkedBlockingDeque.lock", "r"]]
+ 1133  actor 0  org.apache.commons.pool2.impl.LinkedBlockingDeque.offerLast(Ljava/lang/Object;)Z:11  invokevirtual
+ 1134  actor 0  java.util.concurrent.locks.ReentrantLock.lock()V:1  getfield  [["f", 432, "java.util.concurrent.locks.ReentrantLock.sync", "r"]]
+ 1139  actor 0  java.util.concurrent.locks.AbstractQueuedSynchronizer.compareAndSetState(II)Z:0  getstatic  [["s", "java.util.concurrent.locks.AbstractQueuedSynchronizer.U", "r"]]
+ 1140  actor 0  java.util.concurrent.locks.AbstractQueuedSynchronizer.compareAndSetState(II)Z:4  getstatic  [["s", "java.util.concurrent.locks.AbstractQueuedSynchronizer.STATE", "r"]]
+ 1141  actor 0  java.util.concurrent.locks.AbstractQueuedSynchronizer.compareAndSetState(II)Z:9  invokevirtual  [["u", 435, "compareAndSetInt", "rw", "object"]]
+ 1144  actor 0  java.util.concurrent.locks.AbstractOwnableSynchronizer.setExclusiveOwnerThread(Ljava/lang/Thread;)V:2  putfield  [["f", 435, "java.util.concurrent.locks.AbstractOwnableSynchronizer.exclusiveOwnerThread", "w"]]
+ 1149  actor 0  org.apache.commons.pool2.impl.LinkedBlockingDeque.offerLast(Ljava/lang/Object;)Z:16  invokespecial
+ 1150  actor 0  org.apache.commons.pool2.impl.LinkedBlockingDeque.linkLast(Ljava/lang/Object;)Z:1  getfield  [["f", 424, "org.apache.commons.pool2.impl.LinkedBlockingDeque.count", "r"]]
+ 1151  actor 0  org.apache.commons.pool2.impl.LinkedBlockingDeque.linkLast(Ljava/lang/Object;)Z:5  getfield  [["f", 424, "org.apache.commons.pool2.impl.LinkedBlockingDeque.capacity", "r"]]
+ 1152  actor 0  org.apache.commons.pool2.impl.LinkedBlockingDeque.linkLast(Ljava/lang/Object;)Z:14  getfield  [["f", 424, "org.apache.commons.pool2.impl.LinkedBlockingDeque.last", "r"]]
+ 1153  actor 0  org.apache.commons.pool2.impl.LinkedBlockingDeque.linkLast(Ljava/lang/Object;)Z:25  invokespecial
+ 1154  actor 0  org.apache.commons.pool2.impl.LinkedBlockingDeque$Node.<init>(Ljava/lang/Object;Lorg/apache/commons/pool2/impl/LinkedBlockingDeque$Node;Lorg/apache/commons/pool2/impl/LinkedBlockingDeque$Node;)V:1  invokespecial
+ 1156  actor 0  org.apache.commons.pool2.impl.LinkedBlockingDeque$Node.<init>(Ljava/lang/Object;Lorg/apache/commons/pool2/impl/LinkedBlockingDeque$Node;Lorg/apache/commons/pool2/impl/LinkedBlockingDeque$Node;)V:6  putfield  [["f", 515, "org.apache.commons.pool2.impl.LinkedBlockingDeque$Node.item", "w"]]
+ 1157  actor 0  org.apache.commons.pool2.impl.LinkedBlockingDeque$Node.<init>(Ljava/lang/Object;Lorg/apache/commons/pool2/impl/LinkedBlockingDeque$Node;Lorg/apache/commons/pool2/impl/LinkedBlockingDeque$Node;)V:11  putfield  [["f", 515, "org.apache.commons.pool2.impl.LinkedBlockingDeque$Node.prev", "w"]]
+ 1158  actor 0  org.apache.commons.pool2.impl.LinkedBlockingDeque$Node.<init>(Ljava/lang/Object;Lorg/apache/commons/pool2/impl/LinkedBlockingDeque$Node;Lorg/apache/commons/pool2/impl/LinkedBlockingDeque$Node;)V:16  putfield  [["f", 515, "org.apache.commons.pool2.impl.LinkedBlockingDeque$Node.next", "w"]]
+ 1159  actor 0  org.apache.commons.pool2.impl.LinkedBlockingDeque$Node.<init>(Ljava/lang/Object;Lorg/apache/commons/pool2/impl/LinkedBlockingDeque$Node;Lorg/apache/commons/pool2/impl/LinkedBlockingDeque$Node;)V:19  return
+ 1160  actor 0  org.apache.commons.pool2.impl.LinkedBlockingDeque.linkLast(Ljava/lang/Object;)Z:31  putfield  [["f", 424, "org.apache.commons.pool2.impl.LinkedBlockingDeque.last", "w"]]
+ 1161  actor 0  org.apache.commons.pool2.impl.LinkedBlockingDeque.linkLast(Ljava/lang/Object;)Z:35  getfield  [["f", 424, "org.apache.commons.pool2.impl.LinkedBlockingDeque.first", "r"]]
+ 1162  actor 0  org.apache.commons.pool2.impl.LinkedBlockingDeque.linkLast(Ljava/lang/Object;)Z:51  putfield  [["f", 498, "org.apache.commons.pool2.impl.LinkedBlockingDeque$Node.next", "w"]]
+ 1163  actor 0  org.apache.commons.pool2.impl.LinkedBlockingDeque.linkLast(Ljava/lang/Object;)Z:56  getfield  [["f", 424, "org.apache.commons.pool2.impl.LinkedBlockingDeque.count", "r"]]
+ 1164  actor 0  org.apache.commons.pool2.impl.LinkedBlockingDeque.linkLast(Ljava/lang/Object;)Z:61  putfield  [["f", 424, "org.apache.commons.pool2.impl.LinkedBlockingDeque.count", "w"]]
+ 1165  actor 0  org.apache.commons.pool2.impl.LinkedBlockingDeque.linkLast(Ljava/lang/Object;)Z:65  getfield  [["f", 424, "org.apache.commons.pool2.impl.LinkedBlockingDeque.notEmpty", "r"]]
+ 1166  actor 0  org.apache.commons.pool2.impl.LinkedBlockingDeque.linkLast(Ljava/lang/Object;)Z:68  invokeinterface
+ 1167  actor 0  java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.signal()V:1  getfield  [["f", 499, "java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.firstWaiter", "r"]]
+ 1168  actor 0  java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.signal()V:6  getfield  [["f", 499, "java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.this$0", "r"]]
+ 1171  actor 0  java.util.concurrent.locks.AbstractOwnableSynchronizer.getExclusiveOwnerThread()Ljava/lang/Thread;:1  getfield  [["f", 435, "java.util.concurrent.locks.AbstractOwnableSynchronizer.exclusiveOwnerThread", "r"]]
+ 1176  actor 0  org.apache.commons.pool2.impl.LinkedBlockingDeque.linkLast(Ljava/lang/Object;)Z:74  ireturn
+ 1177  actor 0  org.apache.commons.pool2.impl.LinkedBlockingDeque.offerLast(Ljava/lang/Object;)Z:21  getfield  [["f", 424, "org.apache.commons.pool2.impl.LinkedBlockingDeque.lock", "r"]]
+ 1178  actor 0  org.apache.commons.pool2.impl.LinkedBlockingDeque.offerLast(Ljava/lang/Object;)Z:24  invokevirtual
+ 1179  actor 0  java.util.concurrent.locks.ReentrantLock.unlock()V:1  getfield  [["f", 432, "java.util.concurrent.locks.ReentrantLock.sync", "r"]]
+ 1183  actor 0  java.util.concurrent.locks.AbstractQueuedSynchronizer.getState()I:1  getfield  [["f", 435, "java.util.concurrent.locks.AbstractQueuedSynchronizer.state", "r"]]
+ 1186  actor 0  java.util.concurrent.locks.AbstractOwnableSynchronizer.getExclusiveOwnerThread()Ljava/lang/Thread;:1  getfield  [["f", 435, "java.util.concurrent.locks.AbstractOwnableSynchronizer.exclusiveOwnerThread", "r"]]
+ 1190  actor 0  java.util.concurrent.locks.AbstractOwnableSynchronizer.setExclusiveOwnerThread(Ljava/lang/Thread;)V:2  putfield  [["f", 435, "java.util.concurrent.locks.AbstractOwnableSynchronizer.exclusiveOwnerThread", "w"]]
+ 1193  actor 0  java.util.concurrent.locks.AbstractQueuedSynchronizer.setState(I)V:2  putfield  [["f", 435, "java.util.concurrent.locks.AbstractQueuedSynchronizer.state", "w"]]
+ 1196  actor 0  java.util.concurrent.locks.AbstractQueuedSynchronizer.release(I)Z:9  getfield  [["f", 435, "java.util.concurrent.locks.AbstractQueuedSynchronizer.head", "r"]]
+ 1201  actor 0  org.apache.commons.pool2.impl.LinkedBlockingDeque.offerLast(Ljava/lang/Object;)Z:28  ireturn
+ 1202  actor 0  org.apache.commons.pool2.impl.LinkedBlockingDeque.addLast(Ljava/lang/Object;)V:18  return
+ 1203  actor 0  org.apache.commons.pool2.impl.GenericObjectPool.addIdleObject(Lorg/apache/commons/pool2/PooledObject;)V:43  return
+ 1204  actor 0  org.apache.commons.pool2.impl.GenericObjectPool.addObject()V:68  return
+ 1205  actor 0  OnePlaceAdds.actor0()V:7  putstatic  [["s", "OnePlaceAdds.returnedA", "w"]]
+

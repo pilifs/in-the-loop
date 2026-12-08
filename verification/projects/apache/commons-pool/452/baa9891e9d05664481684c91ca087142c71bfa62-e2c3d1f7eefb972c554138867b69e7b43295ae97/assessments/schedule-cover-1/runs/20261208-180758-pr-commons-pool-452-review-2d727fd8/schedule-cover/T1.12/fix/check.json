@@ -1,0 +1,42 @@
+{
+  "schema": "pool-452-schedule-check/v1",
+  "claim": "T1.12",
+  "side": "fix",
+  "allowed": [
+    "created=1 idle=1 fifo=[A]",
+    "created=1 idle=1 fifo=[B]"
+  ],
+  "verdict": "established",
+  "predicted": "established",
+  "complete": true,
+  "runs": 7,
+  "transitions": 4673,
+  "instructions": 15329,
+  "longestRun": 706,
+  "terminals": [
+    {
+      "terminal": "created=1 idle=1 fifo=[A] | returned,returned",
+      "kind": "complete",
+      "runs": 5,
+      "first": 0
+    },
+    {
+      "terminal": "created=1 idle=1 fifo=[B] | returned,returned",
+      "kind": "complete",
+      "runs": 2,
+      "first": 3
+    }
+  ],
+  "outside": [],
+  "firstStop": null,
+  "runLimit": 20000,
+  "raceObligations": 17,
+  "ranWhole": {},
+  "clockReads": 28,
+  "replaysInReceipt": 2,
+  "recordsBytes": 64472,
+  "scenarioSha256": "b7cd98218844508ef70e1c7c3425b027e7352705790a6b2c248c7f5c3ba6a0ff",
+  "scenarioLines": 127,
+  "explorerSeconds": 11.7,
+  "wallSeconds": 12.3
+}

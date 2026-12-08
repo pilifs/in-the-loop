@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
-  "status": "open",
+  "status": "ended",
   "title": "Moonshot loop status",
   "first_prompt": "Inspect the state of the currently running moonshot loop -- share # of turns, tokens used so far, and summarize changes / issues",
   "client": {
@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-08T19:51:38.399Z",
-  "duration_seconds": 1995852,
+  "ended": "2026-12-08T19:57:37.539Z",
+  "duration_seconds": 1996211,
   "stats": {
-    "turns": 3398,
-    "api_calls": 14835,
-    "tool_calls": 12970,
+    "turns": 3399,
+    "api_calls": 14838,
+    "tool_calls": 12972,
     "tool_errors": 135,
     "compactions": 35,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 36882,
-      "output_tokens": 6001591,
-      "cache_read_input_tokens": 4771914740,
-      "cache_creation_input_tokens": 20592743
+      "input_tokens": 36890,
+      "output_tokens": 6002352,
+      "cache_read_input_tokens": 4772521746,
+      "cache_creation_input_tokens": 20594208
     }
   },
   "tools": {
-    "Bash": 12413,
+    "Bash": 12415,
     "SendMessage": 293,
     "Edit": 80,
     "ToolSearch": 41,
@@ -594,24 +594,24 @@
     {
       "index": 35,
       "started": "2026-12-08T16:17:58.888Z",
-      "ended": "2026-12-08T19:51:38.399Z",
-      "turns": 27,
-      "api_calls": 100,
+      "ended": "2026-12-08T19:57:37.539Z",
+      "turns": 28,
+      "api_calls": 103,
       "usage": {
-        "input_tokens": 252,
-        "output_tokens": 35160,
-        "cache_read_input_tokens": 16496829,
-        "cache_creation_input_tokens": 188129
+        "input_tokens": 260,
+        "output_tokens": 35921,
+        "cache_read_input_tokens": 17103835,
+        "cache_creation_input_tokens": 189594
       },
-      "peak_context_tokens": 201863
+      "peak_context_tokens": 203328
     }
   ],
   "log": {
-    "sha256": "38611aa2d3a2547ecf7a8ebcb27f91ef3284c2fa80c8d43c8ad19efd328ae82b",
-    "bytes": 233602137,
-    "lines": 135308,
-    "gzip_bytes": 37208028,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/38611aa2d3a2547ecf7a8ebcb27f91ef3284c2fa80c8d43c8ad19efd328ae82b.jsonl.gz"
+    "sha256": "dfbf8f885416b973867290dabf219df59691e8f71988b811f6963b468b67aa25",
+    "bytes": 233630392,
+    "lines": 135337,
+    "gzip_bytes": 37211006,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/dfbf8f885416b973867290dabf219df59691e8f71988b811f6963b468b67aa25.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -40342,6 +40342,22 @@
       "summary": "Bring the script inventory up to the landed scripts",
       "body": "The landing of the workspace proof-line-proving-45ad0255b641 left verification/scripts.md and scripts.json behind the scripts under verification/ (added verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-1/public/adapter/review_idle_place_schedules.py). landing.py rendered them again with `jobs/script_inventory.py --write`, as it does when a landed line has a script the inventory lacks or lacks one it lists (VF-097 item 8), so that jobs/test_script_inventory.py holds on the line without anyone running it by hand.",
       "log_sha256": "38611aa2d3a2547ecf7a8ebcb27f91ef3284c2fa80c8d43c8ad19efd328ae82b"
+    },
+    {
+      "change_id": "utzykkzzrpzsqowwnrsvtxnnnqorvxsk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the admitted project phase",
+      "body": "pr-pulsar-25988-5c13e2602dd2-brief owns the domain phase of its pinned comparison.",
+      "log_sha256": "dfbf8f885416b973867290dabf219df59691e8f71988b811f6963b468b67aa25"
+    },
+    {
+      "change_id": "tslwywmpzlwnqkzmnsqxprrzkuonspqr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261208-180758-pr-commons-pool-452-review-2d727fd8: passed: 1 passed step(s) in 36m55s, peak 1.7 GiB (estimated 50m00s, 4.0 GiB); 37 output file(s) changed Applied 37 output(s). Collected by the watcher of the pr-pulsar-25988-5c13e2602dd2-brief run, which keeps the queue while the run is under way.",
+      "log_sha256": "dfbf8f885416b973867290dabf219df59691e8f71988b811f6963b468b67aa25"
     }
   ],
   "logs": {
@@ -53231,6 +53247,12 @@
       "lines": 86595,
       "gzip_bytes": 22372808,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/dfb69bfadf525d7488ac85de7d3452b8a2274b9428c78a49d72a580d09a665a8.jsonl.gz"
+    },
+    "dfbf8f885416b973867290dabf219df59691e8f71988b811f6963b468b67aa25": {
+      "bytes": 233630392,
+      "lines": 135337,
+      "gzip_bytes": 37211006,
+      "url": null
     },
     "e003457e90bd6c8b2e5223defcb165589a948b1a0b61c6a0c129b8d3ff9fdc10": {
       "bytes": 190337562,
