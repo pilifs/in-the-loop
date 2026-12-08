@@ -1,0 +1,30 @@
+# Generation record — JUnit #6261 and the schedule of a pending store value
+
+**junit-team/junit-framework#6261 — written (1 of 1).** The [brief](pr-junit-framework-6261-f0a17aca1ea5-brief.md) and assessment-local [plan][plan] cover the only URL submitted for `schedule-cover-1`.
+
+## Authoring checks
+
+- Read the handoff, list and comparison record. Passed the same ordered one-record array of `url`, `before` and `after` to the classifier and earlier-work lookup before choosing claims. Both routing records identify the same three subjects and decision digest `0e243164f81d82e1b5d6bc7d55eea497d829f15911a022645f23d3844f855963`. No missing revision, routing blocker, requested audit or proposed correction. The lookup found 23 evidence paths, including the previous review, the caller and setup for these pins. It proposed no shared fixture. [Routing](pr-junit-framework-6261-f0a17aca1ea5-brief.routing.json) · [Earlier work](pr-junit-framework-6261-f0a17aca1ea5-brief.earlier-work.json)
+- Read GitHub’s PR and linked proposal #6181 through its API. The PR page reader did not return the page. The API reports two submitted commits, three changed paths and a merge on 9 November 2026. The local mirror supplied the landed pair. The submitted head object was absent there, so read the pinned submitted comparison through the API. Its merge base equals the recorded target tip. Its final tree `15ba3120b30ff5c95f49652936b506284fbc3138` and the three ending blob IDs equal the landing’s. The mirror gives the recorded target tip as the landing’s single parent. The cached aggregate diff is `~/.cache/in-the-loop/agent-tmp/4d008b69-20fd-4f2b-9caf-7b63bd640200/junit6261-landed.diff`, SHA-256 `05767c98ed8f7abcfde317834eb76be0dd9c009e84ee68283c657cc36f92f14b`. [Submitted comparison](https://github.com/junit-team/junit-framework/compare/12f007f531867169baefe4483b7d7e5dd15acc77...b6da372590aec62aa9692792260aaec8f68ae6df)
+- Read the store and its API comments at the pins, the changed tests, release note and engine build descriptor. Early proposal #6181 used a different exception type. Both deferred reads in the landing check the current runner before the JDK task read. The public tests require PVE and the thread/key message. The store publishes a replacement before evaluating its previous mapping. These facts explain the predictions. The published first attempt binds both class-member digests on each side. The exact setup task reached `tests-run`, and its original classpath lists engine, OpenTest4J and Commons in that order. [Inputs and member hashes][first]
+- Read the previous review and its final caller observations, the T6 card, registration, repair, round instructions and scenario example. The old result matched 13 finite questions on each pin. The compiled checker stopped before exploring a state, at the store’s map lookup. The assessment retains every finite ID and expected observation and the primary formal ID T6.8. T6.15 gives the newly quantified waiter control its own verdict alongside the two directed T6.4 histories. Its admission signal fixes creator ownership while permitting an actual pending request or a later cache hit. Authorship involved source and record checks alone. [Predecessor][review] · [Round procedure][round]
+
+- Final handoff check accounted for the sole URL, both pins, all three routed subjects and 34 source and evidence links. The generation gate recovered 15 ordered claim IDs and roles matching the brief. Each has a subject, role prerequisites, independent control and falsifier. The setup admission check accepted all 15 on the prior same-pair handoff. All 26 previous finite outcomes match the retained predictions. The reuse sentence is verbatim. Both class-member hashes on both sides match the first attempt. The material check flagged nothing. The changed-test selector ran 174 tests across four repository test files, all passed.
+
+## Four-rule counts
+
+| Rule | Count and basis |
+|---|---|
+| Variation | **3 rows**, **1 reversal**. T6.2 changes the second call’s position relative to creator completion. T6.9 changes the nested public operation with the outer API fixed in each pair. T6.11 changes only the nesting depth. |
+| Orders left open | **1** relative order, the two public returns after publication in T6.15. The directed T6.4 histories specify each order separately. No store iteration order is used. |
+| Observations needing more than a plain public call | **12 of 15 claim rows**. T6.2, T6.3 and T6.14 use public calls alone. Ten of the 13 finite rows require a wait, runner, throw origin or intermediate mapping observed by the existing second-JVM fixture. T6.8 and T6.15 require schedule coverage. |
+| Remaining defect | **3 rows**. T6.7 concerns diagnostic formatting, T6.12 the effect of a failed replacement, and T6.13 a cycle across creators. All three are previously observed candidates. T6.13 is outside the same-thread fix. |
+
+## Open questions
+
+Can the explorer cover every fixed path through rejection and produce the parent’s blocked task with the correct frames on two runs of the same schedule? Can it cover both actors and identify a *transient product wait* on each pin? A terminal-only receipt leaves the latter point open. The first new refusal or witness, coverage counts and elapsed resources are unknown until verification. Maintainer intent about rollback of a failed put remains open. The basis for reassessment is the frozen repair at `270d59e9a5f286585d3919850ec7631d608e27d3`. The earlier review and routing decisions retain their original scope.
+
+[plan]: ../../verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/schedule-cover-1/plan.json
+[first]: ../../verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/first-attempt.json
+[review]: ../../verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/review.md
+[round]: ../../verification/experiments/concurrency-transfer-10/round-2.md
