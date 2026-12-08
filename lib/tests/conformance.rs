@@ -1062,13 +1062,21 @@ fn jbmcs_staging_policy_picks_the_stages_it_runs_and_their_budgets() {
     // (an eighth of 8 s staged, a fortieth tight), the last on what is left.
     answer(Some(&proved()), Some(&proved()), &proved());
     for staging in all {
+        let began = std::time::Instant::now();
         let (o, search) = prove(staging, "result == x + 1", "proved");
         assert_eq!(o.verdict, V, "{staging}: {}", o.output);
         assert_eq!(calls(), expected_calls(staging), "{staging}");
         assert_eq!(search.staging, Some(staging));
         assert_eq!(search.stage, None, "{staging}: the proof is the full range's");
         let (last, preliminary) = search.runs.split_last().unwrap();
-        assert!(last.stage.is_none() && last.budget_seconds > 7.0, "{staging}: {:?}", search.runs);
+        // The last stage gets what is left of the same eight-second deadline. Process launch and
+        // scheduling also consume that deadline. Recorded durations are rounded to milliseconds.
+        let elapsed = began.elapsed().as_secs_f64();
+        let prior: f64 = preliminary.iter().map(|r| r.seconds).sum();
+        let rounding = (preliminary.len() + 1) as f64 * 0.001;
+        assert!(last.stage.is_none() && last.budget_seconds > 0.0 && last.budget_seconds <= 8.0
+                && last.budget_seconds + elapsed + rounding >= 8.0 && last.budget_seconds + prior <= 8.0 + rounding,
+                "{staging}: elapsed {elapsed:.3}s, {:?}", search.runs);
         let share = if staging == Staging::Tight { 0.2 } else { 1.0 };
         assert!(preliminary.iter().all(|r| r.stage.is_some() && r.budget_seconds <= share && r.ended == "verified"), "{staging}: {:?}", search.runs);
         assert_eq!(serde_json::to_value(&o).unwrap()["search"]["staging"], staging.to_string());

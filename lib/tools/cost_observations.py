@@ -145,6 +145,13 @@ def collect_raw(root, raw, attempt, tree, source, ci):
         for line in python.read_text().splitlines():
             row = json.loads(line)
             if not row.get("name"):
+                if row.get("status") == "failed":
+                    identity = {"attempt":attempt,"tree":tree,"file":row["file"],"errorDigest":
+                                immutable.digest(str(row.get("error","")).encode())}
+                    key = immutable.digest(immutable.encoded(identity))
+                    report = {"schema":"test-file-error/v1",**identity,"outcome":"failed","producer":source,
+                              "log":"python-"+row["file"].replace("/","-")+".log"}
+                    immutable.publish(root/FOLDER/"file-errors"/key[:2]/(key+".json"), immutable.encoded(report))
                 continue
             name = ".".join(row["name"].split(".")[-2:])
             observation(root, attempt=attempt, tree=tree, profile="unittest", language="python", file=row["file"],

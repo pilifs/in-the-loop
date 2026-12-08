@@ -7,14 +7,19 @@ import json
 import os
 import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
 
+import promotion
 import promotion_records
 import sync
 from test_checkpoint import Sandbox
 
+sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
+import default_run  # noqa: E402
+from cost_tier import cost  # noqa: E402
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
 
@@ -22,6 +27,49 @@ SESSION = "11111111-2222-4333-8444-555555555555"
 LOG_BYTES = b'{"made": "up"}\n'
 LOG = hashlib.sha256(LOG_BYTES).hexdigest()
 PASSED = {"tree": "c0ffee" * 6 + "c0ff", "commit": "0" * 40, "when": "2026-11-21T10:00:00+0000", "tally": "default tier: 9 of 9 passed"}
+
+
+class GateEvidence(unittest.TestCase):
+    def test_an_open_investigation_blocks_a_cached_receipt_and_one_recorded_during_the_gate(self):
+        services = sync.services()
+        state = {"id": "trial", "tree": PASSED["tree"], "commit": PASSED["commit"]}
+        records = [PASSED]
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            mock.patch.dict(promotion_records._COVERING, clear=True),
+            mock.patch.dict(os.environ, ITL_TEST_RUNS=tmp),
+            mock.patch.object(default_run, "records", return_value=records),
+        ):
+            folder = Path(tmp)
+            issue = folder / "investigations" / ("a" * 32 + ".json")
+            issue.parent.mkdir()
+
+            def open_investigation():
+                issue.write_text(json.dumps({"tree": state["tree"]}))
+
+            with mock.patch.object(promotion, "run_default") as run:
+                gate = promotion.gate(services, state, folder, None)
+                self.assertTrue(gate["coveringReceiptHit"])
+                self.assertEqual(gate["covering_run"], PASSED)
+                open_investigation()
+                self.assertIsNone(promotion_records.covering(services, state["tree"]))
+                with self.assertRaisesRegex(promotion.Blocked, issue.stem):
+                    promotion.gate(services, state, folder, None)
+                run.assert_not_called()
+
+            # Start with an empty receipt store. The default run can itself discover the problem.
+            issue.unlink()
+            records.clear()
+
+            def finish_run(*args):
+                open_investigation()
+                records.append(PASSED)
+                return 0
+
+            with mock.patch.object(promotion, "run_default", side_effect=finish_run) as run:
+                with self.assertRaisesRegex(promotion.Blocked, issue.stem):
+                    promotion.gate(services, state, folder, None)
+                run.assert_called_once_with(services, state["commit"], folder / "gate" / "default-run.log")
 
 
 def paths(root: Path) -> dict:

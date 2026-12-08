@@ -1,0 +1,546 @@
+"""Private, attempt-scoped records and compact summaries for ordinary test runs."""
+
+from collections import Counter, defaultdict
+from datetime import datetime, timezone
+import hashlib
+import fcntl
+import json
+import math
+import os
+from pathlib import Path
+import re
+import resource
+import subprocess
+import tempfile
+import time
+import threading
+import uuid
+
+
+PREFIX = "ITL test evidence "
+BEGIN = "ITL test run "
+CRITICAL = re.compile(
+    r"jbmc|checker|soundness|conformance|evidence|proof_cache|test_costs|default_run|cost_observation|test_feedback|qualification|test_promotion|test_rehearsal",
+    re.I,
+)
+RUST_CASE = re.compile(r"^test (.+?) \.\.\. (ok|FAILED|ignored)\b", re.M)
+RUST_TOTAL = re.compile(r"^test result: (?:ok|FAILED)\. (\d+) passed; (\d+) failed; (\d+) ignored", re.M)
+
+
+def home():
+    if os.environ.get("ITL_TEST_RUNS"):
+        return Path(os.environ["ITL_TEST_RUNS"])
+    return Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state") / "in-the-loop/test-runs"
+
+
+def save(path, doc):
+    with tempfile.NamedTemporaryFile(mode="w", dir=path.parent, delete=False) as tmp:
+        try:
+            json.dump(doc, tmp, separators=(",", ":"))
+            tmp.write("\n")
+            tmp.flush()
+            os.replace(tmp.name, path)
+        finally:
+            Path(tmp.name).unlink(missing_ok=True)
+
+
+def timings(path):
+    try:
+        old = json.loads(path.read_bytes()) if path else {}
+    except (OSError, ValueError):
+        return {}
+    if not isinstance(old, dict):
+        return {}
+    return {
+        name: value
+        for name, value in old.items()
+        if type(value) in (int, float) and value >= 0 and math.isfinite(value)
+    }
+
+
+def save_timings(path, measured):
+    """A subset or a concurrent workspace can update its own scheduling hints without evicting the others."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.with_suffix(path.suffix + ".lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        save(path, {**timings(path), **measured})
+
+
+def rust_result(output):
+    cases = [
+        # libtest appends this display annotation to result lines but never to the --list or --exact identity.
+        {
+            "name": name.removesuffix(" - should panic"),
+            "status": {"ok": "passed", "FAILED": "failed", "ignored": "skipped"}[status],
+        }
+        for name, status in RUST_CASE.findall(output.partition("\nfailures:\n")[0])
+    ]
+    sections = re.split(r"^---- (.+?) stdout ----$", output, flags=re.M)
+    diagnostics = dict(zip(sections[1::2], sections[2::2]))
+    for case in cases:
+        if case["status"] == "failed":
+            body = diagnostics.get(case["name"], "")
+            panic = re.search(r"panicked at ([^\n]+?:\d+:\d+)", body)
+            site = panic[1] if panic else "no recorded panic site"
+            case["signatures"] = [hashlib.sha256((case["name"] + " " + site).encode()).hexdigest()[:16]]
+    totals = RUST_TOTAL.findall(output)
+    counts = Counter(c["status"] for c in cases)
+    complete = bool(totals) and tuple(sum(int(n) for n in col) for col in zip(*totals)) == tuple(
+        counts[k] for k in ("passed", "failed", "skipped")
+    )
+    return cases, complete
+
+
+def counts(cases):
+    by = Counter(c["status"] for c in cases)
+    return dict(
+        executed=sum(by.values()) - by["skipped"], failed=by["failed"], errors=by["error"], skipped=by["skipped"]
+    )
+
+
+def failure_names(row):
+    return {c["name"] for c in row["cases"] if c["status"] in ("failed", "error")}
+
+
+def recovered(first, second):
+    if not first["complete"] or not second["complete"] or second["exit"] != 0 or not failure_names(first):
+        return False
+    wanted = Counter(c["name"] for c in first["cases"])
+    actual = Counter(c["name"] for c in second["cases"])
+    passed = Counter(c["name"] for c in second["cases"] if c["status"] == "passed")
+    executed = Counter(c["name"] for c in first["cases"] if c["status"] != "skipped")
+    return wanted == actual and executed <= passed and not failure_names(second)
+
+
+def tree_rss():
+    """Sample only the runner's descendants. RSS includes each process's shared pages."""
+    pending, seen, total = [os.getpid()], set(), 0
+    while pending:
+        pid = pending.pop()
+        if pid in seen:
+            continue
+        seen.add(pid)
+        try:
+            node = Path("/proc") / str(pid)
+            total += int((node / "statm").read_text().split()[1])
+            for children in node.glob("task/*/children"):
+                pending.extend(map(int, children.read_text().split()))
+        except (OSError, ValueError, IndexError):
+            continue
+    return total * os.sysconf("SC_PAGE_SIZE") / 2**20
+
+
+def wall_seconds(rows):
+    """Wall time covered by at least one interval. Parallel workers overlap."""
+    previous = total = 0.0
+    for start, end in sorted((r["start"], r["start"] + r["seconds"]) for r in rows):
+        total += max(0, end - max(previous, start))
+        previous = max(previous, end)
+    return round(total, 6)
+
+
+class Run:
+    def __init__(self, root, scope, targets, tree, workers, lock_wait=0, *, workload="ordinary"):
+        self.id = uuid.uuid4().hex
+        self.folder = home() / self.id
+        self.folder.mkdir(parents=True, mode=0o700)
+        self.begin = time.monotonic()
+        self.rows = []
+        self.peak = 0
+        self.stopped = threading.Event()
+
+        def sample():
+            while not self.stopped.is_set():
+                self.peak = max(self.peak, tree_rss())
+                self.stopped.wait(0.5)
+
+        self.sampler = threading.Thread(target=sample, daemon=True)
+        self.sampler.start()
+        self.doc = dict(
+            schema="test-run/v1",
+            id=self.id,
+            tree=tree,
+            scope=scope,
+            selected=targets,
+            root=str(root),
+            host=os.uname().nodename,
+            workers=workers,
+            workload=workload,
+            lockWaitSeconds=lock_wait,
+            job=os.environ.get("VERIFY_ATTEMPT_ID"),
+            started=datetime.now(timezone.utc).isoformat(),
+            limits={k: os.environ.get(k) for k in ("VERIFY_CPUS", "VERIFY_MEMORY_LIMIT_MB")},
+            seed={key: os.environ.get(key) for key in ("PYTHONHASHSEED", "RUST_TEST_SHUFFLE_SEED")},
+            availableCpus=len(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else os.cpu_count(),
+            result="incomplete",
+        )
+        save(self.folder / "run.json", self.doc)
+        print(BEGIN + self.id, flush=True)
+
+    def attempt(self, target, command, env, cwd, number=1, *, python=False, case=None, build=False, planned=None):
+        slot = self.folder / uuid.uuid4().hex
+        slot.mkdir()
+        meta = slot / "cases.json"
+        argv = list(command)
+        if python:
+            argv = [argv[0], str(Path(__file__).with_name("unittest_evidence.py")), str(meta), *argv[3:]]
+        start = time.monotonic()
+        row = dict(
+            target=target,
+            number=number,
+            case=case,
+            start=start - self.begin,
+            order=argv[3:] if python else argv[1:],
+            cases=[],
+            complete=False,
+            exit=None,
+            build=build,
+            log=str((slot / "output.log").relative_to(self.folder)),
+        )
+        row["profile"] = {key: env.get(key) for key in ("TEST_COST", "JVMCONTRACT_TEST_TIER")}
+        save(slot / "attempt.json", row)
+        with (slot / "output.log").open("wb") as out:
+            try:
+                child = {**os.environ, **env}
+                for name in ("CODEX_THREAD_ID", "CODEX_SESSION_ID", "CLAUDE_CODE_SESSION_ID", "CLAUDECODE"):
+                    child.pop(name, None)
+                p = subprocess.run(argv, env=child, cwd=cwd, stdout=out, stderr=subprocess.STDOUT)
+                row["exit"] = p.returncode
+            except OSError as e:
+                out.write(str(e).encode(errors="replace"))
+        output = (slot / "output.log").read_text(errors="replace")
+        row["command"] = list(map(str, argv))
+        row["cwd"] = str(cwd)
+        code = row["exit"]
+        row["termination"] = {"signal": -code} if code is not None and code < 0 else {"exit": code}
+        row["seconds"] = time.monotonic() - start
+        if python:
+            try:
+                data = json.loads(meta.read_bytes())
+                row.update(cases=data["cases"], fixtureErrors=data["fixtureErrors"], complete=not data["fixtureErrors"])
+            except (OSError, ValueError, KeyError, TypeError):
+                row["complete"] = False
+                events = slot / "events.jsonl"
+                if events.is_file():
+                    for line in events.read_text(errors="replace").splitlines():
+                        try:
+                            event = json.loads(line)
+                        except ValueError:
+                            break
+                        if "end" in event:
+                            row["cases"].append(event["end"])
+            plan = meta.with_name("plan.json")
+            if plan.is_file():
+                try:
+                    row["planned"] = json.loads(plan.read_bytes())
+                    row["unexecuted"] = list(
+                        (Counter(row["planned"]) - Counter(c["name"] for c in row["cases"])).elements()
+                    )
+                    if row["unexecuted"]:
+                        row["complete"] = False
+                except (ValueError, TypeError):
+                    row["complete"] = False
+        elif not build:
+            row["cases"], row["complete"] = rust_result(output)
+        if planned is not None:
+            actual = Counter(c["name"] for c in row["cases"])
+            row["planned"] = planned
+            row["unexecuted"] = list((Counter(planned) - actual).elements())
+            row["complete"] = row["complete"] and Counter(planned) == actual
+        row["order"] = [c["name"] for c in row["cases"]]
+        row["orderKind"] = "observed completion"
+        row.update(counts(row["cases"]))
+        if row.get("fixtureErrors"):
+            row["errors"] += len(row["fixtureErrors"])
+        if row["exit"] != 0 or not row["complete"] and not build:
+            names = sorted(failure_names(row))
+            row["failureKind"] = (
+                "signal"
+                if (row["exit"] or 0) < 0
+                else "timeout"
+                if row["exit"] == 124
+                else "test-error"
+                if row["errors"]
+                else "assertion"
+                if names and row["complete"]
+                else "incomplete"
+            )
+            cause = next(
+                (
+                    line
+                    for line in reversed(output.splitlines())
+                    if re.match(r"(\w*Error|\w*Exception):|assertion .*failed", line)
+                ),
+                "",
+            )
+            row["signature"] = hashlib.sha256(
+                json.dumps([target, names, row["failureKind"], re.sub(r"0x[0-9a-f]+", "ADDR", cause)]).encode()
+            ).hexdigest()[:16]
+        self.rows.append(row)
+        save(slot / "attempt.json", row)
+        return row, output
+
+    def finish(self, suites, failed, flaky):
+        for result in suites:
+            if result["state"] != "clean-pass":
+                attempts = [r for r in self.rows if not r["build"] and r["target"] == result["target"]]
+                keys = (
+                    "number",
+                    "case",
+                    "executed",
+                    "skipped",
+                    "failed",
+                    "errors",
+                    "exit",
+                    "termination",
+                    "log",
+                    "seconds",
+                )
+                result["attempts"] = [{k: r.get(k) for k in keys} for r in attempts]
+        self.stopped.set()
+        self.sampler.join()
+        self.doc["sampledPeakTreeRssMiB"] = round(self.peak, 1)
+        self.doc.update(
+            result="failed/incomplete"
+            if failed or self.doc.get("treeVerified") is False
+            else "verified-retry"
+            if flaky
+            else "clean-pass",
+            elapsedSeconds=time.monotonic() - self.begin,
+            suites=suites,
+            failed=failed,
+            recovered=flaky,
+            retrySeconds=wall_seconds(r for r in self.rows if r["number"] == 2),
+            buildSeconds=wall_seconds(r for r in self.rows if r["build"]),
+            peakChildRssKiB=resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss,
+        )
+        self.doc["executionSeconds"] = wall_seconds(r for r in self.rows if not r["build"] and r["number"] == 1)
+        self.doc["attempts"] = [
+            {
+                "target": r["target"],
+                "number": r["number"],
+                "log": r["log"],
+                "overlap": sorted(
+                    {
+                        t["target"]
+                        for t in self.rows
+                        if t is not r
+                        and t["start"] < r["start"] + r["seconds"]
+                        and r["start"] < t["start"] + t["seconds"]
+                    }
+                ),
+            }
+            for r in self.rows
+        ]
+        issues = [
+            r
+            for r in self.rows
+            if r["number"] == 1
+            and r["exit"]
+            and failure_names(r)
+            and (
+                r["target"].startswith(
+                    ("lib/src/", "lib/tests/", "lib/python/", "examples/tools/targets/", "verification/projects/")
+                )
+                or any(CRITICAL.search(name) for name in (r["target"], *failure_names(r)))
+            )
+        ]
+        self.doc["investigate"] = [
+            dict(target=r["target"], names=sorted(failure_names(r)), log=r["log"], profile=r.get("profile"))
+            for r in issues
+        ]
+        if issues and self.doc["tree"] and self.doc["workload"] == "ordinary":
+            issues_dir = home() / "investigations"
+            issues_dir.mkdir(exist_ok=True)
+            save(issues_dir / (self.id + ".json"), {k: self.doc[k] for k in ("tree", "started", "seed", "investigate")})
+        save(self.folder / "run.json", self.doc)
+        # The ordinary terminal already has a line per target. The private run record keeps every identity.
+        # A step log still carries exact qualifying counts even when read away from its private archive.
+        clean = [s for s in suites if s["state"] == "clean-pass"]
+        summary = dict(
+            schema="test-evidence/v2",
+            run=self.id,
+            outcome=self.doc["result"],
+            clean={
+                "targets": len(clean),
+                "executed": sum(s["executed"] for s in clean),
+                "skipped": sum(s["skipped"] for s in clean),
+            },
+            suites=[s for s in suites if s["state"] != "clean-pass"],
+        )
+        print(PREFIX + json.dumps(summary, separators=(",", ":")), flush=True)
+
+
+def suite(target, row, state, first=None):
+    result = dict(target=target, state=state, **{k: row[k] for k in ("executed", "skipped", "failed", "errors")})
+    if first:
+        result["firstFailure"] = {
+            "names": sorted(failure_names(first)),
+            **{k: first[k] for k in ("log", "exit", "executed", "failed", "errors", "skipped")},
+        }
+    return result
+
+
+def reports():
+    for f in sorted(home().glob("*/run.json")):
+        yield json.loads(f.read_bytes()), f.parent
+
+
+def percentiles(values):
+    ordered = sorted(values)
+    return {
+        name: round(ordered[math.ceil(len(ordered) * q) - 1], 3) if ordered else None
+        for name, q in (("p50", 0.5), ("p95", 0.95))
+    }
+
+
+def exclusive_seconds(rows):
+    """Time a single target was the only work running. Overlapping suite times cannot be added as wait."""
+    events = []
+    for row in rows:
+        if "seconds" in row:
+            events.extend(((row["start"], 1, row["target"]), (row["start"] + row["seconds"], -1, row["target"])))
+    previous, active, result = 0, Counter(), Counter()
+    for clock, delta, target in sorted(events):
+        if len(active) == 1:
+            result[next(iter(active))] += clock - previous
+        active[target] += delta
+        if active[target] == 0:
+            del active[target]
+        previous = clock
+    return result
+
+
+def report():
+    groups = defaultdict(list)
+    for run, folder in reports():
+        config = json.dumps([run.get("host"), run["workers"], run.get("limits")], sort_keys=True)
+        groups[(run.get("context", "command"), run["scope"], run["workload"], config)].append((run, folder))
+    for (context, scope, workload, config), runs in sorted(groups.items()):
+        totals = Counter()
+        waits = []
+        signatures = Counter()
+        suites = Counter()
+        exclusive = Counter()
+        changes = defaultdict(set)
+        for run, folder in runs:
+            if "elapsedSeconds" in run:
+                waits.append(run["elapsedSeconds"] + run["lockWaitSeconds"] + run.get("selectionSeconds", 0))
+            totals["runs"] += 1
+            totals["runsWithRetry"] += bool(run.get("retrySeconds"))
+            totals["unresolvedRuns"] += run["result"] in ("incomplete", "failed/incomplete")
+            for key in ("retrySeconds", "buildSeconds", "executionSeconds", "lockWaitSeconds"):
+                totals[key] += round(run.get(key, 0), 3)
+            attempts = [json.loads(path.read_bytes()) for path in folder.glob("*/attempt.json")]
+            exclusive.update(exclusive_seconds(attempts))
+            for row in attempts:
+                if row["build"] or row["number"] != 1:
+                    continue
+                totals["firstExecutions"] += row.get("executed", 0)
+                totals["firstCaseFailures"] += len(failure_names(row))
+                totals["skipped"] += row.get("skipped", 0)
+                totals["unexecutedCases"] += len(row.get("unexecuted", []))
+                suites[row["target"]] += row.get("seconds", 0)
+                if run["tree"]:
+                    changes[row["target"]].add(run["tree"])
+                if row.get("signature"):
+                    failed_cases = [c for c in row["cases"] if c["status"] in ("error", "failed")]
+                    if not failed_cases:
+                        signatures[(row["target"], None, row["signature"], row["failureKind"])] += 1
+                    for case in failed_cases:
+                        for signature in set(case.get("signatures", [row["signature"]])):
+                            signatures[(row["target"], case["name"], signature, row["failureKind"])] += 1
+            for suite in run.get("suites", []):
+                totals["unresolvedSuites"] += suite["state"] == "failed/incomplete"
+                totals["unexecutedTargets"] += len(suite.get("unexecutedTargets", []))
+                totals["recoveredCases"] += (
+                    len(suite["firstFailure"]["names"])
+                    if suite["state"] == "verified-retry"
+                    else len(suite.get("recoveredCases", []))
+                )
+        print(
+            json.dumps(
+                dict(
+                    context=context,
+                    scope=scope,
+                    workload=workload,
+                    **totals,
+                    waitSeconds=percentiles(waits),
+                    failureRate=totals["firstCaseFailures"] / totals["firstExecutions"]
+                    if totals["firstExecutions"]
+                    else None,
+                    selectedSuites=sorted(suites),
+                    host=json.loads(config)[0],
+                    resourceLimits=json.loads(config)[2],
+                    byExclusiveMinutes=[
+                        {
+                            "target": name,
+                            "minutes": round(secs / 60, 3),
+                            "knownTrees": len(changes[name]),
+                            "suiteSeconds": round(suites[name], 3),
+                        }
+                        for name, secs in exclusive.most_common()
+                    ],
+                    workerLimits=[
+                        dict(t) for t in sorted({tuple(sorted(r["workers"].items())) for r, _ in runs}, key=str)
+                    ],
+                    peakTreeRssMiB=max((r.get("sampledPeakTreeRssMiB", 0) for r, _ in runs), default=0),
+                )
+            )
+        )
+        for (target, case, signature, kind), n in signatures.most_common():
+            print(json.dumps(dict(target=target, case=case, signature=signature, kind=kind, occurrences=n)))
+    # Gate decisions include covered runs that never invoked the suite. Older gates lack elapsed time.
+    state = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state") / "llm-traces/releases"
+    gates = [json.loads(p.read_bytes()) for p in state.glob("*/gate/gate.json")]
+    real = [g for g in gates if not g.get("skipped")]
+    print(
+        json.dumps(
+            dict(
+                scope="promotion-gate",
+                runs=len(real),
+                coveringReceiptHits=sum(bool(g.get("covering_run")) and not g.get("ran_here") for g in real),
+                knownWaits=sum("waitSeconds" in g for g in real),
+                waitSeconds=percentiles([g["waitSeconds"] for g in real if "waitSeconds" in g]),
+            )
+        )
+    )
+
+
+def pending(matches):
+    folder = home() / "investigations"
+    return [
+        p.stem
+        for p in folder.glob("*.json")
+        if not (home() / p.stem / "investigated.json").exists() and matches(json.loads(p.read_bytes())["tree"])
+    ]
+
+
+def investigate(original, replay, reason):
+    if not all(re.fullmatch("[0-9a-f]{32}", i) for i in (original, replay)) or not reason.strip() or original == replay:
+        raise ValueError("name the original run, an independent clean replay, and what you investigated")
+    issue = json.loads((home() / "investigations" / (original + ".json")).read_bytes())
+    check = json.loads((home() / replay / "run.json").read_bytes())
+    if (
+        check.get("treeVerified") is not True
+        or check["tree"] != issue["tree"]
+        or check["result"] != "clean-pass"
+        or check["started"] <= issue["started"]
+        or check.get("seed") != issue.get("seed")
+    ):
+        raise ValueError("the replay must be a later clean pass on the original input tree")
+    observed = defaultdict(set)
+    for f in (home() / replay).glob("*/attempt.json"):
+        r = json.loads(f.read_bytes())
+        if r["complete"] and r["exit"] == 0:
+            observed[r["target"], json.dumps(r.get("profile"), sort_keys=True)].update(
+                c["name"] for c in r["cases"] if c["status"] == "passed"
+            )
+    for problem in issue["investigate"]:
+        if (
+            not problem["names"]
+            or not set(problem["names"])
+            <= observed[problem["target"], json.dumps(problem.get("profile"), sort_keys=True)]
+        ):
+            raise ValueError("the replay did not pass the original failed cases in their original target")
+    save(home() / original / "investigated.json", dict(original=original, replay=replay, reason=reason.strip()))

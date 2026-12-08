@@ -13,13 +13,12 @@ that differs and the sessions the next commit would therefore sync:
 
 - this checkout's `llm-dlc/traces/` (every file), `llm-dlc/index.json` and `llm-dlc/README.md`;
 - the transcripts sync reads as this checkout's sessions: its Claude Code project folder and Codex's sessions, as
-  the caller's environment names them (the session that runs this command and its subagents are left out: they
-  write while it runs);
+  private per-run roots; the test process tree sees private mounts at the host client paths as well;
 - this checkout's own sync cache in the state folder.
 
-It needs no network and nothing in `/tmp` or the home folder, so it runs as a step of a job, where the checkout is
-a copy at the commit and nobody else writes it. In a checkout where sessions are at work, a commit made there while
-it runs shows as a difference: run it when nobody commits.
+The Linux mount namespace gives the process tree private client/state roots and a copy-on-write view of the
+repository trace files. A host writer can continue to use the same checkout. No sealed log is copied just to
+monitor it.
 
 Run: python3 lib/tools/tests_leave_nothing.py [--files PREFIX ...] [--all] [--strict]
   --files PREFIX  the test files to run, by the start of their path (default: llm-dlc/tools/, where the tests of the
@@ -27,6 +26,7 @@ Run: python3 lib/tools/tests_leave_nothing.py [--files PREFIX ...] [--all] [--st
   --all           every Python test file of the default tier
   --strict        fail as well when a test fails (by default the tests' own result is printed and does not decide)
 """
+
 import argparse
 import hashlib
 import json
@@ -34,7 +34,9 @@ import os
 import re
 import subprocess
 import sys
+import stat
 import tempfile
+import uuid
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -42,21 +44,22 @@ INVENTORY = ROOT / "lib" / "tests" / "costs.json"
 SESSION = re.compile(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}")
 
 
-def running() -> set[str]:
-    """The session that runs this command, by the ids its client gives its tools: its files change while it runs."""
-    return {v for v in (os.environ.get("CLAUDE_CODE_SESSION_ID"), os.environ.get("CODEX_THREAD_ID")) if v}
-
-
 def watched(root: Path = ROOT, environ=os.environ) -> dict[str, list[Path]]:
     """What a commit's sync reads to tell whether a session changed, by where it is."""
     home = Path(environ.get("HOME") or Path.home())
-    projects = Path(environ.get("CLAUDE_CONFIG_DIR") or home / ".claude") / "projects" / re.sub(r"[^A-Za-z0-9]", "-", str(root))
+    projects = (
+        Path(environ.get("CLAUDE_CONFIG_DIR") or home / ".claude")
+        / "projects"
+        / re.sub(r"[^A-Za-z0-9]", "-", str(root))
+    )
     codex = Path(environ.get("CODEX_HOME") or home / ".codex") / "sessions"
     state = Path(environ.get("XDG_STATE_HOME") or home / ".local" / "state") / "llm-traces"
     cache = f"sync-cache-{hashlib.sha256(str(root).encode()).hexdigest()[:16]}"
-    return {"traces": [root / "llm-dlc" / "traces", root / "llm-dlc" / "index.json", root / "llm-dlc" / "README.md"],
-            "transcripts": [projects, codex],
-            "state": [state / f"{cache}.json", state / f"{cache}.literals.json"]}
+    return {
+        "traces": [root / "llm-dlc" / "traces", root / "llm-dlc" / "index.json", root / "llm-dlc" / "README.md"],
+        "transcripts": [projects, codex],
+        "state": [state / f"{cache}.json", state / f"{cache}.literals.json"],
+    }
 
 
 def snapshot(places: dict[str, list[Path]], skip: set[str] = frozenset()) -> dict[str, tuple]:
@@ -85,8 +88,14 @@ def left(before: dict, after: dict) -> list[dict]:
         if was == now:
             continue
         found = SESSION.search(path)
-        rows.append({"path": path, "kind": (now or was)[0], "what": "appeared" if was is None else "gone" if now is None else "changed",
-                     **({"session": found.group()} if found else {})})
+        rows.append(
+            {
+                "path": path,
+                "kind": (now or was)[0],
+                "what": "appeared" if was is None else "gone" if now is None else "changed",
+                **({"session": found.group()} if found else {}),
+            }
+        )
     return rows
 
 
@@ -95,6 +104,77 @@ def selected(prefixes: list[str] | None, inventory: Path = INVENTORY) -> dict:
     doc = json.loads(inventory.read_text())
     rows = [r for r in doc.get("python", []) if prefixes is None or any(r["file"].startswith(p) for p in prefixes)]
     return {**{k: v for k, v in doc.items() if k not in ("python", "rust")}, "python": rows, "rust": []}
+
+
+class RepositoryView:
+    """The upper directory contains only modifications made in the test subprocess namespace."""
+
+    def __init__(self, root, private):
+        self.root = root
+        self.lower = root / "llm-dlc" if (root / "llm-dlc").is_dir() else root
+        self.upper = private / "repo-writes"
+        work = private / "overlay-work"
+        self.upper.mkdir()
+        work.mkdir()
+        self.mount = ["--overlay-src", str(self.lower), "--overlay", str(self.upper), str(work), str(self.lower)]
+
+    def changes(self):
+        rows = []
+        for path in sorted(self.upper.rglob("*")):
+            public = self.lower / path.relative_to(self.upper)
+            relative = public.relative_to(self.root)
+            if relative.parts[:2] != ("llm-dlc", "traces") and relative.as_posix() not in (
+                "llm-dlc/index.json",
+                "llm-dlc/README.md",
+            ):
+                continue
+            if stat.S_ISDIR(path.lstat().st_mode):
+                # Ordinary parent directories are copied up to contain changed children. An opaque
+                # directory, however, hides everything below the original directory.
+                if not any(key.endswith("overlay.opaque") for key in os.listxattr(path, follow_symlinks=False)):
+                    continue
+            found = SESSION.search(str(relative))
+            rows.append(
+                {
+                    "kind": "traces",
+                    "path": str(public),
+                    "what": "wrote in test view",
+                    **({"session": found.group()} if found else {}),
+                }
+            )
+        return rows
+
+
+def isolated(command, root, env, view=None):
+    """Give hard-coded host client/state paths private backing files for this process and its children."""
+    home = Path.home()
+    mounts = {}
+    for variable, default in (
+        ("CODEX_HOME", home / ".codex"),
+        ("CLAUDE_CONFIG_DIR", home / ".claude"),
+        ("XDG_STATE_HOME", home / ".local/state"),
+    ):
+        private = Path(env[variable])
+        private.mkdir(parents=True, exist_ok=True)
+        for shared in (default, Path(os.environ.get(variable) or default)):
+            if shared.is_dir():
+                mounts[shared.resolve()] = private
+    args = ["bwrap", "--die-with-parent", "--bind", "/", "/", "--dev-bind", "/dev", "/dev"]
+    for shared, private in sorted(mounts.items()):
+        args += ["--bind", str(private), str(shared)]
+    if view is not None:
+        args.extend(view.mount)
+    marker = Path(env["CODEX_HOME"]) / ("guard-entered-" + uuid.uuid4().hex)
+    enter = "import os,sys; open(sys.argv[1], 'x').close(); os.execvp(sys.argv[2], sys.argv[2:])"
+    try:
+        code = subprocess.run(
+            [*args, "--", sys.executable, "-c", enter, str(marker), *command], env=env, cwd=root
+        ).returncode
+        if not marker.exists():
+            raise RuntimeError("the test guard could not enter its private client and state mounts")
+        return code
+    finally:
+        marker.unlink(missing_ok=True)
 
 
 def main(argv=None, root: Path = ROOT, run=None) -> int:
@@ -108,23 +188,50 @@ def main(argv=None, root: Path = ROOT, run=None) -> int:
     if not files:
         print(f"no Python test file of the inventory starts with {', '.join(a.files)}", file=sys.stderr)
         return 2
-    places, skip = watched(root), running()
-    before = snapshot(places, skip)
+    from test_costs import tests_own
+
     with tempfile.TemporaryDirectory(prefix="tests-leave-nothing-") as tmp:
+        private = Path(tmp) / "own"
+        private.mkdir()
+        env = {**os.environ, **tests_own(private), "ITL_TEST_GUARD_ROOT": str(private)}
+        places = watched(root, env)
+        view = None if run else RepositoryView(root, private)
+        if view:
+            # Host writers can continue updating the lower tree, including adopting sealed logs.
+            # Their writes never reach this namespace's upper filesystem.
+            places.pop("traces")
+        before = snapshot(places)
         chosen = Path(tmp) / "costs.json"
         chosen.write_text(json.dumps(doc))
-        command = [sys.executable, str(root / "lib" / "tools" / "test_costs.py"), "run", "--only", "python", "--path", str(chosen)]
-        print(f"{len(files)} Python test file(s), {len(before)} file(s) watched" + (f" (not the running session's: {', '.join(sorted(skip))})" if skip else ""),
-              flush=True)
-        code = (run or (lambda argv: subprocess.run(argv, cwd=root).returncode))(command)
-    rows = left(before, snapshot(places, skip))
+        command = [
+            sys.executable,
+            str(root / "lib/tools/test_costs.py"),
+            "run",
+            "--only",
+            "python",
+            "--path",
+            str(chosen),
+        ]
+        watched_scope = "repository, client and state writes watched in the test namespace" if view else f"{len(before)} file(s) watched"
+        print(f"{len(files)} Python test file(s), {watched_scope}", flush=True)
+        if run:
+            code = run(command, env)
+        else:
+            try:
+                code = isolated(command, root, env, view)
+            except (OSError, RuntimeError) as e:
+                print(f"tests did not start under the guard: {e}", file=sys.stderr)
+                return 1
+        rows = left(before, snapshot(places))
+        if view:
+            rows.extend(view.changes())
     print(f"the tests {'passed' if code == 0 else f'failed (exit {code})'}")
     for row in rows:
         print(f"{row['what']}: {row['path']}")
     sessions = sorted({row["session"] for row in rows if row.get("session")})
     if rows:
-        print(f"the test run left {len(rows)} file(s) changed where a commit looks" + (f": the next commit would sync {len(sessions)} session(s) "
-              f"again ({', '.join(sessions)})" if sessions else ""))
+        affected = f" across {len(sessions)} session(s) ({', '.join(sessions)})" if sessions else ""
+        print(f"the test process wrote {len(rows)} monitored path(s){affected}")
         return 1
     print("the test run left nothing for the next commit to sync")
     return 1 if a.strict and code else 0

@@ -1,0 +1,179 @@
+"""Discover Cargo targets first. A retry can certify only an exact match in the original executable."""
+
+from concurrent.futures import ThreadPoolExecutor
+import json
+from pathlib import Path
+import re
+import threading
+import time
+import tomllib
+
+import run_evidence as evidence
+
+
+def executables(output, root, cwd, env, harness_args, build_failed):
+    units = []
+    for line in output.splitlines():
+        try:
+            message = json.loads(line)
+        except ValueError:
+            if build_failed:
+                print(line)
+            continue
+        if not isinstance(message, dict):
+            continue
+        if message.get("reason") == "compiler-message" and build_failed:
+            print(message["message"].get("rendered", ""))
+        if (
+            message.get("reason") != "compiler-artifact"
+            or not message.get("executable")
+            or not message.get("profile", {}).get("test")
+        ):
+            continue
+        source = Path(message["target"]["src_path"])
+        name = str(source.relative_to(root)) if source.is_relative_to(root) else str(source)
+        where = Path(message["manifest_path"]).parent if message.get("manifest_path") else cwd
+        units.append((name, [message["executable"], *harness_args], where, {**env, "CARGO_MANIFEST_DIR": str(where)}))
+    return units
+
+
+def retries(name, argv, where, env, journal, first):
+    cleared = []
+    for case in sorted(evidence.failure_names(first)):
+        attempt, _ = journal.attempt(name, [*argv, "--exact", case], env, where, 2, case=case)
+        observed = [(c["name"], c["status"]) for c in attempt["cases"]]
+        if attempt["exit"] == 0 and attempt["complete"] and observed == [(case, "passed")]:
+            cleared.append(case)
+    return cleared
+
+
+def target(unit, journal, retry, print_lock):
+    name, argv, where, local = unit
+    planned = None
+    if name != "--doc":
+        listing, text = journal.attempt(name, [*argv, "--list"], local, where, build=True)
+        names = re.findall(r"^(.+): test$", text, re.M)
+        total = re.search(r"^(\d+) tests?, \d+ benchmarks?$", text, re.M)
+        if listing["exit"] != 0 or not total or int(total[1]) != len(names):
+            print(f"FAIL {name}: the harness did not enumerate its selection; see {journal.folder / listing['log']}")
+            return evidence.suite(name, listing, "failed/incomplete"), [], 0
+        planned = names
+    first, output = journal.attempt(name, argv, local, where, planned=planned)
+    label = "the doctests" if name == "--doc" else f"{name} ({argv[0]})"
+    ok = first["exit"] == 0 and first["complete"] and not evidence.failure_names(first)
+    with print_lock:
+        print(f"     Running {label}", flush=True)
+        if ok:
+            for line in output.splitlines():
+                if line.startswith("test result:"):
+                    print(f"{line} [{first['seconds']:.0f}s with the others]")
+        else:
+            print(output, flush=True)
+            flag = {"--doc": "--doc", "lib/src/lib.rs": "--lib", "lib/src/main.rs": "--bins"}.get(
+                name, "--test " + Path(name).stem
+            )
+            print(f"error: test failed, to rerun pass `{flag}`")
+    if ok:
+        return evidence.suite(name, first, "clean-pass"), [], first["seconds"]
+
+    failed = evidence.failure_names(first)
+    cleared = []
+    if retry and failed and first["complete"] and first["exit"] == 101 and name != "--doc":
+        cleared = retries(name, argv, where, local, journal, first)
+    unresolved = failed - set(cleared)
+    if cleared and not unresolved:
+        final = {**first, "failed": 0, "errors": 0}
+        return evidence.suite(name, final, "verified-retry", first), cleared, first["seconds"]
+    record = evidence.suite(name, first, "failed/incomplete", first)
+    record["failed"] = len(unresolved)
+    if cleared:
+        record["recoveredCases"] = cleared
+    reason = (
+        f"unresolved assertions {sorted(unresolved)}"
+        if unresolved
+        else f"incomplete target, termination {first['termination']}"
+    )
+    print(
+        f"FAIL {name}: {reason}; {len(first.get('unexecuted', []))} planned cases did not finish; first output: {journal.folder / first['log']}",
+        flush=True,
+    )
+    return record, cleared, first["seconds"]
+
+
+def missing_targets(root, units, wanted):
+    sources = {name for name, *_ in units}
+    if wanted:
+        # The CLI's --test arguments select integration targets. Cargo validates the requested names.
+        return wanted - {Path(name).stem for name in sources}
+    package = root / "lib"
+    manifest_path = package / "Cargo.toml"
+    manifest = tomllib.loads(manifest_path.read_text()) if manifest_path.exists() else {}
+    settings = manifest.get("package", {})
+    expected = set()
+    if settings.get("autotests", True):
+        expected.update((package / "tests").glob("*.rs"))
+        expected.update((package / "tests").glob("*/main.rs"))
+    if settings.get("autobins", True):
+        expected.update((package / "src/bin").glob("*.rs"))
+        expected.update((package / "src/bin").glob("*/main.rs"))
+        if (package / "src/main.rs").is_file():
+            expected.add(package / "src/main.rs")
+    library = manifest.get("lib", {})
+    if library.get("test", True) and (library or settings.get("autolib", True)):
+        source = package / library.get("path", "src/lib.rs")
+        if source.is_file():
+            expected.add(source)
+    for entry in [*manifest.get("bin", []), *manifest.get("test", [])]:
+        if "path" in entry:
+            source = package / entry["path"]
+            if entry.get("test", True) and not entry.get("required-features"):
+                expected.add(source)
+            else:
+                expected.discard(source)
+    return {p.relative_to(root).as_posix() for p in expected} - sources
+
+
+def run(command, env, cwd, jobs, seconds, root, journal, retry, cache_name):
+    jobs = max(1, jobs)
+    split = command.index("--") if "--" in command else len(command)
+    front, args = command[:split], command[split + 1 :]
+    build, output = journal.attempt(
+        "cargo build tests", front + ["--no-run", "--message-format=json"], env, cwd, build=True
+    )
+    units = executables(output, root, cwd, env, args, build["exit"] != 0)
+    wanted = {front[i + 1] for i, arg in enumerate(front) if arg == "--test"}
+    # This package uses Cargo's ordinary integration-test discovery. Even a successful build must supply
+    # the requested targets before an empty or partial selection can confer a passing result.
+    missing = missing_targets(root, units, wanted)
+    if build["exit"] != 0 or not units or missing:
+        print(
+            f"cargo discovery incomplete: {sorted(missing) or 'build or missing executables'}; diagnostic {journal.folder / build['log']}"
+        )
+        record = evidence.suite("cargo discovery", build, "failed/incomplete")
+        record["unexecutedTargets"] = sorted(missing)
+        return False, [], [record]
+
+    executable = Path(units[0][1][0]).resolve()
+    cache = (executable.parents[2] if executable.parent.name == "deps" else root / "lib/target") / cache_name
+    seconds = {**seconds, **evidence.timings(cache)}
+    units.sort(key=lambda u: -seconds.get(u[0], 0))
+    if not wanted and "--ignored" not in args:
+        units.append(("--doc", front + ["--doc", "--", *args], cwd, env))
+    journal.doc["rustTargets"] = [u[0] for u in units]
+    evidence.save(journal.folder / "run.json", journal.doc)
+    lock = threading.Lock()
+    start = time.monotonic()
+    with ThreadPoolExecutor(max_workers=jobs) as pool:
+        results = list(pool.map(lambda unit: target(unit, journal, retry, lock), units))
+    if not wanted:
+        durations = {r["target"]: round(seconds, 1) for r, _, seconds in results if r["target"] != "--doc"}
+        try:
+            evidence.save_timings(cache, durations)
+        except OSError:
+            pass
+    records = [record for record, _, _ in results]
+    cleared = [name for _, names, _ in results for name in names]
+    print(f"cargo test: {len(units)} test binaries, {jobs} at a time, in {time.monotonic() - start:.0f}s")
+    if cleared:
+        print("FLAKY cargo test: " + ", ".join(cleared) + " (verified in the original executable)")
+    return all(r["state"] != "failed/incomplete" for r in records), cleared, records

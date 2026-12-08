@@ -48,6 +48,7 @@ import subprocess
 import sys
 import threading
 import time
+import uuid
 import tomllib
 from pathlib import Path
 
@@ -1395,6 +1396,35 @@ def session_cpu_seconds(sid):
     return total / tick
 
 
+class StepProgress:
+    """Decide when an overdue step has stalled. The caller supplies monotonic elapsed time and samples."""
+    def __init__(self, timeout, ceiling, stall_window):
+        self.timeout, self.ceiling, self.stall_window = timeout, ceiling, stall_window
+        self.overran = False
+        self.progress = None
+        self.checked = 0.0
+
+    def stop(self, elapsed, sample):
+        if elapsed > self.ceiling:
+            return "ceiling"
+        if elapsed <= self.timeout:
+            return None
+        self.overran = True
+        if self.progress is not None and elapsed - self.checked < min(self.stall_window, 30):
+            return None
+        self.checked = elapsed
+        cpu, size = sample()
+        if self.progress is None:
+            self.progress = (cpu or 0, size, elapsed)
+            return None
+        prior_cpu, prior_size, when = self.progress
+        if cpu is None or cpu - prior_cpu > 0.01 * (elapsed - when) or size != prior_size:
+            self.progress = (cpu or 0, size, elapsed)
+        elif elapsed - when >= self.stall_window:
+            return "stalled"
+        return None
+
+
 class Step:
     """One step, run to its end or until it is stopped: past its timeout once it has stalled (no CPU, no output for
     the stall window), and at the hard ceiling whatever it is doing. The timeout is where a hang starts to be looked
@@ -1450,9 +1480,8 @@ class Step:
         started = time.monotonic()
         polled = {}
         timed_out, terminating, kill_at = False, False, float("inf")
-        stopped_for, overran = None, False
-        progress = None          # (cpu seconds, log bytes, when) at the start of the current stall window
-        checked = 0.0            # when progress was last looked at: every 30 s at most, since it reads /proc or a cgroup
+        stopped_for = None
+        policy = StepProgress(timeout, self.ceiling, self.stall_window)
         with open(log_path, "wb") as log:
             proc = subprocess.Popen(self.command(wrapper), stdout=log, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
                                     env=env, start_new_session=True)
@@ -1478,18 +1507,9 @@ class Step:
                 stop = None
                 if not terminating and self.cancelled:
                     stop = "cancelled"
-                elif not terminating and elapsed > self.ceiling:
-                    stop = "ceiling"
-                elif not terminating and elapsed > timeout:
-                    overran = True
-                    if progress is None or now_ - checked >= min(self.stall_window, 30):
-                        checked = now_
-                        cpu = self.cpu_seconds(cgroup, proc.pid)
-                        size = log_path.stat().st_size if log_path.exists() else 0
-                        if progress is None or cpu is None or cpu - progress[0] > 0.01 * (now_ - progress[2]) or size != progress[1]:
-                            progress = (cpu or 0, size, now_)    # working: a new window starts
-                        elif now_ - progress[2] >= self.stall_window:
-                            stop = "stalled"
+                elif not terminating:
+                    stop = policy.stop(elapsed, lambda: (self.cpu_seconds(cgroup, proc.pid),
+                                                         log_path.stat().st_size if log_path.exists() else 0))
                 if stop and self.urgent:
                     timed_out, terminating, stopped_for = False, True, stop
                     self.stop(signal.SIGKILL)
@@ -1519,7 +1539,7 @@ class Step:
             "signal": signal.Signals(-code).name if code < 0 else None,
             "timedOut": timed_out,
             "stoppedFor": stopped_for if stopped_for != "cancelled" else None,
-            "overranTimeout": overran,
+            "overranTimeout": policy.overran,
             "timeoutSeconds": timeout,
             "cancelled": self.cancelled,
             "wallSeconds": round(wall, 3),
@@ -2154,6 +2174,7 @@ class Runner:
 
     def run_steps(self, job, work, run_dir, result, entry):
         env = self.step_env(job, result, work)
+        env["VERIFY_SOURCE_TREE"] = git("rev-parse", result["sourceCommit"] + "^{tree}").stdout.strip()
         failed = False
         for i, spec in enumerate(job["steps"], 1):
             entry["stage"] = f"execute step {i}"
@@ -2210,8 +2231,17 @@ class Runner:
             entry["steps"].append(step)
             if entry.get("memoryStop"):  # stopped between the check above and now
                 step.urgent = step.cancelled = True
+            # The process writes diagnostics in its own writable work tree, including behind a closed door.
+            # After its children stop, keep that directory with this attempt's private logs.
+            diagnostics = work / (".test-evidence-" + uuid.uuid4().hex)
+            step_env["ITL_TEST_RUNS"] = str(diagnostics)
             outcome = step.run(spec["run"], work / spec.get("cwd", "."), step_env, log, log.with_suffix(".stats"),
                                self.wrapper, timeout)
+            if diagnostics.exists():
+                if diagnostics.is_symlink() or not diagnostics.is_dir() or any(
+                        p.is_symlink() or not (p.is_dir() or p.is_file()) for p in diagnostics.rglob("*")):
+                    raise ValueError("test diagnostics must be regular files in the step's private directory")
+                shutil.move(str(diagnostics), log.parent / f"{i}-test-evidence")
             if network == "none" and entry.get("alone"):
                 shutil.rmtree(entry["alone"] / "box" / str(i), ignore_errors=True)   # the step's home and /tmp: nothing of them is a result
             entry["stage"] = f"interpret step {i}"

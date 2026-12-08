@@ -30,7 +30,7 @@ class Fixture(unittest.TestCase):
         self.base = Path(tmp.name).resolve()
         self.state, self.log = self.base / "exchanges", self.base / "codex.jsonl"
         env = {"AGENT_CLIENT_CODEX": str(TOOLS / "codex_standin.py"), "ASK_CODEX_STATE": str(self.state),
-               "CODEX_STANDIN_STATE": str(self.base / "codex"), "CODEX_STANDIN_LOG": str(self.log),
+               "CODEX_HOME": str(self.base / "codex-home"), "CODEX_STANDIN_STATE": str(self.base / "codex"), "CODEX_STANDIN_LOG": str(self.log),
                "CLAUDE_CODE_SESSION_ID": "11111111-1111-4111-8111-111111111111", "CLAUDECODE": "1"}
         patched = mock.patch.dict(os.environ, env)
         patched.start()

@@ -873,7 +873,7 @@ def run_default(s: Services, head: str, log: Path) -> int:
         argv = ["systemd-run", "--user", "--scope", "-q", "-p", "MemoryMax=8G", "-p", "MemorySwapMax=0", *argv]
     log.parent.mkdir(parents=True, exist_ok=True)
     with open(log, "wb") as out:
-        proc = subprocess.Popen(argv, cwd=root, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        proc = subprocess.Popen(argv, cwd=root, env={**os.environ,"ITL_TEST_CONTEXT":"promotion"}, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         for line in proc.stdout:
             sys.stdout.buffer.write(line)
             sys.stdout.buffer.flush()
@@ -884,15 +884,21 @@ def run_default(s: Services, head: str, log: Path) -> int:
 def gate(s: Services, state: dict, folder: Path, skipped: str | None) -> dict:
     """A passed default run must cover the frozen commit's tree: one already recorded, or one run now. The old
     writer's gate, on the tree that `main` will be: there is no generated commit whose tree it could be instead."""
+    began = time.monotonic()
     tree = state["tree"]
     record, ran, exit_code = promotion_records.covering(s, tree), False, None
     if record is None and skipped is None:
+        if ids := promotion_records.test_investigations(s, tree):
+            raise Blocked("investigate the original test inputs before promotion: " + ", ".join(ids))
         print(f"no passed default run covers tree {tree[:12]}: running it in the promotions' workspace", flush=True)
         ran, exit_code = True, run_default(s, state["commit"], folder / "gate" / "default-run.log")
         record = promotion_records.covering(s, tree)
+        if record is None and (ids := promotion_records.test_investigations(s, tree)):
+            raise Blocked("default tests require investigation against the original input: " + ", ".join(ids))
     passed = record is not None or skipped is not None
     doc = {"schema": GATE_SCHEMA, "release": state["id"], "commit": state["commit"], "tree": tree, "passed": passed,
-           "covering_run": record, "ran_here": ran, "exit": exit_code, "skipped": skipped if record is None else None, "at": utc()}
+           "covering_run": record, "coveringReceiptHit": record is not None and not ran,
+           "waitSeconds": round(time.monotonic()-began,3), "ran_here": ran, "exit": exit_code, "skipped": skipped if record is None else None, "at": utc()}
     (folder / "gate").mkdir(parents=True, exist_ok=True)
     s.state.atomic_write(folder / "gate" / "gate.json", json.dumps(doc, indent=1) + "\n")
     if not passed:
@@ -929,7 +935,8 @@ def public_receipt(s: Services, state: dict, doc: dict, gate_doc: dict, occurren
         "unlisted": sum(1 for t in traces if t["binding"] != "listed"),
         "inventory": {"schema": doc["schema"], "digest": doc["digest"], "occurrence": occurrence,
                       "read": f"python3 llm-dlc/tools/artifacts.py fetch {occurrence} --to DIR" if occurrence else None},
-        "test": {"passed": run is not None, "covering_run": {k: run.get(k) for k in ("tree", "when", "tally")} if run else None,
+        "test": {"passed": run is not None, "covering_run": ({**{k: run[k] for k in ("tree", "when", "tally", "run", "outcome") if k in run},
+                                                         **({"firstAttempt": "unknown"} if "run" not in run else {})} if run else None),
                  "ran_here": gate_doc.get("ran_here", False), "skipped": gate_doc.get("skipped")},
         "policy": {"checkpoint": checkpoint.POLICY, "redaction": s.state.REDACTION_POLICY},
         "lookup": {"trace_log": s.traces.log_url("SESSION", "SHA256"), "of": "each `LLM-Trace: SESSION sha256:SHA256` line of the commits, unless listed as withdrawn; "

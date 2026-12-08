@@ -665,16 +665,17 @@ class IngestTest(Fixture):
     @cost("tool")
     def test_the_fixture_revisions_identity_is_its_git_tree(self):
         from targets import workflow_ingest
-        repo = HERE.parents[2]
-        try:
-            git = subprocess.run(["git", "rev-parse", "HEAD:examples/tools/targets/fixtures/gate/before"], cwd=repo,
-                                 capture_output=True, text=True, timeout=30)
-        except OSError:
+        if not shutil.which("git"):
             self.skipTest("no git")
-        if git.returncode != 0 or subprocess.run(["git", "diff", "--quiet", "HEAD", "--", "fixtures/gate/before"],
-                                                 cwd=HERE, timeout=30).returncode != 0:
-            self.skipTest("the fixture isn't committed unchanged at HEAD")
-        self.assertEqual(workflow_ingest.git_tree_id(FIXTURES / "gate/before"), git.stdout.strip())
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            fixture = repo / "input"
+            shutil.copytree(FIXTURES / "gate" / "before", fixture)
+            subprocess.run(["git","init","-q"],cwd=repo,check=True)
+            subprocess.run(["git","add","--force","input"],cwd=repo,check=True)
+            tree = subprocess.check_output(["git","write-tree","--prefix=input/"],cwd=repo,text=True).strip()
+            self.assertEqual(workflow_ingest.git_tree_id(fixture),tree)
+
 
     def test_attempts_are_kept_and_the_claim_follows_the_inputs(self):
         first = self.ingest("replay", self.recorded(("before", "after")))

@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-08T01:55:37.172Z",
-  "duration_seconds": 1931290,
+  "ended": "2026-12-08T02:34:31.298Z",
+  "duration_seconds": 1933625,
   "stats": {
-    "turns": 3316,
-    "api_calls": 14401,
-    "tool_calls": 12597,
-    "tool_errors": 130,
+    "turns": 3318,
+    "api_calls": 14411,
+    "tool_calls": 12605,
+    "tool_errors": 131,
     "compactions": 34,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 35826,
-      "output_tokens": 5798722,
-      "cache_read_input_tokens": 4642603270,
-      "cache_creation_input_tokens": 19671973
+      "input_tokens": 35850,
+      "output_tokens": 5803262,
+      "cache_read_input_tokens": 4644524328,
+      "cache_creation_input_tokens": 19679415
     }
   },
   "tools": {
-    "Bash": 12052,
+    "Bash": 12060,
     "SendMessage": 283,
     "Edit": 80,
     "ToolSearch": 41,
@@ -580,24 +580,24 @@
     {
       "index": 34,
       "started": "2026-12-08T00:48:39.868Z",
-      "ended": "2026-12-08T01:55:37.172Z",
-      "turns": 10,
-      "api_calls": 65,
+      "ended": "2026-12-08T02:34:31.298Z",
+      "turns": 12,
+      "api_calls": 75,
       "usage": {
-        "input_tokens": 152,
-        "output_tokens": 41726,
-        "cache_read_input_tokens": 10075859,
-        "cache_creation_input_tokens": 177039
+        "input_tokens": 176,
+        "output_tokens": 46266,
+        "cache_read_input_tokens": 11996917,
+        "cache_creation_input_tokens": 184481
       },
-      "peak_context_tokens": 188640
+      "peak_context_tokens": 196082
     }
   ],
   "log": {
-    "sha256": "5406f905ca30f198c2399fba982c7c47a260cf30b706b47ff36be5276a6aa463",
-    "bytes": 225879016,
-    "lines": 130572,
-    "gzip_bytes": 35981024,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/5406f905ca30f198c2399fba982c7c47a260cf30b706b47ff36be5276a6aa463.jsonl.gz"
+    "sha256": "371a405bf2b791309989772f03fb9e4dab518cd40c2efdf7fb01d5c65ad6fc55",
+    "bytes": 225999365,
+    "lines": 130659,
+    "gzip_bytes": 35994780,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/371a405bf2b791309989772f03fb9e4dab518cd40c2efdf7fb01d5c65ad6fc55.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -38064,6 +38064,38 @@
       "summary": "Merge log adoption, the queue journal and small fixes into the line",
       "body": "Brings yquwwlptyxvp (5b055ff54c2c, the user's log-adoption line: workspace trace inputs resolved from verified host storage, legacy spool links isolated and published inputs audited at the peer, the cold migration and warm trace check recorded, checked session verdicts kept across legacy cache writes) and, beneath it, the advisor's small-fixes line qopssxlmukxv (17b9db61b0; the same tree as 2ec016ff33, only trace linking renamed it): the queue's log written a file a line under llm-dlc/loops/queue-journal/ with merge_resolution.py to settle tool files' merge conflicts (mslmlunz), published snapshots kept in merged manifests and more landing conflicts settled by rule (mvlllvzs), and, at the user's word, the import-layer map and size budgets removed while the ownership and page checks stay (qopssxlm). Only generated trace files conflicted. merge_resolution.py resolve settled two session manifests and left the 3-sided conflicts; the watcher took the line's side of 01a222d3's manifest, which held the union of both parents' digests (295), and sync.py regenerate rendered the rest. Every conflicted manifest keeps the union of both parents' log digests: 01a222d3 295, 01a252e4 26, 6c5c7798 2373, e61d882b 1039. verification/scripts.json and scripts.md rewritten with jobs/script_inventory.py --write. At the user's word (one round of tests for all the landings, not one per merge), this merge is tested together with the test-feedback merge committed on top of it: see that commit for the replays and tests.",
       "log_sha256": "5406f905ca30f198c2399fba982c7c47a260cf30b706b47ff36be5276a6aa463"
+    },
+    {
+      "change_id": "vyvyqyxvtsoqqtxzwqxtrvmntnzvttxo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bind test recovery and job evidence to the cases that actually ran",
+      "body": "Discover Cargo targets before execution and retry an identified failed case only in its original executable. Record both attempts and their diagnostics, count executed and skipped Python methods from the qualifying attempt, and retain subtest and fixture failures. The promotion gate requires an investigation and a matching clean replay for a checker or evidence failure. The changed selector includes new tests, deleted imports and current Rust targets.\n\nThe run guard gives its process tree private client and state roots. Its controls distinguish an unrelated host writer from a test write. Real stand-in suites now use fixture-owned client directories. All 105 selected test groups passed without retry, including the mixed Rust failure and the ten-method Python run whose three executions cannot meet a promise of ten.",
+      "log_sha256": "371a405bf2b791309989772f03fb9e4dab518cd40c2efdf7fb01d5c65ad6fc55"
+    },
+    {
+      "change_id": "rwktwtwtwltszlsquxoylqlvnrsxrwqv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Share Java fixture classes and make timeout and flaky-test controls reproducible",
+      "body": "The two application-core targets build immutable class trees on demand. Source snapshots, javac and JDK identity, and flags determine the key. Concurrent callers publish once and an interrupted build cannot supply partial classes. The pipeline checks timed progress with scripted observations while retaining real timeout and signal tests. The JBMC fixtures now run with explicit child limits and preserve killed-child coverage.\n\nThe strict guard observed zero writes across all 73 session-tool suites. The full default test groups passed without a retry. The matched Java runs covered 19 variants and 97 byte-identical class files, with 19 cold builds and zero warm builds. The feedback study records timings and decisions for all 56 proof-cost cases still in the default tier. VF-107 is closed. VF-085 retains its historical closure rule.",
+      "log_sha256": "371a405bf2b791309989772f03fb9e4dab518cd40c2efdf7fb01d5c65ad6fc55"
+    },
+    {
+      "change_id": "qkvwwksqpxqqlpvowkztovxptrozozzn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the workflow services line and small-fixes into test-feedback",
+      "body": "Keep the candidate promotion writer retired. The shared receipt reader now checks open investigations before using its cached result, and release checks again after a default run. A regression exercises both paths. Keep both specification updates, the submission PATH warning and the Python load-error diagnostic. The resolver regenerated the trace manifest with all 285 distinct digests from the parents.\n\nThe changed run from rwktwtwt passed 176 of 176 targets on the first attempt. The strict write guard passed all 74 files and found no writes left behind. The five guard controls, the promotion gate regression, the PATH and load-error replays, and the test inventory lint passed.",
+      "log_sha256": "371a405bf2b791309989772f03fb9e4dab518cd40c2efdf7fb01d5c65ad6fc55"
+    },
+    {
+      "change_id": "xtvkozkwzqqzktvntrwurpunlmqwrrks",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge test feedback into the line, and test the three landings together",
+      "body": "Brings qkvwwksqpxqq (6078113a6d1d, test-feedback): test recovery and job evidence bound to the cases that actually ran, and shared Java fixture classes with reproducible timeout and flaky-test controls. Its second parent is the advisor's small-fixes tip qopssxlm (17b9db61b0), already landed by the merge beneath this one. Only generated files conflicted; merge_resolution.py resolve regenerated them, and 01a222d3's manifest keeps the union of both parents' digests (295). At the user's word, one round of tests covers the three landings (log adoption, the queue journal and small fixes, test feedback) on this tree, from the line's tip before them (32c3b17a6d88): python3 verification/replay/replay_workflows.py, 25 workflow cases matched; python3 lib/tools/test_costs.py run --changed --from 32c3b17a6d88, 116 of 116 test files passed (clean pass, 3212 tests executed, 19 skipped). sync.py check on the merged tree: 0 errors and 9 warnings, two more than on the line before: published logs 4e63b53eff6e and 762be10c5e09 of session 2e359813 are reported with an unreviewed signed-url finding, which the line's check did not report; that is for a person to judge.",
+      "log_sha256": "371a405bf2b791309989772f03fb9e4dab518cd40c2efdf7fb01d5c65ad6fc55"
     }
   ],
   "logs": {
@@ -41223,6 +41255,12 @@
       "lines": 9610,
       "gzip_bytes": 3888861,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/36da283062eeadae4340d0ea553319c8a1e58400456b4dc758d8591d067ea78e.jsonl.gz"
+    },
+    "371a405bf2b791309989772f03fb9e4dab518cd40c2efdf7fb01d5c65ad6fc55": {
+      "bytes": 225999365,
+      "lines": 130659,
+      "gzip_bytes": 35994780,
+      "url": null
     },
     "3727e500ae38d009f72e395841048029b2a9ebe093ab4eeffa31b91ff84c08f4": {
       "bytes": 113165765,

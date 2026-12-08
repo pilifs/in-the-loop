@@ -240,7 +240,8 @@ class RunningATier(unittest.TestCase):
         with tempfile.TemporaryDirectory() as own:
             given = tc.tests_own(own, {"PATH": "/usr/bin"})
             self.assertEqual(given, {"ITL_UNDER_TEST": "1", "XDG_STATE_HOME": os.path.join(own, "state"),
-                                     "CODEX_HOME": os.path.join(own, "codex"), "PATH": f"{tc.GUARDS}{os.pathsep}/usr/bin"})
+                                     "CODEX_HOME": os.path.join(own, "codex"), "CLAUDE_CONFIG_DIR":os.path.join(own,"claude"),
+                                     "ITL_TRANSFERS_HOME":os.path.join(own,"transfers"), "ITL_TEST_RUNS":os.path.join(own,"run-evidence"), "PATH": f"{tc.GUARDS}{os.pathsep}/usr/bin"})
             for label, argv, env, cwd in tc.tier_runs("default", self.DOC, self.root, own=own):
                 with self.subTest(run=label):
                     self.assertEqual({k: env.get(k) for k in ("ITL_UNDER_TEST", "XDG_STATE_HOME", "CODEX_HOME")},
@@ -306,10 +307,10 @@ class RunningATier(unittest.TestCase):
                               f"'unit', {str(inventory)!r}, __import__('pathlib').Path({str(self.root)!r}), "
                               "'python'))"], cwd=HERE, capture_output=True, text=True)
         self.assertEqual(out.returncode, 1, out.stdout + out.stderr)
-        lines = out.stdout.splitlines()
+        lines = [line for line in out.stdout.splitlines() if not line.startswith("ITL test ")]
         self.assertTrue(lines[0].startswith("ok   tools/targets/test_x.py: Ran 1 test in"), lines)
         self.assertTrue(lines[0].endswith(", OK"), lines)
-        self.assertTrue(lines[1].startswith("FAIL tools/test_y.py: Ran 1 test in"), lines)
+        self.assertTrue(lines[1].startswith("FAIL tools/test_y.py: retry did not clear"), lines)
         self.assertIn("AssertionError: made up", out.stdout)
         self.assertEqual(lines[-1], "unit tier: 1 of 2 passed; failed: tools/test_y.py")
 
@@ -336,8 +337,19 @@ class RunningATier(unittest.TestCase):
                  "m.write_text(''); time.sleep(0.5); self.assertFalse(first, 'made-up flake')")
         (self.root / "tools/targets/test_x.py").write_text(body.format(c="X", t="unit", b=flaky))
         (self.root / "tools/test_y.py").write_text(body.format(c="Y", t="tool", b="pass"))
-        cargo = ("m = os.path.join(os.environ['MARKS'], 'cargo-ran')\nfirst = not os.path.exists(m)\nopen(m, 'a').write(str(time.time()) + '\\n')\n"
-                 "if first:\n    print('test a::b ... FAILED'); sys.exit(101)\nprint('test a::b ... ok'); sys.exit(0)\n")
+        # The direct executable is the same binary on both attempts.
+        test_bin=self.root/"bin-tests"
+        test_bin.write_text("#!"+sys.executable+"\nimport os,sys,time\n"
+                            "if '--list' in sys.argv: print('a::b: test\\n1 test, 0 benchmarks'); sys.exit(0)\n"
+                            "m=os.path.join(os.environ['MARKS'],'cargo-ran')\nfirst=not os.path.exists(m)\n"
+                            "open(m,'a').write(str(time.time())+'\\n')\n"
+                            "print('test a::b ... '+('FAILED' if first else 'ok'))\n"
+                            "print('test result: '+('FAILED. 0 passed; 1 failed' if first else 'ok. 1 passed; 0 failed')+'; 0 ignored')\n"
+                            "sys.exit(101 if first else 0)\n")
+        test_bin.chmod(0o755)
+        artifact={"reason":"compiler-artifact","executable":str(test_bin),"profile":{"test":True},
+                  "target":{"src_path":str(self.root/"lib/tests/a.rs")}}
+        cargo = f"if '--no-run' in sys.argv: print({json.dumps(artifact)!r})\nelse: print('test result: ok. 0 passed; 0 failed; 0 ignored')\n"
         out = self.run_both(cargo)
         self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
         self.assertIn("FLAKY tools/targets/test_x.py", out.stdout)
@@ -357,11 +369,13 @@ class RunningATier(unittest.TestCase):
         # A stand-in cargo: --no-run names three binaries as cargo's JSON does, --doc runs the doctests, and each
         # binary is a script that notes when it started and ended.
         binary = ("#!" + sys.executable + "\nimport os, sys, time\nname = os.path.basename(sys.argv[0])\n"
-                  "open(os.path.join(os.environ['MARKS'], name + '.began'), 'w').write(str(time.time()))\n"
-                  "time.sleep(0.6)\nopen(os.path.join(os.environ['MARKS'], name + '.cwd'), 'w').write(os.getcwd() + ' ' + ' '.join(sys.argv[1:]))\n"
+                  "if '--list' in sys.argv: print('t::of_'+name+': test\\n1 test, 0 benchmarks'); sys.exit(0)\n"
+                  "if '--exact' in sys.argv: open(os.path.join(os.environ['MARKS'],'again'),'w').write(' '.join(sys.argv[1:]))\n"
+                  "else: open(os.path.join(os.environ['MARKS'], name + '.began'), 'w').write(str(time.time()))\n"
+                  "time.sleep(0.6)\nif '--exact' not in sys.argv: open(os.path.join(os.environ['MARKS'], name + '.cwd'), 'w').write(os.getcwd() + ' ' + ' '.join(sys.argv[1:]))\n"
                   "bad = name == 'slow' and not os.path.exists(os.path.join(os.environ['MARKS'], 'again'))\n"
                   "print('test t::of_' + name + ' ... ' + ('FAILED' if bad else 'ok'))\n"
-                  "print('test result: ' + ('FAILED' if bad else 'ok') + '. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.60s')\n"
+                  "print('test result: ' + ('FAILED. 0 passed; 1 failed' if bad else 'ok. 1 passed; 0 failed') + '; 0 ignored; 0 measured; 0 filtered out; finished in 0.60s')\n"
                   "sys.exit(101 if bad else 0)\n")
         (self.root / "lib/tests").mkdir(parents=True)
         deps = self.root / "target/debug/deps"  # where cargo puts them: the target directory is two folders up
@@ -403,7 +417,7 @@ class RunningATier(unittest.TestCase):
         self.assertNotIn("test t::of_quick ... ok", out.stdout, "a passing binary is its result line alone")
         self.assertRegex(out.stdout, r"test result: ok\. 1 passed; .* \[\d+s with the others\]")
         self.assertIn("cargo test: 4 test binaries, 2 at a time", out.stdout)
-        self.assertIn("--exact t::of_slow", (self.root / "again").read_text(), "what failed is retried by name, through cargo")
+        self.assertIn("--exact t::of_slow", (self.root / "again").read_text(), "what failed is retried by exact name in the same executable")
         self.assertIn("FLAKY cargo test: t::of_slow", out.stdout)
         self.assertEqual(out.stdout.splitlines()[-1], "unit tier: 3 of 3 passed; flaky: cargo test")
         # What each took is kept where the binaries are, and orders the next run, whatever the inventory says.
@@ -475,6 +489,8 @@ class Changed(unittest.TestCase):
                 "tools/cost_tier.py": 'INVENTORY = "lib/tests/costs.json"\n',
                 "tools/test_with_costs.py": "import cost_tier\n",
             }
+            (root/"lib/tests").mkdir(parents=True,exist_ok=True)
+            (root/"lib/tests/pairing.rs").touch()
             for rel, text in files.items():
                 (root / rel).parent.mkdir(parents=True, exist_ok=True)
                 (root / rel).write_text(text)

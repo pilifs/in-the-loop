@@ -259,6 +259,13 @@ def originals(s: Services, commits: list[dict], rev: str, settle: bool = False) 
 _COVERING: dict[tuple, dict | None] = {}
 
 
+def test_investigations(s: Services, tree: str) -> list[str]:
+    """Open investigations on the tested inputs of this tree."""
+    sys.path.append(str(s.repo.REPO / "lib" / "tools"))
+    import default_run
+    return default_run.investigations(tree, s.repo.REPO)
+
+
 def covering(s: Services, tree: str) -> dict | None:
     """The latest passed default run whose tree covers `tree` (the same, or differing only in files no test reads).
     Asked once a command for a tree and a list of runs: where none covers, every run on record is compared with the
@@ -266,6 +273,8 @@ def covering(s: Services, tree: str) -> dict | None:
     that ends meanwhile is a longer list, and is asked again."""
     sys.path.append(str(s.repo.REPO / "lib" / "tools"))
     import default_run
+    if default_run.investigations(tree, s.repo.REPO):
+        return None
     records = default_run.records()
     key = (str(s.repo.REPO), tree, len(records), json.dumps(records[-1], sort_keys=True) if records else None)
     if key not in _COVERING:

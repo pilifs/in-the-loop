@@ -143,7 +143,7 @@ class Fixture(unittest.TestCase):
         self.log = self.base / "codex.jsonl"
         self.session = str(uuid.uuid4())
         self.env = {**{k: v for k, v in os.environ.items() if k not in agent_client.PARENT_MARKERS},
-                    "AGENT_CLIENT_CODEX": str(STANDIN), "AGENT_CLIENT_STATE": str(self.base / "state"),
+                    "CODEX_HOME": str(self.base / "codex-home"), "AGENT_CLIENT_CODEX": str(STANDIN), "AGENT_CLIENT_STATE": str(self.base / "state"),
                     "XDG_CACHE_HOME": str(self.base / "cache"),
                     "CODEX_STANDIN_STATE": str(self.base / "codex"), "CODEX_STANDIN_LOG": str(self.log)}
 

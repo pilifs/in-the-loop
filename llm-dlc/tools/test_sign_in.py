@@ -99,7 +99,7 @@ class ACodexTurn(unittest.TestCase):
         tmp = Path(self.enterContext(tempfile.TemporaryDirectory()))
         (tmp / "work").mkdir()
         env = {**{k: v for k, v in os.environ.items() if k not in agent_client.PARENT_MARKERS},
-               "AGENT_CLIENT_CODEX": str(TOOLS / "codex_standin.py"), "AGENT_CLIENT_STATE": str(tmp / "state"),
+               "CODEX_HOME": str(tmp / "codex-home"), "AGENT_CLIENT_CODEX": str(TOOLS / "codex_standin.py"), "AGENT_CLIENT_STATE": str(tmp / "state"),
                "XDG_CACHE_HOME": str(tmp / "cache"), "CODEX_STANDIN_STATE": str(tmp / "codex"), "CODEX_STANDIN_MODES": mode}
         r = subprocess.run([sys.executable, str(TOOLS / "agent_client.py"), "run", "--client", "codex", "--session",
                             "0f0f0f0f-1111-4222-8333-444455556666", "--model", "claude-opus-5-5", "--effort", "high",

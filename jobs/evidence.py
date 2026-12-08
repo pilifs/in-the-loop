@@ -20,6 +20,7 @@ Standard library only.
 """
 from __future__ import annotations
 
+import json
 import glob
 import re
 import xml.etree.ElementTree as ET
@@ -82,6 +83,93 @@ def from_reports(root: Path, patterns: list[str], since: float | None = None) ->
     return record
 
 
+def runner_attempts(text: str) -> dict | None:
+    starts = re.findall(r"^ITL test run ([0-9a-f]{32})$", text, re.M)
+    if not starts:
+        return None
+    result = dict(
+        source=f"log: {RUNNER}",
+        executed=0,
+        skipped=0,
+        failed=0,
+        errors=0,
+        suites=[],
+        runs=0,
+        files=0,
+        failing=[],
+        erroring=[],
+        unreadable=[],
+        attempts=[],
+    )
+    seen = set()
+    files = set()
+    target_runs = 0
+    for line in re.findall(r"^ITL test evidence (.*)$", text, re.M):
+        try:
+            doc = json.loads(line)
+            if (
+                doc["schema"] not in ("test-evidence/v1", "test-evidence/v2")
+                or doc["run"] not in starts
+                or doc["run"] in seen
+            ):
+                raise ValueError("unexpected or duplicate run identity")
+            seen.add(doc["run"])
+            if doc["schema"] == "test-evidence/v2":
+                clean = doc["clean"]
+                if any(type(clean[k]) is not int or clean[k] < 0 for k in ("targets", "executed", "skipped")):
+                    raise ValueError("invalid clean target counts")
+                if clean["targets"] == 0 and (clean["executed"] or clean["skipped"]):
+                    raise ValueError("counts without an observed target")
+                target_runs += clean["targets"] + len(doc["suites"])
+                result["executed"] += clean["executed"]
+                result["skipped"] += clean["skipped"]
+                result.setdefault("runRecords", []).append(
+                    {"id": doc["run"], "targetCount": clean["targets"] + len(doc["suites"])}
+                )
+            else:
+                target_runs += len(doc["suites"])
+            targets = set()
+            for suite in doc["suites"]:
+                state = suite["state"]
+                if suite["target"] in targets or state not in ("clean-pass", "verified-retry", "failed/incomplete"):
+                    raise ValueError("invalid or repeated suite")
+                targets.add(suite["target"])
+                if (
+                    state == "failed/incomplete"
+                    and doc["outcome"] != "failed/incomplete"
+                    or state == "verified-retry"
+                    and (doc["outcome"] == "clean-pass" or not suite.get("firstFailure"))
+                    or state != "failed/incomplete"
+                    and (suite["failed"] or suite["errors"])
+                ):
+                    raise ValueError("suite contradicts its completion")
+                if not isinstance(suite["target"], str) or any(
+                    type(suite[k]) is not int or suite[k] < 0 for k in ("executed", "failed", "errors", "skipped")
+                ):
+                    raise ValueError("invalid suite counts")
+                for key in ("executed", "failed", "errors", "skipped"):
+                    result[key] += suite[key]
+                files.add(suite["target"])
+                if first := suite.get("firstFailure"):
+                    result["attempts"].append(
+                        {
+                            "run": doc["run"],
+                            "target": suite["target"],
+                            "first": first,
+                            "outcome": suite["state"],
+                            "attempts": suite.get("attempts", []),
+                        }
+                    )
+            if doc["outcome"] not in ("clean-pass", "verified-retry"):
+                result["unreadable"].append(f"run {doc['run']} has unresolved failures")
+        except (ValueError, KeyError, TypeError):
+            result["unreadable"].append("invalid structured runner evidence")
+    result.update(suites=sorted(files), files=target_runs, runs=len(seen))
+    if seen != set(starts) or len(starts) != len(seen):
+        result["unreadable"].append("missing or duplicate test run completion")
+    return result
+
+
 def from_log(log: Path, *, repository_only=False) -> dict | None:
     """The tests a log's summary lines record, or None when it has none. Names are not in a summary: `failing`
     stays empty, and a promise that names tests needs reports."""
@@ -89,6 +177,9 @@ def from_log(log: Path, *, repository_only=False) -> dict | None:
         text = Path(log).read_text(errors="replace")
     except OSError:
         return None
+    structured = runner_attempts(text)
+    if structured is not None:
+        return structured
     for source, pattern in LOG_SUMMARIES:
         if repository_only and source != RUNNER:
             continue
@@ -108,9 +199,12 @@ def from_log(log: Path, *, repository_only=False) -> dict | None:
                 failed, errors, skipped = int(g["failed"]), 0, int(g["skipped"])
                 executed = int(g["passed"]) + failed
             elif source in ("unittest", RUNNER):
-                # A file that failed and then passed on its second run is marked FLAKY with its first run's line: its
-                # tests executed, and what failed the first time is not a failure of the step.
-                detail = "" if g.get("mark") == "FLAKY" else g.get("detail") or ""
+                if g.get("mark")=="FLAKY":
+                    # Older logs printed only the first summary. The retry's executed and skipped counts are unknown.
+                    record.setdefault("unknownAttempts", []).append({"target":g["file"], "outcome":"passed on retry",
+                                                                    "firstAttempt":"summary only","caseIdentities":"unknown","qualifyingCounts":"unknown"})
+                    continue
+                detail = g.get("detail") or ""
                 failed, errors = 0, 0
                 for part in detail.split(","):
                     key, _, value = part.strip().partition("=")
