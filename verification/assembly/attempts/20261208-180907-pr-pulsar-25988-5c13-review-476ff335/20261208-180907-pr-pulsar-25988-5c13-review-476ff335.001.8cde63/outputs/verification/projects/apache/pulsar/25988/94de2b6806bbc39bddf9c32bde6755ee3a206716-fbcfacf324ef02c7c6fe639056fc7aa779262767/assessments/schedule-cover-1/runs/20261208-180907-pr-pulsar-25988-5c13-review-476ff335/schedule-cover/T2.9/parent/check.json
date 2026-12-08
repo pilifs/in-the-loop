@@ -1,0 +1,118 @@
+{
+  "schema": "pulsar-25988-schedule-check/v1",
+  "claim": "T2.9",
+  "side": "parent",
+  "allowed": [
+    "A=pending B=pending handles=same jobs=[A] started=0",
+    "A=pending B=pending handles=same jobs=[B] started=0"
+  ],
+  "verdict": "refuted",
+  "predicted": "refuted",
+  "complete": false,
+  "runs": 3000,
+  "transitions": 1025298,
+  "instructions": 2568434,
+  "longestRun": 359,
+  "terminals": [
+    {
+      "terminal": "A=pending B=pending handles=same jobs=[A] started=0 | returned,returned",
+      "kind": "complete",
+      "runs": 4,
+      "first": 0
+    },
+    {
+      "terminal": "A=pending B=pending handles=distinct jobs=[B,A] started=0 | returned,returned",
+      "kind": "complete",
+      "runs": 1483,
+      "first": 1
+    },
+    {
+      "terminal": "A=pending B=pending handles=distinct jobs=[A,B] started=0 | returned,returned",
+      "kind": "complete",
+      "runs": 1512,
+      "first": 4
+    },
+    {
+      "terminal": "A=pending B=pending handles=same jobs=[B] started=0 | returned,returned",
+      "kind": "complete",
+      "runs": 1,
+      "first": 1515
+    }
+  ],
+  "outside": [
+    "A=pending B=pending handles=distinct jobs=[B,A] started=0 | returned,returned",
+    "A=pending B=pending handles=distinct jobs=[A,B] started=0 | returned,returned"
+  ],
+  "firstStop": "3000 runs made and a further order still asked for",
+  "runLimit": 3000,
+  "raceObligations": null,
+  "ranWhole": {},
+  "clockReads": 0,
+  "replaysInReceipt": 0,
+  "recordsBytes": 9354787,
+  "scenarioSha256": "7630ec328a935e0a0ebd72faa0e85768abae744b2540e95e0bed7e8824218982",
+  "scenarioLines": 293,
+  "explorerSeconds": 5115.5,
+  "installerCheck": {
+    "what": "Per explored run: the actors with a transition in org.apache.bookkeeper.mledger.impl.cache.RangeEntryCacheManagerImpl.triggerEvictionToMakeSpace, reached only after a successful update of the marker; the actors in the order of their monitorexit in the scenario recorder's execute, one a submission (a monitorenter is logged once more when it had to wait); and jobs=[...] of the observation.",
+    "runsChecked": 3000,
+    "runsThatDiffer": []
+  },
+  "witnessReplays": [
+    {
+      "terminal": "A=pending B=pending handles=distinct jobs=[B,A] started=0 | returned,returned",
+      "run": 1,
+      "transitions": 358,
+      "scheduleSha256": "6988d29aa3e75c0b3588ad34c346a9f6deabd5aaa0b4179542e7ac44aaa0f718",
+      "replayedByTheExplorationItself": false,
+      "replaysByThisStep": [
+        {
+          "attempt": 1,
+          "sameChoicesInstructionsAndObservation": true,
+          "observation": "A=pending B=pending handles=distinct jobs=[B,A] started=0",
+          "ends": "returned,returned",
+          "kind": "complete",
+          "transitions": 358,
+          "clockReads": 0
+        },
+        {
+          "attempt": 2,
+          "sameChoicesInstructionsAndObservation": true,
+          "observation": "A=pending B=pending handles=distinct jobs=[B,A] started=0",
+          "ends": "returned,returned",
+          "kind": "complete",
+          "transitions": 358,
+          "clockReads": 0
+        }
+      ]
+    },
+    {
+      "terminal": "A=pending B=pending handles=distinct jobs=[A,B] started=0 | returned,returned",
+      "run": 4,
+      "transitions": 358,
+      "scheduleSha256": "de4ce02212534445c89367ce895c5fbed27d1c136eaf4019b2a087f83ac90ba1",
+      "replayedByTheExplorationItself": false,
+      "replaysByThisStep": [
+        {
+          "attempt": 1,
+          "sameChoicesInstructionsAndObservation": true,
+          "observation": "A=pending B=pending handles=distinct jobs=[A,B] started=0",
+          "ends": "returned,returned",
+          "kind": "complete",
+          "transitions": 358,
+          "clockReads": 0
+        },
+        {
+          "attempt": 2,
+          "sameChoicesInstructionsAndObservation": true,
+          "observation": "A=pending B=pending handles=distinct jobs=[A,B] started=0",
+          "ends": "returned,returned",
+          "kind": "complete",
+          "transitions": 358,
+          "clockReads": 0
+        }
+      ]
+    }
+  ],
+  "wallSeconds": 5129.6
+}

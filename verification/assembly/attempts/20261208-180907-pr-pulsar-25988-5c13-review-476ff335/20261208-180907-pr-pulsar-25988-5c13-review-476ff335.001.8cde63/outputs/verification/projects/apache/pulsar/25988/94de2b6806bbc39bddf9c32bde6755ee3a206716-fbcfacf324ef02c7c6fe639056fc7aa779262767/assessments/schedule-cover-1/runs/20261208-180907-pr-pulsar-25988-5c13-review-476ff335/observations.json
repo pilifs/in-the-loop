@@ -1,0 +1,176 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "956ae1b7ce3f5faa70feda4eaa55c5cc311097567ef33dd0b500156392bcbc0b",
+  "runtimeSha256": "40104b0ed98330ee8ab3b538b58a117ff345d7ff20ef6ca3b4213c82591267a3",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/InsertBeforeClearing.java": "038a49e4e5a5c072ea65c60da932d37c4f68ec9340333a541ae84ad4dc1dd427",
+    "caller/PublicCaller.java": "92c56ddf19763072dbb895b41f2c974ba9fbd78e8c766fde09ee08edcc4cda05",
+    "caller/ScheduledTriggers.java": "9ac4658ba0d7ed23e579fe7acfbd272161dc3934577c66a020859445ab22598d",
+    "caller/org/apache/bookkeeper/mledger/impl/cache/EvictionTrigger.java": "7a7547816a883216279020797297141693f0f74ace3e175d6922627bf5ed3d2d"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "InsertBeforeClearing$Window.class": "7cb00d767838bdbf9c190024a9ec3207501df22ce3b0652c29dae5d519519354",
+        "InsertBeforeClearing.class": "6b30a735da548b60aa5e0350738059bbda19c6891957c34a76249f86e6a69eda",
+        "PublicCaller$Factory.class": "5d6c3aea2f185a95ca082d8c8daef47d511641ccee81c0068f3fa4fd37017671",
+        "PublicCaller$Fixture.class": "65798d046304a5770f8ce51b3e868e911928ed0e4548a4bc5e16ebca7754155d",
+        "PublicCaller$Ledger.class": "7dc3d7e6af11db1e45eeae1c37e4dc1e2f89c5d206767df048d323d40cf6a983",
+        "PublicCaller$RecordingExecutor$Job.class": "255bb0335f748aa3c3740e31b40d9f8fc87a0d0065f3b77205f07d0c39a5ed6a",
+        "PublicCaller$RecordingExecutor.class": "fdfdc32b0b5d14befced990812dece2a9a01732b7e0ec6b2700b56f06694aa37",
+        "PublicCaller.class": "9883ccf8036e0ce2b65055145bab44b6d12ad4a7c07f614a11646e6dab19fe4f",
+        "ScheduledTriggers$Stage.class": "89a43ddf77d93cb9149a588a58cb6357aa6f85ac97f5ea601dffd4cf4b62bba1",
+        "ScheduledTriggers.class": "c16c6ad8da21b64460acf0047141db7bf9de481cf95fdd5cf1b17e8442ec9629",
+        "UpgradeObservation.class": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37",
+        "org/apache/bookkeeper/mledger/impl/cache/EvictionTrigger.class": "ad12ac475b8c3b42e15398dcadf1b27ac08bafee1a21f9cf8bb9604652b7e680"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "T2.1",
+          "outcome": {
+            "return": "present=both|owners=[A,B]|same=false|done=[false,false]|jobs=[A,B]|gate=both-read-empty"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "T2.2",
+          "outcome": {
+            "return": "present=both|owners=[A,B]|same=false|done=[false,false]|jobs=[B,A]|gate=both-read-empty"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "T2.3",
+          "outcome": {
+            "return": "present=false|size=97|jobs=[]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "T2.4",
+          "outcome": {
+            "return": "firstPending=true|firstCompletedNormally=true|sizeAfterWorker=99|freshPending=true|same=false|jobs=[A,B]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "T2.5",
+          "outcome": {
+            "return": "inserted=[true,true]|sizes=[98,99]|jobsAt98=[]|jobsAt99=[Y]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "T2.6",
+          "outcome": {
+            "return": "same=true|completedNormally=true|size=99|jobs=[A]|gate=selected-then-cleared"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "T2.7",
+          "outcome": {
+            "return": "inserted=[true,true]|sizeAfterTimer=100|finalSize=101|thresholdJobsStarted=0|thresholdJobsPending=[A,B]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "T2.8",
+          "outcome": {
+            "return": "secondPresent=false|firstStillPending=true|jobs=[A]|firstCompletedNormallyOnDrain=true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "T2.11",
+          "outcome": {
+            "return": "inserted=[true,true]|sizeInWindow=100|jobsInWindow=[A]|windowHandle=same-completed|pendingAfterWorker=[]|sizeAfterWorker=100|jobsAfterClearing=[A,D]|gate=completed-not-cleared"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "T2.1",
+          "outcome": {
+            "return": "present=both|owners=[A,A]|same=true|done=[false,false]|jobs=[A]|gate=both-read-empty"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "T2.2",
+          "outcome": {
+            "return": "present=both|owners=[B,B]|same=true|done=[false,false]|jobs=[B]|gate=both-read-empty"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "T2.3",
+          "outcome": {
+            "return": "present=false|size=97|jobs=[]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "T2.4",
+          "outcome": {
+            "return": "firstPending=true|firstCompletedNormally=true|sizeAfterWorker=99|freshPending=true|same=false|jobs=[A,B]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "T2.5",
+          "outcome": {
+            "return": "inserted=[true,true]|sizes=[98,99]|jobsAt98=[]|jobsAt99=[Y]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "T2.6",
+          "outcome": {
+            "return": "same=true|completedNormally=true|size=99|jobs=[A]|gate=selected-then-cleared"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "T2.7",
+          "outcome": {
+            "return": "inserted=[true,true]|sizeAfterTimer=100|finalSize=101|thresholdJobsStarted=0|thresholdJobsPending=[A,B]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "T2.8",
+          "outcome": {
+            "return": "secondPresent=false|firstStillPending=true|jobs=[A]|firstCompletedNormallyOnDrain=true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "T2.11",
+          "outcome": {
+            "return": "inserted=[true,true]|sizeInWindow=100|jobsInWindow=[A]|windowHandle=same-completed|pendingAfterWorker=[]|sizeAfterWorker=100|jobsAfterClearing=[A,D]|gate=completed-not-cleared"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "schema": "pulsar-25988-schedule-check/v1",
+  "claim": "T2.13",
+  "side": "parent",
+  "verdict": "open",
+  "predicted": "refuted",
+  "harnessFailure": "Stop: run 1 did not repeat the instructions of the run it continues: the scenario is not deterministic under a schedule",
+  "notRepeated": {
+    "firstRun": {
+      "transitions": 3424,
+      "observation": "A=inserted B=inserted size=101 jobs=[A] started=0",
+      "ends": "returned,returned",
+      "clockReads": 2
+    },
+    "furtherRunsThatRepeatedIt": 0,
+    "differingRun": {
+      "transitions": 3666,
+      "kind": "complete",
+      "observation": "A=inserted B=inserted size=101 jobs=[B,A] started=0",
+      "why": null
+    },
+    "sameInstructionsForTheFirst": 1217,
+    "before": [
+      " 1214  actor 0  java.lang.invoke.VarHandle.acquireFence()V:6  return",
+      " 1215  actor 0  java.util.concurrent.ConcurrentSkipListMap.doPut(Ljava/lang/Object;Ljava/lang/Object;Z)Ljava/lang/Object;:25  getfield  [[\"f\", 2517, \"java.util.concurrent.ConcurrentSkipListMap.head\", \"r\"]]",
+      " 1216  actor 0  java.util.concurrent.ConcurrentSkipListMap.doPut(Ljava/lang/Object;Ljava/lang/Object;Z)Ljava/lang/Object;:89  getfield  [[\"f\", 2519, \"java.util.concurrent.ConcurrentSkipListMap$Index.right\", \"r\"]]"
+    ],
+    "firstRunThen": [
+      " 1217  actor 0  java.util.concurrent.ConcurrentSkipListMap.doPut(Ljava/lang/Object;Ljava/lang/Object;Z)Ljava/lang/Object;:100  getfield  [[\"f\", 2520, \"java.util.concurrent.ConcurrentSkipListMap$Index.node\", \"r\"]]",
+      " 1218  actor 0  java.util.concurrent.ConcurrentSkipListMap.doPut(Ljava/lang/Object;Ljava/lang/Object;Z)Ljava/lang/Object;:111  getfield  [[\"f\", 2521, \"java.util.concurrent.ConcurrentSkipListMap$Node.key\", \"r\"]]"
+    ],
+    "differingRunThen": [
+      " 1217  actor 0  java.util.concurrent.ConcurrentSkipListMap.doPut(Ljava/lang/Object;Ljava/lang/Object;Z)Ljava/lang/Object;:167  getfield  [[\"f\", 2519, \"java.util.concurrent.ConcurrentSkipListMap$Index.down\", \"r\"]]",
+      " 1218  actor 0  java.util.concurrent.ConcurrentSkipListMap.doPut(Ljava/lang/Object;Ljava/lang/Object;Z)Ljava/lang/Object;:188  getfield  [[\"f\", 2519, \"java.util.concurrent.ConcurrentSkipListMap$Index.node\", \"r\"]]"
+    ]
+  }
+}

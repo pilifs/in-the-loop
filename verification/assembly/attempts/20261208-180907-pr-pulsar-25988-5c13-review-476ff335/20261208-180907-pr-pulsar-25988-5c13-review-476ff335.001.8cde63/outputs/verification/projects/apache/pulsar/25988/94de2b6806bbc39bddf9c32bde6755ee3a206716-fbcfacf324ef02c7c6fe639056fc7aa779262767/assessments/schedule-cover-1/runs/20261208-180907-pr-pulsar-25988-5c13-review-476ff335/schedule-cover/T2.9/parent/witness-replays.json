@@ -1,0 +1,61 @@
+{
+  "schema": "pulsar-25988-witness-replays/v1",
+  "claim": "T2.9",
+  "scenario": "OneEvictionForTwoTriggers",
+  "replays": [
+    {
+      "terminal": "A=pending B=pending handles=distinct jobs=[B,A] started=0 | returned,returned",
+      "run": 1,
+      "transitions": 358,
+      "scheduleSha256": "6988d29aa3e75c0b3588ad34c346a9f6deabd5aaa0b4179542e7ac44aaa0f718",
+      "replayedByTheExplorationItself": false,
+      "replaysByThisStep": [
+        {
+          "attempt": 1,
+          "sameChoicesInstructionsAndObservation": true,
+          "observation": "A=pending B=pending handles=distinct jobs=[B,A] started=0",
+          "ends": "returned,returned",
+          "kind": "complete",
+          "transitions": 358,
+          "clockReads": 0
+        },
+        {
+          "attempt": 2,
+          "sameChoicesInstructionsAndObservation": true,
+          "observation": "A=pending B=pending handles=distinct jobs=[B,A] started=0",
+          "ends": "returned,returned",
+          "kind": "complete",
+          "transitions": 358,
+          "clockReads": 0
+        }
+      ]
+    },
+    {
+      "terminal": "A=pending B=pending handles=distinct jobs=[A,B] started=0 | returned,returned",
+      "run": 4,
+      "transitions": 358,
+      "scheduleSha256": "de4ce02212534445c89367ce895c5fbed27d1c136eaf4019b2a087f83ac90ba1",
+      "replayedByTheExplorationItself": false,
+      "replaysByThisStep": [
+        {
+          "attempt": 1,
+          "sameChoicesInstructionsAndObservation": true,
+          "observation": "A=pending B=pending handles=distinct jobs=[A,B] started=0",
+          "ends": "returned,returned",
+          "kind": "complete",
+          "transitions": 358,
+          "clockReads": 0
+        },
+        {
+          "attempt": 2,
+          "sameChoicesInstructionsAndObservation": true,
+          "observation": "A=pending B=pending handles=distinct jobs=[A,B] started=0",
+          "ends": "returned,returned",
+          "kind": "complete",
+          "transitions": 358,
+          "clockReads": 0
+        }
+      ]
+    }
+  ]
+}

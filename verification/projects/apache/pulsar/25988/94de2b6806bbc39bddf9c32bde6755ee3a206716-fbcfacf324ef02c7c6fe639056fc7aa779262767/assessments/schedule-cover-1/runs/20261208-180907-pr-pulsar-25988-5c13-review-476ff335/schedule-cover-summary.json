@@ -1,0 +1,303 @@
+{
+  "schema": "pulsar-25988-schedule-summary/v1",
+  "order": [
+    "T2.12/fix",
+    "T2.9/fix",
+    "T2.13/fix",
+    "T2.12/parent",
+    "T2.13/parent",
+    "T2.9/parent"
+  ],
+  "explorations": {
+    "T2.12/fix": {
+      "verdict": "established",
+      "predicted": "established",
+      "complete": true,
+      "runs": 1,
+      "transitions": 32,
+      "instructions": 52,
+      "longestRun": 32,
+      "terminals": [
+        {
+          "terminal": "A=empty B=empty handles=none jobs=[] started=0 | returned,returned",
+          "kind": "complete",
+          "runs": 1,
+          "first": 0
+        }
+      ],
+      "outside": [],
+      "firstStop": null,
+      "runLimit": 20000,
+      "raceObligations": 0,
+      "ranWhole": {},
+      "clockReads": 0,
+      "replaysInReceipt": 1,
+      "recordsBytes": 1349,
+      "scenarioSha256": "891984d42a7b1a95b37644310e54d03d77a39ec8ef67ceb751368b48ab06321c",
+      "scenarioLines": 284,
+      "explorerSeconds": 3.5,
+      "installerCheck": {
+        "what": "Per explored run: the actors with a transition in org.apache.bookkeeper.mledger.impl.cache.RangeEntryCacheManagerImpl.triggerEvictionToMakeSpace, reached only after a successful update of the marker; the actors in the order of their monitorexit in the scenario recorder's execute, one a submission (a monitorenter is logged once more when it had to wait); and jobs=[...] of the observation.",
+        "runsChecked": 1,
+        "runsThatDiffer": []
+      },
+      "wallSeconds": 4.4
+    },
+    "T2.9/fix": {
+      "verdict": "established",
+      "predicted": "established",
+      "complete": true,
+      "runs": 22,
+      "transitions": 3798,
+      "instructions": 9054,
+      "longestRun": 181,
+      "terminals": [
+        {
+          "terminal": "A=pending B=pending handles=same jobs=[A] started=0 | returned,returned",
+          "kind": "complete",
+          "runs": 12,
+          "first": 0
+        },
+        {
+          "terminal": "A=pending B=pending handles=same jobs=[B] started=0 | returned,returned",
+          "kind": "complete",
+          "runs": 10,
+          "first": 1
+        }
+      ],
+      "outside": [],
+      "firstStop": null,
+      "runLimit": 20000,
+      "raceObligations": 88,
+      "ranWhole": {},
+      "clockReads": 0,
+      "replaysInReceipt": 2,
+      "recordsBytes": 43673,
+      "scenarioSha256": "7630ec328a935e0a0ebd72faa0e85768abae744b2540e95e0bed7e8824218982",
+      "scenarioLines": 293,
+      "explorerSeconds": 35.9,
+      "installerCheck": {
+        "what": "Per explored run: the actors with a transition in org.apache.bookkeeper.mledger.impl.cache.RangeEntryCacheManagerImpl.triggerEvictionToMakeSpace, reached only after a successful update of the marker; the actors in the order of their monitorexit in the scenario recorder's execute, one a submission (a monitorenter is logged once more when it had to wait); and jobs=[...] of the observation.",
+        "runsChecked": 22,
+        "runsThatDiffer": []
+      },
+      "wallSeconds": 36.8
+    },
+    "T2.13/fix": {
+      "verdict": "open",
+      "predicted": "established",
+      "harnessFailure": "Stop: run 2 did not repeat the instructions of the run it continues: the scenario is not deterministic under a schedule",
+      "notRepeated": {
+        "firstRun": {
+          "transitions": 3402,
+          "observation": "A=inserted B=inserted size=101 jobs=[A] started=0",
+          "ends": "returned,returned",
+          "clockReads": 2
+        },
+        "furtherRunsThatRepeatedIt": 0,
+        "differingRun": {
+          "transitions": 3461,
+          "kind": "complete",
+          "observation": "A=inserted B=inserted size=101 jobs=[A] started=0",
+          "why": null
+        },
+        "sameInstructionsForTheFirst": 3056,
+        "before": [
+          " 3053  actor 1  java.util.concurrent.ThreadLocalRandom.nextSecondarySeed()I:65  getstatic  [[\"s\", \"java.util.concurrent.ThreadLocalRandom.SECONDARY\", \"r\"]]",
+          " 3054  actor 1  java.util.concurrent.ThreadLocalRandom.nextSecondarySeed()I:69  invokevirtual  [[\"u\", 2399, \"putInt\", \"w\", \"object\"]]",
+          " 3055  actor 1  java.util.concurrent.ThreadLocalRandom.nextSecondarySeed()I:73  ireturn"
+        ],
+        "firstRunThen": [
+          " 3056  actor 1  java.util.concurrent.ConcurrentSkipListMap.doPut(Ljava/lang/Object;Ljava/lang/Object;Z)Ljava/lang/Object;:540  invokevirtual",
+          " 3057  actor 1  java.util.concurrent.ConcurrentSkipListMap.addCount(J)V:1  getfield  [[\"f\", 2515, \"java.util.concurrent.ConcurrentSkipListMap.adder\", \"r\"]]"
+        ],
+        "differingRunThen": [
+          " 3056  actor 1  java.util.concurrent.ConcurrentSkipListMap.doPut(Ljava/lang/Object;Ljava/lang/Object;Z)Ljava/lang/Object;:381  invokestatic",
+          " 3057  actor 1  java.util.concurrent.ThreadLocalRandom.nextSecondarySeed()I:0  invokestatic"
+        ]
+      }
+    },
+    "T2.12/parent": {
+      "verdict": "established",
+      "predicted": "established",
+      "complete": true,
+      "runs": 1,
+      "transitions": 32,
+      "instructions": 52,
+      "longestRun": 32,
+      "terminals": [
+        {
+          "terminal": "A=empty B=empty handles=none jobs=[] started=0 | returned,returned",
+          "kind": "complete",
+          "runs": 1,
+          "first": 0
+        }
+      ],
+      "outside": [],
+      "firstStop": null,
+      "runLimit": 20000,
+      "raceObligations": 0,
+      "ranWhole": {},
+      "clockReads": 0,
+      "replaysInReceipt": 1,
+      "recordsBytes": 1350,
+      "scenarioSha256": "891984d42a7b1a95b37644310e54d03d77a39ec8ef67ceb751368b48ab06321c",
+      "scenarioLines": 284,
+      "explorerSeconds": 3.6,
+      "installerCheck": {
+        "what": "Per explored run: the actors with a transition in org.apache.bookkeeper.mledger.impl.cache.RangeEntryCacheManagerImpl.triggerEvictionToMakeSpace, reached only after a successful update of the marker; the actors in the order of their monitorexit in the scenario recorder's execute, one a submission (a monitorenter is logged once more when it had to wait); and jobs=[...] of the observation.",
+        "runsChecked": 1,
+        "runsThatDiffer": []
+      },
+      "wallSeconds": 4.5
+    },
+    "T2.13/parent": {
+      "verdict": "open",
+      "predicted": "refuted",
+      "harnessFailure": "Stop: run 1 did not repeat the instructions of the run it continues: the scenario is not deterministic under a schedule",
+      "notRepeated": {
+        "firstRun": {
+          "transitions": 3424,
+          "observation": "A=inserted B=inserted size=101 jobs=[A] started=0",
+          "ends": "returned,returned",
+          "clockReads": 2
+        },
+        "furtherRunsThatRepeatedIt": 0,
+        "differingRun": {
+          "transitions": 3666,
+          "kind": "complete",
+          "observation": "A=inserted B=inserted size=101 jobs=[B,A] started=0",
+          "why": null
+        },
+        "sameInstructionsForTheFirst": 1217,
+        "before": [
+          " 1214  actor 0  java.lang.invoke.VarHandle.acquireFence()V:6  return",
+          " 1215  actor 0  java.util.concurrent.ConcurrentSkipListMap.doPut(Ljava/lang/Object;Ljava/lang/Object;Z)Ljava/lang/Object;:25  getfield  [[\"f\", 2517, \"java.util.concurrent.ConcurrentSkipListMap.head\", \"r\"]]",
+          " 1216  actor 0  java.util.concurrent.ConcurrentSkipListMap.doPut(Ljava/lang/Object;Ljava/lang/Object;Z)Ljava/lang/Object;:89  getfield  [[\"f\", 2519, \"java.util.concurrent.ConcurrentSkipListMap$Index.right\", \"r\"]]"
+        ],
+        "firstRunThen": [
+          " 1217  actor 0  java.util.concurrent.ConcurrentSkipListMap.doPut(Ljava/lang/Object;Ljava/lang/Object;Z)Ljava/lang/Object;:100  getfield  [[\"f\", 2520, \"java.util.concurrent.ConcurrentSkipListMap$Index.node\", \"r\"]]",
+          " 1218  actor 0  java.util.concurrent.ConcurrentSkipListMap.doPut(Ljava/lang/Object;Ljava/lang/Object;Z)Ljava/lang/Object;:111  getfield  [[\"f\", 2521, \"java.util.concurrent.ConcurrentSkipListMap$Node.key\", \"r\"]]"
+        ],
+        "differingRunThen": [
+          " 1217  actor 0  java.util.concurrent.ConcurrentSkipListMap.doPut(Ljava/lang/Object;Ljava/lang/Object;Z)Ljava/lang/Object;:167  getfield  [[\"f\", 2519, \"java.util.concurrent.ConcurrentSkipListMap$Index.down\", \"r\"]]",
+          " 1218  actor 0  java.util.concurrent.ConcurrentSkipListMap.doPut(Ljava/lang/Object;Ljava/lang/Object;Z)Ljava/lang/Object;:188  getfield  [[\"f\", 2519, \"java.util.concurrent.ConcurrentSkipListMap$Index.node\", \"r\"]]"
+        ]
+      }
+    },
+    "T2.9/parent": {
+      "verdict": "refuted",
+      "predicted": "refuted",
+      "complete": false,
+      "runs": 3000,
+      "transitions": 1025298,
+      "instructions": 2568434,
+      "longestRun": 359,
+      "terminals": [
+        {
+          "terminal": "A=pending B=pending handles=same jobs=[A] started=0 | returned,returned",
+          "kind": "complete",
+          "runs": 4,
+          "first": 0
+        },
+        {
+          "terminal": "A=pending B=pending handles=distinct jobs=[B,A] started=0 | returned,returned",
+          "kind": "complete",
+          "runs": 1483,
+          "first": 1
+        },
+        {
+          "terminal": "A=pending B=pending handles=distinct jobs=[A,B] started=0 | returned,returned",
+          "kind": "complete",
+          "runs": 1512,
+          "first": 4
+        },
+        {
+          "terminal": "A=pending B=pending handles=same jobs=[B] started=0 | returned,returned",
+          "kind": "complete",
+          "runs": 1,
+          "first": 1515
+        }
+      ],
+      "outside": [
+        "A=pending B=pending handles=distinct jobs=[B,A] started=0 | returned,returned",
+        "A=pending B=pending handles=distinct jobs=[A,B] started=0 | returned,returned"
+      ],
+      "firstStop": "3000 runs made and a further order still asked for",
+      "runLimit": 3000,
+      "raceObligations": null,
+      "ranWhole": {},
+      "clockReads": 0,
+      "replaysInReceipt": 0,
+      "recordsBytes": 9354787,
+      "scenarioSha256": "7630ec328a935e0a0ebd72faa0e85768abae744b2540e95e0bed7e8824218982",
+      "scenarioLines": 293,
+      "explorerSeconds": 5115.5,
+      "installerCheck": {
+        "what": "Per explored run: the actors with a transition in org.apache.bookkeeper.mledger.impl.cache.RangeEntryCacheManagerImpl.triggerEvictionToMakeSpace, reached only after a successful update of the marker; the actors in the order of their monitorexit in the scenario recorder's execute, one a submission (a monitorenter is logged once more when it had to wait); and jobs=[...] of the observation.",
+        "runsChecked": 3000,
+        "runsThatDiffer": []
+      },
+      "witnessReplays": [
+        {
+          "terminal": "A=pending B=pending handles=distinct jobs=[B,A] started=0 | returned,returned",
+          "run": 1,
+          "transitions": 358,
+          "scheduleSha256": "6988d29aa3e75c0b3588ad34c346a9f6deabd5aaa0b4179542e7ac44aaa0f718",
+          "replayedByTheExplorationItself": false,
+          "replaysByThisStep": [
+            {
+              "attempt": 1,
+              "sameChoicesInstructionsAndObservation": true,
+              "observation": "A=pending B=pending handles=distinct jobs=[B,A] started=0",
+              "ends": "returned,returned",
+              "kind": "complete",
+              "transitions": 358,
+              "clockReads": 0
+            },
+            {
+              "attempt": 2,
+              "sameChoicesInstructionsAndObservation": true,
+              "observation": "A=pending B=pending handles=distinct jobs=[B,A] started=0",
+              "ends": "returned,returned",
+              "kind": "complete",
+              "transitions": 358,
+              "clockReads": 0
+            }
+          ]
+        },
+        {
+          "terminal": "A=pending B=pending handles=distinct jobs=[A,B] started=0 | returned,returned",
+          "run": 4,
+          "transitions": 358,
+          "scheduleSha256": "de4ce02212534445c89367ce895c5fbed27d1c136eaf4019b2a087f83ac90ba1",
+          "replayedByTheExplorationItself": false,
+          "replaysByThisStep": [
+            {
+              "attempt": 1,
+              "sameChoicesInstructionsAndObservation": true,
+              "observation": "A=pending B=pending handles=distinct jobs=[A,B] started=0",
+              "ends": "returned,returned",
+              "kind": "complete",
+              "transitions": 358,
+              "clockReads": 0
+            },
+            {
+              "attempt": 2,
+              "sameChoicesInstructionsAndObservation": true,
+              "observation": "A=pending B=pending handles=distinct jobs=[A,B] started=0",
+              "ends": "returned,returned",
+              "kind": "complete",
+              "transitions": 358,
+              "clockReads": 0
+            }
+          ]
+        }
+      ],
+      "wallSeconds": 5129.6
+    }
+  },
+  "wallSeconds": 5219.1,
+  "peakChildProcessKiB": 2490140,
+  "stepLines": 327
+}
