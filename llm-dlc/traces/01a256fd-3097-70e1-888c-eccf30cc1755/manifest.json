@@ -1,0 +1,88 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a256fd-3097-70e1-888c-eccf30cc1755",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are the BRIEF AUTHOR for the pull requests listed in `verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/assessm",
+  "client": {
+    "tool": "codex",
+    "version": "0.174.0"
+  },
+  "models": [
+    "gpt-6.2-astra"
+  ],
+  "started": "2026-12-08T18:49:23.935Z",
+  "ended": "2026-12-08T18:59:44.811Z",
+  "duration_seconds": 621,
+  "stats": {
+    "turns": 1,
+    "api_calls": 46,
+    "tool_calls": 164,
+    "tool_errors": 2,
+    "compactions": 0,
+    "peak_context_tokens": 171931,
+    "usage": {
+      "input_tokens": 138421,
+      "output_tokens": 23885,
+      "cache_read_input_tokens": 5503616,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "Bash": 119,
+    "exec": 37,
+    "apply_patch": 3,
+    "spawn_agent": 3,
+    "followup_task": 2
+  },
+  "files_touched": [
+    "llm-dlc/loops/pr-resilience4j-2506-5b07519d9213-brief-generation.md",
+    "llm-dlc/loops/pr-resilience4j-2506-5b07519d9213-brief.md",
+    "verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/assessments/schedule-cover-1/plan.json"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-08T18:49:23.935Z",
+      "ended": "2026-12-08T18:59:44.811Z",
+      "turns": 1,
+      "api_calls": 46,
+      "usage": {
+        "input_tokens": 138421,
+        "output_tokens": 23885,
+        "cache_read_input_tokens": 5503616,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 171931
+    }
+  ],
+  "log": {
+    "sha256": "7157733629b3e13926d82eb88a79445ec1c7d17194dac50ced2c03550b308ca6",
+    "bytes": 1921867,
+    "lines": 430,
+    "gzip_bytes": 468085,
+    "path": "llm-dlc/traces/01a256fd-3097-70e1-888c-eccf30cc1755/logs/7157733629b3e13926d82eb88a79445ec1c7d17194dac50ced2c03550b308ca6.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "nnkovvpmnsvlllpqrrmvrkqomnyumyrm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register the Resilience4j #2506 permit handoff reassessment",
+      "body": "Freeze the one-permit cancellation, expiry and reentrant-release questions for the landed bulkhead. Reuse the same-pair finite caller, distinguish its ordered histories from the three fix-only schedule questions and register the diagnostic lost-permit control separately. The parent lacks the async entry.\n\nVerified the complete 13-path routing, stable patch identity, 17 finite expectations, 20 claim registrations, role prerequisites, source links and earlier-evidence coverage. The material check passed and the changed-test selector found no applicable tests.",
+      "log_sha256": "7157733629b3e13926d82eb88a79445ec1c7d17194dac50ced2c03550b308ca6"
+    }
+  ],
+  "logs": {
+    "7157733629b3e13926d82eb88a79445ec1c7d17194dac50ced2c03550b308ca6": {
+      "bytes": 1921867,
+      "lines": 430,
+      "gzip_bytes": 468085,
+      "url": null
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-proof-line-d790aec187eacb0a27"
+}
