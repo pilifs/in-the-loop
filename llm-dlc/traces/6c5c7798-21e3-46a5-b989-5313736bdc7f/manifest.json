@@ -12,25 +12,25 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-08T09:46:58.791Z",
-  "duration_seconds": 1959572,
+  "ended": "2026-12-08T09:47:44.915Z",
+  "duration_seconds": 1959618,
   "stats": {
     "turns": 3321,
-    "api_calls": 14484,
-    "tool_calls": 12673,
+    "api_calls": 14491,
+    "tool_calls": 12679,
     "tool_errors": 131,
     "compactions": 34,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 36018,
-      "output_tokens": 5852386,
-      "cache_read_input_tokens": 4661098316,
-      "cache_creation_input_tokens": 20207426
+      "input_tokens": 36036,
+      "output_tokens": 5856434,
+      "cache_read_input_tokens": 4663007373,
+      "cache_creation_input_tokens": 20214205
     }
   },
   "tools": {
-    "Bash": 12121,
-    "SendMessage": 289,
+    "Bash": 12126,
+    "SendMessage": 290,
     "Edit": 80,
     "ToolSearch": 41,
     "Read": 37,
@@ -580,24 +580,24 @@
     {
       "index": 34,
       "started": "2026-12-08T00:48:39.868Z",
-      "ended": "2026-12-08T09:46:58.791Z",
+      "ended": "2026-12-08T09:47:44.915Z",
       "turns": 15,
-      "api_calls": 148,
+      "api_calls": 155,
       "usage": {
-        "input_tokens": 344,
-        "output_tokens": 95390,
-        "cache_read_input_tokens": 28570905,
-        "cache_creation_input_tokens": 712492
+        "input_tokens": 362,
+        "output_tokens": 99438,
+        "cache_read_input_tokens": 30479962,
+        "cache_creation_input_tokens": 719271
       },
-      "peak_context_tokens": 269487
+      "peak_context_tokens": 276266
     }
   ],
   "log": {
-    "sha256": "a91f1138d5fe59ef705287ca9174a2ee04b42fc519f461e580a952bbfa878356",
-    "bytes": 227254312,
-    "lines": 131414,
-    "gzip_bytes": 36178833,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/a91f1138d5fe59ef705287ca9174a2ee04b42fc519f461e580a952bbfa878356.jsonl.gz"
+    "sha256": "8009602120bd7d6b9596c6c1e0c023ae702914000560850577abc3947c410e31",
+    "bytes": 227346468,
+    "lines": 131496,
+    "gzip_bytes": 36188708,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/8009602120bd7d6b9596c6c1e0c023ae702914000560850577abc3947c410e31.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -38330,6 +38330,22 @@
       "log_sha256": "3ff46b7ed98b7feca2e0b38a17fa5a6c629ba72799f69ce81e8535b28fcf4a8b"
     },
     {
+      "change_id": "xsyqzvpvolnzrsxyyyupymvwtpuuxmyn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Build a test's made-up credential at run time: say so in CLAUDE.md, GEMINI.md and the operating notes",
+      "body": "At the user's word (2026-12-08), the rule that a test's made-up credential is assembled from pieces when it runs, never held in the source as one literal, is now written where every client reads it. It lived only in one Claude Code session's own memory (since 2026-12-01), which Codex, Antigravity and a fresh workspace never see, and Antigravity's first port tripped on it.\n\nCLAUDE.md's secrets bullet and GEMINI.md's copy of it now say that each made-up value is built from pieces at run time and never written as one literal, because the checkpoint refuses a credential-shaped value new to the remote, made up or not, and link to a new operating-notes section, 'A test's made-up credential is built at run time'. That section gives the rule with the two examples in the tree (test_checkpoint.py's signed URL, test_agy.py's OAuth token) and the reason: nothing before the checkpoint reads a test file for such a value, so the refusal comes after the landing, and on 2026-12-01 (three signed-URL fixtures) and 2026-12-08 (agy's fake OAuth token) a landed commit and everything after it had to be rewritten.",
+      "log_sha256": "aab16a058645939cca22ca83e49ed1d627d4ed0248f327c175929125126fa1fc"
+    },
+    {
+      "change_id": "wwqlwruvtnvwvvwvqslynpvmsstxtklm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the GitHub release download's signed URL in two published logs of session 2e359813 as an open finding for the user",
+      "body": "At the user's word, VF-NEW-github-release-signed-url records where check's two new warnings come from. They are published logs 4e63b53eff6e and 762be10c5e09 of session 2e359813, 'unredacted signed-url, not reviewed'. On 2026-11-01 23:50 UTC that session ran curl -sIL with -w '%{url_effective}' on a GitHub release download of the TLA+ tools jar, and the effective URL after GitHub's redirect to release-assets.githubusercontent.com carried a short-lived Azure SAS query (sig=, jwt=). The snapshots predate the signed-url rule (VF-088, 2026-11-29), and log adoption's audit of published inputs under current rules is what surfaced them on 2026-12-08. A log sealed today masks the value at sealing, so no rule or tool change is needed. The entry names the two decisions check offers, which are the user's alone: add the two prefixes to ACCEPTED_LOGS (VF-088's precedent for expired download credentials of public artifacts), or sync.py unpublish --reason each.",
+      "log_sha256": "aab16a058645939cca22ca83e49ed1d627d4ed0248f327c175929125126fa1fc"
+    },
+    {
       "change_id": "rrzypnzukmmsrzkxwlrlwrrxtvppzxvl",
       "commit_id": null,
       "immutable": false,
@@ -38370,6 +38386,14 @@
       "log_sha256": "3ff46b7ed98b7feca2e0b38a17fa5a6c629ba72799f69ce81e8535b28fcf4a8b"
     },
     {
+      "change_id": "trwvwpmpwstwwqrknonyklzurqnmwnmu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the setup of the Hadoop #8518 brief: reuse the ready concurrency-transfer-10 setup",
+      "body": "The comparison names the existing request verification/setups/concurrency-transfer-10/request.json, case t4-hadoop-8518 (setup.created: false). Its plan's only task, landed-tests, is ready at tests-run by receipt 0d50af0c2848 (job 20261206-023956-...-1359275e passed: 15 tests, transplant run, 95-entry runtime closure of hadoop-common on both sides, CoderUtil.class at the plan's digests). No job was submitted and nothing was pinned again. The setup record was written by jobs/setup.py record --into; the shared batch's own record, which the tool also rewrote because the reused case names no comparison, was restored unchanged. Checked read-only: the handoff the landing writes completes (lock 079be08e, JDK tool:jdk-21.0.13-9-LTS at tree 254e8d04, every role's pin) and the admission gate admits T4.1-T4.8 with no role stopped. Decisions are on the page in prose, since judge would write into the shared folder.",
+      "log_sha256": "357aa5eaba7479119001729cd87a3cf960207c4a1bcad27b55ed494f114c4e7d"
+    },
+    {
       "change_id": "qwnkvlppulkyvunwouxzptztsoxlxztq",
       "commit_id": null,
       "immutable": false,
@@ -38402,52 +38426,28 @@
       "log_sha256": "3ff46b7ed98b7feca2e0b38a17fa5a6c629ba72799f69ce81e8535b28fcf4a8b"
     },
     {
-      "change_id": "trwvwpmpwstwwqrknonyklzurqnmwnmu",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Record the setup of the Hadoop #8518 brief: reuse the ready concurrency-transfer-10 setup",
-      "body": "The comparison names the existing request verification/setups/concurrency-transfer-10/request.json, case t4-hadoop-8518 (setup.created: false). Its plan's only task, landed-tests, is ready at tests-run by receipt 0d50af0c2848 (job 20261206-023956-...-1359275e passed: 15 tests, transplant run, 95-entry runtime closure of hadoop-common on both sides, CoderUtil.class at the plan's digests). No job was submitted and nothing was pinned again. The setup record was written by jobs/setup.py record --into; the shared batch's own record, which the tool also rewrote because the reused case names no comparison, was restored unchanged. Checked read-only: the handoff the landing writes completes (lock 079be08e, JDK tool:jdk-21.0.13-9-LTS at tree 254e8d04, every role's pin) and the admission gate admits T4.1-T4.8 with no role stopped. Decisions are on the page in prose, since judge would write into the shared folder.",
-      "log_sha256": "357aa5eaba7479119001729cd87a3cf960207c4a1bcad27b55ed494f114c4e7d"
-    },
-    {
-      "change_id": "pqqlpxqoslpmsqswnyyrvpynnouqlprv",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Merge the single-agent run pr-hadoop-8518-014646c519af-brief-setup into the line",
-      "body": "The single-agent run pr-hadoop-8518-014646c519af-brief-setup (session 31b62f16-8416-4449-b78c-50f9e3596a63) worked in the workspace proof-line-c7489cee451a410f39 while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
-      "log_sha256": "357aa5eaba7479119001729cd87a3cf960207c4a1bcad27b55ed494f114c4e7d"
-    },
-    {
-      "change_id": "pqqlpxqoslpmsqswnyyrvpynnouqlprv",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Merge the single-agent run pr-hadoop-8518-014646c519af-brief-setup into the line",
-      "body": "The single-agent run pr-hadoop-8518-014646c519af-brief-setup (session 31b62f16-8416-4449-b78c-50f9e3596a63) worked in the workspace proof-line-c7489cee451a410f39 while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
-      "log_sha256": "357aa5eaba7479119001729cd87a3cf960207c4a1bcad27b55ed494f114c4e7d"
-    },
-    {
-      "change_id": "xsyqzvpvolnzrsxyyyupymvwtpuuxmyn",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Build a test's made-up credential at run time: say so in CLAUDE.md, GEMINI.md and the operating notes",
-      "body": "At the user's word (2026-12-08), the rule that a test's made-up credential is assembled from pieces when it runs, never held in the source as one literal, is now written where every client reads it. It lived only in one Claude Code session's own memory (since 2026-12-01), which Codex, Antigravity and a fresh workspace never see, and Antigravity's first port tripped on it.\n\nCLAUDE.md's secrets bullet and GEMINI.md's copy of it now say that each made-up value is built from pieces at run time and never written as one literal, because the checkpoint refuses a credential-shaped value new to the remote, made up or not, and link to a new operating-notes section, 'A test's made-up credential is built at run time'. That section gives the rule with the two examples in the tree (test_checkpoint.py's signed URL, test_agy.py's OAuth token) and the reason: nothing before the checkpoint reads a test file for such a value, so the refusal comes after the landing, and on 2026-12-01 (three signed-URL fixtures) and 2026-12-08 (agy's fake OAuth token) a landed commit and everything after it had to be rewritten.",
-      "log_sha256": "aab16a058645939cca22ca83e49ed1d627d4ed0248f327c175929125126fa1fc"
-    },
-    {
-      "change_id": "wwqlwruvtnvwvvwvqslynpvmsstxtklm",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Record the GitHub release download's signed URL in two published logs of session 2e359813 as an open finding for the user",
-      "body": "At the user's word, VF-NEW-github-release-signed-url records where check's two new warnings come from. They are published logs 4e63b53eff6e and 762be10c5e09 of session 2e359813, 'unredacted signed-url, not reviewed'. On 2026-11-01 23:50 UTC that session ran curl -sIL with -w '%{url_effective}' on a GitHub release download of the TLA+ tools jar, and the effective URL after GitHub's redirect to release-assets.githubusercontent.com carried a short-lived Azure SAS query (sig=, jwt=). The snapshots predate the signed-url rule (VF-088, 2026-11-29), and log adoption's audit of published inputs under current rules is what surfaced them on 2026-12-08. A log sealed today masks the value at sealing, so no rule or tool change is needed. The entry names the two decisions check offers, which are the user's alone: add the two prefixes to ACCEPTED_LOGS (VF-088's precedent for expired download credentials of public artifacts), or sync.py unpublish --reason each.",
-      "log_sha256": "aab16a058645939cca22ca83e49ed1d627d4ed0248f327c175929125126fa1fc"
-    },
-    {
       "change_id": "ykyxxyvtysxrtzptxowzltzrwwspwlyr",
       "commit_id": null,
       "immutable": false,
       "summary": "Merge the made-up-credential rule and the open finding on two published logs",
       "body": "Brings two commits the advisor made at the user's word (2026-12-08) in its small-fixes workspace. xsyqzvpvolnz: CLAUDE.md (wording the user approved), GEMINI.md and llm-dlc/operating-notes.md now say that a test's made-up credential is built from pieces at run time and never written as one literal, because the develop checkpoint refuses a credential-shaped value new to the remote, made up or not (2026-12-01's signed-url fixtures, and today's fake ya29 token in test_agy.py, which the watcher split before develop's checkpoint at a6ecc50d). wwqlwruvtnvw: verification/findings.md gains VF-NEW-github-release-signed-url, the two published logs 4e63b53eff6e and 762be10c5e09 of session 2e359813 that hold a GitHub release download's short-lived Azure SAS query (2026-11-01, a curl -sIL of tla2tools.jar), surfaced by log adoption's audit of published inputs; ACCEPTED_LOGS or unpublish is the user's decision. The finding is numbered in the default workspace after this lands. Only e61d882b's manifest conflicted; merge_resolution.py regenerated it with the union of both sides (1058 digests). Verified: test_costs.py run --changed --from daefdae4ef0b, 62 of 62 test files passed (test_performance.py failed once in test_the_span_covers_what_jj_counts_as_made while the queue's dispatcher committed in the same repository, and passed on its recorded retry).",
       "log_sha256": "aab16a058645939cca22ca83e49ed1d627d4ed0248f327c175929125126fa1fc"
+    },
+    {
+      "change_id": "pqqlpxqoslpmsqswnyyrvpynnouqlprv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run pr-hadoop-8518-014646c519af-brief-setup into the line",
+      "body": "The single-agent run pr-hadoop-8518-014646c519af-brief-setup (session 31b62f16-8416-4449-b78c-50f9e3596a63) worked in the workspace proof-line-c7489cee451a410f39 while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "357aa5eaba7479119001729cd87a3cf960207c4a1bcad27b55ed494f114c4e7d"
+    },
+    {
+      "change_id": "pqqlpxqoslpmsqswnyyrvpynnouqlprv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run pr-hadoop-8518-014646c519af-brief-setup into the line",
+      "body": "The single-agent run pr-hadoop-8518-014646c519af-brief-setup (session 31b62f16-8416-4449-b78c-50f9e3596a63) worked in the workspace proof-line-c7489cee451a410f39 while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "357aa5eaba7479119001729cd87a3cf960207c4a1bcad27b55ed494f114c4e7d"
     },
     {
       "change_id": "vnslqmktyqzxrzknplwptxrorszzqwtm",
@@ -38464,6 +38464,22 @@
       "summary": "Record the watcher’s decisions and queue log for pr-vert-x-6112-5bcd79abdd40-brief-setup",
       "body": "Record the watcher’s progress on the single-agent run pr-vert-x-6112-5bcd79abdd40-brief-setup before landing its work.",
       "log_sha256": "a91f1138d5fe59ef705287ca9174a2ee04b42fc519f461e580a952bbfa878356"
+    },
+    {
+      "change_id": "pqxkmmvrxrxqnkypyqypmzqsnvxzvzzu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the setup of Vert.x #6112's brief, reusing concurrency-transfer-10's t5-vertx-6112",
+      "body": "The comparison names the existing request verification/setups/concurrency-transfer-10/request.json, case t5-vertx-6112, which is reused unchanged: no job, request, operation or lock was written. The plan's one task, landed-tests, is ready at builds by receipt 456cc9f17411 on the rebuilt 5.1.0-SNAPSHOT inputs (receipt 58d362942eea). Both sides' vertx-core-5.1.0-SNAPSHOT.jar match the plan's digests (7ed38a61, 9928b26c), the four StripedLockFreePool class entries match the brief's table, and the kept runtime closure holds jackson-core 2.21.2 and tools.jackson jackson-core 3.1.2. Verified read-only: setup.py check reports no problems, and the handoff computed in memory binds lock 079be08e and Temurin 21.0.13+9-LTS (tree 254e8d04, every role's pin). The admission gate admits all eleven claims T5.1-T5.11 and blocks no role. setup.py record wrote the page's Setup record. Its rewrite of the shared batch record was restored, because the case names no comparison (the tool gap the earlier reuses of this request reported).",
+      "log_sha256": "8009602120bd7d6b9596c6c1e0c023ae702914000560850577abc3947c410e31"
+    },
+    {
+      "change_id": "ywuqvplvuzuqmqyxlxwupyzrqsyynrmm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run pr-vert-x-6112-5bcd79abdd40-brief-setup into the line",
+      "body": "The single-agent run pr-vert-x-6112-5bcd79abdd40-brief-setup (session 1c0bd23f-2337-4f05-8960-d3c666979819) worked in the workspace proof-line-85cfbc8b51a9eb560d while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "8009602120bd7d6b9596c6c1e0c023ae702914000560850577abc3947c410e31"
     }
   ],
   "logs": {
@@ -45705,6 +45721,12 @@
       "lines": 53580,
       "gzip_bytes": 15225363,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/7f9d82106d34983183b821dd6919cc3efb3226f885775c630ff3407d0b2253e1.jsonl.gz"
+    },
+    "8009602120bd7d6b9596c6c1e0c023ae702914000560850577abc3947c410e31": {
+      "bytes": 227346468,
+      "lines": 131496,
+      "gzip_bytes": 36188708,
+      "url": null
     },
     "802dcbc7cbdf4937590c83604653f1cb2a40caedbd0fcb01d6b5beac9347d337": {
       "bytes": 133786947,

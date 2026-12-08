@@ -12,26 +12,26 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-12-07T23:44:58.683Z",
-  "ended": "2026-12-08T09:50:23.607Z",
-  "duration_seconds": 36325,
+  "ended": "2026-12-08T09:54:27.117Z",
+  "duration_seconds": 36568,
   "stats": {
     "turns": 6,
-    "api_calls": 389,
-    "tool_calls": 739,
+    "api_calls": 399,
+    "tool_calls": 753,
     "tool_errors": 26,
     "compactions": 1,
     "peak_context_tokens": 516862,
     "usage": {
-      "input_tokens": 623910,
-      "output_tokens": 185596,
-      "cache_read_input_tokens": 107304192,
+      "input_tokens": 626930,
+      "output_tokens": 186556,
+      "cache_read_input_tokens": 109219968,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 371,
-    "Bash": 356,
-    "wait": 11,
+    "exec": 377,
+    "Bash": 360,
+    "wait": 15,
     "request_user_input_async": 1
   },
   "files_touched": [],
@@ -53,24 +53,24 @@
     {
       "index": 1,
       "started": "2026-12-08T01:45:30.743Z",
-      "ended": "2026-12-08T09:50:23.607Z",
+      "ended": "2026-12-08T09:54:27.117Z",
       "turns": 4,
-      "api_calls": 93,
+      "api_calls": 103,
       "usage": {
-        "input_tokens": 228140,
-        "output_tokens": 25995,
-        "cache_read_input_tokens": 13650304,
+        "input_tokens": 231160,
+        "output_tokens": 26955,
+        "cache_read_input_tokens": 15566080,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 190725
+      "peak_context_tokens": 192860
     }
   ],
   "log": {
-    "sha256": "0961c6f00419228b4d96d307f159330642052b07ee4aafec84afb94a30792995",
-    "bytes": 6728941,
-    "lines": 3132,
-    "gzip_bytes": 1206670,
-    "path": "llm-dlc/traces/01a252e4-85e7-7873-b8c8-5e8a76d69744/logs/0961c6f00419228b4d96d307f159330642052b07ee4aafec84afb94a30792995.jsonl.gz"
+    "sha256": "41dabbc730186c134c06a17afd0618c775adf5d72abe5f60a2049357200c233b",
+    "bytes": 6776674,
+    "lines": 3201,
+    "gzip_bytes": 1212303,
+    "path": "llm-dlc/traces/01a252e4-85e7-7873-b8c8-5e8a76d69744/logs/41dabbc730186c134c06a17afd0618c775adf5d72abe5f60a2049357200c233b.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -425,6 +425,30 @@
       "summary": "Record the watcher’s decisions and queue log for pr-vert-x-6112-5bcd79abdd40-brief-setup",
       "body": "Record the watcher’s progress on the single-agent run pr-vert-x-6112-5bcd79abdd40-brief-setup before landing its work.",
       "log_sha256": "0961c6f00419228b4d96d307f159330642052b07ee4aafec84afb94a30792995"
+    },
+    {
+      "change_id": "rlmnvpyousokumlxnylsxxvtrxnmovuk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep archive verification for every verified copy of a trace",
+      "body": "Sealing and checking can read independent read-only copies of the same snapshot. Keep their file identities together under the uncompressed digest and merge concurrent observations. Import existing verification evidence while older workspaces continue writing their own cache.\n\nVerified with the changed test suites, alternating seal and check passes on a stand-in archive, concurrent copies, a same-size corruption, and an appended snapshot. The warm proof-host sample reused both copies of ten watcher snapshots.",
+      "log_sha256": "bd8070b0e4b2d040db542875ad9a8dcef903e9ca3b8275b8d6ec9b83a54fd463"
+    },
+    {
+      "change_id": "pqxkmmvrxrxqnkypyqypmzqsnvxzvzzu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the setup of Vert.x #6112's brief, reusing concurrency-transfer-10's t5-vertx-6112",
+      "body": "The comparison names the existing request verification/setups/concurrency-transfer-10/request.json, case t5-vertx-6112, which is reused unchanged: no job, request, operation or lock was written. The plan's one task, landed-tests, is ready at builds by receipt 456cc9f17411 on the rebuilt 5.1.0-SNAPSHOT inputs (receipt 58d362942eea). Both sides' vertx-core-5.1.0-SNAPSHOT.jar match the plan's digests (7ed38a61, 9928b26c), the four StripedLockFreePool class entries match the brief's table, and the kept runtime closure holds jackson-core 2.21.2 and tools.jackson jackson-core 3.1.2. Verified read-only: setup.py check reports no problems, and the handoff computed in memory binds lock 079be08e and Temurin 21.0.13+9-LTS (tree 254e8d04, every role's pin). The admission gate admits all eleven claims T5.1-T5.11 and blocks no role. setup.py record wrote the page's Setup record. Its rewrite of the shared batch record was restored, because the case names no comparison (the tool gap the earlier reuses of this request reported).",
+      "log_sha256": "41dabbc730186c134c06a17afd0618c775adf5d72abe5f60a2049357200c233b"
+    },
+    {
+      "change_id": "ywuqvplvuzuqmqyxlxwupyzrqsyynrmm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run pr-vert-x-6112-5bcd79abdd40-brief-setup into the line",
+      "body": "The single-agent run pr-vert-x-6112-5bcd79abdd40-brief-setup (session 1c0bd23f-2337-4f05-8960-d3c666979819) worked in the workspace proof-line-85cfbc8b51a9eb560d while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "41dabbc730186c134c06a17afd0618c775adf5d72abe5f60a2049357200c233b"
     }
   ],
   "logs": {
@@ -492,6 +516,12 @@
       "bytes": 3847299,
       "lines": 1821,
       "gzip_bytes": 675935,
+      "url": null
+    },
+    "41dabbc730186c134c06a17afd0618c775adf5d72abe5f60a2049357200c233b": {
+      "bytes": 6776674,
+      "lines": 3201,
+      "gzip_bytes": 1212303,
       "url": null
     },
     "43276410dabbb92d23ebcbeed49e253fcbde14e5915a79d40e2758b5a2cea45b": {
@@ -588,6 +618,12 @@
       "bytes": 3301157,
       "lines": 1285,
       "gzip_bytes": 608445,
+      "url": null
+    },
+    "bd8070b0e4b2d040db542875ad9a8dcef903e9ca3b8275b8d6ec9b83a54fd463": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
       "url": null
     },
     "ce025150d3fa927a6a6ef998fccb86e9e7a089509657e37c79c4fe81f6e44a41": {
