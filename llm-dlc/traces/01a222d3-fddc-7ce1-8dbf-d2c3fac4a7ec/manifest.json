@@ -12,8 +12,8 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-08T10:56:58.305Z",
-  "duration_seconds": 846668,
+  "ended": "2026-12-08T10:57:53.286Z",
+  "duration_seconds": 846723,
   "stats": {
     "turns": 81,
     "api_calls": 3645,
@@ -209,7 +209,7 @@
     {
       "index": 9,
       "started": "2026-12-08T01:27:57.561Z",
-      "ended": "2026-12-08T10:56:58.305Z",
+      "ended": "2026-12-08T10:57:53.286Z",
       "turns": 3,
       "api_calls": 198,
       "usage": {
@@ -222,11 +222,11 @@
     }
   ],
   "log": {
-    "sha256": "2c322c01b32cc6dacc70e88f2ec7a660ff75dd3fa4a7fe79b88df130a1aa7544",
-    "bytes": 56439512,
-    "lines": 27522,
-    "gzip_bytes": 10660818,
-    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/2c322c01b32cc6dacc70e88f2ec7a660ff75dd3fa4a7fe79b88df130a1aa7544.jsonl.gz"
+    "sha256": "dcf0ceae5e08f07fa628a185a0de8bf80adb57a2a3a6b6c091f367be1362bd90",
+    "bytes": 56440834,
+    "lines": 27524,
+    "gzip_bytes": 10660930,
+    "path": "llm-dlc/traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/logs/dcf0ceae5e08f07fa628a185a0de8bf80adb57a2a3a6b6c091f367be1362bd90.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -6757,6 +6757,14 @@
       "summary": "Record the completed project phase",
       "body": "pr-junit-framework-6261-eae66ae90e00-brief-setup finished its pinned setup phase.",
       "log_sha256": "2c322c01b32cc6dacc70e88f2ec7a660ff75dd3fa4a7fe79b88df130a1aa7544"
+    },
+    {
+      "change_id": "ttyoqzkulnklzlvywwxpzruruxokttsr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Hold pr-ratis-1617-7864e43c1ff1 in the dead-letter list",
+      "body": "pr-ratis-1617-7864e43c1ff1 stays in the brief queue's dead-letter list whatever the line does: Ratis #1617's brief generation (pr-ratis-1617-7864e43c1ff1-generate, Codex gpt-6.2-astra ultra, session 5a29da25) stopped at 10:54:14Z on 2026-12-08, in its first cycle: error_during_execution, 'This content was flagged for possible cybersecurity risk', three minutes after Flink's generate stopped the same way. Under the user's no-fallback policy (VF-061) the case is left unfinished and is not rerouted; round 1 of in-the-loop-concurrency-transfer-10 goes on without it.. `brief_queue.py release pr-ratis-1617-7864e43c1ff1` ends the hold.",
+      "log_sha256": "dcf0ceae5e08f07fa628a185a0de8bf80adb57a2a3a6b6c091f367be1362bd90"
     }
   ],
   "logs": {
@@ -8456,6 +8464,12 @@
       "bytes": 23346833,
       "lines": 9519,
       "gzip_bytes": 4743973,
+      "url": null
+    },
+    "dcf0ceae5e08f07fa628a185a0de8bf80adb57a2a3a6b6c091f367be1362bd90": {
+      "bytes": 56440834,
+      "lines": 27524,
+      "gzip_bytes": 10660930,
       "url": null
     },
     "dd2162019f21943ecb79da89e18aee1d61b77fe69a21c585679394ae0ae2730b": {

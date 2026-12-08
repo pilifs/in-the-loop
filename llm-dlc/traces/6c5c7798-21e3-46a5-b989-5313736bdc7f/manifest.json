@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-08T10:56:51.481Z",
-  "duration_seconds": 1963765,
+  "ended": "2026-12-08T10:57:12.771Z",
+  "duration_seconds": 1963786,
   "stats": {
     "turns": 3331,
-    "api_calls": 14563,
-    "tool_calls": 12746,
+    "api_calls": 14566,
+    "tool_calls": 12749,
     "tool_errors": 131,
     "compactions": 34,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 36202,
-      "output_tokens": 5896179,
-      "cache_read_input_tokens": 4685092942,
-      "cache_creation_input_tokens": 20278908
+      "input_tokens": 36210,
+      "output_tokens": 5898688,
+      "cache_read_input_tokens": 4686118040,
+      "cache_creation_input_tokens": 20280547
     }
   },
   "tools": {
-    "Bash": 12191,
+    "Bash": 12194,
     "SendMessage": 292,
     "Edit": 80,
     "ToolSearch": 41,
@@ -580,24 +580,24 @@
     {
       "index": 34,
       "started": "2026-12-08T00:48:39.868Z",
-      "ended": "2026-12-08T10:56:51.481Z",
+      "ended": "2026-12-08T10:57:12.771Z",
       "turns": 25,
-      "api_calls": 227,
+      "api_calls": 230,
       "usage": {
-        "input_tokens": 528,
-        "output_tokens": 139183,
-        "cache_read_input_tokens": 52565531,
-        "cache_creation_input_tokens": 783974
+        "input_tokens": 536,
+        "output_tokens": 141692,
+        "cache_read_input_tokens": 53590629,
+        "cache_creation_input_tokens": 785613
       },
-      "peak_context_tokens": 341071
+      "peak_context_tokens": 342710
     }
   ],
   "log": {
-    "sha256": "e46cf45d597c2b95c61c059ee4fbffeec57e1b603f84167d2ab113152b3013c3",
-    "bytes": 228505633,
-    "lines": 132257,
-    "gzip_bytes": 36351792,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/e46cf45d597c2b95c61c059ee4fbffeec57e1b603f84167d2ab113152b3013c3.jsonl.gz"
+    "sha256": "3ce55a403bc8c20bcf73988a9fbea27aec76334824b8834e7413fa90a1e780bb",
+    "bytes": 228534420,
+    "lines": 132279,
+    "gzip_bytes": 36355403,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/3ce55a403bc8c20bcf73988a9fbea27aec76334824b8834e7413fa90a1e780bb.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -38768,6 +38768,14 @@
       "summary": "Record the completed project phase",
       "body": "pr-junit-framework-6261-eae66ae90e00-brief-setup finished its pinned setup phase.",
       "log_sha256": "e46cf45d597c2b95c61c059ee4fbffeec57e1b603f84167d2ab113152b3013c3"
+    },
+    {
+      "change_id": "ttyoqzkulnklzlvywwxpzruruxokttsr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Hold pr-ratis-1617-7864e43c1ff1 in the dead-letter list",
+      "body": "pr-ratis-1617-7864e43c1ff1 stays in the brief queue's dead-letter list whatever the line does: Ratis #1617's brief generation (pr-ratis-1617-7864e43c1ff1-generate, Codex gpt-6.2-astra ultra, session 5a29da25) stopped at 10:54:14Z on 2026-12-08, in its first cycle: error_during_execution, 'This content was flagged for possible cybersecurity risk', three minutes after Flink's generate stopped the same way. Under the user's no-fallback policy (VF-061) the case is left unfinished and is not rerouted; round 1 of in-the-loop-concurrency-transfer-10 goes on without it.. `brief_queue.py release pr-ratis-1617-7864e43c1ff1` ends the hold.",
+      "log_sha256": "3ce55a403bc8c20bcf73988a9fbea27aec76334824b8834e7413fa90a1e780bb"
     }
   ],
   "logs": {
@@ -42342,6 +42350,12 @@
       "lines": 48830,
       "gzip_bytes": 13620547,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/3c9d6db803520b536388923400cfcee59f897629b57862ce9ed4eb13c55476df.jsonl.gz"
+    },
+    "3ce55a403bc8c20bcf73988a9fbea27aec76334824b8834e7413fa90a1e780bb": {
+      "bytes": 228534420,
+      "lines": 132279,
+      "gzip_bytes": 36355403,
+      "url": null
     },
     "3cf9f22b2b37e7c5ad21a4095041b1d32508fb83d06f311fe537c86b5bbbb1cb": {
       "bytes": 141955785,
