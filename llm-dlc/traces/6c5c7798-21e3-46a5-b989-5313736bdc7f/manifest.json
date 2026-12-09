@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
-  "status": "ended",
+  "status": "open",
   "title": "Moonshot loop status",
   "first_prompt": "Inspect the state of the currently running moonshot loop -- share # of turns, tokens used so far, and summarize changes / issues",
   "client": {
@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-09T05:56:18.117Z",
-  "duration_seconds": 2032131,
+  "ended": "2026-12-09T06:14:00.696Z",
+  "duration_seconds": 2033194,
   "stats": {
-    "turns": 3460,
-    "api_calls": 15063,
-    "tool_calls": 13148,
+    "turns": 3462,
+    "api_calls": 15069,
+    "tool_calls": 13152,
     "tool_errors": 135,
     "compactions": 35,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 37462,
-      "output_tokens": 6083899,
-      "cache_read_input_tokens": 4834305737,
-      "cache_creation_input_tokens": 20748490
+      "input_tokens": 37478,
+      "output_tokens": 6085360,
+      "cache_read_input_tokens": 4836460408,
+      "cache_creation_input_tokens": 20751748
     }
   },
   "tools": {
-    "Bash": 12588,
+    "Bash": 12592,
     "SendMessage": 293,
     "Edit": 80,
     "ToolSearch": 42,
@@ -594,24 +594,24 @@
     {
       "index": 35,
       "started": "2026-12-08T16:17:58.888Z",
-      "ended": "2026-12-09T05:56:18.117Z",
-      "turns": 89,
-      "api_calls": 328,
+      "ended": "2026-12-09T06:14:00.696Z",
+      "turns": 91,
+      "api_calls": 334,
       "usage": {
-        "input_tokens": 832,
-        "output_tokens": 117468,
-        "cache_read_input_tokens": 78887826,
-        "cache_creation_input_tokens": 343876
+        "input_tokens": 848,
+        "output_tokens": 118929,
+        "cache_read_input_tokens": 81042497,
+        "cache_creation_input_tokens": 347134
       },
-      "peak_context_tokens": 357663
+      "peak_context_tokens": 360921
     }
   ],
   "log": {
-    "sha256": "f1cfc40a200043a6404dc5c2b8e97883906c2e022328a020ff50bdb7ea86547f",
-    "bytes": 236112061,
-    "lines": 137526,
-    "gzip_bytes": 37470190,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/f1cfc40a200043a6404dc5c2b8e97883906c2e022328a020ff50bdb7ea86547f.jsonl.gz"
+    "sha256": "e64b948da39079d4ef4169b66788449106279aa2642fdca1e2ae0c118795d55e",
+    "bytes": 236169917,
+    "lines": 137576,
+    "gzip_bytes": 37475147,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/e64b948da39079d4ef4169b66788449106279aa2642fdca1e2ae0c118795d55e.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -41062,6 +41062,14 @@
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261207-205342-measure-legacy-proof-storage-before-the-96ffe0eb2b4f: passed: 1 passed step(s) in 12m20s, peak 768.0 MiB (estimated 3m00s, 512.0 MiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the in-the-loop-proof-storage-current-drive run, which keeps the queue while the run is under way.",
       "log_sha256": "f1cfc40a200043a6404dc5c2b8e97883906c2e022328a020ff50bdb7ea86547f"
+    },
+    {
+      "change_id": "ynuzwwnpuzwusxpxwkxktsqosqvvxnlq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261209-060410-exercise-concurrent-storage-and-reversib-429e678e5ff8: failed: 1 failed step(s) in 0.2s, peak 17.4 MiB (estimated 1m00s, 256.0 MiB); 1 output file(s) changed Collected by the watcher of the in-the-loop-proof-storage-current-drive run, which keeps the queue while the run is under way.",
+      "log_sha256": "e64b948da39079d4ef4169b66788449106279aa2642fdca1e2ae0c118795d55e"
     }
   ],
   "logs": {
@@ -54531,6 +54539,12 @@
       "url": null,
       "withheldOccurrence": "20261129T171308Z-12975028a981c303",
       "withdrawn": "withheld before publication by Filip Stankovic: VF-088: keep this historical signed-URL snapshot private. Its exact bytes were restored and verified in restricted storage."
+    },
+    "e64b948da39079d4ef4169b66788449106279aa2642fdca1e2ae0c118795d55e": {
+      "bytes": 236169917,
+      "lines": 137576,
+      "gzip_bytes": 37475147,
+      "url": null
     },
     "e6644a6c98e7cba3e7b2a1c05ce499c9482ad116af207573819ab70309b028d5": {
       "bytes": 127484541,

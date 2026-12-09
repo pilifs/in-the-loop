@@ -1,0 +1,333 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261209-060410-exercise-concurrent-storage-and-reversib-429e678e5ff8",
+  "title": "Exercise concurrent storage and reversible cleanup",
+  "status": "failed",
+  "summary": "failed: 1 failed step(s) in 0.2s, peak 17.4 MiB (estimated 1m00s, 256.0 MiB); 1 output file(s) changed",
+  "attention": [
+    "step 1 (Exercise the registered controls) exited 1, expected 0"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/09/20261209-060410-exercise-concurrent-storage-and-reversib-429e678e5ff8.json",
+    "sha256": "e0de1d76039bbaf559e19b0f6e87752d3dd3019fc951a4c2ba31b13d7aa57b87",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261209-060410-exercise-concurrent-storage-and-reversib-429e678e5ff8",
+      "title": "Exercise concurrent storage and reversible cleanup",
+      "description": "Two PRs race to publish one generation and own independent builds alongside a retry, a fork and a nightly job. Interrupt both sides of quarantine, collide with undo, expire grace and substitute the root. The receipt gives allocated blocks and holds.",
+      "purpose": "verify",
+      "labels": {
+        "capability": [
+          "storage-recycle"
+        ]
+      },
+      "submitted": {
+        "at": "2026-12-09T06:04:10+00:00",
+        "session": "01a25247-4ff0-7c01-9817-f65cc4d00a6b",
+        "run": "single-in-the-loop-proof-storage-current-drive",
+        "phase": "domain"
+      },
+      "resources": {
+        "cpus": 1.0,
+        "memory": "256M",
+        "duration": "1m",
+        "disk": "16M"
+      },
+      "steps": [
+        {
+          "name": "Exercise the registered controls",
+          "run": "python3 verification/storage/current-drive/exercise.py > verification/storage/current-drive/lifecycle.json",
+          "cwd": "."
+        }
+      ],
+      "outputs": [
+        "verification/storage/current-drive/lifecycle.json"
+      ]
+    }
+  },
+  "sourceCommit": "d8ab6b78a2e416d3d23d289d56df4257176120b9",
+  "runnerRoles": {
+    "source": "d8ab6b78a2e416d3d23d289d56df4257176120b9",
+    "requiredLevel": 2,
+    "capabilities": [
+      "resources.disk"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "2bd47d43bd9de8f04b88382e523397a09d78f552",
+        "digest": "d032c2d70fb96d263f138b84ac3ddcbd60ecd8561987d845e6b87bdbc203dac6",
+        "formatLevel": 5
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "2bd47d43bd9de8f04b88382e523397a09d78f552",
+        "digest": "d032c2d70fb96d263f138b84ac3ddcbd60ecd8561987d845e6b87bdbc203dac6",
+        "formatLevel": 5
+      }
+    }
+  },
+  "startedAt": "2026-12-09T06:13:50+00:00",
+  "finishedAt": "2026-12-09T06:14:11+00:00",
+  "wallSeconds": 21.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2829591,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "d032c2d70fb96d263f138b84ac3ddcbd60ecd8561987d845e6b87bdbc203dac6",
+      "commit": "2bd47d43bd9de8f04b88382e523397a09d78f552",
+      "formatLevel": 5
+    }
+  },
+  "limits": {
+    "cpus": 1.0,
+    "memoryLimitBytes": 402653184,
+    "timeoutSeconds": 300
+  },
+  "estimate": {
+    "cpus": 1.0,
+    "memoryBytes": 268435456,
+    "durationSeconds": 60.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 18198528,
+    "wallSeconds": 0.2,
+    "cpuSeconds": 0.1,
+    "memoryOfEstimate": 0.07,
+    "durationOfEstimate": 0.0
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Exercise the registered controls",
+      "run": "python3 verification/storage/current-drive/exercise.py > verification/storage/current-drive/lifecycle.json",
+      "cwd": ".",
+      "status": "failed",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 300,
+      "cancelled": false,
+      "wallSeconds": 0.202,
+      "cpuSeconds": 0.102,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 18198528,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-exercise-the-registered-contro.log",
+        "lines": 18,
+        "bytes": 1488,
+        "sha256": "1cb2da8ae335ef200de393d90753a306c5f77fd9618f88960197bdb03c076d08",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "Traceback (most recent call last):",
+        "  File \"/home/filip/code/in-the-loop/verification/.state/attempts/20261209-060410-exercise-concurrent-storage-and-reversib-429e678e5ff8/001-45d2bd/work/verification/storage/current-drive/exercise.py\", line 101, in <module>",
+        "    print(json.dumps(run(Path(tmp)), indent=2))",
+        "                     ~~~^^^^^^^^^^^",
+        "  File \"/home/filip/code/in-the-loop/verification/.state/attempts/20261209-060410-exercise-concurrent-storage-and-reversib-429e678e5ff8/001-45d2bd/work/verification/storage/current-drive/exercise.py\", line 25, in run",
+        "    r.initialize()",
+        "    ~~~~~~~~~~~~^^",
+        "  File \"/home/filip/code/in-the-loop/verification/.state/attempts/20261209-060410-exercise-concurrent-storage-and-reversib-429e678e5ff8/001-45d2bd/work/jobs/storage.py\", line 177, in initialize",
+        "    with self.lock(True):",
+        "         ~~~~~~~~~^^^^^^",
+        "  File \"/usr/lib/python3.14/contextlib.py\", line 141, in __enter__",
+        "    return next(self.gen)",
+        "  File \"/home/filip/code/in-the-loop/verification/.state/attempts/20261209-060410-exercise-concurrent-storage-and-reversib-429e678e5ff8/001-45d2bd/work/jobs/storage.py\", line 166, in lock",
+        "    check_folder(self.root)",
+        "    ~~~~~~~~~~~~^^^^^^^^^^^",
+        "  File \"/home/filip/code/in-the-loop/verification/.state/attempts/20261209-060410-exercise-concurrent-storage-and-reversib-429e678e5ff8/001-45d2bd/work/jobs/storage.py\", line 77, in check_folder",
+        "    raise Held(\"storage needs a dedicated disk directory\")",
+        "storage.Held: storage needs a dedicated disk directory"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "host",
+        "enforced": false,
+        "why": "the host's network, as the runner's machine gives it"
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/storage/current-drive/lifecycle.json",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-09T06:14:53+00:00",
+    "applied": [],
+    "conflicts": [],
+    "kept": [
+      "verification/storage/current-drive/lifecycle.json"
+    ],
+    "why": "not applied: the job failed",
+    "staged": "86da8b415e27f3a5e2c8dc1b2255b6d9292dad90495ae3e55f13b7ca433b077b",
+    "disk": {
+      "resultBytes": 40960,
+      "retainedBytes": 57344
+    }
+  },
+  "attempt": {
+    "id": "20261209-060410-exercise-concurrent-storage-and-reversib-429e678e5ff8.001.45d2bd",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261209-060410-exercise-concurrent-storage-and-reversib-429e678e5ff8/001-45d2bd",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 20.9,
+  "declared": [
+    {
+      "path": "verification/storage/current-drive/lifecycle.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261209-060410-exercise-concurrent-storage-and-reversib-429e678e5ff8.001.45d2bd"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "failed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 0,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": {
+      "step": 1,
+      "name": "Exercise the registered controls",
+      "reason": "exit",
+      "exitCode": 1
+    }
+  },
+  "fulfillment": {
+    "state": "unfulfilled",
+    "unmet": [
+      {
+        "kind": "step",
+        "step": 1,
+        "why": "exit 1, expected 0"
+      }
+    ]
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 580.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 21.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 20.9,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 0.2,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 0.1,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 0.2
+    },
+    "queue": {
+      "writtenAt": null,
+      "announcedAt": null,
+      "seenAt": "2026-12-09T06:13:49+00:00",
+      "admittedAt": "2026-12-09T06:13:50+00:00",
+      "startedAt": "2026-12-09T06:13:50+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 1.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261209T061411Z-381826f7da9f7a14",
+      "outputs": "20261209T061411Z-41506082473524ae",
+      "diff": "20261209T061411Z-438980a3f9970f89",
+      "workdir": "20261209T061421Z-667412bb41e8fb9d"
+    }
+  },
+  "workdir": "/home/filip/code/in-the-loop/verification/.state/attempts/20261209-060410-exercise-concurrent-storage-and-reversib-429e678e5ff8/001-45d2bd/work",
+  "disk": {
+    "reservationBytes": 16777216,
+    "freeAtStartBytes": 183339020288,
+    "peakBytes": 3211894784,
+    "endBytes": 3211894784,
+    "retainedBytes": 3211894784,
+    "samples": 3,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}

@@ -1,0 +1,18 @@
+Traceback (most recent call last):
+  File "/home/filip/code/in-the-loop/verification/.state/attempts/20261209-060410-exercise-concurrent-storage-and-reversib-429e678e5ff8/001-45d2bd/work/verification/storage/current-drive/exercise.py", line 101, in <module>
+    print(json.dumps(run(Path(tmp)), indent=2))
+                     ~~~^^^^^^^^^^^
+  File "/home/filip/code/in-the-loop/verification/.state/attempts/20261209-060410-exercise-concurrent-storage-and-reversib-429e678e5ff8/001-45d2bd/work/verification/storage/current-drive/exercise.py", line 25, in run
+    r.initialize()
+    ~~~~~~~~~~~~^^
+  File "/home/filip/code/in-the-loop/verification/.state/attempts/20261209-060410-exercise-concurrent-storage-and-reversib-429e678e5ff8/001-45d2bd/work/jobs/storage.py", line 177, in initialize
+    with self.lock(True):
+         ~~~~~~~~~^^^^^^
+  File "/usr/lib/python3.14/contextlib.py", line 141, in __enter__
+    return next(self.gen)
+  File "/home/filip/code/in-the-loop/verification/.state/attempts/20261209-060410-exercise-concurrent-storage-and-reversib-429e678e5ff8/001-45d2bd/work/jobs/storage.py", line 166, in lock
+    check_folder(self.root)
+    ~~~~~~~~~~~~^^^^^^^^^^^
+  File "/home/filip/code/in-the-loop/verification/.state/attempts/20261209-060410-exercise-concurrent-storage-and-reversib-429e678e5ff8/001-45d2bd/work/jobs/storage.py", line 77, in check_folder
+    raise Held("storage needs a dedicated disk directory")
+storage.Held: storage needs a dedicated disk directory
