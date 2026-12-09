@@ -377,7 +377,14 @@ class Router:
                         db.execute("UPDATE leases SET token=? WHERE token=?", (secrets.token_hex(24), lease["token"]))
                     for attempt in attempts:
                         if attempt.state() == "running" and (info := attempt.record.get("storage")):
-                            self.check_inode(self.get(db, info["id"], info["access"]), Path(info["path"]))
+                            active = self.get(db, info["id"], info["access"])
+                            self.check_inode(active, self.live(active))
+                            keys = {info["id"], *(need.get("readiness") for need in (attempt.record.get("spec") or {}).get("needs", []))}
+                            for key in keys:
+                                held = db.execute("SELECT generation FROM allocations WHERE id=? AND access=? AND state='live'",
+                                                  (key, info["access"])).fetchone()
+                                if held and not db.execute("SELECT 1 FROM leases WHERE allocation=? AND attempt=?", (key, attempt.id)).fetchone():
+                                    db.execute("INSERT INTO leases VALUES(?,?,?,?,?)", (secrets.token_hex(24), key, held[0], attempt.job, attempt.id))
                     unknown = self.unknown(db)
                     if unknown:
                         db.execute("INSERT OR REPLACE INTO settings VALUES('unreconciled',?)", (json.dumps(sorted(unknown)),))
@@ -735,8 +742,10 @@ class Router:
         project = self.canonical(project) if project else ""
         with self.writer() as db:
             self.get(db, allocation, access)
-            db.execute("INSERT OR IGNORE INTO refs VALUES(?,?,?,?,?,?,?,?)", (allocation, project, str(pr), job, assessment, task, parent, landed))
-            self.event(db, "reference", allocation, job or project)
+            added = db.execute("INSERT OR IGNORE INTO refs VALUES(?,?,?,?,?,?,?,?)",
+                               (allocation, project, str(pr), job, assessment, task, parent, landed))
+            if added.rowcount:
+                self.event(db, "reference", allocation, job or project)
 
     def explain(self, *, allocation=None, project=None, pr=None, job=None, access="ordinary"):
         self.verify()

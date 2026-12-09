@@ -29,3 +29,5 @@ The host-network fixture hid the sibling marker, and the installed producer pinn
 Job `20261209-073950-restore-one-real-key-during-grace-and-af-f2cf5cf47f39` uses the real tool catalog on a disposable volume. A grace-period recall must use zero payload downloads. After local purge, the same public key must restore a new generation, retain its manifest identity and reject the stale plan. The private-store variant passed all three checks.
 
 The real grace and post-purge job passed. The originals audit rehashed 33 locally retained objects and identified 206 streamed objects in verified remote custody with zero discrepancies. Cross-check the project/PR lookup against the three public references and the live journal before handing the pilot over.
+
+The Vert.x project/PR lookup found both local generations and their canonical mirror. Reconciliation confirmed all three published archive references with no unknown allocations. An older saved inventory recovered a running job’s input hold from its attempt and fenced the obsolete holder. All domain acceptance jobs have returned.

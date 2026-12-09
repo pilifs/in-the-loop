@@ -89,12 +89,22 @@ def run(args, pipeline):
             result = router.explain(allocation=args.key, project=args.project, pr=args.pr, job=args.job, access=access)
             known = {item["key"] for item in result}
             for ref in storage.published_refs(pipeline.ROOT, access):
-                if (ref["key"] in known or args.key and ref["key"] != args.key or args.project and ref["project"] != storage.project_id(args.project)
+                if (ref["key"] in known or args.key and ref["key"] != args.key or args.project and ref["project"] != router.canonical(args.project)
                         or args.job and ref["producer"]["job"] != args.job or args.pr and str(ref.get("pr")) != args.pr):
                     continue
                 import replay_storage
                 replay_storage.verified_receipt(replay_storage.artifacts.Reader(), ref)
-                result.append({**ref, "owner": "resolver", "local": "absent", "next": "restore"})
+                # The durable map can associate another case with a generation already present here.
+                # Project membership comes from Git; local availability always comes from this journal.
+                local = router.explain(allocation=ref["key"], access=access)
+                pins = ref.get("pins") or {}
+                reference = {"project": ref["project"], "pr": str(ref.get("pr") or ""), "job": ref["producer"].get("job") or "",
+                             "assessment": "", "task": ref.get("task", ""), "parent": pins.get("parent", ""), "landed": pins.get("fix", "")}
+                item = {**ref, **(local[0] if local else {"owner": "resolver", "local": "absent", "next": "restore"}),
+                        "archiveState": "verified"}
+                if reference not in item.get("references", []):
+                    item["references"] = [*item.get("references", []), reference]
+                result.append(item)
             with router.reader() as db:
                 paths = []
                 for hit in result:
@@ -125,7 +135,9 @@ def run(args, pipeline):
         elif action == "undo":
             result = router.undo(args.allocation, access)
         elif action == "reconcile":
-            result = router.reconcile(pipeline.attempts.every(config["state_dir"]))
+            inventory = router.reconcile(pipeline.attempts.every(config["state_dir"])) or {}
+            import replay_storage
+            result = {**inventory, **replay_storage.reconcile_refs(router, storage.published_refs(pipeline.ROOT, access))}
         elif action == "recover-leases":
             result = router.reconcile_leases(lambda aid: pipeline.attempts.find(config["state_dir"], aid))
         elif action == "project-rename":

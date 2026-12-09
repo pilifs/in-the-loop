@@ -17,7 +17,7 @@ python3 jobs/pipeline.py storage explain --job JOB
 python3 jobs/pipeline.py storage explain --key KEY
 ```
 
-Scratch output includes the private writable directory and allocation ID. Keep the ID at handoff. The worker's checkout determines its access scope. The public reference names the digest and file totals. The machine journal tracks paths, holders and deadlines. [Storage classes](storage-policy.json)
+Scratch output includes the private writable directory and allocation ID. Keep the ID at handoff. The worker's checkout determines its access scope. Project lookup joins Git references to the journal by key and counts the matching local trees by inode. The public reference names the digest and file totals. The machine journal tracks paths, holders and deadlines. [Storage classes](storage-policy.json)
 
 Inspect the report with `python3 jobs/pipeline.py storage plan`. Record the producer's disposition with `storage review ID --disposition TEXT`. Release a reviewed allocation with `storage release ID --generation GENERATION`. A lease taken since the plan holds it. Use `storage undo ID` during the fourteen-day grace period. An occupied destination keeps both copies. Quarantine stays on the same filesystem and frees zero blocks. Purge requires the machine setting and a fresh eligibility check.
 

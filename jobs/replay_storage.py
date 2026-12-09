@@ -123,6 +123,10 @@ def verified_receipt(reader, ref):
 def seal(router, ref):
     if ref["access"] != "ordinary":
         raise storage.Held("no sealable ordinary input")
+    if ref.get("project"):
+        pins = ref.get("pins") or {}
+        router.reference(ref["key"], project=ref["project"], pr=ref.get("pr", ""), job=ref["producer"].get("job") or "",
+                         task=ref.get("task", ""), parent=pins.get("parent", ""), landed=pins.get("fix", ""))
     with router.input_writer(ref["key"], "seal"):
         return _seal(router, ref)
 
@@ -342,3 +346,34 @@ def full_readiness(doc, router, access):
         entries = router.confined(f"inputs/{storage.name(access)}/readiness/entries")
         immutable.publish(archives.list_path(entries, digest), path.read_bytes())
     return {**private, **({"reused": True} if doc.get("reused") else {})}
+
+
+def reconcile_refs(router, refs):
+    """Rejoin the private inventory to the trusted ordinary Git references without materializing absent keys."""
+    confirmed, absent, held = [], [], []
+    reader = artifacts.Reader()
+    for ref in refs:
+        key = ref["key"]
+        with router.reader() as db:
+            local = db.execute("SELECT * FROM allocations WHERE id=? AND access=?", (key, ref["access"])).fetchone()
+        if not local or local["state"] == "purged":
+            absent.append(key)
+            continue
+        try:
+            verified_receipt(reader, ref)
+            with router.writer() as db:
+                local = router.get(db, key, ref["access"])
+                if local["digest"] != ref["manifestDigest"] or local["archive"] not in (None, ref["archiveReceipt"]):
+                    raise storage.Held("Git and the inventory disagree on this generation")
+                db.execute("UPDATE allocations SET archive=? WHERE id=?", (ref["archiveReceipt"], key))
+                router.event(db, "reconcile receipt", key, ref["archiveReceipt"])
+            pins = ref.get("pins") or {}
+            router.reference(key, project=ref["project"], pr=ref.get("pr", ""), job=ref["producer"].get("job") or "",
+                             task=ref.get("task", ""), parent=pins.get("parent", ""), landed=pins.get("fix", ""))
+            confirmed.append(key)
+        except (storage.Held, artifacts.ManifestError, artifacts.Unavailable, artifacts.StoreError, OSError) as exc:
+            with router.writer() as db:
+                db.execute("UPDATE allocations SET disposition=NULL WHERE id=?", (key,))
+                router.event(db, "reconcile held", key, str(exc))
+            held.append({"key": key, "reason": str(exc)})
+    return {"confirmed": confirmed, "offMachine": absent, "held": held}
