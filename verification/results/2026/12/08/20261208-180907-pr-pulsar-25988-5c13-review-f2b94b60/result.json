@@ -1,0 +1,678 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261208-180907-pr-pulsar-25988-5c13-review-f2b94b60",
+  "title": "Every schedule of two eviction triggers on the original Pulsar #25988 archives, with nine caller histories",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 1h54m, peak 3.3 GiB (estimated 3h30m, 6.0 GiB); 30 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/08/20261208-180907-pr-pulsar-25988-5c13-review-f2b94b60.json",
+    "sha256": "a976920db99fcc834add11bf24421841c670f39f655052ec0c24ad018e42b95b",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261208-180907-pr-pulsar-25988-5c13-review-f2b94b60",
+      "title": "Every schedule of two eviction triggers on the original Pulsar #25988 archives, with nine caller histories",
+      "description": "Apache Pulsar #25988 changes how RangeEntryCacheManagerImpl.triggerEvictionWhenNeeded() installs the future of a pending cache eviction, so that two callers that both find the marker empty share one eviction job. This is the job of the review's reassessment `schedule-cover-1`, which asks what the schedule explorer (examples/tools/targets/schedule_explorer.py, as it landed) establishes on the question the first review left open: on the landed archive, does every schedule of two triggers above the threshold return one pending future and queue one job, and does the explorer find the parent's two-job schedule itself. On the parent and the landed managed-ledger archives, rebuilt from the setup's bundle and bound to its receipt, the step first runs the nine registered caller histories of the first review, unchanged, one JVM a side each. It then explores three registered scenarios on the same archives, each two actors on the original manager with its AtomicReference marker, CompletableFuture and Optional stepped as they are and a recording executor that starts nothing: two triggers below the threshold (T2.12, the control), two triggers above it (T2.9), and two public EntryCache.insert calls above it (T2.13). The landed side keeps the explorer's limit of 20,000 runs. This is the second job of the reassessment. The first (20261208-180907-pr-pulsar-25988-5c13-review-476ff335) stopped the parent side of T2.9 at the 3,000 runs registered as its time bound: refuted, with the two-job schedule found at its runs 1 and 4, and not complete. Plan revision 2, made after that evidence and labelled so, raises the parent's limit to 6,000 runs and predicts that the search completes between about 3,030 and 3,300 runs with the four observations the first job saw, each first schedule repeated by the explorer itself. At 1.7 seconds a run the parent's exploration takes about an hour and a half if that holds and under three hours at the limit. T2.13 is expected to stop early on both sides again, because two runs of one schedule take different instructions inside the JDK's ConcurrentSkipListMap, whose index levels are random; the job records that stop with the first differing instruction. Beside each receipt the step keeps the independent checker's summary, a check that the actors that entered the original submission method are the submitters the recorder reports, and two further runs of any schedule that ended outside the allowed observations. No class of Pulsar or the JDK is replaced, rewritten or summarized.",
+      "purpose": "test",
+      "workload": "generic",
+      "labels": {
+        "capability": [
+          "public:jvm",
+          "schedule-coverage:schedule-explorer"
+        ],
+        "proof-line": [
+          "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/assessments/schedule-cover-1"
+        ],
+        "proof-generation": [
+          "aa32767a12809a6e7cdafd9a32c850bda7bd99108e87532fafdf12f6e767e1a2"
+        ],
+        "proof-producer": [
+          "pr-pulsar-25988-5c13e2602dd2-brief"
+        ],
+        "proof-family": [
+          "in-the-loop-concurrency-transfer-10"
+        ]
+      },
+      "expected": "Eighteen original-JVM observations (nine histories on each pin) with their predictions; six explorations (three claims on each pin) with the explorer's receipt and run records where it wrote them, the independent checker's summary of each, and for an exploration that stopped the reason and the runs done; an open row a side for the induction.",
+      "case": "pr-pulsar-25988-5c13e2602dd2",
+      "batch": {
+        "id": "pr-pulsar-25988-5c13e2602dd2-proof",
+        "row": "review",
+        "work": "f2b94b609f3bd8849e1549267ea100d7cd61c8712a47dbcf76099ddbab9d3281"
+      },
+      "submitted": {
+        "at": "2026-12-08T18:09:07.981262+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "9552c2c0497a46eadc3fc291f5a2b2cffebcd72faf90f94622b957bb2cc8aecf"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac"
+      ],
+      "resources": {
+        "cpus": 3,
+        "memory": "6G",
+        "duration": "210m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Observe nine cache-eviction histories on both pins and explore every schedule of two eviction triggers",
+          "run": "python3 verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/assessments/schedule-cover-1/public/adapter/review_one_eviction_schedules.py 5a72159cf77191f4fddf1d12966afdc781aec20d00a0ccf61ad2e23786c0a618",
+          "phase": "other"
+        }
+      ],
+      "outputs": [
+        "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/assessments/schedule-cover-1/runs"
+      ],
+      "supersedes": "20261208-180907-pr-pulsar-25988-5c13-review-476ff335"
+    }
+  },
+  "sourceCommit": "e3d4a5676eb6e6720584bb2d8a8b57a9ac69e2b1",
+  "runnerRoles": {
+    "source": "e3d4a5676eb6e6720584bb2d8a8b57a9ac69e2b1",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "f12b7853c7c2ea9207a7336233f5077e2c1701da",
+        "digest": "d032c2d70fb96d263f138b84ac3ddcbd60ecd8561987d845e6b87bdbc203dac6",
+        "formatLevel": 5
+      },
+      "inputs": [
+        {
+          "key": "9552c2c0497a46eadc3fc291f5a2b2cffebcd72faf90f94622b957bb2cc8aecf",
+          "bundleDigest": "c2b41b68a858dd56120298e4449245c80520a8da27d425afe16a24e74d232acd",
+          "resolvedBy": {
+            "job": "20261207-173201-resolve-9552c2c0497a-t2-pulsar-25988-bui",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "f12b7853c7c2ea9207a7336233f5077e2c1701da",
+        "digest": "d032c2d70fb96d263f138b84ac3ddcbd60ecd8561987d845e6b87bdbc203dac6",
+        "formatLevel": 5
+      }
+    }
+  },
+  "startedAt": "2026-12-08T22:57:35+00:00",
+  "finishedAt": "2026-12-09T00:52:28+00:00",
+  "wallSeconds": 6893.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2503592,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "d032c2d70fb96d263f138b84ac3ddcbd60ecd8561987d845e6b87bdbc203dac6",
+      "commit": "f12b7853c7c2ea9207a7336233f5077e2c1701da",
+      "formatLevel": 5
+    }
+  },
+  "limits": {
+    "cpus": 3.0,
+    "memoryLimitBytes": 9663676416,
+    "timeoutSeconds": 50400.0
+  },
+  "estimate": {
+    "cpus": 3.0,
+    "memoryBytes": 6442450944,
+    "durationSeconds": 12600.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 3512913920,
+    "wallSeconds": 6880.3,
+    "cpuSeconds": 12023.4,
+    "memoryOfEstimate": 0.55,
+    "durationOfEstimate": 0.55
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Observe nine cache-eviction histories on both pins and explore every schedule of two eviction triggers",
+      "run": "python3 verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/assessments/schedule-cover-1/public/adapter/review_one_eviction_schedules.py 5a72159cf77191f4fddf1d12966afdc781aec20d00a0ccf61ad2e23786c0a618",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 50400.0,
+      "cancelled": false,
+      "wallSeconds": 6880.285,
+      "cpuSeconds": 12023.42,
+      "cpuThrottledSeconds": 54.797,
+      "peakMemoryBytes": 3512913920,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-observe-nine-cache-eviction-hi.log",
+        "lines": 343,
+        "bytes": 24276,
+        "sha256": "1d6d02d273d610e2b5728382ea11019239b3d81ffb5d7839abd3a02f6eb1beaf",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "  T2.9 parent: 3450 runs, 1176691 transitions, 5969 s",
+        "  T2.9 parent: 3500 runs, 1192113 transitions, 6050 s",
+        "  T2.9 parent: 3550 runs, 1208384 transitions, 6137 s",
+        "  T2.9 parent: 3600 runs, 1226305 transitions, 6232 s",
+        "  T2.9 parent: 3650 runs, 1244227 transitions, 6327 s",
+        "  T2.9 parent: 3700 runs, 1262148 transitions, 6419 s",
+        "  T2.9 parent: 3750 runs, 1280070 transitions, 6503 s",
+        "  T2.9 parent: {\"verdict\": \"refuted\", \"complete\": true, \"runs\": 3785, \"transitions\": 1292615, \"outside\": [\"A=pending B=pending handles=distinct jobs=[B,A] started=0 | returned,returned\", \"A=pending B=pending handles=distinct jobs=[A,B] started=0 | returned,returned\"], \"firstStop\": null, \"harnessFail",
+        "{",
+        " \"job\": \"20261208-180907-pr-pulsar-25988-5c13-review-f2b94b60\",",
+        " \"rows\": 26,",
+        " \"measurement\": {",
+        "  \"schema\": \"project-measurement/v1\",",
+        "  \"key\": \"40428c3d965432aebf06f6d636bb4cd2ee571f8157beac20e9a9ec1d8228a62f\",",
+        "  \"fields\": {",
+        "   \"plan\": \"f515663510c9f9a582108103953893aa86cdefc1eabc1b88dfc23d8382aed528\",",
+        "   \"handoff\": \"9ff03877e61625f3f0937af96d6b33528dcf07683694773d99fde1a9951cb839\",",
+        "   \"jdk\": \"01388e3c529b7c7315e1337653b56a338777a87bea8b420c83ddef0489d740b1\",",
+        "   \"orderedClasspaths\": \"345acacd24219dd04fd1cddc9a1c14f3daad9d49191f994e56d1c36db23d1a2a\",",
+        "   \"caller\": \"03f993035a83553dd759fbbeb0e0764d78c306c754f02e9ee1bb122ca144a32d\",",
+        "   \"inputs\": \"3d67f8878c299666a47aeb24a0f910fb6669ce0eaff3ed2a681949ad6eac7b6c\",",
+        "   \"runtime\": \"e2f640428ca199de214d0a8257f0da28e506000734733626e63391071728b326\",",
+        "   \"classOrigins\": \"5c9fe8b3b47f03c0c2e815896fec8c227d897aa4e6ef3388bfb61572c5a26173\",",
+        "   \"measurement\": \"643cd75532149190d0f6c507c8a41d2df5d4a6e06bd8430a2c959b64cb6f4e09\"",
+        "  },",
+        "  \"measuredAnew\": [",
+        "   {",
+        "    \"job\": \"20261208-180907-pr-pulsar-25988-5c13-review-476ff335\",",
+        "    \"why\": \"it measured on something else\",",
+        "    \"differs\": [",
+        "     \"plan\"",
+        "    ]",
+        "   }",
+        "  ],",
+        "  \"records\": {",
+        "   \"observations.json\": \"7d73f36c0f828304ca82340c0c9411a99e619eb7016cda68af58937a467707d4\",",
+        "   \"runtime.json\": \"40104b0ed98330ee8ab3b538b58a117ff345d7ff20ef6ca3b4213c82591267a3\"",
+        "  }",
+        " }",
+        "}"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/assessments/schedule-cover-1/runs/20261208-180907-pr-pulsar-25988-5c13-review-f2b94b60/execution.json",
+      "change": "added",
+      "bytes": 62862,
+      "sha256": "c6369c8fcb1dc29ad813767ce5dc9af29f1d73f488964986bf5c83502f89cea1",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/assessments/schedule-cover-1/runs/20261208-180907-pr-pulsar-25988-5c13-review-f2b94b60/induction-open.json",
+      "change": "added",
+      "bytes": 682,
+      "sha256": "b078211031c6a940b57f18bb42f75444305182beb95453737302521942a790c6",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/assessments/schedule-cover-1/runs/20261208-180907-pr-pulsar-25988-5c13-review-f2b94b60/observations.json",
+      "change": "added",
+      "bytes": 6822,
+      "sha256": "7d73f36c0f828304ca82340c0c9411a99e619eb7016cda68af58937a467707d4",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/assessments/schedule-cover-1/runs/20261208-180907-pr-pulsar-25988-5c13-review-f2b94b60/runtime.json",
+      "change": "added",
+      "bytes": 35394,
+      "sha256": "40104b0ed98330ee8ab3b538b58a117ff345d7ff20ef6ca3b4213c82591267a3",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/assessments/schedule-cover-1/runs/20261208-180907-pr-pulsar-25988-5c13-review-f2b94b60/schedule-cover/T2.12/fix/check.json",
+      "change": "added",
+      "bytes": 1304,
+      "sha256": "7c8acaaccc1311752853e73675f2ca93a0879f5db547716706da43b4d88d57d3",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/assessments/schedule-cover-1/runs/20261208-180907-pr-pulsar-25988-5c13-review-f2b94b60/schedule-cover/T2.12/fix/classpath.json",
+      "change": "added",
+      "bytes": 31204,
+      "sha256": "b46937633e107d4dc61fff5881bdb0b57cd98556f5d3aff0cd558a82f21b2bc6",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/assessments/schedule-cover-1/runs/20261208-180907-pr-pulsar-25988-5c13-review-f2b94b60/schedule-cover/T2.12/fix/receipt.json",
+      "change": "added",
+      "bytes": 2074,
+      "sha256": "50fb8f0bd6c471d61169b51f22f714f56321e85d91aa5f7abde3029df3326392",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/assessments/schedule-cover-1/runs/20261208-180907-pr-pulsar-25988-5c13-review-f2b94b60/schedule-cover/T2.12/fix/runs.jsonl.gz",
+      "change": "added",
+      "bytes": 1348,
+      "sha256": "5f85caf0a876c88fec3a092d0cff7b5f687b5e421368b2418bd8cee873934fe9",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/assessments/schedule-cover-1/runs/20261208-180907-pr-pulsar-25988-5c13-review-f2b94b60/schedule-cover/T2.12/parent/check.json",
+      "change": "added",
+      "bytes": 1307,
+      "sha256": "3b4f92e19d9a04447648b4da669a26907d2f0f500d599c3451679a67c4cdf79d",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/assessments/schedule-cover-1/runs/20261208-180907-pr-pulsar-25988-5c13-review-f2b94b60/schedule-cover/T2.12/parent/classpath.json",
+      "change": "added",
+      "bytes": 31222,
+      "sha256": "604a218800bb4e984633e981f66145ab7d62826d398a5db1889f736a9e445e95",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/assessments/schedule-cover-1/runs/20261208-180907-pr-pulsar-25988-5c13-review-f2b94b60/schedule-cover/T2.12/parent/receipt.json",
+      "change": "added",
+      "bytes": 2074,
+      "sha256": "44483341c85b22323f28c88bce8f3b09f537b50259d64023e151c62a1f099ce5",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/assessments/schedule-cover-1/runs/20261208-180907-pr-pulsar-25988-5c13-review-f2b94b60/schedule-cover/T2.12/parent/runs.jsonl.gz",
+      "change": "added",
+      "bytes": 1350,
+      "sha256": "532b1028d6f66c0004281fec94ea6c35bab07c8b86036f01249c05265b6225ad",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/assessments/schedule-cover-1/runs/20261208-180907-pr-pulsar-25988-5c13-review-f2b94b60/schedule-cover/T2.13/fix/check.json",
+      "change": "added",
+      "bytes": 219,
+      "sha256": "8bdfea23b21d88b07768ffcde843b926e01e610426593503c5e73c248d335b06",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/assessments/schedule-cover-1/runs/20261208-180907-pr-pulsar-25988-5c13-review-f2b94b60/schedule-cover/T2.13/fix/classpath.json",
+      "change": "added",
+      "bytes": 31062,
+      "sha256": "a0c415339723c850abcd96da8fae54492c3b5b5c60c14fc139968afd19ad4b87",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/assessments/schedule-cover-1/runs/20261208-180907-pr-pulsar-25988-5c13-review-f2b94b60/schedule-cover/T2.13/fix/receipt.json",
+      "change": "added",
+      "bytes": 69116,
+      "sha256": "f986bcb3c4262af035c5d5174300e182d7aa2fed10a88d13ef1f9bd1a4acb777",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/assessments/schedule-cover-1/runs/20261208-180907-pr-pulsar-25988-5c13-review-f2b94b60/schedule-cover/T2.13/fix/runs.jsonl.gz",
+      "change": "added",
+      "bytes": 117664,
+      "sha256": "5d1c9d1b45a4fbc46669e8160c30b347dee8952341d604d6a972704c0c656b28",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/assessments/schedule-cover-1/runs/20261208-180907-pr-pulsar-25988-5c13-review-f2b94b60/schedule-cover/T2.13/parent/check.json",
+      "change": "added",
+      "bytes": 1810,
+      "sha256": "5fa9665235b7e45d65f30fd49521ae7eca8084ed0501925617c7d5284dfe5ca7",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/assessments/schedule-cover-1/runs/20261208-180907-pr-pulsar-25988-5c13-review-f2b94b60/schedule-cover/T2.13/parent/classpath.json",
+      "change": "added",
+      "bytes": 31080,
+      "sha256": "ae245bd84d4848bf6c34c339ac7e6fa662ba2b286bc12d66adb70655ea00a607",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/assessments/schedule-cover-1/runs/20261208-180907-pr-pulsar-25988-5c13-review-f2b94b60/schedule-cover/T2.13/parent/runs.jsonl.gz",
+      "change": "added",
+      "bytes": 79560,
+      "sha256": "296487f856e0423e45e14fe9e3f06f86171496b5570c73f8a6e30f937b140343",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/assessments/schedule-cover-1/runs/20261208-180907-pr-pulsar-25988-5c13-review-f2b94b60/schedule-cover/T2.9/fix/check.json",
+      "change": "added",
+      "bytes": 1551,
+      "sha256": "ec34b5d742cfec851f4b94aabfe795cf2dd6c02717e8c742267f9a8b4e8b17b0",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/assessments/schedule-cover-1/runs/20261208-180907-pr-pulsar-25988-5c13-review-f2b94b60/schedule-cover/T2.9/fix/classpath.json",
+      "change": "added",
+      "bytes": 31206,
+      "sha256": "f158ce907c4bad9e52e79773a015f3a6c901cd8ec886fbb48e2e3920792dd384",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/assessments/schedule-cover-1/runs/20261208-180907-pr-pulsar-25988-5c13-review-f2b94b60/schedule-cover/T2.9/fix/receipt.json",
+      "change": "added",
+      "bytes": 8745,
+      "sha256": "fceaf1d49a0b5f699e127b4cf09252b06f1f3474daf65e94664260b3ff36b226",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/assessments/schedule-cover-1/runs/20261208-180907-pr-pulsar-25988-5c13-review-f2b94b60/schedule-cover/T2.9/fix/runs.jsonl.gz",
+      "change": "added",
+      "bytes": 43654,
+      "sha256": "68755142d523d85b54c7da536d334e0c510875878df513e10cd8a42387c48ae2",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/assessments/schedule-cover-1/runs/20261208-180907-pr-pulsar-25988-5c13-review-f2b94b60/schedule-cover/T2.9/parent/check.json",
+      "change": "added",
+      "bytes": 4022,
+      "sha256": "9865b99d632e2584029f7316b9d85b180c878892949b56236a2053d3eac9db0d",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/assessments/schedule-cover-1/runs/20261208-180907-pr-pulsar-25988-5c13-review-f2b94b60/schedule-cover/T2.9/parent/classpath.json",
+      "change": "added",
+      "bytes": 31224,
+      "sha256": "31f0b446271590d44e91c13d2a02dadf20c7b7771ae67f93aaed858b3f562cbb",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/assessments/schedule-cover-1/runs/20261208-180907-pr-pulsar-25988-5c13-review-f2b94b60/schedule-cover/T2.9/parent/receipt.json",
+      "change": "added",
+      "bytes": 25040,
+      "sha256": "ca7d78312e8dd757e799ad11d61a669e4c8d62a9068a897941595886a9661a1c",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/assessments/schedule-cover-1/runs/20261208-180907-pr-pulsar-25988-5c13-review-f2b94b60/schedule-cover/T2.9/parent/runs.jsonl.gz",
+      "change": "added",
+      "bytes": 11867471,
+      "sha256": "425dc58c09f212b0f0d5f4c1c73e472796fa0117d162b0b129461282fc27c6f4",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/assessments/schedule-cover-1/runs/20261208-180907-pr-pulsar-25988-5c13-review-f2b94b60/schedule-cover/T2.9/parent/witness-replays.json",
+      "change": "added",
+      "bytes": 2039,
+      "sha256": "3023b40d663c72a6d7224375883921886e28711a2541f15dd16a9e5791b4b0bb",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/assessments/schedule-cover-1/runs/20261208-180907-pr-pulsar-25988-5c13-review-f2b94b60/schedule-cover/T2.9/parent/witness.txt",
+      "change": "added",
+      "bytes": 37894,
+      "sha256": "446330ac18e6ffea7504b4789e1ba7622239a06ecbdc62ab76a23b17ef1bb9d2",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/assessments/schedule-cover-1/runs/20261208-180907-pr-pulsar-25988-5c13-review-f2b94b60/schedule-cover-summary.json",
+      "change": "added",
+      "bytes": 10691,
+      "sha256": "1227a3ecad8edfa88b75f39820472f4c842b960e93ed96ac715fca3075a9428c",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-09T00:53:51+00:00",
+    "applied": [
+      "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/assessments/schedule-cover-1/runs/20261208-180907-pr-pulsar-25988-5c13-review-f2b94b60/execution.json",
+      "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/assessments/schedule-cover-1/runs/20261208-180907-pr-pulsar-25988-5c13-review-f2b94b60/induction-open.json",
+      "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/assessments/schedule-cover-1/runs/20261208-180907-pr-pulsar-25988-5c13-review-f2b94b60/observations.json",
+      "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/assessments/schedule-cover-1/runs/20261208-180907-pr-pulsar-25988-5c13-review-f2b94b60/runtime.json",
+      "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/assessments/schedule-cover-1/runs/20261208-180907-pr-pulsar-25988-5c13-review-f2b94b60/schedule-cover/T2.12/fix/check.json",
+      "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/assessments/schedule-cover-1/runs/20261208-180907-pr-pulsar-25988-5c13-review-f2b94b60/schedule-cover/T2.12/fix/classpath.json",
+      "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/assessments/schedule-cover-1/runs/20261208-180907-pr-pulsar-25988-5c13-review-f2b94b60/schedule-cover/T2.12/fix/receipt.json",
+      "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/assessments/schedule-cover-1/runs/20261208-180907-pr-pulsar-25988-5c13-review-f2b94b60/schedule-cover/T2.12/fix/runs.jsonl.gz",
+      "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/assessments/schedule-cover-1/runs/20261208-180907-pr-pulsar-25988-5c13-review-f2b94b60/schedule-cover/T2.12/parent/check.json",
+      "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/assessments/schedule-cover-1/runs/20261208-180907-pr-pulsar-25988-5c13-review-f2b94b60/schedule-cover/T2.12/parent/classpath.json",
+      "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/assessments/schedule-cover-1/runs/20261208-180907-pr-pulsar-25988-5c13-review-f2b94b60/schedule-cover/T2.12/parent/receipt.json",
+      "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/assessments/schedule-cover-1/runs/20261208-180907-pr-pulsar-25988-5c13-review-f2b94b60/schedule-cover/T2.12/parent/runs.jsonl.gz",
+      "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/assessments/schedule-cover-1/runs/20261208-180907-pr-pulsar-25988-5c13-review-f2b94b60/schedule-cover/T2.13/fix/check.json",
+      "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/assessments/schedule-cover-1/runs/20261208-180907-pr-pulsar-25988-5c13-review-f2b94b60/schedule-cover/T2.13/fix/classpath.json",
+      "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/assessments/schedule-cover-1/runs/20261208-180907-pr-pulsar-25988-5c13-review-f2b94b60/schedule-cover/T2.13/fix/receipt.json",
+      "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/assessments/schedule-cover-1/runs/20261208-180907-pr-pulsar-25988-5c13-review-f2b94b60/schedule-cover/T2.13/fix/runs.jsonl.gz",
+      "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/assessments/schedule-cover-1/runs/20261208-180907-pr-pulsar-25988-5c13-review-f2b94b60/schedule-cover/T2.13/parent/check.json",
+      "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/assessments/schedule-cover-1/runs/20261208-180907-pr-pulsar-25988-5c13-review-f2b94b60/schedule-cover/T2.13/parent/classpath.json",
+      "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/assessments/schedule-cover-1/runs/20261208-180907-pr-pulsar-25988-5c13-review-f2b94b60/schedule-cover/T2.13/parent/runs.jsonl.gz",
+      "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/assessments/schedule-cover-1/runs/20261208-180907-pr-pulsar-25988-5c13-review-f2b94b60/schedule-cover/T2.9/fix/check.json",
+      "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/assessments/schedule-cover-1/runs/20261208-180907-pr-pulsar-25988-5c13-review-f2b94b60/schedule-cover/T2.9/fix/classpath.json",
+      "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/assessments/schedule-cover-1/runs/20261208-180907-pr-pulsar-25988-5c13-review-f2b94b60/schedule-cover/T2.9/fix/receipt.json",
+      "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/assessments/schedule-cover-1/runs/20261208-180907-pr-pulsar-25988-5c13-review-f2b94b60/schedule-cover/T2.9/fix/runs.jsonl.gz",
+      "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/assessments/schedule-cover-1/runs/20261208-180907-pr-pulsar-25988-5c13-review-f2b94b60/schedule-cover/T2.9/parent/check.json",
+      "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/assessments/schedule-cover-1/runs/20261208-180907-pr-pulsar-25988-5c13-review-f2b94b60/schedule-cover/T2.9/parent/classpath.json",
+      "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/assessments/schedule-cover-1/runs/20261208-180907-pr-pulsar-25988-5c13-review-f2b94b60/schedule-cover/T2.9/parent/receipt.json",
+      "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/assessments/schedule-cover-1/runs/20261208-180907-pr-pulsar-25988-5c13-review-f2b94b60/schedule-cover/T2.9/parent/runs.jsonl.gz",
+      "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/assessments/schedule-cover-1/runs/20261208-180907-pr-pulsar-25988-5c13-review-f2b94b60/schedule-cover/T2.9/parent/witness-replays.json",
+      "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/assessments/schedule-cover-1/runs/20261208-180907-pr-pulsar-25988-5c13-review-f2b94b60/schedule-cover/T2.9/parent/witness.txt",
+      "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/assessments/schedule-cover-1/runs/20261208-180907-pr-pulsar-25988-5c13-review-f2b94b60/schedule-cover-summary.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "99cbc1e160799c80dd90a54cb8aee971fb343c38d35169000699514e7390e950",
+    "disk": {
+      "resultBytes": 561152,
+      "retainedBytes": 32649216
+    }
+  },
+  "attempt": {
+    "id": "20261208-180907-pr-pulsar-25988-5c13-review-f2b94b60.001.70b68e",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261208-180907-pr-pulsar-25988-5c13-review-f2b94b60/001-70b68e",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "9552c2c0497a46eadc3fc291f5a2b2cffebcd72faf90f94622b957bb2cc8aecf",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261208-180907-pr-pulsar-25988-5c13-review-f2b94b60/001-70b68e/readiness/9552c2c0497a46ea",
+      "env": "CT10_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261208-180907-pr-pulsar-25988-5c13-review-f2b94b60/001-70b68e/readiness/9552c2c0497a46ea/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261208-180907-pr-pulsar-25988-5c13-review-f2b94b60/001-70b68e/readiness/9552c2c0497a46ea/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261208-180907-pr-pulsar-25988-5c13-review-f2b94b60/001-70b68e/readiness/9552c2c0497a46ea/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline"
+      },
+      "bundleDigest": "c2b41b68a858dd56120298e4449245c80520a8da27d425afe16a24e74d232acd",
+      "receiptAt": "2026-12-07T18:06:08+00:00",
+      "level": "builds",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/pulsar.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+          "verified": true,
+          "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "files": 399,
+          "bytes": 316636509
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261207-173201-resolve-9552c2c0497a-t2-pulsar-25988-bui",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "gradle"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 12.6,
+  "declared": [
+    {
+      "path": "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/assessments/schedule-cover-1/runs",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 30,
+        "unchanged": 29
+      },
+      "producer": "20261208-180907-pr-pulsar-25988-5c13-review-f2b94b60.001.70b68e"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 17307.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 6893.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 12.6,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 6880.3,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 12023.4,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 6880.3
+    },
+    "queue": {
+      "writtenAt": "2026-12-08T22:56:01+00:00",
+      "announcedAt": "2026-12-08T22:57:05+00:00",
+      "seenAt": "2026-12-08T22:57:34+00:00",
+      "admittedAt": "2026-12-08T22:57:35+00:00",
+      "startedAt": "2026-12-08T22:57:35+00:00",
+      "runnerAtWorkWhenAnnounced": false,
+      "writtenToAnnounced": {
+        "seconds": 64.0,
+        "state": "measured"
+      },
+      "announcedToSeen": {
+        "seconds": 29.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 1.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 94.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261209T005228Z-4059617a50744532",
+      "outputs": "20261209T005228Z-4649621c394ac5f0",
+      "diff": "20261209T005228Z-4853812e2834d54a"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 190068121600,
+    "peakBytes": 4292943872,
+    "endBytes": 3133259776,
+    "retainedBytes": 32616448,
+    "samples": 441,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}

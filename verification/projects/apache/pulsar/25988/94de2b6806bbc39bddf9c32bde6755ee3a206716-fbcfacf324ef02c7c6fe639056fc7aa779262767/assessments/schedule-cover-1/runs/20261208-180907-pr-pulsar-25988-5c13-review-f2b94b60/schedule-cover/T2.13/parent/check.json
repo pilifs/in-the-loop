@@ -1,0 +1,37 @@
+{
+  "schema": "pulsar-25988-schedule-check/v1",
+  "claim": "T2.13",
+  "side": "parent",
+  "verdict": "open",
+  "predicted": "refuted",
+  "harnessFailure": "Stop: run 2 did not repeat the instructions of the run it continues: the scenario is not deterministic under a schedule",
+  "notRepeated": {
+    "firstRun": {
+      "transitions": 3418,
+      "observation": "A=inserted B=inserted size=101 jobs=[A] started=0",
+      "ends": "returned,returned",
+      "clockReads": 2
+    },
+    "furtherRunsThatRepeatedIt": 3,
+    "differingRun": {
+      "transitions": 3666,
+      "kind": "complete",
+      "observation": "A=inserted B=inserted size=101 jobs=[B,A] started=0",
+      "why": null
+    },
+    "sameInstructionsForTheFirst": 1308,
+    "before": [
+      " 1305  actor 0  java.util.concurrent.ThreadLocalRandom.nextSecondarySeed()I:65  getstatic  [[\"s\", \"java.util.concurrent.ThreadLocalRandom.SECONDARY\", \"r\"]]",
+      " 1306  actor 0  java.util.concurrent.ThreadLocalRandom.nextSecondarySeed()I:69  invokevirtual  [[\"u\", 2401, \"putInt\", \"w\", \"object\"]]",
+      " 1307  actor 0  java.util.concurrent.ThreadLocalRandom.nextSecondarySeed()I:73  ireturn"
+    ],
+    "firstRunThen": [
+      " 1308  actor 0  java.util.concurrent.ConcurrentSkipListMap.doPut(Ljava/lang/Object;Ljava/lang/Object;Z)Ljava/lang/Object;:540  invokevirtual",
+      " 1309  actor 0  java.util.concurrent.ConcurrentSkipListMap.addCount(J)V:1  getfield  [[\"f\", 2517, \"java.util.concurrent.ConcurrentSkipListMap.adder\", \"r\"]]"
+    ],
+    "differingRunThen": [
+      " 1308  actor 0  java.util.concurrent.ConcurrentSkipListMap.doPut(Ljava/lang/Object;Ljava/lang/Object;Z)Ljava/lang/Object;:381  invokestatic",
+      " 1309  actor 0  java.util.concurrent.ThreadLocalRandom.nextSecondarySeed()I:0  invokestatic"
+    ]
+  }
+}

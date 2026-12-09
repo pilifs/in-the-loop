@@ -1,0 +1,118 @@
+{
+  "schema": "schedule-cover/v1",
+  "scenario": "NoEvictionBelowThreshold",
+  "actors": 2,
+  "memoryModel": "sequential consistency",
+  "jvm": "OpenJDK 64-Bit Server VM 25.0.5",
+  "jdk": {
+    "JAVA_RUNTIME_VERSION": "25.0.5+8-LTS",
+    "JAVA_VERSION": "25.0.5",
+    "IMPLEMENTOR": "Eclipse Adoptium"
+  },
+  "vmOptions": [
+    "-Xint"
+  ],
+  "timedWaits": null,
+  "sources": {
+    "ScheduleController.java": "5cda75f1438e3756fbac3447852c829e6ae5f2d05695ac505e6bd4b4fbd7082c",
+    "ScheduleMain.java": "85b5c2c17f29b21a27dbc02e8b8371b974b102a5ad3ea2186f67900b2dfe63ff"
+  },
+  "explorer": "b7184f573f074ab8116d3548de4cbae961e9966dcfe3edee6eafe6179beaa274",
+  "complete": true,
+  "refusal": null,
+  "stopped": null,
+  "runs": 1,
+  "transitions": 32,
+  "longestRun": 32,
+  "terminals": [
+    {
+      "kind": "complete",
+      "observation": "A=empty B=empty handles=none jobs=[] started=0",
+      "ends": "returned,returned",
+      "runs": 1,
+      "first": 0,
+      "schedule": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "waiting": []
+    }
+  ],
+  "replays": [
+    {
+      "terminal": "A=empty B=empty handles=none jobs=[] started=0 | returned,returned",
+      "schedule": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "of": 0,
+      "repeated": true
+    }
+  ],
+  "ranWhole": {},
+  "records": {
+    "file": "runs.jsonl.gz",
+    "sha256": "5f85caf0a876c88fec3a092d0cff7b5f687b5e421368b2418bd8cee873934fe9"
+  },
+  "seconds": 3.7
+}

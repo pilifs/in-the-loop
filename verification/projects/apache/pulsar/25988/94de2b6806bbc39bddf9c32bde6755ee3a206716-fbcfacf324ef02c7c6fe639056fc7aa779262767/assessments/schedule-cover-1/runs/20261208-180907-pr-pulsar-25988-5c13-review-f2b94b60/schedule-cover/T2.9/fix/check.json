@@ -1,0 +1,47 @@
+{
+  "schema": "pulsar-25988-schedule-check/v1",
+  "claim": "T2.9",
+  "side": "fix",
+  "allowed": [
+    "A=pending B=pending handles=same jobs=[A] started=0",
+    "A=pending B=pending handles=same jobs=[B] started=0"
+  ],
+  "verdict": "established",
+  "predicted": "established",
+  "complete": true,
+  "runs": 22,
+  "transitions": 3798,
+  "instructions": 9054,
+  "longestRun": 181,
+  "terminals": [
+    {
+      "terminal": "A=pending B=pending handles=same jobs=[A] started=0 | returned,returned",
+      "kind": "complete",
+      "runs": 12,
+      "first": 0
+    },
+    {
+      "terminal": "A=pending B=pending handles=same jobs=[B] started=0 | returned,returned",
+      "kind": "complete",
+      "runs": 10,
+      "first": 1
+    }
+  ],
+  "outside": [],
+  "firstStop": null,
+  "runLimit": 20000,
+  "raceObligations": 88,
+  "ranWhole": {},
+  "clockReads": 0,
+  "replaysInReceipt": 2,
+  "recordsBytes": 43654,
+  "scenarioSha256": "7630ec328a935e0a0ebd72faa0e85768abae744b2540e95e0bed7e8824218982",
+  "scenarioLines": 293,
+  "explorerSeconds": 35.8,
+  "installerCheck": {
+    "what": "Per explored run: the actors with a transition in org.apache.bookkeeper.mledger.impl.cache.RangeEntryCacheManagerImpl.triggerEvictionToMakeSpace, reached only after a successful update of the marker; the actors in the order of their monitorexit in the scenario recorder's execute, one a submission (a monitorenter is logged once more when it had to wait); and jobs=[...] of the observation.",
+    "runsChecked": 22,
+    "runsThatDiffer": []
+  },
+  "wallSeconds": 36.7
+}

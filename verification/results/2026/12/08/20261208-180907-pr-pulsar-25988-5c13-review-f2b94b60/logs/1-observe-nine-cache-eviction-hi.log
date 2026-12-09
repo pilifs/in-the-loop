@@ -1,0 +1,343 @@
+case=t2-pulsar-25988 step=fix revision=fbcfacf324ef02c7c6fe639056fc7aa779262767 tool=gradle door=http://127.0.0.1:18480/ phase=offline
+jdks: jdk-25.0.5-8-LTS=25.0.5+8-LTS; the build runs on jdk-25.0.5-8-LTS
+main modules: managed-ledger; landed test classes at this pin: 
+build: /tmp/pulsar-25988-pa8url5d/build/.build-t2-pulsar-25988-fix-4_f9d2e2/gradle-dist-9.5.1/gradle-9.5.1/bin/gradle -I /home/filip/code/in-the-loop/verification/.state/attempts/20261208-180907-pr-pulsar-25988-5c13-review-f2b94b60/001-70b68e/readiness/9552c2c0497a46ea/itl-readiness.init.gradle -I /tmp/pulsar-25988-pa8url5d/build/.build-t2-pulsar-25988-fix-4_f9d2e2/runtime.init.gradle --no-daemon --console=plain --max-workers=4 --no-build-cache -Dorg.gradle.caching=false --no-configuration-cache --no-scan -Pkotlin.compiler.execution.strategy=in-process -Porg.gradle.java.installations.auto-detect=false -Porg.gradle.java.installations.auto-download=false -Porg.gradle.java.installations.paths=/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem -Dmaven.repo.local=/tmp/pulsar-25988-pa8url5d/build/.build-t2-pulsar-25988-fix-4_f9d2e2/mavenlocal-empty --continue :managed-ledger:jar :managed-ledger:itlRuntimeClasspath
+
+Welcome to Gradle 9.5.1!
+
+Here are the highlights of this release:
+ - Task provenance in reports and failure messages
+ - Type-safe accessors for precompiled Kotlin Settings plugins
+
+For more details see https://docs.gradle.org/9.5.1/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.5.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+Configuration on demand is an incubating feature.
+> Task :build-logic:conventions:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :build-logic:conventions:generateExternalPluginSpecBuilders
+> Task :build-logic:conventions:extractPrecompiledScriptPluginPlugins
+> Task :build-logic:conventions:generateScriptPluginAdapters
+> Task :build-logic:conventions:pluginDescriptors
+> Task :build-logic:conventions:processResources
+> Task :build-logic:conventions:compilePluginsBlocks
+> Task :build-logic:conventions:generatePrecompiledScriptPluginAccessors
+> Task :build-logic:conventions:compileKotlin
+> Task :build-logic:conventions:compileJava NO-SOURCE
+> Task :build-logic:conventions:classes
+> Task :build-logic:conventions:jar
+> Task :managed-ledger:generateLightProto
+> Task :managed-ledger:processResources NO-SOURCE
+> Task :pulsar-client-admin-api:processResources NO-SOURCE
+> Task :pulsar-metadata:processResources
+
+> Task :pulsar-client-api:compileJava
+/tmp/pulsar-25988-pa8url5d/build/.build-t2-pulsar-25988-fix-4_f9d2e2/tree/pulsar-client-api/src/main/java/org/apache/pulsar/client/api/ProducerBuilder.java:564: warning: [unchecked] Possible heap pollution from parameterized vararg type ProducerInterceptor<T>
+    ProducerBuilder<T> intercept(ProducerInterceptor<T> ... interceptors);
+                                                            ^
+  where T is a type-variable:
+    T extends Object declared in interface ProducerBuilder
+/tmp/pulsar-25988-pa8url5d/build/.build-t2-pulsar-25988-fix-4_f9d2e2/tree/pulsar-client-api/src/main/java/org/apache/pulsar/client/api/ConsumerBuilder.java:640: warning: [unchecked] Possible heap pollution from parameterized vararg type ConsumerInterceptor<T>
+    ConsumerBuilder<T> intercept(ConsumerInterceptor<T> ...interceptors);
+                                                           ^
+  where T is a type-variable:
+    T extends Object declared in interface ConsumerBuilder
+/tmp/pulsar-25988-pa8url5d/build/.build-t2-pulsar-25988-fix-4_f9d2e2/tree/pulsar-client-api/src/main/java/org/apache/pulsar/client/api/ReaderBuilder.java:345: warning: [unchecked] Possible heap pollution from parameterized vararg type ReaderInterceptor<T>
+    ReaderBuilder<T> intercept(ReaderInterceptor<T>... interceptors);
+                                                       ^
+  where T is a type-variable:
+    T extends Object declared in interface ReaderBuilder
+
+> Task :pulsar-common:generateLightProto
+> Task :pulsar-common:generatePulsarBuildInfo
+> Task :pulsar-common:processResources
+
+> Task :pulsar-client-api:compileJava
+3 warnings
+
+> Task :pulsar-client-api:processResources
+> Task :pulsar-client-api:classes
+> Task :pulsar-client-api:jar
+> Task :pulsar-opentelemetry:compileJava
+> Task :pulsar-opentelemetry:processResources NO-SOURCE
+> Task :pulsar-opentelemetry:classes
+> Task :pulsar-opentelemetry:jar
+> Task :pulsar-client-admin-api:compileJava
+> Task :pulsar-client-admin-api:classes
+> Task :pulsar-client-admin-api:jar
+
+> Task :pulsar-common:compileJava
+/tmp/pulsar-25988-pa8url5d/build/.build-t2-pulsar-25988-fix-4_f9d2e2/tree/pulsar-common/src/main/java/org/apache/pulsar/common/naming/NamespaceName.java:42: warning: [deprecation] expireAfterAccess(long,TimeUnit) in CacheBuilder has been deprecated
+            .expireAfterAccess(30, TimeUnit.MINUTES).build(new CacheLoader<String, NamespaceName>() {
+            ^
+  where K,V are type-variables:
+    K extends Object declared in class CacheBuilder
+    V extends Object declared in class CacheBuilder
+1 warning
+
+> Task :pulsar-common:classes
+> Task :pulsar-common:jar
+> Task :pulsar-metadata:compileJava
+> Task :pulsar-metadata:classes
+> Task :pulsar-metadata:jar
+> Task :managed-ledger:compileJava
+> Task :managed-ledger:classes
+> Task :managed-ledger:jar
+> Task :managed-ledger:itlRuntimeClasspath
+
+[Incubating] Problems report is available at: file:///tmp/pulsar-25988-pa8url5d/build/.build-t2-pulsar-25988-fix-4_f9d2e2/tree/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.5.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 1m 22s
+28 actionable tasks: 28 executed
+build-exit=0
+{"buildExit": 0, "case": "t2-pulsar-25988", "decisions": {"agentPreload": {"agents": [], "asked": false, "jvms": 0}, "buildOn": "jdk-25.0.5-8-LTS", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "gradleHome": "the step's own, removed with the step", "jdks": {"jdk-25.0.5-8-LTS": {"feature": 25, "implementor": "Eclipse Adoptium", "version": "25.0.5+8-LTS"}}, "profile": [], "runtime": {"managed-ledger": {"entries": 142, "siblings": ["pulsar-client-admin-api-5.0.0-M1-SNAPSHOT.jar", "pulsar-client-api-5.0.0-M1-SNAPSHOT.jar", "pulsar-common-5.0.0-M1-SNAPSHOT.jar", "pulsar-metadata-5.0.0-M1-SNAPSHOT.jar", "pulsar-opentelemetry-5.0.0-M1-SNAPSHOT.jar"]}}}, "errors": 0, "failing": [], "failures": 0, "landedClasses": [], "reports": 0, "revision": "fbcfacf324ef02c7c6fe639056fc7aa779262767", "skipped": 0, "step": "fix", "tests": 0}
+binding control on managed-ledger-5.0.0-M1-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/apache/bookkeeper/mledger/impl/cache/RangeEntryCacheManagerImpl.class changed it is not bound
+6 jar(s) kept; changed classes found: 1
+case=t2-pulsar-25988 step=parent revision=94de2b6806bbc39bddf9c32bde6755ee3a206716 tool=gradle door=http://127.0.0.1:18480/ phase=offline
+jdks: jdk-25.0.5-8-LTS=25.0.5+8-LTS; the build runs on jdk-25.0.5-8-LTS
+main modules: managed-ledger; landed test classes at this pin: 
+build: /tmp/pulsar-25988-pa8url5d/build/.build-t2-pulsar-25988-parent-q8uprao6/gradle-dist-9.5.1/gradle-9.5.1/bin/gradle -I /home/filip/code/in-the-loop/verification/.state/attempts/20261208-180907-pr-pulsar-25988-5c13-review-f2b94b60/001-70b68e/readiness/9552c2c0497a46ea/itl-readiness.init.gradle -I /tmp/pulsar-25988-pa8url5d/build/.build-t2-pulsar-25988-parent-q8uprao6/runtime.init.gradle --no-daemon --console=plain --max-workers=4 --no-build-cache -Dorg.gradle.caching=false --no-configuration-cache --no-scan -Pkotlin.compiler.execution.strategy=in-process -Porg.gradle.java.installations.auto-detect=false -Porg.gradle.java.installations.auto-download=false -Porg.gradle.java.installations.paths=/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem -Dmaven.repo.local=/tmp/pulsar-25988-pa8url5d/build/.build-t2-pulsar-25988-parent-q8uprao6/mavenlocal-empty --continue :managed-ledger:jar :managed-ledger:itlRuntimeClasspath
+
+Welcome to Gradle 9.5.1!
+
+Here are the highlights of this release:
+ - Task provenance in reports and failure messages
+ - Type-safe accessors for precompiled Kotlin Settings plugins
+
+For more details see https://docs.gradle.org/9.5.1/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.5.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+Configuration on demand is an incubating feature.
+> Task :build-logic:conventions:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :build-logic:conventions:generateExternalPluginSpecBuilders
+> Task :build-logic:conventions:extractPrecompiledScriptPluginPlugins
+> Task :build-logic:conventions:generateScriptPluginAdapters
+> Task :build-logic:conventions:pluginDescriptors
+> Task :build-logic:conventions:processResources
+> Task :build-logic:conventions:compilePluginsBlocks
+> Task :build-logic:conventions:generatePrecompiledScriptPluginAccessors
+> Task :build-logic:conventions:compileKotlin
+> Task :build-logic:conventions:compileJava NO-SOURCE
+> Task :build-logic:conventions:classes
+> Task :build-logic:conventions:jar
+> Task :managed-ledger:generateLightProto
+> Task :managed-ledger:processResources NO-SOURCE
+> Task :pulsar-client-admin-api:processResources NO-SOURCE
+> Task :pulsar-metadata:processResources
+
+> Task :pulsar-client-api:compileJava
+/tmp/pulsar-25988-pa8url5d/build/.build-t2-pulsar-25988-parent-q8uprao6/tree/pulsar-client-api/src/main/java/org/apache/pulsar/client/api/ProducerBuilder.java:564: warning: [unchecked] Possible heap pollution from parameterized vararg type ProducerInterceptor<T>
+    ProducerBuilder<T> intercept(ProducerInterceptor<T> ... interceptors);
+                                                            ^
+  where T is a type-variable:
+    T extends Object declared in interface ProducerBuilder
+
+> Task :pulsar-common:generateLightProto
+> Task :pulsar-common:generatePulsarBuildInfo
+> Task :pulsar-common:processResources
+> Task :pulsar-opentelemetry:compileJava
+
+> Task :pulsar-client-api:compileJava
+/tmp/pulsar-25988-pa8url5d/build/.build-t2-pulsar-25988-parent-q8uprao6/tree/pulsar-client-api/src/main/java/org/apache/pulsar/client/api/ConsumerBuilder.java:640: warning: [unchecked] Possible heap pollution from parameterized vararg type ConsumerInterceptor<T>
+    ConsumerBuilder<T> intercept(ConsumerInterceptor<T> ...interceptors);
+                                                           ^
+  where T is a type-variable:
+    T extends Object declared in interface ConsumerBuilder
+/tmp/pulsar-25988-pa8url5d/build/.build-t2-pulsar-25988-parent-q8uprao6/tree/pulsar-client-api/src/main/java/org/apache/pulsar/client/api/ReaderBuilder.java:345: warning: [unchecked] Possible heap pollution from parameterized vararg type ReaderInterceptor<T>
+    ReaderBuilder<T> intercept(ReaderInterceptor<T>... interceptors);
+                                                       ^
+  where T is a type-variable:
+    T extends Object declared in interface ReaderBuilder
+3 warnings
+
+> Task :pulsar-opentelemetry:processResources NO-SOURCE
+> Task :pulsar-opentelemetry:classes
+> Task :pulsar-client-api:processResources
+> Task :pulsar-client-api:classes
+> Task :pulsar-opentelemetry:jar
+> Task :pulsar-client-api:jar
+> Task :pulsar-client-admin-api:compileJava
+> Task :pulsar-client-admin-api:classes
+> Task :pulsar-client-admin-api:jar
+
+> Task :pulsar-common:compileJava
+/tmp/pulsar-25988-pa8url5d/build/.build-t2-pulsar-25988-parent-q8uprao6/tree/pulsar-common/src/main/java/org/apache/pulsar/common/naming/NamespaceName.java:42: warning: [deprecation] expireAfterAccess(long,TimeUnit) in CacheBuilder has been deprecated
+            .expireAfterAccess(30, TimeUnit.MINUTES).build(new CacheLoader<String, NamespaceName>() {
+            ^
+  where K,V are type-variables:
+    K extends Object declared in class CacheBuilder
+    V extends Object declared in class CacheBuilder
+1 warning
+
+> Task :pulsar-common:classes
+> Task :pulsar-common:jar
+> Task :pulsar-metadata:compileJava
+> Task :pulsar-metadata:classes
+> Task :pulsar-metadata:jar
+> Task :managed-ledger:compileJava
+> Task :managed-ledger:classes
+> Task :managed-ledger:jar
+> Task :managed-ledger:itlRuntimeClasspath
+
+[Incubating] Problems report is available at: file:///tmp/pulsar-25988-pa8url5d/build/.build-t2-pulsar-25988-parent-q8uprao6/tree/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.5.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 1m 20s
+28 actionable tasks: 28 executed
+build-exit=0
+{"buildExit": 0, "case": "t2-pulsar-25988", "decisions": {"agentPreload": {"agents": [], "asked": false, "jvms": 0}, "buildOn": "jdk-25.0.5-8-LTS", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "gradleHome": "the step's own, removed with the step", "jdks": {"jdk-25.0.5-8-LTS": {"feature": 25, "implementor": "Eclipse Adoptium", "version": "25.0.5+8-LTS"}}, "parentSide": {"mode": "build-only", "said": "the landing changed no test class", "why": "absent"}, "profile": [], "runtime": {"managed-ledger": {"entries": 142, "siblings": ["pulsar-client-admin-api-5.0.0-M1-SNAPSHOT.jar", "pulsar-client-api-5.0.0-M1-SNAPSHOT.jar", "pulsar-common-5.0.0-M1-SNAPSHOT.jar", "pulsar-metadata-5.0.0-M1-SNAPSHOT.jar", "pulsar-opentelemetry-5.0.0-M1-SNAPSHOT.jar"]}}}, "errors": 0, "failing": [], "failures": 0, "landedClasses": [], "reports": 0, "revision": "94de2b6806bbc39bddf9c32bde6755ee3a206716", "skipped": 0, "step": "parent", "tests": 0}
+binding control on managed-ledger-5.0.0-M1-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/apache/bookkeeper/mledger/impl/cache/RangeEntryCacheManagerImpl.class changed it is not bound
+6 jar(s) kept; changed classes found: 1
+/tmp/pulsar-25988-pa8url5d/public/caller/PublicCaller.java:111: warning: ReflectionFactory is internal proprietary API and may be removed in a future release
+        return (T) sun.reflect.ReflectionFactory.getReflectionFactory()
+                              ^
+1 warning
+pins parent T2.1 {'return': 'present=both|owners=[A,B]|same=false|done=[false,false]|jobs=[A,B]|gate=both-read-empty'}
+pins parent T2.2 {'return': 'present=both|owners=[A,B]|same=false|done=[false,false]|jobs=[B,A]|gate=both-read-empty'}
+pins parent T2.3 {'return': 'present=false|size=97|jobs=[]'}
+pins parent T2.4 {'return': 'firstPending=true|firstCompletedNormally=true|sizeAfterWorker=99|freshPending=true|same=false|jobs=[A,B]'}
+pins parent T2.5 {'return': 'inserted=[true,true]|sizes=[98,99]|jobsAt98=[]|jobsAt99=[Y]'}
+pins parent T2.6 {'return': 'same=true|completedNormally=true|size=99|jobs=[A]|gate=selected-then-cleared'}
+pins parent T2.7 {'return': 'inserted=[true,true]|sizeAfterTimer=100|finalSize=101|thresholdJobsStarted=0|thresholdJobsPending=[A,B]'}
+pins parent T2.8 {'return': 'secondPresent=false|firstStillPending=true|jobs=[A]|firstCompletedNormallyOnDrain=true'}
+pins parent T2.11 {'return': 'inserted=[true,true]|sizeInWindow=100|jobsInWindow=[A]|windowHandle=same-completed|pendingAfterWorker=[]|sizeAfterWorker=100|jobsAfterClearing=[A,D]|gate=completed-not-cleared'}
+pins fix T2.1 {'return': 'present=both|owners=[A,A]|same=true|done=[false,false]|jobs=[A]|gate=both-read-empty'}
+pins fix T2.2 {'return': 'present=both|owners=[B,B]|same=true|done=[false,false]|jobs=[B]|gate=both-read-empty'}
+pins fix T2.3 {'return': 'present=false|size=97|jobs=[]'}
+pins fix T2.4 {'return': 'firstPending=true|firstCompletedNormally=true|sizeAfterWorker=99|freshPending=true|same=false|jobs=[A,B]'}
+pins fix T2.5 {'return': 'inserted=[true,true]|sizes=[98,99]|jobsAt98=[]|jobsAt99=[Y]'}
+pins fix T2.6 {'return': 'same=true|completedNormally=true|size=99|jobs=[A]|gate=selected-then-cleared'}
+pins fix T2.7 {'return': 'inserted=[true,true]|sizeAfterTimer=100|finalSize=101|thresholdJobsStarted=0|thresholdJobsPending=[A,B]'}
+pins fix T2.8 {'return': 'secondPresent=false|firstStillPending=true|jobs=[A]|firstCompletedNormallyOnDrain=true'}
+pins fix T2.11 {'return': 'inserted=[true,true]|sizeInWindow=100|jobsInWindow=[A]|windowHandle=same-completed|pendingAfterWorker=[]|sizeAfterWorker=100|jobsAfterClearing=[A,D]|gate=completed-not-cleared'}
+exploring T2.12 (NoEvictionBelowThreshold) on the fix archives, at most 20000 runs
+  T2.12 fix: {"verdict": "established", "complete": true, "runs": 1, "transitions": 32, "outside": [], "firstStop": null, "harnessFailure": null}
+exploring T2.9 (OneEvictionForTwoTriggers) on the fix archives, at most 20000 runs
+  T2.9 fix: {"verdict": "established", "complete": true, "runs": 22, "transitions": 3798, "outside": [], "firstStop": null, "harnessFailure": null}
+exploring T2.13 (OneEvictionForTwoInserts) on the fix archives, at most 200 runs
+  T2.13 fix: {"verdict": "open", "complete": null, "runs": null, "transitions": null, "outside": null, "firstStop": null, "harnessFailure": "ValueError: run 2 did not follow the schedule it was given"}
+exploring T2.12 (NoEvictionBelowThreshold) on the parent archives, at most 20000 runs
+  T2.12 parent: {"verdict": "established", "complete": true, "runs": 1, "transitions": 32, "outside": [], "firstStop": null, "harnessFailure": null}
+exploring T2.13 (OneEvictionForTwoInserts) on the parent archives, at most 200 runs
+  T2.13 parent: {"verdict": "open", "complete": null, "runs": null, "transitions": null, "outside": null, "firstStop": null, "harnessFailure": "Stop: run 2 did not repeat the instructions of the run it continues: the scenario is not deterministic under a schedule"}
+exploring T2.9 (OneEvictionForTwoTriggers) on the parent archives, at most 6000 runs
+  T2.9 parent: 50 runs, 17714 transitions, 90 s
+  T2.9 parent: 100 runs, 35635 transitions, 174 s
+  T2.9 parent: 150 runs, 53557 transitions, 257 s
+  T2.9 parent: 200 runs, 71478 transitions, 342 s
+  T2.9 parent: 250 runs, 89399 transitions, 428 s
+  T2.9 parent: 300 runs, 104971 transitions, 514 s
+  T2.9 parent: 350 runs, 120392 transitions, 596 s
+  T2.9 parent: 400 runs, 135656 transitions, 676 s
+  T2.9 parent: 450 runs, 151078 transitions, 756 s
+  T2.9 parent: 500 runs, 166499 transitions, 837 s
+  T2.9 parent: 550 runs, 184121 transitions, 920 s
+  T2.9 parent: 600 runs, 202042 transitions, 1004 s
+  T2.9 parent: 650 runs, 219963 transitions, 1089 s
+  T2.9 parent: 700 runs, 237885 transitions, 1173 s
+  T2.9 parent: 750 runs, 255806 transitions, 1260 s
+  T2.9 parent: 800 runs, 271628 transitions, 1348 s
+  T2.9 parent: 850 runs, 287049 transitions, 1433 s
+  T2.9 parent: 900 runs, 303271 transitions, 1515 s
+  T2.9 parent: 950 runs, 321192 transitions, 1600 s
+  T2.9 parent: 1000 runs, 339113 transitions, 1684 s
+  T2.9 parent: 1050 runs, 357035 transitions, 1769 s
+  T2.9 parent: 1100 runs, 374956 transitions, 1858 s
+  T2.9 parent: 1150 runs, 392670 transitions, 1948 s
+  T2.9 parent: 1200 runs, 410592 transitions, 2032 s
+  T2.9 parent: 1250 runs, 428513 transitions, 2118 s
+  T2.9 parent: 1300 runs, 446435 transitions, 2205 s
+  T2.9 parent: 1350 runs, 464356 transitions, 2296 s
+  T2.9 parent: 1400 runs, 481727 transitions, 2390 s
+  T2.9 parent: 1450 runs, 497149 transitions, 2481 s
+  T2.9 parent: 1500 runs, 512570 transitions, 2572 s
+  T2.9 parent: 1550 runs, 529534 transitions, 2662 s
+  T2.9 parent: 1600 runs, 547456 transitions, 2756 s
+  T2.9 parent: 1650 runs, 565377 transitions, 2849 s
+  T2.9 parent: 1700 runs, 583299 transitions, 2937 s
+  T2.9 parent: 1750 runs, 601220 transitions, 3023 s
+  T2.9 parent: 1800 runs, 617541 transitions, 3105 s
+  T2.9 parent: 1850 runs, 632963 transitions, 3188 s
+  T2.9 parent: 1900 runs, 648384 transitions, 3274 s
+  T2.9 parent: 1950 runs, 663806 transitions, 3364 s
+  T2.9 parent: 2000 runs, 679227 transitions, 3455 s
+  T2.9 parent: 2050 runs, 696149 transitions, 3548 s
+  T2.9 parent: 2100 runs, 714070 transitions, 3643 s
+  T2.9 parent: 2150 runs, 731991 transitions, 3738 s
+  T2.9 parent: 2200 runs, 749913 transitions, 3833 s
+  T2.9 parent: 2250 runs, 767834 transitions, 3922 s
+  T2.9 parent: 2300 runs, 784356 transitions, 4009 s
+  T2.9 parent: 2350 runs, 799777 transitions, 4090 s
+  T2.9 parent: 2400 runs, 815299 transitions, 4172 s
+  T2.9 parent: 2450 runs, 833220 transitions, 4259 s
+  T2.9 parent: 2500 runs, 851141 transitions, 4343 s
+  T2.9 parent: 2550 runs, 869063 transitions, 4428 s
+  T2.9 parent: 2600 runs, 886984 transitions, 4513 s
+  T2.9 parent: 2650 runs, 904906 transitions, 4599 s
+  T2.9 parent: 2700 runs, 922620 transitions, 4684 s
+  T2.9 parent: 2750 runs, 940541 transitions, 4767 s
+  T2.9 parent: 2800 runs, 958463 transitions, 4856 s
+  T2.9 parent: 2850 runs, 976384 transitions, 4943 s
+  T2.9 parent: 2900 runs, 994305 transitions, 5029 s
+  T2.9 parent: 2950 runs, 1009877 transitions, 5110 s
+  T2.9 parent: 3000 runs, 1025298 transitions, 5191 s
+  T2.9 parent: 3050 runs, 1040720 transitions, 5271 s
+  T2.9 parent: 3100 runs, 1056141 transitions, 5352 s
+  T2.9 parent: 3150 runs, 1071563 transitions, 5432 s
+  T2.9 parent: 3200 runs, 1089234 transitions, 5515 s
+  T2.9 parent: 3250 runs, 1107155 transitions, 5602 s
+  T2.9 parent: 3300 runs, 1125077 transitions, 5694 s
+  T2.9 parent: 3350 runs, 1142998 transitions, 5788 s
+  T2.9 parent: 3400 runs, 1160920 transitions, 5883 s
+  T2.9 parent: 3450 runs, 1176691 transitions, 5969 s
+  T2.9 parent: 3500 runs, 1192113 transitions, 6050 s
+  T2.9 parent: 3550 runs, 1208384 transitions, 6137 s
+  T2.9 parent: 3600 runs, 1226305 transitions, 6232 s
+  T2.9 parent: 3650 runs, 1244227 transitions, 6327 s
+  T2.9 parent: 3700 runs, 1262148 transitions, 6419 s
+  T2.9 parent: 3750 runs, 1280070 transitions, 6503 s
+  T2.9 parent: {"verdict": "refuted", "complete": true, "runs": 3785, "transitions": 1292615, "outside": ["A=pending B=pending handles=distinct jobs=[B,A] started=0 | returned,returned", "A=pending B=pending handles=distinct jobs=[A,B] started=0 | returned,returned"], "firstStop": null, "harnessFailure": null}
+{
+ "job": "20261208-180907-pr-pulsar-25988-5c13-review-f2b94b60",
+ "rows": 26,
+ "measurement": {
+  "schema": "project-measurement/v1",
+  "key": "40428c3d965432aebf06f6d636bb4cd2ee571f8157beac20e9a9ec1d8228a62f",
+  "fields": {
+   "plan": "f515663510c9f9a582108103953893aa86cdefc1eabc1b88dfc23d8382aed528",
+   "handoff": "9ff03877e61625f3f0937af96d6b33528dcf07683694773d99fde1a9951cb839",
+   "jdk": "01388e3c529b7c7315e1337653b56a338777a87bea8b420c83ddef0489d740b1",
+   "orderedClasspaths": "345acacd24219dd04fd1cddc9a1c14f3daad9d49191f994e56d1c36db23d1a2a",
+   "caller": "03f993035a83553dd759fbbeb0e0764d78c306c754f02e9ee1bb122ca144a32d",
+   "inputs": "3d67f8878c299666a47aeb24a0f910fb6669ce0eaff3ed2a681949ad6eac7b6c",
+   "runtime": "e2f640428ca199de214d0a8257f0da28e506000734733626e63391071728b326",
+   "classOrigins": "5c9fe8b3b47f03c0c2e815896fec8c227d897aa4e6ef3388bfb61572c5a26173",
+   "measurement": "643cd75532149190d0f6c507c8a41d2df5d4a6e06bd8430a2c959b64cb6f4e09"
+  },
+  "measuredAnew": [
+   {
+    "job": "20261208-180907-pr-pulsar-25988-5c13-review-476ff335",
+    "why": "it measured on something else",
+    "differs": [
+     "plan"
+    ]
+   }
+  ],
+  "records": {
+   "observations.json": "7d73f36c0f828304ca82340c0c9411a99e619eb7016cda68af58937a467707d4",
+   "runtime.json": "40104b0ed98330ee8ab3b538b58a117ff345d7ff20ef6ca3b4213c82591267a3"
+  }
+ }
+}
