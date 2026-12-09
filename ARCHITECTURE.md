@@ -302,6 +302,8 @@ The operator can copy a drained storage volume through `storage bind-copy --from
 
 The routed runner charges scratch expansion to the data device and control records to its state device. Its samples, outstanding reservations, byte and inode floors and recovery marks are per filesystem. The checkout device owes the collected output. [Admission and sampled usage](jobs/storage_capacity.py)
 
+The system timer uses the existing ordinary archive reader to supply a release plan or a bounded sample. A dedicated cleanup identity checks the bound generations or the member against the registered manifest, and reports its own UID. Its only purge exercise operates on a separate disposable journal and volume. The host operator installs the account, ACLs and system schedules. [Timer handover](jobs/storage.md#system-timer-handover)
+
 ## What is not built yet
 
 | Open question | Where to check progress |

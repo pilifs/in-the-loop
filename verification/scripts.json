@@ -4072,6 +4072,7 @@
     "jobs/script_inventory.py",
     "jobs/setup.py",
     "jobs/storage.py",
+    "jobs/storage_service.py",
     "jobs/workloads/generic.py",
     "jobs/workloads/resolution.py",
     "jobs/workloads/verification.py",
@@ -7112,8 +7113,8 @@
    "class": "historical-only tool",
    "why": "committed jobs ran it, and nothing live names it: it stays where their commands find it",
    "owner": "storage",
-   "jobs": 1,
-   "lastJob": "20261209-094005-hold-and-resume-the-ordinary-queue-for-e-0f9313ddbf2a",
+   "jobs": 2,
+   "lastJob": "20261209-094747-hold-and-resume-the-ordinary-queue-for-e",
    "lastJobStatus": null,
    "lastWorkedAt": null,
    "replayCheck": {
@@ -7144,6 +7145,7 @@
    "code": [
     "verification/storage/two-drives/faults.py",
     "verification/storage/two-drives/migrate.py",
+    "verification/storage/two-drives/service.py",
     "verification/storage/two-drives/spring.py"
    ],
    "pages": [],
@@ -7172,12 +7174,32 @@
    "recordsCount": 0
   },
   {
-   "script": "verification/storage/two-drives/spring.py",
+   "script": "verification/storage/two-drives/service.py",
    "class": "historical-only tool",
    "why": "committed jobs ran it, and nothing live names it: it stays where their commands find it",
    "owner": "storage",
    "jobs": 1,
-   "lastJob": "20261209-093303-recover-the-original-spring-t05-4-key-on-5503bf64938f",
+   "lastJob": "20261209-094732-verify-mounted-pilot-timers-and-rehearse-08f572797d17",
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [],
+   "pages": [],
+   "pagesCount": 0,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
+   "script": "verification/storage/two-drives/spring.py",
+   "class": "historical-only tool",
+   "why": "committed jobs ran it, and nothing live names it: it stays where their commands find it",
+   "owner": "storage",
+   "jobs": 2,
+   "lastJob": "20261209-094540-recover-the-original-spring-t05-4-key-on",
    "lastJobStatus": null,
    "lastWorkedAt": null,
    "replayCheck": {
@@ -7468,13 +7490,13 @@
  ],
  "totals": {
   "unit": "scripts",
-  "of": 289,
+  "of": 290,
   "byClass": {
    "shared runner code": 2,
    "compatibility entry point": 1,
    "test": 9,
    "supported campaign replay": 173,
-   "historical-only tool": 78,
+   "historical-only tool": 79,
    "orphan candidate": 26
   }
  }
