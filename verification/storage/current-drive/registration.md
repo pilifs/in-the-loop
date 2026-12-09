@@ -23,3 +23,5 @@ The disk-backed retry passed. Job `20261209-070737-check-cold-readiness-metadata
 Job `20261209-071634-pin-the-vert-x-pilot-through-the-normal-3e8f37da1fbb` takes a real project request that omits the mirror path through the normal pin writer. Match both source trees and their signature coverage to the original transfer lock. Both user timer services completed successfully; the pilot remains report-only.
 
 Both final jobs passed. The normal pin producer selected the canonical Vert.x mirror and matched both original trees and signature records. The remaining review checks the registered filesystem view of host-network steps and the generated producer commands through a fully configured runner.
+
+The host-network fixture hid the sibling marker, and the installed producer pinned both revisions through a fully configured runner. Job `20261209-073333-check-routed-worker-views-with-host-and-1b8b053c50d2` repeats the complete controls with both host and isolated network policies.

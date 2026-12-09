@@ -1113,6 +1113,21 @@ def fetches(job) -> bool:
     return any(step_network(job, s) == "fetch" for s in job.get("steps") or [])
 
 
+def storage_service_step(job, step):
+    """The generated producer commands. Their consumer subprocesses get the isolated input view."""
+    if job.get("purpose") != "resolve" or step.get("cwd", ".") != ".":
+        return False
+    labels = job.get("labels", {})
+    keys = labels.get("readiness", [])
+    if workload_name(job) == "resolution" and len(keys) == 1 and re.fullmatch("[0-9a-f]{64}", keys[0]):
+        base = readiness.FOLDER + "/"
+        return step["run"] == f"python3 jobs/readiness.py resolve {base}{keys[0]}.json --receipt {base}receipts/{keys[0]}.json"
+    if labels.get("setup") and step.get("name") == "pin" and ".." not in step["run"]:
+        return bool(re.fullmatch(r"python3 jobs/setup\.py pin (verification/[A-Za-z0-9_./-]+)/request\.json "
+                                 r"--run --out \1/pins\.json --inputs [0-9a-f]{64}", step["run"]))
+    return False
+
+
 def download_at_start(job):
     return int(fetches(job) and not (workload_name(job) == "resolution" and
                (job.get("labels") or {}).get("download-admission") == ["on-miss"]))
@@ -2155,6 +2170,10 @@ class Runner:
                 result["attention"].append(f"readiness {key[:12]} could not be handed over: {moved}; resolve it again")
                 return False
             operation, bundle = receipt["operation"], store.bundle(key)
+            if router:
+                router.declared_read(operation["base"]["path"], access)
+                for read in readiness.reads_of(operation):
+                    router.declared_read(read["path"], access, digest=read.get("sha256"))
             try:      # what the task reads beside its base, against the digests the operation names, as the resolution read it
                 reads = readiness.check_reads(operation)
             except readiness.Withheld as e:
@@ -2252,18 +2271,47 @@ class Runner:
                     raise RuntimeError(f"step {i} ({name}) is to run with no network, and that cannot be enforced "
                                        f"here ({offline.get('why')}): it was not run")
             box, step_env = None, env
-            if network == "none" and entry.get("alone"):
+            run = spec["run"]
+            service = entry.get("storageLease") and storage_service_step(job, spec)
+            if service:
+                # A producer is the runner's installed service, never code supplied in the job's export.
+                # Do not give a submitted environment (including Python or shell startup hooks) this authority.
+                _, script, *arguments = shlex.split(run)
+                for argument in arguments:
+                    if argument.startswith("verification/") and not (work / argument).resolve().is_relative_to(work.resolve()):
+                        raise ValueError("producer input or output leaves the job export")
+                scope = batch.assembly_records.identity(job)
+                if scope and script == "jobs/setup.py":
+                    comparison = json.loads((work / scope["case"] / "comparison.json").read_bytes())
+                    if (comparison.get("setup") or {}).get("request") != arguments[1]:
+                        raise ValueError("storage producer request is outside the assigned setup")
+                if scope and script == "jobs/readiness.py" and job["labels"].get("proof-operation") != job["labels"].get("readiness"):
+                    raise ValueError("storage producer lacks the scoped readiness operation")
+                run = shlex.join([sys.executable, "-I", str(CODE / script), *arguments])
+                step_env = {**os.environ, **{k: v for k, v in env.items() if k.startswith("VERIFY_") and k not in job_env(job)},
+                            "VERIFY_REPO": str(work), "ITL_STORAGE_VOLUME": str(Path(self.runner["data_root"]).expanduser()),
+                            "ITL_STORAGE_JOURNAL": str(Path(self.runner["storage_journal"]).expanduser()),
+                            "ITL_STORAGE_ACCESS": storage.worker_access(scope),
+                            "VERIFY_JOB_ID": job["id"], "VERIFY_SOURCE_COMMIT": result["sourceCommit"],
+                            "VERIFY_ATTEMPT_ID": entry["attempt"].id, "TMPDIR": str(entry["attempt"].bulk / "tmp")}
+                workload_of(job).step_env(self, job, result, work, step_env)
+
+            if entry.get("alone") and not service and (network == "none" or entry.get("storageLease")):
                 # A job on prepared inputs (it needs a readiness): an empty home and /tmp of this step's own, its work
                 # to write in, and the view, the base, the bundle and the declared tools to read (jobs/sandbox.py).
                 # The runner's own wrapper runs inside it, and writes the step's counters beside its log.
                 doors = entry.get("doors") or []
                 box, tmp = sandbox.alone(entry["alone"] / "box" / str(i), [work, log.parent],
                                          [self.wrapper, entry["alone"] / "readiness", *entry.get("readonly", []), *([readiness.HERE] if doors else [])],
-                                         hidden=[Path(self.runner["data_root"]).expanduser()] if self.runner.get("data_root") else [])
+                                         hidden=[Path(self.runner[k]).expanduser() for k in ("data_root", "storage_journal")] if self.runner.get("data_root") else [],
+                                         network_isolated=network == "none")
+                if not box:
+                    raise RuntimeError("the job cannot enter its assigned filesystem view")
                 if aliases := entry.get("viewAliases"):
                     box = box[:-1] + [v for _, src, dst in aliases for v in ("--ro-bind", src, dst)] + ["--"]
                 step_env = {**sandbox.clean(env, Path("/tmp")), **{k: str(v) for k, v in job_env(job).items()}}   # what the job itself sets stays
-                offline["alone"] = {"home": "empty, of this step", "tmp": "empty, of this step"}
+                if offline is not None:
+                    offline["alone"] = {"home": "empty, of this step", "tmp": "empty, of this step"}
                 if doors:
                     # A closed door beside the step, in its own namespace, and in its home what points the tools at it.
                     for at in doors:
@@ -2276,6 +2324,8 @@ class Runner:
                         except (OSError, subprocess.TimeoutExpired):
                             pass
                     # Shown, as the offline condition is: a probe in the step's own sandbox asks the door what it is.
+                    if offline is None:
+                        raise RuntimeError("a consumer using a prepared repository door requires network isolation")
                     offline["door"] = readiness.door_seen(behind, f"http://127.0.0.1:{doors[0]['port']}/", tmp, "closed")
                     if not offline["door"]["enforced"]:
                         raise RuntimeError(f"step {i} ({name}) is to run behind a closed door, and the door could not be shown to be the one "
@@ -2292,14 +2342,39 @@ class Runner:
             # After its children stop, keep that directory with this attempt's private logs.
             diagnostics = work / (".test-evidence-" + uuid.uuid4().hex)
             step_env["ITL_TEST_RUNS"] = str(diagnostics)
-            outcome = step.run(spec["run"], work / spec.get("cwd", "."), step_env, log, log.with_suffix(".stats"),
+            outcome = step.run(run, work / spec.get("cwd", "."), step_env, log, log.with_suffix(".stats"),
                                self.wrapper, timeout)
             if diagnostics.exists():
                 if diagnostics.is_symlink() or not diagnostics.is_dir() or any(
                         p.is_symlink() or not (p.is_dir() or p.is_file()) for p in diagnostics.rglob("*")):
                     raise ValueError("test diagnostics must be regular files in the step's private directory")
                 shutil.move(str(diagnostics), log.parent / f"{i}-test-evidence")
-            if network == "none" and entry.get("alone"):
+            run = spec["run"]
+            service = entry.get("storageLease") and storage_service_step(job, spec)
+            if service:
+                # A producer is the runner's installed service, never code supplied in the job's export.
+                # Do not give a submitted environment (including Python or shell startup hooks) this authority.
+                _, script, *arguments = shlex.split(run)
+                for argument in arguments:
+                    if argument.startswith("verification/") and not (work / argument).resolve().is_relative_to(work.resolve()):
+                        raise ValueError("producer input or output leaves the job export")
+                scope = batch.assembly_records.identity(job)
+                if scope and script == "jobs/setup.py":
+                    comparison = json.loads((work / scope["case"] / "comparison.json").read_bytes())
+                    if (comparison.get("setup") or {}).get("request") != arguments[1]:
+                        raise ValueError("storage producer request is outside the assigned setup")
+                if scope and script == "jobs/readiness.py" and job["labels"].get("proof-operation") != job["labels"].get("readiness"):
+                    raise ValueError("storage producer lacks the scoped readiness operation")
+                run = shlex.join([sys.executable, "-I", str(CODE / script), *arguments])
+                step_env = {**os.environ, **{k: v for k, v in env.items() if k.startswith("VERIFY_") and k not in job_env(job)},
+                            "VERIFY_REPO": str(work), "ITL_STORAGE_VOLUME": str(Path(self.runner["data_root"]).expanduser()),
+                            "ITL_STORAGE_JOURNAL": str(Path(self.runner["storage_journal"]).expanduser()),
+                            "ITL_STORAGE_ACCESS": storage.worker_access(scope),
+                            "VERIFY_JOB_ID": job["id"], "VERIFY_SOURCE_COMMIT": result["sourceCommit"],
+                            "VERIFY_ATTEMPT_ID": entry["attempt"].id, "TMPDIR": str(entry["attempt"].bulk / "tmp")}
+                workload_of(job).step_env(self, job, result, work, step_env)
+
+            if entry.get("alone") and not service and (network == "none" or entry.get("storageLease")):
                 shutil.rmtree(entry["alone"] / "box" / str(i), ignore_errors=True)   # the step's home and /tmp: nothing of them is a result
             entry["stage"] = f"interpret step {i}"
             roles = result.get("runnerRoles")

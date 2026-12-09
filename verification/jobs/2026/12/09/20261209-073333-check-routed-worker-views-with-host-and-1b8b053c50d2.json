@@ -1,0 +1,35 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261209-073333-check-routed-worker-views-with-host-and-1b8b053c50d2",
+  "title": "Check routed worker views with host and isolated networks",
+  "description": "Run the real two-job storage fixture with one host-network worker and one offline worker. Both must retain independent outputs and fail to discover another access class’s sentinel, while the normal readiness producer and cold restoration controls still pass.",
+  "purpose": "verify",
+  "labels": {
+    "capability": [
+      "storage-worker-isolation"
+    ]
+  },
+  "submitted": {
+    "at": "2026-12-09T07:33:33+00:00",
+    "session": "01a25247-4ff0-7c01-9817-f65cc4d00a6b",
+    "run": "single-in-the-loop-proof-storage-current-drive",
+    "phase": "domain"
+  },
+  "resources": {
+    "cpus": 2.0,
+    "memory": "768M",
+    "duration": "1m",
+    "disk": "256M"
+  },
+  "steps": [
+    {
+      "name": "Compare both network policies",
+      "run": "python3 verification/storage/current-drive/exercise.py > verification/storage/current-drive/worker-rehearsal.json",
+      "cwd": "."
+    }
+  ],
+  "outputs": [
+    "verification/storage/current-drive/worker-rehearsal.json"
+  ]
+}

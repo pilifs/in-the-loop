@@ -997,6 +997,16 @@ def pin(request: dict, scratch: Path, allow=None, local=None) -> dict:
     the way (a revision the mirror lacks, a signature that fails, a tool nothing pins), each said under `problems`."""
     if allow is None:
         allow, local = machine_sources()
+    if os.environ.get("ITL_STORAGE_VOLUME"):
+        router = storage.configured()
+        scope = os.environ.get("ITL_STORAGE_ACCESS", "ordinary")
+        named = [source["mirror"] for source in request["sources"]]
+        named.extend(tool[k] for tool in request.get("tools", []) for k in ("path", "tree")
+                     if isinstance(tool.get(k), str) and tool[k].startswith(("/", "~/")))
+        if request.get("keys"):
+            named.append(request["keys"])
+        for path in named:
+            router.declared_read(path, scope)
     keys = Path(request["keys"]).expanduser() if request.get("keys") else None
     found: list[str] = []
     entries: list[dict] = []

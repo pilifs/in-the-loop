@@ -1946,7 +1946,8 @@ def run_consumer(operation: dict, view: Path, out: Path, cwd: Path, log: Path, b
         if door_log is not None:
             door_log.touch()
             writable.append(door_log)
-    hidden = [storage.configured().root] if operation.get("storage") else []
+    volume = storage.configured() if operation.get("storage") or os.environ.get("ITL_STORAGE_VOLUME") else None
+    hidden = [volume.root, volume.control] if volume else []
     box, tmp = sandbox.alone(out.parent / "box" / out.name, writable, readable, discarded, hidden=hidden)
     if aliases := storage.mount_views(reads_of(operation)):
         box = box[:-1] + [part for _, src, dest in aliases for part in ("--ro-bind", src, dest)] + ["--"]
@@ -2159,6 +2160,11 @@ def resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[st
     """Resolve an operation here, and return its receipt (written to the store). `work`: a folder of this attempt's
     own, for the views, the consumer's outputs and its logs. One resolution of a key at a time on a store: a
     second waits, and then finds the first one's receipt, which it does not write over when it is ready."""
+    if os.environ.get("ITL_STORAGE_VOLUME") and not operation.get("storage"):
+        volume = storage.configured()
+        volume.declared_read(operation["base"]["path"], store.access)
+        for read in reads_of(operation):
+            volume.declared_read(read["path"], store.access, digest=read.get("sha256"))
     if operation.get("storage"):
         store.router = store.router or storage.configured()
         if store.router is None:
@@ -2166,6 +2172,9 @@ def resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[st
         store.router.verify()
         if operation["storage"]["access"] != store.access:
             raise storage.Held("readiness operation belongs to another access scope")
+        store.router.declared_read(operation["base"]["path"], store.access)
+        for read in reads_of(operation):
+            store.router.declared_read(read["path"], store.access, digest=read.get("sha256"))
         store.root = store.router.confined(f"inputs/{storage.name(store.access)}/readiness")
     lock = store.root / "locks" / f"{key(operation)}.lock"
     lock.parent.mkdir(parents=True, exist_ok=True)

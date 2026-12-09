@@ -321,9 +321,12 @@ def runner_drill(r, base, repo):
                        disk_mode="report", disk_floor="0", disk_recover="0")
         try:
             shutil.copyfile(repo / "verification/capture.py", fixture.dir / "verification/capture.py")
-            jobs = [fixture.submit(f"PR {pr}", "--purpose", "maintenance", "--network", "none", "--label", "project:shared",
+            peer = r.allocate("scratch", "peer", "access control", access="case-" + "b" * 64)
+            sentinel = Path(peer["path"]) / "sentinel"
+            sentinel.write_text("fixture")
+            jobs = [fixture.submit(f"PR {pr}", "--purpose", "maintenance", "--network", "host" if pr == "10" else "none", "--label", "project:shared",
                                    "--label", "pr:" + pr, "--step", "private output",
-                                   'test -w "$TMPDIR" && sleep 2 && echo "$VERIFY_ATTEMPT_ID" > artifact && echo probe > kept-harness.txt',
+                                   f'test ! -e "{sentinel}" && test -w "$TMPDIR" && sleep 2 && echo "$VERIFY_ATTEMPT_ID" > artifact && echo probe > kept-harness.txt',
                                    "--output", "artifact") for pr in ("10", "11")]
             fixture.commit("two proof-storage consumers")
             fixture.pipeline("run", "--rev", "HEAD", *jobs)
@@ -338,7 +341,8 @@ def runner_drill(r, base, repo):
                 assert (r.root / "work" / job / key / "work/artifact").read_text().strip() == key
                 assert result["storage"]["review"]["members"] >= 1
             assert seen[0]["startedAt"] < seen[1]["finishedAt"] and seen[1]["startedAt"] < seen[0]["finishedAt"]
-            return {"parallelJobs": len(jobs), "privateCollectedOutputs": len(set(ids)), "reviewGroups": len(ids)}
+            return {"parallelJobs": len(jobs), "privateCollectedOutputs": len(set(ids)), "reviewGroups": len(ids),
+                    "otherCaseHiddenOnHostNetwork": True, "otherCaseHiddenOffline": True}
         finally:
             fixture.close()
 

@@ -405,6 +405,22 @@ class Router:
     def bin(self, row):
         return self.confined("recycle/" + name(row["generation"]))
 
+    def declared_read(self, named, access, *, digest=None):
+        """A declared source must not re-expose an enclosing volume, journal, or another case's data."""
+        path = host_path(named).resolve()
+        private = (self.control, Path.home() / ".config", Path.home() / ".local/state/llm-traces",
+                   Path.home() / ".local/share/in-the-loop/originals")
+        if self.root.is_relative_to(path) or any(path.is_relative_to(area) or area.is_relative_to(path) for area in private):
+            raise Held("declared read would expose private machine state")
+        if path.is_relative_to(self.root):
+            parts = path.relative_to(self.root).parts
+            mirror = len(parts) >= 5 and parts[0] == "projects" and parts[4] == "mirror.git"
+            same_class = len(parts) >= 3 and parts[0] == "inputs" and parts[1] == access
+            public_input = len(parts) >= 3 and parts[0] == "inputs" and parts[1] == "ordinary" and bool(digest)
+            if not (mirror or same_class or public_input):
+                raise Held("declared input belongs to another allocation or access scope")
+        return path
+
     def check_inode(self, row, path):
         if identity(path) != [row["dev"], row["ino"]] or path in mounts():
             raise Held("allocation generation changed on disk")
@@ -852,6 +868,8 @@ def mirror_name(source):
 
 
 def configured():
+    if os.environ.get("ITL_STORAGE_VOLUME") and os.environ.get("ITL_STORAGE_JOURNAL"):
+        return Router(os.environ["ITL_STORAGE_VOLUME"], os.environ["ITL_STORAGE_JOURNAL"])
     import pipeline
     return Router.from_runner(pipeline.load_config()["runner"])
 

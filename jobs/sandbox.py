@@ -76,7 +76,7 @@ print(json.dumps(seen))
 
 
 def prefix(home: Path | None = None, binds: list[tuple[str, str, str]] | None = None, overlays: list[tuple] | None = None,
-           empty: list[str] | None = None) -> list[str] | None:
+           empty: list[str] | None = None, network_isolated: bool = True) -> list[str] | None:
     """The command that puts whatever follows it in a network namespace and a process namespace of its own, with
     an empty /run, or None where this host has no bubblewrap. `home` becomes the command's $HOME directory's
     content (the real home is not visible at that path); `binds` are (kind, source, destination) with kind `ro` or
@@ -86,7 +86,7 @@ def prefix(home: Path | None = None, binds: list[tuple[str, str, str]] | None = 
     bwrap = shutil.which("bwrap")
     if not bwrap:
         return None
-    cmd = [bwrap, "--unshare-net", "--unshare-pid", "--die-with-parent", "--dev-bind", "/", "/", "--proc", "/proc", "--tmpfs", "/run"]
+    cmd = [bwrap, *(["--unshare-net"] if network_isolated else []), "--unshare-pid", "--die-with-parent", "--dev-bind", "/", "/", "--proc", "/proc", "--tmpfs", "/run"]
     for folder in empty or []:
         cmd += ["--tmpfs", str(folder)]
     if home is not None:
@@ -153,7 +153,7 @@ def clean(env: dict, tmp: Path | None = None) -> dict:
     return kept
 
 
-def alone(box: Path, writable: list, readable: list, discarded: dict | None = None, hidden=()) -> tuple[list[str] | None, Path]:
+def alone(box: Path, writable: list, readable: list, discarded: dict | None = None, hidden=(), network_isolated=True) -> tuple[list[str] | None, Path]:
     """The command prefix for a task that is to see prepared inputs and nothing a machine has gathered since: no
     network, an empty home directory, an empty /tmp and /var/tmp of its own (under `box`) and an empty /dev/shm,
     `writable` files and folders (its work), and `readable` ones bound read-only (the prepared inputs, the bundle,
@@ -171,7 +171,7 @@ def alone(box: Path, writable: list, readable: list, discarded: dict | None = No
         over.append((str(folder), str(Path(kept) / "upper"), str(Path(kept) / "work")))
     binds = [("rw", str(tmp), "/tmp"), ("rw", str(var), "/var/tmp")] + [("rw", str(p), str(p)) for p in writable] + \
         [("ro", str(p), str(p)) for p in readable if Path(p).exists()]
-    return prefix(home=home, binds=binds, overlays=over, empty=["/dev/shm", *(p for p in hidden if not p.is_relative_to(Path.home()))]), tmp
+    return prefix(home=home, binds=binds, overlays=over, empty=["/dev/shm", *(p for p in hidden if not p.is_relative_to(Path.home()))], network_isolated=network_isolated), tmp
 
 
 def probe(home: Path | None = None) -> dict:

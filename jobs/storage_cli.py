@@ -101,9 +101,9 @@ def run(args, pipeline):
                     if hit["local"] in ("live", "quarantined"):
                         row = router.get(db, hit["key"], access)
                         paths.append(router.live(row) if hit["local"] == "live" else router.bin(row))
-            if args.project:
+            if args.project and not worker:
                 mirror = router.mirror(args.project)
-                if mirror.is_dir() and not worker:
+                if mirror.is_dir():
                     paths.append(mirror)
             result = {"items": result, "occupancy": storage_capacity.footprint(paths)}
         elif action == "restore":
