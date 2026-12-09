@@ -1,0 +1,471 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261209-085920-read-the-six-storage-replay-attempts-bac-8579826205b9",
+  "title": "Read the six storage replay attempts back from private custody",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 7.0s, peak 28.6 MiB (estimated 2m00s, 1.0 GiB); 10 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/09/20261209-085920-read-the-six-storage-replay-attempts-bac-8579826205b9.json",
+    "sha256": "029583d88e92595e207f627c9d76cc447c1ac93bb149a11dfdd7e4c3f3a3cccb",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261209-085920-read-the-six-storage-replay-attempts-bac-8579826205b9",
+      "title": "Read the six storage replay attempts back from private custody",
+      "description": "Resolve each separately attributable runner result from an empty reader cache, match the successful proof outputs byte for byte, and publish the three original input keys for ordinary future runners. Retain the cancelled Guava attempt as its own result.",
+      "purpose": "verify",
+      "labels": {
+        "capability": [
+          "proof-storage-archive"
+        ]
+      },
+      "expected": "Six exact remote attempt results, five exact proof outputs, and three ordinary input references.",
+      "submitted": {
+        "at": "2026-12-09T08:59:20+00:00",
+        "session": "01a25247-4ff0-7c01-9817-f65cc4d00a6b",
+        "run": "single-in-the-loop-storage-hardening"
+      },
+      "needs": [
+        {
+          "job": "20261209-084611-storage-hardening-re-lang-9e843c43"
+        },
+        {
+          "job": "20261209-084611-storage-hardening-re-numbers-f6d9029d"
+        },
+        {
+          "job": "20261209-084611-storage-hardening-re-guava-57a2f0dc"
+        }
+      ],
+      "resources": {
+        "cpus": 1.0,
+        "memory": "1G",
+        "duration": "2m",
+        "timeout": "12m"
+      },
+      "steps": [
+        {
+          "name": "Restore original receipts by ID and check the published keys",
+          "run": "python3 verification/storage/hardening/reader.py",
+          "cwd": "."
+        }
+      ],
+      "outputs": [
+        "verification/storage/hardening/reader.json",
+        "verification/readiness/a8c817f067be99a8e9f5c03be371d2d800cbdf2a8c536bae951b64c51bd8a792.json",
+        "verification/readiness/receipts/a8c817f067be99a8e9f5c03be371d2d800cbdf2a8c536bae951b64c51bd8a792.json",
+        "verification/storage/references/ordinary/a8c817f067be99a8e9f5c03be371d2d800cbdf2a8c536bae951b64c51bd8a792.json",
+        "verification/readiness/a3e2b78c02a7fffc082136e0b7ed31afdcf53a11315d5b7d9a7448df79decf73.json",
+        "verification/readiness/receipts/a3e2b78c02a7fffc082136e0b7ed31afdcf53a11315d5b7d9a7448df79decf73.json",
+        "verification/storage/references/ordinary/a3e2b78c02a7fffc082136e0b7ed31afdcf53a11315d5b7d9a7448df79decf73.json",
+        "verification/readiness/af45a7326052b791612d42217b20fac74b9117510f758875ee9d073ff4c30f15.json",
+        "verification/readiness/receipts/af45a7326052b791612d42217b20fac74b9117510f758875ee9d073ff4c30f15.json",
+        "verification/storage/references/ordinary/af45a7326052b791612d42217b20fac74b9117510f758875ee9d073ff4c30f15.json"
+      ]
+    }
+  },
+  "sourceCommit": "7409e2c043883dbb025dbc4be05d747dcd7582bf",
+  "runnerRoles": {
+    "source": "7409e2c043883dbb025dbc4be05d747dcd7582bf",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "e022f06be23c6f46ed3c4c03be53c5c0e0708fef",
+        "digest": "6eeb2565c7887af6ca6b23c94812e22b91927b26e2e322a52ff110655ce3a3f6",
+        "formatLevel": 5
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "e022f06be23c6f46ed3c4c03be53c5c0e0708fef",
+        "digest": "6eeb2565c7887af6ca6b23c94812e22b91927b26e2e322a52ff110655ce3a3f6",
+        "formatLevel": 5
+      }
+    }
+  },
+  "startedAt": "2026-12-09T09:04:25+00:00",
+  "finishedAt": "2026-12-09T09:04:48+00:00",
+  "wallSeconds": 23.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 1499672,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "6eeb2565c7887af6ca6b23c94812e22b91927b26e2e322a52ff110655ce3a3f6",
+      "commit": "e022f06be23c6f46ed3c4c03be53c5c0e0708fef",
+      "formatLevel": 5
+    }
+  },
+  "limits": {
+    "cpus": 1.0,
+    "memoryLimitBytes": 1610612736,
+    "timeoutSeconds": 720.0
+  },
+  "estimate": {
+    "cpus": 1.0,
+    "memoryBytes": 1073741824,
+    "durationSeconds": 120.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 29954048,
+    "wallSeconds": 7.0,
+    "cpuSeconds": 0.7,
+    "memoryOfEstimate": 0.03,
+    "durationOfEstimate": 0.06
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Restore original receipts by ID and check the published keys",
+      "run": "python3 verification/storage/hardening/reader.py",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 720.0,
+      "cancelled": false,
+      "wallSeconds": 7.012,
+      "cpuSeconds": 0.743,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 29954048,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-restore-original-receipts-by-i.log",
+        "lines": 0,
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "host",
+        "enforced": false,
+        "why": "the host's network, as the runner's machine gives it"
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/storage/hardening/reader.json",
+      "change": "added",
+      "bytes": 5373,
+      "sha256": "bbacf58d2b40d9c958e75b0136ab36ecfe4860a14fe55136fb66761b3767bf19",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/readiness/a8c817f067be99a8e9f5c03be371d2d800cbdf2a8c536bae951b64c51bd8a792.json",
+      "change": "added",
+      "bytes": 1985,
+      "sha256": "1d4de753f943e3111bde118a0e6c85cdcc18afa1f811ff1293a09812f83096a9",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/readiness/receipts/a8c817f067be99a8e9f5c03be371d2d800cbdf2a8c536bae951b64c51bd8a792.json",
+      "change": "added",
+      "bytes": 2728,
+      "sha256": "12b1e93ce48f6360ee90c9a013a4cb8409cd5a7dc95a01c266e0b0e09a74b20a",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/storage/references/ordinary/a8c817f067be99a8e9f5c03be371d2d800cbdf2a8c536bae951b64c51bd8a792.json",
+      "change": "added",
+      "bytes": 902,
+      "sha256": "77cf1986e8a5399b99c9a365d5136e910409f49c081ce1ca33ebd1e9b9b0c704",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/readiness/a3e2b78c02a7fffc082136e0b7ed31afdcf53a11315d5b7d9a7448df79decf73.json",
+      "change": "added",
+      "bytes": 2048,
+      "sha256": "e5f61b83d03379d3b9bea81a37e5f783870012e349b493736fffa3809d72728b",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/readiness/receipts/a3e2b78c02a7fffc082136e0b7ed31afdcf53a11315d5b7d9a7448df79decf73.json",
+      "change": "added",
+      "bytes": 2740,
+      "sha256": "14fc9c31713de8a56c7e8338dbdfbccfa4a71c77f45753ea6809d70c194b6f93",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/storage/references/ordinary/a3e2b78c02a7fffc082136e0b7ed31afdcf53a11315d5b7d9a7448df79decf73.json",
+      "change": "added",
+      "bytes": 906,
+      "sha256": "e7cfbecaa9a8bd39ded32ef3ed0db71f8b8aec0552ef7f3097e8ca220e52611b",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/readiness/af45a7326052b791612d42217b20fac74b9117510f758875ee9d073ff4c30f15.json",
+      "change": "added",
+      "bytes": 2041,
+      "sha256": "bba5a7a58de4109072572f204056a4da65c7385d18763c931928208ab451493f",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/readiness/receipts/af45a7326052b791612d42217b20fac74b9117510f758875ee9d073ff4c30f15.json",
+      "change": "added",
+      "bytes": 2718,
+      "sha256": "a8cab8b8abbd9e30a0a1c132b7482f742c75a6d5809500ef6209078ee591a851",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/storage/references/ordinary/af45a7326052b791612d42217b20fac74b9117510f758875ee9d073ff4c30f15.json",
+      "change": "added",
+      "bytes": 897,
+      "sha256": "de989a25f3de35bf74070c84c83de26697accc442def5525e4c61aa97eb4ec33",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-09T09:05:25+00:00",
+    "applied": [
+      "verification/storage/hardening/reader.json",
+      "verification/readiness/a8c817f067be99a8e9f5c03be371d2d800cbdf2a8c536bae951b64c51bd8a792.json",
+      "verification/readiness/receipts/a8c817f067be99a8e9f5c03be371d2d800cbdf2a8c536bae951b64c51bd8a792.json",
+      "verification/storage/references/ordinary/a8c817f067be99a8e9f5c03be371d2d800cbdf2a8c536bae951b64c51bd8a792.json",
+      "verification/readiness/a3e2b78c02a7fffc082136e0b7ed31afdcf53a11315d5b7d9a7448df79decf73.json",
+      "verification/readiness/receipts/a3e2b78c02a7fffc082136e0b7ed31afdcf53a11315d5b7d9a7448df79decf73.json",
+      "verification/storage/references/ordinary/a3e2b78c02a7fffc082136e0b7ed31afdcf53a11315d5b7d9a7448df79decf73.json",
+      "verification/readiness/af45a7326052b791612d42217b20fac74b9117510f758875ee9d073ff4c30f15.json",
+      "verification/readiness/receipts/af45a7326052b791612d42217b20fac74b9117510f758875ee9d073ff4c30f15.json",
+      "verification/storage/references/ordinary/af45a7326052b791612d42217b20fac74b9117510f758875ee9d073ff4c30f15.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "0abb2b848c532433de7a8dba26f006f26e4825a871377f47c23da025114cfda3",
+    "disk": {
+      "resultBytes": 53248,
+      "retainedBytes": 147456
+    }
+  },
+  "attempt": {
+    "id": "20261209-085920-read-the-six-storage-replay-attempts-bac-8579826205b9.001.e23325",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261209-085920-read-the-six-storage-replay-attempts-bac-8579826205b9/001-e23325",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 16.0,
+  "declared": [
+    {
+      "path": "verification/storage/hardening/reader.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261209-085920-read-the-six-storage-replay-attempts-bac-8579826205b9.001.e23325"
+    },
+    {
+      "path": "verification/readiness/a8c817f067be99a8e9f5c03be371d2d800cbdf2a8c536bae951b64c51bd8a792.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261209-085920-read-the-six-storage-replay-attempts-bac-8579826205b9.001.e23325"
+    },
+    {
+      "path": "verification/readiness/receipts/a8c817f067be99a8e9f5c03be371d2d800cbdf2a8c536bae951b64c51bd8a792.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261209-085920-read-the-six-storage-replay-attempts-bac-8579826205b9.001.e23325"
+    },
+    {
+      "path": "verification/storage/references/ordinary/a8c817f067be99a8e9f5c03be371d2d800cbdf2a8c536bae951b64c51bd8a792.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261209-085920-read-the-six-storage-replay-attempts-bac-8579826205b9.001.e23325"
+    },
+    {
+      "path": "verification/readiness/a3e2b78c02a7fffc082136e0b7ed31afdcf53a11315d5b7d9a7448df79decf73.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261209-085920-read-the-six-storage-replay-attempts-bac-8579826205b9.001.e23325"
+    },
+    {
+      "path": "verification/readiness/receipts/a3e2b78c02a7fffc082136e0b7ed31afdcf53a11315d5b7d9a7448df79decf73.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261209-085920-read-the-six-storage-replay-attempts-bac-8579826205b9.001.e23325"
+    },
+    {
+      "path": "verification/storage/references/ordinary/a3e2b78c02a7fffc082136e0b7ed31afdcf53a11315d5b7d9a7448df79decf73.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261209-085920-read-the-six-storage-replay-attempts-bac-8579826205b9.001.e23325"
+    },
+    {
+      "path": "verification/readiness/af45a7326052b791612d42217b20fac74b9117510f758875ee9d073ff4c30f15.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261209-085920-read-the-six-storage-replay-attempts-bac-8579826205b9.001.e23325"
+    },
+    {
+      "path": "verification/readiness/receipts/af45a7326052b791612d42217b20fac74b9117510f758875ee9d073ff4c30f15.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261209-085920-read-the-six-storage-replay-attempts-bac-8579826205b9.001.e23325"
+    },
+    {
+      "path": "verification/storage/references/ordinary/af45a7326052b791612d42217b20fac74b9117510f758875ee9d073ff4c30f15.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261209-085920-read-the-six-storage-replay-attempts-bac-8579826205b9.001.e23325"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 305.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 23.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 16.0,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 7.0,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 0.7,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 7.0
+    },
+    "queue": {
+      "writtenAt": null,
+      "announcedAt": "2026-12-09T09:04:06+00:00",
+      "seenAt": "2026-12-09T09:04:24+00:00",
+      "admittedAt": "2026-12-09T09:04:25+00:00",
+      "startedAt": "2026-12-09T09:04:25+00:00",
+      "runnerAtWorkWhenAnnounced": false,
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": 18.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 1.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261209T090448Z-271643d9e7c73fd3",
+      "outputs": "20261209T090448Z-301849866ada4d7e",
+      "diff": "20261209T090448Z-3316086916565546"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 174348128256,
+    "peakBytes": 3215249408,
+    "endBytes": 3215249408,
+    "retainedBytes": 131072,
+    "samples": 3,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}
