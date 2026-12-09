@@ -1,0 +1,235 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "cbde0997a20cf33decb3a987d26a5eb7f20fc503fdb59236b38122666cf87d54",
+  "runtimeSha256": "198188a46c7cd35ba9cf6c0286bec7db449c71bbd31ea37fe5aac11eaf6c2f88",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PendingValueRequests.java": "82a846b6e11f1b2fae2b24999ef2e31b969bcde67d4ed38215fed884070be69e",
+    "caller/PublicCaller.java": "ad4e9072ce433a9a70558fa29e58bf804146c5b2d62b3293cb0cd6d0b8687492"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PendingValueRequests$Call.class": "0209d1eb08c3e0cf665d40e9682a06253bb31b5cbd165e10087f7132c8704d9d",
+        "PendingValueRequests$CreatorFailure.class": "c51f92610838f46026e618cd1e32efb43bdc038dbdfe2400bfd453ece68fb625",
+        "PendingValueRequests$Key.class": "838defd8bfa8d74d10941ec918a6422e35d3fd5dc4d32266f393dba9909581fe",
+        "PendingValueRequests$Session.class": "7828c471545c2eadc552b62339bed14cc7036884cb9b2133d355ea00fb39ef7a",
+        "PendingValueRequests$UndisplayableKey.class": "95c814f2f265e7617c6a0c47b6a5754187412c2207a2a1035bfc0f68c46c52da",
+        "PendingValueRequests$Unobserved.class": "223f96d820eac67981fb93a9f442e93c802aa5c330eb59b5064c897743aff883",
+        "PendingValueRequests.class": "ffb3954ec8ad7b21304df87ff605bb591f447e0ee7f3b7ec25924b133b0c6eab",
+        "PublicCaller.class": "c6c55b02879cb19410f271acca50e55cfefdc130d281821476c0dd14d5b4ef5d",
+        "UpgradeObservation.class": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "T6.1",
+          "outcome": {
+            "return": "A:creator(K)[S1,no runner field];A:get[S1];A:task.get[T1:NEW,runner=A];A:parked[on=T1:NEW,runner=A,waiters=A,inside=T1,map={K:S1}]|outcome=self-wait|fallback=0"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "T6.2",
+          "outcome": {
+            "return": "outer=V|second=V|get=V|fallback=0"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "T6.3",
+          "outcome": {
+            "return": "events=enter(K),enter(L),inner->W,outer->V|get(K)=V|get(L)=W|creators=K:1,L:1"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "T6.4",
+          "outcome": {
+            "return": "second-waiter-creator-first: A:creator(K)[S1,no runner field];B:get[S1];B:task.get[T1:NEW,runner=A];B:parked[on=T1:NEW,runner=A,waiters=B,inside=none,map={K:S1}];A:getOrThrow[S1];A:task.get[T1:NORMAL];A:get[S1];A:task.get[T1:NORMAL];A:outer[computeIfAbsent(K)->V];A:end;B:get[S1];B:task.get[T1:NORMAL];B:outer[computeIfAbsent(K)->V];B:end;main:read[get(K)->V]|outcome=completed|fallback=0 || second-waiter-waiter-first: A:creator(K)[S1,no runner field];B:get[S1];B:task.get[T1:NEW,runner=A];B:parked[on=T1:NEW,runner=A,waiters=B,inside=none,map={K:S1}];A:getOrThrow[S1];B:get[S1];B:task.get[T1:NORMAL];B:outer[computeIfAbsent(K)->V];B:end;A:task.get[T1:NORMAL];A:get[S1];A:task.get[T1:NORMAL];A:outer[computeIfAbsent(K)->V];A:end;main:read[get(K)->V]|outcome=completed|fallback=0"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "T6.5",
+          "outcome": {
+            "return": "creator-returns: A:creator(K)[S1,no runner field];A:getOrThrow[S1];A:task.get[T1:NORMAL];A:get[S1];A:task.get[T1:NORMAL];A:outer[computeIfAbsent(K)->V];A:read[get(K)->V];A:end|outcome=completed|fallback=0 || creator-throws: A:creator(K)[S1,no runner field];A:threw[E=CreatorFailure@PendingValueRequests.fail<DeferredSupplier.run];A:getOrThrow[S1];A:task.get[T1:EXCEPTIONAL];A:outer[computeIfAbsent(K) threw E];A:get[S1];A:task.get[T1:EXCEPTIONAL];A:read[get(K)->null];A:get[S1];A:task.get[T1:EXCEPTIONAL];A:get[S1];A:task.get[T1:EXCEPTIONAL];A:creator(K)[S2,no runner field];A:getOrThrow[S2];A:task.get[T2:NORMAL];A:get[S2];A:task.get[T2:NORMAL];A:retry[computeIfAbsent(K)->V];A:read[get(K)->V];A:end|outcome=completed|fallback=0"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "T6.6",
+          "outcome": {
+            "return": "A:creator(K)[S1,no runner field];A:getOrThrow[S1];A:task.get[T1:NEW,runner=A];A:parked[on=T1:NEW,runner=A,waiters=A,inside=T1,map={K:S1}]|outcome=self-wait|fallback=0"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "T6.7",
+          "outcome": {
+            "return": "A:getOrThrow[S1];A:task.get[T1:NORMAL];A:get[S1];A:task.get[T1:NORMAL];A:ordinary[computeIfAbsent(U)->V];A:ordinary[get(U)->V];A:creator(U)[S2,no runner field];A:get[S2];A:task.get[T2:NEW,runner=A];A:parked[on=T2:NEW,runner=A,waiters=A,inside=T2,map={U:S2}]|outcome=self-wait|fallback=0"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "T6.9",
+          "outcome": {
+            "return": "compute-asks-older-compute: A:creator(K)[S1,no runner field];A:get[S1];A:task.get[T1:NEW,runner=A];A:parked[on=T1:NEW,runner=A,waiters=A,inside=T1,map={K:S1}]|outcome=self-wait|fallback=0 || compute-asks-get: A:creator(K)[S1,no runner field];A:get[S1];A:task.get[T1:NEW,runner=A];A:parked[on=T1:NEW,runner=A,waiters=A,inside=T1,map={K:S1}]|outcome=self-wait|fallback=0 || older-compute-asks-compute: A:creator(K)[S1,no runner field];A:getOrThrow[S1];A:task.get[T1:NEW,runner=A];A:parked[on=T1:NEW,runner=A,waiters=A,inside=T1,map={K:S1}]|outcome=self-wait|fallback=0 || older-compute-asks-older-compute: A:creator(K)[S1,no runner field];A:getOrThrow[S1];A:task.get[T1:NEW,runner=A];A:parked[on=T1:NEW,runner=A,waiters=A,inside=T1,map={K:S1}]|outcome=self-wait|fallback=0"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "T6.10",
+          "outcome": {
+            "return": "A:creator(K)[S1,no runner field];A:get[S1];A:task.get[T1:NEW,runner=A];A:parked[on=T1:NEW,runner=A,waiters=A,inside=T1,map={K:S1}]|outcome=self-wait|fallback=0"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "T6.11",
+          "outcome": {
+            "return": "A:creator(K)[S1,no runner field];A:creator(L)[S2,no runner field];A:get[S1];A:task.get[T1:NEW,runner=A];A:parked[on=T1:NEW,runner=A,waiters=A,inside=T2+T1,map={K:S1,L:S2}]|outcome=self-wait|fallback=0"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "T6.12",
+          "outcome": {
+            "return": "A:creator(K)[S1,no runner field];A:get[S1];A:task.get[T1:NEW,runner=A];A:parked[on=T1:NEW,runner=A,waiters=A,inside=T1,map={K:Value(X)}]|outcome=self-wait|fallback=0"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "T6.13",
+          "outcome": {
+            "return": "A:creator(K)[S1];B:creator(L)[S2];A:get[S2];A:task.get[T2:NEW,runner=B];A:parked[on=T2:NEW,runner=B,waiters=A,inside=T1,map={K:S1,L:S2}];B:get[S1];B:task.get[T1:NEW,runner=A];B:parked[on=T1:NEW,runner=A,waiters=B,inside=T2,map={K:S1,L:S2}]|outcome=wait-cycle|fallback=0"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "T6.14",
+          "outcome": {
+            "return": "outer=V|put=V|get=X"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "T6.1",
+          "outcome": {
+            "return": "A:creator(K)[S1,runner=A];A:get[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.get];A:inner[computeIfAbsent(K) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[computeIfAbsent(K) threw e1];A:end|outcome=completed|fallback=0|message(e1)=Thread [<A>] can not get the stored value for [CompositeKey[namespace=extensions, key=K]] while computing it."
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "T6.2",
+          "outcome": {
+            "return": "outer=V|second=V|get=V|fallback=0"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "T6.3",
+          "outcome": {
+            "return": "events=enter(K),enter(L),inner->W,outer->V|get(K)=V|get(L)=W|creators=K:1,L:1"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "T6.4",
+          "outcome": {
+            "return": "second-waiter-creator-first: A:creator(K)[S1,runner=A];B:get[S1,runner=A];B:task.get[T1:NEW,runner=A];B:parked[on=T1:NEW,runner=A,waiters=B,inside=none,map={K:S1}];A:getOrThrow[S1,runner=null];A:task.get[T1:NORMAL];A:get[S1,runner=null];A:task.get[T1:NORMAL];A:outer[computeIfAbsent(K)->V];A:end;B:get[S1,runner=null];B:task.get[T1:NORMAL];B:outer[computeIfAbsent(K)->V];B:end;main:read[get(K)->V]|outcome=completed|fallback=0 || second-waiter-waiter-first: A:creator(K)[S1,runner=A];B:get[S1,runner=A];B:task.get[T1:NEW,runner=A];B:parked[on=T1:NEW,runner=A,waiters=B,inside=none,map={K:S1}];A:getOrThrow[S1,runner=null];B:get[S1,runner=null];B:task.get[T1:NORMAL];B:outer[computeIfAbsent(K)->V];B:end;A:task.get[T1:NORMAL];A:get[S1,runner=null];A:task.get[T1:NORMAL];A:outer[computeIfAbsent(K)->V];A:end;main:read[get(K)->V]|outcome=completed|fallback=0"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "T6.5",
+          "outcome": {
+            "return": "creator-returns: A:creator(K)[S1,runner=A];A:getOrThrow[S1,runner=null];A:task.get[T1:NORMAL];A:get[S1,runner=null];A:task.get[T1:NORMAL];A:outer[computeIfAbsent(K)->V];A:read[get(K)->V];A:end|outcome=completed|fallback=0 || creator-throws: A:creator(K)[S1,runner=A];A:threw[E=CreatorFailure@PendingValueRequests.fail<DeferredSupplier.run];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[computeIfAbsent(K) threw E];A:get[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:read[get(K)->null];A:get[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:get[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:creator(K)[S2,runner=A];A:getOrThrow[S2,runner=null];A:task.get[T2:NORMAL];A:get[S2,runner=null];A:task.get[T2:NORMAL];A:retry[computeIfAbsent(K)->V];A:read[get(K)->V];A:end|outcome=completed|fallback=0"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "T6.6",
+          "outcome": {
+            "return": "A:creator(K)[S1,runner=A];A:getOrThrow[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.getOrThrow];A:inner[get(K) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[getOrComputeIfAbsent(K) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:read[get(K) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:read[remove(K) threw e1];A:read[get(K)->null];A:end|outcome=completed|fallback=0|message(e1)=Thread [<A>] can not get the stored value for [CompositeKey[namespace=extensions, key=K]] while computing it."
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "T6.7",
+          "outcome": {
+            "return": "A:getOrThrow[S1,runner=null];A:task.get[T1:NORMAL];A:get[S1,runner=null];A:task.get[T1:NORMAL];A:ordinary[computeIfAbsent(U)->V];A:ordinary[get(U)->V];A:creator(U)[S2,runner=A];A:get[S2,runner=A];A:threw[E=IllegalStateException@UndisplayableKey.toString<DeferredSupplier.lambda$rejectSimpleDeadlock$0<Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.get];A:inner[computeIfAbsent(U) threw E];A:getOrThrow[S2,runner=null];A:task.get[T2:EXCEPTIONAL];A:outer[computeIfAbsent(U) threw E];A:end|outcome=completed|fallback=0"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "T6.9",
+          "outcome": {
+            "return": "compute-asks-older-compute: A:creator(K)[S1,runner=A];A:get[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.get];A:inner[getOrComputeIfAbsent(K) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[computeIfAbsent(K) threw e1];A:end|outcome=completed|fallback=0|message(e1)=Thread [<A>] can not get the stored value for [CompositeKey[namespace=extensions, key=K]] while computing it. || compute-asks-get: A:creator(K)[S1,runner=A];A:get[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.get];A:inner[get(K) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[computeIfAbsent(K) threw e1];A:end|outcome=completed|fallback=0|message(e1)=Thread [<A>] can not get the stored value for [CompositeKey[namespace=extensions, key=K]] while computing it. || older-compute-asks-compute: A:creator(K)[S1,runner=A];A:getOrThrow[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.getOrThrow];A:inner[computeIfAbsent(K) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[getOrComputeIfAbsent(K) threw e1];A:end|outcome=completed|fallback=0|message(e1)=Thread [<A>] can not get the stored value for [CompositeKey[namespace=extensions, key=K]] while computing it. || older-compute-asks-older-compute: A:creator(K)[S1,runner=A];A:getOrThrow[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.getOrThrow];A:inner[getOrComputeIfAbsent(K) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[getOrComputeIfAbsent(K) threw e1];A:end|outcome=completed|fallback=0|message(e1)=Thread [<A>] can not get the stored value for [CompositeKey[namespace=extensions, key=K]] while computing it."
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "T6.10",
+          "outcome": {
+            "return": "A:creator(K)[S1,runner=A];A:get[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.get];A:inner[child.computeIfAbsent(K) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[computeIfAbsent(K) threw e1];A:end|outcome=completed|fallback=0|message(e1)=Thread [<A>] can not get the stored value for [CompositeKey[namespace=extensions, key=K]] while computing it."
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "T6.11",
+          "outcome": {
+            "return": "A:creator(K)[S1,runner=A];A:creator(L)[S2,runner=A];A:get[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.get];A:inner[computeIfAbsent(K) threw e1];A:getOrThrow[S2,runner=null];A:task.get[T2:EXCEPTIONAL];A:inner[computeIfAbsent(L) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[computeIfAbsent(K) threw e1];A:end|outcome=completed|fallback=0|message(e1)=Thread [<A>] can not get the stored value for [CompositeKey[namespace=extensions, key=K]] while computing it."
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "T6.12",
+          "outcome": {
+            "return": "A:creator(K)[S1,runner=A];A:get[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.get];A:inner[put(K,X) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[computeIfAbsent(K) threw e1];A:read[get(K)->X];A:end|outcome=completed|fallback=0|message(e1)=Thread [<A>] can not get the stored value for [CompositeKey[namespace=extensions, key=K]] while computing it."
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "T6.13",
+          "outcome": {
+            "return": "A:creator(K)[S1];B:creator(L)[S2];A:get[S2];A:task.get[T2:NEW,runner=B];A:parked[on=T2:NEW,runner=B,waiters=A,inside=T1,map={K:S1,L:S2}];B:get[S1];B:task.get[T1:NEW,runner=A];B:parked[on=T1:NEW,runner=A,waiters=B,inside=T2,map={K:S1,L:S2}]|outcome=wait-cycle|fallback=0"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "T6.14",
+          "outcome": {
+            "return": "outer=V|put=V|get=X"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,338 @@
+{
+  "schema": "junit-6261-with-proposed-effect/v1",
+  "what": "The registered explorations again, with the controller of this case's proposal in place of the landed one. A diagnostic: no row of the review rests on it and round 2 does not count it.",
+  "proposal": "6145e5bbbf53a5f266a5f9e2d3b8e4ea37dd671ff58513e0f69ae0fcf393194b",
+  "controllerPath": "examples/tools/targets/java/schedules/ScheduleController.java",
+  "controllerSha256": "3d0400aaee7573431a34b27746feeb70f1bc8b9053ab23ef928cc078423f39b9",
+  "landedControllerSha256": "5cda75f1438e3756fbac3447852c829e6ae5f2d05695ac505e6bd4b4fbd7082c",
+  "runLimits": {
+    "T6.8": 20000,
+    "T6.15": 60
+  },
+  "explorations": {
+    "T6.8/fix": {
+      "verdict": "established",
+      "predicted": "established",
+      "complete": true,
+      "runs": 1,
+      "transitions": 2559,
+      "instructions": 9034,
+      "longestRun": 2559,
+      "terminals": [
+        {
+          "terminal": "inner=PVE outer=same fallback=0 | returned",
+          "kind": "complete",
+          "runs": 1,
+          "first": 0
+        }
+      ],
+      "outside": [],
+      "firstStop": null,
+      "runLimit": 20000,
+      "raceObligations": 0,
+      "ranWhole": {},
+      "clockReads": 0,
+      "replaysInReceipt": [
+        {
+          "terminal": "inner=PVE outer=same fallback=0 | returned",
+          "of": 0,
+          "repeated": true
+        }
+      ],
+      "recordsBytes": 44793,
+      "controllerSha256": "3d0400aaee7573431a34b27746feeb70f1bc8b9053ab23ef928cc078423f39b9",
+      "scenarioSha256": "d4869c7274fca98102d3b340e74910892befd56b1b6c92922fe0723effc5ebca",
+      "scenarioLines": 228,
+      "explorerSeconds": 8.6,
+      "guardCheck": {
+        "what": "Per run that ended: the position of the first instruction of DeferredSupplier.rejectSimpleDeadlock, of the athrow in Preconditions.condition and of the first instruction of FutureTask.get; the instructions executed in FutureTask.awaitDone; the parks. Rejected before any wait: the guard was entered and threw, FutureTask.get was first entered after the throw, and the actor executed nothing of awaitDone and never parked.",
+        "runsChecked": 1,
+        "rejectedBeforeAnyWait": 1,
+        "runsThatDiffer": [],
+        "firstRunChecked": {
+          "run": 0,
+          "guardEntered": [
+            784
+          ],
+          "guardThrew": [
+            2220
+          ],
+          "firstFutureTaskGet": [
+            2322
+          ],
+          "instructionsOfAwaitDone": 0,
+          "parks": 0
+        }
+      },
+      "blockedTerminals": [],
+      "wallSeconds": 9.2
+    },
+    "T6.8/parent": {
+      "verdict": "refuted",
+      "predicted": "refuted",
+      "complete": true,
+      "runs": 1,
+      "transitions": 862,
+      "instructions": 2728,
+      "longestRun": 862,
+      "terminals": [
+        {
+          "terminal": "inner=incomplete outer=incomplete fallback=0 | unfinished",
+          "kind": "blocked",
+          "runs": 1,
+          "first": 0
+        }
+      ],
+      "outside": [
+        "inner=incomplete outer=incomplete fallback=0 | unfinished"
+      ],
+      "firstStop": null,
+      "runLimit": 20000,
+      "raceObligations": 0,
+      "ranWhole": {},
+      "clockReads": 0,
+      "replaysInReceipt": [
+        {
+          "terminal": "inner=incomplete outer=incomplete fallback=0 | unfinished",
+          "of": 0,
+          "repeated": true
+        }
+      ],
+      "recordsBytes": 18075,
+      "controllerSha256": "3d0400aaee7573431a34b27746feeb70f1bc8b9053ab23ef928cc078423f39b9",
+      "scenarioSha256": "d4869c7274fca98102d3b340e74910892befd56b1b6c92922fe0723effc5ebca",
+      "scenarioLines": 228,
+      "explorerSeconds": 4.1,
+      "guardCheck": {
+        "what": "Per run that ended: the position of the first instruction of DeferredSupplier.rejectSimpleDeadlock, of the athrow in Preconditions.condition and of the first instruction of FutureTask.get; the instructions executed in FutureTask.awaitDone; the parks. Rejected before any wait: the guard was entered and threw, FutureTask.get was first entered after the throw, and the actor executed nothing of awaitDone and never parked.",
+        "runsChecked": 0,
+        "rejectedBeforeAnyWait": 0,
+        "runsThatDiffer": [],
+        "firstRunChecked": null
+      },
+      "blockedTerminals": [
+        {
+          "terminal": "inner=incomplete outer=incomplete fallback=0 | unfinished",
+          "run": 0,
+          "actor": "A",
+          "on": "park",
+          "at": "java.util.concurrent.locks.LockSupport.park(Ljava/lang/Object;)V:32",
+          "blockerType": "java.util.concurrent.FutureTask",
+          "blockerIsTheTaskItAwaits": true,
+          "blockerIsATaskRunningOnItsOwnStack": true,
+          "frames": [
+            "java.util.concurrent.locks.LockSupport.park",
+            "java.util.concurrent.FutureTask.awaitDone",
+            "java.util.concurrent.FutureTask.get",
+            "org.junit.platform.engine.support.store.NamespacedHierarchicalStore$DeferredSupplier.get",
+            "org.junit.platform.engine.support.store.NamespacedHierarchicalStore$StoredValue$DeferredOptionalValue.evaluate",
+            "org.junit.platform.engine.support.store.NamespacedHierarchicalStore$StoredValue$DeferredOptionalValue.isPresent",
+            "org.junit.platform.engine.support.store.NamespacedHierarchicalStore$StoredValue.isNonNullAndPresent",
+            "org.junit.platform.engine.support.store.NamespacedHierarchicalStore.getStoredValue",
+            "org.junit.platform.engine.support.store.NamespacedHierarchicalStore.computeIfAbsent",
+            "OwnValueRequestRejectedBeforeWaiting.lambda$askForOwnValue$0",
+            "OwnValueRequestRejectedBeforeWaiting$$Lambda/hidden.apply",
+            "org.junit.platform.engine.support.store.NamespacedHierarchicalStore.lambda$computeIfAbsent$0",
+            "org.junit.platform.engine.support.store.NamespacedHierarchicalStore$$Lambda/hidden.get",
+            "org.junit.platform.engine.support.store.NamespacedHierarchicalStore$DeferredSupplier$$Lambda/hidden.call",
+            "java.util.concurrent.FutureTask.run",
+            "org.junit.platform.engine.support.store.NamespacedHierarchicalStore$DeferredSupplier.run",
+            "org.junit.platform.engine.support.store.NamespacedHierarchicalStore$StoredValue$DeferredOptionalValue.execute",
+            "org.junit.platform.engine.support.store.NamespacedHierarchicalStore.computeIfAbsent",
+            "OwnValueRequestRejectedBeforeWaiting.askForOwnValue",
+            "OwnValueRequestRejectedBeforeWaiting.actor0"
+          ]
+        }
+      ],
+      "wallSeconds": 4.7
+    },
+    "T6.15/fix": {
+      "verdict": "open",
+      "predicted": "established",
+      "complete": false,
+      "runs": 60,
+      "transitions": 67256,
+      "instructions": 206848,
+      "longestRun": 1179,
+      "terminals": [
+        {
+          "terminal": "A=V B=V get=V creators=1 fallback=0 | returned,returned",
+          "kind": "complete",
+          "runs": 60,
+          "first": 0
+        }
+      ],
+      "outside": [],
+      "firstStop": "60 runs made and a further order still asked for",
+      "runLimit": 60,
+      "raceObligations": null,
+      "ranWhole": {},
+      "clockReads": 0,
+      "replaysInReceipt": [],
+      "recordsBytes": 604785,
+      "controllerSha256": "3d0400aaee7573431a34b27746feeb70f1bc8b9053ab23ef928cc078423f39b9",
+      "scenarioSha256": "457f7e6078c778e495c812c6caaaa7edf3b252f895286de12aade781b9acae64",
+      "scenarioLines": 182,
+      "explorerSeconds": 103.6,
+      "returnOrder": {
+        "what": "Per run that ended: the order of each actor's last areturn of NamespacedHierarchicalStore.computeIfAbsent, and whether the first store to FutureTask.outcome precedes both.",
+        "runsChecked": 60,
+        "returnOrders": {
+          "A,B": 54,
+          "B,A": 6
+        },
+        "runsThatDiffer": []
+      },
+      "wallSeconds": 104.8,
+      "directedWait": {
+        "found": true,
+        "what": "One schedule: the creator's transitions up to its read of the gate's waiting thread, then the requester while it can move, then the creator to its end, then the requester. Positions are transitions of that run.",
+        "transitions": 1316,
+        "scheduleSha256": "b75ea8c0b24c039b26a64a9312418153c9abe93ebd3cffc58938af81e209f61e",
+        "kind": "complete",
+        "observation": "A=V B=V get=V creators=1 fallback=0",
+        "ends": "returned,returned",
+        "requesterParks": [
+          {
+            "at": "java.util.concurrent.locks.LockSupport.park",
+            "endedAt": 1254
+          }
+        ],
+        "requesterParkedOnceInLockSupportParkOfAnObject": true,
+        "requesterStoodAtThePark": {
+          "afterItsTransition": 892,
+          "lastInstructionBefore": "java.util.concurrent.locks.LockSupport.park",
+          "creatorsTransitionsWhileItCouldNotMove": [
+            893,
+            1008
+          ]
+        },
+        "taskItReadInAwaitDone": 564,
+        "thatTaskWasRunBy": [
+          "A"
+        ],
+        "outcomeStoredAt": [
+          932
+        ],
+        "creatorsUnparks": [
+          {
+            "position": 1008,
+            "afterFinishCompletionBegan": true
+          }
+        ],
+        "returnsOfComputeIfAbsent": {
+          "A": [
+            1250
+          ],
+          "B": [
+            1312
+          ]
+        },
+        "suppliersRunnerField": {
+          "writesByA": [
+            368,
+            1019
+          ],
+          "readsByB": [
+            789,
+            1280
+          ]
+        },
+        "stoodAtTheParkThenOutcomeThenWakeThenParkEndedThenReturn": true,
+        "secondRunRepeatedIt": true,
+        "clockReads": 0
+      }
+    },
+    "T6.15/parent": {
+      "verdict": "open",
+      "predicted": "established",
+      "complete": false,
+      "runs": 60,
+      "transitions": 63909,
+      "instructions": 198777,
+      "longestRun": 1083,
+      "terminals": [
+        {
+          "terminal": "A=V B=V get=V creators=1 fallback=0 | returned,returned",
+          "kind": "complete",
+          "runs": 60,
+          "first": 0
+        }
+      ],
+      "outside": [],
+      "firstStop": "60 runs made and a further order still asked for",
+      "runLimit": 60,
+      "raceObligations": null,
+      "ranWhole": {},
+      "clockReads": 0,
+      "replaysInReceipt": [],
+      "recordsBytes": 591889,
+      "controllerSha256": "3d0400aaee7573431a34b27746feeb70f1bc8b9053ab23ef928cc078423f39b9",
+      "scenarioSha256": "457f7e6078c778e495c812c6caaaa7edf3b252f895286de12aade781b9acae64",
+      "scenarioLines": 182,
+      "explorerSeconds": 99.8,
+      "returnOrder": {
+        "what": "Per run that ended: the order of each actor's last areturn of NamespacedHierarchicalStore.computeIfAbsent, and whether the first store to FutureTask.outcome precedes both.",
+        "runsChecked": 60,
+        "returnOrders": {
+          "A,B": 51,
+          "B,A": 9
+        },
+        "runsThatDiffer": []
+      },
+      "wallSeconds": 100.8,
+      "directedWait": {
+        "found": true,
+        "what": "One schedule: the creator's transitions up to its read of the gate's waiting thread, then the requester while it can move, then the creator to its end, then the requester. Positions are transitions of that run.",
+        "transitions": 1220,
+        "scheduleSha256": "96f05c79e91e7d20d90971d1514bc396b757c683b819ca13566183a7f564923f",
+        "kind": "complete",
+        "observation": "A=V B=V get=V creators=1 fallback=0",
+        "ends": "returned,returned",
+        "requesterParks": [
+          {
+            "at": "java.util.concurrent.locks.LockSupport.park",
+            "endedAt": 1181
+          }
+        ],
+        "requesterParkedOnceInLockSupportParkOfAnObject": true,
+        "requesterStoodAtThePark": {
+          "afterItsTransition": 866,
+          "lastInstructionBefore": "java.util.concurrent.locks.LockSupport.park",
+          "creatorsTransitionsWhileItCouldNotMove": [
+            867,
+            982
+          ]
+        },
+        "taskItReadInAwaitDone": 562,
+        "thatTaskWasRunBy": [
+          "A"
+        ],
+        "outcomeStoredAt": [
+          906
+        ],
+        "creatorsUnparks": [
+          {
+            "position": 982,
+            "afterFinishCompletionBegan": true
+          }
+        ],
+        "returnsOfComputeIfAbsent": {
+          "A": [
+            1177
+          ],
+          "B": [
+            1216
+          ]
+        },
+        "suppliersRunnerField": {
+          "writesByA": [],
+          "readsByB": []
+        },
+        "stoodAtTheParkThenOutcomeThenWakeThenParkEndedThenReturn": true,
+        "secondRunRepeatedIt": true,
+        "clockReads": 0
+      }
+    }
+  }
+}
