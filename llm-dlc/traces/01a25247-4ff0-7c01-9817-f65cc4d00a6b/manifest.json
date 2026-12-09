@@ -12,25 +12,25 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-12-07T20:52:15.837Z",
-  "ended": "2026-12-09T08:42:30.644Z",
-  "duration_seconds": 129015,
+  "ended": "2026-12-09T08:51:16.793Z",
+  "duration_seconds": 129541,
   "stats": {
     "turns": 4,
-    "api_calls": 497,
-    "tool_calls": 987,
+    "api_calls": 532,
+    "tool_calls": 1056,
     "tool_errors": 28,
     "compactions": 1,
     "peak_context_tokens": 541540,
     "usage": {
-      "input_tokens": 619404,
-      "output_tokens": 283924,
-      "cache_read_input_tokens": 160588160,
+      "input_tokens": 644519,
+      "output_tokens": 302501,
+      "cache_read_input_tokens": 169212288,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 494,
-    "exec": 491,
+    "Bash": 527,
+    "exec": 527,
     "wait": 2
   },
   "files_touched": [],
@@ -52,24 +52,24 @@
     {
       "index": 1,
       "started": "2026-12-09T07:59:00.270Z",
-      "ended": "2026-12-09T08:42:30.644Z",
+      "ended": "2026-12-09T08:51:16.793Z",
       "turns": 2,
-      "api_calls": 56,
+      "api_calls": 91,
       "usage": {
-        "input_tokens": 223309,
-        "output_tokens": 31694,
-        "cache_read_input_tokens": 7749120,
+        "input_tokens": 248424,
+        "output_tokens": 50271,
+        "cache_read_input_tokens": 16373248,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 218866
+      "peak_context_tokens": 258191
     }
   ],
   "log": {
-    "sha256": "1c0cf8e36376e3e8a1b9974ed9c87aa8e167407fd8768f390684e78707ea2fcd",
-    "bytes": 8356849,
-    "lines": 3968,
-    "gzip_bytes": 1563528,
-    "path": "llm-dlc/traces/01a25247-4ff0-7c01-9817-f65cc4d00a6b/logs/1c0cf8e36376e3e8a1b9974ed9c87aa8e167407fd8768f390684e78707ea2fcd.jsonl.gz"
+    "sha256": "65f3b9c8320ee5ba7b5ab37860c1afc3a16bdc5cce2cc351331a5a67aaf78503",
+    "bytes": 8856805,
+    "lines": 4253,
+    "gzip_bytes": 1652769,
+    "path": "llm-dlc/traces/01a25247-4ff0-7c01-9817-f65cc4d00a6b/logs/65f3b9c8320ee5ba7b5ab37860c1afc3a16bdc5cce2cc351331a5a67aaf78503.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -184,6 +184,14 @@
       "summary": "Replay the archived callers through disposable runner queues (verification pending)",
       "body": "All three producer jobs passed remote archive verification. Record their exact payload and metadata receipts and run jobs 20261209-084153-storage-hardening-re-lang-9e843c43, 20261209-084153-storage-hardening-re-numbers-f6d9029d and 20261209-084153-storage-hardening-re-guava-57a2f0dc. Each worker must reproduce the registered caller bytecode, ordered jars, JVM controls and strict checker outcomes. Compare the two readers, independent restore and interrupted retry using the collected results. All three source registrations materialized and the scripts compiled. The changed-test selector found no affected suites.",
       "log_sha256": "1c0cf8e36376e3e8a1b9974ed9c87aa8e167407fd8768f390684e78707ea2fcd"
+    },
+    {
+      "change_id": "wnqsstlyuwlxpllqklyuwrxqskkmtrlo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Preserve the three first-pass storage outcomes",
+      "body": "All three input archives passed. The first Lang run produced the registered verdicts, Numbers stopped before its offline consumer, and Guava preserved the conflicting second output. Pin the six original collector receipts by SHA-256. The next jobs are 20261209-084611-storage-hardening-re-lang-9e843c43, 20261209-084611-storage-hardening-re-numbers-f6d9029d and 20261209-084611-storage-hardening-re-guava-57a2f0dc. The registered proof conditions and byte identities carry through the repairs.",
+      "log_sha256": "65f3b9c8320ee5ba7b5ab37860c1afc3a16bdc5cce2cc351331a5a67aaf78503"
     }
   ],
   "logs": {
@@ -233,6 +241,12 @@
       "bytes": 2661279,
       "lines": 747,
       "gzip_bytes": 574775,
+      "url": null
+    },
+    "65f3b9c8320ee5ba7b5ab37860c1afc3a16bdc5cce2cc351331a5a67aaf78503": {
+      "bytes": 8856805,
+      "lines": 4253,
+      "gzip_bytes": 1652769,
       "url": null
     },
     "96f092b08e102666c10f3eaf6b0d1bf42b2dde10b52d758e94df6b2e97c7b879": {
