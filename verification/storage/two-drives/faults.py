@@ -1,0 +1,191 @@
+"""Exercise the ordinary queue and writer against two disposable device fixtures."""
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+
+from inventory import ROOT, write
+import storage
+
+
+def shell(args, **kw):
+    return subprocess.run(args, check=True, capture_output=True, text=True, **kw).stdout.strip()
+
+
+def until(check, description, log=None):
+    stop = time.monotonic() + 90
+    while time.monotonic() < stop:
+        if value := check():
+            return value
+        time.sleep(.15)
+    raise RuntimeError(description + ("\n" + log.read_text()[-2000:] if log and log.exists() else ""))
+
+
+class Queue:
+    def __init__(self, os_dir, data_dir):
+        self.os_dir, self.data_dir = os_dir, data_dir
+        self.state, self.repo = os_dir / "state", os_dir / "repo"
+        self.router = storage.Router(data_dir / "volume", os_dir / "journal")
+        self.router.initialize()
+        self.repo.mkdir()
+        self.state.mkdir()
+        self.log = os_dir / "runner.log"
+        self.entry = [sys.executable, str(ROOT / "jobs/pipeline.py")]
+        config = os_dir / "fixture.toml"
+        settings = {"state_dir": str(self.state), "data_root": str(self.router.root), "storage_journal": str(self.router.control),
+                    "readiness_dir": str(os_dir / "ready"), "storage_purge": False, "disk_mode": "enforce",
+                    "disk_os_job_bytes": 196608, "disk_os_job_inodes": 12, "disk_job_inodes": 8, "disk_sample_seconds": .2,
+                    "memory": "2G", "memory_floor": 0, "workers": 2, "cpus": 2, "poll_seconds": 1, "handover": "off",
+                    "after_collect": [], "link": [], "isolation": "none"}
+        for path, prefix in ((os_dir, "disk_os_"), (data_dir, "disk_")):
+            fs = os.statvfs(path)
+            free = fs.f_bavail * fs.f_frsize
+            settings.update({prefix + "floor": free - (8 << 20), prefix + "recover": free - (4 << 20),
+                             prefix + "inode_floor": fs.f_favail - 5000, prefix + "inode_recover": fs.f_favail - 3000})
+        config.write_text("[runner]\n" + "".join(f"{k} = {json.dumps(v)}\n" for k,v in settings.items()))
+        self.env = {**os.environ, "VERIFY_REPO": str(self.repo), "VERIFY_REPO_STORE": "", "VERIFY_MACHINE_CONFIG": "",
+                    "VERIFY_CONFIG": str(config), "ITL_ORIGINALS_OFF": "1"}
+        self.env.pop("VERIFY_RUNNER_ROOT", None)
+        self.env.pop("VERIFY_READINESS_DIR", None)
+        shell(["git", "init", "-q", str(self.repo)])
+        self.prefix = os.environ["VERIFY_ATTEMPT_ID"].split(".")[-1]
+        self.commit_count = 0
+        self.private = self.router.allocate("scratch", "fixture", "private access control", access="case-fixture")
+        (Path(self.private["path"]) / "sentinel").write_text("private")
+        (self.repo / "worker.py").write_text(
+            "import json,os,sys,time\nfrom pathlib import Path\n"
+            f"assert not Path({str(self.router.root / '.volume')!r}).exists()\n"
+            f"assert not Path({str(self.router.control / 'inventory.sqlite')!r}).exists()\n"
+            f"assert not Path({str(Path(self.private['path']) / 'sentinel')!r}).exists()\n"
+            "p=Path.cwd(); t=Path('/tmp'); (t/'own-private-file').write_text(sys.argv[1]); "
+            "Path('observation.json').write_text(json.dumps({'case':sys.argv[1], 'work':[p.stat().st_dev,p.stat().st_ino],"
+            "'tmp':[t.stat().st_dev,t.stat().st_ino]}))\n"
+            "if sys.argv[1]=='anchor':\n"
+            " for i in range(900):\n"
+            "  if Path('finish').exists(): break\n"
+            "  time.sleep(.5)\n"
+            " else: raise RuntimeError('anchor timed out')\n")
+        (self.repo / ".gitignore").write_text("verification/results/\n")
+
+    def cmd(self, *args, prefix=()):
+        return shell([*prefix, *self.entry, *args], cwd=self.repo, env=self.env)
+
+    def submit(self, case):
+        title = "storage-fixture-" + self.prefix + "-" + case
+        self.cmd("submit", "--title", title, "--description", "Measure this disposable storage admission and its isolated writable directories.",
+                 "--purpose", "test", "--cpus", "1", "--memory", "256M", "--duration", "1m", "--timeout", "12m",
+                 "--disk", "512K", "--network", "host", "--step", "Observe the storage view", "python3 worker.py " + case,
+                 "--output", "observation.json")
+        file, = self.repo.glob("verification/jobs/**/*" + title + "*.json")
+        job = json.loads(file.read_bytes())["id"]
+        shell(["git", "add", "."], cwd=self.repo)
+        tree = shell(["git", "write-tree"], cwd=self.repo)
+        parent = ["-p", "HEAD"] if self.commit_count else []
+        rev = shell(["git","-c","user.name=Storage fixture","-c","user.email=fixture@localhost","commit-tree",tree,
+                     *parent,"-m",title], cwd=self.repo)
+        shell(["git", "update-ref", "HEAD", rev], cwd=self.repo)
+        self.commit_count += 1
+        return job
+
+    def result(self, job):
+        path = self.state / "results" / job / "result.json"
+        if not path.exists():
+            return None
+        result = json.loads(path.read_bytes())
+        if result["status"] != "passed":
+            raise RuntimeError(str([(s["status"], s.get("tail")) for s in result["steps"]]))
+        attempts = list((self.state / "attempts" / job).iterdir())
+        assert len(attempts) == 1
+        row, = self.router.explain(job=job)
+        with self.router.reader() as db:
+            work = self.router.live(self.router.get(db, row["key"])) / "work"
+        return {"job": job, "attempt": result["attempt"]["id"], "disk": result["disk"],
+                "observation": json.loads((work / "observation.json").read_bytes())}
+
+    def events(self, job):
+        path = self.state / "disk-admissions.jsonl"
+        return [r for l in path.read_text().splitlines() if (r := json.loads(l))["job"] == job] if path.exists() else []
+
+    def mounts(self):
+        job = self.submit("mounted")
+        out = {}
+        for name in ("missing", "substituted"):
+            fallback = self.os_dir / name
+            fallback.mkdir()
+            if name == "substituted":
+                wrong = fallback / "volume"
+                wrong.mkdir()
+                shutil.copy2(self.router.root / ".volume", wrong / ".volume")
+            def census():
+                return {str(f.relative_to(fallback)): f.stat().st_size for f in fallback.rglob("*") if f.is_file()}
+            before = census()
+            mask = ["bwrap", "--dev-bind", "/", "/", "--bind", str(fallback), str(self.data_dir), "--"]
+            self.cmd("run", "--rev", "HEAD", job, prefix=mask)
+            row, = json.loads(self.cmd("view", "--rev", "HEAD", job, prefix=mask))["jobs"]
+            assert row["state"] == "waiting" and not row["attempts"] and census() == before, row
+            assert len(list(fallback.iterdir())) == (name == "substituted")
+            out[name] = {"state": row["state"], "why": row["why"], "attempts": 0, "newFiles": 0, "newPayloadBytes": 0}
+        self.cmd("run", "--rev", "HEAD", job)
+        out["restored"] = self.result(job)
+        return out
+
+    def pressure(self):
+        anchor = self.submit("anchor")
+        with self.log.open("w") as log:
+            proc = subprocess.Popen([*self.entry, "run", "--rev", "HEAD", "--watch"], cwd=self.repo, env=self.env,
+                                    stdout=log, stderr=subprocess.STDOUT)
+            try:
+                work = until(lambda: next(iter(self.router.root.glob("work/" + anchor + "/*/work/observation.json")), None),
+                             "anchor did not run", self.log).parent
+                results = []
+                for role, folder in (("OS", self.os_dir), ("data", self.data_dir)):
+                    for resource in ("bytes", "inodes"):
+                        with tempfile.TemporaryDirectory(dir=folder) as tmp:
+                            fill = Path(tmp)
+                            if resource == "bytes":
+                                with (fill / "blocks").open("wb") as f:
+                                    os.posix_fallocate(f.fileno(), 0, 12 << 20)
+                            else:
+                                for n in range(6500):
+                                    (fill / str(n)).touch()
+                            job = self.submit(role.lower() + "-" + resource)
+                            events = until(lambda: self.events(job), "no admission hold for " + job, self.log)
+                            hold = events[0]
+                            assert hold["decision"] == "deferred" and not (self.state / "attempts" / job).exists()
+                            constrained, = [d for d in hold["devices"] if d["wouldDefer"]]
+                            assert constrained["role"] == role
+                            assert any(r["owner"] == anchor for r in constrained["reservations"])
+                            low_bytes = constrained["availableBytes"] - constrained["unusedReservedBytes"] - constrained["requestedBytes"] < constrained["floorBytes"]
+                            low_inodes = constrained["availableInodes"] - constrained["unusedReservedInodes"] - constrained["requestedInodes"] < constrained["floorInodes"]
+                            assert (low_bytes, low_inodes) == (resource == "bytes", resource == "inodes")
+                        passed = until(lambda: self.result(job), "job did not resume", self.log)
+                        events = self.events(job)
+                        assert [e["decision"] for e in events] == ["deferred", "admitted-after-recovery"]
+                        results.append({"role": role, "resource": resource, "events": events, "result": passed})
+                (work / "finish").touch()
+                anchored = until(lambda: self.result(anchor), "anchor did not finish", self.log)
+                views = [r["result"]["observation"] for r in results] + [anchored["observation"]]
+                for field in ("work", "tmp"):
+                    assert len({tuple(r[field]) for r in views}) == len(views)
+                return {"controls": results, "anchor": anchored}
+            finally:
+                proc.terminate()
+                proc.wait(timeout=40)
+
+
+def main():
+    runtime = Path("/run/user") / str(os.getuid())
+    with tempfile.TemporaryDirectory(dir=runtime) as a, tempfile.TemporaryDirectory(dir="/dev/shm") as b:
+        os_dir, data_dir = Path(a), Path(b)
+        assert os_dir.stat().st_dev != data_dir.stat().st_dev
+        q = Queue(os_dir, data_dir)
+        mounts = q.mounts()
+        write("faults", {"attempt": os.environ["VERIFY_ATTEMPT_ID"], "mounts": mounts, **q.pressure()})
+
+
+if __name__ == "__main__":
+    main()

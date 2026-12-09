@@ -12,26 +12,26 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-12-07T20:52:15.837Z",
-  "ended": "2026-12-09T09:36:34.046Z",
-  "duration_seconds": 132258,
+  "ended": "2026-12-09T09:43:36.189Z",
+  "duration_seconds": 132680,
   "stats": {
     "turns": 6,
-    "api_calls": 702,
-    "tool_calls": 1405,
-    "tool_errors": 42,
+    "api_calls": 721,
+    "tool_calls": 1446,
+    "tool_errors": 45,
     "compactions": 2,
     "peak_context_tokens": 541540,
     "usage": {
-      "input_tokens": 824624,
-      "output_tokens": 379993,
-      "cache_read_input_tokens": 206531584,
+      "input_tokens": 837982,
+      "output_tokens": 396034,
+      "cache_read_input_tokens": 210161280,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 699,
-    "exec": 694,
-    "apply_patch": 10,
+    "Bash": 718,
+    "exec": 713,
+    "apply_patch": 13,
     "wait": 2
   },
   "files_touched": [
@@ -43,7 +43,10 @@
     "jobs/storage_capacity.py",
     "jobs/storage_cli.py",
     "jobs/storage_copy.py",
+    "jobs/storage_drill.py",
+    "jobs/storage_service.py",
     "jobs/test_storage.py",
+    "verification/storage/two-drives/faults.py",
     "verification/storage/two-drives/inventory.py",
     "verification/storage/two-drives/migrate.py",
     "verification/storage/two-drives/pilot.toml",
@@ -82,24 +85,24 @@
     {
       "index": 2,
       "started": "2026-12-09T09:17:48.347Z",
-      "ended": "2026-12-09T09:36:34.046Z",
+      "ended": "2026-12-09T09:43:36.189Z",
       "turns": 2,
-      "api_calls": 74,
+      "api_calls": 93,
       "usage": {
-        "input_tokens": 142946,
-        "output_tokens": 33305,
-        "cache_read_input_tokens": 9201152,
+        "input_tokens": 156304,
+        "output_tokens": 49346,
+        "cache_read_input_tokens": 12830848,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 176753
+      "peak_context_tokens": 204034
     }
   ],
   "log": {
-    "sha256": "fb38a769c9c52afc33fe681448889b2cad25a158a9395e15682969c7bbd33b00",
-    "bytes": 11740748,
-    "lines": 5623,
-    "gzip_bytes": 2241988,
-    "path": "llm-dlc/traces/01a25247-4ff0-7c01-9817-f65cc4d00a6b/logs/fb38a769c9c52afc33fe681448889b2cad25a158a9395e15682969c7bbd33b00.jsonl.gz"
+    "sha256": "94ca63fd112a675e64ae4e10dea9c047cd82513a474f2d0205dc05059573a8a7",
+    "bytes": 11992612,
+    "lines": 5795,
+    "gzip_bytes": 2283534,
+    "path": "llm-dlc/traces/01a25247-4ff0-7c01-9817-f65cc4d00a6b/logs/94ca63fd112a675e64ae4e10dea9c047cd82513a474f2d0205dc05059573a8a7.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -262,6 +265,14 @@
       "summary": "Fence both binding switches and replay the original Spring key on the mounted disk (verification pending)",
       "body": "Job 20261209-092959-switch-the-spring-pilot-and-prove-its-wh-e27f3b44ad2e copies all six areas under the writer lock, preserves hard links across area boundaries and reopens old and new generations through rollback. Job 20261209-093303-recover-the-original-spring-t05-4-key-on-5503bf64938f restores the original archive in an empty cache and repeats the offline caller. The host mount UUID is checked before the destination can be created. All four storage regressions and eight inventory tests passed, and cost lint passed. Next exercise the two independent admission floors and prepare the system timer handover.",
       "log_sha256": "fb38a769c9c52afc33fe681448889b2cad25a158a9395e15682969c7bbd33b00"
+    },
+    {
+      "change_id": "rtvttokpnmlrypwrsyrnqmvkzslukouv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Charge routed disk and inode reservations to their owning device (verification pending)",
+      "body": "Measure the state and data devices separately and preserve legacy admission for unrouted jobs. A colocated pair pays each reservation once. Job 20261209-094005-hold-and-resume-the-ordinary-queue-for-e-0f9313ddbf2a exercises each resource and mount substitution in disposable fixtures while the live source is being inventoried. All 19 disk-admission tests, four storage tests and eight script-inventory tests passed. Next verify the actual switch, remote replay, timer receipts and service identity.",
+      "log_sha256": "94ca63fd112a675e64ae4e10dea9c047cd82513a474f2d0205dc05059573a8a7"
     }
   ],
   "logs": {
@@ -329,6 +340,12 @@
       "bytes": 8856805,
       "lines": 4253,
       "gzip_bytes": 1652769,
+      "url": null
+    },
+    "94ca63fd112a675e64ae4e10dea9c047cd82513a474f2d0205dc05059573a8a7": {
+      "bytes": 11992612,
+      "lines": 5795,
+      "gzip_bytes": 2283534,
       "url": null
     },
     "96f092b08e102666c10f3eaf6b0d1bf42b2dde10b52d758e94df6b2e97c7b879": {

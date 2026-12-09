@@ -300,6 +300,8 @@ The test-cost writer projects the source tree, the frozen historical measurement
 
 The operator can copy a drained storage volume through `storage bind-copy --from OLD --copy`. The router takes the existing writer locks, checks the configured filesystem UUID and compares content, access and hard-link relationships across all six areas before updating the journal binding. A superseded root loses its writer authority. [Storage procedure](jobs/storage.md)
 
+The routed runner charges scratch expansion to the data device and control records to its state device. Its samples, outstanding reservations, byte and inode floors and recovery marks are per filesystem. The checkout device owes the collected output. [Admission and sampled usage](jobs/storage_capacity.py)
+
 ## What is not built yet
 
 | Open question | Where to check progress |

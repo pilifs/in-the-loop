@@ -172,6 +172,12 @@ DEFAULTS = {
         "disk_inode_floor": 0,
         "disk_inode_recover": 0,
         "disk_job_inodes": 0,
+        "disk_os_floor": None,
+        "disk_os_recover": None,
+        "disk_os_inode_floor": 0,
+        "disk_os_inode_recover": 0,
+        "disk_os_job_bytes": 0,
+        "disk_os_job_inodes": 0,
         "state_dir": f"{HERE}/.state",
         "keep_workdirs": "failed",    # always | failed | never
         "log_max_bytes": "2M",        # longer logs are kept in full locally and as head and tail in the result
@@ -750,6 +756,15 @@ def load_config(args=None):
     runner["disk_floor"] = parse_bytes(str(runner["disk_floor"]))
     # The recovery target is never under the floor: a target under it would release admission while still short.
     runner["disk_recover"] = max(parse_bytes(str(runner["disk_recover"])), runner["disk_floor"])
+    for key, default in (("disk_os_floor", runner["disk_floor"]), ("disk_os_recover", runner["disk_recover"]),
+                         ("disk_os_job_bytes", 0)):
+        value = runner.get(key)
+        runner[key] = default if value is None else parse_bytes(str(value))
+    runner["disk_os_recover"] = max(runner["disk_os_floor"], runner["disk_os_recover"])
+    for key in ("disk_inode_floor", "disk_inode_recover", "disk_job_inodes", "disk_os_inode_floor",
+                "disk_os_inode_recover", "disk_os_job_inodes"):
+        if not isinstance(runner[key], int) or runner[key] < 0:
+            sys.exit(f"{key} requires a nonnegative inode count")
     runner["disk_sample_seconds"] = float(runner["disk_sample_seconds"])
     if runner["disk_mode"] not in DISK_MODES:
         sys.exit(f"disk_mode is {runner['disk_mode']!r}: one of {', '.join(DISK_MODES)}")
@@ -1757,6 +1772,8 @@ class Runner:
         r = self.runner
         if r["disk_mode"] == "off":
             return None
+        if volume := storage.Router.from_runner(r):
+            return storage_capacity.admission(volume, r, reservation, self.running, self.state, ROOT.stat().st_dev)
         free = disk_free(r)
         if free is None:
             return None
@@ -1796,6 +1813,8 @@ class Runner:
         line = {"schema": DISK_ADMISSION_SCHEMA, "at": iso(now()), "job": job_id, "mode": self.runner["disk_mode"],
                 **{k: look.get(k) for k in ("freeBytes", "outstandingBytes", "reservationBytes", "floorBytes", "recoverBytes", "running", "heldSince")},
                 "decision": decision, "pid": os.getpid()}
+        if "devices" in look:
+            line["devices"] = look["devices"]
         try:
             with open(self.state / DISK_ADMISSIONS, "a") as f:
                 f.write(json.dumps(line) + "\n")
@@ -1949,7 +1968,7 @@ class Runner:
             if measured.get("freeAtStart") is None:
                 measured["freeAtStart"] = disk_free(self.runner)
             peak = entry["diskPeak"] = disk.Peak(lambda: job_disk_folders(self.runner, job, attempt.folder) + ([attempt.bulk] if router else []),
-                                                 self.runner["disk_sample_seconds"]).start()
+                                                 self.runner["disk_sample_seconds"], by_device=bool(router)).start()
         clock = time.monotonic()
         result = {
             "$schema": "../../schema/result.schema.json",
@@ -2072,6 +2091,8 @@ class Runner:
                               "peakBytes": seen["peakBytes"], "endBytes": seen["endBytes"], "retainedBytes": disk.used(attempt.folder, *([attempt.bulk] if router else [])),
                               "samples": seen["samples"], "sampleSeconds": seen["seconds"], "wouldDefer": bool(measured.get("wouldDefer")),
                               "covers": ["attempt"] + (["readiness-store"] if workload_name(job) == "resolution" else [])}
+            if "devices" in seen:
+                result["disk"]["devices"] = seen["devices"]
         if router:
             with router.writer() as db:
                 db.execute("INSERT OR REPLACE INTO settings VALUES(?,?)", ("collect/" + attempt.id, str(disk.used(out))))
@@ -3521,17 +3542,12 @@ def cmd_run(args):
                     why = assembly_capacity.reason(runner.state, assembly_capacity.read(runner.state), request)
                 # The free-disk floor, asked last and only of a job that would start now: in report mode it is logged
                 # and started all the same; enforced, it waits as a job does that has no room in memory.
-                look = runner.disk_look(job_id, job_plan["diskReservation"]) if why is None else None
-                if look and (volume := storage.Router.from_runner(r)):
-                    stats = storage_capacity.capacity(volume, job_plan["diskReservation"], r["disk_floor"], r["disk_recover"],
-                        inodes=r["disk_job_inodes"], inode_floor=r["disk_inode_floor"], inode_recover=r["disk_inode_recover"],
-                        reservations=[{"device": volume.root.stat().st_dev, "unusedBytes": runner.disk_outstanding(),
-                                       "unusedInodes": len(runner.running) * r["disk_job_inodes"], "owner": "active attempts"}],
-                        enforce=r["disk_mode"] == "enforce")
-                    look["volume"] = stats
-                    if stats["wouldDefer"]:
-                        why_storage = f"storage: {stats['availableBytes']} bytes and {stats['availableInodes']} inodes free, including outstanding reservations"
-                        look.update(held=True, said=why_storage, why=why_storage)
+                try:
+                    look = runner.disk_look(job_id, job_plan["diskReservation"]) if why is None else None
+                except (storage.Held, OSError) as exc:
+                    decisions[job_id] = {"state": "waiting", "why": "proof storage: " + str(exc)}
+                    stuck.append(job_id)
+                    continue
                 if look and look["held"] and r["disk_mode"] == "enforce":
                     why = look["why"]
                     runner.disk_log(job_id, look, "deferred")

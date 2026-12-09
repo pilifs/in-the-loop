@@ -10,18 +10,19 @@ import storage
 
 
 def capacity(router, requested, floor, recover, *, inodes=0, inode_floor=0, inode_recover=0,
-             reservations=None, enforce=False):
+             reservations=None, enforce=False, path=None, collection=True):
     """Charge future writes once per device. A worker samples its retained footprint separately.
     Each reservation names its own device and unused bytes/inodes; the OS already charged its writes.
     """
     reservations = reservations or []
     with router.writer() as db:
-        root = router.root
+        root = path or router.root
         fs = os.statvfs(root)
         device = root.stat().st_dev
         owed = [r for r in reservations if r["device"] == device]
-        owed += [{"device": device, "owner": key.removeprefix("collect/"), "unusedBytes": int(amount), "unusedInodes": 0}
-                 for key, amount in db.execute("SELECT key,value FROM settings WHERE key LIKE 'collect/%'")]
+        if collection:
+            owed += [{"device": device, "owner": key.removeprefix("collect/"), "unusedBytes": int(amount), "unusedInodes": 0}
+                     for key, amount in db.execute("SELECT key,value FROM settings WHERE key LIKE 'collect/%'")]
         free = fs.f_bavail * fs.f_frsize
         room = free - sum(r["unusedBytes"] for r in owed)
         remaining = fs.f_favail - sum(r["unusedInodes"] for r in owed)
@@ -35,10 +36,50 @@ def capacity(router, requested, floor, recover, *, inodes=0, inode_floor=0, inod
         if not held and previous:
             db.execute("DELETE FROM settings WHERE key=?", (mark,))
             router.event(db, "capacity recovered", str(device))
-        return {"availableBytes": free, "availableInodes": fs.f_favail, "unusedReservedBytes": free - room,
+        return {"device": device, "heldSince": float(previous[0]) if previous else time.time() if held else None,
+                "availableBytes": free, "availableInodes": fs.f_favail, "unusedReservedBytes": free - room,
                 "unusedReservedInodes": fs.f_favail - remaining, "requestedBytes": requested, "requestedInodes": inodes,
                 "floorBytes": floor, "recoveryBytes": recover, "floorInodes": inode_floor, "recoveryInodes": inode_recover,
                 "wouldDefer": held, "deferred": bool(enforce and held), "reservations": owed}
+
+
+def admission(router, settings, requested, running, state_dir, collection_device):
+    """Charge estimates and samples to their physical device. Coalesce roles that share a disk."""
+    data_dev, os_dev = router.root.stat().st_dev, state_dir.stat().st_dev
+    os_bytes, os_inodes = settings["disk_os_job_bytes"], settings["disk_os_job_inodes"]
+    roles = [("OS", state_dir, os_bytes, os_inodes, settings["disk_os_floor"], settings["disk_os_recover"],
+              settings["disk_os_inode_floor"], settings["disk_os_inode_recover"]),
+             ("data", router.root, requested, settings["disk_job_inodes"], settings["disk_floor"], settings["disk_recover"],
+              settings["disk_inode_floor"], settings["disk_inode_recover"])]
+    groups = {}
+    for name, path, size, count, floor, recover, inode_floor, inode_recover in roles:
+        g = groups.setdefault(path.stat().st_dev, {"names": [], "path": path, "size": 0, "count": 0, "floors": [0] * 4})
+        g["names"].append(name)
+        g["size"] += size
+        g["count"] += count
+        g["floors"] = list(map(max, g["floors"], (floor, recover, inode_floor, inode_recover)))
+    observed = []
+    for device, g in groups.items():
+        owed = []
+        for job, entry in running.items():
+            estimate = os_bytes if device == os_dev else 0
+            if device == data_dev:
+                estimate += (entry.get("disk") or {}).get("reservation", 0)
+            sample = getattr(entry.get("diskPeak"), "last_devices", {}).get(device, {})
+            owed.append({"owner": job, "device": device, "unusedBytes": max(0, estimate - sample.get("bytes", 0)),
+                         "unusedInodes": max(0, g["count"] - sample.get("inodes", 0))})
+        floor, recover, inode_floor, inode_recover = g["floors"]
+        stats = capacity(router, g["size"], floor, recover, inodes=g["count"], inode_floor=inode_floor,
+                         inode_recover=inode_recover, reservations=owed, enforce=settings["disk_mode"] == "enforce",
+                         path=g["path"], collection=device == collection_device)
+        observed.append({"role": "+".join(g["names"]), **stats})
+    held = [r for r in observed if r["wouldDefer"]]
+    first = (held or observed)[0]
+    reason = ", ".join(f"{r['role']} device {r['device']} ({r['availableBytes']} bytes and {r['availableInodes']} inodes available, "
+                       f"{r['unusedReservedBytes']} bytes and {r['unusedReservedInodes']} inodes reserved)" for r in held)
+    return {"devices": observed, "freeBytes": first["availableBytes"], "outstandingBytes": first["unusedReservedBytes"],
+            "reservationBytes": first["requestedBytes"], "floorBytes": first["floorBytes"], "recoverBytes": first["recoveryBytes"],
+            "running": len(running), "held": bool(held), "heldSince": first["heldSince"], "said": reason, "why": reason}
 
 
 def accounting(router, plan):

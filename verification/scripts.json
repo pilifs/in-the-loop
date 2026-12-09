@@ -4096,6 +4096,7 @@
     "verification/storage/current-drive/exercise.py",
     "verification/storage/hardening/exercise.py",
     "verification/storage/hardening/prepare.py",
+    "verification/storage/two-drives/faults.py",
     "verification/storage/two-drives/migrate.py"
    ],
    "pages": [
@@ -7107,6 +7108,26 @@
    "recordsCount": 1
   },
   {
+   "script": "verification/storage/two-drives/faults.py",
+   "class": "historical-only tool",
+   "why": "committed jobs ran it, and nothing live names it: it stays where their commands find it",
+   "owner": "storage",
+   "jobs": 1,
+   "lastJob": "20261209-094005-hold-and-resume-the-ordinary-queue-for-e-0f9313ddbf2a",
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [],
+   "pages": [],
+   "pagesCount": 0,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
    "script": "verification/storage/two-drives/inventory.py",
    "class": "historical-only tool",
    "why": "committed jobs ran it, and only historical tools or orphan candidates call it: it stays where those commands find it",
@@ -7121,6 +7142,7 @@
    },
    "tests": [],
    "code": [
+    "verification/storage/two-drives/faults.py",
     "verification/storage/two-drives/migrate.py",
     "verification/storage/two-drives/spring.py"
    ],
@@ -7446,13 +7468,13 @@
  ],
  "totals": {
   "unit": "scripts",
-  "of": 288,
+  "of": 289,
   "byClass": {
    "shared runner code": 2,
    "compatibility entry point": 1,
    "test": 9,
    "supported campaign replay": 173,
-   "historical-only tool": 77,
+   "historical-only tool": 78,
    "orphan candidate": 26
   }
  }
