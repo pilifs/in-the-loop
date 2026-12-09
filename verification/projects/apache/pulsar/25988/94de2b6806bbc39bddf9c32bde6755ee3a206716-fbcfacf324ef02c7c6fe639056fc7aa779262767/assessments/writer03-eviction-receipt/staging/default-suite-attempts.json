@@ -1,0 +1,108 @@
+{
+  "schema": "pulsar-eviction-staging-test-attempts/v1",
+  "rehearsal": "writer03-two-pr-02",
+  "target": "9c8a67a403b44417da936e3c3db93d6ce9787933",
+  "tree": "975b3611675ef559cae2e85de1bef9d2ea410713",
+  "firstAttempt": {
+    "run": "5d3d829a4f5146b185803f2637b75f10",
+    "result": "failed/incomplete",
+    "started": "2026-12-09T20:20:40.031699+00:00",
+    "groupsSelected": 190,
+    "record": "test-runs/5d3d829a4f5146b185803f2637b75f10/run.json",
+    "recordSha256": "efdbf13dceceef42e2ad175dab37eeef00454e1d7c14454ba4cc941ad9b5d2a1",
+    "gateExit": 1,
+    "gateOperation": "promotion.gate required investigation of the original input before issuing covering evidence.",
+    "investigation": "test-runs/investigations/5d3d829a4f5146b185803f2637b75f10.json",
+    "investigationSha256": "47d7b08e2a28cb44676a8230aab8bb966a82e1115df33d16f8fdde363841aa08",
+    "groupsRequiringInvestigation": [
+      "jobs/test_formats.py",
+      "llm-dlc/tools/test_rehearsal.py",
+      "llm-dlc/tools/test_promotion.py"
+    ],
+    "fixtureDiagnostics": [
+      {
+        "target": "jobs/test_coexistence.py",
+        "operation": "The two fixture repositories checked runner exclusion. The expected SystemExit was absent.",
+        "firstFailedCase": "test_coexistence.OneExclusionForBoth.test_a_repository_has_one_runner_across_its_workspaces_whichever_code_each_runs",
+        "attemptRecord": "test-runs/5d3d829a4f5146b185803f2637b75f10/6fe8e9a6a68545a885a6bad1a82a259e/attempt.json",
+        "attemptRecordSha256": "e5d859d15f03e6531af6dee7955cdf61e31d90452d38d00dc78d8a1224a43a62",
+        "logSha256": "489f8c33aa1b32540db77e0d0b71bfb0a6065d0fadb2810f01c16ee7a07ddd0d"
+      },
+      {
+        "target": "jobs/test_fanout.py",
+        "operation": "The fixture tried to start its own runner. The rehearsal-wide runner store reported another temporary workspace already at work.",
+        "firstFailedCase": "test_fanout.FortyNineRows.test_interrupted_submitted_twice_run_watched_collected_reported_and_one_row_resubmitted",
+        "attemptRecord": "test-runs/5d3d829a4f5146b185803f2637b75f10/6000dcfd61a14b13a4ad9c5d14b6fc68/attempt.json",
+        "attemptRecordSha256": "8a36be8e523c14e960a896f1c791fe97527819707c382dd4a27e981442ee84f1",
+        "logSha256": "975590758d1509592044bc08e266c13372cf6b82fcee86f0847b4f0e81a2be61"
+      },
+      {
+        "target": "llm-dlc/tools/test_rehearsal.py",
+        "operation": "A test created its own rehearsal and invoked its writer. The inherited outer rehearsal identity named a different checkout.",
+        "firstFailedCase": "test_rehearsal.Rehearsal.test_a_writer_started_as_a_rehearsal_refuses_a_remote_that_is_not_a_folder_or_storage_that_is_real",
+        "attemptRecord": "test-runs/5d3d829a4f5146b185803f2637b75f10/be39e939306a41988f90b25303f5d648/attempt.json",
+        "attemptRecordSha256": "48d667d108dd4350462d64cc0b5d189a925f37dc8df1f19cf43a59b0bb1fe0e0",
+        "logSha256": "7020208592ee620e58fde1922310fdf33f6cb83bbf2499471e23d235113a21ee"
+      },
+      {
+        "target": "llm-dlc/tools/test_worker_view.py",
+        "operation": "The narrow-workspace commit test expected the legacy commit steps in its mock. The active writer in the promotion checkout took its configured route.",
+        "firstFailedCase": "test_worker_view.WhatIsLeftOutIsSaid.test_the_commit_command_widens_a_narrowed_workspace_after_its_sync_and_before_the_commit_is_closed",
+        "attemptRecord": "test-runs/5d3d829a4f5146b185803f2637b75f10/1b30db506a8047b48bacf4adc691a8fc/attempt.json",
+        "attemptRecordSha256": "c335a8614af0c30b9270c6d2cfedb78c30bc60d13bc1b891169296624d257849",
+        "logSha256": "5d9ffa23632620af171d86f368db8e4458ae196abbef2a89567905f168d745aa"
+      }
+    ]
+  },
+  "diagnosticReplays": [
+    {
+      "run": "7a9265e1433b4171ae77222aef007537",
+      "record": "test-runs/7a9265e1433b4171ae77222aef007537/run.json",
+      "recordSha256": "7adb3bc1e6bc0d43500b2932993c499733b8c59d2cfff96a14c561abcd058468",
+      "groupsSelected": 190,
+      "exit": 130,
+      "result": "incomplete",
+      "operation": "An outer read-only network namespace prevented a fixture from creating its own namespace and blocked an offline Gradle build. The diagnostic was stopped after those failures."
+    },
+    {
+      "run": "f08c244d559a4aac8f33c0c28f82d493",
+      "record": "test-runs/f08c244d559a4aac8f33c0c28f82d493/run.json",
+      "recordSha256": "b8864df844e80073e8fd47642a29f2d6e5e4ed9b046e3a9f15537e56d20357c4",
+      "groupsSelected": 190,
+      "exit": 130,
+      "result": "incomplete",
+      "operation": "The mock commit and redaction-report tests created their temporary state beneath the outer rehearsal marker. The staging ownership check refused that state for the temporary checkout. The run stopped after this failed assertion.",
+      "recovery": "Give the test fixtures private temporary and state directories outside the writer rehearsal. The mock-commit, redaction-report and workspace tests, plus one original case from each required investigation group, passed there."
+    }
+  ],
+  "acceptedReplay": {
+    "commit": "9c8a67a403b44417da936e3c3db93d6ce9787933",
+    "tree": "975b3611675ef559cae2e85de1bef9d2ea410713",
+    "run": "5dfd9200294f4796bf0666c04081e98f",
+    "inputTreeVerified": true,
+    "selectionMatchesOriginal": true,
+    "seedMatchesOriginal": true,
+    "selectedGroups": 190,
+    "result": "clean-pass",
+    "tally": "default tier: 190 of 190 passed",
+    "started": "2026-12-09T20:56:18.762424+00:00",
+    "recordedAt": "2026-12-09T21:07:50+0000",
+    "record": "test-runs/5dfd9200294f4796bf0666c04081e98f/run.json",
+    "recordSha256": "f66c4e0efa490d317dd2e616aaadb6255c254dc4048e50f0edf04533e275134d",
+    "environment": "Independent checkout of the staging bare remote at A. Test fixtures used private temporary and state directories outside the rehearsal. The full default suite ran under its 8 GiB memory limit with loopback network access.",
+    "investigation": {
+      "original": "5d3d829a4f5146b185803f2637b75f10",
+      "replay": "5dfd9200294f4796bf0666c04081e98f",
+      "reason": "The first coverage run passed the rehearsal-wide runner store and writer identity into repositories created by its fixtures. Those repositories shared runner admission and the staging ownership guard refused temporary checkout state. A clean independent checkout of the identical checkpoint ran all 190 original groups at the original seed with separate temporary fixture state. Every originally failed case required by the gate passed in its original target and profile."
+    },
+    "investigationRecordSha256": "e72750b1fdbd0dc4ae10d735882c4171d3b55866f3b5d753fcb3fd38102ce3dd",
+    "coveringGate": {
+      "record": "coverage/9c8a67a403b44417da936e3c3db93d6ce9787933/gate/gate.json",
+      "recordSha256": "456b294b41047922cdbd6b1b8f19186dd2427fe5aa826d1c68967512642fd65f",
+      "at": "2026-12-09T21:08:19Z",
+      "passed": true,
+      "coveringReceiptHit": true,
+      "skipped": null
+    }
+  }
+}
