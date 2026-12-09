@@ -1,0 +1,685 @@
+{
+ "schema": "itl-earlier-work/v1",
+ "pullRequests": 1,
+ "repositories": [
+  {
+   "repository": "junit-team/junit-framework",
+   "cases": [
+    {
+     "case": "junit-team/junit-framework#6261",
+     "repository": "junit-team/junit-framework",
+     "number": 6261,
+     "url": "https://github.com/junit-team/junit-framework/pull/6261",
+     "before": "12f007f531867169baefe4483b7d7e5dd15acc77",
+     "after": "2805ce8946de27fb24add53fd842efcd9efd2940",
+     "pinsFrom": "given",
+     "mirror": "junit-framework.git",
+     "changed": {
+      "production": [
+       "junit-platform-engine/src/main/java/org/junit/platform/engine/support/store/NamespacedHierarchicalStore.java"
+      ],
+      "tests": [
+       "platform-tests/src/test/java/org/junit/platform/engine/support/store/NamespacedHierarchicalStoreTests.java"
+      ],
+      "other": 1
+     },
+     "notCompared": null
+    }
+   ],
+   "examples": [
+    {
+     "example": "421",
+     "folder": "examples/421-junit-nested-display-names",
+     "title": "JUnit discovers nested indicative display names",
+     "symbol": "Launcher.discover",
+     "url": "https://github.com/junit-team/junit-framework/pull/2646",
+     "revisions": {
+      "parent": "882bf488e228b1f55ed3b636838825dec31ec20d",
+      "fix": "694efb6dbd8506d623d5c117d1df39f9260f72df"
+     },
+     "tags": [
+      "configuration-drift",
+      "open-source-libraries",
+      "pull-request-review"
+     ],
+     "bearsOn": []
+    },
+    {
+     "example": "427",
+     "folder": "examples/427-jupiter-nested-reselection",
+     "title": "Jupiter reselects inherited nested tests by unique ID",
+     "symbol": "Launcher.execute",
+     "url": "https://github.com/junit-team/junit-framework/pull/6104",
+     "revisions": {
+      "parent": "bbeb7900fa76b6fc00e36e0bea05747066b4a2ec",
+      "fix": "2b484caa962ad9b0d9a6af5d2c25100b6a8f4ef6"
+     },
+     "tags": [
+      "dropped-case",
+      "jvm-internals",
+      "pull-request-review"
+     ],
+     "bearsOn": []
+    },
+    {
+     "example": "586",
+     "folder": "examples/586-junit-dynamic-suite-leaves",
+     "title": "Report the suite outcome when all tests are registered dynamically",
+     "symbol": "Launcher.execute",
+     "url": "https://github.com/junit-team/junit-framework/pull/5839",
+     "revisions": {
+      "parent": "f8686f1e6482e41bd40548fd08c5340f414b968f",
+      "fix": "7e7183fe2989400b98c8ef06981ab0ae3e62d6d8"
+     },
+     "tags": [
+      "dropped-case",
+      "open-source-libraries",
+      "pull-request-review"
+     ],
+     "bearsOn": []
+    },
+    {
+     "example": "587",
+     "folder": "examples/587-junit-tempdir-ownership",
+     "title": "Temporary-directory retention follows the owning Jupiter test\u2019s outcome",
+     "symbol": "Launcher.execute",
+     "url": "https://github.com/junit-team/junit-framework/pull/4466",
+     "revisions": {
+      "parent": "96d0c6dae456021a664a2283ab30fca28c4fbae2",
+      "fix": "48276fd094821f79afb3cd384b8c70946d73350b"
+     },
+     "tags": [
+      "pull-request-review",
+      "resource-serving",
+      "stale-messages"
+     ],
+     "bearsOn": []
+    }
+   ],
+   "projects": [
+    {
+     "pullRequest": "junit-team/junit-framework#5839",
+     "number": 5839,
+     "folder": "verification/projects/junit-team/junit-framework/5839/f8686f1e6482e41bd40548fd08c5340f414b968f-7e7183fe2989400b98c8ef06981ab0ae3e62d6d8",
+     "title": "Fix NoTestsDiscoveredException for suites containing only dynamic tests",
+     "before": "f8686f1e6482e41bd40548fd08c5340f414b968f",
+     "after": "7e7183fe2989400b98c8ef06981ab0ae3e62d6d8",
+     "stoppedAt": null,
+     "review": "verification/projects/junit-team/junit-framework/5839/f8686f1e6482e41bd40548fd08c5340f414b968f-7e7183fe2989400b98c8ef06981ab0ae3e62d6d8/review.md",
+     "hints": null,
+     "setup": {
+      "request": "verification/setups/pr-proof-workflow/request.json",
+      "case": "junit-5839",
+      "record": "verification/setups/pr-proof-workflow/setup-record.json"
+     },
+     "entry": "Launcher.execute",
+     "asset": "examples/586-junit-dynamic-suite-leaves",
+     "runs": [
+      "20261130-001446-pr-junit-framework-5-review-256113fe",
+      "20261130-001446-pr-junit-framework-5-review-2f7f4665"
+     ],
+     "assessments": [],
+     "inInput": false
+    },
+    {
+     "pullRequest": "junit-team/junit-framework#5852",
+     "number": 5852,
+     "folder": "verification/projects/junit-team/junit-framework/5852/4c6f8eba6074abdcb92ad18595c3dc6ada24ad5f-9f8f3629aae5a637e208f71fe1b0d9ccb3b1a441",
+     "title": "Keep CSV quoting within each annotation value",
+     "before": "4c6f8eba6074abdcb92ad18595c3dc6ada24ad5f",
+     "after": "9f8f3629aae5a637e208f71fe1b0d9ccb3b1a441",
+     "stoppedAt": null,
+     "review": "verification/projects/junit-team/junit-framework/5852/4c6f8eba6074abdcb92ad18595c3dc6ada24ad5f-9f8f3629aae5a637e208f71fe1b0d9ccb3b1a441/review.md",
+     "hints": null,
+     "setup": {
+      "request": "verification/setups/java-pr-fast-follow/request.json",
+      "case": "junit-framework-5852",
+      "record": "verification/setups/java-pr-fast-follow/setup-record.json"
+     },
+     "entry": "Use a Jupiter `@ParameterizedTest` whose sole parameter is `ArgumentsAccessor`. Record `size()` and every `getString(i)` in order for each invocation. Execute just this method with an in-process public Platform `Launcher` request and Jupiter\u2019s engine, with parallel execution disabled. `@CsvSource` uses its default comma delimiter and single-quote quoting. In the expectations, `\\n` denotes one LF.",
+     "asset": "verification/projects/junit-team/junit-framework/5852/4c6f8eba6074abdcb92ad18595c3dc6ada24ad5f-9f8f3629aae5a637e208f71fe1b0d9ccb3b1a441/public",
+     "runs": [
+      "20261201-074000-java-pr-fast-follow-junit-framework-5852-2b2f86f5"
+     ],
+     "assessments": [],
+     "inInput": false
+    },
+    {
+     "pullRequest": "junit-team/junit-framework#6046",
+     "number": 6046,
+     "folder": "verification/projects/junit-team/junit-framework/6046/2f834cd3f44d5aad9cf1f1e2b33d40ea38542b08-17ce9f1d4fd65fb01f5f23c87c3daecf7a185c94",
+     "title": "Expand output-directory placeholders in left-to-right order",
+     "before": "2f834cd3f44d5aad9cf1f1e2b33d40ea38542b08",
+     "after": "17ce9f1d4fd65fb01f5f23c87c3daecf7a185c94",
+     "stoppedAt": null,
+     "review": "verification/projects/junit-team/junit-framework/6046/2f834cd3f44d5aad9cf1f1e2b33d40ea38542b08-17ce9f1d4fd65fb01f5f23c87c3daecf7a185c94/review.md",
+     "hints": null,
+     "setup": {
+      "request": "verification/setups/java-pr-fast-follow/request.json",
+      "case": "junit-framework-6046",
+      "record": "verification/setups/java-pr-fast-follow/setup-record.json"
+     },
+     "entry": "Use `LauncherDiscoveryRequestBuilder.request().configurationParameter(LauncherConstants.OUTPUT_DIR_PROPERTY_NAME, path).build().getOutputDirectoryCreator().getRootDirectory()`. Pass an absolute path under a fresh temporary root, with the relative suffix `left-{uniqueNumber}/right-{uniqueNumber}-$literal`. For a reproducible order check make the default `SecureRandom` supply successive known longs `17,29` for the expansion, resetting the sequence between observations. Read the returned path and the directories that exist.",
+     "asset": "verification/projects/junit-team/junit-framework/6046/2f834cd3f44d5aad9cf1f1e2b33d40ea38542b08-17ce9f1d4fd65fb01f5f23c87c3daecf7a185c94/public",
+     "runs": [
+      "20261201-074000-java-pr-fast-follow-junit-framework-6046-7dbee9f6",
+      "20261201-074000-java-pr-fast-follow-junit-framework-6046-94646c9f"
+     ],
+     "assessments": [],
+     "inInput": false
+    },
+    {
+     "pullRequest": "junit-team/junit-framework#6111",
+     "number": 6111,
+     "folder": "verification/projects/junit-team/junit-framework/6111/6c686ef812a7830217bbd8b75e9213aa78880352-eb84c3c12895b8346f6a9f2faa0f703720e199d7",
+     "title": "Report the rejected maximum-pool factor in JUnit\u2019s diagnostic",
+     "before": "6c686ef812a7830217bbd8b75e9213aa78880352",
+     "after": "eb84c3c12895b8346f6a9f2faa0f703720e199d7",
+     "stoppedAt": null,
+     "review": "verification/projects/junit-team/junit-framework/6111/6c686ef812a7830217bbd8b75e9213aa78880352-eb84c3c12895b8346f6a9f2faa0f703720e199d7/review.md",
+     "hints": null,
+     "setup": {
+      "request": "verification/setups/java-pr-fast-follow/request.json",
+      "case": "junit-framework-6111",
+      "record": "verification/setups/java-pr-fast-follow/setup-record.json"
+     },
+     "entry": "Call `DefaultParallelExecutionConfigurationStrategy.DYNAMIC.createConfiguration(parameters)` with an in-memory ConfigurationParameters mapping containing `dynamic.factor=2` and `dynamic.max-pool-size-factor=0.5`. Inspect the exception type and message at the strategy boundary.",
+     "asset": "verification/projects/junit-team/junit-framework/6111/6c686ef812a7830217bbd8b75e9213aa78880352-eb84c3c12895b8346f6a9f2faa0f703720e199d7/public",
+     "runs": [
+      "20261201-074000-java-pr-fast-follow-junit-framework-6111-4d0a1af6"
+     ],
+     "assessments": [],
+     "inInput": false
+    },
+    {
+     "pullRequest": "junit-team/junit-framework#6180",
+     "number": 6180,
+     "folder": "verification/projects/junit-team/junit-framework/6180/07663f0ccae40bfed632b42470c7a8456d62df30-df9857ddc678e459e9220c19779ed1ac3c76013b",
+     "title": "Restore all three JVM locale defaults after a Jupiter test",
+     "before": "07663f0ccae40bfed632b42470c7a8456d62df30",
+     "after": "df9857ddc678e459e9220c19779ed1ac3c76013b",
+     "stoppedAt": null,
+     "review": "verification/projects/junit-team/junit-framework/6180/07663f0ccae40bfed632b42470c7a8456d62df30-df9857ddc678e459e9220c19779ed1ac3c76013b/review.md",
+     "hints": null,
+     "setup": {
+      "request": "verification/setups/java-pr-fast-follow/request.json",
+      "case": "junit-framework-6180",
+      "record": "verification/setups/java-pr-fast-follow/setup-record.json"
+     },
+     "entry": "In an exclusive in-process Jupiter launch, save the ordinary, DISPLAY and FORMAT defaults. Establish the baseline by calling Locale.setDefault(US), setDefault(DISPLAY,FRANCE), then setDefault(FORMAT,JAPAN). Execute a public test fixture annotated @DefaultLocale(\"de-DE\") through the JUnit Platform launcher. Sample the three locales in the test and immediately after execute returns. Always restore the three original defaults in that order, ordinary default first.",
+     "asset": "verification/projects/junit-team/junit-framework/6180/07663f0ccae40bfed632b42470c7a8456d62df30-df9857ddc678e459e9220c19779ed1ac3c76013b/public",
+     "runs": [
+      "20261201-074000-java-pr-fast-follow-junit-framework-6180-ab56d0bb"
+     ],
+     "assessments": [],
+     "inInput": false
+    },
+    {
+     "pullRequest": "junit-team/junit-framework#6261",
+     "number": 6261,
+     "folder": "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940",
+     "title": "Reject simple deadlocks when updating NamespacedHierarchicalStore",
+     "before": "12f007f531867169baefe4483b7d7e5dd15acc77",
+     "after": "2805ce8946de27fb24add53fd842efcd9efd2940",
+     "stoppedAt": null,
+     "review": "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/review.md",
+     "hints": null,
+     "setup": {
+      "request": "verification/setups/concurrency-transfer-10/request.json",
+      "case": "t6-junit-6261",
+      "record": "verification/setups/concurrency-transfer-10/setup-record.json"
+     },
+     "entry": "On a fresh public NamespacedHierarchicalStore with no parent, call computeIfAbsent with a creator that reenters the store. Record each caller, value and exception by identity.",
+     "asset": "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/public",
+     "runs": [
+      "20261207-224406-pr-junit-framework-6-review-7a5f0e13",
+      "20261207-224406-pr-junit-framework-6-review-e584a0fc"
+     ],
+     "assessments": [
+      "schedule-cover-1",
+      "writer03-checkpoint-recovery",
+      "writer03-original-review"
+     ],
+     "inInput": true
+    },
+    {
+     "pullRequest": "junit-team/junit-framework#6281",
+     "number": 6281,
+     "folder": "verification/projects/junit-team/junit-framework/6281/d5bb51782c9c66addfdecb22b9cd7cdd1609f57b-7d2f611ee153f8cf031ef03093c393c26520ad6d",
+     "title": "Stop Jupiter setup after cancellation and still run cleanup",
+     "before": "d5bb51782c9c66addfdecb22b9cd7cdd1609f57b",
+     "after": "7d2f611ee153f8cf031ef03093c393c26520ad6d",
+     "stoppedAt": null,
+     "review": "verification/projects/junit-team/junit-framework/6281/d5bb51782c9c66addfdecb22b9cd7cdd1609f57b-7d2f611ee153f8cf031ef03093c393c26520ad6d/review.md",
+     "hints": "verification/projects/junit-team/junit-framework/6281/d5bb51782c9c66addfdecb22b9cd7cdd1609f57b-7d2f611ee153f8cf031ef03093c393c26520ad6d/hints.md",
+     "setup": {
+      "request": "verification/setups/java-pr-fast-follow/request.json",
+      "case": "junit-framework-6281",
+      "record": "verification/setups/java-pr-fast-follow/setup-record.json"
+     },
+     "entry": "Use a synchronous Jupiter launcher selecting exactly one fixture method. Supply a fresh CancellationToken on the public LauncherExecutionRequest. Register two BeforeEachCallback extensions with @ExtendWith({A.class,B.class}). A appends A-in, calls token.cancel(), then appends A-out. B appends B. The test appends test and a single @AfterEach appends after. Keep a list for this execution only.",
+     "asset": "verification/projects/junit-team/junit-framework/6281/d5bb51782c9c66addfdecb22b9cd7cdd1609f57b-7d2f611ee153f8cf031ef03093c393c26520ad6d/public",
+     "runs": [
+      "20261201-074000-java-pr-fast-follow-junit-framework-6281-7976ad14",
+      "20261201-074000-java-pr-fast-follow-junit-framework-6281-be0e16b7"
+     ],
+     "assessments": [],
+     "inInput": false
+    },
+    {
+     "pullRequest": "junit-team/junit-framework#6307",
+     "number": 6307,
+     "folder": "verification/projects/junit-team/junit-framework/6307/17486fc9e497c5781e90201faa33229f1416623f-81a6168f6687b9801f520953450afdaadfe23dd1",
+     "title": "Document sharing state with test class constructors",
+     "before": "17486fc9e497c5781e90201faa33229f1416623f",
+     "after": "81a6168f6687b9801f520953450afdaadfe23dd1",
+     "stoppedAt": null,
+     "review": "verification/projects/junit-team/junit-framework/6307/17486fc9e497c5781e90201faa33229f1416623f-81a6168f6687b9801f520953450afdaadfe23dd1/review.md",
+     "hints": null,
+     "setup": {
+      "request": "verification/setups/pr-junit-framework-6307-9d98b7524908/request.json",
+      "case": "pr-6307",
+      "record": "verification/setups/pr-junit-framework-6307-9d98b7524908/setup-record.json"
+     },
+     "entry": null,
+     "asset": null,
+     "runs": [],
+     "assessments": [
+      "consumer-reroute-1",
+      "documentation-1"
+     ],
+     "inInput": false
+    },
+    {
+     "pullRequest": "junit-team/junit-framework#6322",
+     "number": 6322,
+     "folder": "verification/projects/junit-team/junit-framework/6322/06d45ac333d451c5e1f7a98dd5005b7224513684-17486fc9e497c5781e90201faa33229f1416623f",
+     "title": "Add testSourceUri() to TestTemplateInvocationContext",
+     "before": "06d45ac333d451c5e1f7a98dd5005b7224513684",
+     "after": "17486fc9e497c5781e90201faa33229f1416623f",
+     "stoppedAt": null,
+     "review": "verification/projects/junit-team/junit-framework/6322/06d45ac333d451c5e1f7a98dd5005b7224513684-17486fc9e497c5781e90201faa33229f1416623f/review.md",
+     "hints": null,
+     "setup": {
+      "request": "verification/setups/verification-intake-fast-follow-10/request.json",
+      "case": "junit-framework-6322",
+      "record": "verification/setups/verification-intake-fast-follow-10/setup-record.json"
+     },
+     "entry": null,
+     "asset": "verification/projects/junit-team/junit-framework/6322/06d45ac333d451c5e1f7a98dd5005b7224513684-17486fc9e497c5781e90201faa33229f1416623f/public",
+     "runs": [
+      "20261203-121500-verification-intake-junit-framework-6322-0823db3f"
+     ],
+     "assessments": [],
+     "inInput": false
+    }
+   ],
+   "hints": [
+    "verification/projects/junit-team/junit-framework/6281/d5bb51782c9c66addfdecb22b9cd7cdd1609f57b-7d2f611ee153f8cf031ef03093c393c26520ad6d/hints.md"
+   ],
+   "setups": [
+    {
+     "batch": "concurrency-transfer-10",
+     "request": "verification/setups/concurrency-transfer-10/request.json",
+     "record": "verification/setups/concurrency-transfer-10/setup-record.json",
+     "title": "Concurrency transfer (10): pinned pairs, landed tests and runtime closures for T1-T6 and X1-X4",
+     "cases": [
+      {
+       "case": "t6-junit-6261",
+       "pullRequest": "junit-team/junit-framework#6261",
+       "inInput": true,
+       "revisions": {
+        "parent": "12f007f531867169baefe4483b7d7e5dd15acc77",
+        "fix": "2805ce8946de27fb24add53fd842efcd9efd2940"
+       },
+       "ready": [
+        {
+         "task": "landed-tests",
+         "level": "tests-run",
+         "receipt": "verification/readiness/receipts/1a72b5b98efb6ae9ed827770d9b6693a2b4a57f0d5571018f35b096164268c3a.json"
+        }
+       ],
+       "withheld": [],
+       "judgments": []
+      }
+     ],
+     "judgments": []
+    },
+    {
+     "batch": "java-pr-fast-follow",
+     "request": "verification/setups/java-pr-fast-follow/request.json",
+     "record": "verification/setups/java-pr-fast-follow/setup-record.json",
+     "title": "Setup for the Java fast-follow brief: 50 merged pull requests across 14 repositories, both pins of each, built with their landed tests run at the fix and at the parent",
+     "cases": [
+      {
+       "case": "junit-framework-6046",
+       "pullRequest": "junit-team/junit-framework#6046",
+       "inInput": false,
+       "revisions": {
+        "fix": "17ce9f1d4fd65fb01f5f23c87c3daecf7a185c94",
+        "parent": "2f834cd3f44d5aad9cf1f1e2b33d40ea38542b08"
+       },
+       "ready": [
+        {
+         "task": "landed-tests",
+         "level": "tests-run",
+         "receipt": "verification/readiness/receipts/ac36aeaed5065ebad8227ccd2abf073fb7799b61b04b338ab484d21615901ff1.json"
+        },
+        {
+         "task": "caller-runtime",
+         "level": "builds",
+         "receipt": "verification/readiness/receipts/1e954b02dc92f2b26f0f6b422e6e38b6bf1aa969ee5151e4d58dda95b19f4c16.json"
+        }
+       ],
+       "withheld": [],
+       "judgments": []
+      },
+      {
+       "case": "junit-framework-5852",
+       "pullRequest": "junit-team/junit-framework#5852",
+       "inInput": false,
+       "revisions": {
+        "fix": "9f8f3629aae5a637e208f71fe1b0d9ccb3b1a441",
+        "parent": "4c6f8eba6074abdcb92ad18595c3dc6ada24ad5f"
+       },
+       "ready": [
+        {
+         "task": "landed-tests",
+         "level": "tests-run",
+         "receipt": "verification/readiness/receipts/5ef3f37799459b333aeb8f35206146230798afb596220cb44fe3910d32eb4a6e.json"
+        },
+        {
+         "task": "caller-runtime",
+         "level": "builds",
+         "receipt": "verification/readiness/receipts/bca94f21da3a0bf4cc56f61dc96d47f8b743e06baf281775aa2c56256ab59350.json"
+        }
+       ],
+       "withheld": [],
+       "judgments": [
+        16,
+        17
+       ]
+      },
+      {
+       "case": "junit-framework-6180",
+       "pullRequest": "junit-team/junit-framework#6180",
+       "inInput": false,
+       "revisions": {
+        "fix": "df9857ddc678e459e9220c19779ed1ac3c76013b",
+        "parent": "07663f0ccae40bfed632b42470c7a8456d62df30"
+       },
+       "ready": [
+        {
+         "task": "landed-tests",
+         "level": "tests-run",
+         "receipt": "verification/readiness/receipts/4781a0ff64d90da05951ceeee605a6eced28c912d8ea1cef5c762c0f74489e63.json"
+        },
+        {
+         "task": "caller-runtime",
+         "level": "builds",
+         "receipt": "verification/readiness/receipts/39c0aab23aa690c71452cf3d5227d8e94a9e97734e58fbeb7d322c895ca2a83e.json"
+        }
+       ],
+       "withheld": [],
+       "judgments": []
+      },
+      {
+       "case": "junit-framework-6111",
+       "pullRequest": "junit-team/junit-framework#6111",
+       "inInput": false,
+       "revisions": {
+        "fix": "eb84c3c12895b8346f6a9f2faa0f703720e199d7",
+        "parent": "6c686ef812a7830217bbd8b75e9213aa78880352"
+       },
+       "ready": [
+        {
+         "task": "landed-tests",
+         "level": "tests-run",
+         "receipt": "verification/readiness/receipts/b97fbdcaf02d94a798c2683a8ec59859a48976dc5647e2214762c6474afe3141.json"
+        },
+        {
+         "task": "caller-runtime",
+         "level": "builds",
+         "receipt": "verification/readiness/receipts/cef6c155fe9c6ed78f180c796df5166cb97bf6aaec09e62a505e063a0b9ab5ee.json"
+        }
+       ],
+       "withheld": [],
+       "judgments": []
+      },
+      {
+       "case": "junit-framework-6281",
+       "pullRequest": "junit-team/junit-framework#6281",
+       "inInput": false,
+       "revisions": {
+        "fix": "7d2f611ee153f8cf031ef03093c393c26520ad6d",
+        "parent": "d5bb51782c9c66addfdecb22b9cd7cdd1609f57b"
+       },
+       "ready": [
+        {
+         "task": "landed-tests",
+         "level": "tests-run",
+         "receipt": "verification/readiness/receipts/9fcd93dd7b5f5cf0971abfa7c2de0f9c843c26cc151c61509c47c9000342ac0b.json"
+        },
+        {
+         "task": "caller-runtime",
+         "level": "builds",
+         "receipt": "verification/readiness/receipts/90234648addeef46d6d93599c3eabf27e82be54bbb653a1c52b56c97603980cf.json"
+        }
+       ],
+       "withheld": [],
+       "judgments": []
+      }
+     ],
+     "judgments": [
+      {
+       "n": 16,
+       "what": "JUnit's Gradle builds are told to turn Isolated Projects off (-Dorg.gradle.isolated-projects=false) beside the configuration cache, which the task already turns off; the five JUnit cases (5852, 6046, 6111, 6180, 6281) are asked for again.",
+       "cases": [
+        "junit-framework-5852"
+       ]
+      },
+      {
+       "n": 17,
+       "what": "Each Gradle run of the task starts with an empty Gradle user home of its own (case_task.sh), and the Gradle cases asked for again say so (describes.gradleHome): JUnit's five and Spring #37593 and #37718. The Gradle cases already ready keep their receipts, made with a home kept between rounds.",
+       "cases": [
+        "junit-framework-5852"
+       ]
+      }
+     ]
+    },
+    {
+     "batch": "pr-junit-framework-6307-9d98b7524908",
+     "request": "verification/setups/pr-junit-framework-6307-9d98b7524908/request.json",
+     "record": null,
+     "title": "Document sharing state with test class constructors",
+     "cases": [
+      {
+       "case": "pr-6307",
+       "pullRequest": "junit-team/junit-framework#6307",
+       "inInput": false,
+       "revisions": {
+        "parent": "17486fc9e497c5781e90201faa33229f1416623f",
+        "fix": "81a6168f6687b9801f520953450afdaadfe23dd1"
+       },
+       "ready": [],
+       "withheld": [],
+       "judgments": []
+      }
+     ],
+     "judgments": []
+    },
+    {
+     "batch": "pr-proof-workflow",
+     "request": "verification/setups/pr-proof-workflow/request.json",
+     "record": "verification/setups/pr-proof-workflow/setup-record.json",
+     "title": "Setup for the PR Proof Workflow brief: the two calibration pull requests it names (Commons IO #879, JUnit #5839), both pins built, with their landed tests run at the fix, at the parent, and laid over\u2026",
+     "cases": [
+      {
+       "case": "junit-5839",
+       "pullRequest": "junit-team/junit-framework#5839",
+       "inInput": false,
+       "revisions": {
+        "fix": "7e7183fe2989400b98c8ef06981ab0ae3e62d6d8",
+        "parent": "f8686f1e6482e41bd40548fd08c5340f414b968f"
+       },
+       "ready": [
+        {
+         "task": "landed-tests",
+         "level": "tests-run",
+         "receipt": "verification/readiness/receipts/bc9d931e70f7415a34eb5f49ffcfbfc4ee582c3258e559625d086525de705c15.json"
+        }
+       ],
+       "withheld": [],
+       "judgments": [
+        2
+       ]
+      }
+     ],
+     "judgments": [
+      {
+       "n": 2,
+       "what": "Build configuration: Gradle 9.6.1 unpacked, on JDK 25 with toolchains 17, 21, 24 and 25 (JDK 24 the earlier setup's checked Temurin 24.0.2+12), no build cache, no retries, no predictive test selection, a standalone depth-1 clone of the mirror's refs/pins/SIDE-SHA",
+       "cases": [
+        "junit-5839"
+       ]
+      }
+     ]
+    },
+    {
+     "batch": "verification-intake-fast-follow-10",
+     "request": "verification/setups/verification-intake-fast-follow-10/request.json",
+     "record": "verification/setups/verification-intake-fast-follow-10/setup-record.json",
+     "title": "Fast follow: ten merged Java PRs from nine projects, both sides of each pinned and built, the landed tests run",
+     "cases": [
+      {
+       "case": "junit-framework-6322",
+       "pullRequest": "junit-team/junit-framework#6322",
+       "inInput": false,
+       "revisions": {
+        "fix": "17486fc9e497c5781e90201faa33229f1416623f",
+        "parent": "06d45ac333d451c5e1f7a98dd5005b7224513684"
+       },
+       "ready": [
+        {
+         "task": "landed-tests",
+         "level": "tests-run",
+         "receipt": "verification/readiness/receipts/c7aad4d7c9dc98667597dc753ec0e73cbb58ba588aba5ec3453d1dcaa99f6836.json"
+        }
+       ],
+       "withheld": [],
+       "judgments": [
+        10,
+        11,
+        15
+       ]
+      },
+      {
+       "case": "junit-framework-6307",
+       "pullRequest": "junit-team/junit-framework#6307",
+       "inInput": false,
+       "revisions": {
+        "fix": "81a6168f6687b9801f520953450afdaadfe23dd1",
+        "parent": "17486fc9e497c5781e90201faa33229f1416623f"
+       },
+       "ready": [],
+       "withheld": [],
+       "judgments": [
+        10,
+        11
+       ]
+      }
+     ],
+     "judgments": [
+      {
+       "n": 10,
+       "what": "JUnit #6322 keeps the jars of junit-jupiter-api, junit-jupiter-engine, junit-platform-commons, junit-platform-engine and junit-platform-launcher",
+       "cases": [
+        "junit-framework-6322",
+        "junit-framework-6307"
+       ]
+      },
+      {
+       "n": 11,
+       "what": "JUnit #6307 is pinned on both sides with no build task",
+       "cases": [
+        "junit-framework-6322",
+        "junit-framework-6307"
+       ]
+      },
+      {
+       "n": 15,
+       "what": "Six cases are ready at tests-run by their receipts, and that level is what the brief's setup needs for each: commons-codec-455 (588d6661a380), tika-3473 (d297b983d0ae), junit-framework-6322 (c7aad4d7c9dc), netty-17610 (60357916f68e), gson-3157 (487076c1b3a7), logging-log4j2-4260 (5e62306436a1).",
+       "cases": [
+        "junit-framework-6322"
+       ]
+      }
+     ]
+    },
+    {
+     "batch": "vf097-replays",
+     "request": "verification/setups/vf097-replays/request.json",
+     "record": "verification/setups/vf097-replays/setup-record.json",
+     "title": "VF-097's original cases, replayed through the task template with no hand settings",
+     "cases": [
+      {
+       "case": "junit-framework-5852",
+       "pullRequest": "junit-team/junit-framework#5852",
+       "inInput": false,
+       "revisions": {
+        "fix": "9f8f3629aae5a637e208f71fe1b0d9ccb3b1a441",
+        "parent": "4c6f8eba6074abdcb92ad18595c3dc6ada24ad5f"
+       },
+       "ready": [
+        {
+         "task": "landed-tests",
+         "level": "tests-run",
+         "receipt": "verification/readiness/receipts/4a00810ea1ecd799a50d59b9ecf13630d1aba612dc7d640eed18d4560429a8c0.json"
+        }
+       ],
+       "withheld": [],
+       "judgments": []
+      }
+     ],
+     "judgments": []
+    }
+   ],
+   "profile": "jobs/profiles/junit-team/junit-framework.json",
+   "results": [
+    {
+     "page": "llm-dlc/loops/in-the-loop-run-lessons-fast-follow-brief-results.md",
+     "pullRequests": [
+      6307,
+      6322
+     ],
+     "inInput": []
+    },
+    {
+     "page": "llm-dlc/loops/java-pr-fast-follow-brief-results.md",
+     "pullRequests": [
+      5852,
+      6046,
+      6111,
+      6180,
+      6281
+     ],
+     "inInput": []
+    },
+    {
+     "page": "llm-dlc/loops/organic-java-merged-pr-links-brief-results.md",
+     "pullRequests": [
+      2646
+     ],
+     "inInput": []
+    }
+   ],
+   "other": [],
+   "sharedFixtures": [],
+   "found": true
+  }
+ ],
+ "registry": {
+  "path": "verification/projects/earlier-evidence.json",
+  "problems": []
+ },
+ "askTheRunToRecord": "For each case, record in the results page what earlier evidence or fixture the run reused, from which path and at which revision, or that it reused none."
+}
