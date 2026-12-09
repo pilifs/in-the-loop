@@ -1,0 +1,347 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261209-094540-recover-the-original-spring-t05-4-key-on",
+  "title": "Recover the original Spring T05.4 key on the data drive",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 2m50s, peak 6.7 GiB (estimated 12m00s, 8.0 GiB); 1 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/09/20261209-094540-recover-the-original-spring-t05-4-key-on.json",
+    "sha256": "fd82528dc6180d65c52394c0ffd6146cdfb4c7b2ada1a4da7c69a070d503a820",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261209-094540-recover-the-original-spring-t05-4-key-on",
+      "title": "Recover the original Spring T05.4 key on the data drive",
+      "description": "Use a fresh job export, cold volume and empty ordinary archive cache. Mask the old volume and legacy paths during restore. Verify both historical Git trees through the remapped alternate, run the registered offline caller and compare both exact outcomes. Record transfer and per-device measurements.",
+      "purpose": "verify",
+      "labels": {
+        "capability": [
+          "proof-storage"
+        ]
+      },
+      "submitted": {
+        "at": "2026-12-09T09:45:40+00:00",
+        "session": "01a25247-4ff0-7c01-9817-f65cc4d00a6b",
+        "run": "single-in-the-loop-proof-storage-two-drives"
+      },
+      "needs": [
+        {
+          "job": "20261209-092959-switch-the-spring-pilot-and-prove-its-wh-e27f3b44ad2e"
+        }
+      ],
+      "resources": {
+        "cpus": 4.0,
+        "memory": "8G",
+        "duration": "12m",
+        "timeout": "80m",
+        "disk": "16G"
+      },
+      "steps": [
+        {
+          "name": "Cold recovery and offline paired Spring observations",
+          "run": "python3 verification/storage/two-drives/spring.py",
+          "cwd": "."
+        }
+      ],
+      "outputs": [
+        "verification/storage/two-drives/spring.json"
+      ],
+      "supersedes": "20261209-093303-recover-the-original-spring-t05-4-key-on-5503bf64938f"
+    }
+  },
+  "sourceCommit": "db79d843d2c939ed0d68a43bc9403a53e0cf5dff",
+  "runnerRoles": {
+    "source": "db79d843d2c939ed0d68a43bc9403a53e0cf5dff",
+    "requiredLevel": 2,
+    "capabilities": [
+      "resources.disk"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "d78007b9ae58ecf28e7a0d4c1108632b5a85b854",
+        "digest": "b9162f3a410b565663e4d2ad8bbfaa81b252dd905f7ca81db5e57b9215ca0006",
+        "formatLevel": 5
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "d78007b9ae58ecf28e7a0d4c1108632b5a85b854",
+        "digest": "b9162f3a410b565663e4d2ad8bbfaa81b252dd905f7ca81db5e57b9215ca0006",
+        "formatLevel": 5
+      }
+    }
+  },
+  "startedAt": "2026-12-09T09:47:04+00:00",
+  "finishedAt": "2026-12-09T09:50:09+00:00",
+  "wallSeconds": 185.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2310597,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "b9162f3a410b565663e4d2ad8bbfaa81b252dd905f7ca81db5e57b9215ca0006",
+      "commit": "d78007b9ae58ecf28e7a0d4c1108632b5a85b854",
+      "formatLevel": 5
+    }
+  },
+  "limits": {
+    "cpus": 4.0,
+    "memoryLimitBytes": 12884901888,
+    "timeoutSeconds": 4800.0
+  },
+  "estimate": {
+    "cpus": 4.0,
+    "memoryBytes": 8589934592,
+    "durationSeconds": 720.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 7233622016,
+    "wallSeconds": 170.4,
+    "cpuSeconds": 332.4,
+    "memoryOfEstimate": 0.84,
+    "durationOfEstimate": 0.24
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Cold recovery and offline paired Spring observations",
+      "run": "python3 verification/storage/two-drives/spring.py",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 4800.0,
+      "cancelled": false,
+      "wallSeconds": 170.381,
+      "cpuSeconds": 332.448,
+      "cpuThrottledSeconds": 22.477,
+      "peakMemoryBytes": 7233622016,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-cold-recovery-and-offline-pair.log",
+        "lines": 105,
+        "bytes": 5902,
+        "sha256": "9ffc3c5c86042de901a7fa1d57f80ec2eb2a3f25cb08982d0a5ce87169486ba9",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "> Task :buildSrc:compileJava",
+        "Note: Some input files use or override a deprecated API.",
+        "Note: Recompile with -Xlint:deprecation for details.",
+        "",
+        "> Task :buildSrc:compileGroovy NO-SOURCE",
+        "> Task :buildSrc:pluginDescriptors",
+        "> Task :buildSrc:processResources",
+        "> Task :buildSrc:classes",
+        "> Task :buildSrc:validatePlugins",
+        "> Task :buildSrc:check",
+        "> Task :buildSrc:jar",
+        "> Task :loader:spring-boot-jarmode-tools:processResources",
+        "> Task :loader:spring-boot-jarmode-tools:extractLegalResources",
+        "> Task :loader:spring-boot-jarmode-tools:processTestResources",
+        "> Task :loader:spring-boot-loader:compileJava",
+        "> Task :loader:spring-boot-loader:processResources",
+        "> Task :loader:spring-boot-loader:classes",
+        "> Task :loader:spring-boot-loader:extractLegalResources",
+        "> Task :loader:spring-boot-loader:jar",
+        "> Task :loader:spring-boot-jarmode-tools:compileJava",
+        "> Task :loader:spring-boot-jarmode-tools:classes",
+        "> Task :loader:spring-boot-jarmode-tools:jar",
+        "> Task :loader:spring-boot-jarmode-tools:publicCallerJar",
+        "> Task :loader:spring-boot-jarmode-tools:compileTestJava",
+        "> Task :loader:spring-boot-jarmode-tools:testClasses",
+        "> Task :loader:spring-boot-jarmode-tools:publicCallerClasspath",
+        "",
+        "[Incubating] Problems report is available at: file:///srv/in-the-loop/proof-data/scratch/spring-51505/c8d2772e0133e0b55db5b22da53b19d0/offline/build/tmphms34mpm/.build-fix-wkZSAv/tree/build/reports/problems/problems-report.html",
+        "",
+        "Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.",
+        "",
+        "You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.",
+        "",
+        "For more on this, please refer to https://docs.gradle.org/9.7.0/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.",
+        "",
+        "BUILD SUCCESSFUL in 29s",
+        "21 actionable tasks: 21 executed",
+        "Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.7.0/userguide/configuration_cache_enabling.html",
+        "pins parent spring-projects/spring-boot#51505.4 {'throws': 'java.lang.IllegalStateException', 'stdoutBytes': 'RXJyb3I6IFVua25vd24gY29tbWFuZCAic2JvbSIKCg==', 'files': {'result.json': None}, 'causes': ['java.lang.IllegalStateException', 'org.springframework.boot.jarmode.tools.UnknownOptionException']}",
+        "pins fix spring-projects/spring-boot#51505.4 {'return': 'completed', 'stdoutBytes': '', 'files': {'result.json': '09c305950c5b0a160e4580d4476b7352c849043ee9a41fa3b05dc2b320efeec0'}}"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "host",
+        "enforced": false,
+        "why": "the host's network, as the runner's machine gives it"
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/storage/two-drives/spring.json",
+      "change": "added",
+      "bytes": 8453,
+      "sha256": "1c9a1740910298e9b062ad2711924eddb64b63cbee9d374b0a742d8e402e3f15",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-09T09:51:28+00:00",
+    "applied": [
+      "verification/storage/two-drives/spring.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "bae89e960da79d655490d66aece4143e8a4010f176fe435a160252edfa3e3d97",
+    "disk": {
+      "resultBytes": 40960,
+      "retainedBytes": 86016
+    }
+  },
+  "attempt": {
+    "id": "20261209-094540-recover-the-original-spring-t05-4-key-on.001.e7aa91",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261209-094540-recover-the-original-spring-t05-4-key-on/001-e7aa91",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 14.4,
+  "declared": [
+    {
+      "path": "verification/storage/two-drives/spring.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261209-094540-recover-the-original-spring-t05-4-key-on.001.e7aa91"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 84.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 185.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 14.4,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 170.4,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 332.4,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 170.4
+    },
+    "queue": {
+      "writtenAt": null,
+      "announcedAt": "2026-12-09T09:47:11+00:00",
+      "seenAt": "2026-12-09T09:47:04+00:00",
+      "admittedAt": "2026-12-09T09:47:04+00:00",
+      "startedAt": "2026-12-09T09:47:04+00:00",
+      "runnerAtWorkWhenAnnounced": true,
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261209T095009Z-470334ce4fecea6c",
+      "outputs": "20261209T095009Z-492721a5edba5151",
+      "diff": "20261209T095009Z-513658aaf73046bd"
+    }
+  },
+  "disk": {
+    "reservationBytes": 17179869184,
+    "freeAtStartBytes": 235336704000,
+    "peakBytes": 3216969728,
+    "endBytes": 3216969728,
+    "retainedBytes": 73728,
+    "samples": 13,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}
