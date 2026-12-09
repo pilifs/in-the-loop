@@ -231,6 +231,8 @@ The promotion preview searches workspace manifests and verifies stored log bytes
 
 No agent moves `main`, pushes a tag or promotes. `sync.py release --dry-run`, `sync.py release inventory` and `sync.py release facts` (without `--restore`, which is recovery and a person's or the watcher's) read and change nothing, and `sync.py release rehearse` runs a promotion on stand-ins of its own and writes nothing real: any agent may run them.
 
+The rehearsal checkout and its registered producer workspaces share one staging identity. The publication guard reads the linked Git worktree's registration, or the owning jj registry for a workspace without a colocated Git tree, before accepting the rehearsal state and its local destinations. [Rehearsal guard](llm-dlc/tools/trace_uploader.py)
+
 ## Which record answers which question
 
 The local commit writer stores its baseline, canonical Git ref, immutable attempts and accepted descriptor chain under

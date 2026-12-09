@@ -129,6 +129,36 @@ class StandInCdn(unittest.TestCase):
             self.assertEqual(ran, ["perf"])
         self.assertFalse((self.root / "cdn").exists())
 
+        # The proof host's producers use linked jj workspaces. A matching environment is
+        # usable there only while the shared repository identifies the actual member.
+        shared = clone / ".git"
+        worktree = shared / "worktrees" / "producer"
+        worktree.mkdir(parents=True)
+        linked = self.root / "producer"
+        linked.mkdir()
+        (linked / ".git").write_text("gitdir: ../checkout/.git/worktrees/producer\n")
+        (worktree / "commondir").write_text("../..\n")
+        (worktree / "gitdir").write_text(os.path.relpath(linked / ".git", worktree) + "\n")
+        with self.stood_in(), mock.patch.object(sync, "REPO", linked):
+            self.assertIsNone(sync.rehearsal_problem())
+            with mock.patch.dict(os.environ, {"ITL_REHEARSAL": "another-scope"}):
+                self.assertIsNotNone(sync.rehearsal_problem())
+            (worktree / "gitdir").write_text("../elsewhere/.git\n")
+            self.assertIsNotNone(sync.rehearsal_problem())
+
+        sparse = self.root / "sparse"
+        (sparse / ".jj").mkdir(parents=True)
+        (sparse / ".jj/repo").write_text("../../checkout/.jj/repo\n")
+        store = clone / ".jj/repo/store"
+        store.mkdir(parents=True)
+        (store / "git_target").write_text("../../../.git\n")
+        (shared / "objects").mkdir()
+        with self.stood_in(), mock.patch.object(sync, "REPO", sparse), \
+                mock.patch("run_common.workspaces", return_value={"member": sparse}) as members:
+            self.assertIsNone(sync.rehearsal_problem())
+            members.return_value = {"member": linked}
+            self.assertIsNotNone(sync.rehearsal_problem())
+
 
 class Rehearsal(Promotion):
     """`sync.py release rehearse`: the writer in a clean clone, on stand-ins the rehearsal makes. The writer runs in this

@@ -577,6 +577,8 @@ A cold pass, when these caches are empty or do not apply (an edit to the rules o
 Within a process, the rules skip what cannot match. Each rule that has one carries a gate in `GATES`: words, one of which every match of the rule holds (compared as `re.I` compares, for a case-insensitive rule), or an assertion-free pattern that matches inside every match, or both. A gate is tested once per line, on the line's JSON strings joined by `\0`, and a rule whose gate fails is skipped on every string of that line; a rule also skips any string shorter than its shortest match. Redaction applies the rules one after another, so a gate there holds for a string only until a rule changes it; after that, every later rule runs. The results are those of the rules without gates, which `stamp --equivalent` checked on every stored line when the gates went in. That comparison runs in one process per CPU too, each loading both versions of the rules from their source text; it stamps only if the rules file still holds the text it compared.
 ## Local commit writer
 
+Each registered producer in a release rehearsal uses its owning checkout's rehearsal identity. A linked Git worktree must have a matching repository-side pointer back to its own working directory. A non-colocated jj workspace must appear at its actual path in the owning repository's registry. Commands require the corresponding named rehearsal and private state.
+
 The machine-local authority has a checked bootstrap SHA and a repository identity. Its Git refs live below
 `refs/itl/writer/v1/`, outside the refspecs for a checkpoint or promotion. The canonical ref is `line`.
 `sync.py writer init --base SHA` installs the integration workspace's selected parent at a paused barrier.
