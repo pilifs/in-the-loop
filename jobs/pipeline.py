@@ -2921,6 +2921,8 @@ def readiness_answer(config, known):
     store = readiness.Store(config["runner"]["readiness_dir"], storage.Router.from_runner(config["runner"]))
 
     def answer(key):
+        if store.router and (why := store.router.wait_reason()):
+            return {"state": "waiting", "why": why}
         resolvers = [job_id for job_id, job in known.specs.items() if key in ((job.get("labels") or {}).get("readiness") or [])]
         on_the_way = [r for r in resolvers if r in known.running or known.statuses.get(r) not in scheduling.TERMINAL]
         if on_the_way and store.router:
@@ -3412,13 +3414,10 @@ def cmd_run(args):
                 decisions[job_id] = {"state": state, "why": why}
                 stuck.append(job_id)
                 continue   # it holds nobody up: the jobs after it are looked at
-            if router := storage.Router.from_runner(r):
-                try:
-                    router.verify()
-                except (OSError, storage.Held) as exc:
-                    decisions[job_id] = {"state": "waiting", "why": "proof storage: " + str(exc)}
-                    stuck.append(job_id)
-                    continue
+            if (router := storage.Router.from_runner(r)) and (reason := router.wait_reason()):
+                decisions[job_id] = {"state": "waiting", "why": reason}
+                stuck.append(job_id)
+                continue
             if drain:
                 # It would start, and admission is stopped (`drain`): held where it is, with the reason, until `admit`.
                 decisions[job_id] = {"state": "deferred", "why": drain_why(drain)}
@@ -3636,6 +3635,8 @@ def lifecycle_view(config, revs, full=()):
     except Exception:  # noqa: BLE001
         timed, asked_at = {}, None
     rows, seen = [], set()
+    volume = storage.Router.from_runner(config["runner"])
+    storage_wait = volume.wait_reason() if volume else None
     for job, path, source in sorted(queue, key=queue_order(priorities)):
         job_id = job.get("id") or Path(path).stem
         seen.add(job_id)
@@ -3754,6 +3755,8 @@ def lifecycle_view(config, revs, full=()):
                 why = parked   # likewise: no runner would start it while its family is parked
             elif verdict == "queued" and runner_away:
                 why = f"the runner of {runner_away['root']} (pid {runner_away['pid']}) is at work and has not claimed it: it starts it when it next reads the queue and has room"
+            if storage_wait and verdict in ("queued", "deferred", "waiting"):
+                verdict, why = "waiting", storage_wait
             row.update(state=verdict, why=why, needs=needs,
                        plan={k: p[k] for k in ("cpus", "memoryEstimate", "memoryLimit", "durationEstimate", "timeout")} if p else None)
             if job_id in staged:   # stopped before it ended: it runs again, and the attempt is in its history

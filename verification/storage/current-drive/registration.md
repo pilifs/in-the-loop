@@ -21,3 +21,5 @@ The disk-backed rehearsal reached the download control and stopped because the a
 The disk-backed retry passed. Job `20261209-070737-check-cold-readiness-metadata-and-verifi-ddbf7112243e` repeats it against the private-metadata receipt format, including a cold normal readiness restore and a verified volume relocation. The dedicated fixture has also exercised both paths directly.
 
 Job `20261209-071634-pin-the-vert-x-pilot-through-the-normal-3e8f37da1fbb` takes a real project request that omits the mirror path through the normal pin writer. Match both source trees and their signature coverage to the original transfer lock. Both user timer services completed successfully; the pilot remains report-only.
+
+Both final jobs passed. The normal pin producer selected the canonical Vert.x mirror and matched both original trees and signature records. The remaining review checks the registered filesystem view of host-network steps and the generated producer commands through a fully configured runner.

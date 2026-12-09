@@ -95,7 +95,7 @@ def run(args, pipeline):
                 import replay_storage
                 replay_storage.verified_receipt(replay_storage.artifacts.Reader(), ref)
                 result.append({**ref, "owner": "resolver", "local": "absent", "next": "restore"})
-            with router.writer(recover=False) as db:
+            with router.reader() as db:
                 paths = []
                 for hit in result:
                     if hit["local"] in ("live", "quarantined"):

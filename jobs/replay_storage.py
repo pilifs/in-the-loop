@@ -163,7 +163,8 @@ def _seal(router, ref):
             doc = verified_receipt(reader, ref)
             ref["archiveBytes"] = doc["custody"]["stored_bytes"]
         with router.writer() as db:
-            db.execute("UPDATE allocations SET archive=? WHERE id=?", (ref["archiveReceipt"], key))
+            db.execute("UPDATE allocations SET archive=?,disposition=COALESCE(disposition,?) WHERE id=?",
+                       (ref["archiveReceipt"], "complete ordinary generation has verified archive custody", key))
             router.event(db, "verified archive", key, ref["archiveReceipt"])
         return ref
     finally:
@@ -186,7 +187,8 @@ def restore(router, ref, reader):
                              task=ref.get("task", ""), parent=pins.get("parent", ""), landed=pins.get("fix", ""))
     with router.writer() as db:
         row = router.get(db, key)
-        db.execute("UPDATE allocations SET archive=? WHERE id=?", (ref["archiveReceipt"], key))
+        db.execute("UPDATE allocations SET archive=?,disposition=COALESCE(disposition,?) WHERE id=?",
+                       (ref["archiveReceipt"], "complete ordinary generation has verified archive custody", key))
         router.event(db, "restore verified", key, ref["archiveReceipt"])
         return router.live(row)
 

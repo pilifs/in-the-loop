@@ -243,6 +243,20 @@ class Router:
             raise Held("configured storage volume or journal is unavailable") from exc
         return binding["volume"]
 
+    def wait_reason(self):
+        try:
+            self.verify()
+        except (OSError, Held) as exc:
+            return "proof storage: " + str(exc)
+        return None
+
+    @contextlib.contextmanager
+    def reader(self):
+        self.verify()
+        with contextlib.closing(sqlite3.connect(self.dbfile.as_uri() + "?mode=ro", uri=True)) as db:
+            db.row_factory = sqlite3.Row
+            yield db
+
     @contextlib.contextmanager
     def writer(self, *, recover=True):
         with self.lock():
@@ -514,6 +528,8 @@ class Router:
             group = self.get(db, review[0], row["access"])
             if not group["disposition"]:
                 holds.append("scratch review " + group["id"])
+        if row["kind"] == "inputs" and not row["archive"]:
+            holds.append("unverified archive custody")
         if row["kind"] in ("work", "inputs"):
             try:
                 reason = eligible(row) if eligible else "owner eligibility unverified"
@@ -551,6 +567,8 @@ class Router:
             path = self.live(row)
             self.check_inode(row, path)
             digest = measure(path, contents=True)["digest"]
+            if row["kind"] == "inputs" and digest != row["digest"]:
+                raise Held("live input differs from the generation in archive custody")
             deadline = (time.time() if now is None else now) + grace_period()
             self.event(db, "release bytes", allocation, str(measure(path)["exclusiveBytes"]))
             self.event(db, "release intent", allocation)
@@ -585,6 +603,19 @@ class Router:
                 measured = measure(path, contents=row["state"] != "purging")
                 if row["state"] != "purging" and measured["digest"] != row["digest"]:
                     raise Held("quarantined contents changed")
+                manifest = self.control / "purge" / (name(row["generation"]) + ".json")
+                remaining = [member for _, member in members(path, contents=True)]
+                if row["state"] == "purging":
+                    original = json.loads(manifest.read_bytes())
+                    if immutable.digest(immutable.encoded(original)) != row["digest"]:
+                        raise Held("purge inventory differs from the quarantined generation")
+                    expected = {member["path"]: member for member in original}
+                    if any(expected.get(member["path"]) != member for member in remaining):
+                        raise Held("changed material in an interrupted purge")
+                else:
+                    if immutable.digest(immutable.encoded(remaining)) != row["digest"]:
+                        raise Held("quarantined contents changed during purge verification")
+                    immutable.publish(manifest, immutable.encoded(remaining))
                 self.event(db, "purge intent", allocation)
                 db.execute("UPDATE allocations SET state='purging' WHERE id=?", (allocation,))
                 db.commit()
@@ -622,12 +653,16 @@ class Router:
             self.event(db, action + " requested", stable)
         with (mirror.parent / ".mirror.git.pin.lock").open("a") as lock:
             fcntl.flock(lock, fcntl.LOCK_EX)
+            token = secrets.token_hex(24)
             with self.writer() as db:
+                db.execute("INSERT INTO leases VALUES(?,?,?,?,?)",
+                           (token, stable, "mirror", action, os.environ.get("VERIFY_ATTEMPT_ID")))
                 self.event(db, action + " started", stable)
             try:
                 yield mirror
             finally:
                 with self.writer() as db:
+                    db.execute("DELETE FROM leases WHERE token=?", (token,))
                     self.event(db, action + " ended", stable)
 
     def rename_project(self, old, new):
@@ -674,7 +709,9 @@ class Router:
                     available = True
                 if row["archive"]:
                     checked_archive(row["id"], row["archive"])
-                result.append({"key": row["id"], "generation": row["generation"], "kind": row["kind"], "owner": row["owner"],
+                blocker = db.execute("SELECT detail FROM events WHERE subject=? AND action IN ('archive held','metadata archive held') "
+                                     "ORDER BY seq DESC LIMIT 1", (row["id"],)).fetchone() if not row["archive"] else None
+                result.append({**({"archiveBlocker": blocker[0]} if blocker else {}), "key": row["id"], "generation": row["generation"], "kind": row["kind"], "owner": row["owner"],
                                "access": row["access"], "local": row["state"] if available else "absent",
                                "references": [dict(r) for r in db.execute("SELECT project,pr,job,assessment,task,parent,landed FROM refs WHERE allocation=?", (row["id"],))],
                                "archiveReceipt": row["archive"], "archiveState": "verified" if row["archive"] else

@@ -1,0 +1,92 @@
+{
+  "schema": "storage-exercise/v1",
+  "simultaneousPRs": 2,
+  "publishedGenerations": 1,
+  "distinctWritableAttempts": 5,
+  "ownerIsolation": true,
+  "staleHolder": "stale lease",
+  "lateLease": "generation changed or a reference holds it",
+  "missingRoot": "configured storage volume or journal is unavailable",
+  "substitutedRoot": "configured storage volume was substituted",
+  "crashBeforeAndAfterRename": true,
+  "collision": "restore collision or changed contents; both locations preserved",
+  "graceHold": "purge is disabled, within grace or held",
+  "capacity": {
+    "incrementalBlocksBytes": 37748736,
+    "floor": 16777216,
+    "recover": 33554432,
+    "deferredAt": 12582912,
+    "resumedAt": 50331648,
+    "inodeDeferral": true
+  },
+  "transferDownload": {
+    "distribution": "tool:maven-wrapper-3.9.16-46b94c5baad6a523",
+    "heldInputUsedDownloadSlots": 0,
+    "cacheMissAcquiredSlot": true,
+    "downloadWaitSeconds": 0.402,
+    "transport": "local stand-in serving the pinned distribution"
+  },
+  "normalRunner": {
+    "parallelJobs": 2,
+    "privateCollectedOutputs": 2,
+    "reviewGroups": 2
+  },
+  "archiveFaults": {
+    "schema": "storage-archive-controls/v1",
+    "interruptedUploadKeptSource": true,
+    "missingAndCorruptedObjectHeldPublication": true,
+    "freshJournalRestored": true,
+    "rawBytes": 1700000,
+    "verifiedStoredBytes": 4464,
+    "retainedSpoolBytes": 292
+  },
+  "review": {
+    "query": "diagnostic",
+    "consumer": "https://github.com/spring-projects/spring-boot/pull/50194",
+    "matched": "verification/projects/spring-projects/spring-boot/51505/a2869a0c6b38b37bc15a84a2388013ef68599986-87cacdaabd38be0b8c0bc4a9809fbea35c9e48f8/hints.md",
+    "openedEvidence": [
+      "verification/merged-pr-links/t01-t10/t05-effects/comparison.json",
+      "verification/storage/current-drive/spring-replay.json",
+      "verification/merged-pr-links/t01-t10/measurements/T06.json",
+      "verification/results/2026/11/29/20261129-214500-boot-t-public-t05-d69d49b0/result.json",
+      "verification/results/2026/12/01/20261201-023714-replay-the-t05-4-stdout-exception-and-fi/result.json"
+    ],
+    "reviewed": [
+      {
+        "outcome": "failed",
+        "job": "20261129-214500-boot-t-public-t05-d69d49b0",
+        "exclusiveBytes": 8192,
+        "reason": "lesson retained in verification/projects/spring-projects/spring-boot/51505/a2869a0c6b38b37bc15a84a2388013ef68599986-87cacdaabd38be0b8c0bc4a9809fbea35c9e48f8/hints.md"
+      },
+      {
+        "outcome": "passed",
+        "job": "20261201-023714-replay-the-t05-4-stdout-exception-and-fi",
+        "exclusiveBytes": 8192,
+        "reason": "lesson retained in verification/projects/spring-projects/spring-boot/51505/a2869a0c6b38b37bc15a84a2388013ef68599986-87cacdaabd38be0b8c0bc4a9809fbea35c9e48f8/hints.md"
+      }
+    ],
+    "application": "T06 inspects the path after dispatch and checks its type separately. It reuses the single-invocation observation method."
+  },
+  "resolution": {
+    "operation": "525687adf49ef0c2d88a64f431d73f5bc2881a8d7e73e6b9bd07ce325674417b",
+    "preparations": 1,
+    "consumers": 2,
+    "distinctDigestControl": true,
+    "publicReceiptBytes": 2491,
+    "privateMetadataColdRestored": true,
+    "coldPrepareSeconds": 1.048,
+    "warmPrepareSeconds": 0.398
+  },
+  "journalRecoveryHeld": true,
+  "verifiedCopyPreservedGeneration": true,
+  "before": {
+    "allocatedBytes": 118784,
+    "inodes": 2,
+    "exclusiveBytes": 118784,
+    "digest": "ee8b979d6b329022672c6f0b09960aa017138ee7ca50e0c27fe20b82e6ea68ee",
+    "bytes": 114688,
+    "files": 1
+  },
+  "quarantineFreedBytes": 0,
+  "purgeUnlinkedExclusiveBytes": 118784
+}
