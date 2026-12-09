@@ -123,7 +123,7 @@ class Replay:
                 assert record["owner"] == "storage-hardening" and self.primary.live(record) == stage
             self.associate(self.primary, stage.name, producer, "input preparation")
         self.out = HERE / "runs" / case
-        self.out.mkdir(parents=True)
+        self.out.mkdir(parents=True, exist_ok=True)
         self.before = usage(ROOT, CONFIG, self.op)
         self.before["blocks"] = geometry(self.primary, self.before, self.op["storage"]["project"])
         write(self.out / "before.json", self.before)
@@ -262,7 +262,7 @@ class Replay:
         for task, job in jobs.items():
             rec = ready[job][1]
             directory = self.out / label / task
-            directory.mkdir(parents=True)
+            directory.mkdir(parents=True, exist_ok=True)
             result = self.state / "results" / job / "result.json"
             data = load(result)
             shutil.copy2(result, directory / "attempt-result.json")

@@ -1,0 +1,55 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261209-085920-read-the-six-storage-replay-attempts-bac-8579826205b9",
+  "title": "Read the six storage replay attempts back from private custody",
+  "description": "Resolve each separately attributable runner result from an empty reader cache, match the successful proof outputs byte for byte, and publish the three original input keys for ordinary future runners. Retain the cancelled Guava attempt as its own result.",
+  "purpose": "verify",
+  "labels": {
+    "capability": [
+      "proof-storage-archive"
+    ]
+  },
+  "expected": "Six exact remote attempt results, five exact proof outputs, and three ordinary input references.",
+  "submitted": {
+    "at": "2026-12-09T08:59:20+00:00",
+    "session": "01a25247-4ff0-7c01-9817-f65cc4d00a6b",
+    "run": "single-in-the-loop-storage-hardening"
+  },
+  "needs": [
+    {
+      "job": "20261209-084611-storage-hardening-re-lang-9e843c43"
+    },
+    {
+      "job": "20261209-084611-storage-hardening-re-numbers-f6d9029d"
+    },
+    {
+      "job": "20261209-084611-storage-hardening-re-guava-57a2f0dc"
+    }
+  ],
+  "resources": {
+    "cpus": 1.0,
+    "memory": "1G",
+    "duration": "2m",
+    "timeout": "12m"
+  },
+  "steps": [
+    {
+      "name": "Restore original receipts by ID and check the published keys",
+      "run": "python3 verification/storage/hardening/reader.py",
+      "cwd": "."
+    }
+  ],
+  "outputs": [
+    "verification/storage/hardening/reader.json",
+    "verification/readiness/a8c817f067be99a8e9f5c03be371d2d800cbdf2a8c536bae951b64c51bd8a792.json",
+    "verification/readiness/receipts/a8c817f067be99a8e9f5c03be371d2d800cbdf2a8c536bae951b64c51bd8a792.json",
+    "verification/storage/references/ordinary/a8c817f067be99a8e9f5c03be371d2d800cbdf2a8c536bae951b64c51bd8a792.json",
+    "verification/readiness/a3e2b78c02a7fffc082136e0b7ed31afdcf53a11315d5b7d9a7448df79decf73.json",
+    "verification/readiness/receipts/a3e2b78c02a7fffc082136e0b7ed31afdcf53a11315d5b7d9a7448df79decf73.json",
+    "verification/storage/references/ordinary/a3e2b78c02a7fffc082136e0b7ed31afdcf53a11315d5b7d9a7448df79decf73.json",
+    "verification/readiness/af45a7326052b791612d42217b20fac74b9117510f758875ee9d073ff4c30f15.json",
+    "verification/readiness/receipts/af45a7326052b791612d42217b20fac74b9117510f758875ee9d073ff4c30f15.json",
+    "verification/storage/references/ordinary/af45a7326052b791612d42217b20fac74b9117510f758875ee9d073ff4c30f15.json"
+  ]
+}

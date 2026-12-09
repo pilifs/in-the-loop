@@ -1,0 +1,366 @@
+{
+  "$schema": "../../schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261209-085740-storage-lang-first-6-preserved-6c6ef8a5",
+  "title": "Replay lang preserved on its original two pins",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 3.2s, peak 69.9 MiB (estimated 1m00s, 2.0 GiB); 1 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/09/20261209-085740-storage-lang-first-6-preserved-6c6ef8a5.json",
+    "sha256": "3593a836c904608010e863b723cbfab4d07907033e0d7a8b7483f59d439fb931",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261209-085740-storage-lang-first-6-preserved-6c6ef8a5",
+      "title": "Replay lang preserved on its original two pins",
+      "description": "Execute the registered original-JVM control and strict native caller from the shared verified input.",
+      "purpose": "verify",
+      "labels": {
+        "capability": [
+          "target:replay",
+          "proof-storage"
+        ]
+      },
+      "case": "preserved",
+      "batch": {
+        "id": "storage-lang-first-6f5358",
+        "row": "preserved",
+        "work": "6c6ef8a5c91baad69f2f9ea4ba7f2569d7773fe84ccd24b07c77c5ef2e04e7bb"
+      },
+      "submitted": {
+        "at": "2026-12-09T08:57:40+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "a8c817f067be99a8e9f5c03be371d2d800cbdf2a8c536bae951b64c51bd8a792"
+        }
+      ],
+      "resources": {
+        "cpus": 2,
+        "memory": "2G",
+        "duration": "1m",
+        "timeout": "6m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Run the registered caller on both pins",
+          "run": "python3 caller.py preserved first",
+          "phase": "proof"
+        }
+      ],
+      "outputs": [
+        "observations/first/preserved.json"
+      ]
+    }
+  },
+  "sourceCommit": "29b040d2531a364227441a47ea79093d5e2b0170",
+  "runnerRoles": {
+    "source": "29b040d2531a364227441a47ea79093d5e2b0170",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": null,
+        "digest": "b9162f3a410b565663e4d2ad8bbfaa81b252dd905f7ca81db5e57b9215ca0006",
+        "formatLevel": 5
+      },
+      "inputs": [
+        {
+          "key": "a8c817f067be99a8e9f5c03be371d2d800cbdf2a8c536bae951b64c51bd8a792",
+          "bundleDigest": "1bb3e8cc66a072dbf18397f0fe6c2e515acea9d358740c171a9bd2e45ac29963",
+          "resolvedBy": {
+            "job": "20261209-091500-storage-hardening-in-lang-7b6a7fbe",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": null,
+        "digest": "b9162f3a410b565663e4d2ad8bbfaa81b252dd905f7ca81db5e57b9215ca0006",
+        "formatLevel": 5
+      }
+    }
+  },
+  "startedAt": "2026-12-09T08:57:41+00:00",
+  "finishedAt": "2026-12-09T08:57:45+00:00",
+  "wallSeconds": 4.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "none",
+    "host": "vm-1",
+    "pid": 1429518,
+    "workers": 2,
+    "cpus": 4.0,
+    "memoryBudgetBytes": 4294967296,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "b9162f3a410b565663e4d2ad8bbfaa81b252dd905f7ca81db5e57b9215ca0006",
+      "commit": null,
+      "formatLevel": 5
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 2147483648,
+    "timeoutSeconds": 360.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 2147483648,
+    "durationSeconds": 60.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 73334784,
+    "wallSeconds": 3.2,
+    "cpuSeconds": 0.0,
+    "memoryOfEstimate": 0.03,
+    "durationOfEstimate": 0.05
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Run the registered caller on both pins",
+      "run": "python3 caller.py preserved first",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 360.0,
+      "cancelled": false,
+      "wallSeconds": 3.203,
+      "cpuSeconds": 0.002,
+      "cpuThrottledSeconds": null,
+      "peakMemoryBytes": 73334784,
+      "peakMemoryMeasure": "largest process's peak RSS",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-run-the-registered-caller-on-b.log",
+        "lines": 0,
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [],
+      "expectExit": [
+        0
+      ],
+      "phase": "proof",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "observations/first/preserved.json",
+      "change": "added",
+      "bytes": 8832,
+      "sha256": "2908ab092df0d70807aa0c272c9c19f1621d0ac9dbb020a2901b25e761c7f540",
+      "sourceSha256": null
+    }
+  ],
+  "collected": null,
+  "attempt": {
+    "id": "20261209-085740-storage-lang-first-6-preserved-6c6ef8a5.001.b120de",
+    "number": 1,
+    "folder": "/home/filip/.local/share/in-the-loop/current-drive-pilot/data/scratch/storage-hardening/f84a9df474e83256f4fda803f7d9eef8/runner/attempts/20261209-085740-storage-lang-first-6-preserved-6c6ef8a5/001-b120de",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.local/share/in-the-loop/current-drive-pilot/data/scratch/storage-hardening/f84a9df474e83256f4fda803f7d9eef8/empty-readiness-cache",
+  "readiness": [
+    {
+      "key": "a8c817f067be99a8e9f5c03be371d2d800cbdf2a8c536bae951b64c51bd8a792",
+      "view": "/home/filip/.local/share/in-the-loop/current-drive-pilot/data/work/20261209-085740-storage-lang-first-6-preserved-6c6ef8a5/20261209-085740-storage-lang-first-6-preserved-6c6ef8a5.001.b120de/readiness/a8c817f067be99a8",
+      "env": "REPLAY_INPUT",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/.local/share/in-the-loop/current-drive-pilot/data/work/20261209-085740-storage-lang-first-6-preserved-6c6ef8a5/20261209-085740-storage-lang-first-6-preserved-6c6ef8a5.001.b120de/readiness/a8c817f067be99a8/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/.local/share/in-the-loop/current-drive-pilot/data/work/20261209-085740-storage-lang-first-6-preserved-6c6ef8a5/20261209-085740-storage-lang-first-6-preserved-6c6ef8a5.001.b120de/readiness/a8c817f067be99a8/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/.local/share/in-the-loop/current-drive-pilot/data/work/20261209-085740-storage-lang-first-6-preserved-6c6ef8a5/20261209-085740-storage-lang-first-6-preserved-6c6ef8a5.001.b120de/readiness/a8c817f067be99a8/itl-readiness.init.gradle"
+      },
+      "bundleDigest": "1bb3e8cc66a072dbf18397f0fe6c2e515acea9d358740c171a9bd2e45ac29963",
+      "receiptAt": "2026-12-09T08:36:24+00:00",
+      "level": "builds",
+      "reads": [
+        {
+          "path": "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/39301a96f0e79a68e84ea72af8c559a7a6d71432/jvmcontract",
+          "verified": true,
+          "sha256": "935d4dbb817f2900637f9066676dd4abd8f34edac86b0be1fb1baa8980fc37b0",
+          "files": 1,
+          "bytes": 18162608
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261209-091500-storage-hardening-in-lang-7b6a7fbe",
+        "host": "claude-vm"
+      },
+      "downloadWaitSeconds": 0
+    }
+  ],
+  "preparationSeconds": 0.6,
+  "declared": [
+    {
+      "path": "observations/first/preserved.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261209-085740-storage-lang-first-6-preserved-6c6ef8a5.001.b120de"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 1.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 4.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 0.6,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 3.2,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 0.0,
+    "source": "the runner's clock; CPU and peak memory from each step's process, as the kernel accounts it",
+    "byPhase": {
+      "proof": 3.2
+    },
+    "queue": {
+      "writtenAt": "2026-12-09T08:57:41+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-09T08:57:41+00:00",
+      "admittedAt": "2026-12-09T08:57:41+00:00",
+      "startedAt": "2026-12-09T08:57:41+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261209T085745Z-6635509b04d7e9ca",
+      "outputs": "20261209T085745Z-678881c1383e88c9",
+      "diff": "20261209T085745Z-695543f482f526d5"
+    }
+  },
+  "storage": {
+    "allocation": "20261209-085740-storage-lang-first-6-preserved-6c6ef8a5.001.b120de",
+    "generation": "99da3a26d7829219280c77923bdb41b5",
+    "access": "ordinary",
+    "review": {
+      "members": 1,
+      "bytes": 8832,
+      "allocation": "b49dfdf489479ce2a316bf6b03bc8283",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 164863262720,
+    "peakBytes": 286720,
+    "endBytes": 286720,
+    "retainedBytes": 286720,
+    "samples": 2,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}

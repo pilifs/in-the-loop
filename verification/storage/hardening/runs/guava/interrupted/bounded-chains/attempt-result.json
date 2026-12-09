@@ -1,0 +1,361 @@
+{
+  "$schema": "../../schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261209-085740-storage-guava-first-bounded-chains-c6bc3f51",
+  "title": "Replay guava bounded-chains on its original two pins",
+  "status": "cancelled",
+  "summary": "cancelled: 1 cancelled step(s) in 4.0s, peak 65.8 MiB (estimated 1m00s, 2.0 GiB)",
+  "attention": [
+    "declared output observations/first/bounded-chains.json was not produced"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/09/20261209-085740-storage-guava-first-bounded-chains-c6bc3f51.json",
+    "sha256": "2e8c59b0fd5c2127d789cf5c43a7ef5a8bc774f22230e321cbee60357551a4bb",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261209-085740-storage-guava-first-bounded-chains-c6bc3f51",
+      "title": "Replay guava bounded-chains on its original two pins",
+      "description": "Execute the registered original-JVM control and strict native caller from the shared verified input.",
+      "purpose": "verify",
+      "labels": {
+        "capability": [
+          "target:replay",
+          "proof-storage"
+        ]
+      },
+      "case": "bounded-chains",
+      "batch": {
+        "id": "storage-guava-first-0acbc9",
+        "row": "bounded-chains",
+        "work": "c6bc3f511ae6f3d7ff1df56fae6a38b1ed0be46c1d48cff7fb22f07bc2a19f11"
+      },
+      "submitted": {
+        "at": "2026-12-09T08:57:40+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "af45a7326052b791612d42217b20fac74b9117510f758875ee9d073ff4c30f15"
+        }
+      ],
+      "resources": {
+        "cpus": 2,
+        "memory": "2G",
+        "duration": "1m",
+        "timeout": "6m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Run the registered caller on both pins",
+          "run": "python3 caller.py bounded-chains first",
+          "phase": "proof"
+        }
+      ],
+      "outputs": [
+        "observations/first/bounded-chains.json"
+      ]
+    }
+  },
+  "sourceCommit": "399ef025724c9a6306624bab51ee8a0dd8ecd606",
+  "runnerRoles": {
+    "source": "399ef025724c9a6306624bab51ee8a0dd8ecd606",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": null,
+        "digest": "b9162f3a410b565663e4d2ad8bbfaa81b252dd905f7ca81db5e57b9215ca0006",
+        "formatLevel": 5
+      },
+      "inputs": [
+        {
+          "key": "af45a7326052b791612d42217b20fac74b9117510f758875ee9d073ff4c30f15",
+          "bundleDigest": "8da33f48ef969dd5f99f46aede103dceafc07bbd591c1cad227dcbf3aca643c4",
+          "resolvedBy": {
+            "job": "20261209-091500-storage-hardening-in-guava-39e038ce",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": null,
+        "digest": "b9162f3a410b565663e4d2ad8bbfaa81b252dd905f7ca81db5e57b9215ca0006",
+        "formatLevel": 5
+      }
+    }
+  },
+  "startedAt": "2026-12-09T08:57:41+00:00",
+  "finishedAt": "2026-12-09T08:57:46+00:00",
+  "wallSeconds": 5.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "none",
+    "host": "vm-1",
+    "pid": 1429519,
+    "workers": 2,
+    "cpus": 4.0,
+    "memoryBudgetBytes": 4294967296,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "b9162f3a410b565663e4d2ad8bbfaa81b252dd905f7ca81db5e57b9215ca0006",
+      "commit": null,
+      "formatLevel": 5
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 2147483648,
+    "timeoutSeconds": 360.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 2147483648,
+    "durationSeconds": 60.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 68956160,
+    "wallSeconds": 4.0,
+    "cpuSeconds": 0.0,
+    "memoryOfEstimate": 0.03,
+    "durationOfEstimate": 0.07
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Run the registered caller on both pins",
+      "run": "python3 caller.py bounded-chains first",
+      "cwd": ".",
+      "status": "cancelled",
+      "exitCode": null,
+      "signal": "SIGTERM",
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 360.0,
+      "cancelled": true,
+      "wallSeconds": 4.004,
+      "cpuSeconds": 0.002,
+      "cpuThrottledSeconds": null,
+      "peakMemoryBytes": 68956160,
+      "peakMemoryMeasure": "largest process's peak RSS",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-run-the-registered-caller-on-b.log",
+        "lines": 0,
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [],
+      "expectExit": [
+        0
+      ],
+      "phase": "proof",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        }
+      }
+    }
+  ],
+  "outputs": [],
+  "collected": null,
+  "attempt": {
+    "id": "20261209-085740-storage-guava-first-bounded-chains-c6bc3f51.001.19eeda",
+    "number": 1,
+    "folder": "/home/filip/.local/share/in-the-loop/current-drive-pilot/data/scratch/storage-hardening/e9546eecfead8809830fcff835ab1ee6/runner/attempts/20261209-085740-storage-guava-first-bounded-chains-c6bc3f51/001-19eeda",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.local/share/in-the-loop/current-drive-pilot/data/scratch/storage-hardening/e9546eecfead8809830fcff835ab1ee6/empty-readiness-cache",
+  "readiness": [
+    {
+      "key": "af45a7326052b791612d42217b20fac74b9117510f758875ee9d073ff4c30f15",
+      "view": "/home/filip/.local/share/in-the-loop/current-drive-pilot/data/work/20261209-085740-storage-guava-first-bounded-chains-c6bc3f51/20261209-085740-storage-guava-first-bounded-chains-c6bc3f51.001.19eeda/readiness/af45a7326052b791",
+      "env": "REPLAY_INPUT",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/.local/share/in-the-loop/current-drive-pilot/data/work/20261209-085740-storage-guava-first-bounded-chains-c6bc3f51/20261209-085740-storage-guava-first-bounded-chains-c6bc3f51.001.19eeda/readiness/af45a7326052b791/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/.local/share/in-the-loop/current-drive-pilot/data/work/20261209-085740-storage-guava-first-bounded-chains-c6bc3f51/20261209-085740-storage-guava-first-bounded-chains-c6bc3f51.001.19eeda/readiness/af45a7326052b791/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/.local/share/in-the-loop/current-drive-pilot/data/work/20261209-085740-storage-guava-first-bounded-chains-c6bc3f51/20261209-085740-storage-guava-first-bounded-chains-c6bc3f51.001.19eeda/readiness/af45a7326052b791/itl-readiness.init.gradle"
+      },
+      "bundleDigest": "8da33f48ef969dd5f99f46aede103dceafc07bbd591c1cad227dcbf3aca643c4",
+      "receiptAt": "2026-12-09T08:36:24+00:00",
+      "level": "builds",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/readiness/work/e8f19222180ef96f-1968504a/out-1/jdk-17.0.10+7",
+          "verified": true,
+          "sha256": "4341edc2ad03b8a97b1ba3e2d60fca1065cc9bc75b2db99c9a63afa68fe1d47d",
+          "files": 449,
+          "bytes": 330358810
+        },
+        {
+          "path": "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/6f02f0a6bb7eb36922a47c9a85620449078b451c/jvmcontract",
+          "verified": true,
+          "sha256": "935d4dbb817f2900637f9066676dd4abd8f34edac86b0be1fb1baa8980fc37b0",
+          "files": 1,
+          "bytes": 18162608
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261209-091500-storage-hardening-in-guava-39e038ce",
+        "host": "claude-vm"
+      },
+      "downloadWaitSeconds": 0
+    }
+  ],
+  "preparationSeconds": 0.6,
+  "declared": [
+    {
+      "path": "observations/first/bounded-chains.json",
+      "required": true,
+      "state": "never-reached",
+      "files": {},
+      "producer": "20261209-085740-storage-guava-first-bounded-chains-c6bc3f51.001.19eeda"
+    }
+  ],
+  "execution": {
+    "status": "cancelled",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 0,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": {
+      "step": 1,
+      "name": "Run the registered caller on both pins",
+      "reason": "cancelled",
+      "signal": "SIGTERM"
+    }
+  },
+  "fulfillment": {
+    "state": "undetermined",
+    "unmet": [],
+    "why": "the job was stopped before it ended, and runs again"
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 1.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 5.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 0.6,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 4.0,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 0.0,
+    "source": "the runner's clock; CPU and peak memory from each step's process, as the kernel accounts it",
+    "byPhase": {
+      "proof": 4.0
+    },
+    "queue": {
+      "writtenAt": "2026-12-09T08:57:40+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-09T08:57:41+00:00",
+      "admittedAt": "2026-12-09T08:57:41+00:00",
+      "startedAt": "2026-12-09T08:57:41+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 1.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261209T085746Z-7567513f54bea368",
+      "outputs": "20261209T085746Z-772427aa52cc2b22",
+      "workdir": "20261209T085746Z-782044c190d281ff"
+    }
+  },
+  "storage": {
+    "allocation": "20261209-085740-storage-guava-first-bounded-chains-c6bc3f51.001.19eeda",
+    "generation": "fa8de1040b060d1b07784788f8867956",
+    "access": "ordinary",
+    "review": {
+      "members": 0,
+      "state": "unchanged export"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 164863238144,
+    "peakBytes": 225280,
+    "endBytes": 225280,
+    "retainedBytes": 225280,
+    "samples": 2,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}
