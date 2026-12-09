@@ -1,0 +1,76 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a25d2f-7971-7da1-9865-45bec1dac630",
+  "status": "open",
+  "title": null,
+  "first_prompt": null,
+  "client": {
+    "tool": "codex",
+    "version": "0.174.0"
+  },
+  "models": [],
+  "started": "2026-12-09T23:42:02.117Z",
+  "ended": "2026-12-09T23:42:02.122Z",
+  "duration_seconds": 0,
+  "stats": {
+    "turns": 0,
+    "api_calls": 0,
+    "tool_calls": 0,
+    "tool_errors": 0,
+    "compactions": 0,
+    "peak_context_tokens": 0,
+    "usage": {
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {},
+  "files_touched": [],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-09T23:42:02.117Z",
+      "ended": "2026-12-09T23:42:02.122Z",
+      "turns": 0,
+      "api_calls": 0,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 0
+    }
+  ],
+  "log": {
+    "sha256": "83dc3562512fe8c91c9b4e96dfc6f4dc7d20cba88ec349bace847794349e286f",
+    "bytes": 22771,
+    "lines": 3,
+    "gzip_bytes": 7553,
+    "path": "llm-dlc/traces/01a25d2f-7971-7da1-9865-45bec1dac630/logs/83dc3562512fe8c91c9b4e96dfc6f4dc7d20cba88ec349bace847794349e286f.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "rvmmzvntvxpvtzoqpxyynztrnrltmzqp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the reused setup of the JUnit #6261 checkpoint-recovery brief",
+      "body": "The setup phase of pr-junit-framework-6261-d9063c1f71f6-brief (assessment writer03-checkpoint-recovery) reuses the request its comparison names, verification/setups/concurrency-transfer-10/request.json case t6-junit-6261, with its input lock 079be08e and readiness receipt 1a72b5b98efb unchanged: no job was submitted and no request, operation or lock was written. Read-only checks: setup.py check finds no problems; the handoff computed in memory binds the lock and task landed-tests at tests-run (154 tests executed) on Eclipse Adoptium 25.0.5+8-LTS for compile, observation and checker; the environment admission gate makes T6.1-T6.15 eligible with no blocked role and no route stop. The plan's route, environments, revisions and routing digest are identical to schedule-cover-1's, and the brief's routing sibling (19e6da96) is recorded on the page since the shared request may not change. record --into wrote the Setup record section; it also rewrote the shared batch's setup-record files, which were restored uncommitted. The reuse-detection gap in jobs/setup.py for_this_assessment (a request case with no comparison field is not treated as reused) is noted for the integration writer.",
+      "log_sha256": "83dc3562512fe8c91c9b4e96dfc6f4dc7d20cba88ec349bace847794349e286f"
+    }
+  ],
+  "logs": {
+    "83dc3562512fe8c91c9b4e96dfc6f4dc7d20cba88ec349bace847794349e286f": {
+      "bytes": 22771,
+      "lines": 3,
+      "gzip_bytes": 7553,
+      "url": null
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-proof-line-6569ce897a91d9f414"
+}

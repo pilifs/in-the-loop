@@ -12,25 +12,25 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-09T22:57:09Z",
-  "ended": "2026-12-09T23:54:54Z",
-  "duration_seconds": 3465,
+  "ended": "2026-12-09T23:55:46Z",
+  "duration_seconds": 3517,
   "stats": {
     "turns": 2,
-    "api_calls": 176,
-    "tool_calls": 375,
-    "tool_errors": 18,
+    "api_calls": 180,
+    "tool_calls": 380,
+    "tool_errors": 20,
     "compactions": 1,
     "peak_context_tokens": 510225,
     "usage": {
-      "input_tokens": 1028192,
-      "output_tokens": 170466,
-      "cache_read_input_tokens": 43592093,
+      "input_tokens": 1041901,
+      "output_tokens": 171380,
+      "cache_read_input_tokens": 45103109,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 159,
-    "Read": 150,
+    "Bash": 163,
+    "Read": 151,
     "Edit": 49,
     "update_steps": 7,
     "Agent": 3,
@@ -98,24 +98,24 @@
     {
       "index": 1,
       "started": "2026-12-09T23:36:00Z",
-      "ended": "2026-12-09T23:54:54Z",
+      "ended": "2026-12-09T23:55:46Z",
       "turns": 0,
-      "api_calls": 102,
+      "api_calls": 106,
       "usage": {
-        "input_tokens": 485100,
-        "output_tokens": 64419,
-        "cache_read_input_tokens": 20036836,
+        "input_tokens": 498809,
+        "output_tokens": 65333,
+        "cache_read_input_tokens": 21547852,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 377977
+      "peak_context_tokens": 385537
     }
   ],
   "log": {
-    "sha256": "aea7a63aa939508b18417d8f721415ede4673efd0c8fafb36b128f2322f5bd9c",
-    "bytes": 2644019,
-    "lines": 575,
-    "gzip_bytes": 744191,
-    "path": "llm-dlc/traces/4e845798-efd9-4e2e-98ee-f174cf5c2176/logs/aea7a63aa939508b18417d8f721415ede4673efd0c8fafb36b128f2322f5bd9c.jsonl.gz"
+    "sha256": "ff62521533e623fe5387d27609518f6b48262d31754b2b28325168e7c1ca2dbd",
+    "bytes": 2669464,
+    "lines": 587,
+    "gzip_bytes": 748631,
+    "path": "llm-dlc/traces/4e845798-efd9-4e2e-98ee-f174cf5c2176/logs/ff62521533e623fe5387d27609518f6b48262d31754b2b28325168e7c1ca2dbd.jsonl.gz"
   },
   "subagents": [
     {
@@ -368,6 +368,22 @@
       "summary": "Record the watcher’s decisions and queue log for pr-junit-framework-6261-d9063c1f71f6-brief-setup",
       "body": "Record the watcher’s progress on the single-agent run pr-junit-framework-6261-d9063c1f71f6-brief-setup before landing its work.",
       "log_sha256": "aea7a63aa939508b18417d8f721415ede4673efd0c8fafb36b128f2322f5bd9c"
+    },
+    {
+      "change_id": "rvmmzvntvxpvtzoqpxyynztrnrltmzqp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the reused setup of the JUnit #6261 checkpoint-recovery brief",
+      "body": "The setup phase of pr-junit-framework-6261-d9063c1f71f6-brief (assessment writer03-checkpoint-recovery) reuses the request its comparison names, verification/setups/concurrency-transfer-10/request.json case t6-junit-6261, with its input lock 079be08e and readiness receipt 1a72b5b98efb unchanged: no job was submitted and no request, operation or lock was written. Read-only checks: setup.py check finds no problems; the handoff computed in memory binds the lock and task landed-tests at tests-run (154 tests executed) on Eclipse Adoptium 25.0.5+8-LTS for compile, observation and checker; the environment admission gate makes T6.1-T6.15 eligible with no blocked role and no route stop. The plan's route, environments, revisions and routing digest are identical to schedule-cover-1's, and the brief's routing sibling (19e6da96) is recorded on the page since the shared request may not change. record --into wrote the Setup record section; it also rewrote the shared batch's setup-record files, which were restored uncommitted. The reuse-detection gap in jobs/setup.py for_this_assessment (a request case with no comparison field is not treated as reused) is noted for the integration writer.",
+      "log_sha256": "ff62521533e623fe5387d27609518f6b48262d31754b2b28325168e7c1ca2dbd"
+    },
+    {
+      "change_id": "lwtymrunvzltpllrvpxkwwrykzpryqzy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run pr-junit-framework-6261-d9063c1f71f6-brief...",
+      "body": "The single-agent run pr-junit-framework-6261-d9063c1f71f6-brief-setup (session 997d8351-edfa-4298-b831-83c72d40114c) worked in the workspace proof-line-6569ce897a91d9f414 while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "ff62521533e623fe5387d27609518f6b48262d31754b2b28325168e7c1ca2dbd"
     }
   ],
   "logs": {
@@ -489,6 +505,12 @@
       "bytes": 1123587,
       "lines": 188,
       "gzip_bytes": 357781,
+      "url": null
+    },
+    "ff62521533e623fe5387d27609518f6b48262d31754b2b28325168e7c1ca2dbd": {
+      "bytes": 2669464,
+      "lines": 587,
+      "gzip_bytes": 748631,
       "url": null
     }
   },
