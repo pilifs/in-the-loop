@@ -427,13 +427,15 @@ def tokens(value: str | int | None) -> int | None:
 
 
 def codex_argv(model: str, effort: str, last: Path, thread: str | None, cwd: Path, sandbox: str, prompt: str,
-               compact_at: int | None = None) -> list[str]:
+               compact_at: int | None = None, *, no_subagents: bool = False) -> list[str]:
     argv = [os.environ.get("AGENT_CLIENT_CODEX") or "codex", "exec", *(["resume"] if thread else []), "--json",
             "--skip-git-repo-check", "-m", model, "-c", effort_setting(effort)]
     # A run's own compaction point (single_run.py --compact-at), over the machine's config.toml: given with every
     # turn, since `exec resume` keeps no setting of the turn before.
     if compact_at:
         argv += ["-c", f"model_auto_compact_token_limit={compact_at}"]
+    if no_subagents:
+        argv += ["-c", "features.multi_agent=false", "-c", "features.multi_agent_v2=false"]
     for setting in CODEX_CONFIG:
         argv += ["-c", setting]
     # `auto` is the counterpart of the `--permission-mode auto` the loops give Claude Code: the workspace-write
@@ -645,13 +647,16 @@ def after_turn(cwd: Path, thread: str, model: str, committed: list[str], log: Pa
                 out.write(f"{now()} sync.py {name}: {said}")
 
 
-def cmd_run(session: str, model: str, effort: str, cwd: Path, sandbox: str, prompt: str, compact_at: int | None = None) -> int:
+def cmd_run(session: str, model: str, effort: str, cwd: Path, sandbox: str, prompt: str, compact_at: int | None = None,
+            *, no_subagents: bool = False, require_thread: bool = False) -> int:
     model = resolve("codex", model)
     if effort not in EFFORTS:
         raise Problem(f"{effort!r} is not an effort ({', '.join(EFFORTS)})")
     if not prompt.strip():
         raise Problem("a turn needs a text")
     before = binding(session, cwd)
+    if require_thread and not (before or {}).get("thread"):
+        raise Problem(f"the parent session {session} has no bound thread to resume")
     if before and before.get("client") != "codex":
         raise Problem(f"session {session} is bound to {before.get('client')}: a session keeps its client")
     n = int((before or {}).get("attempts") or 0) + 1
@@ -662,7 +667,8 @@ def cmd_run(session: str, model: str, effort: str, cwd: Path, sandbox: str, prom
     compactions = Compactions((before or {}).get("thread"))
     tokens: dict | None = None  # the thread's totals, once the turn has ended
     env, parent = child_env(session)
-    argv = codex_argv(model, effort, last, (before or {}).get("thread"), cwd, sandbox, prompt, compact_at)
+    argv = codex_argv(model, effort, last, (before or {}).get("thread"), cwd, sandbox, prompt, compact_at,
+                      no_subagents=no_subagents)
     # What this attempt was given, by digest: two clients sent the same task show the same one (the loop logs its
     # own for a Claude Code turn), and the text itself stays in the client's own log.
     given = {"prompt": {"sha256": hashlib.sha256(prompt.encode()).hexdigest(), "chars": len(prompt)}, "model": model,
@@ -1236,6 +1242,8 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--sandbox", default=os.environ.get("AGENT_CLIENT_SANDBOX") or "auto",
                    help="auto (the default: workspace-write, requests to leave it reviewed automatically), or a "
                         "sandbox named outright: read-only, workspace-write, danger-full-access")
+    r.add_argument("--require-thread", action="store_true", help="refuse to start a new Codex thread on this turn")
+    r.add_argument("--no-subagents", action="store_true", help="disable native Codex agent spawning for this turn")
     r.add_argument("--compact-at", help="the tokens at which the thread compacts itself (600k), over the machine's own setting")
     r.add_argument("prompt", help="the turn's text; - reads it from stdin")
     c = sub.add_parser("compact")
@@ -1304,6 +1312,11 @@ def main(argv: list[str] | None = None) -> int:
             fn = cmd_fork_agy if a.client == "agy" else cmd_fork
             return fn(a.session, a.of, Path(a.of_cwd).resolve(), cwd, a.compact, a.timeout, a.model, a.effort)
         prompt = sys.stdin.read() if a.prompt == "-" else a.prompt
+        if a.no_subagents or a.require_thread:
+            if a.client != "codex":
+                raise Problem("--no-subagents and --require-thread are Codex run options")
+            return cmd_run(a.session, a.model, a.effort, cwd, a.sandbox, prompt, tokens(a.compact_at),
+                           no_subagents=a.no_subagents, require_thread=a.require_thread)
         fn = cmd_run_agy if a.client == "agy" else cmd_run
         return fn(a.session, a.model, a.effort, cwd, a.sandbox, prompt, tokens(a.compact_at))
     except Problem as e:

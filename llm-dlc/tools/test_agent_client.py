@@ -130,6 +130,16 @@ class TheBriefAuthorsSettings(unittest.TestCase):
         for argv in (first, resumed):  # `exec resume` keeps no setting of the turn before
             self.assertIn("model_auto_compact_token_limit=600000", argv)
             self.assertIn('model_reasoning_effort="ultra"', argv)
+        for thread in (None, "thread-1"):
+            owned = agent_client.codex_argv("gpt-6.2-astra", "max", Path("last.md"), thread, cwd,
+                                            "auto", "x", no_subagents=True)
+            self.assertIn("features.multi_agent=false", owned)
+            self.assertIn("features.multi_agent_v2=false", owned)
+        with mock.patch.object(agent_client, "binding", return_value=None), \
+                mock.patch.object(agent_client.subprocess, "Popen", side_effect=AssertionError("new thread")):
+            with self.assertRaisesRegex(agent_client.Problem, "no bound thread"):
+                agent_client.cmd_run("test", "gpt-6.2-astra", "max", cwd, "auto", "Continue",
+                                     no_subagents=True, require_thread=True)
         plain = agent_client.codex_argv("gpt-6.2-astra", "max", Path("last.md"), None, cwd, "auto", "x")
         self.assertEqual([x for x in plain if "auto_compact" in x], [], "without one, the machine's own setting stands")
 

@@ -463,11 +463,19 @@ class TheLoop(unittest.TestCase):
             script.write_text(f"#!/usr/bin/env bash\ntouch {marker}\nexit 7\n" + script.read_text())
         thread = threading.Thread(target=rewrite, daemon=True)
         thread.start()
-        rule = "Delegate this brief’s eligible proof cases to its fork."
-        r = self.loop("single-agent", "2", FEATURE_LOOP_PROOF_GUIDANCE=rule)
+        from single_run import proof_guidance
+        rule = proof_guidance({"phase": "domain", "kind": "product", "settings": {"proofMode": "single-parent"}})
+        self.assertEqual(rule.split("\n\n")[0], "I trust you to carry this brief through in your own session. Choose how to break "
+                               "down the work and which step to take next. Use another cycle when you need one. "
+                               "Submit builds, jobs or tests when needed, and use their results to guide your next decision.")
+        self.assertIn("summarize the outcome and its evidence in your closing message", rule)
+        r = self.loop("single-agent", "2", FEATURE_LOOP_PROOF_GUIDANCE=rule, FEATURE_LOOP_SINGLE_PARENT="1")
         thread.join(5)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertEqual(self.texts(), [text + "\n\n" + rule for text in (FIRST, CONTINUE)])
+        for call in self.calls():
+            args = call["args"]
+            self.assertEqual(args[args.index("--disallowedTools") + 1:][:2], ["Agent", "Task"])
         self.assertFalse(marker.exists())
 
     @cost("tool")

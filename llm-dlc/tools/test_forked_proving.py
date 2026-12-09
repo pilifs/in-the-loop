@@ -197,7 +197,7 @@ class OwnedPullRequests(Forks):
         self.assertEqual(len(self.receipt(parent, "1")["members"]), 3)
         self.assertEqual(self.named(parent)["rounds"]["1"]["proofMode"], "two-pr-fork")
         returned = single_run.Run(self.root, self.brief_run(parent)).read()["queue"]
-        self.assertIn("in this domain session", single_run.proof_guidance(returned))
+        self.assertIn("I trust you to carry this brief through in your own session.", single_run.proof_guidance(returned))
         self.assertEqual(len({self.session_of(run) for run in runs}), 1)
         self.assertEqual(len(self.named(parent)["phases"]), 1, "one parent return for the whole batch")
         self.assertEqual(self.named(a.name)["member"]["settings"]["domain"]["forkLife"], "brief")

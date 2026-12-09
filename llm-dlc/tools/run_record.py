@@ -41,6 +41,21 @@ class Problem(Exception):
     pass
 
 
+def single_parent(queue: dict) -> bool:
+    """Whether this admitted domain leg owns its case work in the parent session."""
+    return (queue.get("phase") == "domain" and queue.get("kind") != "proof-domain"
+            and (queue.get("settings") or {}).get("proofMode") == "single-parent")
+
+
+def owning_parent(home: Path, submitter: dict | None) -> dict | None:
+    """Use the settings frozen at the enclosing run's launch."""
+    if submitter:
+        run = Run(home, submitter["run"]).read()
+        if single_parent(run.get("queue") or {}):
+            return run
+    return None
+
+
 class Run(run_common.Run):
     """A single agent's run: its directory in this checkout, and the watcher's state in it."""
 

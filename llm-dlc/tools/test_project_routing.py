@@ -521,6 +521,39 @@ class Routes(unittest.TestCase):
         with self.assertRaisesRegex(project_pr.Problem, "pin the missing parent tree"):
             project_assessment.register(root, pair, incomplete, ref["commit"])
 
+    def test_single_parent_registers_and_reopens_cases_without_worker_entries(self):
+        home = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        workspace = home / "parent"
+        workspace.mkdir()
+        run = brief_queue.single_run.Run(home, "campaign")
+        with brief_queue.locked(home) as data:
+            data["entries"].append({**brief_queue.queue_state.new_entry("campaign"), "state": "domain",
+                                    "runs": {"domain": "campaign"}, "done": ["domain-start"]})
+        run.update(name="campaign", folder=str(workspace), session="parent-session", queue={
+            "entry": "campaign", "phase": "domain", "kind": "product", "settings": {"proofMode": "single-parent"}})
+        self.enterContext(patch.object(brief_queue, "watcher_root", return_value=home))
+        self.enterContext(patch.object(brief_queue, "enclosing_run", return_value={"run": "campaign"}))
+        enqueue = self.enterContext(patch.object(brief_queue, "make_entry", side_effect=AssertionError("child start")))
+        self.enterContext(patch.object(project_pr, "comparison", side_effect=lambda *_: dict(PAIR)))
+        self.enterContext(patch.object(routing, "tree_packet", return_value=packet(DOC)))
+        publish = self.enterContext(patch.object(project_review, "publish", side_effect=AssertionError("review")))
+        original, = brief_queue.submit_project(workspace, URL)
+        executable, = brief_queue.submit_project(workspace, URL, assessment="behavior", audit=True)
+        self.assertTrue((workspace / executable["setup"]["request"]).is_file())
+        for case in (original, executable):
+            self.assertEqual((case["queueEntry"], case["parentRun"]), (None, "campaign"))
+            self.assertFalse((workspace / case["report"]).exists())
+        self.assertEqual(brief_queue.submit_project(workspace, URL), [original])
+        self.assertEqual(brief_queue.submit_project(workspace, URL, assessment="behavior", audit=True), [executable])
+        self.assertFalse((home / project_pr.PROJECTS).exists())
+        parent, = brief_queue.read(home)["entries"]
+        self.assertEqual(parent["ownedCases"], [str(project_pr.folder(original)), str(project_pr.folder(executable))])
+        # An open proof with no review has no effect on the parent's ordinary checkpoint.
+        with patch.object(brief_queue, "checkpoint", return_value={"checkpoint": "tip"}):
+            self.assertIsNone(brief_queue.step(home, {}, parent, {}, "checkpoint", False))
+        publish.assert_not_called()
+        enqueue.assert_not_called()
+
     def test_source_submission_retry_audit_and_original_lookup(self):
         root = Path(self.enterContext(tempfile.TemporaryDirectory()))
         (root / brief_queue.LOOPS).mkdir(parents=True)
