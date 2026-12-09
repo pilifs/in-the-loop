@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "e61d882b-5ef7-428e-90df-ffe709ac6962",
-  "status": "ended",
+  "status": "open",
   "title": "/run-brief invocation options",
   "first_prompt": "<command-name>/clear</command-name>\n            <command-message>clear</command-message>\n            <command-args></command-args>",
   "client": {
@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-09T12:01:15.168Z",
-  "duration_seconds": 1898612,
+  "ended": "2026-12-09T12:25:18.071Z",
+  "duration_seconds": 1900055,
   "stats": {
     "turns": 779,
-    "api_calls": 8405,
-    "tool_calls": 7350,
+    "api_calls": 8406,
+    "tool_calls": 7351,
     "tool_errors": 69,
     "compactions": 30,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 119647,
-      "output_tokens": 5735876,
-      "cache_read_input_tokens": 2738954301,
-      "cache_creation_input_tokens": 16573489
+      "input_tokens": 119651,
+      "output_tokens": 5736260,
+      "cache_read_input_tokens": 2739177654,
+      "cache_creation_input_tokens": 16574073
     }
   },
   "tools": {
-    "Bash": 6573,
+    "Bash": 6574,
     "SendMessage": 279,
     "Edit": 130,
     "Read": 99,
@@ -601,24 +601,24 @@
     {
       "index": 30,
       "started": "2026-12-09T08:47:13.234Z",
-      "ended": "2026-12-09T12:01:15.168Z",
+      "ended": "2026-12-09T12:25:18.071Z",
       "turns": 10,
-      "api_calls": 79,
+      "api_calls": 80,
       "usage": {
-        "input_tokens": 186,
-        "output_tokens": 66672,
-        "cache_read_input_tokens": 12081735,
-        "cache_creation_input_tokens": 209621
+        "input_tokens": 190,
+        "output_tokens": 67056,
+        "cache_read_input_tokens": 12305088,
+        "cache_creation_input_tokens": 210205
       },
-      "peak_context_tokens": 223355
+      "peak_context_tokens": 223941
     }
   ],
   "log": {
-    "sha256": "20eabfd043275b4fe4f5508d745cc2115de434088eeb545d47086dc1737fa3e1",
-    "bytes": 154207858,
-    "lines": 74744,
-    "gzip_bytes": 26658844,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/20eabfd043275b4fe4f5508d745cc2115de434088eeb545d47086dc1737fa3e1.jsonl.gz"
+    "sha256": "862c3d66a440be66cf25c81d7f0c2aae8870e8ea30a6cfb97002227ed2c89f12",
+    "bytes": 154224187,
+    "lines": 74761,
+    "gzip_bytes": 26660128,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/862c3d66a440be66cf25c81d7f0c2aae8870e8ea30a6cfb97002227ed2c89f12.jsonl.gz"
   },
   "subagents": [
     {
@@ -36766,6 +36766,38 @@
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
       "log_sha256": "72cd49180ee4e9f4082404db52e7f230d7e14124f29a9ddc48714c36ea828823"
+    },
+    {
+      "change_id": "tmrxtrsrmxlqrwxxwqkpoqlxqtvwkwww",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Change the settings of pr-first-attempt-evidence on the brief queue",
+      "body": "`brief_queue.py set pr-first-attempt-evidence`: {\"kind\": \"product\", \"client\": \"codex\", \"model\": \"gpt-6.2-astra\", \"effort\": \"max\", \"session\": \"abaf5e8b-2258-41fb-b177-52fb6a14dcb7\", \"proofMode\": \"single-parent\", \"setup\": \"none\", \"generate\": \"none\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
+      "log_sha256": "862c3d66a440be66cf25c81d7f0c2aae8870e8ea30a6cfb97002227ed2c89f12"
+    },
+    {
+      "change_id": "txmlukwkmlszsyqurprqvzovokprotly",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Change the settings of in-the-loop-continuous-merged-pr-verific on the brief queue",
+      "body": "`brief_queue.py set in-the-loop-continuous-merged-pr-verific`: {\"kind\": \"product\", \"client\": \"codex\", \"model\": \"gpt-6.2-astra\", \"effort\": \"max\", \"session\": \"abaf5e8b-2258-41fb-b177-52fb6a14dcb7\", \"proofMode\": \"as-briefed\", \"setup\": \"none\", \"generate\": \"none\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
+      "log_sha256": "862c3d66a440be66cf25c81d7f0c2aae8870e8ea30a6cfb97002227ed2c89f12"
+    },
+    {
+      "change_id": "xtsqnqtussquznyoqzrtmvkqttuxqqkp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Change the settings of in-the-loop-merge-intake-hardening on the brief queue",
+      "body": "`brief_queue.py set in-the-loop-merge-intake-hardening`: {\"kind\": \"product\", \"client\": \"codex\", \"model\": \"gpt-6.2-astra\", \"effort\": \"max\", \"session\": \"abaf5e8b-2258-41fb-b177-52fb6a14dcb7\", \"proofMode\": \"as-briefed\", \"setup\": \"none\", \"generate\": \"none\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
+      "log_sha256": "862c3d66a440be66cf25c81d7f0c2aae8870e8ea30a6cfb97002227ed2c89f12"
+    },
+    {
+      "change_id": "pswouyyzlzpowkqkkvvsmtlqmnwvvpxt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Change the settings of in-the-loop-lean-kernel-check on the brief queue",
+      "body": "`brief_queue.py set in-the-loop-lean-kernel-check`: {\"kind\": \"product\", \"client\": \"codex\", \"model\": \"gpt-6.2-astra\", \"effort\": \"max\", \"session\": \"abaf5e8b-2258-41fb-b177-52fb6a14dcb7\", \"proofMode\": \"single-parent\", \"setup\": \"none\", \"generate\": \"none\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
+      "log_sha256": "862c3d66a440be66cf25c81d7f0c2aae8870e8ea30a6cfb97002227ed2c89f12"
     }
   ],
   "logs": {
@@ -37531,12 +37563,6 @@
       "lines": 12455,
       "gzip_bytes": 5464158,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/20cc85aad33dab4bdd6731a93237a4856c611e5c9fad74ed8610d8c66b491c9a.jsonl.gz"
-    },
-    "20eabfd043275b4fe4f5508d745cc2115de434088eeb545d47086dc1737fa3e1": {
-      "bytes": 154207858,
-      "lines": 74744,
-      "gzip_bytes": 26658844,
-      "url": null
     },
     "215acff1d6ebcc073f2d487c639f5ee8e4f1758691afe3cf8d15c037b2fb9efb": {
       "bytes": 111355839,
@@ -40309,6 +40335,12 @@
       "lines": 7180,
       "gzip_bytes": 3623233,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/8624bb6d2e9094b449a83c3692437c41ed8484506b6bddb7b8675e176b738e08.jsonl.gz"
+    },
+    "862c3d66a440be66cf25c81d7f0c2aae8870e8ea30a6cfb97002227ed2c89f12": {
+      "bytes": 154224187,
+      "lines": 74761,
+      "gzip_bytes": 26660128,
+      "url": null
     },
     "863c12fd9f6b87aeb5ce05fad4c7f4db4c326e8a8845a535294b40077ba314d2": {
       "bytes": 48058254,
