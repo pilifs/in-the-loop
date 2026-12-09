@@ -92,6 +92,7 @@ import shutil
 import socket
 import subprocess
 import sys
+import tempfile
 import time
 import urllib.error
 import zlib
@@ -197,7 +198,7 @@ def now() -> str:
 
 def key(operation: dict) -> str:
     identity = {k: v for k, v in operation.items() if k not in NOT_IDENTITY}
-    if operation.get("storage", {}).get("version") == 1:
+    if isinstance(operation.get("storage"), dict) and operation["storage"].get("version") == 1:
         identity["describes"] = {k: v for k, v in identity["describes"].items() if k not in ("batch", "case", "pullRequest")}
         identity["describes"]["project"] = operation["storage"]["project"]
         if identity.get("lock"):
@@ -209,6 +210,16 @@ def key(operation: dict) -> str:
 
 def problems(operation: dict) -> list[str]:
     found = []
+    if "storage" in operation:
+        route = operation["storage"]
+        try:
+            valid = (isinstance(route, dict) and set(route) == {"version", "access", "project"} and route["version"] == 1
+                     and (route["access"] == "ordinary" or re.fullmatch("case-[0-9a-f]{64}", route["access"]))
+                     and storage.project_id(route["project"]) == route["project"])
+        except (TypeError, ValueError, AttributeError):
+            valid = False
+        if not valid:
+            found.append("invalid storage identity: expected version 1, canonical project and assigned access")
     if operation.get("schema") != OPERATION:
         found.append(f"schema is {operation.get('schema')!r}, not {OPERATION!r}")
     if not isinstance(operation.get("describes"), dict) or not operation.get("describes"):
@@ -547,10 +558,11 @@ def lists_in(document, wanted: set[str], folder: Path) -> int:
 class Store:
     """Bundles and receipts on a runner, by key. A bundle is published by one rename and never written again."""
 
-    def __init__(self, root: Path, router=None, access="ordinary") -> None:
+    def __init__(self, root: Path, router=None, access="ordinary", legacy_keys=()) -> None:
         self.root = Path(root).expanduser()
         self.router = router
         self.access = access
+        self.legacy_keys = set(legacy_keys)
 
     def published(self, k):
         if not self.router:
@@ -569,7 +581,7 @@ class Store:
             if not storage.HEX.fullmatch(k):
                 raise storage.Held("invalid readiness key")
             path = self.router.confined(f"inputs/{storage.name(self.access)}/readiness/receipts/{k}.json")
-            if path.exists() or self.access != "ordinary":
+            if path.exists() or self.access != "ordinary" and k not in self.legacy_keys:
                 return path
         return self.root / "receipts" / f"{k}.json"
 
@@ -666,6 +678,7 @@ class Store:
         if doc is None:
             return False
         import replay_storage
+        doc = replay_storage.full_readiness(doc, self.router, self.access)
         with tempfile.TemporaryDirectory(dir=self.router.root / "staging") as tmp:
             folder = replay_storage.restore(self.router, doc["storageRef"], replay_storage.artifacts.Reader(cache=Path(tmp)))
         manifest = json.loads((folder / "bundle.json").read_bytes())
@@ -1790,11 +1803,11 @@ def door_config(view: Path, operation: dict, staged: Path, log: Path | None = No
     return {"staged": [str(staged)], "held": held_of(view, operation), "log": str(log) if log else None}
 
 
-def held_of(view: Path, operation: dict) -> list[dict]:
+def held_of(view: Path, operation: dict, host=False) -> list[dict]:
     """What a door of an operation is told the prepared inputs hold, by the place each is at on this runner: a folder
     of the view, or a prepared tree beside the base (one of the operation's `reads`, read against its digest before
     every run), which answers alone for the folders it has (jobs/door.py, `owns`)."""
-    return [{"layout": h["layout"], "path": str(Path(h["read"]).expanduser()), "owns": True} if h.get("read") else
+    return [{"layout": h["layout"], "path": str(storage.host_path(h["read"]) if host else Path(h["read"]).expanduser()), "owns": True} if h.get("read") else
             {"layout": h["layout"], "path": str(view / h["path"].strip("/"))} for h in door_of(operation)["held"]]
 
 
@@ -2213,7 +2226,7 @@ def _resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[s
     pins = {p.get("path") or p["url"]: p for p in (spec or {}).get("pins") or []}      # the files the operation itself vouches for
     ivy = (spec or {}).get("ivy") or []                                              # the Ivy repositories it names
     content = (spec or {}).get("content") or {}                                      # what a repository says it holds
-    owned = [h for h in (held_of(Path("/nowhere"), operation) if spec else []) if h.get("owns")]
+    owned = [h for h in (held_of(Path("/nowhere"), operation, host=True) if spec else []) if h.get("owns")]
 
     def upstream(path: str) -> dict:
         """What the operation's repositories have for a path a door was asked for: from the first that has it,
@@ -2333,7 +2346,7 @@ def _resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[s
             view, out, log = work / f"view-{tag}", work / f"out-{tag}", work / f"consumer-{tag}.log"
             laid = lay(view)
             out.mkdir(exist_ok=True)
-            the_door = door.Door(staged=[staging / under], held=door_config(view, operation, staging / under)["held"], upstream=upstream,
+            the_door = door.Door(staged=[staging / under], held=held_of(view, operation, host=True), upstream=upstream,
                                  log=work / f"door-{tag}.jsonl")
             # What the task writes in the fetch run is no result and no input of the offline run: its work tree is
             # read as it is and written to a folder that is thrown away, where this host can lay one over the other.
@@ -2548,7 +2561,8 @@ def _resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[s
             os.rename(staging, store.bundle(k))
         for row in receipt["offline"].get("outputs") or []:
             if isinstance(row.get("tree"), dict):      # a folder the task made for another to read: kept by its digest, now that the task is ready
-                row["tree"]["kept"] = str(store.produce(out / row["path"], row["tree"]["sha256"]))
+                kept = store.produce(out / row["path"], row["tree"]["sha256"])
+                row["tree"]["kept"] = storage.PRODUCED + store.access + "/" + row["tree"]["sha256"] if operation.get("storage") else str(kept)
         receipt.update(state="ready", outcome="ready", bundle={"path": str(store.bundle(k)), "digest": manifest["digest"], "files": manifest["files"]})
     except Withheld as e:
         receipt.update(state="failed", stage=e.stage, outcome=e.outcome, why=e.why, **({"asked": e.asked} if e.asked else {}))
@@ -2773,10 +2787,9 @@ def main(argv=None) -> int:
         # (A receipt found here ready, and written before 2026-12-04, still lists every entry: the job's output names
         # its long lists as a new one does.)
         public, _ = slimmed({k: v for k, v in receipt.items()}, store.entries)
-        if "storageRef" in public:
-            bundle = public["bundle"]
-            public["bundle"] = {"digest": bundle["digest"], "filesRecord": public["storageRef"]["manifestDigest"],
-                                "count": len(bundle["files"])}
+        if operation.get("storage"):
+            import replay_storage
+            public = replay_storage.public_readiness(store, public)
         Path(args.receipt).write_text(json.dumps(public, indent=2) + "\n")
         if (ref := public.get("storageRef")) and ref.get("access") == "ordinary" and ref.get("archiveReceipt"):
             # Per-key records land independently. The case receipt ties the reference to this producer.

@@ -94,6 +94,16 @@ def run(base):
     archive_root.mkdir()
     archive_faults = archive_controls.exercise(archive_root)
     attempts = runner_drill(r, base, Path(__file__).resolve().parents[3]) if os.environ.get("VERIFY_JOB_ID") else None
+    import shutil
+    source = storage.Router(base / "move-source", base / "move-journal")
+    source.initialize()
+    a = source.allocate("scratch", "relocation", "copy control")
+    (Path(a["path"]) / "sample").write_text("fixed")
+    copy = storage.Router(base / "move-copy", source.control)
+    shutil.copytree(source.root, copy.root)
+    copy.bind_copy(source.root)
+    assert copy.explain(allocation=a["id"])[0]["generation"] == a["generation"]
+    assert "substituted" in must_hold(source.verify)
     before_loss = r.dbfile.with_name("inventory.before-loss")
     r.dbfile.rename(before_loss)
     assert "journal" in must_hold(r.verify)
@@ -110,7 +120,7 @@ def run(base):
             "distinctWritableAttempts": len(jobs), "ownerIsolation": True, "staleHolder": stale,
             "lateLease": late, "missingRoot": missing, "substitutedRoot": substitution,
             "crashBeforeAndAfterRename": True, "collision": collision, "graceHold": early,
-            "capacity": capacity, "transferDownload": download, "normalRunner": attempts, "archiveFaults": archive_faults, "review": lessons, "resolution": shared, "journalRecoveryHeld": True,
+            "capacity": capacity, "transferDownload": download, "normalRunner": attempts, "archiveFaults": archive_faults, "review": lessons, "resolution": shared, "journalRecoveryHeld": True, "verifiedCopyPreservedGeneration": True,
             "before": original, "quarantineFreedBytes": 0, "purgeUnlinkedExclusiveBytes": freed}
 
 
@@ -172,23 +182,44 @@ def shared_resolution(r, base):
     altered = operation("11")
     altered["reads"][0]["sha256"] = "0" * 64
     assert readiness.key(altered) != k
+    archive_env = {"ITL_ORIGINALS_OFF": "", "ITL_ORIGINALS_HOME": str(base / "test-archive"),
+                   "ITL_ORIGINALS_STORE": "dir:" + str(base / "test-remote"), "ITL_ORIGINALS_CACHE": str(base / "test-cache"),
+                   "ITL_ORIGINALS_RESERVE": "0", "ITL_TRANSFERS_HOME": str(base / "transfer-budget")}
     def run(op):
         work = base / ("pr-" + op["consumer"])
         work.mkdir()
         arg = work / "operation.json"
         arg.write_text(json.dumps(op))
         report = work / "receipt.json"
+        started = time.monotonic()
         subprocess.run([sys.executable, readiness.__file__, "resolve", str(arg), "--store", str(base / "legacy"),
                         "--work", str(base / ("resolve-" + op["consumer"])), "--receipt", str(report)],
-                       env={**os.environ, "VERIFY_CONFIG": str(spec), "ITL_FETCH_ALLOW": "[]", "ITL_ORIGINALS_OFF": "1"}, cwd=work,
+                       env={**os.environ, **archive_env, "VERIFY_CONFIG": str(spec), "ITL_FETCH_ALLOW": "[]"}, cwd=work,
                        stdout=subprocess.DEVNULL, check=True)
-        return json.loads(report.read_bytes())
+        return {**json.loads(report.read_bytes()), "measuredSeconds": time.monotonic() - started}
     with concurrent.futures.ThreadPoolExecutor(max_workers=2) as executor:
         pair = list(executor.map(run, (first, second)))
     assert all(x["state"] == "ready" for x in pair) and sum(x.get("reused", False) for x in pair) == 1
     # Both tasks bind the same consumer-visible digest. Each public receipt points to the generation.
     assert pair[0]["storageRef"] == pair[1]["storageRef"]
-    return {"operation": k, "preparations": 1, "consumers": len(pair), "distinctDigestControl": True}
+    warm = run(operation("12"))
+    assert warm["reused"]
+    cold = next(record for record in pair if not record.get("reused"))
+    with patch.dict(os.environ, archive_env):
+        assert pair[0]["metadata"]["archiveReceipt"] and not any(s in json.dumps(pair[0]) for s in (str(base), "build-input"))
+        fresh = storage.Router(base / "new-data", base / "new-journal")
+        fresh.initialize()
+        repo = base / "fresh-checkout"
+        public = repo / readiness.FOLDER / "receipts" / (k + ".json")
+        public.parent.mkdir(parents=True)
+        public.write_text(json.dumps({key: value for key, value in pair[0].items() if key != "measuredSeconds"}))
+        store = readiness.Store(base / "absent-legacy", fresh)
+        assert store.restore_ready(k, repo) and not store.verify(k)
+        for path in [fresh.root, fresh.control]:
+            assert path.is_dir()
+    return {"operation": k, "preparations": 1, "consumers": len(pair), "distinctDigestControl": True,
+            "publicReceiptBytes": len(public.read_bytes()), "privateMetadataColdRestored": True,
+            "coldPrepareSeconds": round(cold["measuredSeconds"], 3), "warmPrepareSeconds": round(warm["measuredSeconds"], 3)}
 
 
 def review_drill(r, repo):

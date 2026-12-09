@@ -52,7 +52,7 @@ def prepare(router, repo, store, receipt, harness=()):
     pins = desc["revisions"]
     lock = json.loads((repo / receipt["lock"]["file"]).read_bytes())
     mirrors = {e["mirror"]: e for e in lock["entries"] if e["kind"] == "git-mirror"}
-    with tempfile.TemporaryDirectory(dir=router.root / "staging") as tmp:
+    with router.staging("resolver", "copy and verify declared replay inputs") as tmp:
         folder = Path(tmp) / "verified"
         folder.mkdir()
         base = Path(op["base"]["path"]).expanduser()
@@ -121,6 +121,19 @@ def verified_receipt(reader, ref):
 
 
 def seal(router, ref):
+    import fcntl
+    router.verify()
+    key = ref["key"]
+    if not storage.HEX.fullmatch(key) or ref["access"] != "ordinary":
+        raise storage.Held("no sealable ordinary input")
+    locks = router.control / "seal-locks"
+    locks.mkdir(mode=0o700, exist_ok=True)
+    with (locks / key).open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        return _seal(router, ref)
+
+
+def _seal(router, ref):
     key = ref["key"]
     lease = router.lease(key, "archive")
     try:
@@ -128,6 +141,13 @@ def seal(router, ref):
             local = router.get(db, key)
             source = router.live(local)
             router.check_inode(local, source)
+            existing = local["archive"]
+        if existing:
+            reader = artifacts.Reader()
+            doc = reader.receipt(existing)
+            ref = {**ref, "archiveReceipt": existing, "archiveManifest": doc["inventory"]["sha256"]}
+            verified_receipt(reader, ref)
+            return {**ref, "archiveBytes": doc["custody"]["stored_bytes"]}
         with contextlib.closing(artifacts.PinnedInputArchive()) as archive:
             if storage.measure(source, contents=True)["digest"] != ref["manifestDigest"]:
                 raise storage.Held("input changed before sealing")
@@ -153,7 +173,7 @@ def seal(router, ref):
 def restore(router, ref, reader):
     verified_receipt(reader, ref)
     key = ref["key"]
-    with tempfile.TemporaryDirectory(dir=router.root / "staging") as tmp:
+    with router.staging("restore", "restore " + key) as tmp:
         stage = Path(tmp) / "verified"
         laid = reader.fetch(ref["archiveReceipt"], stage, flat=True)
         if laid["unsafe_links"] or laid["other"] or (laid["files"], laid["bytes"]) != (ref["files"], ref["bytes"]):
@@ -254,3 +274,67 @@ def migrate_mirror(router, project, legacy, pins):
             if subprocess.check_output(["git", "-C", mirror, *tree]) != subprocess.check_output(["git", "-C", legacy, *tree]):
                 raise storage.Held("pilot mirror differs at a requested revision")
     return mirror
+
+
+def public_readiness(store, receipt):
+    """The Git receipt, with the complete producer record and detached entry lists behind one digest."""
+    router = store.router
+    access = store.access
+    full = immutable.encoded({k: v for k, v in receipt.items() if k != "reused"})
+    sha = immutable.digest(full)
+    with router.staging("resolver", "retain private readiness metadata", access) as stage:
+        folder = stage / "record"
+        folder.mkdir()
+        (folder / "receipt.json").write_bytes(full)
+        for digest in readiness.named_lists(receipt):
+            listed = archives.list_path(store.entries, digest)
+            archives._read_list(listed, digest)
+            copy_input(listed, folder / "entries" / listed.name)
+        key = immutable.digest(immutable.encoded(["readiness-metadata", access, sha]))
+        ref = router.publish(folder, key, "resolver", role="readiness-metadata", access=access)
+    desc = receipt["operation"]["describes"]
+    ref.update(producer=producer(), project=receipt["operation"]["storage"]["project"], operation=receipt["key"],
+               task=desc["task"], pr=desc.get("pullRequest", "").split("/")[-1], pins=desc.get("revisions", {}))
+    if access == "ordinary" and not artifacts.off():
+        try:
+            ref = seal(router, ref)
+        except (artifacts.Unavailable, artifacts.StoreError, artifacts.ManifestError, storage.Held, OSError) as exc:
+            with router.writer() as db:
+                router.event(db, "metadata archive held", key, str(exc))
+    summary = {k: receipt[k] for k in ("schema", "key", "state", "stage", "outcome", "level", "at", "startedAt", "reused", "storageRef", "archiveHold") if k in receipt}
+    summary.update(metadata={**ref, "receiptDigest": sha}, why="Producer detail is in the verified private readiness record.")
+    if receipt.get("bundle"):
+        summary["bundle"] = {"digest": receipt["bundle"]["digest"], "count": len(receipt["bundle"]["files"])}
+    if receipt.get("offline"):
+        summary["offline"] = {k: receipt["offline"][k] for k in ("passed", "exitCode") if k in receipt["offline"]}
+        summary["offline"]["evidence"] = {k: n for k, n in (receipt["offline"].get("evidence") or {}).items()
+                                          if isinstance(n, (int, float, bool))}
+    return summary
+
+
+def full_readiness(doc, router, access):
+    meta = doc.get("metadata")
+    if not meta:
+        return doc
+    if not router or meta["access"] != access:
+        raise storage.Held("private readiness metadata needs its assigned storage view")
+    if meta.get("archiveReceipt"):
+        checked = artifacts.Reader()
+        verified_receipt(checked, meta)
+    folder = router.confined(f"inputs/{storage.name(access)}/{storage.name(meta['key'])}")
+    if not folder.exists():
+        if access != "ordinary" or not meta.get("archiveReceipt"):
+            raise storage.Held("private readiness metadata is unavailable")
+        folder = restore(router, meta, checked)
+    data = (folder / "receipt.json").read_bytes()
+    if immutable.digest(data) != meta["receiptDigest"]:
+        raise storage.Held("private readiness record differs from its Git digest")
+    private = json.loads(data)
+    if private["key"] != doc["key"] or readiness.key(private["operation"]) != doc["key"]:
+        raise storage.Held("private record is for another operation")
+    for digest in readiness.named_lists(private):
+        path = archives.list_path(folder / "entries", digest)
+        archives._read_list(path, digest)
+        entries = router.confined(f"inputs/{storage.name(access)}/readiness/entries")
+        immutable.publish(archives.list_path(entries, digest), path.read_bytes())
+    return {**private, **({"reused": True} if doc.get("reused") else {})}

@@ -127,6 +127,7 @@ import json
 import os
 import re
 import shlex
+import contextlib
 import shutil
 import subprocess
 import sys
@@ -603,6 +604,12 @@ def in_a_job(what: str) -> None:
 
 def obtain(source: dict, commits: list[str], problems_: list[str], allow, local) -> dict:
     """Serialize initialization/fetch of one mutable mirror. A complete mirror can be read without a write."""
+    if source["mirror"].startswith(storage.VIRTUAL):
+        router = storage.configured()
+        if not router:
+            raise Problem("canonical mirror needs the configured data root")
+        with router.project_writer(storage.project_id(source["url"]), "pin"):
+            return _obtain(source, commits, problems_, allow, local)
     mirror = storage.host_path(source["mirror"])
     if (mirror / "HEAD").is_file() and all(git(mirror, "cat-file", "-e", f"{c}^{{tree}}", check=False).returncode == 0 for c in commits):
         return _obtain(source, commits, problems_, allow, local)
@@ -920,13 +927,27 @@ def iso_of(seconds: int) -> str:
     return dt.datetime.fromtimestamp(seconds, dt.timezone.utc).isoformat(timespec="seconds")
 
 
+@contextlib.contextmanager
+def mirror_update(source, mirror):
+    import fcntl
+    if source["mirror"].startswith(storage.VIRTUAL):
+        router = storage.configured()
+        if not router:
+            raise Problem("canonical mirror needs the configured data root")
+        with router.project_writer(storage.project_id(source["url"]), "track"):
+            yield
+    else:
+        with (mirror.parent / ("." + mirror.name + ".pin.lock")).open("a") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            yield
+
+
 def track(source: dict, branch: str, problems_: list[str], allow, local) -> str | None:
     """Bring one branch of a source's mirror up to its repository's, and say where it is in the mirror afterwards.
     A rule that reads a branch's history reads the mirror's: a mirror cloned for an earlier batch ends where that
     batch found it, which may be before the commit the rule would choose. Where the source may not be asked (no
     `url`, a source this machine does not allow, no network), the mirror is read as it is, and the entry says where
     the branch stood."""
-    import fcntl
     mirror = storage.host_path(source["mirror"])
     ref = f"refs/heads/{branch}"
     url = source.get("url")
@@ -934,8 +955,7 @@ def track(source: dict, branch: str, problems_: list[str], allow, local) -> str 
         address = url if "://" in url else Path(url).expanduser().resolve().as_uri()
         try:
             readiness.authorise(address, allow, local=local)
-            with (mirror.parent / ("." + mirror.name + ".pin.lock")).open("a") as lock:
-                fcntl.flock(lock, fcntl.LOCK_EX)
+            with mirror_update(source, mirror):
                 subprocess.run(["git", "-c", "http.followRedirects=false", "-C", str(mirror), "fetch", "--quiet", url, f"+{ref}:{ref}"],
                                capture_output=True, env={**os.environ, "GIT_TERMINAL_PROMPT": "0"})
         except readiness.Withheld:
@@ -2200,14 +2220,20 @@ def unprofiled(request: dict, view: dict | None = None, lock: dict | None = None
 def receipt_of(key: str, entry: dict | None, view: dict) -> dict | None:
     """A request's receipt: as its resolution job wrote it, wherever that job's result is recorded (held to the
     digest the result gives it); else the file in this working copy; else in this machine's store."""
+    def opened(doc):
+        if not doc.get("metadata"):
+            return doc
+        import replay_storage
+        return replay_storage.full_readiness(doc, storage.configured(), storage.worker_access(batch.assembly_records.worker(ROOT)))
+
     jobs = {job["id"]: job for job in view["jobs"]}
     for resolver in reversed((entry or {}).get("resolvers") or []):
         raw, _ = output_of(jobs.get(resolver), f"{readiness.FOLDER}/receipts/{key}.json")
         if raw is not None:
-            return json.loads(raw)
+            return opened(json.loads(raw))
     here = ROOT / readiness.FOLDER / "receipts" / f"{key}.json"
     try:
-        return json.loads(here.read_text())
+        return opened(json.loads(here.read_text()))
     except (OSError, ValueError):
         pass
     try:

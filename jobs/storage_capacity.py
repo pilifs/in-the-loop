@@ -45,7 +45,7 @@ def accounting(router, plan):
     lookup = {r["id"]: r for r in plan}
     files = {}
     by_state = {}
-    cutoff = time.time() - storage.GRACE
+    cutoff = time.time() - storage.grace_period()
     with router.writer(recover=False) as db:
         for row in db.execute("SELECT * FROM allocations WHERE state IN ('live','quarantined')"):
             record = lookup.get(row["id"])
@@ -68,10 +68,38 @@ def accounting(router, plan):
                 continue
         dates = list(db.execute("SELECT at,detail FROM events WHERE action='release bytes' AND at>=?", (cutoff,)))
         delta = list(db.execute("SELECT detail FROM events WHERE action='purge measured'"))
-    return {"uniqueBytes": sum(files.values()), "uniqueInodes": len(files),
+    areas = {a: footprint([router.root / a]) for a in storage.AREAS}
+    return {"areas": areas, "volumeAreas": footprint([router.root / a for a in storage.AREAS]),
+            "uniqueBytes": sum(files.values()), "uniqueInodes": len(files),
             **{label + "Bytes": sum(files[k] for k, labels in by_state.items() if label in labels)
                for label in ("live", "quarantined", "pinned", "eligibleForPurge")},
             "unlinkedExclusiveBytes": sum(row["freedBytes"] for row in plan),
             "observedPurgeFreeSpaceDeltaBytes": sum(int(r[0]) for r in delta),
             "observedReleaseBytesLast14Days": sum(int(n) for _, n in dates),
             "releaseDaysSampled": len({int(t // 86400) for t, _ in dates})}
+
+def footprint(folders):
+    """Physical bytes and inodes in a union of trees. Never cross a volume boundary or follow a symlink."""
+    import stat
+    boundaries = storage.mounts()
+    seen = set()
+    size = 0
+    for folder in folders:
+        if not folder.exists():
+            continue
+        device = folder.lstat().st_dev
+        pending = [folder]
+        while pending:
+            path = pending.pop()
+            try:
+                st = path.lstat()
+            except FileNotFoundError:
+                continue
+            inode = (st.st_dev, st.st_ino)
+            if inode in seen or st.st_dev != device or path in boundaries and path != folder:
+                continue
+            seen.add(inode)
+            size += st.st_blocks * 512
+            if stat.S_ISDIR(st.st_mode):
+                pending.extend(path.iterdir())
+    return {"allocatedBytes": size, "inodes": len(seen)}

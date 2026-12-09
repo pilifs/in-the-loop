@@ -111,7 +111,21 @@ class Attempt:
     job = property(lambda self: self.record["job"])
     number = property(lambda self: self.record["number"])
     run_dir = property(lambda self: self.bulk / "run")
-    bulk = property(lambda self: Path(self.record["storage"]["path"]) if self.record.get("storage") else self.folder)
+    @property
+    def bulk(self):
+        info = self.record.get("storage")
+        if not info:
+            return self.folder
+        if not hasattr(self, "_bulk"):
+            import storage
+            router = storage.configured()
+            if router:
+                router.verify()
+                self._bulk = router.confined(f"work/{storage.name(self.job)}/{storage.name(self.id)}")
+            else:
+                self._bulk = Path(info["path"])
+        return self._bulk
+
     work_dir = property(lambda self: self.bulk / "work")
 
     def save(self, **changes) -> "Attempt":

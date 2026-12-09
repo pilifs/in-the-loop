@@ -1916,6 +1916,7 @@ class Runner:
         entry["attempt"] = attempt
         router = storage.Router.from_runner(self.runner)
         if router:
+            router.reconcile_leases(lambda aid: attempts.find(self.state, aid))
             scope = storage.worker_access(batch.assembly_records.identity(job))
             allocated = router.allocate("work", job_id, job["title"], job.get("case"), allocation=attempt.id,
                                         reserved=job_plan.get("diskReservation", 0), access=scope)
@@ -2126,8 +2127,9 @@ class Runner:
         is handed to nobody), and laid over the operation's base as a view of this attempt's own, which the steps
         find by the variable the operation names. Whether every one could be laid."""
         router = storage.Router.from_runner(self.runner)
-        access = storage.worker_access(batch.assembly_records.identity(job))
-        store = readiness.Store(self.runner["readiness_dir"], router, access)
+        scope = batch.assembly_records.identity(job)
+        access = storage.worker_access(scope)
+        store = readiness.Store(self.runner["readiness_dir"], router, access, storage.assigned_readiness(scope, ROOT) if router else ())
         result["readinessStore"] = str(store.root)
         laid = []
         for need in job.get("needs") or []:

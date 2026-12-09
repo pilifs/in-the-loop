@@ -108,6 +108,43 @@ def transfer(router):
         "toolAndSignatureControl": after}, indent=2) + "\n")
 
 
+
+def transfer_measurements(ref, receipt, manifest, results):
+    """Identify the encoder process by the full multiset of its verified object sizes
+    within the producing attempt's interval. An ambiguous match is reported as such.
+    """
+    from collections import Counter, defaultdict
+    from datetime import datetime, timedelta
+    import transfer_budget
+    result_path = next(results.glob("*/*/*/" + ref["producer"]["job"] + "/result.json"), None)
+    if result_path is None:
+        return {"state": "producing receipt unavailable"}
+    job = json.loads(result_path.read_bytes())
+    begin = datetime.fromisoformat(job["startedAt"])
+    end = datetime.fromisoformat(receipt["captured_at"]) + timedelta(seconds=1)
+    named = Counter(o["stored_bytes"] for o in manifest["objects"] if o["role"] != "manifest")
+    groups = defaultdict(list)
+    day = begin.date()
+    while day <= end.date():
+        path = transfer_budget.home() / ("requests-" + day.strftime("%Y%m%d") + ".jsonl")
+        if path.is_file():
+            with path.open() as lines:
+                for line in lines:
+                    r = json.loads(line)
+                    if r["endpoint"] == "r2:" + receipt["custody"]["bucket"] and begin <= datetime.fromisoformat(r["at"]) < end:
+                        groups[r["pid"]].append(r)
+        day += timedelta(days=1)
+    candidates = []
+    for rows in groups.values():
+        read = Counter(r.get("bytes", 0) for r in rows if r["method"] == "GET" and r["outcome"] == "ok")
+        if named and not (named - read):
+            puts = [r for r in rows if r["method"] == "PUT" and r["outcome"] in ("ok", "exists")]
+            candidates.append({"payloadPutBytes": sum(r["bytes"] for r in puts),
+                               "newPayloadPutBytes": sum(r["bytes"] for r in puts if r["outcome"] == "ok"),
+                               "readbackBytes": sum(size * count for size, count in read.items()), "putRequests": len(puts)})
+    return {"state": "identified", **candidates[0]} if len(candidates) == 1 else {"state": "ambiguous", "candidates": len(candidates)}
+
+
 def measure_pilot(router):
     import contextlib
     import storage_drill
@@ -121,7 +158,9 @@ def measure_pilot(router):
             contents = storage.measure(path)
             doc = replay.verified_receipt(replay.artifacts.Reader(journal=archive), ref)
             spool = archive.object_path("ordinary", doc["inventory"]["sha256"], "gzip")
-            result["inputs"].append({"key": ref["key"], "role": ref["role"], "rawBytes": ref["bytes"],
+            metered = transfer_measurements(ref, doc, replay.artifacts.Reader(journal=archive).manifest(doc),
+                                             Path(os.environ.get("VERIFY_RUNNER_ROOT", ROOT)) / "verification/results")
+            result["inputs"].append({"key": ref["key"], "meteredTransfer": metered, "role": ref["role"], "rawBytes": ref["bytes"],
                 "archiveStoredBytes": ref["archiveBytes"], "local": contents,
                 "retainedManifestSpoolBytes": spool.stat().st_size, "spoolAllocatedBytes": spool.stat().st_blocks * 512})
     # A full release of a verified, ordinary test generation. This volume has no production consumers.
@@ -173,11 +212,29 @@ def measure_pilot(router):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("action", choices=("seal", "replay", "transfer", "measure"))
+    parser.add_argument("action", choices=("seal", "replay", "transfer", "measure", "check-pin"))
     parser.add_argument("case", choices=CASES)
     args = parser.parse_args()
     if not os.environ.get("VERIFY_ATTEMPT_ID"):
         parser.error("this pilot runs as a job")
+    if args.action == "check-pin":
+        primary = json.loads((HERE / "vertx-new-pins.json").read_bytes())
+        original = json.loads((ROOT / "verification/setups/concurrency-transfer-10/input-lock.json").read_bytes())
+        ref = json.loads((HERE / "vertx-input.json").read_bytes())
+        by_id = {row["id"]: row for row in original["entries"]}
+        assert primary["state"] == "pinned"
+        bound = []
+        for row in primary["entries"]:
+            if row["kind"] == "git-mirror":
+                assert row["mirror"] == storage.VIRTUAL + ref["project"] + "/mirror.git" and row["how"] == "held"
+            if row["kind"] == "revision":
+                old = by_id[row["id"]]
+                assert all(row[k] == old[k] for k in ("tree", "commit", "inMirror"))
+                assert row["signature"]["state"] == old["signature"]["state"]
+                assert row["signature"].get("fingerprint") == old["signature"].get("fingerprint")
+                bound.append(row["commit"])
+        assert sorted(bound) == sorted(ref["pins"].values())
+        return
     case = CASES[args.case]
     ref_file = HERE / (args.case + "-input.json")
     if args.action in ("seal", "transfer", "measure"):

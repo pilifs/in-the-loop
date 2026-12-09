@@ -10,6 +10,8 @@ def register(sub, pipeline):
     parser = sub.add_parser("storage", help="resolve, inspect and review proof storage")
     commands = parser.add_subparsers(dest="action", required=True)
     commands.add_parser("init", help="bind the configured empty volume and journal")
+    p = commands.add_parser("bind-copy", help="verify a drained copy against its old binding")
+    p.add_argument("--from", dest="previous", required=True)
     p = commands.add_parser("scratch", help="allocate reviewable scratch")
     p.add_argument("--owner", required=True)
     p.add_argument("--purpose", required=True)
@@ -79,6 +81,8 @@ def run(args, pipeline):
             raise storage.Held("operator action unavailable in a project worker view")
         if action == "init":
             result = router.initialize()
+        elif action == "bind-copy":
+            result = router.bind_copy(args.previous)
         elif action == "scratch":
             result = router.allocate("scratch", args.owner, args.purpose, args.case, access=access)
         elif action == "explain":
@@ -91,6 +95,17 @@ def run(args, pipeline):
                 import replay_storage
                 replay_storage.verified_receipt(replay_storage.artifacts.Reader(), ref)
                 result.append({**ref, "owner": "resolver", "local": "absent", "next": "restore"})
+            with router.writer(recover=False) as db:
+                paths = []
+                for hit in result:
+                    if hit["local"] in ("live", "quarantined"):
+                        row = router.get(db, hit["key"], access)
+                        paths.append(router.live(row) if hit["local"] == "live" else router.bin(row))
+            if args.project:
+                mirror = router.mirror(args.project)
+                if mirror.is_dir() and not worker:
+                    paths.append(mirror)
+            result = {"items": result, "occupancy": storage_capacity.footprint(paths)}
         elif action == "restore":
             import replay_storage
             ref = next((r for r in storage.published_refs(pipeline.ROOT, access) if r["key"] == args.key), None)

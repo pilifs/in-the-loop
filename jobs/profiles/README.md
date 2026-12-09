@@ -43,3 +43,5 @@ a setting. `python3 jobs/setup.py record REQUEST` flags each one that no profile
 more memory than its task states, until this folder holds it: the fast-follow setup of 2026-12-03 made Caffeine,
 Spring Boot and Micronaut Core ready with settings that stayed in three cases' requests, and the next setup of each
 would have found them again from a withheld log.
+
+An `inputRepositories` entry names the canonical forge repository, the coordinates it supplies, and the setup evidence for that mapping. Expansion reports the current machine approval separately. The existing source-grant command owns approval.
