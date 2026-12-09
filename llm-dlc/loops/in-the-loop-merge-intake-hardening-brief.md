@@ -1,23 +1,33 @@
 ---
 queue.kind: product
+queue.client: codex
+queue.model: gpt-6.2-astra
+queue.effort: max
+queue.session: abaf5e8b-2258-41fb-b177-52fb6a14dcb7
+queue.proofMode: as-briefed
 queue.setup: none
+queue.generate: none
 ---
 
-# Hardening · Six merges discovered from three repositories
+# 08 · Hardening · Follow six discovered merges through admission and publication
 
-Run this check after its parent capability has landed: [`in-the-loop-continuous-merged-pr-verification`][continuous] (continuous merged-PR verification). Give the collector three repository windows and see whether it discovers, assesses and follows through on every merge. The most informative result is whether the **second PR** can use what the first left behind.
+**Queue entry** `in-the-loop-merge-intake-hardening`. The shared Astra evaluator owns the replay.
+
+**Start gate.** Keep this brief parked until its parent queue entry `in-the-loop-continuous-merged-pr-verific` has landed brief 07’s end-to-end admission and publication path. Record the parent run and landed SHA together with an ordinary discovered merge, its admitted case, and its published, receipt-backed review. A roster or simulated dispatch alone leaves the gate pending. Reuse the qualifying writer and evidence receipts from [03](03-event-driven-commits-hardening.md) and [05](05-first-attempt-evidence-hardening.md) when inspecting the parent handoff. The landed 07 intake remains this entry’s queue prerequisite. The isolated windows below exercise that same path across three repositories. [Admission and publication brief](in-the-loop-continuous-merged-pr-verification-brief.md) · [Original hardening contract][source]
+
+Give the collector three repository windows and observe whether it discovers, assesses and follows through on every merge. The second PR in each repository tests whether the first left behind a reusable artifact.
 
 Split by the user (2026-12-07), and named as a hardening brief, from `in-the-loop-storage-and-merge-intake-fast-follow.md`. Its other half, the three storage replays, is `in-the-loop-storage-hardening-brief.md` and runs after the storage brief.
 
 | Run | Entry point | Ownership |
 | --- | --- | --- |
-| After continuous merged-PR verification | Enroll each repository once in an isolated historical replay. Give the collector the windows below. | Keep normal intake, assessment and Fable case forks with parent affinity. Use the queued Fable high configuration for the parent and the landed effort policy for admitted work. Keep review rounds uncapped. |
+| After continuous merged-PR verification | Enroll each repository once in an isolated historical replay. Give the collector the windows below. | Use ordinary intake and the landed effort policy for admitted cases. Give case workers fresh sessions and keep the expected roster and caller table with the evaluator. Keep review rounds uncapped. |
 
-The parent brief ran on Fable high, `2dca147d`. Record the actual product revision used for this run. The proof comparisons below have their own upstream pins. [Continuous verification brief][continuous] · [Proof Workflow][workflow]
+Record the actual run, session, product SHA, enrollment ledger version and effort policy used. Consume brief 06’s discovery contract and brief 07’s admission and publication receipts. If a case reveals a generic defect, repair its owning component and replay the same window under a separate repair label. The broad effort experiment and live expansion decision remain in brief 09. [Discovery](06-merged-pr-discovery.md) · [Continuous verification source][continuous] · [Proof Workflow][workflow] · [Effort and live evaluation](09-merged-pr-effort-and-live-evaluation.md)
 
 ## Six merges discovered from three repositories
 
-Use read-only upstream access and isolated replay cursors. These are complete historical intervals across **all** base branches, with inclusive starts and exclusive ends. Each linked upstream census returned exactly two merged PRs. Supply the collector only the repository and time interval. Use the expected PRs below to audit its output afterward. This is a disclosed retrospective, repeatable without waiting for six new upstream merges.
+Use read-only upstream access and isolated replay cursors. These are complete historical intervals across **all** base branches, with inclusive starts and exclusive ends. Each linked upstream census returned exactly two merged PRs. Supply the collector only the repository and time interval. Keep the expected IDs, pinned comparisons, sequences and caller/control table below in the evaluator’s copy. Pin the first-pass roster and case outputs before scoring them against these expectations. Record any assistance or repair separately. This is a disclosed retrospective, repeatable without waiting for six new upstream merges.
 
 | Repository | UTC replay interval | Expected merge order and base |
 | --- | --- | --- |
@@ -42,6 +52,8 @@ Each row gives one bounded question the planner should be able to recognize. Che
 
 For Jackson and JSON-java, the first landed commit **is** the second PR's first parent. Check whether the second case actually reuses that side's prepared artifact when the build inputs match. For Commons Text, intervening commits give #768 a different parent from #770's fix. Verify that the runner resolves the actual second parent and qualifies any reuse against it. For all three pairs, record which artifact was reused or rebuilt and why. Compare the second preparation's work with the first using the runner's existing cost records.
 
+**Verify reuse on the existing six cases (N35, N36, N120, U57).** For a second PR that reuses a prepared side, show where the caller loaded its claim-relevant class and whether the digest matches the shared receipt. Compare the original shared setup record before and after member publication. For the pair with intervening commits, show the new parent identity and its independently qualified binding or first blocker. Require a nonempty observed population for each agreement claim. A pinned, assessed case with a later proof blocker can satisfy the intake gate and has an open grade in the yield tally. A discovered case still missing pins or assessment stays in the six-case denominator and leaves the intake gate open. All checks use the six cases above.
+
 ## Stopping point
 
 Publish one short report.
@@ -49,6 +61,7 @@ Publish one short report.
 - **Intake passes at 6/6 merged PRs discovered, pinned, assessed and accounted for**, two per repository, with zero omissions, extra cases or duplicate dispatches after restart. Link each case to its assessment, effort, parent/landed pins, and evidence or first precise blocker.
 - **Report formal yield independently.** Aim for a fresh fix-side formal result in each repository. Give the actual counts of PRs with a qualified proof out of six, and of established, refuted, finite-JVM-only and open obligations by revision. Separate newly executed work from reused evidence, and first-pass outcomes from repairs. Keep a missing proof or failed machinery check visible in the final tally.
 
+[source]: https://github.com/pilifs/in-the-loop/blob/a6eaa2d85b6ba4e4c3027de3ee170438b2edd6fc/llm-dlc/loops/in-the-loop-merge-intake-hardening-brief.md
 [continuous]: https://github.com/pilifs/in-the-loop/blob/574ba9cd8bbb89b4d755ab51246877a35a29daeb/llm-dlc/loops/in-the-loop-continuous-merged-pr-verification-brief.md
 [workflow]: https://github.com/pilifs/in-the-loop/blob/574ba9cd8bbb89b4d755ab51246877a35a29daeb/llm-dlc/project-proof.md
 [jackson-census]: https://github.com/FasterXML/jackson-core/pulls?q=is%3Apr+is%3Amerged+merged%3A2026-10-14T02%3A00%3A00Z..2026-10-14T02%3A15%3A59Z

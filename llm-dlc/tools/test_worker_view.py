@@ -1036,10 +1036,12 @@ class KafkasCampaignOnStandIns(Views):
     """Increment 5. The queued Kafka brief's own plan (its forecast, as committed), worked by stand-ins: every
     number here is of a simulated schedule. No Kafka session, job or spend is started."""
 
-    def test_the_plan_as_committed_is_five_rounds_of_6_6_6_12_and_12_and_agrees_with_the_briefs_tables(self):
+    def test_assisted_forecast_matches_all_thirty_cases_in_the_brief(self):
         plan = rounds.forecast(json.loads((KAFKA / "forecast.json").read_text()))
         self.assertEqual((plan["roundSizes"], plan["uniqueComparisons"], plan["firstAttemptMemberships"], plan["pairedComparisons"],
-                          plan["evaluatorPhases"], plan["automaticHandoffs"]), ([6, 6, 6, 12, 12], 30, 42, 12, 6, 5))
+                          plan["evaluatorPhases"], plan["automaticHandoffs"]), ([6] * 5, 30, 30, 0, 6, 5))
+        for row in plan["rounds"][3:]:
+            self.assertEqual(list(row["byPosition"].values()), [["assisted"]] * 6)
         brief = (KAFKA.parents[1] / "apache-kafka-30-pr-project-affinity-brief.md").read_text()
         import re
         rows = re.findall(r"^\| (\d) \| \[#(\d+)\]\(https://github\.com/apache/kafka/pull/(\d+)\)", brief, re.M)
@@ -1057,6 +1059,10 @@ class KafkasCampaignOnStandIns(Views):
     def test_the_whole_campaign_delegates_five_rounds_and_returns_six_times_with_42_memberships_and_matched_costs(self):
         self.enterContext(mock.patch.object(os, "fsync", lambda fd: None))   # 2,600 durable writes of a queue in a temporary folder
         plan = json.loads((KAFKA / "forecast.json").read_text())
+        # Exercise the paired scheduler independently of the live campaign design.
+        for row in plan["rounds"][3:]:
+            for position_ in row["positions"]:
+                position_["arms"] = ["baseline", "assisted"]
         (self.briefs / f"{plan['parent']}-brief.md").write_text("# The campaign\n\nAnd say so.\n")
         parent = self.product(f"{plan['parent']}-brief.md")
         self.assertEqual(parent, plan["parent"])
