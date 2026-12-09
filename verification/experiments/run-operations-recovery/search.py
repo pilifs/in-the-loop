@@ -64,7 +64,9 @@ if __name__ == "__main__":
     if sys.argv[1:] == ["--step"]:
         step()
     else:
-        with tempfile.TemporaryDirectory() as tmp:
+        scratch = Path.home() / ".cache/in-the-loop"
+        scratch.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(prefix="runner-search-", dir=scratch) as tmp:
             observations = {name: exercise(Path(tmp) / name, name == "missing") for name in ("present", "missing")}
         out = Path(__file__).with_name("search-result.json")
         out.write_text(json.dumps(observations, indent=2) + "\n")

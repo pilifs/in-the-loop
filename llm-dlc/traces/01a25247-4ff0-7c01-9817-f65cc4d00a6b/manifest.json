@@ -12,26 +12,26 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-12-07T20:52:15.837Z",
-  "ended": "2026-12-09T13:16:57.043Z",
-  "duration_seconds": 145481,
+  "ended": "2026-12-09T13:17:45.958Z",
+  "duration_seconds": 145530,
   "stats": {
     "turns": 8,
-    "api_calls": 968,
-    "tool_calls": 2034,
+    "api_calls": 970,
+    "tool_calls": 2041,
     "tool_errors": 67,
     "compactions": 3,
     "peak_context_tokens": 541540,
     "usage": {
-      "input_tokens": 1141889,
-      "output_tokens": 534790,
-      "cache_read_input_tokens": 268419200,
+      "input_tokens": 1144081,
+      "output_tokens": 536744,
+      "cache_read_input_tokens": 269158272,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 1021,
-    "exec": 944,
-    "apply_patch": 55,
+    "Bash": 1024,
+    "exec": 947,
+    "apply_patch": 56,
     "wait": 12,
     "send_message_to_user_async": 2
   },
@@ -67,6 +67,7 @@
     "llm-dlc/tools/queue_state.py",
     "llm-dlc/tools/sync.py",
     "llm-dlc/tools/sync_commands/push.py",
+    "llm-dlc/tools/test_agy.py",
     "llm-dlc/tools/test_performance.py",
     "verification/experiments/run-operations-recovery/baseline.py",
     "verification/experiments/run-operations-recovery/handoff.md",
@@ -127,24 +128,24 @@
     {
       "index": 3,
       "started": "2026-12-09T10:25:39.716Z",
-      "ended": "2026-12-09T13:16:57.043Z",
+      "ended": "2026-12-09T13:17:45.958Z",
       "turns": 2,
-      "api_calls": 91,
+      "api_calls": 93,
       "usage": {
-        "input_tokens": 245314,
-        "output_tokens": 50179,
-        "cache_read_input_tokens": 15363072,
+        "input_tokens": 247506,
+        "output_tokens": 52133,
+        "cache_read_input_tokens": 16102144,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 244920
+      "peak_context_tokens": 248727
     }
   ],
   "log": {
-    "sha256": "80faf0e68c9ad538795a20a35bfd8f7278f29932813427b76dd68235aaf18c85",
-    "bytes": 15964204,
-    "lines": 7930,
-    "gzip_bytes": 3066775,
-    "path": "llm-dlc/traces/01a25247-4ff0-7c01-9817-f65cc4d00a6b/logs/80faf0e68c9ad538795a20a35bfd8f7278f29932813427b76dd68235aaf18c85.jsonl.gz"
+    "sha256": "d8dd1b1b6601e10df78bc4acb96b24b4796b9336393778444429ea61640b6c0a",
+    "bytes": 16090208,
+    "lines": 7954,
+    "gzip_bytes": 3102691,
+    "path": "llm-dlc/traces/01a25247-4ff0-7c01-9817-f65cc4d00a6b/logs/d8dd1b1b6601e10df78bc4acb96b24b4796b9336393778444429ea61640b6c0a.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -411,6 +412,14 @@
       "summary": "Supply ripgrep to empty-home job steps (verification pending)",
       "body": "Preparation and submission search the runner tool environment. The isolated worker receives just the executable at /run/itl-tools/rg. A machine-local copy of ripgrep 16.0.0 was provisioned for the non-login service. Nine workload tests and all sixteen format tests passed on the host. Job 20261209-130932-verify-the-runner-search-tool-in-isolate-ad951eeaf30c collects both the ordinary search and the refusal when its prerequisite is absent.\n\nNext compare the actionable and historical projections on the same immutable receipt cohort, and keep review preparation independent of the execution that supplied its evidence.",
       "log_sha256": "80faf0e68c9ad538795a20a35bfd8f7278f29932813427b76dd68235aaf18c85"
+    },
+    {
+      "change_id": "wtqmvnpwzuorrtswrkytyptxuorpmktz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Give the search fixture disk-backed scratch (verification pending)",
+      "body": "The first search job stopped before either step: the storage router correctly refused a volume under the system temporary directory. The fixture compiles and now allocates a disposable directory on disk outside a checkout. Job 20261209-131550-verify-the-runner-search-tool-in-isolate repeats both controls. The operator baseline and incident fixtures remain pinned in 792fa214c17e.",
+      "log_sha256": "d8dd1b1b6601e10df78bc4acb96b24b4796b9336393778444429ea61640b6c0a"
     }
   ],
   "logs": {
@@ -592,6 +601,12 @@
       "bytes": 12786231,
       "lines": 6421,
       "gzip_bytes": 2401508,
+      "url": null
+    },
+    "d8dd1b1b6601e10df78bc4acb96b24b4796b9336393778444429ea61640b6c0a": {
+      "bytes": 16090208,
+      "lines": 7954,
+      "gzip_bytes": 3102691,
       "url": null
     },
     "dc966b5bac803a13a500902154c0a48d3d4a9eb3d650906b3f9d1c9d54b941a8": {
