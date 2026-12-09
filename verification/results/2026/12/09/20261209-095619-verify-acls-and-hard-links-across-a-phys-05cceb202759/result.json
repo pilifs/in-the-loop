@@ -1,0 +1,305 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261209-095619-verify-acls-and-hard-links-across-a-phys-05cceb202759",
+  "title": "Verify ACLs and hard links across a physical proof volume copy",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 0.6s, peak 35.4 MiB (estimated 1m00s, 512.0 MiB); 1 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/09/20261209-095619-verify-acls-and-hard-links-across-a-phys-05cceb202759.json",
+    "sha256": "227ab1faa72c4970a46bf35c4e26888db59f279b1cda1725a5ee19fdf89c9940",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261209-095619-verify-acls-and-hard-links-across-a-phys-05cceb202759",
+      "title": "Verify ACLs and hard links across a physical proof volume copy",
+      "description": "Copy a disposable restricted generation between the real OS and data devices. Verify the POSIX access and default ACL bytes, ordinary-lookup refusal and a hard link spanning two areas. Change only the original access ACL and prove the reverse binding is held without revoking the valid writer.",
+      "purpose": "verify",
+      "labels": {
+        "capability": [
+          "proof-storage"
+        ]
+      },
+      "submitted": {
+        "at": "2026-12-09T09:56:19+00:00",
+        "session": "01a25247-4ff0-7c01-9817-f65cc4d00a6b",
+        "run": "single-in-the-loop-proof-storage-two-drives"
+      },
+      "needs": [
+        {
+          "job": "20261209-092959-switch-the-spring-pilot-and-prove-its-wh-e27f3b44ad2e"
+        }
+      ],
+      "resources": {
+        "cpus": 1.0,
+        "memory": "512M",
+        "duration": "1m",
+        "timeout": "5m",
+        "disk": "4G"
+      },
+      "steps": [
+        {
+          "name": "Exercise real cross-device ACL drift",
+          "run": "python3 verification/storage/two-drives/service.py permissions",
+          "cwd": "."
+        }
+      ],
+      "outputs": [
+        "verification/storage/two-drives/permissions.json"
+      ]
+    }
+  },
+  "sourceCommit": "a4a4bf1a6fedcb504a25e2c63e8ca5d71009e7d1",
+  "runnerRoles": {
+    "source": "a4a4bf1a6fedcb504a25e2c63e8ca5d71009e7d1",
+    "requiredLevel": 2,
+    "capabilities": [
+      "resources.disk"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "3b8307857394217c6964045867ad677aa41433ff",
+        "digest": "b9162f3a410b565663e4d2ad8bbfaa81b252dd905f7ca81db5e57b9215ca0006",
+        "formatLevel": 5
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "3b8307857394217c6964045867ad677aa41433ff",
+        "digest": "b9162f3a410b565663e4d2ad8bbfaa81b252dd905f7ca81db5e57b9215ca0006",
+        "formatLevel": 5
+      }
+    }
+  },
+  "startedAt": "2026-12-09T09:58:01+00:00",
+  "finishedAt": "2026-12-09T09:58:20+00:00",
+  "wallSeconds": 19.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2377859,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "b9162f3a410b565663e4d2ad8bbfaa81b252dd905f7ca81db5e57b9215ca0006",
+      "commit": "3b8307857394217c6964045867ad677aa41433ff",
+      "formatLevel": 5
+    }
+  },
+  "limits": {
+    "cpus": 1.0,
+    "memoryLimitBytes": 805306368,
+    "timeoutSeconds": 300.0
+  },
+  "estimate": {
+    "cpus": 1.0,
+    "memoryBytes": 536870912,
+    "durationSeconds": 60.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 37113856,
+    "wallSeconds": 0.6,
+    "cpuSeconds": 0.2,
+    "memoryOfEstimate": 0.07,
+    "durationOfEstimate": 0.01
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Exercise real cross-device ACL drift",
+      "run": "python3 verification/storage/two-drives/service.py permissions",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 300.0,
+      "cancelled": false,
+      "wallSeconds": 0.602,
+      "cpuSeconds": 0.225,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 37113856,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-exercise-real-cross-device-acl.log",
+        "lines": 0,
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "host",
+        "enforced": false,
+        "why": "the host's network, as the runner's machine gives it"
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/storage/two-drives/permissions.json",
+      "change": "added",
+      "bytes": 1460,
+      "sha256": "3799dbf368a76e5d5eb9d273a1ecc77e1ea900ab0da7e9746c668d5a95b50ac6",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-09T09:59:29+00:00",
+    "applied": [
+      "verification/storage/two-drives/permissions.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "ed1c16f9010ffc42f1b78f92a6181f3e49f20cb8543818fe578041132d490fa4",
+    "disk": {
+      "resultBytes": 24576,
+      "retainedBytes": 61440
+    }
+  },
+  "attempt": {
+    "id": "20261209-095619-verify-acls-and-hard-links-across-a-phys-05cceb202759.001.1a2973",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261209-095619-verify-acls-and-hard-links-across-a-phys-05cceb202759/001-1a2973",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 18.1,
+  "declared": [
+    {
+      "path": "verification/storage/two-drives/permissions.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261209-095619-verify-acls-and-hard-links-across-a-phys-05cceb202759.001.1a2973"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 102.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 19.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 18.1,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 0.6,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 0.2,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 0.6
+    },
+    "queue": {
+      "writtenAt": null,
+      "announcedAt": "2026-12-09T09:57:31+00:00",
+      "seenAt": "2026-12-09T09:58:01+00:00",
+      "admittedAt": "2026-12-09T09:58:01+00:00",
+      "startedAt": "2026-12-09T09:58:01+00:00",
+      "runnerAtWorkWhenAnnounced": true,
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": 30.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261209T095820Z-54514400c16018db",
+      "outputs": "20261209T095820Z-58191817c213fc67",
+      "diff": "20261209T095820Z-597508375a67624b"
+    }
+  },
+  "disk": {
+    "reservationBytes": 4294967296,
+    "freeAtStartBytes": 237870133248,
+    "peakBytes": 3216793600,
+    "endBytes": 3216793600,
+    "retainedBytes": 49152,
+    "samples": 3,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}
