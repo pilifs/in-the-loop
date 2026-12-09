@@ -1,0 +1,323 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261209-094005-hold-and-resume-the-ordinary-queue-for-e-0f9313ddbf2a",
+  "title": "Hold and resume the ordinary queue for each two-device storage fault",
+  "status": "failed",
+  "summary": "failed: 1 failed step(s) in 2.4s, peak 88.7 MiB (estimated 3m00s, 2.0 GiB); not fulfilled: required output verification/storage/two-drives/faults.json is not there (missing)",
+  "attention": [
+    "declared output verification/storage/two-drives/faults.json was not produced",
+    "step 1 (Exercise normal admission, mount identity, and recovery) exited 1, expected 0",
+    "required output verification/storage/two-drives/faults.json is not there (missing): the job is not fulfilled without it"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/09/20261209-094005-hold-and-resume-the-ordinary-queue-for-e-0f9313ddbf2a.json",
+    "sha256": "70e23d19be2d20641db16a8aef2c05d42f8e8113020f5aa9356cb2df0c34260f",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261209-094005-hold-and-resume-the-ordinary-queue-for-e-0f9313ddbf2a",
+      "title": "Hold and resume the ordinary queue for each two-device storage fault",
+      "description": "Use separate disposable OS and data filesystem fixtures. Fill byte and inode allowances independently with a simultaneous reservation. Verify the correct device holds the job, one resume, isolated writable views, and zero fallback writes with the data volume masked or substituted.",
+      "purpose": "verify",
+      "labels": {
+        "capability": [
+          "proof-storage"
+        ]
+      },
+      "submitted": {
+        "at": "2026-12-09T09:40:05+00:00",
+        "session": "01a25247-4ff0-7c01-9817-f65cc4d00a6b",
+        "run": "single-in-the-loop-proof-storage-two-drives"
+      },
+      "resources": {
+        "cpus": 2.0,
+        "memory": "2G",
+        "duration": "3m",
+        "timeout": "16m",
+        "disk": "512M"
+      },
+      "steps": [
+        {
+          "name": "Exercise normal admission, mount identity, and recovery",
+          "run": "python3 verification/storage/two-drives/faults.py",
+          "cwd": "."
+        }
+      ],
+      "outputs": [
+        "verification/storage/two-drives/faults.json"
+      ]
+    }
+  },
+  "sourceCommit": "11dab2ef1d8831cbaedca81bd024de1e95ae8ee0",
+  "runnerRoles": {
+    "source": "11dab2ef1d8831cbaedca81bd024de1e95ae8ee0",
+    "requiredLevel": 2,
+    "capabilities": [
+      "resources.disk"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "d78007b9ae58ecf28e7a0d4c1108632b5a85b854",
+        "digest": "b9162f3a410b565663e4d2ad8bbfaa81b252dd905f7ca81db5e57b9215ca0006",
+        "formatLevel": 5
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "d78007b9ae58ecf28e7a0d4c1108632b5a85b854",
+        "digest": "b9162f3a410b565663e4d2ad8bbfaa81b252dd905f7ca81db5e57b9215ca0006",
+        "formatLevel": 5
+      }
+    }
+  },
+  "startedAt": "2026-12-09T09:46:27+00:00",
+  "finishedAt": "2026-12-09T09:46:42+00:00",
+  "wallSeconds": 15.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2310597,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "b9162f3a410b565663e4d2ad8bbfaa81b252dd905f7ca81db5e57b9215ca0006",
+      "commit": "d78007b9ae58ecf28e7a0d4c1108632b5a85b854",
+      "formatLevel": 5
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 3221225472,
+    "timeoutSeconds": 960.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 2147483648,
+    "durationSeconds": 180.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 93020160,
+    "wallSeconds": 2.4,
+    "cpuSeconds": 1.3,
+    "memoryOfEstimate": 0.04,
+    "durationOfEstimate": 0.01
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Exercise normal admission, mount identity, and recovery",
+      "run": "python3 verification/storage/two-drives/faults.py",
+      "cwd": ".",
+      "status": "failed",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 960.0,
+      "cancelled": false,
+      "wallSeconds": 2.405,
+      "cpuSeconds": 1.336,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 93020160,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-exercise-normal-admission-moun.log",
+        "lines": 13,
+        "bytes": 1130,
+        "sha256": "6f00c9019a5ba116422b1947c2781ae08352f7e27a710e1387e720fea6c4e1e9",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "Traceback (most recent call last):",
+        "  File \"/home/filip/code/in-the-loop/verification/.state/attempts/20261209-094005-hold-and-resume-the-ordinary-queue-for-e-0f9313ddbf2a/001-c19204/work/verification/storage/two-drives/faults.py\", line 191, in <module>",
+        "    main()",
+        "    ~~~~^^",
+        "  File \"/home/filip/code/in-the-loop/verification/.state/attempts/20261209-094005-hold-and-resume-the-ordinary-queue-for-e-0f9313ddbf2a/001-c19204/work/verification/storage/two-drives/faults.py\", line 186, in main",
+        "    mounts = q.mounts()",
+        "  File \"/home/filip/code/in-the-loop/verification/.state/attempts/20261209-094005-hold-and-resume-the-ordinary-queue-for-e-0f9313ddbf2a/001-c19204/work/verification/storage/two-drives/faults.py\", line 133, in mounts",
+        "    out[\"restored\"] = self.result(job)",
+        "                      ~~~~~~~~~~~^^^^^",
+        "  File \"/home/filip/code/in-the-loop/verification/.state/attempts/20261209-094005-hold-and-resume-the-ordinary-queue-for-e-0f9313ddbf2a/001-c19204/work/verification/storage/two-drives/faults.py\", line 103, in result",
+        "    row, = self.router.explain(job=job)",
+        "    ^^^^",
+        "ValueError: too many values to unpack (expected 1, got 2)"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "host",
+        "enforced": false,
+        "why": "the host's network, as the runner's machine gives it"
+      }
+    }
+  ],
+  "outputs": [],
+  "collected": {
+    "at": "2026-12-09T09:47:26+00:00",
+    "applied": [],
+    "conflicts": [],
+    "kept": [],
+    "why": "not applied: the job failed",
+    "staged": "3381c5110d6cccbd9819e80eeb2b27f793d59e30d622ffe471176937426a6cae",
+    "disk": {
+      "resultBytes": 24576,
+      "retainedBytes": 3216998400
+    }
+  },
+  "attempt": {
+    "id": "20261209-094005-hold-and-resume-the-ordinary-queue-for-e-0f9313ddbf2a.001.c19204",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261209-094005-hold-and-resume-the-ordinary-queue-for-e-0f9313ddbf2a/001-c19204",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 12.8,
+  "declared": [
+    {
+      "path": "verification/storage/two-drives/faults.json",
+      "required": true,
+      "state": "missing",
+      "files": {},
+      "producer": "20261209-094005-hold-and-resume-the-ordinary-queue-for-e-0f9313ddbf2a.001.c19204"
+    }
+  ],
+  "execution": {
+    "status": "failed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 0,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": {
+      "step": 1,
+      "name": "Exercise normal admission, mount identity, and recovery",
+      "reason": "exit",
+      "exitCode": 1
+    }
+  },
+  "fulfillment": {
+    "state": "unfulfilled",
+    "unmet": [
+      {
+        "kind": "step",
+        "step": 1,
+        "why": "exit 1, expected 0"
+      },
+      {
+        "kind": "output",
+        "path": "verification/storage/two-drives/faults.json",
+        "state": "missing",
+        "why": "required output verification/storage/two-drives/faults.json is not there (missing)"
+      }
+    ]
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 382.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 15.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 12.8,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 2.4,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 1.3,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 2.4
+    },
+    "queue": {
+      "writtenAt": null,
+      "announcedAt": "2026-12-09T09:44:02+00:00",
+      "seenAt": "2026-12-09T09:46:27+00:00",
+      "admittedAt": "2026-12-09T09:46:27+00:00",
+      "startedAt": "2026-12-09T09:46:27+00:00",
+      "runnerAtWorkWhenAnnounced": false,
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": 145.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261209T094642Z-568911cd266121c4",
+      "outputs": "20261209T094642Z-603224ff8e679b09",
+      "workdir": "20261209T094649Z-67644714644aa743"
+    }
+  },
+  "workdir": "/home/filip/code/in-the-loop/verification/.state/attempts/20261209-094005-hold-and-resume-the-ordinary-queue-for-e-0f9313ddbf2a/001-c19204/work",
+  "disk": {
+    "reservationBytes": 536870912,
+    "freeAtStartBytes": 238562459648,
+    "peakBytes": 3216986112,
+    "endBytes": 3216986112,
+    "retainedBytes": 3216986112,
+    "samples": 3,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}
