@@ -12,7 +12,7 @@
   "fix": "fbcfacf324ef02c7c6fe639056fc7aa779262767"
  },
  "firstAttempt": "../../first-attempt.json",
- "state": "After the first job. A second job (the `queued` field) runs the same step under plan revision 2, which raises the parent's run limit for T2.9 to 6,000; this record is brought up to it when it is back. Until then everything below is the first job's.",
+ "state": "Final, after the second job. Both jobs passed. The review reports the second job, which ran under plan revision 2; the first is kept under earlierAttempts, in the review's list of attempts and as review-under-revision-1.md. No job is pending and none is asked for.",
  "property": {
   "claim": "T2.9",
   "statement": "Two already-running callers each make one above-threshold triggerEvictionWhenNeeded() call and no accepted work runs. On the landing every sequentially consistent schedule returns one shared pending future and admits exactly the installer's job; on the parent some schedule returns two distinct pending futures and admits two jobs.",
@@ -50,8 +50,8 @@
  "result": {
   "repairedCoreTransfer": true,
   "countedAs": "with a new shared feature, never added to round 1's count; credited to assessor version 2",
-  "qualification": "The three conditions round 2 names hold in the first job: a complete exploration of the landed archive with only the registered observations, the independent check, and the parent's two-job schedule found by the explorer's own search (its runs 1 and 4). The parent's search itself stopped at the 3,000 runs registered as its time bound, so the explorer repeated no schedule of it: the two further runs of each witness schedule were made by the job step with the explorer's controller, each with the same choices, instructions and observation. The review row's sentence that the explorer 'ran it a second time' is the shared row's wording for every counterexample and is not what happened here (the shared-code change is Commons Pool's proposal 60d0625fd3b1). Whether that meets the brief's 'run the same schedule twice' is for the parent to score; the second job asks the explorer for a complete search.",
-  "why": "The landed archive is covered: 22 runs, every one with both callers returned, one shared pending future, no work started and one accepted job by the caller whose conditional update succeeded; the independent checker accepts the records as complete (88 race obligations). On the parent the explorer's own search reached two distinct pending futures with two accepted jobs at its second run, in either order of submission by its fifth.",
+  "qualification": "The three conditions round 2 names hold in both jobs: a complete exploration of the landed archive with only the registered observations, the independent check, and the parent's two-job schedule found by the explorer's own search (its runs 1 and 4, the same two schedules by digest in both jobs). In the second job the parent's search is complete as well, 3,785 runs within the registered 6,000, so the explorer itself ran the first schedule of each of its four observations a second time and the review row's sentence that it 'ran it a second time' is what happened; the job step's two further runs of each witness schedule agree with it. One registered expectation was wrong: the search was expected to end between about 3,030 and 3,300 runs (parentSearchPredictionsOfRevision2). Scoring is the parent's.",
+  "why": "The landed archive is covered: 22 runs, every one with both callers returned, one shared pending future, no work started and one accepted job by the caller whose conditional update succeeded; the independent checker accepts the records as complete (88 race obligations). On the parent the explorer's own search reached two distinct pending futures with two accepted jobs at its second run, in either order of submission by its fifth, and went on to the end: 3,785 runs, 39,915 race obligations checked, and four observations in all (one shared future with the first caller's job in 4 runs and with the second's in 1, two futures and two jobs in 1,872 and 1,908).",
   "landedCoverage": {
    "disposition": "established",
    "complete": true,
@@ -71,16 +71,11 @@
   "parentWitnessByTheExplorer": {
    "found": true,
    "disposition": "refuted",
-   "searchComplete": false,
-   "runs": 3000,
-   "runLimit": 3000,
-   "firstStop": {
-    "class": "run limit",
-    "text": "3000 runs made and a further order still asked for",
-    "instruction": null,
-    "run": 3000
-   },
-   "replayedByTheExplorationItself": false,
+   "searchComplete": true,
+   "runs": 3785,
+   "runLimit": 6000,
+   "firstStop": null,
+   "replayedByTheExplorationItself": true,
    "ranTwiceMoreByTheJobStepWithTheSameResult": true,
    "witnesses": [
     {
@@ -96,6 +91,47 @@
      "scheduleSha256": "de4ce02212534445c89367ce895c5fbed27d1c136eaf4019b2a087f83ac90ba1"
     }
    ]
+  },
+  "parentSearchPredictionsOfRevision2": {
+   "registeredBy": "plan revision 2 (scheduleCoverage.parentSearch), after the first job's evidence and before the second job",
+   "readings": [
+    {
+     "predicted": "the search completes within 6,000 runs",
+     "observed": "complete: True, 3785 runs",
+     "asPredicted": true
+    },
+    {
+     "predicted": "expected between about 3,030 and 3,300 runs",
+     "observed": "3785 runs",
+     "asPredicted": false
+    },
+    {
+     "predicted": "refuted",
+     "observed": "refuted",
+     "asPredicted": true
+    },
+    {
+     "predicted": "exactly the four observations the first job saw, every run with both actors returned",
+     "observed": [
+      "A=pending B=pending handles=same jobs=[A] started=0 | returned,returned: 4 runs, first at run 0",
+      "A=pending B=pending handles=distinct jobs=[B,A] started=0 | returned,returned: 1872 runs, first at run 1",
+      "A=pending B=pending handles=distinct jobs=[A,B] started=0 | returned,returned: 1908 runs, first at run 4",
+      "A=pending B=pending handles=same jobs=[B] started=0 | returned,returned: 1 runs, first at run 1515"
+     ],
+     "asPredicted": true
+    },
+    {
+     "predicted": "the explorer itself repeats the first schedule of each observation",
+     "observed": "4 repeated schedules in the explorer's receipt for 4 observations",
+     "asPredicted": true
+    },
+    {
+     "predicted": "the installer check differs in no run",
+     "observed": "0 of 3785 runs differ",
+     "asPredicted": true
+    }
+   ],
+   "note": "The expected size was wrong and is reported as it came. Its basis was that the search treats the two actors alike and would make the unequal kinds of run equal; they stayed unequal (by instructions an actor: 756 runs against 504 where one actor read the other's future inside updateAndGet, 4 against 1 where one found the marker set), while the kind with a failed compare-and-set came out equal (1,260 each way). Every run lets the first caller move first; by where the second caller first moves the runs are 2,270 (before the first caller's first read of the marker), 1,135 (before its read inside updateAndGet), 379 (before its compare-and-set) and 1 (after its return). The first job had stopped 1,485 runs into the largest of these. A reading of the records: readings/job-2-run-records.txt."
   }
  },
  "induction": {
@@ -106,14 +142,14 @@
    "history": false,
    "actors": false
   },
-  "record": "runs/20261208-180907-pr-pulsar-25988-5c13-review-476ff335/induction-open.json",
+  "record": "runs/20261208-180907-pr-pulsar-25988-5c13-review-f2b94b60/induction-open.json",
   "why": "No induction was attempted and no certificate exists. The cover is of one eviction epoch of two callers; it removes neither the history bound nor the actor bound. The first review's first stop for this row stands."
  },
  "evidenceKinds": {
   "finiteOriginalJvm": "Nine caller histories on each pin, one JVM a history and side, all eighteen as registered; four are held at their windows through the JDK's debugger interface. T2.1 and T2.2 stage the parent's two-job schedule by hand. Not produced by the explorer.",
   "legalModelWitness": "None. No model is built: every schedule is executed on the original classes.",
-  "replayOnOriginalJava": "The explorer's second run of each terminal's first schedule on the landed side and in the control (in each receipt), and the job step's two further runs of the parent's two witness schedules with the explorer's controller.",
-  "exhaustiveScCoverageOfOriginalBytecode": "Three complete explorations accepted by the independent checker: T2.9 on the landed archive and T2.12 on both. The parent side of T2.9 is a counterexample from a search that is not complete (3,000 runs). T2.13 has no coverage on either side.",
+  "replayOnOriginalJava": "The explorer's second run of each observation's first schedule, in each receipt: two on the landed side, one in the control on each side, four on the parent. Beside them the job step's two further runs of the parent's two witness schedules with the explorer's controller. The first 3,000 runs of the second job's parent search are the first job's run for run (the same choices, the same number of instructions an actor, the same observation), made by another JVM in another job.",
+  "exhaustiveScCoverageOfOriginalBytecode": "Four complete explorations accepted by the independent checker: T2.9 on the landed archive (established), T2.12 on both (established) and T2.9 on the parent (refuted: under the registered domain its outcomes are four observations, two of them outside the allowed). T2.13 has no coverage on either side.",
   "javaMemoryModel": "None. The explorer runs under sequential consistency. The marker is an AtomicReference and the size an AtomicLong, so the accesses the property rests on are volatile; no tool checked that.",
   "inductive": "None (T2.10 open, reported apart)."
  },
@@ -153,6 +189,356 @@
      "clockReads": 0,
      "firstStop": null,
      "replaysInTheExplorersReceipt": 2,
+     "explorerSeconds": 35.8,
+     "wallSecondsWithThisStepsOwnRuns": 36.7,
+     "runRecordsBytes": 43654,
+     "scenario": {
+      "class": "OneEvictionForTwoTriggers",
+      "source": "public/scenario/OneEvictionForTwoTriggers.java",
+      "sha256": "7630ec328a935e0a0ebd72faa0e85768abae744b2540e95e0bed7e8824218982",
+      "lines": 293
+     },
+     "check": "runs/20261208-180907-pr-pulsar-25988-5c13-review-f2b94b60/schedule-cover/T2.9/fix/check.json",
+     "receipt": "runs/20261208-180907-pr-pulsar-25988-5c13-review-f2b94b60/schedule-cover/T2.9/fix/receipt.json",
+     "reviewRow": {
+      "kind": "schedule cover",
+      "conclusion": "matched"
+     },
+     "installerCheck": {
+      "runsChecked": 22,
+      "runsThatDiffer": 0
+     }
+    },
+    "parent": {
+     "predicted": "refuted",
+     "verdict": "refuted",
+     "asPredicted": true,
+     "complete": true,
+     "runs": 3785,
+     "runLimit": 6000,
+     "transitions": 1292615,
+     "instructions": 3237840,
+     "longestRun": 359,
+     "terminalObservations": [
+      {
+       "observation": "A=pending B=pending handles=same jobs=[A] started=0 | returned,returned",
+       "runs": 4,
+       "firstRun": 0
+      },
+      {
+       "observation": "A=pending B=pending handles=distinct jobs=[B,A] started=0 | returned,returned",
+       "runs": 1872,
+       "firstRun": 1
+      },
+      {
+       "observation": "A=pending B=pending handles=distinct jobs=[A,B] started=0 | returned,returned",
+       "runs": 1908,
+       "firstRun": 4
+      },
+      {
+       "observation": "A=pending B=pending handles=same jobs=[B] started=0 | returned,returned",
+       "runs": 1,
+       "firstRun": 1515
+      }
+     ],
+     "outsideTheAllowed": [
+      "A=pending B=pending handles=distinct jobs=[B,A] started=0 | returned,returned",
+      "A=pending B=pending handles=distinct jobs=[A,B] started=0 | returned,returned"
+     ],
+     "raceObligationsChecked": 39915,
+     "ranWhole": {},
+     "clockReads": 0,
+     "firstStop": null,
+     "replaysInTheExplorersReceipt": 4,
+     "explorerSeconds": 6565.0,
+     "wallSecondsWithThisStepsOwnRuns": 6588.6,
+     "runRecordsBytes": 11867471,
+     "scenario": {
+      "class": "OneEvictionForTwoTriggers",
+      "source": "public/scenario/OneEvictionForTwoTriggers.java",
+      "sha256": "7630ec328a935e0a0ebd72faa0e85768abae744b2540e95e0bed7e8824218982",
+      "lines": 293
+     },
+     "check": "runs/20261208-180907-pr-pulsar-25988-5c13-review-f2b94b60/schedule-cover/T2.9/parent/check.json",
+     "receipt": "runs/20261208-180907-pr-pulsar-25988-5c13-review-f2b94b60/schedule-cover/T2.9/parent/receipt.json",
+     "readFromTheRecordsAfterwards": "The record file holds 3,789 runs: the 3,785 of the search and the explorer's four repetitions (of runs 0, 1, 4 and 1,515). Runs 0 to 2,999 equal the first job's 3,000 in choices, instructions an actor and observation. readings/job-2-run-records.txt.",
+     "reviewRow": {
+      "kind": "schedule counterexample",
+      "conclusion": "matched"
+     },
+     "installerCheck": {
+      "runsChecked": 3785,
+      "runsThatDiffer": 0
+     },
+     "witness": [
+      {
+       "observation": "A=pending B=pending handles=distinct jobs=[B,A] started=0 | returned,returned",
+       "run": 1,
+       "transitions": 358,
+       "scheduleSha256": "6988d29aa3e75c0b3588ad34c346a9f6deabd5aaa0b4179542e7ac44aaa0f718",
+       "foundByTheExplorersOwnSearch": true,
+       "replayedByTheExplorationItself": true,
+       "furtherRunsByTheJobStep": [
+        true,
+        true
+       ],
+       "lines": "runs/20261208-180907-pr-pulsar-25988-5c13-review-f2b94b60/schedule-cover/T2.9/parent/witness.txt",
+       "linesSha256": "446330ac18e6ffea7504b4789e1ba7622239a06ecbdc62ab76a23b17ef1bb9d2"
+      },
+      {
+       "observation": "A=pending B=pending handles=distinct jobs=[A,B] started=0 | returned,returned",
+       "run": 4,
+       "transitions": 358,
+       "scheduleSha256": "de4ce02212534445c89367ce895c5fbed27d1c136eaf4019b2a087f83ac90ba1",
+       "foundByTheExplorersOwnSearch": true,
+       "replayedByTheExplorationItself": true,
+       "furtherRunsByTheJobStep": [
+        true,
+        true
+       ],
+       "lines": "runs/20261208-180907-pr-pulsar-25988-5c13-review-f2b94b60/schedule-cover/T2.9/parent/witness.txt",
+       "linesSha256": "446330ac18e6ffea7504b4789e1ba7622239a06ecbdc62ab76a23b17ef1bb9d2"
+      }
+     ]
+    }
+   }
+  },
+  "T2.12": {
+   "role": "Control",
+   "allowed": [
+    "A=empty B=empty handles=none jobs=[] started=0"
+   ],
+   "sides": {
+    "fix": {
+     "predicted": "established",
+     "verdict": "established",
+     "asPredicted": true,
+     "complete": true,
+     "runs": 1,
+     "runLimit": 20000,
+     "transitions": 32,
+     "instructions": 52,
+     "longestRun": 32,
+     "terminalObservations": [
+      {
+       "observation": "A=empty B=empty handles=none jobs=[] started=0 | returned,returned",
+       "runs": 1,
+       "firstRun": 0
+      }
+     ],
+     "outsideTheAllowed": [],
+     "raceObligationsChecked": 0,
+     "ranWhole": {},
+     "clockReads": 0,
+     "firstStop": null,
+     "replaysInTheExplorersReceipt": 1,
+     "explorerSeconds": 3.7,
+     "wallSecondsWithThisStepsOwnRuns": 4.6,
+     "runRecordsBytes": 1348,
+     "scenario": {
+      "class": "NoEvictionBelowThreshold",
+      "source": "public/scenario/NoEvictionBelowThreshold.java",
+      "sha256": "891984d42a7b1a95b37644310e54d03d77a39ec8ef67ceb751368b48ab06321c",
+      "lines": 284
+     },
+     "check": "runs/20261208-180907-pr-pulsar-25988-5c13-review-f2b94b60/schedule-cover/T2.12/fix/check.json",
+     "receipt": "runs/20261208-180907-pr-pulsar-25988-5c13-review-f2b94b60/schedule-cover/T2.12/fix/receipt.json",
+     "reviewRow": {
+      "kind": "schedule cover",
+      "conclusion": "matched"
+     },
+     "installerCheck": {
+      "runsChecked": 1,
+      "runsThatDiffer": 0
+     }
+    },
+    "parent": {
+     "predicted": "established",
+     "verdict": "established",
+     "asPredicted": true,
+     "complete": true,
+     "runs": 1,
+     "runLimit": 20000,
+     "transitions": 32,
+     "instructions": 52,
+     "longestRun": 32,
+     "terminalObservations": [
+      {
+       "observation": "A=empty B=empty handles=none jobs=[] started=0 | returned,returned",
+       "runs": 1,
+       "firstRun": 0
+      }
+     ],
+     "outsideTheAllowed": [],
+     "raceObligationsChecked": 0,
+     "ranWhole": {},
+     "clockReads": 0,
+     "firstStop": null,
+     "replaysInTheExplorersReceipt": 1,
+     "explorerSeconds": 3.5,
+     "wallSecondsWithThisStepsOwnRuns": 4.3,
+     "runRecordsBytes": 1350,
+     "scenario": {
+      "class": "NoEvictionBelowThreshold",
+      "source": "public/scenario/NoEvictionBelowThreshold.java",
+      "sha256": "891984d42a7b1a95b37644310e54d03d77a39ec8ef67ceb751368b48ab06321c",
+      "lines": 284
+     },
+     "check": "runs/20261208-180907-pr-pulsar-25988-5c13-review-f2b94b60/schedule-cover/T2.12/parent/check.json",
+     "receipt": "runs/20261208-180907-pr-pulsar-25988-5c13-review-f2b94b60/schedule-cover/T2.12/parent/receipt.json",
+     "reviewRow": {
+      "kind": "schedule cover",
+      "conclusion": "matched"
+     },
+     "installerCheck": {
+      "runsChecked": 1,
+      "runsThatDiffer": 0
+     }
+    }
+   }
+  },
+  "T2.13": {
+   "role": "Formal obligation",
+   "allowed": [
+    "A=inserted B=inserted size=101 jobs=[A] started=0",
+    "A=inserted B=inserted size=101 jobs=[B] started=0"
+   ],
+   "sides": {
+    "fix": {
+     "predicted": "established",
+     "verdict": "open",
+     "asPredicted": false,
+     "complete": null,
+     "runs": null,
+     "runLimit": null,
+     "transitions": null,
+     "instructions": null,
+     "longestRun": null,
+     "terminalObservations": [],
+     "outsideTheAllowed": null,
+     "raceObligationsChecked": null,
+     "ranWhole": null,
+     "clockReads": null,
+     "firstStop": {
+      "class": "harness",
+      "text": "ValueError: run 2 did not follow the schedule it was given",
+      "instruction": null,
+      "run": 2,
+      "sameInstructionsForTheFirst": null,
+      "firstRun": null,
+      "theRunThatDiffered": null
+     },
+     "replaysInTheExplorersReceipt": null,
+     "explorerSeconds": null,
+     "wallSecondsWithThisStepsOwnRuns": null,
+     "runRecordsBytes": null,
+     "scenario": {
+      "class": "OneEvictionForTwoInserts",
+      "source": "public/scenario/OneEvictionForTwoInserts.java",
+      "sha256": "dea9fda9cf74a1dd2dccab776f200705b3779398a3f992fd15a1516f6009032c",
+      "lines": null
+     },
+     "check": "runs/20261208-180907-pr-pulsar-25988-5c13-review-f2b94b60/schedule-cover/T2.13/fix/check.json",
+     "receipt": "runs/20261208-180907-pr-pulsar-25988-5c13-review-f2b94b60/schedule-cover/T2.13/fix/receipt.json",
+     "explorersRefusal": {
+      "kind": "refused",
+      "class": "harness",
+      "at": "schedule position 3363",
+      "why": "actor 1 is not enabled there: the run is not the one the schedule was taken from",
+      "run": 2
+     },
+     "readFromTheRecordsAfterwards": "In the second job the explorer stopped with its own refusal (explorersRefusal; the receipt exists and carries it) and the shared checker then refused the records ('run 2 did not follow the schedule it was given'), so the job step's diagnostic for a run that does not repeat did not run and its row's words 'wrote no receipt' are wrong on this side. Read from the three run records afterwards: runs 1 and 2 executed the same instructions for 3,017 transitions and then different branches of java.util.concurrent.ConcurrentSkipListMap.doPut (bytecode index 381 against 540), directly after ThreadLocalRandom.nextSecondarySeed returned. It is the first job's cause at the same instruction. readings/job-2-run-records.txt.",
+     "reviewRow": {
+      "kind": "open",
+      "conclusion": "open"
+     }
+    },
+    "parent": {
+     "predicted": "refuted",
+     "verdict": "open",
+     "asPredicted": false,
+     "complete": null,
+     "runs": null,
+     "runLimit": null,
+     "transitions": null,
+     "instructions": null,
+     "longestRun": null,
+     "terminalObservations": [],
+     "outsideTheAllowed": null,
+     "raceObligationsChecked": null,
+     "ranWhole": null,
+     "clockReads": null,
+     "firstStop": {
+      "class": "harness",
+      "text": "Stop: run 2 did not repeat the instructions of the run it continues: the scenario is not deterministic under a schedule",
+      "instruction": "java.util.concurrent.ConcurrentSkipListMap.doPut(Ljava/lang/Object;Ljava/lang/Object;Z)Ljava/lang/Object;:540",
+      "run": 2,
+      "sameInstructionsForTheFirst": 1308,
+      "firstRun": {
+       "transitions": 3418,
+       "observation": "A=inserted B=inserted size=101 jobs=[A] started=0",
+       "ends": "returned,returned",
+       "clockReads": 2
+      },
+      "theRunThatDiffered": {
+       "transitions": 3666,
+       "kind": "complete",
+       "observation": "A=inserted B=inserted size=101 jobs=[B,A] started=0",
+       "why": null
+      }
+     },
+     "replaysInTheExplorersReceipt": null,
+     "explorerSeconds": null,
+     "wallSecondsWithThisStepsOwnRuns": null,
+     "runRecordsBytes": null,
+     "scenario": {
+      "class": "OneEvictionForTwoInserts",
+      "source": "public/scenario/OneEvictionForTwoInserts.java",
+      "sha256": "dea9fda9cf74a1dd2dccab776f200705b3779398a3f992fd15a1516f6009032c",
+      "lines": null
+     },
+     "check": "runs/20261208-180907-pr-pulsar-25988-5c13-review-f2b94b60/schedule-cover/T2.13/parent/check.json",
+     "reviewRow": {
+      "kind": "open",
+      "conclusion": "open"
+     }
+    }
+   }
+  }
+ },
+ "earlierAttempts": [
+  {
+   "job": "20261208-180907-pr-pulsar-25988-5c13-review-476ff335",
+   "planRevision": 1,
+   "T2.9": {
+    "fix": {
+     "predicted": "established",
+     "verdict": "established",
+     "asPredicted": true,
+     "complete": true,
+     "runs": 22,
+     "runLimit": 20000,
+     "transitions": 3798,
+     "instructions": 9054,
+     "longestRun": 181,
+     "terminalObservations": [
+      {
+       "observation": "A=pending B=pending handles=same jobs=[A] started=0 | returned,returned",
+       "runs": 12,
+       "firstRun": 0
+      },
+      {
+       "observation": "A=pending B=pending handles=same jobs=[B] started=0 | returned,returned",
+       "runs": 10,
+       "firstRun": 1
+      }
+     ],
+     "outsideTheAllowed": [],
+     "raceObligationsChecked": 88,
+     "ranWhole": {},
+     "clockReads": 0,
+     "firstStop": null,
+     "replaysInTheExplorersReceipt": 2,
      "explorerSeconds": 35.9,
      "wallSecondsWithThisStepsOwnRuns": 36.8,
      "runRecordsBytes": 43673,
@@ -164,10 +550,6 @@
      },
      "check": "runs/20261208-180907-pr-pulsar-25988-5c13-review-476ff335/schedule-cover/T2.9/fix/check.json",
      "receipt": "runs/20261208-180907-pr-pulsar-25988-5c13-review-476ff335/schedule-cover/T2.9/fix/receipt.json",
-     "reviewRow": {
-      "kind": "schedule cover",
-      "conclusion": "matched"
-     },
      "installerCheck": {
       "runsChecked": 22,
       "runsThatDiffer": 0
@@ -230,10 +612,6 @@
      },
      "check": "runs/20261208-180907-pr-pulsar-25988-5c13-review-476ff335/schedule-cover/T2.9/parent/check.json",
      "receipt": "runs/20261208-180907-pr-pulsar-25988-5c13-review-476ff335/schedule-cover/T2.9/parent/receipt.json",
-     "reviewRow": {
-      "kind": "schedule counterexample",
-      "conclusion": "matched"
-     },
      "installerCheck": {
       "runsChecked": 3000,
       "runsThatDiffer": 0
@@ -270,212 +648,8 @@
      ]
     }
    }
-  },
-  "T2.12": {
-   "role": "Control",
-   "allowed": [
-    "A=empty B=empty handles=none jobs=[] started=0"
-   ],
-   "sides": {
-    "fix": {
-     "predicted": "established",
-     "verdict": "established",
-     "asPredicted": true,
-     "complete": true,
-     "runs": 1,
-     "runLimit": 20000,
-     "transitions": 32,
-     "instructions": 52,
-     "longestRun": 32,
-     "terminalObservations": [
-      {
-       "observation": "A=empty B=empty handles=none jobs=[] started=0 | returned,returned",
-       "runs": 1,
-       "firstRun": 0
-      }
-     ],
-     "outsideTheAllowed": [],
-     "raceObligationsChecked": 0,
-     "ranWhole": {},
-     "clockReads": 0,
-     "firstStop": null,
-     "replaysInTheExplorersReceipt": 1,
-     "explorerSeconds": 3.5,
-     "wallSecondsWithThisStepsOwnRuns": 4.4,
-     "runRecordsBytes": 1349,
-     "scenario": {
-      "class": "NoEvictionBelowThreshold",
-      "source": "public/scenario/NoEvictionBelowThreshold.java",
-      "sha256": "891984d42a7b1a95b37644310e54d03d77a39ec8ef67ceb751368b48ab06321c",
-      "lines": 284
-     },
-     "check": "runs/20261208-180907-pr-pulsar-25988-5c13-review-476ff335/schedule-cover/T2.12/fix/check.json",
-     "receipt": "runs/20261208-180907-pr-pulsar-25988-5c13-review-476ff335/schedule-cover/T2.12/fix/receipt.json",
-     "reviewRow": {
-      "kind": "schedule cover",
-      "conclusion": "matched"
-     },
-     "installerCheck": {
-      "runsChecked": 1,
-      "runsThatDiffer": 0
-     }
-    },
-    "parent": {
-     "predicted": "established",
-     "verdict": "established",
-     "asPredicted": true,
-     "complete": true,
-     "runs": 1,
-     "runLimit": 20000,
-     "transitions": 32,
-     "instructions": 52,
-     "longestRun": 32,
-     "terminalObservations": [
-      {
-       "observation": "A=empty B=empty handles=none jobs=[] started=0 | returned,returned",
-       "runs": 1,
-       "firstRun": 0
-      }
-     ],
-     "outsideTheAllowed": [],
-     "raceObligationsChecked": 0,
-     "ranWhole": {},
-     "clockReads": 0,
-     "firstStop": null,
-     "replaysInTheExplorersReceipt": 1,
-     "explorerSeconds": 3.6,
-     "wallSecondsWithThisStepsOwnRuns": 4.5,
-     "runRecordsBytes": 1350,
-     "scenario": {
-      "class": "NoEvictionBelowThreshold",
-      "source": "public/scenario/NoEvictionBelowThreshold.java",
-      "sha256": "891984d42a7b1a95b37644310e54d03d77a39ec8ef67ceb751368b48ab06321c",
-      "lines": 284
-     },
-     "check": "runs/20261208-180907-pr-pulsar-25988-5c13-review-476ff335/schedule-cover/T2.12/parent/check.json",
-     "receipt": "runs/20261208-180907-pr-pulsar-25988-5c13-review-476ff335/schedule-cover/T2.12/parent/receipt.json",
-     "reviewRow": {
-      "kind": "schedule cover",
-      "conclusion": "matched"
-     },
-     "installerCheck": {
-      "runsChecked": 1,
-      "runsThatDiffer": 0
-     }
-    }
-   }
-  },
-  "T2.13": {
-   "role": "Formal obligation",
-   "allowed": [
-    "A=inserted B=inserted size=101 jobs=[A] started=0",
-    "A=inserted B=inserted size=101 jobs=[B] started=0"
-   ],
-   "sides": {
-    "fix": {
-     "predicted": "established",
-     "verdict": "open",
-     "asPredicted": false,
-     "complete": null,
-     "runs": null,
-     "runLimit": null,
-     "transitions": null,
-     "instructions": null,
-     "longestRun": null,
-     "terminalObservations": [],
-     "outsideTheAllowed": null,
-     "raceObligationsChecked": null,
-     "ranWhole": null,
-     "clockReads": null,
-     "firstStop": {
-      "class": "harness",
-      "text": "Stop: run 2 did not repeat the instructions of the run it continues: the scenario is not deterministic under a schedule",
-      "instruction": "java.util.concurrent.ConcurrentSkipListMap.doPut(Ljava/lang/Object;Ljava/lang/Object;Z)Ljava/lang/Object;:540",
-      "run": 0,
-      "sameInstructionsForTheFirst": 3056,
-      "firstRun": {
-       "transitions": 3402,
-       "observation": "A=inserted B=inserted size=101 jobs=[A] started=0",
-       "ends": "returned,returned",
-       "clockReads": 2
-      },
-      "theRunThatDiffered": {
-       "transitions": 3461,
-       "kind": "complete",
-       "observation": "A=inserted B=inserted size=101 jobs=[A] started=0",
-       "why": null
-      }
-     },
-     "replaysInTheExplorersReceipt": null,
-     "explorerSeconds": null,
-     "wallSecondsWithThisStepsOwnRuns": null,
-     "runRecordsBytes": null,
-     "scenario": {
-      "class": "OneEvictionForTwoInserts",
-      "source": "public/scenario/OneEvictionForTwoInserts.java",
-      "sha256": "dea9fda9cf74a1dd2dccab776f200705b3779398a3f992fd15a1516f6009032c",
-      "lines": null
-     },
-     "check": "runs/20261208-180907-pr-pulsar-25988-5c13-review-476ff335/schedule-cover/T2.13/fix/check.json",
-     "reviewRow": {
-      "kind": "open",
-      "conclusion": "open"
-     }
-    },
-    "parent": {
-     "predicted": "refuted",
-     "verdict": "open",
-     "asPredicted": false,
-     "complete": null,
-     "runs": null,
-     "runLimit": null,
-     "transitions": null,
-     "instructions": null,
-     "longestRun": null,
-     "terminalObservations": [],
-     "outsideTheAllowed": null,
-     "raceObligationsChecked": null,
-     "ranWhole": null,
-     "clockReads": null,
-     "firstStop": {
-      "class": "harness",
-      "text": "Stop: run 1 did not repeat the instructions of the run it continues: the scenario is not deterministic under a schedule",
-      "instruction": "java.util.concurrent.ConcurrentSkipListMap.doPut(Ljava/lang/Object;Ljava/lang/Object;Z)Ljava/lang/Object;:100",
-      "run": 0,
-      "sameInstructionsForTheFirst": 1217,
-      "firstRun": {
-       "transitions": 3424,
-       "observation": "A=inserted B=inserted size=101 jobs=[A] started=0",
-       "ends": "returned,returned",
-       "clockReads": 2
-      },
-      "theRunThatDiffered": {
-       "transitions": 3666,
-       "kind": "complete",
-       "observation": "A=inserted B=inserted size=101 jobs=[B,A] started=0",
-       "why": null
-      }
-     },
-     "replaysInTheExplorersReceipt": null,
-     "explorerSeconds": null,
-     "wallSecondsWithThisStepsOwnRuns": null,
-     "runRecordsBytes": null,
-     "scenario": {
-      "class": "OneEvictionForTwoInserts",
-      "source": "public/scenario/OneEvictionForTwoInserts.java",
-      "sha256": "dea9fda9cf74a1dd2dccab776f200705b3779398a3f992fd15a1516f6009032c",
-      "lines": null
-     },
-     "check": "runs/20261208-180907-pr-pulsar-25988-5c13-review-476ff335/schedule-cover/T2.13/parent/check.json",
-     "reviewRow": {
-      "kind": "open",
-      "conclusion": "open"
-     }
-    }
-   }
   }
- },
- "earlierAttempts": [],
+ ],
  "callerObservations": {
   "kind": "finite original JVM",
   "histories": 9,
@@ -490,7 +664,7 @@
     "T2.11"
    ]
   },
-  "record": "runs/20261208-180907-pr-pulsar-25988-5c13-review-476ff335/observations.json"
+  "record": "runs/20261208-180907-pr-pulsar-25988-5c13-review-f2b94b60/observations.json"
  },
  "jobs": [
   {
@@ -517,9 +691,43 @@
      "runtime.json": "40104b0ed98330ee8ab3b538b58a117ff345d7ff20ef6ca3b4213c82591267a3"
     }
    }
+  },
+  {
+   "id": "20261208-180907-pr-pulsar-25988-5c13-review-f2b94b60",
+   "status": "passed",
+   "sourceCommit": "e3d4a5676eb6e6720584bb2d8a8b57a9ac69e2b1",
+   "planSha256": "d793da4c7a90c14fbb2b7032923e156b62d04b75811ff556a1b6c3705fcf723a",
+   "planRevision": 2,
+   "startedAt": "2026-12-08T22:57:35+00:00",
+   "finishedAt": "2026-12-09T00:52:28+00:00",
+   "elapsedSeconds": 6893.0,
+   "stepSeconds": 6880.3,
+   "cpuSeconds": 12023.4,
+   "peakMemoryBytes": 3512913920,
+   "summary": "passed: 1 passed step(s) in 1h54m, peak 3.3 GiB (estimated 3h30m, 6.0 GiB); 30 output file(s) changed",
+   "scheduleStepWallSeconds": 6693.5,
+   "peakChildProcessKiB": 2255572,
+   "receipt": "verification/results/2026/12/08/20261208-180907-pr-pulsar-25988-5c13-review-f2b94b60/result.json",
+   "measurement": {
+    "schema": "project-measurement/v1",
+    "key": "40428c3d965432aebf06f6d636bb4cd2ee571f8157beac20e9a9ec1d8228a62f",
+    "measuredAnew": [
+     {
+      "job": "20261208-180907-pr-pulsar-25988-5c13-review-476ff335",
+      "why": "it measured on something else",
+      "differs": [
+       "plan"
+      ]
+     }
+    ],
+    "records": {
+     "observations.json": "7d73f36c0f828304ca82340c0c9411a99e619eb7016cda68af58937a467707d4",
+     "runtime.json": "40104b0ed98330ee8ab3b538b58a117ff345d7ff20ef6ca3b4213c82591267a3"
+    }
+   }
   }
  ],
- "queued": "20261208-180907-pr-pulsar-25988-5c13-review-f2b94b60",
+ "queued": null,
  "caseLocalEffort": {
   "scenarios": [
    {
@@ -561,8 +769,8 @@
   "sharedFilesChanged": 0,
   "proposals": []
  },
- "legs": 2,
- "jobsRun": 1,
+ "legs": 3,
+ "jobsRun": 2,
  "planRevisions": [
   1,
   2
@@ -586,8 +794,9 @@
   }
  ],
  "openQuestions": [
-  "Whether two further runs of a witness schedule by the job step, with the explorer's controller, count as the brief's 'run the same schedule twice' when the search stopped at its limit. The second job is meant to make the question moot.",
-  "How the explorer could cover a public insert: two runs of one schedule take different instructions in java.util.concurrent.ConcurrentSkipListMap.doPut, whose index levels come from ThreadLocalRandom's per-thread secondary seed (T2.13, open on both sides). A fixed seed would cover the schedules of one draw of levels and not the draws.",
+  "How the explorer could cover a public insert: two runs of one schedule take different instructions in java.util.concurrent.ConcurrentSkipListMap.doPut, whose index levels come from ThreadLocalRandom's per-thread secondary seed (T2.13, open on both sides in both jobs). A fixed seed would cover the schedules of one draw of levels and not the draws.",
+  "Whether a row for a claim that stops should take its first stop from the explorer's receipt when one exists: the job step's words for T2.13 on the landing in the second job ('wrote no receipt') describe the first job's stop, not the second's.",
+  "How to predict the size of a search from a part of it: the parent's 3,785 runs were expected to be 3,030 to 3,300 from the first 3,000.",
   "T2.10: which checked route could carry the ownership invariant across epochs, with the worker's cleanup and a trigger as actors."
  ],
  "agentCost": {
