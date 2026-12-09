@@ -12,28 +12,28 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-12-07T20:52:15.837Z",
-  "ended": "2026-12-09T22:34:11.519Z",
-  "duration_seconds": 178916,
+  "ended": "2026-12-09T22:48:53.022Z",
+  "duration_seconds": 179797,
   "stats": {
     "turns": 13,
-    "api_calls": 2208,
-    "tool_calls": 5125,
-    "tool_errors": 167,
+    "api_calls": 2275,
+    "tool_calls": 5357,
+    "tool_errors": 172,
     "compactions": 8,
     "peak_context_tokens": 550751,
     "usage": {
-      "input_tokens": 2536189,
-      "output_tokens": 1247396,
-      "cache_read_input_tokens": 623346688,
+      "input_tokens": 2596691,
+      "output_tokens": 1279778,
+      "cache_read_input_tokens": 641122176,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 2635,
-    "exec": 2153,
-    "apply_patch": 302,
+    "Bash": 2784,
+    "exec": 2220,
+    "apply_patch": 317,
     "wait": 31,
-    "send_message_to_user_async": 3,
+    "send_message_to_user_async": 4,
     "sleep": 1
   },
   "files_touched": [
@@ -61,6 +61,8 @@
     "jobs/test_view.py",
     "jobs/workloads/generic.py",
     "jobs/workloads/verification.py",
+    "lib/tools/test_tests_leave_nothing.py",
+    "lib/tools/tests_leave_nothing.py",
     "llm-dlc/README.md",
     "llm-dlc/loops/02-event-driven-commits-results.md",
     "llm-dlc/loops/03-event-driven-commits-hardening-results.md",
@@ -142,6 +144,7 @@
     "llm-dlc/tools/writer_workspace.py",
     "verification/README.md",
     "verification/experiments/event-driven-commits-hardening/inputs.py",
+    "verification/experiments/event-driven-commits-hardening/junit-checkpoint.md",
     "verification/experiments/event-driven-commits-hardening/staging.py",
     "verification/experiments/event-driven-commits/rehearse.py",
     "verification/experiments/run-operations-recovery/baseline.py",
@@ -281,24 +284,24 @@
     {
       "index": 8,
       "started": "2026-12-09T19:35:22.761Z",
-      "ended": "2026-12-09T22:34:11.519Z",
+      "ended": "2026-12-09T22:48:53.022Z",
       "turns": 1,
-      "api_calls": 58,
+      "api_calls": 125,
       "usage": {
-        "input_tokens": 190783,
-        "output_tokens": 21716,
-        "cache_read_input_tokens": 8802560,
+        "input_tokens": 251285,
+        "output_tokens": 54098,
+        "cache_read_input_tokens": 26578048,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 219085
+      "peak_context_tokens": 304889
     }
   ],
   "log": {
-    "sha256": "3ec68a691d6e876b9b5c3ca020213fb2f6f7e2552f0cea9cff76dc060891c254",
-    "bytes": 37269386,
-    "lines": 18645,
-    "gzip_bytes": 7311517,
-    "path": "llm-dlc/traces/01a25247-4ff0-7c01-9817-f65cc4d00a6b/logs/3ec68a691d6e876b9b5c3ca020213fb2f6f7e2552f0cea9cff76dc060891c254.jsonl.gz"
+    "sha256": "7077cc1004aea76c428d55eaf656bc1e4b4d1e675ab9feedb3de9f98aeb57af8",
+    "bytes": 38241091,
+    "lines": 19262,
+    "gzip_bytes": 7472543,
+    "path": "llm-dlc/traces/01a25247-4ff0-7c01-9817-f65cc4d00a6b/logs/7077cc1004aea76c428d55eaf656bc1e4b4d1e675ab9feedb3de9f98aeb57af8.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -973,6 +976,14 @@
       "summary": "Recover the Pulsar cut after JUnit advances the staging line",
       "body": "The two real producers landed once each. Pulsar job 20261209-193857-pr-pulsar-25988-a5e9-review-e0ea77e9 reproduced all eight histories on both pins. JUnit restored original job 20261208-181053-pr-junit-framework-6-review-e8fa692f with 39 verified outputs, 26 finite grades and four open grades. Round 1 seal b4db47557f51 preserves the separate JUnit queue checkpoint blocker.\n\nResending Pulsar after B returned its original receipt. Empty ordinary archive caches restored the same 1,342,140 bytes before and after removal of its registered staging worktree. Independent Git and served-byte readers verified the tag at A, develop at B and B unavailable under A’s order. The final A inventory accounted for all three originals. The changed-path selector had no further tests. Next are B’s covering gate and separate authorization, delivery replay, and a JUnit checkpoint reassessment with no new proof job.",
       "log_sha256": "3ec68a691d6e876b9b5c3ca020213fb2f6f7e2552f0cea9cff76dc060891c254"
+    },
+    {
+      "change_id": "qpkmkzxwlwolwzwnuntprqszvpwrznvm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Attribute test writes to the session under the monitored directory",
+      "body": "The independent covering run dca02aa063a14ff38765451ebf348049 on JUnit staging B reported the enclosing checkout UUID instead of the session whose manifest the test wrote. Snapshot each path relative to its monitored root before identifying or excluding its session. All five guard tests passed, including a checkout under another session UUID and the private mount-namespace control.\n\nThat same frozen tree also omitted two case scripts from its committed inventory. Keep its failed test evidence and original staging request 99b639eea411dc7904c3f78808399835615ab226bd2f6d737cc4c837ab81ff26. Its authorized delivery verified 1,419,496 bytes independently of that covering gate.",
+      "log_sha256": "7077cc1004aea76c428d55eaf656bc1e4b4d1e675ab9feedb3de9f98aeb57af8"
     }
   ],
   "logs": {
@@ -1178,6 +1189,12 @@
       "bytes": 12935276,
       "lines": 6571,
       "gzip_bytes": 2423415,
+      "url": null
+    },
+    "7077cc1004aea76c428d55eaf656bc1e4b4d1e675ab9feedb3de9f98aeb57af8": {
+      "bytes": 38241091,
+      "lines": 19262,
+      "gzip_bytes": 7472543,
       "url": null
     },
     "78cc0257e632cfb44505a236f5c288884cdf327bdbc8c3f3140d03ea29b619b0": {

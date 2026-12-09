@@ -70,13 +70,15 @@ def snapshot(places: dict[str, list[Path]], skip: set[str] = frozenset()) -> dic
         for top in paths:
             files = [top] if top.is_file() else sorted(p for p in top.rglob("*") if p.is_file()) if top.is_dir() else []
             for path in files:
-                if any(s in str(path) for s in skip):
+                relative = path.name if path == top else str(path.relative_to(top))
+                if any(s in relative for s in skip):
                     continue
                 try:
                     st = path.stat()
                 except OSError:
                     continue
-                seen[str(path)] = (kind, st.st_size, st.st_mtime_ns, st.st_ino)
+                found = SESSION.search(relative)
+                seen[str(path)] = (kind, st.st_size, st.st_mtime_ns, st.st_ino, found.group() if found else None)
     return seen
 
 
@@ -87,13 +89,13 @@ def left(before: dict, after: dict) -> list[dict]:
         was, now = before.get(path), after.get(path)
         if was == now:
             continue
-        found = SESSION.search(path)
+        session = (now or was)[4]
         rows.append(
             {
                 "path": path,
                 "kind": (now or was)[0],
                 "what": "appeared" if was is None else "gone" if now is None else "changed",
-                **({"session": found.group()} if found else {}),
+                **({"session": session} if session else {}),
             }
         )
     return rows

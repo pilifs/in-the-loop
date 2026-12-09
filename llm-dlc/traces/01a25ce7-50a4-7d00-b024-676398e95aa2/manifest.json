@@ -12,19 +12,19 @@
     "codex-auto-review"
   ],
   "started": "2026-12-09T22:23:13.077Z",
-  "ended": "2026-12-09T22:33:00.602Z",
-  "duration_seconds": 588,
+  "ended": "2026-12-09T22:48:43.023Z",
+  "duration_seconds": 1530,
   "stats": {
-    "turns": 12,
-    "api_calls": 14,
+    "turns": 16,
+    "api_calls": 19,
     "tool_calls": 0,
     "tool_errors": 0,
     "compactions": 0,
-    "peak_context_tokens": 77107,
+    "peak_context_tokens": 115074,
     "usage": {
-      "input_tokens": 79233,
-      "output_tokens": 1597,
-      "cache_read_input_tokens": 672896,
+      "input_tokens": 118016,
+      "output_tokens": 2130,
+      "cache_read_input_tokens": 1159296,
       "cache_creation_input_tokens": 0
     }
   },
@@ -34,24 +34,24 @@
     {
       "index": 0,
       "started": "2026-12-09T22:23:13.077Z",
-      "ended": "2026-12-09T22:33:00.602Z",
-      "turns": 12,
-      "api_calls": 14,
+      "ended": "2026-12-09T22:48:43.023Z",
+      "turns": 16,
+      "api_calls": 19,
       "usage": {
-        "input_tokens": 79233,
-        "output_tokens": 1597,
-        "cache_read_input_tokens": 672896,
+        "input_tokens": 118016,
+        "output_tokens": 2130,
+        "cache_read_input_tokens": 1159296,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 77107
+      "peak_context_tokens": 115074
     }
   ],
   "log": {
-    "sha256": "78c41d6660a2253dc0240bea4af695bbabc65c78ac58789ed9575027ab147964",
-    "bytes": 687377,
-    "lines": 175,
-    "gzip_bytes": 130761,
-    "path": "llm-dlc/traces/01a25ce7-50a4-7d00-b024-676398e95aa2/logs/78c41d6660a2253dc0240bea4af695bbabc65c78ac58789ed9575027ab147964.jsonl.gz"
+    "sha256": "05e052203829207fd69a0842ce5dbd7f1449a5f51d9622399798b5221e5a37e8",
+    "bytes": 1011464,
+    "lines": 234,
+    "gzip_bytes": 202174,
+    "path": "llm-dlc/traces/01a25ce7-50a4-7d00-b024-676398e95aa2/logs/05e052203829207fd69a0842ce5dbd7f1449a5f51d9622399798b5221e5a37e8.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -62,9 +62,23 @@
       "summary": "Recover the Pulsar cut after JUnit advances the staging line",
       "body": "The two real producers landed once each. Pulsar job 20261209-193857-pr-pulsar-25988-a5e9-review-e0ea77e9 reproduced all eight histories on both pins. JUnit restored original job 20261208-181053-pr-junit-framework-6-review-e8fa692f with 39 verified outputs, 26 finite grades and four open grades. Round 1 seal b4db47557f51 preserves the separate JUnit queue checkpoint blocker.\n\nResending Pulsar after B returned its original receipt. Empty ordinary archive caches restored the same 1,342,140 bytes before and after removal of its registered staging worktree. Independent Git and served-byte readers verified the tag at A, develop at B and B unavailable under A’s order. The final A inventory accounted for all three originals. The changed-path selector had no further tests. Next are B’s covering gate and separate authorization, delivery replay, and a JUnit checkpoint reassessment with no new proof job.",
       "log_sha256": "78c41d6660a2253dc0240bea4af695bbabc65c78ac58789ed9575027ab147964"
+    },
+    {
+      "change_id": "qpkmkzxwlwolwzwnuntprqszvpwrznvm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Attribute test writes to the session under the monitored directory",
+      "body": "The independent covering run dca02aa063a14ff38765451ebf348049 on JUnit staging B reported the enclosing checkout UUID instead of the session whose manifest the test wrote. Snapshot each path relative to its monitored root before identifying or excluding its session. All five guard tests passed, including a checkout under another session UUID and the private mount-namespace control.\n\nThat same frozen tree also omitted two case scripts from its committed inventory. Keep its failed test evidence and original staging request 99b639eea411dc7904c3f78808399835615ab226bd2f6d737cc4c837ab81ff26. Its authorized delivery verified 1,419,496 bytes independently of that covering gate.",
+      "log_sha256": "05e052203829207fd69a0842ce5dbd7f1449a5f51d9622399798b5221e5a37e8"
     }
   ],
   "logs": {
+    "05e052203829207fd69a0842ce5dbd7f1449a5f51d9622399798b5221e5a37e8": {
+      "bytes": 1011464,
+      "lines": 234,
+      "gzip_bytes": 202174,
+      "url": null
+    },
     "78c41d6660a2253dc0240bea4af695bbabc65c78ac58789ed9575027ab147964": {
       "bytes": 687377,
       "lines": 175,

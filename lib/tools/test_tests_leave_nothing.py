@@ -38,7 +38,8 @@ class TestsLeaveNothing(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
-        self.root, self.home = Path(tmp.name) / "checkout", Path(tmp.name) / "home"
+        # A managed checkout can itself live under a different session UUID.
+        self.root, self.home = Path(tmp.name) / MINE / "checkout", Path(tmp.name) / MINE / "home"
         for sid in (A, B):
             (self.root / "llm-dlc/traces" / sid).mkdir(parents=True)
             (self.root / "llm-dlc/traces" / sid / "manifest.json").write_text(
