@@ -3,6 +3,36 @@
   "shard": "2026/12/09",
   "results": [
     {
+      "id": "20261209-100520-check-the-actual-fstab-guard-without-exp",
+      "title": "Check the actual fstab guard without exposing the OS fallback",
+      "status": "failed",
+      "summary": "failed: 1 failed step(s) in 0.6s, peak 66.3 MiB (estimated 2m00s, 2.0 GiB); not fulfilled: required output verification/storage/two-drives/physical-mounts.json is not there (missing) (and 1 more)",
+      "attention": [
+        "declared output verification/storage/two-drives/physical-mounts.json was not produced",
+        "declared output verification/storage/two-drives/device-reservations.json was not produced",
+        "step 1 (Mount identity, actual OS underlay and outstanding reservations) exited 1, expected 0",
+        "required output verification/storage/two-drives/physical-mounts.json is not there (missing): the job is not fulfilled without it",
+        "required output verification/storage/two-drives/device-reservations.json is not there (missing): the job is not fulfilled without it"
+      ],
+      "capabilities": [
+        "proof-storage"
+      ],
+      "purpose": "verify",
+      "links": {},
+      "sourceCommit": "326f37a2072abd9cca36197f0baa5d4b9cd19203",
+      "finishedAt": "2026-12-09T10:07:25+00:00",
+      "wallSeconds": 0.6,
+      "peakMemoryBytes": 69562368,
+      "estimate": {
+        "cpus": 2.0,
+        "memoryBytes": 2147483648,
+        "durationSeconds": 120.0,
+        "notes": null
+      },
+      "host": "vm-1",
+      "result": "2026/12/09/20261209-100520-check-the-actual-fstab-guard-without-exp/result.json"
+    },
+    {
       "id": "20261209-095332-account-for-the-mounted-spring-project-a-c22db379ea41",
       "title": "Account for the mounted Spring project and its retained historical readers",
       "status": "passed",
