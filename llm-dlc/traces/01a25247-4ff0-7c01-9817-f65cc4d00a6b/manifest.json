@@ -12,26 +12,26 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-12-07T20:52:15.837Z",
-  "ended": "2026-12-09T18:15:24.892Z",
-  "duration_seconds": 163389,
+  "ended": "2026-12-09T18:20:11.157Z",
+  "duration_seconds": 163675,
   "stats": {
     "turns": 10,
-    "api_calls": 1953,
-    "tool_calls": 4378,
+    "api_calls": 1967,
+    "tool_calls": 4410,
     "tool_errors": 141,
     "compactions": 6,
     "peak_context_tokens": 550751,
     "usage": {
-      "input_tokens": 2073977,
-      "output_tokens": 1117280,
-      "cache_read_input_tokens": 563186304,
+      "input_tokens": 2078877,
+      "output_tokens": 1124510,
+      "cache_read_input_tokens": 568683776,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 2157,
-    "exec": 1904,
-    "apply_patch": 283,
+    "Bash": 2173,
+    "exec": 1919,
+    "apply_patch": 284,
     "wait": 30,
     "send_message_to_user_async": 3,
     "sleep": 1
@@ -249,24 +249,24 @@
     {
       "index": 6,
       "started": "2026-12-09T17:25:18.404Z",
-      "ended": "2026-12-09T18:15:24.892Z",
+      "ended": "2026-12-09T18:20:11.157Z",
       "turns": 0,
-      "api_calls": 227,
+      "api_calls": 241,
       "usage": {
-        "input_tokens": 263558,
-        "output_tokens": 108943,
-        "cache_read_input_tokens": 56052992,
+        "input_tokens": 268458,
+        "output_tokens": 116173,
+        "cache_read_input_tokens": 61550464,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 361886
+      "peak_context_tokens": 372832
     }
   ],
   "log": {
-    "sha256": "10d59629163d4a03cae5517bf8fc2b9a2a4fa352d94e0dc6b11f847ec5efa1ee",
-    "bytes": 31407670,
-    "lines": 16412,
-    "gzip_bytes": 6049481,
-    "path": "llm-dlc/traces/01a25247-4ff0-7c01-9817-f65cc4d00a6b/logs/10d59629163d4a03cae5517bf8fc2b9a2a4fa352d94e0dc6b11f847ec5efa1ee.jsonl.gz"
+    "sha256": "224627c71cff31b06fd817d9fc6cf27160b8e5defbc4a7e4f363061268aff51c",
+    "bytes": 31586305,
+    "lines": 16537,
+    "gzip_bytes": 6089300,
+    "path": "llm-dlc/traces/01a25247-4ff0-7c01-9817-f65cc4d00a6b/logs/224627c71cff31b06fd817d9fc6cf27160b8e5defbc4a7e4f363061268aff51c.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -698,9 +698,17 @@
       "change_id": "rmwsklkzspkpxsllsuuzmywyrsokyzqp",
       "commit_id": null,
       "immutable": false,
-      "summary": "Expose consumer progress and preserve trace readers (verification pending)",
+      "summary": "Report consumer cursors and retain trace readers (verification pending)",
       "body": "Report the contiguous settled cursor and next outstanding event per consumer. Reconcile from a named journal descriptor without replaying completed effects. Keep the existing injected revision reader and repository-independent hooks usable, and qualify numeric parent selections through the ordinary CLI. Nine focused tests and the isolated workflow replay passed.\n\nThe 30-control fault job passed in 47.1 seconds on source 5f27f9a9643c. Retain its verified receipt. Job 20261209-180936-verify-explicit-writer-cursors-and-compa-e1ad7c3cc5f8 measures the final reader changes. Next repeat all changed-path suites and record the final handover with the independent operator decisions.",
       "log_sha256": "10d59629163d4a03cae5517bf8fc2b9a2a4fa352d94e0dc6b11f847ec5efa1ee"
+    },
+    {
+      "change_id": "tntxxlrkppyzkoprpkztwrtlzpkqxysz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record event writer acceptance and evaluator handover",
+      "body": "Record the ten implementation changes, operator commands and verified collector evidence. The final changed-path run ab96f9f7e44c4017a9ad78c8e0f8e2fc passed all 2,290 tests across 116 suites. Nine domain jobs passed, including the same-source retry for the superseded out-of-memory attempt. Seven declared outputs matched their measured byte lengths and SHA-256 digests.\n\nHand the verified writer to brief 03 for independent readback in real proof-workflow workspaces. The results identify the restricted historical Antigravity review and the decisions on live polling, historical publication and editorial classification. The script inventory tests, report links and repository checks were verified.",
+      "log_sha256": "224627c71cff31b06fd817d9fc6cf27160b8e5defbc4a7e4f363061268aff51c"
     }
   ],
   "logs": {
@@ -744,6 +752,12 @@
       "bytes": 20535393,
       "lines": 11208,
       "gzip_bytes": 3871338,
+      "url": null
+    },
+    "224627c71cff31b06fd817d9fc6cf27160b8e5defbc4a7e4f363061268aff51c": {
+      "bytes": 31586305,
+      "lines": 16537,
+      "gzip_bytes": 6089300,
       "url": null
     },
     "2981823d9144be105e09f4c715d99f717d7fcf8df08a5f7f5014771827ec4dcf": {

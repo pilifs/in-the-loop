@@ -1,5 +1,17 @@
 # Event-driven commits and trace publication
 
+## Acceptance
+
+The local writer passed the two-commit outage, competing watcher, crash, cold restore and release rehearsals.
+The final changed-path run passed 2,290 tests across 116 suites with zero skips. The worker verified 30 fault
+controls and nine reader and compatibility cases. The normal host cutover and independent live polling remain
+operator decisions. Brief 03 owns independent readback in real proof-workflow workspaces.
+
+The final product change is `rmwsklkzspkp`. Its checked Git revision with recorded session trailers is
+`a2b37830f2aef28ac83d2b48b3ab784b8fd9e8a8`. Its product files match the reader job's measured source
+`0876df75958d6fea090de97b24d529d4e3f2a004`. The handover below gives the submission key, receipt lookup,
+restart and rollback commands. [Final fault receipt](../../verification/experiments/event-driven-commits/final-receipt.json) · [Historical reader comparison](../../verification/experiments/event-driven-commits/reader-parity.json)
+
 ## Starting point
 
 The integration workspace and the local tracking ref for `origin/develop` both named `d3fee0b1f1af691ae63b45db3e21a099751fea9b`. Its tree was `66af19c7661e8eaf6517763179106ebfffef6f71`. The reviewed design baseline was `90ae2dab96277848ca42907f742e086f56d38a43`. Both supplied copies of the brief had SHA-256 `2572da4ea77c91bc086bc2b130a21d3edc26a8c9e890e44d6ee26a0eb9886d34`.
@@ -191,3 +203,39 @@ and an export hook had no repository service. The fixes keep both entry points u
 initialized writers use the verified reader. Job `20261209-180936-verify-explicit-writer-cursors-and-compa-e1ad7c3cc5f8`
 checks the operator's cursor and parent-selection commands and those compatibility paths. The next decision is
 to compare its verdict with the full corrected changed-path run and record the final handover.
+
+The reader job passed in 4.6 seconds at 71.1 MiB peak. Its step promised nine tests and reported nine
+executed, zero failed, zero errors and zero skipped. Collector `97e790d07420eca03c20b80d64e9e472ed8a9bea`
+retained the receipt with SHA-256 `5c558583a225e100e70d4637cf92a5d9dbd6cafeab086c5fa0e57ba59826a04f`.
+Changed-path run `ab96f9f7e44c4017a9ad78c8e0f8e2fc` then passed all 116 selected suites and all 2,290
+executed tests. The runner verified that the tested inputs remained covered between its start and end trees.
+The named scanner-policy test passed separately. Of this brief's ten queued jobs, nine passed and the
+superseded 3 GiB attempt remains recorded as out of memory. All ten have terminal receipts.
+
+### Revisions for the independent evaluator
+
+| jj change | Slice | Verification |
+| --- | --- | --- |
+| `uumyyszqltty` | Pin the kickoff and incident inputs | 19 precursor tests and the scanner-policy control |
+| `lroulooszprs` | Admit immutable candidates and reconstruct their receipts | Five writer controls including same-base competition and disk exhaustion |
+| `uokqtvrsrrws` | Route ordinary scoped commits and watcher landings through the writer | Two-commit outage, independent ref and byte checks, stock release rehearsal |
+| `mzlrkoopqvxr` | Seal normalized provider segments and immutable cuts | Five capture controls, including partial records, rotation and bounded correction |
+| `mpurkwqrlqtm` | Freeze checkpoint and promotion intents and fence public transfers | Three remote-effect controls plus five capture controls on the worker |
+| `mllvsxymynrr` | Publish whole proof reviews and recover run continuations | JUnit and Resilience4j original evidence, Pulsar parent selection, Jackson polling and process-crash controls |
+| `mnoltsllslpw` | Retain the shadow inventory and the larger-budget retry | Verified collector digest and same-source 22-control functional receipt |
+| `quzpwxkwmzzs` | Install the paused cutover, restore evidence and serve tag-based views | 28 controls and reader parity across 998 sessions |
+| `mkmlxxnutorw` | Preserve pending controller inputs and reconcile stale process identity | 30 controls and positive and negative promotion gates |
+| `rmwsklkzspkp` | Expose consumer cursors and preserve the existing hook and trace readers | Nine independently executed checks and the corrected changed-path run |
+
+The old integration host had 117 historical landing attempts on record when inspected. Its longest writer
+section was 1,198.414 seconds. The final two disposable workload sections took 9 and 10 milliseconds.
+The recorded repository workloads differ in size and scope.
+
+### Decisions before publication
+
+The repository check reported zero errors and seven warnings for a person to judge. Five sessions each have
+one call with a missing model identifier priced at zero. Their IDs begin `01a24c7a`, `01a24ee6`,
+`01a24f90`, `01a25010` and `01a250a5`. The two source decisions concern earlier fetches from
+`https://ajax.googleapis.com/ajax/` (three requests) and `https://services.gradle.org/distributions-snapshots/`
+(five requests). The operator owns pricing and source-list changes. The restricted Antigravity review,
+historical republication, editorial decisions and live polling authority are recorded above.
