@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-09T18:26:37.305Z",
-  "duration_seconds": 1921734,
+  "ended": "2026-12-09T19:01:29.880Z",
+  "duration_seconds": 1923826,
   "stats": {
     "turns": 785,
-    "api_calls": 8522,
-    "tool_calls": 7451,
+    "api_calls": 8526,
+    "tool_calls": 7454,
     "tool_errors": 69,
     "compactions": 30,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 119921,
-      "output_tokens": 5822852,
-      "cache_read_input_tokens": 2774392794,
-      "cache_creation_input_tokens": 16737434
+      "input_tokens": 119931,
+      "output_tokens": 5825064,
+      "cache_read_input_tokens": 2775952092,
+      "cache_creation_input_tokens": 16742104
     }
   },
   "tools": {
-    "Bash": 6668,
+    "Bash": 6671,
     "SendMessage": 279,
     "Edit": 130,
     "Read": 101,
@@ -603,24 +603,24 @@
     {
       "index": 30,
       "started": "2026-12-09T08:47:13.234Z",
-      "ended": "2026-12-09T18:26:37.305Z",
+      "ended": "2026-12-09T19:01:29.880Z",
       "turns": 16,
-      "api_calls": 196,
+      "api_calls": 200,
       "usage": {
-        "input_tokens": 460,
-        "output_tokens": 153648,
-        "cache_read_input_tokens": 47520228,
-        "cache_creation_input_tokens": 373566
+        "input_tokens": 470,
+        "output_tokens": 155860,
+        "cache_read_input_tokens": 49079526,
+        "cache_creation_input_tokens": 378236
       },
-      "peak_context_tokens": 388101
+      "peak_context_tokens": 392771
     }
   ],
   "log": {
-    "sha256": "b9dff14a004ebbdef0255d2a6acbf3550d5dc1357edba10acf53e437d9db9830",
-    "bytes": 155913562,
-    "lines": 75748,
-    "gzip_bytes": 26910745,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/b9dff14a004ebbdef0255d2a6acbf3550d5dc1357edba10acf53e437d9db9830.jsonl.gz"
+    "sha256": "8058a43a03ab830a825cae28c044a4890e56f6b95433d143b5756768b704ccff",
+    "bytes": 155958660,
+    "lines": 75778,
+    "gzip_bytes": 26917445,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/8058a43a03ab830a825cae28c044a4890e56f6b95433d143b5756768b704ccff.jsonl.gz"
   },
   "subagents": [
     {
@@ -37416,6 +37416,46 @@
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
       "log_sha256": "b9dff14a004ebbdef0255d2a6acbf3550d5dc1357edba10acf53e437d9db9830"
+    },
+    {
+      "change_id": "lqlssknrrysvyswuzllvwsluyslmxzky",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set up brief 03 by reusing the concurrency-transfer-10 builds",
+      "body": "Brief 03 (event-driven commits hardening) uses two cases whose comparisons already name verification/setups/concurrency-transfer-10/request.json: Pulsar #25988 (landed-tests at builds, receipt 9552c2c0497a) and JUnit Framework #6261 (landed-tests at tests-run, receipt 1a72b5b98efb). The setup reuses that request, its lock 079be08ef99a and both receipts unchanged, and submitted no job. A request of the brief's own was drafted and dropped before submission: a readiness key covers the batch name and lock path, so it would have rebuilt both cases from source under new keys.\n\nChecked read-only: both receipts are satisfied and every archive entry list reads in full. The Pulsar class paths that classpath.py writes from the receipt give the managed-ledger jar digests the plan binds on both sides. JUnit job e8fa692f's result (SHA-256 750b93a9578d) and all 39 declared outputs match the checkout, including the 26 observation rows. Its private-archive copy is remote only, so restoring it is left to the domain run. Also left to the domain run and its watcher: the one Pulsar proof start, and provisioning the scoped writer, producer workspaces and staging boundary. The page lists the exact writer, checkpoint, release-rehearsal and readback commands at 04b284e6. Its Setup record section was written by setup.py record. The record also rewrote the shared folder's own record with only renderer wording changes, and those files were restored.",
+      "log_sha256": "8058a43a03ab830a825cae28c044a4890e56f6b95433d143b5756768b704ccff"
+    },
+    {
+      "change_id": "xnzryslmrxpkowqxwtwznruxusrqpsvn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the watcher’s decisions and queue log for event-driven-commits-hardening-setup",
+      "body": "Record the watcher’s progress on the single-agent run event-driven-commits-hardening-setup before landing its work.",
+      "log_sha256": "8058a43a03ab830a825cae28c044a4890e56f6b95433d143b5756768b704ccff"
+    },
+    {
+      "change_id": "xyzuksosllsusvrzlokmlpyuvtvkrqmw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run event-driven-commits-hardening-setup into...",
+      "body": "The single-agent run event-driven-commits-hardening-setup (session 18ba414a-c841-4dad-9476-68f4cec1cede) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "8058a43a03ab830a825cae28c044a4890e56f6b95433d143b5756768b704ccff"
+    },
+    {
+      "change_id": "vmlymusyomxppzxrruumstmrtsrpryty",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Put the setup record of event-driven-commits-hardening into its brief",
+      "body": "The setup run event-driven-commits-hardening-setup left a 'Setup record' section in its record (jobs/setup.py writes it, in five fixed sections), and brief_queue.py put it into llm-dlc/loops/03-event-driven-commits-hardening.md and ~/code/scripts/analysis/03-event-driven-commits-hardening.md, for the domain agent.",
+      "log_sha256": "8058a43a03ab830a825cae28c044a4890e56f6b95433d143b5756768b704ccff"
+    },
+    {
+      "change_id": "zutxntwrryxwovnlymvtlqupuvwuzuqs",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
+      "log_sha256": "8058a43a03ab830a825cae28c044a4890e56f6b95433d143b5756768b704ccff"
     }
   ],
   "logs": {
@@ -40845,6 +40885,12 @@
       "lines": 14042,
       "gzip_bytes": 5824474,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/7ff569385c13aff826baa5a40eaf108c02462962bd6f128f6b1ecd5e301663b0.jsonl.gz"
+    },
+    "8058a43a03ab830a825cae28c044a4890e56f6b95433d143b5756768b704ccff": {
+      "bytes": 155958660,
+      "lines": 75778,
+      "gzip_bytes": 26917445,
+      "url": null
     },
     "807948ba319ba5d714e7e69e6aaa2fcff92d9a0482a0416816ff38c2c42003d2": {
       "bytes": 107044756,
