@@ -1,0 +1,55 @@
+{
+  "schema": "resilience4j-2506-schedule-check/v1",
+  "scenario": "OnePermitOwnedOnceWithInlineReturn",
+  "allowed": [
+    "cancel=true W1=cancelled W2=granted callback-exit=absent trace=P,W2-success available=0 returned=W2 final=1",
+    "cancel=false W1=granted W2=granted callback-exit=W2-pending,1 trace=P,enter,exit,P,W2-success available=0 returned=W1-in-callback,W2 final=1"
+  ],
+  "verdict": "open",
+  "complete": false,
+  "runs": 150,
+  "transitions": 298500,
+  "instructions": 862650,
+  "longestRun": 1990,
+  "terminals": [
+    {
+      "terminal": "cancel=false W1=granted W2=granted callback-exit=W2-pending,1 trace=P,enter,exit,P,W2-success available=0 returned=W1-in-callback,W2 final=1 | returned,returned",
+      "kind": "complete",
+      "runs": 150,
+      "first": 0
+    }
+  ],
+  "outside": [],
+  "firstStop": "150 runs made and a further order still asked for",
+  "runLimit": 150,
+  "ranWhole": {},
+  "clockReads": 300,
+  "replaysInReceipt": [],
+  "recordsBytes": 2948926,
+  "recordsSha256": "fe6cee7eb15133674a3380930c3fe67bd6cc05c31ee8295e63e56f9b2235d0f8",
+  "controllerSha256": "5cda75f1438e3756fbac3447852c829e6ae5f2d05695ac505e6bd4b4fbd7082c",
+  "scenarioSha256": "fdad33f9c1234c0fc46f7757536657d61eb727cab41c9eed1f0c278aafbdc15f",
+  "scenarioLines": 296,
+  "explorerSeconds": 531.7,
+  "exploredSeconds": 532.4,
+  "firstRunOfEachTerminal": {
+    "cancel=false W1=granted W2=granted callback-exit=W2-pending,1 trace=P,enter,exit,P,W2-success available=0 returned=W1-in-callback,W2 final=1": 0
+  },
+  "predicted": "established",
+  "dependence": {
+    "dependentPairsARun": {
+      "least": 17,
+      "most": 17
+    },
+    "ofThemOnlyThroughAFieldWithNoObject": {
+      "least": 10,
+      "most": 10
+    },
+    "accessesARunOfFieldsWithNoObject": {
+      "io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead$$Lambda.arg$1": 6,
+      "io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead$$Lambda.arg$2": 2,
+      "io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead$$Lambda.arg$3": 2
+    }
+  },
+  "wallSeconds": 537.6
+}

@@ -1,0 +1,98 @@
+# cancel=true W1=cancelled W2=pending available=0 events=none owners=0 ledger=broken | returned,returned: the first schedule that reached it, 96 of its transitions (the scenario, the bulkhead's classes, the semaphore, the request's state and the queue's poll and remove)
+    0  actor 0  OnePermitOwnedOnceByCancelAndRelease.actor0()V:0  getstatic  [["s", "OnePermitOwnedOnceByCancelAndRelease.registered", "r"]]
+    1  actor 0  OnePermitOwnedOnceByCancelAndRelease.actor0()V:3  invokevirtual
+    2  actor 0  OnePermitOwnedOnceByCancelAndRelease$History.releaseByHolder()V:1  getfield  [["f", 596, "OnePermitOwnedOnceByCancelAndRelease$History.bulkhead", "r"]]
+    3  actor 0  OnePermitOwnedOnceByCancelAndRelease$History.releaseByHolder()V:4  invokeinterface
+    4  actor 0  io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead.releasePermission()V:1  getfield  [["f", 597, "io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead.semaphore", "r"]]
+    5  actor 0  io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead.releasePermission()V:4  invokevirtual
+    6  actor 0  java.util.concurrent.Semaphore.release()V:1  getfield  [["f", 598, "java.util.concurrent.Semaphore.sync", "r"]]
+    7  actor 0  java.util.concurrent.Semaphore.release()V:5  invokevirtual
+    9  actor 0  java.util.concurrent.Semaphore$Sync.tryReleaseShared(I)Z:1  invokevirtual
+   12  actor 0  java.util.concurrent.Semaphore$Sync.tryReleaseShared(I)Z:27  invokevirtual
+   17  actor 0  java.util.concurrent.Semaphore$Sync.tryReleaseShared(I)Z:34  ireturn
+   22  actor 0  java.util.concurrent.Semaphore.release()V:9  return
+   23  actor 0  io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead.releasePermission()V:8  invokevirtual
+   24  actor 0  io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead.grantPendingPermissions()V:1  getfield  [["f", 597, "io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead.grantsInProgress", "r"]]
+   25  actor 0  io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead.grantPendingPermissions()V:4  invokevirtual
+   26  actor 0  java.util.concurrent.atomic.AtomicInteger.getAndIncrement()I:0  getstatic  [["s", "java.util.concurrent.atomic.AtomicInteger.U", "r"]]
+   27  actor 0  java.util.concurrent.atomic.AtomicInteger.getAndIncrement()I:4  getstatic  [["s", "java.util.concurrent.atomic.AtomicInteger.VALUE", "r"]]
+   28  actor 0  java.util.concurrent.atomic.AtomicInteger.getAndIncrement()I:8  invokevirtual
+   34  actor 0  java.util.concurrent.atomic.AtomicInteger.getAndIncrement()I:11  ireturn
+   35  actor 0  io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead.grantPendingPermissions()V:16  getfield  [["f", 597, "io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead.pendingPermissions", "r"]]
+   36  actor 0  io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead.grantPendingPermissions()V:19  invokevirtual
+   44  actor 0  io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead.grantPendingPermissions()V:26  getfield  [["f", 597, "io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead.semaphore", "r"]]
+   45  actor 0  io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead.grantPendingPermissions()V:29  invokevirtual
+   46  actor 0  java.util.concurrent.Semaphore.tryAcquire()Z:1  getfield  [["f", 598, "java.util.concurrent.Semaphore.sync", "r"]]
+   47  actor 0  java.util.concurrent.Semaphore.tryAcquire()Z:5  invokevirtual
+   48  actor 0  java.util.concurrent.Semaphore$Sync.nonfairTryAcquireShared(I)I:1  invokevirtual
+   51  actor 0  java.util.concurrent.Semaphore$Sync.nonfairTryAcquireShared(I)I:16  invokevirtual
+   56  actor 0  java.util.concurrent.Semaphore$Sync.nonfairTryAcquireShared(I)I:23  ireturn
+   57  actor 0  java.util.concurrent.Semaphore.tryAcquire()Z:16  ireturn
+   58  actor 0  io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead.grantPendingPermissions()V:36  getfield  [["f", 597, "io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead.pendingPermissions", "r"]]
+   59  actor 0  io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead.grantPendingPermissions()V:39  invokevirtual
+   60  actor 0  java.util.concurrent.ConcurrentLinkedQueue.poll()Ljava/lang/Object;:1  getfield  [["f", 608, "java.util.concurrent.ConcurrentLinkedQueue.head", "r"]]
+   61  actor 0  java.util.concurrent.ConcurrentLinkedQueue.poll()Ljava/lang/Object;:8  getfield  [["f", 613, "java.util.concurrent.ConcurrentLinkedQueue$Node.item", "r"]]
+   62  actor 0  java.util.concurrent.ConcurrentLinkedQueue.poll()Ljava/lang/Object;:21  invokevirtual
+   99  actor 0  java.util.concurrent.ConcurrentLinkedQueue.poll()Ljava/lang/Object;:53  areturn
+  100  actor 0  io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead.grantPendingPermissions()V:61  invokevirtual
+  101  actor 0  io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead$PendingPermission.tryGrant()Z:1  getfield  [["f", 614, "io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead$PendingPermission.state", "r"]]
+  102  actor 0  io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead$PendingPermission.tryGrant()Z:6  invokevirtual
+  103  actor 0  java.util.concurrent.atomic.AtomicInteger.compareAndSet(II)Z:0  getstatic  [["s", "java.util.concurrent.atomic.AtomicInteger.U", "r"]]
+  104  actor 0  java.util.concurrent.atomic.AtomicInteger.compareAndSet(II)Z:4  getstatic  [["s", "java.util.concurrent.atomic.AtomicInteger.VALUE", "r"]]
+  105  actor 1  OnePermitOwnedOnceByCancelAndRelease.actor1()V:0  getstatic  [["s", "OnePermitOwnedOnceByCancelAndRelease.registered", "r"]]
+  106  actor 1  OnePermitOwnedOnceByCancelAndRelease.actor1()V:3  invokevirtual
+  107  actor 1  OnePermitOwnedOnceByCancelAndRelease$History.cancelFirstWaiter()V:2  getfield  [["f", 596, "OnePermitOwnedOnceByCancelAndRelease$History.w1", "r"]]
+  108  actor 1  OnePermitOwnedOnceByCancelAndRelease$History.cancelFirstWaiter()V:6  invokevirtual
+  109  actor 1  io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead$PendingPermission.cancel(Z)Z:1  getfield  [["f", 614, "io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead$PendingPermission.state", "r"]]
+  110  actor 1  io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead$PendingPermission.cancel(Z)Z:6  invokevirtual
+  111  actor 1  java.util.concurrent.atomic.AtomicInteger.compareAndSet(II)Z:0  getstatic  [["s", "java.util.concurrent.atomic.AtomicInteger.U", "r"]]
+  112  actor 1  java.util.concurrent.atomic.AtomicInteger.compareAndSet(II)Z:4  getstatic  [["s", "java.util.concurrent.atomic.AtomicInteger.VALUE", "r"]]
+  113  actor 1  java.util.concurrent.atomic.AtomicInteger.compareAndSet(II)Z:9  invokevirtual  [["u", 630, "compareAndSetInt", "rw", "object"]]
+  114  actor 1  java.util.concurrent.atomic.AtomicInteger.compareAndSet(II)Z:12  ireturn
+  115  actor 1  io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead$PendingPermission.cancel(Z)Z:14  invokespecial
+  240  actor 1  io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead$$Lambda/hidden.accept(Ljava/lang/Object;Ljava/lang/Object;)V:1  getfield  [["F", "io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead$$Lambda+0x00007b025c009618.arg$1", "r"]]
+  241  actor 1  io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead$$Lambda/hidden.accept(Ljava/lang/Object;Ljava/lang/Object;)V:5  getfield  [["F", "io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead$$Lambda+0x00007b025c009618.arg$2", "r"]]
+  242  actor 1  io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead$$Lambda/hidden.accept(Ljava/lang/Object;Ljava/lang/Object;)V:9  getfield  [["F", "io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead$$Lambda+0x00007b025c009618.arg$3", "r"]]
+  243  actor 1  io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead$$Lambda/hidden.accept(Ljava/lang/Object;Ljava/lang/Object;)V:20  invokevirtual
+  244  actor 1  io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead.lambda$acquirePermissionAsync$5(Ljava/util/concurrent/ScheduledFuture;Lio/github/resilience4j/bulkhead/internal/SemaphoreBulkhead$PendingPermission;Ljava/lang/Void;Ljava/lang/Throwable;)V:2  invokeinterface
+  285  actor 1  io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead.lambda$acquirePermissionAsync$5(Ljava/util/concurrent/ScheduledFuture;Lio/github/resilience4j/bulkhead/internal/SemaphoreBulkhead$PendingPermission;Ljava/lang/Void;Ljava/lang/Throwable;)V:14  getfield  [["f", 597, "io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead.pendingPermissions", "r"]]
+  286  actor 1  io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead.lambda$acquirePermissionAsync$5(Ljava/util/concurrent/ScheduledFuture;Lio/github/resilience4j/bulkhead/internal/SemaphoreBulkhead$PendingPermission;Ljava/lang/Void;Ljava/lang/Throwable;)V:18  invokevirtual
+  287  actor 1  java.util.concurrent.ConcurrentLinkedQueue.remove(Ljava/lang/Object;)Z:7  getfield  [["f", 608, "java.util.concurrent.ConcurrentLinkedQueue.head", "r"]]
+  288  actor 1  java.util.concurrent.ConcurrentLinkedQueue.remove(Ljava/lang/Object;)Z:18  getfield  [["f", 613, "java.util.concurrent.ConcurrentLinkedQueue$Node.next", "r"]]
+  289  actor 1  java.util.concurrent.ConcurrentLinkedQueue.remove(Ljava/lang/Object;)Z:24  getfield  [["f", 613, "java.util.concurrent.ConcurrentLinkedQueue$Node.item", "r"]]
+  290  actor 1  java.util.concurrent.ConcurrentLinkedQueue.remove(Ljava/lang/Object;)Z:82  getfield  [["f", 656, "java.util.concurrent.ConcurrentLinkedQueue$Node.item", "r"]]
+  291  actor 1  java.util.concurrent.ConcurrentLinkedQueue.remove(Ljava/lang/Object;)Z:95  invokevirtual
+  365  actor 1  java.util.concurrent.ConcurrentLinkedQueue.remove(Ljava/lang/Object;)Z:18  getfield  [["f", 656, "java.util.concurrent.ConcurrentLinkedQueue$Node.next", "r"]]
+  366  actor 1  java.util.concurrent.ConcurrentLinkedQueue.remove(Ljava/lang/Object;)Z:24  getfield  [["f", 656, "java.util.concurrent.ConcurrentLinkedQueue$Node.item", "r"]]
+  367  actor 1  java.util.concurrent.ConcurrentLinkedQueue.remove(Ljava/lang/Object;)Z:36  invokevirtual
+  369  actor 1  java.util.concurrent.ConcurrentLinkedQueue.remove(Ljava/lang/Object;)Z:129  ireturn
+  370  actor 1  io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead.lambda$acquirePermissionAsync$5(Ljava/util/concurrent/ScheduledFuture;Lio/github/resilience4j/bulkhead/internal/SemaphoreBulkhead$PendingPermission;Ljava/lang/Void;Ljava/lang/Throwable;)V:40  return
+  371  actor 1  io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead$$Lambda/hidden.accept(Ljava/lang/Object;Ljava/lang/Object;)V:23  return
+  463  actor 1  io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead$PendingPermission.cancel(Z)Z:17  ireturn
+  464  actor 1  OnePermitOwnedOnceByCancelAndRelease$History.cancelFirstWaiter()V:19  putfield  [["f", 596, "OnePermitOwnedOnceByCancelAndRelease$History.cancel", "w"]]
+  465  actor 1  OnePermitOwnedOnceByCancelAndRelease$History.cancelFirstWaiter()V:42  return
+  466  actor 1  OnePermitOwnedOnceByCancelAndRelease.actor1()V:6  return
+  467  actor 0  java.util.concurrent.atomic.AtomicInteger.compareAndSet(II)Z:9  invokevirtual  [["u", 630, "compareAndSetInt", "rw", "object"]]
+  468  actor 0  java.util.concurrent.atomic.AtomicInteger.compareAndSet(II)Z:12  ireturn
+  469  actor 0  io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead$PendingPermission.tryGrant()Z:9  ireturn
+  470  actor 0  io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead.grantPendingPermissions()V:16  getfield  [["f", 597, "io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead.pendingPermissions", "r"]]
+  471  actor 0  io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead.grantPendingPermissions()V:19  invokevirtual
+  479  actor 0  io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead.grantPendingPermissions()V:26  getfield  [["f", 597, "io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead.semaphore", "r"]]
+  480  actor 0  io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead.grantPendingPermissions()V:29  invokevirtual
+  481  actor 0  java.util.concurrent.Semaphore.tryAcquire()Z:1  getfield  [["f", 598, "java.util.concurrent.Semaphore.sync", "r"]]
+  482  actor 0  java.util.concurrent.Semaphore.tryAcquire()Z:5  invokevirtual
+  483  actor 0  java.util.concurrent.Semaphore$Sync.nonfairTryAcquireShared(I)I:1  invokevirtual
+  486  actor 0  java.util.concurrent.Semaphore$Sync.nonfairTryAcquireShared(I)I:23  ireturn
+  487  actor 0  java.util.concurrent.Semaphore.tryAcquire()Z:16  ireturn
+  488  actor 0  io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead.grantPendingPermissions()V:131  getfield  [["f", 597, "io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead.grantsInProgress", "r"]]
+  489  actor 0  io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead.grantPendingPermissions()V:136  invokevirtual
+  490  actor 0  java.util.concurrent.atomic.AtomicInteger.addAndGet(I)I:0  getstatic  [["s", "java.util.concurrent.atomic.AtomicInteger.U", "r"]]
+  491  actor 0  java.util.concurrent.atomic.AtomicInteger.addAndGet(I)I:4  getstatic  [["s", "java.util.concurrent.atomic.AtomicInteger.VALUE", "r"]]
+  492  actor 0  java.util.concurrent.atomic.AtomicInteger.addAndGet(I)I:8  invokevirtual
+  498  actor 0  java.util.concurrent.atomic.AtomicInteger.addAndGet(I)I:13  ireturn
+  499  actor 0  io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead.grantPendingPermissions()V:150  return
+  500  actor 0  io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead.releasePermission()V:11  return
+  501  actor 0  OnePermitOwnedOnceByCancelAndRelease$History.releaseByHolder()V:12  putfield  [["f", 596, "OnePermitOwnedOnceByCancelAndRelease$History.release", "w"]]
+  502  actor 0  OnePermitOwnedOnceByCancelAndRelease$History.releaseByHolder()V:35  return
+  503  actor 0  OnePermitOwnedOnceByCancelAndRelease.actor0()V:6  return
+

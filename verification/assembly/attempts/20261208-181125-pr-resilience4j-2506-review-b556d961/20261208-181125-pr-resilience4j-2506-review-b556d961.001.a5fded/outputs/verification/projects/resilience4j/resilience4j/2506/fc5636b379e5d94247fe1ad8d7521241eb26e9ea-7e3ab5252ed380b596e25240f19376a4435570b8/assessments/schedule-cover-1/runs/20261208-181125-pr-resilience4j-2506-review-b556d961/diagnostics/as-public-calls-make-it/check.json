@@ -1,0 +1,46 @@
+{
+  "schema": "resilience4j-2506-schedule-check/v1",
+  "scenario": "OnePermitOwnedOnceOnTheBulkheadsOwnScheduler",
+  "allowed": [],
+  "verdict": "open",
+  "complete": false,
+  "runs": 1,
+  "transitions": 0,
+  "instructions": 0,
+  "longestRun": 0,
+  "terminals": [],
+  "outside": [],
+  "firstStop": {
+    "kind": "refused",
+    "class": "actors",
+    "at": "thread BulkheadPermissionTimeoutThread-thread-0",
+    "why": "a thread the scenario started that is no registered actor",
+    "run": 0,
+    "schedule": []
+  },
+  "runLimit": 3,
+  "ranWhole": {},
+  "clockReads": 0,
+  "replaysInReceipt": [],
+  "recordsBytes": 319,
+  "recordsSha256": "359a3e9001961fc18db19ebca397dcc1dc38b9e210b86f96c0b3dad071473d02",
+  "controllerSha256": "5cda75f1438e3756fbac3447852c829e6ae5f2d05695ac505e6bd4b4fbd7082c",
+  "scenarioSha256": "e4452d16a18edbc616a3e0cacd27840f32a6c3b624394f6b670211e074086509",
+  "scenarioLines": 45,
+  "explorerSeconds": 1.4,
+  "exploredSeconds": 1.9,
+  "firstRunOfEachTerminal": {},
+  "predicted": "actors: a thread the scenario started that is no registered actor (the bulkhead's own timeout scheduler's worker)",
+  "dependence": {
+    "dependentPairsARun": {
+      "least": 0,
+      "most": 0
+    },
+    "ofThemOnlyThroughAFieldWithNoObject": {
+      "least": 0,
+      "most": 0
+    },
+    "accessesARunOfFieldsWithNoObject": {}
+  },
+  "wallSeconds": 1.9
+}

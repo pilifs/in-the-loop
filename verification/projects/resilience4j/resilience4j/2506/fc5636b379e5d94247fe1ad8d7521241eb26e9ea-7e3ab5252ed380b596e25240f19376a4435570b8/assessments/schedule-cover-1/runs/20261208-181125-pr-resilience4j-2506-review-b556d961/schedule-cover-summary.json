@@ -1,0 +1,179 @@
+{
+  "schema": "resilience4j-2506-schedule-summary/v1",
+  "order": [
+    "X4.6/fix",
+    "X4.19/fix",
+    "X4.20/fix"
+  ],
+  "explorations": {
+    "X4.6/fix": {
+      "verdict": "open",
+      "complete": false,
+      "runs": 600,
+      "transitions": 661598,
+      "instructions": 1932687,
+      "longestRun": 1207,
+      "terminals": [
+        {
+          "terminal": "cancel=false W1=granted W2=pending available=0 events=P returned=W1 W2-after=granted available-after=0 events-after=P,P returned-last=W2 final=1 | returned,returned",
+          "kind": "complete",
+          "runs": 144,
+          "first": 0
+        },
+        {
+          "terminal": "cancel=true W1=cancelled W2=granted available=0 events=P returned=W2 final=1 | returned,returned",
+          "kind": "complete",
+          "runs": 456,
+          "first": 144
+        }
+      ],
+      "outside": [],
+      "firstStop": "600 runs made and a further order still asked for",
+      "runLimit": 600,
+      "ranWhole": {},
+      "clockReads": 600,
+      "replaysInReceipt": [],
+      "recordsBytes": 7066865,
+      "recordsSha256": "eab8ba39385d128ae3aa17b356090167b319f04794907b5da6d9ac51a1174fe1",
+      "controllerSha256": "5cda75f1438e3756fbac3447852c829e6ae5f2d05695ac505e6bd4b4fbd7082c",
+      "scenarioSha256": "cbeb34fbe5618daa531877af21a6c284c2853a591611240ffac4c7dddd73b135",
+      "scenarioLines": 248,
+      "explorerSeconds": 1173.1,
+      "exploredSeconds": 1173.9,
+      "firstRunOfEachTerminal": {
+        "cancel=false W1=granted W2=pending available=0 events=P returned=W1 W2-after=granted available-after=0 events-after=P,P returned-last=W2 final=1": 0,
+        "cancel=true W1=cancelled W2=granted available=0 events=P returned=W2 final=1": 144
+      },
+      "predicted": "established",
+      "dependence": {
+        "dependentPairsARun": {
+          "least": 10,
+          "most": 112
+        },
+        "ofThemOnlyThroughAFieldWithNoObject": {
+          "least": 5,
+          "most": 92
+        },
+        "accessesARunOfFieldsWithNoObject": {
+          "io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead$$Lambda.arg$1": 4,
+          "io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead$$Lambda.arg$2": 2,
+          "io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead$$Lambda.arg$3": 2
+        }
+      },
+      "wallSeconds": 1187.7
+    },
+    "X4.19/fix": {
+      "verdict": "open",
+      "complete": false,
+      "runs": 200,
+      "transitions": 186321,
+      "instructions": 534889,
+      "longestRun": 958,
+      "terminals": [
+        {
+          "terminal": "cancel=false W1=granted W2=pending available=0 events=P returned=W1 W2-after=granted available-after=0 events-after=P,P returned-last=W2 final=1 | returned,returned,returned",
+          "kind": "complete",
+          "runs": 200,
+          "first": 0
+        }
+      ],
+      "outside": [],
+      "firstStop": "200 runs made and a further order still asked for",
+      "runLimit": 200,
+      "ranWhole": {},
+      "clockReads": 200,
+      "replaysInReceipt": [],
+      "recordsBytes": 2040775,
+      "recordsSha256": "e522a269ae6085520c91208c1de9740077b4de6cea622007a496ae9ed2bb1e48",
+      "controllerSha256": "5cda75f1438e3756fbac3447852c829e6ae5f2d05695ac505e6bd4b4fbd7082c",
+      "scenarioSha256": "ca7bfd4c3a95917647fc80b489b94f4e0c6f9fbc100f07c2924a0fb7c58b53f5",
+      "scenarioLines": 303,
+      "explorerSeconds": 423.0,
+      "exploredSeconds": 423.7,
+      "firstRunOfEachTerminal": {
+        "cancel=false W1=granted W2=pending available=0 events=P returned=W1 W2-after=granted available-after=0 events-after=P,P returned-last=W2 final=1": 0
+      },
+      "predicted": "established",
+      "dependence": {
+        "dependentPairsARun": {
+          "least": 14,
+          "most": 82
+        },
+        "ofThemOnlyThroughAFieldWithNoObject": {
+          "least": 5,
+          "most": 56
+        },
+        "accessesARunOfFieldsWithNoObject": {
+          "io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead$$Lambda.arg$1": 4,
+          "io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead$$Lambda.arg$2": 2,
+          "io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead$$Lambda.arg$3": 1
+        }
+      },
+      "expiryOrder": {
+        "cancel=false W1=granted W2=pending available=0 events=P returned=W1 W2-after=granted available-after=0 events-after=P,P returned-last=W2 final=1 | returned,returned,returned": {
+          "expiryReturnedBeforeTheReleaseBegan": 0,
+          "releaseBeganFirst": 200,
+          "notBoth": 0
+        }
+      },
+      "wallSeconds": 427.4
+    },
+    "X4.20/fix": {
+      "verdict": "open",
+      "complete": false,
+      "runs": 150,
+      "transitions": 298500,
+      "instructions": 862650,
+      "longestRun": 1990,
+      "terminals": [
+        {
+          "terminal": "cancel=false W1=granted W2=granted callback-exit=W2-pending,1 trace=P,enter,exit,P,W2-success available=0 returned=W1-in-callback,W2 final=1 | returned,returned",
+          "kind": "complete",
+          "runs": 150,
+          "first": 0
+        }
+      ],
+      "outside": [],
+      "firstStop": "150 runs made and a further order still asked for",
+      "runLimit": 150,
+      "ranWhole": {},
+      "clockReads": 300,
+      "replaysInReceipt": [],
+      "recordsBytes": 2948926,
+      "recordsSha256": "fe6cee7eb15133674a3380930c3fe67bd6cc05c31ee8295e63e56f9b2235d0f8",
+      "controllerSha256": "5cda75f1438e3756fbac3447852c829e6ae5f2d05695ac505e6bd4b4fbd7082c",
+      "scenarioSha256": "fdad33f9c1234c0fc46f7757536657d61eb727cab41c9eed1f0c278aafbdc15f",
+      "scenarioLines": 296,
+      "explorerSeconds": 531.7,
+      "exploredSeconds": 532.4,
+      "firstRunOfEachTerminal": {
+        "cancel=false W1=granted W2=granted callback-exit=W2-pending,1 trace=P,enter,exit,P,W2-success available=0 returned=W1-in-callback,W2 final=1": 0
+      },
+      "predicted": "established",
+      "dependence": {
+        "dependentPairsARun": {
+          "least": 17,
+          "most": 17
+        },
+        "ofThemOnlyThroughAFieldWithNoObject": {
+          "least": 10,
+          "most": 10
+        },
+        "accessesARunOfFieldsWithNoObject": {
+          "io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead$$Lambda.arg$1": 6,
+          "io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead$$Lambda.arg$2": 2,
+          "io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead$$Lambda.arg$3": 2
+        }
+      },
+      "wallSeconds": 537.6
+    }
+  },
+  "diagnostics": "schedule-diagnostics.json",
+  "diagnosticFailures": {},
+  "rowsWallSeconds": 1187.7,
+  "wallSeconds": 3412.0,
+  "sideBySide": 4,
+  "peakChildProcessKiB": 3938140,
+  "peakStepProcessKiB": 9082800,
+  "stepLines": 528
+}

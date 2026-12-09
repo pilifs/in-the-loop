@@ -1,0 +1,59 @@
+{
+  "schema": "resilience4j-2506-schedule-check/v1",
+  "scenario": "OnePermitOwnedOnceByCancelAndRelease",
+  "allowed": [
+    "cancel=true W1=cancelled W2=granted available=0 events=P returned=W2 final=1",
+    "cancel=false W1=granted W2=pending available=0 events=P returned=W1 W2-after=granted available-after=0 events-after=P,P returned-last=W2 final=1"
+  ],
+  "verdict": "open",
+  "complete": false,
+  "runs": 800,
+  "transitions": 955815,
+  "instructions": 2789551,
+  "longestRun": 1207,
+  "terminals": [
+    {
+      "terminal": "cancel=false W1=granted W2=pending available=0 events=P returned=W1 W2-after=granted available-after=0 events-after=P,P returned-last=W2 final=1 | returned,returned",
+      "kind": "complete",
+      "runs": 10,
+      "first": 0
+    },
+    {
+      "terminal": "cancel=true W1=cancelled W2=granted available=0 events=P returned=W2 final=1 | returned,returned",
+      "kind": "complete",
+      "runs": 790,
+      "first": 10
+    }
+  ],
+  "outside": [],
+  "firstStop": "800 runs made and a further order still asked for",
+  "runLimit": 800,
+  "ranWhole": {},
+  "clockReads": 800,
+  "replaysInReceipt": [],
+  "recordsBytes": 10001016,
+  "recordsSha256": "69ea7e102c5a54f5d29571ee9521abf932fcfa12fb5e839ef634674e40fe8b31",
+  "controllerSha256": "184536af407ac41a782ee714d52df1fcabe38c9532c8022bdeca16d6de92b75e",
+  "scenarioSha256": "cbeb34fbe5618daa531877af21a6c284c2853a591611240ffac4c7dddd73b135",
+  "scenarioLines": 248,
+  "explorerSeconds": 1709.9,
+  "exploredSeconds": 1710.9,
+  "firstRunOfEachTerminal": {
+    "cancel=false W1=granted W2=pending available=0 events=P returned=W1 W2-after=granted available-after=0 events-after=P,P returned-last=W2 final=1": 0,
+    "cancel=true W1=cancelled W2=granted available=0 events=P returned=W2 final=1": 10
+  },
+  "predicted": "open or established: not known whether 800 runs end the search",
+  "dependence": {
+    "dependentPairsARun": {
+      "least": 5,
+      "most": 20
+    },
+    "ofThemOnlyThroughAFieldWithNoObject": {
+      "least": 0,
+      "most": 0
+    },
+    "accessesARunOfFieldsWithNoObject": {}
+  },
+  "recordsKept": false,
+  "wallSeconds": 1734.1
+}

@@ -1,0 +1,60 @@
+{
+  "schema": "resilience4j-2506-schedule-check/v1",
+  "scenario": "OnePermitOwnedOnceByCancelReleaseAndExpiry",
+  "allowed": [
+    "cancel=true W1=cancelled W2=granted available=0 events=P returned=W2 final=1",
+    "cancel=false W1=granted W2=pending available=0 events=P returned=W1 W2-after=granted available-after=0 events-after=P,P returned-last=W2 final=1",
+    "cancel=false W1=expired(BulkheadFullException) W2=granted available=0 events=R,P returned=W2 final=1",
+    "cancel=false W1=expired(BulkheadFullException) W2=granted available=0 events=P,R returned=W2 final=1"
+  ],
+  "verdict": "open",
+  "complete": false,
+  "runs": 300,
+  "transitions": 280960,
+  "instructions": 806074,
+  "longestRun": 958,
+  "terminals": [
+    {
+      "terminal": "cancel=false W1=granted W2=pending available=0 events=P returned=W1 W2-after=granted available-after=0 events-after=P,P returned-last=W2 final=1 | returned,returned,returned",
+      "kind": "complete",
+      "runs": 300,
+      "first": 0
+    }
+  ],
+  "outside": [],
+  "firstStop": "300 runs made and a further order still asked for",
+  "runLimit": 300,
+  "ranWhole": {},
+  "clockReads": 300,
+  "replaysInReceipt": [],
+  "recordsBytes": 3035045,
+  "recordsSha256": "088e804003634fbd6a3983046718207aad2dfb4bb13b0342c29b098a50b2f92a",
+  "controllerSha256": "184536af407ac41a782ee714d52df1fcabe38c9532c8022bdeca16d6de92b75e",
+  "scenarioSha256": "ca7bfd4c3a95917647fc80b489b94f4e0c6f9fbc100f07c2924a0fb7c58b53f5",
+  "scenarioLines": 303,
+  "explorerSeconds": 679.1,
+  "exploredSeconds": 680.1,
+  "firstRunOfEachTerminal": {
+    "cancel=false W1=granted W2=pending available=0 events=P returned=W1 W2-after=granted available-after=0 events-after=P,P returned-last=W2 final=1": 0
+  },
+  "predicted": "open at 300 runs",
+  "dependence": {
+    "dependentPairsARun": {
+      "least": 9,
+      "most": 28
+    },
+    "ofThemOnlyThroughAFieldWithNoObject": {
+      "least": 0,
+      "most": 0
+    },
+    "accessesARunOfFieldsWithNoObject": {}
+  },
+  "expiryOrder": {
+    "cancel=false W1=granted W2=pending available=0 events=P returned=W1 W2-after=granted available-after=0 events-after=P,P returned-last=W2 final=1 | returned,returned,returned": {
+      "expiryReturnedBeforeTheReleaseBegan": 0,
+      "releaseBeganFirst": 300,
+      "notBoth": 0
+    }
+  },
+  "wallSeconds": 685.6
+}
