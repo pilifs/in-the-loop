@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "744c2732-570c-4091-abcb-c17eff2cdb95",
-  "status": "open",
+  "status": "ended",
   "title": null,
   "first_prompt": "You are the SETUP AGENT for `verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/assessments/writer03-eviction-receipt/pr-pulsar",
   "client": {
@@ -72,20 +72,20 @@
   "subagents": [],
   "commits": [
     {
-      "change_id": "xsuvlrmsrqwmrxnuzxlxrvkokowswsko",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Record the setup of pr-pulsar-25988-a5e936821734-brief (reused request)",
-      "body": "The writer03-eviction-receipt assessment of apache/pulsar#25988 reuses the first assessment's setup request (verification/setups/concurrency-transfer-10/request.json, case t2-pulsar-25988), its input lock and receipt 9552c2c0497a unchanged: the plan's only task, landed-tests, is ready at builds on the pinned Temurin 25.0.5+8-LTS with both sides' managed-ledger archives at the plan's digests and the runtime closure kept. No job was submitted. Verified read-only: setup.py check reports no problems; the handoff the landing will write completes (lock 079be08e..., receipt 9552c2c0...), and the environment admission gate admits all eight claims T2.1-T2.8 with no role or route stopped. The batch's own setup-record files, which record --into also rewrote because the shared case is not read as reused, were restored.",
-      "log_sha256": "f18dcf54505d85ee8ccd2cfc418d6a4e1ab9360e186363c6a333dab3ca51fa94"
-    },
-    {
       "change_id": "wmxnzknwytkxukvqwmmlxqyxnzqykwyx",
       "commit_id": null,
       "immutable": false,
       "summary": "Record the admitted project phase",
       "body": "pr-pulsar-25988-a5e936821734-brief-setup owns the setup phase of its pinned comparison.",
       "log_sha256": "832caff082b21c1d238922e9065ac31cb6145db6eb473e6ddaf33a88b8581454"
+    },
+    {
+      "change_id": "xsuvlrmsrqwmrxnuzxlxrvkokowswsko",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the setup of pr-pulsar-25988-a5e936821734-brief (reused request)",
+      "body": "The writer03-eviction-receipt assessment of apache/pulsar#25988 reuses the first assessment's setup request (verification/setups/concurrency-transfer-10/request.json, case t2-pulsar-25988), its input lock and receipt 9552c2c0497a unchanged: the plan's only task, landed-tests, is ready at builds on the pinned Temurin 25.0.5+8-LTS with both sides' managed-ledger archives at the plan's digests and the runtime closure kept. No job was submitted. Verified read-only: setup.py check reports no problems; the handoff the landing will write completes (lock 079be08e..., receipt 9552c2c0...), and the environment admission gate admits all eight claims T2.1-T2.8 with no role or route stopped. The batch's own setup-record files, which record --into also rewrote because the shared case is not read as reused, were restored.",
+      "log_sha256": "f18dcf54505d85ee8ccd2cfc418d6a4e1ab9360e186363c6a333dab3ca51fa94"
     },
     {
       "change_id": "tnrqqpwxloxytunlmssmprwrzsmlwmuz",

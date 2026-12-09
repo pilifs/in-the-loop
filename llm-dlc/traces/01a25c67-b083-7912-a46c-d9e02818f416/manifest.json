@@ -12,49 +12,52 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-12-09T20:03:49.565Z",
-  "ended": "2026-12-09T20:08:05.256Z",
-  "duration_seconds": 256,
+  "ended": "2026-12-09T20:16:02.226Z",
+  "duration_seconds": 733,
   "stats": {
     "turns": 1,
-    "api_calls": 27,
-    "tool_calls": 87,
-    "tool_errors": 1,
+    "api_calls": 62,
+    "tool_calls": 179,
+    "tool_errors": 3,
     "compactions": 0,
-    "peak_context_tokens": 113645,
+    "peak_context_tokens": 156223,
     "usage": {
-      "input_tokens": 95892,
-      "output_tokens": 7628,
-      "cache_read_input_tokens": 2394496,
+      "input_tokens": 125904,
+      "output_tokens": 23429,
+      "cache_read_input_tokens": 7116800,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 60,
-    "exec": 27
+    "Bash": 116,
+    "exec": 61,
+    "apply_patch": 2
   },
-  "files_touched": [],
+  "files_touched": [
+    "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/assessments/writer03-eviction-receipt/evidence-notes.md"
+  ],
   "context_windows": [
     {
       "index": 0,
       "started": "2026-12-09T20:03:49.565Z",
-      "ended": "2026-12-09T20:08:05.256Z",
+      "ended": "2026-12-09T20:16:02.226Z",
       "turns": 1,
-      "api_calls": 27,
+      "api_calls": 62,
       "usage": {
-        "input_tokens": 95892,
-        "output_tokens": 7628,
-        "cache_read_input_tokens": 2394496,
+        "input_tokens": 125904,
+        "output_tokens": 23429,
+        "cache_read_input_tokens": 7116800,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 113645
+      "peak_context_tokens": 156223
     }
   ],
   "log": {
-    "sha256": "b5962f56b44ff8df015f2edaba64f0d5fa9f60ca1f49832027fc5520af26c107",
-    "bytes": 1146604,
-    "lines": 225,
-    "gzip_bytes": 282026,
-    "path": "llm-dlc/traces/01a25c67-b083-7912-a46c-d9e02818f416/logs/b5962f56b44ff8df015f2edaba64f0d5fa9f60ca1f49832027fc5520af26c107.jsonl.gz"
+    "sha256": "0ca52bdbd6c97fe358933e275508d0d8dd3587b28c34d80a52c1063661596b6e",
+    "bytes": 1633316,
+    "lines": 531,
+    "gzip_bytes": 366166,
+    "path": "llm-dlc/traces/01a25c67-b083-7912-a46c-d9e02818f416/logs/0ca52bdbd6c97fe358933e275508d0d8dd3587b28c34d80a52c1063661596b6e.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -65,9 +68,23 @@
       "summary": "Measure who owns a pending Pulsar eviction (verification pending)",
       "body": "Register the three digest-checked revision-1 caller sources, both original deployments and the verified compile and observation handoff. Job 20261209-193857-pr-pulsar-25988-a5e9-review-e0ea77e9 measures eight controlled histories, including the public insertion boundary, in one fresh attempt with four CPUs, a 9 GiB limit and an 80-minute timeout. The changed-test selector found no separate case tests.",
       "log_sha256": "b5962f56b44ff8df015f2edaba64f0d5fa9f60ca1f49832027fc5520af26c107"
+    },
+    {
+      "change_id": "zupyppnotklvvvrnqmyzqnwvqpstoxyn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record how Pulsar callers share a pending eviction",
+      "body": "On both witnessed release orders the parent admitted two jobs and returned distinct futures. The landing admitted the first installer’s job and shared its pending future. All 16 side observations matched, including the unchanged insertion boundary and both remaining defect claims. Preserve the single started attempt of job 20261209-193857-pr-pulsar-25988-a5e9-review-e0ea77e9, its digest-checked outputs, the earlier checker stops and the separate cleanup-window finding.",
+      "log_sha256": "0ca52bdbd6c97fe358933e275508d0d8dd3587b28c34d80a52c1063661596b6e"
     }
   ],
   "logs": {
+    "0ca52bdbd6c97fe358933e275508d0d8dd3587b28c34d80a52c1063661596b6e": {
+      "bytes": 1633316,
+      "lines": 531,
+      "gzip_bytes": 366166,
+      "url": null
+    },
     "b5962f56b44ff8df015f2edaba64f0d5fa9f60ca1f49832027fc5520af26c107": {
       "bytes": 1146604,
       "lines": 225,
