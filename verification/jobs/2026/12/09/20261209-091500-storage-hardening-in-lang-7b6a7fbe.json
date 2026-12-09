@@ -1,0 +1,38 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261209-091500-storage-hardening-in-lang-7b6a7fbe",
+  "title": "Archive the pinned lang replay inputs",
+  "description": "Measure the project on the configured current-drive pilot. Resolve both original archives by their registered hashes, verify the exact JDK and checker, and retain the verified payload and metadata references for a second reader.",
+  "purpose": "maintenance",
+  "labels": {
+    "capability": [
+      "proof-storage-archive"
+    ]
+  },
+  "case": "lang",
+  "batch": {
+    "id": "storage-hardening-inputs",
+    "row": "lang",
+    "work": "7b6a7fbe78d7e5a487557824575229284258f1f96ac779775041265db1731411"
+  },
+  "submitted": {
+    "at": "2026-12-09T09:15:00Z"
+  },
+  "resources": {
+    "cpus": 2,
+    "memory": "2G",
+    "duration": "3m",
+    "timeout": "20m"
+  },
+  "steps": [
+    {
+      "name": "Resolve and verify the registered input group",
+      "run": "python3 verification/storage/hardening/prepare.py lang"
+    }
+  ],
+  "outputs": [
+    "verification/storage/hardening/lang-preparation.json",
+    "verification/storage/hardening/lang-ready.json"
+  ]
+}

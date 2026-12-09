@@ -1,0 +1,42 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "storage-hardening-inputs",
+  "created": "2026-12-09T09:15:00Z",
+  "template": {
+    "title": "Archive the pinned {row} replay inputs",
+    "description": "Measure the project on the configured current-drive pilot. Resolve both original archives by their registered hashes, verify the exact JDK and checker, and retain the verified payload and metadata references for a second reader.",
+    "purpose": "maintenance",
+    "labels": {
+      "capability": [
+        "proof-storage-archive"
+      ]
+    },
+    "steps": [
+      {
+        "name": "Resolve and verify the registered input group",
+        "run": "python3 verification/storage/hardening/prepare.py {row}"
+      }
+    ],
+    "resources": {
+      "cpus": 2,
+      "memory": "2G",
+      "duration": "3m",
+      "timeout": "20m"
+    },
+    "outputs": [
+      "verification/storage/hardening/{row}-preparation.json",
+      "verification/storage/hardening/{row}-ready.json"
+    ]
+  },
+  "rows": [
+    {
+      "row": "lang"
+    },
+    {
+      "row": "numbers"
+    },
+    {
+      "row": "guava"
+    }
+  ]
+}

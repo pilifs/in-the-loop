@@ -1,0 +1,56 @@
+{
+  "schema": "itl-readiness-operation/v1",
+  "level": "builds",
+  "title": "Open both original guava deployments offline",
+  "describes": {
+    "project": "github.com/google/guava",
+    "pullRequest": "https://github.com/google/guava/pull/8921",
+    "revisions": {
+      "parent": "0934bda08fa75a2d3bfb30ba721904b436dd82d3",
+      "fix": "9d7e29c251d8ad9ae0401a5b21f795409661c99c"
+    },
+    "task": "storage-hardening-replay",
+    "jdk": "tool:jdk-17.0.10-7"
+  },
+  "storage": {
+    "version": 1,
+    "access": "ordinary",
+    "project": "github.com/google/guava"
+  },
+  "base": {
+    "path": "/usr/share/base-files"
+  },
+  "reads": [
+    {
+      "path": "~/.cache/in-the-loop/readiness/work/e8f19222180ef96f-1968504a/out-1/jdk-17.0.10+7",
+      "sha256": "4341edc2ad03b8a97b1ba3e2d60fca1065cc9bc75b2db99c9a63afa68fe1d47d"
+    },
+    {
+      "path": "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/6f02f0a6bb7eb36922a47c9a85620449078b451c/jvmcontract",
+      "sha256": "935d4dbb817f2900637f9066676dd4abd8f34edac86b0be1fb1baa8980fc37b0"
+    }
+  ],
+  "pinned": [
+    {
+      "path": "jars/parent/0-guava-999.0.0-HEAD-jre-SNAPSHOT.jar",
+      "url": "file:///home/filip/.cache/in-the-loop/readiness/work/e6c51401d3c0914f-334437eb/out-1/artifacts/parent/guava-999.0.0-HEAD-jre-SNAPSHOT.jar",
+      "sha256": "b70d2208e1ad61a1495af32cbf19fc3275f130ed6d5aa493c2e7d8ed9138d4b8"
+    },
+    {
+      "path": "jars/fix/0-guava-999.0.0-HEAD-jre-SNAPSHOT.jar",
+      "url": "file:///home/filip/.cache/in-the-loop/readiness/work/e6c51401d3c0914f-334437eb/out-1/artifacts/fix/guava-999.0.0-HEAD-jre-SNAPSHOT.jar",
+      "sha256": "b1836bd04bded85cd00db8e28c0fca878b51e775c38883d8d6443002389ac071"
+    }
+  ],
+  "view": {
+    "env": "REPLAY_INPUT"
+  },
+  "task": {
+    "steps": [
+      {
+        "name": "Read both registered classpaths offline",
+        "run": "test -r \"$REPLAY_INPUT/jars/parent/0-guava-999.0.0-HEAD-jre-SNAPSHOT.jar\" && test -r \"$REPLAY_INPUT/jars/fix/0-guava-999.0.0-HEAD-jre-SNAPSHOT.jar\""
+      }
+    ]
+  }
+}
