@@ -6,13 +6,13 @@ import os
 from pathlib import Path
 import shutil
 import signal
-import stat
 import subprocess
 import sys
 import time
 from urllib.parse import unquote, urlsplit
 
 from prepare import CONFIG, HERE, ROOT, readiness, replay_storage, storage, usage, write
+import storage_capacity
 
 PIPELINE = ROOT / "jobs/pipeline.py"
 CASES = {"lang": ("apache/commons-lang", "1635"), "numbers": ("apache/commons-numbers", "225"),
@@ -82,29 +82,20 @@ def materialize(repo, case, op, excluded):
 def geometry(router, query, project):
     """Count physical blocks once and distinguish links whose other owners are outside the query."""
     rows = {}
+    reclaimed = 0
     with router.reader() as db:
         for item in query["items"]:
+            count = db.execute("SELECT freed FROM allocations WHERE id=? AND access=?", (item["key"], item["access"])).fetchone()
+            if count:
+                reclaimed += count["freed"]
             if item["local"] in ("live", "quarantined"):
                 row = router.get(db, item["key"])
                 rows[row["id"]] = router.live(row) if row["state"] == "live" else router.bin(row)
     mirror = router.mirror(project)
     if mirror.is_dir():
         rows["project mirror"] = mirror
-    links, blocks, paths = {}, {}, set()
-    for folder in rows.values():
-        for parent, dirs, names in os.walk(folder, followlinks=False):
-            for path in [Path(parent), *(Path(parent) / n for n in [*names, *dirs])]:
-                if path in paths:
-                    continue
-                paths.add(path)
-                st = path.lstat()
-                key = (st.st_dev, st.st_ino)
-                links[key] = links.get(key, 0) + 1
-                blocks[key] = (st.st_blocks * 512, st.st_nlink if stat.S_ISREG(st.st_mode) else 1)
-    total = sum(n for n, _ in blocks.values())
-    exclusive = sum(n for k, (n, count) in blocks.items() if links[k] >= count)
-    return {"perKey": {k: storage.measure(p) for k, p in rows.items()}, "allocatedBytes": total,
-            "exclusiveBytes": exclusive, "sharedOutsideSelectionBytes": total - exclusive, "inodes": len(blocks)}
+    per_key = {k: storage_capacity.footprint([p], ownership=True) for k, p in rows.items()}
+    return {"perKey": per_key, "unlinkedPayloadBytes": reclaimed, **query["occupancy"]}
 
 
 class Replay:
@@ -120,6 +111,17 @@ class Replay:
         os.environ["VERIFY_CONFIG"] = str(CONFIG)
         self.primary = storage.configured()
         self.primary.verify()
+        # Earlier producer jobs retained the resolution log before its stage was indexed by PR.
+        store = readiness.Store(self.primary.root / "inputs/ordinary/readiness", self.primary)
+        original = store.receipt(self.key)
+        producer = self.ready["storageRef"]["producer"]["job"]
+        assert original["resolvedBy"]["job"] == producer
+        stage = Path(original["offline"]["log"]).parent.parent
+        if stage.parent == self.primary.root / "staging/storage-hardening" and stage.is_dir():
+            with self.primary.reader() as db:
+                record = self.primary.get(db, stage.name)
+                assert record["owner"] == "storage-hardening" and self.primary.live(record) == stage
+            self.associate(self.primary, stage.name, producer, "input preparation")
         self.out = HERE / "runs" / case
         self.out.mkdir(parents=True)
         self.before = usage(ROOT, CONFIG, self.op)
@@ -138,7 +140,7 @@ class Replay:
         if case == "numbers":
             self.router = storage.Router(self.base / "cold-data", self.base / "cold-journal")
             self.router.initialize()
-            self.mask = [self.primary.root / "inputs", self.primary.root / "work", self.primary.control,
+            self.mask = [self.primary.root / "inputs", self.primary.root / "work", self.primary.root / "staging", self.primary.control,
                          *{Path(unquote(urlsplit(p["url"]).path)).parent for p in self.op["pinned"]}]
         self.cache = self.base / "empty-archive-cache"
         self.cache.mkdir()
@@ -206,8 +208,8 @@ class Replay:
                                  "purpose": "verify", "needs": [{"readiness": self.key}], "environment": {"network": "none"},
                                  "labels": {"capability": ["target:replay", "proof-storage"]},
                                  "resources": {"cpus": 2, "memory": "2G", "duration": "1m", "timeout": "6m"},
-                                 "steps": [{"name": "Run the registered caller on both pins", "run": "python3 caller.py {row}", "phase": "proof"}],
-                                 "outputs": ["observations/{row}.json"]}, "rows": [{"row": t} for t in tasks]}
+                                 "steps": [{"name": "Run the registered caller on both pins", "run": f"python3 caller.py {{row}} {repetition}", "phase": "proof"}],
+                                 "outputs": [f"observations/{repetition}/{{row}}.json"]}, "rows": [{"row": t} for t in tasks]}
         path = self.repo / (name + ".json")
         write(path, manifest)
         self.command("submit", "--manifest", str(path))
@@ -221,12 +223,6 @@ class Replay:
     def start(self, jobs, label, interrupt=False):
         # Keep the parent pipeline's reservation for all readers; only this disposable runner receives the signal.
         cmd = [*self.pipeline, "run", "--rev", "HEAD", *jobs.values()]
-        if self.mask:
-            cmd = ["bwrap", "--dev-bind", "/", "/", *[v for p in self.mask for v in ("--tmpfs", str(p))], "--",
-                   sys.executable, "-c",
-                   "import sys,os; from pathlib import Path; n=int(sys.argv[1]); "
-                   "assert not any(Path(p).exists() for p in sys.argv[2:2+n]); os.execv(sys.argv[2+n],sys.argv[2+n:])",
-                   str(len(self.excluded)), *self.excluded, *cmd]
         started = time.monotonic()
         old = set(self.state.glob("attempts/*/*/attempt.json"))
         log = self.base / (label + ".log")
@@ -281,8 +277,11 @@ class Replay:
                 self.command("collect", job)
                 collected, = self.repo.glob(f"verification/results/**/{job}/result.json")
                 shutil.copy2(collected, directory / "collected.json")
-                source = self.repo / "observations" / (task + ".json")
-                expected, = [v["sha256"] for v in load(collected)["outputs"] if v["path"] == "observations/" + task + ".json"]
+                outputs = load(collected)["outputs"]
+                artifact, = [v for v in outputs if v["path"].endswith("/" + task + ".json")]
+                relative = artifact["path"]
+                assert relative in load(collected)["collected"]["applied"]
+                source, expected = self.repo / relative, artifact["sha256"]
                 assert storage.digest_file(source) == expected
                 self.proofs[label, task] = load(source)
                 shutil.copy2(source, directory / "proof.json")
@@ -297,6 +296,7 @@ class Replay:
 
     def run(self):
         self.excluded = [str(self.primary.control / "binding.json"), str(self.primary.root / "inputs/ordinary" / self.key),
+                         str(self.primary.root / "staging/storage-hardening"),
                          *[unquote(urlsplit(r["url"]).path) for r in self.op["pinned"]]]
         jobs = self.submit(self.tasks, "first")
         self.snapshots["consumerBefore"] = self.footprint()
@@ -305,7 +305,10 @@ class Replay:
             with self.router.reader() as db:
                 assert not db.execute("SELECT 1 FROM allocations WHERE kind='inputs'").fetchone()
             assert not any(self.cache.iterdir())
-            recovery.update(emptyArchiveCache=True, initialInputAllocations=0, hiddenDuringRestore=self.excluded)
+            mask = ["bwrap", "--dev-bind", "/", "/", *[v for p in self.mask for v in ("--tmpfs", str(p))], "--"]
+            cold = checked([*mask, sys.executable, __file__, "restore", self.key, *self.excluded], cwd=self.repo, env=self.env)
+            recovery.update(emptyArchiveCache=True, initialInputAllocations=0, hiddenDuringRestore=self.excluded,
+                            coldRestore=json.loads(cold))
         if self.case == "guava":
             self.command("storage", "review", self.key, "--disposition", "disposable replay, both pins verified off machine")
             self.start(jobs, "interrupted", interrupt=True)
@@ -318,7 +321,8 @@ class Replay:
             with self.router.reader() as db:
                 count, = db.execute("SELECT count(*) FROM allocations WHERE id=? AND state='live'", (self.key,)).fetchone()
             assert count == 1
-            recovery.update(overlapSeconds=overlap / 1e9, liveGenerations=count)
+            recovery.update(overlapSeconds=overlap / 1e9, liveGenerations=count,
+                            jarBlocksSharedByReaders=sum(m["allocatedBytes"] for m in a["jarMembers"]))
         elif self.case == "numbers":
             with self.router.reader() as db:
                 recovery["restores"] = [dict(r) for r in db.execute("SELECT action,subject,detail FROM events WHERE action='restore verified'")]
@@ -360,6 +364,20 @@ class Replay:
 
 
 if __name__ == "__main__":
+    if sys.argv[1] == "restore":
+        key = sys.argv[2]
+        if any(Path(p).exists() for p in sys.argv[3:]):
+            raise ValueError("producer path visible during cold restore")
+        router = storage.configured()
+        cache = Path(os.environ["ITL_ORIGINALS_CACHE"])
+        if any(cache.iterdir()):
+            raise ValueError("archive reader cache already contains an object")
+        started = time.monotonic()
+        store = readiness.Store(Path(os.environ["VERIFY_CONFIG"]).parent / "empty-readiness-cache", router)
+        if not store.restore_ready(key, Path.cwd()) or store.verify(key):
+            raise ValueError("the restored bundle could not serve its registered key")
+        print(json.dumps({"key": key, "seconds": time.monotonic() - started, "bundle": store.receipt(key)["bundle"]["digest"]}))
+        sys.exit(0)
     parser = argparse.ArgumentParser()
     parser.add_argument("case", choices=CASES)
     Replay(parser.parse_args().case).run()

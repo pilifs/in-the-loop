@@ -1,0 +1,42 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "storage-hardening-rechecks",
+  "created": "2026-12-09T08:46:11+00:00",
+  "template": {
+    "title": "Exercise the {row} storage replay through the ordinary runner",
+    "description": "Repeat the registered storage comparison after the first rehearsal. Measure links as directory entries, keep cold restore and offline execution in separately confined processes, and collect the post-undo verdict in a new file. The prior receipts and original proof predictions stand.",
+    "purpose": "maintenance",
+    "labels": {
+      "capability": [
+        "proof-storage",
+        "target:replay"
+      ]
+    },
+    "steps": [
+      {
+        "name": "Run and evaluate the registered storage exercise",
+        "run": "python3 verification/storage/hardening/exercise.py {row}"
+      }
+    ],
+    "resources": {
+      "cpus": 4,
+      "memory": "5G",
+      "duration": "3m",
+      "timeout": "15m"
+    },
+    "outputs": [
+      "verification/storage/hardening/runs/{row}"
+    ]
+  },
+  "rows": [
+    {
+      "row": "lang"
+    },
+    {
+      "row": "numbers"
+    },
+    {
+      "row": "guava"
+    }
+  ]
+}

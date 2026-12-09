@@ -38,6 +38,10 @@ def main(case):
     before = usage(ROOT, CONFIG, op)
     receipt = HERE / (case + "-ready.json")
     with router.staging("storage-hardening", "verify original archive inputs in a disposable resolver workspace") as scratch:
+        desc = op["describes"]
+        router.reference(scratch.name, project=desc["project"], pr=desc["pullRequest"].split("/")[-1],
+                         job=os.environ["VERIFY_JOB_ID"], task="input preparation", parent=desc["revisions"]["parent"],
+                         landed=desc["revisions"]["fix"])
         subprocess.run([sys.executable, ROOT / "jobs/readiness.py", "resolve", op_file, "--work", scratch / "resolve",
                         "--receipt", receipt], cwd=ROOT, check=True)
     public = json.loads(receipt.read_bytes())

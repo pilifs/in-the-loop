@@ -1,5 +1,6 @@
 """Cheap regression controls for the last-copy and interrupted-purge decisions."""
 import hashlib
+import os
 import sys
 import tempfile
 import unittest
@@ -8,6 +9,31 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import storage
+import storage_capacity
+
+
+class ProjectOccupancy(unittest.TestCase):
+    def test_overlapping_queries_count_hard_links_and_measure_the_readiness_symlink_itself(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            case, peer = root / "case", root / "peer"
+            case.mkdir()
+            peer.mkdir()
+            jar = case / "jar"
+            jar.write_bytes(b"original" * 1024)
+            os.link(jar, peer / "jar")
+            (case / "readiness").symlink_to(peer, target_is_directory=True)
+            (case / "missing").symlink_to(peer / "absent")
+            blocks = jar.stat().st_blocks * 512
+            self.assertGreater(blocks, 0)
+            one = storage_capacity.footprint([case, jar, case], ownership=True)
+            self.assertEqual(one["inodes"], 4)
+            self.assertEqual(one["sharedOutsideSelectionBytes"], blocks)
+            self.assertEqual(one["exclusiveBytes"], one["allocatedBytes"] - blocks)
+            both = storage_capacity.footprint([case, peer], ownership=True)
+            self.assertEqual(both["inodes"], 5)
+            self.assertEqual(both["sharedOutsideSelectionBytes"], 0)
+            self.assertEqual(both["exclusiveBytes"], both["allocatedBytes"])
 
 
 class Release(unittest.TestCase):

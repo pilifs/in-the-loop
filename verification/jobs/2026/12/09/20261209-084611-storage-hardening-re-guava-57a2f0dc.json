@@ -1,0 +1,38 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261209-084611-storage-hardening-re-guava-57a2f0dc",
+  "title": "Exercise the guava storage replay through the ordinary runner",
+  "description": "Repeat the registered storage comparison after the first rehearsal. Measure links as directory entries, keep cold restore and offline execution in separately confined processes, and collect the post-undo verdict in a new file. The prior receipts and original proof predictions stand.",
+  "purpose": "maintenance",
+  "labels": {
+    "capability": [
+      "proof-storage",
+      "target:replay"
+    ]
+  },
+  "case": "guava",
+  "batch": {
+    "id": "storage-hardening-rechecks",
+    "row": "guava",
+    "work": "57a2f0dcfe03fed39ead336d4b7071c84ec00d0f2530f8bebe845abd8113d551"
+  },
+  "submitted": {
+    "at": "2026-12-09T08:46:11+00:00"
+  },
+  "resources": {
+    "cpus": 4,
+    "memory": "5G",
+    "duration": "3m",
+    "timeout": "15m"
+  },
+  "steps": [
+    {
+      "name": "Run and evaluate the registered storage exercise",
+      "run": "python3 verification/storage/hardening/exercise.py guava"
+    }
+  ],
+  "outputs": [
+    "verification/storage/hardening/runs/guava"
+  ]
+}

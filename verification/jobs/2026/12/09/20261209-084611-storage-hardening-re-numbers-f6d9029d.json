@@ -1,0 +1,38 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261209-084611-storage-hardening-re-numbers-f6d9029d",
+  "title": "Exercise the numbers storage replay through the ordinary runner",
+  "description": "Repeat the registered storage comparison after the first rehearsal. Measure links as directory entries, keep cold restore and offline execution in separately confined processes, and collect the post-undo verdict in a new file. The prior receipts and original proof predictions stand.",
+  "purpose": "maintenance",
+  "labels": {
+    "capability": [
+      "proof-storage",
+      "target:replay"
+    ]
+  },
+  "case": "numbers",
+  "batch": {
+    "id": "storage-hardening-rechecks",
+    "row": "numbers",
+    "work": "f6d9029d779c9761efc2fffa8455b67091a2630c2cb39d9be9175a3903d47550"
+  },
+  "submitted": {
+    "at": "2026-12-09T08:46:11+00:00"
+  },
+  "resources": {
+    "cpus": 4,
+    "memory": "5G",
+    "duration": "3m",
+    "timeout": "15m"
+  },
+  "steps": [
+    {
+      "name": "Run and evaluate the registered storage exercise",
+      "run": "python3 verification/storage/hardening/exercise.py numbers"
+    }
+  ],
+  "outputs": [
+    "verification/storage/hardening/runs/numbers"
+  ]
+}

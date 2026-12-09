@@ -73,6 +73,8 @@ def check_side(case, task, side, contract, jars, jdk, checker, output):
     answer = answers[0]
     if proc.returncode != expected["exit"] or answer["verdict"] != expected["verdict"]:
         raise ValueError(f"{side} checker disagreement: {answer['verdict']}, {answer.get('problem')}")
+    if (answer["target"], answer["assume"], answer["assert"]) != (flags[1], flags[flags.index("--assume") + 1], flags[flags.index("--assert") + 1]):
+        raise ValueError("the checker answered a different entry or predicate")
     witness = answer.get("counterexample") or {}
     if task == "precise" and side == "parent" and witness.get("input") != "precise(code=0)":
         raise ValueError("selector zero was not reproduced")
@@ -85,7 +87,7 @@ def check_side(case, task, side, contract, jars, jdk, checker, output):
                        "argv": [str(checker), *flags], "stdoutSha256": hashlib.sha256(proc.stdout.encode()).hexdigest()}}
 
 
-def main(task):
+def main(task, repetition):
     contract = json.loads(Path("contract.json").read_bytes())
     op = contract["operation"]
     tmp, work = Path(os.environ["TMPDIR"]), Path.cwd()
@@ -109,13 +111,15 @@ def main(task):
             raise ValueError("the private producer source leaked into the worker")
         side = pin["path"].split("/")[1]
         jars[side].append(p)
-        members.append({"member": pin["path"], "sha256": pin["sha256"], "inode": identity(p)})
+        members.append({"member": pin["path"], "sha256": pin["sha256"], "inode": identity(p),
+                        "allocatedBytes": p.stat().st_blocks * 512})
     if any(Path(path).exists() for path in contract["excluded"]):
         raise ValueError("a producer path is visible in the consumer")
     ready = {"job": os.environ["VERIFY_JOB_ID"], "attempt": os.environ["VERIFY_ATTEMPT_ID"], "source": os.environ["VERIFY_SOURCE_COMMIT"],
              "input": os.environ["ITL_READINESS_KEY"], "work": str(work), "workInode": identity(work),
              "tmpInode": identity(tmp), "jarMembers": members, "leaseObservedAtNs": time.time_ns()}
-    (tmp / "reader-ready").write_text(json.dumps(ready))
+    (tmp / "ready.partial").write_text(json.dumps(ready))
+    (tmp / "ready.partial").replace(tmp / "reader-ready")
     deadline = time.monotonic() + 120
     while not (tmp / "reader-go").exists():
         if time.monotonic() >= deadline:
@@ -126,10 +130,10 @@ def main(task):
                for side in ("parent", "fix")}
     doc = {**ready, "startedNs": start, "finishedNs": time.time_ns(), "offlineInterfaces": interfaces,
            "producerPathsUnavailable": True, "jdk": contract["jdkRelease"], "checkerSha256": digest(checker), "sides": results}
-    dest = work / "observations" / (task + ".json")
-    dest.parent.mkdir(exist_ok=True)
+    dest = work / "observations" / repetition / (task + ".json")
+    dest.parent.mkdir(parents=True, exist_ok=True)
     dest.write_text(json.dumps(doc, indent=2) + "\n")
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    main(*sys.argv[1:])

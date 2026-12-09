@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import itertools
 import os
+import stat
 import time
 
 import storage
@@ -78,16 +79,20 @@ def accounting(router, plan):
             "observedReleaseBytesLast14Days": sum(int(n) for _, n in dates),
             "releaseDaysSampled": len({int(t // 86400) for t, _ in dates})}
 
-def footprint(folders):
-    """Physical bytes and inodes in a union of trees. Never cross a volume boundary or follow a symlink."""
-    import stat
+def footprint(folders, *, ownership=False):
+    """Physical bytes and inodes in the selected trees, including the links themselves.
+    With ownership, count a file as exclusive only when every hard link is in the selection.
+    """
     boundaries = storage.mounts()
     seen = set()
+    linked = {}
     size = 0
     for folder in folders:
-        if not folder.exists():
+        folder = folder.absolute()
+        try:
+            device = folder.lstat().st_dev
+        except FileNotFoundError:
             continue
-        device = folder.lstat().st_dev
         pending = [folder]
         while pending:
             path = pending.pop()
@@ -95,11 +100,25 @@ def footprint(folders):
                 st = path.lstat()
             except FileNotFoundError:
                 continue
+            if st.st_dev != device or path in boundaries and path != folder:
+                continue
             inode = (st.st_dev, st.st_ino)
-            if inode in seen or st.st_dev != device or path in boundaries and path != folder:
+            if ownership and st.st_nlink > 1 and not stat.S_ISDIR(st.st_mode):
+                # Overlapping roots can name the same directory entry twice.
+                if inode not in linked:
+                    linked[inode] = (st.st_blocks * 512, st.st_nlink, set())
+                linked[inode][2].add(path)
+            if inode in seen:
                 continue
             seen.add(inode)
             size += st.st_blocks * 512
             if stat.S_ISDIR(st.st_mode):
-                pending.extend(path.iterdir())
-    return {"allocatedBytes": size, "inodes": len(seen)}
+                try:
+                    pending.extend(path.iterdir())
+                except FileNotFoundError:
+                    continue
+    result = {"allocatedBytes": size, "inodes": len(seen)}
+    if ownership:
+        shared = sum(blocks for blocks, count, paths in linked.values() if len(paths) < count)
+        result.update(exclusiveBytes=size - shared, sharedOutsideSelectionBytes=shared)
+    return result
