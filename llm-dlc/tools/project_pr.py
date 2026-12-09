@@ -286,10 +286,14 @@ def setup_request(root, record):
     """Reuse a prepared case only at the exact pair. Otherwise give setup both immutable revisions.
 
     Where several setups asked for the pair, one in which the task that was asked is itself ready is taken before
-    one that has only another task of the case ready, and the first by name among equals. Ratis #1617 was asked for
-    twice (2026-12-07): the batch that sorts first held its build withheld beside the parent's released jars, and
-    the second setup held both revisions built. A setup with only such a fallback ready is still reused when no
-    other asked for the pair."""
+    one that has only another task of the case ready. Ratis #1617 was asked for twice (2026-12-07): the batch that
+    sorts first held its build withheld beside the parent's released jars, and the second setup held both revisions
+    built. A setup with only such a fallback ready is still reused when no other asked for the pair.
+
+    Among equals, the one whose task was made ready by the later job is taken, and the first by name where the
+    records name no job. A second setup of a pair is made because the first lacked something: RxJava #8405 was set
+    up again (2026-12-08) to hold the exact JDK its plan pins for the observer, and the batch's setup, first by
+    name, would have been reused and refused at the handoff a second time."""
     revisions = {"parent": record["before"], "fix": record["after"]}
     setups = root / "verification/setups"
     found = []
@@ -300,9 +304,13 @@ def setup_request(root, record):
                 continue
             rows = [row for row in ready.get("ready", []) if row["case"] == asked["case"]]
             if rows:
-                found.append((not any(row.get("task") == asked.get("task") for row in rows), path, asked["case"]))
+                own = [row for row in rows if row.get("task") == asked.get("task")]
+                # a job's id starts with the time it was submitted, to the second
+                jobs = [row["job"].get("id") if isinstance(row.get("job"), dict) else row.get("job") for row in own or rows]
+                found.append((not own, max((str(job)[:15] for job in jobs if job), default=""), path, asked["case"]))
     if found:
-        _, path, case = min(found, key=lambda hit: hit[0])       # the first found among equals
+        found.sort(key=lambda hit: hit[1], reverse=True)         # the later readiness first; the sort keeps names in order
+        _, _, path, case = min(found, key=lambda hit: hit[0])    # the first found among equals
         return {"request": str(path.with_name("request.json").relative_to(root)), "case": case,
                 "record": str(path.relative_to(root)), "created": False}
     owner, repo, number = identity(record["url"])

@@ -10,7 +10,7 @@ python3 llm-dlc/tools/brief_queue.py report https://github.com/apache/commons-io
 
 Pass an existing file of PR links in place of the URL to submit a list. The **Proof Workflow** generates a brief for each distinct PR. The submission returns its pinned comparison, queue entry and report path. Repeating a pair reopens it. A changed pair gets its own directory and a link to the previous report. Status and report retrieval use the checkout's records and work offline. Before the review is ready, the report command returns its status and destination. A queued submission writes its comparison, routing and list, and no file at the review's path: the run that does the work publishes there, from a workspace of its own when it submitted from inside itself, and its landing meets nothing of the submission's.
 
-A submission whose exact pair an earlier setup asked for reuses that setup when it has a task of the case ready. Among several, one in which the asked task is itself ready is taken before one that has only a fallback ready (a released input beside a build that was withheld), and the first by name among equals.
+A submission whose exact pair an earlier setup asked for reuses that setup when it has a task of the case ready. Among several, one in which the asked task is itself ready is taken before one that has only a fallback ready (a released input beside a build that was withheld), and among equals the one whose task a later job made ready (a pair is set up again because the first setup lacked something), then the first by name.
 
 For an open PR the comparison starts at the merge base and ends at the submitted head. For a landed PR it covers the landed change. A one-parent multi-commit landing requires evidence of the aggregate change. When a revision is unavailable, the review identifies the missing fact.
 
@@ -293,8 +293,9 @@ side, under its run folder, with the side's own archives marked `original`, and 
 the run records again with the independent checker, holds the verdict to the registered observations and prediction,
 and requires that each `original` archive is one the job's public comparison ran on that side and that the scenario's
 source is the registered one. The review then says `schedule cover` (every schedule ended in an allowed observation),
-`schedule counterexample` (the explorer found a schedule that ended outside them and ran it twice), or an open row
-with the first operation the controller refused. A cover is not a strict native proof and is counted apart from one.
+`schedule counterexample` (the explorer found a schedule that ended outside them and ran it twice, from a complete
+search or from one that stopped at its run limit), or an open row with the first operation the controller refused
+or the limit the search stopped at. A cover is not a strict native proof and is counted apart from one.
 [Qualification code](tools/project_schedule_cover.py)
 
 For a generated URL-list brief, its `.routing.json` sibling covers each input position in order.

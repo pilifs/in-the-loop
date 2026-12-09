@@ -806,8 +806,11 @@ def render(review, directory=Path(".")):
         if attempt.get("status") == "passed" and attempt.get("evidence"):
             lines += ["", f"[Execution record and original classpath]({attempt['evidence']})"]
             break
-    if review.get("priorWork"):
-        lines += ["", review["priorWork"]]
+    if prior := review.get("priorWork"):
+        # A generated plan may hold its prior work as a record (a path, a revision, a digest, a sentence): the page
+        # then says each field, in the plan's order. Until 2026-12-08 a record here ended the rendering.
+        lines += ["", prior if isinstance(prior, str) else
+                  " ".join(f"{key}: {str(value).rstrip('.')}." for key, value in prior.items()) if isinstance(prior, dict) else str(prior)]
     if notes := review.get("evidenceNotes"):
         lines += ["", f"[Original obligations, independent controls and supporting receipts]({notes['path']})"]
     lines += ["", "[Job states, qualified conclusions and reproduction details](review.json)"]
