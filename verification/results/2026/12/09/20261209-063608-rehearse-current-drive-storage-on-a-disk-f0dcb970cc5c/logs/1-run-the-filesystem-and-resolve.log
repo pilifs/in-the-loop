@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/home/filip/code/in-the-loop/verification/.state/attempts/20261209-063608-rehearse-current-drive-storage-on-a-disk-f0dcb970cc5c/001-4a57a4/work/verification/storage/current-drive/exercise.py", line 316, in <module>
+    print(json.dumps(run(Path(tmp)), indent=2))
+                     ~~~^^^^^^^^^^^
+  File "/home/filip/code/in-the-loop/verification/.state/attempts/20261209-063608-rehearse-current-drive-storage-on-a-disk-f0dcb970cc5c/001-4a57a4/work/verification/storage/current-drive/exercise.py", line 91, in run
+    download = download_drill(base, Path(__file__).resolve().parents[3]) if os.environ.get("VERIFY_JOB_ID") else None
+               ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/filip/code/in-the-loop/verification/.state/attempts/20261209-063608-rehearse-current-drive-storage-on-a-disk-f0dcb970cc5c/001-4a57a4/work/verification/storage/current-drive/exercise.py", line 276, in download_drill
+    assert called.is_set() and cold["sha256"] == warm["sha256"] and not json.loads(claim.read_bytes())["resources"]["downloads"]
+                               ~~~~^^^^^^^^^^
+KeyError: 'sha256'
