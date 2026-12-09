@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
-  "status": "ended",
+  "status": "open",
   "title": "Moonshot loop status",
   "first_prompt": "Inspect the state of the currently running moonshot loop -- share # of turns, tokens used so far, and summarize changes / issues",
   "client": {
@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-09T01:58:59.916Z",
-  "duration_seconds": 2017893,
+  "ended": "2026-12-09T03:02:25.005Z",
+  "duration_seconds": 2021698,
   "stats": {
-    "turns": 3434,
-    "api_calls": 14952,
-    "tool_calls": 13059,
+    "turns": 3439,
+    "api_calls": 14974,
+    "tool_calls": 13077,
     "tool_errors": 135,
     "compactions": 35,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 37186,
-      "output_tokens": 6037868,
-      "cache_read_input_tokens": 4799560629,
-      "cache_creation_input_tokens": 20661613
+      "input_tokens": 37240,
+      "output_tokens": 6050723,
+      "cache_read_input_tokens": 4805674995,
+      "cache_creation_input_tokens": 20680873
     }
   },
   "tools": {
-    "Bash": 12502,
+    "Bash": 12520,
     "SendMessage": 293,
     "Edit": 80,
     "ToolSearch": 41,
@@ -594,24 +594,24 @@
     {
       "index": 35,
       "started": "2026-12-08T16:17:58.888Z",
-      "ended": "2026-12-09T01:58:59.916Z",
-      "turns": 63,
-      "api_calls": 217,
+      "ended": "2026-12-09T03:02:25.005Z",
+      "turns": 68,
+      "api_calls": 239,
       "usage": {
-        "input_tokens": 556,
-        "output_tokens": 71437,
-        "cache_read_input_tokens": 44142718,
-        "cache_creation_input_tokens": 256999
+        "input_tokens": 610,
+        "output_tokens": 84292,
+        "cache_read_input_tokens": 50257084,
+        "cache_creation_input_tokens": 276259
       },
-      "peak_context_tokens": 270733
+      "peak_context_tokens": 289993
     }
   ],
   "log": {
-    "sha256": "7aaf8c155a51beb79599219f3cc3c19ff055100e14bd7b9ce63c33aa40ea72d3",
-    "bytes": 234830634,
-    "lines": 136439,
-    "gzip_bytes": 37331242,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/7aaf8c155a51beb79599219f3cc3c19ff055100e14bd7b9ce63c33aa40ea72d3.jsonl.gz"
+    "sha256": "88bf2b78c29b3497b7b2485e1cab109af3d8ec6276d0be4b9feb5a5d39021f3c",
+    "bytes": 235103993,
+    "lines": 136666,
+    "gzip_bytes": 37360788,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/88bf2b78c29b3497b7b2485e1cab109af3d8ec6276d0be4b9feb5a5d39021f3c.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -40758,6 +40758,14 @@
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261208-181125-pr-resilience4j-2506-review-b556d961: passed: 1 passed step(s) in 58m05s, peak 8.7 GiB (estimated 2h00m, 12.0 GiB); 51 output file(s) changed Applied 51 output(s). Collected by the watcher of the pr-resilience4j-2506-5b07519d9213-brief run, which keeps the queue while the run is under way.",
       "log_sha256": "7aaf8c155a51beb79599219f3cc3c19ff055100e14bd7b9ce63c33aa40ea72d3"
+    },
+    {
+      "change_id": "wxzmytkwxwlwqouvxsxlppmpwxruqypp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Change the settings of in-the-loop-proof-storage-current-drive on the brief queue",
+      "body": "`brief_queue.py set in-the-loop-proof-storage-current-drive`: {\"holdAfter\": \"no\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
+      "log_sha256": "88bf2b78c29b3497b7b2485e1cab109af3d8ec6276d0be4b9feb5a5d39021f3c"
     }
   ],
   "logs": {
@@ -48706,6 +48714,12 @@
       "lines": 97596,
       "gzip_bytes": 25354986,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/88b7d20c07d2f2fa7981c9dc0a1a58f1687c001da5541212369a3a4f024490a7.jsonl.gz"
+    },
+    "88bf2b78c29b3497b7b2485e1cab109af3d8ec6276d0be4b9feb5a5d39021f3c": {
+      "bytes": 235103993,
+      "lines": 136666,
+      "gzip_bytes": 37360788,
+      "url": null
     },
     "88c8358d2af7fbe7f37b0feee7afe1388d3a48a2e6b269422a650f44e8dea57e": {
       "bytes": 67671518,
