@@ -361,6 +361,15 @@ class Uploader:
         if self.stopped.is_set():
             raise UploadStopped(f"log {sha[:12]} of {sid} not uploaded: the upload was interrupted")
 
+    def checked_gzip(self, sid: str, sha: str, path: Path):
+        stored = self.checks.snapshot(path, by_stat=False)
+        if stored is None:
+            raise FileNotFoundError(f"log {sha[:12]} of {sid} is neither stored locally nor on the CDN")
+        actual, size, data, gz = stored
+        if actual != sha:
+            raise RuntimeError(f"refusing to upload log {sha[:12]} of {sid}: its content does not match its name")
+        return size, data, gz
+
     def upload(self, sid: str, sha: str) -> str:
         self.stop_point(sid, sha)
         if (sid, sha) in self.withdrawn:
@@ -372,17 +381,12 @@ class Uploader:
             return url
         path = self.where(sid, sha)
         with self.cpu:
-            stored = self.checks.snapshot(path, by_stat=False)  # by the bytes about to be sent, never by the file's stat
-            if stored is None:
-                raise FileNotFoundError(f"log {sha[:12]} of {sid} is neither stored locally nor on the CDN")
-            actual, size, data, gz = stored
-            if actual != sha:
-                raise RuntimeError(f"refusing to upload log {sha[:12]} of {sid}: its content does not match its name")
-            found = self.scans.hits(sid, actual, data if data is not None else (lambda gz=gz: decompress(gz)), size)
+            size, data, gz = self.checked_gzip(sid, sha, path)
+            found = self.scans.hits(sid, sha, data if data is not None else (lambda gz=gz: decompress(gz)), size)
             if leaks := self.redact.cached_leaks(found):
                 raise RuntimeError(f"refusing to upload log {sha[:12]} of {sid}: unredacted {leaks}")
             again = self.sealed_again(sid, sha, found, data if data is not None else decompress(gz)) if self.redact.reseals(found) else None
-            del data, gz
+            del data
             if again is not None and (sid, again["sha256"]) in self.withdrawn:
                 raise RuntimeError(f"refusing to upload log {sha[:12]} of {sid}: sealed again it is log {again['sha256'][:12]}, which is "
                                    "on record as withdrawn on this machine. The withdrawal stands for this log too")
@@ -391,17 +395,27 @@ class Uploader:
                     print(f"warn  {sid[:8]}/{sha[:12]}: {warning}")
         named = sha  # the log a commit names; what goes out is that log, or the one it was sealed again as
         if again is not None:
-            sha, path = again["sha256"], again["path"]
+            sha = again["sha256"]
             url = self.services.traces.log_url(sid, sha)
             print(f"note  {sid[:8]}/{named[:12]}: sealed again as {sha[:12]} before its upload: {again['restored']} marker(s) put back "
                   f"to a value a person approved, {again['marked']} value(s) of review kinds redacted")
         if again is None or not self.services.traces.remote_matches(url, sha):
-            with self.puts:
-                self.stop_point(sid, named)
-                if {(sid, named), (sid, sha)} & self.services.traces.withdrawn_logs():  # asked again here: it may have been withheld since this upload began
-                    raise RuntimeError(f"refusing to upload log {named[:12]} of {sid}: it was withdrawn on this machine while its upload waited")
-                self.record.mark(sid, sha, "attempted")
-                self.services.traces.put_log(f"raw-traces/{sid}/{sha}.jsonl.gz", path)
+            if again is not None:
+                with self.cpu:
+                    gz = self.checked_gzip(sid, sha, again["path"])[2]
+            # A path-based transport may open its source after waiting for a PUT slot.
+            # Give it the exact gzip checked above, in a private file for the life of this PUT.
+            self.services.state.STATE.mkdir(mode=0o700, parents=True, exist_ok=True)
+            with tempfile.NamedTemporaryFile(prefix="upload-", suffix=".gz", dir=self.services.state.STATE) as outgoing:
+                outgoing.write(gz)
+                outgoing.flush()
+                del gz
+                with self.puts:
+                    self.stop_point(sid, named)
+                    if {(sid, named), (sid, sha)} & self.services.traces.withdrawn_logs():
+                        raise RuntimeError(f"refusing to upload log {named[:12]} of {sid}: it was withdrawn on this machine while its upload waited")
+                    self.record.mark(sid, sha, "attempted")
+                    self.services.traces.put_log(f"raw-traces/{sid}/{sha}.jsonl.gz", Path(outgoing.name))
         if not self.services.traces.remote_matches(url, sha):
             # Verified from the served URL, apart from the put: a put that created nothing found an object under
             # the log's name, and other bytes there are never written over. That is a person's to look at.

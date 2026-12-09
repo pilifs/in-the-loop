@@ -5,6 +5,7 @@ Every value here is made up, and those that look like secrets are assembled at r
 this file's own transcript raises no finding."""
 import ast
 import base64
+import builtins
 import contextlib
 import gzip
 import hashlib
@@ -22,6 +23,7 @@ import time
 import unittest
 import uuid
 from collections import Counter
+from dataclasses import replace
 from datetime import datetime, timezone
 from pathlib import Path
 from unittest import mock
@@ -757,7 +759,7 @@ class Previews(unittest.TestCase):
                         mock.patch.object(sync, "older_than_stamp", return_value=False)]
         for p in self.patches:
             p.start()
-        for f in (sync.TRANSCRIPT_CACHE, sync.SCAN_CACHE, sync.CHECK_CACHE):
+        for f in (sync.TRANSCRIPT_CACHE, sync.SCAN_CACHE, sync.CHECK_CACHE, sync.CHECK_CACHE.with_name(redactor.SnapshotBytes.NAME)):
             f.unlink(missing_ok=True)
         self.r = MadeUpRedactor()
         # a session synced once, then grown; a subagent; a log not uploaded; one that is; a summary
@@ -865,6 +867,118 @@ class Previews(unittest.TestCase):
         self.assertFalse(any(ip in out.getvalue() for ip in self.IPS))
 
 
+class WorkspaceBytes(unittest.TestCase):
+    """One unpublished log in a checkout and an independent, verified ordinary archive copy."""
+
+    def setUp(self):
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+        repo = self.root / "checkout"
+        for name, path in (("REPO", repo), ("TRACES", repo / "traces"), ("SESSION_NOTES", repo / "notes"),
+                           ("STATE", self.root / "state"), ("PRICING", repo / "pricing.json")):
+            self.enterContext(mock.patch.object(sync, name, path))
+        self.enterContext(mock.patch.dict(os.environ, {"ITL_ORIGINALS_OFF": "", "ITL_ORIGINALS_HOME": str(self.root / "archive"),
+                                                      "ITL_ORIGINALS_CACHE": str(self.root / "catalog")}))
+        self.enterContext(mock.patch.object(sync.artifacts, "log_from_archive", return_value=None))
+        self.enterContext(mock.patch.object(sync, "older_than_stamp", return_value=False))
+        self.data = b'{"text":"orchard sample"}\n'
+        info = sync.store_log("s1", self.data)
+        self.sha = info["sha256"]
+        self.manifest = {"schema": sync.SCHEMA, "session_id": "s1", "log": info, "logs": {self.sha: {}},
+                         "stats": {"usage": {}}}
+        sync.save_manifest("s1", self.manifest)
+        sync.summary_path("s1").write_text("Fixture session\n")
+        sync.metrics_path("s1").write_text(json.dumps({"schema": sync.metrics.SCHEMA}))
+        sync.PRICING.write_text("{}")
+        bound = sync.services()
+        self.bound = replace(bound, repo=replace(bound.repo, workspace_roots=lambda: []),
+                             traces=replace(bound.traces, withdrawn_logs=set, verification_jobs=lambda: []))
+        self.local = self.bound.traces.log_path("s1", self.sha)
+        _, self.held = sync.artifacts.ordinary_log_paths(self.sha)
+        sync.artifacts.retain_log(self.local, self.held, self.sha)
+        self.assertFalse(self.local.samefile(self.held))
+
+    def check(self, policy="A", state="ordinary", full=False):
+        pairs = [] if policy == "A" else [("orchard sample", "[removed]", 0, "fixture-literal")]
+        redact = redactor.Redactor((pairs, USER), {})
+        folder = self.root / state
+        checks = self.bound.state.CheckCache(redact, folder / "check-cache.json", trusted=not full)
+        scans = self.bound.state.ScanCache(redact, folder / "scan-cache.json", trusted=not full)
+        observed = Counter()
+        file_digest, gz_read, read_bytes, open_file = hashlib.file_digest, gzip.GzipFile.read, Path.read_bytes, io.open
+
+        def opened(path, *args, **kwargs):
+            if path == self.local or path == str(self.local):
+                observed["workspace opens"] += 1
+            return open_file(path, *args, **kwargs)
+
+        def digest(stream, *args):
+            if Path(stream.name) == self.local:
+                observed["compressed hashes"] += 1
+            return file_digest(stream, *args)
+
+        def inflate(stream, *args):
+            data = gz_read(stream, *args)
+            if stream.name == str(self.local):
+                observed["workspace bytes inflated"] += len(data)
+            if stream.name == str(self.held):
+                observed["archive bytes inflated for verification"] += len(data)
+            return data
+
+        def payload(path):
+            if path == self.held:
+                observed["archive payload reads"] += 1
+            return read_bytes(path)
+
+        with (mock.patch.object(io, "open", opened), mock.patch.object(builtins, "open", opened),
+              mock.patch.object(hashlib, "file_digest", digest), mock.patch.object(gzip.GzipFile, "read", inflate),
+              mock.patch.object(Path, "read_bytes", payload), mock.patch.object(sync, "_check_session", wraps=sync._check_session) as checked,
+              mock.patch.dict(sync.perf.counters, clear=True)):
+            found = sync.check_sessions({"s1": self.manifest}, redact, False, scans, checks, rendered=False, bound=self.bound)
+            observed["reported verifications"] = sync.perf.counters["workspace snapshot byte verifications"]
+            observed["reported inflation"] = sync.perf.counters["workspace bytes inflated for identification"]
+        observed["sessions examined"] = checked.call_count
+        scans.save()
+        checks.save()
+        return (found, scans.decided), observed
+
+    def test_a_policy_change_reuses_verified_workspace_bytes_and_checks_its_own_literal(self):
+        passes = [self.check(policy) for policy in ("A", "B", "A")]
+        full_a, full_b = [self.check(p, state="audit-" + p, full=True)[0] for p in ("A", "B")]
+        key = "s1", self.sha
+        self.assertEqual(full_a, (([], [], [], 0), {key: "eligible"}))
+        error = f"s1: unredacted ['fixture-literal'] in log {self.sha[:12]}"
+        self.assertEqual(full_b, (([error], [], [], 0), {key: "refused"}))
+        self.assertEqual([outcome for outcome, _ in passes], [full_a, full_b, full_a])
+        fields = ("compressed hashes", "workspace bytes inflated", "workspace opens", "archive payload reads", "sessions examined")
+        counts = [tuple(reads[field] for field in fields) for _, reads in passes]
+        self.assertEqual(counts[1:], [(0, 0, 0, 1, 1), (0, 0, 0, 0, 0)])
+        self.assertEqual(counts[0], (1, len(self.data), 1, 1, 1))
+        for _, reads in passes:
+            self.assertEqual((reads["reported verifications"], reads["reported inflation"]),
+                             (reads["compressed hashes"], reads["workspace bytes inflated"]))
+            self.assertEqual(reads["archive bytes inflated for verification"], 0)
+        outcome, reads = self.check(full=True)  # an audit in the warmed ordinary state reads the file again
+        self.assertEqual(outcome, full_a)
+        self.assertEqual(tuple(reads[field] for field in fields), counts[0])
+        self.assertGreaterEqual(reads["archive bytes inflated for verification"], len(self.data))
+
+    def test_same_size_corruption_is_reported_beside_a_good_archive_and_missing_bytes_invalidate_the_verdict(self):
+        passing, _ = self.check()
+        before = self.local.stat()
+        replacement = self.local.with_suffix(".new")
+        replacement.write_bytes(gzip.compress(self.data.replace(b"sample", b"simple"), compresslevel=sync.GZIP_LEVEL, mtime=0))
+        os.utime(replacement, ns=(before.st_atime_ns, before.st_mtime_ns))
+        replacement.replace(self.local)
+        self.assertEqual((self.local.stat().st_size, self.local.stat().st_mtime_ns), (before.st_size, before.st_mtime_ns))
+        (found, _), _ = self.check()
+        self.assertIn(f"s1: log {self.sha[:12]} content does not match its name", found[0])
+        self.local.unlink()
+        self.assertEqual(self.check()[0], passing)
+        self.held.unlink()
+        (found, _), _ = self.check()
+        self.assertIn(f"s1: trace check requires log {self.sha}, which has no verified copy", found[0])
+
+
 class Checks(unittest.TestCase):
     """CheckCache: what check works out from content is looked up by that content, and gives what
     working it out again gives."""
@@ -911,17 +1025,100 @@ class Checks(unittest.TestCase):
         self.assertEqual(first, self.check(m, None))
         self.assertIn("s1: 1 older log(s) are not a prefix of the current log, as after a redaction policy change", first[2])
         checks = sync.CheckCache(self.r, self.path)
-        self.assertEqual(len([k for k in checks.entries if k.startswith("gz:")]), 4)
+        self.assertEqual(len([k for k in checks.byte_cache.entries if k.startswith("gz:")]), 4)
         with patch_both("decompress", mock.Mock(side_effect=AssertionError("decompressed again"))), \
                 patch_both("prefix_digests", mock.Mock(side_effect=AssertionError("hashed again"))):
             self.assertEqual(self.check(m, checks), first)
-        self.assertEqual(sync.CheckCache(self.r, self.path, trusted=False).entries, {})
+        self.assertEqual(sync.CheckCache(self.r, self.path, trusted=False).byte_cache.entries, {})
         self.assertEqual(self.path.stat().st_mode & 0o777, 0o600)
+        self.assertEqual(checks.byte_cache.path.stat().st_mode & 0o777, 0o600)
 
     def snapshot_file(self, name, content):
         path = Path(self.tmp.name) / name
         path.write_bytes(gzip.compress(content, mtime=0))
         return path
+
+    def test_only_the_changed_file_is_identified_again(self):
+        left = self.snapshot_file("left.gz", b"one")
+        right = self.snapshot_file("right.gz", b"two")
+        checks = sync.CheckCache(self.r, self.path)
+        for path in (left, right):
+            checks.digest(path)
+        checks.save()
+        self.snapshot_file("new.gz", b"six").replace(right)
+        reopened = sync.CheckCache(self.r, self.path)
+        with mock.patch.object(hashlib, "file_digest", wraps=hashlib.file_digest) as digest:
+            for path, data in ((left, b"one"), (right, b"six"), (right, b"six")):
+                self.assertEqual(reopened.digest(path), (sync.sha256(data), len(data)))
+        self.assertEqual([Path(call.args[0].name) for call in digest.call_args_list], [right])
+        right.unlink()
+        self.assertIsNone(reopened.digest(right))
+
+    def test_a_replacement_during_identification_records_neither_file(self):
+        path = self.snapshot_file("log.gz", b"one")
+        replacement = self.snapshot_file("replacement.gz", b"two")
+        checks = sync.CheckCache(self.r, self.path)
+        file_digest = hashlib.file_digest
+
+        def replace_after_hash(stream, algorithm):
+            result = file_digest(stream, algorithm)
+            replacement.replace(path)
+            return result
+
+        with mock.patch.object(hashlib, "file_digest", replace_after_hash), self.assertRaisesRegex(OSError, "changed during"):
+            checks.digest(path)
+        self.assertEqual(checks.byte_cache.entries, {})
+        checks.save()
+        reopened = sync.CheckCache(self.r, self.path)
+        self.assertEqual(reopened.byte_cache.entries, {})
+        self.assertEqual(reopened.digest(path), (sync.sha256(b"two"), 3))
+
+    def test_legacy_content_needs_a_fresh_device_identity(self):
+        path = self.snapshot_file("legacy:copy.gz", b"one")
+        stored, st = sync.sha256(path.read_bytes()), path.stat()
+        old = sync.LocalCache(self.path, sync.sha256(b"a different legacy policy"))
+        old_mark = f"stat:{path}:{st.st_size}:{st.st_mtime_ns}:{st.st_ctime_ns}:{st.st_ino}"
+        old.entries = {old_mark: stored, "gz:" + stored: {"sha256": sync.sha256(b"one"), "bytes": 3},
+                       "gz:" + sync.sha256(b"bad row"): {"sha256": "truncated", "bytes": 3},
+                       "prefixes:old": {"1": "old"}, "metrics:old": {"same": False}}
+        old.save()
+        checks = sync.CheckCache(self.r, self.path)
+        self.assertEqual(checks.entries, {})
+        self.assertEqual(set(checks.byte_cache.entries), {"gz:" + stored})
+        with mock.patch.object(hashlib, "file_digest", wraps=hashlib.file_digest) as digest, \
+                mock.patch.object(redactor, "gz_digest", side_effect=AssertionError("inflated a verified encoding")):
+            self.assertEqual(checks.digest(path), (sync.sha256(b"one"), 3))
+            digest.assert_called_once()
+            same_inode_elsewhere = mock.Mock(st_dev=st.st_dev + 1, st_ino=st.st_ino, st_size=st.st_size,
+                                            st_mtime_ns=st.st_mtime_ns, st_ctime_ns=st.st_ctime_ns)
+            self.assertIsNone(checks.byte_cache.by_identity(redactor.stat_key(path, same_inode_elsewhere)))
+            checks.save()
+            old.save()  # the old tool can finish after migration
+            self.assertEqual(sync.CheckCache(self.r, self.path).digest(path), (sync.sha256(b"one"), 3))
+            digest.assert_called_once()
+        with mock.patch.object(redactor, "BYTE_FORMAT", "incompatible/v2"):
+            self.assertEqual(sync.CheckCache(self.r, self.path).byte_cache.entries, {})
+
+    def test_unknown_formats_and_malformed_byte_records_are_cold_misses(self):
+        path = self.snapshot_file("log.gz", b"one")
+        mark = redactor.stat_key(path, path.stat())
+        stored, actual = sync.sha256(path.read_bytes()), sync.sha256(b"one")
+        cache_file = sync.CheckCache(self.r, self.path).byte_cache.path
+        def record(version, identity, row):
+            return json.dumps({"fingerprint": version, "entries": {mark: identity, "gz:" + stored: row}})
+
+        for invalid in ("{", "[]", '{"entries":null}', record("future format", stored, {"sha256": actual, "bytes": 3}),
+                        record(redactor.BYTE_FORMAT, [], {}), record(redactor.BYTE_FORMAT, stored, None),
+                        record(redactor.BYTE_FORMAT, stored, {"sha256": "truncated", "bytes": 3}),
+                        *(record(redactor.BYTE_FORMAT, stored, {"sha256": actual, "bytes": n}) for n in (-1, True, "3"))):
+            with self.subTest(invalid=invalid):
+                cache_file.write_text(invalid)
+                checks = sync.CheckCache(self.r, self.path)
+                with mock.patch.object(redactor, "gz_digest", wraps=redactor.gz_digest) as inflate:
+                    self.assertEqual(checks.digest(path), (actual, 3))
+                    inflate.assert_called_once()
+                checks.save()
+                self.assertEqual(sync.CheckCache(self.r, self.path).byte_cache.by_identity(mark)[0], stored)
 
     def test_stale_writers_keep_other_workspaces_snapshots_and_prefix_lengths(self):
         left = self.snapshot_file("first:workspace.gz", b"first log")
@@ -932,9 +1129,9 @@ class Checks(unittest.TestCase):
         first.prefix_digests(sha, lambda: b"first log", {2})
         second.snapshot(right)
         first.save()
-        with mock.patch.object(sync.perf, "count") as count:
+        with mock.patch.dict(sync.perf.counters, clear=True):
             second.save()
-            count.assert_any_call("check cache entries kept from other runs", 3)
+            self.assertEqual(sync.perf.counters["check cache entries kept from other runs"], 3)
         warm = sync.CheckCache(self.r, self.path)
         self.assertIsNone(warm.snapshot(left)[2])
         self.assertIsNone(warm.snapshot(right)[2])
@@ -967,14 +1164,15 @@ class Checks(unittest.TestCase):
             return flock(fd, mode)
 
         with ThreadPoolExecutor(max_workers=1) as pool:
-            with self.path.with_name(self.path.name + ".lock").open("a") as writer:
+            path = first.byte_cache.path
+            with path.with_name(path.name + ".lock").open("a") as writer:
                 flock(writer, fcntl.LOCK_EX)
                 with mock.patch.object(fcntl, "flock", acquire):
                     pending = pool.submit(later.save)
                     self.assertTrue(attempted.wait(timeout=5))
-                sync.atomic_write(self.path, json.dumps({"fingerprint": first.fingerprint, "entries": first.entries}), private=True)
+                sync.atomic_write(path, json.dumps({"fingerprint": redactor.BYTE_FORMAT, "entries": first.byte_cache.entries}), private=True)
             pending.result(timeout=5)
-        self.assertEqual(sync.CheckCache(self.r, self.path).entries, first.entries | later.entries)
+        self.assertEqual(sync.CheckCache(self.r, self.path).byte_cache.entries, first.byte_cache.entries | later.byte_cache.entries)
 
     def test_save_prunes_missing_and_replaced_stats_and_only_unreachable_content(self):
         first = self.snapshot_file("first.gz", b"shared")
@@ -991,13 +1189,12 @@ class Checks(unittest.TestCase):
 
         partial = sync.CheckCache(self.r, self.path)
         partial.put("metrics:new", {"same": True})
-        with mock.patch.object(sync.perf, "count") as count:
+        with mock.patch.dict(sync.perf.counters, clear=True):
             partial.save()
-            count.assert_any_call("check cache entries pruned at save", 5)
+            self.assertEqual(sync.perf.counters["check cache entries pruned at save"], 5)
         saved = sync.CheckCache(self.r, self.path)
-        self.assertEqual(set(saved.entries), {
-            redactor.stat_key(shared, shared.stat()), "gz:" + sync.sha256(shared.read_bytes()),
-            "prefixes:" + sync.sha256(b"shared"), "metrics:new"})
+        self.assertEqual(set(saved.byte_cache.entries), {redactor.stat_key(shared, shared.stat()), "gz:" + sync.sha256(shared.read_bytes())})
+        self.assertEqual(set(saved.entries), {"prefixes:" + sync.sha256(b"shared"), "metrics:new"})
         saved.save(keep={"metrics:new"})
         self.assertIn("metrics:new", sync.CheckCache(self.r, self.path).entries)
         saved.save()
@@ -1008,13 +1205,22 @@ class Checks(unittest.TestCase):
         right = self.snapshot_file("right.gz", b"two")
         current = sync.CheckCache(self.r, self.path)
         current.snapshot(right)
+        current.put("metrics:right", {"same": True})
         with mock.patch.object(self.r, "fingerprint", return_value="other-policy"):
             other = sync.CheckCache(self.r, self.path)
             other.snapshot(left)
+            other.put("metrics:left", {"same": False})
             other.save()
         current.save()
+        self.assertEqual(sync.CheckCache(self.r, self.path).entries, {"metrics:right": {"same": True}})
+        legacy = sync.LocalCache(self.path, "old-writer")
+        legacy.entries["metrics:legacy"] = {"same": True}
+        legacy.save()
         saved = sync.CheckCache(self.r, self.path)
-        self.assertEqual(set(saved.entries), {redactor.stat_key(right, right.stat()), "gz:" + sync.sha256(right.read_bytes())})
+        self.assertEqual(saved.entries, {})
+        with mock.patch.object(hashlib, "file_digest", side_effect=AssertionError("rehashed after a competing save")):
+            self.assertEqual(saved.digest(left), (sync.sha256(b"one"), 3))
+            self.assertEqual(saved.digest(right), (sync.sha256(b"two"), 3))
 
     def test_full_check_recomputes_and_saves_only_fresh_results(self):
         left = self.snapshot_file("left.gz", b"one")
@@ -1024,19 +1230,19 @@ class Checks(unittest.TestCase):
         original.snapshot(right)
         original.save()
         full = sync.CheckCache(self.r, self.path, trusted=False)
-        self.assertEqual(full.entries, {})
+        self.assertEqual(full.byte_cache.entries, {})
         self.assertEqual(full.snapshot(left)[2], b"one")
         with mock.patch.object(sync.perf, "count") as count:
             full.save()
             count.assert_any_call("check cache entries pruned at save", 2)
         saved = sync.CheckCache(self.r, self.path)
-        self.assertEqual(saved.entries, full.entries)
+        self.assertEqual(saved.byte_cache.entries, full.byte_cache.entries)
         partial = sync.CheckCache(self.r, self.path, trusted=False)
         self.assertEqual(partial.snapshot(left)[2], b"one")
         saved.snapshot(right)
         saved.save()
         partial.save(keep=set(partial.entries))  # a full preview also asks to keep the other check's results
-        self.assertEqual(sync.CheckCache(self.r, self.path).entries, saved.entries)
+        self.assertEqual(sync.CheckCache(self.r, self.path).byte_cache.entries, saved.byte_cache.entries)
 
     def test_bytes_rewritten_in_place_under_their_old_time_are_not_taken_for_the_bytes_seen_before(self):
         """VF-101 item 9: a snapshot seen before was recognised by its path, size, modification time and inode, so
@@ -2288,7 +2494,8 @@ class Uploads(unittest.TestCase):
     def fresh_machine(self):
         """A machine that has uploaded and scanned nothing: no cache, no upload record, no publication on record (a
         later run's manifests would read it as already public) and an empty detection store."""
-        for f in (sync.SCAN_CACHE, sync.CHECK_CACHE, sync.UPLOADS, *sync.STATE.glob(detections.NAME + "*")):
+        for f in (sync.SCAN_CACHE, sync.CHECK_CACHE, sync.CHECK_CACHE.with_name(redactor.SnapshotBytes.NAME),
+                  sync.UPLOADS, *sync.STATE.glob(detections.NAME + "*")):
             f.unlink(missing_ok=True)
         shutil.rmtree(sync.STATE / "facts", ignore_errors=True)
         promotion._PUBLISHED.clear()
@@ -2775,14 +2982,46 @@ class Uploads(unittest.TestCase):
             self.assertEqual(scanned.call_count, scans_expected, full)
 
     def test_a_log_whose_bytes_do_not_match_its_name_is_not_put(self):
-        logs = self.fixture()
-        sha = logs["clean"][0]
-        gz = sync.log_path("s1", sha)
-        gz.write_bytes(gzip.compress(b'{"type": "user", "text": "something else"}\n'))
-        code, out, err = self.run_upload(sync.cmd_upload)
-        self.assertTrue(any(f"log {sha[:12]} of s1: its content does not match its name" in e for e in err))
-        self.assertNotIn(sync.log_url("s1", sha), self.put_log)
+        sha, data = self.sealed('{"text":"original"}\n')
+        path = sync.log_path("s1", sha)
+        checks = sync.CheckCache(MadeUpRedactor())
+        checks.digest(path)
+        checks.save()
+        stored = sync.sha256(path.read_bytes())
+        path.write_bytes(gzip.compress(data.replace(b"original", b"modified"), mtime=0))
+        warm = sync.CheckCache(MadeUpRedactor())
+        # Even an identity that would vouch for the original cannot authorize a PUT.
+        warm.byte_cache.entries[redactor.stat_key(path, path.stat())] = stored
+        self.assertEqual(warm.digest(path)[0], sha)
+        uploader = sync.Uploader(MadeUpRedactor(), checks=warm)
+        with self.assertRaisesRegex(RuntimeError, "its content does not match its name"):
+            uploader("s1", sha)
+        self.assertEqual(self.put_log, [])
+        self.assertIsNone(uploader.record.state("s1", sha))
         self.assertNotIn("url", sync.load_manifest("s1")["logs"][sha])
+        # A reseal must also verify what its destination returned for the new name.
+        old, _ = self.sealed('{"text":"203.0.' + '113.5"}\n', lambda text: text.encode())
+        uploader = sync.Uploader(KeyedRedactor(), place=lambda sid, data: path)
+        with self.assertRaisesRegex(RuntimeError, "its content does not match its name"):
+            uploader("s1", old)
+        self.assertEqual(self.put_log, [])
+
+    def test_the_transport_receives_the_gzip_that_was_checked(self):
+        sha, _ = self.sealed('{"text":"original"}\n')
+        path = sync.log_path("s1", sha)
+        outgoing = path.read_bytes()
+        uploader = sync.Uploader(MadeUpRedactor())
+        mark = uploader.record.mark
+
+        def replace_at_put(sid, digest, state):
+            if state == "attempted":
+                path.write_bytes(gzip.compress(b'{"text":"replacement"}\n', mtime=0))
+            return mark(sid, digest, state)
+
+        with mock.patch.object(uploader.record, "mark", replace_at_put):
+            url = uploader("s1", sha)
+        self.assertEqual(self.cdn[url], outgoing)
+        self.assertNotEqual(path.read_bytes(), outgoing)
 
     def test_the_record_tells_attempted_from_verified(self):
         logs = self.fixture()

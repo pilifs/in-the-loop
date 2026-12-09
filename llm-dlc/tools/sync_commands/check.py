@@ -4,6 +4,7 @@ from __future__ import annotations
 from sync_interfaces import Services
 
 from measure import perf
+from redactor import WORKSPACE_INFLATED, WORKSPACE_VERIFICATIONS
 import redaction_rules
 import json
 
@@ -91,11 +92,10 @@ def run(services: Services, args: list[str]=(), redact=None, notes_listed: bool=
         print("warn ", w)
     for e in errors:
         print("ERROR", e)
-    archive_work = ""
+    byte_work = ""
     if not notes_listed:  # the post-commit summary covers both sealing and checking
-        counter = "archive snapshot byte verifications"
-        perf.count(counter, 0)
-        archive_work = f", {counter}: {perf.counters[counter]}"
+        counters = ("archive snapshot byte verifications", WORKSPACE_VERIFICATIONS, WORKSPACE_INFLATED)
+        byte_work = "".join(f", {counter}: {perf.counters[counter]}" for counter in counters)
     print(f"{len(manifests)} session(s): {len(errors)} error(s), {len(warnings)} warning(s) for a person to judge, "
-          f"{len(notes)} note(s) needing no action{'' if notes_listed or not notes else ' (sync.py check lists them)'}{archive_work}")
+          f"{len(notes)} note(s) needing no action{'' if notes_listed or not notes else ' (sync.py check lists them)'}{byte_work}")
     return 1 if errors else 0

@@ -1,0 +1,49 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261209-045531-check-workspace-gzip-reuse-across-redact-cc4b90b833ab",
+  "title": "Check workspace gzip reuse across redaction policies",
+  "description": "Run the one-session A, B, A replay against real hashing, scanning, persistence and full audits. Exercise file replacement, removal, concurrent and legacy saves, and a stand-in upload whose outgoing encoding must match its checked digest.",
+  "purpose": "test",
+  "labels": {
+    "capability": [
+      "trace-byte-verification"
+    ]
+  },
+  "links": {
+    "paths": [
+      "llm-dlc/loops/in-the-loop-trace-byte-cache-brief.md"
+    ]
+  },
+  "expected": "All 22 unit tests execute and pass, including zero workspace identification reads on B and the final A and policy B's refusal of the fixture literal.",
+  "case": "in-the-loop-trace-byte-cache",
+  "submitted": {
+    "at": "2026-12-09T04:55:31+00:00",
+    "session": "01a2591d-57a7-7461-9c87-69556865eda6",
+    "run": "single-in-the-loop-trace-byte-cache",
+    "phase": "domain"
+  },
+  "requires": [
+    "python3"
+  ],
+  "resources": {
+    "cpus": 1.0,
+    "memory": "256M",
+    "duration": "5s",
+    "disk": "16M",
+    "notes": "Single Python process using tiny files and a directory-backed archive and transport."
+  },
+  "steps": [
+    {
+      "name": "Workspace checks and guarded upload",
+      "run": "python3 llm-dlc/tools/test_performance.py WorkspaceBytes AtomicWrites Checks.test_verified_snapshots_are_not_decompressed_again Checks.test_only_the_changed_file_is_identified_again Checks.test_a_replacement_during_identification_records_neither_file Checks.test_legacy_content_needs_a_fresh_device_identity Checks.test_unknown_formats_and_malformed_byte_records_are_cold_misses Checks.test_stale_writers_keep_other_workspaces_snapshots_and_prefix_lengths Checks.test_a_waiting_save_reads_the_previous_writers_atomic_replacement_under_the_lock Checks.test_save_prunes_missing_and_replaced_stats_and_only_unreachable_content Checks.test_save_does_not_merge_another_fingerprint Checks.test_full_check_recomputes_and_saves_only_fresh_results Checks.test_bytes_rewritten_in_place_under_their_old_time_are_not_taken_for_the_bytes_seen_before Checks.test_changed_bytes_are_verified_by_what_they_hold Uploads.test_a_log_whose_bytes_do_not_match_its_name_is_not_put Uploads.test_the_transport_receives_the_gzip_that_was_checked Uploads.test_a_log_on_record_as_withdrawn_is_sent_by_no_upload_whatever_this_manifest_says Uploads.test_a_withdrawal_of_the_log_a_log_was_sealed_again_as_stands_for_the_log_itself Uploads.test_a_log_check_scanned_is_not_scanned_again Uploads.test_pre_policy_query_hashes_and_approved_legacy_markers_publish_only_the_scrubbed_successor",
+      "cwd": ".",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 22
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a2591d-57a7-7461-9c87-69556865eda6",
+  "status": "open",
+  "title": null,
+  "first_prompt": "Review and implement `~/code/scripts/analysis/in-the-loop-trace-byte-cache-brief.md`. Be aspirational with how you approach the work to maximize quality and efficiency.\n\nOwn the product implementation",
+  "client": {
+    "tool": "codex",
+    "version": "0.174.0"
+  },
+  "models": [
+    "gpt-6.2-astra"
+  ],
+  "started": "2026-12-09T04:43:45.535Z",
+  "ended": "2026-12-09T05:13:55.980Z",
+  "duration_seconds": 1810,
+  "stats": {
+    "turns": 1,
+    "api_calls": 92,
+    "tool_calls": 309,
+    "tool_errors": 10,
+    "compactions": 0,
+    "peak_context_tokens": 237313,
+    "usage": {
+      "input_tokens": 173491,
+      "output_tokens": 61634,
+      "cache_read_input_tokens": 15278720,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "Bash": 195,
+    "exec": 92,
+    "apply_patch": 22
+  },
+  "files_touched": [
+    "llm-dlc/loops/in-the-loop-trace-byte-cache-brief-results.md",
+    "llm-dlc/tools/promotion_records.py",
+    "llm-dlc/tools/redactor.py",
+    "llm-dlc/tools/sync.py",
+    "llm-dlc/tools/sync_commands/check.py",
+    "llm-dlc/tools/test_performance.py",
+    "llm-dlc/tools/trace_uploader.py"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-09T04:43:45.535Z",
+      "ended": "2026-12-09T05:13:55.980Z",
+      "turns": 1,
+      "api_calls": 92,
+      "usage": {
+        "input_tokens": 173491,
+        "output_tokens": 61634,
+        "cache_read_input_tokens": 15278720,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 237313
+    }
+  ],
+  "log": {
+    "sha256": "2cd897eee5a4057776e4daebf9acc858c08ef2668d16ee6f140ec93c7a553167",
+    "bytes": 2372734,
+    "lines": 875,
+    "gzip_bytes": 517282,
+    "path": "llm-dlc/traces/01a2591d-57a7-7461-9c87-69556865eda6/logs/2cd897eee5a4057776e4daebf9acc858c08ef2668d16ee6f140ec93c7a553167.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "sspyovlkpnllmqpsumusxklyzlyumvrt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Reuse verified gzip bytes across policies (verification pending)",
+      "body": "Keep stable workspace file identities and their verified gzip digests in a private versioned cache. Scans and session verdicts still depend on the active redaction policy. Hash the exact outgoing encoding and hold it for the transport through the PUT.\n\nThe 26-byte A/B/A replay reproduced a compressed hash and inflation on all three passes before the fix. Workspace hashes are now 1, 0 and 0, B refuses its literal, and independent full audits agree. The affected selection passed 1,511 tests in 64 suites. Job 20261209-045531-check-workspace-gzip-reuse-across-redact-cc4b90b833ab repeats 22 unit controls on the committed tree. Next, compare its receipt with the local findings and record naturally occurring checked-commit costs.",
+      "log_sha256": "2cd897eee5a4057776e4daebf9acc858c08ef2668d16ee6f140ec93c7a553167"
+    }
+  ],
+  "logs": {
+    "2cd897eee5a4057776e4daebf9acc858c08ef2668d16ee6f140ec93c7a553167": {
+      "bytes": 2372734,
+      "lines": 875,
+      "gzip_bytes": 517282,
+      "url": null
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-foundation-domain-streams"
+}
