@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import shutil
+import time
 
 
 @contextlib.contextmanager
@@ -94,3 +95,44 @@ def release(state, owner):
         if owner in data.get("controllers", {}):
             del data["controllers"][owner]
             write(Path(state) / "assembly-budget.json", data)
+
+def _download_available(state, data):
+    used = sum(r["downloads"] for r in data["controllers"].values())
+    for path in (state / "claims").glob("*"):
+        try:
+            used += json.loads(path.read_bytes())["resources"]["downloads"]
+        except FileNotFoundError:
+            continue
+        except (KeyError, ValueError):
+            return False
+    return used < data["policy"]["downloads"]
+
+
+@contextlib.contextmanager
+def on_miss(state, job, claim_at):
+    """Count a resolution's first outside request against the same ledger used at admission.
+    The slot belongs to the runner claim, so clearing a dead claim also releases the slot.
+    """
+    state = Path(state)
+    path = state / "claims" / job
+    since = time.monotonic()
+    while True:
+        with locked(state):
+            claim = json.loads(path.read_bytes())
+            if claim.get("generation") != claim_at:
+                raise ValueError("resolution attempt no longer owns its download claim")
+            data = read(state)
+            if not data or _download_available(state, data):
+                claim["resources"]["downloads"] = 1
+                write(path, claim)
+                break
+        time.sleep(0.2)
+    try:
+        yield time.monotonic() - since
+    finally:
+        with locked(state):
+            if path.exists():
+                claim = json.loads(path.read_bytes())
+                if claim.get("generation") == claim_at:
+                    claim["resources"]["downloads"] = 0
+                    write(path, claim)

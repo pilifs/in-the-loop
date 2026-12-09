@@ -4,9 +4,9 @@ from __future__ import annotations
 import contextlib
 import json
 import os
+import re
 from pathlib import Path
 import shutil
-import stat
 import subprocess
 import sys
 import tempfile
@@ -33,7 +33,7 @@ def frozen(folder):
 
 def git_snapshot(mirror, pins, destination):
     """Only refs requested by this consumer, with their reachable objects at the source's shallow boundary."""
-    if not pins or not all(readiness.re.fullmatch(r"[0-9a-f]{40}", pin) for pin in pins):
+    if not pins or not all(re.fullmatch(r"[0-9a-f]{40}", pin) for pin in pins):
         raise storage.Held("source snapshots require exact commits")
     subprocess.run(["git", "init", "--quiet", "--bare", destination], check=True)
     command = ["git", "-c", "protocol.file.allow=always", "-C", destination, "fetch", "--quiet",
@@ -111,7 +111,7 @@ def prepare(router, repo, store, receipt, harness=()):
     router.reference(allocation, project=desc["project"], pr=desc.get("pullRequest", "").split("/")[-1], job=os.environ.get("VERIFY_JOB_ID", ""),
                      task=desc["task"], parent=pins["parent"], landed=pins["fix"])
     return {**ref, "operation": key, "project": storage.project_id(desc["project"]), "pins": pins,
-            "task": desc["task"], "producer": producer()}
+            "task": desc["task"], "pr": desc.get("pullRequest", "").split("/")[-1], "producer": producer()}
 
 
 def producer():
@@ -210,7 +210,7 @@ def replay(router, ref, repo, command, scratch, reader):
         aliases = []
         for row in info["mapped"]:
             target = Path(row["logical"]).expanduser()
-            if target.resolve(strict=False) != target and not target.is_relative_to(Path.home()):
+            if ".." in target.parts or ".." in Path(row["member"]).parts:
                 raise storage.Held("unexpected legacy mount")
             if not target.is_relative_to(Path.home()) or not (root / row["member"]).is_relative_to(root / "reads"):
                 raise storage.Held("unexpected legacy mount")
@@ -236,3 +236,27 @@ def replay(router, ref, repo, command, scratch, reader):
         return {"key": ref["key"], "verifiedRestoreSeconds": round(restored, 3), "emptyHomeAndNetworkControl": True}
     finally:
         router.finish(lease)
+
+
+def migrate_mirror(router, project, legacy, pins):
+    """Pilot copy under the pin writer's own per-project lock. Keep the old mirror for rollback."""
+    import fcntl
+    mirror = router.mirror(project)
+    with router.writer() as db:
+        mirror.parent.mkdir(parents=True, exist_ok=True)
+        router.event(db, "pin mirror requested", project, ",".join(sorted(pins)))
+    with (mirror.parent / ".mirror.git.pin.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        if not mirror.is_dir():
+            with tempfile.TemporaryDirectory(dir=router.root / "staging") as scratch:
+                prepared = Path(scratch) / "mirror.git"
+                git_snapshot(legacy, pins, prepared)
+                with router.writer() as db:
+                    os.rename(prepared, mirror)
+                    storage.sync_dir(mirror.parent)
+                    router.event(db, "verified mirror copy", project)
+        for pin in pins:
+            tree = ["rev-parse", pin + "^{tree}"]
+            if subprocess.check_output(["git", "-C", mirror, *tree]) != subprocess.check_output(["git", "-C", legacy, *tree]):
+                raise storage.Held("pilot mirror differs at a requested revision")
+    return mirror

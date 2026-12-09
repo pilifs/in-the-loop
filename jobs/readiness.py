@@ -102,6 +102,9 @@ from urllib.request import HTTPRedirectHandler, ProxyHandler, build_opener
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import archives  # noqa: E402
+import storage
+import assembly_capacity
+import threading
 import disk  # noqa: E402
 import door  # noqa: E402
 import evidence  # noqa: E402
@@ -194,6 +197,10 @@ def now() -> str:
 
 def key(operation: dict) -> str:
     identity = {k: v for k, v in operation.items() if k not in NOT_IDENTITY}
+    if operation.get("storage", {}).get("version") == 1:
+        identity["describes"] = {k: v for k, v in identity["describes"].items() if k not in ("batch", "case", "pullRequest")}
+        if identity.get("lock"):
+            identity["lock"] = {"entries": sorted(identity["lock"]["entries"])}
     if isinstance(identity.get("base"), dict):      # why a base is laid as it is, is prose: a corrected sentence is not another request
         identity["base"] = {k: v for k, v in identity["base"].items() if k != "why"}
     return hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()
@@ -347,7 +354,7 @@ def check_reads(operation: dict) -> list[dict]:
     against which digest. Raises Withheld at the stage `base`: `absent` when one is not there, `digest-mismatch`
     when one is not what the operation names."""
     reads = reads_of(operation)
-    gone = [r["path"] for r in reads if not Path(r["path"]).expanduser().exists()]
+    gone = [r["path"] for r in reads if not storage.host_path(r["path"]).exists()]
     if gone:
         raise Withheld("base", "absent", f"what the operation says its task reads is not on this runner: {', '.join(str(Path(p).expanduser()) for p in gone)}")
     found = []
@@ -355,7 +362,7 @@ def check_reads(operation: dict) -> list[dict]:
         if not read.get("sha256"):
             found.append({"path": read["path"], "verified": False})
             continue
-        got, files, size = read_digest(Path(read["path"]).expanduser())
+        got, files, size = read_digest(storage.host_path(read["path"]))
         if got != read["sha256"]:
             raise Withheld("base", "digest-mismatch", f"{read['path']} is not what the operation says its task reads: its digest is {got} "
                                                       f"({files} file(s), {size} bytes), and the operation names {read['sha256']}")
@@ -539,19 +546,36 @@ def lists_in(document, wanted: set[str], folder: Path) -> int:
 class Store:
     """Bundles and receipts on a runner, by key. A bundle is published by one rename and never written again."""
 
-    def __init__(self, root: Path) -> None:
+    def __init__(self, root: Path, router=None, access="ordinary") -> None:
         self.root = Path(root).expanduser()
+        self.router = router
+        self.access = access
+
+    def published(self, k):
+        if not self.router:
+            return None
+        if not storage.HEX.fullmatch(k):
+            raise storage.Held("invalid readiness key")
+        ref = self.router.confined(f"inputs/{storage.name(self.access)}/{k}")
+        return ref if ref.is_dir() else None
 
     def bundle(self, k: str) -> Path:
-        return self.root / "bundles" / k
+        return self.published(k) or self.root / "bundles" / k
 
     def receipt_path(self, k: str) -> Path:
+        if self.router:
+            self.router.verify()
+            path = self.router.confined(f"inputs/{storage.name(self.access)}/readiness/receipts/{k}.json")
+            if path.exists() or self.access != "ordinary":
+                return path
         return self.root / "receipts" / f"{k}.json"
 
     def receipt(self, k: str) -> dict | None:
         try:
             document = json.loads(self.receipt_path(k).read_text())
         except (OSError, ValueError):
+            return None
+        if (document.get("storageRef") or {}).get("access", self.access) != self.access:
             return None
         return document if document.get("schema") == RECEIPT and document.get("key") == k else None
 
@@ -755,6 +779,11 @@ class Store:
 
     def check(self, k: str) -> dict:
         """What a key's receipt says to a job that needs it, in the scheduler's words."""
+        if self.router:
+            try:
+                self.router.verify()
+            except (storage.Held, OSError) as exc:
+                return {"state": "waiting", "why": str(exc)}
         receipt = self.receipt(k)
         if receipt is None:
             return {"state": "waiting", "why": f"readiness {k[:12]} has no receipt here yet"}
@@ -1176,6 +1205,21 @@ def _retry_after(headers) -> float:
     return min(float(said), 120.0) if said.isdigit() else 5.0
 
 
+_DOWNLOAD_LOCK = threading.Lock()
+
+
+@contextlib.contextmanager
+def download_capacity(url):
+    state = os.environ.get("ITL_DOWNLOAD_STATE")
+    if not state or not outside(url):
+        yield
+        return
+    with _DOWNLOAD_LOCK, assembly_capacity.on_miss(state, os.environ["VERIFY_JOB_ID"], os.environ["ITL_DOWNLOAD_CLAIM"]) as waited:
+        with fetch_slot([url]) as slot:
+            NOTICED["downloadWaitSeconds"] = NOTICED.get("downloadWaitSeconds", 0.0) + waited + (slot or {}).get("waitedSeconds", 0)
+            yield
+
+
 def download(url: str, dest: Path, allow: list[str], timeout: float = 120, ends: list | None = None) -> int:
     """One file from an authorised source, with no proxy, in its turn (`turn`). Raises Withheld with
     `unauthorized-source`, `absent` (the source answers and does not have it) or `repository-unavailable`. A
@@ -1188,7 +1232,7 @@ def download(url: str, dest: Path, allow: list[str], timeout: float = 120, ends:
     try:
         for attempt in (1, 2):
             try:
-                with turn(url):
+                with download_capacity(url), turn(url):
                     with build_opener(ProxyHandler({}), _EveryHop(allow, from_local=not outside(url))).open(url, timeout=timeout) as response, open(tmp, "wb") as out:
                         shutil.copyfileobj(response, out)
                         said, got = str(response.headers.get("Content-Length") or "").strip(), out.tell()
@@ -1824,7 +1868,7 @@ def run_consumer(operation: dict, view: Path, out: Path, cwd: Path, log: Path, b
     seen = sandbox.probe()
     if not seen["enforced"]:
         raise Withheld("consumer", "offline-unenforceable", f"the network cannot be taken away here: {seen.get('why')}")
-    reads = [Path(r["path"]).expanduser() for r in reads_of(operation)]
+    reads = [storage.host_path(r["path"]) for r in reads_of(operation)]
     gone = [str(p) for p in reads if not p.exists()]
     if gone:
         raise Withheld("base", "absent", f"what the operation says its task reads is not on this runner: {', '.join(gone)}")
@@ -1853,6 +1897,8 @@ def run_consumer(operation: dict, view: Path, out: Path, cwd: Path, log: Path, b
             door_log.touch()
             writable.append(door_log)
     box, tmp = sandbox.alone(out.parent / "box" / out.name, writable, readable, discarded)
+    if aliases := storage.mount_views(reads_of(operation)):
+        box = box[:-1] + [part for _, src, dest in aliases for part in ("--ro-bind", src, dest)] + ["--"]
     seen["alone"] = {"home": "empty, of this run", "tmp": "empty, of this run", "reads": [str(p) for p in (base, *extra_ro, *reads)],
                      "workTree": tree_is}
     env = {**sandbox.clean(os.environ, Path("/tmp")), **(operation["task"].get("env") or {}),
@@ -2062,6 +2108,14 @@ def resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[st
     """Resolve an operation here, and return its receipt (written to the store). `work`: a folder of this attempt's
     own, for the views, the consumer's outputs and its logs. One resolution of a key at a time on a store: a
     second waits, and then finds the first one's receipt, which it does not write over when it is ready."""
+    if operation.get("storage"):
+        store.router = store.router or storage.configured()
+        if store.router is None:
+            raise storage.Held("readiness operation needs the configured storage volume")
+        store.router.verify()
+        if operation["storage"]["access"] != store.access:
+            raise storage.Held("readiness operation belongs to another access scope")
+        store.root = store.router.confined(f"inputs/{storage.name(store.access)}/readiness")
     lock = store.root / "locks" / f"{key(operation)}.lock"
     lock.parent.mkdir(parents=True, exist_ok=True)
     with open(lock, "w") as held:
@@ -2095,7 +2149,8 @@ def _resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[s
         receipt["lock"] = operation["lock"]
     if earlier and earlier.get("state") == "ready" and not store.verify(k):
         return {**earlier, "reused": True}       # already certified, and its bundle is what it was: nothing to do
-    staging = store.root / "staging" / f"{k[:16]}-{secrets.token_hex(4)}"
+    stage_root = store.router.root if store.router and operation.get("storage") else store.root
+    staging = stage_root / "staging" / f"{k[:16]}-{secrets.token_hex(4)}"
     staging.mkdir(parents=True)
     work.mkdir(parents=True, exist_ok=True)
     # What this resolution takes on disk while it runs: its work folder (the views, each run's outputs, the task's
@@ -2243,7 +2298,7 @@ def _resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[s
                 over = store.root / "work" / f"{k[:16]}-over-{secrets.token_hex(4)}"
             had, since = len(brought), len(asked)
             try:
-                with fetch_slot(repositories) as slot:      # one of the machine's, when a repository of it is outside
+                with (contextlib.nullcontext(None) if os.environ.get("ITL_DOWNLOAD_STATE") else fetch_slot(repositories)) as slot:      # one of the machine's, when a repository of it is outside
                     started = time.monotonic()
                     ok, steps, seen = run_consumer(operation, view, out, cwd, log, base, extra_ro=[staging], fetched=laid, the_door=the_door,
                                                    scratch=work / f"scratch-{tag}", over=over)
@@ -2433,10 +2488,20 @@ def _resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[s
         for path in staging.rglob("*"):
             if path.is_file():
                 path.chmod(0o444)
-        store.bundle(k).parent.mkdir(parents=True, exist_ok=True)
-        if store.bundle(k).exists():   # a bundle the receipt no longer vouches for: set aside, never mixed with
-            store.bundle(k).rename(store.root / "staging" / f"{k[:16]}-replaced-{secrets.token_hex(4)}")
-        os.rename(staging, store.bundle(k))
+        if operation.get("storage"):
+            ref = store.router.publish(staging, k, "resolver", role="readiness-bundle", access=store.access)
+            desc = operation["describes"]
+            job = receipt["resolvedBy"].get("job") or os.environ.get("VERIFY_JOB_ID", "")
+            pins = desc.get("revisions", {})
+            store.router.reference(k, project=operation["storage"]["project"], pr=desc.get("pullRequest", "").split("/")[-1],
+                                   job=job, task=desc["task"], parent=pins.get("parent", ""), landed=pins.get("fix", ""), access=store.access)
+            receipt["storageRef"] = {**ref, "producer": {"job": job, "revision": os.environ.get("VERIFY_SOURCE_COMMIT"),
+                                                         "attempt": os.environ.get("VERIFY_ATTEMPT_ID")}}
+        else:
+            store.bundle(k).parent.mkdir(parents=True, exist_ok=True)
+            if store.bundle(k).exists():   # a bundle the receipt no longer vouches for: set aside, never mixed with
+                store.bundle(k).rename(store.root / "staging" / f"{k[:16]}-replaced-{secrets.token_hex(4)}")
+            os.rename(staging, store.bundle(k))
         for row in receipt["offline"].get("outputs") or []:
             if isinstance(row.get("tree"), dict):      # a folder the task made for another to read: kept by its digest, now that the task is ready
                 row["tree"]["kept"] = str(store.produce(out / row["path"], row["tree"]["sha256"]))
@@ -2489,6 +2554,7 @@ def _resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[s
         receipt["warnings"] = warnings
     receipt["disk"] = {**peak.stop(), "of": "the resolution's work folder and what it staged",
                        "bundleBytes": disk.used(store.bundle(k)) if receipt["state"] == "ready" else 0}
+    receipt["fetch"]["downloadWaitSeconds"] = round(NOTICED.get("downloadWaitSeconds", 0), 3)
     receipt["at"] = now()
     return store.write_receipt(receipt)      # as written: a long list of entries is a record of its own, named by its digest
 
@@ -2637,8 +2703,8 @@ def main(argv=None) -> int:
     if args.command == "key":
         print(key(operation))
         return 0
-    store = Store(Path(args.store))
-    work = Path(args.work) if args.work else store.root / "work" / f"{key(operation)[:16]}-{secrets.token_hex(4)}"
+    store = Store(Path(args.store), access=os.environ.get("ITL_STORAGE_ACCESS", "ordinary"))
+    work = Path(args.work) if args.work else Path(os.environ.get("ITL_RESOLUTION_WORK") or store.root / "work") / f"{key(operation)[:16]}-{secrets.token_hex(4)}"
     allow = json.loads(os.environ.get("ITL_FETCH_ALLOW") or "[]")
     receipt = resolve(operation, store, Path.cwd(), work, allow, by={"job": os.environ.get("VERIFY_JOB_ID")})
     if args.receipt:
@@ -2646,6 +2712,10 @@ def main(argv=None) -> int:
         # (A receipt found here ready, and written before 2026-12-04, still lists every entry: the job's output names
         # its long lists as a new one does.)
         public, _ = slimmed({k: v for k, v in receipt.items()}, store.entries)
+        if "storageRef" in public:
+            bundle = public["bundle"]
+            public["bundle"] = {"digest": bundle["digest"], "filesRecord": public["storageRef"]["manifestDigest"],
+                                "count": len(bundle["files"])}
         Path(args.receipt).write_text(json.dumps(public, indent=2) + "\n")
         # The lists it names go out with it, beside the receipts' folder (`entries/`, which no commit takes): the job's
         # outputs then hold them, and so does the private archive that keeps a job's outputs whole.

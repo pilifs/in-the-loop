@@ -18,7 +18,9 @@ def register(sub, pipeline):
     for flag in ("key", "project", "job"):
         search.add_argument("--" + flag)
     p.add_argument("--pr")
-    for action in ("plan", "recover-leases"):
+    p = commands.add_parser("restore", help="restore an ordinary input by its published key")
+    p.add_argument("key")
+    for action in ("plan", "recover-leases", "reconcile"):
         commands.add_parser(action)
     p = commands.add_parser("review")
     p.add_argument("allocation")
@@ -45,8 +47,13 @@ def run(args, pipeline):
     action = args.action
 
     def eligibility(row):
+        if row["kind"] == "inputs":
+            if not row["archive"]:
+                return "durable input requires verified archive custody"
+            storage.checked_archive(row["id"], row["archive"])
+            return None
         if row["kind"] != "work":
-            return "durable input requires verified archive custody"
+            return "unknown producer"
         attempt = pipeline.attempts.find(config["state_dir"], row["id"])
         if not attempt:
             return "unknown runner attempt"
@@ -69,6 +76,20 @@ def run(args, pipeline):
             result = router.allocate("scratch", args.owner, args.purpose, args.case, access=access)
         elif action == "explain":
             result = router.explain(allocation=args.key, project=args.project, pr=args.pr, job=args.job, access=access)
+            known = {item["key"] for item in result}
+            for ref in storage.published_refs(pipeline.ROOT, access):
+                if (ref["key"] in known or args.key and ref["key"] != args.key or args.project and ref["project"] != storage.project_id(args.project)
+                        or args.job and ref["producer"]["job"] != args.job or args.pr and str(ref.get("pr")) != args.pr):
+                    continue
+                import replay_storage
+                replay_storage.verified_receipt(replay_storage.artifacts.Reader(), ref)
+                result.append({**ref, "owner": "resolver", "local": "absent", "next": "restore"})
+        elif action == "restore":
+            import replay_storage
+            ref = next((r for r in storage.published_refs(pipeline.ROOT, access) if r["key"] == args.key), None)
+            if not ref:
+                raise storage.Held("no accessible durable reference")
+            result = {"key": args.key, "path": str(replay_storage.restore(router, ref, replay_storage.artifacts.Reader()))}
         elif action == "plan":
             result = router.plan(eligibility, access=access)
         elif action == "review":
@@ -77,6 +98,8 @@ def run(args, pipeline):
             result = router.release(args.allocation, args.generation, eligibility, access=access)
         elif action == "undo":
             result = router.undo(args.allocation, access)
+        elif action == "reconcile":
+            result = router.reconcile(pipeline.attempts.every(config["state_dir"]))
         elif action == "recover-leases":
             result = router.reconcile_leases(lambda aid: pipeline.attempts.find(config["state_dir"], aid))
         elif action == "project-rename":

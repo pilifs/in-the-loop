@@ -12,49 +12,49 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-12-07T20:52:15.837Z",
-  "ended": "2026-12-09T06:19:47.758Z",
-  "duration_seconds": 120452,
+  "ended": "2026-12-09T06:34:18.277Z",
+  "duration_seconds": 121322,
   "stats": {
     "turns": 2,
-    "api_calls": 136,
-    "tool_calls": 279,
+    "api_calls": 193,
+    "tool_calls": 393,
     "tool_errors": 12,
     "compactions": 0,
-    "peak_context_tokens": 270912,
+    "peak_context_tokens": 322002,
     "usage": {
-      "input_tokens": 289532,
-      "output_tokens": 55657,
-      "cache_read_input_tokens": 26440064,
+      "input_tokens": 315010,
+      "output_tokens": 87583,
+      "cache_read_input_tokens": 43762048,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 144,
-    "exec": 135
+    "Bash": 200,
+    "exec": 193
   },
   "files_touched": [],
   "context_windows": [
     {
       "index": 0,
       "started": "2026-12-07T20:52:15.837Z",
-      "ended": "2026-12-09T06:19:47.758Z",
+      "ended": "2026-12-09T06:34:18.277Z",
       "turns": 2,
-      "api_calls": 136,
+      "api_calls": 193,
       "usage": {
-        "input_tokens": 289532,
-        "output_tokens": 55657,
-        "cache_read_input_tokens": 26440064,
+        "input_tokens": 315010,
+        "output_tokens": 87583,
+        "cache_read_input_tokens": 43762048,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 270912
+      "peak_context_tokens": 322002
     }
   ],
   "log": {
-    "sha256": "b9bf79115d74bb1f52e0e1090efe2a641629f5cc6a5c30c76c0b72b2ba0cee39",
-    "bytes": 3134681,
-    "lines": 1011,
-    "gzip_bytes": 654009,
-    "path": "llm-dlc/traces/01a25247-4ff0-7c01-9817-f65cc4d00a6b/logs/b9bf79115d74bb1f52e0e1090efe2a641629f5cc6a5c30c76c0b72b2ba0cee39.jsonl.gz"
+    "sha256": "c8fb15ab0ee35cc584f8f83b13c47db53a892e3fb225472c0a56d4c2913aa759",
+    "bytes": 3775974,
+    "lines": 1437,
+    "gzip_bytes": 751405,
+    "path": "llm-dlc/traces/01a25247-4ff0-7c01-9817-f65cc4d00a6b/logs/c8fb15ab0ee35cc584f8f83b13c47db53a892e3fb225472c0a56d4c2913aa759.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -81,6 +81,14 @@
       "summary": "Replay two verified archive closures by key (verification pending)",
       "body": "The Spring Boot and Vert.x sealing jobs passed remote readback. Their public references match the producing job output digests. Cold jobs 20261209-061900-current-drive-cold-r-spring-d0298c26 and 20261209-061900-current-drive-cold-r-vertx-69539465 replay them in fresh volumes. The isolated archive controls passed for interrupted upload and absent or corrupted objects.",
       "log_sha256": "b9bf79115d74bb1f52e0e1090efe2a641629f5cc6a5c30c76c0b72b2ba0cee39"
+    },
+    {
+      "change_id": "szoxqxsnqonqqposypxnnwontovksumk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bind setup and readiness to storage identities (verification pending)",
+      "body": "Resolve project mirror names through the verified volume, retain the generation and access class in the ready receipt, and account for outside downloads when needed. The setup expansion shows both Vert.x source owners against the machine's actual source grants. Register the reconstructed input manifest and recoverable tool catalog. The 100 affected suites passed all 2,178 tests.\n\nJob 20261209-062511-migrate-transfer-10-pins-and-restore-sig-4142f1e2684d compares all ten pairs across canonical mirror copies and checks the Maven and JDK distributions, public signing keys, original signature coverage and Vert.x substitute revisions after a cold restore.",
+      "log_sha256": "c8fb15ab0ee35cc584f8f83b13c47db53a892e3fb225472c0a56d4c2913aa759"
     }
   ],
   "logs": {
@@ -100,6 +108,12 @@
       "bytes": 3134681,
       "lines": 1011,
       "gzip_bytes": 654009,
+      "url": null
+    },
+    "c8fb15ab0ee35cc584f8f83b13c47db53a892e3fb225472c0a56d4c2913aa759": {
+      "bytes": 3775974,
+      "lines": 1437,
+      "gzip_bytes": 751405,
       "url": null
     }
   },

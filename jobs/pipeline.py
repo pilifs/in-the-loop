@@ -1108,6 +1108,11 @@ def fetches(job) -> bool:
     return any(step_network(job, s) == "fetch" for s in job.get("steps") or [])
 
 
+def download_at_start(job):
+    return int(fetches(job) and not (workload_name(job) == "resolution" and
+               (job.get("labels") or {}).get("download-admission") == ["on-miss"]))
+
+
 def plan(job, config):
     """What the runner reserves for the job, and why it can never run here if it cannot."""
     runner, defaults = config["runner"], config["defaults"]
@@ -1598,7 +1603,7 @@ class Runner:
             fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
         except FileExistsError:
             return False
-        os.write(fd, json.dumps({"pid": os.getpid(), "host": socket.gethostname(), "at": iso(now()),
+        os.write(fd, json.dumps({"pid": os.getpid(), "host": socket.gethostname(), "at": iso(now()), "generation": uuid.uuid4().hex,
                                  **({"resources": resources} if resources else {})}).encode())
         os.close(fd)
         return True
@@ -1841,8 +1846,7 @@ class Runner:
 
     def start(self, job, path, source, job_plan, memory, disk_look=None):
         job_id = job["id"]
-        resources = assembly_capacity.demand(job_plan["cpus"], memory, download=int(any(
-            step_network(job, s) == "fetch" for s in job.get("steps", []))), spool=job_spool(job))
+        resources = assembly_capacity.demand(job_plan["cpus"], memory, download=download_at_start(job), spool=job_spool(job))
         if not self.claim(job_id, resources):
             return False
         self.moment(job_id, "admitted", source=source)
@@ -2055,6 +2059,8 @@ class Runner:
         attempt.finished(result["status"])
         if router:
             router.finish(lease)
+            for reader in entry.get("inputLeases", []):
+                router.finish(reader)
         if capturing:
             capture.sealed_result(ROOT, self.state, job, attempt.number, source, out / "result.json")
         with self.lock:
@@ -2107,7 +2113,9 @@ class Runner:
         """For each readiness prerequisite: the bundle is read in full against its receipt (one that changed since
         is handed to nobody), and laid over the operation's base as a view of this attempt's own, which the steps
         find by the variable the operation names. Whether every one could be laid."""
-        store = readiness.Store(self.runner["readiness_dir"])
+        router = storage.Router.from_runner(self.runner)
+        access = storage.worker_access(batch.assembly_records.identity(job))
+        store = readiness.Store(self.runner["readiness_dir"], router, access)
         result["readinessStore"] = str(store.root)
         laid = []
         for need in job.get("needs") or []:
@@ -2120,6 +2128,11 @@ class Runner:
                 result["attention"].append(f"readiness {key[:12]} could not be handed over: {wrong[0]}")
                 return False
             receipt = store.receipt(key)
+            if receipt.get("storageRef"):
+                if not router or receipt["storageRef"]["access"] != access:
+                    raise storage.Held("no accessible input")
+                entry.setdefault("inputLeases", []).append(router.lease(key, job["id"], entry["attempt"].id, access))
+                entry.setdefault("viewAliases", []).extend(storage.mount_views(readiness.reads_of(receipt["operation"])))
             moved = readiness.drift(receipt)
             if moved:
                 result["status"] = "error"
@@ -2229,6 +2242,8 @@ class Runner:
                 doors = entry.get("doors") or []
                 box, tmp = sandbox.alone(entry["alone"] / "box" / str(i), [work, log.parent],
                                          [self.wrapper, entry["alone"] / "readiness", *entry.get("readonly", []), *([readiness.HERE] if doors else [])])
+                if aliases := entry.get("viewAliases"):
+                    box = box[:-1] + [v for _, src, dst in aliases for v in ("--ro-bind", src, dst)] + ["--"]
                 step_env = {**sandbox.clean(env, Path("/tmp")), **{k: str(v) for k, v in job_env(job).items()}}   # what the job itself sets stays
                 offline["alone"] = {"home": "empty, of this step", "tmp": "empty, of this step"}
                 if doors:
@@ -2885,7 +2900,7 @@ def runner_elsewhere():
 def readiness_answer(config, known):
     """What a readiness prerequisite's key says to a job that needs it, for the scheduler and the view: the
     receipt in this runner's store, unless a resolution job for the key is on its way."""
-    store = readiness.Store(config["runner"]["readiness_dir"])
+    store = readiness.Store(config["runner"]["readiness_dir"], storage.Router.from_runner(config["runner"]))
 
     def answer(key):
         resolvers = [job_id for job_id, job in known.specs.items() if key in ((job.get("labels") or {}).get("readiness") or [])]
@@ -3136,7 +3151,7 @@ def cmd_resolve(args):
             "description": f"Makes the operation in {readiness.FOLDER}/{key}.json ready on this runner (jobs/readiness.py): it runs the "
                            f"operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes "
                            f"a bundle and a receipt once the task has run through with no network. Asked for by: {', '.join(request['wantedBy'])}.",
-            "purpose": "resolve", "workload": "resolution", "labels": {"readiness": [key]},
+            "purpose": "resolve", "workload": "resolution", "labels": {"readiness": [key], **({"download-admission": ["on-miss"]} if operation.get("storage") else {})},
             **({"case": str(operation["consumer"])} if operation.get("consumer") else {}),
             "links": {"jobs": request["wantedBy"], "paths": [f"{readiness.FOLDER}/{key}.json"]},
             "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
@@ -3403,8 +3418,7 @@ def cmd_run(args):
                 memory = runner.reservation(job, job_plan, source)
                 why = runner.fits(job_plan["cpus"], memory)
                 if why is None:
-                    request = assembly_capacity.demand(job_plan["cpus"], memory, download=int(any(
-                        step_network(job, s) == "fetch" for s in job["steps"])), spool=job_spool(job))
+                    request = assembly_capacity.demand(job_plan["cpus"], memory, download=download_at_start(job), spool=job_spool(job))
                     why = assembly_capacity.reason(runner.state, assembly_capacity.read(runner.state), request)
                 # The free-disk floor, asked last and only of a job that would start now: in report mode it is logged
                 # and started all the same; enforced, it waits as a job does that has no room in memory.

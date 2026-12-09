@@ -192,11 +192,12 @@ class Router:
                 db.execute("INSERT INTO settings VALUES ('volume',?)", (nonce,))
                 self.event(db, "bind", nonce)
                 db.commit()
+                self.backup(db)
             immutable.publish(self.binding, immutable.encoded({"volume": nonce, "identity": identity(self.root),
                               "areas": {a: identity(self.root / a) for a in AREAS}}))
             sync_dir(self.root)
 
-    def verify(self):
+    def verify(self, journal=True):
         try:
             binding = json.loads(self.binding.read_bytes())
             check_folder(self.root)
@@ -208,7 +209,7 @@ class Router:
                 part = self.root / area
                 if identity(part) != binding["areas"][area] or part in boundaries:
                     raise Held("configured storage area was substituted")
-            if not self.dbfile.is_file() or self.dbfile.is_symlink():
+            if journal and (not self.dbfile.is_file() or self.dbfile.is_symlink()):
                 raise Held("storage journal unavailable; reconcile before use")
         except (OSError, KeyError, json.JSONDecodeError) as exc:
             raise Held("configured storage volume or journal is unavailable") from exc
@@ -225,6 +226,52 @@ class Router:
                 self.recover(db)
                 with db:
                     yield db
+                if db.total_changes or not (self.root / ".journal-copy").is_file():
+                    self.backup(db)
+
+    def backup(self, db):
+        # A second failure domain for the inventory file. This contains machine-private names and leases.
+        target = self.root / ".journal-copy"
+        stage = target.with_suffix(".partial-" + secrets.token_hex(5))
+        try:
+            with contextlib.closing(sqlite3.connect(stage)) as other:
+                db.backup(other)
+            os.chmod(stage, 0o600)
+            os.replace(stage, target)
+            sync_dir(self.root)
+        finally:
+            stage.unlink(missing_ok=True)
+
+    def reconcile(self, attempts):
+        """Recover a lost sqlite inventory conservatively. Never infer that a missing lease ended."""
+        with self.lock():
+            volume = self.verify(journal=False)
+            if self.dbfile.exists():
+                raise Held("journal is present")
+            backup = self.root / ".journal-copy"
+            if not backup.is_file() or backup.is_symlink():
+                raise Held("no verified inventory copy; allocations held")
+            with contextlib.closing(sqlite3.connect(backup.as_uri() + "?mode=ro", uri=True)) as original:
+                if original.execute("PRAGMA integrity_check").fetchone()[0] != "ok" or original.execute(
+                        "SELECT value FROM settings WHERE key='volume'").fetchone() != (volume,):
+                    raise Held("inventory copy belongs to another volume or failed integrity check")
+                stage = self.control / ("reconcile-" + secrets.token_hex(6))
+                with contextlib.closing(sqlite3.connect(stage)) as db:
+                    original.backup(db)
+                    db.row_factory = sqlite3.Row
+                    for row in db.execute("SELECT * FROM allocations WHERE state!='purged'"):
+                        if row["state"] in ("live", "quarantined"):
+                            self.check_inode(row, self.live(row) if row["state"] == "live" else self.bin(row))
+                        # A crash could have preceded the final inventory copy. Old decisions never
+                        # become permission to release after that uncertainty.
+                    db.execute("UPDATE allocations SET disposition=NULL WHERE state!='purged'")
+                    for attempt in attempts:
+                        if attempt.state() == "running" and (info := attempt.record.get("storage")):
+                            self.check_inode(self.get(db, info["id"], info["access"]), Path(info["path"]))
+                    self.event(db, "reconcile", volume, "all releases held for renewed owner review")
+                    db.commit()
+                os.rename(stage, self.dbfile)
+                sync_dir(self.control)
 
     @staticmethod
     def event(db, action, subject, detail=""):
@@ -257,9 +304,14 @@ class Router:
         return row
 
     def recover(self, db):
-        for row in db.execute("SELECT * FROM allocations WHERE state IN ('releasing','restoring','purging')").fetchall():
+        for row in db.execute("SELECT * FROM allocations WHERE state IN ('publishing','releasing','restoring','purging')").fetchall():
             src, dst = self.live(row), self.bin(row)
             state = row["state"]
+            if state == "publishing":
+                saved = db.execute("SELECT value FROM settings WHERE key=?", ("stage/" + row["id"],)).fetchone()
+                if not saved:
+                    raise Held("publication intent lacks staging")
+                src, dst = self.confined(saved[0]), self.live(row)
             if state == "purging":
                 # Purge may have unlinked only part of this generation. Its preconditions held when
                 # it became inaccessible. Recheck custody via the caller on the next purge.
@@ -274,6 +326,8 @@ class Router:
             self.check_inode(row, dst)
             sync_dir(src.parent)
             sync_dir(dst.parent)
+            if state == "publishing":
+                db.execute("DELETE FROM settings WHERE key=?", ("stage/" + row["id"],))
             self.event(db, state, row["id"])
             db.execute("UPDATE allocations SET state=? WHERE id=?", ("quarantined" if state == "releasing" else "live", row["id"]))
             db.commit()
@@ -304,6 +358,8 @@ class Router:
             if row["state"] != "live":
                 raise Held("generation is unavailable")
             self.check_inode(row, self.live(row))
+            if row["archive"]:
+                checked_archive(allocation, row["archive"])
             token = secrets.token_hex(24)
             db.execute("INSERT INTO leases VALUES(?,?,?,?,?)", (token, allocation, row["generation"], holder, attempt))
             self.event(db, "lease", allocation, holder)
@@ -461,6 +517,8 @@ class Router:
                 if path.exists():
                     self.check_inode(row, path)
                     available = True
+                if row["archive"]:
+                    checked_archive(row["id"], row["archive"])
                 result.append({"key": row["id"], "generation": row["generation"], "kind": row["kind"], "owner": row["owner"],
                                "access": row["access"], "local": row["state"] if available else "absent",
                                "references": [dict(r) for r in db.execute("SELECT project,pr,job,assessment,task,parent,landed FROM refs WHERE allocation=?", (row["id"],))],
@@ -488,6 +546,8 @@ class Router:
                 if prior["access"] != access or prior["state"] != "live" or prior["digest"] != content["digest"]:
                     raise Held("input key has another generation or access class")
                 self.check_inode(prior, self.live(prior))
+                if measure(self.live(prior), contents=True)["digest"] != prior["digest"]:
+                    raise Held("published generation no longer matches its manifest")
                 return self.public_ref(prior, content)
             relative = f"inputs/{access}/{key}"
             dest = self.confined(relative)
@@ -511,12 +571,13 @@ class Router:
                 entries.append((access, sha, mode, key, rel))
             generation = secrets.token_hex(16)
             dev, ino = identity(stage)
-            os.rename(stage, dest)
-            sync_dir(dest.parent)
             db.execute("INSERT INTO allocations(id,generation,kind,owner,purpose,access,rel,dev,ino,state,digest,reserved,reserved_inodes)"
-                       " VALUES(?,?,'inputs',?,?,?,?,?,?,'live',?,0,0)", (key, generation, owner, role, access, relative, dev, ino, content["digest"]))
+                       " VALUES(?,?,'inputs',?,?,?,?,?,?,'publishing',?,0,0)", (key, generation, owner, role, access, relative, dev, ino, content["digest"]))
             db.executemany("INSERT INTO blobs VALUES(?,?,?,?,?)", entries)
-            self.event(db, "publish", key, content["digest"])
+            db.execute("INSERT INTO settings VALUES(?,?)", ("stage/" + key, str(stage.relative_to(self.root))))
+            self.event(db, "publish intent", key, content["digest"])
+            db.commit()
+            self.recover(db)
             return self.public_ref(self.get(db, key, access), content)
 
     @staticmethod
@@ -536,3 +597,57 @@ class Router:
 
 def worker_access(scope):
     return "case-" + immutable.digest(immutable.encoded(scope["case"])) if scope else "ordinary"
+
+
+VIRTUAL = "~/.local/share/in-the-loop/proof-views/projects/"
+
+
+def mirror_name(source):
+    return source.get("mirror") or VIRTUAL + project_id(source["url"]) + "/mirror.git"
+
+
+def configured():
+    import pipeline
+    return Router.from_runner(pipeline.load_config()["runner"])
+
+
+def host_path(named):
+    if str(named).startswith(VIRTUAL):
+        project, suffix = str(named)[len(VIRTUAL):].rsplit("/", 1)
+        if suffix != "mirror.git":
+            raise Held("unknown project view")
+        router = configured()
+        if router is None:
+            raise Held("a project view needs the configured data volume")
+        return router.mirror(project)
+    return Path(named).expanduser()
+
+
+def mount_views(reads):
+    return [("ro", str(host_path(r["path"])), str(Path(r["path"]).expanduser()))
+            for r in reads if r["path"].startswith(VIRTUAL)]
+
+
+def checked_archive(key, occurrence):
+    # Keep withdrawal and classification in the originals service for every local opening as well.
+    import replay_storage
+    doc = replay_storage.artifacts.Reader().receipt(occurrence)
+    if doc["kind"] != "proof-replay-input" or doc["access"] != "ordinary" or doc["logical"] != "inputs/" + key:
+        raise Held("archive custody or access differs")
+
+
+def published_refs(repo, access):
+    if access != "ordinary":
+        return []
+    root = repo / "verification/storage"
+    refs = {}
+    for path in sorted({*root.glob("references/*/*.json"), *root.glob("*/*-input.json")}):
+        doc = json.loads(path.read_bytes())
+        if doc.get("schema") == "proof-storage-ref/v1" and doc.get("access") == access:
+            key = doc["key"]
+            if not HEX.fullmatch(key):
+                raise Held("invalid published input key")
+            if key in refs and doc["manifestDigest"] != refs[key]["manifestDigest"]:
+                raise Held("published input references disagree")
+            refs[key] = doc
+    return list(refs.values())

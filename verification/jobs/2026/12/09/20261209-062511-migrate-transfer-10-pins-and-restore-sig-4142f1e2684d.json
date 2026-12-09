@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261209-062511-migrate-transfer-10-pins-and-restore-sig-4142f1e2684d",
+  "title": "Migrate transfer-10 pins and restore signing keys and tools",
+  "description": "Repeat setup detection on each pair before and after copying the reachable pins into a canonical mirror. Recover retained public KEYS, the pinned Maven 3.9.16 distribution, JDK 26 and the Vert.x reconstruction source trees from a cold archive cache and compare signature coverage with the original lock.",
+  "purpose": "verify",
+  "labels": {
+    "capability": [
+      "storage-transfer-qualification"
+    ]
+  },
+  "submitted": {
+    "at": "2026-12-09T06:25:11+00:00",
+    "session": "01a25247-4ff0-7c01-9817-f65cc4d00a6b",
+    "run": "single-in-the-loop-proof-storage-current-drive",
+    "phase": "domain"
+  },
+  "resources": {
+    "cpus": 2.0,
+    "memory": "3G",
+    "duration": "20m",
+    "timeout": "90m",
+    "disk": "16G"
+  },
+  "steps": [
+    {
+      "name": "Verify transfer-10 on the current drive",
+      "run": "python3 verification/storage/current-drive/pilot.py transfer vertx",
+      "cwd": "."
+    }
+  ],
+  "outputs": [
+    "verification/storage/current-drive/transfer.json",
+    "verification/storage/current-drive/transfer-input.json"
+  ]
+}
