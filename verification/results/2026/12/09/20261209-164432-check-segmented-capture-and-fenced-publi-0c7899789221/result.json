@@ -1,0 +1,393 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261209-164432-check-segmented-capture-and-fenced-publi-0c7899789221",
+  "title": "Check segmented capture and fenced publication recovery",
+  "status": "passed",
+  "summary": "passed: 2 passed step(s) in 5.0s, peak 78.3 MiB (estimated 45.0s, 768.0 MiB)",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/09/20261209-164432-check-segmented-capture-and-fenced-publi-0c7899789221.json",
+    "sha256": "3cb13884a730e1ddbc5a5439b536b34b2453527a0d1689ed90fb2637604c09f2",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261209-164432-check-segmented-capture-and-fenced-publi-0c7899789221",
+      "title": "Check segmented capture and fenced publication recovery",
+      "description": "Reopen immutable provider cuts after partial records and policy changes. Exercise a lost upload acknowledgement, an unexpected object at its content address, withdrawal during PUT and a subsumed remote checkpoint with no invented transition. Read back the ordinary bare refs and served bytes.",
+      "purpose": "test",
+      "labels": {
+        "capability": [
+          "commit-writer:publication"
+        ]
+      },
+      "case": "event-driven-commits",
+      "submitted": {
+        "at": "2026-12-09T16:44:32+00:00",
+        "session": "01a25247-4ff0-7c01-9817-f65cc4d00a6b",
+        "run": "single-event-driven-commits",
+        "phase": "domain"
+      },
+      "requires": [
+        "python3",
+        "jj",
+        "git"
+      ],
+      "resources": {
+        "cpus": 1.0,
+        "memory": "768M",
+        "duration": "45s",
+        "timeout": "4m",
+        "disk": "256M"
+      },
+      "steps": [
+        {
+          "name": "Reopen provider cuts and evaluate remote effects",
+          "run": "python3 -m unittest discover -s llm-dlc/tools -p test_writer_publication.py -v",
+          "cwd": ".",
+          "promises": {
+            "tests": {
+              "min": 3
+            }
+          }
+        },
+        {
+          "name": "Verify the five provider capture controls",
+          "run": "python3 llm-dlc/tools/test_capture_store.py -v",
+          "cwd": ".",
+          "promises": {
+            "tests": {
+              "min": 3
+            }
+          }
+        }
+      ]
+    }
+  },
+  "sourceCommit": "96b9c2315220dd41de774ebe3cf68d6bebd85793",
+  "runnerRoles": {
+    "source": "96b9c2315220dd41de774ebe3cf68d6bebd85793",
+    "requiredLevel": 2,
+    "capabilities": [
+      "resources.disk"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "22c63342023611484576a2c4a3890be1934eae3c",
+        "digest": "5870c24d4bde35b10023ed13154a074350cde103b6235db76e8ec3abe6bb3473",
+        "formatLevel": 5
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "22c63342023611484576a2c4a3890be1934eae3c",
+        "digest": "5870c24d4bde35b10023ed13154a074350cde103b6235db76e8ec3abe6bb3473",
+        "formatLevel": 5
+      }
+    }
+  },
+  "startedAt": "2026-12-09T16:50:33+00:00",
+  "finishedAt": "2026-12-09T16:50:52+00:00",
+  "wallSeconds": 19.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2423758,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "5870c24d4bde35b10023ed13154a074350cde103b6235db76e8ec3abe6bb3473",
+      "commit": "22c63342023611484576a2c4a3890be1934eae3c",
+      "formatLevel": 5
+    }
+  },
+  "limits": {
+    "cpus": 1.0,
+    "memoryLimitBytes": 1207959552,
+    "timeoutSeconds": 240.0
+  },
+  "estimate": {
+    "cpus": 1.0,
+    "memoryBytes": 805306368,
+    "durationSeconds": 45.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 82132992,
+    "wallSeconds": 5.0,
+    "cpuSeconds": 4.8,
+    "memoryOfEstimate": 0.1,
+    "durationOfEstimate": 0.11
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Reopen provider cuts and evaluate remote effects",
+      "run": "python3 -m unittest discover -s llm-dlc/tools -p test_writer_publication.py -v",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 240.0,
+      "cancelled": false,
+      "wallSeconds": 4.813,
+      "cpuSeconds": 4.612,
+      "cpuThrottledSeconds": 0.081,
+      "peakMemoryBytes": 82132992,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-reopen-provider-cuts-and-evalu.log",
+        "lines": 8,
+        "bytes": 657,
+        "sha256": "6ce8a41e7ccb3801bafa758dc0504be1bf7d7532ea39f3487632d05cd956e6ab",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "test_lost_ack_after_conditional_create_is_reconciled_by_readback (test_writer_publication.Transfers.test_lost_ack_after_conditional_create_is_reconciled_by_readback) ... ok",
+        "test_subsumed_checkpoint_keeps_the_individual_transition_unconfirmed (test_writer_publication.Transfers.test_subsumed_checkpoint_keeps_the_individual_transition_unconfirmed) ... ok",
+        "test_wrong_bytes_are_preserved_and_withdrawal_during_put_removes_the_served_copy (test_writer_publication.Transfers.test_wrong_bytes_are_preserved_and_withdrawal_during_put_removes_the_served_copy) ... ok",
+        "",
+        "----------------------------------------------------------------------",
+        "Ran 3 tests in 4.250s",
+        "",
+        "OK"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "host",
+        "enforced": false,
+        "why": "the host's network, as the runner's machine gives it"
+      },
+      "evidence": [
+        {
+          "source": "log: unittest",
+          "runs": 1,
+          "suites": [],
+          "executed": 3,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 3
+          },
+          "unmet": []
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "name": "Verify the five provider capture controls",
+      "run": "python3 llm-dlc/tools/test_capture_store.py -v",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 240.0,
+      "cancelled": false,
+      "wallSeconds": 0.201,
+      "cpuSeconds": 0.149,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 21204992,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-verify-the-five-provider-captu.log",
+        "lines": 10,
+        "bytes": 893,
+        "sha256": "e165e1fd011b22064f86d746f323baf0356e34f2d5951ce633baa8e414e99f87",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "test_agy_nested_tool_state_and_unreviewed_shapes_stay_scoped (__main__.Cuts.test_agy_nested_tool_state_and_unreviewed_shapes_stay_scoped) ... ok",
+        "test_approved_correction_only_redacts_affected_records_and_keeps_both_cuts (__main__.Cuts.test_approved_correction_only_redacts_affected_records_and_keeps_both_cuts) ... ok",
+        "test_codex_waits_for_the_response_id_and_uses_the_full_reader_on_restart (__main__.Cuts.test_codex_waits_for_the_response_id_and_uses_the_full_reader_on_restart) ... ok",
+        "test_partial_utf8_rotation_duplicate_and_corrupt_retained_segment (__main__.Cuts.test_partial_utf8_rotation_duplicate_and_corrupt_retained_segment) ... ok",
+        "test_private_channels_are_excluded_before_provider_normalization (__main__.Cuts.test_private_channels_are_excluded_before_provider_normalization) ... ok",
+        "",
+        "----------------------------------------------------------------------",
+        "Ran 5 tests in 0.050s",
+        "",
+        "OK"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "host",
+        "enforced": false,
+        "why": "the host's network, as the runner's machine gives it"
+      },
+      "evidence": [
+        {
+          "source": "log: unittest",
+          "runs": 1,
+          "suites": [],
+          "executed": 5,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 3
+          },
+          "unmet": []
+        }
+      ]
+    }
+  ],
+  "outputs": [],
+  "collected": {
+    "at": "2026-12-09T16:51:58+00:00",
+    "applied": [],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "61e0927582169f00775bee1511449994c152347e261f2afae917b4c41359e97f",
+    "disk": {
+      "resultBytes": 28672,
+      "retainedBytes": 49152
+    }
+  },
+  "attempt": {
+    "id": "20261209-164432-check-segmented-capture-and-fenced-publi-0c7899789221.001.339e21",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261209-164432-check-segmented-capture-and-fenced-publi-0c7899789221/001-339e21",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 14.3,
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 2,
+      "preparation": 0,
+      "ran": 2,
+      "asExpected": 2,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 361.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 19.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 14.3,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 5.0,
+      "state": "measured",
+      "ran": 2,
+      "planned": 2
+    },
+    "cpuSeconds": 4.8,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 5.0
+    },
+    "queue": {
+      "writtenAt": null,
+      "announcedAt": null,
+      "seenAt": "2026-12-09T16:50:33+00:00",
+      "admittedAt": "2026-12-09T16:50:33+00:00",
+      "startedAt": "2026-12-09T16:50:33+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261209T165052Z-74371416e9b1928b"
+    }
+  },
+  "disk": {
+    "reservationBytes": 268435456,
+    "freeAtStartBytes": 228463390720,
+    "peakBytes": 3221491712,
+    "endBytes": 3221491712,
+    "retainedBytes": 36864,
+    "samples": 3,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}
