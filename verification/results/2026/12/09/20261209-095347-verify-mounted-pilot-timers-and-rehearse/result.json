@@ -1,0 +1,306 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261209-095347-verify-mounted-pilot-timers-and-rehearse",
+  "title": "Verify mounted pilot timers and rehearse the dedicated cleanup service",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 3.2s, peak 84.3 MiB (estimated 2m00s, 1.0 GiB); 1 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/09/20261209-095347-verify-mounted-pilot-timers-and-rehearse.json",
+    "sha256": "7b8dbffd8867935841115b293d1bf499d3e9d568d73d3abed58dfc5a69528756",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261209-095347-verify-mounted-pilot-timers-and-rehearse",
+      "title": "Verify mounted pilot timers and rehearse the dedicated cleanup service",
+      "description": "Read both live user timer receipts and schedules, run the ordinary-custody handoff and independently verify the bounded member. Exercise a late lease, interrupted release, quarantine, undo, grace and purge on a separate disposable volume. Record the executing identity and system service installation separately.",
+      "purpose": "verify",
+      "labels": {
+        "capability": [
+          "proof-storage"
+        ]
+      },
+      "submitted": {
+        "at": "2026-12-09T09:53:47+00:00",
+        "session": "01a25247-4ff0-7c01-9817-f65cc4d00a6b",
+        "run": "single-in-the-loop-proof-storage-two-drives"
+      },
+      "needs": [
+        {
+          "job": "20261209-092959-switch-the-spring-pilot-and-prove-its-wh-e27f3b44ad2e"
+        }
+      ],
+      "resources": {
+        "cpus": 1.0,
+        "memory": "1G",
+        "duration": "2m",
+        "timeout": "10m",
+        "disk": "128M"
+      },
+      "steps": [
+        {
+          "name": "Verify schedules, archive handoff and disposable cleanup",
+          "run": "python3 verification/storage/two-drives/service.py",
+          "cwd": "."
+        }
+      ],
+      "outputs": [
+        "verification/storage/two-drives/service.json"
+      ],
+      "supersedes": "20261209-094732-verify-mounted-pilot-timers-and-rehearse-08f572797d17"
+    }
+  },
+  "sourceCommit": "ed43449750cf9ba1620f21b86327e778e7cd3359",
+  "runnerRoles": {
+    "source": "ed43449750cf9ba1620f21b86327e778e7cd3359",
+    "requiredLevel": 2,
+    "capabilities": [
+      "resources.disk"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "3b8307857394217c6964045867ad677aa41433ff",
+        "digest": "b9162f3a410b565663e4d2ad8bbfaa81b252dd905f7ca81db5e57b9215ca0006",
+        "formatLevel": 5
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "3b8307857394217c6964045867ad677aa41433ff",
+        "digest": "b9162f3a410b565663e4d2ad8bbfaa81b252dd905f7ca81db5e57b9215ca0006",
+        "formatLevel": 5
+      }
+    }
+  },
+  "startedAt": "2026-12-09T09:55:48+00:00",
+  "finishedAt": "2026-12-09T09:56:04+00:00",
+  "wallSeconds": 16.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2377859,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "b9162f3a410b565663e4d2ad8bbfaa81b252dd905f7ca81db5e57b9215ca0006",
+      "commit": "3b8307857394217c6964045867ad677aa41433ff",
+      "formatLevel": 5
+    }
+  },
+  "limits": {
+    "cpus": 1.0,
+    "memoryLimitBytes": 1610612736,
+    "timeoutSeconds": 600.0
+  },
+  "estimate": {
+    "cpus": 1.0,
+    "memoryBytes": 1073741824,
+    "durationSeconds": 120.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 88444928,
+    "wallSeconds": 3.2,
+    "cpuSeconds": 1.7,
+    "memoryOfEstimate": 0.08,
+    "durationOfEstimate": 0.03
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Verify schedules, archive handoff and disposable cleanup",
+      "run": "python3 verification/storage/two-drives/service.py",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 600.0,
+      "cancelled": false,
+      "wallSeconds": 3.235,
+      "cpuSeconds": 1.674,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 88444928,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-verify-schedules-archive-hando.log",
+        "lines": 0,
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "host",
+        "enforced": false,
+        "why": "the host's network, as the runner's machine gives it"
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/storage/two-drives/service.json",
+      "change": "added",
+      "bytes": 7139,
+      "sha256": "9e2ac258c4c34b8d973fc8bdc1b4f65eba2d49d3fd95fbf6f7273702c1be351f",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-09T09:56:43+00:00",
+    "applied": [
+      "verification/storage/two-drives/service.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "12cfc0c1c3e6d4ca7d316d2cbe3c54815f3fa187528d6065e3ff878d5598e7e7",
+    "disk": {
+      "resultBytes": 28672,
+      "retainedBytes": 69632
+    }
+  },
+  "attempt": {
+    "id": "20261209-095347-verify-mounted-pilot-timers-and-rehearse.001.fa72cd",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261209-095347-verify-mounted-pilot-timers-and-rehearse/001-fa72cd",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 13.6,
+  "declared": [
+    {
+      "path": "verification/storage/two-drives/service.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261209-095347-verify-mounted-pilot-timers-and-rehearse.001.fa72cd"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 121.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 16.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 13.6,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 3.2,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 1.7,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 3.2
+    },
+    "queue": {
+      "writtenAt": null,
+      "announcedAt": "2026-12-09T09:55:05+00:00",
+      "seenAt": "2026-12-09T09:55:47+00:00",
+      "admittedAt": "2026-12-09T09:55:48+00:00",
+      "startedAt": "2026-12-09T09:55:48+00:00",
+      "runnerAtWorkWhenAnnounced": false,
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": 42.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 1.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261209T095604Z-9550019b532d4d44",
+      "outputs": "20261209T095604Z-97718110b75eb2ad",
+      "diff": "20261209T095605Z-001159fb846a91ca"
+    }
+  },
+  "disk": {
+    "reservationBytes": 134217728,
+    "freeAtStartBytes": 238022144000,
+    "peakBytes": 3217080320,
+    "endBytes": 3217080320,
+    "retainedBytes": 57344,
+    "samples": 3,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}
