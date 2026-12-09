@@ -1063,8 +1063,8 @@
   },
   {
    "script": "verification/experiments/event-driven-commits-hardening/inputs.py",
-   "class": "orphan candidate",
-   "why": "no caller of any kind was found",
+   "class": "historical-only tool",
+   "why": "a run's record names it, and no job, test, code or live page does: it stays for that record's reader",
    "owner": "experiments",
    "jobs": 0,
    "lastJob": null,
@@ -1078,13 +1078,15 @@
    "code": [],
    "pages": [],
    "pagesCount": 0,
-   "records": [],
-   "recordsCount": 0
+   "records": [
+    "llm-dlc/loops/03-event-driven-commits-hardening-results.md"
+   ],
+   "recordsCount": 1
   },
   {
    "script": "verification/experiments/event-driven-commits-hardening/staging.py",
-   "class": "orphan candidate",
-   "why": "no caller of any kind was found",
+   "class": "supported campaign replay",
+   "why": "other code or a live page names it",
    "owner": "experiments",
    "jobs": 0,
    "lastJob": null,
@@ -1096,10 +1098,19 @@
    },
    "tests": [],
    "code": [],
-   "pages": [],
-   "pagesCount": 0,
-   "records": [],
-   "recordsCount": 0
+   "pages": [
+    "verification/experiments/event-driven-commits-hardening/case-receipts.json",
+    "verification/experiments/event-driven-commits-hardening/junit.md",
+    "verification/experiments/event-driven-commits-hardening/pulsar.md",
+    "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/writer03-original-review/assembly/78554af42f5e455627ea572d08043586b27b1081c675534c3815992635a78178/brief.md",
+    "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/writer03-original-review/pr-junit-framework-6261-8f9a7828dab2-brief.md"
+   ],
+   "pagesCount": 5,
+   "records": [
+    "llm-dlc/loops/03-event-driven-commits-hardening-results.md",
+    "llm-dlc/loops/pr-junit-framework-6261-8f9a7828dab2-brief.md"
+   ],
+   "recordsCount": 2
   },
   {
    "script": "verification/experiments/event-driven-commits/rehearse.py",
@@ -1123,9 +1134,10 @@
    "pagesCount": 1,
    "records": [
     "llm-dlc/loops/02-event-driven-commits-results.md",
+    "llm-dlc/loops/03-event-driven-commits-hardening-results.md",
     "llm-dlc/loops/03-event-driven-commits-hardening-setup.md"
    ],
-   "recordsCount": 2
+   "recordsCount": 3
   },
   {
    "script": "verification/experiments/formal-verification-opportunities/audit.py",
@@ -2887,16 +2899,22 @@
    "tests": [],
    "code": [
     "verification/experiments/event-driven-commits/rehearse.py",
-    "verification/experiments/run-operations-recovery/rehearse.py"
+    "verification/experiments/run-operations-recovery/rehearse.py",
+    "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/writer03-original-review/recovery/recover.py"
    ],
    "pages": [
-    "llm-dlc/project-proof.md"
+    "llm-dlc/project-proof.md",
+    "verification/experiments/event-driven-commits-hardening/junit.md",
+    "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/writer03-original-review/assembly/78554af42f5e455627ea572d08043586b27b1081c675534c3815992635a78178/brief.md",
+    "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/writer03-original-review/plan.json",
+    "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/writer03-original-review/pr-junit-framework-6261-8f9a7828dab2-brief.md"
    ],
-   "pagesCount": 1,
+   "pagesCount": 5,
    "records": [
-    "llm-dlc/loops/in-the-loop-run-operations-recovery-brief-results.md"
+    "llm-dlc/loops/in-the-loop-run-operations-recovery-brief-results.md",
+    "llm-dlc/loops/pr-junit-framework-6261-8f9a7828dab2-brief.md"
    ],
-   "recordsCount": 1
+   "recordsCount": 2
   },
   {
    "script": "verification/experiments/run-operations-recovery/search.py",
@@ -6179,11 +6197,57 @@
     "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/schedule-cover-1/fork-story.md",
     "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/schedule-cover-1/job.manifest.json"
    ],
-   "pagesCount": 8,
+   "pagesCount": 9,
    "records": [
     "llm-dlc/loops/forks/in-the-loop-concurrency-transfer-10.md"
    ],
    "recordsCount": 1
+  },
+  {
+   "script": "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/writer03-original-review/recovery/readback.py",
+   "class": "supported campaign replay",
+   "why": "other code or a live page names it",
+   "owner": "projects",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [],
+   "pages": [
+    "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/writer03-original-review/recovery/publication-files.json",
+    "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/writer03-original-review/results.md"
+   ],
+   "pagesCount": 2,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
+   "script": "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/writer03-original-review/recovery/recover.py",
+   "class": "supported campaign replay",
+   "why": "other code or a live page names it",
+   "owner": "projects",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [],
+   "pages": [
+    "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/writer03-original-review/recovery/publication-files.json",
+    "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/writer03-original-review/results.md"
+   ],
+   "pagesCount": 2,
+   "records": [],
+   "recordsCount": 0
   },
   {
    "script": "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/public/adapter/pending_value_coverage.py",
@@ -7715,14 +7779,14 @@
  ],
  "totals": {
   "unit": "scripts",
-  "of": 298,
+  "of": 300,
   "byClass": {
    "shared runner code": 2,
    "compatibility entry point": 1,
    "test": 9,
-   "supported campaign replay": 184,
-   "historical-only tool": 74,
-   "orphan candidate": 28
+   "supported campaign replay": 187,
+   "historical-only tool": 75,
+   "orphan candidate": 26
   }
  }
 }
