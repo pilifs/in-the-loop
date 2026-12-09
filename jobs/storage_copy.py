@@ -5,6 +5,7 @@ import fcntl
 import hashlib
 import os
 from pathlib import Path
+import shutil
 import stat
 import subprocess
 
@@ -23,6 +24,13 @@ def require_mount(root, mount, uuid):
         raise storage.Held(f"expected storage mount {mount} with UUID {uuid}")
 
 
+def permissions(path):
+    st = path.lstat()
+    attrs = {key: hashlib.sha256(os.getxattr(path, key, follow_symlinks=False)).hexdigest()
+             for key in sorted(os.listxattr(path, follow_symlinks=False))}
+    return [st.st_mode, st.st_uid, st.st_gid, attrs]
+
+
 def inventory(root):
     """Hash link text without resolving it. Compare permissions, owners and hard links across areas."""
     boundaries = storage.mounts()
@@ -39,7 +47,7 @@ def inventory(root):
             if st.st_dev != dev or path in boundaries:
                 raise storage.Held(f"nested mount in copied {area}")
             rel = path.relative_to(root).as_posix()
-            entry = [rel, st.st_mode, st.st_uid, st.st_gid]
+            entry = [rel, *permissions(path)]
             if stat.S_ISDIR(st.st_mode):
                 pending.extend(sorted(path.iterdir(), reverse=True))
             elif stat.S_ISLNK(st.st_mode):
@@ -86,8 +94,12 @@ def transfer(old, new, marker):
     for area in storage.AREAS:
         if (new / area).is_symlink():
             raise storage.Held("copy destination area is a link")
-    new.mkdir(mode=0o700, exist_ok=True)
+    if not new.exists():
+        new.mkdir(mode=0o700)
+        shutil.copystat(old, new, follow_symlinks=False)
+    if permissions(old) != permissions(new):
+        raise storage.Held("copy destination root permissions differ")
     # No deletion or replacement of a retained file during rollback. Divergence fails the digest check.
-    subprocess.run(["rsync", "-aHx", "--fsync", "--ignore-existing", "--numeric-ids", "--",
+    subprocess.run(["rsync", "-aHAXx", "--fsync", "--ignore-existing", "--numeric-ids", "--",
                     *(str(old / name) for name in (".volume", *storage.AREAS)), str(new) + "/"], check=True)
     storage.sync_dir(new)

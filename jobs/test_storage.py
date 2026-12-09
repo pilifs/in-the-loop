@@ -65,6 +65,10 @@ class Release(unittest.TestCase):
         other = new.root / "scratch" / "member"
         other.unlink()
         os.link(new.root / "inputs" / "member", other)
+        os.setxattr(one, "user.proof-policy", b"retained")
+        with self.assertRaisesRegex(storage.Held, "copied inputs differs"):
+            new.bind_copy(old.root)
+        os.setxattr(other, "user.proof-policy", b"retained")
         receipt = new.bind_copy(old.root)
         self.assertEqual(receipt["areas"]["scratch"]["hardLinks"], 1)
         with self.assertRaises(storage.Held):

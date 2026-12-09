@@ -305,6 +305,9 @@ class Router:
                     storage_copy.transfer(old.root, self.root, binding["volume"])
                 if (self.root / ".volume").is_symlink() or (self.root / ".volume").read_text() != binding["volume"]:
                     raise Held("copy lacks the original volume identity")
+                if (storage_copy.permissions(old.root) != storage_copy.permissions(self.root) or
+                        storage_copy.permissions(old.root / ".volume") != storage_copy.permissions(self.root / ".volume")):
+                    raise Held("copy permissions differ at the root or marker")
                 actual = storage_copy.inventory(self.root)
                 for area in AREAS:
                     if actual[area] != expected[area]:

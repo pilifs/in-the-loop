@@ -3,6 +3,7 @@ import json
 import os
 from pathlib import Path
 import pwd
+import struct
 import subprocess
 import tempfile
 
@@ -46,6 +47,53 @@ def schedules():
     return result
 
 
+def permission_copy():
+    import storage_copy
+    primary = storage.Router(DATA, JOURNAL, mount=str(MOUNT), filesystem_uuid=UUID)
+    allocation = primary.allocate("scratch", "spring-51505", "cross-filesystem ACL and access-class copy control",
+                                  os.environ["VERIFY_ATTEMPT_ID"])
+    primary.reference(allocation["id"], project="github.com/spring-projects/spring-boot", pr="51505", task="copy access controls")
+    lease = primary.lease(allocation["id"], "copy-control", os.environ["VERIFY_ATTEMPT_ID"])
+    try:
+        with tempfile.TemporaryDirectory(dir=JOURNAL) as tmp, tempfile.TemporaryDirectory(dir=allocation["path"]) as target:
+            old = storage.Router(Path(tmp) / "os-volume", Path(tmp) / "os-journal")
+            old.initialize()
+            new = storage.Router(Path(target) / "data-volume", old.control, mount=str(MOUNT), filesystem_uuid=UUID)
+            source = old.allocate("scratch", "case", "restricted disposable payload", access="case-spring")
+            folder = Path(source["path"])
+            member = folder / "only"
+            member.write_text("restricted disposable input")
+            os.link(member, old.root / "work" / "second-name")
+            uid = pwd.getpwnam("nobody").pw_uid
+            entries = [(1, 7, 0xffffffff), (2, 0, uid), (4, 0, 0xffffffff), (16, 0, 0xffffffff), (32, 0, 0xffffffff)]
+            acl = struct.pack("<I", 2) + b"".join(struct.pack("<HHI", *e) for e in entries)
+            os.setxattr(member, "system.posix_acl_access", acl)
+            os.setxattr(folder, "system.posix_acl_default", acl)
+            copied = new.bind_copy(old.root, copy=True)
+            assert not new.explain(allocation=source["id"])
+            with new.reader() as db:
+                row = new.get(db, source["id"], "case-spring")
+                dest = new.live(row)
+                assert os.getxattr(dest / "only", "system.posix_acl_access") == acl
+                assert os.getxattr(dest, "system.posix_acl_default") == acl
+                assert (dest / "only").stat().st_ino == (new.root / "work/second-name").stat().st_ino
+            os.removexattr(member, "system.posix_acl_access")
+            try:
+                old.bind_copy(new.root)
+            except storage.Held as exc:
+                drift = str(exc)
+            else:
+                raise RuntimeError("an ACL change at the destination was accepted")
+            assert old.wait_reason() and new.verify()
+            write("permissions", {"attempt": os.environ["VERIFY_ATTEMPT_ID"], "areas": copied["areas"],
+                                  "sourceDevice": old.root.stat().st_dev, "dataDevice": new.root.stat().st_dev,
+                                  "accessClass": row["access"], "ordinaryLookup": [], "driftHeld": drift,
+                                  "supersededWriteFenced": bool(old.wait_reason()), "copiedAccess": storage_copy.permissions(dest / "only"),
+                                  "copiedDefault": storage_copy.permissions(dest), "hardLinkPreserved": True})
+    finally:
+        primary.finish(lease)
+
+
 def main():
     os.environ["VERIFY_CONFIG"] = str(HERE / "pilot.toml")
     router = storage.Router(DATA, JOURNAL, mount=str(MOUNT), filesystem_uuid=UUID)
@@ -83,4 +131,8 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+    if sys.argv[1:] == ["permissions"]:
+        permission_copy()
+    else:
+        main()
