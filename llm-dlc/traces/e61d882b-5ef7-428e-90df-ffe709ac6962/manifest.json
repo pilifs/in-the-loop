@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "e61d882b-5ef7-428e-90df-ffe709ac6962",
-  "status": "ended",
+  "status": "open",
   "title": "/run-brief invocation options",
   "first_prompt": "<command-name>/clear</command-name>\n            <command-message>clear</command-message>\n            <command-args></command-args>",
   "client": {
@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-09T19:25:29.195Z",
-  "duration_seconds": 1925266,
+  "ended": "2026-12-09T20:01:18.424Z",
+  "duration_seconds": 1927415,
   "stats": {
     "turns": 785,
-    "api_calls": 8529,
-    "tool_calls": 7456,
+    "api_calls": 8531,
+    "tool_calls": 7458,
     "tool_errors": 69,
     "compactions": 30,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 119939,
-      "output_tokens": 5826407,
-      "cache_read_input_tokens": 2777133465,
-      "cache_creation_input_tokens": 16745168
+      "input_tokens": 119945,
+      "output_tokens": 5827422,
+      "cache_read_input_tokens": 2777925808,
+      "cache_creation_input_tokens": 16747888
     }
   },
   "tools": {
-    "Bash": 6673,
+    "Bash": 6675,
     "SendMessage": 279,
     "Edit": 130,
     "Read": 101,
@@ -603,24 +603,24 @@
     {
       "index": 30,
       "started": "2026-12-09T08:47:13.234Z",
-      "ended": "2026-12-09T19:25:29.195Z",
+      "ended": "2026-12-09T20:01:18.424Z",
       "turns": 16,
-      "api_calls": 203,
+      "api_calls": 205,
       "usage": {
-        "input_tokens": 478,
-        "output_tokens": 157203,
-        "cache_read_input_tokens": 50260899,
-        "cache_creation_input_tokens": 381300
+        "input_tokens": 484,
+        "output_tokens": 158218,
+        "cache_read_input_tokens": 51053242,
+        "cache_creation_input_tokens": 384020
       },
-      "peak_context_tokens": 395835
+      "peak_context_tokens": 398555
     }
   ],
   "log": {
-    "sha256": "f512419f2230f14ed1bef3065cc162dd5e621f5ec7ee8c79aae86368e659e8c9",
-    "bytes": 155993296,
-    "lines": 75804,
-    "gzip_bytes": 26922350,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/f512419f2230f14ed1bef3065cc162dd5e621f5ec7ee8c79aae86368e659e8c9.jsonl.gz"
+    "sha256": "506e0bebfa0eb7722954577fce429cde532a5c76ce60b7a9ba0ef9888c9fc469",
+    "bytes": 156026939,
+    "lines": 75826,
+    "gzip_bytes": 26925970,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/506e0bebfa0eb7722954577fce429cde532a5c76ce60b7a9ba0ef9888c9fc469.jsonl.gz"
   },
   "subagents": [
     {
@@ -37496,6 +37496,38 @@
       "summary": "Stage the two real writer producers and retain their entry receipts",
       "body": "The queue accepted round 1, plan fe0c572f4a7f006a2fdb8a5fb2ceef4af046d6d85baa6b9acda18bf770c1ec0c. Its two assisted members have separate workspaces and distinct budgets. Pulsar owns one fresh caller job and A's pending promotion. JUnit owns the original receipt recovery and B's checkpoint during that interval. No new proof job has started yet.\n\nBoth repaired producers and the watcher read the same ledger at 75e9b60ade37470ae308a766cc6bcf273fc92a42. Both refused a mismatched rehearsal and independent Git refs held. Verified all eight pinned assets, nine report links, the two-case table and all 434 selected tests across 16 suites. The next evaluator decision is to independently settle the frozen staged ranges and score both cases after the watcher returns their receipts.",
       "log_sha256": "f512419f2230f14ed1bef3065cc162dd5e621f5ec7ee8c79aae86368e659e8c9"
+    },
+    {
+      "change_id": "xsuvlrmsrqwmrxnuzxlxrvkokowswsko",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the setup of pr-pulsar-25988-a5e936821734-brief (reused request)",
+      "body": "The writer03-eviction-receipt assessment of apache/pulsar#25988 reuses the first assessment's setup request (verification/setups/concurrency-transfer-10/request.json, case t2-pulsar-25988), its input lock and receipt 9552c2c0497a unchanged: the plan's only task, landed-tests, is ready at builds on the pinned Temurin 25.0.5+8-LTS with both sides' managed-ledger archives at the plan's digests and the runtime closure kept. No job was submitted. Verified read-only: setup.py check reports no problems; the handoff the landing will write completes (lock 079be08e..., receipt 9552c2c0...), and the environment admission gate admits all eight claims T2.1-T2.8 with no role or route stopped. The batch's own setup-record files, which record --into also rewrote because the shared case is not read as reused, were restored.",
+      "log_sha256": "506e0bebfa0eb7722954577fce429cde532a5c76ce60b7a9ba0ef9888c9fc469"
+    },
+    {
+      "change_id": "wmxnzknwytkxukvqwmmlxqyxnzqykwyx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the admitted project phase",
+      "body": "pr-pulsar-25988-a5e936821734-brief-setup owns the setup phase of its pinned comparison.",
+      "log_sha256": "506e0bebfa0eb7722954577fce429cde532a5c76ce60b7a9ba0ef9888c9fc469"
+    },
+    {
+      "change_id": "wmowyzzwoqqpwwuypuvzoozlpmpwxpos",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the watcher’s decisions and queue log for pr-pulsar-25988-a5e936821734-brief-setup",
+      "body": "Record the watcher’s progress on the single-agent run pr-pulsar-25988-a5e936821734-brief-setup before landing its work.",
+      "log_sha256": "506e0bebfa0eb7722954577fce429cde532a5c76ce60b7a9ba0ef9888c9fc469"
+    },
+    {
+      "change_id": "pyxpokppouukqtrtnztkqwuokzqzrlkn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run pr-pulsar-25988-a5e936821734-brief-setup i...",
+      "body": "The single-agent run pr-pulsar-25988-a5e936821734-brief-setup (session 744c2732-570c-4091-abcb-c17eff2cdb95) worked in the workspace proof-line-183665575024c445bf while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "506e0bebfa0eb7722954577fce429cde532a5c76ce60b7a9ba0ef9888c9fc469"
     }
   ],
   "logs": {
@@ -39615,6 +39647,12 @@
       "lines": 49395,
       "gzip_bytes": 17099912,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/504a08b3af2806a9c4709b921a7b3443ce2568828f950a874572e2ef3857c85a.jsonl.gz"
+    },
+    "506e0bebfa0eb7722954577fce429cde532a5c76ce60b7a9ba0ef9888c9fc469": {
+      "bytes": 156026939,
+      "lines": 75826,
+      "gzip_bytes": 26925970,
+      "url": null
     },
     "50a460f7fcb986a27127579866cc229bbabd4ebcde6b49b3feaa5c786eca3217": {
       "bytes": 68193702,

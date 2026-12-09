@@ -1,0 +1,80 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "744c2732-570c-4091-abcb-c17eff2cdb95",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are the SETUP AGENT for `verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/assessments/writer03-eviction-receipt/pr-pulsar",
+  "client": {
+    "tool": "claude-code",
+    "version": "2.1.340"
+  },
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-09T19:54:40.319Z",
+  "ended": "2026-12-09T19:57:15.979Z",
+  "duration_seconds": 156,
+  "stats": {
+    "turns": 1,
+    "api_calls": 17,
+    "tool_calls": 20,
+    "tool_errors": 0,
+    "compactions": 0,
+    "peak_context_tokens": 108338,
+    "usage": {
+      "input_tokens": 34,
+      "output_tokens": 10364,
+      "cache_read_input_tokens": 1393907,
+      "cache_creation_input_tokens": 96575
+    }
+  },
+  "tools": {
+    "Bash": 20
+  },
+  "files_touched": [],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-09T19:54:40.319Z",
+      "ended": "2026-12-09T19:57:15.979Z",
+      "turns": 1,
+      "api_calls": 17,
+      "usage": {
+        "input_tokens": 34,
+        "output_tokens": 10364,
+        "cache_read_input_tokens": 1393907,
+        "cache_creation_input_tokens": 96575
+      },
+      "peak_context_tokens": 108338
+    }
+  ],
+  "log": {
+    "sha256": "f18dcf54505d85ee8ccd2cfc418d6a4e1ab9360e186363c6a333dab3ca51fa94",
+    "bytes": 976820,
+    "lines": 218,
+    "gzip_bytes": 213617,
+    "path": "llm-dlc/traces/744c2732-570c-4091-abcb-c17eff2cdb95/logs/f18dcf54505d85ee8ccd2cfc418d6a4e1ab9360e186363c6a333dab3ca51fa94.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "xsuvlrmsrqwmrxnuzxlxrvkokowswsko",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the setup of pr-pulsar-25988-a5e936821734-brief (reused request)",
+      "body": "The writer03-eviction-receipt assessment of apache/pulsar#25988 reuses the first assessment's setup request (verification/setups/concurrency-transfer-10/request.json, case t2-pulsar-25988), its input lock and receipt 9552c2c0497a unchanged: the plan's only task, landed-tests, is ready at builds on the pinned Temurin 25.0.5+8-LTS with both sides' managed-ledger archives at the plan's digests and the runtime closure kept. No job was submitted. Verified read-only: setup.py check reports no problems; the handoff the landing will write completes (lock 079be08e..., receipt 9552c2c0...), and the environment admission gate admits all eight claims T2.1-T2.8 with no role or route stopped. The batch's own setup-record files, which record --into also rewrote because the shared case is not read as reused, were restored.",
+      "log_sha256": "f18dcf54505d85ee8ccd2cfc418d6a4e1ab9360e186363c6a333dab3ca51fa94"
+    }
+  ],
+  "logs": {
+    "f18dcf54505d85ee8ccd2cfc418d6a4e1ab9360e186363c6a333dab3ca51fa94": {
+      "bytes": 976820,
+      "lines": 218,
+      "gzip_bytes": 213617,
+      "url": null
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-proof-line-183665575024c445bf"
+}
