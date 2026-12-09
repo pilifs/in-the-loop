@@ -41,7 +41,7 @@ class Queue:
         config = os_dir / "fixture.toml"
         settings = {"state_dir": str(self.state), "data_root": str(self.router.root), "storage_journal": str(self.router.control),
                     "readiness_dir": str(os_dir / "ready"), "storage_purge": False, "disk_mode": "enforce",
-                    "disk_os_job_bytes": 196608, "disk_os_job_inodes": 12, "disk_job_inodes": 8, "disk_sample_seconds": .2,
+                    "disk_os_job_bytes": 196608, "disk_os_job_inodes": 64, "disk_job_inodes": 128, "disk_sample_seconds": .2,
                     "memory": "2G", "memory_floor": 0, "workers": 2, "cpus": 2, "poll_seconds": 1, "handover": "off",
                     "after_collect": [], "link": [], "isolation": "none"}
         for path, prefix in ((os_dir, "disk_os_"), (data_dir, "disk_")):
@@ -167,7 +167,8 @@ class Queue:
                             assert hold["decision"] == "deferred" and not (self.state / "attempts" / job).exists()
                             constrained, = [d for d in hold["devices"] if d["wouldDefer"]]
                             assert constrained["role"] == role
-                            assert any(r["owner"] == anchor for r in constrained["reservations"])
+                            running, = [r for r in constrained["reservations"] if r["owner"] == anchor]
+                            assert running["unusedBytes"] > 0 and running["unusedInodes"] > 0
                             low_bytes = constrained["availableBytes"] - constrained["unusedReservedBytes"] - constrained["requestedBytes"] < constrained["floorBytes"]
                             low_inodes = constrained["availableInodes"] - constrained["unusedReservedInodes"] - constrained["requestedInodes"] < constrained["floorInodes"]
                             assert (low_bytes, low_inodes) == (resource == "bytes", resource == "inodes")
@@ -186,15 +187,62 @@ class Queue:
                 proc.wait(timeout=40)
 
 
-def main():
+def main(output="faults"):
     runtime = Path("/run/user") / str(os.getuid())
     with tempfile.TemporaryDirectory(dir=runtime) as a, tempfile.TemporaryDirectory(dir="/dev/shm") as b:
         os_dir, data_dir = Path(a), Path(b)
         assert os_dir.stat().st_dev != data_dir.stat().st_dev
         q = Queue(os_dir, data_dir)
         mounts = q.mounts()
-        write("faults", {"attempt": os.environ["VERIFY_ATTEMPT_ID"], "mounts": mounts, **q.pressure()})
+        write(output, {"attempt": os.environ["VERIFY_ATTEMPT_ID"], "mounts": mounts, **q.pressure()})
+
+
+def physical_mounts():
+    """Hide the real mount only inside the job's child namespace; observe the actual OS underlay."""
+    from inventory import DATA, JOURNAL, MOUNT, UUID, checked_mount
+    checked_mount()
+    bound = storage.Router(DATA, JOURNAL, mount=str(MOUNT), filesystem_uuid=UUID)
+    with bound.staging("spring-51505", "physical data-mount fault rehearsal") as stage:
+        with tempfile.TemporaryDirectory(dir=stage) as data, tempfile.TemporaryDirectory(dir=JOURNAL) as local:
+            os_dir = Path(local)
+            fixture = storage.Router(Path(data) / "volume", os_dir / "local-journal",
+                                     mount=str(MOUNT), filesystem_uuid=UUID)
+            fixture.initialize()
+            q = Queue(os_dir, Path(data), pilot=fixture)
+            job = q.submit("physical-mount-recovery")
+            evidence = {}
+            for mode in ("absent", "replacement"):
+                underlay = os_dir / mode
+                underlay.mkdir()
+                fallback = underlay / MOUNT.name
+                fallback.mkdir()
+                mask = ["bwrap", "--dev-bind", "/", "/", "--bind", str(underlay), str(MOUNT.parent)]
+                if mode == "replacement":
+                    other = os_dir / "wrong-device"
+                    other.mkdir()
+                    (other / ".volume").write_bytes((fixture.root / ".volume").read_bytes())
+                    mask += ["--bind", str(other), str(MOUNT)]
+                mask += ["--"]
+                actual = subprocess.run([*mask, "findmnt", "-rn", "--mountpoint", str(MOUNT), "--output", "UUID"],
+                                        capture_output=True, text=True)
+                assert actual.stdout.strip() != UUID
+                q.cmd("run", "--rev", "HEAD", job, prefix=mask)
+                row, = json.loads(q.cmd("view", "--rev", "HEAD", job, prefix=mask))["jobs"]
+                assert row["state"] == "waiting" and UUID in row["why"] and not row["attempts"]
+                assert fallback.stat().st_dev == JOURNAL.stat().st_dev and not list(fallback.iterdir())
+                if mode == "replacement":
+                    assert [p.name for p in other.iterdir()] == [".volume"]
+                evidence[mode] = {"mountedUuid": actual.stdout.strip() or None, "underlayDevice": fallback.stat().st_dev,
+                                  "entriesAdded": 0, "payloadBytesAdded": 0, "attempts": 0, "reason": row["why"]}
+            q.cmd("run", "--rev", "HEAD", job)
+            evidence["restored"] = q.result(job)
+            assert evidence["restored"] and evidence["restored"]["observation"]["work"][0] == MOUNT.stat().st_dev
+            write("physical-mounts", {"attempt": os.environ["VERIFY_ATTEMPT_ID"], "expectedUuid": UUID, **evidence})
 
 
 if __name__ == "__main__":
-    main()
+    if sys.argv[1:] == ["physical"]:
+        physical_mounts()
+        main("device-reservations")
+    else:
+        main()
