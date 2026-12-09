@@ -12,24 +12,24 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-09T22:57:09Z",
-  "ended": "2026-12-10T00:01:53Z",
-  "duration_seconds": 3884,
+  "ended": "2026-12-10T00:02:42Z",
+  "duration_seconds": 3933,
   "stats": {
     "turns": 2,
-    "api_calls": 194,
-    "tool_calls": 397,
+    "api_calls": 196,
+    "tool_calls": 398,
     "tool_errors": 22,
     "compactions": 1,
     "peak_context_tokens": 510225,
     "usage": {
-      "input_tokens": 1084725,
-      "output_tokens": 180636,
-      "cache_read_input_tokens": 50620743,
+      "input_tokens": 1091713,
+      "output_tokens": 181269,
+      "cache_read_input_tokens": 51440733,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 178,
+    "Bash": 179,
     "Read": 152,
     "Edit": 50,
     "update_steps": 7,
@@ -99,24 +99,24 @@
     {
       "index": 1,
       "started": "2026-12-09T23:36:00Z",
-      "ended": "2026-12-10T00:01:53Z",
+      "ended": "2026-12-10T00:02:42Z",
       "turns": 0,
-      "api_calls": 120,
+      "api_calls": 122,
       "usage": {
-        "input_tokens": 541633,
-        "output_tokens": 74589,
-        "cache_read_input_tokens": 27065486,
+        "input_tokens": 548621,
+        "output_tokens": 75222,
+        "cache_read_input_tokens": 27885476,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 410500
+      "peak_context_tokens": 415437
     }
   ],
   "log": {
-    "sha256": "9441b4738967344d7230bd47782ad7f9371628b7b211ba2a1aeddd165e8ec88e",
-    "bytes": 2735744,
-    "lines": 621,
-    "gzip_bytes": 761142,
-    "path": "llm-dlc/traces/4e845798-efd9-4e2e-98ee-f174cf5c2176/logs/9441b4738967344d7230bd47782ad7f9371628b7b211ba2a1aeddd165e8ec88e.jsonl.gz"
+    "sha256": "da151a51847a8f104aadac17e278260c78342ffd441b7ba12f51a2966a14ee12",
+    "bytes": 2751612,
+    "lines": 625,
+    "gzip_bytes": 762180,
+    "path": "llm-dlc/traces/4e845798-efd9-4e2e-98ee-f174cf5c2176/logs/da151a51847a8f104aadac17e278260c78342ffd441b7ba12f51a2966a14ee12.jsonl.gz"
   },
   "subagents": [
     {
@@ -433,6 +433,14 @@
       "summary": "Add project worker held-tree fallback, routing/profile fixes, and native checker BMC quick wins",
       "body": "Fix VF-111 in project_pr.public_reason() so reason=None formats cleanly for queued jobs. Apply the Vert.x held-tree proposal in jobs/classpath.py (lay --held) and project_worker.py (held_trees) so rebuilt inputs with bundle=null resolve from operation.door.held by digest. Classify non-executable release-notes, changes.xml, and changelog files as documentation in project_routing.py. Add the Resilience4j Gradle/JDK 21 build profile (jobs/profiles/resilience4j/resilience4j.json). In the native checker and concrete replay interpreter, support non-assumed application subclasses of ArrayList (super constructors, super/inherited methods, private helpers, field hiding, iterators, and add(int, Object)), top-level non-array Class.getCanonicalName() (matching JDK getCanonicalName0 interning), and java.time.Duration via state_image_class. Verified with test_project_routing.py (23 passed), test_project_classpath.py (3 passed), jobs/test_classpath.py (8 passed), cargo test --lib bmc/classpath/interp (51 passed), and cargo test --test claims (5 targeted tests passed including QuickWins on real JVM, concrete interpreter, symbolic BMC, and refuted false siblings).",
       "log_sha256": "9441b4738967344d7230bd47782ad7f9371628b7b211ba2a1aeddd165e8ec88e"
+    },
+    {
+      "change_id": "llsutprkurmvtolknvnvmuwsvrxwvrwv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Close VF-125 and VF-111, list examples newest-first, and clean verification/findings.md",
+      "body": "Move historical 2026-11-14 root job-output folders (runtime-calibration/, runtime-mutant/, runtime-upstream/) to verification/example-targets-runtime/{calibration,mutant,upstream}, update the two relative paths in mutant/attempt/slice.json, and document the move in verification/README.md and runtime_simplematch/README.md. Update examples/tools/build.py to render examples/README.md (All examples and Examples by tag) newest-first (descending example number) and re-render with --index-only, keeping index.json ascending. Reorganize verification/findings.md by moving 11 already-decided/closed/verified entries plus newly closed VF-125 and VF-111 from Open to Decided and closed (total 129 VF entries unchanged). Register all 13 new tests in lib/tests/costs.json. Verified with examples/tools/test_build.py (197 passed), examples/tools/targets/test_workflow.py (65 passed), finding_numbers.py check (0 errors), and lib/tools/test_costs.py lint (0 problems).",
+      "log_sha256": "da151a51847a8f104aadac17e278260c78342ffd441b7ba12f51a2966a14ee12"
     }
   ],
   "logs": {
@@ -554,6 +562,12 @@
       "bytes": null,
       "lines": null,
       "gzip_bytes": null,
+      "url": null
+    },
+    "da151a51847a8f104aadac17e278260c78342ffd441b7ba12f51a2966a14ee12": {
+      "bytes": 2751612,
+      "lines": 625,
+      "gzip_bytes": 762180,
       "url": null
     },
     "db04133d8556790411c8612f58088bd3586efd4d62e6538946faed3934ec8a97": {
