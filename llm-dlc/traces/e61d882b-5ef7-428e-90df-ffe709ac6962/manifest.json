@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-09T12:35:08.155Z",
-  "duration_seconds": 1900645,
+  "ended": "2026-12-09T12:35:53.996Z",
+  "duration_seconds": 1900691,
   "stats": {
     "turns": 780,
-    "api_calls": 8414,
-    "tool_calls": 7358,
+    "api_calls": 8416,
+    "tool_calls": 7360,
     "tool_errors": 69,
     "compactions": 30,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 119669,
-      "output_tokens": 5742669,
-      "cache_read_input_tokens": 2741006693,
-      "cache_creation_input_tokens": 16590733
+      "input_tokens": 119673,
+      "output_tokens": 5747837,
+      "cache_read_input_tokens": 2741489858,
+      "cache_creation_input_tokens": 16595066
     }
   },
   "tools": {
-    "Bash": 6580,
+    "Bash": 6582,
     "SendMessage": 279,
     "Edit": 130,
     "Read": 100,
@@ -601,24 +601,24 @@
     {
       "index": 30,
       "started": "2026-12-09T08:47:13.234Z",
-      "ended": "2026-12-09T12:35:08.155Z",
+      "ended": "2026-12-09T12:35:53.996Z",
       "turns": 11,
-      "api_calls": 88,
+      "api_calls": 90,
       "usage": {
-        "input_tokens": 208,
-        "output_tokens": 73465,
-        "cache_read_input_tokens": 14134127,
-        "cache_creation_input_tokens": 226865
+        "input_tokens": 212,
+        "output_tokens": 78633,
+        "cache_read_input_tokens": 14617292,
+        "cache_creation_input_tokens": 231198
       },
-      "peak_context_tokens": 240599
+      "peak_context_tokens": 244932
     }
   ],
   "log": {
-    "sha256": "9ee3a9834d18ea956490799ff4a23d843d375d5f0c887c4fdd887dab6363c628",
-    "bytes": 154381992,
-    "lines": 74828,
-    "gzip_bytes": 26687954,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/9ee3a9834d18ea956490799ff4a23d843d375d5f0c887c4fdd887dab6363c628.jsonl.gz"
+    "sha256": "85fadbf682e091f5a51e1e639408485192db595194ac868c8f2ab6db58e36d7a",
+    "bytes": 154422193,
+    "lines": 74855,
+    "gzip_bytes": 26693358,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/85fadbf682e091f5a51e1e639408485192db595194ac868c8f2ab6db58e36d7a.jsonl.gz"
   },
   "subagents": [
     {
@@ -36910,6 +36910,14 @@
       "summary": "Queue the brief event-driven-commits-hardening",
       "body": "The brief ~/code/scripts/analysis/03-event-driven-commits-hardening.md is copied unchanged to llm-dlc/loops/03-event-driven-commits-hardening.md and put on the brief queue (llm-dlc/tools/brief_queue.py), after event-driven-commits, with its own settings {\"kind\": \"product\", \"client\": \"codex\", \"model\": \"gpt-6.2-astra\", \"effort\": \"max\", \"session\": \"abaf5e8b-2258-41fb-b177-52fb6a14dcb7\", \"proofMode\": \"as-briefed\", \"setup\": \"claude-opus-5-5\", \"setupEffort\": \"high\", \"generate\": \"none\"}.",
       "log_sha256": "9ee3a9834d18ea956490799ff4a23d843d375d5f0c887c4fdd887dab6363c628"
+    },
+    {
+      "change_id": "oqopzsuollnmryoytplxvtxywqzyrssp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Move pr-first-attempt-evidence on the brief queue",
+      "body": "pr-first-attempt-evidence (queued) is moved after event-driven-commits-hardening on the brief queue (llm-dlc/tools/brief_queue.py move). Until 2026-12-04 `move` wrote this line of the queue's log and committed nothing, so the line went into whichever commit came next. Its records, its runs and the steps it has taken stay as they are.",
+      "log_sha256": "85fadbf682e091f5a51e1e639408485192db595194ac868c8f2ab6db58e36d7a"
     }
   ],
   "logs": {
@@ -40434,6 +40442,12 @@
       "bytes": 112108488,
       "lines": 54085,
       "gzip_bytes": 19029208,
+      "url": null
+    },
+    "85fadbf682e091f5a51e1e639408485192db595194ac868c8f2ab6db58e36d7a": {
+      "bytes": 154422193,
+      "lines": 74855,
+      "gzip_bytes": 26693358,
       "url": null
     },
     "861b02b61d1c181942244b8642200efc2ad19a2e20281ec954c49fb8edfe487a": {
