@@ -7,21 +7,45 @@ first review is two folders up and is read, never written.
 
 ## Where this case stands
 
-**Leg 1 has ended with one job queued and nothing measured.** Plan revision 1 (2026-12-09T01:13:33Z, before any
-evidence; `plan.json` SHA-256 `ee65387b6cee2b68c47bbe08ff7606c175eee57b1c9627a58dbf2e676775487c`) registers three
-scenarios, their run limits and three diagnostics. Job `20261208-181125-pr-resilience4j-2506-review-b556d961` (batch
-`pr-resilience4j-2506-5b07519d9213-proof`) runs them; it is the first of at most three.
+**Still leg 1. Job 2 is queued: the one corrected attempt. Job 1 measured everything as registered and could not be
+published.**
 
-**Next action (leg 2).** Change nothing under `public/`, `plan.json` or `comparison.json` before the result is
-collected.
+- Job 1, `20261208-181125-pr-resilience4j-2506-review-b556d961`, ran under plan revision 1 from about 01:17Z to
+  02:16Z on 2026-12-09 and passed. Its numbers are under *What the first job measured* below.
+- `project-publish` refused it: "successful attempts disagree on ('X4.7', 'fix')". The cause is in this case's own
+  step, not in a measurement: `execution["rows"] += without_the_mixed_line(...)` read the list before the function
+  replaced it, so X4.7's finite row stayed beside the open row that was to replace it. First stop `harness`.
+- The correction is that one statement in `review()` of `public/adapter/review_one_permit_schedules.py`. No scenario,
+  limit, diagnostic or prediction changed.
+- Plan revision 2 (2026-12-09T02:19:33Z, kind `other`, `plan.json` SHA-256
+  `0886dc0b550d616501f49018a88ce2d316dbbe5f9f6962225b8248d9a854c9c2`) records job 1 in `priorWork` and changes
+  nothing else. It is needed: the publisher reads the rows of every passed attempt made under the plan in force, and
+  job 1's execution is a kept record that is never changed. Under revision 2 job 1 is listed as an attempt made
+  under revision 1, and its finite rows are graded against that plan (20 matched).
+- Job 2, `20261208-181125-pr-resilience4j-2506-review-a206aacc` (same batch, it supersedes job 1 in the row; work
+  key `e7668d4aae8e…`), runs the corrected step. It is the second of at most three jobs, and no further correction
+  is allowed for a `harness` or `setup` cause.
+- Rehearsed before queuing, since the first rehearsal had covered `schedule_rows` and not `review()`'s own row
+  handling: `rehearse_collect.py` (the publisher's collection with revision 2 in force: job 1 graded under revision
+  1, no refusal) and `rehearse_publish.py` (the publisher's whole publication on job 1's rows as the corrected step
+  writes them, output to scratch: state `reported`, 19 finite sides matched, X4.6, X4.7, X4.19 and X4.20 open on the
+  fix, 17 open parent sides, seven remaining-defect findings and three questions). Both are in
+  `~/.cache/in-the-loop/x4-resilience4j-2506-sc1/tools/`; neither is evidence.
 
-1. `python3 jobs/pipeline.py view --batch pr-resilience4j-2506-5b07519d9213-proof`: one state for the job. If the
-   result is `recorded-elsewhere`, `project-publish` reads it from its commit.
-2. `python3 llm-dlc/tools/brief_queue.py project-publish https://github.com/resilience4j/resilience4j/pull/2506 --revision 7e3ab5252ed380b596e25240f19376a4435570b8 --assessment schedule-cover-1`.
-3. Hold each row and each diagnostic to *What the job is expected to measure* below; report what differs as it came.
-4. Write `repaired-attempt.json` (adapt `~/.cache/in-the-loop/t6-junit-6261-sc1/tools/repaired_attempt.py`), fill
-   *What was observed* here, finish `fork-story.md`, run the chosen tests, commit.
-5. If the job failed for a `harness` or `setup` cause: one diagnosis, one corrected attempt (a second job).
+**Next action.** Change nothing under `public/`, `plan.json` or `comparison.json` before job 2 is collected.
+
+1. `python3 jobs/pipeline.py view --batch pr-resilience4j-2506-5b07519d9213-proof`: read the state of job
+   `…a206aacc`. If the result is `recorded-elsewhere`, `project-publish` reads it from its commit.
+2. `python3 llm-dlc/tools/brief_queue.py project-publish https://github.com/resilience4j/resilience4j/pull/2506 --revision 7e3ab5252ed380b596e25240f19376a4435570b8 --assessment schedule-cover-1`
+   under a memory cap of 6G (the records' check peaks near 3.3 GB).
+3. Hold job 2's rows and diagnostics to *What the job is expected to measure* and to job 1's numbers. The search is
+   deterministic, so runs, transitions and first-seen positions should be equal and only times differ. Report what
+   differs as it came.
+4. Write `~/.cache/in-the-loop/x4-resilience4j-2506-sc1/tools/repaired_text.json` and run
+   `repaired_attempt.py LEGS COLLECTING_COMMIT JOB1 JOB2 --write`; it must name the one harness correction.
+5. Fill *What was observed* here, finish `fork-story.md`, run the chosen tests, commit.
+6. If job 2 fails for a `harness` or `setup` cause: report the blocker with job 1's records. No third attempt at
+   the same fault.
 
 ## What each claim is checked by
 
@@ -106,6 +130,34 @@ Registered in `plan.json` (`scheduleCoverage.expectedMeasurement`, `.diagnostics
   unchanged recompilation and the lost permit on the diagnostic class.
 - **With the proposal's controller** (no row, not counted): the lost permit at run 10; X4.6 at most 800 runs, end
   not known; X4.19 and X4.20 not expected to end.
+
+## What the first job measured
+
+Job `…b556d961`, under revision 1. Kept under `runs/` as it came; an attempt under an earlier plan, so the review
+takes none of its rows. Every measurement came out as registered.
+
+| Exploration (explorer as landed) | Runs | Transitions | Instructions | Observations | Dependent pairs a run (only through a field with no object) | Explorer time |
+|---|---|---|---|---|---|---|
+| X4.6, limit 600 | 600, not finished | 661,598 | 1,932,687 | both allowed; cancel-first first at run 144 | 10 to 112 (5 to 92) | 1,173.1 s |
+| X4.19, limit 200 | 200, not finished | 186,321 | 534,889 | one allowed (release first) | 14 to 82 (5 to 56) | 423.0 s |
+| X4.20, limit 150 | 150, not finished | 298,500 | 862,650 | one allowed (release first) | 17 (10) | 531.7 s |
+
+- Nothing outside the allowed observations, no refusal, no run made whole. Clock reads 600, 200 and 300. In X4.19
+  the release began first in all 200 runs. The publisher's `qualify` reads the three as open rows ("The exploration
+  stopped short: N runs made and a further order still asked for.").
+- **The unshaped state:** refused, class `actors`, run 0, 0 transitions.
+- **The lost-return control, landed explorer:** the recompilations' class digests as registered. On the diagnostic
+  class the exploration reaches the lost permit first at run 144 of 400 (253,358 transitions; search not complete),
+  and the step ran that schedule twice more: the same run each time. The directed schedule (H for 105 transitions,
+  the cancellation whole, then H) ends in the allowed cancel-first observation on the original and on the unchanged
+  recompilation (1,169 transitions, one `Semaphore.release` after the decision) and in the lost permit on the
+  diagnostic class (504 transitions, none). 465.1 s.
+- **With the proposal's controller (not counted):** X4.6 800 runs, not finished, both observations, cancel-first
+  from run 10, 5 to 20 dependent pairs a run and none through a field with no object. X4.19 300 runs, one
+  observation, 9 to 28 pairs. X4.20 200 runs, both observations (cancel-first from run 20), 7 to 21 pairs. The
+  control: the lost permit at run 10 of 60, replayed.
+- **The step:** schedule part 3,412.0 s with four explorations side by side; peak 3.9 GB for one child and 9.1 GB
+  for the step (12G declared).
 
 ## The proposal
 

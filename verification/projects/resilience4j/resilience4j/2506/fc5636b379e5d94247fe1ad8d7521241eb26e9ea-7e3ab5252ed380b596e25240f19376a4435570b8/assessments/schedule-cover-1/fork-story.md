@@ -1,8 +1,9 @@
 ## What I set out to do, the approach I took, and what worked
 
 X4 in round 2: what the schedule explorer establishes on "one permit is owned exactly once, whichever of a
-cancellation, a release and an expiry wins" of Resilience4j #2506. Leg 1 registered three scenarios and queued one
-job; nothing is measured yet. Where things stand and what the next leg does: `evidence-notes.md`.
+cancellation, a release and an expiry wins" of Resilience4j #2506. Job 1 measured everything as registered (three
+open rows at their run limits, the lost permit found on the diagnostic class) and could not be published; job 2, the
+one corrected attempt, is queued. Where things stand and what comes next: `evidence-notes.md`.
 
 - One job, one step: the first review's seventeen caller histories unchanged, then one exploration a claim.
 - Probed each scenario on the setup's cached archives first, read why the search grows from the run records, and
@@ -23,6 +24,11 @@ job; nothing is measured yet. Where things stand and what the next leg does: `ev
 - **A probe stopped with "did not repeat the instructions".** A timeout task that ends normally makes the JDK
   resolve a VarHandle mode on first use, by code of varying length. Solved: a spare task run to its end in
   `setup()`. 15 minutes. Leg 1, search `differ.py` and `Idle`.
+- **The publisher refused job 1: "successful attempts disagree on ('X4.7', 'fix')".** My step wrote
+  `rows += f(execution)` where `f` replaces `execution["rows"]`, so the old list was added to and X4.7's finite row
+  stayed beside its replacement. Solved with one statement, plan revision 2 (which makes job 1 an attempt under
+  revision 1, so its kept rows are not read) and a second job. Cost: a job of an hour and the round's one
+  correction. Leg 1, search `rehearse_publish.py`.
 - **`explore_case` digests every class-path entry as a file**, so the diagnostic class goes in as an archive the
   step packs. 5 minutes. Leg 1, search `IsADirectoryError`.
 
@@ -34,7 +40,8 @@ job; nothing is measured yet. Where things stand and what the next leg does: `ev
   field with no object), `subjects` (a diagnostic class compiled and packed), `directed`, `together` (explorations
   side by side, records checked one at a time).
 - `~/.cache/in-the-loop/x4-resilience4j-2506-sc1/tools/`: `probe.py`, `differ.py` (where two runs of one schedule
-  first differ), `adapter_check.py`, `register.py`, `queue.py`, `propose.py`.
+  first differ), `adapter_check.py`, `register.py`, `queue.py`, `propose.py`, and `rehearse_publish.py` (the
+  publisher's whole publication on a job's rows, written to scratch).
 
 ## What I would tell the next fork, and open questions
 
@@ -42,4 +49,6 @@ job; nothing is measured yet. Where things stand and what the next leg does: `ev
   sequences to see when the order you care about is first taken.
 - A product lambda on an actor's path costs the search dearly until hidden-class fields carry their object.
 - Warm every JDK path an interleaving can reach, not only the whole-call orders.
+- Rehearse the publisher on the execution your step writes, every row kind in it, before the first job. A
+  rehearsal of the schedule rows alone missed a fault two lines away.
 - Open: whether the proposal's controller ends X4.6's search; whether a job may carry such a diagnostic.

@@ -503,7 +503,8 @@ def review():
             work = Path(tmp)
             operation = "Run the registered histories on both original bulkhead archives"
             run_public(plan, handoff, task, PUBLIC, out, work, execution)
-            execution["rows"] += without_the_mixed_line(execution, out, job)
+            pointer = without_the_mixed_line(execution, out, job)      # it replaces the rows: add to them only afterwards
+            execution["rows"] += pointer
             for member, registered in plan["evidence"]["bulkheadMembers"].items():
                 with zipfile.ZipFile(work / "classpath/fix" / Path(plan["evidence"]["runtimeOrder"][0]).name) as archive:
                     if digest(archive.read(member)) != registered["fix"]:
