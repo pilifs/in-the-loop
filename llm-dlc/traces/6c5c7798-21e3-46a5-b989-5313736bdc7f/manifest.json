@@ -41014,6 +41014,38 @@
       "summary": "Record the watcher’s decisions and queue log for in-the-loop-trace-byte-cache",
       "body": "Record the watcher’s progress on the single-agent run in-the-loop-trace-byte-cache before landing its work.",
       "log_sha256": "abd8b325a6d504314fbe61acb9e8580d5765b3a371c7be1f0bc4d009301d713d"
+    },
+    {
+      "change_id": "sspyovlkpnllmqpsumusxklyzlyumvrt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Reuse verified gzip bytes across policies (verification pending)",
+      "body": "Keep stable workspace file identities and their verified gzip digests in a private versioned cache. Scans and session verdicts still depend on the active redaction policy. Hash the exact outgoing encoding and hold it for the transport through the PUT.\n\nThe 26-byte A/B/A replay reproduced a compressed hash and inflation on all three passes before the fix. Workspace hashes are now 1, 0 and 0, B refuses its literal, and independent full audits agree. The affected selection passed 1,511 tests in 64 suites. Job 20261209-045531-check-workspace-gzip-reuse-across-redact-cc4b90b833ab repeats 22 unit controls on the committed tree. Next, compare its receipt with the local findings and record naturally occurring checked-commit costs.",
+      "log_sha256": "abd8b325a6d504314fbe61acb9e8580d5765b3a371c7be1f0bc4d009301d713d"
+    },
+    {
+      "change_id": "lknrtslyqmpvqnpnrypmzvuwtxnskstr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Integrate the workspace gzip verification receipt",
+      "body": "Merge the collector's 22-test acceptance receipt and the manifest that supplies the older binding reported by the first checked commit. The job's embedded specification matches the committed file, and only generated trace metadata differs between the job source and the stamped product revision.\n\nAll 1,511 affected tests passed again on the merged tree. Record the first observed rollout costs and use this receipt merge as the next ordinary checked commit for the warm measurement.",
+      "log_sha256": "abd8b325a6d504314fbe61acb9e8580d5765b3a371c7be1f0bc4d009301d713d"
+    },
+    {
+      "change_id": "towxpxqyxyznmszkyxzwmmvukluopskk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record cold and warm workspace byte verification costs",
+      "body": "Compare two ordinary checked commits over 987 sessions. Initial migration performed 8,297 workspace byte verifications and inflated 292,752,558 bytes for identification. The warm receipt merge performed four and inflated 6,449,774 bytes. Its check completed in 9.62 seconds with zero errors. Both measurements include their actual scan workload.\n\nChecked both table rows against the saved performance records and resolved all six relative links. The acceptance receipt records all 22 promised unit tests, and all 1,511 affected tests passed on the merged tree.",
+      "log_sha256": "abd8b325a6d504314fbe61acb9e8580d5765b3a371c7be1f0bc4d009301d713d"
+    },
+    {
+      "change_id": "tqmpywqsnzwwkquxpvowlkwywlnrryso",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run in-the-loop-trace-byte-cache into the line",
+      "body": "The single-agent run in-the-loop-trace-byte-cache (session c5cd55a9-fdeb-477c-a3da-27a786ffe683) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "abd8b325a6d504314fbe61acb9e8580d5765b3a371c7be1f0bc4d009301d713d"
     }
   ],
   "logs": {

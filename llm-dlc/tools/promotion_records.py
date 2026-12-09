@@ -9,11 +9,9 @@ from sync_interfaces import Services
 from measure import perf
 import artifacts
 import git_objects
-import gzip
 import zlib
 from functools import partial
 
-import hashlib
 import json
 import os
 import re
@@ -136,7 +134,7 @@ class WorkspaceLogs:
     def __init__(self, s: Services):
         self.roots = list(dict.fromkeys([s.repo.REPO, *s.repo.workspace_roots()]))
         self.trace_dir = s.traces.TRACES.relative_to(s.repo.REPO)
-        self.checks = s.state.CheckCache(s.state.Redactor())
+        self.checks = s.state.CheckCache(s.state.Redactor(), trusted=not s.state.full_audit([]))
         self.states = {}
 
     def state(self, root, sid, sha):
@@ -144,19 +142,8 @@ class WorkspaceLogs:
         if path in self.states:
             return self.states[path]
         try:
-            with path.open("rb") as source:
-                # The existing check cache binds gzip bytes to a verified uncompressed digest.
-                key = "gz:" + hashlib.file_digest(source, "sha256").hexdigest()
-                known = self.checks.get(key)
-                if known is None:
-                    source.seek(0)
-                    with gzip.GzipFile(fileobj=source) as log:
-                        actual = hashlib.file_digest(log, "sha256").hexdigest()
-                else:
-                    actual = known["sha256"]
-            state = "verified" if actual == sha else "damaged"
-        except FileNotFoundError:
-            state = "absent"
+            found = self.checks.digest(path, by_stat=False)
+            state = "absent" if found is None else "verified" if found[0] == sha else "damaged"
         except (OSError, EOFError, zlib.error):
             state = "unreadable"
         self.states[path] = state

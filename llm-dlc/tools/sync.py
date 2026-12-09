@@ -798,9 +798,10 @@ def write_if_changed(path: Path, text: str) -> bool:
 # Results kept between commands, on this machine only, so that bytes already redacted or scanned
 # are not processed again. An entry is used only when its exact inputs are shown to be the same:
 # the content, by its SHA-256, and everything else that decides the result, by a fingerprint.
-# Redacted logs, scans and verified snapshots are decided by redactor.py and the rules alone, and
+# Redacted logs and scans are decided by redactor.py and the rules alone, and
 # their fingerprint (Redactor.fingerprint) covers those two files, the Python version and this
-# machine's redaction literals: an edit to the rest of sync.py keeps them. What also depends on the
+# machine's redaction literals: an edit to the rest of sync.py keeps them. The workspace
+# byte verifier uses its own format version, independent of those rules. What depends on the
 # rest of sync.py or on metrics.py (a session's synced state, check's metrics entries, the Stop
 # hook's cursor) adds tools_digest(). Anything else, a missing or damaged file included, means the
 # work is done again. `--full` (or LLM_TRACES_FULL=1) trusts no cached result and records fresh
@@ -923,13 +924,10 @@ class ScanCache(redactor.ScanCache):
 
 
 class CheckCache(redactor.CheckCache):
-    """Keep verified snapshots shared by all checkouts under the same policy fingerprint."""
+    """The invocation's policy checks and verified workspace bytes."""
 
     def __init__(self, redact: Redactor, path: Path | None = ..., trusted: bool = True) -> None:
         super().__init__(redact, CHECK_CACHE if path is ... else path, trusted)
-        self.trusted = trusted
-        if not isinstance(self.entries, dict):
-            self.entries = {}
 
     def for_check(self, path: Path):
         """On a stat hit, open the object only if scanning, metrics or a prefix needs its content."""
@@ -937,13 +935,13 @@ class CheckCache(redactor.CheckCache):
             mark = redactor.stat_key(path, path.stat())
         except FileNotFoundError:
             return None
-        stored = self.get(mark)
-        entry = self.get("gz:" + stored) if isinstance(stored, str) else None
-        if not entry:
+        known = self.byte_cache.by_identity(mark)
+        if known is None:
             result = self.snapshot(path)
             if result:
                 perf.count("trace compressed bytes read", len(result[3]))
             return result
+        stored, entry = known
 
         def read():
             gz = path.read_bytes()
@@ -952,59 +950,6 @@ class CheckCache(redactor.CheckCache):
                 raise TraceInputError(f"log {path.name} changed during its check")
             return decompress(gz)
         return entry["sha256"], entry["bytes"], None, read
-
-    @staticmethod
-    def _live_stat(key: str) -> bool:
-        path, *fields = key[len("stat:"):].rsplit(":", 4)
-        if len(fields) != 4 or not path:
-            return False
-        try:
-            file = Path(path)
-            return redactor.stat_key(file, file.stat()) == key
-        except (FileNotFoundError, NotADirectoryError, ValueError):
-            return False
-        except OSError:
-            return True  # an unavailable mount or a permission error does not establish that the file is gone
-
-    def save(self, keep: set[str] | None = None) -> None:
-        import fcntl
-        if self.path is None:
-            return
-        selected = self.used if keep is None else keep
-        try:
-            self.path.parent.mkdir(parents=True, exist_ok=True)
-            with self.path.with_name(self.path.name + ".lock").open("a") as lock:
-                fcntl.flock(lock, fcntl.LOCK_EX)
-                disk = LocalCache(self.path, self.fingerprint).entries
-                if not isinstance(disk, dict):
-                    disk = {}
-                # A full check replaces the old results. Partial saves (preview and adoption)
-                # explicitly keep earlier work and must include a writer that just released this lock.
-                entries = disk.copy() if self.trusted or keep is not None else {}
-                for key in selected & self.entries.keys():
-                    if key in entries and key not in self.used:
-                        continue  # an explicit keep may name a stale copy of another writer's entry
-                    value = self.entries[key]
-                    if self.trusted and key.startswith("prefixes:") and isinstance(disk.get(key), dict) and isinstance(value, dict):
-                        value = disk[key] | value  # simultaneous checks can learn different lengths for one log
-                    entries[key] = value
-
-                # A stat names compressed bytes. Their verified digest names the uncompressed log's prefix table.
-                retain = {key for key in selected if not key.startswith("stat:")}
-                for key, digest in entries.items():
-                    if key.startswith("stat:") and isinstance(digest, str) and self._live_stat(key):
-                        retain.update((key, "gz:" + digest))
-                for key in tuple(retain):
-                    if key.startswith("gz:"):
-                        snapshot = entries.get(key)
-                        if isinstance(snapshot, dict) and isinstance(snapshot.get("sha256"), str):
-                            retain.add("prefixes:" + snapshot["sha256"])
-                saved = {key: value for key, value in entries.items() if key in retain}
-                atomic_write(self.path, json.dumps({"fingerprint": self.fingerprint, "entries": saved}), private=True)
-                perf.count("check cache entries kept from other runs", len((disk.keys() & saved.keys()) - self.used))
-                perf.count("check cache entries pruned at save", len(disk.keys() | entries.keys()) - len(saved))
-        except OSError:
-            pass  # an unavailable cache only costs another verification
 
 
 # --------------------------------------------------------------------------- manifest
@@ -3908,6 +3853,8 @@ def check_sessions(manifests: dict[str, dict], redact: Redactor, remote: bool,
                    scans: ScanCache | None = None, checks: CheckCache | None = None, rendered: bool = True, view=None, bound=None):
     """Reuse a session verdict only for its checked inputs and the objects still in custody."""
     bound = bound or services()
+    for counter in (redactor.WORKSPACE_VERIFICATIONS, redactor.WORKSPACE_INFLATED, "archive snapshot byte verifications"):
+        perf.count(counter, 0)
     scans = scans or bound.state.ScanCache(redact, path=None)
     checks = checks or bound.state.CheckCache(redact, path=None)
     reader = bound.traces.trace_reader(checks, scans, bound=bound)
@@ -4341,8 +4288,7 @@ def adoption(remote: bool = True) -> dict:
     whatever bytes exist: `unbound` names the commit, and the workspaces whose manifests do list the digest or that
     hold a verified copy, so its owner is known. Nothing already stored and sound is touched."""
     manifests, redact = all_manifests(), Redactor()
-    checks = CheckCache(redact, STATE / CHECK_CACHE.name)  # the state folder as it is now: a test points it elsewhere
-    before = len(checks.entries)
+    checks = CheckCache(redact, STATE / CHECK_CACHE.name, trusted=not full_audit([]))
     out = {"schema": ADOPTION_SCHEMA, "workspace": str(REPO), "logs": [], "unbound": [],
            "counts": {"present": 0, "adopted": 0, "public": 0, "withdrawn": 0, "missing": 0, "damaged": 0}}
     sources = LogSources(remote)
@@ -4380,9 +4326,8 @@ def adoption(remote: bool = True) -> dict:
             out["counts"][row["state"]] += 1
             if row["state"] not in ("present", "withdrawn", "public") or row.get("damaged"):
                 out["logs"].append(row)
-    if len(checks.entries) != before:  # what was hashed here is kept for `check`; nothing it keeps is dropped
-        checks.entries = LocalCache(checks.path, checks.fingerprint).entries | checks.entries
-        checks.save(keep=set(checks.entries))
+    if checks.byte_cache.verified:
+        checks.byte_cache.save_verified()
     if has_jj():
         try:
             listed = jj_commits(f'(::@ ~ {LOGS_PUBLISHED}) & description(substring:"{TRAILER}:")', must=True)
