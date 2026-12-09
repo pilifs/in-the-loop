@@ -12,19 +12,19 @@
     "codex-auto-review"
   ],
   "started": "2026-12-09T12:56:49.239Z",
-  "ended": "2026-12-09T13:18:55.850Z",
-  "duration_seconds": 1327,
+  "ended": "2026-12-09T13:26:35.157Z",
+  "duration_seconds": 1786,
   "stats": {
-    "turns": 3,
-    "api_calls": 5,
+    "turns": 5,
+    "api_calls": 7,
     "tool_calls": 0,
     "tool_errors": 0,
     "compactions": 0,
-    "peak_context_tokens": 74473,
+    "peak_context_tokens": 96295,
     "usage": {
-      "input_tokens": 75200,
-      "output_tokens": 732,
-      "cache_read_input_tokens": 185600,
+      "input_tokens": 97454,
+      "output_tokens": 959,
+      "cache_read_input_tokens": 345088,
       "cache_creation_input_tokens": 0
     }
   },
@@ -34,24 +34,24 @@
     {
       "index": 0,
       "started": "2026-12-09T12:56:49.239Z",
-      "ended": "2026-12-09T13:18:55.850Z",
-      "turns": 3,
-      "api_calls": 5,
+      "ended": "2026-12-09T13:26:35.157Z",
+      "turns": 5,
+      "api_calls": 7,
       "usage": {
-        "input_tokens": 75200,
-        "output_tokens": 732,
-        "cache_read_input_tokens": 185600,
+        "input_tokens": 97454,
+        "output_tokens": 959,
+        "cache_read_input_tokens": 345088,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 74473
+      "peak_context_tokens": 96295
     }
   ],
   "log": {
-    "sha256": "d592bce4f7ac59435058d056d008621176d4ad0551b3bba9b3ee3e2c53540d40",
-    "bytes": 542269,
-    "lines": 67,
-    "gzip_bytes": 134345,
-    "path": "llm-dlc/traces/01a25ae0-c347-7350-a5fe-dc5abef3c299/logs/d592bce4f7ac59435058d056d008621176d4ad0551b3bba9b3ee3e2c53540d40.jsonl.gz"
+    "sha256": "57c0432f6976df07de732db3116e44c5f7ae31219c479646ff052fe4faa154e6",
+    "bytes": 748024,
+    "lines": 91,
+    "gzip_bytes": 187669,
+    "path": "llm-dlc/traces/01a25ae0-c347-7350-a5fe-dc5abef3c299/logs/57c0432f6976df07de732db3116e44c5f7ae31219c479646ff052fe4faa154e6.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -86,6 +86,14 @@
       "summary": "Validate push arguments before opening the publication journal",
       "body": "The public entry point returns help or a usage error before taking a lock, checking tests, publishing logs or moving a ref. Nine publication-gate tests passed, including a clean temporary checkout with zero recorded effects for help and an unsupported option, and the exact bookmark and remote forwarded for the ordinary call. The separate dirty-checkout gate is preserved.",
       "log_sha256": "d592bce4f7ac59435058d056d008621176d4ad0551b3bba9b3ee3e2c53540d40"
+    },
+    {
+      "change_id": "okxvxsoyrlvxuytzsmnqmklzkttulolz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep declared work paths outside the effective empty home (verification pending)",
+      "body": "A routed step can have work paths below the masked host home. Mount its same private home backing at a separate path for HOME while keeping the declared work paths and prepared settings. Job 20261209-132101-verify-the-runner-search-tool-in-isolate repeats the matching-line and missing-prerequisite controls and retains nested step diagnostics on failure. The fixture and sandbox compiled.",
+      "log_sha256": "57c0432f6976df07de732db3116e44c5f7ae31219c479646ff052fe4faa154e6"
     }
   ],
   "logs": {
@@ -93,6 +101,12 @@
       "bytes": 270525,
       "lines": 32,
       "gzip_bytes": 62317,
+      "url": null
+    },
+    "57c0432f6976df07de732db3116e44c5f7ae31219c479646ff052fe4faa154e6": {
+      "bytes": 748024,
+      "lines": 91,
+      "gzip_bytes": 187669,
       "url": null
     },
     "d592bce4f7ac59435058d056d008621176d4ad0551b3bba9b3ee3e2c53540d40": {

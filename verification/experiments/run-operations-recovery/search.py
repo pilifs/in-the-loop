@@ -10,7 +10,7 @@ import tempfile
 
 
 def step():
-    assert list(Path.home().iterdir()) == []
+    assert not any(Path.home().iterdir()), "the effective home is populated"
     binary = shutil.which("rg")
     match = subprocess.run(["rg", "-x", "proof search ready", "known.txt"], capture_output=True, text=True)
     row = {"resolved": binary, "exit": match.returncode, "line": match.stdout.rstrip("\n"), "homeEntries": 0}
@@ -56,7 +56,8 @@ def exercise(folder, missing):
     if missing:
         assert result["status"] == "error" and "missing on this machine: rg" in result["attention"] and not result["steps"]
         return {**row, "missing": "rg", "executedSteps": 0}
-    assert result["status"] == "passed"
+    if result["status"] != "passed":
+        raise RuntimeError((result["attention"], [(s["name"], s["status"], s.get("tail", [])[-6:]) for s in result["steps"]]))
     return {**row, **json.loads((queue.repo / "match.json").read_bytes())}
 
 

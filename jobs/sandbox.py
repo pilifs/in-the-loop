@@ -184,9 +184,14 @@ def alone(box: Path, writable: list, readable: list, discarded: dict | None = No
         for part in ("upper", "work"):
             (Path(kept) / part).mkdir(parents=True, exist_ok=True)
         over.append((str(folder), str(Path(kept) / "upper"), str(Path(kept) / "work")))
-    binds = [("rw", str(tmp), "/tmp"), ("rw", str(var), "/var/tmp")] + [("rw", str(p), str(p)) for p in writable] + \
+    binds = [("rw", str(home), "/run/itl-home"), ("rw", str(tmp), "/tmp"), ("rw", str(var), "/var/tmp")] + [("rw", str(p), str(p)) for p in writable] + \
         [("ro", str(p), str(p)) for p in readable if Path(p).exists()]
-    return prefix(home=home, binds=binds, overlays=over, empty=["/dev/shm", *(p for p in hidden if not p.is_relative_to(Path.home()))], network_isolated=network_isolated), tmp
+    box = prefix(home=home, binds=binds, overlays=over, empty=["/dev/shm", *(p for p in hidden if not p.is_relative_to(Path.home()))], network_isolated=network_isolated)
+    if box:
+        # Work and inputs can be mounted below the masked host home. Keep their ancestor
+        # directories out of the effective home while retaining any explicitly prepared settings.
+        box[-1:-1] = ["--setenv", "HOME", "/run/itl-home"]
+    return box, tmp
 
 
 def probe(home: Path | None = None) -> dict:

@@ -12,26 +12,26 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-12-07T20:52:15.837Z",
-  "ended": "2026-12-09T13:18:52.549Z",
-  "duration_seconds": 145597,
+  "ended": "2026-12-09T13:26:56.229Z",
+  "duration_seconds": 146080,
   "stats": {
     "turns": 8,
-    "api_calls": 974,
-    "tool_calls": 2052,
-    "tool_errors": 68,
+    "api_calls": 1002,
+    "tool_calls": 2118,
+    "tool_errors": 69,
     "compactions": 3,
     "peak_context_tokens": 541540,
     "usage": {
-      "input_tokens": 1149987,
-      "output_tokens": 538957,
-      "cache_read_input_tokens": 270170624,
+      "input_tokens": 1169765,
+      "output_tokens": 555734,
+      "cache_read_input_tokens": 277878528,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 1031,
-    "exec": 951,
-    "apply_patch": 56,
+    "Bash": 1061,
+    "exec": 979,
+    "apply_patch": 64,
     "wait": 12,
     "send_message_to_user_async": 2
   },
@@ -63,12 +63,16 @@
     "llm-dlc/tools/agy_client.py",
     "llm-dlc/tools/agy_guard.py",
     "llm-dlc/tools/brief_queue.py",
+    "llm-dlc/tools/operation_events.py",
     "llm-dlc/tools/proof_line.py",
     "llm-dlc/tools/queue_state.py",
     "llm-dlc/tools/sync.py",
     "llm-dlc/tools/sync_commands/push.py",
     "llm-dlc/tools/test_agy.py",
+    "llm-dlc/tools/test_detections.py",
     "llm-dlc/tools/test_performance.py",
+    "llm-dlc/tools/test_run_operations.py",
+    "llm-dlc/tools/verified_bytes.py",
     "verification/experiments/run-operations-recovery/baseline.py",
     "verification/experiments/run-operations-recovery/handoff.md",
     "verification/experiments/run-operations-recovery/incidents.py",
@@ -128,24 +132,24 @@
     {
       "index": 3,
       "started": "2026-12-09T10:25:39.716Z",
-      "ended": "2026-12-09T13:18:52.549Z",
+      "ended": "2026-12-09T13:26:56.229Z",
       "turns": 2,
-      "api_calls": 97,
+      "api_calls": 125,
       "usage": {
-        "input_tokens": 253412,
-        "output_tokens": 54346,
-        "cache_read_input_tokens": 17114496,
+        "input_tokens": 273190,
+        "output_tokens": 71123,
+        "cache_read_input_tokens": 24822400,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 256949
+      "peak_context_tokens": 290563
     }
   ],
   "log": {
-    "sha256": "60a1019197437a1add3954bb3b470aa5999e317a0d565679237693670899aedd",
-    "bytes": 16160031,
-    "lines": 7993,
-    "gzip_bytes": 3112625,
-    "path": "llm-dlc/traces/01a25247-4ff0-7c01-9817-f65cc4d00a6b/logs/60a1019197437a1add3954bb3b470aa5999e317a0d565679237693670899aedd.jsonl.gz"
+    "sha256": "68ca4faa2870b7e3c1002595643dbc27393237a2104687009565d2608cca8538",
+    "bytes": 16546093,
+    "lines": 8227,
+    "gzip_bytes": 3181482,
+    "path": "llm-dlc/traces/01a25247-4ff0-7c01-9817-f65cc4d00a6b/logs/68ca4faa2870b7e3c1002595643dbc27393237a2104687009565d2608cca8538.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -428,6 +432,14 @@
       "summary": "Validate push arguments before opening the publication journal",
       "body": "The public entry point returns help or a usage error before taking a lock, checking tests, publishing logs or moving a ref. Nine publication-gate tests passed, including a clean temporary checkout with zero recorded effects for help and an unsupported option, and the exact bookmark and remote forwarded for the ordinary call. The separate dirty-checkout gate is preserved.",
       "log_sha256": "60a1019197437a1add3954bb3b470aa5999e317a0d565679237693670899aedd"
+    },
+    {
+      "change_id": "okxvxsoyrlvxuytzsmnqmklzkttulolz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep declared work paths outside the effective empty home (verification pending)",
+      "body": "A routed step can have work paths below the masked host home. Mount its same private home backing at a separate path for HOME while keeping the declared work paths and prepared settings. Job 20261209-132101-verify-the-runner-search-tool-in-isolate repeats the matching-line and missing-prerequisite controls and retains nested step diagnostics on failure. The fixture and sandbox compiled.",
+      "log_sha256": "68ca4faa2870b7e3c1002595643dbc27393237a2104687009565d2608cca8538"
     }
   ],
   "logs": {
@@ -537,6 +549,12 @@
       "bytes": 8856805,
       "lines": 4253,
       "gzip_bytes": 1652769,
+      "url": null
+    },
+    "68ca4faa2870b7e3c1002595643dbc27393237a2104687009565d2608cca8538": {
+      "bytes": 16546093,
+      "lines": 8227,
+      "gzip_bytes": 3181482,
       "url": null
     },
     "69cffe6d7f4aa2cfc64704c8607c5a9641894eedc1d4e99a874868aefc40f8c1": {
