@@ -144,7 +144,8 @@ where round 2's search had not reached it in 450 runs; the driver's parent gives
 | JUnit #6261 (T6) | Refused at a method handle whose target's effect was already registered. | Apart, the same. |
 
 Resilience4j is not asked again: the fix it asked for does not end its search (800 runs with it did not, in the
-case's own diagnostic). [Round 3's hint](../../verification/experiments/concurrency-transfer-10/round-3.md)
+case's own diagnostic). [Round 3's hint](../../verification/experiments/concurrency-transfer-10/round-3.md) ·
+[Declaration](rounds/in-the-loop-concurrency-transfer-10/3/declaration.json)
 
 ## What the first attempts are measured against
 
@@ -208,8 +209,9 @@ committed, and is not on the line.
 
 ## What waits
 
-- **For the watcher:** round 3 (three reassessments under the key `schedule-cover-2`) waits for the word
-  `await-round` once this turn has landed. One job is queued: the explorer's proof-tier test on the changed code.
+- **For the watcher:** round 3 (three reassessments under the key `schedule-cover-2`, plan `298cc7e38f50`,
+  [declaration](rounds/in-the-loop-concurrency-transfer-10/3/declaration.json)) waits for the word `await-round`
+  once this turn has landed. One job is queued: the explorer's proof-tier test on the changed code.
 - **After round 3:** the table for all ten cases and the final recommendation, which is the brief's stopping point.
 - **Flink, Lucene and Ratis** have no attempt and, under the policy for a provider's filter stop, get none as they
   are. Unless the user names three other pull requests, the stretch tier is reported as one attempted of four.
