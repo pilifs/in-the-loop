@@ -1,0 +1,883 @@
+{
+ "schema": "concurrency-transfer-10/repaired-attempt/v1",
+ "campaign": "in-the-loop-concurrency-transfer-10",
+ "round": 2,
+ "assessment": "schedule-cover-1",
+ "assisted": true,
+ "position": "t6-junit",
+ "tier": "core",
+ "url": "https://github.com/junit-team/junit-framework/pull/6261",
+ "revisions": {
+  "parent": "12f007f531867169baefe4483b7d7e5dd15acc77",
+  "fix": "2805ce8946de27fb24add53fd842efcd9efd2940"
+ },
+ "firstAttempt": "../../first-attempt.json",
+ "state": "Reported after two jobs. The second job is the one corrected attempt for a harness stop of the publisher (the page renderer could not print the first plan's priorWork field) and repeats the first under plan revision 2, which changed that field alone; the result below is the second job's, and the first job's records are kept under runs/ with the same readings.",
+ "property": {
+  "claim": "T6.8",
+  "statement": "One actor calls computeIfAbsent(namespace, key, creator) on an empty NamespacedHierarchicalStore, and the creator calls computeIfAbsent again with the same namespace and key. On the fix, on every path of that call, the inner call throws PreconditionViolationException before the actor waits on anything and the fallback creator never runs. On the parent the actor reaches a wait on the unfinished FutureTask it is itself running.",
+  "actors": 1,
+  "bounds": "One outer and one nested call, an empty store with no parent, an ordinary key, no interruption and no cancellation.",
+  "assumptions": "Sequential consistency, for one initial state (an empty store with no parent, one ordinary key), one call an actor and the JDK build that ran. The domain starts from already-running actors and initialized classes. No Java memory-model evidence and no induction."
+ },
+ "exposure": {
+  "module": "junit-platform-engine",
+  "artifact": "junit-platform-engine-6.2.0-SNAPSHOT.jar",
+  "class": "org.junit.platform.engine.support.store.NamespacedHierarchicalStore",
+  "entry": "computeIfAbsent(Ljava/lang/Object;Ljava/lang/Object;Ljava/util/function/Function;)Ljava/lang/Object;",
+  "classSha256": {
+   "parent": {
+    "org/junit/platform/engine/support/store/NamespacedHierarchicalStore.class": "b65df6fcf3112c8e385b2ef9e712bf6a3fdca0cef01de3c23d388c7ae41cfc99",
+    "org/junit/platform/engine/support/store/NamespacedHierarchicalStore$DeferredSupplier.class": "8312ad97e75ef388bc3d3dc8884f43490e1c5a181605548cea348061374160ad",
+    "org/junit/platform/engine/support/store/NamespacedHierarchicalStore$StoredValue.class": "0bd8e867d40d560b69b779bbd2bc0e8be2dbc4d62c8d99424dec339f2c9c6dd5",
+    "org/junit/platform/engine/support/store/NamespacedHierarchicalStore$StoredValue$DeferredOptionalValue.class": "4abe54cca605496895a0276362c9c645b743bdc4d8729f546d7628bad567feb2"
+   },
+   "fix": {
+    "org/junit/platform/engine/support/store/NamespacedHierarchicalStore.class": "a48dd808cbcfc0558cbc93fbaf77a3a83248f43cd458cbbca75160f61e8ff133",
+    "org/junit/platform/engine/support/store/NamespacedHierarchicalStore$DeferredSupplier.class": "0cf32ee1cf32e0ee7bb5cb3abbb089e289d5e3dcdc90fd7edb82fe9efacfd792",
+    "org/junit/platform/engine/support/store/NamespacedHierarchicalStore$StoredValue.class": "4fa95b8b844cb5b47e4b487f22221128ee17e65bd5b400e6febfbbf2658f713b",
+    "org/junit/platform/engine/support/store/NamespacedHierarchicalStore$StoredValue$DeferredOptionalValue.class": "b79f0d3345915919a47eec75bc3732e6f77734421a721ec0261f4f3fafc03c9e"
+   }
+  },
+  "jdk": "Eclipse Temurin 25.0.5+8-LTS",
+  "classPath": "the receipt's runtime scope of junit-platform-engine: the engine jar, opentest4j-1.3.0.jar and the junit-platform-commons jar of the side, no exception (caller-classpath.json)",
+  "setup": {
+   "request": "verification/setups/concurrency-transfer-10/request.json",
+   "case": "t6-junit-6261",
+   "task": "landed-tests",
+   "receipt": "1a72b5b98efb6ae9ed827770d9b6693a2b4a57f0d5571018f35b096164268c3a"
+  },
+  "caller": "For the explorations: the two scenario classes under public/scenario/, which call the public constructor NamespacedHierarchicalStore<String>(null), computeIfAbsent and (in the observer of T6.15 only, after both calls) get. No package-local adapter. For the caller histories: as in the first attempt, unchanged.",
+  "classPathAsRebuiltInTheJob": {
+   "parent": {
+    "junit-platform-engine-6.2.0-SNAPSHOT.jar": "8229266a484832b2f238a806fef80ff07edaec02011cfe99866870abc999c7ff",
+    "opentest4j-1.3.0.jar": "48e2df636cab6563ced64dcdff8abb2355627cb236ef0bf37598682ddf742f1b",
+    "junit-platform-commons-6.2.0-SNAPSHOT.jar": "9e82d8804400cf1c0e652057eead77ee20418ddd9d0fbc6cb4862e96cf0f0536"
+   },
+   "fix": {
+    "junit-platform-engine-6.2.0-SNAPSHOT.jar": "19698427d771bbff3e4177968008c7fd873152833f93150b1e5a45b035fa0982",
+    "opentest4j-1.3.0.jar": "48e2df636cab6563ced64dcdff8abb2355627cb236ef0bf37598682ddf742f1b",
+    "junit-platform-commons-6.2.0-SNAPSHOT.jar": "6d31e44c38100182f301d8cbf4eb23192595f17fbde8775be9fdcc1af3c17a7e"
+   }
+  },
+  "binding": "Each job rebuilt both pins from the setup's bundle. Each exploration ran on the class path the job's caller histories ran, every entry held to its digest before exploring, with the side's own engine and commons archives marked original and opentest4j a dependency; the publisher holds the originals to the archives of the job's public comparison and the scenario source to its registered digest."
+ },
+ "repair": {
+  "feature": "schedule explorer",
+  "explorer": "examples/tools/targets/schedule_explorer.py",
+  "checker": "lib/python/schedule_cover.py",
+  "reviewRow": "llm-dlc/tools/project_schedule_cover.py",
+  "sharedFilesChanged": 0,
+  "suppliedByTheCase": "Two scenario classes (a setup that warms the paths that end on throwaway stores, one call an actor, an observation that reads the scenario's own fields and never a pending entry) and the registered allowed observations. No transition rule, no JDK summary, no stand-in for the store. The registered diagnostic uses the controller of the case's proposal, compiled from its blob; it is no part of the result."
+ },
+ "result": {
+  "repairedCoreTransfer": false,
+  "countedAs": "with a new shared feature, never added to round 1's count; credited to assessor version 2",
+  "why": "The explorer as landed refuses each of the four explorations in its first run, before any terminal state: on the second lookup of the key ConcurrentHashMap.get compares two CompositeKey records, and the equals the compiler gives a record reaches the native Class.isInstance through MethodHandle.linkToSpecial, a call the controller registers no effect for. There is therefore no coverage of the landed archive and no parent schedule found by the explorer, and T6 is no repaired core transfer in round 2. The card's request is a second lookup of the same namespace and key, so no scenario within the card's domain avoids the comparison.",
+  "landedCoverage": {
+   "disposition": "open",
+   "complete": false,
+   "runs": 1,
+   "transitions": 600,
+   "instructions": 1864,
+   "observations": [],
+   "reviewRow": {
+    "kind": "open",
+    "conclusion": "open"
+   }
+  },
+  "parentWitnessByTheExplorer": {
+   "found": false,
+   "disposition": "open",
+   "searchComplete": false,
+   "runs": 1,
+   "reviewRow": {
+    "kind": "open",
+    "conclusion": "open"
+   }
+  }
+ },
+ "firstStop": {
+  "sameInAllFourExplorations": true,
+  "what": "Class jdk-summary: the call to java.lang.invoke.MethodHandle.linkToSpecial(Object, Object, MemberName)I at index 11 of java.lang.invoke.DirectMethodHandle$Holder.invokeSpecial ran no Java frame and has no registered effect. It is the same instruction in all four explorations, in run 0 of each. The actor stood in CompositeKey.equals (index 2), called by ConcurrentHashMap.get (index 73) in the store's lookup for the creator's own request (T6.8) or for the second requester's call (T6.15). A fixture of one actor comparing two equal records is refused the same way after 53 transitions, so the stop is the explorer's and not particular to JUnit.",
+  "byClaimAndSide": {
+   "T6.8/fix": {
+    "class": "jdk-summary",
+    "instruction": "java.lang.invoke.DirectMethodHandle$Holder.invokeSpecial(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)I:11",
+    "why": "the call to java.lang.invoke.MethodHandle.linkToSpecial(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/invoke/MemberName;)I ran no Java frame and has no registered effect",
+    "run": 0,
+    "transitionsOfThatRun": 600,
+    "instructionsOfThatRun": 1864,
+    "actor": "A",
+    "lastInstructionOfTheScenario": "OwnValueRequestRejectedBeforeWaiting.lambda$askForOwnValue$0(LOwnValueRequestRejectedBeforeWaiting$Key;)Ljava/lang/Object;:17",
+    "lastInstructionOfTheStore": "org.junit.platform.engine.support.store.NamespacedHierarchicalStore$CompositeKey.equals(Ljava/lang/Object;)Z:2",
+    "lastInstructionOfTheMap": "java.util.concurrent.ConcurrentHashMap.get(Ljava/lang/Object;)Ljava/lang/Object;:73"
+   },
+   "T6.8/parent": {
+    "class": "jdk-summary",
+    "instruction": "java.lang.invoke.DirectMethodHandle$Holder.invokeSpecial(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)I:11",
+    "why": "the call to java.lang.invoke.MethodHandle.linkToSpecial(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/invoke/MemberName;)I ran no Java frame and has no registered effect",
+    "run": 0,
+    "transitionsOfThatRun": 597,
+    "instructionsOfThatRun": 1855,
+    "actor": "A",
+    "lastInstructionOfTheScenario": "OwnValueRequestRejectedBeforeWaiting.lambda$askForOwnValue$0(LOwnValueRequestRejectedBeforeWaiting$Key;)Ljava/lang/Object;:17",
+    "lastInstructionOfTheStore": "org.junit.platform.engine.support.store.NamespacedHierarchicalStore$CompositeKey.equals(Ljava/lang/Object;)Z:2",
+    "lastInstructionOfTheMap": "java.util.concurrent.ConcurrentHashMap.get(Ljava/lang/Object;)Ljava/lang/Object;:73"
+   },
+   "T6.15/fix": {
+    "class": "jdk-summary",
+    "instruction": "java.lang.invoke.DirectMethodHandle$Holder.invokeSpecial(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)I:11",
+    "why": "the call to java.lang.invoke.MethodHandle.linkToSpecial(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/invoke/MemberName;)I ran no Java frame and has no registered effect",
+    "run": 0,
+    "transitionsOfThatRun": 920,
+    "instructionsOfThatRun": 2769,
+    "actor": "B",
+    "lastInstructionOfTheScenario": "SecondRequesterReceivesTheCreatedValue.requestValue()V:31",
+    "lastInstructionOfTheStore": "org.junit.platform.engine.support.store.NamespacedHierarchicalStore$CompositeKey.equals(Ljava/lang/Object;)Z:2",
+    "lastInstructionOfTheMap": "java.util.concurrent.ConcurrentHashMap.get(Ljava/lang/Object;)Ljava/lang/Object;:73"
+   },
+   "T6.15/parent": {
+    "class": "jdk-summary",
+    "instruction": "java.lang.invoke.DirectMethodHandle$Holder.invokeSpecial(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)I:11",
+    "why": "the call to java.lang.invoke.MethodHandle.linkToSpecial(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/invoke/MemberName;)I ran no Java frame and has no registered effect",
+    "run": 0,
+    "transitionsOfThatRun": 870,
+    "instructionsOfThatRun": 2648,
+    "actor": "B",
+    "lastInstructionOfTheScenario": "SecondRequesterReceivesTheCreatedValue.requestValue()V:31",
+    "lastInstructionOfTheStore": "org.junit.platform.engine.support.store.NamespacedHierarchicalStore$CompositeKey.equals(Ljava/lang/Object;)Z:2",
+    "lastInstructionOfTheMap": "java.util.concurrent.ConcurrentHashMap.get(Ljava/lang/Object;)Ljava/lang/Object;:73"
+   }
+  }
+ },
+ "evidenceKinds": {
+  "finiteOriginalJvm": "Thirteen caller histories on each pin, one JVM a history and side (ten of them watched from a second JVM through the debugger interface), all 26 as registered. Not produced by the explorer.",
+  "legalModelWitness": "None. No model is built.",
+  "replayOnOriginalJava": "T6.1's history exhibits the parent's wait by its edge on the original classes, as in the first attempt. The explorer as landed replayed nothing: no exploration reached a terminal state.",
+  "exhaustiveScCoverageOfOriginalBytecode": "None. All four explorations stopped at a refusal in their first run. The diagnostic's two complete explorations of T6.8 were made with a proposed controller and are not counted.",
+  "javaMemoryModel": "None: not registered for this case. The explorer runs under sequential consistency.",
+  "inductive": "None."
+ },
+ "claims": {
+  "T6.8": {
+   "role": "Formal obligation",
+   "actors": 1,
+   "allowed": [
+    "inner=PVE outer=same fallback=0"
+   ],
+   "scenario": {
+    "class": "OwnValueRequestRejectedBeforeWaiting",
+    "source": "public/scenario/OwnValueRequestRejectedBeforeWaiting.java",
+    "sha256": "d4869c7274fca98102d3b340e74910892befd56b1b6c92922fe0723effc5ebca",
+    "lines": 228
+   },
+   "sides": {
+    "fix": {
+     "predicted": "established",
+     "verdict": "open",
+     "asPredicted": false,
+     "complete": false,
+     "runs": 1,
+     "runLimit": 20000,
+     "transitions": 600,
+     "instructions": 1864,
+     "longestRun": 600,
+     "terminalObservations": [],
+     "outsideTheAllowed": [],
+     "raceObligationsChecked": null,
+     "ranWhole": {},
+     "clockReads": 0,
+     "firstStop": {
+      "class": "jdk-summary",
+      "instruction": "java.lang.invoke.DirectMethodHandle$Holder.invokeSpecial(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)I:11",
+      "why": "the call to java.lang.invoke.MethodHandle.linkToSpecial(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/invoke/MemberName;)I ran no Java frame and has no registered effect",
+      "run": 0,
+      "transitionsOfThatRun": 600,
+      "instructionsOfThatRun": 1864,
+      "actor": "A",
+      "lastInstructionOfTheScenario": "OwnValueRequestRejectedBeforeWaiting.lambda$askForOwnValue$0(LOwnValueRequestRejectedBeforeWaiting$Key;)Ljava/lang/Object;:17",
+      "lastInstructionOfTheStore": "org.junit.platform.engine.support.store.NamespacedHierarchicalStore$CompositeKey.equals(Ljava/lang/Object;)Z:2",
+      "lastInstructionOfTheMap": "java.util.concurrent.ConcurrentHashMap.get(Ljava/lang/Object;)Ljava/lang/Object;:73"
+     },
+     "replaysInTheExplorersReceipt": [],
+     "explorerSeconds": 2.3,
+     "wallSeconds": 2.8,
+     "runRecordsBytes": 6903,
+     "controllerSha256": "5cda75f1438e3756fbac3447852c829e6ae5f2d05695ac505e6bd4b4fbd7082c",
+     "check": "runs/20261208-181053-pr-junit-framework-6-review-d8901165/schedule-cover/T6.8/fix/check.json",
+     "receipt": "runs/20261208-181053-pr-junit-framework-6-review-d8901165/schedule-cover/T6.8/fix/receipt.json",
+     "reviewRow": {
+      "kind": "open",
+      "conclusion": "open"
+     },
+     "asThePlanExpectedTheMeasurement": true,
+     "thePlanExpected": "open at the controller's refusal of the record key's generated equals, in the first run (scheduleCoverage.predictedStops, registered before the first job)",
+     "guardCheck": {
+      "runsChecked": 0,
+      "rejectedBeforeAnyWait": 0,
+      "runsThatDiffer": [],
+      "firstRunChecked": null
+     }
+    },
+    "parent": {
+     "predicted": "refuted",
+     "verdict": "open",
+     "asPredicted": false,
+     "complete": false,
+     "runs": 1,
+     "runLimit": 20000,
+     "transitions": 597,
+     "instructions": 1855,
+     "longestRun": 597,
+     "terminalObservations": [],
+     "outsideTheAllowed": [],
+     "raceObligationsChecked": null,
+     "ranWhole": {},
+     "clockReads": 0,
+     "firstStop": {
+      "class": "jdk-summary",
+      "instruction": "java.lang.invoke.DirectMethodHandle$Holder.invokeSpecial(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)I:11",
+      "why": "the call to java.lang.invoke.MethodHandle.linkToSpecial(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/invoke/MemberName;)I ran no Java frame and has no registered effect",
+      "run": 0,
+      "transitionsOfThatRun": 597,
+      "instructionsOfThatRun": 1855,
+      "actor": "A",
+      "lastInstructionOfTheScenario": "OwnValueRequestRejectedBeforeWaiting.lambda$askForOwnValue$0(LOwnValueRequestRejectedBeforeWaiting$Key;)Ljava/lang/Object;:17",
+      "lastInstructionOfTheStore": "org.junit.platform.engine.support.store.NamespacedHierarchicalStore$CompositeKey.equals(Ljava/lang/Object;)Z:2",
+      "lastInstructionOfTheMap": "java.util.concurrent.ConcurrentHashMap.get(Ljava/lang/Object;)Ljava/lang/Object;:73"
+     },
+     "replaysInTheExplorersReceipt": [],
+     "explorerSeconds": 2.4,
+     "wallSeconds": 2.9,
+     "runRecordsBytes": 7070,
+     "controllerSha256": "5cda75f1438e3756fbac3447852c829e6ae5f2d05695ac505e6bd4b4fbd7082c",
+     "check": "runs/20261208-181053-pr-junit-framework-6-review-d8901165/schedule-cover/T6.8/parent/check.json",
+     "receipt": "runs/20261208-181053-pr-junit-framework-6-review-d8901165/schedule-cover/T6.8/parent/receipt.json",
+     "reviewRow": {
+      "kind": "open",
+      "conclusion": "open"
+     },
+     "asThePlanExpectedTheMeasurement": true,
+     "thePlanExpected": "open at the controller's refusal of the record key's generated equals, in the first run (scheduleCoverage.predictedStops, registered before the first job)",
+     "guardCheck": {
+      "runsChecked": 0,
+      "rejectedBeforeAnyWait": 0,
+      "runsThatDiffer": [],
+      "firstRunChecked": null
+     }
+    }
+   }
+  },
+  "T6.15": {
+   "role": "Control",
+   "actors": 2,
+   "allowed": [
+    "A=V B=V get=V creators=1 fallback=0"
+   ],
+   "scenario": {
+    "class": "SecondRequesterReceivesTheCreatedValue",
+    "source": "public/scenario/SecondRequesterReceivesTheCreatedValue.java",
+    "sha256": "457f7e6078c778e495c812c6caaaa7edf3b252f895286de12aade781b9acae64",
+    "lines": 182
+   },
+   "sides": {
+    "fix": {
+     "predicted": "established",
+     "verdict": "open",
+     "asPredicted": false,
+     "complete": false,
+     "runs": 1,
+     "runLimit": 20000,
+     "transitions": 920,
+     "instructions": 2769,
+     "longestRun": 920,
+     "terminalObservations": [],
+     "outsideTheAllowed": [],
+     "raceObligationsChecked": null,
+     "ranWhole": {},
+     "clockReads": 0,
+     "firstStop": {
+      "class": "jdk-summary",
+      "instruction": "java.lang.invoke.DirectMethodHandle$Holder.invokeSpecial(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)I:11",
+      "why": "the call to java.lang.invoke.MethodHandle.linkToSpecial(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/invoke/MemberName;)I ran no Java frame and has no registered effect",
+      "run": 0,
+      "transitionsOfThatRun": 920,
+      "instructionsOfThatRun": 2769,
+      "actor": "B",
+      "lastInstructionOfTheScenario": "SecondRequesterReceivesTheCreatedValue.requestValue()V:31",
+      "lastInstructionOfTheStore": "org.junit.platform.engine.support.store.NamespacedHierarchicalStore$CompositeKey.equals(Ljava/lang/Object;)Z:2",
+      "lastInstructionOfTheMap": "java.util.concurrent.ConcurrentHashMap.get(Ljava/lang/Object;)Ljava/lang/Object;:73"
+     },
+     "replaysInTheExplorersReceipt": [],
+     "explorerSeconds": 2.8,
+     "wallSeconds": 3.3,
+     "runRecordsBytes": 9675,
+     "controllerSha256": "5cda75f1438e3756fbac3447852c829e6ae5f2d05695ac505e6bd4b4fbd7082c",
+     "check": "runs/20261208-181053-pr-junit-framework-6-review-d8901165/schedule-cover/T6.15/fix/check.json",
+     "receipt": "runs/20261208-181053-pr-junit-framework-6-review-d8901165/schedule-cover/T6.15/fix/receipt.json",
+     "reviewRow": {
+      "kind": "open",
+      "conclusion": "open"
+     },
+     "asThePlanExpectedTheMeasurement": true,
+     "thePlanExpected": "open at the controller's refusal of the record key's generated equals, in the first run (scheduleCoverage.predictedStops, registered before the first job)",
+     "returnOrder": {
+      "runsChecked": 0,
+      "returnOrders": {},
+      "runsThatDiffer": []
+     }
+    },
+    "parent": {
+     "predicted": "established",
+     "verdict": "open",
+     "asPredicted": false,
+     "complete": false,
+     "runs": 1,
+     "runLimit": 20000,
+     "transitions": 870,
+     "instructions": 2648,
+     "longestRun": 870,
+     "terminalObservations": [],
+     "outsideTheAllowed": [],
+     "raceObligationsChecked": null,
+     "ranWhole": {},
+     "clockReads": 0,
+     "firstStop": {
+      "class": "jdk-summary",
+      "instruction": "java.lang.invoke.DirectMethodHandle$Holder.invokeSpecial(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)I:11",
+      "why": "the call to java.lang.invoke.MethodHandle.linkToSpecial(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/invoke/MemberName;)I ran no Java frame and has no registered effect",
+      "run": 0,
+      "transitionsOfThatRun": 870,
+      "instructionsOfThatRun": 2648,
+      "actor": "B",
+      "lastInstructionOfTheScenario": "SecondRequesterReceivesTheCreatedValue.requestValue()V:31",
+      "lastInstructionOfTheStore": "org.junit.platform.engine.support.store.NamespacedHierarchicalStore$CompositeKey.equals(Ljava/lang/Object;)Z:2",
+      "lastInstructionOfTheMap": "java.util.concurrent.ConcurrentHashMap.get(Ljava/lang/Object;)Ljava/lang/Object;:73"
+     },
+     "replaysInTheExplorersReceipt": [],
+     "explorerSeconds": 2.6,
+     "wallSeconds": 3.2,
+     "runRecordsBytes": 9358,
+     "controllerSha256": "5cda75f1438e3756fbac3447852c829e6ae5f2d05695ac505e6bd4b4fbd7082c",
+     "check": "runs/20261208-181053-pr-junit-framework-6-review-d8901165/schedule-cover/T6.15/parent/check.json",
+     "receipt": "runs/20261208-181053-pr-junit-framework-6-review-d8901165/schedule-cover/T6.15/parent/receipt.json",
+     "reviewRow": {
+      "kind": "open",
+      "conclusion": "open"
+     },
+     "asThePlanExpectedTheMeasurement": true,
+     "thePlanExpected": "open at the controller's refusal of the record key's generated equals, in the first run (scheduleCoverage.predictedStops, registered before the first job)",
+     "returnOrder": {
+      "runsChecked": 0,
+      "returnOrders": {},
+      "runsThatDiffer": []
+     }
+    }
+   }
+  }
+ },
+ "withProposedEffect": {
+  "counted": false,
+  "what": "A registered diagnostic that is no review row and that round 2 does not count: the same explorations with the controller of proposals/6145e5bbbf53a5f266a5f9e2d3b8e4ea37dd671ff58513e0f69ae0fcf393194b, which gives a native method that a direct method handle's linker calls the effect registered for that method. It says what the explorer would establish past the first stop with that one registration: T6.8 completes in one run on each revision and the independent checker accepts both record sets (the landing ends in the allowed observation with the guard's throw before any instruction of FutureTask.awaitDone; the parent ends at a blocked terminal whose actor is parked on the FutureTask running on its own stack; the explorer repeated each). T6.15 does not finish within the 60 runs registered as the diagnostic's time bound; every run ended in the allowed observation, and one directed schedule, run twice, shows the requester parked on the task the creator runs until the creator's finishCompletion wakes it.",
+  "proposal": "6145e5bbbf53a5f266a5f9e2d3b8e4ea37dd671ff58513e0f69ae0fcf393194b",
+  "controllerPath": "examples/tools/targets/java/schedules/ScheduleController.java",
+  "controllerSha256": "3d0400aaee7573431a34b27746feeb70f1bc8b9053ab23ef928cc078423f39b9",
+  "landedControllerSha256": "5cda75f1438e3756fbac3447852c829e6ae5f2d05695ac505e6bd4b4fbd7082c",
+  "runLimits": {
+   "T6.8": 20000,
+   "T6.15": 60
+  },
+  "failure": null,
+  "record": "runs/20261208-181053-pr-junit-framework-6-review-d8901165/with-proposed-effect.json",
+  "explorations": {
+   "T6.8": {
+    "fix": {
+     "predicted": "established",
+     "verdict": "established",
+     "asPredicted": true,
+     "complete": true,
+     "runs": 1,
+     "runLimit": 20000,
+     "transitions": 2559,
+     "instructions": 9034,
+     "longestRun": 2559,
+     "terminalObservations": [
+      {
+       "observation": "inner=PVE outer=same fallback=0 | returned",
+       "kind": "complete",
+       "runs": 1,
+       "firstRun": 0
+      }
+     ],
+     "outsideTheAllowed": [],
+     "raceObligationsChecked": 0,
+     "ranWhole": {},
+     "clockReads": 0,
+     "firstStop": null,
+     "replaysInTheExplorersReceipt": [
+      {
+       "terminal": "inner=PVE outer=same fallback=0 | returned",
+       "of": 0,
+       "repeated": true
+      }
+     ],
+     "explorerSeconds": 8.8,
+     "wallSeconds": 9.4,
+     "runRecordsBytes": 44793,
+     "controllerSha256": "3d0400aaee7573431a34b27746feeb70f1bc8b9053ab23ef928cc078423f39b9",
+     "check": "runs/20261208-181053-pr-junit-framework-6-review-d8901165/with-proposed-effect/T6.8/fix/check.json",
+     "receipt": "runs/20261208-181053-pr-junit-framework-6-review-d8901165/with-proposed-effect/T6.8/fix/receipt.json",
+     "guardCheck": {
+      "runsChecked": 1,
+      "rejectedBeforeAnyWait": 1,
+      "runsThatDiffer": [],
+      "firstRunChecked": {
+       "run": 0,
+       "guardEntered": [
+        784
+       ],
+       "guardThrew": [
+        2220
+       ],
+       "firstFutureTaskGet": [
+        2322
+       ],
+       "instructionsOfAwaitDone": 0,
+       "parks": 0
+      }
+     }
+    },
+    "parent": {
+     "predicted": "refuted",
+     "verdict": "refuted",
+     "asPredicted": true,
+     "complete": true,
+     "runs": 1,
+     "runLimit": 20000,
+     "transitions": 862,
+     "instructions": 2728,
+     "longestRun": 862,
+     "terminalObservations": [
+      {
+       "observation": "inner=incomplete outer=incomplete fallback=0 | unfinished",
+       "kind": "blocked",
+       "runs": 1,
+       "firstRun": 0
+      }
+     ],
+     "outsideTheAllowed": [
+      "inner=incomplete outer=incomplete fallback=0 | unfinished"
+     ],
+     "raceObligationsChecked": 0,
+     "ranWhole": {},
+     "clockReads": 0,
+     "firstStop": null,
+     "replaysInTheExplorersReceipt": [
+      {
+       "terminal": "inner=incomplete outer=incomplete fallback=0 | unfinished",
+       "of": 0,
+       "repeated": true
+      }
+     ],
+     "explorerSeconds": 4.3,
+     "wallSeconds": 4.9,
+     "runRecordsBytes": 18075,
+     "controllerSha256": "3d0400aaee7573431a34b27746feeb70f1bc8b9053ab23ef928cc078423f39b9",
+     "check": "runs/20261208-181053-pr-junit-framework-6-review-d8901165/with-proposed-effect/T6.8/parent/check.json",
+     "receipt": "runs/20261208-181053-pr-junit-framework-6-review-d8901165/with-proposed-effect/T6.8/parent/receipt.json",
+     "guardCheck": {
+      "runsChecked": 0,
+      "rejectedBeforeAnyWait": 0,
+      "runsThatDiffer": [],
+      "firstRunChecked": null
+     },
+     "blockedTerminals": [
+      {
+       "terminal": "inner=incomplete outer=incomplete fallback=0 | unfinished",
+       "run": 0,
+       "actor": "A",
+       "on": "park",
+       "at": "java.util.concurrent.locks.LockSupport.park(Ljava/lang/Object;)V:32",
+       "blockerType": "java.util.concurrent.FutureTask",
+       "blockerIsTheTaskItAwaits": true,
+       "blockerIsATaskRunningOnItsOwnStack": true,
+       "frames": 20
+      }
+     ],
+     "witnessLines": {
+      "path": "runs/20261208-181053-pr-junit-framework-6-review-d8901165/with-proposed-effect/T6.8/parent/witness.txt",
+      "sha256": "7bb36f687efa38423642fc347160870bcff9c95313a847648c477ed460d6df76"
+     }
+    }
+   },
+   "T6.15": {
+    "fix": {
+     "predicted": "established",
+     "verdict": "open",
+     "asPredicted": false,
+     "complete": false,
+     "runs": 60,
+     "runLimit": 60,
+     "transitions": 67256,
+     "instructions": 206848,
+     "longestRun": 1179,
+     "terminalObservations": [
+      {
+       "observation": "A=V B=V get=V creators=1 fallback=0 | returned,returned",
+       "kind": "complete",
+       "runs": 60,
+       "firstRun": 0
+      }
+     ],
+     "outsideTheAllowed": [],
+     "raceObligationsChecked": null,
+     "ranWhole": {},
+     "clockReads": 0,
+     "firstStop": {
+      "class": "run limit",
+      "text": "60 runs made and a further order still asked for",
+      "run": 60
+     },
+     "replaysInTheExplorersReceipt": [],
+     "explorerSeconds": 103.2,
+     "wallSeconds": 104.4,
+     "runRecordsBytes": 604789,
+     "controllerSha256": "3d0400aaee7573431a34b27746feeb70f1bc8b9053ab23ef928cc078423f39b9",
+     "check": "runs/20261208-181053-pr-junit-framework-6-review-d8901165/with-proposed-effect/T6.15/fix/check.json",
+     "receipt": "runs/20261208-181053-pr-junit-framework-6-review-d8901165/with-proposed-effect/T6.15/fix/receipt.json",
+     "returnOrder": {
+      "runsChecked": 60,
+      "returnOrders": {
+       "A,B": 54,
+       "B,A": 6
+      },
+      "runsThatDiffer": []
+     },
+     "directedWait": {
+      "found": true,
+      "transitions": 1316,
+      "scheduleSha256": "b75ea8c0b24c039b26a64a9312418153c9abe93ebd3cffc58938af81e209f61e",
+      "kind": "complete",
+      "observation": "A=V B=V get=V creators=1 fallback=0",
+      "ends": "returned,returned",
+      "requesterParks": [
+       {
+        "at": "java.util.concurrent.locks.LockSupport.park",
+        "endedAt": 1254
+       }
+      ],
+      "requesterParkedOnceInLockSupportParkOfAnObject": true,
+      "requesterStoodAtThePark": {
+       "afterItsTransition": 892,
+       "lastInstructionBefore": "java.util.concurrent.locks.LockSupport.park",
+       "creatorsTransitionsWhileItCouldNotMove": [
+        893,
+        1008
+       ]
+      },
+      "taskItReadInAwaitDone": 564,
+      "thatTaskWasRunBy": [
+       "A"
+      ],
+      "outcomeStoredAt": [
+       932
+      ],
+      "creatorsUnparks": [
+       {
+        "position": 1008,
+        "afterFinishCompletionBegan": true
+       }
+      ],
+      "returnsOfComputeIfAbsent": {
+       "A": [
+        1250
+       ],
+       "B": [
+        1312
+       ]
+      },
+      "suppliersRunnerField": {
+       "writesByA": [
+        368,
+        1019
+       ],
+       "readsByB": [
+        789,
+        1280
+       ]
+      },
+      "stoodAtTheParkThenOutcomeThenWakeThenParkEndedThenReturn": true,
+      "secondRunRepeatedIt": true,
+      "clockReads": 0
+     }
+    },
+    "parent": {
+     "predicted": "established",
+     "verdict": "open",
+     "asPredicted": false,
+     "complete": false,
+     "runs": 60,
+     "runLimit": 60,
+     "transitions": 63909,
+     "instructions": 198777,
+     "longestRun": 1083,
+     "terminalObservations": [
+      {
+       "observation": "A=V B=V get=V creators=1 fallback=0 | returned,returned",
+       "kind": "complete",
+       "runs": 60,
+       "firstRun": 0
+      }
+     ],
+     "outsideTheAllowed": [],
+     "raceObligationsChecked": null,
+     "ranWhole": {},
+     "clockReads": 0,
+     "firstStop": {
+      "class": "run limit",
+      "text": "60 runs made and a further order still asked for",
+      "run": 60
+     },
+     "replaysInTheExplorersReceipt": [],
+     "explorerSeconds": 101.2,
+     "wallSeconds": 102.2,
+     "runRecordsBytes": 591901,
+     "controllerSha256": "3d0400aaee7573431a34b27746feeb70f1bc8b9053ab23ef928cc078423f39b9",
+     "check": "runs/20261208-181053-pr-junit-framework-6-review-d8901165/with-proposed-effect/T6.15/parent/check.json",
+     "receipt": "runs/20261208-181053-pr-junit-framework-6-review-d8901165/with-proposed-effect/T6.15/parent/receipt.json",
+     "returnOrder": {
+      "runsChecked": 60,
+      "returnOrders": {
+       "A,B": 51,
+       "B,A": 9
+      },
+      "runsThatDiffer": []
+     },
+     "directedWait": {
+      "found": true,
+      "transitions": 1220,
+      "scheduleSha256": "96f05c79e91e7d20d90971d1514bc396b757c683b819ca13566183a7f564923f",
+      "kind": "complete",
+      "observation": "A=V B=V get=V creators=1 fallback=0",
+      "ends": "returned,returned",
+      "requesterParks": [
+       {
+        "at": "java.util.concurrent.locks.LockSupport.park",
+        "endedAt": 1181
+       }
+      ],
+      "requesterParkedOnceInLockSupportParkOfAnObject": true,
+      "requesterStoodAtThePark": {
+       "afterItsTransition": 866,
+       "lastInstructionBefore": "java.util.concurrent.locks.LockSupport.park",
+       "creatorsTransitionsWhileItCouldNotMove": [
+        867,
+        982
+       ]
+      },
+      "taskItReadInAwaitDone": 562,
+      "thatTaskWasRunBy": [
+       "A"
+      ],
+      "outcomeStoredAt": [
+       906
+      ],
+      "creatorsUnparks": [
+       {
+        "position": 982,
+        "afterFinishCompletionBegan": true
+       }
+      ],
+      "returnsOfComputeIfAbsent": {
+       "A": [
+        1177
+       ],
+       "B": [
+        1216
+       ]
+      },
+      "suppliersRunnerField": {
+       "writesByA": [],
+       "readsByB": []
+      },
+      "stoodAtTheParkThenOutcomeThenWakeThenParkEndedThenReturn": true,
+      "secondRunRepeatedIt": true,
+      "clockReads": 0
+     }
+    }
+   }
+  }
+ },
+ "callerObservations": {
+  "kind": "finite original JVM",
+  "histories": 13,
+  "sides": 26,
+  "asPredicted": 26,
+  "notAsPredicted": [],
+  "registeredDefectsObserved": {
+   "theTwoRevisionsDiffer": [
+    "T6.7",
+    "T6.12"
+   ],
+   "leftInPlace": [
+    "T6.13"
+   ],
+   "note": "As in the first review, from the same histories: T6.7 and T6.12 lack their property on both pins in different ways (the parent waits on its own task, the fix throws); T6.13 is the same wait cycle on both. No further Remaining defect claim was registered: the code gave no new prediction."
+  },
+  "maintainerQuestions": [
+   "Is a put for the key whose value is being computed, made by that value's creator, meant to replace the pending entry before the call is rejected? On the fix put() throws the precondition violation after it has stored its value (T6.12)."
+  ],
+  "record": "runs/20261208-181053-pr-junit-framework-6-review-d8901165/observations.json"
+ },
+ "jobs": [
+  {
+   "id": "20261208-181053-pr-junit-framework-6-review-e8fa692f",
+   "status": "passed",
+   "sourceCommit": "f4b726c123fcaa36498ec714fb12e3d6533206f6",
+   "planSha256": "9a1089e1097ec660370556acae5d79ac66ce4db752ea192c27a4d304c156fe2c",
+   "planRevision": 1,
+   "startedAt": "2026-12-08T23:39:26+00:00",
+   "finishedAt": "2026-12-08T23:49:51+00:00",
+   "elapsedSeconds": 625.0,
+   "stepSeconds": 611.1,
+   "cpuSeconds": 1691.1,
+   "peakMemoryBytes": 6571941888,
+   "summary": "passed: 1 passed step(s) in 10m11s, peak 6.1 GiB (estimated 45m00s, 8.0 GiB); 39 output file(s) changed",
+   "scheduleRowsWallSeconds": 11.4,
+   "scheduleStepWallSecondsWithTheDiagnostic": 241.7,
+   "peakChildProcessKiB": 227732,
+   "receipt": "verification/results/2026/12/08/20261208-181053-pr-junit-framework-6-review-e8fa692f/result.json",
+   "receiptSha256": "750b93a9578d7d368ab9fb8154ec7e088b36c024a7b8fec485875c26f46b8749",
+   "recordedIn": "commit 04b5925287b5 on the collecting line, not on this one; the publisher laid the job's outputs here by digest",
+   "filesUnderRuns": 39,
+   "measurement": {
+    "schema": "project-measurement/v1",
+    "key": "7baa71fa787c671443ed96173b780bd1d25a02fe3a8d5b5e8f89fdf5bfc06c04",
+    "records": {
+     "observations.json": "66c07d3afb65cb114a73085a2d93719e9caa2972dfb1405666aca445fcef43a7",
+     "runtime.json": "198188a46c7cd35ba9cf6c0286bec7db449c71bbd31ea37fe5aac11eaf6c2f88"
+    }
+   }
+  },
+  {
+   "id": "20261208-181053-pr-junit-framework-6-review-d8901165",
+   "status": "passed",
+   "sourceCommit": "7d60c208905ad93093bc3b211d99f73dea51880b",
+   "planSha256": "5dfbfcd5dbcccb0c29c0d7c2ac649e4babf1327f9787eed54384d1dabe7ea8c1",
+   "planRevision": 2,
+   "startedAt": "2026-12-08T23:56:41+00:00",
+   "finishedAt": "2026-12-09T00:07:08+00:00",
+   "elapsedSeconds": 627.0,
+   "stepSeconds": 613.1,
+   "cpuSeconds": 1691.7,
+   "peakMemoryBytes": 6383017984,
+   "summary": "passed: 1 passed step(s) in 10m13s, peak 5.9 GiB (estimated 45m00s, 8.0 GiB); 39 output file(s) changed",
+   "scheduleRowsWallSeconds": 12.2,
+   "scheduleStepWallSecondsWithTheDiagnostic": 243.9,
+   "peakChildProcessKiB": 227444,
+   "receipt": "verification/results/2026/12/08/20261208-181053-pr-junit-framework-6-review-d8901165/result.json",
+   "receiptSha256": "04d57f806b9dc542d6f65c7ab367950b8198f39aa5104497314b9062628d6723",
+   "recordedIn": "commit 04b5925287b5 on the collecting line, not on this one; the publisher laid the job's outputs here by digest",
+   "filesUnderRuns": 39,
+   "measurement": {
+    "schema": "project-measurement/v1",
+    "key": "974a41ce0aa36f6e954e4692850a642c251cd12aacd6026167a61806cfd9e040",
+    "measuredAnew": [
+     {
+      "job": "20261208-181053-pr-junit-framework-6-review-e8fa692f",
+      "why": "no collected receipt vouches for its execution record: collect the receipt for job 20261208-181053-pr-junit-framework-6-review-e8fa692f"
+     }
+    ],
+    "records": {
+     "observations.json": "b86338c0c2e061bdfdb5599d731256269659d0bcbb345dac3e577b6b8f4ab908",
+     "runtime.json": "73bfaea0e83d3dccd8520b84ae4840cfb58f1f9f4b67c23b3968a0891cda540a"
+    }
+   }
+  }
+ ],
+ "harnessCorrection": {
+  "stop": "harness, in the publisher and not in a job",
+  "what": "The first job passed and was collected. The publisher wrote review.json from it and then failed in its page renderer: project_review.render appends the review's priorWork as a line of text, and this assessment's generated plan held it as a record (TypeError: sequence item 296: expected str instance, dict found).",
+  "corrected": "Plan revision 2 writes priorWork as one paragraph with the same content and changes nothing else. A revised plan has another digest, so the same step ran again as the second job, and the review is published from it. The two jobs' schedule summaries and diagnostics are equal apart from times and sizes, and their 26 observed lines are the same.",
+  "firstJob": "20261208-181053-pr-junit-framework-6-review-e8fa692f",
+  "correctedJob": "20261208-181053-pr-junit-framework-6-review-d8901165",
+  "firstReportKeptAs": "review-under-revision-1.json",
+  "proposal": "proposals/7b004a76a29dc94adbacbcb5cab56a2584270296967058db3ce4b84d7113d119 (the renderer prints a record field by field; one unit test)",
+  "scenarioOrStepCorrections": 0
+ },
+ "caseLocalEffort": {
+  "scenarios": [
+   {
+    "path": "public/scenario/OwnValueRequestRejectedBeforeWaiting.java",
+    "lines": 228
+   },
+   {
+    "path": "public/scenario/SecondRequesterReceivesTheCreatedValue.java",
+    "lines": 182
+   }
+  ],
+  "jobStep": [
+   {
+    "path": "public/adapter/review_own_value_request_schedules.py",
+    "lines": 413
+   }
+  ],
+  "observer": [
+   {
+    "path": "public/caller/PublicCaller.java",
+    "lines": 129
+   },
+   {
+    "path": "public/caller/PendingValueRequests.java",
+    "lines": 854
+   }
+  ],
+  "sharedFilesChanged": 0,
+  "proposals": [
+   "proposals/6145e5bbbf53a5f266a5f9e2d3b8e4ea37dd671ff58513e0f69ae0fcf393194b/proposal.json",
+   "proposals/7b004a76a29dc94adbacbcb5cab56a2584270296967058db3ce4b84d7113d119/proposal.json"
+  ]
+ },
+ "legs": 1,
+ "jobsRun": 2,
+ "planRevisions": [
+  1,
+  2
+ ],
+ "harnessCorrections": 1,
+ "reused": [
+  {
+   "what": "The first review's caller (two sources), its thirteen histories and its runtime manifest, byte for byte, and its key and value conventions inside the scenarios.",
+   "from": "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/public",
+   "atRevision": "a16ec6456d449c2e0644e81b29d4596b18bfb1ef (the commit that last changed the sealed caller)"
+  },
+  {
+   "what": "The frame of the job step (Controller, one_row, explore_one, the summary file, review). The readings (refused_at, guard_check, self_wait, return_order, directed_wait, with_proposed_effect) are this case's. No scenario code.",
+   "from": "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/assessments/schedule-cover-1/public/adapter/review_one_eviction_schedules.py",
+   "atRevision": "27d7c52eef0870f2ea9c6f2e5f41a25f58c663e4"
+  },
+  {
+   "what": "The form of a scenario: the round's driver and the blocked-terminal fixture.",
+   "from": "verification/experiments/concurrency-transfer-10/driver/PoolLink.java; examples/tools/targets/java/schedules/fixtures/SelfWait.java",
+   "atRevision": "the job's source commit"
+  },
+  {
+   "what": "The setup's bundle and receipt for both pins, and the frozen explorer, checker and review row.",
+   "from": "verification/readiness/receipts/1a72b5b98efb6ae9ed827770d9b6693a2b4a57f0d5571018f35b096164268c3a.json; examples/tools/targets/schedule_explorer.py; lib/python/schedule_cover.py; llm-dlc/tools/project_schedule_cover.py",
+   "atRevision": "the job's source commit"
+  }
+ ],
+ "openQuestions": [
+  "Whether the controller should take the proposal: it registers nothing new, it finds the registered method behind a method handle's linker.",
+  "Whether a job of round 2 may carry a diagnostic made with a proposed controller. It is labelled, lies in its own folder, and no row points to it.",
+  "Whether T6.15's search can finish once the first stop is gone: a record accessor's unsafe read names no object and so conflicts with every store of the other actor (after 60 runs the search had reordered only the creator's last transitions), and FutureTask.awaitDone yields in a loop while the task's state is COMPLETING, which a schedule can hold until the run's transition budget.",
+  "The maintainer question on put (T6.12)."
+ ],
+ "agentCost": {
+  "known": false,
+  "where": "The queue records the session and its cost for the run pr-junit-framework-6261-f0a17aca1ea5-brief."
+ },
+ "review": "review.md",
+ "notes": "evidence-notes.md"
+}

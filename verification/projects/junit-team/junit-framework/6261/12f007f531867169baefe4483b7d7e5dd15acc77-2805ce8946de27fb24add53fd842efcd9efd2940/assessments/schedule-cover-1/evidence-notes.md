@@ -2,43 +2,35 @@
 
 Position `t6-junit` of round 2 of `in-the-loop-concurrency-transfer-10`. Parent
 `12f007f531867169baefe4483b7d7e5dd15acc77`, fix `2805ce8946de27fb24add53fd842efcd9efd2940`. The claims are in
-`plan.json` (revision 1), the scenarios under `public/scenario/`, the question in `schedule-cover.json`. The first
+`plan.json` (revision 2), the scenarios under `public/scenario/`, the question in `schedule-cover.json`. The first
 review, sealed, is the folder two levels up; its notes describe the change and the caller.
 
 ## Where this case stands
 
-**The first job measured what the plan expected, and its review page could not be rendered. A second job, the one
-corrected attempt, is queued.**
+**Done in one leg: the review is published from the second job.** The explorer as landed establishes nothing on
+this card. All four explorations are refused in their first run at one instruction, so T6.8 and T6.15 are open on
+both revisions and T6 is no repaired core transfer in round 2. The 26 caller observations are as registered.
+`repaired-attempt.json` is the round's row; `review.md` (SHA-256 `118ce2bd…`) is the page.
 
-- **Job 1, `20261208-181053-pr-junit-framework-6-review-e8fa692f`: passed** (10m11s, peak 6.1 GiB, source
-  `f4b726c123fc`, plan revision 1). 26 of 26 caller observations as registered; T6.8 and T6.15 open on both
-  revisions at one first stop; the diagnostic as the probes said. See *What the first job observed*.
-- **The publisher wrote `review.json` from it and then failed in its page renderer, a `harness` stop:**
-  `project_review.render` appends the review's `priorWork` as a line of text, and the generated plan of this
-  assessment held it as a record (`TypeError: sequence item 296: expected str instance, dict found`; the
-  publisher's output is `~/.cache/in-the-loop/t6-junit-6261-sc1/tmp/publish-1.out`, SHA-256 `f4b1d413…`). That
-  first report is kept as `review-under-revision-1.json`.
+- **Job 1, `20261208-181053-pr-junit-framework-6-review-e8fa692f`: passed** (10m11s, peak 6.1 GiB, plan
+  revision 1). It measured everything below.
+- **The publisher then stopped in its page renderer, a `harness` stop.** `project_review.render` appends the
+  review's `priorWork` as a line of text, and this assessment's generated plan held it as a record (`TypeError:
+  sequence item 296: expected str instance, dict found`; the publisher's output is
+  `~/.cache/in-the-loop/t6-junit-6261-sc1/tmp/publish-1.out`, SHA-256 `f4b1d413…`). The report it had already
+  written is kept as `review-under-revision-1.json`.
 - **Plan revision 2** (2026-12-08T23:53:55Z, after the first job's evidence) writes `priorWork` as one paragraph
   with the same content. No claim, prediction, allowed observation, scenario, route or environment changed, and
-  the revision registers nothing. A revised plan has another digest, so the publisher grades the first job
-  against revision 1 and takes no row from it.
-- **Job 2, `20261208-181053-pr-junit-framework-6-review-d8901165`** (same step, same batch, supersedes job 1) is
-  job 2 of at most 3 and the one corrected attempt the round allows.
+  the revision registers nothing.
+- **Job 2, `20261208-181053-pr-junit-framework-6-review-d8901165`: passed** (10m13s step, peak 5.9 GiB, plan
+  revision 2). The one corrected attempt the round allows. Its schedule summary and diagnostic equal job 1's apart
+  from times and sizes, and its 26 observed lines are job 1's. The review reports this job and lists job 1 as an
+  attempt under revision 1, graded against it.
+- **Two proposals** for shared code are kept under `proposals/` and applied nowhere: the controller's registered
+  effect behind a method handle's linker (`6145e5bb…`), and the renderer's reading of a `priorWork` record
+  (`7b004a76…`).
 
-**Next action, on resuming** (reopen these notes, `plan.json` and the job's receipt first; change nothing under
-`public/` before the result is collected):
-
-1. `python3 jobs/pipeline.py view --batch pr-junit-framework-6261-f0a17aca1ea5-proof` and read job 2's state. A
-   result recorded on another line is read by the publisher from its commit.
-2. `python3 llm-dlc/tools/brief_queue.py project-publish https://github.com/junit-team/junit-framework/pull/6261
-   --revision 2805ce8946de27fb24add53fd842efcd9efd2940 --assessment schedule-cover-1`.
-3. Hold job 2 against job 1 and the plan (`scheduleCoverage.predictedStops`, `withProposedEffect`). Report what
-   differs as it came.
-4. `python3 -B ~/.cache/in-the-loop/t6-junit-6261-sc1/tools/repaired_attempt.py LEGS JOB --write` after writing
-   its text fields (`repaired_text.json` beside it); bring these notes and `fork-story.md` up to the result; run
-   `python3 lib/tools/test_costs.py run --changed`; commit.
-5. If job 2 fails or the publisher stops again: no further corrected attempt is allowed. Record the stop; the
-   first job's `review.json` stands as kept.
+Nothing is queued and no further leg is asked for.
 
 ## What each claim is checked by
 
@@ -83,7 +75,7 @@ Both are one source for both revisions, written from the round's driver `PoolLin
 
 ## The first stop
 
-All four explorations are expected to end in run 0 with the controller's refusal `jdk-summary` at
+All four explorations ended in run 0, in both jobs as in the probes, with the controller's refusal `jdk-summary` at
 `java.lang.invoke.DirectMethodHandle$Holder.invokeSpecial(Object,Object,Object)I`, index 11: "the call to
 `java.lang.invoke.MethodHandle.linkToSpecial` … ran no Java frame and has no registered effect".
 
@@ -117,6 +109,11 @@ All four explorations are expected to end in run 0 with the controller's refusal
 - **Tested** in a scratch copy outside the checkout (`~/.cache/in-the-loop/t6-junit-6261-sc1/patch/repo`): the new
   test, the existing tool-tier test and the twelve unit tests of the file pass (14 tests, 5.8 s); the controller as
   landed refuses the fixture. The file's proof-tier test was not run.
+
+A second proposal came from the publisher's stop: `proposals/7b004a76a29dc94adbacbcb5cab56a2584270296967058db3ce4b84d7113d119/`
+(base `7d60c208905a`). `project_review.render` prints a `priorWork` that is a record field by field, in place of
+failing, with one unit test. Tested in `~/.cache/in-the-loop/t6-junit-6261-sc1/patch2/repo`: the 21 tests of
+`test_review_findings.py` pass; without the change the new one fails with the publisher's `TypeError`.
 
 ## Probes (not evidence)
 
@@ -157,10 +154,11 @@ task's state is `COMPLETING`. A schedule that puts the requester's read between 
 then lets the requester go on would spin until the run's transition budget, which the controller reports as a
 `budget` refusal.
 
-## What the first job observed
+## What was observed
 
-On its own rebuild of both pins. Numbers are from `runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/`:
-`schedule-cover-summary.json`, `with-proposed-effect.json` and the `check.json` beside each receipt.
+Each job on its own rebuild of both pins. The two jobs gave the same numbers; they are quoted from the second,
+`runs/20261208-181053-pr-junit-framework-6-review-d8901165/`: `schedule-cover-summary.json`,
+`with-proposed-effect.json` and the `check.json` beside each receipt.
 
 **The thirteen caller histories:** 26 of 26 observations as registered, the first review's lines again.
 
@@ -178,7 +176,7 @@ On its own rebuild of both pins. Numbers are from `runs/20261208-181053-pr-junit
   effect". The last instruction of the store before it is `CompositeKey.equals`, index 2; of the map,
   `ConcurrentHashMap.get`, index 73; of the scenario, index 17 of the creator's lambda (T6.8) and index 31 of
   `requestValue` (T6.15).
-- No terminal observation, nothing run whole, no clock read. 11.4 s for the four explorations.
+- No terminal observation, nothing run whole, no clock read. 12 s for the four explorations.
 
 **The diagnostic, with the proposal's controller (no row, not counted):**
 
@@ -193,7 +191,8 @@ On its own rebuild of both pins. Numbers are from `runs/20261208-181053-pr-junit
   2,322; no instruction of `FutureTask.awaitDone`, no park.
 - **T6.8, parent:** the actor is parked in `LockSupport.park(Object)`; the object it is parked on is the receiver
   of its `FutureTask.awaitDone` frame and of a `FutureTask.run` frame on its own stack. The schedule's lines are
-  `runs/…/with-proposed-effect/T6.8/parent/witness.txt`.
+  `runs/…-d8901165/with-proposed-effect/T6.8/parent/witness.txt` (172 lines, SHA-256 `7bb36f68…`): the
+  transitions of the scenario, the store, `Preconditions`, `FutureTask` and `LockSupport` up to the park.
 - **T6.15, return order in the 60 runs:** A before B in 54 and B before A in 6 on the landed archive, 51 and 9 on
   the parent's; the task's outcome was stored before both returns in every run.
 - **T6.15, the directed schedule** (1,316 transitions on the landed archive, 1,220 on the parent's, each repeated
@@ -202,13 +201,53 @@ On its own rebuild of both pins. Numbers are from `runs/20261208-181053-pr-junit
   932 (906) and unparks B from `finishCompletion` at 1,008 (982); A returns at 1,250 (1,177); B's park ends at
   1,254 (1,181) and B returns at 1,312 (1,216). On the landed archive B reads the supplier's `runner` at 789,
   between A's two writes of it (368, 1,019), and again after.
-- 230 s for the diagnostic; peak child process 227,732 KiB.
+- 232 s for the diagnostic; peak child process 227,444 KiB.
 
-**Job:** started 2026-12-08T23:39:26Z, finished 23:49:51Z; step 611.1 s, 1,691 CPU-seconds, peak 6,571,941,888
-bytes; about 370 s of the step are the rebuild and the caller histories, 242 s the explorations. Recorded in commit `fd942acb766a` (jj change
-`tqxppkupulvv`) on the collecting line; the publisher laid its 39 files here by digest.
+| Job | Source | Plan | Started, finished (UTC) | Step | CPU | Peak |
+|---|---|---|---|---|---|---|
+| `…-e8fa692f` | `f4b726c123fc` | revision 1 | 2026-12-08 23:39:26, 23:49:51 | 611.1 s | 1,691 s | 6,571,941,888 bytes |
+| `…-d8901165` | `7d60c208905a` | revision 2 | 2026-12-08 23:56:41, 2026-12-09 00:07:08 | 613.1 s | 1,692 s | 6,383,017,984 bytes |
 
-## What was done before the job, in order
+About 370 s of a step are the rebuild and the caller histories, 244 s the explorations. Both results are recorded
+in commit `04b5925287b5` (jj change `tqxppkupulvv`) on the collecting line; the publisher laid each job's 39 files
+here by digest. Source ids are as the jobs recorded them: the line's commits have since been given other ids for
+the same changes (`tmwpqqplwnks`, `uvozrowtzqkw`).
+
+## Open claims, with the first stop of each
+
+- **T6.8, both revisions.** Open. First stop `jdk-summary`: `MethodHandle.linkToSpecial` at index 11 of
+  `DirectMethodHandle$Holder.invokeSpecial` ran no Java frame and has no registered effect; run 0, after 600
+  transitions (landing) and 597 (parent), under `CompositeKey.equals` in the creator's own request. Receipts:
+  `runs/…-d8901165/schedule-cover/T6.8/{fix,parent}/receipt.json`. What would close it: the controller registering
+  the effect of the method a linker reaches (proposal `6145e5bb…`), then the same registered exploration. The
+  diagnostic says what that exploration then gives; it is not a result.
+- **T6.15, both revisions.** Open at the same stop, after 920 transitions (landing) and 870 (parent), in B's call.
+  Its part "a schedule that shows B waiting for A's task" is open with it. Beyond the stop the diagnostic's search
+  did not finish in 60 runs, so this row needs more than the proposal: see *Open beside the claims*.
+- The first review's first stop for T6.8 (the frozen compiled-interval route at `ConcurrentMap.get`, index 5 of
+  `getStoredValue`) stands in its own record. This route gets further on the same call: it executes the map
+  lookup and stops inside the key comparison the lookup makes.
+
+## Remaining defects and maintainer questions, as observed
+
+From the thirteen histories of this assessment's jobs; the lines are in `review.md` and each job's
+`observations.json`.
+
+- **T6.7, a key whose display throws (the two revisions differ).** Ordinary use gives V on both. The parent's
+  nested call parks on its own task. On the landing the key's own exception is thrown from `toString()` under the
+  guard's message supplier and escapes both calls; no precondition violation is thrown. As registered on both.
+- **T6.12, a `put` for the key being computed (the two revisions differ).** The parent's map holds X and the actor
+  is parked on its displaced task. On the landing `put` throws the precondition violation after it has stored X,
+  the outer call throws the same object, and `get` returns X. As registered on both.
+- **T6.13, two creators that ask for each other's key (left in place).** A parked on L's task, whose runner is B,
+  and B on K's task, whose runner is A, on both revisions, one line. As registered.
+- **The maintainer question on `put`** (is the replacement before the rejection intended) stands as asked.
+- **The plan's two other questions** are about this route and are answered by the rows: the explorer as landed
+  binds neither the blocked parent task nor the landed rejection (T6.8 open), and shows no transient product wait
+  (T6.15 open).
+- No further `Remaining defect` claim was registered.
+
+## What was done, in order
 
 1. Read the brief in full, the card, the round's page, the fork record, the plan, and the first review's notes.
 2. Read the store's two sources again (the lookup, both compute methods, the supplier), and the controller's
@@ -219,6 +258,10 @@ bytes; about 370 s of the step are the rebuild and the caller histories, 242 s t
    fixed the scenario's message check, tested the change and laid it under `proposals/`.
 6. Wrote the job step, copied the first review's caller files byte for byte (digests checked), rehearsed the step.
 7. Registered plan revision 1, ran `project-job` last, described and submitted the job.
+8. Job 1 passed and was collected on another line. `project-publish` laid its files, wrote `review.json` and
+   failed in the renderer. Diagnosed from the traceback; registered revision 2; ran `project-job` again; queued
+   job 2.
+9. Job 2 passed. Published, compared the two jobs' records, wrote `repaired-attempt.json` and these notes.
 
 ## Reused, and from where
 
@@ -240,12 +283,22 @@ bytes; about 370 s of the step are the rebuild and the caller histories, 242 s t
 - Whether the controller should take the proposal, and whether an unsafe read through a method handle's field
   accessor can be given its object (T6.15's search depends on it).
 - The `COMPLETING` loop above.
+- `sync.py check` reports one error on this line since this leg's second commit, about an earlier landed commit
+  and no file of this case: change `wtmltuyyqwrw` names a log of session `6c5c7798-…` that this tree's manifest
+  does not list, while the default workspace's does ("a merge brings that here"). `sync.py adopt-logs` reports
+  the same and changes nothing. Merging lines is the watcher's.
+- The proposals' `base` and the jobs' source ids are commit ids of this line as they were; the same changes have
+  other ids now.
 
 ## Kinds of evidence, kept apart
 
-Finite original-JVM observations (the thirteen histories a side); a replay on original Java of the parent's wait by
-its edge (T6.1, from the first review's observer); exhaustive SC coverage of original bytecode: none expected from
-the explorer as landed; Java memory-model evidence: none; induction: none.
+- **Finite original-JVM observations:** the thirteen histories a side, 26 of 26 as registered, in each job.
+- **Replay on original Java:** T6.1's history exhibits the parent's wait by its edge, as in the first review. The
+  explorer as landed replayed nothing.
+- **Exhaustive SC coverage of original bytecode:** none. All four explorations stopped at a refusal in run 0.
+- **Java memory-model evidence:** none. **Induction:** none.
+- **Apart from all five:** the diagnostic with the proposal's controller. Its two complete explorations of T6.8
+  and its directed schedule of T6.15 ran on the original classes, with a controller that is not the round's.
 
 ## Raw listings
 
@@ -258,6 +311,7 @@ Under `~/.cache/in-the-loop/t6-junit-6261-sc1/` (not in the repository):
   actor's twenty frames), `tmp/probe-second-fix-patched.out` (`c3090e33…`): the same with the proposal's controller.
 - `tmp/adapter-check-2.out` (`c56be0a1…`): the rehearsal of the job step, with the publisher's sentence for each
   row.
+- `tmp/publish-1.out` (`f4b1d413…`): the publisher's traceback after the first job.
 - `probe/`: each probe's receipt and run records. `patch/repo/`: the scratch copy the proposal was tested in.
 
 The first review's disassemblies of the store's classes are named in its own notes.

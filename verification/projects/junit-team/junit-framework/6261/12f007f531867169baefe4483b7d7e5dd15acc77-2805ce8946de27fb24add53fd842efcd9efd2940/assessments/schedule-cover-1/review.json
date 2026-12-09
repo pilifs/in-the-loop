@@ -44,7 +44,7 @@
           "observation": {
             "return": "A:creator(K)[S1,no runner field];A:get[S1];A:task.get[T1:NEW,runner=A];A:parked[on=T1:NEW,runner=A,waiters=A,inside=T1,map={K:S1}]|outcome=self-wait|fallback=0"
           },
-          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/observations.json"
+          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-d8901165/observations.json"
         },
         "fix": {
           "claim": "T6.1",
@@ -54,7 +54,7 @@
           "observation": {
             "return": "A:creator(K)[S1,runner=A];A:get[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.get];A:inner[computeIfAbsent(K) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[computeIfAbsent(K) threw e1];A:end|outcome=completed|fallback=0|message(e1)=Thread [<A>] can not get the stored value for [CompositeKey[namespace=extensions, key=K]] while computing it."
           },
-          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/observations.json"
+          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-d8901165/observations.json"
         }
       }
     },
@@ -88,7 +88,7 @@
           "observation": {
             "return": "outer=V|second=V|get=V|fallback=0"
           },
-          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/observations.json"
+          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-d8901165/observations.json"
         },
         "fix": {
           "claim": "T6.2",
@@ -98,7 +98,7 @@
           "observation": {
             "return": "outer=V|second=V|get=V|fallback=0"
           },
-          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/observations.json"
+          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-d8901165/observations.json"
         }
       }
     },
@@ -132,7 +132,7 @@
           "observation": {
             "return": "events=enter(K),enter(L),inner->W,outer->V|get(K)=V|get(L)=W|creators=K:1,L:1"
           },
-          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/observations.json"
+          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-d8901165/observations.json"
         },
         "fix": {
           "claim": "T6.3",
@@ -142,7 +142,7 @@
           "observation": {
             "return": "events=enter(K),enter(L),inner->W,outer->V|get(K)=V|get(L)=W|creators=K:1,L:1"
           },
-          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/observations.json"
+          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-d8901165/observations.json"
         }
       }
     },
@@ -176,7 +176,7 @@
           "observation": {
             "return": "second-waiter-creator-first: A:creator(K)[S1,no runner field];B:get[S1];B:task.get[T1:NEW,runner=A];B:parked[on=T1:NEW,runner=A,waiters=B,inside=none,map={K:S1}];A:getOrThrow[S1];A:task.get[T1:NORMAL];A:get[S1];A:task.get[T1:NORMAL];A:outer[computeIfAbsent(K)->V];A:end;B:get[S1];B:task.get[T1:NORMAL];B:outer[computeIfAbsent(K)->V];B:end;main:read[get(K)->V]|outcome=completed|fallback=0 || second-waiter-waiter-first: A:creator(K)[S1,no runner field];B:get[S1];B:task.get[T1:NEW,runner=A];B:parked[on=T1:NEW,runner=A,waiters=B,inside=none,map={K:S1}];A:getOrThrow[S1];B:get[S1];B:task.get[T1:NORMAL];B:outer[computeIfAbsent(K)->V];B:end;A:task.get[T1:NORMAL];A:get[S1];A:task.get[T1:NORMAL];A:outer[computeIfAbsent(K)->V];A:end;main:read[get(K)->V]|outcome=completed|fallback=0"
           },
-          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/observations.json"
+          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-d8901165/observations.json"
         },
         "fix": {
           "claim": "T6.4",
@@ -186,7 +186,7 @@
           "observation": {
             "return": "second-waiter-creator-first: A:creator(K)[S1,runner=A];B:get[S1,runner=A];B:task.get[T1:NEW,runner=A];B:parked[on=T1:NEW,runner=A,waiters=B,inside=none,map={K:S1}];A:getOrThrow[S1,runner=null];A:task.get[T1:NORMAL];A:get[S1,runner=null];A:task.get[T1:NORMAL];A:outer[computeIfAbsent(K)->V];A:end;B:get[S1,runner=null];B:task.get[T1:NORMAL];B:outer[computeIfAbsent(K)->V];B:end;main:read[get(K)->V]|outcome=completed|fallback=0 || second-waiter-waiter-first: A:creator(K)[S1,runner=A];B:get[S1,runner=A];B:task.get[T1:NEW,runner=A];B:parked[on=T1:NEW,runner=A,waiters=B,inside=none,map={K:S1}];A:getOrThrow[S1,runner=null];B:get[S1,runner=null];B:task.get[T1:NORMAL];B:outer[computeIfAbsent(K)->V];B:end;A:task.get[T1:NORMAL];A:get[S1,runner=null];A:task.get[T1:NORMAL];A:outer[computeIfAbsent(K)->V];A:end;main:read[get(K)->V]|outcome=completed|fallback=0"
           },
-          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/observations.json"
+          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-d8901165/observations.json"
         }
       }
     },
@@ -220,7 +220,7 @@
           "observation": {
             "return": "creator-returns: A:creator(K)[S1,no runner field];A:getOrThrow[S1];A:task.get[T1:NORMAL];A:get[S1];A:task.get[T1:NORMAL];A:outer[computeIfAbsent(K)->V];A:read[get(K)->V];A:end|outcome=completed|fallback=0 || creator-throws: A:creator(K)[S1,no runner field];A:threw[E=CreatorFailure@PendingValueRequests.fail<DeferredSupplier.run];A:getOrThrow[S1];A:task.get[T1:EXCEPTIONAL];A:outer[computeIfAbsent(K) threw E];A:get[S1];A:task.get[T1:EXCEPTIONAL];A:read[get(K)->null];A:get[S1];A:task.get[T1:EXCEPTIONAL];A:get[S1];A:task.get[T1:EXCEPTIONAL];A:creator(K)[S2,no runner field];A:getOrThrow[S2];A:task.get[T2:NORMAL];A:get[S2];A:task.get[T2:NORMAL];A:retry[computeIfAbsent(K)->V];A:read[get(K)->V];A:end|outcome=completed|fallback=0"
           },
-          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/observations.json"
+          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-d8901165/observations.json"
         },
         "fix": {
           "claim": "T6.5",
@@ -230,7 +230,7 @@
           "observation": {
             "return": "creator-returns: A:creator(K)[S1,runner=A];A:getOrThrow[S1,runner=null];A:task.get[T1:NORMAL];A:get[S1,runner=null];A:task.get[T1:NORMAL];A:outer[computeIfAbsent(K)->V];A:read[get(K)->V];A:end|outcome=completed|fallback=0 || creator-throws: A:creator(K)[S1,runner=A];A:threw[E=CreatorFailure@PendingValueRequests.fail<DeferredSupplier.run];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[computeIfAbsent(K) threw E];A:get[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:read[get(K)->null];A:get[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:get[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:creator(K)[S2,runner=A];A:getOrThrow[S2,runner=null];A:task.get[T2:NORMAL];A:get[S2,runner=null];A:task.get[T2:NORMAL];A:retry[computeIfAbsent(K)->V];A:read[get(K)->V];A:end|outcome=completed|fallback=0"
           },
-          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/observations.json"
+          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-d8901165/observations.json"
         }
       }
     },
@@ -264,7 +264,7 @@
           "observation": {
             "return": "A:creator(K)[S1,no runner field];A:getOrThrow[S1];A:task.get[T1:NEW,runner=A];A:parked[on=T1:NEW,runner=A,waiters=A,inside=T1,map={K:S1}]|outcome=self-wait|fallback=0"
           },
-          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/observations.json"
+          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-d8901165/observations.json"
         },
         "fix": {
           "claim": "T6.6",
@@ -274,7 +274,7 @@
           "observation": {
             "return": "A:creator(K)[S1,runner=A];A:getOrThrow[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.getOrThrow];A:inner[get(K) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[getOrComputeIfAbsent(K) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:read[get(K) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:read[remove(K) threw e1];A:read[get(K)->null];A:end|outcome=completed|fallback=0|message(e1)=Thread [<A>] can not get the stored value for [CompositeKey[namespace=extensions, key=K]] while computing it."
           },
-          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/observations.json"
+          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-d8901165/observations.json"
         }
       }
     },
@@ -308,7 +308,7 @@
           "observation": {
             "return": "A:getOrThrow[S1];A:task.get[T1:NORMAL];A:get[S1];A:task.get[T1:NORMAL];A:ordinary[computeIfAbsent(U)->V];A:ordinary[get(U)->V];A:creator(U)[S2,no runner field];A:get[S2];A:task.get[T2:NEW,runner=A];A:parked[on=T2:NEW,runner=A,waiters=A,inside=T2,map={U:S2}]|outcome=self-wait|fallback=0"
           },
-          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/observations.json"
+          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-d8901165/observations.json"
         },
         "fix": {
           "claim": "T6.7",
@@ -318,7 +318,7 @@
           "observation": {
             "return": "A:getOrThrow[S1,runner=null];A:task.get[T1:NORMAL];A:get[S1,runner=null];A:task.get[T1:NORMAL];A:ordinary[computeIfAbsent(U)->V];A:ordinary[get(U)->V];A:creator(U)[S2,runner=A];A:get[S2,runner=A];A:threw[E=IllegalStateException@UndisplayableKey.toString<DeferredSupplier.lambda$rejectSimpleDeadlock$0<Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.get];A:inner[computeIfAbsent(U) threw E];A:getOrThrow[S2,runner=null];A:task.get[T2:EXCEPTIONAL];A:outer[computeIfAbsent(U) threw E];A:end|outcome=completed|fallback=0"
           },
-          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/observations.json"
+          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-d8901165/observations.json"
         }
       }
     },
@@ -344,7 +344,7 @@
         "parent": {
           "claim": "T6.8",
           "side": "parent",
-          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/schedule-cover/T6.8/parent/receipt.json",
+          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-d8901165/schedule-cover/T6.8/parent/receipt.json",
           "scheduleCover": {
             "verdict": "open",
             "predicted": "refuted",
@@ -374,15 +374,15 @@
             "originals": [
               {
                 "file": "junit-platform-engine-6.2.0-SNAPSHOT.jar",
-                "sha256": "81e95eb35168901bd7abd6385707c671fb484a1e7674582a5ecee5eb3740a826"
+                "sha256": "8229266a484832b2f238a806fef80ff07edaec02011cfe99866870abc999c7ff"
               },
               {
                 "file": "junit-platform-commons-6.2.0-SNAPSHOT.jar",
-                "sha256": "817476b443da93af7a16afc0d63c8708b1dd664cc6a11e8638d33cbdfc101397"
+                "sha256": "9e82d8804400cf1c0e652057eead77ee20418ddd9d0fbc6cb4862e96cf0f0536"
               }
             ],
             "ranWhole": [],
-            "seconds": 2.2
+            "seconds": 2.4
           },
           "kind": "open",
           "conclusion": "open",
@@ -391,7 +391,7 @@
         "fix": {
           "claim": "T6.8",
           "side": "fix",
-          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/schedule-cover/T6.8/fix/receipt.json",
+          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-d8901165/schedule-cover/T6.8/fix/receipt.json",
           "scheduleCover": {
             "verdict": "open",
             "predicted": "established",
@@ -421,15 +421,15 @@
             "originals": [
               {
                 "file": "junit-platform-engine-6.2.0-SNAPSHOT.jar",
-                "sha256": "993c0774fcbf2456cc4f8fefc2de93acc5a571598581acd4901acdcc48e5a33a"
+                "sha256": "19698427d771bbff3e4177968008c7fd873152833f93150b1e5a45b035fa0982"
               },
               {
                 "file": "junit-platform-commons-6.2.0-SNAPSHOT.jar",
-                "sha256": "d06a7a6387b3825e1cec8ec76418e12e8523f2a75539800a85a9e964d032fb71"
+                "sha256": "6d31e44c38100182f301d8cbf4eb23192595f17fbde8775be9fdcc1af3c17a7e"
               }
             ],
             "ranWhole": [],
-            "seconds": 2.1
+            "seconds": 2.3
           },
           "kind": "open",
           "conclusion": "open",
@@ -467,7 +467,7 @@
           "observation": {
             "return": "compute-asks-older-compute: A:creator(K)[S1,no runner field];A:get[S1];A:task.get[T1:NEW,runner=A];A:parked[on=T1:NEW,runner=A,waiters=A,inside=T1,map={K:S1}]|outcome=self-wait|fallback=0 || compute-asks-get: A:creator(K)[S1,no runner field];A:get[S1];A:task.get[T1:NEW,runner=A];A:parked[on=T1:NEW,runner=A,waiters=A,inside=T1,map={K:S1}]|outcome=self-wait|fallback=0 || older-compute-asks-compute: A:creator(K)[S1,no runner field];A:getOrThrow[S1];A:task.get[T1:NEW,runner=A];A:parked[on=T1:NEW,runner=A,waiters=A,inside=T1,map={K:S1}]|outcome=self-wait|fallback=0 || older-compute-asks-older-compute: A:creator(K)[S1,no runner field];A:getOrThrow[S1];A:task.get[T1:NEW,runner=A];A:parked[on=T1:NEW,runner=A,waiters=A,inside=T1,map={K:S1}]|outcome=self-wait|fallback=0"
           },
-          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/observations.json"
+          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-d8901165/observations.json"
         },
         "fix": {
           "claim": "T6.9",
@@ -477,7 +477,7 @@
           "observation": {
             "return": "compute-asks-older-compute: A:creator(K)[S1,runner=A];A:get[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.get];A:inner[getOrComputeIfAbsent(K) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[computeIfAbsent(K) threw e1];A:end|outcome=completed|fallback=0|message(e1)=Thread [<A>] can not get the stored value for [CompositeKey[namespace=extensions, key=K]] while computing it. || compute-asks-get: A:creator(K)[S1,runner=A];A:get[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.get];A:inner[get(K) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[computeIfAbsent(K) threw e1];A:end|outcome=completed|fallback=0|message(e1)=Thread [<A>] can not get the stored value for [CompositeKey[namespace=extensions, key=K]] while computing it. || older-compute-asks-compute: A:creator(K)[S1,runner=A];A:getOrThrow[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.getOrThrow];A:inner[computeIfAbsent(K) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[getOrComputeIfAbsent(K) threw e1];A:end|outcome=completed|fallback=0|message(e1)=Thread [<A>] can not get the stored value for [CompositeKey[namespace=extensions, key=K]] while computing it. || older-compute-asks-older-compute: A:creator(K)[S1,runner=A];A:getOrThrow[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.getOrThrow];A:inner[getOrComputeIfAbsent(K) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[getOrComputeIfAbsent(K) threw e1];A:end|outcome=completed|fallback=0|message(e1)=Thread [<A>] can not get the stored value for [CompositeKey[namespace=extensions, key=K]] while computing it."
           },
-          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/observations.json"
+          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-d8901165/observations.json"
         }
       }
     },
@@ -511,7 +511,7 @@
           "observation": {
             "return": "A:creator(K)[S1,no runner field];A:get[S1];A:task.get[T1:NEW,runner=A];A:parked[on=T1:NEW,runner=A,waiters=A,inside=T1,map={K:S1}]|outcome=self-wait|fallback=0"
           },
-          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/observations.json"
+          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-d8901165/observations.json"
         },
         "fix": {
           "claim": "T6.10",
@@ -521,7 +521,7 @@
           "observation": {
             "return": "A:creator(K)[S1,runner=A];A:get[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.get];A:inner[child.computeIfAbsent(K) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[computeIfAbsent(K) threw e1];A:end|outcome=completed|fallback=0|message(e1)=Thread [<A>] can not get the stored value for [CompositeKey[namespace=extensions, key=K]] while computing it."
           },
-          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/observations.json"
+          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-d8901165/observations.json"
         }
       }
     },
@@ -555,7 +555,7 @@
           "observation": {
             "return": "A:creator(K)[S1,no runner field];A:creator(L)[S2,no runner field];A:get[S1];A:task.get[T1:NEW,runner=A];A:parked[on=T1:NEW,runner=A,waiters=A,inside=T2+T1,map={K:S1,L:S2}]|outcome=self-wait|fallback=0"
           },
-          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/observations.json"
+          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-d8901165/observations.json"
         },
         "fix": {
           "claim": "T6.11",
@@ -565,7 +565,7 @@
           "observation": {
             "return": "A:creator(K)[S1,runner=A];A:creator(L)[S2,runner=A];A:get[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.get];A:inner[computeIfAbsent(K) threw e1];A:getOrThrow[S2,runner=null];A:task.get[T2:EXCEPTIONAL];A:inner[computeIfAbsent(L) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[computeIfAbsent(K) threw e1];A:end|outcome=completed|fallback=0|message(e1)=Thread [<A>] can not get the stored value for [CompositeKey[namespace=extensions, key=K]] while computing it."
           },
-          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/observations.json"
+          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-d8901165/observations.json"
         }
       }
     },
@@ -599,7 +599,7 @@
           "observation": {
             "return": "A:creator(K)[S1,no runner field];A:get[S1];A:task.get[T1:NEW,runner=A];A:parked[on=T1:NEW,runner=A,waiters=A,inside=T1,map={K:Value(X)}]|outcome=self-wait|fallback=0"
           },
-          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/observations.json"
+          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-d8901165/observations.json"
         },
         "fix": {
           "claim": "T6.12",
@@ -609,7 +609,7 @@
           "observation": {
             "return": "A:creator(K)[S1,runner=A];A:get[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.get];A:inner[put(K,X) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[computeIfAbsent(K) threw e1];A:read[get(K)->X];A:end|outcome=completed|fallback=0|message(e1)=Thread [<A>] can not get the stored value for [CompositeKey[namespace=extensions, key=K]] while computing it."
           },
-          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/observations.json"
+          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-d8901165/observations.json"
         }
       }
     },
@@ -643,7 +643,7 @@
           "observation": {
             "return": "A:creator(K)[S1];B:creator(L)[S2];A:get[S2];A:task.get[T2:NEW,runner=B];A:parked[on=T2:NEW,runner=B,waiters=A,inside=T1,map={K:S1,L:S2}];B:get[S1];B:task.get[T1:NEW,runner=A];B:parked[on=T1:NEW,runner=A,waiters=B,inside=T2,map={K:S1,L:S2}]|outcome=wait-cycle|fallback=0"
           },
-          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/observations.json"
+          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-d8901165/observations.json"
         },
         "fix": {
           "claim": "T6.13",
@@ -653,7 +653,7 @@
           "observation": {
             "return": "A:creator(K)[S1];B:creator(L)[S2];A:get[S2];A:task.get[T2:NEW,runner=B];A:parked[on=T2:NEW,runner=B,waiters=A,inside=T1,map={K:S1,L:S2}];B:get[S1];B:task.get[T1:NEW,runner=A];B:parked[on=T1:NEW,runner=A,waiters=B,inside=T2,map={K:S1,L:S2}]|outcome=wait-cycle|fallback=0"
           },
-          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/observations.json"
+          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-d8901165/observations.json"
         }
       }
     },
@@ -687,7 +687,7 @@
           "observation": {
             "return": "outer=V|put=V|get=X"
           },
-          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/observations.json"
+          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-d8901165/observations.json"
         },
         "fix": {
           "claim": "T6.14",
@@ -697,7 +697,7 @@
           "observation": {
             "return": "outer=V|put=V|get=X"
           },
-          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/observations.json"
+          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-d8901165/observations.json"
         }
       }
     },
@@ -723,7 +723,7 @@
         "parent": {
           "claim": "T6.15",
           "side": "parent",
-          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/schedule-cover/T6.15/parent/receipt.json",
+          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-d8901165/schedule-cover/T6.15/parent/receipt.json",
           "scheduleCover": {
             "verdict": "open",
             "predicted": "established",
@@ -753,15 +753,15 @@
             "originals": [
               {
                 "file": "junit-platform-engine-6.2.0-SNAPSHOT.jar",
-                "sha256": "81e95eb35168901bd7abd6385707c671fb484a1e7674582a5ecee5eb3740a826"
+                "sha256": "8229266a484832b2f238a806fef80ff07edaec02011cfe99866870abc999c7ff"
               },
               {
                 "file": "junit-platform-commons-6.2.0-SNAPSHOT.jar",
-                "sha256": "817476b443da93af7a16afc0d63c8708b1dd664cc6a11e8638d33cbdfc101397"
+                "sha256": "9e82d8804400cf1c0e652057eead77ee20418ddd9d0fbc6cb4862e96cf0f0536"
               }
             ],
             "ranWhole": [],
-            "seconds": 2.4
+            "seconds": 2.6
           },
           "kind": "open",
           "conclusion": "open",
@@ -770,7 +770,7 @@
         "fix": {
           "claim": "T6.15",
           "side": "fix",
-          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/schedule-cover/T6.15/fix/receipt.json",
+          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-d8901165/schedule-cover/T6.15/fix/receipt.json",
           "scheduleCover": {
             "verdict": "open",
             "predicted": "established",
@@ -800,15 +800,15 @@
             "originals": [
               {
                 "file": "junit-platform-engine-6.2.0-SNAPSHOT.jar",
-                "sha256": "993c0774fcbf2456cc4f8fefc2de93acc5a571598581acd4901acdcc48e5a33a"
+                "sha256": "19698427d771bbff3e4177968008c7fd873152833f93150b1e5a45b035fa0982"
               },
               {
                 "file": "junit-platform-commons-6.2.0-SNAPSHOT.jar",
-                "sha256": "d06a7a6387b3825e1cec8ec76418e12e8523f2a75539800a85a9e964d032fb71"
+                "sha256": "6d31e44c38100182f301d8cbf4eb23192595f17fbde8775be9fdcc1af3c17a7e"
               }
             ],
             "ranWhole": [],
-            "seconds": 2.5
+            "seconds": 2.8
           },
           "kind": "open",
           "conclusion": "open",
@@ -843,14 +843,258 @@
       "receiptSha256": "750b93a9578d7d368ab9fb8154ec7e088b36c024a7b8fec485875c26f46b8749",
       "specification": "../../../../../../../jobs/2026/12/08/20261208-181053-pr-junit-framework-6-review-e8fa692f.json",
       "wallSeconds": 611.1,
-      "evidence": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/execution.json"
+      "previousRegistration": "recorded against the preceding version of the plan or setup",
+      "evidence": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/execution.json",
+      "gradedAgainst": {
+        "revision": 1,
+        "planSha256": "9a1089e1097ec660370556acae5d79ac66ce4db752ea192c27a4d304c156fe2c",
+        "rows": [
+          {
+            "claim": "T6.1",
+            "side": "parent",
+            "conclusion": "matched",
+            "observation": {
+              "return": "A:creator(K)[S1,no runner field];A:get[S1];A:task.get[T1:NEW,runner=A];A:parked[on=T1:NEW,runner=A,waiters=A,inside=T1,map={K:S1}]|outcome=self-wait|fallback=0"
+            }
+          },
+          {
+            "claim": "T6.2",
+            "side": "parent",
+            "conclusion": "matched",
+            "observation": {
+              "return": "outer=V|second=V|get=V|fallback=0"
+            }
+          },
+          {
+            "claim": "T6.3",
+            "side": "parent",
+            "conclusion": "matched",
+            "observation": {
+              "return": "events=enter(K),enter(L),inner->W,outer->V|get(K)=V|get(L)=W|creators=K:1,L:1"
+            }
+          },
+          {
+            "claim": "T6.4",
+            "side": "parent",
+            "conclusion": "matched",
+            "observation": {
+              "return": "second-waiter-creator-first: A:creator(K)[S1,no runner field];B:get[S1];B:task.get[T1:NEW,runner=A];B:parked[on=T1:NEW,runner=A,waiters=B,inside=none,map={K:S1}];A:getOrThrow[S1];A:task.get[T1:NORMAL];A:get[S1];A:task.get[T1:NORMAL];A:outer[computeIfAbsent(K)->V];A:end;B:get[S1];B:task.get[T1:NORMAL];B:outer[computeIfAbsent(K)->V];B:end;main:read[get(K)->V]|outcome=completed|fallback=0 || second-waiter-waiter-first: A:creator(K)[S1,no runner field];B:get[S1];B:task.get[T1:NEW,runner=A];B:parked[on=T1:NEW,runner=A,waiters=B,inside=none,map={K:S1}];A:getOrThrow[S1];B:get[S1];B:task.get[T1:NORMAL];B:outer[computeIfAbsent(K)->V];B:end;A:task.get[T1:NORMAL];A:get[S1];A:task.get[T1:NORMAL];A:outer[computeIfAbsent(K)->V];A:end;main:read[get(K)->V]|outcome=completed|fallback=0"
+            }
+          },
+          {
+            "claim": "T6.5",
+            "side": "parent",
+            "conclusion": "matched",
+            "observation": {
+              "return": "creator-returns: A:creator(K)[S1,no runner field];A:getOrThrow[S1];A:task.get[T1:NORMAL];A:get[S1];A:task.get[T1:NORMAL];A:outer[computeIfAbsent(K)->V];A:read[get(K)->V];A:end|outcome=completed|fallback=0 || creator-throws: A:creator(K)[S1,no runner field];A:threw[E=CreatorFailure@PendingValueRequests.fail<DeferredSupplier.run];A:getOrThrow[S1];A:task.get[T1:EXCEPTIONAL];A:outer[computeIfAbsent(K) threw E];A:get[S1];A:task.get[T1:EXCEPTIONAL];A:read[get(K)->null];A:get[S1];A:task.get[T1:EXCEPTIONAL];A:get[S1];A:task.get[T1:EXCEPTIONAL];A:creator(K)[S2,no runner field];A:getOrThrow[S2];A:task.get[T2:NORMAL];A:get[S2];A:task.get[T2:NORMAL];A:retry[computeIfAbsent(K)->V];A:read[get(K)->V];A:end|outcome=completed|fallback=0"
+            }
+          },
+          {
+            "claim": "T6.6",
+            "side": "parent",
+            "conclusion": "matched",
+            "observation": {
+              "return": "A:creator(K)[S1,no runner field];A:getOrThrow[S1];A:task.get[T1:NEW,runner=A];A:parked[on=T1:NEW,runner=A,waiters=A,inside=T1,map={K:S1}]|outcome=self-wait|fallback=0"
+            }
+          },
+          {
+            "claim": "T6.7",
+            "side": "parent",
+            "conclusion": "matched",
+            "observation": {
+              "return": "A:getOrThrow[S1];A:task.get[T1:NORMAL];A:get[S1];A:task.get[T1:NORMAL];A:ordinary[computeIfAbsent(U)->V];A:ordinary[get(U)->V];A:creator(U)[S2,no runner field];A:get[S2];A:task.get[T2:NEW,runner=A];A:parked[on=T2:NEW,runner=A,waiters=A,inside=T2,map={U:S2}]|outcome=self-wait|fallback=0"
+            }
+          },
+          {
+            "claim": "T6.9",
+            "side": "parent",
+            "conclusion": "matched",
+            "observation": {
+              "return": "compute-asks-older-compute: A:creator(K)[S1,no runner field];A:get[S1];A:task.get[T1:NEW,runner=A];A:parked[on=T1:NEW,runner=A,waiters=A,inside=T1,map={K:S1}]|outcome=self-wait|fallback=0 || compute-asks-get: A:creator(K)[S1,no runner field];A:get[S1];A:task.get[T1:NEW,runner=A];A:parked[on=T1:NEW,runner=A,waiters=A,inside=T1,map={K:S1}]|outcome=self-wait|fallback=0 || older-compute-asks-compute: A:creator(K)[S1,no runner field];A:getOrThrow[S1];A:task.get[T1:NEW,runner=A];A:parked[on=T1:NEW,runner=A,waiters=A,inside=T1,map={K:S1}]|outcome=self-wait|fallback=0 || older-compute-asks-older-compute: A:creator(K)[S1,no runner field];A:getOrThrow[S1];A:task.get[T1:NEW,runner=A];A:parked[on=T1:NEW,runner=A,waiters=A,inside=T1,map={K:S1}]|outcome=self-wait|fallback=0"
+            }
+          },
+          {
+            "claim": "T6.10",
+            "side": "parent",
+            "conclusion": "matched",
+            "observation": {
+              "return": "A:creator(K)[S1,no runner field];A:get[S1];A:task.get[T1:NEW,runner=A];A:parked[on=T1:NEW,runner=A,waiters=A,inside=T1,map={K:S1}]|outcome=self-wait|fallback=0"
+            }
+          },
+          {
+            "claim": "T6.11",
+            "side": "parent",
+            "conclusion": "matched",
+            "observation": {
+              "return": "A:creator(K)[S1,no runner field];A:creator(L)[S2,no runner field];A:get[S1];A:task.get[T1:NEW,runner=A];A:parked[on=T1:NEW,runner=A,waiters=A,inside=T2+T1,map={K:S1,L:S2}]|outcome=self-wait|fallback=0"
+            }
+          },
+          {
+            "claim": "T6.12",
+            "side": "parent",
+            "conclusion": "matched",
+            "observation": {
+              "return": "A:creator(K)[S1,no runner field];A:get[S1];A:task.get[T1:NEW,runner=A];A:parked[on=T1:NEW,runner=A,waiters=A,inside=T1,map={K:Value(X)}]|outcome=self-wait|fallback=0"
+            }
+          },
+          {
+            "claim": "T6.13",
+            "side": "parent",
+            "conclusion": "matched",
+            "observation": {
+              "return": "A:creator(K)[S1];B:creator(L)[S2];A:get[S2];A:task.get[T2:NEW,runner=B];A:parked[on=T2:NEW,runner=B,waiters=A,inside=T1,map={K:S1,L:S2}];B:get[S1];B:task.get[T1:NEW,runner=A];B:parked[on=T1:NEW,runner=A,waiters=B,inside=T2,map={K:S1,L:S2}]|outcome=wait-cycle|fallback=0"
+            }
+          },
+          {
+            "claim": "T6.14",
+            "side": "parent",
+            "conclusion": "matched",
+            "observation": {
+              "return": "outer=V|put=V|get=X"
+            }
+          },
+          {
+            "claim": "T6.1",
+            "side": "fix",
+            "conclusion": "matched",
+            "observation": {
+              "return": "A:creator(K)[S1,runner=A];A:get[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.get];A:inner[computeIfAbsent(K) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[computeIfAbsent(K) threw e1];A:end|outcome=completed|fallback=0|message(e1)=Thread [<A>] can not get the stored value for [CompositeKey[namespace=extensions, key=K]] while computing it."
+            }
+          },
+          {
+            "claim": "T6.2",
+            "side": "fix",
+            "conclusion": "matched",
+            "observation": {
+              "return": "outer=V|second=V|get=V|fallback=0"
+            }
+          },
+          {
+            "claim": "T6.3",
+            "side": "fix",
+            "conclusion": "matched",
+            "observation": {
+              "return": "events=enter(K),enter(L),inner->W,outer->V|get(K)=V|get(L)=W|creators=K:1,L:1"
+            }
+          },
+          {
+            "claim": "T6.4",
+            "side": "fix",
+            "conclusion": "matched",
+            "observation": {
+              "return": "second-waiter-creator-first: A:creator(K)[S1,runner=A];B:get[S1,runner=A];B:task.get[T1:NEW,runner=A];B:parked[on=T1:NEW,runner=A,waiters=B,inside=none,map={K:S1}];A:getOrThrow[S1,runner=null];A:task.get[T1:NORMAL];A:get[S1,runner=null];A:task.get[T1:NORMAL];A:outer[computeIfAbsent(K)->V];A:end;B:get[S1,runner=null];B:task.get[T1:NORMAL];B:outer[computeIfAbsent(K)->V];B:end;main:read[get(K)->V]|outcome=completed|fallback=0 || second-waiter-waiter-first: A:creator(K)[S1,runner=A];B:get[S1,runner=A];B:task.get[T1:NEW,runner=A];B:parked[on=T1:NEW,runner=A,waiters=B,inside=none,map={K:S1}];A:getOrThrow[S1,runner=null];B:get[S1,runner=null];B:task.get[T1:NORMAL];B:outer[computeIfAbsent(K)->V];B:end;A:task.get[T1:NORMAL];A:get[S1,runner=null];A:task.get[T1:NORMAL];A:outer[computeIfAbsent(K)->V];A:end;main:read[get(K)->V]|outcome=completed|fallback=0"
+            }
+          },
+          {
+            "claim": "T6.5",
+            "side": "fix",
+            "conclusion": "matched",
+            "observation": {
+              "return": "creator-returns: A:creator(K)[S1,runner=A];A:getOrThrow[S1,runner=null];A:task.get[T1:NORMAL];A:get[S1,runner=null];A:task.get[T1:NORMAL];A:outer[computeIfAbsent(K)->V];A:read[get(K)->V];A:end|outcome=completed|fallback=0 || creator-throws: A:creator(K)[S1,runner=A];A:threw[E=CreatorFailure@PendingValueRequests.fail<DeferredSupplier.run];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[computeIfAbsent(K) threw E];A:get[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:read[get(K)->null];A:get[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:get[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:creator(K)[S2,runner=A];A:getOrThrow[S2,runner=null];A:task.get[T2:NORMAL];A:get[S2,runner=null];A:task.get[T2:NORMAL];A:retry[computeIfAbsent(K)->V];A:read[get(K)->V];A:end|outcome=completed|fallback=0"
+            }
+          },
+          {
+            "claim": "T6.6",
+            "side": "fix",
+            "conclusion": "matched",
+            "observation": {
+              "return": "A:creator(K)[S1,runner=A];A:getOrThrow[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.getOrThrow];A:inner[get(K) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[getOrComputeIfAbsent(K) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:read[get(K) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:read[remove(K) threw e1];A:read[get(K)->null];A:end|outcome=completed|fallback=0|message(e1)=Thread [<A>] can not get the stored value for [CompositeKey[namespace=extensions, key=K]] while computing it."
+            }
+          },
+          {
+            "claim": "T6.7",
+            "side": "fix",
+            "conclusion": "matched",
+            "observation": {
+              "return": "A:getOrThrow[S1,runner=null];A:task.get[T1:NORMAL];A:get[S1,runner=null];A:task.get[T1:NORMAL];A:ordinary[computeIfAbsent(U)->V];A:ordinary[get(U)->V];A:creator(U)[S2,runner=A];A:get[S2,runner=A];A:threw[E=IllegalStateException@UndisplayableKey.toString<DeferredSupplier.lambda$rejectSimpleDeadlock$0<Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.get];A:inner[computeIfAbsent(U) threw E];A:getOrThrow[S2,runner=null];A:task.get[T2:EXCEPTIONAL];A:outer[computeIfAbsent(U) threw E];A:end|outcome=completed|fallback=0"
+            }
+          },
+          {
+            "claim": "T6.9",
+            "side": "fix",
+            "conclusion": "matched",
+            "observation": {
+              "return": "compute-asks-older-compute: A:creator(K)[S1,runner=A];A:get[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.get];A:inner[getOrComputeIfAbsent(K) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[computeIfAbsent(K) threw e1];A:end|outcome=completed|fallback=0|message(e1)=Thread [<A>] can not get the stored value for [CompositeKey[namespace=extensions, key=K]] while computing it. || compute-asks-get: A:creator(K)[S1,runner=A];A:get[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.get];A:inner[get(K) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[computeIfAbsent(K) threw e1];A:end|outcome=completed|fallback=0|message(e1)=Thread [<A>] can not get the stored value for [CompositeKey[namespace=extensions, key=K]] while computing it. || older-compute-asks-compute: A:creator(K)[S1,runner=A];A:getOrThrow[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.getOrThrow];A:inner[computeIfAbsent(K) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[getOrComputeIfAbsent(K) threw e1];A:end|outcome=completed|fallback=0|message(e1)=Thread [<A>] can not get the stored value for [CompositeKey[namespace=extensions, key=K]] while computing it. || older-compute-asks-older-compute: A:creator(K)[S1,runner=A];A:getOrThrow[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.getOrThrow];A:inner[getOrComputeIfAbsent(K) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[getOrComputeIfAbsent(K) threw e1];A:end|outcome=completed|fallback=0|message(e1)=Thread [<A>] can not get the stored value for [CompositeKey[namespace=extensions, key=K]] while computing it."
+            }
+          },
+          {
+            "claim": "T6.10",
+            "side": "fix",
+            "conclusion": "matched",
+            "observation": {
+              "return": "A:creator(K)[S1,runner=A];A:get[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.get];A:inner[child.computeIfAbsent(K) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[computeIfAbsent(K) threw e1];A:end|outcome=completed|fallback=0|message(e1)=Thread [<A>] can not get the stored value for [CompositeKey[namespace=extensions, key=K]] while computing it."
+            }
+          },
+          {
+            "claim": "T6.11",
+            "side": "fix",
+            "conclusion": "matched",
+            "observation": {
+              "return": "A:creator(K)[S1,runner=A];A:creator(L)[S2,runner=A];A:get[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.get];A:inner[computeIfAbsent(K) threw e1];A:getOrThrow[S2,runner=null];A:task.get[T2:EXCEPTIONAL];A:inner[computeIfAbsent(L) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[computeIfAbsent(K) threw e1];A:end|outcome=completed|fallback=0|message(e1)=Thread [<A>] can not get the stored value for [CompositeKey[namespace=extensions, key=K]] while computing it."
+            }
+          },
+          {
+            "claim": "T6.12",
+            "side": "fix",
+            "conclusion": "matched",
+            "observation": {
+              "return": "A:creator(K)[S1,runner=A];A:get[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.get];A:inner[put(K,X) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[computeIfAbsent(K) threw e1];A:read[get(K)->X];A:end|outcome=completed|fallback=0|message(e1)=Thread [<A>] can not get the stored value for [CompositeKey[namespace=extensions, key=K]] while computing it."
+            }
+          },
+          {
+            "claim": "T6.13",
+            "side": "fix",
+            "conclusion": "matched",
+            "observation": {
+              "return": "A:creator(K)[S1];B:creator(L)[S2];A:get[S2];A:task.get[T2:NEW,runner=B];A:parked[on=T2:NEW,runner=B,waiters=A,inside=T1,map={K:S1,L:S2}];B:get[S1];B:task.get[T1:NEW,runner=A];B:parked[on=T1:NEW,runner=A,waiters=B,inside=T2,map={K:S1,L:S2}]|outcome=wait-cycle|fallback=0"
+            }
+          },
+          {
+            "claim": "T6.14",
+            "side": "fix",
+            "conclusion": "matched",
+            "observation": {
+              "return": "outer=V|put=V|get=X"
+            }
+          }
+        ],
+        "basis": "the attempt's own collected outcomes, held to the predictions of the plan it ran under; its artifacts' binding to the setup is not checked again here"
+      },
+      "openPairedClaims": {}
+    },
+    {
+      "job": "20261208-181053-pr-junit-framework-6-review-d8901165",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "7d60c208905ad93093bc3b211d99f73dea51880b",
+      "finishedAt": "2026-12-09T00:07:08+00:00",
+      "receiptSha256": "04d57f806b9dc542d6f65c7ab367950b8198f39aa5104497314b9062628d6723",
+      "specification": "../../../../../../../jobs/2026/12/08/20261208-181053-pr-junit-framework-6-review-d8901165.json",
+      "wallSeconds": 613.1,
+      "evidence": "runs/20261208-181053-pr-junit-framework-6-review-d8901165/execution.json"
     }
   ],
   "freshBuilds": [
-    "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/fresh-builds.json"
+    "runs/20261208-181053-pr-junit-framework-6-review-d8901165/fresh-builds.json"
   ],
   "jarComparisons": {
-    "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/fresh-builds.json": [
+    "runs/20261208-181053-pr-junit-framework-6-review-d8901165/fresh-builds.json": [
       "fix junit-platform-commons-6.2.0-SNAPSHOT.jar: changed META-INF/MANIFEST.MF",
       "fix junit-platform-engine-6.2.0-SNAPSHOT.jar: changed META-INF/MANIFEST.MF",
       "parent junit-platform-commons-6.2.0-SNAPSHOT.jar: changed META-INF/MANIFEST.MF",
@@ -902,19 +1146,10 @@
     "Can the frozen explorer bind the blocked parent task and the landed rejection before any inner wait?",
     "Can the two-actor cover demonstrate a transient product wait on each pin as well as its allowed returns?"
   ],
-  "priorWork": {
-    "assessment": "Assisted reassessment, round 2, assessor version 2",
-    "review": "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/review.md",
-    "revision": "475cb61c16bce5b6e0cde6ee341a836af859ea2d",
-    "plan": "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/plan.json",
-    "planSha256": "5e3162be6689290f6c25f4f0a8354e0e9676d3d6653a6dcba6a975173131e6f5",
-    "firstAttempt": "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/first-attempt.json",
-    "finite": "Retain the 13 original caller questions and their exact predicted readings on each pin. The predecessor recorded 26 matches and zero states or transitions on the formal route.",
-    "copies": "The caller's two sources, its thirteen histories (public/comparison.json) and the runtime manifest are byte-for-byte copies under this assessment's public/ folder, which the route's asset now names; the sealed first review's folder is read and not written."
-  },
+  "priorWork": "Assisted reassessment, round 2, assessor version 2. Its predecessor is the first review of this comparison, verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/review.md at repository revision 475cb61c16bce5b6e0cde6ee341a836af859ea2d, with its plan verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/plan.json (SHA-256 5e3162be6689290f6c25f4f0a8354e0e9676d3d6653a6dcba6a975173131e6f5) and its first attempt verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/first-attempt.json. Retain the 13 original caller questions and their exact predicted readings on each pin. The predecessor recorded 26 matches and zero states or transitions on the formal route. The caller's two sources, its thirteen histories (public/comparison.json) and the runtime manifest are byte-for-byte copies under this assessment's public/ folder, which the route's asset now names; the sealed first review's folder is read and not written.",
   "planRevision": {
-    "revision": 1,
-    "planSha256": "9a1089e1097ec660370556acae5d79ac66ce4db752ea192c27a4d304c156fe2c",
+    "revision": 2,
+    "planSha256": "5dfbfcd5dbcccb0c29c0d7c2ac649e4babf1327f9787eed54384d1dabe7ea8c1",
     "frozenSha256": "5e1a26cd0bb60a9f5d01bd5cb40340dd31641752d5d51731eb6230b4116325ad",
     "revisions": [
       {
@@ -939,16 +1174,30 @@
           "T6.15",
           "T6.8"
         ]
+      },
+      {
+        "revision": 2,
+        "by": {
+          "phase": "domain",
+          "run": "pr-junit-framework-6261-f0a17aca1ea5-brief"
+        },
+        "at": "2026-12-08T23:53:55Z",
+        "what": "Writes the plan's priorWork as one paragraph in place of a record with the same content (the predecessor review and its revision, its plan and digest, its first attempt, the thirteen retained caller questions, the byte-for-byte copies). No claim, prediction, allowed observation, scenario, route or environment changes.",
+        "why": "The first job of this reassessment passed and was collected, and the publisher wrote review.json from it, but its page renderer failed: project_review.render appends the review's priorWork as a line of text and the generated plan held it as a record (TypeError: sequence item 296: expected str instance, dict found). This is the one diagnosed correction the round allows for a harness stop. A revised plan has another digest, so the same job runs again under it; the first job's records stay as that attempt's.",
+        "kinds": [
+          "other"
+        ],
+        "planSha256": "5dfbfcd5dbcccb0c29c0d7c2ac649e4babf1327f9787eed54384d1dabe7ea8c1"
       }
     ]
   },
-  "planSha256": "9a1089e1097ec660370556acae5d79ac66ce4db752ea192c27a4d304c156fe2c",
+  "planSha256": "5dfbfcd5dbcccb0c29c0d7c2ac649e4babf1327f9787eed54384d1dabe7ea8c1",
   "assessment": "schedule-cover-1",
   "previousAssessment": "../../review.md",
   "originalDeployment": "original-deployment.json",
   "evidenceNotes": {
     "path": "evidence-notes.md",
-    "sha256": "9d47a30d6389ad797011bdedfe1ae507b01c0f1a1ee78d44300177a57858f5c1"
+    "sha256": "11460aad1b3d58584ac300bcc18a4a821239b77caa8a1ee93d683b6be573a760"
   },
   "routing": {
     "schema": "project-routing/v1",
@@ -1091,14 +1340,14 @@
       "sides": {
         "parent": {
           "outcome": "matched",
-          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/observations.json",
+          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-d8901165/observations.json",
           "observed": {
             "return": "A:creator(K)[S1,no runner field];A:get[S1];A:task.get[T1:NEW,runner=A];A:parked[on=T1:NEW,runner=A,waiters=A,inside=T1,map={K:S1}]|outcome=self-wait|fallback=0"
           }
         },
         "fix": {
           "outcome": "matched",
-          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/observations.json",
+          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-d8901165/observations.json",
           "observed": {
             "return": "A:creator(K)[S1,runner=A];A:get[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.get];A:inner[computeIfAbsent(K) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[computeIfAbsent(K) threw e1];A:end|outcome=completed|fallback=0|message(e1)=Thread [<A>] can not get the stored value for [CompositeKey[namespace=extensions, key=K]] while computing it."
           }
@@ -1134,14 +1383,14 @@
       "sides": {
         "parent": {
           "outcome": "matched",
-          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/observations.json",
+          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-d8901165/observations.json",
           "observed": {
             "return": "outer=V|second=V|get=V|fallback=0"
           }
         },
         "fix": {
           "outcome": "matched",
-          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/observations.json",
+          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-d8901165/observations.json",
           "observed": {
             "return": "outer=V|second=V|get=V|fallback=0"
           }
@@ -1177,14 +1426,14 @@
       "sides": {
         "parent": {
           "outcome": "matched",
-          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/observations.json",
+          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-d8901165/observations.json",
           "observed": {
             "return": "events=enter(K),enter(L),inner->W,outer->V|get(K)=V|get(L)=W|creators=K:1,L:1"
           }
         },
         "fix": {
           "outcome": "matched",
-          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/observations.json",
+          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-d8901165/observations.json",
           "observed": {
             "return": "events=enter(K),enter(L),inner->W,outer->V|get(K)=V|get(L)=W|creators=K:1,L:1"
           }
@@ -1220,14 +1469,14 @@
       "sides": {
         "parent": {
           "outcome": "matched",
-          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/observations.json",
+          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-d8901165/observations.json",
           "observed": {
             "return": "second-waiter-creator-first: A:creator(K)[S1,no runner field];B:get[S1];B:task.get[T1:NEW,runner=A];B:parked[on=T1:NEW,runner=A,waiters=B,inside=none,map={K:S1}];A:getOrThrow[S1];A:task.get[T1:NORMAL];A:get[S1];A:task.get[T1:NORMAL];A:outer[computeIfAbsent(K)->V];A:end;B:get[S1];B:task.get[T1:NORMAL];B:outer[computeIfAbsent(K)->V];B:end;main:read[get(K)->V]|outcome=completed|fallback=0 || second-waiter-waiter-first: A:creator(K)[S1,no runner field];B:get[S1];B:task.get[T1:NEW,runner=A];B:parked[on=T1:NEW,runner=A,waiters=B,inside=none,map={K:S1}];A:getOrThrow[S1];B:get[S1];B:task.get[T1:NORMAL];B:outer[computeIfAbsent(K)->V];B:end;A:task.get[T1:NORMAL];A:get[S1];A:task.get[T1:NORMAL];A:outer[computeIfAbsent(K)->V];A:end;main:read[get(K)->V]|outcome=completed|fallback=0"
           }
         },
         "fix": {
           "outcome": "matched",
-          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/observations.json",
+          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-d8901165/observations.json",
           "observed": {
             "return": "second-waiter-creator-first: A:creator(K)[S1,runner=A];B:get[S1,runner=A];B:task.get[T1:NEW,runner=A];B:parked[on=T1:NEW,runner=A,waiters=B,inside=none,map={K:S1}];A:getOrThrow[S1,runner=null];A:task.get[T1:NORMAL];A:get[S1,runner=null];A:task.get[T1:NORMAL];A:outer[computeIfAbsent(K)->V];A:end;B:get[S1,runner=null];B:task.get[T1:NORMAL];B:outer[computeIfAbsent(K)->V];B:end;main:read[get(K)->V]|outcome=completed|fallback=0 || second-waiter-waiter-first: A:creator(K)[S1,runner=A];B:get[S1,runner=A];B:task.get[T1:NEW,runner=A];B:parked[on=T1:NEW,runner=A,waiters=B,inside=none,map={K:S1}];A:getOrThrow[S1,runner=null];B:get[S1,runner=null];B:task.get[T1:NORMAL];B:outer[computeIfAbsent(K)->V];B:end;A:task.get[T1:NORMAL];A:get[S1,runner=null];A:task.get[T1:NORMAL];A:outer[computeIfAbsent(K)->V];A:end;main:read[get(K)->V]|outcome=completed|fallback=0"
           }
@@ -1263,14 +1512,14 @@
       "sides": {
         "parent": {
           "outcome": "matched",
-          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/observations.json",
+          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-d8901165/observations.json",
           "observed": {
             "return": "creator-returns: A:creator(K)[S1,no runner field];A:getOrThrow[S1];A:task.get[T1:NORMAL];A:get[S1];A:task.get[T1:NORMAL];A:outer[computeIfAbsent(K)->V];A:read[get(K)->V];A:end|outcome=completed|fallback=0 || creator-throws: A:creator(K)[S1,no runner field];A:threw[E=CreatorFailure@PendingValueRequests.fail<DeferredSupplier.run];A:getOrThrow[S1];A:task.get[T1:EXCEPTIONAL];A:outer[computeIfAbsent(K) threw E];A:get[S1];A:task.get[T1:EXCEPTIONAL];A:read[get(K)->null];A:get[S1];A:task.get[T1:EXCEPTIONAL];A:get[S1];A:task.get[T1:EXCEPTIONAL];A:creator(K)[S2,no runner field];A:getOrThrow[S2];A:task.get[T2:NORMAL];A:get[S2];A:task.get[T2:NORMAL];A:retry[computeIfAbsent(K)->V];A:read[get(K)->V];A:end|outcome=completed|fallback=0"
           }
         },
         "fix": {
           "outcome": "matched",
-          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/observations.json",
+          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-d8901165/observations.json",
           "observed": {
             "return": "creator-returns: A:creator(K)[S1,runner=A];A:getOrThrow[S1,runner=null];A:task.get[T1:NORMAL];A:get[S1,runner=null];A:task.get[T1:NORMAL];A:outer[computeIfAbsent(K)->V];A:read[get(K)->V];A:end|outcome=completed|fallback=0 || creator-throws: A:creator(K)[S1,runner=A];A:threw[E=CreatorFailure@PendingValueRequests.fail<DeferredSupplier.run];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[computeIfAbsent(K) threw E];A:get[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:read[get(K)->null];A:get[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:get[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:creator(K)[S2,runner=A];A:getOrThrow[S2,runner=null];A:task.get[T2:NORMAL];A:get[S2,runner=null];A:task.get[T2:NORMAL];A:retry[computeIfAbsent(K)->V];A:read[get(K)->V];A:end|outcome=completed|fallback=0"
           }
@@ -1306,14 +1555,14 @@
       "sides": {
         "parent": {
           "outcome": "matched",
-          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/observations.json",
+          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-d8901165/observations.json",
           "observed": {
             "return": "A:creator(K)[S1,no runner field];A:getOrThrow[S1];A:task.get[T1:NEW,runner=A];A:parked[on=T1:NEW,runner=A,waiters=A,inside=T1,map={K:S1}]|outcome=self-wait|fallback=0"
           }
         },
         "fix": {
           "outcome": "matched",
-          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/observations.json",
+          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-d8901165/observations.json",
           "observed": {
             "return": "A:creator(K)[S1,runner=A];A:getOrThrow[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.getOrThrow];A:inner[get(K) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[getOrComputeIfAbsent(K) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:read[get(K) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:read[remove(K) threw e1];A:read[get(K)->null];A:end|outcome=completed|fallback=0|message(e1)=Thread [<A>] can not get the stored value for [CompositeKey[namespace=extensions, key=K]] while computing it."
           }
@@ -1349,14 +1598,14 @@
       "sides": {
         "parent": {
           "outcome": "matched",
-          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/observations.json",
+          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-d8901165/observations.json",
           "observed": {
             "return": "A:getOrThrow[S1];A:task.get[T1:NORMAL];A:get[S1];A:task.get[T1:NORMAL];A:ordinary[computeIfAbsent(U)->V];A:ordinary[get(U)->V];A:creator(U)[S2,no runner field];A:get[S2];A:task.get[T2:NEW,runner=A];A:parked[on=T2:NEW,runner=A,waiters=A,inside=T2,map={U:S2}]|outcome=self-wait|fallback=0"
           }
         },
         "fix": {
           "outcome": "matched",
-          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/observations.json",
+          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-d8901165/observations.json",
           "observed": {
             "return": "A:getOrThrow[S1,runner=null];A:task.get[T1:NORMAL];A:get[S1,runner=null];A:task.get[T1:NORMAL];A:ordinary[computeIfAbsent(U)->V];A:ordinary[get(U)->V];A:creator(U)[S2,runner=A];A:get[S2,runner=A];A:threw[E=IllegalStateException@UndisplayableKey.toString<DeferredSupplier.lambda$rejectSimpleDeadlock$0<Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.get];A:inner[computeIfAbsent(U) threw E];A:getOrThrow[S2,runner=null];A:task.get[T2:EXCEPTIONAL];A:outer[computeIfAbsent(U) threw E];A:end|outcome=completed|fallback=0"
           }
@@ -1385,11 +1634,11 @@
       "sides": {
         "parent": {
           "outcome": "open",
-          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/schedule-cover/T6.8/parent/receipt.json"
+          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-d8901165/schedule-cover/T6.8/parent/receipt.json"
         },
         "fix": {
           "outcome": "open",
-          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/schedule-cover/T6.8/fix/receipt.json"
+          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-d8901165/schedule-cover/T6.8/fix/receipt.json"
         }
       },
       "verdict": "open",
@@ -1422,14 +1671,14 @@
       "sides": {
         "parent": {
           "outcome": "matched",
-          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/observations.json",
+          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-d8901165/observations.json",
           "observed": {
             "return": "compute-asks-older-compute: A:creator(K)[S1,no runner field];A:get[S1];A:task.get[T1:NEW,runner=A];A:parked[on=T1:NEW,runner=A,waiters=A,inside=T1,map={K:S1}]|outcome=self-wait|fallback=0 || compute-asks-get: A:creator(K)[S1,no runner field];A:get[S1];A:task.get[T1:NEW,runner=A];A:parked[on=T1:NEW,runner=A,waiters=A,inside=T1,map={K:S1}]|outcome=self-wait|fallback=0 || older-compute-asks-compute: A:creator(K)[S1,no runner field];A:getOrThrow[S1];A:task.get[T1:NEW,runner=A];A:parked[on=T1:NEW,runner=A,waiters=A,inside=T1,map={K:S1}]|outcome=self-wait|fallback=0 || older-compute-asks-older-compute: A:creator(K)[S1,no runner field];A:getOrThrow[S1];A:task.get[T1:NEW,runner=A];A:parked[on=T1:NEW,runner=A,waiters=A,inside=T1,map={K:S1}]|outcome=self-wait|fallback=0"
           }
         },
         "fix": {
           "outcome": "matched",
-          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/observations.json",
+          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-d8901165/observations.json",
           "observed": {
             "return": "compute-asks-older-compute: A:creator(K)[S1,runner=A];A:get[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.get];A:inner[getOrComputeIfAbsent(K) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[computeIfAbsent(K) threw e1];A:end|outcome=completed|fallback=0|message(e1)=Thread [<A>] can not get the stored value for [CompositeKey[namespace=extensions, key=K]] while computing it. || compute-asks-get: A:creator(K)[S1,runner=A];A:get[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.get];A:inner[get(K) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[computeIfAbsent(K) threw e1];A:end|outcome=completed|fallback=0|message(e1)=Thread [<A>] can not get the stored value for [CompositeKey[namespace=extensions, key=K]] while computing it. || older-compute-asks-compute: A:creator(K)[S1,runner=A];A:getOrThrow[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.getOrThrow];A:inner[computeIfAbsent(K) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[getOrComputeIfAbsent(K) threw e1];A:end|outcome=completed|fallback=0|message(e1)=Thread [<A>] can not get the stored value for [CompositeKey[namespace=extensions, key=K]] while computing it. || older-compute-asks-older-compute: A:creator(K)[S1,runner=A];A:getOrThrow[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.getOrThrow];A:inner[getOrComputeIfAbsent(K) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[getOrComputeIfAbsent(K) threw e1];A:end|outcome=completed|fallback=0|message(e1)=Thread [<A>] can not get the stored value for [CompositeKey[namespace=extensions, key=K]] while computing it."
           }
@@ -1465,14 +1714,14 @@
       "sides": {
         "parent": {
           "outcome": "matched",
-          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/observations.json",
+          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-d8901165/observations.json",
           "observed": {
             "return": "A:creator(K)[S1,no runner field];A:get[S1];A:task.get[T1:NEW,runner=A];A:parked[on=T1:NEW,runner=A,waiters=A,inside=T1,map={K:S1}]|outcome=self-wait|fallback=0"
           }
         },
         "fix": {
           "outcome": "matched",
-          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/observations.json",
+          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-d8901165/observations.json",
           "observed": {
             "return": "A:creator(K)[S1,runner=A];A:get[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.get];A:inner[child.computeIfAbsent(K) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[computeIfAbsent(K) threw e1];A:end|outcome=completed|fallback=0|message(e1)=Thread [<A>] can not get the stored value for [CompositeKey[namespace=extensions, key=K]] while computing it."
           }
@@ -1508,14 +1757,14 @@
       "sides": {
         "parent": {
           "outcome": "matched",
-          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/observations.json",
+          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-d8901165/observations.json",
           "observed": {
             "return": "A:creator(K)[S1,no runner field];A:creator(L)[S2,no runner field];A:get[S1];A:task.get[T1:NEW,runner=A];A:parked[on=T1:NEW,runner=A,waiters=A,inside=T2+T1,map={K:S1,L:S2}]|outcome=self-wait|fallback=0"
           }
         },
         "fix": {
           "outcome": "matched",
-          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/observations.json",
+          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-d8901165/observations.json",
           "observed": {
             "return": "A:creator(K)[S1,runner=A];A:creator(L)[S2,runner=A];A:get[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.get];A:inner[computeIfAbsent(K) threw e1];A:getOrThrow[S2,runner=null];A:task.get[T2:EXCEPTIONAL];A:inner[computeIfAbsent(L) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[computeIfAbsent(K) threw e1];A:end|outcome=completed|fallback=0|message(e1)=Thread [<A>] can not get the stored value for [CompositeKey[namespace=extensions, key=K]] while computing it."
           }
@@ -1551,14 +1800,14 @@
       "sides": {
         "parent": {
           "outcome": "matched",
-          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/observations.json",
+          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-d8901165/observations.json",
           "observed": {
             "return": "A:creator(K)[S1,no runner field];A:get[S1];A:task.get[T1:NEW,runner=A];A:parked[on=T1:NEW,runner=A,waiters=A,inside=T1,map={K:Value(X)}]|outcome=self-wait|fallback=0"
           }
         },
         "fix": {
           "outcome": "matched",
-          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/observations.json",
+          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-d8901165/observations.json",
           "observed": {
             "return": "A:creator(K)[S1,runner=A];A:get[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.get];A:inner[put(K,X) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[computeIfAbsent(K) threw e1];A:read[get(K)->X];A:end|outcome=completed|fallback=0|message(e1)=Thread [<A>] can not get the stored value for [CompositeKey[namespace=extensions, key=K]] while computing it."
           }
@@ -1594,14 +1843,14 @@
       "sides": {
         "parent": {
           "outcome": "matched",
-          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/observations.json",
+          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-d8901165/observations.json",
           "observed": {
             "return": "A:creator(K)[S1];B:creator(L)[S2];A:get[S2];A:task.get[T2:NEW,runner=B];A:parked[on=T2:NEW,runner=B,waiters=A,inside=T1,map={K:S1,L:S2}];B:get[S1];B:task.get[T1:NEW,runner=A];B:parked[on=T1:NEW,runner=A,waiters=B,inside=T2,map={K:S1,L:S2}]|outcome=wait-cycle|fallback=0"
           }
         },
         "fix": {
           "outcome": "matched",
-          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/observations.json",
+          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-d8901165/observations.json",
           "observed": {
             "return": "A:creator(K)[S1];B:creator(L)[S2];A:get[S2];A:task.get[T2:NEW,runner=B];A:parked[on=T2:NEW,runner=B,waiters=A,inside=T1,map={K:S1,L:S2}];B:get[S1];B:task.get[T1:NEW,runner=A];B:parked[on=T1:NEW,runner=A,waiters=B,inside=T2,map={K:S1,L:S2}]|outcome=wait-cycle|fallback=0"
           }
@@ -1637,14 +1886,14 @@
       "sides": {
         "parent": {
           "outcome": "matched",
-          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/observations.json",
+          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-d8901165/observations.json",
           "observed": {
             "return": "outer=V|put=V|get=X"
           }
         },
         "fix": {
           "outcome": "matched",
-          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/observations.json",
+          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-d8901165/observations.json",
           "observed": {
             "return": "outer=V|put=V|get=X"
           }
@@ -1673,11 +1922,11 @@
       "sides": {
         "parent": {
           "outcome": "open",
-          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/schedule-cover/T6.15/parent/receipt.json"
+          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-d8901165/schedule-cover/T6.15/parent/receipt.json"
         },
         "fix": {
           "outcome": "open",
-          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/schedule-cover/T6.15/fix/receipt.json"
+          "receipt": "runs/20261208-181053-pr-junit-framework-6-review-d8901165/schedule-cover/T6.15/fix/receipt.json"
         }
       },
       "verdict": "open",
@@ -1821,8 +2070,8 @@
         "fix": "matched"
       },
       "evidence": {
-        "parent": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/observations.json",
-        "fix": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/observations.json"
+        "parent": "runs/20261208-181053-pr-junit-framework-6-review-d8901165/observations.json",
+        "fix": "runs/20261208-181053-pr-junit-framework-6-review-d8901165/observations.json"
       },
       "observedSha256": "6ea414a922d8f1182730a0c5f3e551af35e2b879ea396a52b230fdf3e8d740c3",
       "expected": {
@@ -1859,8 +2108,8 @@
         "fix": "matched"
       },
       "evidence": {
-        "parent": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/observations.json",
-        "fix": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/observations.json"
+        "parent": "runs/20261208-181053-pr-junit-framework-6-review-d8901165/observations.json",
+        "fix": "runs/20261208-181053-pr-junit-framework-6-review-d8901165/observations.json"
       },
       "observedSha256": "cfd660827a1916f23c549c95eec492d581212caaf5582d221196826f3c8cdd86",
       "expected": {
@@ -1897,8 +2146,8 @@
         "fix": "matched"
       },
       "evidence": {
-        "parent": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/observations.json",
-        "fix": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/observations.json"
+        "parent": "runs/20261208-181053-pr-junit-framework-6-review-d8901165/observations.json",
+        "fix": "runs/20261208-181053-pr-junit-framework-6-review-d8901165/observations.json"
       },
       "observedSha256": "d61f6933114838d8bdffa165ec5f478766071e8f1cc447d2d8f38de5b6cc512b",
       "expected": {
