@@ -12,27 +12,27 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-12-07T20:52:15.837Z",
-  "ended": "2026-12-09T19:17:01.911Z",
-  "duration_seconds": 167086,
+  "ended": "2026-12-09T19:24:43.167Z",
+  "duration_seconds": 167547,
   "stats": {
     "turns": 12,
-    "api_calls": 2102,
-    "tool_calls": 4769,
+    "api_calls": 2127,
+    "tool_calls": 4814,
     "tool_errors": 156,
     "compactions": 7,
     "peak_context_tokens": 550751,
     "usage": {
-      "input_tokens": 2324119,
-      "output_tokens": 1201140,
-      "cache_read_input_tokens": 598660864,
+      "input_tokens": 2332646,
+      "output_tokens": 1212427,
+      "cache_read_input_tokens": 606705664,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 2387,
-    "exec": 2051,
-    "apply_patch": 297,
-    "wait": 30,
+    "Bash": 2406,
+    "exec": 2075,
+    "apply_patch": 298,
+    "wait": 31,
     "send_message_to_user_async": 3,
     "sleep": 1
   },
@@ -267,24 +267,24 @@
     {
       "index": 7,
       "started": "2026-12-09T18:24:09.142Z",
-      "ended": "2026-12-09T19:17:01.911Z",
+      "ended": "2026-12-09T19:24:43.167Z",
       "turns": 2,
-      "api_calls": 129,
+      "api_calls": 154,
       "usage": {
-        "input_tokens": 243086,
-        "output_tokens": 69597,
-        "cache_read_input_tokens": 27729664,
+        "input_tokens": 251613,
+        "output_tokens": 80884,
+        "cache_read_input_tokens": 35774464,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 312606
+      "peak_context_tokens": 330175
     }
   ],
   "log": {
-    "sha256": "0237a6e5471c48fa20102a56366892d6fbdc7de95b55b13e9bc94474365a8625",
-    "bytes": 34742994,
-    "lines": 17689,
-    "gzip_bytes": 6782767,
-    "path": "llm-dlc/traces/01a25247-4ff0-7c01-9817-f65cc4d00a6b/logs/0237a6e5471c48fa20102a56366892d6fbdc7de95b55b13e9bc94474365a8625.jsonl.gz"
+    "sha256": "e258dfe0ab2b628e4b043793f9d99dbb214310ff84aee881cc7f7ed35d4a56a3",
+    "bytes": 34936245,
+    "lines": 17891,
+    "gzip_bytes": 6808923,
+    "path": "llm-dlc/traces/01a25247-4ff0-7c01-9817-f65cc4d00a6b/logs/e258dfe0ab2b628e4b043793f9d99dbb214310ff84aee881cc7f7ed35d4a56a3.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -737,19 +737,19 @@
       "log_sha256": "f3fcc3ffa255cd075a8762c4b69a796217779b4e88d6b6263a935f7e12ceb59b"
     },
     {
-      "change_id": "xnzryslmrxpkowqxwtwznruxusrqpsvn",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Record the watcher’s decisions and queue log for event-driven-commits-hardening-setup",
-      "body": "Record the watcher’s progress on the single-agent run event-driven-commits-hardening-setup before landing its work.",
-      "log_sha256": "f3fcc3ffa255cd075a8762c4b69a796217779b4e88d6b6263a935f7e12ceb59b"
-    },
-    {
       "change_id": "lqlssknrrysvyswuzllvwsluyslmxzky",
       "commit_id": null,
       "immutable": false,
       "summary": "Set up brief 03 by reusing the concurrency-transfer-10 builds",
       "body": "Brief 03 (event-driven commits hardening) uses two cases whose comparisons already name verification/setups/concurrency-transfer-10/request.json: Pulsar #25988 (landed-tests at builds, receipt 9552c2c0497a) and JUnit Framework #6261 (landed-tests at tests-run, receipt 1a72b5b98efb). The setup reuses that request, its lock 079be08ef99a and both receipts unchanged, and submitted no job. A request of the brief's own was drafted and dropped before submission: a readiness key covers the batch name and lock path, so it would have rebuilt both cases from source under new keys.\n\nChecked read-only: both receipts are satisfied and every archive entry list reads in full. The Pulsar class paths that classpath.py writes from the receipt give the managed-ledger jar digests the plan binds on both sides. JUnit job e8fa692f's result (SHA-256 750b93a9578d) and all 39 declared outputs match the checkout, including the 26 observation rows. Its private-archive copy is remote only, so restoring it is left to the domain run. Also left to the domain run and its watcher: the one Pulsar proof start, and provisioning the scoped writer, producer workspaces and staging boundary. The page lists the exact writer, checkpoint, release-rehearsal and readback commands at 04b284e6. Its Setup record section was written by setup.py record. The record also rewrote the shared folder's own record with only renderer wording changes, and those files were restored.",
+      "log_sha256": "f3fcc3ffa255cd075a8762c4b69a796217779b4e88d6b6263a935f7e12ceb59b"
+    },
+    {
+      "change_id": "xnzryslmrxpkowqxwtwznruxusrqpsvn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the watcher’s decisions and queue log for event-driven-commits-hardening-setup",
+      "body": "Record the watcher’s progress on the single-agent run event-driven-commits-hardening-setup before landing its work.",
       "log_sha256": "f3fcc3ffa255cd075a8762c4b69a796217779b4e88d6b6263a935f7e12ceb59b"
     },
     {
@@ -791,6 +791,30 @@
       "summary": "Prepare the scoped two-PR watcher and independent reader",
       "body": "Bind the staging worktrees to the real queue member and generation. The driver uses the normal watcher landing, can lose the first Pulsar acknowledgement, obtains a covering test receipt and reads Git tags and served bytes from a separate checkout. The producer instructions allocate one original-deployment Pulsar job and zero JUnit proof jobs.\n\nChecked the scope and absent-binding refusals, initial remote refs and member paths. All 227 tests in the twelve selected suites passed with zero skips. The two member instructions passed the case-material checks. Next repeat both first-refusal reads at this committed repair and stage both assisted members for the watcher.",
       "log_sha256": "0237a6e5471c48fa20102a56366892d6fbdc7de95b55b13e9bc94474365a8625"
+    },
+    {
+      "change_id": "zutxntwrryxwovnlymvtlqupuvwuzuqs",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
+      "log_sha256": "d313f321c88e8a0cd2072dff6825030cf35eb9ec0889302064fa5fb5136685c7"
+    },
+    {
+      "change_id": "zykztlptnuotkozqkxnqmnoltqylvpzx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Stage round 1 of event-driven-commits-hardening",
+      "body": "The brief event-driven-commits-hardening declared its round 1 (2 position(s), 2 membership(s), plan fe0c572f4a7f). It is staged: nothing of it is released until the brief's phase has landed with the declaration.",
+      "log_sha256": "d313f321c88e8a0cd2072dff6825030cf35eb9ec0889302064fa5fb5136685c7"
+    },
+    {
+      "change_id": "mkqqlsqqurxlvvzqypoyxvpmurpxxtyq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Stage the two real writer producers and retain their entry receipts",
+      "body": "The queue accepted round 1, plan fe0c572f4a7f006a2fdb8a5fb2ceef4af046d6d85baa6b9acda18bf770c1ec0c. Its two assisted members have separate workspaces and distinct budgets. Pulsar owns one fresh caller job and A's pending promotion. JUnit owns the original receipt recovery and B's checkpoint during that interval. No new proof job has started yet.\n\nBoth repaired producers and the watcher read the same ledger at 75e9b60ade37470ae308a766cc6bcf273fc92a42. Both refused a mismatched rehearsal and independent Git refs held. Verified all eight pinned assets, nine report links, the two-case table and all 434 selected tests across 16 suites. The next evaluator decision is to independently settle the frozen staged ranges and score both cases after the watcher returns their receipts.",
+      "log_sha256": "e258dfe0ab2b628e4b043793f9d99dbb214310ff84aee881cc7f7ed35d4a56a3"
     }
   ],
   "logs": {
@@ -1094,6 +1118,12 @@
       "gzip_bytes": 2401508,
       "url": null
     },
+    "d313f321c88e8a0cd2072dff6825030cf35eb9ec0889302064fa5fb5136685c7": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
+    },
     "d8dd1b1b6601e10df78bc4acb96b24b4796b9336393778444429ea61640b6c0a": {
       "bytes": 16090208,
       "lines": 7954,
@@ -1116,6 +1146,12 @@
       "bytes": 20406942,
       "lines": 11035,
       "gzip_bytes": 3855681,
+      "url": null
+    },
+    "e258dfe0ab2b628e4b043793f9d99dbb214310ff84aee881cc7f7ed35d4a56a3": {
+      "bytes": 34936245,
+      "lines": 17891,
+      "gzip_bytes": 6808923,
       "url": null
     },
     "e428855ef25104b5fd80799d598603e8164bd05b8d78f4f9f5f2cda1a6a96aec": {
