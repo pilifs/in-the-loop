@@ -12,27 +12,27 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-12-07T20:52:15.837Z",
-  "ended": "2026-12-09T22:48:53.022Z",
-  "duration_seconds": 179797,
+  "ended": "2026-12-09T23:05:13.946Z",
+  "duration_seconds": 180778,
   "stats": {
     "turns": 13,
-    "api_calls": 2275,
-    "tool_calls": 5357,
-    "tool_errors": 172,
+    "api_calls": 2342,
+    "tool_calls": 5521,
+    "tool_errors": 177,
     "compactions": 8,
     "peak_context_tokens": 550751,
     "usage": {
-      "input_tokens": 2596691,
-      "output_tokens": 1279778,
-      "cache_read_input_tokens": 641122176,
+      "input_tokens": 2630492,
+      "output_tokens": 1310869,
+      "cache_read_input_tokens": 663238656,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 2784,
-    "exec": 2220,
-    "apply_patch": 317,
-    "wait": 31,
+    "Bash": 2878,
+    "exec": 2281,
+    "apply_patch": 321,
+    "wait": 36,
     "send_message_to_user_async": 4,
     "sleep": 1
   },
@@ -145,6 +145,7 @@
     "verification/README.md",
     "verification/experiments/event-driven-commits-hardening/inputs.py",
     "verification/experiments/event-driven-commits-hardening/junit-checkpoint.md",
+    "verification/experiments/event-driven-commits-hardening/settlement.py",
     "verification/experiments/event-driven-commits-hardening/staging.py",
     "verification/experiments/event-driven-commits/rehearse.py",
     "verification/experiments/run-operations-recovery/baseline.py",
@@ -284,24 +285,24 @@
     {
       "index": 8,
       "started": "2026-12-09T19:35:22.761Z",
-      "ended": "2026-12-09T22:48:53.022Z",
+      "ended": "2026-12-09T23:05:13.946Z",
       "turns": 1,
-      "api_calls": 125,
+      "api_calls": 192,
       "usage": {
-        "input_tokens": 251285,
-        "output_tokens": 54098,
-        "cache_read_input_tokens": 26578048,
+        "input_tokens": 285086,
+        "output_tokens": 85189,
+        "cache_read_input_tokens": 48694528,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 304889
+      "peak_context_tokens": 362826
     }
   ],
   "log": {
-    "sha256": "7077cc1004aea76c428d55eaf656bc1e4b4d1e675ab9feedb3de9f98aeb57af8",
-    "bytes": 38241091,
-    "lines": 19262,
-    "gzip_bytes": 7472543,
-    "path": "llm-dlc/traces/01a25247-4ff0-7c01-9817-f65cc4d00a6b/logs/7077cc1004aea76c428d55eaf656bc1e4b4d1e675ab9feedb3de9f98aeb57af8.jsonl.gz"
+    "sha256": "39109f76e0bf4d237512ff198eacb2e3878c18e398a82954ffe852d499d2ea92",
+    "bytes": 38990710,
+    "lines": 19822,
+    "gzip_bytes": 7589905,
+    "path": "llm-dlc/traces/01a25247-4ff0-7c01-9817-f65cc4d00a6b/logs/39109f76e0bf4d237512ff198eacb2e3878c18e398a82954ffe852d499d2ea92.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -843,128 +844,128 @@
     },
     {
       "change_id": "yyxpnykmumvoqokzxznonlolrzptvktl",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "f392886258a6da637e0d3c8c9e2630759c78e2e5",
+      "immutable": true,
       "summary": "Record the setup of pr-junit-framework-6261-8f9a7828dab2-brief",
       "body": "The writer03-original-review assessment of junit-team/junit-framework#6261 reuses the setup request its comparison names (verification/setups/concurrency-transfer-10/request.json, case t6-junit-6261, lock 079be08e…) without change: no job, operation or lock was written. Its plan's environments, revisions, routing digest and route task/module/runtime digest are identical to schedule-cover-1's, and task landed-tests is ready at tests-run by receipt 1a72b5b98efb on Temurin 25.0.5+8-LTS. Verified read-only: setup.py check found no problems; the handoff computed in memory binds the lock, receipt and pinned JDK for compile, observation and checker; the admission gate makes T6.1-T6.15 eligible with no blocked claim or role stop. The page records the routing sibling digest (19e6da96…), the decisions, and the still-open tool gap (record/judge write the shared batch folder for a reused request whose cases name no comparison); setup.py record's rewrite of the shared batch record was restored, not committed.",
       "log_sha256": "3ec68a691d6e876b9b5c3ca020213fb2f6f7e2552f0cea9cff76dc060891c254"
     },
     {
       "change_id": "kqoosyxloxxosnszsstqvsrprkqqplum",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "3d3212f86ebaa9429fa3f5e9395bc62c326cbc47",
+      "immutable": true,
       "summary": "Record the admitted project phase",
       "body": "pr-junit-framework-6261-8f9a7828dab2-brief-setup owns the setup phase of its pinned comparison.",
       "log_sha256": "3ec68a691d6e876b9b5c3ca020213fb2f6f7e2552f0cea9cff76dc060891c254"
     },
     {
       "change_id": "lnxuswomrqyuxkntlkrpsprwslovwrrv",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "4b197c4e7af1acee292e040aed1819ae4a6db065",
+      "immutable": true,
       "summary": "Record the watcher’s decisions and queue log for pr-junit-framework-6261-8f9a7828dab2-brief-setup",
       "body": "Record the watcher’s progress on the single-agent run pr-junit-framework-6261-8f9a7828dab2-brief-setup before landing its work.",
       "log_sha256": "3ec68a691d6e876b9b5c3ca020213fb2f6f7e2552f0cea9cff76dc060891c254"
     },
     {
       "change_id": "ornkwtvsnzxouypovwwnzvztoqumpxpo",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "eb7d0588349f9a0aa2e8675f8d9351df3a8e7d8e",
+      "immutable": true,
       "summary": "Merge the single-agent run pr-junit-framework-6261-8f9a7828dab2-brief...",
       "body": "The single-agent run pr-junit-framework-6261-8f9a7828dab2-brief-setup (session bfc3a116-e9f6-4924-9ae8-57e2c5713089) worked in the workspace proof-line-d882f6ea3b45f7269d while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "3ec68a691d6e876b9b5c3ca020213fb2f6f7e2552f0cea9cff76dc060891c254"
     },
     {
       "change_id": "unrpxlwzvltupmxxslswuwrntlrzuxlu",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "cc656a55e444eb3b501b45baa66ba60fdbb762b2",
+      "immutable": true,
       "summary": "Record the completed project phase",
       "body": "pr-junit-framework-6261-8f9a7828dab2-brief-setup finished its pinned setup phase.",
       "log_sha256": "3ec68a691d6e876b9b5c3ca020213fb2f6f7e2552f0cea9cff76dc060891c254"
     },
     {
       "change_id": "sqsnuwvslzpkyzpqlsowxuzusnxnvruk",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "d18ca1182ef5173ab78e77ddb34b44bde89af7fd",
+      "immutable": true,
       "summary": "Put the setup record of pr-junit-framework-6261-8f9a7828dab2-brief into its brief",
       "body": "The setup run pr-junit-framework-6261-8f9a7828dab2-brief-setup left a 'Setup record' section in its record (jobs/setup.py writes it, in five fixed sections), and brief_queue.py put it into verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/writer03-original-review/pr-junit-framework-6261-8f9a7828dab2-brief.md and ~/code/in-the-loop/verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/writer03-original-review/pr-junit-framework-6261-8f9a7828dab2-brief.md, for the domain agent.",
       "log_sha256": "3ec68a691d6e876b9b5c3ca020213fb2f6f7e2552f0cea9cff76dc060891c254"
     },
     {
       "change_id": "wpnqurqsvxkrmlywznuyxuolpmzuzmlw",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "9aebce515359207fa05300b737cc9a0def7e1ae4",
+      "immutable": true,
       "summary": "Recover the JUnit store review from its first passed receipt",
       "body": "Reopen schedule-cover-1 registration 1 on the landed JUnit #6261 pair and publish all 26 finite observations, four open schedule grades and six register candidates. Two independent consumer processes verified the same 42-file generation. Killing the first before installation left the unpublished case intact. The retry used the original receipt and started zero proof jobs. The packet and its 39 original job outputs passed readback, and all 233 selected tests passed.",
       "log_sha256": "3ec68a691d6e876b9b5c3ca020213fb2f6f7e2552f0cea9cff76dc060891c254"
     },
     {
-      "change_id": "mrtsmzysmryswvnnroxrtuvtvnvlmlss",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Record the JUnit checkpoint during Pulsar’s pending delivery",
-      "body": "The staging watcher integrated the original JUnit producer and the Pulsar landing as a two-parent merge. Independent readers verified all 64 case files, the two distinct cuts, the baseline main and the missing release tags while Pulsar’s public transfer remained pending. Record the four before-and-after samples, exact receipts, two case landings, four supporting preparations and the covering-test obligation for JUnit. All 174 selected tests passed.",
-      "log_sha256": "3ec68a691d6e876b9b5c3ca020213fb2f6f7e2552f0cea9cff76dc060891c254"
-    },
-    {
       "change_id": "lpusxnzsqzopwprsqpntoonzuuymrvqo",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "dffb89d9514c4fab482e02fe12f4debc7cb0d436",
+      "immutable": true,
       "summary": "Record the admitted project phase",
       "body": "pr-junit-framework-6261-8f9a7828dab2-brief owns the domain phase of its pinned comparison.",
       "log_sha256": "3ec68a691d6e876b9b5c3ca020213fb2f6f7e2552f0cea9cff76dc060891c254"
     },
     {
       "change_id": "pwuuronqtsztywltrzooruqyrzowmupv",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "ee82c69172782cf13c043a67a8ba039c1e42c2d3",
+      "immutable": true,
       "summary": "Record the watcher’s decisions and queue log for pr-junit-framework-6261-8f9a7828dab2-brief",
       "body": "Record the watcher’s progress on the single-agent run pr-junit-framework-6261-8f9a7828dab2-brief before landing its work.",
       "log_sha256": "3ec68a691d6e876b9b5c3ca020213fb2f6f7e2552f0cea9cff76dc060891c254"
     },
     {
+      "change_id": "mrtsmzysmryswvnnroxrtuvtvnvlmlss",
+      "commit_id": "2d763e4dcde12429eb53328d0c057ffb216c634a",
+      "immutable": true,
+      "summary": "Record the JUnit checkpoint during Pulsar’s pending delivery",
+      "body": "The staging watcher integrated the original JUnit producer and the Pulsar landing as a two-parent merge. Independent readers verified all 64 case files, the two distinct cuts, the baseline main and the missing release tags while Pulsar’s public transfer remained pending. Record the four before-and-after samples, exact receipts, two case landings, four supporting preparations and the covering-test obligation for JUnit. All 174 selected tests passed.",
+      "log_sha256": "3ec68a691d6e876b9b5c3ca020213fb2f6f7e2552f0cea9cff76dc060891c254"
+    },
+    {
       "change_id": "tzvpxxumrklxyswyqnukwqnwwovxvlol",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "91f46aa737e9927de85807fb235e976ee00b372e",
+      "immutable": true,
       "summary": "Merge the single-agent run pr-junit-framework-6261-8f9a7828dab2-brief...",
       "body": "The single-agent run pr-junit-framework-6261-8f9a7828dab2-brief (session 39ca2d09-0269-4eca-99aa-94ad02dd323f) worked in the workspace proof-line-d882f6ea3b45f7269d while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "3ec68a691d6e876b9b5c3ca020213fb2f6f7e2552f0cea9cff76dc060891c254"
     },
     {
       "change_id": "pktvxmmmqvkrursuttrxxqlulvlqsmwy",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "313dfd51e51339248858b4477a7b31d4e64b62b0",
+      "immutable": true,
       "summary": "Bring the script inventory up to the landed scripts",
       "body": "The landing of the workspace proof-line-d882f6ea3b45f7269d left verification/scripts.md and scripts.json behind the scripts under verification/ (added verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/writer03-original-review/recovery/readback.py, verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/writer03-original-review/recovery/recover.py). landing.py rendered them again with `jobs/script_inventory.py --write`, as it does when a landed line has a script the inventory lacks or lacks one it lists (VF-097 item 8), so that jobs/test_script_inventory.py holds on the line without anyone running it by hand.",
       "log_sha256": "3ec68a691d6e876b9b5c3ca020213fb2f6f7e2552f0cea9cff76dc060891c254"
     },
     {
       "change_id": "ryxlvuloplvrtvnyuxorqzpmmvqxpkvo",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "a6be3ed774ab59960f311afbef20ac9c2de2f975",
+      "immutable": true,
       "summary": "Bring the review candidates up to the landed reviews",
       "body": "The landing brought reviews whose findings verification/review-candidates.md did not list yet, or no longer lists as they are: review_candidates.py rendered it again from every published review (0 candidate(s) new to the page). The page is generated; what was decided about a candidate is in verification/review-candidates.json.",
       "log_sha256": "3ec68a691d6e876b9b5c3ca020213fb2f6f7e2552f0cea9cff76dc060891c254"
     },
     {
       "change_id": "xmrsrruvwzzwvpzykpxxlprmpkomlmsk",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "6d6df2eac85f346648ee444cc8a1cc83139bff5b",
+      "immutable": true,
       "summary": "Record the completed project phase",
       "body": "pr-junit-framework-6261-8f9a7828dab2-brief finished its pinned domain phase.",
       "log_sha256": "3ec68a691d6e876b9b5c3ca020213fb2f6f7e2552f0cea9cff76dc060891c254"
     },
     {
       "change_id": "ktoyqkwkvtkwytptknxrnntvswrkttpv",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "1b7c5d8b87360840467ed0f0df84471019cdf545",
+      "immutable": true,
       "summary": "Set the blocked entry pr-junit-framework-6261-8f9a7828dab2-brief aside",
       "body": "pr-junit-framework-6261-8f9a7828dab2-brief is blocked at checkpoint: the Proof Workflow report could not be verified: the collector view predates a published receipt for this assessment. It leaves the brief queue for the dead-letter list, with its state, its records and its place, so that the queue reaches what is behind it. After each landing its blocker is asked again against the landed line.",
       "log_sha256": "3ec68a691d6e876b9b5c3ca020213fb2f6f7e2552f0cea9cff76dc060891c254"
     },
     {
       "change_id": "spqynylrsqplxyqqomwzkxnoxvlsklxo",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "eb461cbd96d713a75f8cac439a97374c62489b8f",
+      "immutable": true,
       "summary": "Seal round 1 of event-driven-commits-hardening",
       "body": "Every membership of round 1 of the brief event-driven-commits-hardening has a landed report or a recorded disposition (1 blocked, 1 reported). The results receipt llm-dlc/loops/rounds/event-driven-commits-hardening/1/results/b4db47557f513549de24a6ad54fc9bfc85cc572da24b1ce842518213e9a8455b.json is the round's one record of them, and llm-dlc/loops/rounds/event-driven-commits-hardening/1/results/b4db47557f513549de24a6ad54fc9bfc85cc572da24b1ce842518213e9a8455b.md is what the brief's next phase is given.",
       "log_sha256": "3ec68a691d6e876b9b5c3ca020213fb2f6f7e2552f0cea9cff76dc060891c254"
@@ -984,6 +985,14 @@
       "summary": "Attribute test writes to the session under the monitored directory",
       "body": "The independent covering run dca02aa063a14ff38765451ebf348049 on JUnit staging B reported the enclosing checkout UUID instead of the session whose manifest the test wrote. Snapshot each path relative to its monitored root before identifying or excluding its session. All five guard tests passed, including a checkout under another session UUID and the private mount-namespace control.\n\nThat same frozen tree also omitted two case scripts from its committed inventory. Keep its failed test evidence and original staging request 99b639eea411dc7904c3f78808399835615ab226bd2f6d737cc4c837ab81ff26. Its authorized delivery verified 1,419,496 bytes independently of that covering gate.",
       "log_sha256": "7077cc1004aea76c428d55eaf656bc1e4b4d1e675ab9feedb3de9f98aeb57af8"
+    },
+    {
+      "change_id": "ornvlwuvnspmoqssmrlzqqzmuwrpkzns",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Publish a recovered assessment from its original collector receipt",
+      "body": "The JUnit queue checkpoint could not verify a historical job registered under a different assessment. A successor can now select one original public comparison attempt, exact numbered plan and receipt digest. Both publishers verify its original owner, unchanged claims and controls, execution handoff, and each output before installing the review. The writer accepts a canonical historical receipt without a new job notification.\n\nThe actual JUnit revision-1 receipt 20261208-181053-pr-junit-framework-6-review-e8fa692f reproduced 26 matched finite results, all four open schedule grades and 39 outputs. The disposable writer admitted 42 files. Redelivery preserved the review. Wrong receipts, altered controls and stale evidence were refused. Stable run ff23010f2ec248d09364e9b93ed4a732 passed 1,757 tests across 92 suites with zero skips. The separate JUnit reassessment will decide the real queue checkpoint.",
+      "log_sha256": "39109f76e0bf4d237512ff198eacb2e3878c18e398a82954ffe852d499d2ea92"
     }
   ],
   "logs": {
@@ -1063,6 +1072,12 @@
       "bytes": 30504635,
       "lines": 15695,
       "gzip_bytes": 5909977,
+      "url": null
+    },
+    "39109f76e0bf4d237512ff198eacb2e3878c18e398a82954ffe852d499d2ea92": {
+      "bytes": 38990710,
+      "lines": 19822,
+      "gzip_bytes": 7589905,
       "url": null
     },
     "3b7cf7c53c460c8a476ba1885bd19ceac83d34336bc220d46c42d9f5c6472076": {

@@ -13,6 +13,35 @@ from project_evidence import JobOutput, write
 
 
 class ReviewPreparation(unittest.TestCase):
+    def test_retained_receipt_can_only_grade_its_original_registered_scope(self):
+        from project_evidence import retained_registration
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            pair = {"url": "https://github.com/fixture/project/pull/7", "before": "a" * 40,
+                    "after": "b" * 40, "kind": "landed", "entry": "recovery", "assessment": "recovery"}
+            original = {**pair, "entry": "first", "assessment": "first"}
+            source = project_pr.folder(original)
+            plan = {"assessment": "first", "route": {"kind": "public-comparison"},
+                    "claims": [{"id": "q", "control": "preservation"}]}
+            comparison = source / "comparison.json"
+            registered = source / "plan-revisions/1.plan.json"
+            write(root / comparison, original)
+            write(root / registered, plan)
+            pin = {"assessment": "first", "revision": 1, "comparison": str(comparison), "plan": str(registered),
+                   "planSha256": review_preparation.sha(root / registered), "job": "20261207-000000-fixture",
+                   "receiptSha256": "c" * 64}
+            successor = {**plan, "assessment": "recovery", "retainedAttempt": pin}
+            self.assertEqual(retained_registration(root, pair, successor), (source, "first"))
+            with self.assertRaisesRegex(project_pr.Problem, "claim scope"):
+                retained_registration(root, pair, {**successor, "claims": [{"id": "q", "control": "changed"}]})
+            for altered in ({"assessment": "recovery"}, {"plan": str(comparison)}, {"planSha256": "d" * 64}):
+                with self.subTest(altered=altered), self.assertRaises(project_pr.Problem):
+                    retained_registration(root, pair, {**successor, "retainedAttempt": {**pin, **altered}})
+            member = Path("runs") / pin["job"] / "observations.json"
+            self.assertEqual(review_preparation.delivered_run_member(pair, successor, pin["job"], source / member),
+                             project_pr.folder(pair) / member)
+            self.assertIsNone(review_preparation.delivered_run_member(pair, successor, "different", source / member))
+
     def test_queued_null_then_collected_receipt_and_retried_private_render(self):
         with tempfile.TemporaryDirectory() as tmp:
             scratch = Path(tmp)

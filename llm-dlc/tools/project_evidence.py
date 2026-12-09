@@ -65,6 +65,44 @@ def registered_plan(directory, pair):
     return validated(plan, directory, pair)
 
 
+def retained_source(pair, selection):
+    """The sibling assessment that owns an explicitly selected historical job."""
+    if not isinstance(selection, dict) or not isinstance(selection.get("assessment"), str):
+        raise project_pr.Problem("a retained attempt must name its original assessment")
+    prior = project_pr.folder({**pair, "assessment": selection["assessment"]})
+    if not pair.get("assessment") or prior == project_pr.folder(pair):
+        raise project_pr.Problem("a retained attempt needs two distinct assessments of the same comparison")
+    return prior
+
+
+def retained_registration(root, pair, plan):
+    selection = plan["retainedAttempt"]
+    prior = retained_source(pair, selection)
+    number = selection["revision"]
+    if type(number) is not int or number < 1 or (
+        selection["plan"] != str(prior / "plan-revisions" / f"{number}.plan.json")
+        or selection["comparison"] != str(prior / "comparison.json")
+    ):
+        raise project_pr.Problem("name the historical assessment's exact comparison and numbered plan")
+    registration = within(root, selection["plan"]).read_bytes()
+    original = json.loads(registration)
+    owner = load(within(root, selection["comparison"]))
+    if (project_pr.folder(owner) != prior or owner["kind"] != pair["kind"]
+            or original.get("assessment") != owner["assessment"]
+            or original.get("route", {}).get("kind") != "public-comparison"
+            or digest(registration) != selection["planSha256"]):
+        raise project_pr.Problem("the original registration differs from the selected public comparison")
+    # Permit the successor to describe its delivery. Every evidence-bearing field, including the
+    # routing, schedule, claim predictions, independent controls and roles, stays bound to the job.
+    labels = {"assessment", "entry", "brief", "summary", "priorWork", "retainedAttempt"}
+    if {k: v for k, v in original.items() if k not in labels} != {k: v for k, v in plan.items() if k not in labels}:
+        raise project_pr.Problem("the successor changed the original registered evidence or claim scope")
+    if not re.fullmatch(r"\d{8}-\d{6}-[A-Za-z0-9._-]+", str(selection.get("job", ""))) or not re.fullmatch(
+            r"[0-9a-f]{64}", str(selection.get("receiptSha256", ""))):
+        raise project_pr.Problem("a retained attempt needs one exact job and receipt digest")
+    return prior, owner["entry"]
+
+
 def validated(plan, directory, pair):
     """PLAN checked as the registered plan of this comparison is: a plan on file, or a successor before it is recorded."""
     if (plan.get("schema") != "project-review-plan/v1" or plan.get("url") != pair["url"] or
