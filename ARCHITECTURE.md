@@ -85,6 +85,8 @@ A symbolic integer interval can restrict the guard at the original compiled entr
 
 ### 4. Qualify, refine and report
 
+The project publisher freezes the evidence for a review and renders its JSON, Markdown and referenced outputs in a private directory. `review_preparation.prepare` reopens the frozen input, qualifies the rows and returns a manifest of the prepared files. The publisher installs them after their checks pass. A corrected renderer can reuse the original collector receipt. [Review preparation](llm-dlc/project-proof.md#what-a-review-says-first)
+
 A numbered target or project caller using the strict native checker can bind an individual strong comparison, exchange or volatile read to the JDK reference-array factory and its exact access descriptor. The native engine owns the coordinate, reference identity, return cast and exception effects for one executing thread. A concurrent schedule or Java memory-model claim needs its own evidence. [Reference-array access](lib/src/bmc/reference_handles.rs) · [Bounded concurrency methods](lib/README.md#bounded-schedule-coverage)
 
 A numbered negative control can freeze the exact diagnostic it predicts in `expectedRefusal`. Ingestion matches one native strict outcome against that diagnostic, assertion and assumption. A stop at a different operation retains its own unresolved result and misses the prediction. [Target claim schema](examples/schema/target-claim.schema.json) · [Receipt ingestion](examples/tools/targets/workflow_ingest.py)

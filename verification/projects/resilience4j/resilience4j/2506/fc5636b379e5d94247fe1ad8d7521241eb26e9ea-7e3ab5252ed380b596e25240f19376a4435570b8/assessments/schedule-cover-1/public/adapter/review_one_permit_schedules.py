@@ -455,6 +455,12 @@ def without_the_mixed_line(execution, out, job):
     return [{"claim": "X4.7", "side": "fix", "kind": "open", "blocker": text, "receipt": f"runs/{job}/lost-return-finite.json"}] if mixed else []
 
 
+def assemble_public_rows(execution, out, job):
+    """Replace the mixed observation and retain its bytes before appending the open row."""
+    pointer = without_the_mixed_line(execution, out, job)
+    execution["rows"] += pointer
+
+
 def parent_rows(plan, jars, out, job, name, measured):
     """A parent row for each claim registered for the fix alone: the entry it needs, read in the rebuilt parent archive."""
     from targets import runtime_jar
@@ -503,8 +509,7 @@ def review():
             work = Path(tmp)
             operation = "Run the registered histories on both original bulkhead archives"
             run_public(plan, handoff, task, PUBLIC, out, work, execution)
-            pointer = without_the_mixed_line(execution, out, job)      # it replaces the rows: add to them only afterwards
-            execution["rows"] += pointer
+            assemble_public_rows(execution, out, job)
             for member, registered in plan["evidence"]["bulkheadMembers"].items():
                 with zipfile.ZipFile(work / "classpath/fix" / Path(plan["evidence"]["runtimeOrder"][0]).name) as archive:
                     if digest(archive.read(member)) != registered["fix"]:

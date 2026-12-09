@@ -300,6 +300,8 @@ def earlier_stops(root, directory, path, raw, revision):
 
 
 def collect(root, pair, view):
+    from review_preparation import private_case
+    private_case(root, folder(pair))
     directory = root / folder(pair)
     plan = registered_plan(directory, pair)
     handoff = load(directory / "handoff.json") if (directory / "handoff.json").is_file() else None
@@ -337,7 +339,7 @@ def collect(root, pair, view):
         attempt = {"job": job, "state": state.get("state", "unknown")}
         attempts.append(attempt)
         if not state.get("result") or state["result"].get("where") in ("staged", "staged-elsewhere"):
-            attempt["blocker"] = public_reason(state.get("why", "")) or reason
+            attempt["blocker"] = public_reason(state.get("why") or "") or reason
             if job == history[-1]["job"] and attempt["state"] not in ("blocked", "invalid"):
                 pending = True
             continue
@@ -478,7 +480,12 @@ def collect(root, pair, view):
                         paired[ident] = answer
         if raw.get("inventory"):
             inventory = {**load(out / "inventory.json"), "receipt": relative(out / "inventory.json", directory)}
+        kinds = {}
         for row in raw["rows"]:
+            key = (row["claim"], row["side"])
+            if key in kinds and kinds[key] != row["kind"]:
+                raise Problem(f"successful attempts disagree on {key}")
+            kinds[key] = row["kind"]
             if row["claim"] in blocked:
                 answer = {**row, "conclusion": "withheld at admission", "admissionReceipt": attempt["evidence"]}
             elif row["kind"] == "finite" and row["side"] in ops:
@@ -845,10 +852,11 @@ def record_publication_stop(root, pair, reason):
     with publication_lock(root, pair):
         path = directory / "review.json"
         prior = load(path) if path.is_file() else {}
-        if prior.get("state") == "reported":
+        if prior.get("state") in ("reported", "waiting for jobs"):
             if (prior.get("url") != pair["url"] or prior.get("assessment") != pair.get("assessment")
                     or prior.get("revisions") != {"parent": pair.get("before"), "fix": pair.get("after")}
-                    or prior.get("planSha256") != digest((directory / "plan.json").read_bytes())):
+                    or (pair.get("routingSha256") or prior.get("planSha256"))
+                    and prior.get("planSha256") != digest((directory / "plan.json").read_bytes())):
                 raise Problem("the published review belongs to another assessment")
             return False
         why = public_reason(reason)
@@ -878,6 +886,22 @@ def publish(root, pair, view):
 
 
 def publish_current(root, pair, view):
+    import os
+    import tempfile
+    import review_preparation
+    scratch = Path(os.environ["TMPDIR"]) if os.environ.get("TMPDIR") else Path(
+        os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "in-the-loop/review-preparation"
+    scratch.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix="prepare-project-review-", dir=scratch) as tmp:
+        work = Path(tmp)
+        frozen = review_preparation.freeze(root, pair, view, work / "input")
+        stage = work / "candidate"
+        result, manifest = review_preparation.prepare(frozen, stage)
+        review_preparation.install(root, pair, stage, manifest)
+        return result
+
+
+def render_candidate(root, pair, view):
     directory = root / folder(pair)
     review = collect(root, pair, view)
     plan = load(directory / "plan.json")
