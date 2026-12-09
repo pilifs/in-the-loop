@@ -10,6 +10,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path.insert(0, str(ROOT / "jobs"))
 import storage
+import storage_copy
 import storage_inventory
 
 MOUNT = Path("/srv/in-the-loop")
@@ -27,11 +28,13 @@ def checked_mount():
                                           "--output", "TARGET,SOURCE,FSTYPE,UUID"])
         return json.loads(output)["filesystems"][0]
     live, configured = find(), find("--fstab")
-    if (live["target"] != str(MOUNT) or live["fstype"] != "ext4" or live["uuid"] != UUID
+    opened = storage_copy.visible_mount(MOUNT)
+    if (opened["target"] != str(MOUNT) or opened["uuid"] != UUID
+            or live["target"] != str(MOUNT) or live["fstype"] != "ext4" or live["uuid"] != UUID
             or configured["source"] != "UUID=" + UUID or configured["fstype"] != live["fstype"]
             or MOUNT.stat().st_dev == JOURNAL.stat().st_dev):
         raise storage.Held("data mount identity differs from the registered device or fstab")
-    return {"mounted": live, "fstab": configured}
+    return {"mounted": live, "fstab": configured, "opened": opened}
 
 
 def devices():

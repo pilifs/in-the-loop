@@ -1,0 +1,42 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261209-100826-check-the-actual-fstab-guard-without-exp",
+  "title": "Check the actual fstab guard without exposing the OS fallback",
+  "description": "In private mount namespaces mask the production mountpoint with an empty directory on the real OS filesystem and substitute the OS device at the same path. Try the ordinary queue against the fstab-pinned fixture and recover the same job. Repeat the four pressure tests with positive outstanding byte and inode reservations on both devices.",
+  "purpose": "verify",
+  "labels": {
+    "capability": [
+      "proof-storage"
+    ]
+  },
+  "submitted": {
+    "at": "2026-12-09T10:08:26+00:00",
+    "session": "01a25247-4ff0-7c01-9817-f65cc4d00a6b",
+    "run": "single-in-the-loop-proof-storage-two-drives"
+  },
+  "needs": [
+    {
+      "job": "20261209-094747-hold-and-resume-the-ordinary-queue-for-e"
+    }
+  ],
+  "resources": {
+    "cpus": 2.0,
+    "memory": "2G",
+    "duration": "2m",
+    "timeout": "12m",
+    "disk": "4G"
+  },
+  "steps": [
+    {
+      "name": "Mount identity, actual OS underlay and outstanding reservations",
+      "run": "python3 verification/storage/two-drives/faults.py physical",
+      "cwd": "."
+    }
+  ],
+  "outputs": [
+    "verification/storage/two-drives/physical-mounts.json",
+    "verification/storage/two-drives/device-reservations.json"
+  ],
+  "supersedes": "20261209-100520-check-the-actual-fstab-guard-without-exp"
+}

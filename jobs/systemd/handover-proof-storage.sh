@@ -8,7 +8,11 @@ account=itl-proof-cleanup
 release="/opt/in-the-loop-proof/releases/$rev"
 config=/etc/itl-proof-storage/pilot.toml
 test "$(id -un)" = filip
-test "$(findmnt -rn -M /srv/in-the-loop -o UUID)" = ec939b2e-3289-4f32-90ad-2db84899bffc
+exec {mount_fd}</srv/in-the-loop
+mount_id=$(awk '$1=="mnt_id:" {print $2}' "/proc/$$/fdinfo/$mount_fd")
+read -r observed_target observed_uuid < <(findmnt -rn --id "$mount_id" -o TARGET,UUID)
+test "$observed_target" = /srv/in-the-loop
+test "$observed_uuid" = ec939b2e-3289-4f32-90ad-2db84899bffc
 test -f "$root/.volume"
 if ! command -v setfacl >/dev/null; then sudo apt-get install acl; fi
 getent group "$account" >/dev/null || sudo groupadd --system "$account"

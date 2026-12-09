@@ -3,6 +3,7 @@ import collections
 import contextlib
 import fcntl
 import hashlib
+import json
 import os
 from pathlib import Path
 import shutil
@@ -13,14 +14,35 @@ import immutable
 import storage
 
 
+def visible_mount(mount):
+    """Ask about the mount the kernel actually opened, including when a parent hides another mount."""
+    fd = os.open(mount, os.O_PATH | os.O_DIRECTORY | os.O_NOFOLLOW)
+    try:
+        info = Path(f"/proc/self/fdinfo/{fd}").read_text().splitlines()
+        mount_id, = [line.split()[1] for line in info if line.startswith("mnt_id:")]
+        st = os.fstat(fd)
+        answer = subprocess.run(["findmnt", "--json", "--id", mount_id, "--output", "ID,TARGET,MAJ:MIN,UUID"],
+                                capture_output=True, text=True)
+        if answer.returncode:
+            raise storage.Held("the open storage mount could not be identified")
+        row, = json.loads(answer.stdout)["filesystems"]
+        if str(row["id"]) != mount_id or row["maj:min"] != f"{os.major(st.st_dev)}:{os.minor(st.st_dev)}" or not os.path.samestat(st, os.stat(mount)):
+            raise storage.Held("storage mount changed during identity check")
+        return {"mountId": int(mount_id), "device": st.st_dev, "target": row["target"], "uuid": row["uuid"]}
+    finally:
+        os.close(fd)
+
+
 def require_mount(root, mount, uuid):
     if not mount and not uuid:
         return
     if not mount or not uuid or Path(mount) not in root.parents:
         raise storage.Held("storage root must be below its configured UUID mount")
-    match = subprocess.run(["findmnt", "--noheadings", "--raw", "--mountpoint", mount, "--output", "UUID"],
-                           capture_output=True, text=True)
-    if match.returncode or match.stdout.strip() != uuid:
+    try:
+        actual = visible_mount(mount)
+    except (OSError, ValueError, KeyError) as exc:
+        raise storage.Held(f"expected storage mount {mount} with UUID {uuid}") from exc
+    if actual["target"] != str(mount) or actual["uuid"] != uuid:
         raise storage.Held(f"expected storage mount {mount} with UUID {uuid}")
 
 

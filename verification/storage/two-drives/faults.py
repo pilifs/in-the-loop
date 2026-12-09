@@ -223,17 +223,28 @@ def physical_mounts():
                     (other / ".volume").write_bytes((fixture.root / ".volume").read_bytes())
                     mask += ["--bind", str(other), str(MOUNT)]
                 mask += ["--"]
-                actual = subprocess.run([*mask, "findmnt", "-rn", "--mountpoint", str(MOUNT), "--output", "UUID"],
-                                        capture_output=True, text=True)
-                assert actual.stdout.strip() != UUID
+                inspect = ("import json,os,sys; sys.path.insert(0,sys.argv[1]); from storage_copy import visible_mount; "
+                           "print(json.dumps([os.stat(sys.argv[2]).st_dev,visible_mount(sys.argv[2])]))")
+                actual_device, actual = json.loads(shell([*mask, sys.executable, "-c", inspect, str(ROOT / "jobs"), str(MOUNT)]))
+                assert actual_device == fallback.stat().st_dev == actual["device"] and actual["uuid"] != UUID
+                assert (actual["target"] == str(MOUNT)) == (mode == "replacement")
+                init = ("import sys; from pathlib import Path; sys.path.insert(0,sys.argv[1]); import storage\n"
+                        "r=storage.Router(Path(sys.argv[2])/'unbound-control',sys.argv[3],mount=sys.argv[2],filesystem_uuid=sys.argv[4])\n"
+                        "try: r.initialize()\n"
+                        "except storage.Held as e: print(e)\n"
+                        "else: raise RuntimeError('initialized on fallback')\n")
+                absent_journal = os_dir / ("no-journal-" + mode)
+                init_reason = shell([*mask, sys.executable, "-c", init, str(ROOT / "jobs"), str(MOUNT), str(absent_journal), UUID])
+                assert UUID in init_reason and not absent_journal.exists()
                 q.cmd("run", "--rev", "HEAD", job, prefix=mask)
                 row, = json.loads(q.cmd("view", "--rev", "HEAD", job, prefix=mask))["jobs"]
                 assert row["state"] == "waiting" and UUID in row["why"] and not row["attempts"]
                 assert fallback.stat().st_dev == JOURNAL.stat().st_dev and not list(fallback.iterdir())
                 if mode == "replacement":
                     assert [p.name for p in other.iterdir()] == [".volume"]
-                evidence[mode] = {"mountedUuid": actual.stdout.strip() or None, "underlayDevice": fallback.stat().st_dev,
-                                  "entriesAdded": 0, "payloadBytesAdded": 0, "attempts": 0, "reason": row["why"]}
+                evidence[mode] = {"visibleMount": actual, "underlayDevice": fallback.stat().st_dev,
+                                  "entriesAdded": 0, "payloadBytesAdded": 0, "attempts": 0, "reason": row["why"],
+                                  "freshInitHeld": init_reason}
             q.cmd("run", "--rev", "HEAD", job)
             evidence["restored"] = q.result(job)
             assert evidence["restored"] and evidence["restored"]["observation"]["work"][0] == MOUNT.stat().st_dev
