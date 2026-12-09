@@ -1,0 +1,77 @@
+"""Admission per filesystem and space accounting for the current-drive router."""
+from __future__ import annotations
+
+import itertools
+import os
+import time
+
+import storage
+
+
+def capacity(router, requested, floor, recover, *, inodes=0, inode_floor=0, inode_recover=0,
+             reservations=None, enforce=False):
+    """Charge future writes once per device. A worker samples its retained footprint separately.
+    Each reservation names its own device and unused bytes/inodes; the OS already charged its writes.
+    """
+    reservations = reservations or []
+    with router.writer() as db:
+        root = router.root
+        fs = os.statvfs(root)
+        device = root.stat().st_dev
+        owed = [r for r in reservations if r["device"] == device]
+        owed += [{"device": device, "owner": key.removeprefix("collect/"), "unusedBytes": int(amount), "unusedInodes": 0}
+                 for key, amount in db.execute("SELECT key,value FROM settings WHERE key LIKE 'collect/%'")]
+        free = fs.f_bavail * fs.f_frsize
+        room = free - sum(r["unusedBytes"] for r in owed)
+        remaining = fs.f_favail - sum(r["unusedInodes"] for r in owed)
+        mark = "low-capacity-" + str(device)
+        previous = db.execute("SELECT value FROM settings WHERE key=?", (mark,)).fetchone()
+        low = room - requested < floor or remaining - inodes < inode_floor
+        held = low or bool(previous and (room < max(recover, floor) or remaining < max(inode_recover, inode_floor)))
+        if held and not previous:
+            db.execute("INSERT INTO settings VALUES(?,?)", (mark, str(time.time())))
+            router.event(db, "capacity below floor", str(device))
+        if not held and previous:
+            db.execute("DELETE FROM settings WHERE key=?", (mark,))
+            router.event(db, "capacity recovered", str(device))
+        return {"availableBytes": free, "availableInodes": fs.f_favail, "unusedReservedBytes": free - room,
+                "unusedReservedInodes": fs.f_favail - remaining, "requestedBytes": requested, "requestedInodes": inodes,
+                "floorBytes": floor, "recoveryBytes": recover, "floorInodes": inode_floor, "recoveryInodes": inode_recover,
+                "wouldDefer": held, "deferred": bool(enforce and held), "reservations": owed}
+
+
+def accounting(router, plan):
+    """Count live and quarantined blocks by inode union. Show mixed states explicitly."""
+    lookup = {r["id"]: r for r in plan}
+    files = {}
+    by_state = {}
+    cutoff = time.time() - storage.GRACE
+    with router.writer(recover=False) as db:
+        for row in db.execute("SELECT * FROM allocations WHERE state IN ('live','quarantined')"):
+            record = lookup.get(row["id"])
+            if not record:
+                continue
+            loc = router.live(row) if row["state"] == "live" else router.bin(row)
+            labels = {"live" if row["state"] == "live" else "quarantined"}
+            if record["references"]:
+                labels.add("pinned")
+            elif row["state"] == "quarantined" and row["deadline"] <= time.time():
+                labels.add("eligibleForPurge")
+            try:
+                router.check_inode(row, loc)
+                stats = [(loc.lstat(), None)]
+                for st, _ in itertools.chain(stats, storage.members(loc)):
+                    inode = (st.st_dev, st.st_ino)
+                    files[inode] = st.st_blocks * 512
+                    by_state.setdefault(inode, set()).update(labels)
+            except (OSError, storage.Held):
+                continue
+        dates = list(db.execute("SELECT at,detail FROM events WHERE action='release bytes' AND at>=?", (cutoff,)))
+        delta = list(db.execute("SELECT detail FROM events WHERE action='purge measured'"))
+    return {"uniqueBytes": sum(files.values()), "uniqueInodes": len(files),
+            **{label + "Bytes": sum(files[k] for k, labels in by_state.items() if label in labels)
+               for label in ("live", "quarantined", "pinned", "eligibleForPurge")},
+            "unlinkedExclusiveBytes": sum(row["freedBytes"] for row in plan),
+            "observedPurgeFreeSpaceDeltaBytes": sum(int(r[0]) for r in delta),
+            "observedReleaseBytesLast14Days": sum(int(n) for _, n in dates),
+            "releaseDaysSampled": len({int(t // 86400) for t, _ in dates})}

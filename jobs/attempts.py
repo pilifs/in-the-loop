@@ -110,7 +110,7 @@ class Attempt:
     id = property(lambda self: self.record["id"])
     job = property(lambda self: self.record["job"])
     number = property(lambda self: self.record["number"])
-    run_dir = property(lambda self: self.folder / "run")
+    run_dir = property(lambda self: self.bulk / "run")
     bulk = property(lambda self: Path(self.record["storage"]["path"]) if self.record.get("storage") else self.folder)
     work_dir = property(lambda self: self.bulk / "work")
 

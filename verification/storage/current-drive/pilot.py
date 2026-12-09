@@ -87,7 +87,7 @@ def transfer(router):
         replay.copy_input(recipe, stage / "rebuild/recipe.json")
         reconstruction["recipeSha256"] = storage.digest_file(recipe)
         (stage / "rebuild/manifest.json").write_bytes(replay.immutable.encoded(reconstruction))
-        replay.frozen(stage)
+        storage.freeze(stage)
         key = replay.immutable.digest(replay.immutable.encoded({"role": "setup-tools", "manifest": storage.measure(stage, contents=True)["digest"]}))
         ref = {**router.publish(stage, key, "pin-job", role="setup-tools"), "producer": replay.producer(),
                "project": "github.com/eclipse-vertx/vert.x", "pr": "6112"}
@@ -108,19 +108,84 @@ def transfer(router):
         "toolAndSignatureControl": after}, indent=2) + "\n")
 
 
+def measure_pilot(router):
+    import contextlib
+    import storage_drill
+    result = {"inputs": []}
+    with contextlib.closing(replay.artifacts.Archive()) as archive:
+        for ref in storage.published_refs(ROOT, "ordinary"):
+            with router.writer() as db:
+                row = router.get(db, ref["key"])
+                path = router.live(row)
+                router.check_inode(row, path)
+            contents = storage.measure(path)
+            doc = replay.verified_receipt(replay.artifacts.Reader(journal=archive), ref)
+            spool = archive.object_path("ordinary", doc["inventory"]["sha256"], "gzip")
+            result["inputs"].append({"key": ref["key"], "role": ref["role"], "rawBytes": ref["bytes"],
+                "archiveStoredBytes": ref["archiveBytes"], "local": contents,
+                "retainedManifestSpoolBytes": spool.stat().st_size, "spoolAllocatedBytes": spool.stat().st_blocks * 512})
+    # A full release of a verified, ordinary test generation. This volume has no production consumers.
+    ref = json.loads((HERE / "transfer-input.json").read_bytes())
+    with tempfile.TemporaryDirectory(dir=Path.home() / ".cache/in-the-loop/tmp") as tmp:
+        base = Path(tmp)
+        fresh = storage.Router(base / "data", base / "journal")
+        fresh.initialize()
+        reader = replay.artifacts.Reader(cache=base / "cold-cache")
+        dest = replay.restore(fresh, ref, reader)
+        before = storage.measure(dest)
+        fresh.record_review(ref["key"], "disposable verified restore; complete generation retained by its producer and in the archive")
+        def verified(row):
+            replay.verified_receipt(reader, ref)
+            return None
+        plan = fresh.plan(verified, now=0)[0]
+        fresh.release(ref["key"], plan["generation"], verified, now=0)
+        bin_size = fresh.plan(verified, now=0)[0]["allocatedBytes"]
+        assert bin_size == before["allocatedBytes"]
+        fresh.undo(ref["key"])
+        assert storage.measure(dest) == before
+        fresh.release(ref["key"], plan["generation"], verified, now=0)
+        freed = fresh.purge(ref["key"], enabled=True, eligible=verified, now=storage.GRACE + 1)
+        result["release"] = {"before": before, "quarantinedBytes": bin_size, "quarantineFreedBytes": 0,
+                             "afterPurgeBytes": 0, "unlinkedExclusiveBytes": freed}
+        assert not dest.exists()
+    vertx = json.loads((HERE / "vertx-input.json").read_bytes())
+    provenance = json.loads((HERE / "transfer.json").read_bytes())["reconstruction"]
+    with tempfile.TemporaryDirectory(dir=Path.home() / ".cache/in-the-loop/tmp") as tmp:
+        base = Path(tmp)
+        fresh = storage.Router(base / "data", base / "journal")
+        fresh.initialize()
+        observed = replay.replay(fresh, vertx, ROOT, CASES["vertx"]["command"], base, replay.artifacts.Reader(cache=base / "empty-cache"))
+        artifact = json.loads((HERE / "vertx-restored/artifacts-parent.json").read_bytes())
+        baseline = json.loads((HERE / "vertx-parent-control.json").read_bytes())
+        now = replay.archives.rows_of(artifact)
+        bounds = {name: replay.archives.bound(row, now.get(name, {})) for name, row in baseline["jars"].items()}
+        if set(now) != set(bounds) or not all(bounds.values()) or artifact["revision"] != baseline["revision"]:
+            raise storage.Held("restored parent differs from the pre-migration builds")
+        info = json.loads((fresh.root / "inputs/ordinary" / vertx["key"] / "replay.json").read_bytes())
+        rebuilt = info["operation"]["describes"]["rebuilt"]
+        if (rebuilt["tree"] != provenance["outputDigest"] or
+                sorted(r["commit"] for r in rebuilt["inputs"]) != sorted(r["commit"] for r in provenance["inputs"])):
+            raise storage.Held("restored parent used different reconstructed inputs")
+        result["vertxParent"] = {**observed, "revision": artifact["revision"], "binding": bounds, "rebuiltInputs": provenance}
+    result["rotatingDrill"] = storage_drill.run(router, ROOT)
+    (HERE / "capacity.json").write_text(json.dumps(result, indent=2) + "\n")
+
+
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("action", choices=("seal", "replay", "transfer"))
+    parser.add_argument("action", choices=("seal", "replay", "transfer", "measure"))
     parser.add_argument("case", choices=CASES)
     args = parser.parse_args()
     if not os.environ.get("VERIFY_ATTEMPT_ID"):
         parser.error("this pilot runs as a job")
     case = CASES[args.case]
     ref_file = HERE / (args.case + "-input.json")
-    if args.action in ("seal", "transfer"):
-        pilot = Path.home() / ".local/share/in-the-loop/current-drive-pilot"
-        router = storage.Router(pilot / "data", pilot / "journal")
+    if args.action in ("seal", "transfer", "measure"):
+        import tomllib
+        router = storage.Router.from_runner(tomllib.loads((HERE / "pilot.toml").read_text())["runner"])
         router.initialize()
+        if args.action == "measure":
+            return measure_pilot(router)
         if args.action == "transfer":
             return transfer(router)
         store = readiness.Store(Path.home() / ".cache/in-the-loop/readiness")

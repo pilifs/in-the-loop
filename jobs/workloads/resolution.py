@@ -48,8 +48,13 @@ def also_wrote(job, work) -> list:
     beside the receipts when there are any: most resolutions keep no archive long enough to have one."""
     folder = f"{core.readiness.FOLDER}/entries"
     held = work / folder
-    return [{"path": folder, "required": False, "consumer": "the lists of entries the receipt names by digest"}] \
+    outputs = [{"path": folder, "required": False, "consumer": "the lists of entries the receipt names by digest"}] \
         if held.is_dir() and any(held.iterdir()) else []
+    for key in keys(job):
+        path = f"verification/storage/references/ordinary/{key}.json"
+        if (work / path).is_file() and not core.batch.assembly_records.identity(job):
+            outputs.append({"path": path, "required": True, "consumer": "fresh-host archive lookup"})
+    return outputs
 
 
 def keys(job) -> list:

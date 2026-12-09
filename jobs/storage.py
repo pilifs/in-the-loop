@@ -112,6 +112,22 @@ def members(folder, *, contents=False):
     yield from walk(folder)
 
 
+def freeze(folder):
+    """Normalize an input generation without changing an inode owned by another allocation."""
+    for _, row in members(folder):
+        path = folder / row["path"]
+        if row["type"] == "dir":
+            path.chmod(0o755)
+        elif row["type"] == "file":
+            mode = 0o555 if row["mode"] & 0o111 else 0o444
+            if row["mode"] != mode:
+                if path.stat().st_nlink > 1:
+                    tmp = path.with_name(".private-" + secrets.token_hex(8))
+                    shutil.copyfile(path, tmp)
+                    os.replace(tmp, path)
+                path.chmod(mode)
+
+
 def measure(folder, *, contents=False):
     counts = collections.Counter()
     inodes = {}
@@ -199,6 +215,7 @@ class Router:
 
     def verify(self, journal=True):
         try:
+            check_folder(self.control)
             binding = json.loads(self.binding.read_bytes())
             check_folder(self.root)
             if (identity(self.root) != binding["identity"] or (self.root / ".volume").is_symlink()
@@ -216,14 +233,15 @@ class Router:
         return binding["volume"]
 
     @contextlib.contextmanager
-    def writer(self):
+    def writer(self, *, recover=True):
         with self.lock():
             volume = self.verify()
             with contextlib.closing(sqlite3.connect(self.dbfile.as_uri() + "?mode=rw", uri=True)) as db:
                 db.row_factory = sqlite3.Row
                 if db.execute("SELECT value FROM settings WHERE key='volume'").fetchone()[0] != volume:
                     raise Held("journal belongs to a different volume")
-                self.recover(db)
+                if recover:
+                    self.recover(db)
                 with db:
                     yield db
                 if db.total_changes or not (self.root / ".journal-copy").is_file():
@@ -261,10 +279,18 @@ class Router:
                     db.row_factory = sqlite3.Row
                     for row in db.execute("SELECT * FROM allocations WHERE state!='purged'"):
                         if row["state"] in ("live", "quarantined"):
-                            self.check_inode(row, self.live(row) if row["state"] == "live" else self.bin(row))
+                            live, held = self.live(row), self.bin(row)
+                            if not live.exists() and held.is_dir() and row["state"] == "live":
+                                self.check_inode(row, held)
+                                db.execute("UPDATE allocations SET state='quarantined',deadline=?,digest=? WHERE id=?",
+                                           (time.time() + GRACE, measure(held, contents=True)["digest"], row["id"]))
+                            else:
+                                self.check_inode(row, live if row["state"] == "live" else held)
                         # A crash could have preceded the final inventory copy. Old decisions never
                         # become permission to release after that uncertainty.
                     db.execute("UPDATE allocations SET disposition=NULL WHERE state!='purged'")
+                    for lease in db.execute("SELECT token FROM leases").fetchall():
+                        db.execute("UPDATE leases SET token=? WHERE token=?", (secrets.token_hex(24), lease["token"]))
                     for attempt in attempts:
                         if attempt.state() == "running" and (info := attempt.record.get("storage")):
                             self.check_inode(self.get(db, info["id"], info["access"]), Path(info["path"]))
@@ -387,6 +413,11 @@ class Router:
         holds = [str(r[0]) for r in db.execute("SELECT holder FROM leases WHERE allocation=?", (row["id"],))]
         if not row["disposition"]:
             holds.append("producer review")
+        review = db.execute("SELECT value FROM settings WHERE key=?", ("review/" + row["id"],)).fetchone()
+        if review:
+            group = self.get(db, review[0], row["access"])
+            if not group["disposition"]:
+                holds.append("scratch review " + group["id"])
         if row["kind"] in ("work", "inputs"):
             reason = eligible(row) if eligible else "owner eligibility unverified"
             if reason:
@@ -395,7 +426,7 @@ class Router:
 
     def plan(self, eligible=None, now=None, access="ordinary"):
         now = time.time() if now is None else now
-        with self.writer() as db:
+        with self.writer(recover=False) as db:
             result = []
             for row in db.execute("SELECT * FROM allocations WHERE access=? ORDER BY id", (access,)):
                 holds = self.holds(db, row, eligible)
@@ -422,6 +453,7 @@ class Router:
             self.check_inode(row, path)
             digest = measure(path, contents=True)["digest"]
             deadline = (time.time() if now is None else now) + GRACE
+            self.event(db, "release bytes", allocation, str(measure(path)["exclusiveBytes"]))
             self.event(db, "release intent", allocation)
             db.execute("UPDATE allocations SET state='releasing',digest=?,deadline=? WHERE id=?", (digest, deadline, allocation))
             db.commit()
@@ -448,6 +480,7 @@ class Router:
                     or (time.time() if now is None else now) < row["deadline"] or self.holds(db, row, eligible)):
                 raise Held("purge is disabled, within grace or held")
             path = self.bin(row)
+            before = os.statvfs(self.root)
             if path.exists():
                 self.check_inode(row, path)
                 measured = measure(path, contents=row["state"] != "purging")
@@ -463,16 +496,21 @@ class Router:
                     raise Held("quarantined generation is missing")
                 measured = {"exclusiveBytes": 0}
             db.execute("UPDATE allocations SET state='purged',freed=? WHERE id=?", (measured["exclusiveBytes"], allocation))
+            after = os.statvfs(self.root)
+            self.event(db, "purge measured", allocation, str((after.f_bavail - before.f_bavail) * after.f_frsize))
             self.event(db, "purge", allocation)
             return measured["exclusiveBytes"]
 
     def canonical(self, project):
         project = project_id(project)
-        with self.writer() as db:
+        if not self.dbfile.exists():
+            return project
+        with contextlib.closing(sqlite3.connect(self.dbfile.as_uri() + "?mode=ro", uri=True)) as db:
             alias = db.execute("SELECT project FROM aliases WHERE alias=?", (project,)).fetchone()
             return alias[0] if alias else project
 
     def mirror(self, project):
+        self.verify()
         return self.confined("projects/" + self.canonical(project) + "/mirror.git")
 
     def rename_project(self, old, new):
@@ -522,7 +560,8 @@ class Router:
                 result.append({"key": row["id"], "generation": row["generation"], "kind": row["kind"], "owner": row["owner"],
                                "access": row["access"], "local": row["state"] if available else "absent",
                                "references": [dict(r) for r in db.execute("SELECT project,pr,job,assessment,task,parent,landed FROM refs WHERE allocation=?", (row["id"],))],
-                               "archiveReceipt": row["archive"], "next": "undo" if row["state"] == "quarantined" else
+                               "archiveReceipt": row["archive"], "archiveState": "verified" if row["archive"] else
+                               "pending" if row["kind"] == "inputs" else "owner review", "next": "undo" if row["state"] == "quarantined" else
                                "lease" if available else "restore" if row["archive"] else "locate producer"})
             return result
 
@@ -538,6 +577,7 @@ class Router:
             raise Held("publication requires a private staging allocation")
         access = name(access)
         with self.writer() as db:
+            freeze(stage)
             content = measure(stage, contents=True)
             if expected and content["digest"] != expected:
                 raise Held("staged input differs from its manifest")
@@ -586,6 +626,26 @@ class Router:
                 "manifestDigest": row["digest"], "files": counts["files"], "bytes": counts["bytes"],
                 "archiveReceipt": row["archive"]}
 
+    def queued(self, job, access):
+        """Pin declared keys and literal local paths through collection, including parked jobs."""
+        keys = {entry.get("readiness") for entry in job.get("needs", [])}
+        text = json.dumps([job.get("steps"), job.get("environment"), job.get("needs")])
+        with self.writer() as db:
+            holder = "queued/" + name(job["id"])
+            for row in db.execute("SELECT * FROM allocations WHERE access=? AND state='live'", (access,)):
+                path = str(self.live(row))
+                if row["id"] not in keys and path not in text and path.replace(str(Path.home()), "~", 1) not in text:
+                    continue
+                token = immutable.digest(immutable.encoded([holder, row["generation"]]))
+                db.execute("INSERT OR IGNORE INTO leases VALUES(?,?,?,?,NULL)", (token, row["id"], row["generation"], holder))
+                self.event(db, "queue reference", row["id"], holder)
+
+    def collected(self, job, attempt):
+        with self.writer() as db:
+            db.execute("DELETE FROM leases WHERE holder=? AND attempt IS NULL", ("queued/" + name(job),))
+            db.execute("DELETE FROM settings WHERE key=?", ("collect/" + attempt,))
+            self.event(db, "collection complete", attempt)
+
     def record_review(self, allocation, disposition, access="ordinary"):
         if not disposition.strip():
             raise Held("review requires a disposition")
@@ -603,7 +663,13 @@ VIRTUAL = "~/.local/share/in-the-loop/proof-views/projects/"
 
 
 def mirror_name(source):
-    return source.get("mirror") or VIRTUAL + project_id(source["url"]) + "/mirror.git"
+    if source.get("mirror"):
+        return source["mirror"]
+    project = project_id(source["url"])
+    router = configured()
+    if router:
+        project = router.canonical(project)
+    return VIRTUAL + project + "/mirror.git"
 
 
 def configured():
@@ -631,7 +697,11 @@ def mount_views(reads):
 def checked_archive(key, occurrence):
     # Keep withdrawal and classification in the originals service for every local opening as well.
     import replay_storage
-    doc = replay_storage.artifacts.Reader().receipt(occurrence)
+    try:
+        doc = replay_storage.artifacts.Reader().receipt(occurrence)
+    except (replay_storage.artifacts.Unavailable, replay_storage.artifacts.StoreError,
+            replay_storage.artifacts.ManifestError) as exc:
+        raise Held(f"archive receipt {occurrence} unavailable: {exc}") from exc
     if doc["kind"] != "proof-replay-input" or doc["access"] != "ordinary" or doc["logical"] != "inputs/" + key:
         raise Held("archive custody or access differs")
 
@@ -649,5 +719,10 @@ def published_refs(repo, access):
                 raise Held("invalid published input key")
             if key in refs and doc["manifestDigest"] != refs[key]["manifestDigest"]:
                 raise Held("published input references disagree")
+            if doc.get("operation") and not doc.get("pr"):
+                operation = repo / "verification/readiness" / (name(doc["operation"]) + ".json")
+                if operation.is_file():
+                    desc = json.loads(operation.read_bytes())["describes"]
+                    doc = {**doc, "pr": str(desc.get("pullRequest") or "").split("/")[-1]}
             refs[key] = doc
     return list(refs.values())

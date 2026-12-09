@@ -1329,7 +1329,13 @@ def pin_manifest(request: dict, request_path: str) -> dict:
     that names candidate releases. They read mirrors and files this machine holds, with no network, unless a
     source has no mirror here yet: that pin job's step is a fetch, under the runner's rule."""
     folder, name = folder_of(request), request["batch"]
-    online = request.get("pinNetwork") == "fetch" or any(not (storage.host_path(s["mirror"]) / "HEAD").is_file() for s in request["sources"])
+    def present(source):
+        try:
+            return (storage.host_path(source["mirror"]) / "HEAD").is_file()
+        except (storage.Held, OSError):
+            return False
+
+    online = request.get("pinNetwork") == "fetch" or any(not present(s) for s in request["sources"])
     # What the request asks to have pinned is part of each job's work, by its digest: a request whose inputs changed
     # (a revision put right, a tool added, another candidate) is pinned again by another job, and one that only
     # gained a task is not. A job whose request has changed under it since says so and pins nothing.
@@ -1771,7 +1777,7 @@ def operation_of(request: dict, case: dict, task: dict, lock: dict) -> dict:
                  **({"resources": task["resources"]} if task.get("resources") else {})}
     if source["mirror"].startswith(storage.VIRTUAL):
         scope = batch.assembly_records.worker(ROOT)
-        operation["storage"] = {"version": 1, "project": storage.project_id(source["url"]),
+        operation["storage"] = {"version": 1, "project": source["mirror"][len(storage.VIRTUAL):].removesuffix("/mirror.git"),
                                 "access": storage.worker_access(scope)}
     asked = {k: task[k] for k in ("missing", "askedBy") if task.get(k)}
     if asked:

@@ -21,16 +21,6 @@ sys.path.append(str(Path(__file__).resolve().parents[1] / "llm-dlc/tools"))
 import artifacts
 
 
-def frozen(folder):
-    # Stable bits across machines and archive extraction. Read-only mounts protect the files in a job.
-    for _, member in storage.members(folder):
-        path = folder / member["path"]
-        if member["type"] == "file":
-            path.chmod(0o555 if member["mode"] & 0o111 else 0o444)
-        elif member["type"] == "dir":
-            path.chmod(0o755)
-
-
 def git_snapshot(mirror, pins, destination):
     """Only refs requested by this consumer, with their reachable objects at the source's shallow boundary."""
     if not pins or not all(re.fullmatch(r"[0-9a-f]{40}", pin) for pin in pins):
@@ -104,7 +94,7 @@ def prepare(router, repo, store, receipt, harness=()):
             copy_input(path, folder / "harness" / relative)
         info = {"readiness": key, "bundleDigest": receipt["bundle"]["digest"], "operation": op, "mapped": mapped}
         (folder / "replay.json").write_bytes(immutable.encoded(info))
-        frozen(folder)
+        storage.freeze(folder)
         content = storage.measure(folder, contents=True)
         allocation = immutable.digest(immutable.encoded({"access": "ordinary", "readiness": key, "tree": content["digest"]}))
         ref = router.publish(folder, allocation, "resolver", role="readiness-replay", expected=content["digest"])
@@ -168,8 +158,12 @@ def restore(router, ref, reader):
         laid = reader.fetch(ref["archiveReceipt"], stage, flat=True)
         if laid["unsafe_links"] or laid["other"] or (laid["files"], laid["bytes"]) != (ref["files"], ref["bytes"]):
             raise storage.Held("incomplete archive generation")
-        frozen(stage)
+        storage.freeze(stage)
         router.publish(stage, key, "resolver", role=ref["role"], expected=ref["manifestDigest"])
+        if ref.get("project"):
+            pins = ref.get("pins") or {}
+            router.reference(key, project=ref["project"], pr=ref.get("pr", ""), job=ref["producer"].get("job") or "",
+                             task=ref.get("task", ""), parent=pins.get("parent", ""), landed=pins.get("fix", ""))
     with router.writer() as db:
         row = router.get(db, key)
         db.execute("UPDATE allocations SET archive=? WHERE id=?", (ref["archiveReceipt"], key))

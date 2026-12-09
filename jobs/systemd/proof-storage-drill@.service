@@ -1,0 +1,9 @@
+[Unit]
+Description=Read back one proof input from the private archive
+
+[Service]
+Type=oneshot
+WorkingDirectory=%f
+Environment=VERIFY_CONFIG=verification/storage/current-drive/pilot.toml
+ExecStart=/usr/bin/python3 jobs/pipeline.py storage drill
+UMask=0077

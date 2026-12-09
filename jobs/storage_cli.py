@@ -3,6 +3,7 @@ import json
 import sqlite3
 
 import storage
+import storage_capacity
 
 
 def register(sub, pipeline):
@@ -20,7 +21,7 @@ def register(sub, pipeline):
     p.add_argument("--pr")
     p = commands.add_parser("restore", help="restore an ordinary input by its published key")
     p.add_argument("key")
-    for action in ("plan", "recover-leases", "reconcile"):
+    for action in ("plan", "recover-leases", "reconcile", "drill"):
         commands.add_parser(action)
     p = commands.add_parser("review")
     p.add_argument("allocation")
@@ -54,6 +55,8 @@ def run(args, pipeline):
             return None
         if row["kind"] != "work":
             return "unknown producer"
+        if config["keep_workdirs"] == "always":
+            return "runner retains every work directory"
         attempt = pipeline.attempts.find(config["state_dir"], row["id"])
         if not attempt:
             return "unknown runner attempt"
@@ -61,6 +64,10 @@ def run(args, pipeline):
         try:
             occurrences = (attempt.record.get("capture") or {}).get("occurrences") or {}
             statuses = archive.occurrence_states(occurrences.values()) if archive and occurrences else {}
+            if occurrences:
+                missing = [key for key, oid in occurrences.items() if statuses.get(oid, {}).get("state") != "remote_verified"]
+                if missing:
+                    return "originals awaiting verified custody: " + ", ".join(sorted(missing))
             return pipeline.attempt_refusal(attempt, pipeline.collected_receipt(attempt.job),
                                             pipeline.staged_attempt(config["state_dir"], attempt.job), statuses)
         finally:
@@ -91,7 +98,11 @@ def run(args, pipeline):
                 raise storage.Held("no accessible durable reference")
             result = {"key": args.key, "path": str(replay_storage.restore(router, ref, replay_storage.artifacts.Reader()))}
         elif action == "plan":
-            result = router.plan(eligibility, access=access)
+            plan = router.plan(eligibility, access=access)
+            result = {"allocations": plan, "capacity": storage_capacity.accounting(router, plan)}
+        elif action == "drill":
+            import storage_drill
+            result = storage_drill.run(router, pipeline.ROOT)
         elif action == "review":
             result = router.record_review(args.allocation, args.disposition, access)
         elif action == "release":

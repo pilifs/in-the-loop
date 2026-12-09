@@ -153,7 +153,7 @@ def clean(env: dict, tmp: Path | None = None) -> dict:
     return kept
 
 
-def alone(box: Path, writable: list, readable: list, discarded: dict | None = None) -> tuple[list[str] | None, Path]:
+def alone(box: Path, writable: list, readable: list, discarded: dict | None = None, hidden=()) -> tuple[list[str] | None, Path]:
     """The command prefix for a task that is to see prepared inputs and nothing a machine has gathered since: no
     network, an empty home directory, an empty /tmp and /var/tmp of its own (under `box`) and an empty /dev/shm,
     `writable` files and folders (its work), and `readable` ones bound read-only (the prepared inputs, the bundle,
@@ -171,7 +171,7 @@ def alone(box: Path, writable: list, readable: list, discarded: dict | None = No
         over.append((str(folder), str(Path(kept) / "upper"), str(Path(kept) / "work")))
     binds = [("rw", str(tmp), "/tmp"), ("rw", str(var), "/var/tmp")] + [("rw", str(p), str(p)) for p in writable] + \
         [("ro", str(p), str(p)) for p in readable if Path(p).exists()]
-    return prefix(home=home, binds=binds, overlays=over, empty=["/dev/shm"]), tmp
+    return prefix(home=home, binds=binds, overlays=over, empty=["/dev/shm", *(p for p in hidden if not p.is_relative_to(Path.home()))]), tmp
 
 
 def probe(home: Path | None = None) -> dict:

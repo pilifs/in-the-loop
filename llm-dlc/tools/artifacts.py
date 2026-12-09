@@ -2351,6 +2351,25 @@ class Reader:
             shutil.rmtree(scratch, ignore_errors=True)
         return done
 
+    def sample_input(self, occurrence: str, directory: Path, index: int, limit: int = PACK_MAX + SMALL_MAX) -> dict:
+        """Read one ordinary replay member with its original manifest and withdrawal checks.
+        Limit the decoded objects needed, including a small member's shared pack.
+        """
+        receipt = self.receipt(occurrence)
+        if receipt["access"] != "ordinary" or receipt["kind"] != "proof-replay-input" or receipt["status"] != "complete":
+            raise Unavailable("no verified ordinary replay input for this drill")
+        manifest = self.manifest(receipt)
+        sizes = {(obj["digest"], obj["encoding"]): obj["raw_bytes"] for obj in manifest["objects"]}
+        choices = [m for m in manifest["members"] if m["type"] == "file" and m["bytes"] > 0 and
+                   sum(sizes[p] for p in {(part["object"], part["encoding"]) for part in m["parts"]}) <= limit]
+        if not choices:
+            raise Unavailable("no member within the drill budget")
+        member = choices[index % len(choices)]
+        with (directory / "sample").open("xb") as dest:
+            self._write_member("ordinary", member, dest, sizes, directory)
+        return {"bytes": member["bytes"], "sha256": member["sha256"], "candidates": len(choices),
+                "manifest": receipt["inventory"]["sha256"]}
+
     def _raw(self, access: str, part: dict, sizes: dict, scratch: Path) -> Path:
         """An object's original bytes as a file, decoded once for the fetch and hashed as they are written."""
         raw = scratch / f"{part['object']}.{part['encoding']}"

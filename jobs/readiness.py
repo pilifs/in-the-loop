@@ -199,6 +199,7 @@ def key(operation: dict) -> str:
     identity = {k: v for k, v in operation.items() if k not in NOT_IDENTITY}
     if operation.get("storage", {}).get("version") == 1:
         identity["describes"] = {k: v for k, v in identity["describes"].items() if k not in ("batch", "case", "pullRequest")}
+        identity["describes"]["project"] = operation["storage"]["project"]
         if identity.get("lock"):
             identity["lock"] = {"entries": sorted(identity["lock"]["entries"])}
     if isinstance(identity.get("base"), dict):      # why a base is laid as it is, is prose: a corrected sentence is not another request
@@ -565,6 +566,8 @@ class Store:
     def receipt_path(self, k: str) -> Path:
         if self.router:
             self.router.verify()
+            if not storage.HEX.fullmatch(k):
+                raise storage.Held("invalid readiness key")
             path = self.router.confined(f"inputs/{storage.name(self.access)}/readiness/receipts/{k}.json")
             if path.exists() or self.access != "ordinary":
                 return path
@@ -646,6 +649,32 @@ class Store:
             changed = sorted(p for p in set(was) | set(now_) if was.get(p) != now_.get(p))
             return [f"its bundle is not what the receipt names: {', '.join(changed[:5])} differ, are missing or were added"]
         return []
+
+    def published_receipt(self, k, repo):
+        path = Path(repo) / FOLDER / "receipts" / (storage.name(k) + ".json")
+        if not path.is_file() or not self.router:
+            return None
+        doc = json.loads(path.read_bytes())
+        ref = doc.get("storageRef") or {}
+        if (ref.get("key") != k or ref.get("role") != "readiness-bundle" or ref.get("access") != self.access
+                or not ref.get("archiveReceipt") or not ref.get("archiveManifest")):
+            return None
+        return doc
+
+    def restore_ready(self, k, repo):
+        doc = self.published_receipt(k, repo)
+        if doc is None:
+            return False
+        import replay_storage
+        with tempfile.TemporaryDirectory(dir=self.router.root / "staging") as tmp:
+            folder = replay_storage.restore(self.router, doc["storageRef"], replay_storage.artifacts.Reader(cache=Path(tmp)))
+        manifest = json.loads((folder / "bundle.json").read_bytes())
+        if manifest["key"] != k or manifest["digest"] != doc["bundle"]["digest"]:
+            raise storage.Held("restored readiness manifest differs")
+        restored = {**doc, "bundle": {"path": str(folder), "digest": manifest["digest"], "files": manifest["files"]}}
+        local = Store(self.router.confined(f"inputs/{storage.name(self.access)}/readiness"), self.router, self.access)
+        local.write_receipt(restored)
+        return True
 
     def produced(self, tree_sha: str) -> Path:
         return self.root / "produced" / tree_sha
@@ -777,7 +806,7 @@ class Store:
         os.replace(tmp, stamp)
         return wrong
 
-    def check(self, k: str) -> dict:
+    def check(self, k: str, repo=None) -> dict:
         """What a key's receipt says to a job that needs it, in the scheduler's words."""
         if self.router:
             try:
@@ -785,6 +814,14 @@ class Store:
             except (storage.Held, OSError) as exc:
                 return {"state": "waiting", "why": str(exc)}
         receipt = self.receipt(k)
+        if self.router and repo and (not receipt or not self.bundle(k).is_dir()):
+            archive = self.published_receipt(k, repo)
+            if archive:
+                try:
+                    storage.checked_archive(k, archive["storageRef"]["archiveReceipt"])
+                except (OSError, ValueError, RuntimeError) as exc:
+                    return {"state": "waiting", "why": f"readiness archive unavailable: {exc}"}
+                return {"state": "satisfied", "why": "verified archive receipt; restore before the isolated step"}
         if receipt is None:
             return {"state": "waiting", "why": f"readiness {k[:12]} has no receipt here yet"}
         if receipt.get("state") != "ready":
@@ -1896,7 +1933,8 @@ def run_consumer(operation: dict, view: Path, out: Path, cwd: Path, log: Path, b
         if door_log is not None:
             door_log.touch()
             writable.append(door_log)
-    box, tmp = sandbox.alone(out.parent / "box" / out.name, writable, readable, discarded)
+    hidden = [storage.configured().root] if operation.get("storage") else []
+    box, tmp = sandbox.alone(out.parent / "box" / out.name, writable, readable, discarded, hidden=hidden)
     if aliases := storage.mount_views(reads_of(operation)):
         box = box[:-1] + [part for _, src, dest in aliases for part in ("--ro-bind", src, dest)] + ["--"]
     seen["alone"] = {"home": "empty, of this run", "tmp": "empty, of this run", "reads": [str(p) for p in (base, *extra_ro, *reads)],
@@ -2148,6 +2186,12 @@ def _resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[s
         # `pinned` carry their digests, which are checked here; the receipt names the entries.
         receipt["lock"] = operation["lock"]
     if earlier and earlier.get("state") == "ready" and not store.verify(k):
+        if store.router and operation.get("storage"):
+            desc = operation["describes"]
+            store.router.reference(k, project=operation["storage"]["project"], pr=desc.get("pullRequest", "").split("/")[-1],
+                                   job=(by or {}).get("job") or os.environ.get("VERIFY_JOB_ID", ""), task=desc["task"],
+                                   parent=desc.get("revisions", {}).get("parent", ""), landed=desc.get("revisions", {}).get("fix", ""),
+                                   access=store.access)
         return {**earlier, "reused": True}       # already certified, and its bundle is what it was: nothing to do
     stage_root = store.router.root if store.router and operation.get("storage") else store.root
     staging = stage_root / "staging" / f"{k[:16]}-{secrets.token_hex(4)}"
@@ -2556,7 +2600,24 @@ def _resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[s
                        "bundleBytes": disk.used(store.bundle(k)) if receipt["state"] == "ready" else 0}
     receipt["fetch"]["downloadWaitSeconds"] = round(NOTICED.get("downloadWaitSeconds", 0), 3)
     receipt["at"] = now()
-    return store.write_receipt(receipt)      # as written: a long list of entries is a record of its own, named by its digest
+    receipt = store.write_receipt(receipt)
+    if ref := receipt.get("storageRef"):
+        # The verified local generation can serve another job while the archive seals it.
+        # The remote reference appears in Git only once its inventory and every member have custody.
+        import replay_storage
+        desc = operation["describes"]
+        ref = {**ref, "operation": k, "project": operation["storage"]["project"], "task": desc["task"],
+               "pr": desc.get("pullRequest", "").split("/")[-1], "pins": desc.get("revisions", {})}
+        if ref["access"] == "ordinary" and not replay_storage.artifacts.off():
+            try:
+                ref = replay_storage.seal(store.router, ref)
+            except (replay_storage.artifacts.Unavailable, replay_storage.artifacts.StoreError,
+                    replay_storage.artifacts.ManifestError, storage.Held, OSError) as exc:
+                with store.router.writer() as db:
+                    store.router.event(db, "archive held", k, str(exc))
+                receipt["archiveHold"] = type(exc).__name__ + ": see the private storage journal"
+        receipt = store.write_receipt({**receipt, "storageRef": ref})
+    return receipt
 
 
 def oversized(root: Path, over: int = RECEIPT_MAX_BYTES) -> list[Path]:
@@ -2717,6 +2778,10 @@ def main(argv=None) -> int:
             public["bundle"] = {"digest": bundle["digest"], "filesRecord": public["storageRef"]["manifestDigest"],
                                 "count": len(bundle["files"])}
         Path(args.receipt).write_text(json.dumps(public, indent=2) + "\n")
+        if (ref := public.get("storageRef")) and ref.get("access") == "ordinary" and ref.get("archiveReceipt"):
+            # Per-key records land independently. The case receipt ties the reference to this producer.
+            import immutable
+            immutable.publish(Path("verification/storage/references/ordinary") / (ref["key"] + ".json"), immutable.encoded(ref))
         # The lists it names go out with it, beside the receipts' folder (`entries/`, which no commit takes): the job's
         # outputs then hold them, and so does the private archive that keeps a job's outputs whole.
         for name in named_lists(public):

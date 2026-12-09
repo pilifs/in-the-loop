@@ -18,7 +18,7 @@ def exercise(tmp):
     stage = router.root / "staging/probe"
     stage.mkdir()
     (stage / "tool").write_bytes(b"test distribution" * 100000)
-    replay.frozen(stage)
+    storage.freeze(stage)
     key = storage.digest_file(stage / "tool")
     ref = router.publish(stage, key, "resolver", role="toolchain")
     ref["producer"] = {"revision": None, "job": None, "attempt": None}

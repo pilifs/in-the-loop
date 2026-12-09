@@ -409,6 +409,7 @@ def view(document: dict, jobs_by_id: dict, drained: str | None = None) -> dict:
                "status": result.get("status"), "fulfillment": (result.get("fulfillment") or {}).get("state"),
                **({"downloadWaitSeconds": sum(r.get("downloadWaitSeconds", 0) for r in result["conclusion"]["readiness"])}
                   if (result.get("conclusion") or {}).get("readiness") else {}),
+               **({"downloadWaitSeconds": result["downloadWaitSeconds"]} if "downloadWaitSeconds" in result else {}),
                "attempts": len((job or {}).get("attempts") or []),
                "history": [{**h, "state": (jobs_by_id.get(h["job"]) or {}).get("state", "missing"),
                             "status": ((jobs_by_id.get(h["job"]) or {}).get("result") or {}).get("status")}
