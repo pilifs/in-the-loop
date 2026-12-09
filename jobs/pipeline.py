@@ -2238,6 +2238,7 @@ class Runner:
     def step_env(self, job, result, work):
         limit_mb = result["limits"]["memoryLimitBytes"] // (1024 * 1024)
         env = dict(os.environ)
+        env["PATH"] = sandbox.runner_path()
         workload_of(job).step_env(self, job, result, work, env)   # what the job's kind of work needs in every step
         env.update({"VERIFY_JOB_ID": job["id"], "VERIFY_CPUS": f"{result['limits']['cpus']:g}",
                     "VERIFY_MEMORY_LIMIT_MB": str(limit_mb), "VERIFY_WORKDIR": str(work),
@@ -2331,6 +2332,7 @@ class Runner:
                 if aliases := entry.get("viewAliases"):
                     box = box[:-1] + [v for _, src, dst in aliases for v in ("--ro-bind", src, dst)] + ["--"]
                 step_env = {**sandbox.clean(env, Path("/tmp")), **{k: str(v) for k, v in job_env(job).items()}}   # what the job itself sets stays
+                sandbox.search_tool(box, step_env)
                 if offline is not None:
                     offline["alone"] = {"home": "empty, of this step", "tmp": "empty, of this step"}
                 if doors:
@@ -5439,7 +5441,7 @@ def unfound_commands(steps: list, path: str | None = None) -> list[tuple[int, st
             if word in SHELL_WORDS or word in found or word.isdigit():
                 continue
             found.add(word)
-            if shutil.which(word, path=path) is None:
+            if shutil.which(word, path=sandbox.runner_path() if path is None else path) is None:
                 out.append((n, word))
     return out
 
@@ -5638,9 +5640,8 @@ def cmd_submit(args):
     print(f"wrote {path.relative_to(ROOT)}: {len(job['steps'])} step(s), {p['cpus']:g} CPU, {fmt_bytes(p['memoryEstimate'])}, "
           f"~{fmt_seconds(p['durationEstimate'])} (limit {fmt_bytes(p['memoryLimit'])}, timeout {fmt_seconds(p['timeout'])})")
     for n, word in unfound_commands(job["steps"]):
-        print(f"warn  step {n} calls `{word}`, which is on no folder of this machine's PATH: the step will fail with "
-              f"\"command not found\" unless it installs it. A command your own shell has may not be here (`rg` is not: use "
-              f"grep)", file=sys.stderr)
+        print(f"warn  step {n} calls `{word}`, which is on no folder of this machine's PATH: "
+              "install it in the runner tool environment or provide it in the step", file=sys.stderr)
     if p["cannotRun"]:
         local = [f for f in config["files"] if not f.endswith("/pipeline.toml")]
         print("note: the local runner cannot run it: " + "; ".join(p["cannotRun"]) + ". It waits for a bigger runner. "

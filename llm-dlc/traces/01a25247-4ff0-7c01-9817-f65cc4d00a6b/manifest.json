@@ -12,26 +12,26 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-12-07T20:52:15.837Z",
-  "ended": "2026-12-09T13:09:48.027Z",
-  "duration_seconds": 145052,
+  "ended": "2026-12-09T13:16:57.043Z",
+  "duration_seconds": 145481,
   "stats": {
     "turns": 8,
-    "api_calls": 934,
-    "tool_calls": 1952,
-    "tool_errors": 66,
+    "api_calls": 968,
+    "tool_calls": 2034,
+    "tool_errors": 67,
     "compactions": 3,
     "peak_context_tokens": 541540,
     "usage": {
-      "input_tokens": 1105070,
-      "output_tokens": 519920,
-      "cache_read_input_tokens": 260760192,
+      "input_tokens": 1141889,
+      "output_tokens": 534790,
+      "cache_read_input_tokens": 268419200,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 982,
-    "exec": 910,
-    "apply_patch": 46,
+    "Bash": 1021,
+    "exec": 944,
+    "apply_patch": 55,
     "wait": 12,
     "send_message_to_user_async": 2
   },
@@ -39,6 +39,7 @@
     "ARCHITECTURE.md",
     "jobs/README.md",
     "jobs/disk.py",
+    "jobs/job_attention.py",
     "jobs/pipeline.py",
     "jobs/replay_storage.py",
     "jobs/sandbox.py",
@@ -59,6 +60,14 @@
     "jobs/workloads/generic.py",
     "jobs/workloads/verification.py",
     "llm-dlc/loops/in-the-loop-proof-storage-two-drives-brief-results.md",
+    "llm-dlc/tools/agy_client.py",
+    "llm-dlc/tools/agy_guard.py",
+    "llm-dlc/tools/brief_queue.py",
+    "llm-dlc/tools/proof_line.py",
+    "llm-dlc/tools/queue_state.py",
+    "llm-dlc/tools/sync.py",
+    "llm-dlc/tools/sync_commands/push.py",
+    "llm-dlc/tools/test_performance.py",
     "verification/experiments/run-operations-recovery/baseline.py",
     "verification/experiments/run-operations-recovery/handoff.md",
     "verification/experiments/run-operations-recovery/incidents.py",
@@ -118,24 +127,24 @@
     {
       "index": 3,
       "started": "2026-12-09T10:25:39.716Z",
-      "ended": "2026-12-09T13:09:48.027Z",
+      "ended": "2026-12-09T13:16:57.043Z",
       "turns": 2,
-      "api_calls": 57,
+      "api_calls": 91,
       "usage": {
-        "input_tokens": 208495,
-        "output_tokens": 35309,
-        "cache_read_input_tokens": 7704064,
+        "input_tokens": 245314,
+        "output_tokens": 50179,
+        "cache_read_input_tokens": 15363072,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 197037
+      "peak_context_tokens": 244920
     }
   ],
   "log": {
-    "sha256": "e428855ef25104b5fd80799d598603e8164bd05b8d78f4f9f5f2cda1a6a96aec",
-    "bytes": 15386561,
-    "lines": 7645,
-    "gzip_bytes": 2951351,
-    "path": "llm-dlc/traces/01a25247-4ff0-7c01-9817-f65cc4d00a6b/logs/e428855ef25104b5fd80799d598603e8164bd05b8d78f4f9f5f2cda1a6a96aec.jsonl.gz"
+    "sha256": "80faf0e68c9ad538795a20a35bfd8f7278f29932813427b76dd68235aaf18c85",
+    "bytes": 15964204,
+    "lines": 7930,
+    "gzip_bytes": 3066775,
+    "path": "llm-dlc/traces/01a25247-4ff0-7c01-9817-f65cc4d00a6b/logs/80faf0e68c9ad538795a20a35bfd8f7278f29932813427b76dd68235aaf18c85.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -394,6 +403,14 @@
       "summary": "Pin the operations baseline and the Pulsar and Jackson rehearsals",
       "body": "At fe15b7d42c6a the old report selected 1,198 of 3,182 receipts, including 504 passes. Five identified no-verdict calls and P151 account for the 44m09s Jackson exit-to-merge interval. A real temporary jj workspace reconstructs the missing Pulsar binding and the wave fixture records zero landings and admissions before a poll and one of each afterwards. Both saved JSON files reproduced exactly. All 706 selected tests passed, although concurrent input changes prevented a stable-tree receipt.\n\nThe writer can take the pinned handoff. Next verify both searches through the isolated runner in job 20261209-130932-verify-the-runner-search-tool-in-isolate-ad951eeaf30c, then evaluate job alerts, same-receipt review retries and scanner parity. The host queue was inspected read-only.",
       "log_sha256": "e428855ef25104b5fd80799d598603e8164bd05b8d78f4f9f5f2cda1a6a96aec"
+    },
+    {
+      "change_id": "ytkxxltzpxlstynkvlzzykznvuluypry",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Supply ripgrep to empty-home job steps (verification pending)",
+      "body": "Preparation and submission search the runner tool environment. The isolated worker receives just the executable at /run/itl-tools/rg. A machine-local copy of ripgrep 16.0.0 was provisioned for the non-login service. Nine workload tests and all sixteen format tests passed on the host. Job 20261209-130932-verify-the-runner-search-tool-in-isolate-ad951eeaf30c collects both the ordinary search and the refusal when its prerequisite is absent.\n\nNext compare the actionable and historical projections on the same immutable receipt cohort, and keep review preparation independent of the execution that supplied its evidence.",
+      "log_sha256": "80faf0e68c9ad538795a20a35bfd8f7278f29932813427b76dd68235aaf18c85"
     }
   ],
   "logs": {
@@ -509,6 +526,12 @@
       "bytes": 12526976,
       "lines": 6237,
       "gzip_bytes": 2364229,
+      "url": null
+    },
+    "80faf0e68c9ad538795a20a35bfd8f7278f29932813427b76dd68235aaf18c85": {
+      "bytes": 15964204,
+      "lines": 7930,
+      "gzip_bytes": 3066775,
       "url": null
     },
     "83c7d598f09517feeb399cc2e665221bb493ea0d56b65fbf1a3a789fc6ad1435": {

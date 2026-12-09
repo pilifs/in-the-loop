@@ -1,0 +1,33 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261209-130932-verify-the-runner-search-tool-in-isolate-ad951eeaf30c",
+  "title": "Verify the runner search tool in isolated work",
+  "description": "Use two disposable queues to run the same search with and without the machine ripgrep prerequisite. Record the empty home, binary, matching line, status and missing-tool receipt.",
+  "purpose": "test",
+  "submitted": {
+    "at": "2026-12-09T13:09:32+00:00",
+    "session": "01a25247-4ff0-7c01-9817-f65cc4d00a6b",
+    "run": "single-in-the-loop-run-operations-recovery"
+  },
+  "resources": {
+    "cpus": 1.0,
+    "memory": "1G",
+    "duration": "2m",
+    "timeout": "6m",
+    "disk": "4G"
+  },
+  "environment": {
+    "network": "host"
+  },
+  "steps": [
+    {
+      "name": "Run positive and missing-tool controls",
+      "run": "python3 verification/experiments/run-operations-recovery/search.py",
+      "cwd": "."
+    }
+  ],
+  "outputs": [
+    "verification/experiments/run-operations-recovery/search-result.json"
+  ]
+}

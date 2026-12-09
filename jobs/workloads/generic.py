@@ -33,7 +33,7 @@ def tools() -> dict:
 
 def missing(requires) -> list:
     """Which of a job's requirements this machine lacks."""
-    return [r for r in requires if not shutil.which(r)]
+    return [r for r in requires if not shutil.which(r, path=core.sandbox.runner_path())]
 
 
 def reservation(runner, job, job_plan, source) -> int:

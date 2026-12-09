@@ -32,6 +32,21 @@ import tempfile
 from pathlib import Path
 
 REFUSED = 125      # the exit of `run` when the network could not be taken away: nothing was run
+
+
+def runner_path() -> str:
+    """Host commands plus the machine's provisioned step tools, including for a non-login runner."""
+    folder = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share") / "in-the-loop/runner-tools"
+    return os.pathsep.join([os.environ.get("PATH", os.defpath), str(folder)])
+
+
+def search_tool(box: list[str], env: dict) -> None:
+    """Expose only the runner's rg in an empty-home step. The job cannot select the host bind source."""
+    binary = shutil.which("rg", path=runner_path())
+    if binary:
+        box[-1:-1] = ["--dir", "/run/itl-tools", "--ro-bind", os.path.realpath(binary), "/run/itl-tools/rg"]
+        env["PATH"] = "/run/itl-tools" + os.pathsep + env.get("PATH", os.defpath)
+
 # What runs inside the sandbox to see what is there. A public address by number (no lookup involved), then a name.
 PROBE = r"""
 import json, os, socket, stat

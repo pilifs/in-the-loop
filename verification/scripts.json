@@ -2769,6 +2769,26 @@
    "recordsCount": 0
   },
   {
+   "script": "verification/experiments/run-operations-recovery/search.py",
+   "class": "historical-only tool",
+   "why": "committed jobs ran it, and nothing live names it: it stays where their commands find it",
+   "owner": "experiments",
+   "jobs": 1,
+   "lastJob": "20261209-130932-verify-the-runner-search-tool-in-isolate-ad951eeaf30c",
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [],
+   "pages": [],
+   "pagesCount": 0,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
    "script": "verification/experiments/verification-intake-fast-follow-10/evaluate.py",
    "class": "historical-only tool",
    "why": "a run's record names it, and no job, test, code or live page does: it stays for that record's reader",
@@ -7165,6 +7185,7 @@
    },
    "tests": [],
    "code": [
+    "verification/experiments/run-operations-recovery/search.py",
     "verification/storage/two-drives/inventory.py"
    ],
    "pages": [
@@ -7548,13 +7569,13 @@
  ],
  "totals": {
   "unit": "scripts",
-  "of": 292,
+  "of": 293,
   "byClass": {
    "shared runner code": 2,
    "compatibility entry point": 1,
    "test": 9,
    "supported campaign replay": 180,
-   "historical-only tool": 74,
+   "historical-only tool": 75,
    "orphan candidate": 26
   }
  }
