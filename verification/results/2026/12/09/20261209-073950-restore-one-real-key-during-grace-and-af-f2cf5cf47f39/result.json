@@ -1,0 +1,300 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261209-073950-restore-one-real-key-during-grace-and-af-f2cf5cf47f39",
+  "title": "Restore one real key during grace and after local purge",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 13.8s, peak 1.0 GiB (estimated 2m00s, 2.0 GiB); 1 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/09/20261209-073950-restore-one-real-key-during-grace-and-af-f2cf5cf47f39.json",
+    "sha256": "c7ea0e29726fec89cc23a621799b2b2a3df5bdeff250fb5109519218c14c9810",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261209-073950-restore-one-real-key-during-grace-and-af-f2cf5cf47f39",
+      "title": "Restore one real key during grace and after local purge",
+      "description": "Use the verified tool-and-keys closure in a disposable volume. Recall it during grace without fetching payloads, then purge the local generation, restore the same key from an empty archive cache, verify its entire manifest and reject the old release plan.",
+      "purpose": "verify",
+      "labels": {
+        "capability": [
+          "storage-recall"
+        ]
+      },
+      "submitted": {
+        "at": "2026-12-09T07:39:50+00:00",
+        "session": "01a25247-4ff0-7c01-9817-f65cc4d00a6b",
+        "run": "single-in-the-loop-proof-storage-current-drive",
+        "phase": "domain"
+      },
+      "resources": {
+        "cpus": 1.0,
+        "memory": "2G",
+        "duration": "2m",
+        "disk": "3G"
+      },
+      "steps": [
+        {
+          "name": "Reopen the archived key on the same journal",
+          "run": "python3 verification/storage/current-drive/pilot.py reopen vertx",
+          "cwd": "."
+        }
+      ],
+      "outputs": [
+        "verification/storage/current-drive/reopened-key.json"
+      ]
+    }
+  },
+  "sourceCommit": "31f2f4d53285a3b07e64d1a6e180cc824e500c25",
+  "runnerRoles": {
+    "source": "31f2f4d53285a3b07e64d1a6e180cc824e500c25",
+    "requiredLevel": 2,
+    "capabilities": [
+      "resources.disk"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "3c91beab7384c50c446932ff9b896b85dc8d98a5",
+        "digest": "d032c2d70fb96d263f138b84ac3ddcbd60ecd8561987d845e6b87bdbc203dac6",
+        "formatLevel": 5
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "3c91beab7384c50c446932ff9b896b85dc8d98a5",
+        "digest": "d032c2d70fb96d263f138b84ac3ddcbd60ecd8561987d845e6b87bdbc203dac6",
+        "formatLevel": 5
+      }
+    }
+  },
+  "startedAt": "2026-12-09T07:44:59+00:00",
+  "finishedAt": "2026-12-09T07:45:26+00:00",
+  "wallSeconds": 27.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 439812,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "d032c2d70fb96d263f138b84ac3ddcbd60ecd8561987d845e6b87bdbc203dac6",
+      "commit": "3c91beab7384c50c446932ff9b896b85dc8d98a5",
+      "formatLevel": 5
+    }
+  },
+  "limits": {
+    "cpus": 1.0,
+    "memoryLimitBytes": 3221225472,
+    "timeoutSeconds": 480.0
+  },
+  "estimate": {
+    "cpus": 1.0,
+    "memoryBytes": 2147483648,
+    "durationSeconds": 120.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 1075421184,
+    "wallSeconds": 13.8,
+    "cpuSeconds": 7.5,
+    "memoryOfEstimate": 0.5,
+    "durationOfEstimate": 0.12
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Reopen the archived key on the same journal",
+      "run": "python3 verification/storage/current-drive/pilot.py reopen vertx",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 480.0,
+      "cancelled": false,
+      "wallSeconds": 13.829,
+      "cpuSeconds": 7.544,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 1075421184,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-reopen-the-archived-key-on-the.log",
+        "lines": 0,
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "host",
+        "enforced": false,
+        "why": "the host's network, as the runner's machine gives it"
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/storage/current-drive/reopened-key.json",
+      "change": "added",
+      "bytes": 384,
+      "sha256": "62b5c515e13870153c7ffb9e4f79400999f68ce4cfd6c6c1615025e38b7355e0",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-09T07:46:10+00:00",
+    "applied": [
+      "verification/storage/current-drive/reopened-key.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "fff944bc5e2d29be2cd95590b72205161213fdcc2f70780327039178165612df",
+    "disk": {
+      "resultBytes": 24576,
+      "retainedBytes": 61440
+    }
+  },
+  "attempt": {
+    "id": "20261209-073950-restore-one-real-key-during-grace-and-af-f2cf5cf47f39.001.b5783c",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261209-073950-restore-one-real-key-during-grace-and-af-f2cf5cf47f39/001-b5783c",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 13.0,
+  "declared": [
+    {
+      "path": "verification/storage/current-drive/reopened-key.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261209-073950-restore-one-real-key-during-grace-and-af-f2cf5cf47f39.001.b5783c"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 309.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 27.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 13.0,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 13.8,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 7.5,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 13.8
+    },
+    "queue": {
+      "writtenAt": null,
+      "announcedAt": "2026-12-09T07:44:06+00:00",
+      "seenAt": "2026-12-09T07:44:58+00:00",
+      "admittedAt": "2026-12-09T07:44:59+00:00",
+      "startedAt": "2026-12-09T07:44:59+00:00",
+      "runnerAtWorkWhenAnnounced": false,
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": 52.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 1.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261209T074526Z-0415045181605ecf",
+      "outputs": "20261209T074526Z-064829347bc0a6c2",
+      "diff": "20261209T074526Z-08488722c8c681d2"
+    }
+  },
+  "disk": {
+    "reservationBytes": 3221225472,
+    "freeAtStartBytes": 177494614016,
+    "peakBytes": 3213115392,
+    "endBytes": 3213115392,
+    "retainedBytes": 49152,
+    "samples": 3,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}
