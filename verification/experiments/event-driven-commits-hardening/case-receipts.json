@@ -1,7 +1,7 @@
 {
   "schema": "itl-event-writer-hardening-cases/v1",
-  "asOf": "2026-12-09T22:28:24Z",
-  "phase": "phase 1, after Pulsar settlement",
+  "asOf": "2026-12-09T22:58:27.222311+00:00",
+  "phase": "phase 1 complete, independent JUnit reassessment requested",
   "inputs": {
     "path": "verification/experiments/event-driven-commits-hardening/entry-evidence.json",
     "sha256": "bf6f1b9edc181006e7b6841360fd882ae8e7765accbee1b7b0fc79ca523393b4"
@@ -270,7 +270,8 @@
         "independentLanding": {
           "firstOutcome": "passed",
           "state": "passed",
-          "evidence": "Two accepted submissions. Four samples bracket the checkpoint of B during A’s single authorized transfer. Pulsar’s recovered descriptor still identifies A after B."
+          "evidence": "Two accepted submissions. Four samples bracket the checkpoint of B during A’s single authorized transfer. Pulsar’s recovered descriptor still identifies A after B.",
+          "resumeCommand": "python3 verification/experiments/event-driven-commits-hardening/settlement.py replay-sealed"
         },
         "recoveryAndCustody": {
           "firstOutcome": "passed",
@@ -278,10 +279,14 @@
           "evidence": "Cold ordinary archive restore before and after removal of the bound producer matched its sealed length and digest."
         },
         "publicationAndReplay": {
-          "state": "awaiting measurement",
-          "firstOutcome": null,
-          "missing": "separate authorized ranges, covering tests, release tags, served bytes and side-effect counts after replay",
-          "owner": "event-driven-commits-hardening evaluator with member receipts"
+          "firstOutcome": "blocked",
+          "firstMissingFact": "Covering test of A failed in the shared rehearsal-fixture environment.",
+          "owner": "staging promotion gate",
+          "firstTest": "5d3d829a4f5146b185803f2637b75f10",
+          "state": "passed",
+          "repairedTest": "5dfd9200294f4796bf0666c04081e98f",
+          "evidence": "Fresh independent default suite on the same tree, tagged closed inventory, B excluded during A authority, no replay side effects.",
+          "resumeCommand": "python3 verification/experiments/event-driven-commits-hardening/settlement.py readback"
         }
       },
       "queueDisposition": "reported",
@@ -499,6 +504,145 @@
         "tags": {
           "9c8a67a403b44417da936e3c3db93d6ce9787933": "9961be89bf543ea2cb46476a957c0ab2121c21f3"
         }
+      },
+      "releaseResult": {
+        "base": "75e9b60ade37470ae308a766cc6bcf273fc92a42",
+        "commits": [
+          "9c8a67a403b44417da936e3c3db93d6ce9787933"
+        ],
+        "cuts": [
+          "sha256:d01a0e4ae78f73050a3f166042fa69c7a94d72925575cc8119779190929d3ae4"
+        ],
+        "deliveries": [
+          {
+            "consumer": "promotion-finalize",
+            "created": 1796850516.1562653,
+            "detail": {
+              "after": "9c8a67a403b44417da936e3c3db93d6ce9787933",
+              "aggregate": "remote/origin/main",
+              "before": "75e9b60ade37470ae308a766cc6bcf273fc92a42",
+              "cause": "322fb998080e47c0060fd3273abd8b616acc197be8c0bb0b5f6a305c64c3f692",
+              "id": "1bd35a31a850db91166ce002bc06dca1f20e065a4dc1f29d44fed724aa83796b",
+              "kind": "MainAdvanced",
+              "repository": "writer03-two-pr-02",
+              "schema": "itl-writer-event/v1",
+              "tag": "9961be89bf543ea2cb46476a957c0ab2121c21f3",
+              "tagTarget": "9c8a67a403b44417da936e3c3db93d6ce9787933"
+            },
+            "due": 1796855286.8219643,
+            "event": "652042f5226ec0aafe20546b3713e4769e89d9235dd8f568c45a0d6fb56888e2",
+            "expiry": null,
+            "kind": "RequestPromotion",
+            "state": "done",
+            "tries": 1
+          },
+          {
+            "consumer": "public-transfer",
+            "created": 1796850516.1563206,
+            "detail": {
+              "bytes": 1342140,
+              "named": "d01a0e4ae78f73050a3f166042fa69c7a94d72925575cc8119779190929d3ae4",
+              "newPublications": 1,
+              "readback": "verified",
+              "revision": "9c8a67a403b44417da936e3c3db93d6ce9787933",
+              "session": "01a25c67-b083-7912-a46c-d9e02818f416",
+              "sha256": "d01a0e4ae78f73050a3f166042fa69c7a94d72925575cc8119779190929d3ae4",
+              "url": "https://terminalvalue.net/raw-traces/01a25c67-b083-7912-a46c-d9e02818f416/d01a0e4ae78f73050a3f166042fa69c7a94d72925575cc8119779190929d3ae4.jsonl.gz",
+              "verifiedAt": 1796855269.8721156
+            },
+            "due": 1796855269.8789105,
+            "event": "1629af02c7f37a5d663f515a523dd1c4679b5e4ed9bbf07801b7daeaf5ca9f9a",
+            "expiry": null,
+            "kind": "PublicTransferRequested",
+            "state": "done",
+            "tries": 1
+          }
+        ],
+        "inventory": {
+          "digest": "sha256:af00c78a557489e89d94a1936922e8a59ffb0da8d4877cb590959f45a2d037a8",
+          "occurrence": "20261209T222804Z-0040396277a51336",
+          "sha256": "ccdcccfd5c8a06bc9c928ed7c06c253683e20738b64559127443189c71e1949e"
+        },
+        "originals": [
+          {
+            "access": "restricted",
+            "bytes": "verified",
+            "custody": "remote_verified",
+            "occurrence": "20261209T201803Z-384761b7a06f9400",
+            "of": "session-transcript",
+            "session": "01a25c67-b083-7912-a46c-d9e02818f416"
+          },
+          {
+            "access": "ordinary",
+            "bytes": "verified",
+            "custody": "remote_verified",
+            "occurrence": "20261209T201954Z-16563407c107f5c8",
+            "of": "checkpoint-receipt",
+            "session": null
+          },
+          {
+            "access": "ordinary",
+            "bytes": "verified",
+            "custody": "remote_verified",
+            "occurrence": "20261209T222430Z-07687711486f4219",
+            "of": "trace-log",
+            "session": "01a25c67-b083-7912-a46c-d9e02818f416"
+          }
+        ],
+        "policy": {
+          "checkpoint": 6,
+          "redaction": 11
+        },
+        "request": "322fb998080e47c0060fd3273abd8b616acc197be8c0bb0b5f6a305c64c3f692",
+        "state": "released",
+        "tag": "9961be89bf543ea2cb46476a957c0ab2121c21f3",
+        "target": "9c8a67a403b44417da936e3c3db93d6ce9787933",
+        "test": {
+          "outcome": "clean-pass",
+          "run": "5dfd9200294f4796bf0666c04081e98f",
+          "tally": "default tier: 190 of 190 passed",
+          "tree": "975b3611675ef559cae2e85de1bef9d2ea410713",
+          "when": "2026-12-09T21:07:50+0000"
+        },
+        "tree": "975b3611675ef559cae2e85de1bef9d2ea410713"
+      },
+      "finalReader": {
+        "at": "2026-12-09T22:53:09Z",
+        "binding": "9c8a67a403b44417da936e3c3db93d6ce9787933",
+        "commit": "9c8a67a403b44417da936e3c3db93d6ce9787933",
+        "cuts": [
+          {
+            "available": true,
+            "cutId": "251c992a86367d63eea26ded8bed145fca170acc679e5f4874cf353b591c58bb",
+            "gzipSha256": "744b50911e2a530ba7fdc50013d2bc6500937d0891a2f14c1c45263dfd692446",
+            "locator": "raw-traces/01a25c67-b083-7912-a46c-d9e02818f416/d01a0e4ae78f73050a3f166042fa69c7a94d72925575cc8119779190929d3ae4.jsonl.gz",
+            "readbackBytes": 1342140,
+            "readbackSha256": "d01a0e4ae78f73050a3f166042fa69c7a94d72925575cc8119779190929d3ae4",
+            "sealedBytes": 1342140,
+            "session": "01a25c67-b083-7912-a46c-d9e02818f416",
+            "sha256": "d01a0e4ae78f73050a3f166042fa69c7a94d72925575cc8119779190929d3ae4"
+          }
+        ],
+        "develop": "f48f2e0caab94aa0a6d303f9d46f24860f9c35dd",
+        "main": "9c8a67a403b44417da936e3c3db93d6ce9787933",
+        "schema": "itl-hardening-independent-readback/v1",
+        "tags": {
+          "9c8a67a403b44417da936e3c3db93d6ce9787933": "9961be89bf543ea2cb46476a957c0ab2121c21f3"
+        }
+      },
+      "assessmentSetup": {
+        "client": "claude",
+        "legs": 1,
+        "model": "claude-opus-5-5",
+        "run": "pr-pulsar-25988-a5e936821734-brief-setup",
+        "session": "744c2732-570c-4091-abcb-c17eff2cdb95"
+      },
+      "timingSeconds": {
+        "queueToRunnerStart": 1787.29,
+        "runnerStartToFinish": 192.0,
+        "runnerMeasuredWall": 177.6,
+        "droppedReplyToAcknowledgedCheckpoint": 57.63,
+        "authorizedToPublicReadback": 4753.716
       }
     },
     {
@@ -535,14 +679,19 @@
       "selectedParent": "75e9b60ade37470ae308a766cc6bcf273fc92a42",
       "scores": {
         "realInputAndExecution": {
-          "firstOutcome": "passed",
-          "state": "passed",
-          "evidence": "Independent staged reader verified the exact first job, 39 outputs, 42 prepared files, 26 observed grades and four open grades. The separate queue checkpoint disposition is blocked."
+          "firstOutcome": "blocked",
+          "state": "blocked at queue checkpoint",
+          "evidence": "Independent staged reader verified the exact first job, 39 outputs, 42 prepared files, 26 observed grades and four open grades. The separate queue checkpoint disposition is blocked.",
+          "staging": "passed",
+          "firstMissingFact": "the Proof Workflow report could not be verified: the collector view predates a published receipt for this assessment",
+          "owner": "Proof Workflow publisher and independent JUnit reassessor",
+          "resumeCommand": "python3 verification/experiments/event-driven-commits-hardening/inputs.py junit-checkpoint"
         },
         "independentLanding": {
           "firstOutcome": "passed",
           "state": "passed",
-          "evidence": "Two accepted submissions. Four samples bracket the checkpoint of B during A’s single authorized transfer. Pulsar’s recovered descriptor still identifies A after B."
+          "evidence": "Two accepted submissions. Four samples bracket the checkpoint of B during A’s single authorized transfer. Pulsar’s recovered descriptor still identifies A after B.",
+          "resumeCommand": "python3 verification/experiments/event-driven-commits-hardening/settlement.py replay-sealed"
         },
         "recoveryAndCustody": {
           "firstOutcome": "passed",
@@ -550,10 +699,13 @@
           "evidence": "Three unpublished generations sampled before retry. Complete review and all 23 historical references after retry. Zero new proof jobs."
         },
         "publicationAndReplay": {
-          "state": "awaiting measurement",
-          "firstOutcome": null,
-          "missing": "separate authorized ranges, covering tests, release tags, served bytes and side-effect counts after replay",
-          "owner": "event-driven-commits-hardening evaluator with member receipts"
+          "firstOutcome": "failed",
+          "state": "blocked",
+          "firstMissingFact": "No passed covering default run for B. Its committed script inventory lacks recovery/readback.py and recovery/recover.py.",
+          "owner": "script-inventory projection and staging promotion gate",
+          "readback": "Both authorized public and private deliveries verified. No B tag. Main stayed at A. Recovery replay preserved the failed gate.",
+          "resumeCommand": "stage call watcher writer work projections --limit 2 && stage call watcher writer work script-inventory --limit 1",
+          "resumeCondition": "A separately selected inventory-corrected revision must pass its own full gate. The original B request remains bound to B."
         }
       },
       "queueDisposition": "blocked",
@@ -706,13 +858,269 @@
             "9c8a67a403b44417da936e3c3db93d6ce9787933": "9961be89bf543ea2cb46476a957c0ab2121c21f3",
             "f48f2e0caab94aa0a6d303f9d46f24860f9c35dd": null
           }
+        },
+        "reviewAfterHeldFinalizationAndReplay": {
+          "at": "2026-12-09T22:58:27.222311+00:00",
+          "commit": "f48f2e0caab94aa0a6d303f9d46f24860f9c35dd",
+          "assessment": "writer03-original-review",
+          "caseFilesInManifest": 63,
+          "publicationManifestSha256": "32d6f414301744a526a3b807e9bf2dde9834fa7f222bcebefbe99a6d418ffb15",
+          "preparedMembers": 42,
+          "historicalReferences": 23,
+          "successorMarkdownLinks": 25,
+          "receiptOutputs": 39,
+          "receiptSha256": "750b93a9578d7d368ab9fb8154ec7e088b36c024a7b8fec485875c26f46b8749",
+          "openSides": 4,
+          "finiteMatched": 26,
+          "candidates": [
+            "RC-fea1677984",
+            "RC-7648f054ed",
+            "RC-d302482aec",
+            "RC-e8af21bd4d",
+            "RC-af5280af52",
+            "RC-5f43e39821"
+          ],
+          "reviewJsonSha256": "a34dc40b4f9cdee62160e3aedd2be56e9ecd49db300a28940425ddb01d43780a",
+          "reviewMarkdownSha256": "ff894ac3c22b5c03866ba40c96bf496a2a9a4c4f2e0d76b7b84ba97a416b6ccf"
         }
       },
       "landingSeconds": 3.034,
-      "firstQueueBlocker": "the Proof Workflow report could not be verified: the collector view predates a published receipt for this assessment"
+      "firstQueueBlocker": "the Proof Workflow report could not be verified: the collector view predates a published receipt for this assessment",
+      "releaseResult": {
+        "base": "9c8a67a403b44417da936e3c3db93d6ce9787933",
+        "deliveries": [
+          {
+            "consumer": "promotion-finalize",
+            "created": 1796856427.7043746,
+            "detail": {
+              "reason": "investigate the original test inputs before promotion: 9177cd2de06e4597974bc48933bd824e"
+            },
+            "due": 1796856608.7565243,
+            "event": "1032979e09307450d3fd6c64491c9db2ffd2a083070e14496d074c81574a03a3",
+            "expiry": null,
+            "kind": "RequestPromotion",
+            "state": "retry",
+            "tries": 1
+          },
+          {
+            "consumer": "public-transfer",
+            "created": 1796856427.7044106,
+            "detail": {
+              "bytes": 1419496,
+              "named": "be06fee95d3dcd98a088ca3c14a7597477ff772c8ff1246aedbde40d25936564",
+              "newPublications": 1,
+              "readback": "verified",
+              "revision": "f48f2e0caab94aa0a6d303f9d46f24860f9c35dd",
+              "session": "01a25cc5-b4f3-7fc2-9420-375ae5e668bd",
+              "sha256": "be06fee95d3dcd98a088ca3c14a7597477ff772c8ff1246aedbde40d25936564",
+              "url": "https://terminalvalue.net/raw-traces/01a25cc5-b4f3-7fc2-9420-375ae5e668bd/be06fee95d3dcd98a088ca3c14a7597477ff772c8ff1246aedbde40d25936564.jsonl.gz",
+              "verifiedAt": 1796856461.4460855
+            },
+            "due": 1796856461.465726,
+            "event": "dbaf4278cf2df79669c74c2e1dc1b08ed38e627df744be1573f34a528144600b",
+            "expiry": null,
+            "kind": "PublicTransferRequested",
+            "state": "done",
+            "tries": 1
+          }
+        ],
+        "observedInventory": {
+          "digest": "sha256:e010f622d7f476906819cf84378a075a393a9ed82cae2e1eae7b91c931450836",
+          "open": [],
+          "originals": [
+            {
+              "access": "restricted",
+              "bytes": "verified",
+              "custody": "remote_verified",
+              "occurrence": "20261209T220031Z-2939557031768d49",
+              "of": "session-transcript",
+              "session": "01a25cc5-b4f3-7fc2-9420-375ae5e668bd"
+            },
+            {
+              "access": "ordinary",
+              "bytes": "verified",
+              "custody": "remote_verified",
+              "occurrence": "20261209T220134Z-587085b5f35a1c4c",
+              "of": "checkpoint-receipt",
+              "session": null
+            },
+            {
+              "access": "ordinary",
+              "bytes": "verified",
+              "custody": "remote_verified",
+              "occurrence": "20261209T222430Z-4658133adeff08f1",
+              "of": "trace-log",
+              "session": "01a25cc5-b4f3-7fc2-9420-375ae5e668bd"
+            }
+          ],
+          "test": {
+            "covering_run": null,
+            "tree": "50dd617e571f9095dec5133fb39c17e6bc18c508"
+          }
+        },
+        "reason": "investigate the original test inputs before promotion: 9177cd2de06e4597974bc48933bd824e",
+        "request": "99b639eea411dc7904c3f78808399835615ab226bd2f6d737cc4c837ab81ff26",
+        "state": "blocked",
+        "tag": null,
+        "target": "f48f2e0caab94aa0a6d303f9d46f24860f9c35dd",
+        "tree": "50dd617e571f9095dec5133fb39c17e6bc18c508"
+      },
+      "finalReader": {
+        "at": "2026-12-09T22:53:10Z",
+        "binding": "4255801ce0803842dd18169a97218c390b7c1967",
+        "commit": "f48f2e0caab94aa0a6d303f9d46f24860f9c35dd",
+        "cuts": [
+          {
+            "available": true,
+            "cutId": "69acc350990048383600d64aef3e059b80ad9ed13f21b9a899ce47faf46275fb",
+            "gzipSha256": "b81bada2b4dfb695c75ecece6f661f0df71425d08ea71270bfd8cd5f07edded0",
+            "locator": "raw-traces/01a25cc5-b4f3-7fc2-9420-375ae5e668bd/be06fee95d3dcd98a088ca3c14a7597477ff772c8ff1246aedbde40d25936564.jsonl.gz",
+            "readbackBytes": 1419496,
+            "readbackSha256": "be06fee95d3dcd98a088ca3c14a7597477ff772c8ff1246aedbde40d25936564",
+            "sealedBytes": 1419496,
+            "session": "01a25cc5-b4f3-7fc2-9420-375ae5e668bd",
+            "sha256": "be06fee95d3dcd98a088ca3c14a7597477ff772c8ff1246aedbde40d25936564"
+          }
+        ],
+        "develop": "f48f2e0caab94aa0a6d303f9d46f24860f9c35dd",
+        "main": "9c8a67a403b44417da936e3c3db93d6ce9787933",
+        "schema": "itl-hardening-independent-readback/v1",
+        "tags": {
+          "9c8a67a403b44417da936e3c3db93d6ce9787933": "9961be89bf543ea2cb46476a957c0ab2121c21f3",
+          "f48f2e0caab94aa0a6d303f9d46f24860f9c35dd": null
+        }
+      },
+      "assessmentSetup": {
+        "client": "claude",
+        "legs": 1,
+        "model": "claude-opus-5-5",
+        "run": "pr-junit-framework-6261-8f9a7828dab2-brief-setup",
+        "session": "bfc3a116-e9f6-4924-9ae8-57e2c5713089"
+      },
+      "coverageAttempts": [
+        {
+          "id": "9177cd2de06e4597974bc48933bd824e",
+          "tree": "50dd617e571f9095dec5133fb39c17e6bc18c508",
+          "result": "failed/incomplete",
+          "treeVerified": true,
+          "started": "2026-12-09T22:24:51.559361+00:00",
+          "elapsedSeconds": 1498.466633739008,
+          "failed": [
+            "jobs/test_coexistence.py",
+            "jobs/test_family_gate.py",
+            "jobs/test_job_times.py",
+            "jobs/test_script_inventory.py",
+            "jobs/test_view.py",
+            "llm-dlc/tools/test_artifacts.py",
+            "llm-dlc/tools/test_performance.py",
+            "llm-dlc/tools/test_promotion.py",
+            "llm-dlc/tools/test_rehearsal.py",
+            "llm-dlc/tools/test_transfers.py",
+            "llm-dlc/tools/test_worker_view.py",
+            "llm-dlc/tools/test_writer_cutover.py",
+            "llm-dlc/tools/test_writer_publication.py",
+            "verification/test_pipeline.py"
+          ],
+          "recovered": [
+            "jobs/test_delayed_setup.py",
+            "jobs/test_setup.py"
+          ],
+          "groups": 190,
+          "sha256": "b995bec1b1b36e0b07945741b15c0a7521fc7e2e1b28ab35bb7f4e9ee406c541"
+        },
+        {
+          "id": "dca02aa063a14ff38765451ebf348049",
+          "tree": "50dd617e571f9095dec5133fb39c17e6bc18c508",
+          "result": "failed/incomplete",
+          "treeVerified": true,
+          "started": "2026-12-09T22:32:18.693643+00:00",
+          "elapsedSeconds": 835.9118144729873,
+          "failed": [
+            "jobs/test_script_inventory.py",
+            "lib/tools/test_tests_leave_nothing.py"
+          ],
+          "recovered": [],
+          "groups": 190,
+          "sha256": "dcb7b9e6cac773ad23284326a6a2a09fa4acf9c76c815c3b28b3bc946c9fcd9c"
+        }
+      ],
+      "coverageControls": {
+        "sourceDirectories": "The exact B checkout in an independent clone. Both fixes were exercised without changing staging refs.",
+        "neutralTemporaryDirectory": "All five guard tests passed on unchanged B when the enclosing directory contained no UUID.",
+        "inventory": "The stock renderer wrote verification/scripts.json and verification/scripts.md. All eight inventory tests passed on that distinct working tree.",
+        "guardRepair": "qpkmkzxwlwol",
+        "coveringRunForB": null
+      },
+      "publicationRegression": {
+        "schema": "writer03-checkpoint-regression/v1",
+        "job": "20261208-181053-pr-junit-framework-6-review-e8fa692f",
+        "receiptSha256": "750b93a9578d7d368ab9fb8154ec7e088b36c024a7b8fec485875c26f46b8749",
+        "originalPlanSha256": "9a1089e1097ec660370556acae5d79ac66ce4db752ea192c27a4d304c156fe2c",
+        "matched": 26,
+        "open": 4,
+        "outputs": 39,
+        "identicalRedelivery": true,
+        "reviewSha256": "ccbe1729657ba0ed4fc0c4d158ae54e00cd383a4f2af072b99bfbbf348084762",
+        "writer": {
+          "command": "65e56d74eb278b45405198d26358050f7817c3ba4bacddacd8e4a89ad9bf8d4c",
+          "revision": "c1e05fb421821c6874c1cfb9d2cd4914921fff11",
+          "files": 42
+        },
+        "refused": {
+          "wrongReceipt": "the collector returned a different receipt for the retained attempt",
+          "changedScope": "bind every routed claim to a changed subject, falsifier and registered independent control",
+          "staleView": "the collector view predates a published receipt for this assessment"
+        }
+      },
+      "generationSamples": [
+        {
+          "sample": "before interruption",
+          "at": "2026-12-09T21:52:55.886035+00:00",
+          "state": "unpublished"
+        },
+        {
+          "sample": "after interruption",
+          "at": "2026-12-09T21:52:55.926765+00:00",
+          "state": "unpublished"
+        },
+        {
+          "sample": "immediately before retry",
+          "at": "2026-12-09T21:52:55.964121+00:00",
+          "state": "unpublished"
+        },
+        {
+          "sample": "after retry",
+          "at": "2026-12-09T21:52:56.211830+00:00",
+          "state": "complete"
+        }
+      ],
+      "originalConsumerAttempts": [
+        {
+          "invocation": "first",
+          "at": "2026-12-09T21:52:55.850441+00:00",
+          "end": "2026-12-09T21:52:55.893979+00:00",
+          "exit": -9,
+          "inputSha256": "a2ba04e969d4e01deb8d1b2ca89ccceca310f63a5b3ad92b8c53f370f9ebc037",
+          "outputManifestSha256": "5a74c5d0b7363bbb7c509edc0ffd3c092757607c567e1a4f8fdf8eeb50aa00ff"
+        },
+        {
+          "invocation": "retry",
+          "at": "2026-12-09T21:52:56.145511+00:00",
+          "end": "2026-12-09T21:52:56.175763+00:00",
+          "exit": 0,
+          "inputSha256": "a2ba04e969d4e01deb8d1b2ca89ccceca310f63a5b3ad92b8c53f370f9ebc037",
+          "outputManifestSha256": "5a74c5d0b7363bbb7c509edc0ffd3c092757607c567e1a4f8fdf8eeb50aa00ff"
+        }
+      ],
+      "timingSeconds": {
+        "watcherLanding": 3.034,
+        "AOrderToBCheckpoint": 3175.844,
+        "firstUnpublishedSampleToComplete": 0.326,
+        "authorizedToPublicReadback": 33.742
+      }
     }
   ],
-  "nextDecision": "Finish B’s independent covering gate and release, replay both deliveries, and check a separately registered JUnit recovery against the queue checkpoint using its original receipt. No new PR proof jobs.",
+  "nextDecision": "Round 2 must independently verify the JUnit queue checkpoint from the first historical receipt and prepare an inventory-corrected descendant of B with its own covering receipt. On return, independently read that receipt before selecting the repair revision for its own local staging release. Keep the first B tag absent.",
   "interval": {
     "evidence": {
       "path": "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/writer03-original-review/staging/interval.json",
@@ -742,5 +1150,195 @@
     ],
     "caseLandings": 2,
     "supportingPreparations": 4
+  },
+  "replay": {
+    "at": "2026-12-09T22:51:09Z",
+    "caseJobs": {
+      "20261209-193857-pr-pulsar-25988-a5e9-review-e0ea77e9": {
+        "attempts": [],
+        "case": "pr-pulsar-25988-a5e936821734",
+        "state": "collected"
+      }
+    },
+    "eventIdsSha256": "7bd6540124ba4c88a1623ea457156ec3ff3ff76e802f69d23e4021f143d2f836",
+    "eventsByKind": {
+      "BaselineImported": 1,
+      "CommitLanded": 2,
+      "DevelopCheckpointPublished": 2,
+      "InterventionWindow": 1,
+      "MainAdvanced": 1,
+      "PublicTransferRequested": 2,
+      "RequestCheckpoint": 2,
+      "RequestPromotion": 2,
+      "SelectEligibleParent": 2,
+      "SubmissionRecorded": 12,
+      "TracePublished": 2,
+      "WriterInitialized": 1
+    },
+    "freshRebuildDeliveries": 0,
+    "newLandings": 0,
+    "newPaidStarts": 0,
+    "newPhysicalAttempts": 0,
+    "newProofJobs": 0,
+    "newPublications": 0,
+    "newRefMoves": 0,
+    "physicalAttemptsByEvent": {
+      "private-transfer": {
+        "124991c0a082784dc2e2ee25b2c012ce7ea87e2f99f4738879f3f4917c10dbe7": 1,
+        "b8ae604ee0d8b208fa1b653f52815ba283404066331af6abd94586085f3956ba": 1
+      },
+      "promotion-finalize": {
+        "1032979e09307450d3fd6c64491c9db2ffd2a083070e14496d074c81574a03a3": 1,
+        "652042f5226ec0aafe20546b3713e4769e89d9235dd8f568c45a0d6fb56888e2": 1
+      },
+      "public-transfer": {
+        "1629af02c7f37a5d663f515a523dd1c4679b5e4ed9bbf07801b7daeaf5ca9f9a": 1,
+        "dbaf4278cf2df79669c74c2e1dc1b08ed38e627df744be1573f34a528144600b": 1
+      }
+    },
+    "polling": {
+      "authority": "watcher-only",
+      "generation": 0,
+      "lastHandled": null,
+      "scope": "brief-queue"
+    },
+    "preservedPendingFinalization": {
+      "1032979e09307450d3fd6c64491c9db2ffd2a083070e14496d074c81574a03a3": {
+        "command": "99b639eea411dc7904c3f78808399835615ab226bd2f6d737cc4c837ab81ff26",
+        "reason": "investigate the original test inputs before promotion: 9177cd2de06e4597974bc48933bd824e"
+      }
+    },
+    "queueSha256": "ab971c12be651d9e22eca5f75442df823341f3d46993b9962d6a74a8fce27625",
+    "receiptIds": [
+      "c3e52226edf079449d0548325ff858c7e86a1cc3",
+      "949b57a4628eda5f727de91c0d93cd7f8d70a39b"
+    ],
+    "reconciled": {
+      "commit": "f48f2e0caab94aa0a6d303f9d46f24860f9c35dd",
+      "cursor": "949b57a4628eda5f727de91c0d93cd7f8d70a39b",
+      "externalActions": 0,
+      "from": "39bcfbe7fb589a8dd3308783446862bf24ae9c3e",
+      "indexed": 0,
+      "replayed": 2
+    },
+    "refInventory": {
+      "refs/heads/develop": "f48f2e0caab94aa0a6d303f9d46f24860f9c35dd",
+      "refs/heads/main": "9c8a67a403b44417da936e3c3db93d6ce9787933",
+      "refs/tags/promotion-alpha/0d3841859eb3006ba5cfcc419cef72cd103da09f": "b82df457d88a0ffa72d9848881198312146806fa",
+      "refs/tags/promotion-alpha/0d3841859eb3006ba5cfcc419cef72cd103da09f^{}": "0d3841859eb3006ba5cfcc419cef72cd103da09f",
+      "refs/tags/promotion-alpha/9c8a67a403b44417da936e3c3db93d6ce9787933": "9961be89bf543ea2cb46476a957c0ab2121c21f3",
+      "refs/tags/promotion-alpha/9c8a67a403b44417da936e3c3db93d6ce9787933^{}": "9c8a67a403b44417da936e3c3db93d6ce9787933"
+    },
+    "releasedTargets": [
+      "9c8a67a403b44417da936e3c3db93d6ce9787933"
+    ],
+    "viewSha256": "b06e2dede905e743ae31aefd9f71788a114c9623c6db36db4aefe79311702d7b",
+    "views": 5,
+    "wakes": [],
+    "beforeReadbackAt": {
+      "junit": "2026-12-09T22:50:32Z",
+      "pulsar": "2026-12-09T22:50:31Z"
+    },
+    "afterReadbackAt": {
+      "junit": "2026-12-09T22:51:11Z",
+      "pulsar": "2026-12-09T22:51:10Z"
+    },
+    "sameContentRefsAndReceipts": true,
+    "supportingFixturePreparations": 8,
+    "casePreparations": 2
+  },
+  "counts": {
+    "positions": 2,
+    "freshUpstreamProofJobs": 1,
+    "recoveryProofJobs": 0,
+    "intendedCaseLandings": 2,
+    "caseCheckpoints": 2,
+    "promotionRequests": 2,
+    "servedCuts": 2,
+    "originalTargetsReleased": 1,
+    "newPaidStartsDuringDeliveryReplay": 0
+  },
+  "parentSession": {
+    "configured": "abaf5e8b-2258-41fb-b177-52fb6a14dcb7",
+    "alsoUsedForBrief": "02",
+    "independence": "two fresh producer domain sessions, independently reopened archive and Git readers; the implementation and parent evaluator share configured history"
+  },
+  "eventOrder": [
+    {
+      "at": "2026-12-09T20:18:54.369711+00:00",
+      "event": "A accepted, first response dropped"
+    },
+    {
+      "at": "2026-12-09T20:19:52Z",
+      "event": "A on develop"
+    },
+    {
+      "at": "2026-12-09T21:08:36.156321+00:00",
+      "event": "A delivery authorized"
+    },
+    {
+      "at": "2026-12-09T21:52:56.211830+00:00",
+      "event": "Original JUnit review available after restart"
+    },
+    {
+      "at": "2026-12-09T22:01:32Z",
+      "event": "B on develop during the A wait"
+    },
+    {
+      "at": "2026-12-09T22:27:39Z",
+      "event": "Cut restored after removal of Pulsar workspace"
+    },
+    {
+      "at": "2026-12-09T22:28:06Z",
+      "event": "A released"
+    },
+    {
+      "at": "2026-12-09T22:28:24Z",
+      "event": "B content address independently absent"
+    },
+    {
+      "at": "2026-12-09T22:47:07.704411+00:00",
+      "event": "B separately authorized"
+    },
+    {
+      "at": "2026-12-09T22:47:41.446085+00:00",
+      "event": "B bytes served"
+    },
+    {
+      "at": "2026-12-09T22:50:32Z",
+      "event": "B gate held with no B tag and main at A"
+    },
+    {
+      "at": "2026-12-09T22:51:09Z",
+      "event": "Replay preserved refs, logical receipts and physical counts"
+    }
+  ],
+  "productVerification": {
+    "testRun": "ff23010f2ec248d09364e9b93ed4a732",
+    "tree": "9bbb0889c4dc30e6f1659dc2ff26ae012014a834",
+    "treeVerified": true,
+    "result": "clean-pass",
+    "suites": 92,
+    "executed": 1757,
+    "skipped": 0
+  },
+  "dependencyHandoff": {
+    "briefs": [
+      "llm-dlc/loops/pr-first-attempt-evidence-brief.md",
+      "llm-dlc/loops/in-the-loop-continuous-merged-pr-verification-brief.md"
+    ],
+    "demonstrated": [
+      "one real landing per producer during pending delivery",
+      "same receipt after producer loss and line advance",
+      "cold digest restore after workspace removal",
+      "one qualified atomic staging release",
+      "separate authorization of the second served cut",
+      "replay with zero additional work"
+    ],
+    "open": [
+      "a second qualified staging release on the original B tree",
+      "independent queue checkpoint of the historically owned JUnit receipt",
+      "external Git, CDN, archive and live polling behavior"
+    ]
   }
 }
