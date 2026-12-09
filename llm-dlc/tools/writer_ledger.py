@@ -80,11 +80,12 @@ class Ledger:
         self.project(event)
 
     def project(self, event):
-        if event["kind"] not in {"ViewPublished", "TracePublished", "TraceWithdrawn", "MainAdvanced",
+        if event["kind"] not in {"ViewPublished", "InterventionWindow", "TracePublished", "TraceWithdrawn", "MainAdvanced",
                                   "DevelopCheckpointPublished", "AgentLegStarted", "AgentLegEnded", "QueueModeChanged"}:
             return
         self.db.execute("""INSERT INTO views SELECT ?,seq,? FROM events WHERE id=?
-            ON CONFLICT(aggregate) DO UPDATE SET seq=excluded.seq,payload=excluded.payload WHERE views.seq<excluded.seq""",
+            ON CONFLICT(aggregate) DO UPDATE SET seq=excluded.seq,payload=excluded.payload WHERE views.seq<excluded.seq
+            AND COALESCE(json_extract(excluded.payload,'$.generation'),0)>=COALESCE(json_extract(views.payload,'$.generation'),0)""",
                         (event["aggregate"], encoded(event), event["id"]))
 
     def rebuild(self):
@@ -139,8 +140,8 @@ class Ledger:
 
     def fact(self, repository, kind, aggregate, cause, fields, consumers=()):
         identity = hashlib.sha256(encoded([repository, kind, aggregate, cause]).encode()).hexdigest()
-        doc = {"schema": "itl-writer-event/v1", "id": identity, "kind": kind, "aggregate": aggregate,
-               "repository": repository, "cause": cause, **fields}
+        doc = {**fields, "schema": "itl-writer-event/v1", "id": identity, "kind": kind, "aggregate": aggregate,
+               "repository": repository, "cause": cause}
         self.insert_event(doc, consumers)
         return doc
 

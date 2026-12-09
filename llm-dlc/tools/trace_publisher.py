@@ -290,7 +290,7 @@ def whole_metrics(services: Services, sid: str, m: dict, entries: list[dict], re
     # A historical commit contributes its cut point and sizes. Older manifests can
     # lack these fields when the workspace that wrote them held only the newest log.
     logs = dict(m.get("logs") or {})
-    for sha in {c.get("log_sha256") for c in m.get("commits", [])} - {None}:
+    for sha in {sha for c in m.get("commits", []) for sha in services.traces.commit_logs(c)}:
         info = logs.get(sha, {})
         if any(info.get(k) is None for k in ("lines", "bytes", "gzip_bytes")):
             reader = reader or services.traces.trace_reader(bound=services)

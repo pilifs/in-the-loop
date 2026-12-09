@@ -1,0 +1,583 @@
+"""Durable run inputs, exact parent qualification and once-only controller launch reservations."""
+
+from __future__ import annotations
+
+import argparse
+import contextlib
+import fcntl
+import hashlib
+import io
+import json
+from pathlib import Path
+
+import artifacts
+from commit_writer import LINE, PREFIX, WriterError, full_sha, identifier, key
+import queue_state
+import run_common
+from writer_checks import Evidence
+import writer_polls
+
+
+def parent_check(authority, services, revision, generation):
+    base = authority.baseline()["after"]
+    full_sha(revision)
+    if not authority.ancestor(base, revision):
+        raise WriterError("selected parent is outside the checked baseline")
+    if revision == base:
+        return {"parent": revision, "baseline": base, "generation": generation, "visitedBindings": []}
+    known = authority.ref(PREFIX + "checked/" + revision)
+    if known:
+        descriptor = authority.read(known)[0]
+        if descriptor["after"] != revision or not authority.ancestor(revision, authority.ref(LINE)):
+            raise WriterError("the checked parent no longer identifies the canonical selection")
+        base = descriptor["before"]
+    commits = authority.call("rev-list", revision, "--not", base).decode().splitlines()
+    check = Evidence(authority, services)
+    bindings, legacy = check.bindings(base, revision, commits, authority.changes(base, revision))
+    if not authority.ancestor(revision, authority.ref(LINE)):
+        raise WriterError("selected parent is not admitted on the canonical line")
+    cuts = []
+    if bindings:
+        with contextlib.closing(artifacts.Archive()) as archive:
+            for sid, sha, info, policy in bindings:
+                if info.get("withdrawn") or info.get("cutId"):
+                    cut = check.custody(archive, sid, sha, info, policy, revision)
+                else:
+                    held = archive.object_path("ordinary", sha, "gzip")
+                    if not held.is_file() or artifacts.verified_trace(held, sha) is None:
+                        raise WriterError(
+                            f"missing local payload custody at {revision} for session {sid} {sha}. The archive owner supplies it"
+                        )
+                    cut = {"session": sid, "sha256": sha, "bytes": info.get("bytes")}
+                cuts.append(cut)
+    return {
+        "parent": revision,
+        "baseline": base,
+        "generation": generation,
+        "visitedBindings": cuts,
+        "legacyLinks": legacy,
+    }
+
+
+def input_file(authority, raw):
+    digest = hashlib.sha256(raw).hexdigest()
+    folder = authority.directory / "run-inputs"
+    folder.mkdir(mode=0o700, parents=True, exist_ok=True)
+    path = folder / digest
+    if not path.exists():
+        artifacts.write_durably(path, raw, replace=False)
+        path.chmod(0o600)
+    if hashlib.sha256(path.read_bytes()).hexdigest() != digest:
+        raise WriterError("retained run input digest differs")
+    return path
+
+
+def freeze_entry(authority, root, entry, source=None):
+    source = Path(source or root / entry["copy"])
+    stored = input_file(authority, source.read_bytes())
+    return {
+        "digest": stored.name,
+        "copy": entry["copy"],
+        "generation": entry.get("generation") or 0,
+        "prerequisite": entry.get("parked") or entry.get("afterParent"),
+    }
+
+
+def brief_file(authority, decision):
+    root = authority.directory / "run-inputs"
+    parts = []
+    for digest in [decision["digest"], *(item["digest"] for item in decision.get("annotations", []))]:
+        raw = (root / digest).read_bytes()
+        if hashlib.sha256(raw).hexdigest() != digest:
+            raise WriterError("approved brief or setup annotation failed verification")
+        parts.append(raw)
+    return input_file(authority, b"\n\n".join(parts))
+
+
+def replace_brief(authority, root, name, source, expected):
+    import brief_queue
+
+    with brief_queue.locked(root) as data:
+        matches = [entry for entry in data.get("entries", []) if entry["name"] == name]
+        if len(matches) != 1:
+            raise WriterError("brief replacement needs one named queue entry")
+        entry = matches[0]
+        old = entry.get("approvedBrief") or {"digest": hashlib.sha256((root / entry["copy"]).read_bytes()).hexdigest()}
+        if old["digest"] != expected or any(step.endswith("-start") for step in entry.get("done", [])):
+            raise WriterError("brief selection is stale or its generation already started")
+        selected = freeze_entry(authority, root, entry, source)
+        selected["replaces"] = expected
+        queue_state.update_entry(entry, approvedBrief=selected)
+        return selected
+
+
+def brief_at(authority, root, entry, generation):
+    """Store the separately authorized copy once. A later source edit never replaces a queued brief."""
+    copy = entry.get("copy")
+    if not copy:
+        return None
+    if selected := entry.get("approvedBrief"):
+        held = authority.directory / "run-inputs" / selected["digest"]
+        if not held.is_file():
+            restored = input_file(authority, (root / copy).read_bytes())
+            if restored.name != selected["digest"]:
+                raise WriterError("approved brief bytes are missing. Restore their recorded input")
+        if hashlib.sha256(held.read_bytes()).hexdigest() != selected["digest"]:
+            raise WriterError("approved brief bytes differ from their identity")
+        return selected
+    group = "brief/" + entry["name"]
+    with authority.ledger() as ledger:
+        selected = ledger.selected(group)
+        if selected["command"]:
+            return ledger.command(selected["command"])["payload"]
+        path = (root / copy).resolve()
+        if not path.is_relative_to(root.resolve()):
+            raise WriterError("queued copy leaves the repository")
+        outside = Path(entry.get("source") or copy).expanduser()
+        if not outside.is_absolute():
+            outside = root / outside
+        if outside.is_file() and outside.read_bytes() != path.read_bytes():
+            raise WriterError("existing queue entry requires an explicit source choice for " + entry["name"])
+        frozen = input_file(authority, path.read_bytes())
+        payload = {
+            "digest": frozen.name,
+            "copy": copy,
+            "memberGeneration": generation,
+            "prerequisite": entry.get("parked") or entry.get("afterParent"),
+            "source": authority.ref(LINE),
+        }
+        return ledger.issue(
+            authority.baseline()["repository"],
+            key([group, payload]),
+            "ApproveBriefGeneration",
+            group,
+            payload,
+            [],
+            expected=0,
+        )["payload"]
+
+
+def register(authority, services, run, args, *, extra=None, generation=None, dependency=None):
+    record = run.read()
+    data = queue_state.read(run.root)
+    queue = json.loads(args.queue_record) if getattr(args, "queue_record", None) else record.get("queue") or {}
+    entry = next((row for row in data.get("entries", []) if row.get("name") == queue.get("entry")), {})
+    member_generation = (
+        generation
+        if generation is not None
+        else entry.get("generation") or (record.get("scope") or {}).get("generation") or 0
+    )
+    aggregate = "run/" + identifier(run.name)
+    with authority.ledger() as ledger:
+        active = ledger.selected(aggregate)
+        control = ledger.selected("run-control/" + run.name)["generation"]
+        selected = ledger.selected("parent/" + run.name)
+        pin = ledger.command(selected["command"])["payload"] if selected["command"] else {}
+        if active["command"]:
+            last = ledger.command(active["command"])
+            if (
+                getattr(args, "leg_id", None) == last["payload"]["leg"]
+                and last["payload"]["memberGeneration"] == member_generation
+            ):
+                if getattr(args, "start_revision", None) and args.start_revision != last["payload"]["parent"]:
+                    raise WriterError("leg ID already names a different selected parent")
+                return last
+            if last["state"] in ("recorded", "preparing", "launching", "launch_unknown", "started") and not getattr(
+                args, "leg_id", None
+            ):
+                return last
+    parent = (
+        getattr(args, "start_revision", None)
+        or entry.get("selectedParent")
+        or (pin.get("parent") if pin.get("memberGeneration") == member_generation else None)
+        or authority.ref(LINE)
+    )
+    proof = parent_check(authority, services, parent, member_generation)
+    values = {k: v for k, v in vars(args).items() if isinstance(v, (str, int, float, bool)) or v is None}
+    for field in ("prompt_file", "continue_file"):
+        if values.get(field):
+            values[field] = str(input_file(authority, Path(values[field]).expanduser().read_bytes()))
+    approved = brief_at(authority, run.root, entry, member_generation) if entry else None
+    if approved:
+        values["brief"] = str(brief_file(authority, approved))
+    elif values.get("brief"):
+        path = Path(values["brief"]).expanduser()
+        if not path.is_absolute():
+            path = run.root / path
+        frozen = input_file(authority, path.read_bytes())
+        approved = {"digest": frozen.name}
+        values["brief"] = str(frozen)
+    if run.message.is_file():
+        continuation = input_file(authority, run.message.read_bytes()).name
+    else:
+        continuation = None
+    envelope = input_file(authority, json.dumps({"args": values, "extra": extra}, sort_keys=True).encode())
+    leg = getattr(args, "leg_id", None) or str(len(record.get("legs") or []) + 1)
+    dep = dependency or record.get("endedLegReceipt")
+    logical = key([authority.baseline()["repository"], run.name, member_generation, leg, dep, control])
+    payload = {
+        "run": run.name,
+        "leg": leg,
+        "memberGeneration": member_generation,
+        "entry": entry.get("name"),
+        "dependency": dep,
+        "parent": parent,
+        "qualification": proof,
+        "brief": approved,
+        "continuation": continuation,
+        "envelope": envelope.name,
+        "pollGeneration": writer_polls.ACTIVE_POLL.get(),
+        "runControl": control,
+        "phase": queue.get("phase"),
+    }
+    with authority.lock(), authority.ledger() as ledger:
+        if current := ledger.command(logical):
+            if current["payload"] != payload:
+                raise WriterError("leg identity already names different authorized input")
+            return current
+        return ledger.issue(
+            authority.baseline()["repository"],
+            logical,
+            "ContinueRun",
+            aggregate,
+            payload,
+            ["launch"],
+            expected=active["generation"],
+        )
+
+
+def blocked(authority, ledger, run, command):
+    payload = command["payload"]
+    if authority.mode()["mode"] != "active" or ledger.selected(command["aggregate"])["command"] != command["id"]:
+        return "run or writer generation superseded"
+    if ledger.selected("run-control/" + run.name)["generation"] != payload.get("runControl", 0):
+        return "run generation cancelled"
+    selected = ledger.selected("parent/" + run.name)
+    if selected["command"]:
+        pin = ledger.command(selected["command"])["payload"]
+        if (pin["parent"], pin["memberGeneration"]) != (payload["parent"], payload["memberGeneration"]):
+            return "member generation or selected parent changed"
+    data = queue_state.read(run.root)
+    entry = next((r for r in data.get("entries", []) if r["name"] == payload.get("entry")), None)
+    if (
+        data.get("hold")
+        or entry
+        and (entry.get("hold") or entry.get("parked") or entry.get("state") in ("removed", "dead-letter"))
+    ):
+        return "queue held or prerequisite not met"
+    if entry and entry.get("budgetStop"):
+        return "the case budget is stopped"
+    if entry and data.get("assembly") and payload.get("phase") in ("domain", "generate", "setup"):
+        import proof_line
+
+        policy = {**proof_line.DEFAULTS, **data["assembly"]}
+        spend = data.get("assemblyLedger") or {}
+        starts, cents = proof_line.scope_usage(spend, policy, entry.get("batch"))
+        charged = run.name in (spend.get("charges") or {})
+        reserve_cost = 0 if charged else proof_line.reservation(policy, payload["phase"])
+        if (policy["maxSpendCents"] != proof_line.UNLIMITED and cents + reserve_cost > policy["maxSpendCents"]) or (
+            policy["maxStarts"] != proof_line.UNLIMITED and starts + (0 if charged else 1) > policy["maxStarts"]
+        ):
+            return "the current start or spend limit would be exceeded"
+    if payload.get("entry") and (not entry or (entry.get("generation") or 0) != payload["memberGeneration"]):
+        return "stale member generation"
+    if entry and entry.get("selectedParent") and entry["selectedParent"] != payload["parent"]:
+        return "selected parent changed"
+    if (
+        entry
+        and entry.get("approvedBrief")
+        and entry["approvedBrief"]["digest"] != (payload.get("brief") or {}).get("digest")
+    ):
+        return "an unstarted brief generation has been replaced"
+    if (run.read().get("signIn") or run.read().get("stopAsked")) and payload.get("pollGeneration") is not None:
+        return "run stopped or awaiting sign-in"
+    if payload.get("pollGeneration") is not None:
+        mode = writer_polls.mode(ledger)
+        if mode["authority"] != "armed" or mode["generation"] != payload["pollGeneration"]:
+            return "ordinary polling was stopped"
+    if (
+        payload.get("dependency")
+        and not ledger.db.execute("SELECT 1 FROM events WHERE id=?", (payload["dependency"],)).fetchone()
+    ):
+        return "missing durable predecessor receipt"
+    return None
+
+
+def reserve(authority, run, command, folder=None):
+    with authority.lock(), authority.ledger() as ledger, ledger.transaction():
+        current = ledger.command(command["id"])
+        if current["state"] in ("launching", "launch_unknown", "started", "completed"):
+            return False
+        if reason := blocked(authority, ledger, run, current):
+            raise WriterError(reason)
+        if folder is not None and run_common.working_parents(folder) != [current["payload"]["parent"]]:
+            raise WriterError("prepared workspace parent changed at launch authorization")
+        payload = current["payload"]
+        data = queue_state.read(run.root)
+        if data.get("assembly") and payload.get("entry") and payload.get("phase") in ("domain", "generate", "setup"):
+            import proof_line
+
+            budget = proof_line.HostBudget(run.root)
+            if reason := budget.reserve(run.name, payload["phase"], {**proof_line.DEFAULTS, **data["assembly"]}):
+                raise WriterError("capacity unavailable: " + str(reason))
+        ledger.answer(
+            command["id"], "launching", {"reservation": command["id"], "parent": command["payload"]["parent"]}
+        )
+        ledger.fact(
+            authority.baseline()["repository"],
+            "LaunchAgentLeg",
+            command["aggregate"],
+            command["id"],
+            {
+                "run": run.name,
+                "leg": command["payload"]["leg"],
+                "reservation": command["id"],
+                "parent": command["payload"]["parent"],
+            },
+        )
+        return True
+
+
+def started(authority, run, identity, pid):
+    with authority.ledger() as ledger, ledger.transaction():
+        cmd = ledger.command(identity)
+        if cmd["state"] == "started" and cmd["answer"].get("pid") != pid:
+            raise WriterError("another controller already owns this leg")
+        if cmd["state"] in ("started", "completed"):
+            return cmd["answer"]
+        if cmd["state"] not in ("launching", "launch_unknown") or cmd["payload"]["run"] != run.name:
+            raise WriterError("controller does not match a reserved launch")
+        answer = {
+            "run": run.name,
+            "leg": cmd["payload"]["leg"],
+            "pid": pid,
+            "parent": cmd["payload"]["parent"],
+            "reservation": identity,
+            "state": "started",
+        }
+        ledger.fact(authority.baseline()["repository"], "AgentLegStarted", cmd["aggregate"], identity, answer)
+        ledger.answer(identity, "started", answer)
+        return answer
+
+
+def ended(authority, run, identity, code):
+    with authority.ledger() as ledger, ledger.transaction():
+        cmd = ledger.command(identity)
+        if cmd["state"] == "completed":
+            return cmd["answer"]
+        if cmd["state"] != "started" or cmd["payload"]["run"] != run.name:
+            raise WriterError("unmatched controller completion")
+        data = run.read()
+        outcome = (
+            "stopped"
+            if data.get("stopAsked")
+            else "sign-in"
+            if data.get("signIn")
+            else "clean"
+            if code == 0
+            else "failed"
+        )
+        receipt = ledger.fact(
+            authority.baseline()["repository"],
+            "AgentLegEnded",
+            cmd["aggregate"],
+            identity,
+            {
+                "run": run.name,
+                "leg": cmd["payload"]["leg"],
+                "outcome": outcome,
+                "status": code,
+                "memberGeneration": cmd["payload"]["memberGeneration"],
+                "pollGeneration": writer_polls.mode(ledger)["generation"],
+            },
+            ["wake-queue"],
+        )
+        ledger.answer(identity, "completed", receipt)
+    run.update(endedLegReceipt=receipt["id"])
+    writer_polls.from_end(authority, receipt)
+    return receipt
+
+
+def stop(authority, run):
+    with authority.lock(), authority.ledger() as ledger:
+        current = ledger.selected("run/" + run.name)
+        if not current["command"]:
+            return
+        cmd = ledger.command(current["command"])
+        ledger.issue(
+            authority.baseline()["repository"],
+            key(["cancel", cmd["id"]]),
+            "CancelRunGeneration",
+            "run-control/" + run.name,
+            {"run": run.name, "leg": cmd["id"]},
+            [],
+        )
+        if cmd["state"] in ("recorded", "preparing"):
+            ledger.answer(cmd["id"], "cancelled", {"state": "cancelled", "run": run.name})
+
+
+def select_parent(services, authority, run, generation, parent):
+    proof = parent_check(authority, services, parent, generation)
+    aggregate = "parent/" + identifier(run)
+    with authority.lock(), authority.ledger() as ledger:
+        current = ledger.selected(aggregate)
+        payload = {"run": run, "parent": parent, "memberGeneration": generation, "proof": proof}
+        if current["command"] and ledger.command(current["command"])["payload"] == payload:
+            return ledger.command(current["command"])
+        return ledger.issue(
+            authority.baseline()["repository"],
+            key([aggregate, current["generation"], payload]),
+            "SelectEligibleParent",
+            aggregate,
+            payload,
+            [],
+            expected=current["generation"],
+        )
+
+
+def drive(services, authority, command):
+    folder = authority.directory / "run-locks"
+    folder.mkdir(mode=0o700, parents=True, exist_ok=True)
+    with (folder / key(command["aggregate"])).open("ab") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        return _drive(services, authority, command)
+
+
+def _drive(services, authority, command):
+    import single_run
+
+    run = single_run.Run(authority.root, command["payload"]["run"])
+    with authority.ledger() as ledger:
+        current = ledger.command(command["id"])
+        if current["state"] in ("started", "completed", "cancelled"):
+            answer = current["answer"]
+            if answer.get("controllerReply"):
+                raw = (authority.directory / "run-inputs" / answer["controllerReply"]).read_bytes()
+                if hashlib.sha256(raw).hexdigest() != answer["controllerReply"]:
+                    raise WriterError("controller reply differs from its receipt")
+                return json.loads(raw)
+            return answer
+        if current["state"] in ("launching", "launch_unknown"):
+            observation = run.read()
+            loop = observation.get("loop") or {}
+            if loop.get("launchIntent") == command["id"] and loop.get("pid"):
+                return started(authority, run, command["id"], loop["pid"])
+            answer = {"run": run.name, "state": "launch_unknown", "reservation": command["id"]}
+            ledger.answer(command["id"], "launch_unknown", answer)
+            return answer
+        if reason := blocked(authority, ledger, run, current):
+            raise WriterError(reason)
+    path = authority.directory / "run-inputs" / command["payload"]["envelope"]
+    raw = path.read_bytes()
+    if hashlib.sha256(raw).hexdigest() != path.name:
+        raise WriterError("retained launch input changed")
+    data = json.loads(raw)
+    args = argparse.Namespace(**data["args"])
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out):
+        code = single_run._start(run, args, data.get("extra"), ticket=(authority, command))
+    if code:
+        raise WriterError("controller refused to start the recorded leg")
+    with authority.ledger() as ledger, ledger.transaction():
+        settled = ledger.command(command["id"])
+        if settled["state"] == "started":
+            try:
+                reply = json.loads(out.getvalue())
+            except ValueError:
+                reply = settled["answer"]
+            stored = input_file(authority, json.dumps(reply, sort_keys=True).encode()).name
+            ledger.answer(command["id"], "started", {**settled["answer"], "controllerReply": stored})
+            return reply
+        if settled["answer"] is None:
+            raise WriterError("no matching controller acknowledgement")
+        return settled["answer"]
+
+
+def finish(authority, root, finished, acknowledge, advance):
+    directory = authority.directory / "run-locks"
+    directory.mkdir(parents=True, mode=0o700, exist_ok=True)
+    name = key(["finish", acknowledge[0] if acknowledge else str(finished)])
+    with (directory / name).open("ab") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        return _finish(authority, root, finished, acknowledge, advance)
+
+
+def _finish(authority, root, finished, acknowledge, advance):
+    import brief_queue
+
+    repo = authority.baseline()["repository"]
+    data = queue_state.read(root)
+    if acknowledge:
+        run, generation = acknowledge
+    else:
+        run = finished if isinstance(finished, str) else None
+        waiting = [r for r in data.get("entries", []) if r.get("waiting")]
+        if not run:
+            names = [r.get("waiting", {}).get("run") for r in waiting]
+            if len(names) != 1 or not names[0]:
+                raise run_common.Problem("a finish needs one identifiable waiting run")
+            run = names[0]
+        matching = [r for r in data.get("entries", []) if run == r.get("name") or run in (r.get("runs") or {}).values()]
+        generation = matching[0].get("generation", 0) if len(matching) == 1 else None
+    identity = key([repo, "finish", run, str(generation)])
+    with authority.ledger() as ledger:
+        old = ledger.command(identity)
+        if old and old["state"] == "completed":
+            return {"alreadyFinished": run, "receipt": old["answer"]}
+        matches = [
+            r
+            for r in data.get("entries", [])
+            if (
+                run == r.get("name")
+                or run in (r.get("runs") or {}).values()
+                or run == (r.get("waiting") or {}).get("run")
+            )
+            and str(r.get("generation", 0)) == str(generation)
+        ]
+        if len(matches) != 1:
+            raise run_common.Problem("the finish does not match one run and member generation")
+        entry = matches[0]
+        stage = next((s for s, n in (entry.get("runs") or {}).items() if n == run), None)
+        if stage == "domain" and entry.get("project"):
+            folder = entry["project"]
+            tip = authority.ref(LINE)
+
+            def doc(name):
+                r = authority.command("cat-file", "blob", f"{tip}:{folder}/{name}")
+                return json.loads(r.stdout) if r.returncode == 0 else None
+
+            reported, why = brief_queue.reported_for(doc("comparison.json"), doc("review.json"))
+            if not reported:
+                return {"pendingFinish": run, "generation": generation, "reason": why}
+        command = ledger.issue(
+            repo,
+            identity,
+            "FinishRun",
+            "finish/" + run,
+            {"run": run, "memberGeneration": generation, "stage": stage},
+            [],
+            select=False,
+        )
+        # A prior finish can lose its response between the existing dispatcher transition and our receipt.
+        settled = bool(stage and stage + "-land" in entry.get("done", [])) or entry.get("state") in (
+            "landed",
+            "done",
+            "reported",
+        )
+        result = {"alreadyFinished": run} if settled else advance()
+        new = queue_state.read(root)
+        later = next((r for r in new.get("entries", []) if r.get("name") == entry["name"]), {})
+        if not (
+            settled
+            or result.get("alreadyFinished")
+            or stage
+            and stage + "-land" in later.get("done", [])
+            or later.get("state") in ("landed", "done", "reported")
+            or result.get("done")
+        ):
+            return result
+        fields = {"run": run, "memberGeneration": generation, "stage": stage, "commit": authority.ref(LINE)}
+        with ledger.transaction():
+            fact = ledger.fact(repo, "RunFinishObserved", "finish/" + run, identity, fields)
+            ledger.answer(command["id"], "completed", fact)
+        return {**result, "receipt": fact}

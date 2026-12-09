@@ -5,7 +5,6 @@ import contextlib
 import json
 from pathlib import Path
 import tempfile
-import time
 import uuid
 
 from commit_writer import LINE, WriterError, key
@@ -18,13 +17,28 @@ def selected(paths, only):
     return [p for p in paths if any(q == "." or p == q or p.startswith(q + "/") for q in only)]
 
 
+def check_sizes(authority, only):
+    import checkpoint
+    # jj can exclude an oversized new file from a snapshot. Detect it by name and size before freezing the scope.
+    names=authority.call("--literal-pathspecs","ls-files","--others","--modified","--exclude-standard","-z","--",*(only or []))
+    for raw in set(filter(None,names.split(b"\0"))):
+        path=authority.root/raw.decode()
+        try:
+            size=path.lstat().st_size
+        except FileNotFoundError:
+            continue
+        if path.is_file() and size>checkpoint.MAX_BLOB:
+            raise WriterError(f"{raw.decode()}: {size} bytes exceeds the {checkpoint.MAX_BLOB}-byte admission limit")
+
+
 @contextlib.contextmanager
-def preparation(root, parents):
+def preparation(root, parents, *, full=False):
     name = "prepare-" + uuid.uuid4().hex
     with tempfile.TemporaryDirectory(prefix="itl-writer-") as tmp:
         folder = Path(tmp) / "workspace"
         args = [arg for parent in parents for arg in ("-r", parent)]
-        jj(root, "workspace", "add", "--name", name, "--no-colocate", "--sparse-patterns", "empty",
+        jj(root, "workspace", "add", "--name", name, "--colocate" if full else "--no-colocate",
+           "--sparse-patterns", "full" if full else "empty",
            *args, str(folder), snapshot=True)
         try:
             yield folder
@@ -115,6 +129,7 @@ def commit(services, authority, only, message, explicit=None):
             if selected(prior["paths"], [path]):
                 print("in the commit: " + path)
         return 0
+    check_sizes(authority,only)
     snapshot, *parents = jj(root, "log", "--no-graph", "-r", "@",
                             "-T", 'commit_id ++ " " ++ parents.map(|p| p.commit_id()).join(" ")', snapshot=True).split()
     if not parents:

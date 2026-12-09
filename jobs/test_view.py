@@ -13,6 +13,7 @@ import sys
 import tempfile
 import time
 import unittest
+from unittest import mock
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -25,6 +26,31 @@ sys.path.append(str(Path(__file__).resolve().parents[1] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
 
 del test_formats   # its tests are its own: only the helper is used here
+
+
+class CollectorAncestry(unittest.TestCase):
+    def test_reversing_scratch_heads_cannot_replace_the_admitted_receipt(self):
+        import pipeline
+        job = "20261209-010203-fixture"
+        admitted, sibling = "b"*40, "a"*40
+        raw = {admitted:json.dumps({"id":job,"status":"passed","outputs":[]}).encode(),
+               sibling:json.dumps({"id":job,"status":"failed","outputs":[]}).encode()}
+        cached = {admitted:{job},sibling:{job}}
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(pipeline,"ROOT",Path(tmp)), \
+                mock.patch.object(pipeline,"canonical_result_tip",return_value=admitted), \
+                mock.patch.dict(pipeline._RECORDED,cached,clear=True), \
+                mock.patch.object(pipeline,"show",side_effect=lambda sha,path:raw[sha]):
+            for heads in ([sibling,admitted],[admitted,sibling]):
+                listed = subprocess.CompletedProcess([],0,"\n".join(heads),"")
+                with mock.patch.object(pipeline,"run_quiet",return_value=listed):
+                    choice = pipeline.recorded_on_heads()[job]
+                result = pipeline.corroborate_result(job,choice,admitted)
+                self.assertEqual((choice,result["admission"],result["status"]),(admitted,"canonical","passed"))
+            other = pipeline.corroborate_result(job,sibling,admitted)
+            self.assertEqual(other["admission"],"pending-collection")
+            self.assertNotEqual(result["receiptSha256"],other["receiptSha256"])
+            raw[sibling]=json.dumps({"id":"different","status":"passed"}).encode()
+            self.assertIn("does not identify",pipeline.corroborate_result(job,sibling,admitted)["problem"])
 
 
 class View(unittest.TestCase):

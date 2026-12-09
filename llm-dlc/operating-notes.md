@@ -849,6 +849,12 @@ removed, which is what the test fails on.
 
 ## Where a landing spent its time
 
+On a line with a local commit writer, an accepted submission has already advanced the canonical ref. If the
+workspace view, generated inventory or publication is late, look up its individual receipt with
+`sync.py writer status --commit SHA`. After a restart, run `sync.py writer reconcile` and resume the affected
+consumer. After a lost launcher acknowledgement, use `sync.py writer status --run NAME` to find the existing
+reservation and its leg ID. A pending renderer can use its retained proof inputs. [Writer recovery](specification.md#review-and-run-receipts)
+
 Every landing attempt leaves one line in its run's folder, `llm-dlc/loop-summaries/single-RUN/landings.jsonl`,
 whether it landed, found nothing to land or was refused; a retry is the next line. Read them with
 `python3 llm-dlc/tools/landing_timing.py [RUN ...] [--since TIME] [--json]`, which prints each attempt and then the

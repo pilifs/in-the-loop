@@ -870,7 +870,10 @@ def recorded_on_heads():
     else:
         proc = run_quiet(["git", "for-each-ref", "--format=%(objectname)", "refs/heads"], cwd=ROOT)
     found = {}
-    for line in (proc.stdout.splitlines() if proc.returncode == 0 else []):
+    lines = sorted(proc.stdout.splitlines()) if proc.returncode == 0 else []
+    if line_tip := canonical_result_tip():
+        lines.insert(0, line_tip)
+    for line in lines:
         head, _, change = line.strip().partition(" ")
         if not head:
             continue
@@ -882,6 +885,48 @@ def recorded_on_heads():
         for job_id in _RECORDED[head]:
             found.setdefault(job_id, head)
     return found
+
+
+def canonical_result_tip():
+    if not (ROOT / ".git").exists():
+        return None
+    for ref in ("refs/itl/writer/v1/line", "refs/remotes/origin/develop"):
+        r = git("rev-parse", "-q", "--verify", ref, check=False)
+        if r.returncode == 0:
+            return r.stdout.strip()
+    return None
+
+
+def corroborate_result(job, head, canonical):
+    """A scratch result prevents duplicate execution. Canonical custody requires the same job and receipt bytes."""
+    paths = list(dict.fromkeys(layout.result_rel(job, shape) + "/result.json" for shape in ("sharded", "flat")))
+    for path in paths:
+        raw = show(head, path)
+        if raw is None:
+            continue
+        try:
+            doc = json.loads(raw)
+            if doc.get("id") != job:
+                raise ValueError("job identity differs")
+        except (ValueError, AttributeError):
+            return {"where": "other-head", "commit": head, "problem": "receipt does not identify this job",
+                    "admission": "pending-collection"}
+        digest = hashlib.sha256(raw).hexdigest()
+        admitted = bool(canonical and any(show(canonical, name) == raw for name in paths))
+        result = {**result_view(doc, "other-head", path.rsplit("/", 1)[0]), "commit": head, "receiptSha256": digest,
+                  "admission": "canonical" if admitted else "pending-collection"}
+        if admitted:
+            result["canonicalCommit"] = canonical
+        elif (ROOT / ".git").exists():
+            names = git("for-each-ref", "--format=%(objectname)", "refs/itl/writer/v1/candidates/" + head + "/", check=False)
+            if names.returncode == 0 and names.stdout.split():
+                record = git("show", "-s", "--format=%B", names.stdout.split()[0], check=False)
+                try:
+                    result["submission"] = json.loads(record.stdout)["submission"]
+                except (ValueError, KeyError):
+                    pass
+        return result
+    return {"where": "other-head", "commit": head, "admission": "pending-collection", "problem": "receipt is unavailable"}
 
 
 class Statuses:
@@ -3756,16 +3801,11 @@ def lifecycle_view(config, revs, full=()):
                                for a in attempts.of(state, job_id)]
         if job_id in elsewhere:
             change = _CHANGE_OF.get(elsewhere[job_id])    # jj rewrites a working-copy commit when it is described: the change stays
-            row.update(state="recorded-elsewhere", why=f"its result is in commit {elsewhere[job_id][:12]}{f' (jj change {change})' if change else ''}, "
-                                                       f"which this working copy is not on: merge it; the job is not run again",
+            row.update(state="recorded-elsewhere", why=f"retained result in {elsewhere[job_id][:12]}{f' (jj change {change})' if change else ''}. "
+                                                       "Read its admission receipt or await canonical collection. Execution is complete",
                        result={"where": "other-head", "commit": elsewhere[job_id], "change": change})
             if job_id in full:
-                for shape in ("sharded", "flat"):
-                    location = layout.result_rel(job_id, shape)
-                    data = show(elsewhere[job_id], location + "/result.json")
-                    if data:
-                        row["result"].update(result_view(json.loads(data), "other-head", location))
-                        break
+                row["result"].update(corroborate_result(job_id, elsewhere[job_id], canonical_result_tip()))
         elif job_id in collected:
             entry = index.get(job_id)
             folder = layout.find_result(ROOT, job_id)
@@ -4087,8 +4127,8 @@ def legacy_rows(view):
         if state == "uncommitted" or (state == "invalid" and "revision" in job):
             continue
         if state == "recorded-elsewhere":
-            rows["recorded on another head"].append(f"{line}  (in commit {job['result']['commit'][:12]}, which this working copy "
-                                                    f"is not on: merge it; the job is not run again)")
+            rows["recorded on another head"].append(f"{line}  (retained result in {job['result']['commit'][:12]}. "
+                                                    "The receipt view identifies canonical admission or pending collection)")
         elif state == "collected":
             rows["collected"].append(f"{line}  [{job['result'].get('status')}]")
         elif state == "finished" and job.get("path") is None:

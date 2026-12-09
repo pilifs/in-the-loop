@@ -187,6 +187,11 @@ The `LLM-Trace` line is the identifier: the SHA-256 of the uncompressed log at t
 
 Claude Code runs this procedure in this repo. `CLAUDE.md` points here, and the hooks and permissions in `.claude/settings.json` let it run without prompts. Other agents should follow the same steps.
 
+On a checkout with an initialized commit writer, keep using `sync.py commit`, the watcher landing, checkpoint
+and release commands. Retain the returned submission or command ID across handovers. `sync.py writer receipt KEY`
+identifies the admitted commit. `sync.py writer status --command ID` shows the remaining effects. The integration
+checkout, the private transfer and the public readback each have their own acknowledgement. [Writer contract](specification.md#local-commit-writer)
+
 A commit that carries an `In-The-Loop-Runtime` trailer was contributed from a released copy of the repository on a user's machine, where nothing was traced (runtime mode, retired on 2026-11-27: [`retired.md`](retired.md#plugin-and-runtime-mode)). No session of this repository made it, and `sync.py` never stamps one on it.
 
 Commit messages, briefs, results, setup records and review reasons may use this machine’s home path as written. Sync automatically shortens it to `~` in the published session log and in the trace manifest’s copy of a commit message.

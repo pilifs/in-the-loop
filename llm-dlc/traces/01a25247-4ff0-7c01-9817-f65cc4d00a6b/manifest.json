@@ -12,26 +12,26 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-12-07T20:52:15.837Z",
-  "ended": "2026-12-09T16:53:43.818Z",
-  "duration_seconds": 158488,
+  "ended": "2026-12-09T17:32:45.440Z",
+  "duration_seconds": 160830,
   "stats": {
     "turns": 10,
-    "api_calls": 1643,
-    "tool_calls": 3608,
-    "tool_errors": 117,
-    "compactions": 5,
-    "peak_context_tokens": 550463,
+    "api_calls": 1769,
+    "tool_calls": 3932,
+    "tool_errors": 124,
+    "compactions": 6,
+    "peak_context_tokens": 550751,
     "usage": {
-      "input_tokens": 1725622,
-      "output_tokens": 932995,
-      "cache_read_input_tokens": 465692416,
+      "input_tokens": 1954684,
+      "output_tokens": 1024954,
+      "cache_read_input_tokens": 512041216,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 1766,
-    "exec": 1596,
-    "apply_patch": 212,
+    "Bash": 1932,
+    "exec": 1721,
+    "apply_patch": 245,
     "wait": 30,
     "send_message_to_user_async": 3,
     "sleep": 1
@@ -58,11 +58,14 @@
     "jobs/systemd/itl-proof-storage-report.timer",
     "jobs/systemd/itl-proof-storage@.service",
     "jobs/test_storage.py",
+    "jobs/test_view.py",
     "jobs/workloads/generic.py",
     "jobs/workloads/verification.py",
+    "llm-dlc/README.md",
     "llm-dlc/loops/02-event-driven-commits-results.md",
     "llm-dlc/loops/in-the-loop-proof-storage-two-drives-brief-results.md",
     "llm-dlc/loops/in-the-loop-run-operations-recovery-brief-results.md",
+    "llm-dlc/operating-notes.md",
     "llm-dlc/project-proof.md",
     "llm-dlc/specification.md",
     "llm-dlc/tools/agy_client.py",
@@ -83,7 +86,9 @@
     "llm-dlc/tools/queue_state.py",
     "llm-dlc/tools/redaction_rules.py",
     "llm-dlc/tools/redactor.py",
+    "llm-dlc/tools/review_candidates.py",
     "llm-dlc/tools/review_preparation.py",
+    "llm-dlc/tools/single_run.py",
     "llm-dlc/tools/sync.py",
     "llm-dlc/tools/sync_commands/commit.py",
     "llm-dlc/tools/sync_commands/hook.py",
@@ -106,20 +111,28 @@
     "llm-dlc/tools/test_round_handoff.py",
     "llm-dlc/tools/test_run_operations.py",
     "llm-dlc/tools/test_writer_publication.py",
+    "llm-dlc/tools/test_writer_recovery.py",
     "llm-dlc/tools/test_writer_review.py",
+    "llm-dlc/tools/test_writer_runs.py",
     "llm-dlc/tools/test_writer_workflows.py",
     "llm-dlc/tools/trace_cut.py",
+    "llm-dlc/tools/trace_publisher.py",
     "llm-dlc/tools/trace_uploader.py",
     "llm-dlc/tools/verified_bytes.py",
+    "llm-dlc/tools/writer_attention.py",
     "llm-dlc/tools/writer_checks.py",
     "llm-dlc/tools/writer_commit.py",
     "llm-dlc/tools/writer_effects.py",
     "llm-dlc/tools/writer_ledger.py",
+    "llm-dlc/tools/writer_migration.py",
     "llm-dlc/tools/writer_outputs.py",
+    "llm-dlc/tools/writer_polls.py",
     "llm-dlc/tools/writer_projections.py",
     "llm-dlc/tools/writer_publication.py",
     "llm-dlc/tools/writer_recovery.py",
     "llm-dlc/tools/writer_reviews.py",
+    "llm-dlc/tools/writer_runs.py",
+    "llm-dlc/tools/writer_shadow.py",
     "llm-dlc/tools/writer_trace.py",
     "llm-dlc/tools/writer_workspace.py",
     "verification/README.md",
@@ -213,24 +226,38 @@
     {
       "index": 5,
       "started": "2026-12-09T15:44:48.279Z",
-      "ended": "2026-12-09T16:53:43.818Z",
+      "ended": "2026-12-09T17:25:18.398Z",
       "turns": 2,
-      "api_calls": 212,
+      "api_calls": 295,
       "usage": {
-        "input_tokens": 306953,
-        "output_tokens": 146908,
-        "cache_read_input_tokens": 60121856,
+        "input_tokens": 391750,
+        "output_tokens": 222250,
+        "cache_read_input_tokens": 101562752,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 445509
+      "peak_context_tokens": 550751
+    },
+    {
+      "index": 6,
+      "started": "2026-12-09T17:25:18.404Z",
+      "ended": "2026-12-09T17:32:45.440Z",
+      "turns": 0,
+      "api_calls": 43,
+      "usage": {
+        "input_tokens": 144265,
+        "output_tokens": 16617,
+        "cache_read_input_tokens": 4907904,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 169912
     }
   ],
   "log": {
-    "sha256": "99adfe38ccc93c006561c225cf6c02be2ad05374d69798814263689a16054c6a",
-    "bytes": 26127800,
-    "lines": 13745,
-    "gzip_bytes": 5017313,
-    "path": "llm-dlc/traces/01a25247-4ff0-7c01-9817-f65cc4d00a6b/logs/99adfe38ccc93c006561c225cf6c02be2ad05374d69798814263689a16054c6a.jsonl.gz"
+    "sha256": "2981823d9144be105e09f4c715d99f717d7fcf8df08a5f7f5014771827ec4dcf",
+    "bytes": 28935660,
+    "lines": 14842,
+    "gzip_bytes": 5625392,
+    "path": "llm-dlc/traces/01a25247-4ff0-7c01-9817-f65cc4d00a6b/logs/2981823d9144be105e09f4c715d99f717d7fcf8df08a5f7f5014771827ec4dcf.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -625,6 +652,14 @@
       "summary": "Fence checkpoint and publication deliveries (verification pending)",
       "body": "The normal checkpoint and promotion commands accept durable requests against selected refs. Each public trace transfer has a lease and requires a frozen promotion. The existing main/tag gate closes the range only after the deliveries finish. A lost acknowledgement produced one PUT, a mismatched object remained intact, and a withdrawal during PUT removed and purged the representation. A subsumed checkpoint retained its unconfirmed individual outcome. The three fault tests, all 38 existing checkpoint tests and the two-commit promotion rehearsal passed.\n\nJob 20261209-164432-check-segmented-capture-and-fenced-publi-0c7899789221 verifies the publication and capture controls. Next install the pinned review publisher, corroborate collector ancestry and qualify the continuation and pause/restore boundary.",
       "log_sha256": "99adfe38ccc93c006561c225cf6c02be2ad05374d69798814263689a16054c6a"
+    },
+    {
+      "change_id": "mllvsxymynrrysrnzwuowqwpllxspzyx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Recover proof reviews and agent continuations (verification pending)",
+      "body": "Bind the complete review and its sidecars to the collected receipt and selected assessment. Journal the selected run parent, approved inputs, launch reservation and ordinary queue wake. Exercise interrupted publication, incompatible decisions, scope, stop, restore and unknown launches against real local Git and jj.\n\nEight focused run, review and recovery controls passed. The original JUnit receipt rendered 42 files and contradictory Resilience4j rows preserved the prior review. Integrated job 20261209-172537-exercise-integrated-writer-recovery-and-6addaf6a9081 and migration job 20261209-172544-compare-the-pinned-writer-migration-inve-508ebfe8b99a retain the independent runner observations. Next qualify cutover at a paused baseline, recover pending work and evaluate both receipts.",
+      "log_sha256": "2981823d9144be105e09f4c715d99f717d7fcf8df08a5f7f5014771827ec4dcf"
     }
   ],
   "logs": {
@@ -662,6 +697,12 @@
       "bytes": 20535393,
       "lines": 11208,
       "gzip_bytes": 3871338,
+      "url": null
+    },
+    "2981823d9144be105e09f4c715d99f717d7fcf8df08a5f7f5014771827ec4dcf": {
+      "bytes": 28935660,
+      "lines": 14842,
+      "gzip_bytes": 5625392,
       "url": null
     },
     "2f9dc51908a3273d6e3533d693a55f89780f668e1490fabd612cfc6a85af5e01": {

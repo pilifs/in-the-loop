@@ -1356,3 +1356,9 @@ These conditions were moved here from the old [`ARCHITECTURE.md`](https://github
   machine's one fetch queue are first guesses. They change only by measurement, from the receipts of a real batch:
   queue wait, fetch throughput, cache reuse and local work. Image pulls are not counted. Remote workers go through
   the same job and result contract ([Backends](../verification/README.md#backends-other-machines-and-the-cloud)).
+
+## Collector evidence on a writer-managed line
+
+The result view corroborates a receipt from another head by its job ID and digest on the canonical ancestry.
+An unadmitted result stays pending collection. The original job retains its identity while the watcher admits
+the collector's work. A landed result can still have a pending review delivery. [Writer contract](../llm-dlc/specification.md#review-and-run-receipts)

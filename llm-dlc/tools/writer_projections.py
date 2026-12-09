@@ -1,0 +1,277 @@
+"""Select independent projection work from the paths and collector records of a landed revision."""
+
+import hashlib
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+
+from commit_writer import LINE, WriterError, key
+
+
+def schedule(authority, event):
+    revision = event["after"]
+    paths = event["evidence"].get("changedPaths", [])
+    projection = event.get("submission", "").startswith("projection/")
+    reviews, consumers = [], set()
+    for path in paths:
+        if path.startswith("verification/results/") and path.endswith("/result.json"):
+            raw = authority.call("cat-file", "blob", revision + ":" + path)
+            result = json.loads(raw)
+            job = Path(path).parent.name
+            if result.get("id") != job:
+                raise ValueError("collector path and receipt identify different jobs")
+            cases = {
+                name.split("/runs/")[0]
+                for out in result.get("outputs", ())
+                if (name := out.get("path", "")).startswith("verification/projects/") and "/runs/" in name
+            }
+            labels = (result.get("job") or {}).get("spec", {}).get("labels") or {}
+            if isinstance(labels, dict) and str(labels.get("proof-case", "")).startswith("verification/projects/"):
+                cases.add(labels["proof-case"])
+            reviews.extend(
+                {"case": case, "job": job, "receipt": hashlib.sha256(raw).hexdigest()} for case in sorted(cases)
+            )
+        elif path.startswith("verification/projects/") and path.endswith(("/comparison.json", "/plan.json")):
+            reviews.append({"case": str(Path(path).parent)})
+        if projection:
+            continue
+        if path.startswith(("verification/test-costs/", "lib/tests/")):
+            consumers.add("test-costs")
+        if path.startswith("verification/") and path.endswith((".py", ".sh")):
+            consumers.add("script-inventory")
+        if path.endswith("/review.json") or path == "verification/review-candidates.json":
+            consumers.add("candidate-page")
+        if path == "verification/findings.md":
+            consumers.add("finding-numbers")
+        if path.startswith("llm-dlc/traces/") and path.endswith("/manifest.json"):
+            consumers.add("metrics")
+    with authority.ledger() as ledger, ledger.transaction():
+        for record in reviews:
+            ledger.fact(
+                event["repository"],
+                "ReviewEvidenceAvailable",
+                "review/" + record["case"],
+                key([event["id"], record]),
+                {**record, "revision": revision},
+                ["review-intake"],
+            )
+            ledger.db.execute(
+                """UPDATE deliveries SET due=0 WHERE consumer='review-intake' AND state='retry'
+                AND event IN (SELECT id FROM events WHERE json_extract(payload,'$.aggregate')=?)""",
+                ("review/" + record["case"],),
+            )
+        for consumer in sorted(consumers):
+            ledger.fact(
+                event["repository"],
+                "ProjectionRequested",
+                consumer,
+                event["id"],
+                {"revision": revision, "handler": consumer},
+                [consumer],
+            )
+    return {"reviews": reviews, "projections": sorted(consumers)}
+
+
+def candidate_outputs(authority, revision, directory):
+    import review_candidates
+    import writer_outputs
+
+    listing = (
+        authority.call("ls-tree", "-r", "--name-only", "-z", revision, "--", "verification/projects")
+        .decode()
+        .split("\0")
+    )
+    paths = [p for p in listing if p.endswith(("/comparison.json", "/review.json", "/handoff.json", "/plan.json"))]
+    writer_outputs.materialize(
+        authority, revision, [*paths, review_candidates.DECISIONS, review_candidates.REGISTER_PAGE], directory
+    )
+    return {review_candidates.PAGE: review_candidates.render(directory).encode()}
+
+
+def render(services, authority, event):
+    import finding_numbers
+    import writer_outputs
+    from writer_commit import preparation
+
+    name, original = event["handler"], event["revision"]
+    if not authority.ancestor(original, authority.ref(LINE)):
+        raise WriterError("projection source has left the canonical line")
+    # An unrelated admission can move the line while this renderer is working. Render once again at that
+    # generation on retry, and use the canonical compare-and-swap for the visibility change.
+    before = authority.ref(LINE)
+    with authority.ledger() as ledger:
+        if name == "script-inventory":
+            needs = ledger.db.execute(
+                """SELECT d.state FROM deliveries d JOIN events e ON e.id=d.event
+                WHERE d.consumer='test-costs' AND json_extract(e.payload,'$.revision')=?""",
+                (original,),
+            ).fetchone()
+            if needs and needs["state"] != "done":
+                raise WriterError("waiting for the test-cost projection for " + original)
+        if name == "candidate-page":
+            with tempfile.TemporaryDirectory(prefix="writer-candidates-") as tmp:
+                files = candidate_outputs(authority, before, Path(tmp))
+        else:
+            with preparation(authority.root, [before], full=True) as folder:
+                if name == "test-costs":
+                    if not (folder / "verification/test-costs/baseline.json.gz").is_file():
+                        return {"state": "not-applicable", "revision": before}
+                    command = ["lib/tools/test_costs.py", "estimate"]
+                    outputs = ["lib/tests/costs.json"]
+                elif name == "script-inventory":
+                    command = ["jobs/script_inventory.py", "--write"]
+                    outputs = ["verification/scripts.md", "verification/scripts.json"]
+                elif name == "finding-numbers":
+                    if not (folder / finding_numbers.PAGE).exists():
+                        return {"state": "not-applicable", "revision": before}
+                    result = finding_numbers.number(folder, others=set())
+                    outputs = result["files"] + ([finding_numbers.MAP] if result["numbered"] else [])
+                    command = None
+                elif name == "metrics":
+                    # The existing renderer reads every required historical session snapshot. It runs only in this
+                    # fetched generation. Its publication facts remain receipts and only the derived pages move.
+                    command = ["llm-dlc/tools/sync.py", "release", "render"]
+                    outputs = None
+                else:
+                    raise WriterError("unknown projection " + name)
+                if command:
+                    if not (folder / command[0]).is_file():
+                        return {"state": "not-applicable", "revision": before}
+                    done = subprocess.run([sys.executable, *command], cwd=folder, capture_output=True, text=True)
+                    if done.returncode:
+                        raise WriterError(name + " renderer failed: " + (done.stderr or done.stdout)[-400:])
+                if outputs is None:
+                    from writer_workspace import jj
+
+                    outputs = [
+                        n
+                        for n in jj(folder, "diff", "--name-only", snapshot=True).splitlines()
+                        if n in ("llm-dlc/index.json", "llm-dlc/README.md")
+                        or (n.startswith("llm-dlc/traces/") and not n.endswith("/manifest.json"))
+                    ]
+                files = {str(path): (folder / path).read_bytes() for path in outputs}
+        submission = "projection/" + key(
+            [name, original, before, {p: hashlib.sha256(v).hexdigest() for p, v in files.items()}]
+        )
+        result = writer_outputs.publish(
+            authority, services, submission, before, files, "Render " + name.replace("-", " ")
+        )
+        payload = {
+            "revision": result["after"],
+            "input": before,
+            "requested": original,
+            "handler": name,
+            "files": {p: hashlib.sha256(v).hexdigest() for p, v in files.items()},
+        }
+        with ledger.transaction():
+            ledger.fact(event["repository"], "ViewPublished", "projection/" + name, submission, payload)
+        return payload
+
+
+def classify(services, authority, args, expected=None):
+    import review_candidates
+
+    before = expected or authority.ref(LINE)
+    with tempfile.TemporaryDirectory(prefix="classify-candidate-") as tmp:
+        path = Path(tmp)
+        candidate_outputs(authority, before, path)
+        old = review_candidates.decisions(path)
+        if args.evidence and not args.evidence.startswith("https://"):
+            import writer_outputs
+
+            writer_outputs.materialize(authority, before, [args.evidence.split("#", 1)[0]], path)
+        rows = review_candidates.classify(
+            path, args.ids, args.kind, args.why, args.by or review_candidates.who(), args.evidence, args.entry, args.at
+        )
+        new = review_candidates.decisions(path)
+    fields = {
+        "base": before,
+        "decisions": {row["id"]: {"expected": old.get(row["id"]), "proposed": new[row["id"]]} for row in rows},
+    }
+    repo = authority.baseline()["repository"]
+    logical = key(["ClassifyCandidates", fields])
+    with authority.ledger() as ledger:
+        cmd = ledger.issue(repo, logical, "ClassifyCandidates", "review-candidates", fields, ["classify"], select=False)
+    import writer_effects
+
+    event = key([repo, "ClassifyCandidates", cmd["id"]])
+    with authority.ledger() as ledger:
+        ledger.retry(event, "classify")
+    receipts = writer_effects.work(
+        authority, "classify", lambda e: apply_decisions(services, authority, e), event=event
+    )
+    with authority.ledger() as ledger:
+        settled = ledger.command(logical)
+    if settled["state"] != "completed":
+        raise review_candidates.Problem(f"classification {logical} is pending: {receipts}")
+    return rows
+
+
+def apply_decisions(services, authority, event):
+    import review_candidates
+    import writer_outputs
+
+    with authority.ledger() as ledger:
+        cmd = ledger.command(event["command"])
+        if cmd["state"] == "completed":
+            return cmd["answer"]
+        before = authority.ref(LINE)
+        with tempfile.TemporaryDirectory(prefix="candidate-decisions-") as tmp:
+            folder = Path(tmp)
+            candidate_outputs(authority, before, folder)
+            decision_map = review_candidates.decisions(folder)
+            for identity, update in cmd["payload"]["decisions"].items():
+                actual = decision_map.get(identity)
+                if actual != update["expected"] and actual != update["proposed"]:
+                    raise WriterError(
+                        "conflicting classification for "
+                        + identity
+                        + ". Both the existing row and command are retained"
+                    )
+                decision_map[identity] = update["proposed"]
+            doc = (
+                json.dumps(
+                    {"schema": review_candidates.SCHEMA, "decisions": dict(sorted(decision_map.items()))},
+                    indent=1,
+                    ensure_ascii=False,
+                )
+                + "\n"
+            ).encode()
+            target = folder / review_candidates.DECISIONS
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(doc)
+            files = {
+                review_candidates.DECISIONS: doc,
+                review_candidates.PAGE: review_candidates.render(folder).encode(),
+            }
+            result = writer_outputs.publish(
+                authority, services, "classification/" + cmd["id"], before, files, "Classify review candidates"
+            )
+        answer = {"revision": result["after"], "decisions": sorted(cmd["payload"]["decisions"])}
+        with ledger.transaction():
+            ledger.answer(cmd["id"], "completed", answer)
+        return answer
+
+
+def site(authority, event):
+    import artifacts
+
+    target = event["after"]
+    folder = authority.directory / "view-generations/site"
+    folder.mkdir(mode=0o700, parents=True, exist_ok=True)
+    pointer = folder / "current.json"
+    payload = {
+        "schema": "itl-public-site/v1",
+        "revision": target,
+        "releaseTag": event["tag"],
+        "sourceEvent": event["id"],
+    }
+    artifacts.write_durably(folder / (target + ".json"), json.dumps(payload, sort_keys=True).encode(), replace=False)
+    with authority.lock():
+        prior = json.loads(pointer.read_bytes()) if pointer.is_file() else None
+        if prior and not authority.ancestor(prior["revision"], target):
+            return {"state": "superseded", "visible": prior["revision"]}
+        artifacts.write_durably(pointer, json.dumps(payload, sort_keys=True).encode())
+    return payload

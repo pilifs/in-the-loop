@@ -628,3 +628,36 @@ can run independently. Remote success is confirmed from the served representatio
 `--submission`, `--event`, `--run` or `--commit`. `writer rebuild` replays only read models from their facts.
 `sync.py trace --json REV` reads that revision's committed manifests and overlays verified publication,
 withdrawal and release facts. Its public link is present once the selected representation has verified readback.
+
+### Review and run receipts
+
+The collector identifies the result by job ID, receipt digest and admitted ancestry. A relevant landing queues
+review intake. The corresponding case, registration and inputs must be present before preparation can proceed.
+The review command freezes those inputs on private storage. Its renderer checks the JSON, Markdown and sidecars
+as one generation. The writer validates the selection again at publication. An interrupted or superseded
+delivery leaves the previous complete review readable. Retrying uses the retained original job receipts.
+
+`sync.py writer serve CONSUMER` runs one class of deliveries across watcher turns. Use `--once` for a single
+iteration. `writer work CONSUMER --limit N` drains a bounded number. Separate consumers own private transfer,
+public transfer, checkpoint, promotion finalization, review intake, review publication and generated files.
+Test costs precede their dependent script inventory. The ledger retains the event, lease attempt and failure
+reason. The same `writer retry EVENT CONSUMER` addresses a single failed delivery.
+
+On the initialized line, `single_run.py start` records a continuation command with its selected Git SHA,
+generation, retained instructions and dependency. `--queue-leg` returns its command ID. A worker rechecks
+the member, hold, budget, capacity and selected SHA before launch. An ambiguous spawn consumes its reservation
+and exposes `launch_unknown` until the same leg supplies its identity. A repeated named finish returns the
+existing receipt. A domain case still awaiting its review reports that condition.
+
+`sync.py writer polling status --queue brief-queue` shows the authority to poll. Its initial mode is
+`watcher-only`. A person can choose `armed`, `watcher-only` or `stopped` for that queue. The armed worker
+originates an ordinary dispatcher poll. A watcher-only wake records one request for attention. An older wake
+cannot act under a newer arm or stop generation. `writer select-parent --run RUN --generation GEN --rev SHA`
+records the checked parent selection. `writer replace-brief --entry ENTRY --source FILE --expected-digest SHA256`
+lets the operator replace an unstarted entry's approved instructions. The response identifies the replacement.
+
+`writer pause` fences admission and new leases. From the integration checkout, `writer backup --to NEW_DIR`
+preserves the paused refs, command database, private run inputs and accepted cuts. `writer restore --from DIR`
+verifies the bundle and files in an empty authority and leaves it paused. `writer reconcile` recovers the
+accepted Git descriptors. `writer rebuild` restores the views without executing their effects. `writer activate
+--version 1` resumes compatible workers. The backup contains private material and belongs on private storage.

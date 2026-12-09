@@ -95,17 +95,24 @@ class Authority:
     def transaction(self, lines):
         self.call("update-ref", "--stdin", data=("\n".join(["start", *lines, "prepare", "commit", ""])).encode())
 
-    def initialize(self, base, repository=None):
+    def initialize(self, base, repository=None, binding_index=None):
         base = full_sha(base)
         self.call("cat-file", "-e", base + "^{commit}")
+        if binding_index:
+            path_scope([binding_index])
+            index=json.loads(self.call("cat-file","blob",base+":"+binding_index))
+            if not isinstance(index,dict) or any(not isinstance(v,list) or
+                    any(not isinstance(h,str) or not re.fullmatch("[a-f0-9]{64}",h) for h in v) for v in index.values()):
+                raise WriterError("the selected immutable binding index is invalid")
         with self.lock():
             if existing := self.ref(BASE):
                 doc, _ = self.read(existing)
-                if base != doc["after"] or repository and doc["repository"] != repository:
+                if base != doc["after"] or repository and doc["repository"] != repository or binding_index and binding_index!=doc.get("bindingIndex"):
                     raise WriterError("this authority already has a different baseline")
                 return doc
             doc = {"schema": FORMAT, "repository": identifier(repository or uuid.uuid4().hex), "line": "develop",
-                   "kind": "WriterInitialized", "before": None, "after": base, "previous": None}
+                   "kind": "WriterInitialized", "before": None, "after": base, "previous": None,
+                   **({"bindingIndex":binding_index} if binding_index else {})}
             oid = self.descriptor(doc, [base])
             self.transaction([f"create {BASE} {oid}", f"create {LINE} {base}", f"create {JOURNAL} {oid}"])
             return doc
@@ -244,7 +251,9 @@ class Authority:
                    "policy": request["policy"], "evidence": evidence}
             oid = self.descriptor(doc, [previous])
             line = f"verify {LINE} {old}" if satisfied else f"update {LINE} {new} {old}"
-            self.transaction([line, f"create {accepted_ref} {oid}", f"update {JOURNAL} {oid} {previous}"])
+            checked = PREFIX + "checked/" + new
+            pin = [] if satisfied or self.ref(checked) else [f"create {checked} {oid}"]
+            self.transaction([line, f"create {accepted_ref} {oid}", f"update {JOURNAL} {oid} {previous}", *pin])
         return {**doc, "descriptor": oid}
 
     def pending(self, request, state, **detail):

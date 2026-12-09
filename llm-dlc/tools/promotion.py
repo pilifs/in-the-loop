@@ -1868,10 +1868,12 @@ def cmd_render(s: Services, args: list[str]) -> int:
     a rendering job, and the release it would describe is already verified. Commit what it changed like any change."""
     if args:
         return usage()
+    from writer_workspace import configured
+    authority = configured(s.repo.REPO)
     urls, manifests, touched = published_urls(s), s.traces.all_manifests(), 0
     for sid, m in manifests.items():
         on_disk = json.loads(s.traces.manifest_path(sid).read_text())
-        if on_disk != m:  # all_manifests read the URLs on record into it: now they are written down
+        if not authority and on_disk != m:
             s.traces.save_manifest(sid, m)
             touched += 1
     written = 0
@@ -1894,7 +1896,15 @@ def cmd_render(s: Services, args: list[str]) -> int:
             path.parent.mkdir(parents=True, exist_ok=True)
             s.state.atomic_write(path, text)
             written += 1
-    s.operations.cmd_sync([])
+    if authority:
+        redact = s.state.Redactor()
+        states = s.state.sync_cache(redact)
+        s.traces.refresh_metrics(set(), redact, states)
+        s.traces.render_elsewhere(set(), redact, states)
+        s.traces.write_index()
+        states.save()
+    else:
+        s.operations.cmd_sync([])
     print(f"rendered: {touched} manifest(s) took the URLs on record ({len(urls):,} log(s) are on record as public), {written} release "
           "summary file(s) written, and the summaries, the metrics, the index and the overview were rendered. Commit it like any change")
     return 0

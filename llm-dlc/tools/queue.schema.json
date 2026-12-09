@@ -226,6 +226,14 @@
         "continued": {
           "type": "array"
         },
+        "approvedBrief": {
+          "type": "object",
+          "required": ["digest", "copy", "generation"],
+          "properties": {
+            "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+            "copy": {"type": "string"}
+          }
+        },
         "copy": {
           "type": "string"
         },

@@ -1,0 +1,141 @@
+"""Durable ordinary queue wakes, fenced by the operator's arm/stop generation."""
+
+from contextvars import ContextVar
+import time
+
+from commit_writer import WriterError, key
+
+SCOPE = "brief-queue"
+ACTIVE_POLL = ContextVar("authorized_ordinary_poll", default=None)
+
+
+def mode(ledger):
+    current = ledger.selected("queue-mode/" + SCOPE)
+    if not current["command"]:
+        return {"authority": "watcher-only", "generation": 0, "scope": SCOPE}
+    cmd = ledger.command(current["command"])
+    return {**cmd["payload"], "generation": cmd["generation"]}
+
+
+def configure(authority, choice, *, scope=SCOPE):
+    if choice not in ("armed", "watcher-only", "stopped") or scope != SCOPE:
+        raise WriterError("unknown polling mode or queue")
+    repo = authority.baseline()["repository"]
+    with authority.lock(), authority.ledger() as ledger:
+        prior = mode(ledger)
+        if prior["authority"] == choice:
+            return prior
+        generation = prior["generation"] + 1
+        cmd = ledger.issue(
+            repo,
+            key([repo, SCOPE, generation, choice]),
+            "ConfigureQueue",
+            "queue-mode/" + SCOPE,
+            {"authority": choice, "scope": SCOPE},
+            [],
+            expected=prior["generation"],
+        )
+        with ledger.transaction():
+            ledger.fact(
+                repo,
+                "QueueModeChanged",
+                "queue/" + SCOPE,
+                cmd["id"],
+                {"authority": choice, "generation": generation, "scope": scope},
+            )
+        return mode(ledger)
+
+
+def trigger(authority, run, member_generation, source, *, outcome="due", mode_generation=None):
+    repo = authority.baseline()["repository"]
+    with authority.ledger() as ledger:
+        selected = mode(ledger)
+        generation = selected["generation"] if mode_generation is None else mode_generation
+        logical = key([repo, SCOPE, generation, run, member_generation, source])
+        payload = {
+            "run": run,
+            "memberGeneration": member_generation,
+            "source": source,
+            "outcome": outcome,
+            "modeGeneration": generation,
+            "scope": SCOPE,
+        }
+        return ledger.issue(repo, logical, "OrdinaryPollDue", "queue-wake/" + SCOPE, payload, ["poll"], select=False)
+
+
+def deliver(authority, event, *, poll=None, inspect=None):
+    import brief_queue
+    import run_common
+
+    repo, root = event["repository"], authority.root
+    payload = event["payload"]
+    with authority.ledger() as ledger:
+        cmd = ledger.command(event["command"])
+        if cmd["state"] == "completed":
+            return cmd["answer"]
+        selected = mode(ledger)
+        state = (inspect or (lambda: brief_queue.read(root)))()
+        reason = None
+        if selected["generation"] != payload["modeGeneration"] or selected["authority"] == "stopped":
+            reason = "stopped-or-superseded"
+        elif payload["outcome"] not in ("due", "clean"):
+            reason = payload["outcome"]
+        elif state.get("hold"):
+            reason = "queue-held"
+        elif payload.get("run"):
+            members = [
+                e
+                for e in state.get("entries", [])
+                if payload["run"] == e.get("name") or payload["run"] in (e.get("runs") or {}).values()
+            ]
+            if payload["memberGeneration"] is not None and not any(
+                e.get("generation", 0) == payload["memberGeneration"] for e in members
+            ):
+                reason = "stale-member-generation"
+        if reason or selected["authority"] != "armed":
+            answer = {"state": reason or "watcher-attention", "mutations": 0, "source": payload["source"]}
+            with ledger.transaction():
+                if not reason or reason in ("permission-denied", "permission-no-verdict", "sign-in", "launch_unknown"):
+                    ledger.fact(repo, "WatcherAttentionRequested", "watcher/" + SCOPE, cmd["id"], answer)
+                ledger.answer(cmd["id"], "completed", answer)
+            return answer
+        token = ACTIVE_POLL.set(selected["generation"])
+        try:
+            outcome = (poll or (lambda: brief_queue.nonblocking_next(root)))()
+        except (TimeoutError, run_common.Problem) as exc:
+            raise WriterError("ordinary poll awaits the existing handover: " + str(exc)) from exc
+        finally:
+            ACTIVE_POLL.reset(token)
+        if outcome.get("busy") or outcome.get("handoverBusy"):
+            raise WriterError("ordinary handover is busy. This wake remains eligible")
+        answer = {
+            "state": "ordinary-poll",
+            "source": payload["source"],
+            "started": outcome.get("startedRuns") or outcome.get("started") or [],
+            "landed": outcome.get("landed") or outcome.get("steps") or [],
+        }
+        with ledger.transaction():
+            ledger.fact(repo, "OrdinaryPollObserved", "queue/" + SCOPE, cmd["id"], answer)
+            ledger.answer(cmd["id"], "completed", answer)
+        return answer
+
+
+def due(authority, interval=30, now=None):
+    now = time.time() if now is None else now
+    with authority.ledger() as ledger:
+        selected = mode(ledger)
+    if selected["authority"] == "armed":
+        return trigger(authority, None, None, "timer/" + str(int(now // interval)))
+    return None
+
+
+def from_end(authority, event):
+    cmd = trigger(
+        authority,
+        event["run"],
+        event["memberGeneration"],
+        event["id"],
+        outcome=event["outcome"],
+        mode_generation=event["pollGeneration"],
+    )
+    return {"wake": cmd["id"], "source": event["id"]}

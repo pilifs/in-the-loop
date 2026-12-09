@@ -33,7 +33,7 @@ def generated_subject(verb, detail):
 
 
 def jj(root, *args, snapshot=False):
-    result = run_common.jj(root, *args, snapshot=snapshot)
+    result = run_common.jj(root, "--config", "snapshot.max-new-file-size=100MiB", *args, snapshot=snapshot)
     if result.returncode:
         raise WriterError(f"jj {args[0]}: {result.stderr.strip()[:400]}")
     return result.stdout.strip()

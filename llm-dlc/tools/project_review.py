@@ -879,6 +879,14 @@ def record_publication_stop(root, pair, reason):
 
 
 def publish(root, pair, view):
+    from writer_workspace import configured
+    if authority := configured(root):
+        import sync
+        import writer_reviews
+        services = sync.services()
+        if services.repo.REPO.resolve() != root.resolve():
+            raise Problem("review publication needs the tools of the integration checkout")
+        return writer_reviews.publish(services, authority, pair, view)
     if not pair.get("routingSha256"):
         return publish_current(root, pair, view)
     with publication_lock(root, pair):

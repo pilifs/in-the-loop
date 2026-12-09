@@ -1,0 +1,239 @@
+"""Qualify selected parents, controlled launch ambiguity and ordinary-poll authority."""
+
+import contextlib
+import gzip
+import importlib.util
+import io
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+from types import SimpleNamespace
+from unittest import mock
+
+import artifacts
+from commit_writer import Authority, LINE
+import queue_state
+import run_common
+import single_run
+import sync
+from sync_commands.writer import submit
+from test_promotion_records import paths
+from test_wave_operations import Wave
+from test_writer_workflows import Outage
+import writer_effects
+import writer_polls
+import writer_runs
+
+sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
+from cost_tier import cost  # noqa: E402
+
+
+def precursor():
+    path = Path(__file__).resolve().parents[2] / "verification/experiments/run-operations-recovery/incidents.py"
+    spec = importlib.util.spec_from_file_location("writer_precursor_incidents", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+class Runs(unittest.TestCase):
+    @cost("tool")
+    def test_frozen_brief_replacement_and_named_finish_are_generation_bound(self):
+        host = Outage(self, baseline_files={"brief.md": "Approved instructions\n"})
+        run = single_run.Run(host.root, "member")
+        entry = {
+            "name": "case",
+            "copy": "brief.md",
+            "source": "brief.md",
+            "generation": "g1",
+            "runs": {"generate": "member"},
+            "done": [],
+        }
+        entry["approvedBrief"] = writer_runs.freeze_entry(host.authority, host.root, entry)
+        first = entry["approvedBrief"]["digest"]
+        (host.root / "brief.md").write_text("Changed instructions after enqueue\n")
+        args = SimpleNamespace(
+            leg_id="first",
+            queue_record=json.dumps({"entry": "case", "phase": "generate"}),
+            brief=None,
+            start_revision=None,
+            prompt="Exercise the retained instructions",
+        )
+        state = {"entries": [entry]}
+        with mock.patch.object(queue_state, "read", return_value=state):
+            command = writer_runs.register(host.authority, sync.services(), run, args)
+            self.assertEqual(command["payload"]["brief"]["digest"], first)
+            pinned = writer_runs.brief_file(host.authority, command["payload"]["brief"])
+            self.assertEqual(pinned.read_text(), "Approved instructions\n")
+            with (
+                mock.patch.dict(state, {"hold": {"reason": "pre-launch hold"}}),
+                self.assertRaisesRegex(ValueError, "held"),
+            ):
+                writer_runs.reserve(host.authority, run, command)
+            entry["parked"] = {"key": "not-ready"}
+            with self.assertRaisesRegex(ValueError, "prerequisite"):
+                writer_runs.reserve(host.authority, run, command)
+            entry.pop("parked")
+            entry["approvedBrief"] = writer_runs.freeze_entry(host.authority, host.root, entry)
+            with self.assertRaisesRegex(ValueError, "replaced"):
+                writer_runs.reserve(host.authority, run, command)
+            args.leg_id = "replacement"
+            replacement = writer_runs.register(host.authority, sync.services(), run, args)
+            self.assertTrue(writer_runs.reserve(host.authority, run, replacement))
+            self.assertFalse(writer_runs.reserve(host.authority, run, replacement))
+            calls = []
+
+            def finish():
+                calls.append(True)
+                entry["done"].append("generate-land")
+                return {"steps": ["generate-land"]}
+
+            one = writer_runs.finish(host.authority, host.root, False, ("member", "g1"), finish)
+            two = writer_runs.finish(host.authority, host.root, False, ("member", "g1"), self.fail)
+            self.assertEqual(one["receipt"], two["receipt"])
+            self.assertEqual(calls, [True])
+            with self.assertRaisesRegex(run_common.Problem, "does not match"):
+                writer_runs.finish(host.authority, host.root, False, ("member", "old"), self.fail)
+            entry["runs"] = {"domain": "domain-member"}
+            entry["project"] = "verification/projects/fixture/project/1/pins"
+            pending = writer_runs.finish(host.authority, host.root, False, ("domain-member", "g1"), self.fail)
+            self.assertIn("pendingFinish", pending)
+        self.assertEqual(
+            subprocess.check_output(["git", "-C", str(host.root), "rev-parse", LINE], text=True).strip(), host.base
+        )
+
+    @cost("tool")
+    def test_pulsar_parent_is_qualified_on_its_own_line_and_opened_exactly(self):
+        env = Outage(self)
+        with tempfile.TemporaryDirectory() as tmp, contextlib.ExitStack() as context:
+            root = Path(tmp)
+            incident = precursor().pulsar(root)
+            repo = root / "history"
+            for name, value in paths(repo).items():
+                context.enter_context(mock.patch.object(sync, name, value))
+            authority = Authority(repo)
+            base = authority.call("rev-parse", incident["producer"] + "^").decode().strip()
+            authority.initialize(base, "pulsar-fixture", "bindings.json")
+            sid = "peer"
+            sha = incident["digest"]
+            gz = root / (sha + ".gz")
+            gz.write_bytes(gzip.compress((repo / "payload").read_bytes()))
+            with contextlib.closing(artifacts.Archive()) as archive:
+                for session in (sid, "affected"):
+                    archive.seal_log(gz, sha, session + "/" + sha, session=session)
+            peer = incident["first"]["members"][sid]["member"]
+            self.assertEqual(submit(sync.services(), authority, "peer", base, peer)["state"], "accepted")
+            with self.assertRaisesRegex(ValueError, "missing binding.*affected"):
+                writer_runs.parent_check(authority, sync.services(), incident["first"]["commit"], 1)
+            proof = writer_runs.parent_check(authority, sync.services(), peer, 1)
+            self.assertEqual(proof["visitedBindings"][0]["sha256"], sha)
+            selected = incident["later"]["commit"]
+            got = submit(sync.services(), authority, "admit-producer", peer, selected)
+            self.assertEqual(got["state"], "accepted", got)
+            writer_runs.select_parent(sync.services(), authority, "affected", 2, selected)
+            folder, made = single_run.workspace_folder(single_run.Run(repo, "affected"), "eligible-affected", selected)
+            self.assertTrue(made)
+            opened = subprocess.check_output(
+                ["jj", "--ignore-working-copy", "log", "--no-graph", "-r", "@-", "-T", "commit_id"],
+                cwd=folder,
+                text=True,
+            )
+            self.assertEqual(opened, selected)
+
+    @cost("tool")
+    def test_normal_controller_reconciles_lost_spawn_and_preserves_the_original_message(self):
+        host = Outage(self, baseline_files={"llm-dlc/tools/feature-loop.sh": "# fixture single-agent)\n"})
+        root = host.root
+        run = single_run.Run(root, "controlled")
+        namespace = [
+            "start",
+            "controlled",
+            "--workspace",
+            "controlled-ws",
+            "--prompt",
+            "First text",
+            "--continue",
+            "Keep this exact message.",
+            "--memory",
+            "1G",
+            "--leg-id",
+            "leg-one",
+            "--queue-leg",
+        ]
+        with (
+            mock.patch.object(run_common, "nested_run_refusal", return_value=None),
+            mock.patch.object(run_common, "loops_in", return_value=[]),
+            mock.patch.object(single_run, "start_client", return_value=("claude", {"model": "fixture"}, None)),
+            contextlib.redirect_stdout(io.StringIO()) as out,
+        ):
+            self.assertEqual(single_run.main(namespace, root=root), 0)
+            ident = json.loads(out.getvalue())["legCommand"]
+            with host.authority.ledger() as ledger:
+                command = ledger.command(ident)
+            launched = []
+
+            def ambiguous(*args):
+                launched.append(args[0])
+                raise OSError("lost controlled launcher acknowledgement")
+
+            with mock.patch.object(run_common, "detached", side_effect=ambiguous):
+                with self.assertRaisesRegex(OSError, "acknowledgement"):
+                    writer_runs.drive(sync.services(), host.authority, command)
+                self.assertEqual(writer_runs.drive(sync.services(), host.authority, command)["state"], "launch_unknown")
+                writer_runs.started(host.authority, run, ident, 12345678)
+                self.assertEqual(writer_runs.drive(sync.services(), host.authority, command)["pid"], 12345678)
+            self.assertEqual(len(launched), 1)
+            self.assertEqual(run.message.read_text().strip(), "Keep this exact message.")
+            self.assertEqual(run.read()["startRevision"], host.base)
+            ended = writer_runs.ended(host.authority, run, ident, 0)
+            self.assertEqual(writer_runs.ended(host.authority, run, ident, 0), ended)
+            self.assertEqual(
+                subprocess.check_output(["git", "-C", str(root), "rev-parse", LINE], text=True).strip(), host.base
+            )
+
+    @cost("tool")
+    def test_jackson_worker_originates_the_ordinary_poll_and_watcher_only_wakes_once(self):
+        host = Outage(self)
+        wave = Wave(self, generate=1, setup=1, sessions=1)
+        entry = wave.case(0)
+        wave.poll()
+        wave.tick()
+        count = len(wave.starts)
+        generation = entry.get("generation")
+
+        def deliver():
+            return writer_effects.work(
+                host.authority,
+                "poll",
+                lambda event: writer_polls.deliver(host.authority, event, poll=wave.poll, inspect=lambda: wave.data),
+            )
+
+        writer_polls.trigger(host.authority, "c0-generate", generation, "ended")
+        self.assertEqual(deliver()[0]["result"]["state"], "watcher-attention")
+        self.assertEqual(len(wave.lands), 0)
+        writer_polls.trigger(host.authority, "c0-generate", generation, "ended")
+        self.assertEqual(deliver(), [])
+        writer_polls.configure(host.authority, "armed")
+        writer_polls.trigger(host.authority, "c0-generate", generation, "ended")
+        self.assertEqual(deliver()[0]["result"]["state"], "ordinary-poll")
+        self.assertEqual((len(wave.lands), len(wave.starts) - count), (1, 1))
+        observed = subprocess.check_output(["git", "-C", str(host.root), "rev-parse", LINE], text=True).strip()
+        self.assertEqual(observed, host.base)
+        self.assertEqual(deliver(), [])
+        for outcome in ("permission-denied", "permission-no-verdict", "sign-in", "launch_unknown", "stopped"):
+            writer_polls.trigger(host.authority, "c0-generate", generation, outcome, outcome=outcome)
+            self.assertEqual(deliver()[0]["result"]["state"], outcome)
+        writer_polls.trigger(host.authority, "c0-generate", generation, "held")
+        with mock.patch.dict(wave.data, {"hold": {"reason": "fixture"}}):
+            self.assertEqual(deliver()[0]["result"]["state"], "queue-held")
+        writer_polls.trigger(host.authority, "c0-generate", generation, "queued-before-stop")
+        writer_polls.configure(host.authority, "stopped")
+        self.assertEqual(deliver()[0]["result"]["state"], "stopped-or-superseded")
+        self.assertEqual((len(wave.lands), len(wave.starts) - count), (1, 1))
+
+
+if __name__ == "__main__":
+    unittest.main()

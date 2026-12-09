@@ -26,7 +26,7 @@ from cost_tier import cost  # noqa: E402
 
 
 class Outage:
-    def __init__(self, case, baseline_files=None):
+    def __init__(self, case, baseline_files=None, *, checkpoint_baseline=True):
         self.case = case
         self.fixture = test_promotion.Writer()
         self.fixture.setUp()
@@ -40,8 +40,11 @@ class Outage:
             patch.start()
             case.addCleanup(patch.stop)
         if baseline_files:
-            self.fixture.commit("Install the rehearsal tests", baseline_files)
-            self.fixture.checkpointed()
+            original=self.fixture.jj
+            with mock.patch.object(self.fixture,"jj",lambda *args:original("--config","snapshot.max-new-file-size=100MiB",*args)):
+                self.fixture.commit("Install the rehearsal inputs", baseline_files)
+            if checkpoint_baseline:
+                self.fixture.checkpointed()
         self.authority = commit_writer.Authority(self.root)
         self.base = run_common.working_parents(self.root)[0]
         self.authority.initialize(self.base, "recovery-rehearsal")

@@ -9,7 +9,7 @@ import sqlite3
 
 import artifacts
 import checkpoint
-from commit_writer import WriterError, key
+from commit_writer import BASE, WriterError, key
 from repo_context import LEGACY_TRACES
 
 
@@ -21,6 +21,16 @@ class Evidence:
     def __init__(self, authority, services, *, producer_root=None):
         self.authority, self.s = authority, services
         self.producer_root = Path(producer_root or authority.root)
+        self.binding_index = authority.baseline().get("bindingIndex") if authority.ref(BASE) else None
+
+    def indexed(self,revision):
+        if not self.binding_index:
+            return {}
+        result=json.loads(self.authority.call("cat-file","blob",revision+":"+self.binding_index))
+        if not isinstance(result,dict) or any(not isinstance(k,str) or not isinstance(v,list) or
+                any(not isinstance(h,str) or not SHA.fullmatch(h) for h in v) for k,v in result.items()):
+            raise WriterError("invalid immutable binding index at "+revision)
+        return result
 
     def policy(self, candidate):
         redact = self.s.state.Redactor(at=candidate)
@@ -38,10 +48,13 @@ class Evidence:
                 if not isinstance(doc, dict) or doc.get("session_id", session) != session:
                     raise WriterError(f"invalid manifest for {session} at {revision}")
                 return doc
-        return {}
+        return {"logs":{h:{} for h in self.indexed(revision).get(session,[])}} if self.binding_index else {}
 
     def bindings(self, old, new, commits, paths):
         changed = {m[1] for p in paths if (m := MANIFEST.fullmatch(p))}
+        if self.binding_index and self.binding_index in paths:
+            prior,after=self.indexed(old),self.indexed(new)
+            changed.update(s for s in set(prior)|set(after) if prior.get(s)!=after.get(s))
         wanted, links, seen = {}, [], {}
         for commit, description in checkpoint.messages(self.s, commits):
             for session, digest in self.s.repo.session_trailers(description):

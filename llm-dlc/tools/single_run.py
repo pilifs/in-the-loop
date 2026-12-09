@@ -185,7 +185,7 @@ def change_id(folder: Path) -> str | None:
 
 # -- starting
 
-def workspace_folder(run: Run, name: str) -> tuple[Path, bool]:
+def workspace_folder(run: Run, name: str, revision: str | None = None) -> tuple[Path, bool]:
     """The folder of the jj workspace NAME, made beside the default workspace's from this line's last commit when
     there is none. (the folder, whether it was made now)."""
     if not NAME.fullmatch(name):
@@ -194,12 +194,20 @@ def workspace_folder(run: Run, name: str) -> tuple[Path, bool]:
     if name in known:
         if known[name] is None or not known[name].is_dir():
             raise Problem(f"jj knows the workspace {name} but not its folder: `jj workspace forget {name}`, or give another name")
+        if revision and run_common.working_parents(known[name]) != [revision]:
+            parents = run_common.working_parents(known[name])
+            dirty = run_common.jj(known[name], "diff", "--name-only")
+            if dirty.returncode or dirty.stdout.strip() or len(parents) != 1 or not landing.is_ancestor(run.root, parents[0], revision):
+                raise Problem("the producer workspace needs its owner before it can open the selected parent")
+            changed = run_common.jj(known[name], "new", revision)
+            if changed.returncode:
+                raise Problem("could not open the selected parent in the producer workspace")
         return known[name], False
     base = known.get("default") or run.root
     folder = base.parent / f"{base.name}-{name}"
     if folder.exists():
         raise Problem(f"{folder} already exists, but no jj workspace is at it: delete it first, or give another name")
-    r = run_common.jj(run.root, "workspace", "add", "--name", name, "-r", "@-", str(folder))
+    r = run_common.jj(run.root, "workspace", "add", "--name", name, "-r", revision or "@-", str(folder))
     if r.returncode != 0:
         raise Problem(f"could not add the workspace {name}: {r.stderr.strip()}")
     return folder, True
@@ -348,14 +356,14 @@ def claim_start_scope(run, folder, workspace, data, new, extra, prompt, given):
     return claimed, narrowed, prompt, given
 
 
-def ready_start_workspace(run, folder, workspace, new, made):
+def ready_start_workspace(run, folder, workspace, new, made, pinned=False):
     """Bring a continued workspace onto the line when possible and check that its loop can start."""
     # A run restarted in its own workspace starts from the line when it can (VF-070, item 7): what the watcher
     # collected for it while it was stopped (its jobs' results) is committed on the line, not in the workspace, and an
     # agent that does not see it reads "recorded on another head", or waits for a commit that is already there. Moved
     # only when the workspace's own commits are landed and nothing is left uncommitted in it; otherwise `start` says so.
     onto = None
-    if not new and workspace and not made:
+    if not new and workspace and not made and not pinned:
         try:
             onto = landing.onto_line(run.root, workspace)
         except run_common.Problem as e:
@@ -463,6 +471,26 @@ def prepare_leg_files(run, new, prompt, given, owes):
 
 
 def cmd_start(run: Run, a: argparse.Namespace, extra: dict | None = None) -> int:
+    from writer_workspace import configured
+    if authority := configured(run.root):
+        import sync
+        import writer_runs
+        if refusal := run_common.nested_run_refusal(f"single_run.py start {run.name}"):
+            raise Problem(refusal)
+        try:
+            cmd = writer_runs.register(authority,sync.services(),run,a,extra=extra)
+            if getattr(a,"queue_leg",False):
+                print(json.dumps({"run":run.name,"legCommand":cmd["id"],"state":cmd["state"]}))
+                return 0
+            reply = writer_runs.drive(sync.services(),authority,cmd)
+            print(json.dumps(reply))
+            return 1 if reply.get("state")=="launch_unknown" else 0
+        except (OSError,ValueError) as exc:
+            raise Problem(str(exc)) from exc
+    return _start(run,a,extra)
+
+
+def _start(run: Run, a: argparse.Namespace, extra: dict | None = None, ticket=None) -> int:
     if refusal := run_common.nested_run_refusal(f"single_run.py start {run.name}"):
         raise Problem(refusal)
     data = run.read()
@@ -477,10 +505,15 @@ def cmd_start(run: Run, a: argparse.Namespace, extra: dict | None = None) -> int
                       f"a run of another name works elsewhere")
     brief = brief_named(run, a.brief, workspace) if a.brief else data.get("brief")
     workspace_began = time.time()
-    folder, made = workspace_folder(run, workspace) if workspace else (run.root, False)
+    selected_parent = ticket[1]["payload"]["parent"] if ticket else None
+    folder, made = ((workspace_folder(run, workspace, selected_parent) if ticket else workspace_folder(run, workspace))
+                    if workspace else (run.root, False))
     workspace_seconds = time.time() - workspace_began
     claimed, narrowed, prompt, given = claim_start_scope(run, folder, workspace, data, new, extra, prompt, given)
-    onto = ready_start_workspace(run, folder, workspace, new, made)
+    onto = (ready_start_workspace(run, folder, workspace, new, made, pinned=True) if ticket else
+            ready_start_workspace(run, folder, workspace, new, made))
+    if ticket and run_common.working_parents(folder) != [selected_parent]:
+        raise Problem("the opened workspace does not have the authorized parent")
     client, resolved, fork_folder = start_client(run, a, data, new, folder)
     session = data.get("session") or a.session or str(uuid.uuid4())
     # A session that is continued near its compaction point is compacted before the leg's first text, not in the
@@ -523,6 +556,10 @@ def cmd_start(run: Run, a: argparse.Namespace, extra: dict | None = None) -> int
         queue = "off"
         kept.append("verificationQueue: off, as the leg before (--verification turns it on)")
 
+    if ticket:
+        import writer_runs
+        if not writer_runs.reserve(ticket[0],run,ticket[1],folder):
+            raise Problem("the launch already has a reservation. Reconcile its controller receipt")
     owed = prepare_leg_files(run, new, prompt, given, owes)
     base = change_id(folder)
     legs = list(data.get("legs") or []) + [{"started": conductor.now(), "first": "the prompt" if prompt or owed else "the continue message",
@@ -548,6 +585,8 @@ def cmd_start(run: Run, a: argparse.Namespace, extra: dict | None = None) -> int
                verdictWait=a.verdict_wait or data.get("verdictWait") or VERDICT_WAIT, verification=queue,
                base=data.get("base") or base, legs=legs, told=[], lastSummary=None, loop=None,
                stopAsked=None,  # a stop was asked of the leg before, not of this one (cmd_stop)
+               **({"launchIntent":ticket[1]["id"],"startRevision":selected_parent,
+                   "memberGeneration":ticket[1]["payload"]["memberGeneration"]} if ticket else {}),
                # A new leg's commits are not landed yet, whatever an earlier leg's landing left here: the queue's
                # domain-land step reads this, and once skipped the leg's commits for a landing of the leg before.
                landed=None, changePlan=getattr(a, "change_plan", None) or data.get("changePlan"),
@@ -563,7 +602,10 @@ def cmd_start(run: Run, a: argparse.Namespace, extra: dict | None = None) -> int
                                      "workspaceSeconds": workspace_seconds, "launch": time.time()}) + "\n")
     pid = run_common.detached([sys.executable, str(Path(__file__).resolve()), "--root", str(run.root), "loop", run.name],
                          run.root, run.dir / "loop.log")
-    run.update(loop={"pid": pid, "started": legs[-1]["started"], "log": str(run.dir / "loop.log")})
+    run.update(loop={"pid": pid, "started": legs[-1]["started"], "log": str(run.dir / "loop.log"),
+                     **({"launchIntent":ticket[1]["id"]} if ticket else {})})
+    if ticket:
+        writer_runs.started(ticket[0],run,ticket[1]["id"],pid)
     data = run.read()
     print(json.dumps({
         "started": run.name, "pid": pid, "session": session, "newSession": new and not a.session,
@@ -707,6 +749,23 @@ def proof_guidance(queued: dict) -> str:
 
 
 def cmd_loop(run: Run) -> int:
+    identity = run.read().get("launchIntent")
+    if identity:
+        from writer_workspace import configured
+        import writer_runs
+        authority = configured(run.root)
+        if not authority:
+            raise Problem("the reserved controller cannot reach its writer authority")
+        answer = writer_runs.started(authority,run,identity,os.getpid())
+        if answer.get("kind")=="AgentLegEnded":
+            return int(answer["status"])
+        code = _loop(run)
+        writer_runs.ended(authority,run,identity,code)
+        return code
+    return _loop(run)
+
+
+def _loop(run: Run) -> int:
     """The detached process of a run: the loop itself, and afterwards the record of how it ended."""
     data = run.read()
     folder = Path(data["folder"])
@@ -1383,6 +1442,10 @@ def cmd_cycles(run: Run, line: str) -> int:
 
 
 def cmd_stop(run: Run, now: bool) -> int:
+    from writer_workspace import configured
+    if authority := configured(run.root):
+        import writer_runs
+        writer_runs.stop(authority,run)
     loop = run.read().get("loop") or {}
     if not run.running():
         print(f"the run {run.name} is not under way")
@@ -1588,8 +1651,9 @@ def cmd_land(run: Run) -> int:
         raise Problem(f"the workspace {workspace} has uncommitted files ({', '.join(left[:5])}): `single_run.py start "
                       f"{run.name}` gives the agent a cycle to finish and commit them")
     try:
+        from writer_workspace import generated_subject
         out = landing.land(run, workspace, (
-            f"Merge the single-agent run {run.name} into the line",
+            generated_subject("Merge", f"the single-agent run {run.name} into the line"),
             f"The single-agent run {run.name} (session {data.get('session')}) worked in the workspace {workspace} while "
             f"this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they "
             f"were regenerated from the session files."))
@@ -1799,6 +1863,14 @@ def cmd_notes(run: Run, targets: list[str]) -> int:
     if gaps:
         raise Problem(f"the setup record in {record} lacks, or has empty: " + "; ".join(gaps) + ". It is written whole by "
                       f"`python3 jobs/setup.py record REQUEST --into {setup['record']}`, not by hand: continue the setup run")
+    from writer_workspace import configured
+    if authority := configured(run.root):
+        import writer_runs
+        frozen=writer_runs.input_file(authority,notes.encode())
+        annotation={"digest":frozen.name,"setupRun":run.name,"record":setup["record"]}
+        run.update(setupAnnotation=annotation)
+        print(json.dumps({"changed":[],"annotation":annotation}))
+        return 0
     files: list[Path] = []
     for name in [setup["brief"], *targets]:
         path = Path(name).expanduser()
@@ -1865,6 +1937,9 @@ def main(argv: list[str] | None = None, root: Path = REPO) -> int:
         p.add_argument("--continue-file")
         p.add_argument("--brief")
         p.add_argument("--workspace")
+        p.add_argument("--start-revision", help="the eligible canonical Git SHA selected for this leg")
+        p.add_argument("--leg-id", help="the logical execution identity of this continuation")
+        p.add_argument("--queue-leg",action="store_true",help="record this launch for the authorized controller worker")
         p.add_argument("--session")
         p.add_argument("--fork", help="start the run's session as a copy of this one, which carries on untouched; the copy "
                                       "is made on that session's own client")

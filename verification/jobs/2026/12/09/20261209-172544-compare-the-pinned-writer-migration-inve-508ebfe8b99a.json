@@ -1,0 +1,42 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261209-172544-compare-the-pinned-writer-migration-inve-508ebfe8b99a",
+  "title": "Compare the pinned writer migration inventory with existing receipts",
+  "description": "Read immutable Git history at the integration baseline, including legacy bindings, per-session metrics, promotion membership and existing publication evidence. Record queue source choices without running any effect.",
+  "purpose": "verify",
+  "labels": {
+    "capability": [
+      "commit-writer:migration"
+    ]
+  },
+  "case": "event-driven-commits",
+  "submitted": {
+    "at": "2026-12-09T17:25:44+00:00",
+    "session": "01a25247-4ff0-7c01-9817-f65cc4d00a6b",
+    "run": "single-event-driven-commits",
+    "phase": "domain"
+  },
+  "requires": [
+    "python3",
+    "git",
+    "jj"
+  ],
+  "resources": {
+    "cpus": 2.0,
+    "memory": "3G",
+    "duration": "2m",
+    "timeout": "12m",
+    "disk": "2G"
+  },
+  "steps": [
+    {
+      "name": "Read the pinned pre-cutover inventory",
+      "run": "python3 verification/experiments/event-driven-commits/rehearse.py --shadow 90ae2dab96277848ca42907f742e086f56d38a43 d3fee0b1f1af691ae63b45db3e21a099751fea9b --output verification/experiments/event-driven-commits/shadow-receipt.json",
+      "cwd": "."
+    }
+  ],
+  "outputs": [
+    "verification/experiments/event-driven-commits/shadow-receipt.json"
+  ]
+}

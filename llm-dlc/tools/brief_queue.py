@@ -777,6 +777,10 @@ def make_entry(root: Path, data: dict, source: Path, name: str | None = None, wh
              **({SETTINGS_BY: "kind"} if data.get("kinds") else {}), **({"auto": auto} if auto else {})}
     if family:
         families.assign(entry, family, method="named when it was queued", by=who(), at=now())
+    from writer_workspace import configured
+    if authority := configured(root):
+        import writer_runs
+        queue_state.update_entry(entry,approvedBrief=writer_runs.freeze_entry(authority,root,entry,source))
     placed(data["entries"], entry, where, other)
     return entry
 
@@ -1386,6 +1390,12 @@ def inline_text(text: str, brief: str, record: str = "") -> str:
 
 
 def prompt_files(root: Path, entry: dict, s: dict) -> tuple[Path, Path]:
+    from writer_workspace import configured
+    if authority := configured(root):
+        import writer_runs
+        approved=writer_runs.brief_at(authority,root,entry,entry.get("generation") or 0)
+        if approved:
+            entry={**entry,"source":str(writer_runs.brief_file(authority,approved))}
     template = root / PROMPT_TEMPLATE.format(s["prompt"])
     first = inline_text(s["first"], entry["source"]) if s.get("first") else None
     cont = inline_text(s["continue"], entry["source"]) if s.get("continue") else None
@@ -1907,6 +1917,15 @@ def step(root: Path, data: dict, entry: dict, s: dict, name: str, finished: bool
         # A setup that landed without its record: the queue has the tool write it, from the receipts (write_setup_record).
         recovered = write_setup_record(root, entry, run) if entry.get("project") else []
         out = run_tool(root, "notes", run, "--to", source)
+        if annotation:=out.get("annotation"):
+            from writer_workspace import configured
+            import writer_runs
+            authority=configured(root)
+            approved=writer_runs.brief_at(authority,root,entry,entry.get("generation") or 0)
+            annotations=list(approved.get("annotations",[]))
+            if annotation not in annotations:
+                annotations.append(annotation)
+            queue_state.update_entry(entry,approvedBrief={**approved,"annotations":annotations})
         project_files = []
         refused = None    # why the proof stage would admit no claim on what was set up, where the handoff says so
         if directory := entry.get("project"):
@@ -2619,8 +2638,14 @@ def next_context(root, wait):
 
 
 def cmd_next(root: Path, finished: bool, *, acknowledge=None, parked=None, resume_run=None, wait: float | None = None) -> dict:
-    return queue_dispatch.advance(root, finished, begin=next_context, steps=next_steps, merge_report=merged_report,
-                                  acknowledge=acknowledge, parked=parked, resume_run=resume_run, wait=wait)
+    def advance():
+        return queue_dispatch.advance(root, finished, begin=next_context, steps=next_steps, merge_report=merged_report,
+                                      acknowledge=acknowledge, parked=parked, resume_run=resume_run, wait=wait)
+    from writer_workspace import configured
+    if (finished or acknowledge) and (authority:=configured(root)):
+        import writer_runs
+        return writer_runs.finish(authority,root,finished,acknowledge,advance)
+    return advance()
 
 
 # -- a wait on the queue itself
@@ -2687,6 +2712,11 @@ def watch_look(root: Path) -> dict | None:
                 except ValueError:
                     before = {}
                 queue_state.set_queue_fields(mine, watchSaid=said)
+    if fresh:
+        from writer_workspace import configured
+        if authority := configured(root):
+            import writer_attention
+            writer_attention.observe(authority, before, actions, observations)
     flags = {}
     if fresh:
         for key in ("attention", "roundProblems", "refused", "unlanded"):
@@ -4426,6 +4456,10 @@ def cli_report(root: Path, args: argparse.Namespace):
                 doc = {}
             clients.append({**doc, "run": run} if scoped else doc)
         result = operation_events.report(queue_state.journal_rows(watcher_root(root)), clients, args.since, args.until)
+        from writer_workspace import configured
+        if not clients and (authority:=configured(root)):
+            import writer_attention
+            result=writer_attention.recalled(authority,args.since,args.until) or result
         print(json.dumps(result, indent=2))
         return
     if args.sessions or args.session or (args.url and not args.url.lower().startswith(("http:", "https:"))):

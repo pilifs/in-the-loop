@@ -51,3 +51,27 @@ reported the individual transition as unconfirmed. The combined outage and real 
 with covering run `f6bd9dd1ea674f66a56b5b5006647631`. The independent worker job for the capture and remote-effect
 controls is `20261209-164432-check-segmented-capture-and-fenced-publi-0c7899789221`. The next slice binds review
 preparation and conditional visibility to the original collector input, then fences queue and agent generations.
+
+The collector passed all eight capture and remote-effect controls at source `96b9c2315220`, in 5.0 seconds
+at 78.3 MiB peak. The tests verified remote bytes through the stand-in CDN and forced the withdrawal race.
+
+## Review publication and run recovery
+
+The original JUnit job `20261208-181053-pr-junit-framework-6-review-e8fa692f` rendered 42 files after the
+injected renderer error. Its receipt SHA-256 was `750b93a9578d7d368ab9fb8154ec7e088b36c024a7b8fec485875c26f46b8749`.
+The Resilience4j job `20261208-181125-pr-resilience4j-2506-review-b556d961` retained receipt
+`b27ac82362bea88872be785c418699b6b95952f8461ef5b270c98c5b57cca5d2`. Its contradictory X4.7 observations
+stopped publication. The existing derived evidence preserved the open fix side. Both replays used the original jobs.
+
+The focused run, review and recovery suites passed 4, 2 and 2 tests respectively. They reopened a lost launch
+acknowledgement, checked the exact Pulsar parent opened by jj, interrupted review publication on both sides
+of the canonical transaction, and killed real child processes at three authority and event boundaries.
+The restored host retained its stopped queue and uncertain reservation. The Jackson worker originated one
+ordinary handover when armed. The watcher-only trigger requested attention once. Competing synthetic
+classifications retained the independent decisions and surfaced the incompatible update.
+
+Integrated verification job `20261209-172537-exercise-integrated-writer-recovery-and-6addaf6a9081` runs
+`python3 verification/experiments/event-driven-commits/rehearse.py --all`. Migration inventory job
+`20261209-172544-compare-the-pinned-writer-migration-inve-508ebfe8b99a` compares the reviewed and kickoff SHAs.
+The next decision is to qualify the switch from the old writer at a paused baseline, restore pending work on
+an empty host, and evaluate both worker receipts before recommending a live cutover.
