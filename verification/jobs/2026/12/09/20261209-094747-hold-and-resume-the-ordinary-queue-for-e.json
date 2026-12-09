@@ -1,0 +1,36 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261209-094747-hold-and-resume-the-ordinary-queue-for-e",
+  "title": "Hold and resume the ordinary queue for each two-device storage fault",
+  "description": "Use separate disposable OS and data filesystem fixtures. Fill byte and inode allowances independently with a simultaneous reservation. Verify the correct device holds the job, one resume, isolated writable views, and zero fallback writes with the data volume masked or substituted.",
+  "purpose": "verify",
+  "labels": {
+    "capability": [
+      "proof-storage"
+    ]
+  },
+  "submitted": {
+    "at": "2026-12-09T09:47:47+00:00",
+    "session": "01a25247-4ff0-7c01-9817-f65cc4d00a6b",
+    "run": "single-in-the-loop-proof-storage-two-drives"
+  },
+  "resources": {
+    "cpus": 2.0,
+    "memory": "2G",
+    "duration": "3m",
+    "timeout": "16m",
+    "disk": "512M"
+  },
+  "steps": [
+    {
+      "name": "Exercise normal admission, mount identity, and recovery",
+      "run": "python3 verification/storage/two-drives/faults.py",
+      "cwd": "."
+    }
+  ],
+  "outputs": [
+    "verification/storage/two-drives/faults.json"
+  ],
+  "supersedes": "20261209-094005-hold-and-resume-the-ordinary-queue-for-e-0f9313ddbf2a"
+}

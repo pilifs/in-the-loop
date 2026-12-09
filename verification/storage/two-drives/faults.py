@@ -100,7 +100,7 @@ class Queue:
             raise RuntimeError(str([(s["status"], s.get("tail")) for s in result["steps"]]))
         attempts = list((self.state / "attempts" / job).iterdir())
         assert len(attempts) == 1
-        row, = self.router.explain(job=job)
+        row, = self.router.explain(allocation=result["attempt"]["id"])
         with self.router.reader() as db:
             work = self.router.live(self.router.get(db, row["key"])) / "work"
         return {"job": job, "attempt": result["attempt"]["id"], "disk": result["disk"],
