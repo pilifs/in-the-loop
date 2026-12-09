@@ -1,0 +1,20 @@
+Traceback (most recent call last):
+  File "/home/filip/code/in-the-loop/verification/.state/attempts/20261209-130932-verify-the-runner-search-tool-in-isolate-ad951eeaf30c/001-cce6b2/work/verification/experiments/run-operations-recovery/search.py", line 68, in <module>
+    observations = {name: exercise(Path(tmp) / name, name == "missing") for name in ("present", "missing")}
+                          ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/filip/code/in-the-loop/verification/.state/attempts/20261209-130932-verify-the-runner-search-tool-in-isolate-ad951eeaf30c/001-cce6b2/work/verification/experiments/run-operations-recovery/search.py", line 25, in exercise
+    queue = Queue(folder, folder)
+  File "/home/filip/code/in-the-loop/verification/.state/attempts/20261209-130932-verify-the-runner-search-tool-in-isolate-ad951eeaf30c/001-cce6b2/work/verification/storage/two-drives/faults.py", line 36, in __init__
+    self.router.initialize()
+    ~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/home/filip/code/in-the-loop/verification/.state/attempts/20261209-130932-verify-the-runner-search-tool-in-isolate-ad951eeaf30c/001-cce6b2/work/jobs/storage.py", line 205, in initialize
+    with self.lock(True):
+         ~~~~~~~~~^^^^^^
+  File "/usr/lib/python3.14/contextlib.py", line 141, in __enter__
+    return next(self.gen)
+  File "/home/filip/code/in-the-loop/verification/.state/attempts/20261209-130932-verify-the-runner-search-tool-in-isolate-ad951eeaf30c/001-cce6b2/work/jobs/storage.py", line 194, in lock
+    check_folder(self.root)
+    ~~~~~~~~~~~~^^^^^^^^^^^
+  File "/home/filip/code/in-the-loop/verification/.state/attempts/20261209-130932-verify-the-runner-search-tool-in-isolate-ad951eeaf30c/001-cce6b2/work/jobs/storage.py", line 81, in check_folder
+    raise Held("storage needs a dedicated disk directory")
+storage.Held: storage needs a dedicated disk directory
