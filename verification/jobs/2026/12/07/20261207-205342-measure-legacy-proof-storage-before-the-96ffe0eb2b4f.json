@@ -1,0 +1,35 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261207-205342-measure-legacy-proof-storage-before-the-96ffe0eb2b4f",
+  "title": "Measure legacy proof storage before the current-drive pilot",
+  "description": "Count allocated blocks and inodes by legacy area, receipt-listed and distinct content, and the exact setup requests sharing mirror names. Read only, leaving every unregistered allocation held.",
+  "purpose": "maintenance",
+  "labels": {
+    "capability": [
+      "storage-inventory"
+    ]
+  },
+  "submitted": {
+    "at": "2026-12-07T20:53:42+00:00",
+    "session": "01a25247-4ff0-7c01-9817-f65cc4d00a6b",
+    "run": "single-in-the-loop-proof-storage-current-drive",
+    "phase": "domain"
+  },
+  "resources": {
+    "cpus": 1.0,
+    "memory": "512M",
+    "duration": "3m",
+    "disk": "64M"
+  },
+  "steps": [
+    {
+      "name": "Inventory legacy stores",
+      "run": "python3 jobs/storage_inventory.py > verification/storage/current-drive/inventory.json",
+      "cwd": "."
+    }
+  ],
+  "outputs": [
+    "verification/storage/current-drive/inventory.json"
+  ]
+}
