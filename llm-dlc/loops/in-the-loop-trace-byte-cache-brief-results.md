@@ -40,4 +40,15 @@ The byte cache binds the compressed and uncompressed hashes to the same stable r
 
 The affected selection ran 1,511 tests in 64 suites with zero skips and a clean receipt (`python3 lib/tools/test_costs.py run --changed`, run `9f909074ef7c48e7be43a4c619e73e59`). The queued acceptance job also passed all 22 unit tests in one Python process, with zero skips or errors. Its test step took 1.0 s and peaked at 61.8 MiB. The runner took revision `f10c2a61d3bc` before the trace stamp finished. Its product, test and job files are byte-identical to `bcea6d7e00be`. The seven changed paths are generated trace metadata. The brief specifies no independent evaluator. [Job and exact selection](../../verification/jobs/2026/12/09/20261209-045531-check-workspace-gzip-reuse-across-redact-cc4b90b833ab.json) · [Collected receipt](../../verification/results/2026/12/09/20261209-045531-check-workspace-gzip-reuse-across-redact-cc4b90b833ab/result.json)
 
-The first checked commit installed the new byte format and used a new scan fingerprint. Across 987 sessions it recorded 8,297 workspace byte verifications, 292,752,558 bytes inflated for identification and zero archive byte verifications. The commit took 486.9 s wall time, including 217.14 s in the check. That check reported one older trace binding whose manifest was available on the collector's line. The collector commit `4ba433939772` supplies both that manifest and the acceptance receipt.
+### Checked commits on 9 December 2026
+
+These were consecutive checked commits in the domain workspace. Both examined 987 sessions. The first established fresh file identities, could reuse compatible legacy gzip records and used a new scan fingerprint. The second incorporated the receipt and updated manifests. Wall times include the policy work each commit needed. The one-log replay above isolates the cost of identifying unchanged bytes.
+
+| Checked commit | Session verdicts reused | Workspace byte verifications | Workspace bytes inflated for identification | Archive byte verifications | Check wall | Commit wall |
+|---|---:|---:|---:|---:|---:|---:|
+| First use, `bcea6d7e00be` | 0 | 8,297 | 292,752,558 | 0 | 217.14 s | 486.9 s |
+| Warm receipt merge, `cf6c940ee45a` | 983 | 4 | 6,449,774 | 0 | 9.62 s | 34.6 s |
+
+The records are available through `python3 llm-dlc/tools/sync.py perf 10 commit` at 05:18:08 and 05:26:27 UTC. The first check reported one older trace binding missing from the workspace manifest. The collector commit `4ba433939772` supplied its manifest and the acceptance receipt. The merged tree passed all 1,511 affected tests again (run `76153d83dcec4799a907c4b9a42e3e2a`) and its checked commit reported zero errors.
+
+Seven warnings remain for review. Five historical sessions each have one model call without a model name, costed at $0. Two source proposals await a decision for `https://ajax.googleapis.com/ajax/` and `https://services.gradle.org/distributions-snapshots/`. The proposals are listed by `python3 jobs/pipeline.py sources`.

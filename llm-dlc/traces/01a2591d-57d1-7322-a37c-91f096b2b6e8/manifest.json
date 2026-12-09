@@ -12,19 +12,19 @@
     "codex-auto-review"
   ],
   "started": "2026-12-09T04:56:00.711Z",
-  "ended": "2026-12-09T05:19:37.909Z",
-  "duration_seconds": 1417,
+  "ended": "2026-12-09T05:27:10.736Z",
+  "duration_seconds": 1870,
   "stats": {
     "turns": 3,
-    "api_calls": 7,
+    "api_calls": 8,
     "tool_calls": 0,
     "tool_errors": 0,
     "compactions": 0,
-    "peak_context_tokens": 65917,
+    "peak_context_tokens": 72818,
     "usage": {
-      "input_tokens": 61075,
-      "output_tokens": 819,
-      "cache_read_input_tokens": 262784,
+      "input_tokens": 68101,
+      "output_tokens": 911,
+      "cache_read_input_tokens": 328576,
       "cache_creation_input_tokens": 0
     }
   },
@@ -34,24 +34,24 @@
     {
       "index": 0,
       "started": "2026-12-09T04:56:00.711Z",
-      "ended": "2026-12-09T05:19:37.909Z",
+      "ended": "2026-12-09T05:27:10.736Z",
       "turns": 3,
-      "api_calls": 7,
+      "api_calls": 8,
       "usage": {
-        "input_tokens": 61075,
-        "output_tokens": 819,
-        "cache_read_input_tokens": 262784,
+        "input_tokens": 68101,
+        "output_tokens": 911,
+        "cache_read_input_tokens": 328576,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 65917
+      "peak_context_tokens": 72818
     }
   ],
   "log": {
-    "sha256": "f3410c80fa6293953524813c8ece1523b32c10ab646e05c16ac4afcf7a615bea",
-    "bytes": 446913,
-    "lines": 86,
-    "gzip_bytes": 90874,
-    "path": "llm-dlc/traces/01a2591d-57d1-7322-a37c-91f096b2b6e8/logs/f3410c80fa6293953524813c8ece1523b32c10ab646e05c16ac4afcf7a615bea.jsonl.gz"
+    "sha256": "f69fec2a3b12466d1c8c82d64a22b0bf7beaa0c5f32be53cfba5256dcb44680b",
+    "bytes": 487711,
+    "lines": 97,
+    "gzip_bytes": 98627,
+    "path": "llm-dlc/traces/01a2591d-57d1-7322-a37c-91f096b2b6e8/logs/f69fec2a3b12466d1c8c82d64a22b0bf7beaa0c5f32be53cfba5256dcb44680b.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -78,6 +78,14 @@
       "summary": "Integrate the workspace gzip verification receipt",
       "body": "Merge the collector's 22-test acceptance receipt and the manifest that supplies the older binding reported by the first checked commit. The job's embedded specification matches the committed file, and only generated trace metadata differs between the job source and the stamped product revision.\n\nAll 1,511 affected tests passed again on the merged tree. Record the first observed rollout costs and use this receipt merge as the next ordinary checked commit for the warm measurement.",
       "log_sha256": "f3410c80fa6293953524813c8ece1523b32c10ab646e05c16ac4afcf7a615bea"
+    },
+    {
+      "change_id": "towxpxqyxyznmszkyxzwmmvukluopskk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record cold and warm workspace byte verification costs",
+      "body": "Compare two ordinary checked commits over 987 sessions. Initial migration performed 8,297 workspace byte verifications and inflated 292,752,558 bytes for identification. The warm receipt merge performed four and inflated 6,449,774 bytes. Its check completed in 9.62 seconds with zero errors. Both measurements include their actual scan workload.\n\nChecked both table rows against the saved performance records and resolved all six relative links. The acceptance receipt records all 22 promised unit tests, and all 1,511 affected tests passed on the merged tree.",
+      "log_sha256": "f69fec2a3b12466d1c8c82d64a22b0bf7beaa0c5f32be53cfba5256dcb44680b"
     }
   ],
   "logs": {
@@ -85,6 +93,12 @@
       "bytes": 446913,
       "lines": 86,
       "gzip_bytes": 90874,
+      "url": null
+    },
+    "f69fec2a3b12466d1c8c82d64a22b0bf7beaa0c5f32be53cfba5256dcb44680b": {
+      "bytes": 487711,
+      "lines": 97,
+      "gzip_bytes": 98627,
       "url": null
     }
   },
