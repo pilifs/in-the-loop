@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "18ba414a-c841-4dad-9476-68f4cec1cede",
-  "status": "open",
+  "status": "ended",
   "title": null,
   "first_prompt": "You are the SETUP AGENT for `llm-dlc/loops/03-event-driven-commits-hardening.md`. Your role is strictly limited to setup, and you do it through the `/run-setup` skill (`.claude/skills/run-setup/SKILL.",
   "client": {
@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-12-09T18:31:05.695Z",
-  "ended": "2026-12-09T18:40:07.627Z",
-  "duration_seconds": 542,
+  "ended": "2026-12-09T18:43:32.610Z",
+  "duration_seconds": 747,
   "stats": {
-    "turns": 1,
-    "api_calls": 56,
-    "tool_calls": 58,
+    "turns": 5,
+    "api_calls": 61,
+    "tool_calls": 62,
     "tool_errors": 2,
-    "compactions": 0,
-    "peak_context_tokens": 182446,
+    "compactions": 1,
+    "peak_context_tokens": 184801,
     "usage": {
-      "input_tokens": 112,
-      "output_tokens": 41724,
-      "cache_read_input_tokens": 6693435,
-      "cache_creation_input_tokens": 170683
+      "input_tokens": 122,
+      "output_tokens": 46574,
+      "cache_read_input_tokens": 7181148,
+      "cache_creation_input_tokens": 220518
     }
   },
   "tools": {
-    "Bash": 56,
+    "Bash": 60,
     "Edit": 1,
     "Write": 1
   },
@@ -40,24 +40,38 @@
     {
       "index": 0,
       "started": "2026-12-09T18:31:05.695Z",
-      "ended": "2026-12-09T18:40:07.627Z",
+      "ended": "2026-12-09T18:41:34.600Z",
       "turns": 1,
-      "api_calls": 56,
+      "api_calls": 58,
       "usage": {
-        "input_tokens": 112,
-        "output_tokens": 41724,
-        "cache_read_input_tokens": 6693435,
-        "cache_creation_input_tokens": 170683
+        "input_tokens": 116,
+        "output_tokens": 43492,
+        "cache_read_input_tokens": 7060298,
+        "cache_creation_input_tokens": 173038
       },
-      "peak_context_tokens": 182446
+      "peak_context_tokens": 184801
+    },
+    {
+      "index": 1,
+      "started": "2026-12-09T18:42:21.112Z",
+      "ended": "2026-12-09T18:43:32.610Z",
+      "turns": 4,
+      "api_calls": 3,
+      "usage": {
+        "input_tokens": 6,
+        "output_tokens": 3082,
+        "cache_read_input_tokens": 120850,
+        "cache_creation_input_tokens": 47480
+      },
+      "peak_context_tokens": 59243
     }
   ],
   "log": {
-    "sha256": "b555a0b1b8d1b07c18059a4cd1fd3ee8d14dd0d42609dfac4c4965537380828a",
-    "bytes": 1625572,
-    "lines": 548,
-    "gzip_bytes": 296703,
-    "path": "llm-dlc/traces/18ba414a-c841-4dad-9476-68f4cec1cede/logs/b555a0b1b8d1b07c18059a4cd1fd3ee8d14dd0d42609dfac4c4965537380828a.jsonl.gz"
+    "sha256": "2462faeae17576f5553871fd14eb699dcf09d90a750ba7f1af6719a3eb32328c",
+    "bytes": 2168902,
+    "lines": 661,
+    "gzip_bytes": 452369,
+    "path": "llm-dlc/traces/18ba414a-c841-4dad-9476-68f4cec1cede/logs/2462faeae17576f5553871fd14eb699dcf09d90a750ba7f1af6719a3eb32328c.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -68,9 +82,23 @@
       "summary": "Set up brief 03 by reusing the concurrency-transfer-10 builds",
       "body": "Brief 03 (event-driven commits hardening) uses two cases whose comparisons already name verification/setups/concurrency-transfer-10/request.json: Pulsar #25988 (landed-tests at builds, receipt 9552c2c0497a) and JUnit Framework #6261 (landed-tests at tests-run, receipt 1a72b5b98efb). The setup reuses that request, its lock 079be08ef99a and both receipts unchanged, and submitted no job. A request of the brief's own was drafted and dropped before submission: a readiness key covers the batch name and lock path, so it would have rebuilt both cases from source under new keys.\n\nChecked read-only: both receipts are satisfied and every archive entry list reads in full. The Pulsar class paths that classpath.py writes from the receipt give the managed-ledger jar digests the plan binds on both sides. JUnit job e8fa692f's result (SHA-256 750b93a9578d) and all 39 declared outputs match the checkout, including the 26 observation rows. Its private-archive copy is remote only, so restoring it is left to the domain run. Also left to the domain run and its watcher: the one Pulsar proof start, and provisioning the scoped writer, producer workspaces and staging boundary. The page lists the exact writer, checkpoint, release-rehearsal and readback commands at 04b284e6. Its Setup record section was written by setup.py record. The record also rewrote the shared folder's own record with only renderer wording changes, and those files were restored.",
       "log_sha256": "b555a0b1b8d1b07c18059a4cd1fd3ee8d14dd0d42609dfac4c4965537380828a"
+    },
+    {
+      "change_id": "msxquxtpzvnkostprutqpptpmsorvxwx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
+      "log_sha256": "2462faeae17576f5553871fd14eb699dcf09d90a750ba7f1af6719a3eb32328c"
     }
   ],
   "logs": {
+    "2462faeae17576f5553871fd14eb699dcf09d90a750ba7f1af6719a3eb32328c": {
+      "bytes": 2168902,
+      "lines": 661,
+      "gzip_bytes": 452369,
+      "url": null
+    },
     "b555a0b1b8d1b07c18059a4cd1fd3ee8d14dd0d42609dfac4c4965537380828a": {
       "bytes": 1625572,
       "lines": 548,

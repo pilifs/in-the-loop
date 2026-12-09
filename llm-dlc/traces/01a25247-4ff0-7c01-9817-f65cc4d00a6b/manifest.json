@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "01a25247-4ff0-7c01-9817-f65cc4d00a6b",
-  "status": "ended",
+  "status": "open",
   "title": null,
   "first_prompt": "Review and implement `~/code/scripts/analysis/in-the-loop-proof-storage-current-drive-brief.md`. Be aspirational with how you approach the work to maximize quality and efficiency.\n\nOwn the product imp",
   "client": {
@@ -12,26 +12,26 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-12-07T20:52:15.837Z",
-  "ended": "2026-12-09T18:27:19.782Z",
-  "duration_seconds": 164104,
+  "ended": "2026-12-09T18:58:56.649Z",
+  "duration_seconds": 166001,
   "stats": {
-    "turns": 11,
-    "api_calls": 1986,
-    "tool_calls": 4460,
-    "tool_errors": 142,
+    "turns": 12,
+    "api_calls": 2033,
+    "tool_calls": 4616,
+    "tool_errors": 151,
     "compactions": 7,
     "peak_context_tokens": 550751,
     "usage": {
-      "input_tokens": 2129635,
-      "output_tokens": 1138108,
-      "cache_read_input_tokens": 571572224,
+      "input_tokens": 2268814,
+      "output_tokens": 1164339,
+      "cache_read_input_tokens": 579723136,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 2207,
-    "exec": 1935,
-    "apply_patch": 284,
+    "Bash": 2313,
+    "exec": 1982,
+    "apply_patch": 287,
     "wait": 30,
     "send_message_to_user_async": 3,
     "sleep": 1
@@ -63,6 +63,7 @@
     "jobs/workloads/verification.py",
     "llm-dlc/README.md",
     "llm-dlc/loops/02-event-driven-commits-results.md",
+    "llm-dlc/loops/03-event-driven-commits-hardening-results.md",
     "llm-dlc/loops/in-the-loop-proof-storage-two-drives-brief-results.md",
     "llm-dlc/loops/in-the-loop-run-operations-recovery-brief-results.md",
     "llm-dlc/operating-notes.md",
@@ -139,6 +140,8 @@
     "llm-dlc/tools/writer_trace.py",
     "llm-dlc/tools/writer_workspace.py",
     "verification/README.md",
+    "verification/experiments/event-driven-commits-hardening/inputs.py",
+    "verification/experiments/event-driven-commits-hardening/staging.py",
     "verification/experiments/event-driven-commits/rehearse.py",
     "verification/experiments/run-operations-recovery/baseline.py",
     "verification/experiments/run-operations-recovery/handoff.md",
@@ -263,24 +266,24 @@
     {
       "index": 7,
       "started": "2026-12-09T18:24:09.142Z",
-      "ended": "2026-12-09T18:27:19.782Z",
-      "turns": 1,
-      "api_calls": 13,
+      "ended": "2026-12-09T18:58:56.649Z",
+      "turns": 2,
+      "api_calls": 60,
       "usage": {
-        "input_tokens": 48602,
-        "output_tokens": 6565,
-        "cache_read_input_tokens": 641024,
+        "input_tokens": 187781,
+        "output_tokens": 32796,
+        "cache_read_input_tokens": 8791936,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 64958
+      "peak_context_tokens": 227452
     }
   ],
   "log": {
-    "sha256": "925249722e1e8a3e7b9c67c9b00e38ae067f4c9f9e6ba83c2e2b314fc31aacd3",
-    "bytes": 32218850,
-    "lines": 16711,
-    "gzip_bytes": 6249722,
-    "path": "llm-dlc/traces/01a25247-4ff0-7c01-9817-f65cc4d00a6b/logs/925249722e1e8a3e7b9c67c9b00e38ae067f4c9f9e6ba83c2e2b314fc31aacd3.jsonl.gz"
+    "sha256": "f3fcc3ffa255cd075a8762c4b69a796217779b4e88d6b6263a935f7e12ceb59b",
+    "bytes": 33757272,
+    "lines": 17140,
+    "gzip_bytes": 6601197,
+    "path": "llm-dlc/traces/01a25247-4ff0-7c01-9817-f65cc4d00a6b/logs/f3fcc3ffa255cd075a8762c4b69a796217779b4e88d6b6263a935f7e12ceb59b.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -723,6 +726,54 @@
       "summary": "Record event writer acceptance and evaluator handover",
       "body": "Record the ten implementation changes, operator commands and verified collector evidence. The final changed-path run ab96f9f7e44c4017a9ad78c8e0f8e2fc passed all 2,290 tests across 116 suites. Nine domain jobs passed, including the same-source retry for the superseded out-of-memory attempt. Seven declared outputs matched their measured byte lengths and SHA-256 digests.\n\nHand the verified writer to brief 03 for independent readback in real proof-workflow workspaces. The results identify the restricted historical Antigravity review and the decisions on live polling, historical publication and editorial classification. The script inventory tests, report links and repository checks were verified.",
       "log_sha256": "224627c71cff31b06fd817d9fc6cf27160b8e5defbc4a7e4f363061268aff51c"
+    },
+    {
+      "change_id": "msxquxtpzvnkostprutqpptpmsorvxwx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
+      "log_sha256": "f3fcc3ffa255cd075a8762c4b69a796217779b4e88d6b6263a935f7e12ceb59b"
+    },
+    {
+      "change_id": "xnzryslmrxpkowqxwtwznruxusrqpsvn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the watcher’s decisions and queue log for event-driven-commits-hardening-setup",
+      "body": "Record the watcher’s progress on the single-agent run event-driven-commits-hardening-setup before landing its work.",
+      "log_sha256": "f3fcc3ffa255cd075a8762c4b69a796217779b4e88d6b6263a935f7e12ceb59b"
+    },
+    {
+      "change_id": "lqlssknrrysvyswuzllvwsluyslmxzky",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set up brief 03 by reusing the concurrency-transfer-10 builds",
+      "body": "Brief 03 (event-driven commits hardening) uses two cases whose comparisons already name verification/setups/concurrency-transfer-10/request.json: Pulsar #25988 (landed-tests at builds, receipt 9552c2c0497a) and JUnit Framework #6261 (landed-tests at tests-run, receipt 1a72b5b98efb). The setup reuses that request, its lock 079be08ef99a and both receipts unchanged, and submitted no job. A request of the brief's own was drafted and dropped before submission: a readiness key covers the batch name and lock path, so it would have rebuilt both cases from source under new keys.\n\nChecked read-only: both receipts are satisfied and every archive entry list reads in full. The Pulsar class paths that classpath.py writes from the receipt give the managed-ledger jar digests the plan binds on both sides. JUnit job e8fa692f's result (SHA-256 750b93a9578d) and all 39 declared outputs match the checkout, including the 26 observation rows. Its private-archive copy is remote only, so restoring it is left to the domain run. Also left to the domain run and its watcher: the one Pulsar proof start, and provisioning the scoped writer, producer workspaces and staging boundary. The page lists the exact writer, checkpoint, release-rehearsal and readback commands at 04b284e6. Its Setup record section was written by setup.py record. The record also rewrote the shared folder's own record with only renderer wording changes, and those files were restored.",
+      "log_sha256": "f3fcc3ffa255cd075a8762c4b69a796217779b4e88d6b6263a935f7e12ceb59b"
+    },
+    {
+      "change_id": "xyzuksosllsusvrzlokmlpyuvtvkrqmw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run event-driven-commits-hardening-setup into...",
+      "body": "The single-agent run event-driven-commits-hardening-setup (session 18ba414a-c841-4dad-9476-68f4cec1cede) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "f3fcc3ffa255cd075a8762c4b69a796217779b4e88d6b6263a935f7e12ceb59b"
+    },
+    {
+      "change_id": "vmlymusyomxppzxrruumstmrtsrpryty",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Put the setup record of event-driven-commits-hardening into its brief",
+      "body": "The setup run event-driven-commits-hardening-setup left a 'Setup record' section in its record (jobs/setup.py writes it, in five fixed sections), and brief_queue.py put it into llm-dlc/loops/03-event-driven-commits-hardening.md and ~/code/scripts/analysis/03-event-driven-commits-hardening.md, for the domain agent.",
+      "log_sha256": "f3fcc3ffa255cd075a8762c4b69a796217779b4e88d6b6263a935f7e12ceb59b"
+    },
+    {
+      "change_id": "utyqkzzxzqospvputmvqktyupnoqzyyk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the two-PR writer baseline and first producer refusal",
+      "body": "The configured setup landed at 2c4d4bf16da0. An independent ordinary archive restore verified JUnit's 49,503-byte result, all 39 files and 26 caller observations. An isolated replay refused the sibling-only Pulsar parent, admitted the eligible peer and reopened the owning binding. Both real staging workspaces started at the landed writer 04b284e64518.\n\nBoth producers received exit 2 on their first receipt lookup while the staging watcher opened the same ledger. The initial refs, selected parents, input hashes and reproduction commands are retained. Next qualify membership of a linked rehearsal workspace, then stage the two distinct producer roles. Zero new proof jobs have started.",
+      "log_sha256": "f3fcc3ffa255cd075a8762c4b69a796217779b4e88d6b6263a935f7e12ceb59b"
     }
   ],
   "logs": {
@@ -930,12 +981,6 @@
       "gzip_bytes": 2309147,
       "url": null
     },
-    "925249722e1e8a3e7b9c67c9b00e38ae067f4c9f9e6ba83c2e2b314fc31aacd3": {
-      "bytes": 32218850,
-      "lines": 16711,
-      "gzip_bytes": 6249722,
-      "url": null
-    },
     "94ca63fd112a675e64ae4e10dea9c047cd82513a474f2d0205dc05059573a8a7": {
       "bytes": 11992612,
       "lines": 5795,
@@ -1048,6 +1093,12 @@
       "bytes": 15386561,
       "lines": 7645,
       "gzip_bytes": 2951351,
+      "url": null
+    },
+    "f3fcc3ffa255cd075a8762c4b69a796217779b4e88d6b6263a935f7e12ceb59b": {
+      "bytes": 33757272,
+      "lines": 17140,
+      "gzip_bytes": 6601197,
       "url": null
     },
     "f758939d57afced3dc554d7c3f8676661e093cea4ece95c3b012dbc7947a94c3": {
