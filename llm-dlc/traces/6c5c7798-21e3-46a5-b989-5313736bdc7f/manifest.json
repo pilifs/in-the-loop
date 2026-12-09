@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-09T13:15:05.324Z",
-  "duration_seconds": 2058459,
+  "ended": "2026-12-09T13:17:24.267Z",
+  "duration_seconds": 2058598,
   "stats": {
-    "turns": 3536,
-    "api_calls": 15345,
-    "tool_calls": 13376,
+    "turns": 3538,
+    "api_calls": 15353,
+    "tool_calls": 13384,
     "tool_errors": 136,
     "compactions": 36,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 38178,
-      "output_tokens": 6193177,
-      "cache_read_input_tokens": 4916887146,
-      "cache_creation_input_tokens": 21258781
+      "input_tokens": 38198,
+      "output_tokens": 6197285,
+      "cache_read_input_tokens": 4918800746,
+      "cache_creation_input_tokens": 21265447
     }
   },
   "tools": {
-    "Bash": 12808,
+    "Bash": 12816,
     "SendMessage": 293,
     "Edit": 80,
     "ToolSearch": 43,
@@ -609,24 +609,24 @@
     {
       "index": 36,
       "started": "2026-12-09T08:55:14.081Z",
-      "ended": "2026-12-09T13:15:05.324Z",
-      "turns": 35,
-      "api_calls": 135,
+      "ended": "2026-12-09T13:17:24.267Z",
+      "turns": 37,
+      "api_calls": 143,
       "usage": {
-        "input_tokens": 338,
-        "output_tokens": 50737,
-        "cache_read_input_tokens": 23088528,
-        "cache_creation_input_tokens": 401708
+        "input_tokens": 358,
+        "output_tokens": 54845,
+        "cache_read_input_tokens": 25002128,
+        "cache_creation_input_tokens": 408374
       },
-      "peak_context_tokens": 236474
+      "peak_context_tokens": 243140
     }
   ],
   "log": {
-    "sha256": "4bade081f2b1e035595dbc01ce25dea05a36bfe17780e55a6a76a3ac89706b5c",
-    "bytes": 241147895,
-    "lines": 140493,
-    "gzip_bytes": 38320937,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/4bade081f2b1e035595dbc01ce25dea05a36bfe17780e55a6a76a3ac89706b5c.jsonl.gz"
+    "sha256": "0e264e3e7c0a7de67c2472b707345571562113634c860bd991d51409a1e3f52b",
+    "bytes": 241251296,
+    "lines": 140571,
+    "gzip_bytes": 38334476,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/0e264e3e7c0a7de67c2472b707345571562113634c860bd991d51409a1e3f52b.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -41781,6 +41781,14 @@
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 0 of the 1 job(s); 1 declared or produced none. 20261209-130932-verify-the-runner-search-tool-in-isolate-ad951eeaf30c: failed: 1 failed step(s) in 0.2s, peak 13.2 MiB (estimated 2m00s, 1.0 GiB); not fulfilled: required output verification/experiments/run-operations-recovery/search-result.json is not there (missing) Collected by the watcher of the in-the-loop-run-operations-recovery run, which keeps the queue while the run is under way.",
       "log_sha256": "4bade081f2b1e035595dbc01ce25dea05a36bfe17780e55a6a76a3ac89706b5c"
+    },
+    {
+      "change_id": "ypvylszwuuyuwkpuzyrvtpzmozkzpyzp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue the brief durable-brief-records",
+      "body": "The brief ~/code/scripts/analysis/16-durable-brief-records.md is copied unchanged to llm-dlc/loops/16-durable-brief-records.md and put on the brief queue (llm-dlc/tools/brief_queue.py), at the end, with its own settings {\"kind\": \"product\", \"generate\": \"none\", \"setup\": \"none\", \"client\": \"codex\", \"model\": \"gpt-6.2-astra\", \"effort\": \"max\", \"session\": \"abaf5e8b-2258-41fb-b177-52fb6a14dcb7\", \"proofMode\": \"single-parent\", \"prompt\": \"aspirational-product\", \"handover\": \"compact\", \"handoverCompactAt\": \"450k\", \"workspace\": \"foundation-domain-streams\", \"memory\": \"20G\", \"cycles\": \"0\", \"holdAfter\": \"no\"}.",
+      "log_sha256": "0e264e3e7c0a7de67c2472b707345571562113634c860bd991d51409a1e3f52b"
     }
   ],
   "logs": {
@@ -42815,6 +42823,12 @@
       "gzip_bytes": 29303329,
       "url": null,
       "resealed": "a5d9a45a5bac1101304717163669ec4900158e1858b3b523a04266a11a19cd39"
+    },
+    "0e264e3e7c0a7de67c2472b707345571562113634c860bd991d51409a1e3f52b": {
+      "bytes": 241251296,
+      "lines": 140571,
+      "gzip_bytes": 38334476,
+      "url": null
     },
     "0e425745552df769700f93857d7f089ff2a6d615162d69299a5ce80454264afe": {
       "bytes": 22088288,
