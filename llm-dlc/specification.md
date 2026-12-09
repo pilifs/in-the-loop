@@ -679,6 +679,11 @@ authority to rehearse a cold recovery. The bundle carries the ref history. The p
 store carry launch reservations, pending destinations, retained proof manifests and source selections. A
 read-model rebuild is safe before activation. Keep the restricted source archive under its existing custody.
 
+The recovery boundary also carries the queue state and the named pending runs' continuation text and
+controller records. A recovered process must match its recorded boot identity, start time and logical leg.
+An unmatched previously started leg becomes `launch_unknown`. Its reservation and earlier observations stay
+in the ledger. A verified public-transfer receipt retains the time of its first successful readback on replay.
+
 A qualified correction has an immutable mapping from the named digest to the successor cut for the selected
 policy. The publisher requires a frozen promotion that covers the original, verifies the successor's public
 bytes, and records both identities. A withdrawal fences both addresses until deletion and purge readback.

@@ -10,6 +10,7 @@ from commit_writer import Authority, LINE, WriterError
 from test_writer_workflows import Outage
 import writer_polls
 import writer_recovery
+import run_record
 
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
@@ -82,6 +83,19 @@ with ExitStack() as stack:
         with original.ledger() as ledger:
             ledger.issue("recovery-rehearsal", "reserved-leg", "ContinueRun", "run/first", {"run": "first"}, ["launch"])
             ledger.answer("reserved-leg", "launch_unknown", {"state": "launch_unknown", "reservation": "one"})
+            ledger.issue(
+                "recovery-rehearsal", "previously-started", "ContinueRun", "run/second", {"run": "second"}, ["launch"]
+            )
+            ledger.answer("previously-started", "started", {"pid": 123456789, "state": "started"})
+        controller = run_record.Run(host.root, "second")
+        controller.update(
+            loop={
+                "pid": 123456789,
+                "launchIntent": "previously-started",
+                "processIdentity": {"boot": "another boot", "startTicks": 0},
+            }
+        )
+        controller.message.write_text("Keep this person-authored continuation.\n")
         boundary = original.set_mode("paused")
         backup = host.root.parent / "durable-backup"
         record = writer_recovery.backup(original, backup)
@@ -96,6 +110,8 @@ with ExitStack() as stack:
         with mock.patch.dict(os.environ, {"ITL_ORIGINALS_HOME": str(host.root.parent / "cold-archive")}):
             restored = writer_recovery.restore(fresh, backup)
             self.assertEqual(restored["state"], "restored-paused")
+            self.assertEqual(restored["uncertainLaunches"], ["previously-started"])
+            self.assertEqual(run_record.Run(empty, "second").message.read_bytes(), controller.message.read_bytes())
             self.assertEqual(fresh.ref(LINE), record["tip"])
             for receipt, raw in cuts:
                 (cut,) = receipt["evidence"]["bindings"]
@@ -103,6 +119,7 @@ with ExitStack() as stack:
             with fresh.ledger() as ledger:
                 self.assertEqual(ledger.cursor(), record["cursor"])
                 self.assertEqual(ledger.command("reserved-leg")["state"], "launch_unknown")
+                self.assertEqual(ledger.command("previously-started")["state"], "launch_unknown")
                 self.assertEqual(ledger.command(waiting["id"])["state"], "recorded")
                 self.assertEqual(writer_polls.mode(ledger)["authority"], "stopped")
                 before = ledger.status()

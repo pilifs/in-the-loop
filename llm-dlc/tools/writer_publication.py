@@ -211,8 +211,23 @@ def publish(s, authority, event):
             if corrected:
                 fields.update(cutId=corrected["cutId"], locallyAvailableAt=corrected["availableAt"])
             with ledger.transaction():
-                ledger.fact(event["repository"], "TracePublished", destination(sid, sha), event["id"], fields)
-            return {**fields, "newPublications": work["published"], "verifiedAt": time.time()}
+                aggregate = destination(sid, sha)
+                identity = key([event["repository"], "TracePublished", aggregate, event["id"]])
+                prior = ledger.lookup(event=identity)
+                if prior:
+                    if any(prior[0].get(k) != value for k, value in fields.items()):
+                        raise WriterError("readback no longer matches the original authorized publication receipt")
+                    observed_at = prior[0].get("verifiedAt")
+                else:
+                    observed_at = time.time()
+                    ledger.fact(
+                        event["repository"],
+                        "TracePublished",
+                        aggregate,
+                        event["id"],
+                        {**fields, "verifiedAt": observed_at},
+                    )
+            return {**fields, "newPublications": work["published"], "verifiedAt": observed_at}
 
 
 def finalize(s, authority, event):

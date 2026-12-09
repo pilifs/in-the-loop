@@ -153,3 +153,22 @@ private proof phase uses its watcher's scoped landing. Query the exact review or
 | Run authorization | One selected parent and delta, member, predecessor receipt, operator controls and existing budget reservation. | Qualify the exact workspace before one paid launch. An uncertain response retains its reservation. |
 | Manual checkpoint or promotion | One selected remote transition. The shadow range had 144 commits, five merges, 209 trace snapshots and 42 jobs. A required default run covers the selected tree. | The observed ref, test coverage, inventory, evidence and annotated tag support the promised receipt. The queued forms return the command ID before execution. |
 | Cutover and backup | One integration baseline, legacy writer locks and queue stamp, or a paused ref bundle, private database, local cuts and prepared commands. | A restart or compatible rollback resumes the same accepted lineage and pending obligations. |
+
+The cold-host control also restored the original continuation text and reconciled a previously started
+controller from another boot to `launch_unknown`. The rejected-checkpoint control used a rejecting hook
+on the disposable bare remote. Its develop ref held, another local change landed, the stopped poll made zero
+mutations, and the original selected checkpoint succeeded after the hook was removed. The production watcher
+persisted three distinct action occurrences through the precursor's wait, stuck-sibling and recovery sequence.
+
+Job `20261209-175650-verify-restored-run-custody-and-final-wr-5b426d709cc3` runs the final fault suite with
+these controls and first-readback timing. The next decision is to reconcile its measured output, the reader
+parity receipt and the changed-path verdict before closing the implementation.
+
+Both steps of the cutover job passed in 58.5 seconds at 3.5 GiB. Its source was
+`a4f23667f4d53f45228f7e8fa8841c3cb3c8137e`. The collector at `246304951f58a6470454ee04b19dc548cfc69119`
+returned the declared 5,942-byte functional output and 1,996-byte reader comparison. The existing metrics reader
+and the pinned reader matched for all 998 sessions, and the promotion inventory contained exactly the commits
+independently enumerated by Git. The 28 controls included a corrected 124-byte cut. Local qualification took
+5.3 ms after normalization and remote readback took a further 99.2 ms. The old address retained its identity,
+the successor required one PUT, and both addresses were purged. The two writer lock sections took 11 and 9 ms.
+[Cutover receipt](../../verification/experiments/event-driven-commits/acceptance-receipt.json) · [Reader parity](../../verification/experiments/event-driven-commits/reader-parity.json)

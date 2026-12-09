@@ -33,6 +33,60 @@ from cost_tier import cost  # noqa: E402
 
 class Cutover(unittest.TestCase):
     @cost("tool")
+    def test_rejected_checkpoint_keeps_the_line_and_stopped_poll_independent(self):
+        host = Outage(self)
+        _, first, _ = host.producer("first", host.base)
+        writer_polls.configure(host.authority, "stopped")
+        wake = writer_polls.trigger(host.authority, "first", 1, "test-receipt")
+        before = host.fixture.remote_ref("develop")
+        hook = host.fixture.remote / "hooks/pre-receive"
+        hook.write_text("#!/bin/sh\nexit 1\n")
+        hook.chmod(0o755)
+        self.assertEqual(host.fixture.run_checkpoint("--rev", first["after"])[0], 1)
+        self.assertEqual(host.fixture.remote_ref("develop"), before)
+        _, second, _ = host.producer("second", first["after"])
+        self.assertEqual(
+            writer_effects.work(host.authority, "poll", lambda e: writer_polls.deliver(host.authority, e))[0]["result"][
+                "state"
+            ],
+            "stopped-or-superseded",
+        )
+        with host.authority.ledger() as ledger:
+            self.assertEqual(ledger.command(wake["id"])["answer"]["mutations"], 0)
+            self.assertEqual(
+                ledger.db.execute("SELECT count(*) FROM commands WHERE kind='RequestPromotion'").fetchone()[0], 0
+            )
+        tip = subprocess.check_output(["git", "-C", str(host.root), "rev-parse", LINE], text=True).strip()
+        self.assertEqual(tip, second["after"])
+        self.assertEqual(host.fixture.puts, [])
+        hook.unlink()
+        self.assertEqual(host.fixture.run_checkpoint("--rev", first["after"])[0], 0)
+        self.assertEqual(host.fixture.remote_ref("develop"), first["after"])
+
+    @cost("tool")
+    def test_watcher_wait_and_blocker_events_have_the_same_occurrence_keys_after_reopening(self):
+        from test_run_operations import Operations
+
+        host = Outage(self)
+        example = Operations("test_action_edges_survive_reopen_and_leave_ordinary_waits_quiet")
+        try:
+            with mock.patch.object(writer_workspace, "configured", return_value=host.authority):
+                example.test_action_edges_survive_reopen_and_leave_ordinary_waits_quiet()
+            self.assertEqual(example.observed["falseWaitAlerts"], 0)
+            self.assertEqual(example.observed["alertsAfterReopen"], 0)
+            self.assertEqual(example.observed["firstBlockerAlerts"], 1)
+            with host.authority.ledger() as ledger:
+                old = [(f["kind"], f["blocker"]) for f in ledger.lookup() if "blocker" in f]
+                self.assertEqual(len([r for r in old if r[0] == "JobActionObserved"]), 3)
+                ledger.rebuild()
+                self.assertEqual([(f["kind"], f["blocker"]) for f in ledger.lookup() if "blocker" in f], old)
+            self.assertEqual(
+                subprocess.check_output(["git", "-C", str(host.root), "rev-parse", LINE], text=True).strip(), host.base
+            )
+        finally:
+            example.doCleanups()
+
+    @cost("tool")
     def test_an_older_site_worker_cannot_regress_the_visible_release_and_a_fresh_clone_reads_the_tag(self):
         from commit_writer import Authority
         import writer_projections
@@ -58,6 +112,14 @@ class Cutover(unittest.TestCase):
         public = writer_projections.visible_site(Authority(fresh))
         self.assertEqual(public["revision"], current["revision"])
         self.assertEqual(public["inventory"], current["inventory"])
+        import writer_trace
+        named = hashlib.sha256(b"historical fixture").hexdigest()
+        locator = sync.log_url("legacy-session", named)
+        historical = host.fixture.commit("Inspect an older record\n\nLLM-Trace-Log: " + locator, {"legacy.txt":"record"})
+        with mock.patch.object(sync, "fetch_log", side_effect=AssertionError("a historical lookup contacted the network")):
+            row, = writer_trace.lookup(sync.services(), historical)["bindings"]
+        self.assertEqual((row["historicalLocator"], row["binding"], row["state"]), (locator, named, "pending"))
+        self.assertNotIn("publicUrl", row)
 
     @cost("tool")
     def test_paused_baseline_imports_earlier_notification_and_preserves_the_authored_brief(self):

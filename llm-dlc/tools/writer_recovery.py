@@ -12,6 +12,54 @@ import tempfile
 import artifacts
 from capture_store import CaptureStore
 from commit_writer import JOURNAL, LINE, PREFIX, WriterError, full_sha, key, path_scope
+import run_record
+
+CONTROL_FILES = ("watch.json", "continue.md", "first.md", "messages.jsonl")
+
+
+def controller_path(root, relative):
+    parts = Path(relative).parts
+    if parts == ("queue.json",):
+        return Path(root) / "llm-dlc/loop-summaries/queue.json"
+    if (
+        len(parts) != 3
+        or parts[0] != "runs"
+        or parts[2] not in CONTROL_FILES
+        or not run_record.NAME.fullmatch(parts[1])
+    ):
+        raise WriterError("unexpected controller recovery member")
+    return run_record.Run(Path(root), parts[1]).dir / parts[2]
+
+
+def reconcile_launches(authority):
+    from writer_runs import process_identity
+
+    uncertain = []
+    with authority.ledger() as ledger, ledger.transaction():
+        for row in ledger.db.execute(
+            "SELECT id FROM commands WHERE kind='ContinueRun' AND state IN ('launching','started')"
+        ).fetchall():
+            cmd = ledger.command(row[0])
+            run = run_record.Run(authority.root, cmd["payload"]["run"])
+            saved = run.read().get("loop") or {}
+            if (
+                saved.get("launchIntent") == cmd["id"]
+                and saved.get("processIdentity")
+                and saved["processIdentity"] == process_identity(saved.get("pid"))
+            ):
+                continue
+            notice = {
+                "state": "launch_unknown",
+                "reservation": cmd["id"],
+                "run": run.name,
+                "reason": "restored controller has no matching live process identity",
+            }
+            ledger.answer(cmd["id"], "launch_unknown", notice)
+            ledger.fact(
+                authority.baseline()["repository"], "LaunchReconciliationNeeded", cmd["aggregate"], cmd["id"], notice
+            )
+            uncertain.append(cmd["id"])
+    return uncertain
 
 
 def file_hash(path):
@@ -58,10 +106,21 @@ def _backup(authority, destination, state_root, witness, version):
                     "SELECT payload FROM commands WHERE kind IN ('RequestPromotion','RequestCheckpoint')"
                 )
             ]
+            runs = {
+                row[0]
+                for row in ledger.db.execute("""SELECT DISTINCT json_extract(payload,'$.run') FROM commands
+                    WHERE kind='ContinueRun' AND state NOT IN ('completed','cancelled')""")
+                if row[0]
+            }
         authority.call(
             "bundle", "create", str(stage / "refs.bundle"), "--stdin", data=("\n".join(kept) + "\n").encode()
         )
         copies = {}
+        controls = ["queue.json", *("runs/" + name + "/" + member for name in sorted(runs) for member in CONTROL_FILES)]
+        for relative in controls:
+            source = controller_path(authority.root, relative)
+            if source.is_file() and not source.is_symlink():
+                copies["controller/" + relative] = source
         capture = CaptureStore()
         # Include the retained cuts of recorded but unadmitted producers and locally prepared successors.
         # Every member is redacted evidence or a private index. Raw provider streams have separate custody.
@@ -175,6 +234,8 @@ def restore(authority, directory, state_root=None):
             raise WriterError("invalid ref in recovery boundary")
     for name, sha in descriptor["files"].items():
         path_scope([name])
+        if name.startswith("controller/"):
+            controller_path(authority.root, name.removeprefix("controller/"))
         if name not in ("refs.bundle", "events.sqlite") and not name.startswith(
             (
                 "capture/segments/",
@@ -188,6 +249,7 @@ def restore(authority, directory, state_root=None):
                 "remote-state/releases/",
                 "remote-state/checkpoints/",
                 "fences/",
+                "controller/",
             )
         ):
             raise WriterError("unknown recovery member")
@@ -211,7 +273,11 @@ def restore(authority, directory, state_root=None):
         if existing == hold:
             if authority.mode()["mode"] != "paused":
                 raise WriterError("the restored authority has already resumed")
-            return {"commit": hold[LINE], "state": "already-restored"}
+            return {
+                "commit": hold[LINE],
+                "state": "already-restored",
+                "uncertainLaunches": reconcile_launches(authority),
+            }
         bundle = str(source / "refs.bundle")
         authority.call("bundle", "verify", bundle)
         actual = dict(
@@ -230,6 +296,9 @@ def restore(authority, directory, state_root=None):
                 root, relative = authority.directory, name.removeprefix("local/")
             elif name == "events.sqlite":
                 root, relative = authority.directory, name
+            elif name.startswith("controller/"):
+                root = authority.root / "llm-dlc/loop-summaries"
+                relative = controller_path(authority.root, name.removeprefix("controller/")).relative_to(root)
             elif name.startswith("fences/"):
                 root, relative = artifacts.home() / "publication-fences", name.removeprefix("fences/")
             elif name.startswith("remote-state/"):
@@ -263,4 +332,9 @@ def restore(authority, directory, state_root=None):
         authority.transaction([f"create {name} {sha}" for name, sha in hold.items()])
     with authority.ledger() as ledger:
         reconciled = authority.reconcile(ledger)
-    return {**reconciled, "state": "restored-paused", "mode": authority.mode()}
+    return {
+        **reconciled,
+        "state": "restored-paused",
+        "mode": authority.mode(),
+        "uncertainLaunches": reconcile_launches(authority),
+    }
