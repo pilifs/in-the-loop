@@ -1,0 +1,56 @@
+{
+  "schema": "itl-readiness-operation/v1",
+  "level": "builds",
+  "title": "Open both original lang deployments offline",
+  "describes": {
+    "project": "github.com/apache/commons-lang",
+    "pullRequest": "https://github.com/apache/commons-lang/pull/1635",
+    "revisions": {
+      "parent": "1dd7cb14c233140a8e76ba5441b6360a239a98dc",
+      "fix": "5904c573ffacaa5d8836ffc2b346f400c8901ed1"
+    },
+    "task": "storage-hardening-replay",
+    "jdk": "tool:jdk-21"
+  },
+  "storage": {
+    "version": 1,
+    "access": "ordinary",
+    "project": "github.com/apache/commons-lang"
+  },
+  "base": {
+    "path": "/usr/share/base-files"
+  },
+  "reads": [
+    {
+      "path": "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    {
+      "path": "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/39301a96f0e79a68e84ea72af8c559a7a6d71432/jvmcontract",
+      "sha256": "935d4dbb817f2900637f9066676dd4abd8f34edac86b0be1fb1baa8980fc37b0"
+    }
+  ],
+  "pinned": [
+    {
+      "path": "jars/parent/0-commons-lang3-3.21.0-SNAPSHOT.jar",
+      "url": "file:///home/filip/.cache/in-the-loop/targets/sha256/e8/e83aa9d86adf5d0c613f107c54faedd5f9e57f12cdb4ec308f554537c35e2f38",
+      "sha256": "e83aa9d86adf5d0c613f107c54faedd5f9e57f12cdb4ec308f554537c35e2f38"
+    },
+    {
+      "path": "jars/fix/0-commons-lang3-3.21.0-SNAPSHOT.jar",
+      "url": "file:///home/filip/.cache/in-the-loop/targets/sha256/4f/4f6b509b49e10b69de68d29cd4c7c0f378a6ee5f9e97f22778e24290de675d1c",
+      "sha256": "4f6b509b49e10b69de68d29cd4c7c0f378a6ee5f9e97f22778e24290de675d1c"
+    }
+  ],
+  "view": {
+    "env": "REPLAY_INPUT"
+  },
+  "task": {
+    "steps": [
+      {
+        "name": "Read both registered classpaths offline",
+        "run": "test -r \"$REPLAY_INPUT/jars/parent/0-commons-lang3-3.21.0-SNAPSHOT.jar\" && test -r \"$REPLAY_INPUT/jars/fix/0-commons-lang3-3.21.0-SNAPSHOT.jar\""
+      }
+    ]
+  }
+}

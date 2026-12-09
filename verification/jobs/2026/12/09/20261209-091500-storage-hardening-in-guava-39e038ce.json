@@ -1,0 +1,38 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261209-091500-storage-hardening-in-guava-39e038ce",
+  "title": "Archive the pinned guava replay inputs",
+  "description": "Measure the project on the configured current-drive pilot. Resolve both original archives by their registered hashes, verify the exact JDK and checker, and retain the verified payload and metadata references for a second reader.",
+  "purpose": "maintenance",
+  "labels": {
+    "capability": [
+      "proof-storage-archive"
+    ]
+  },
+  "case": "guava",
+  "batch": {
+    "id": "storage-hardening-inputs",
+    "row": "guava",
+    "work": "39e038ceadcb20d597995a424b9a32a947bdfbd077183e9e2fe75e11050d17d1"
+  },
+  "submitted": {
+    "at": "2026-12-09T09:15:00Z"
+  },
+  "resources": {
+    "cpus": 2,
+    "memory": "2G",
+    "duration": "3m",
+    "timeout": "20m"
+  },
+  "steps": [
+    {
+      "name": "Resolve and verify the registered input group",
+      "run": "python3 verification/storage/hardening/prepare.py guava"
+    }
+  ],
+  "outputs": [
+    "verification/storage/hardening/guava-preparation.json",
+    "verification/storage/hardening/guava-ready.json"
+  ]
+}

@@ -115,7 +115,7 @@ def run(args, pipeline):
                 mirror = router.mirror(args.project)
                 if mirror.is_dir():
                     paths.append(mirror)
-            result = {"items": result, "occupancy": storage_capacity.footprint(paths)}
+            result = {"items": result, "occupancy": storage_capacity.footprint(paths, ownership=True)}
         elif action == "restore":
             import replay_storage
             ref = next((r for r in storage.published_refs(pipeline.ROOT, access) if r["key"] == args.key), None)

@@ -1,0 +1,38 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261209-091500-storage-hardening-in-numbers-f33ff0e2",
+  "title": "Archive the pinned numbers replay inputs",
+  "description": "Measure the project on the configured current-drive pilot. Resolve both original archives by their registered hashes, verify the exact JDK and checker, and retain the verified payload and metadata references for a second reader.",
+  "purpose": "maintenance",
+  "labels": {
+    "capability": [
+      "proof-storage-archive"
+    ]
+  },
+  "case": "numbers",
+  "batch": {
+    "id": "storage-hardening-inputs",
+    "row": "numbers",
+    "work": "f33ff0e2c6d141ac79546f5f92e8be96fd0a6bad774dcdeb2e8f0a6159942739"
+  },
+  "submitted": {
+    "at": "2026-12-09T09:15:00Z"
+  },
+  "resources": {
+    "cpus": 2,
+    "memory": "2G",
+    "duration": "3m",
+    "timeout": "20m"
+  },
+  "steps": [
+    {
+      "name": "Resolve and verify the registered input group",
+      "run": "python3 verification/storage/hardening/prepare.py numbers"
+    }
+  ],
+  "outputs": [
+    "verification/storage/hardening/numbers-preparation.json",
+    "verification/storage/hardening/numbers-ready.json"
+  ]
+}

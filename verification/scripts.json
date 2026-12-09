@@ -905,7 +905,8 @@
     "llm-dlc/tools/brief_queue.py",
     "llm-dlc/tools/vm_inventory.py",
     "verification/merged-pr-links/s01-s50/maven-war/readiness_gate.py",
-    "verification/replay/replay_workflows.py"
+    "verification/replay/replay_workflows.py",
+    "verification/storage/current-drive/exercise.py"
    ],
    "pages": [
     "jobs/schema/result.schema.json",
@@ -4070,7 +4071,9 @@
     "jobs/readiness.py",
     "jobs/script_inventory.py",
     "jobs/setup.py",
+    "jobs/storage.py",
     "jobs/workloads/generic.py",
+    "jobs/workloads/resolution.py",
     "jobs/workloads/verification.py",
     "lib/benchmark/external-upgrades/operator/isolation.py",
     "lib/benchmark/external-upgrades/pin.py",
@@ -4089,7 +4092,10 @@
     "verification/experiments/guided-java-pr-calibration-10/evaluate.py",
     "verification/experiments/java-pr-proof-transfer-20/publish.py",
     "verification/experiments/pr-intake-routing/evaluate.py",
-    "verification/merged-pr-links/s01-s50/maven-war/readiness_gate.py"
+    "verification/merged-pr-links/s01-s50/maven-war/readiness_gate.py",
+    "verification/storage/current-drive/exercise.py",
+    "verification/storage/hardening/exercise.py",
+    "verification/storage/hardening/prepare.py"
    ],
    "pages": [
     "ARCHITECTURE.md",
@@ -4707,8 +4713,10 @@
     "verification/projects/apache/commons-collections/731/b76ec29cbf3b5659de244fe643b4875726a8fa49-b0ce37f0d62f0a6efa306d90d446f6d0f9549bdb/job.manifest.json"
    ],
    "pagesCount": 8,
-   "records": [],
-   "recordsCount": 0
+   "records": [
+    "llm-dlc/loops/in-the-loop-run-operations-recovery-brief.md"
+   ],
+   "recordsCount": 1
   },
   {
    "script": "verification/projects/apache/commons-collections/742/a350e2c73bf61230afad1bf6f3dc770b2ddb36ee-237cc935eb769417d2f09bb8e05a77776400f6a0/public/adapter/scope_review.py",
@@ -4764,8 +4772,10 @@
     "verification/projects/apache/commons-collections/731/b76ec29cbf3b5659de244fe643b4875726a8fa49-b0ce37f0d62f0a6efa306d90d446f6d0f9549bdb/job.manifest.json"
    ],
    "pagesCount": 8,
-   "records": [],
-   "recordsCount": 0
+   "records": [
+    "llm-dlc/loops/in-the-loop-run-operations-recovery-brief.md"
+   ],
+   "recordsCount": 1
   },
   {
    "script": "verification/projects/apache/commons-imaging/558/ebe0572d828c9129869ec9d8b12e326cf4701681-cb880244831a5a1dc11144b5002993050aad01f2/assessments/consumer-evidence/observer/measure.py",
@@ -6933,8 +6943,8 @@
   },
   {
    "script": "verification/storage/current-drive/archive_controls.py",
-   "class": "orphan candidate",
-   "why": "no caller of any kind was found",
+   "class": "historical-only tool",
+   "why": "nothing but historical tools call it: it stays with them",
    "owner": "storage",
    "jobs": 0,
    "lastJob": null,
@@ -6945,7 +6955,9 @@
     "by": null
    },
    "tests": [],
-   "code": [],
+   "code": [
+    "verification/storage/current-drive/exercise.py"
+   ],
    "pages": [],
    "pagesCount": 0,
    "records": [],
@@ -6956,13 +6968,14 @@
    "class": "historical-only tool",
    "why": "committed jobs ran it, and nothing live names it: it stays where their commands find it",
    "owner": "storage",
-   "jobs": 1,
-   "lastJob": "20261209-060410-exercise-concurrent-storage-and-reversib-429e678e5ff8",
-   "lastJobStatus": null,
-   "lastWorkedAt": null,
+   "jobs": 5,
+   "lastJob": "20261209-073333-check-routed-worker-views-with-host-and-1b8b053c50d2",
+   "lastJobStatus": "passed",
+   "lastWorkedAt": "d4ece942dfdb39e948394edcfeb4691a60ea5156",
    "replayCheck": {
-    "kind": "none",
-    "by": null
+    "kind": "job",
+    "by": "20261209-073333-check-routed-worker-views-with-host-and-1b8b053c50d2",
+    "at": "d4ece942dfdb39e948394edcfeb4691a60ea5156"
    },
    "tests": [],
    "code": [],
@@ -6976,8 +6989,54 @@
    "class": "supported campaign replay",
    "why": "other code or a live page names it, beside the jobs that ran it",
    "owner": "storage",
-   "jobs": 2,
-   "lastJob": "20261209-060900-current-drive-input-vertx-4ecbf81c",
+   "jobs": 8,
+   "lastJob": "20261209-073950-restore-one-real-key-during-grace-and-af-f2cf5cf47f39",
+   "lastJobStatus": "passed",
+   "lastWorkedAt": "31f2f4d53285a3b07e64d1a6e180cc824e500c25",
+   "replayCheck": {
+    "kind": "job",
+    "by": "20261209-073950-restore-one-real-key-during-grace-and-af-f2cf5cf47f39",
+    "at": "31f2f4d53285a3b07e64d1a6e180cc824e500c25"
+   },
+   "tests": [],
+   "code": [],
+   "pages": [
+    "verification/storage/current-drive/replay.manifest.json",
+    "verification/storage/current-drive/seal.manifest.json"
+   ],
+   "pagesCount": 2,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
+   "script": "verification/storage/hardening/caller.py",
+   "class": "supported campaign replay",
+   "why": "other code or a live page names it",
+   "owner": "storage",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [
+    "verification/storage/hardening/exercise.py"
+   ],
+   "pages": [],
+   "pagesCount": 0,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
+   "script": "verification/storage/hardening/exercise.py",
+   "class": "supported campaign replay",
+   "why": "other code or a live page names it, beside the jobs that ran it",
+   "owner": "storage",
+   "jobs": 6,
+   "lastJob": "20261209-084611-storage-hardening-re-numbers-f6d9029d",
    "lastJobStatus": null,
    "lastWorkedAt": null,
    "replayCheck": {
@@ -6987,9 +7046,55 @@
    "tests": [],
    "code": [],
    "pages": [
-    "verification/storage/current-drive/seal.manifest.json"
+    "verification/storage/hardening/recheck.manifest.json",
+    "verification/storage/hardening/replay.manifest.json"
+   ],
+   "pagesCount": 2,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
+   "script": "verification/storage/hardening/prepare.py",
+   "class": "supported campaign replay",
+   "why": "other code or a live page names it, beside the jobs that ran it",
+   "owner": "storage",
+   "jobs": 3,
+   "lastJob": "20261209-091500-storage-hardening-in-numbers-f33ff0e2",
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [
+    "verification/storage/hardening/exercise.py",
+    "verification/storage/hardening/reader.py"
+   ],
+   "pages": [
+    "verification/storage/hardening/prepare.manifest.json"
    ],
    "pagesCount": 1,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
+   "script": "verification/storage/hardening/reader.py",
+   "class": "historical-only tool",
+   "why": "committed jobs ran it, and nothing live names it: it stays where their commands find it",
+   "owner": "storage",
+   "jobs": 1,
+   "lastJob": "20261209-085920-read-the-six-storage-replay-attempts-bac-8579826205b9",
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [],
+   "pages": [],
+   "pagesCount": 0,
    "records": [],
    "recordsCount": 0
   },
@@ -7104,7 +7209,8 @@
     "verification/test_capture.py"
    ],
    "code": [
-    "jobs/pipeline.py"
+    "jobs/pipeline.py",
+    "verification/storage/current-drive/exercise.py"
    ],
    "pages": [
     "lib/README.md",
@@ -7269,14 +7375,14 @@
  ],
  "totals": {
   "unit": "scripts",
-  "of": 281,
+  "of": 285,
   "byClass": {
    "shared runner code": 2,
    "compatibility entry point": 1,
    "test": 9,
-   "supported campaign replay": 170,
-   "historical-only tool": 72,
-   "orphan candidate": 27
+   "supported campaign replay": 173,
+   "historical-only tool": 74,
+   "orphan candidate": 26
   }
  }
 }

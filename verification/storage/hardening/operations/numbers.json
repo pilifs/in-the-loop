@@ -1,0 +1,56 @@
+{
+  "schema": "itl-readiness-operation/v1",
+  "level": "builds",
+  "title": "Open both original numbers deployments offline",
+  "describes": {
+    "project": "github.com/apache/commons-numbers",
+    "pullRequest": "https://github.com/apache/commons-numbers/pull/225",
+    "revisions": {
+      "parent": "b839749b5cbba8960925774ad5574e4fea3ce75b",
+      "fix": "1e98cfad5931f9a024d9ad34e1a2face9c43146c"
+    },
+    "task": "storage-hardening-replay",
+    "jdk": "tool:jdk-21.0.13-9-LTS"
+  },
+  "storage": {
+    "version": 1,
+    "access": "ordinary",
+    "project": "github.com/apache/commons-numbers"
+  },
+  "base": {
+    "path": "/usr/share/base-files"
+  },
+  "reads": [
+    {
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    {
+      "path": "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/19b842e35b91ab7df614bb868df25cf785449c17/jvmcontract",
+      "sha256": "8c6c21b79c7408a9504856ca9239fc555e0471c2033b4617957bdc20f74636ae"
+    }
+  ],
+  "pinned": [
+    {
+      "path": "jars/fix/0-commons-numbers-core-1.4-SNAPSHOT.jar",
+      "url": "file:///home/filip/.cache/in-the-loop/readiness/work/173466772ccb6cec-7c6ba836/out-1/artifacts/fix/commons-numbers-core-1.4-SNAPSHOT.jar",
+      "sha256": "640308608f699a86ad9a6a94978d1a19dc6532e02f8fa94b17100bc2aa0dbd10"
+    },
+    {
+      "path": "jars/parent/0-commons-numbers-core-1.4-SNAPSHOT.jar",
+      "url": "file:///home/filip/.cache/in-the-loop/readiness/work/173466772ccb6cec-7c6ba836/out-1/artifacts/parent/commons-numbers-core-1.4-SNAPSHOT.jar",
+      "sha256": "1621a84e75306f852ed194f9c06c828c44b09ff932ca78e359ab72fd83521b90"
+    }
+  ],
+  "view": {
+    "env": "REPLAY_INPUT"
+  },
+  "task": {
+    "steps": [
+      {
+        "name": "Read both registered classpaths offline",
+        "run": "test -r \"$REPLAY_INPUT/jars/fix/0-commons-numbers-core-1.4-SNAPSHOT.jar\" && test -r \"$REPLAY_INPUT/jars/parent/0-commons-numbers-core-1.4-SNAPSHOT.jar\""
+      }
+    ]
+  }
+}

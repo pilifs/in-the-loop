@@ -12,25 +12,25 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-12-07T20:52:15.837Z",
-  "ended": "2026-12-09T07:56:33.031Z",
-  "duration_seconds": 126257,
+  "ended": "2026-12-09T09:14:44.492Z",
+  "duration_seconds": 130949,
   "stats": {
-    "turns": 2,
-    "api_calls": 437,
-    "tool_calls": 842,
-    "tool_errors": 24,
-    "compactions": 0,
-    "peak_context_tokens": 539148,
+    "turns": 4,
+    "api_calls": 623,
+    "tool_calls": 1214,
+    "tool_errors": 33,
+    "compactions": 1,
+    "peak_context_tokens": 541540,
     "usage": {
-      "input_tokens": 394586,
-      "output_tokens": 250242,
-      "cache_read_input_tokens": 150677376,
+      "input_tokens": 680317,
+      "output_tokens": 342481,
+      "cache_read_input_tokens": 195695488,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 435,
-    "Bash": 405,
+    "exec": 618,
+    "Bash": 594,
     "wait": 2
   },
   "files_touched": [],
@@ -38,125 +38,193 @@
     {
       "index": 0,
       "started": "2026-12-07T20:52:15.837Z",
-      "ended": "2026-12-09T07:56:33.031Z",
+      "ended": "2026-12-09T07:59:00.261Z",
       "turns": 2,
-      "api_calls": 437,
+      "api_calls": 441,
       "usage": {
-        "input_tokens": 394586,
-        "output_tokens": 250242,
-        "cache_read_input_tokens": 150677376,
+        "input_tokens": 396095,
+        "output_tokens": 252230,
+        "cache_read_input_tokens": 152839040,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 539148
+      "peak_context_tokens": 541540
+    },
+    {
+      "index": 1,
+      "started": "2026-12-09T07:59:00.270Z",
+      "ended": "2026-12-09T09:14:44.492Z",
+      "turns": 2,
+      "api_calls": 182,
+      "usage": {
+        "input_tokens": 284222,
+        "output_tokens": 90251,
+        "cache_read_input_tokens": 42856448,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 325394
     }
   ],
   "log": {
-    "sha256": "5ef417f5783815d48ece4cd21be9b8aabc7fae182c30d38cba09d2e0345a6084",
-    "bytes": 6103982,
-    "lines": 3460,
-    "gzip_bytes": 1063933,
-    "path": "llm-dlc/traces/01a25247-4ff0-7c01-9817-f65cc4d00a6b/logs/5ef417f5783815d48ece4cd21be9b8aabc7fae182c30d38cba09d2e0345a6084.jsonl.gz"
+    "sha256": "aee02240566a1f51e4b0f9da7e05e4974462fef0821c3e9964aa30579aee5956",
+    "bytes": 9603980,
+    "lines": 4956,
+    "gzip_bytes": 1756384,
+    "path": "llm-dlc/traces/01a25247-4ff0-7c01-9817-f65cc4d00a6b/logs/aee02240566a1f51e4b0f9da7e05e4974462fef0821c3e9964aa30579aee5956.jsonl.gz"
   },
   "subagents": [],
   "commits": [
     {
       "change_id": "lqwlxspymzuqukuuyxypnvxmxszxuzpn",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "698470d42e0a824aaabea32b6cb25e6f04b0f1d0",
+      "immutable": true,
       "summary": "Measure legacy proof storage before rollout (verification pending)",
       "body": "Job 20261207-205342-measure-legacy-proof-storage-before-the-96ffe0eb2b4f inventories mirror aliases, allocated space and listed content before copying any inputs. Register the substituted-root and late-reader controls and the T05.4 and transfer-10 replay criteria. The inventory compiles and the changed-test selector found no affected tests.",
       "log_sha256": "404a503d9f5209902bf16a6b2b6d86b17f971223b13c0cf32482515e4d58c31d"
     },
     {
       "change_id": "srvuvrtvquuurzyvxlwzyurmmkxkwwtx",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "525f2a09d6a3d3a6f12f260a63320363dba7bdef",
+      "immutable": true,
       "summary": "Route proof attempts and seal replay inputs (verification pending)",
       "body": "Bind a dedicated volume to its journal. Give registered attempts private work and scratch, serialize leases and recycle transitions, and retain only the immutable manifest in the originals spool for streamed replay inputs. The disposable controls exercised both sides of the rename, a late lease, substitution, undo collision, interrupted transfer and corrupt-object cold restore. The affected suites passed apart from the script inventory, which was rendered and then passed all eight tests.\n\nExercise the real closures in jobs 20261209-060900-current-drive-input-spring-448788ee and 20261209-060900-current-drive-input-vertx-4ecbf81c. Job 20261209-060006-replay-transfer-10-vert-x-parent-on-lega-b8d6a737d119 measures the Vert.x control, and 20261209-060410-exercise-concurrent-storage-and-reversib-429e678e5ff8 repeats the lifecycle on the runner. Restore into a clean journal after the receipts land.",
       "log_sha256": "6545588ddfb6811e462ff22b57f2624116c5ae2f2d2ad59be04bd66c10ffd5da"
     },
     {
       "change_id": "lvxortopxnspupyznrvuouktxxurxxym",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "5bde25d60fbc1386a66b5895688dc423b92b85be",
+      "immutable": true,
       "summary": "Replay two verified archive closures by key (verification pending)",
       "body": "The Spring Boot and Vert.x sealing jobs passed remote readback. Their public references match the producing job output digests. Cold jobs 20261209-061900-current-drive-cold-r-spring-d0298c26 and 20261209-061900-current-drive-cold-r-vertx-69539465 replay them in fresh volumes. The isolated archive controls passed for interrupted upload and absent or corrupted objects.",
       "log_sha256": "b9bf79115d74bb1f52e0e1090efe2a641629f5cc6a5c30c76c0b72b2ba0cee39"
     },
     {
       "change_id": "szoxqxsnqonqqposypxnnwontovksumk",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "877b5b68465b1099cd2ca2b81e88e8b61aace8f0",
+      "immutable": true,
       "summary": "Bind setup and readiness to storage identities (verification pending)",
       "body": "Resolve project mirror names through the verified volume, retain the generation and access class in the ready receipt, and account for outside downloads when needed. The setup expansion shows both Vert.x source owners against the machine's actual source grants. Register the reconstructed input manifest and recoverable tool catalog. The 100 affected suites passed all 2,178 tests.\n\nJob 20261209-062511-migrate-transfer-10-pins-and-restore-sig-4142f1e2684d compares all ten pairs across canonical mirror copies and checks the Maven and JDK distributions, public signing keys, original signature coverage and Vert.x substitute revisions after a cold restore.",
       "log_sha256": "c8fb15ab0ee35cc584f8f83b13c47db53a892e3fb225472c0a56d4c2913aa759"
     },
     {
       "change_id": "uxwlswxnzwvytkywkwvzxunkkmzmnypw",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "98fcde3fc374a943a1c5025831a01671c0e1cb63",
+      "immutable": true,
       "summary": "Keep storage holds through collection (verification pending)",
       "body": "Archive routed readiness generations, restore them before sandbox entry, account for outstanding collection and inode reservations, and retain an attempt's changed files as a private review group. Publish the verified Spring, Vert.x and transfer-10 receipts. The impacted run passed 111 of 112 suites. The trace-isolation suite mistook the session UUID in TMPDIR for the fixture UUID and passed all five tests when rerun in the repository's neutral disk-backed temp directory.\n\nJob 20261209-063608-rehearse-current-drive-storage-on-a-disk-f0dcb970cc5c exercises real resolver contention, the registered runner path, scratch review and fault controls. Job 20261209-064041-measure-verified-storage-through-restore-6e67789b33f4 measures the generations and spool, tests release of a disposable copy, verifies the reconstructed Vert.x parent and runs the bounded restore drill.",
       "log_sha256": "63306fcaa11f0bc9b6b81f15996473e4a65abe6422a5fa096b05c705800fd82e"
     },
     {
       "change_id": "lkpuslquqqxxpqzpwputsqmqksyooykx",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "b5ec42c1a9d45db11cc319e72f52d642ebf6ea5f",
+      "immutable": true,
       "summary": "Check the downloaded bytes in the storage drill (verification pending)",
       "body": "Compare both staged copies of Maven 3.9.16 directly with the wrapper digest. The focused admission check waited for the shared slot and the two-job runner retained independent outputs and review groups. Job 20261209-065902-rehearse-current-drive-storage-on-a-disk repeats the full drill.",
       "log_sha256": "5032a1f731b299638390e274047722c7bca2307e70d8d1284bb5f61daf96040a"
     },
     {
       "change_id": "mzpxnrtymquzlqpstqtpkvszwmxpwnqy",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "77ac80bf73e177326c758ceff3622a891b456367",
+      "immutable": true,
       "summary": "Recover private readiness records and bind verified volume copies (verification pending)",
       "body": "Keep the full readiness record and detached lists behind an access-scoped digest. Restore an ordinary cold bundle through its Git reference. Serialize canonical mirror updates, preserve historical keys assigned by a worker’s setup and verify all six areas before accepting a copied volume. The affected tests passed except for a queue fixture that imports runner code without its policy data. Moving policy loading to the storage operation fixed it, and all 62 queue tests passed. The focused cold metadata, copy binding and archive fault controls passed.\n\nFinal jobs 20261209-070737-check-cold-readiness-metadata-and-verifi-ddbf7112243e and 20261209-071634-pin-the-vert-x-pilot-through-the-normal-3e8f37da1fbb check the integrated lifecycle and the real project pin entry point. The disk-backed rehearsal and capacity receipts and the archive transfer measurements are included.",
       "log_sha256": "c7a8ae15ee09d759318fb0ed4158c391dc1667484cf0dd25842b55cc705a869a"
     },
     {
       "change_id": "pouksrzskvwlsuutrkkntokrqnxrszrl",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "644a19d33ca77a8446eeb295cf803a0b5f39e4e6",
+      "immutable": true,
       "summary": "Record current-drive recovery, capacity and release evidence",
       "body": "Both Spring predictions and the reconstructed Vert.x parent were reproduced from verified archive keys. All ten mirror pairs and all 22 signing records matched across the migration. The report includes attributed payload transfers, actual spool blocks after local release, per-attempt peaks and collection retention, the release plan and the enabled report and sample timers. Update VF-098 and VF-099 with their evidence.\n\nProtect changed live inputs and unexpected members of an interrupted purge. A normal queued job waited on an absent volume without creating an attempt, then passed after reconnection. Both new last-copy tests pass. The complete changed selection from a38a6bac passed all 114 suites; the tier inventory lint and evaluation link checks passed.",
       "log_sha256": "dc966b5bac803a13a500902154c0a48d3d4a9eb3d650906b3f9d1c9d54b941a8"
     },
     {
       "change_id": "trmvvrstkrxywnlzknlquzrzyppuuzlv",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "d681108b0ded39b73987a33df2b90e8584e42510",
+      "immutable": true,
       "summary": "Isolate storage independently of network access (verification pending)",
       "body": "Give registered workers a private filesystem view with either network policy. Generated pin and readiness steps execute the runner-installed producer with validated arguments and its own environment. Protect the volume and journal from redeclaration as inputs. An isolated real runner confirmed that the host-network worker could not see another case’s scratch while the normal generated pin still succeeded. All 105 affected suites passed.\n\nJob 20261209-073333-check-routed-worker-views-with-host-and-1b8b053c50d2 repeats the whole lifecycle with a host-network and an offline worker together. The remaining recovery check reopens a key after its local generation has been released.",
       "log_sha256": "3be8e71ebc130636ca887d8ac1ad76cb55af6db58bc0eb36a7be2444832931f0"
     },
     {
       "change_id": "rqrruzqqzrtzpvwpunvylwyouxntltqs",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "37f4775cd3840c51258dfa2f5627582ac0308395",
+      "immutable": true,
       "summary": "Recall released inputs under their durable key (verification pending)",
       "body": "Check custody before recall, undo a verified generation during grace and serialize a cold restore after purge. Preserve the public key and prior release accounting while issuing a new fenced generation. The private-store regression restored the same bytes on both paths and rejected the old plan. All 100 affected suites passed.\n\nJob 20261209-073950-restore-one-real-key-during-grace-and-af-f2cf5cf47f39 repeats both paths on the real archived tool catalog in a disposable volume. Verify the originals service’s local spool audit for streamed payloads before closing the evaluation.",
       "log_sha256": "c4196d55cadcf328125efa0e3322eaefdca43684943be5d7157059890a45a630"
     },
     {
       "change_id": "pnpxszrouzqpvvstoopwmmpqwxwstzxx",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "6446f6240b3dc4f4c31084c915b6f6e40c8fba30",
+      "immutable": true,
       "summary": "Account for streamed proof inputs in the originals spool audit",
       "body": "The local audit rehashes retained files and identifies intentional remote-only custody through the original private intake markers. A shared object owed to any ordinary spooled capture still reports damage if it goes missing. On the actual three pilot receipts, 33 local objects rehashed successfully and 206 were accounted for as streamed. Thirty spooled objects shared with other captures occupied 143,028,224 bytes of blocks in addition to the three new manifests.\n\nThe real tool catalog was recalled during grace without downloading payloads, then restored after purge from an empty cache in 5.213 seconds with its original digest and a new fenced generation. The host/isolated worker job passed. The attribution and per-attempt evidence include both jobs. All 104 affected suites passed, with 2,153 tests executed, and the tier lint passed.",
       "log_sha256": "96f092b08e102666c10f3eaf6b0d1bf42b2dde10b52d758e94df6b2e97c7b879"
     },
     {
       "change_id": "owntzltrwpnttmzvwmzopmtxnokqtwqz",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "d069c68fee77997878f825c8e66d8c740c4d344c",
+      "immutable": true,
       "summary": "Reconcile published storage keys with live project holdings",
       "body": "Project lookup now joins Git references against the machine inventory by artifact key even when the local producer originally omitted its project association. The Vert.x PR lookup found both live groups and the canonical mirror, using 1,204,133,888 bytes across 3,442 inodes. The pilot reconciled all three published references without changing their contents. A lost inventory also reconstructs active input holds from recorded attempts and fences old holders.\n\nAll 100 affected suites passed, with one verified timing retry in the fork-process suite; all 62 tests in that suite also passed when run separately. The 26 evaluation links resolve and the 15 attempt receipts have exact collector revisions and SHA-256 digests. Every requested acceptance review is recorded on the results page.",
       "log_sha256": "5ef417f5783815d48ece4cd21be9b8aabc7fae182c30d38cba09d2e0345a6084"
+    },
+    {
+      "change_id": "uumrryunwzowvmzqskquuyszxqyqlqvs",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register the three current-drive storage replays (verification pending)",
+      "body": "Use the original ordered archives, JDK and checker on the landed router. Jobs 20261209-091500-storage-hardening-in-lang-7b6a7fbe, 20261209-091500-storage-hardening-in-numbers-f33ff0e2 and 20261209-091500-storage-hardening-in-guava-39e038ce prepare independently verified archive references. Next exercise overlapping Lang readers, a cold Numbers consumer and an interrupted Guava retry. The operations validate, the producer compiles and the changed-test selector found no affected suites.",
+      "log_sha256": "652e694522148d32de46701ece4cc3b48815c195a17e4732b90d3a45ca35bafb"
+    },
+    {
+      "change_id": "xtlnmnoquozrpunvruksposwkpxslxqt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Replay the archived callers through disposable runner queues (verification pending)",
+      "body": "All three producer jobs passed remote archive verification. Record their exact payload and metadata receipts and run jobs 20261209-084153-storage-hardening-re-lang-9e843c43, 20261209-084153-storage-hardening-re-numbers-f6d9029d and 20261209-084153-storage-hardening-re-guava-57a2f0dc. Each worker must reproduce the registered caller bytecode, ordered jars, JVM controls and strict checker outcomes. Compare the two readers, independent restore and interrupted retry using the collected results. All three source registrations materialized and the scripts compiled. The changed-test selector found no affected suites.",
+      "log_sha256": "1c0cf8e36376e3e8a1b9974ed9c87aa8e167407fd8768f390684e78707ea2fcd"
+    },
+    {
+      "change_id": "wnqsstlyuwlxpllqklyuwrxqskkmtrlo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Preserve the three first-pass storage outcomes",
+      "body": "All three input archives passed. The first Lang run produced the registered verdicts, Numbers stopped before its offline consumer, and Guava preserved the conflicting second output. Pin the six original collector receipts by SHA-256. The next jobs are 20261209-084611-storage-hardening-re-lang-9e843c43, 20261209-084611-storage-hardening-re-numbers-f6d9029d and 20261209-084611-storage-hardening-re-guava-57a2f0dc. The registered proof conditions and byte identities carry through the repairs.",
+      "log_sha256": "65f3b9c8320ee5ba7b5ab37860c1afc3a16bdc5cce2cc351331a5a67aaf78503"
+    },
+    {
+      "change_id": "vsrrpmsovvzwpskynypwmmqozrxvtylv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Measure shared project blocks and repeat the three storage replays (verification pending)",
+      "body": "The operator query counts links to the same payload once across overlapping roots and measures symlinks themselves. Separate the masked Numbers archive restore from the offline worker and preserve both Guava outputs under distinct paths. Keep the failed machinery receipts. Recheck the cases in 20261209-084611-storage-hardening-re-lang-9e843c43, 20261209-084611-storage-hardening-re-numbers-f6d9029d and 20261209-084611-storage-hardening-re-guava-57a2f0dc. Next open the six attempt records from fresh archive caches. The affected run passed 99 of 100 suites and flagged the script inventory. Regenerating it cleared all eight inventory tests. The three storage regressions passed separately.",
+      "log_sha256": "65d357f877cbfce95eaaea926385acd8124a86f60b6f2d3257c0494e17c7ae5b"
+    },
+    {
+      "change_id": "nukswvoqnqymwuynwqnukuknqsrkvwwl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Retain three passing storage replays and check remote attempt records (verification pending)",
+      "body": "Lang shared both original inodes for 2.729 seconds of simultaneous proof execution. Numbers recovered its key and private metadata in 1.299 seconds and reproduced all eight negative-fraction outputs. Guava retained the interrupted first attempt, confirmed the lease, and repeated the original verdicts after undoing a 6,197,248-byte quarantine. All 31 evidence files match their collector output digests. Job 20261209-085920-read-the-six-storage-replay-attempts-bac-8579826205b9 opens six receipts and five outputs from fresh archive caches and publishes the three ordinary readiness keys. All 23 affected suites passed their 447 tests; the evidence ledger changed during that run, so the final tree still needs a stable check.",
+      "log_sha256": "ad94d746367ac5afd604e0b8cfec105b88f5b04afef236154d6e48060043a108"
+    },
+    {
+      "change_id": "orntsptkpuspvmzynsmpnqxwqkuxspnw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Verify all three current-drive storage replays and publish their keys",
+      "body": "A fresh ordinary archive reader recovered six exact attempt receipts and five matching proof outputs. The interrupted and retried Guava attempts resolve separately. The report records all three first-pass machinery failures, subsequent passes, exact keys, usage and the still-open Guava parent obligation. Both ordinary discovery paths resolve all three inputs. The 28 report links and all ten immutable outer receipts were verified. The stable affected selection passed 2,308 tests in 111 suites, and the final evidence and inventory selection passed 217 tests in nine suites. Production purge stays disabled.",
+      "log_sha256": "aee02240566a1f51e4b0f9da7e05e4974462fef0821c3e9964aa30579aee5956"
     }
   ],
   "logs": {
+    "1c0cf8e36376e3e8a1b9974ed9c87aa8e167407fd8768f390684e78707ea2fcd": {
+      "bytes": 8356849,
+      "lines": 3968,
+      "gzip_bytes": 1563528,
+      "url": null
+    },
     "3be8e71ebc130636ca887d8ac1ad76cb55af6db58bc0eb36a7be2444832931f0": {
       "bytes": 5693579,
       "lines": 3022,
@@ -187,16 +255,46 @@
       "gzip_bytes": 845733,
       "url": null
     },
+    "652e694522148d32de46701ece4cc3b48815c195a17e4732b90d3a45ca35bafb": {
+      "bytes": 7909970,
+      "lines": 3789,
+      "gzip_bytes": 1492638,
+      "url": null
+    },
     "6545588ddfb6811e462ff22b57f2624116c5ae2f2d2ad59be04bd66c10ffd5da": {
       "bytes": 2661279,
       "lines": 747,
       "gzip_bytes": 574775,
       "url": null
     },
+    "65d357f877cbfce95eaaea926385acd8124a86f60b6f2d3257c0494e17c7ae5b": {
+      "bytes": 9069430,
+      "lines": 4454,
+      "gzip_bytes": 1683729,
+      "url": null
+    },
+    "65f3b9c8320ee5ba7b5ab37860c1afc3a16bdc5cce2cc351331a5a67aaf78503": {
+      "bytes": 8856805,
+      "lines": 4253,
+      "gzip_bytes": 1652769,
+      "url": null
+    },
     "96f092b08e102666c10f3eaf6b0d1bf42b2dde10b52d758e94df6b2e97c7b879": {
       "bytes": 5985277,
       "lines": 3321,
       "gzip_bytes": 1049763,
+      "url": null
+    },
+    "ad94d746367ac5afd604e0b8cfec105b88f5b04afef236154d6e48060043a108": {
+      "bytes": 9318646,
+      "lines": 4682,
+      "gzip_bytes": 1716710,
+      "url": null
+    },
+    "aee02240566a1f51e4b0f9da7e05e4974462fef0821c3e9964aa30579aee5956": {
+      "bytes": 9603980,
+      "lines": 4956,
+      "gzip_bytes": 1756384,
       "url": null
     },
     "b9bf79115d74bb1f52e0e1090efe2a641629f5cc6a5c30c76c0b72b2ba0cee39": {
