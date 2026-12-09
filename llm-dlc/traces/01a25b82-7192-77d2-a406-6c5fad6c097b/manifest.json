@@ -1,0 +1,78 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a25b82-7192-77d2-a406-6c5fad6c097b",
+  "status": "open",
+  "title": null,
+  "first_prompt": null,
+  "client": {
+    "tool": "codex",
+    "version": "0.174.0"
+  },
+  "models": [
+    "codex-auto-review"
+  ],
+  "started": "2026-12-09T15:53:25.161Z",
+  "ended": "2026-12-09T15:56:50.204Z",
+  "duration_seconds": 205,
+  "stats": {
+    "turns": 0,
+    "api_calls": 1,
+    "tool_calls": 0,
+    "tool_errors": 0,
+    "compactions": 0,
+    "peak_context_tokens": 34093,
+    "usage": {
+      "input_tokens": 24493,
+      "output_tokens": 133,
+      "cache_read_input_tokens": 9600,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {},
+  "files_touched": [],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-09T15:53:25.161Z",
+      "ended": "2026-12-09T15:56:50.204Z",
+      "turns": 0,
+      "api_calls": 1,
+      "usage": {
+        "input_tokens": 24493,
+        "output_tokens": 133,
+        "cache_read_input_tokens": 9600,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 34093
+    }
+  ],
+  "log": {
+    "sha256": "a781f4c3f87eff0c1971ec3fb3e6e4b1f5d7b63949e2c56df9dff9c72b3b772c",
+    "bytes": 202305,
+    "lines": 19,
+    "gzip_bytes": 51052,
+    "path": "llm-dlc/traces/01a25b82-7192-77d2-a406-6c5fad6c097b/logs/a781f4c3f87eff0c1971ec3fb3e6e4b1f5d7b63949e2c56df9dff9c72b3b772c.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "uumyyszqlttyplprwwyqowomsromxvkk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Pin the event writer baseline and first recovery controls",
+      "body": "Develop starts at d3fee0b1f1af. On that tree the precursor rehearsal passed 19 tests in 22.686 seconds and the scanner policy regression passed. The inventory identifies the current commit writers, archive, consumers and barriers. The isolated search receipt 20261209-132823-verify-the-runner-search-tool-in-isolate belongs to the precursor. No new job has been submitted.\n\nNext admit pinned candidates using a compare-and-swap on the canonical tip, accepted submission and descriptor journal together. Test competing arrivals and recovery before extending publication and run consumers.",
+      "log_sha256": "a781f4c3f87eff0c1971ec3fb3e6e4b1f5d7b63949e2c56df9dff9c72b3b772c"
+    }
+  ],
+  "logs": {
+    "a781f4c3f87eff0c1971ec3fb3e6e4b1f5d7b63949e2c56df9dff9c72b3b772c": {
+      "bytes": 202305,
+      "lines": 19,
+      "gzip_bytes": 51052,
+      "url": null
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-foundation-domain-streams"
+}
