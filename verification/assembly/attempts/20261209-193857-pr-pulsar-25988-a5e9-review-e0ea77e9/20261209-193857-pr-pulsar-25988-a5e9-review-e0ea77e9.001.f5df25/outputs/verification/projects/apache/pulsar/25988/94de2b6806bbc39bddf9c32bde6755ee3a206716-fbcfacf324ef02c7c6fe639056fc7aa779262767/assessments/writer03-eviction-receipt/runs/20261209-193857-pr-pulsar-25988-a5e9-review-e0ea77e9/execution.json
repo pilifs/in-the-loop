@@ -1,0 +1,1385 @@
+{
+  "schema": "project-execution/v1",
+  "url": "https://github.com/apache/pulsar/pull/25988",
+  "revisions": {
+    "parent": "94de2b6806bbc39bddf9c32bde6755ee3a206716",
+    "fix": "fbcfacf324ef02c7c6fe639056fc7aa779262767"
+  },
+  "job": "20261209-193857-pr-pulsar-25988-a5e9-review-e0ea77e9",
+  "planSha256": "ac730648a5c4b6e01c58fba5b9696660ce2c3ed0dad04708523e888e9114be6f",
+  "handoffSha256": "d39f2060a30a69ae5cfeab88340b6d93c4fcc731efa49964408a97b866bf010e",
+  "rows": [
+    {
+      "claim": "T2.1",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "present=both|owners=[A,B]|same=false|done=[false,false]|jobs=[A,B]|gate=both-read-empty"
+      }
+    },
+    {
+      "claim": "T2.2",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "present=both|owners=[A,B]|same=false|done=[false,false]|jobs=[B,A]|gate=both-read-empty"
+      }
+    },
+    {
+      "claim": "T2.3",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "present=false|size=97|jobs=[]"
+      }
+    },
+    {
+      "claim": "T2.4",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "firstPending=true|firstCompletedNormally=true|sizeAfterWorker=99|freshPending=true|same=false|jobs=[A,B]"
+      }
+    },
+    {
+      "claim": "T2.5",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "inserted=[true,true]|sizes=[98,99]|jobsAt98=[]|jobsAt99=[Y]"
+      }
+    },
+    {
+      "claim": "T2.6",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "same=true|completedNormally=true|size=99|jobs=[A]|gate=selected-then-cleared"
+      }
+    },
+    {
+      "claim": "T2.7",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "inserted=[true,true]|sizeAfterTimer=100|finalSize=101|thresholdJobsStarted=0|thresholdJobsPending=[A,B]"
+      }
+    },
+    {
+      "claim": "T2.8",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "secondPresent=false|firstStillPending=true|jobs=[A]|firstCompletedNormallyOnDrain=true"
+      }
+    },
+    {
+      "claim": "T2.1",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "present=both|owners=[A,A]|same=true|done=[false,false]|jobs=[A]|gate=both-read-empty"
+      }
+    },
+    {
+      "claim": "T2.2",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "present=both|owners=[B,B]|same=true|done=[false,false]|jobs=[B]|gate=both-read-empty"
+      }
+    },
+    {
+      "claim": "T2.3",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "present=false|size=97|jobs=[]"
+      }
+    },
+    {
+      "claim": "T2.4",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "firstPending=true|firstCompletedNormally=true|sizeAfterWorker=99|freshPending=true|same=false|jobs=[A,B]"
+      }
+    },
+    {
+      "claim": "T2.5",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "inserted=[true,true]|sizes=[98,99]|jobsAt98=[]|jobsAt99=[Y]"
+      }
+    },
+    {
+      "claim": "T2.6",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "same=true|completedNormally=true|size=99|jobs=[A]|gate=selected-then-cleared"
+      }
+    },
+    {
+      "claim": "T2.7",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "inserted=[true,true]|sizeAfterTimer=100|finalSize=101|thresholdJobsStarted=0|thresholdJobsPending=[A,B]"
+      }
+    },
+    {
+      "claim": "T2.8",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "secondPresent=false|firstStillPending=true|jobs=[A]|firstCompletedNormallyOnDrain=true"
+      }
+    }
+  ],
+  "roleAdmission": {
+    "eligible": [
+      "T2.1",
+      "T2.2",
+      "T2.3",
+      "T2.4",
+      "T2.5",
+      "T2.6",
+      "T2.7",
+      "T2.8"
+    ],
+    "blocked": {},
+    "prepared": {
+      "compile": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "jdkId": "tool:jdk-25.0.5-8-LTS",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "resolved": {
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "receiptKey": "9552c2c0497a46eadc3fc291f5a2b2cffebcd72faf90f94622b957bb2cc8aecf",
+        "jobReceiptSha256": "56a77246d87963f2ba265789d614325ff9b366581e551864f4c6426ddac3547d",
+        "revisions": {
+          "parent": "94de2b6806bbc39bddf9c32bde6755ee3a206716",
+          "fix": "fbcfacf324ef02c7c6fe639056fc7aa779262767"
+        }
+      },
+      "observation": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "jdkId": "tool:jdk-25.0.5-8-LTS",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "artifacts": {
+            "parent": {
+              "managed-ledger-5.0.0-M1-SNAPSHOT.jar": "197a3d5245010fae74bdb45090e6481117a15e10b424ef865e2662c5feb54c08"
+            },
+            "fix": {
+              "managed-ledger-5.0.0-M1-SNAPSHOT.jar": "a9e3f69ffdec9ad4a1cb2b167d43078c1043945e06cc798f4b20b788319470d9"
+            }
+          }
+        },
+        "resolved": {
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "receiptKey": "9552c2c0497a46eadc3fc291f5a2b2cffebcd72faf90f94622b957bb2cc8aecf",
+        "jobReceiptSha256": "56a77246d87963f2ba265789d614325ff9b366581e551864f4c6426ddac3547d",
+        "revisions": {
+          "parent": "94de2b6806bbc39bddf9c32bde6755ee3a206716",
+          "fix": "fbcfacf324ef02c7c6fe639056fc7aa779262767"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "measurement": {
+    "schema": "project-measurement/v1",
+    "key": "f5c26c470ff7daaff27874ab857cb1bc4d972a04ccd72193c2b55d546c09c8cb",
+    "fields": {
+      "plan": "2ae6d4e69ea43a6ffb228c1c496241c266c31ce21c0878fb6ac78b59c0658210",
+      "handoff": "3573f5604c9b61887c08e03cf88eb0d485e8503f46eaa9dfb1c808dfadbcfbad",
+      "jdk": "01388e3c529b7c7315e1337653b56a338777a87bea8b420c83ddef0489d740b1",
+      "orderedClasspaths": "345acacd24219dd04fd1cddc9a1c14f3daad9d49191f994e56d1c36db23d1a2a",
+      "caller": "82a54b8dfdcc5bcfee6105b38690870a8e5dcc55c37523fabcea9d15aa8d5ff1",
+      "inputs": "60dd103a97713a42ae1622346872fda89fe19ddef9d7675b45a8704588f44ad7",
+      "runtime": "e2f640428ca199de214d0a8257f0da28e506000734733626e63391071728b326",
+      "classOrigins": "5c9fe8b3b47f03c0c2e815896fec8c227d897aa4e6ef3388bfb61572c5a26173",
+      "measurement": "643cd75532149190d0f6c507c8a41d2df5d4a6e06bd8430a2c959b64cb6f4e09"
+    },
+    "measuredAnew": [
+      {
+        "why": "new measurements were asked for (ITL_FRESH_OBSERVATIONS)"
+      }
+    ],
+    "records": {
+      "observations.json": "2bb21be60f91f6fe7688bd46e12422432bcfaf12bce2996a56e8a7daed0ac271",
+      "runtime.json": "40104b0ed98330ee8ab3b538b58a117ff345d7ff20ef6ca3b4213c82591267a3"
+    }
+  },
+  "classpath": {
+    "pins": {
+      "fix": [
+        {
+          "file": "fix/managed-ledger-5.0.0-M1-SNAPSHOT.jar",
+          "sha256": "a9e3f69ffdec9ad4a1cb2b167d43078c1043945e06cc798f4b20b788319470d9"
+        },
+        {
+          "file": "fix/pulsar-metadata-5.0.0-M1-SNAPSHOT.jar",
+          "sha256": "1a42b0e0276b3b2e3f04062ca50e4eb7905ec4289594e42c3e8f94bc93ab5d05"
+        },
+        {
+          "file": "fix/pulsar-common-5.0.0-M1-SNAPSHOT.jar",
+          "sha256": "ea5e70785971962e348794ace66c70aeb08cc0df1e65b6392dabf3fa7306cfdd"
+        },
+        {
+          "file": "fix/pulsar-opentelemetry-5.0.0-M1-SNAPSHOT.jar",
+          "sha256": "7fc8fda4378e788bb4baeb9086952aee802148f94db749713507e2a310d09eaf"
+        },
+        {
+          "file": "fix/pulsar-client-admin-api-5.0.0-M1-SNAPSHOT.jar",
+          "sha256": "a0e18652b30f3f27b3a1c60a415448f839d0843466cfd9868369961e747374ef"
+        },
+        {
+          "file": "fix/pulsar-client-api-5.0.0-M1-SNAPSHOT.jar",
+          "sha256": "c644e4122544d44fe15d9052138d12511e6ab8e6457994e7e0b7b30b0e4e2832"
+        },
+        {
+          "file": "dependencies/bookkeeper-server-4.17.3.jar",
+          "sha256": "50001824895cf35c5e47148890a0c3fc00132db5fe1ce0f17ae43da3654f91f7"
+        },
+        {
+          "file": "dependencies/bookkeeper-tools-framework-4.17.3.jar",
+          "sha256": "62a5eff41ccdd40ee0d2805a22dac3067061d184e441c5563234b1f49ab9cdaa"
+        },
+        {
+          "file": "dependencies/bookkeeper-common-4.17.3.jar",
+          "sha256": "976cc2194d977065239844f9dcc991dd27b0dc682a1de447800094c52e846c7a"
+        },
+        {
+          "file": "dependencies/cpu-affinity-4.17.3.nar",
+          "sha256": "724a57d73ee88eb1d521bf34a46c1c8cd49e8177abde79f24daa44299f402d97"
+        },
+        {
+          "file": "dependencies/circe-checksum-4.17.3.nar",
+          "sha256": "483e613358070f047c94e3ed1d0418fa64912732ab180d6757a34c7921ea9ceb"
+        },
+        {
+          "file": "dependencies/oxia-client-0.8.0.jar",
+          "sha256": "854fddb4e70ee8ea1be4cb2ff01d36e6006dc09c1b27d770fdb05db55f929bff"
+        },
+        {
+          "file": "dependencies/oxia-client-api-0.8.0.jar",
+          "sha256": "319f1e410cd35444d2685e3b1e996515ee58255eede85083323bfa209833c691"
+        },
+        {
+          "file": "dependencies/grpc-services-1.75.0.jar",
+          "sha256": "b6b3db6fecf14220db17d085eb2143f7c68879f6072f2159692c24c607e9391f"
+        },
+        {
+          "file": "dependencies/grpc-protobuf-1.75.0.jar",
+          "sha256": "f52b53c349b0776815e437636dff3d3844e9b10cbb25be419a786bf3d6f20269"
+        },
+        {
+          "file": "dependencies/grpc-netty-shaded-1.75.0.jar",
+          "sha256": "d33d47a9720a392512c4e4ceaa17a458a0e3ed6188d17e98d6c4faf0679374d7"
+        },
+        {
+          "file": "dependencies/grpc-stub-1.75.0.jar",
+          "sha256": "dc98fe18654206948666e6657e13fe301ad0754751f28c6c10961e1e6c457997"
+        },
+        {
+          "file": "dependencies/grpc-util-1.75.0.jar",
+          "sha256": "92b5a1195dad4cbd7c405b01cbd9fd2dbbd548d13d4cfabf9d2d6a37bad4cb81"
+        },
+        {
+          "file": "dependencies/grpc-core-1.75.0.jar",
+          "sha256": "f10cdbe558378494e4ffc6b1bb328b8a137f3201d46c8b24f0154eb9e51191a1"
+        },
+        {
+          "file": "dependencies/grpc-protobuf-lite-1.75.0.jar",
+          "sha256": "60fafc627aa04bcab328dcc9206f0e7aa71d95f1b612774a18272dfe7dc24cf1"
+        },
+        {
+          "file": "dependencies/grpc-context-1.75.0.jar",
+          "sha256": "7e1de7847ea621a9ec7cb988a8baa947748d0eaef94bfe457d04d9b57105079f"
+        },
+        {
+          "file": "dependencies/grpc-api-1.75.0.jar",
+          "sha256": "7f309616691fa655d02512762049ed18bf4ab2b52ced424cab2f527d0bb8e3fc"
+        },
+        {
+          "file": "dependencies/guava-33.6.0-jre.jar",
+          "sha256": "dc573e1fca4fd5454f4a5fd3d7da2df03002876a4175bafc14a95980dd7713b3"
+        },
+        {
+          "file": "dependencies/RoaringBitmap-1.6.9.jar",
+          "sha256": "68ad88d997fe3b36d7536ef0896e54bc25a298ff4faa75c61cda1ab0f619214f"
+        },
+        {
+          "file": "dependencies/jctools-core-jdk11-4.0.6.jar",
+          "sha256": "daa0972bf12c8e2aaefd02069a6b47b1f2cf36f0f859f3a0d02223ebf3f10063"
+        },
+        {
+          "file": "dependencies/slog-0.9.7.jar",
+          "sha256": "9d00e40a643decf8578d263456aa2d8f57e6e379887e95241654faee78f3a003"
+        },
+        {
+          "file": "dependencies/simpleclient_caffeine-0.16.0.jar",
+          "sha256": "2961b4b58b03bf3354b8b377acd55c92be691c6a5b3344e078dafcde80aa3375"
+        },
+        {
+          "file": "dependencies/simpleclient-0.16.0.jar",
+          "sha256": "22c374f237f7bc4fdb1f0ec2da379c0ba00e69ad2ffe8b6ade543d73062d377f"
+        },
+        {
+          "file": "dependencies/native-io-4.17.3.nar",
+          "sha256": "6baa54bff45674084b9ce2f6f70212b32360e069a0780db03d8a11ac46fe0854"
+        },
+        {
+          "file": "dependencies/http-server-4.17.3.jar",
+          "sha256": "8b6e3dd47632028364afda5abe7c5792ca2a594420f269be239ccd13a47d9e17"
+        },
+        {
+          "file": "dependencies/bookkeeper-stats-api-4.17.3.jar",
+          "sha256": "c71112ab58424d7a3a72731ff297b49bec1c98d57d428b35121df81afebf54c3"
+        },
+        {
+          "file": "dependencies/commons-configuration2-2.15.1.jar",
+          "sha256": "61ba5eaab8a17087042fe3d6811573bb85ccbdd6bd9d21ad464e6e20559dd1e8"
+        },
+        {
+          "file": "dependencies/commons-text-1.15.0.jar",
+          "sha256": "58d2da30f058512a1e7f914e39241deca4dff5c27a085b4ed2faa9e7208067f6"
+        },
+        {
+          "file": "dependencies/commons-lang3-3.20.0.jar",
+          "sha256": "69e5c9fa35da7a51a5fd2099dfe56a2d8d32cf233e2f6d770e796146440263f4"
+        },
+        {
+          "file": "dependencies/jackson-datatype-jsr310-2.21.3.jar",
+          "sha256": "c6f721d6ea16f5557567a476069f7c08c598ff8f02766f229b45fe1e87139a20"
+        },
+        {
+          "file": "dependencies/jackson-datatype-jdk8-2.21.3.jar",
+          "sha256": "33d1960d9b50cf79dc7d891cf239415fac8a7bcb2d40b786a089f5bb92b51252"
+        },
+        {
+          "file": "dependencies/jackson-dataformat-yaml-2.21.3.jar",
+          "sha256": "f0aa297d46f9364af8b3617f8f16ee3d687bc11a8b20ea6266590a21e021c3a4"
+        },
+        {
+          "file": "dependencies/jackson-core-2.21.3.jar",
+          "sha256": "baf8b739e9d9b93bcdb33f25046bfdb8dbd74c97de2a8698539fbe0c7eeac0bb"
+        },
+        {
+          "file": "dependencies/jackson-module-parameter-names-2.21.3.jar",
+          "sha256": "4905644b60627c3813c7c3a302fd0becca32ce19b065d0300652714572d9a969"
+        },
+        {
+          "file": "dependencies/jackson-databind-2.21.3.jar",
+          "sha256": "f397563d8e67630c10cab8c2334ca0e55af832fa3ebde160a379c2c96d43bf25"
+        },
+        {
+          "file": "dependencies/caffeine-3.2.4.jar",
+          "sha256": "9d9d2cfd681fd9272ded3d27c9930db12f89f732345975aa113ebc223bbf1224"
+        },
+        {
+          "file": "dependencies/jspecify-1.0.0.jar",
+          "sha256": "1fad6e6be7557781e4d33729d49ae1cdc8fdda6fe477bb0cc68ce351eafdfbab"
+        },
+        {
+          "file": "dependencies/netty-resolver-dns-4.1.135.Final.jar",
+          "sha256": "ca25581e4cebd55797ef3b4d0953b75df32c1af77fe771b96bfaa9e701cdb7c3"
+        },
+        {
+          "file": "dependencies/zookeeper-3.9.5.jar",
+          "sha256": "936d025db1a85f085edea25048c3f5b3de5fc29329c371a10925e3b78b0b38a0"
+        },
+        {
+          "file": "dependencies/netty-handler-4.1.135.Final.jar",
+          "sha256": "245e74e04b6f4e8ef98853152412e3bf1499ce6fcf15329b798c8ce36c3537e2"
+        },
+        {
+          "file": "dependencies/netty-transport-native-epoll-4.1.135.Final-linux-x86_64.jar",
+          "sha256": "18a40063da3364cffff81c6c2097fb6ebcb45c62264dabcce45aade4fdac3125"
+        },
+        {
+          "file": "dependencies/netty-transport-native-epoll-4.1.135.Final-linux-aarch_64.jar",
+          "sha256": "6f92c8e6c63fa4af4e0f2d2428a1975005c136837c69ddd60e5b5346e57d5db8"
+        },
+        {
+          "file": "dependencies/netty-incubator-transport-native-io_uring-0.0.26.Final-linux-x86_64.jar",
+          "sha256": "b463d8e005fa634b94da5ab027d616c4c74ad6efc5c8b7c93f46c53ca4748bd0"
+        },
+        {
+          "file": "dependencies/netty-incubator-transport-native-io_uring-0.0.26.Final-linux-aarch_64.jar",
+          "sha256": "4b4cd629e681052b0b89590ab137ba15d30d99ec5654f31e8c02bdf16d75f74b"
+        },
+        {
+          "file": "dependencies/netty-incubator-transport-classes-io_uring-0.0.26.Final.jar",
+          "sha256": "b4e3edf982a148ee997a9763a4e6d2d168d15cbf1b16294671f35a99ca2071fd"
+        },
+        {
+          "file": "dependencies/netty-transport-classes-epoll-4.1.135.Final.jar",
+          "sha256": "9d9537ab9e15164c9f0dc0748884c148814a18d78ac6dfa65cf4b3d06068ce01"
+        },
+        {
+          "file": "dependencies/netty-transport-native-unix-common-4.1.135.Final.jar",
+          "sha256": "a7895075f112611d1640a596c2678a28aab92d5681c1c14755b109b8998f995e"
+        },
+        {
+          "file": "dependencies/bookkeeper-common-allocator-4.17.3.jar",
+          "sha256": "a7add9478eab80dd2d88d2fa1ad9cf0b7f10c42ac54fc770e4a29f3d233a2f47"
+        },
+        {
+          "file": "dependencies/netty-codec-haproxy-4.1.135.Final.jar",
+          "sha256": "b8d83e5da03a215ac5b534ca993d8bab68b61905dec0986976cbf27226bd572f"
+        },
+        {
+          "file": "dependencies/netty-codec-dns-4.1.135.Final.jar",
+          "sha256": "5e996d7ac7597f368ab114fbb91d16788918c7e5bf166345c51e56db54d50fd1"
+        },
+        {
+          "file": "dependencies/netty-codec-4.1.135.Final.jar",
+          "sha256": "7252171264dbb5bb8ed38e77f89643b31e3cabc96144ec27b6882435d718a61e"
+        },
+        {
+          "file": "dependencies/netty-transport-4.1.135.Final.jar",
+          "sha256": "6bde734d1ec073142eed31b1e68cd5d68fbf241e060b37f07a164e5ecb15631c"
+        },
+        {
+          "file": "dependencies/netty-buffer-4.1.135.Final.jar",
+          "sha256": "2a194f99fc93d07c4d442d04ac71bd2dc56d3188cd0e4270cdc2a953d1956bf9"
+        },
+        {
+          "file": "dependencies/aircompressor-2.0.3.jar",
+          "sha256": "b86bb66f610079e0bf790d62e2ff68853eb0dc4748a6d68ae28bce92b68094aa"
+        },
+        {
+          "file": "dependencies/netty-tcnative-boringssl-static-2.0.77.Final.jar",
+          "sha256": "73a2272656e17483f65fcec78c0e93ed14d5f584bda5a7d51ea5a636d5cf60ef"
+        },
+        {
+          "file": "dependencies/netty-tcnative-boringssl-static-2.0.77.Final-linux-x86_64.jar",
+          "sha256": "7c97f40ca4441aa2c878dd4a5ab3c73c4eb140d31a77d07a00b2396b6288f826"
+        },
+        {
+          "file": "dependencies/netty-tcnative-boringssl-static-2.0.77.Final-linux-aarch_64.jar",
+          "sha256": "32f73dd78d8af143a0b2274cdea9ecdb406cfcd536ce200287577bd09ef9a4dc"
+        },
+        {
+          "file": "dependencies/netty-tcnative-boringssl-static-2.0.77.Final-osx-x86_64.jar",
+          "sha256": "05edbc65d17a5d21bd5cf8bd07b5ad20a8a7a645f1e56e1fe4194788ad301e46"
+        },
+        {
+          "file": "dependencies/netty-tcnative-boringssl-static-2.0.77.Final-osx-aarch_64.jar",
+          "sha256": "7d2ff3a2527ade2949ccc5f00f48dbe84823a7997d938d47c0c2587acdf23f96"
+        },
+        {
+          "file": "dependencies/jakarta.ws.rs-api-3.1.0.jar",
+          "sha256": "6b3b3628b8b4aedda0d24c3354335e985497d8ef3c510b8f3028e920d5b8663d"
+        },
+        {
+          "file": "dependencies/commons-io-2.22.0.jar",
+          "sha256": "2b9a7b1f726fb86216dbd2c8321eabe0221dbd5b1be81c18e1cb53811b104758"
+        },
+        {
+          "file": "dependencies/re2j-1.8.jar",
+          "sha256": "7b52c72156dd7f98b3237a5b35c1d34fba381b21048c89208913ad80a45dfbd7"
+        },
+        {
+          "file": "dependencies/completable-futures-0.3.6.jar",
+          "sha256": "9f41c1493c18e8288932a183073ce39e188652d2ac4013edeab5c73bb0d8319f"
+        },
+        {
+          "file": "dependencies/protobuf-java-util-4.35.0.jar",
+          "sha256": "1153aadc409482ac094727e8ed4f641aebc87a68e6d6f96cd602acd837c1846d"
+        },
+        {
+          "file": "dependencies/gson-2.13.2.jar",
+          "sha256": "dd0ce1b55a3ed2080cb70f9c655850cda86c206862310009dcb5e5c95265a5e0"
+        },
+        {
+          "file": "dependencies/commons-beanutils-1.11.0.jar",
+          "sha256": "9e44ba68ec9a3f21286fa2a8bbb003b735c0f69101bb43144b79f4f8aaa74709"
+        },
+        {
+          "file": "dependencies/commons-cli-1.11.0.jar",
+          "sha256": "8f7f8605d68e15bf32db61ec94eac6fdafc51b1bdbe1e0e0802b57d23f387792"
+        },
+        {
+          "file": "dependencies/httpclient-4.5.14.jar",
+          "sha256": "c8bc7e1c51a6d4ce72f40d2ebbabf1c4b68bfe76e732104b04381b493478e9d6"
+        },
+        {
+          "file": "dependencies/commons-codec-1.22.0.jar",
+          "sha256": "d164fe79f262c32d9b18a0b5b2d317d1c27653d5e98fd2b998c24bf901c72ce4"
+        },
+        {
+          "file": "dependencies/commons-collections4-4.5.0.jar",
+          "sha256": "00f93263c267be201b8ae521b44a7137271b16688435340bf629db1bac0a5845"
+        },
+        {
+          "file": "dependencies/commons-logging-1.3.6.jar",
+          "sha256": "f8ead8943401081dea0aa824b5b1ba40a0e4ed297a572a0f02258150a0b62357"
+        },
+        {
+          "file": "dependencies/error_prone_annotations-2.45.0.jar",
+          "sha256": "6ba61510e22944e8aec3fe970972d088d8da132a24f2bc817a43c7b70665cc2b"
+        },
+        {
+          "file": "dependencies/failsafe-3.3.2.jar",
+          "sha256": "2c5dc879a6dac7ea3a7b29d795e27bd49b8e7908b05c2f3e56053c19d79850f5"
+        },
+        {
+          "file": "dependencies/hppc-0.9.1.jar",
+          "sha256": "d58706a2be60c972452550cdba79870bf481447c50eb718308e33a6ba45c65ec"
+        },
+        {
+          "file": "dependencies/httpcore-4.4.16.jar",
+          "sha256": "6c9b3dd142a09dc468e23ad39aad6f75a0f2b85125104469f026e52a474e464f"
+        },
+        {
+          "file": "dependencies/j2objc-annotations-1.3.jar",
+          "sha256": "21af30c92267bd6122c0e0b4d20cccb6641a37eaf956c6540ec471d584e64a7b"
+        },
+        {
+          "file": "dependencies/jackson-annotations-2.21.jar",
+          "sha256": "53ca085f4a150f703f49e1aabd935bd03b43e1ea3d55d135438292af22cef56b"
+        },
+        {
+          "file": "dependencies/jakarta.annotation-api-2.1.1.jar",
+          "sha256": "5f65fdaf424eee2b55e1d882ba9bb376be93fb09b37b808be6e22e8851c909fe"
+        },
+        {
+          "file": "dependencies/jctools-core-4.0.6.jar",
+          "sha256": "374fb4660436a70ba131e15ca7bab8423424c737898a894fb276841c94bdd962"
+        },
+        {
+          "file": "dependencies/jsr305-3.0.2.jar",
+          "sha256": "766ad2a0783f2687962c8ad74ceecc38a28b9f72a2d085ee438b7813e928d0c7"
+        },
+        {
+          "file": "dependencies/log4j-core-2.26.0.jar",
+          "sha256": "406bb3132c47a5d322e5c571feb0787ca84496469f346eb51f1ef2ee45499902"
+        },
+        {
+          "file": "dependencies/log4j-api-2.26.0.jar",
+          "sha256": "820de7bbaf430eaf2e3e5ccb92f23e2085797c5ac4d4f7fc6c8b660fbefa1dbc"
+        },
+        {
+          "file": "dependencies/netty-resolver-4.1.135.Final.jar",
+          "sha256": "77dd03865965b6c12b9e521bddec82f035caeb33156e09c158289c5094318481"
+        },
+        {
+          "file": "dependencies/netty-common-4.1.135.Final.jar",
+          "sha256": "26775ca95820711403cf065fa2ec0134a0a04ff5417c688c0237aee68b55838d"
+        },
+        {
+          "file": "dependencies/opentelemetry-exporter-otlp-1.62.0.jar",
+          "sha256": "59df47fdc4bef6866ed39eb6a04892c68e28d7938eaeaa21801ac5dd2dcb0d65"
+        },
+        {
+          "file": "dependencies/opentelemetry-exporter-sender-okhttp-1.62.0.jar",
+          "sha256": "8c9b2c4394543c4f28e0a6c66d16259a1bfaf67a47a689fb001bd9a92dafb6ea"
+        },
+        {
+          "file": "dependencies/okhttp-jvm-5.3.2.jar",
+          "sha256": "c771f48075b763f6c322055e21129a94b7de4c1faf3f8f58ace320b0c9517a30"
+        },
+        {
+          "file": "dependencies/opentelemetry-sdk-extension-autoconfigure-1.62.0.jar",
+          "sha256": "4165984bdc3261486918a55815ae57d5e75ba08730d1e1ccf97908720659b619"
+        },
+        {
+          "file": "dependencies/opentelemetry-exporter-prometheus-1.62.0-alpha.jar",
+          "sha256": "af83a79ff0911c2849f7df78325340337c40261b4b1b854fda4f4791b138fad1"
+        },
+        {
+          "file": "dependencies/opentelemetry-resources-2.28.1-alpha.jar",
+          "sha256": "115b6d75e9c4c2aa25fa7a5eb9ac32c5acf06e9af7f5f877f96cb3ccca0bde7d"
+        },
+        {
+          "file": "dependencies/opentelemetry-exporter-otlp-common-1.62.0.jar",
+          "sha256": "79eaaaf044df15209ee1461b668f7c93547734a793d6cf6ad5e57290d3f8c0ea"
+        },
+        {
+          "file": "dependencies/opentelemetry-exporter-common-1.62.0.jar",
+          "sha256": "50f84b5b58048f69bd684ec874413944209995e01c177200555c151dabfe1ec9"
+        },
+        {
+          "file": "dependencies/opentelemetry-sdk-extension-autoconfigure-spi-1.62.0.jar",
+          "sha256": "220c22bcf420faae59b7225c789f572eaa22e7af2304d55508aaf2a3efcfecf8"
+        },
+        {
+          "file": "dependencies/opentelemetry-sdk-1.62.0.jar",
+          "sha256": "99d421ea0e5a1ca8e45cb67f1d5db7f0e8a718dd55eeb86c1323597e1f10aed3"
+        },
+        {
+          "file": "dependencies/opentelemetry-runtime-telemetry-2.28.1-alpha.jar",
+          "sha256": "98254e3b412e8fdf72e6fc3b631d6eef31ad01739422d82e8b1573e3694e57a2"
+        },
+        {
+          "file": "dependencies/opentelemetry-sdk-metrics-1.62.0.jar",
+          "sha256": "50b057fbf063f6801f623212f4b51b6a3fefc77837314a1316b2f54894c8b5d4"
+        },
+        {
+          "file": "dependencies/opentelemetry-sdk-trace-1.62.0.jar",
+          "sha256": "fb6c0953b229a6da1db813135ae11a621bf9da56b7356c1e93049ed4b088c232"
+        },
+        {
+          "file": "dependencies/opentelemetry-sdk-logs-1.62.0.jar",
+          "sha256": "51c94329bc8e335ed79027d29d49c075c11b91b39e48679edf590e784a392406"
+        },
+        {
+          "file": "dependencies/opentelemetry-sdk-common-1.62.0.jar",
+          "sha256": "bf9d13df9a50e49a5db664ba8ebfad79f73f03219d2ac6f6709d432f6896eba0"
+        },
+        {
+          "file": "dependencies/opentelemetry-instrumentation-api-incubator-2.28.1-alpha.jar",
+          "sha256": "78ad66aba5c5de53634205775bd44095e17232cf2b247622d0a9e6bf20293f1c"
+        },
+        {
+          "file": "dependencies/opentelemetry-instrumentation-api-2.28.1.jar",
+          "sha256": "f4f82a26dc391cd8b9db32046aa6fe01e2d53d9f1f31fc7c7f47ee21b77f2a62"
+        },
+        {
+          "file": "dependencies/opentelemetry-api-incubator-1.62.0-alpha.jar",
+          "sha256": "6b8dbe21aea973896555c65e94de694ff73f788bdf47c712f8b2267a57b5d0d8"
+        },
+        {
+          "file": "dependencies/opentelemetry-api-1.62.0.jar",
+          "sha256": "d58143928c049233653e6bf1282ff8a767ebdd5e6a82b3f336158c30e40b431d"
+        },
+        {
+          "file": "dependencies/opentelemetry-semconv-1.41.1.jar",
+          "sha256": "636ad7dac093d22fb84bf8d928ef836694f2d63c92d72b3df21b86002e8becef"
+        },
+        {
+          "file": "dependencies/perfmark-api-0.26.0.jar",
+          "sha256": "b7d23e93a34537ce332708269a0d1404788a5b5e1949e82f5535fce51b3ea95b"
+        },
+        {
+          "file": "dependencies/bookkeeper-proto-4.17.3.jar",
+          "sha256": "5219ed3b939d3ed35d423742836446e5378043e12543825c8510f131a50964e1"
+        },
+        {
+          "file": "dependencies/proto-google-common-protos-2.59.2.jar",
+          "sha256": "9407f50aef5d1cb12675c170fa64ee216023eefca49f8f5eac45124f23a6cb29"
+        },
+        {
+          "file": "dependencies/prometheus-metrics-exposition-formats-no-protobuf-1.5.1.jar",
+          "sha256": "88e8f99f606f730540090789beac606e0b58385beb655a3d6b938c272167a942"
+        },
+        {
+          "file": "dependencies/protobuf-java-4.35.0.jar",
+          "sha256": "400621a8f0aac52fab7ec88f492edd356f5a4355caa8f92028f217a8b5e4ac3b"
+        },
+        {
+          "file": "dependencies/rocksdbjni-7.9.2.jar",
+          "sha256": "0e0e886c44ef1a04104116a05c7e03e9b24069d7fbc6a0fb2cde2032fa92cb20"
+        },
+        {
+          "file": "dependencies/bookkeeper-slogger-slf4j-4.17.3.jar",
+          "sha256": "14afe9aa33d27ea3049c7a0795a61f3e195eef6321d0701739dca19867abd0a0"
+        },
+        {
+          "file": "dependencies/bookkeeper-slogger-api-4.17.3.jar",
+          "sha256": "2cafbffc5e93146d540c170d8551183726c8978b82c83677695786a844a1f963"
+        },
+        {
+          "file": "dependencies/slf4j-api-2.0.18.jar",
+          "sha256": "44508fd1576500688c790b190acdd16fec4f8c79a3e0b900afd70503cf055f55"
+        },
+        {
+          "file": "dependencies/snakeyaml-2.0.jar",
+          "sha256": "880c9d896e4b74a06c549c15ca496450165d6909fa15d7e662bee8f6a66d7afa"
+        },
+        {
+          "file": "dependencies/jcommander-1.82.jar",
+          "sha256": "deeac157c8de6822878d85d0c7bc8467a19cc8484d37788f7804f039dde280b1"
+        },
+        {
+          "file": "dependencies/rxjava-3.0.1.jar",
+          "sha256": "0bb2cae968bcd0822d9201c66ed958499c2839021e6dd10273acdc1c4bc41a19"
+        },
+        {
+          "file": "dependencies/failureaccess-1.0.3.jar",
+          "sha256": "cbfc3906b19b8f55dd7cfd6dfe0aa4532e834250d7f080bd8d211a3e246b59cb"
+        },
+        {
+          "file": "dependencies/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar",
+          "sha256": "b372a037d4230aa57fbeffdef30fd6123f9c0c2db85d0aced00c91b974f33f99"
+        },
+        {
+          "file": "dependencies/simpleclient_tracer_otel-0.16.0.jar",
+          "sha256": "a2a84c59bef3796bb7f9c6f2ae8b7de8b905313ef28180ac3de7ff61dd68df3f"
+        },
+        {
+          "file": "dependencies/simpleclient_tracer_otel_agent-0.16.0.jar",
+          "sha256": "7ad2bb40df74a772d9f5445a3d03579b49d6b37a47d5e90f6cf3f59ecf41ad06"
+        },
+        {
+          "file": "dependencies/netty-tcnative-classes-2.0.77.Final.jar",
+          "sha256": "d492269308336001b7a7eca02703282c3d74c8c3b4fe08c5078cfefeeda7e34f"
+        },
+        {
+          "file": "dependencies/zookeeper-jute-3.9.5.jar",
+          "sha256": "abcbc7f9d6c493daa118da6fa3061a201e2c521217526e8535adfb56b629e52a"
+        },
+        {
+          "file": "dependencies/audience-annotations-0.12.0.jar",
+          "sha256": "ffb101fc066360ff3c77457c927fd7967fb096a6ee9e046ab7071447d8208efc"
+        },
+        {
+          "file": "dependencies/zero-allocation-hashing-0.16.jar",
+          "sha256": "3bc39c640cc8314575de4ebcb1a0bca540516d3c60d49f8de7d638b09868553d"
+        },
+        {
+          "file": "dependencies/okio-jvm-3.17.0.jar",
+          "sha256": "3b13dcc3e1573047c2d507fc4f7fcb0bb0cbcd9d395da21d20e09406e2cd6a73"
+        },
+        {
+          "file": "dependencies/opentelemetry-context-1.62.0.jar",
+          "sha256": "8ec86c3609222b9b6307bf40154c1f1c288d1f18ada0155409e7797adbdbe517"
+        },
+        {
+          "file": "dependencies/opentelemetry-common-1.62.0.jar",
+          "sha256": "d6310bebde67d65c1519696728d8604005315ed08ab14071956fc0826fd71815"
+        },
+        {
+          "file": "dependencies/simpleclient_tracer_common-0.16.0.jar",
+          "sha256": "e84a784ac8e24f182ee62da80b6b5c8140774b75bfa4bf9cc3d3b8390db625f6"
+        },
+        {
+          "file": "dependencies/prometheus-metrics-exporter-httpserver-1.5.1.jar",
+          "sha256": "ef35dfe6546daa01715a0b6c888def3fb5084dee4d08d5aa26d11738f2c04c40"
+        },
+        {
+          "file": "dependencies/reactive-streams-1.0.3.jar",
+          "sha256": "1dee0481072d19c929b623e155e14d2f6085dc011529a0a0dbefc84cf571d865"
+        },
+        {
+          "file": "dependencies/animal-sniffer-annotations-1.24.jar",
+          "sha256": "c720e6e5bcbe6b2f48ded75a47bccdb763eede79d14330102e0d352e3d89ed92"
+        },
+        {
+          "file": "dependencies/prometheus-metrics-exporter-common-1.5.1.jar",
+          "sha256": "67e62cfc12b9566a04809fe722f686767ebab8a8951ac03b641ac9d27c1df965"
+        },
+        {
+          "file": "dependencies/prometheus-metrics-exposition-textformats-1.5.1.jar",
+          "sha256": "4b39c6034b2f63865e12a7ef297a5a3d88efa06fcd90c9ff1a5fccfac80289f5"
+        },
+        {
+          "file": "dependencies/annotations-4.1.1.4.jar",
+          "sha256": "ba734e1e84c09d615af6a09d33034b4f0442f8772dec120efb376d86a565ae15"
+        },
+        {
+          "file": "dependencies/prometheus-metrics-model-1.5.1.jar",
+          "sha256": "381d107abe62e353cdefee3f01e0ee4d71631ae155ba528f08c9c5393da1183e"
+        },
+        {
+          "file": "dependencies/prometheus-metrics-config-1.5.1.jar",
+          "sha256": "77ac62a4676e82d5428f259da4541b30c9f6dba245d25ed1792e88022ce0f849"
+        },
+        {
+          "file": "dependencies/kotlin-stdlib-2.2.21.jar",
+          "sha256": "6558a3d233da56a20934b32159f9db5f86ed5816ef098f78a2c223dc6abb79dd"
+        },
+        {
+          "file": "dependencies/annotations-13.0.jar",
+          "sha256": "ace2a10dc8e2d5fd34925ecac03e4988b2c0f851650c94b8cef49ba1bd111478"
+        }
+      ],
+      "parent": [
+        {
+          "file": "parent/managed-ledger-5.0.0-M1-SNAPSHOT.jar",
+          "sha256": "197a3d5245010fae74bdb45090e6481117a15e10b424ef865e2662c5feb54c08"
+        },
+        {
+          "file": "parent/pulsar-metadata-5.0.0-M1-SNAPSHOT.jar",
+          "sha256": "1a42b0e0276b3b2e3f04062ca50e4eb7905ec4289594e42c3e8f94bc93ab5d05"
+        },
+        {
+          "file": "parent/pulsar-common-5.0.0-M1-SNAPSHOT.jar",
+          "sha256": "ea5e70785971962e348794ace66c70aeb08cc0df1e65b6392dabf3fa7306cfdd"
+        },
+        {
+          "file": "parent/pulsar-opentelemetry-5.0.0-M1-SNAPSHOT.jar",
+          "sha256": "7fc8fda4378e788bb4baeb9086952aee802148f94db749713507e2a310d09eaf"
+        },
+        {
+          "file": "parent/pulsar-client-admin-api-5.0.0-M1-SNAPSHOT.jar",
+          "sha256": "a0e18652b30f3f27b3a1c60a415448f839d0843466cfd9868369961e747374ef"
+        },
+        {
+          "file": "parent/pulsar-client-api-5.0.0-M1-SNAPSHOT.jar",
+          "sha256": "c644e4122544d44fe15d9052138d12511e6ab8e6457994e7e0b7b30b0e4e2832"
+        },
+        {
+          "file": "dependencies/bookkeeper-server-4.17.3.jar",
+          "sha256": "50001824895cf35c5e47148890a0c3fc00132db5fe1ce0f17ae43da3654f91f7"
+        },
+        {
+          "file": "dependencies/bookkeeper-tools-framework-4.17.3.jar",
+          "sha256": "62a5eff41ccdd40ee0d2805a22dac3067061d184e441c5563234b1f49ab9cdaa"
+        },
+        {
+          "file": "dependencies/bookkeeper-common-4.17.3.jar",
+          "sha256": "976cc2194d977065239844f9dcc991dd27b0dc682a1de447800094c52e846c7a"
+        },
+        {
+          "file": "dependencies/cpu-affinity-4.17.3.nar",
+          "sha256": "724a57d73ee88eb1d521bf34a46c1c8cd49e8177abde79f24daa44299f402d97"
+        },
+        {
+          "file": "dependencies/circe-checksum-4.17.3.nar",
+          "sha256": "483e613358070f047c94e3ed1d0418fa64912732ab180d6757a34c7921ea9ceb"
+        },
+        {
+          "file": "dependencies/oxia-client-0.8.0.jar",
+          "sha256": "854fddb4e70ee8ea1be4cb2ff01d36e6006dc09c1b27d770fdb05db55f929bff"
+        },
+        {
+          "file": "dependencies/oxia-client-api-0.8.0.jar",
+          "sha256": "319f1e410cd35444d2685e3b1e996515ee58255eede85083323bfa209833c691"
+        },
+        {
+          "file": "dependencies/grpc-services-1.75.0.jar",
+          "sha256": "b6b3db6fecf14220db17d085eb2143f7c68879f6072f2159692c24c607e9391f"
+        },
+        {
+          "file": "dependencies/grpc-protobuf-1.75.0.jar",
+          "sha256": "f52b53c349b0776815e437636dff3d3844e9b10cbb25be419a786bf3d6f20269"
+        },
+        {
+          "file": "dependencies/grpc-netty-shaded-1.75.0.jar",
+          "sha256": "d33d47a9720a392512c4e4ceaa17a458a0e3ed6188d17e98d6c4faf0679374d7"
+        },
+        {
+          "file": "dependencies/grpc-stub-1.75.0.jar",
+          "sha256": "dc98fe18654206948666e6657e13fe301ad0754751f28c6c10961e1e6c457997"
+        },
+        {
+          "file": "dependencies/grpc-util-1.75.0.jar",
+          "sha256": "92b5a1195dad4cbd7c405b01cbd9fd2dbbd548d13d4cfabf9d2d6a37bad4cb81"
+        },
+        {
+          "file": "dependencies/grpc-core-1.75.0.jar",
+          "sha256": "f10cdbe558378494e4ffc6b1bb328b8a137f3201d46c8b24f0154eb9e51191a1"
+        },
+        {
+          "file": "dependencies/grpc-protobuf-lite-1.75.0.jar",
+          "sha256": "60fafc627aa04bcab328dcc9206f0e7aa71d95f1b612774a18272dfe7dc24cf1"
+        },
+        {
+          "file": "dependencies/grpc-context-1.75.0.jar",
+          "sha256": "7e1de7847ea621a9ec7cb988a8baa947748d0eaef94bfe457d04d9b57105079f"
+        },
+        {
+          "file": "dependencies/grpc-api-1.75.0.jar",
+          "sha256": "7f309616691fa655d02512762049ed18bf4ab2b52ced424cab2f527d0bb8e3fc"
+        },
+        {
+          "file": "dependencies/guava-33.6.0-jre.jar",
+          "sha256": "dc573e1fca4fd5454f4a5fd3d7da2df03002876a4175bafc14a95980dd7713b3"
+        },
+        {
+          "file": "dependencies/RoaringBitmap-1.6.9.jar",
+          "sha256": "68ad88d997fe3b36d7536ef0896e54bc25a298ff4faa75c61cda1ab0f619214f"
+        },
+        {
+          "file": "dependencies/jctools-core-jdk11-4.0.6.jar",
+          "sha256": "daa0972bf12c8e2aaefd02069a6b47b1f2cf36f0f859f3a0d02223ebf3f10063"
+        },
+        {
+          "file": "dependencies/slog-0.9.7.jar",
+          "sha256": "9d00e40a643decf8578d263456aa2d8f57e6e379887e95241654faee78f3a003"
+        },
+        {
+          "file": "dependencies/simpleclient_caffeine-0.16.0.jar",
+          "sha256": "2961b4b58b03bf3354b8b377acd55c92be691c6a5b3344e078dafcde80aa3375"
+        },
+        {
+          "file": "dependencies/simpleclient-0.16.0.jar",
+          "sha256": "22c374f237f7bc4fdb1f0ec2da379c0ba00e69ad2ffe8b6ade543d73062d377f"
+        },
+        {
+          "file": "dependencies/native-io-4.17.3.nar",
+          "sha256": "6baa54bff45674084b9ce2f6f70212b32360e069a0780db03d8a11ac46fe0854"
+        },
+        {
+          "file": "dependencies/http-server-4.17.3.jar",
+          "sha256": "8b6e3dd47632028364afda5abe7c5792ca2a594420f269be239ccd13a47d9e17"
+        },
+        {
+          "file": "dependencies/bookkeeper-stats-api-4.17.3.jar",
+          "sha256": "c71112ab58424d7a3a72731ff297b49bec1c98d57d428b35121df81afebf54c3"
+        },
+        {
+          "file": "dependencies/commons-configuration2-2.15.1.jar",
+          "sha256": "61ba5eaab8a17087042fe3d6811573bb85ccbdd6bd9d21ad464e6e20559dd1e8"
+        },
+        {
+          "file": "dependencies/commons-text-1.15.0.jar",
+          "sha256": "58d2da30f058512a1e7f914e39241deca4dff5c27a085b4ed2faa9e7208067f6"
+        },
+        {
+          "file": "dependencies/commons-lang3-3.20.0.jar",
+          "sha256": "69e5c9fa35da7a51a5fd2099dfe56a2d8d32cf233e2f6d770e796146440263f4"
+        },
+        {
+          "file": "dependencies/jackson-datatype-jsr310-2.21.3.jar",
+          "sha256": "c6f721d6ea16f5557567a476069f7c08c598ff8f02766f229b45fe1e87139a20"
+        },
+        {
+          "file": "dependencies/jackson-datatype-jdk8-2.21.3.jar",
+          "sha256": "33d1960d9b50cf79dc7d891cf239415fac8a7bcb2d40b786a089f5bb92b51252"
+        },
+        {
+          "file": "dependencies/jackson-dataformat-yaml-2.21.3.jar",
+          "sha256": "f0aa297d46f9364af8b3617f8f16ee3d687bc11a8b20ea6266590a21e021c3a4"
+        },
+        {
+          "file": "dependencies/jackson-core-2.21.3.jar",
+          "sha256": "baf8b739e9d9b93bcdb33f25046bfdb8dbd74c97de2a8698539fbe0c7eeac0bb"
+        },
+        {
+          "file": "dependencies/jackson-module-parameter-names-2.21.3.jar",
+          "sha256": "4905644b60627c3813c7c3a302fd0becca32ce19b065d0300652714572d9a969"
+        },
+        {
+          "file": "dependencies/jackson-databind-2.21.3.jar",
+          "sha256": "f397563d8e67630c10cab8c2334ca0e55af832fa3ebde160a379c2c96d43bf25"
+        },
+        {
+          "file": "dependencies/caffeine-3.2.4.jar",
+          "sha256": "9d9d2cfd681fd9272ded3d27c9930db12f89f732345975aa113ebc223bbf1224"
+        },
+        {
+          "file": "dependencies/jspecify-1.0.0.jar",
+          "sha256": "1fad6e6be7557781e4d33729d49ae1cdc8fdda6fe477bb0cc68ce351eafdfbab"
+        },
+        {
+          "file": "dependencies/netty-resolver-dns-4.1.135.Final.jar",
+          "sha256": "ca25581e4cebd55797ef3b4d0953b75df32c1af77fe771b96bfaa9e701cdb7c3"
+        },
+        {
+          "file": "dependencies/zookeeper-3.9.5.jar",
+          "sha256": "936d025db1a85f085edea25048c3f5b3de5fc29329c371a10925e3b78b0b38a0"
+        },
+        {
+          "file": "dependencies/netty-handler-4.1.135.Final.jar",
+          "sha256": "245e74e04b6f4e8ef98853152412e3bf1499ce6fcf15329b798c8ce36c3537e2"
+        },
+        {
+          "file": "dependencies/netty-transport-native-epoll-4.1.135.Final-linux-x86_64.jar",
+          "sha256": "18a40063da3364cffff81c6c2097fb6ebcb45c62264dabcce45aade4fdac3125"
+        },
+        {
+          "file": "dependencies/netty-transport-native-epoll-4.1.135.Final-linux-aarch_64.jar",
+          "sha256": "6f92c8e6c63fa4af4e0f2d2428a1975005c136837c69ddd60e5b5346e57d5db8"
+        },
+        {
+          "file": "dependencies/netty-incubator-transport-native-io_uring-0.0.26.Final-linux-x86_64.jar",
+          "sha256": "b463d8e005fa634b94da5ab027d616c4c74ad6efc5c8b7c93f46c53ca4748bd0"
+        },
+        {
+          "file": "dependencies/netty-incubator-transport-native-io_uring-0.0.26.Final-linux-aarch_64.jar",
+          "sha256": "4b4cd629e681052b0b89590ab137ba15d30d99ec5654f31e8c02bdf16d75f74b"
+        },
+        {
+          "file": "dependencies/netty-incubator-transport-classes-io_uring-0.0.26.Final.jar",
+          "sha256": "b4e3edf982a148ee997a9763a4e6d2d168d15cbf1b16294671f35a99ca2071fd"
+        },
+        {
+          "file": "dependencies/netty-transport-classes-epoll-4.1.135.Final.jar",
+          "sha256": "9d9537ab9e15164c9f0dc0748884c148814a18d78ac6dfa65cf4b3d06068ce01"
+        },
+        {
+          "file": "dependencies/netty-transport-native-unix-common-4.1.135.Final.jar",
+          "sha256": "a7895075f112611d1640a596c2678a28aab92d5681c1c14755b109b8998f995e"
+        },
+        {
+          "file": "dependencies/bookkeeper-common-allocator-4.17.3.jar",
+          "sha256": "a7add9478eab80dd2d88d2fa1ad9cf0b7f10c42ac54fc770e4a29f3d233a2f47"
+        },
+        {
+          "file": "dependencies/netty-codec-haproxy-4.1.135.Final.jar",
+          "sha256": "b8d83e5da03a215ac5b534ca993d8bab68b61905dec0986976cbf27226bd572f"
+        },
+        {
+          "file": "dependencies/netty-codec-dns-4.1.135.Final.jar",
+          "sha256": "5e996d7ac7597f368ab114fbb91d16788918c7e5bf166345c51e56db54d50fd1"
+        },
+        {
+          "file": "dependencies/netty-codec-4.1.135.Final.jar",
+          "sha256": "7252171264dbb5bb8ed38e77f89643b31e3cabc96144ec27b6882435d718a61e"
+        },
+        {
+          "file": "dependencies/netty-transport-4.1.135.Final.jar",
+          "sha256": "6bde734d1ec073142eed31b1e68cd5d68fbf241e060b37f07a164e5ecb15631c"
+        },
+        {
+          "file": "dependencies/netty-buffer-4.1.135.Final.jar",
+          "sha256": "2a194f99fc93d07c4d442d04ac71bd2dc56d3188cd0e4270cdc2a953d1956bf9"
+        },
+        {
+          "file": "dependencies/aircompressor-2.0.3.jar",
+          "sha256": "b86bb66f610079e0bf790d62e2ff68853eb0dc4748a6d68ae28bce92b68094aa"
+        },
+        {
+          "file": "dependencies/netty-tcnative-boringssl-static-2.0.77.Final.jar",
+          "sha256": "73a2272656e17483f65fcec78c0e93ed14d5f584bda5a7d51ea5a636d5cf60ef"
+        },
+        {
+          "file": "dependencies/netty-tcnative-boringssl-static-2.0.77.Final-linux-x86_64.jar",
+          "sha256": "7c97f40ca4441aa2c878dd4a5ab3c73c4eb140d31a77d07a00b2396b6288f826"
+        },
+        {
+          "file": "dependencies/netty-tcnative-boringssl-static-2.0.77.Final-linux-aarch_64.jar",
+          "sha256": "32f73dd78d8af143a0b2274cdea9ecdb406cfcd536ce200287577bd09ef9a4dc"
+        },
+        {
+          "file": "dependencies/netty-tcnative-boringssl-static-2.0.77.Final-osx-x86_64.jar",
+          "sha256": "05edbc65d17a5d21bd5cf8bd07b5ad20a8a7a645f1e56e1fe4194788ad301e46"
+        },
+        {
+          "file": "dependencies/netty-tcnative-boringssl-static-2.0.77.Final-osx-aarch_64.jar",
+          "sha256": "7d2ff3a2527ade2949ccc5f00f48dbe84823a7997d938d47c0c2587acdf23f96"
+        },
+        {
+          "file": "dependencies/jakarta.ws.rs-api-3.1.0.jar",
+          "sha256": "6b3b3628b8b4aedda0d24c3354335e985497d8ef3c510b8f3028e920d5b8663d"
+        },
+        {
+          "file": "dependencies/commons-io-2.22.0.jar",
+          "sha256": "2b9a7b1f726fb86216dbd2c8321eabe0221dbd5b1be81c18e1cb53811b104758"
+        },
+        {
+          "file": "dependencies/re2j-1.8.jar",
+          "sha256": "7b52c72156dd7f98b3237a5b35c1d34fba381b21048c89208913ad80a45dfbd7"
+        },
+        {
+          "file": "dependencies/completable-futures-0.3.6.jar",
+          "sha256": "9f41c1493c18e8288932a183073ce39e188652d2ac4013edeab5c73bb0d8319f"
+        },
+        {
+          "file": "dependencies/protobuf-java-util-4.35.0.jar",
+          "sha256": "1153aadc409482ac094727e8ed4f641aebc87a68e6d6f96cd602acd837c1846d"
+        },
+        {
+          "file": "dependencies/gson-2.13.2.jar",
+          "sha256": "dd0ce1b55a3ed2080cb70f9c655850cda86c206862310009dcb5e5c95265a5e0"
+        },
+        {
+          "file": "dependencies/commons-beanutils-1.11.0.jar",
+          "sha256": "9e44ba68ec9a3f21286fa2a8bbb003b735c0f69101bb43144b79f4f8aaa74709"
+        },
+        {
+          "file": "dependencies/commons-cli-1.11.0.jar",
+          "sha256": "8f7f8605d68e15bf32db61ec94eac6fdafc51b1bdbe1e0e0802b57d23f387792"
+        },
+        {
+          "file": "dependencies/httpclient-4.5.14.jar",
+          "sha256": "c8bc7e1c51a6d4ce72f40d2ebbabf1c4b68bfe76e732104b04381b493478e9d6"
+        },
+        {
+          "file": "dependencies/commons-codec-1.22.0.jar",
+          "sha256": "d164fe79f262c32d9b18a0b5b2d317d1c27653d5e98fd2b998c24bf901c72ce4"
+        },
+        {
+          "file": "dependencies/commons-collections4-4.5.0.jar",
+          "sha256": "00f93263c267be201b8ae521b44a7137271b16688435340bf629db1bac0a5845"
+        },
+        {
+          "file": "dependencies/commons-logging-1.3.6.jar",
+          "sha256": "f8ead8943401081dea0aa824b5b1ba40a0e4ed297a572a0f02258150a0b62357"
+        },
+        {
+          "file": "dependencies/error_prone_annotations-2.45.0.jar",
+          "sha256": "6ba61510e22944e8aec3fe970972d088d8da132a24f2bc817a43c7b70665cc2b"
+        },
+        {
+          "file": "dependencies/failsafe-3.3.2.jar",
+          "sha256": "2c5dc879a6dac7ea3a7b29d795e27bd49b8e7908b05c2f3e56053c19d79850f5"
+        },
+        {
+          "file": "dependencies/hppc-0.9.1.jar",
+          "sha256": "d58706a2be60c972452550cdba79870bf481447c50eb718308e33a6ba45c65ec"
+        },
+        {
+          "file": "dependencies/httpcore-4.4.16.jar",
+          "sha256": "6c9b3dd142a09dc468e23ad39aad6f75a0f2b85125104469f026e52a474e464f"
+        },
+        {
+          "file": "dependencies/j2objc-annotations-1.3.jar",
+          "sha256": "21af30c92267bd6122c0e0b4d20cccb6641a37eaf956c6540ec471d584e64a7b"
+        },
+        {
+          "file": "dependencies/jackson-annotations-2.21.jar",
+          "sha256": "53ca085f4a150f703f49e1aabd935bd03b43e1ea3d55d135438292af22cef56b"
+        },
+        {
+          "file": "dependencies/jakarta.annotation-api-2.1.1.jar",
+          "sha256": "5f65fdaf424eee2b55e1d882ba9bb376be93fb09b37b808be6e22e8851c909fe"
+        },
+        {
+          "file": "dependencies/jctools-core-4.0.6.jar",
+          "sha256": "374fb4660436a70ba131e15ca7bab8423424c737898a894fb276841c94bdd962"
+        },
+        {
+          "file": "dependencies/jsr305-3.0.2.jar",
+          "sha256": "766ad2a0783f2687962c8ad74ceecc38a28b9f72a2d085ee438b7813e928d0c7"
+        },
+        {
+          "file": "dependencies/log4j-core-2.26.0.jar",
+          "sha256": "406bb3132c47a5d322e5c571feb0787ca84496469f346eb51f1ef2ee45499902"
+        },
+        {
+          "file": "dependencies/log4j-api-2.26.0.jar",
+          "sha256": "820de7bbaf430eaf2e3e5ccb92f23e2085797c5ac4d4f7fc6c8b660fbefa1dbc"
+        },
+        {
+          "file": "dependencies/netty-resolver-4.1.135.Final.jar",
+          "sha256": "77dd03865965b6c12b9e521bddec82f035caeb33156e09c158289c5094318481"
+        },
+        {
+          "file": "dependencies/netty-common-4.1.135.Final.jar",
+          "sha256": "26775ca95820711403cf065fa2ec0134a0a04ff5417c688c0237aee68b55838d"
+        },
+        {
+          "file": "dependencies/opentelemetry-exporter-otlp-1.62.0.jar",
+          "sha256": "59df47fdc4bef6866ed39eb6a04892c68e28d7938eaeaa21801ac5dd2dcb0d65"
+        },
+        {
+          "file": "dependencies/opentelemetry-exporter-sender-okhttp-1.62.0.jar",
+          "sha256": "8c9b2c4394543c4f28e0a6c66d16259a1bfaf67a47a689fb001bd9a92dafb6ea"
+        },
+        {
+          "file": "dependencies/okhttp-jvm-5.3.2.jar",
+          "sha256": "c771f48075b763f6c322055e21129a94b7de4c1faf3f8f58ace320b0c9517a30"
+        },
+        {
+          "file": "dependencies/opentelemetry-sdk-extension-autoconfigure-1.62.0.jar",
+          "sha256": "4165984bdc3261486918a55815ae57d5e75ba08730d1e1ccf97908720659b619"
+        },
+        {
+          "file": "dependencies/opentelemetry-exporter-prometheus-1.62.0-alpha.jar",
+          "sha256": "af83a79ff0911c2849f7df78325340337c40261b4b1b854fda4f4791b138fad1"
+        },
+        {
+          "file": "dependencies/opentelemetry-resources-2.28.1-alpha.jar",
+          "sha256": "115b6d75e9c4c2aa25fa7a5eb9ac32c5acf06e9af7f5f877f96cb3ccca0bde7d"
+        },
+        {
+          "file": "dependencies/opentelemetry-exporter-otlp-common-1.62.0.jar",
+          "sha256": "79eaaaf044df15209ee1461b668f7c93547734a793d6cf6ad5e57290d3f8c0ea"
+        },
+        {
+          "file": "dependencies/opentelemetry-exporter-common-1.62.0.jar",
+          "sha256": "50f84b5b58048f69bd684ec874413944209995e01c177200555c151dabfe1ec9"
+        },
+        {
+          "file": "dependencies/opentelemetry-sdk-extension-autoconfigure-spi-1.62.0.jar",
+          "sha256": "220c22bcf420faae59b7225c789f572eaa22e7af2304d55508aaf2a3efcfecf8"
+        },
+        {
+          "file": "dependencies/opentelemetry-sdk-1.62.0.jar",
+          "sha256": "99d421ea0e5a1ca8e45cb67f1d5db7f0e8a718dd55eeb86c1323597e1f10aed3"
+        },
+        {
+          "file": "dependencies/opentelemetry-runtime-telemetry-2.28.1-alpha.jar",
+          "sha256": "98254e3b412e8fdf72e6fc3b631d6eef31ad01739422d82e8b1573e3694e57a2"
+        },
+        {
+          "file": "dependencies/opentelemetry-sdk-metrics-1.62.0.jar",
+          "sha256": "50b057fbf063f6801f623212f4b51b6a3fefc77837314a1316b2f54894c8b5d4"
+        },
+        {
+          "file": "dependencies/opentelemetry-sdk-trace-1.62.0.jar",
+          "sha256": "fb6c0953b229a6da1db813135ae11a621bf9da56b7356c1e93049ed4b088c232"
+        },
+        {
+          "file": "dependencies/opentelemetry-sdk-logs-1.62.0.jar",
+          "sha256": "51c94329bc8e335ed79027d29d49c075c11b91b39e48679edf590e784a392406"
+        },
+        {
+          "file": "dependencies/opentelemetry-sdk-common-1.62.0.jar",
+          "sha256": "bf9d13df9a50e49a5db664ba8ebfad79f73f03219d2ac6f6709d432f6896eba0"
+        },
+        {
+          "file": "dependencies/opentelemetry-instrumentation-api-incubator-2.28.1-alpha.jar",
+          "sha256": "78ad66aba5c5de53634205775bd44095e17232cf2b247622d0a9e6bf20293f1c"
+        },
+        {
+          "file": "dependencies/opentelemetry-instrumentation-api-2.28.1.jar",
+          "sha256": "f4f82a26dc391cd8b9db32046aa6fe01e2d53d9f1f31fc7c7f47ee21b77f2a62"
+        },
+        {
+          "file": "dependencies/opentelemetry-api-incubator-1.62.0-alpha.jar",
+          "sha256": "6b8dbe21aea973896555c65e94de694ff73f788bdf47c712f8b2267a57b5d0d8"
+        },
+        {
+          "file": "dependencies/opentelemetry-api-1.62.0.jar",
+          "sha256": "d58143928c049233653e6bf1282ff8a767ebdd5e6a82b3f336158c30e40b431d"
+        },
+        {
+          "file": "dependencies/opentelemetry-semconv-1.41.1.jar",
+          "sha256": "636ad7dac093d22fb84bf8d928ef836694f2d63c92d72b3df21b86002e8becef"
+        },
+        {
+          "file": "dependencies/perfmark-api-0.26.0.jar",
+          "sha256": "b7d23e93a34537ce332708269a0d1404788a5b5e1949e82f5535fce51b3ea95b"
+        },
+        {
+          "file": "dependencies/bookkeeper-proto-4.17.3.jar",
+          "sha256": "5219ed3b939d3ed35d423742836446e5378043e12543825c8510f131a50964e1"
+        },
+        {
+          "file": "dependencies/proto-google-common-protos-2.59.2.jar",
+          "sha256": "9407f50aef5d1cb12675c170fa64ee216023eefca49f8f5eac45124f23a6cb29"
+        },
+        {
+          "file": "dependencies/prometheus-metrics-exposition-formats-no-protobuf-1.5.1.jar",
+          "sha256": "88e8f99f606f730540090789beac606e0b58385beb655a3d6b938c272167a942"
+        },
+        {
+          "file": "dependencies/protobuf-java-4.35.0.jar",
+          "sha256": "400621a8f0aac52fab7ec88f492edd356f5a4355caa8f92028f217a8b5e4ac3b"
+        },
+        {
+          "file": "dependencies/rocksdbjni-7.9.2.jar",
+          "sha256": "0e0e886c44ef1a04104116a05c7e03e9b24069d7fbc6a0fb2cde2032fa92cb20"
+        },
+        {
+          "file": "dependencies/bookkeeper-slogger-slf4j-4.17.3.jar",
+          "sha256": "14afe9aa33d27ea3049c7a0795a61f3e195eef6321d0701739dca19867abd0a0"
+        },
+        {
+          "file": "dependencies/bookkeeper-slogger-api-4.17.3.jar",
+          "sha256": "2cafbffc5e93146d540c170d8551183726c8978b82c83677695786a844a1f963"
+        },
+        {
+          "file": "dependencies/slf4j-api-2.0.18.jar",
+          "sha256": "44508fd1576500688c790b190acdd16fec4f8c79a3e0b900afd70503cf055f55"
+        },
+        {
+          "file": "dependencies/snakeyaml-2.0.jar",
+          "sha256": "880c9d896e4b74a06c549c15ca496450165d6909fa15d7e662bee8f6a66d7afa"
+        },
+        {
+          "file": "dependencies/jcommander-1.82.jar",
+          "sha256": "deeac157c8de6822878d85d0c7bc8467a19cc8484d37788f7804f039dde280b1"
+        },
+        {
+          "file": "dependencies/rxjava-3.0.1.jar",
+          "sha256": "0bb2cae968bcd0822d9201c66ed958499c2839021e6dd10273acdc1c4bc41a19"
+        },
+        {
+          "file": "dependencies/failureaccess-1.0.3.jar",
+          "sha256": "cbfc3906b19b8f55dd7cfd6dfe0aa4532e834250d7f080bd8d211a3e246b59cb"
+        },
+        {
+          "file": "dependencies/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar",
+          "sha256": "b372a037d4230aa57fbeffdef30fd6123f9c0c2db85d0aced00c91b974f33f99"
+        },
+        {
+          "file": "dependencies/simpleclient_tracer_otel-0.16.0.jar",
+          "sha256": "a2a84c59bef3796bb7f9c6f2ae8b7de8b905313ef28180ac3de7ff61dd68df3f"
+        },
+        {
+          "file": "dependencies/simpleclient_tracer_otel_agent-0.16.0.jar",
+          "sha256": "7ad2bb40df74a772d9f5445a3d03579b49d6b37a47d5e90f6cf3f59ecf41ad06"
+        },
+        {
+          "file": "dependencies/netty-tcnative-classes-2.0.77.Final.jar",
+          "sha256": "d492269308336001b7a7eca02703282c3d74c8c3b4fe08c5078cfefeeda7e34f"
+        },
+        {
+          "file": "dependencies/zookeeper-jute-3.9.5.jar",
+          "sha256": "abcbc7f9d6c493daa118da6fa3061a201e2c521217526e8535adfb56b629e52a"
+        },
+        {
+          "file": "dependencies/audience-annotations-0.12.0.jar",
+          "sha256": "ffb101fc066360ff3c77457c927fd7967fb096a6ee9e046ab7071447d8208efc"
+        },
+        {
+          "file": "dependencies/zero-allocation-hashing-0.16.jar",
+          "sha256": "3bc39c640cc8314575de4ebcb1a0bca540516d3c60d49f8de7d638b09868553d"
+        },
+        {
+          "file": "dependencies/okio-jvm-3.17.0.jar",
+          "sha256": "3b13dcc3e1573047c2d507fc4f7fcb0bb0cbcd9d395da21d20e09406e2cd6a73"
+        },
+        {
+          "file": "dependencies/opentelemetry-context-1.62.0.jar",
+          "sha256": "8ec86c3609222b9b6307bf40154c1f1c288d1f18ada0155409e7797adbdbe517"
+        },
+        {
+          "file": "dependencies/opentelemetry-common-1.62.0.jar",
+          "sha256": "d6310bebde67d65c1519696728d8604005315ed08ab14071956fc0826fd71815"
+        },
+        {
+          "file": "dependencies/simpleclient_tracer_common-0.16.0.jar",
+          "sha256": "e84a784ac8e24f182ee62da80b6b5c8140774b75bfa4bf9cc3d3b8390db625f6"
+        },
+        {
+          "file": "dependencies/prometheus-metrics-exporter-httpserver-1.5.1.jar",
+          "sha256": "ef35dfe6546daa01715a0b6c888def3fb5084dee4d08d5aa26d11738f2c04c40"
+        },
+        {
+          "file": "dependencies/reactive-streams-1.0.3.jar",
+          "sha256": "1dee0481072d19c929b623e155e14d2f6085dc011529a0a0dbefc84cf571d865"
+        },
+        {
+          "file": "dependencies/animal-sniffer-annotations-1.24.jar",
+          "sha256": "c720e6e5bcbe6b2f48ded75a47bccdb763eede79d14330102e0d352e3d89ed92"
+        },
+        {
+          "file": "dependencies/prometheus-metrics-exporter-common-1.5.1.jar",
+          "sha256": "67e62cfc12b9566a04809fe722f686767ebab8a8951ac03b641ac9d27c1df965"
+        },
+        {
+          "file": "dependencies/prometheus-metrics-exposition-textformats-1.5.1.jar",
+          "sha256": "4b39c6034b2f63865e12a7ef297a5a3d88efa06fcd90c9ff1a5fccfac80289f5"
+        },
+        {
+          "file": "dependencies/annotations-4.1.1.4.jar",
+          "sha256": "ba734e1e84c09d615af6a09d33034b4f0442f8772dec120efb376d86a565ae15"
+        },
+        {
+          "file": "dependencies/prometheus-metrics-model-1.5.1.jar",
+          "sha256": "381d107abe62e353cdefee3f01e0ee4d71631ae155ba528f08c9c5393da1183e"
+        },
+        {
+          "file": "dependencies/prometheus-metrics-config-1.5.1.jar",
+          "sha256": "77ac62a4676e82d5428f259da4541b30c9f6dba245d25ed1792e88022ce0f849"
+        },
+        {
+          "file": "dependencies/kotlin-stdlib-2.2.21.jar",
+          "sha256": "6558a3d233da56a20934b32159f9db5f86ed5816ef098f78a2c223dc6abb79dd"
+        },
+        {
+          "file": "dependencies/annotations-13.0.jar",
+          "sha256": "ace2a10dc8e2d5fd34925ecac03e4988b2c0f851650c94b8cef49ba1bd111478"
+        }
+      ]
+    }
+  },
+  "observations": "observations.json",
+  "jdk": "25.0.5"
+}
