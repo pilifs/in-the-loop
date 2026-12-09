@@ -81,7 +81,7 @@ def main():
         assert Path(os.environ["VERIFY_WORKDIR"]).resolve() == ROOT and not (base / "cache").exists()
         prior_proof = ROOT / pilot.PROOF / "receipt.json"
         if prior_proof.exists():
-            prior_proof.rename(base / "historical-receipt.json")
+            prior_proof.rename(prior_proof.with_name("historical-receipt.json"))
         hidden = [OLD, DATA / "inputs", *(Path.home() / ".cache/in-the-loop" / n for n in
                                          ("readiness", "git-mirrors", "spring-boot-pr-links-s01-s50"))]
         env = {**os.environ, "TMPDIR": str(base)}
@@ -95,7 +95,7 @@ def main():
             work = base / "offline"
             work.mkdir()
             replay = replay_storage.replay(router, REF, ROOT, pilot.CASES["spring"]["command"], work,
-                                          replay_storage.artifacts.Reader(cache=base / "cache"))
+                                          replay_storage.artifacts.Reader(cache=base / "cache"), hidden=[DATA, JOURNAL, OLD])
         proof = json.loads((ROOT / pilot.PROOF / "receipt.json").read_bytes())
         expected = json.loads((HERE.parent / "current-drive/spring-replay.json").read_bytes())
         observed = proof["replay"]["deployments"]["pins"]["observations"]

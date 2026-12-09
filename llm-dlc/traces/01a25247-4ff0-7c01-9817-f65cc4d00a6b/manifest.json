@@ -12,32 +12,33 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-12-07T20:52:15.837Z",
-  "ended": "2026-12-09T09:43:36.189Z",
-  "duration_seconds": 132680,
+  "ended": "2026-12-09T09:46:53.142Z",
+  "duration_seconds": 132877,
   "stats": {
     "turns": 6,
-    "api_calls": 721,
-    "tool_calls": 1446,
-    "tool_errors": 45,
+    "api_calls": 732,
+    "tool_calls": 1473,
+    "tool_errors": 46,
     "compactions": 2,
     "peak_context_tokens": 541540,
     "usage": {
-      "input_tokens": 837982,
-      "output_tokens": 396034,
-      "cache_read_input_tokens": 210161280,
+      "input_tokens": 842247,
+      "output_tokens": 403449,
+      "cache_read_input_tokens": 212468736,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 718,
-    "exec": 713,
-    "apply_patch": 13,
+    "Bash": 730,
+    "exec": 724,
+    "apply_patch": 17,
     "wait": 2
   },
   "files_touched": [
     "ARCHITECTURE.md",
     "jobs/disk.py",
     "jobs/pipeline.py",
+    "jobs/replay_storage.py",
     "jobs/storage.md",
     "jobs/storage.py",
     "jobs/storage_capacity.py",
@@ -45,6 +46,12 @@
     "jobs/storage_copy.py",
     "jobs/storage_drill.py",
     "jobs/storage_service.py",
+    "jobs/systemd/handover-proof-storage.sh",
+    "jobs/systemd/itl-proof-cleanup-exercise.service",
+    "jobs/systemd/itl-proof-prepare@.service",
+    "jobs/systemd/itl-proof-storage-drill.timer",
+    "jobs/systemd/itl-proof-storage-report.timer",
+    "jobs/systemd/itl-proof-storage@.service",
     "jobs/test_storage.py",
     "verification/storage/two-drives/faults.py",
     "verification/storage/two-drives/inventory.py",
@@ -85,24 +92,24 @@
     {
       "index": 2,
       "started": "2026-12-09T09:17:48.347Z",
-      "ended": "2026-12-09T09:43:36.189Z",
+      "ended": "2026-12-09T09:46:53.142Z",
       "turns": 2,
-      "api_calls": 93,
+      "api_calls": 104,
       "usage": {
-        "input_tokens": 156304,
-        "output_tokens": 49346,
-        "cache_read_input_tokens": 12830848,
+        "input_tokens": 160569,
+        "output_tokens": 56761,
+        "cache_read_input_tokens": 15138304,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 204034
+      "peak_context_tokens": 214538
     }
   ],
   "log": {
-    "sha256": "94ca63fd112a675e64ae4e10dea9c047cd82513a474f2d0205dc05059573a8a7",
-    "bytes": 11992612,
-    "lines": 5795,
-    "gzip_bytes": 2283534,
-    "path": "llm-dlc/traces/01a25247-4ff0-7c01-9817-f65cc4d00a6b/logs/94ca63fd112a675e64ae4e10dea9c047cd82513a474f2d0205dc05059573a8a7.jsonl.gz"
+    "sha256": "44464b7bba5b720aebce28d2e685a2c83c57ed6b10b5e6dfc8c0a9f43cb2d741",
+    "bytes": 12110302,
+    "lines": 5897,
+    "gzip_bytes": 2300656,
+    "path": "llm-dlc/traces/01a25247-4ff0-7c01-9817-f65cc4d00a6b/logs/44464b7bba5b720aebce28d2e685a2c83c57ed6b10b5e6dfc8c0a9f43cb2d741.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -273,6 +280,14 @@
       "summary": "Charge routed disk and inode reservations to their owning device (verification pending)",
       "body": "Measure the state and data devices separately and preserve legacy admission for unrouted jobs. A colocated pair pays each reservation once. Job 20261209-094005-hold-and-resume-the-ordinary-queue-for-e-0f9313ddbf2a exercises each resource and mount substitution in disposable fixtures while the live source is being inventoried. All 19 disk-admission tests, four storage tests and eight script-inventory tests passed. Next verify the actual switch, remote replay, timer receipts and service identity.",
       "log_sha256": "94ca63fd112a675e64ae4e10dea9c047cd82513a474f2d0205dc05059573a8a7"
+    },
+    {
+      "change_id": "wonpsmkttyuywqortutnrxmvlsqwpsoo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record all three binding switches and isolate the cold Spring consumer (verification pending)",
+      "body": "All six area digests and hard-link relationships matched on all three switches. The original data-drive copy took 25.394 seconds and rollback took 11.436 seconds. The two retained keys reopened on each device and the superseded writer was fenced each time. Both collector outputs matched their recorded hashes. Keep historical Spring evidence in its OS export after its cross-device rename failed. Explicitly hide both volume and journal paths from the offline caller and repeat in 20261209-094540-recover-the-original-spring-t05-4-key-on. The four storage regression tests passed.",
+      "log_sha256": "44464b7bba5b720aebce28d2e685a2c83c57ed6b10b5e6dfc8c0a9f43cb2d741"
     }
   ],
   "logs": {
@@ -292,6 +307,12 @@
       "bytes": 1129022,
       "lines": 157,
       "gzip_bytes": 299197,
+      "url": null
+    },
+    "44464b7bba5b720aebce28d2e685a2c83c57ed6b10b5e6dfc8c0a9f43cb2d741": {
+      "bytes": 12110302,
+      "lines": 5897,
+      "gzip_bytes": 2300656,
       "url": null
     },
     "5032a1f731b299638390e274047722c7bca2307e70d8d1284bb5f61daf96040a": {
