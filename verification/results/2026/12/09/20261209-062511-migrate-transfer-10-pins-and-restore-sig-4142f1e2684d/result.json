@@ -1,0 +1,321 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261209-062511-migrate-transfer-10-pins-and-restore-sig-4142f1e2684d",
+  "title": "Migrate transfer-10 pins and restore signing keys and tools",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 1m43s, peak 4.5 GiB (estimated 20m00s, 3.0 GiB); 2 output file(s) changed",
+  "attention": [
+    "step 1 (Verify transfer-10 on the current drive) was held back 6m00s by its 2-CPU quota in 1m43s: it would run faster with more CPUs (a JVM needs 2)"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/09/20261209-062511-migrate-transfer-10-pins-and-restore-sig-4142f1e2684d.json",
+    "sha256": "e837e53265580671c7bbe89b174ad64aba99e9fda58af80739ea890995e96d5e",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261209-062511-migrate-transfer-10-pins-and-restore-sig-4142f1e2684d",
+      "title": "Migrate transfer-10 pins and restore signing keys and tools",
+      "description": "Repeat setup detection on each pair before and after copying the reachable pins into a canonical mirror. Recover retained public KEYS, the pinned Maven 3.9.16 distribution, JDK 26 and the Vert.x reconstruction source trees from a cold archive cache and compare signature coverage with the original lock.",
+      "purpose": "verify",
+      "labels": {
+        "capability": [
+          "storage-transfer-qualification"
+        ]
+      },
+      "submitted": {
+        "at": "2026-12-09T06:25:11+00:00",
+        "session": "01a25247-4ff0-7c01-9817-f65cc4d00a6b",
+        "run": "single-in-the-loop-proof-storage-current-drive",
+        "phase": "domain"
+      },
+      "resources": {
+        "cpus": 2.0,
+        "memory": "3G",
+        "duration": "20m",
+        "timeout": "90m",
+        "disk": "16G"
+      },
+      "steps": [
+        {
+          "name": "Verify transfer-10 on the current drive",
+          "run": "python3 verification/storage/current-drive/pilot.py transfer vertx",
+          "cwd": "."
+        }
+      ],
+      "outputs": [
+        "verification/storage/current-drive/transfer.json",
+        "verification/storage/current-drive/transfer-input.json"
+      ]
+    }
+  },
+  "sourceCommit": "337a2b56f9760ddb44316a6b8bae00884bcaa3d1",
+  "runnerRoles": {
+    "source": "337a2b56f9760ddb44316a6b8bae00884bcaa3d1",
+    "requiredLevel": 2,
+    "capabilities": [
+      "resources.disk"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "b0fe244fb52eee712b662aed7dfd674816b73b12",
+        "digest": "d032c2d70fb96d263f138b84ac3ddcbd60ecd8561987d845e6b87bdbc203dac6",
+        "formatLevel": 5
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "b0fe244fb52eee712b662aed7dfd674816b73b12",
+        "digest": "d032c2d70fb96d263f138b84ac3ddcbd60ecd8561987d845e6b87bdbc203dac6",
+        "formatLevel": 5
+      }
+    }
+  },
+  "startedAt": "2026-12-09T06:35:14+00:00",
+  "finishedAt": "2026-12-09T06:37:11+00:00",
+  "wallSeconds": 117.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3154684,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "d032c2d70fb96d263f138b84ac3ddcbd60ecd8561987d845e6b87bdbc203dac6",
+      "commit": "b0fe244fb52eee712b662aed7dfd674816b73b12",
+      "formatLevel": 5
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 4831838208,
+    "timeoutSeconds": 5400.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 3221225472,
+    "durationSeconds": 1200.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 4834357248,
+    "wallSeconds": 103.6,
+    "cpuSeconds": 135.2,
+    "memoryOfEstimate": 1.5,
+    "durationOfEstimate": 0.09
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Verify transfer-10 on the current drive",
+      "run": "python3 verification/storage/current-drive/pilot.py transfer vertx",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 5400.0,
+      "cancelled": false,
+      "wallSeconds": 103.64,
+      "cpuSeconds": 135.181,
+      "cpuThrottledSeconds": 360.112,
+      "peakMemoryBytes": 4834357248,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 596,
+      "log": {
+        "path": "logs/1-verify-transfer-10-on-the-curr.log",
+        "lines": 0,
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "host",
+        "enforced": false,
+        "why": "the host's network, as the runner's machine gives it"
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/storage/current-drive/transfer.json",
+      "change": "added",
+      "bytes": 17485,
+      "sha256": "2834f0842beb3a39b8d56b5edc0f479b53054dc4bc655ae2e7d2a4920a1c5185",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/storage/current-drive/transfer-input.json",
+      "change": "added",
+      "bytes": 793,
+      "sha256": "63a25a3d40e1e94baae1455795232f88cea50242a6c5885c7b219a7deb5f34ac",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-09T06:37:46+00:00",
+    "applied": [
+      "verification/storage/current-drive/transfer.json",
+      "verification/storage/current-drive/transfer-input.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "ccd39c8fa73dfdd8853dfb0d9685cd3e0fd8a7ab14c1eb374382b21bdefc6b8f",
+    "disk": {
+      "resultBytes": 40960,
+      "retainedBytes": 98304
+    }
+  },
+  "attempt": {
+    "id": "20261209-062511-migrate-transfer-10-pins-and-restore-sig-4142f1e2684d.001.702120",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261209-062511-migrate-transfer-10-pins-and-restore-sig-4142f1e2684d/001-702120",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 13.1,
+  "declared": [
+    {
+      "path": "verification/storage/current-drive/transfer.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261209-062511-migrate-transfer-10-pins-and-restore-sig-4142f1e2684d.001.702120"
+    },
+    {
+      "path": "verification/storage/current-drive/transfer-input.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261209-062511-migrate-transfer-10-pins-and-restore-sig-4142f1e2684d.001.702120"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 603.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 117.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 13.1,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 103.6,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 135.2,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 103.6
+    },
+    "queue": {
+      "writtenAt": null,
+      "announcedAt": "2026-12-09T06:34:42+00:00",
+      "seenAt": "2026-12-09T06:35:14+00:00",
+      "admittedAt": "2026-12-09T06:35:14+00:00",
+      "startedAt": "2026-12-09T06:35:14+00:00",
+      "runnerAtWorkWhenAnnounced": false,
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": 32.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261209T063711Z-8337475a5041b95b",
+      "outputs": "20261209T063711Z-85665935e3536d72",
+      "diff": "20261209T063711Z-879699ed41c2755d"
+    }
+  },
+  "disk": {
+    "reservationBytes": 17179869184,
+    "freeAtStartBytes": 179627925504,
+    "peakBytes": 3214237696,
+    "endBytes": 3214237696,
+    "retainedBytes": 86016,
+    "samples": 9,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}
