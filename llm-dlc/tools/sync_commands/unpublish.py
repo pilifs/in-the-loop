@@ -35,8 +35,7 @@ def run(services: Services, args: list[str]) -> int:
             writer_publication.mark_withdrawal(sid, sha, occurrence if reason else None)
             with writer_publication.destination_lock(sid, sha):
                 names = set([sha, promotion.resealed(services).get((sid, sha), sha)])
-                for name in sorted(names):
-                    writer_publication.retract(services, sid, name)
+                writer_publication.retract(services, sid, sha, names)
             fields = {"session": sid, "sha256": sha, "representations": sorted(names), "readback": "absent"}
             disposition = "withdrawn" if reason else "unpublished"
             details = {"reason": reason, "occurrence": occurrence} if reason else {"url": url}

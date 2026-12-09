@@ -10,11 +10,14 @@ ACTIVE_POLL = ContextVar("authorized_ordinary_poll", default=None)
 
 
 def mode(ledger):
+    latest = ledger.db.execute("""SELECT id FROM events WHERE kind IN ('OrdinaryPollObserved','WatcherAttentionRequested')
+                               ORDER BY seq DESC LIMIT 1""").fetchone()
+    progress = {"lastHandled": latest[0] if latest else None}
     current = ledger.selected("queue-mode/" + SCOPE)
     if not current["command"]:
-        return {"authority": "watcher-only", "generation": 0, "scope": SCOPE}
+        return {"authority": "watcher-only", "generation": 0, "scope": SCOPE, **progress}
     cmd = ledger.command(current["command"])
-    return {**cmd["payload"], "generation": cmd["generation"]}
+    return {**cmd["payload"], "generation": cmd["generation"], **progress}
 
 
 def configure(authority, choice, *, scope=SCOPE):
@@ -99,6 +102,18 @@ def deliver(authority, event, *, poll=None, inspect=None):
                     ledger.fact(repo, "WatcherAttentionRequested", "watcher/" + SCOPE, cmd["id"], answer)
                 ledger.answer(cmd["id"], "completed", answer)
             return answer
+        with authority.lock():
+            current = mode(ledger)
+            if current["generation"] != selected["generation"] or current["authority"] != "armed":
+                return {"state": "stopped-or-superseded", "mutations": 0}
+            with ledger.transaction():
+                ledger.fact(
+                    repo,
+                    "OrdinaryPollAuthorized",
+                    "queue/" + SCOPE,
+                    cmd["id"],
+                    {"modeGeneration": current["generation"], "source": payload["source"]},
+                )
         token = ACTIVE_POLL.set(selected["generation"])
         try:
             outcome = (poll or (lambda: brief_queue.nonblocking_next(root)))()
@@ -108,11 +123,19 @@ def deliver(authority, event, *, poll=None, inspect=None):
             ACTIVE_POLL.reset(token)
         if outcome.get("busy") or outcome.get("handoverBusy"):
             raise WriterError("ordinary handover is busy. This wake remains eligible")
+
+        def identifiers(value):
+            if isinstance(value, dict):
+                value = list(value)
+            if not isinstance(value, (list, tuple)):
+                value = [value] if value else []
+            return [item if isinstance(item, str) else key(item) for item in value]
+
         answer = {
             "state": "ordinary-poll",
             "source": payload["source"],
-            "started": outcome.get("startedRuns") or outcome.get("started") or [],
-            "landed": outcome.get("landed") or outcome.get("steps") or [],
+            "started": identifiers(outcome.get("startedRuns") or outcome.get("started")),
+            "landed": identifiers(outcome.get("landed") or outcome.get("steps")),
         }
         with ledger.transaction():
             ledger.fact(repo, "OrdinaryPollObserved", "queue/" + SCOPE, cmd["id"], answer)

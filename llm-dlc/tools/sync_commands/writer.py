@@ -8,7 +8,6 @@ import sqlite3
 import sys
 from pathlib import Path
 
-import checkpoint
 from commit_writer import Authority, LINE, WriterError, full_sha
 from writer_checks import Evidence
 from sync_interfaces import Services
@@ -40,6 +39,7 @@ def submit(
     paths=None,
     phase=None,
     producer_root=None,
+    producer=None,
     fence=None,
 ):
     candidate = full_sha(candidate)
@@ -48,13 +48,21 @@ def submit(
     # to match its frozen inputs, even if the submission already landed.
     if not attempt and (receipt := authority.receipt(submission)):
         return receipt
+    if phase is None and authority.ancestor(expected, candidate):
+        # Remember the provenance of a prepared proof phase even when another workspace presents its SHA.
+        from commit_writer import PREFIX
+
+        for revision in authority.call("rev-list", candidate, "--not", expected).decode().splitlines():
+            pins = authority.call("for-each-ref", "--format=%(objectname)", PREFIX + "candidates/" + revision + "/")
+            if any(authority.read(oid)[0].get("phase") for oid in pins.decode().splitlines()):
+                raise WriterError("this candidate contains a proof phase that needs its watcher's scoped landing")
     request = authority.request(
         submission,
         expected,
         candidate,
         attempt=attempt,
         paths=paths,
-        producer=attributed(services, candidate),
+        producer=producer or attributed(services, candidate),
         policy=check.policy(candidate),
         phase=phase,
     )
@@ -73,6 +81,8 @@ def run(services: Services, argv: list[str]) -> int:
     )
     shadow.add_argument("--rev", required=True)
     shadow.add_argument("--base")
+    site = commands.add_parser("site", help="read the visible site generation or a selected annotated release")
+    site.add_argument("--rev")
     observations = commands.add_parser(
         "observe-operations", help="ingest typed client and queue observations with their provenance"
     )
@@ -144,6 +154,10 @@ def run(services: Services, argv: list[str]) -> int:
                     queue_state.journal_rows(queue_state.watcher_root(writer.root)), clients, args.since, args.until
                 ),
             )
+        elif args.action == "site":
+            import writer_projections
+
+            result = writer_projections.visible_site(writer, args.rev)
         elif args.action == "shadow":
             import writer_shadow
             import queue_state
@@ -164,20 +178,15 @@ def run(services: Services, argv: list[str]) -> int:
                 writer, writer.root, args.entry, Path(args.source).expanduser(), args.expected_digest
             )
         elif args.action == "init":
-            folder = services.repo.jj("workspace", "root", "--name", "default")
-            if folder.returncode or Path(folder.stdout.strip()).resolve() != writer.root.resolve():
-                raise WriterError("initialize the authority from its integration workspace")
-            current = checkpoint.resolve(services, "@-")
-            if current["commit"] != args.base or current["conflict"]:
-                raise WriterError("initialization needs the exact conflict-free parent of the integration workspace")
-            result = writer.initialize(args.base, args.repository, args.binding_index)
-        elif args.action == "submit":
-            from run_common import workspaces
+            import writer_migration
 
-            if any(
-                p and p.resolve() == writer.root.resolve() and name.startswith("proof-line-")
-                for name, p in workspaces(writer.root).items()
-            ):
+            result = writer_migration.install(
+                services, writer, full_sha(args.base), args.repository, args.binding_index
+            )
+        elif args.action == "submit":
+            from writer_workspace import phase_workspace
+
+            if phase_workspace(writer.root):
                 raise WriterError("a proof phase submits through its watcher's scoped landing")
             result = submit(
                 services, writer, args.submission, args.expected, args.rev, paths=args.only, attempt=args.attempt
@@ -223,9 +232,15 @@ def run(services: Services, argv: list[str]) -> int:
             writer.baseline()
             result = capture_session(services, writer, args.session)
         elif args.action in ("pause", "activate"):
-            with writer.ledger() as ledger:
-                writer.reconcile(ledger)
-            result = writer.set_mode("paused" if args.action == "pause" else "active", getattr(args, "version", 1))
+            if args.action == "pause":
+                result = writer.set_mode("paused")
+            else:
+                import writer_migration
+
+                with writer.effect_lock(exclusive=True), writer.ledger() as ledger:
+                    writer.reconcile(ledger)
+                    writer_migration.import_baseline(writer)
+                    result = writer.set_mode("active", args.version)
         elif args.action in ("backup", "restore"):
             import writer_recovery
 
@@ -243,32 +258,16 @@ def run(services: Services, argv: list[str]) -> int:
                 elif args.action == "retry":
                     result = {"retried": ledger.retry(args.event, args.consumer)}
                 else:
-                    rows = ledger.status(args.event)
-                    if args.commit or args.run or args.command:
-                        events = {
-                            row["id"]: json.loads(row["payload"])
-                            for row in ledger.db.execute("SELECT id,payload FROM events")
-                        }
-
-                        def matches(row):
-                            fact = events[row["event"]]
-                            return (
-                                (
-                                    not args.commit
-                                    or args.commit
-                                    in (fact.get("after"), fact.get("revision"), fact.get("payload", {}).get("target"))
-                                )
-                                and (not args.run or fact.get("run", fact.get("payload", {}).get("run")) == args.run)
-                                and (not args.command or fact.get("command") == args.command)
-                            )
-
-                        rows = [row for row in rows if matches(row)]
+                    filters = {"event": args.event, "commit": args.commit, "run": args.run, "command": args.command}
+                    rows = ledger.lookup(**filters, deliveries=True)
                     result = {
                         "commit": writer.ref(LINE),
                         "cursor": ledger.cursor(),
                         "mode": writer.mode(),
                         "deliveries": rows,
                     }
+                    if any(filters.values()):
+                        result["observations"] = ledger.lookup(**filters)
                     if args.command:
                         result["command"] = ledger.command(args.command)
                     if args.submission:

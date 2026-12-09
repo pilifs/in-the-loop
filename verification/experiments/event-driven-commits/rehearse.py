@@ -79,7 +79,7 @@ def verify():
             mock.patch.object(promotion, "run_default", return_value=1),
         ):
             prior_main = fixture.remote_ref("main")
-            code, out, err = fixture.run_release("--rev", first["after"])
+            code, out, err = run.stage("missing-covering-test", lambda: fixture.run_release("--rev", first["after"]))
             case.assertEqual(code, 1, out + err)
             case.assertEqual(fixture.remote_ref("main"), prior_main)
             case.assertIsNone(fixture.remote_tag(first["after"])[0])
@@ -110,7 +110,7 @@ def verify():
             (receipt,) = real_records(records)
             case.assertEqual(receipt["tree"], first["tree"])
             case.assertEqual(receipt["outcome"], "clean-pass")
-            code, out, err = fixture.run_release("--rev", first["after"])
+            code, out, err = run.stage("authorized-promotion", lambda: fixture.run_release("--rev", first["after"]))
             case.assertEqual(code, 0, out + err)
         remote_main, remote_develop = fixture.remote_ref("main"), fixture.remote_ref("develop")
         tag_target, message = fixture.remote_tag(first["after"])
@@ -119,7 +119,10 @@ def verify():
         case.assertEqual(promoted["test"]["covering_run"]["tree"], first["tree"])
         public = []
         for record, before in cuts:
+            from capture_store import CaptureStore
+
             (binding,) = record["evidence"]["bindings"]
+            local = json.loads((CaptureStore().stream(binding["stream"]) / "state.json").read_bytes())
             path = Path("raw-traces") / binding["session"] / (binding["sha256"] + ".jsonl.gz")
             public_path = fixture.cdn / path
             if record is first:
@@ -135,6 +138,10 @@ def verify():
                     "descriptor": record["descriptor"],
                     "binding": binding,
                     "servedBytes": len(before) if public_path.exists() else None,
+                    "capture": {
+                        k: local[k]
+                        for k in ("safeAt", "sealedAt", "recordsRedacted", "bytesHashed", "pendingSourceBytes")
+                    },
                 }
             )
         source = os.environ.get("VERIFY_SOURCE_COMMIT") or subprocess.check_output(
@@ -315,6 +322,7 @@ def faults():
         "test_writer_review",
         "test_writer_runs",
         "test_writer_recovery",
+        "test_writer_cutover",
     ]
     harness = unittest.defaultTestLoader.loadTestsFromNames(names)
     original = harness.countTestCases()
@@ -324,7 +332,16 @@ def faults():
         result = unittest.TextTestRunner(stream=output, verbosity=1).run(harness)
     if not result.wasSuccessful() or result.skipped or result.testsRun != original:
         raise RuntimeError(output.getvalue()[-3500:])
-    return {"tests": original, "seconds": round(time.perf_counter() - start, 3), "operations": operations()}
+    elapsed = time.perf_counter() - start
+    from test_writer_publication import Transfers
+
+    control = Transfers("test_scoped_policy_correction_publishes_its_own_content_address")
+    try:
+        control.test_scoped_policy_correction_publishes_its_own_content_address()
+        correction = control.observation
+    finally:
+        control.doCleanups()
+    return {"tests": original, "seconds": round(elapsed, 3), "operations": operations(), "correction": correction}
 
 
 def shadow(base, head):

@@ -336,6 +336,11 @@ def commit(root: Path, paths: list[str], title: str, body: str) -> None:
         return
     # Keep paths in the queue's generated messages portable across checkouts.
     title, body = recordable(root, title), recordable(root, body)
+    from writer_workspace import configured, generated_subject
+    authority = configured(root)
+    if authority and len(title) > 72:
+        verb, _, detail = title.partition(" ")
+        title = generated_subject(verb, detail)
     r = subprocess.Popen([sys.executable, str(root / "llm-dlc/tools/sync.py"), "commit", "--only", *paths, "-m", title,
                           "-m", body], cwd=root, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
     errors: list[str] = []
@@ -359,6 +364,11 @@ def commit(root: Path, paths: list[str], title: str, body: str) -> None:
     # same words.
     # sync.py's forms: `in the commit: PATH`, `... PATH (N file(s))`, and `... PATH; changed again since, ...`.
     held = {said.split(": ", 1)[1].split("; ")[0].split(" (")[0] for said in out.splitlines() if said.startswith("in the commit: ")}
+    if authority:
+        receipt = next((json.loads(line) for line in reversed(out.splitlines()) if line.startswith('{"')), {})
+        accepted = authority.receipt(receipt["submission"]) if receipt.get("submission") else None
+        if r.returncode or not accepted or accepted["descriptor"] != receipt.get("descriptor"):
+            raise Problem("the queue change has no matching canonical acceptance receipt: " + ("".join(errors) or out)[-500:])
     left = [p for p in changed(root, paths) if p not in held]
     if left:
         raise Problem(f"could not commit {', '.join(left)}: {(''.join(errors) or out).strip()[-600:]}")
@@ -2711,12 +2721,11 @@ def watch_look(root: Path) -> dict | None:
                     before = json.loads(mine.get("watchSaid") or "{}")
                 except ValueError:
                     before = {}
+                from writer_workspace import configured
+                if authority := configured(root):
+                    import writer_attention
+                    writer_attention.observe(authority, before, actions, observations)
                 queue_state.set_queue_fields(mine, watchSaid=said)
-    if fresh:
-        from writer_workspace import configured
-        if authority := configured(root):
-            import writer_attention
-            writer_attention.observe(authority, before, actions, observations)
     flags = {}
     if fresh:
         for key in ("attention", "roundProblems", "refused", "unlanded"):

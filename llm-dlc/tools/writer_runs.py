@@ -9,6 +9,7 @@ import hashlib
 import io
 import json
 from pathlib import Path
+import re
 
 import artifacts
 from commit_writer import LINE, PREFIX, WriterError, full_sha, identifier, key
@@ -84,14 +85,19 @@ def freeze_entry(authority, root, entry, source=None):
 
 
 def brief_file(authority, decision):
-    root = authority.directory / "run-inputs"
     parts = []
     for digest in [decision["digest"], *(item["digest"] for item in decision.get("annotations", []))]:
-        raw = (root / digest).read_bytes()
-        if hashlib.sha256(raw).hexdigest() != digest:
-            raise WriterError("approved brief or setup annotation failed verification")
-        parts.append(raw)
+        parts.append(retained_input(authority, digest).read_bytes())
     return input_file(authority, b"\n\n".join(parts))
+
+
+def retained_input(authority, digest):
+    if not isinstance(digest, str) or not re.fullmatch("[0-9a-f]{64}", digest):
+        raise WriterError("invalid retained input identity")
+    path = authority.directory / "run-inputs" / digest
+    if path.is_symlink() or hashlib.sha256(path.read_bytes()).hexdigest() != digest:
+        raise WriterError("retained run input differs from its digest")
+    return path
 
 
 def replace_brief(authority, root, name, source, expected):
@@ -107,7 +113,31 @@ def replace_brief(authority, root, name, source, expected):
             raise WriterError("brief selection is stale or its generation already started")
         selected = freeze_entry(authority, root, entry, source)
         selected["replaces"] = expected
-        queue_state.update_entry(entry, approvedBrief=selected)
+        with authority.lock(), authority.ledger() as ledger:
+            started = ledger.db.execute(
+                """SELECT 1 FROM commands WHERE kind='ContinueRun'
+                AND json_extract(payload,'$.entry')=? AND json_extract(payload,'$.memberGeneration')=?
+                AND state IN ('launching','launch_unknown','started','completed') LIMIT 1""",
+                (name, entry.get("generation") or 0),
+            ).fetchone()
+            if started:
+                raise WriterError("the approved generation already has a launch reservation")
+            group = "brief/" + name
+            current = ledger.selected(group)
+            payload = ledger.command(current["command"])["payload"] if current["command"] else {}
+            if payload != selected:
+                if payload and payload["digest"] != expected:
+                    raise WriterError("brief selection changed concurrently")
+                ledger.issue(
+                    authority.baseline()["repository"],
+                    key([group, current["generation"], selected]),
+                    "ApproveBriefGeneration",
+                    group,
+                    selected,
+                    [],
+                    expected=current["generation"],
+                )
+            queue_state.update_entry(entry, approvedBrief=selected)
         return selected
 
 
@@ -117,6 +147,8 @@ def brief_at(authority, root, entry, generation):
     if not copy:
         return None
     if selected := entry.get("approvedBrief"):
+        if not re.fullmatch("[0-9a-f]{64}", selected["digest"]):
+            raise WriterError("invalid approved brief identity")
         held = authority.directory / "run-inputs" / selected["digest"]
         if not held.is_file():
             restored = input_file(authority, (root / copy).read_bytes())
@@ -136,7 +168,14 @@ def brief_at(authority, root, entry, generation):
         outside = Path(entry.get("source") or copy).expanduser()
         if not outside.is_absolute():
             outside = root / outside
-        if outside.is_file() and outside.read_bytes() != path.read_bytes():
+        outside = outside.resolve()
+        approved_roots = (root.resolve(), Path.home() / "code/scripts/analysis")
+        if outside != path and (
+            outside.suffix.lower() not in (".md", ".txt")
+            or not any(outside.is_relative_to(allowed) for allowed in approved_roots)
+            or not outside.is_file()
+            or outside.read_bytes() != path.read_bytes()
+        ):
             raise WriterError("existing queue entry requires an explicit source choice for " + entry["name"])
         frozen = input_file(authority, path.read_bytes())
         payload = {
@@ -168,6 +207,7 @@ def register(authority, services, run, args, *, extra=None, generation=None, dep
         else entry.get("generation") or (record.get("scope") or {}).get("generation") or 0
     )
     aggregate = "run/" + identifier(run.name)
+    approved = brief_at(authority, run.root, entry, member_generation) if entry else None
     with authority.ledger() as ledger:
         active = ledger.selected(aggregate)
         control = ledger.selected("run-control/" + run.name)["generation"]
@@ -182,9 +222,16 @@ def register(authority, services, run, args, *, extra=None, generation=None, dep
                 if getattr(args, "start_revision", None) and args.start_revision != last["payload"]["parent"]:
                     raise WriterError("leg ID already names a different selected parent")
                 return last
-            if last["state"] in ("recorded", "preparing", "launching", "launch_unknown", "started") and not getattr(
-                args, "leg_id", None
-            ):
+            if last["state"] in ("launching", "launch_unknown", "started"):
+                if getattr(args, "leg_id", None):
+                    raise WriterError("an existing leg still owns this run's reservation")
+                return last
+            same_selection = (
+                last["payload"]["memberGeneration"] == member_generation
+                and (not approved or last["payload"].get("brief") == approved)
+                and (not pin or pin["parent"] == last["payload"]["parent"])
+            )
+            if last["state"] in ("recorded", "preparing") and not getattr(args, "leg_id", None) and same_selection:
                 return last
     parent = (
         getattr(args, "start_revision", None)
@@ -194,27 +241,33 @@ def register(authority, services, run, args, *, extra=None, generation=None, dep
     )
     proof = parent_check(authority, services, parent, member_generation)
     values = {k: v for k, v in vars(args).items() if isinstance(v, (str, int, float, bool)) or v is None}
+    inputs = {}
     for field in ("prompt_file", "continue_file"):
         if values.get(field):
-            values[field] = str(input_file(authority, Path(values[field]).expanduser().read_bytes()))
-    approved = brief_at(authority, run.root, entry, member_generation) if entry else None
+            inputs[field] = input_file(authority, Path(values[field]).expanduser().read_bytes()).name
+            values[field] = None
     if approved:
-        values["brief"] = str(brief_file(authority, approved))
+        inputs["brief"] = brief_file(authority, approved).name
+        values["brief"] = None
     elif values.get("brief"):
         path = Path(values["brief"]).expanduser()
         if not path.is_absolute():
             path = run.root / path
         frozen = input_file(authority, path.read_bytes())
         approved = {"digest": frozen.name}
-        values["brief"] = str(frozen)
+        inputs["brief"] = frozen.name
+        values["brief"] = None
     if run.message.is_file():
         continuation = input_file(authority, run.message.read_bytes()).name
     else:
         continuation = None
-    envelope = input_file(authority, json.dumps({"args": values, "extra": extra}, sort_keys=True).encode())
+    envelope = input_file(
+        authority, json.dumps({"args": values, "inputs": inputs, "extra": extra}, sort_keys=True).encode()
+    )
     leg = getattr(args, "leg_id", None) or str(len(record.get("legs") or []) + 1)
     dep = dependency or record.get("endedLegReceipt")
-    logical = key([authority.baseline()["repository"], run.name, member_generation, leg, dep, control])
+    default_pin = None if getattr(args, "leg_id", None) else [parent, (approved or {}).get("digest")]
+    logical = key([authority.baseline()["repository"], run.name, member_generation, leg, dep, control, default_pin])
     payload = {
         "run": run.name,
         "leg": leg,
@@ -289,6 +342,12 @@ def blocked(authority, ledger, run, command):
         and entry["approvedBrief"]["digest"] != (payload.get("brief") or {}).get("digest")
     ):
         return "an unstarted brief generation has been replaced"
+    if entry:
+        selected_brief = ledger.selected("brief/" + entry["name"])["command"]
+        if selected_brief and ledger.command(selected_brief)["payload"]["digest"] != (payload.get("brief") or {}).get(
+            "digest"
+        ):
+            return "the approved brief generation has been replaced"
     if (run.read().get("signIn") or run.read().get("stopAsked")) and payload.get("pollGeneration") is not None:
         return "run stopped or awaiting sign-in"
     if payload.get("pollGeneration") is not None:
@@ -443,6 +502,18 @@ def drive(services, authority, command):
         return _drive(services, authority, command)
 
 
+def process_identity(pid):
+    try:
+        if not isinstance(pid, int) or pid <= 0:
+            return None
+        raw = Path(f"/proc/{pid}/stat").read_text()
+        ticks = int(raw[raw.rfind(")") + 1 :].split()[19])
+        boot = Path("/proc/sys/kernel/random/boot_id").read_text().strip()
+        return {"boot": boot, "startTicks": ticks}
+    except (OSError, ValueError, IndexError):
+        return None
+
+
 def _drive(services, authority, command):
     import single_run
 
@@ -460,7 +531,11 @@ def _drive(services, authority, command):
         if current["state"] in ("launching", "launch_unknown"):
             observation = run.read()
             loop = observation.get("loop") or {}
-            if loop.get("launchIntent") == command["id"] and loop.get("pid"):
+            if (
+                loop.get("launchIntent") == command["id"]
+                and loop.get("processIdentity")
+                and loop["processIdentity"] == process_identity(loop.get("pid"))
+            ):
                 return started(authority, run, command["id"], loop["pid"])
             answer = {"run": run.name, "state": "launch_unknown", "reservation": command["id"]}
             ledger.answer(command["id"], "launch_unknown", answer)
@@ -472,6 +547,16 @@ def _drive(services, authority, command):
     if hashlib.sha256(raw).hexdigest() != path.name:
         raise WriterError("retained launch input changed")
     data = json.loads(raw)
+    for field in ("prompt_file", "continue_file", "brief"):
+        digest = data.get("inputs", {}).get(field)
+        if not digest and data["args"].get(field):
+            # The first command format kept an absolute path under its host's dedicated input directory.
+            path = Path(data["args"][field])
+            if path.parent.name != "run-inputs":
+                raise WriterError("unrecognized retained input location")
+            digest = path.name
+        if digest:
+            data["args"][field] = str(retained_input(authority, digest))
     args = argparse.Namespace(**data["args"])
     out = io.StringIO()
     with contextlib.redirect_stdout(out):

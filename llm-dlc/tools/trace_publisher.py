@@ -301,7 +301,7 @@ def whole_metrics(services: Services, sid: str, m: dict, entries: list[dict], re
     return metrics.session(m, entries, subagents, json.loads(services.traces.PRICING.read_text()), redact.string)
 
 
-def refresh_metrics(services: Services, here: set[str], redact: Redactor, states: LocalCache) -> int:
+def refresh_metrics(services: Services, here: set[str], redact: Redactor, states: LocalCache, *, complete=False) -> int:
     """Rewrite metrics.json of each session whose transcript is not in this checkout's Claude
     project folder (`here`: the ids that are), from its stored logs and manifest, as `check`
     recomputes it. Such a session was traced in another jj workspace, whose folder is named after
@@ -311,11 +311,11 @@ def refresh_metrics(services: Services, here: set[str], redact: Redactor, states
     the tools, so editing either recomputes every one. A missing required input stops the render. Returns how many files changed."""
     changed, reader = 0, services.traces.trace_reader(bound=services)
     for sid, m in services.traces.all_manifests().items():
-        if sid in here or m.get("schema") != services.traces.SCHEMA or not metrics_path(services, sid).exists():
+        if sid in here or m.get("schema") != services.traces.SCHEMA or not (complete or metrics_path(services, sid).exists()):
             continue
         logs = [m["log"]["sha256"]] + [s["log"]["sha256"] for s in m.get("subagents", [])]
         key = sha256(json.dumps(m, sort_keys=True).encode())
-        if complete_cut_points(m) and states.entries.get(f"metrics:{sid}") == [key, sha256(metrics_path(services, sid).read_bytes())]:
+        if metrics_path(services, sid).exists() and complete_cut_points(m) and states.entries.get(f"metrics:{sid}") == [key, sha256(metrics_path(services, sid).read_bytes())]:
             continue
         data, _ = reader.read(sid, logs[0], m["logs"], "metrics rendering")
         text = services.traces.session_metrics(sid, m, services.traces.log_entries(data), redact)
@@ -602,7 +602,7 @@ def render_traces_readme(services: Services, manifests: dict[str, dict] | None =
     return re.sub(r"\n{3,}", "\n\n", text).rstrip() + "\n"
 
 
-def render_elsewhere(services: Services, here: set[str], redact: Redactor, states: LocalCache) -> int:
+def render_elsewhere(services: Services, here: set[str], redact: Redactor, states: LocalCache, *, complete=False) -> int:
     """Rewrite summary.md of each session whose transcript is not in this checkout's project folder, from its stored
     current log and its manifest: what its own workspace's sync would write, which that workspace's commits no longer
     do (RENDERING). refresh_metrics has done its metrics.json. Only a session whose manifest records its workspace
@@ -616,7 +616,10 @@ def render_elsewhere(services: Services, here: set[str], redact: Redactor, state
         if states.entries.get(f"summary:{sid}") == key and summary_path(services, sid).exists():
             continue
         if (data := services.traces.load_log(sid, m["log"]["sha256"])) is None:
-            continue
+            if not complete:
+                continue
+            reader = services.traces.trace_reader(bound=services)
+            data, _ = reader.read(sid, m["log"]["sha256"], m["logs"], "summary generation")
         before = summary_path(services, sid).read_bytes() if summary_path(services, sid).exists() else None
         render_summary(services, sid, m, services.traces.log_entries(data), m["workspace"])
         if summary_path(services, sid).read_bytes() != before:

@@ -180,10 +180,10 @@ def onto_line(root: Path, workspace: str) -> str:
 def pending_decision_paths(run: Run) -> list[str]:
     """Validate this run’s appended conductor decisions and prepare its generated page."""
     root = run.root
-    name = "single-" + run.name
     directory = root / "llm-dlc/decisions"
     if not directory.is_dir():
         return []
+    name = "single-" + (getattr(run, "name", None) or run.dir.name.removeprefix("single-"))
     record = directory / (name + ".jsonl")
     page = record.with_suffix(".md")
     paths = [str(p.relative_to(root)) for p in (record, page)]
@@ -246,7 +246,13 @@ def land(run: Run, workspace: str, message: tuple[str, str] | None = None, at_wo
     its session is still working there, and what it has not committed stays there."""
     import writer_workspace
     if authority := writer_workspace.configured(run.root):
-        return writer_workspace.land(run, workspace, message, authority)
+        name = getattr(run, "name", None) or run.dir.name
+        with timing.attempt(run.dir, run=name, workspace=workspace) as attempt:
+            with timing.stage("landing", "canonical admission and checkout"):
+                result = writer_workspace.land(run, workspace, message, authority)
+            timing.note_landed(result["landed"])
+        result["timing"] = timing.brief(attempt.record or attempt.summary())
+        return result
     sys.path.append(str(Path(__file__).resolve().parents[2] / "jobs"))
     from assembly_records import collector_lock
     common_store = store(run.root)
@@ -259,6 +265,8 @@ def land(run: Run, workspace: str, message: tuple[str, str] | None = None, at_wo
         with writer(run.root), collector_lock(shared / "assembly-writer"):
             attempt.holds()
             try:
+                if writer_workspace.configured(run.root):
+                    raise Problem("the writer changed during landing. Retry the same workspace on the installed authority")
                 if len(working_parents(run.root)) != 1:
                     raise Problem("the default working copy is a merge in progress; finish it or take it back before landing")
                 commit_pending_decisions(run)

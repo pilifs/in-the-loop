@@ -819,6 +819,11 @@ def cmd_checkpoint(s: Services, args: list[str], *, expected_remote=None) -> int
                               "it is stopped or hung, and is the user's or the watcher's to end. Nothing left this machine", file=sys.stderr)
                         return 1
                     time.sleep(0.2)
+            if expected_remote is None:
+                from writer_workspace import configured
+                if configured(s.repo.REPO):
+                    print("the writer changed before the checkpoint lock. Retry the same selected revision", file=sys.stderr)
+                    return 1
             return _checkpoint(s, args, expected_remote=expected_remote)
 
 

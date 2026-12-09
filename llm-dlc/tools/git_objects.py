@@ -11,10 +11,29 @@ from pathlib import Path
 from measure import perf
 
 
+def jj_git_directory(repo: Path) -> Path | None:
+    """The shared object store of a jj workspace without a colocated Git working tree."""
+    pointer = Path(repo) / ".jj/repo"
+    try:
+        store = (pointer if pointer.is_dir() else pointer.parent / pointer.read_text().strip()) / "store"
+        git_dir = (store / (store / "git_target").read_text().strip()).resolve()
+        return git_dir if (git_dir / "objects").is_dir() else None
+    except (OSError, ValueError):
+        return None
+
+
+def git_command(repo: Path):
+    root = Path(repo)
+    cmd = ["git", "-C", str(root)]
+    if not (root / ".git").exists() and (target := jj_git_directory(root)):
+        cmd += ["--git-dir=" + str(target), "--work-tree=" + str(root.resolve())]
+    return cmd
+
+
 def git(repo: Path, *args: str, data: bytes | None = None, timeout: float = 120, meter=perf) -> subprocess.CompletedProcess:
     started = time.perf_counter()
     try:
-        return subprocess.run(["git", "-C", str(repo), *args], input=data, capture_output=True, timeout=timeout)
+        return subprocess.run([*git_command(repo), *args], input=data, capture_output=True, timeout=timeout)
     finally:
         meter.count(f"subprocess git {args[0]}")
         meter.count(f"subprocess git {args[0]} seconds", time.perf_counter() - started)
@@ -66,7 +85,7 @@ def commit_objects(git, commits: list[str], page_size: int):
 
 def batch_process(repo: Path, names, *, stderr=None):
     """Feed object names concurrently so a full pipe on either side cannot stop the reader."""
-    proc = subprocess.Popen(["git", "-C", str(repo), "cat-file", "--batch"], stdin=subprocess.PIPE,
+    proc = subprocess.Popen([*git_command(repo), "cat-file", "--batch"], stdin=subprocess.PIPE,
                             stdout=subprocess.PIPE, stderr=stderr)
 
     def feed():

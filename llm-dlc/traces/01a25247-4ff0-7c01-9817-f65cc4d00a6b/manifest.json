@@ -12,26 +12,26 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-12-07T20:52:15.837Z",
-  "ended": "2026-12-09T17:37:22.240Z",
-  "duration_seconds": 161106,
+  "ended": "2026-12-09T17:57:08.662Z",
+  "duration_seconds": 162293,
   "stats": {
     "turns": 10,
-    "api_calls": 1787,
-    "tool_calls": 3973,
-    "tool_errors": 127,
+    "api_calls": 1871,
+    "tool_calls": 4177,
+    "tool_errors": 135,
     "compactions": 6,
     "peak_context_tokens": 550751,
     "usage": {
-      "input_tokens": 1972895,
-      "output_tokens": 1036040,
-      "cache_read_input_tokens": 515284608,
+      "input_tokens": 2033193,
+      "output_tokens": 1082005,
+      "cache_read_input_tokens": 536418048,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 1952,
-    "exec": 1739,
-    "apply_patch": 248,
+    "Bash": 2050,
+    "exec": 1823,
+    "apply_patch": 270,
     "wait": 30,
     "send_message_to_user_async": 3,
     "sleep": 1
@@ -76,6 +76,7 @@
     "llm-dlc/tools/checkpoint.py",
     "llm-dlc/tools/commit_writer.py",
     "llm-dlc/tools/detections.py",
+    "llm-dlc/tools/git_objects.py",
     "llm-dlc/tools/landing.py",
     "llm-dlc/tools/operation_events.py",
     "llm-dlc/tools/project_evidence.py",
@@ -242,24 +243,24 @@
     {
       "index": 6,
       "started": "2026-12-09T17:25:18.404Z",
-      "ended": "2026-12-09T17:37:22.240Z",
+      "ended": "2026-12-09T17:57:08.662Z",
       "turns": 0,
-      "api_calls": 61,
+      "api_calls": 145,
       "usage": {
-        "input_tokens": 162476,
-        "output_tokens": 27703,
-        "cache_read_input_tokens": 8151296,
+        "input_tokens": 222774,
+        "output_tokens": 73668,
+        "cache_read_input_tokens": 29284736,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 196912
+      "peak_context_tokens": 293905
     }
   ],
   "log": {
-    "sha256": "f758939d57afced3dc554d7c3f8676661e093cea4ece95c3b012dbc7947a94c3",
-    "bytes": 29331740,
-    "lines": 14979,
-    "gzip_bytes": 5705287,
-    "path": "llm-dlc/traces/01a25247-4ff0-7c01-9817-f65cc4d00a6b/logs/f758939d57afced3dc554d7c3f8676661e093cea4ece95c3b012dbc7947a94c3.jsonl.gz"
+    "sha256": "34786e60abe3bdd272b32d6f55e090fe3fad1ec1caecbe60d69b9d892aa16bf6",
+    "bytes": 30504635,
+    "lines": 15695,
+    "gzip_bytes": 5909977,
+    "path": "llm-dlc/traces/01a25247-4ff0-7c01-9817-f65cc4d00a6b/logs/34786e60abe3bdd272b32d6f55e090fe3fad1ec1caecbe60d69b9d892aa16bf6.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -670,6 +671,14 @@
       "summary": "Record migration parity and retry recovery (verification pending)",
       "body": "Verify the 1,387-byte collector output at 6976fc4c5a37 against its declared SHA-256. All 7,978 reachable bindings appear in the pinned manifests. The inventory separates verified public evidence, withdrawn cuts and historical locators. The integrated job reached its 3 GiB ceiling before recording a verdict.\n\nRetry 20261209-173216-exercise-integrated-writer-recovery-and pins the exact source and command from the first attempt with a 9 GiB cap. Next test the paused baseline switch, compatible rollback and command recovery on an empty host.",
       "log_sha256": "f758939d57afced3dc554d7c3f8676661e093cea4ece95c3b012dbc7947a94c3"
+    },
+    {
+      "change_id": "quzpwxkwmzzsvkzkswqnzpwvnzurptmo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Fence writer cutover and qualify restored views (verification pending)",
+      "body": "Install a paused immutable boundary while the former writers are fenced. Preserve operator selections and pending launches across host recovery. Expose the annotated release in an empty clone and publish approved successor bytes under their verified digest. The affected review, cutover, publication, continuation, capture and authority controls passed in disposable repositories.\n\nThe same-source integrated retry passed in 39.3 seconds at 3.5 GiB. Its receipt includes both original reviews and a covering test run. Final job 20261209-174725-qualify-the-writer-cutover-correction-an-ec5336e6b147 exercises the additional fault controls and compares both readers at the historical baseline. Next inspect both outputs and the full changed-path selection, then record the independent evaluator handover.",
+      "log_sha256": "34786e60abe3bdd272b32d6f55e090fe3fad1ec1caecbe60d69b9d892aa16bf6"
     }
   ],
   "logs": {
@@ -725,6 +734,12 @@
       "bytes": 20958920,
       "lines": 11664,
       "gzip_bytes": 3930760,
+      "url": null
+    },
+    "34786e60abe3bdd272b32d6f55e090fe3fad1ec1caecbe60d69b9d892aa16bf6": {
+      "bytes": 30504635,
+      "lines": 15695,
+      "gzip_bytes": 5909977,
       "url": null
     },
     "3be8e71ebc130636ca887d8ac1ad76cb55af6db58bc0eb36a7be2444832931f0": {

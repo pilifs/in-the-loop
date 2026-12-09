@@ -1,6 +1,8 @@
 """Durable redacted segments and immutable SHA-256 cuts in the host's local archive."""
+
 from __future__ import annotations
 
+import contextlib
 import fcntl
 import gzip
 import hashlib
@@ -21,10 +23,19 @@ import cache_files
 from writer_ledger import encoded
 
 FORMAT = "itl-redacted-cut/v1"
-NORMALIZER = key([sys.version, *(hashlib.sha256(cache_files.loaded_code(f.__code__)).hexdigest() for f in
-                                (trace_cut.normalize, trace_cut.visible, codex_rollout.claude_view, agy_transcript.claude_view)),
-                  *(hashlib.sha256(Path(m.__file__).read_bytes()).hexdigest()
-                                for m in (trace_cut, codex_rollout, agy_transcript))])
+NORMALIZER = key(
+    [
+        sys.version,
+        *(
+            hashlib.sha256(cache_files.loaded_code(f.__code__)).hexdigest()
+            for f in (trace_cut.normalize, trace_cut.visible, codex_rollout.claude_view, agy_transcript.claude_view)
+        ),
+        *(
+            hashlib.sha256(Path(m.__file__).read_bytes()).hexdigest()
+            for m in (trace_cut, codex_rollout, agy_transcript)
+        ),
+    ]
+)
 
 
 def digest(data):
@@ -60,13 +71,20 @@ class CaptureStore:
     def stream(self, stream):
         return self.root / "streams" / key(stream)
 
+    @contextlib.contextmanager
+    def boundary(self, *, exclusive=False):
+        self.root.mkdir(mode=0o700, parents=True, exist_ok=True)
+        with (self.root / "capture-boundary.lock").open("ab") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX if exclusive else fcntl.LOCK_SH)
+            yield
+
     def capture(self, source, session, stream, redact, *, full=False):
         if artifacts.off():
             raise WriterError("required local capture storage is disabled")
         self.root.mkdir(mode=0o700, parents=True, exist_ok=True)
         directory = self.stream(stream)
         directory.mkdir(mode=0o700, parents=True, exist_ok=True)
-        with (directory / "capture.lock").open("ab") as lock:
+        with self.boundary(), (directory / "capture.lock").open("ab") as lock:
             fcntl.flock(lock, fcntl.LOCK_EX)
             return self._capture(Path(source), session, stream, directory, redact, full)
 
@@ -79,8 +97,12 @@ class CaptureStore:
             raise WriterError("capture source changed while it was frozen")
         old = load(directory / "state.json", {})
         prior_end = old.get("sourceBytes", 0)
-        same_source = bool(old and old["sourceIdentity"] == [st.st_dev, st.st_ino] and
-                           len(raw) >= prior_end and digest(memoryview(raw)[:prior_end]) == old["sourceSha256"])
+        same_source = bool(
+            old
+            and old["sourceIdentity"] == [st.st_dev, st.st_ino]
+            and len(raw) >= prior_end
+            and digest(memoryview(raw)[:prior_end]) == old["sourceSha256"]
+        )
         generation = old.get("generation", 0) + (0 if same_source else 1)
         rows, offsets = trace_cut.complete(raw)
         normalized, safe = trace_cut.normalize(rows)
@@ -108,8 +130,14 @@ class CaptureStore:
                 data = redact(text)
                 segment = digest(data)
                 hits = redact.raw_hits(text)
-                findings = sorted({redact.id_of(kind, value) for groups in hits for kind, values in groups.items()
-                                   for value in values})
+                findings = sorted(
+                    {
+                        redact.id_of(kind, value)
+                        for groups in hits
+                        for kind, values in groups.items()
+                        for value in values
+                    }
+                )
                 affected = sorted(set(findings) & allowed)
                 variants = cached.get("variants", {})
                 if variants.get(key(affected), segment) != segment:
@@ -127,9 +155,18 @@ class CaptureStore:
                 rescanned += 1
             else:
                 data = self.read_object(segment)
-            item = {"stream": stream, "generation": generation, "sequence": len(parts), "sourceStart": previous_end,
-                    "sourceEnd": end, "predecessor": chain, "sha256": segment, "bytes": len(data),
-                    "scanner": scanner, "normalizer": NORMALIZER}
+            item = {
+                "stream": stream,
+                "generation": generation,
+                "sequence": len(parts),
+                "sourceStart": previous_end,
+                "sourceEnd": end,
+                "predecessor": chain,
+                "sha256": segment,
+                "bytes": len(data),
+                "scanner": scanner,
+                "normalizer": NORMALIZER,
+            }
             chain = key(item)
             observation = directory / "observations" / chain
             if not observation.exists():
@@ -140,19 +177,107 @@ class CaptureStore:
             chunks.append(data)
             previous_end = end
         sha = running.hexdigest()
-        cut = {"schema": FORMAT, "session": session, "stream": stream, "generation": generation,
-               "normalizer": NORMALIZER, "scanner": scanner, "policySelection": key(decisions), "sha256": sha,
-               "bytes": hashed, "lines": sum(data.count(b"\n") for data in chunks), "head": chain,
-               "sourceEnd": offsets[safe - 1] if safe else 0, "segments": parts}
+        cut = {
+            "schema": FORMAT,
+            "session": session,
+            "stream": stream,
+            "generation": generation,
+            "normalizer": NORMALIZER,
+            "scanner": scanner,
+            "policySelection": key(decisions),
+            "sha256": sha,
+            "bytes": hashed,
+            "lines": sum(data.count(b"\n") for data in chunks),
+            "head": chain,
+            "sourceEnd": offsets[safe - 1] if safe else 0,
+            "segments": parts,
+        }
         cut_id = key(cut)
         save(directory / "cuts" / cut_id, cut, replace=False)
         # One byte digest can have several qualified versions. A binding names the exact cutId it used.
         save(self.root / "bindings" / key([session, sha]) / cut_id, {"stream": stream, "cutId": cut_id}, replace=False)
-        state = {"sourceIdentity": [st.st_dev, st.st_ino], "sourceBytes": len(raw), "sourceSha256": digest(raw),
-                 "generation": generation, "cutId": cut_id, "sha256": sha, "safeAt": safe_at, "sealedAt": time.time(),
-                 "recordsRedacted": rescanned, "bytesHashed": hashed, "pendingSourceBytes": len(raw) - cut["sourceEnd"]}
+        prior = load(directory / "cuts" / old["cutId"]) if same_source else None
+        if prior and (prior["policySelection"], prior["scanner"]) != (cut["policySelection"], cut["scanner"]):
+            self.record_renditions(directory, cut, chunks)
+        state = {
+            "sourceIdentity": [st.st_dev, st.st_ino],
+            "sourceBytes": len(raw),
+            "sourceSha256": digest(raw),
+            "generation": generation,
+            "cutId": cut_id,
+            "sha256": sha,
+            "safeAt": safe_at,
+            "sealedAt": time.time(),
+            "recordsRedacted": rescanned,
+            "bytesHashed": hashed,
+            "pendingSourceBytes": len(raw) - cut["sourceEnd"],
+        }
         save(directory / "state.json", state)
         return cut, state, b"".join(chunks)
+
+    def record_renditions(self, directory, new, chunks):
+        """Qualify earlier frozen prefixes of this same source generation under the newly selected policy."""
+        policy = [new["scanner"], new["policySelection"]]
+        for path in list((directory / "cuts").iterdir()):
+            old = load(path)
+            if (
+                old["generation"] != new["generation"]
+                or old["normalizer"] != new["normalizer"]
+                or old["session"] != new["session"]
+                or old["sourceEnd"] > new["sourceEnd"]
+                or [old["scanner"], old["policySelection"]] == policy
+            ):
+                continue
+            count = len(old["segments"])
+            parts = new["segments"][:count]
+            if [(p["sourceStart"], p["sourceEnd"]) for p in parts] != [
+                (p["sourceStart"], p["sourceEnd"]) for p in old["segments"]
+            ]:
+                continue
+            plain = b"".join(chunks[:count])
+            sha = digest(plain)
+            if old["sha256"] == sha:
+                continue
+            corrected = {
+                **new,
+                "segments": parts,
+                "sourceEnd": old["sourceEnd"],
+                "sha256": sha,
+                "head": key(parts[-1]) if parts else None,
+                "bytes": len(plain),
+                "lines": plain.count(b"\n"),
+            }
+            cut_id = key(corrected)
+            ref = {"stream": new["stream"], "cutId": cut_id}
+            save(directory / "cuts" / cut_id, corrected, replace=False)
+            save(self.root / "bindings" / key([new["session"], sha]) / cut_id, ref, replace=False)
+            lookup = key([new["session"], old["sha256"], *policy])
+            target = self.root / "renditions" / lookup
+            if not target.exists():
+                save(
+                    target,
+                    {
+                        **ref,
+                        "named": old["sha256"],
+                        "sha256": sha,
+                        "bytes": len(plain),
+                        "namedCut": path.name,
+                        "availableAt": time.time(),
+                    },
+                    replace=False,
+                )
+
+    def rendition(self, session, named, redact):
+        policy = key(sorted(set(redact.approved_ids()) | set(redact.reviewed)))
+        row = load(self.root / "renditions" / key([session, named, redact.fingerprint(), policy]))
+        if row:
+            held = self.restore(session, row["sha256"], row["cutId"])
+            if not held:
+                raise WriterError("the qualified successor cut needs restoration")
+            cut, _ = held
+            if (row["named"], cut["scanner"], cut["policySelection"]) != (named, redact.fingerprint(), policy):
+                raise WriterError("successor cut differs from the frozen policy selection")
+        return row
 
     def restore(self, session, sha, cut_id=None):
         where = self.root / "bindings" / key([session, sha])
@@ -168,7 +293,11 @@ class CaptureStore:
         data, previous = bytearray(), None
         for seq, item in enumerate(cut["segments"]):
             if (item["sequence"], item["predecessor"], item["stream"], item["generation"]) != (
-                    seq, previous, cut["stream"], cut["generation"]):
+                seq,
+                previous,
+                cut["stream"],
+                cut["generation"],
+            ):
                 raise WriterError("segment order or predecessor differs from the sealed cut")
             part = self.read_object(item["sha256"])
             if len(part) != item["bytes"]:
@@ -188,20 +317,33 @@ class CaptureStore:
             with gzip.GzipFile(fileobj=f, mode="wb", mtime=0) as zipped:
                 zipped.write(plain)
             f.flush()
-            return archive.seal_log(Path(f.name), sha, f"traces/{session}/{sha}.jsonl", session=session,
-                                    notes={"cutId": cut_id, "segments": len(cut["segments"])})
+            return archive.seal_log(
+                Path(f.name),
+                sha,
+                f"traces/{session}/{sha}.jsonl",
+                session=session,
+                notes={"cutId": cut_id, "segments": len(cut["segments"])},
+            )
 
     def snapshot(self, source, session, stream, redact):
         cut, state, plain = self.capture(source, session, stream, redact, full=bool(os.environ.get("LLM_TRACES_FULL")))
         if not cut["segments"]:
             raise WriterError("the stream has no complete public record to bind")
-        return plain, {"sha256": cut["sha256"], "bytes": cut["bytes"], "lines": cut["lines"], "gzip_bytes": None,
-                       "cutId": state["cutId"], "generation": cut["generation"], "stream": stream}
+        return plain, {
+            "sha256": cut["sha256"],
+            "bytes": cut["bytes"],
+            "lines": cut["lines"],
+            "gzip_bytes": None,
+            "cutId": state["cutId"],
+            "generation": cut["generation"],
+            "stream": stream,
+        }
 
 
 def capture_session(services, authority, sid):
     from commit_writer import identifier
     import re
+
     if not re.fullmatch(r"[A-Za-z0-9_-]+", identifier(sid)):
         raise WriterError("invalid capture session")
     source = services.traces.transcript_of(sid)
@@ -213,8 +355,21 @@ def capture_session(services, authority, sid):
     outputs = []
     for stream, path in services.traces.transcripts_of(source):
         cut, state, _ = CaptureStore().capture(path, sid, stream, redact, full=services.state.full_audit([]))
-        outputs.append({k: state[k] for k in ("cutId", "sha256", "safeAt", "sealedAt", "recordsRedacted",
-                                              "bytesHashed", "pendingSourceBytes")} | {"stream": stream, "bytes": cut["bytes"]})
+        outputs.append(
+            {
+                k: state[k]
+                for k in (
+                    "cutId",
+                    "sha256",
+                    "safeAt",
+                    "sealedAt",
+                    "recordsRedacted",
+                    "bytesHashed",
+                    "pendingSourceBytes",
+                )
+            }
+            | {"stream": stream, "bytes": cut["bytes"]}
+        )
     return {"session": sid, "cuts": outputs}
 
 

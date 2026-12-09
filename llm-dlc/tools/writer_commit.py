@@ -1,4 +1,5 @@
 """Freeze only the producer's selected paths in a sparse, private jj workspace."""
+
 from __future__ import annotations
 
 import contextlib
@@ -8,7 +9,7 @@ import tempfile
 import uuid
 
 from commit_writer import LINE, WriterError, key
-from writer_workspace import jj
+from writer_workspace import jj, phase_workspace
 
 
 def selected(paths, only):
@@ -19,15 +20,18 @@ def selected(paths, only):
 
 def check_sizes(authority, only):
     import checkpoint
+
     # jj can exclude an oversized new file from a snapshot. Detect it by name and size before freezing the scope.
-    names=authority.call("--literal-pathspecs","ls-files","--others","--modified","--exclude-standard","-z","--",*(only or []))
-    for raw in set(filter(None,names.split(b"\0"))):
-        path=authority.root/raw.decode()
+    names = authority.call(
+        "--literal-pathspecs", "ls-files", "--others", "--modified", "--exclude-standard", "-z", "--", *(only or [])
+    )
+    for raw in set(filter(None, names.split(b"\0"))):
+        path = authority.root / raw.decode()
         try:
-            size=path.lstat().st_size
+            size = path.lstat().st_size
         except FileNotFoundError:
             continue
-        if path.is_file() and size>checkpoint.MAX_BLOB:
+        if path.is_file() and size > checkpoint.MAX_BLOB:
             raise WriterError(f"{raw.decode()}: {size} bytes exceeds the {checkpoint.MAX_BLOB}-byte admission limit")
 
 
@@ -37,9 +41,19 @@ def preparation(root, parents, *, full=False):
     with tempfile.TemporaryDirectory(prefix="itl-writer-") as tmp:
         folder = Path(tmp) / "workspace"
         args = [arg for parent in parents for arg in ("-r", parent)]
-        jj(root, "workspace", "add", "--name", name, "--colocate" if full else "--no-colocate",
-           "--sparse-patterns", "full" if full else "empty",
-           *args, str(folder), snapshot=True)
+        jj(
+            root,
+            "workspace",
+            "add",
+            "--name",
+            name,
+            "--colocate" if full else "--no-colocate",
+            "--sparse-patterns",
+            "full" if full else "empty",
+            *args,
+            str(folder),
+            snapshot=True,
+        )
         try:
             yield folder
         finally:
@@ -51,6 +65,7 @@ def manifests(services, authority, base, folder, message, change):
     import sync
     from capture_store import CaptureStore, active_sources
     from writer_checks import Evidence
+
     me = services.state.running_session()
     sessions = active_sources(services, authority, me)
     if not sessions:
@@ -70,10 +85,18 @@ def manifests(services, authority, base, folder, message, change):
         logs = m["logs"]
         for log in [m["log"], *(agent["log"] for agent in m.get("subagents", []))]:
             info = logs.setdefault(log["sha256"], {"url": None})
-            info.update({k: log[k] for k in ("bytes", "lines", "gzip_bytes", "cutId", "stream", "generation") if k in log})
+            info.update(
+                {k: log[k] for k in ("bytes", "lines", "gzip_bytes", "cutId", "stream", "generation") if k in log}
+            )
         text = services.state.without_home(message)
-        row = {"change_id": change, "commit_id": None, "immutable": False,
-               "summary": services.repo.commit_summary(text), "body": sync.commit_body(text), "log_sha256": cut}
+        row = {
+            "change_id": change,
+            "commit_id": None,
+            "immutable": False,
+            "summary": services.repo.commit_summary(text),
+            "body": sync.commit_body(text),
+            "log_sha256": cut,
+        }
         other = [sha for s, sha in services.repo.session_trailers(message) if s == sid and sha and sha != cut]
         if other:
             row["also_log_sha256"] = list(dict.fromkeys(other))
@@ -88,7 +111,7 @@ def manifests(services, authority, base, folder, message, change):
 def prepare(services, authority, snapshot, parents, paths, message):
     with preparation(authority.root, parents) as folder:
         for i in range(0, len(paths), 150):
-            names = ["root-file:" + json.dumps(p) for p in paths[i:i + 150]]
+            names = ["root-file:" + json.dumps(p) for p in paths[i : i + 150]]
             jj(folder, "restore", "--from", snapshot, "--into", "@", "--", *names, snapshot=True)
         change = jj(folder, "log", "--no-graph", "-r", "@", "-T", "change_id", snapshot=True)
         description, traced = manifests(services, authority, parents[0], folder, message, change)
@@ -102,6 +125,7 @@ def prepare(services, authority, snapshot, parents, paths, message):
 
 def update_view(root, candidate, snapshot, other_parents):
     import run_common
+
     destinations = [candidate, *other_parents]
     if run_common.working_parents(root) == destinations:
         return
@@ -116,22 +140,29 @@ def commit(services, authority, only, message, explicit=None):
     import queue_state
     from sync_commands.writer import submit
     from writer_checks import Evidence
+
     root = authority.root
     integration = queue_state.watcher_root(root).resolve() == root.resolve()
-    if explicit and not integration:
-        import run_common
-        if any(folder and folder.resolve() == root.resolve() and name.startswith("proof-line-")
-               for name, folder in run_common.workspaces(root).items()):
-            raise WriterError("a proof phase submits through its watcher's scoped landing")
+    phase = None if integration else phase_workspace(root)
+    if explicit and phase:
+        raise WriterError("a proof phase submits through its watcher's scoped landing")
     if explicit and (prior := authority.receipt(explicit["submission"])):
         print(json.dumps(prior, sort_keys=True))
         for path in only or ():
             if selected(prior["paths"], [path]):
                 print("in the commit: " + path)
         return 0
-    check_sizes(authority,only)
-    snapshot, *parents = jj(root, "log", "--no-graph", "-r", "@",
-                            "-T", 'commit_id ++ " " ++ parents.map(|p| p.commit_id()).join(" ")', snapshot=True).split()
+    check_sizes(authority, only)
+    snapshot, *parents = jj(
+        root,
+        "log",
+        "--no-graph",
+        "-r",
+        "@",
+        "-T",
+        'commit_id ++ " " ++ parents.map(|p| p.commit_id()).join(" ")',
+        snapshot=True,
+    ).split()
     if not parents:
         raise WriterError("working copy has no committed parent")
     expected = explicit["expected"] if explicit else parents[0]
@@ -151,8 +182,15 @@ def commit(services, authority, only, message, explicit=None):
             return 1
     else:
         check = Evidence(authority, services)
-        attempt = authority.request(submission, parents[0], candidate, paths=sorted(set(own + traced)),
-                                    producer=services.state.running_session(), policy=check.policy(candidate))
+        attempt = authority.request(
+            submission,
+            parents[0],
+            candidate,
+            paths=sorted(set(own + traced)),
+            producer=services.state.running_session(),
+            policy=check.policy(candidate),
+            phase={"workspace": phase} if phase else None,
+        )
         # A phase's private commit can be retained before its watcher admits the complete phase.
         result = {"state": "prepared", "submission": submission, "attempt": attempt["attempt"], "candidate": candidate}
     try:
@@ -165,3 +203,45 @@ def commit(services, authority, only, message, explicit=None):
             print("in the commit: " + path)
     print(json.dumps(result, sort_keys=True))
     return 0
+
+
+def after_plain_commit(services, authority, transcript, parent, working):
+    """Trace the producer's exact committed tree. Later working-copy edits keep their original owner."""
+    from capture_store import register_activity
+    from sync_commands.writer import submit
+    from writer_checks import Evidence
+    import queue_state
+
+    source = parent["commit_id"]
+    if authority.ancestor(source, authority.ref(LINE)):
+        return
+    sid = services.traces.sid_of(transcript)
+    if sid != services.state.running_session():
+        raise WriterError("plain commit activity lacks a matching producer identity")
+    register_activity(authority, sid, transcript)
+    parents = authority.call("show", "-s", "--format=%P", source).decode().split()
+    if not parents:
+        raise WriterError("a plain commit needs a checked parent")
+    submission = "hook/" + key([source, sid])
+    result = authority.receipt(submission)
+    if not result:
+        paths = authority.changes(parents[0], source)
+        candidate, change, traced = prepare(services, authority, source, parents, paths, parent["description"])
+        services.operations.note_commit_made(change, sid)
+        paths = sorted(set(paths + traced))
+        if queue_state.watcher_root(authority.root) == authority.root.resolve():
+            result = submit(services, authority, submission, parents[0], candidate, paths=paths)
+            if result["state"] not in ("accepted", "satisfied"):
+                raise WriterError("plain commit awaits admission: " + submission)
+        else:
+            phase = phase_workspace(authority.root)
+            result = authority.request(
+                submission,
+                parents[0],
+                candidate,
+                paths=paths,
+                producer=sid,
+                policy=Evidence(authority, services).policy(candidate),
+                phase={"workspace": phase} if phase else None,
+            )
+    update_view(authority.root, result["candidate"], working["commit_id"], [])

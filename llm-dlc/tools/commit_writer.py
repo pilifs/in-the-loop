@@ -1,4 +1,5 @@
 """Canonical local line, immutable requests and a recoverable journal in private Git refs."""
+
 from __future__ import annotations
 
 import contextlib
@@ -40,8 +41,14 @@ def identifier(value):
 
 
 def path_scope(paths):
-    if any(not p or p.startswith("/") or "\\" in p or any(ord(c) < 32 for c in p)
-           or any(c in ("", ".", "..", ".git", ".jj") for c in p.split("/")) for p in paths):
+    if any(
+        not p
+        or p.startswith("/")
+        or "\\" in p
+        or any(ord(c) < 32 for c in p)
+        or any(c in ("", ".", "..", ".git", ".jj") for c in p.split("/"))
+        for p in paths
+    ):
         raise WriterError("scope must contain repository-relative paths")
     return sorted(set(paths))
 
@@ -51,6 +58,7 @@ class Authority:
         self.root = Path(root)
         common = self.call("rev-parse", "--path-format=absolute", "--git-common-dir").decode().strip()
         self.directory = Path(common) / "itl-writer-v1"
+        self._baseline = None
 
     def command(self, *args, data=None):
         return git_objects.git(self.root, "--no-replace-objects", "-c", "core.fsync=committed", *args, data=data)
@@ -79,11 +87,40 @@ class Authority:
 
     def descriptor(self, payload, parents=()):
         tree = self.call("mktree", data=b"").decode().strip()
-        fields = ["tree " + tree, *("parent " + full_sha(p) for p in dict.fromkeys(parents)),
-                  "author ITL Writer <writer@localhost> 1 +0000",
-                  "committer ITL Writer <writer@localhost> 1 +0000", "", encoded(payload), ""]
-        return self.call("hash-object", "-w", "-t", "commit", "--stdin",
-                         data="\n".join(fields).encode()).decode().strip()
+        fields = [
+            "tree " + tree,
+            *("parent " + full_sha(p) for p in dict.fromkeys(parents)),
+            "author ITL Writer <writer@localhost> 1 +0000",
+            "committer ITL Writer <writer@localhost> 1 +0000",
+            "",
+            encoded(payload),
+            "",
+        ]
+        return (
+            self.call("hash-object", "-w", "-t", "commit", "--stdin", data="\n".join(fields).encode()).decode().strip()
+        )
+
+    @contextlib.contextmanager
+    def effect_lock(self, *, exclusive=False):
+        self.directory.mkdir(parents=True, exist_ok=True, mode=0o700)
+        with (self.directory / "effects.lock").open("ab") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX if exclusive else fcntl.LOCK_SH)
+            yield
+
+    @contextlib.contextmanager
+    def admission_lock(self):
+        from landing_timing import active
+        attempt = active()
+        if attempt:
+            attempt.asks()
+        with self.lock():
+            if attempt:
+                attempt.holds()
+            try:
+                yield
+            finally:
+                if attempt:
+                    attempt.released()
 
     def read(self, oid):
         head, _, body = self.call("cat-file", "commit", full_sha(oid)).partition(b"\n\n")
@@ -95,33 +132,68 @@ class Authority:
     def transaction(self, lines):
         self.call("update-ref", "--stdin", data=("\n".join(["start", *lines, "prepare", "commit", ""])).encode())
 
-    def initialize(self, base, repository=None, binding_index=None):
+    def initialize(self, base, repository=None, binding_index=None, *, migration=None):
         base = full_sha(base)
         self.call("cat-file", "-e", base + "^{commit}")
         if binding_index:
             path_scope([binding_index])
-            index=json.loads(self.call("cat-file","blob",base+":"+binding_index))
-            if not isinstance(index,dict) or any(not isinstance(v,list) or
-                    any(not isinstance(h,str) or not re.fullmatch("[a-f0-9]{64}",h) for h in v) for v in index.values()):
+            index = json.loads(self.call("cat-file", "blob", base + ":" + binding_index))
+            if not isinstance(index, dict) or any(
+                not isinstance(v, list) or any(not isinstance(h, str) or not re.fullmatch("[a-f0-9]{64}", h) for h in v)
+                for v in index.values()
+            ):
                 raise WriterError("the selected immutable binding index is invalid")
         with self.lock():
             if existing := self.ref(BASE):
                 doc, _ = self.read(existing)
-                if base != doc["after"] or repository and doc["repository"] != repository or binding_index and binding_index!=doc.get("bindingIndex"):
+                if (
+                    base != doc["after"]
+                    or repository
+                    and doc["repository"] != repository
+                    or binding_index
+                    and binding_index != doc.get("bindingIndex")
+                ):
                     raise WriterError("this authority already has a different baseline")
                 return doc
-            doc = {"schema": FORMAT, "repository": identifier(repository or uuid.uuid4().hex), "line": "develop",
-                   "kind": "WriterInitialized", "before": None, "after": base, "previous": None,
-                   **({"bindingIndex":binding_index} if binding_index else {})}
+            doc = {
+                "schema": FORMAT,
+                "repository": identifier(repository or uuid.uuid4().hex),
+                "line": "develop",
+                "kind": "WriterInitialized",
+                "before": None,
+                "after": base,
+                "previous": None,
+                **({"bindingIndex": binding_index} if binding_index else {}),
+            }
+            if migration is not None:
+                doc["migration"] = migration
             oid = self.descriptor(doc, [base])
-            self.transaction([f"create {BASE} {oid}", f"create {LINE} {base}", f"create {JOURNAL} {oid}"])
+            writes = [f"create {BASE} {oid}", f"create {LINE} {base}", f"create {JOURNAL} {oid}"]
+            if migration is not None:
+                barrier = self.descriptor(
+                    {
+                        "schema": FORMAT,
+                        "kind": "WriterBarrier",
+                        "repository": doc["repository"],
+                        "mode": "paused",
+                        "version": 1,
+                        "generation": 1,
+                        "tip": base,
+                        "journal": oid,
+                    }
+                )
+                writes.append(f"create {CONTROL} {barrier}")
+            self.transaction(writes)
             return doc
 
     def baseline(self):
+        if self._baseline is not None:
+            return self._baseline
         base = self.ref(BASE)
         if not base:
             raise WriterError("no checked baseline has been installed for this repository")
-        return self.read(base)[0]
+        self._baseline = self.read(base)[0]
+        return self._baseline
 
     def mode(self):
         ref = self.ref(CONTROL)
@@ -137,11 +209,20 @@ class Authority:
             if prior["mode"] == mode:
                 return prior
             base = self.baseline()
-            doc = {"schema": FORMAT, "kind": "WriterBarrier", "repository": base["repository"], "mode": mode,
-                   "version": version, "generation": prior["generation"] + 1, "tip": self.ref(LINE),
-                   "journal": self.ref(JOURNAL)}
+            doc = {
+                "schema": FORMAT,
+                "kind": "WriterBarrier",
+                "repository": base["repository"],
+                "mode": mode,
+                "version": version,
+                "generation": prior["generation"] + 1,
+                "tip": self.ref(LINE),
+                "journal": self.ref(JOURNAL),
+            }
             descriptor = self.descriptor(doc, [prior["ref"]] if prior["ref"] else [])
-            command = (f"update {CONTROL} {descriptor} {prior['ref']}" if prior["ref"] else f"create {CONTROL} {descriptor}")
+            command = (
+                f"update {CONTROL} {descriptor} {prior['ref']}" if prior["ref"] else f"create {CONTROL} {descriptor}"
+            )
             self.transaction([command])
             return {**doc, "ref": descriptor}
 
@@ -149,16 +230,27 @@ class Authority:
         raw = self.call("diff", "--no-ext-diff", "--name-only", "--no-renames", "-z", old, new, "--")
         return path_scope([s.decode() for s in raw.split(b"\0") if s])
 
-    def request(self, submission, expected, candidate, *, paths=None, attempt=None, producer=None, policy=None,
-                phase=None):
+    def request(
+        self, submission, expected, candidate, *, paths=None, attempt=None, producer=None, policy=None, phase=None
+    ):
         base = self.baseline()
         expected, candidate = full_sha(expected), full_sha(candidate)
         tree, *parents = self.call("show", "-s", "--format=%T %P", candidate).decode().strip().split()
-        request = {"schema": FORMAT, "kind": "SubmissionRecorded", "repository": base["repository"],
-                   "line": base["line"], "submission": identifier(submission), "before": expected,
-                   "candidate": candidate, "tree": tree, "parents": parents,
-                   "paths": self.changes(expected, candidate) if paths is None else path_scope(paths),
-                   "producer": identifier(producer) if producer else None, "policy": policy, "phase": phase}
+        request = {
+            "schema": FORMAT,
+            "kind": "SubmissionRecorded",
+            "repository": base["repository"],
+            "line": base["line"],
+            "submission": identifier(submission),
+            "before": expected,
+            "candidate": candidate,
+            "tree": tree,
+            "parents": parents,
+            "paths": self.changes(expected, candidate) if paths is None else path_scope(paths),
+            "producer": identifier(producer) if producer else None,
+            "policy": policy,
+            "phase": phase,
+        }
         request["attempt"] = identifier(attempt or key(request))
         name = PREFIX + "attempts/" + key(request["attempt"])
         by_submission = PREFIX + "submissions/" + key(submission) + "/" + key(request["attempt"])
@@ -171,10 +263,14 @@ class Authority:
             if not previous:
                 if self.mode()["mode"] != "active":
                     raise WriterError("writer intake is paused at the cutover barrier")
-                self.transaction([f"create {name} {oid}", f"create {by_submission} {oid}", f"create {by_candidate} {oid}"])
+                self.transaction(
+                    [f"create {name} {oid}", f"create {by_submission} {oid}", f"create {by_candidate} {oid}"]
+                )
         with self.ledger() as ledger, ledger.transaction():
-            ledger.db.execute("INSERT OR IGNORE INTO attempts VALUES (?,?,?,?)",
-                              (request["attempt"], submission, "recorded", encoded({"pin": oid})))
+            ledger.db.execute(
+                "INSERT OR IGNORE INTO attempts VALUES (?,?,?,?)",
+                (request["attempt"], submission, "recorded", encoded({"pin": oid})),
+            )
             ledger.insert_event({**request, "id": key([request["repository"], name, oid]), "pin": oid}, [])
         return request
 
@@ -185,9 +281,17 @@ class Authority:
             attempts = []
             for sha in pinned:
                 request = self.read(sha)[0]
-                row = ledger.db.execute("SELECT state,detail FROM attempts WHERE id=?", (request["attempt"],)).fetchone()
-                attempts.append({"attempt": request["attempt"], "pin": sha, "state": row["state"] if row else "recorded",
-                                 **(json.loads(row["detail"]) if row else {})})
+                row = ledger.db.execute(
+                    "SELECT state,detail FROM attempts WHERE id=?", (request["attempt"],)
+                ).fetchone()
+                attempts.append(
+                    {
+                        "attempt": request["attempt"],
+                        "pin": sha,
+                        "state": row["state"] if row else "recorded",
+                        **(json.loads(row["detail"]) if row else {}),
+                    }
+                )
         return {"submission": submission, "state": "pending" if attempts else "unknown", "attempts": attempts}
 
     def saved_attempt(self, attempt):
@@ -228,7 +332,7 @@ class Authority:
         except (OSError, ValueError, RuntimeError) as exc:
             return self.pending(request, "blocked", reason=str(exc))
         accepted_ref = PREFIX + "accepted/" + key(submission)
-        with self.lock():
+        with self.admission_lock():
             if accepted := self.receipt(submission):
                 return accepted
             current = self.ref(LINE)
@@ -242,13 +346,26 @@ class Authority:
             prior, _ = self.read(previous)
             if prior["after"] != old:
                 raise WriterError("canonical ref and journal disagree; reconcile the authority before admitting work")
-            doc = {"schema": FORMAT, "repository": request["repository"], "line": request["line"],
-                   "kind": "SubmissionSatisfied" if satisfied else "CommitLanded",
-                   "state": "satisfied" if satisfied else "accepted", "submission": submission, "attempt": attempt,
-                   "previous": previous, "before": old, "after": old if satisfied else new,
-                   "candidate": new, "tree": request["tree"], "parents": request["parents"],
-                   "paths": request["paths"], "producer": request["producer"], "phase": request["phase"],
-                   "policy": request["policy"], "evidence": evidence}
+            doc = {
+                "schema": FORMAT,
+                "repository": request["repository"],
+                "line": request["line"],
+                "kind": "SubmissionSatisfied" if satisfied else "CommitLanded",
+                "state": "satisfied" if satisfied else "accepted",
+                "submission": submission,
+                "attempt": attempt,
+                "previous": previous,
+                "before": old,
+                "after": old if satisfied else new,
+                "candidate": new,
+                "tree": request["tree"],
+                "parents": request["parents"],
+                "paths": request["paths"],
+                "producer": request["producer"],
+                "phase": request["phase"],
+                "policy": request["policy"],
+                "evidence": evidence,
+            }
             oid = self.descriptor(doc, [previous])
             line = f"verify {LINE} {old}" if satisfied else f"update {LINE} {new} {old}"
             checked = PREFIX + "checked/" + new
@@ -261,8 +378,13 @@ class Authority:
             return accepted
         with self.ledger() as ledger:
             ledger.observe_attempt(request, state, detail)
-        return {"schema": FORMAT, "submission": request["submission"], "attempt": request["attempt"],
-                "state": state, **detail}
+        return {
+            "schema": FORMAT,
+            "submission": request["submission"],
+            "attempt": request["attempt"],
+            "state": state,
+            **detail,
+        }
 
     def reconcile(self, ledger):
         """Walk only descriptors beyond the cursor. A restart after Git acceptance rediscovers the landing."""

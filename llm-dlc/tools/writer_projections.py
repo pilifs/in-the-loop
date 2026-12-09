@@ -28,8 +28,10 @@ def schedule(authority, event):
                 if (name := out.get("path", "")).startswith("verification/projects/") and "/runs/" in name
             }
             labels = (result.get("job") or {}).get("spec", {}).get("labels") or {}
-            if isinstance(labels, dict) and str(labels.get("proof-case", "")).startswith("verification/projects/"):
-                cases.add(labels["proof-case"])
+            declared = labels.get("proof-case", []) if isinstance(labels, dict) else []
+            for name in [declared] if isinstance(declared, str) else declared:
+                if isinstance(name, str) and name.startswith("verification/projects/"):
+                    cases.add(name)
             reviews.extend(
                 {"case": case, "job": job, "receipt": hashlib.sha256(raw).hexdigest()} for case in sorted(cases)
             )
@@ -255,6 +257,41 @@ def apply_decisions(services, authority, event):
         return answer
 
 
+def site_record(authority, revision, tag=None):
+    import promotion
+    from commit_writer import full_sha
+
+    revision = full_sha(revision)
+    ref = "refs/tags/" + promotion.tag_name(revision)
+    named = authority.ref(ref)
+    if not named or tag and tag != named:
+        raise WriterError("awaiting the observed promotion tag for " + revision)
+    raw = authority.call("cat-file", "tag", named)
+    headers, _, body = raw.partition(b"\n\n")
+    record = promotion.read_receipt(body.decode())
+    if not record or record.get("commit") != revision or b"object " + revision.encode() not in headers.splitlines():
+        raise WriterError("the annotated promotion receipt does not cover the selected revision")
+    return {
+        "schema": "itl-public-site/v1",
+        "revision": revision,
+        "releaseTag": named,
+        "tree": record["tree"],
+        "test": record["test"],
+        "evidence": record["held"],
+        "inventory": record["inventory"],
+    }
+
+
+def visible_site(authority, revision=None):
+    pointer = authority.directory / "view-generations/site/current.json"
+    if revision is None and pointer.is_file():
+        return json.loads(pointer.read_bytes())
+    selected = revision or authority.ref("refs/remotes/origin/main") or authority.ref("refs/heads/main")
+    if not selected:
+        raise WriterError("no main ref or recorded site generation")
+    return site_record(authority, selected)
+
+
 def site(authority, event):
     import artifacts
 
@@ -262,12 +299,7 @@ def site(authority, event):
     folder = authority.directory / "view-generations/site"
     folder.mkdir(mode=0o700, parents=True, exist_ok=True)
     pointer = folder / "current.json"
-    payload = {
-        "schema": "itl-public-site/v1",
-        "revision": target,
-        "releaseTag": event["tag"],
-        "sourceEvent": event["id"],
-    }
+    payload = {**site_record(authority, target, event["tag"]), "sourceEvent": event["id"]}
     artifacts.write_durably(folder / (target + ".json"), json.dumps(payload, sort_keys=True).encode(), replace=False)
     with authority.lock():
         prior = json.loads(pointer.read_bytes()) if pointer.is_file() else None

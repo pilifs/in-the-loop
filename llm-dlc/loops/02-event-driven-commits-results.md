@@ -88,3 +88,68 @@ source choices. The output matched the collector's declared 1,387 bytes and SHA-
 The integrated attempt exhausted its 3 GiB ceiling after 31.7 seconds and produced no functional receipt.
 Job `20261209-173216-exercise-integrated-writer-recovery-and` repeats the same source and command with a
 9 GiB limit. Continue qualifying cutover and existing authorization while it runs.
+
+The same-source retry passed in 39.3 seconds at 3.5 GiB peak. The collector at
+`70c14b538419ac758c9c01ec8295fb1701df664c` returned 4,736 bytes with SHA-256
+`25f3c50bf420b5f835e39885ed2d303d3832d6527a615db3418e41f51952f94d`. Its 22 fault controls passed.
+The reported intervention window covers one completed case with identified telemetry. The two feeds agreed
+on one manual handover, one user wakeup, zero permission denials and five calls without a verdict. Coverage
+outside that window is unknown. Replaying the events caused zero external actions. The two product landings
+took 0.241 and 0.234 seconds. The two preparations took 0.258 and 0.260 seconds and verified private transfer
+took 0.030 seconds. [Functional receipt](../../verification/experiments/event-driven-commits/functional-receipt.json)
+
+## Cutover, historical evidence and independent acceptance
+
+The public cutover command installed a paused baseline in a disposable jj repository. Repeating it recovered
+the same import. The next checkout opened the retained brief even after its source changed. The test observed
+one historical blocker, zero imported deliveries and watcher-only polling. A later incompatible activation
+left the line paused. Another test restored both accepted cuts and the unresolved launch on an empty host.
+The site test read the promoted inventory from a fresh Git clone, then refused a stale and a broken refresh.
+Two normal watcher landings raced while a passive observer was present. One lost the compare-and-swap,
+retried on the winning tip and recovered its own receipt. The second producer used a non-colocated jj workspace.
+
+The first committed Antigravity session identifies its client as `agy`, started at 2026-12-08 02:21:14 UTC.
+Its first commit-bound representation was `95f9dba43041bc6d49b32aa9c4fbb9d89e6d3c7eb18bd295264fd0dc64eba573`.
+The five committed log identities have no matching public disposition in the host's publication facts or tags.
+Automatic approval review reserved the restricted source occurrence lookup for the watcher. That watcher must
+review the original with `artifacts.py analyze` and record the historical format decision. The synthetic nested
+provider control and its fail-closed unknown-format sibling ran here. The operator also owns historical
+republication, the 61 editorial classifications and the decision to arm independent live polling. Brief 03
+requires an independent evaluator to repeat readback in real proof-workflow workspaces.
+[Antigravity manifest](../traces/8ade5155-b8d0-4bd6-adb8-5d77a38a8de3/manifest.json)
+
+Job `20261209-174725-qualify-the-writer-cutover-correction-an-ec5336e6b147` exercises the final public
+paths, checks corrected bytes and purge, and compares promotion membership and historical metrics at the pinned
+baseline. The next decision is to inspect its two outputs and the complete changed-path test selection, then
+hand the compatible writer revision to brief 03 with the operator's live authority still explicit.
+
+## Reproduction and handover
+
+Run from the repository root. The heavyweight functional and historical-reader exercises are verification
+jobs on the proof host. Each job specification records its executable command and required output.
+
+```bash
+python3 llm-dlc/tools/sync.py perf 10 commit
+python3 llm-dlc/tools/landing_timing.py
+python3 llm-dlc/tools/test_performance.py WorkspaceBytes.test_a_policy_change_reuses_verified_workspace_bytes_and_checks_its_own_literal
+python3 lib/tools/test_costs.py run --changed --from d3fee0b1f1af691ae63b45db3e21a099751fea9b --python-jobs 5
+python3 llm-dlc/tools/sync.py release rehearse --base df5608fce6f3e1f713b77aaa2b7fa5dae2e1dc30 --rev 3a6fa57d96a1024b767abcd23c6a56ef99dd9427 --keep
+python3 verification/experiments/event-driven-commits/rehearse.py --all
+```
+
+For briefs 04, 06 and 07, choose one logical submission key per upstream change and route each immutable
+attempt through `sync.py writer submit --submission KEY --expected OLD --rev CANDIDATE --only PATH`.
+A stale receipt gives the observed tip. Rebase and validate a new attempt under the same key. A recorded
+attempt can await custody. `writer receipt KEY` identifies the accepted SHA or outstanding attempts. A
+private proof phase uses its watcher's scoped landing. Query the exact review or transfer with `writer status
+--command ID`. A completed proof job and a visible review have separate receipts.
+
+| Synchronous caller | Inputs and scope | Required invariant |
+| --- | --- | --- |
+| Producer capture | One registered provider stream and its subagents, through the last complete normalized record. Stateful adapters replay their own source prefix. The approved correction in the focused control rescanned one of three records and hashed the resulting prefix. | Every immutable digest covers the exact concatenated redacted JSONL. An incomplete provider event stays private. |
+| Local submission | One immutable candidate, its new ancestry and exposed objects, the selected paths, manifests of newly named sessions and locally verified cuts. The two outage cuts were 102 and 103 bytes. | The candidate passes exposure and scope checks and every new binding survives workspace loss. |
+| Canonical writer | Expected and observed SHA, control generation, descriptor, acceptance key and Git ref transaction. | Exactly one successful transition can consume the expected tip. |
+| Watcher checkout refresh | Current working-copy parents and dirty names versus the paths changed since the previous parent. | Preserve edits belonging to other people and report an overlapping view separately. |
+| Run authorization | One selected parent and delta, member, predecessor receipt, operator controls and existing budget reservation. | Qualify the exact workspace before one paid launch. An uncertain response retains its reservation. |
+| Manual checkpoint or promotion | One selected remote transition. The shadow range had 144 commits, five merges, 209 trace snapshots and 42 jobs. A required default run covers the selected tree. | The observed ref, test coverage, inventory, evidence and annotated tag support the promised receipt. The queued forms return the command ID before execution. |
+| Cutover and backup | One integration baseline, legacy writer locks and queue stamp, or a paused ref bundle, private database, local cuts and prepared commands. | A restart or compatible rollback resumes the same accepted lineage and pending obligations. |

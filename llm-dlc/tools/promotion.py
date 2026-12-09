@@ -1349,6 +1349,10 @@ def _release(s: Services, rev: str, dry: bool, skipped: str | None, *, request=N
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except OSError:
             return no("another promotion is at work on this machine: ask again when it has ended")
+        if request is None and expected_base is None:
+            from writer_workspace import configured
+            if configured(s.repo.REPO):
+                return no("the writer changed before the release lock. Retry the same selected revision")
         return _asked(s, target, there, False, skipped, started, no, request=request)
     finally:
         lock.close()
@@ -1897,10 +1901,11 @@ def cmd_render(s: Services, args: list[str]) -> int:
             s.state.atomic_write(path, text)
             written += 1
     if authority:
+        import trace_publisher
         redact = s.state.Redactor()
         states = s.state.sync_cache(redact)
-        s.traces.refresh_metrics(set(), redact, states)
-        s.traces.render_elsewhere(set(), redact, states)
+        trace_publisher.refresh_metrics(s, set(), redact, states, complete=True)
+        trace_publisher.render_elsewhere(s, set(), redact, states, complete=True)
         s.traces.write_index()
         states.save()
     else:

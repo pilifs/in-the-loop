@@ -603,7 +603,7 @@ def _start(run: Run, a: argparse.Namespace, extra: dict | None = None, ticket=No
     pid = run_common.detached([sys.executable, str(Path(__file__).resolve()), "--root", str(run.root), "loop", run.name],
                          run.root, run.dir / "loop.log")
     run.update(loop={"pid": pid, "started": legs[-1]["started"], "log": str(run.dir / "loop.log"),
-                     **({"launchIntent":ticket[1]["id"]} if ticket else {})})
+                     **({"launchIntent":ticket[1]["id"], "processIdentity":writer_runs.process_identity(pid)} if ticket else {})})
     if ticket:
         writer_runs.started(ticket[0],run,ticket[1]["id"],pid)
     data = run.read()

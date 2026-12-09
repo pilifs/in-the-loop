@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import contextlib
-import sqlite3
 import time
 
 import artifacts
@@ -99,7 +98,7 @@ def transfer(event):
 
 def work(authority, consumer, handler, *, limit=1, lease_seconds=600, event=None, handler_version=None):
     receipts = []
-    with authority.ledger() as ledger:
+    with authority.effect_lock(), authority.ledger() as ledger:
         authority.reconcile(ledger)
         if handler_version:
             ledger.db.execute(
@@ -108,26 +107,24 @@ def work(authority, consumer, handler, *, limit=1, lease_seconds=600, event=None
                 (consumer, handler_version),
             )
         for _ in range(limit):
-            if authority.mode()["mode"] != "active":
+            generation = authority.mode()
+            if generation["mode"] != "active":
                 break
             lease = ledger.claim(consumer, seconds=lease_seconds, event=event)
             if lease is None:
                 break
             try:
                 result = handler(lease["event"])
-            except (
-                OSError,
-                RuntimeError,
-                ValueError,
-                sqlite3.Error,
-                artifacts.Unavailable,
-                artifacts.StoreError,
-            ) as exc:
+            except Exception as exc:
+                # This is the independent worker boundary. An unforeseen renderer or transport exception
+                # must retain its original input and release the lease for retry after a repair.
                 state, result = "retry", {"reason": str(exc)}
                 if handler_version:
                     result["handlerVersion"] = handler_version
             else:
                 state = "blocked" if result.get("state") == "launch_unknown" else "done"
+            if authority.mode() != generation:
+                state, result = "retry", {"reason": "writer generation changed during delivery. Reconcile its receipt"}
             accepted = ledger.settle(
                 lease, state, result, delay=min(600, 2 ** min(lease["try"], 9)) if state == "retry" else 0
             )

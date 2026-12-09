@@ -1,6 +1,10 @@
 """Record the watcher's typed observations with its existing occurrence keys."""
 
 import json
+import hashlib
+from pathlib import Path
+import re
+import sys
 
 from commit_writer import key
 
@@ -85,8 +89,32 @@ def recalled(authority, since, until):
 
 
 def landing(authority, event):
-    return {
-        "revision": event["after"],
-        "availableToWatcher": True,
-        "events": len(event.get("evidence", {}).get("changedPaths", [])),
-    }
+    sys.path.append(str(Path(__file__).resolve().parents[2] / "jobs"))
+    import job_attention
+
+    revision = event["after"]
+    sources = {}
+    for path in event.get("evidence", {}).get("changedPaths", []):
+        if not re.fullmatch(r"verification/results/(?:\d{4}/\d{2}/\d{2}/)?[^/]+/result\.json", path):
+            continue
+        blob = authority.command("cat-file", "blob", revision + ":" + path)
+        if blob.returncode and not authority.call("ls-tree", revision, "--", path):
+            continue
+        if blob.returncode:
+            raise ValueError("cannot read the landed result at " + path)
+        raw = json.loads(blob.stdout)
+        job = Path(path).parent.name
+        if raw.get("id") != job:
+            raise ValueError("landed result and job key disagree")
+        source = hashlib.sha256(blob.stdout).hexdigest()
+        observations = job_attention.reasons({"id": job, "state": "collected", "result": raw}, {}, {})
+        with authority.ledger() as ledger, ledger.transaction():
+            ledger.fact(
+                event["repository"],
+                "JobReceiptObserved",
+                "job/" + job,
+                source,
+                {"job": job, "receipt": source, "revision": revision, "observations": observations},
+            )
+        sources[job] = source
+    return {"revision": revision, "jobReceipts": sources}

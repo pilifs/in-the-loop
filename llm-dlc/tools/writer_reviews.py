@@ -171,6 +171,13 @@ def apply(services, authority, event):
                 raise WriterError(f"stale assessment {name} at {before}")
         with tempfile.TemporaryDirectory(prefix="writer-review-") as tmp:
             stage = Path(tmp) / "prepared"
+            if Path(snap["root"]) != (archive / "source").resolve():
+                # A restored frozen tree's source links belonged to another host. Recreate them solely
+                # from the backed-up inputs, then verify the very same registered input identity.
+                frozen = Path(tmp) / "relocated"
+                preparation.freeze(archive / "source", snap["pair"], snap["view"], frozen)
+                if read(frozen / "input.json")["inputSha256"] != snap["inputSha256"]:
+                    raise WriterError("restored proof inputs differ from the authorized review")
             review, manifest = preparation.prepare(frozen, stage)
             files = {}
             for name, sha in manifest["files"].items():

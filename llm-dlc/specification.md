@@ -579,7 +579,8 @@ Within a process, the rules skip what cannot match. Each rule that has one carri
 
 The machine-local authority has a checked bootstrap SHA and a repository identity. Its Git refs live below
 `refs/itl/writer/v1/`, outside the refspecs for a checkpoint or promotion. The canonical ref is `line`.
-`sync.py writer init --base SHA` installs the integration workspace's selected parent. A private producer freezes
+`sync.py writer init --base SHA` installs the integration workspace's selected parent at a paused barrier.
+After reviewing the import, `sync.py writer activate --version 1` enables admission. A private producer freezes
 its candidate with jj and submits it with `sync.py writer submit --submission KEY --expected OLD --rev CANDIDATE`.
 All revisions here are full Git commit IDs. An optional `--attempt ID` identifies immutable inputs explicitly.
 `--only PATH ...` declares the permitted paths. A stale response identifies both tips. Revalidate the change
@@ -661,3 +662,25 @@ preserves the paused refs, command database, private run inputs and accepted cut
 verifies the bundle and files in an empty authority and leaves it paused. `writer reconcile` recovers the
 accepted Git descriptors. `writer rebuild` restores the views without executing their effects. `writer activate
 --version 1` resumes compatible workers. The backup contains private material and belongs on private storage.
+
+### Migration and rollback
+
+Use `sync.py writer shadow --rev SHA --base PREVIOUS` to compare pinned Git bindings, publication evidence,
+the legacy metrics reader and promotion membership. The shadow includes historical gaps, the operator's current
+queue generations and entries needing a source decision. It executes zero deliveries. In the integration
+workspace, `writer init --base SHA` prepares those observations, fences the former writers and rechecks the
+exact parent, queue and outstanding remote intents. This is one ref transaction. The import gives the existing
+alert keys and approved brief contents durable identities, preserves the held queue, and leaves past requests as
+observations. `writer polling status --queue brief-queue` also reports the last handled wake.
+
+To roll back an active generation, pause it, reconcile its receipts, back it up and activate a compatible
+version at that same tip. An unsupported version leaves the line paused. Restore the backup to an empty
+authority to rehearse a cold recovery. The bundle carries the ref history. The private database and input
+store carry launch reservations, pending destinations, retained proof manifests and source selections. A
+read-model rebuild is safe before activation. Keep the restricted source archive under its existing custody.
+
+A qualified correction has an immutable mapping from the named digest to the successor cut for the selected
+policy. The publisher requires a frozen promotion that covers the original, verifies the successor's public
+bytes, and records both identities. A withdrawal fences both addresses until deletion and purge readback.
+`sync.py writer site` exports the last visible site generation. `writer site --rev SHA` reads its public test
+and inventory from the annotated promotion tag and works without the proof host's database.

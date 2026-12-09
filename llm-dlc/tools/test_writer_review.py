@@ -26,6 +26,95 @@ from cost_tier import cost  # noqa: E402
 
 class PublishedReviews(unittest.TestCase):
     @cost("tool")
+    def test_receipt_before_registration_waits_and_a_late_assessment_preserves_the_newer_review(self):
+        host = Outage(self)
+        pair = {
+            "url": "https://github.com/fixture/project/pull/4",
+            "before": "a" * 40,
+            "after": "b" * 40,
+            "entry": "early-receipt",
+            "kind": "submitted",
+            "compare": "fixture",
+            "submittedHead": "b" * 40,
+            "targetTip": "a" * 40,
+            "submittedAt": "2026-12-07T00:00:00Z",
+        }
+        case = str(project_pr.folder(pair))
+        job = "20261207-000007-early"
+        path = "verification/results/2026/12/07/" + job + "/result.json"
+        receipt = {
+            "id": job,
+            "status": "passed",
+            "sourceCommit": pair["after"],
+            "finishedAt": "2026-12-07T00:01:01Z",
+            "job": {"path": "verification/jobs/early.json", "spec": {"labels": {"proof-case": [case]}}},
+            "outputs": [],
+        }
+        first = host.fixture.commit("Collect proof before case registration", {path: json.dumps(receipt)})
+        self.assertEqual(submit(sync.services(), host.authority, "early", host.base, first)["state"], "accepted")
+
+        def dispatch(consumer, handler):
+            return writer_effects.work(host.authority, consumer, lambda event: handler(host.authority, event), limit=8)
+
+        dispatch("projections", writer_projections.schedule)
+        (pending,) = dispatch("review-intake", writer_reviews.intake)
+        self.assertEqual(pending["state"], "retry")
+        self.assertIn("awaiting canonical case", pending["result"]["reason"])
+        plan = {
+            "schema": "project-review-plan/v1",
+            "url": pair["url"],
+            "summary": "The first assessment",
+            "revisions": {"parent": pair["before"], "fix": pair["after"]},
+            "claims": [
+                {
+                    "id": "Q",
+                    "role": "Control",
+                    "statement": "Observe the fixture",
+                    "basis": "Receipt",
+                    "domain": "one sample",
+                }
+            ],
+        }
+        files = {
+            case + "/plan.json": json.dumps(plan),
+            case + "/comparison.json": json.dumps(pair),
+            "verification/batches/early-receipt-proof.json": json.dumps(
+                {"rows": {"review": {"history": [{"job": job}]}}}
+            ),
+        }
+        second = host.fixture.commit("Admit case registration", files)
+        self.assertEqual(submit(sync.services(), host.authority, "case", first, second)["state"], "accepted")
+        dispatch("projections", writer_projections.schedule)
+        intake = dispatch("review-intake", writer_reviews.intake)
+        self.assertTrue(all(row["state"] == "done" for row in intake), intake)
+        with host.authority.ledger() as ledger:
+            old = ledger.command(intake[0]["result"]["reviewCommand"])
+            event = ledger.lookup(command=old["id"])[0]
+        plan["summary"] = "The next assessment"
+        next_sha = host.fixture.commit("Admit changed assessment", {case + "/plan.json": json.dumps(plan)})
+        self.assertEqual(
+            submit(sync.services(), host.authority, "new-assessment", second, next_sha)["state"], "accepted"
+        )
+        dispatch("projections", writer_projections.schedule)
+        dispatch("review-intake", writer_reviews.intake)
+        self.assertEqual(writer_reviews.apply(sync.services(), host.authority, event)["state"], "superseded")
+        finished = writer_effects.work(
+            host.authority, "review", lambda e: writer_reviews.apply(sync.services(), host.authority, e), limit=8
+        )
+        visible = [item["result"] for item in finished if item["state"] == "done" and "revision" in item["result"]]
+        self.assertEqual(len(visible), 1, finished)
+        review = json.loads(
+            subprocess.check_output(
+                ["git", "-C", str(host.root), "show", visible[0]["revision"] + ":" + case + "/review.json"]
+            )
+        )
+        self.assertEqual(
+            review["attempts"][0]["receiptSha256"], hashlib.sha256(json.dumps(receipt).encode()).hexdigest()
+        )
+        self.assertEqual(dispatch("review-intake", writer_reviews.intake), [])
+        self.assertEqual(host.authority.call("ls-tree", "-r", visible[0]["revision"], "--", "verification/jobs"), b"")
+
+    @cost("tool")
     def test_independent_classifications_merge_and_a_stale_row_preserves_the_attempt(self):
         import review_candidates
         import test_review_candidates as sample

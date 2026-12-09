@@ -25,6 +25,13 @@ def refs(authority):
 
 
 def backup(authority, destination, state_root=None):
+    with authority.effect_lock(exclusive=True), CaptureStore().boundary(exclusive=True), authority.ledger() as witness:
+        authority.reconcile(witness)
+        version = witness.db.execute("PRAGMA data_version").fetchone()[0]
+        return _backup(authority, destination, state_root, witness, version)
+
+
+def _backup(authority, destination, state_root, witness, version):
     target = Path(destination).absolute()
     if target.exists() or target.is_relative_to(authority.root.resolve()):
         raise WriterError("choose a new backup directory outside the checkout")
@@ -56,6 +63,12 @@ def backup(authority, destination, state_root=None):
         )
         copies = {}
         capture = CaptureStore()
+        # Include the retained cuts of recorded but unadmitted producers and locally prepared successors.
+        # Every member is redacted evidence or a private index. Raw provider streams have separate custody.
+        for part in ("bindings", "streams", "segments", "renditions"):
+            for obj in (capture.root / part).rglob("*"):
+                if obj.is_file() and not obj.is_symlink() and not obj.name.endswith(".lock"):
+                    copies["capture/" + str(obj.relative_to(capture.root))] = obj
         for binding in bindings:
             sid, sha = binding["session"], binding["sha256"]
             if binding.get("cutId"):
@@ -96,14 +109,14 @@ def backup(authority, destination, state_root=None):
                 head = doc.get("target")
                 if not head:
                     continue
-                for parent in ("checkpoints", "releases"):
-                    for obj in (state_root / parent).glob("*.json"):
-                        if (
-                            obj.is_file()
-                            and not obj.is_symlink()
-                            and (head in obj.name or (obj.name.startswith(doc.get("promotion", "~"))))
-                        ):
-                            copies["remote-state/" + str(obj.relative_to(state_root))] = obj
+                paths = list((state_root / "checkpoints").glob(head + "*.json"))
+                if release := doc.get("promotion"):
+                    path_scope([release])
+                    paths.append(state_root / "releases" / (doc["base"][:12] + "-" + head[:12] + ".json"))
+                    paths.extend((state_root / "releases" / release).rglob("*"))
+                for obj in paths:
+                    if obj.is_file() and not obj.is_symlink():
+                        copies["remote-state/" + str(obj.relative_to(state_root))] = obj
             for obj in (artifacts.home() / "publication-fences").glob("*.withdrawn"):
                 copies["fences/" + obj.name] = obj
         for relative, source in copies.items():
@@ -132,6 +145,8 @@ def backup(authority, destination, state_root=None):
             artifacts.fsync_dir(folder)
         if refs(authority) != kept or authority.mode()["ref"] != barrier["ref"]:
             raise WriterError("the writer boundary changed during backup")
+        if witness.db.execute("PRAGMA data_version").fetchone()[0] != version:
+            raise WriterError("a command or late receipt arrived during backup. Retry at the new boundary")
         stage.rename(target)
         artifacts.fsync_dir(target.parent)
     return {
@@ -161,7 +176,19 @@ def restore(authority, directory, state_root=None):
     for name, sha in descriptor["files"].items():
         path_scope([name])
         if name not in ("refs.bundle", "events.sqlite") and not name.startswith(
-            ("capture/", "local/", "ordinary/", "remote-state/", "fences/")
+            (
+                "capture/segments/",
+                "capture/streams/",
+                "capture/bindings/",
+                "capture/renditions/",
+                "local/prepared-reviews/",
+                "local/run-inputs/",
+                "local/view-generations/",
+                "ordinary/",
+                "remote-state/releases/",
+                "remote-state/checkpoints/",
+                "fences/",
+            )
         ):
             raise WriterError("unknown recovery member")
         path = source / name
@@ -198,19 +225,22 @@ def restore(authority, directory, state_root=None):
         capture = CaptureStore()
         for name in descriptor["files"]:
             if name.startswith("capture/"):
-                dest = capture.root / name.removeprefix("capture/")
+                root, relative = capture.root, name.removeprefix("capture/")
             elif name.startswith("local/"):
-                dest = authority.directory / name.removeprefix("local/")
+                root, relative = authority.directory, name.removeprefix("local/")
             elif name == "events.sqlite":
-                dest = authority.directory / name
+                root, relative = authority.directory, name
             elif name.startswith("fences/"):
-                dest = artifacts.home() / "publication-fences" / name.removeprefix("fences/")
+                root, relative = artifacts.home() / "publication-fences", name.removeprefix("fences/")
             elif name.startswith("remote-state/"):
                 if not state_root:
                     raise WriterError("restore needs the local remote-intent directory")
-                dest = Path(state_root) / name.removeprefix("remote-state/")
+                root, relative = Path(state_root), name.removeprefix("remote-state/")
             else:
                 continue
+            dest = root / relative
+            if dest.is_symlink() or not dest.resolve().is_relative_to(root.resolve()):
+                raise WriterError("recovery member leaves its destination: " + name)
             if dest.exists() and file_hash(dest) != descriptor["files"][name]:
                 raise WriterError("recovery destination already contains different bytes for " + name)
             if not dest.exists():
@@ -223,7 +253,12 @@ def restore(authority, directory, state_root=None):
             elif binding.get("access") == "ordinary":
                 with contextlib.closing(artifacts.Archive()) as archive:
                     archive.seal_log(source / "ordinary" / (sha + ".gz"), sha, f"traces/{sid}/{sha}.jsonl", session=sid)
-        if authority.read(descriptor["barrier"])[0].get("mode") != "paused":
+        from commit_writer import CONTROL
+
+        if (
+            hold.get(CONTROL) != descriptor["barrier"]
+            or authority.read(descriptor["barrier"])[0].get("mode") != "paused"
+        ):
             raise WriterError("backup has no paused authority barrier")
         authority.transaction([f"create {name} {sha}" for name, sha in hold.items()])
     with authority.ledger() as ledger:

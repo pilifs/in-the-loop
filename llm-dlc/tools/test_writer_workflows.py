@@ -1,4 +1,5 @@
 """Exercise ordinary scoped commits, watcher landing and producer loss in an isolated repository."""
+
 import contextlib
 import gzip
 import hashlib
@@ -20,13 +21,13 @@ import run_common
 import sync
 import test_promotion
 from test_promotion_records import paths
-import writer_workspace
+
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
 
 
 class Outage:
-    def __init__(self, case, baseline_files=None, *, checkpoint_baseline=True):
+    def __init__(self, case, baseline_files=None, *, checkpoint_baseline=True, initialize=True):
         self.case = case
         self.fixture = test_promotion.Writer()
         self.fixture.setUp()
@@ -34,20 +35,28 @@ class Outage:
         case.addCleanup(self.fixture.doCleanups)
         self.root = self.fixture.root
         # This fixture's destinations are the local bare repository, folder CDN and directory archive.
-        for patch in (mock.patch.object(sync, "person_at_terminal", return_value=True),
-                      mock.patch.object(sync, "fetch_log", lambda url: gzip.decompress(
-                          (self.fixture.cdn / url.removeprefix(sync.CDN_BASE + "/")).read_bytes()))):
+        for patch in (
+            mock.patch.object(sync, "person_at_terminal", return_value=True),
+            mock.patch.object(
+                sync,
+                "fetch_log",
+                lambda url: gzip.decompress((self.fixture.cdn / url.removeprefix(sync.CDN_BASE + "/")).read_bytes()),
+            ),
+        ):
             patch.start()
             case.addCleanup(patch.stop)
         if baseline_files:
-            original=self.fixture.jj
-            with mock.patch.object(self.fixture,"jj",lambda *args:original("--config","snapshot.max-new-file-size=100MiB",*args)):
+            original = self.fixture.jj
+            with mock.patch.object(
+                self.fixture, "jj", lambda *args: original("--config", "snapshot.max-new-file-size=100MiB", *args)
+            ):
                 self.fixture.commit("Install the rehearsal inputs", baseline_files)
             if checkpoint_baseline:
                 self.fixture.checkpointed()
         self.authority = commit_writer.Authority(self.root)
         self.base = run_common.working_parents(self.root)[0]
-        self.authority.initialize(self.base, "recovery-rehearsal")
+        if initialize:
+            self.authority.initialize(self.base, "recovery-rehearsal")
         self.timings = {}
 
     def stage(self, operation, task):
@@ -56,13 +65,33 @@ class Outage:
         self.timings[operation] = round(time.monotonic() - start, 6)
         return result
 
-    def producer(self, name, parent):
+    def producer(self, name, parent, *, content=None, observer=None, land=True, colocate=True):
         folder = self.root.parent / name
-        self.fixture.jj("workspace", "add", "--name", name, "-r", parent, str(folder))
+        self.fixture.jj(
+            "workspace", "add", "--colocate" if colocate else "--no-colocate", "--name", name, "-r", parent, str(folder)
+        )
         sid = "evidence-" + name
         source = self.root.parent / (sid + ".jsonl")
-        source.write_text(json.dumps({"type": "user", "timestamp": "2026-12-09T12:00:00Z",
-                                      "message": {"role": "user", "content": "Record " + name}}) + "\n")
+        source.write_text(
+            json.dumps(
+                {
+                    "type": "user",
+                    "timestamp": "2026-12-09T12:00:00Z",
+                    "message": {"role": "user", "content": content or "Record " + name},
+                }
+            )
+            + "\n"
+        )
+        sources = {sid: source}
+        if observer:
+            from capture_store import register_activity
+
+            other = self.root.parent / (observer + ".jsonl")
+            other.write_text(
+                json.dumps({"type": "user", "message": {"role": "user", "content": "Following this workspace"}}) + "\n"
+            )
+            sources[observer] = other
+            register_activity(commit_writer.Authority(folder), observer, other)
         relative = name + ".txt"
         (folder / relative).write_text(name + "\n")
         (folder / "unrelated.txt").write_text("another edit\n")
@@ -70,22 +99,37 @@ class Outage:
         with contextlib.ExitStack() as stack:
             for k, v in paths(folder).items():
                 stack.enter_context(mock.patch.object(sync, k, v))
-            for k, v in {"session_transcripts": [source], "running_session": sid, "own_transcript": True,
-                         "running_transcript": None, "transcript_of": source}.items():
+            for k, v in {"running_session": sid, "own_transcript": True, "running_transcript": None}.items():
                 stack.enter_context(mock.patch.object(sync, k, return_value=v))
+            stack.enter_context(mock.patch.object(sync, "transcript_of", side_effect=lambda session: sources[session]))
+            stack.enter_context(
+                mock.patch.object(sync, "session_transcripts", side_effect=AssertionError("walked unrelated sessions"))
+            )
+            stack.enter_context(
+                mock.patch.object(sync, "all_manifests", side_effect=AssertionError("walked all historical manifests"))
+            )
+            stack.enter_context(
+                mock.patch.object(sync, "fetch_log", side_effect=AssertionError("contacted publication during commit"))
+            )
             stack.enter_context(contextlib.redirect_stdout(out))
             stack.enter_context(contextlib.redirect_stderr(err))
-            result = self.stage("prepare-" + name, lambda: sync.run("commit", ["--only", relative, "-m", "Record " + name]))
+            result = self.stage(
+                "prepare-" + name, lambda: sync.run("commit", ["--only", relative, "-m", "Record " + name])
+            )
         self.case.assertEqual(result, 0, err.getvalue() or out.getvalue())
         self.case.assertIn("in the commit: " + relative, out.getvalue())
         self.case.assertEqual((folder / "unrelated.txt").read_text(), "another edit\n")
         run = run_common.Run(self.root, self.root / "llm-dlc/loop-summaries" / ("single-" + name))
+        if not land:
+            return folder, run
         landed = self.stage("land-" + name, lambda: landing.land(run, name))
+        self.timings["writer-lock-" + name] = landed["timing"]["underWriterSeconds"]
+        self.timings["writer-wait-" + name] = landed["timing"]["waitingForWriterSeconds"]
         self.case.assertEqual(landed["workspaceView"]["state"], "refreshed", landed)
         self.case.assertEqual(run_common.working_parents(self.root), [landed["commit"]])
         self.case.assertEqual(landing.land(run, name)["receipt"], landed["receipt"])
         receipt = self.authority.receipt(landed["submission"])
-        binding, = receipt["evidence"]["bindings"]
+        (binding,) = receipt["evidence"]["bindings"]
         self.case.assertEqual(binding["session"], sid)
         self.case.assertEqual(receipt["producer"], sid)
         self.case.assertNotIn("unrelated.txt", receipt["paths"])
@@ -103,18 +147,61 @@ class Outage:
         shutil.rmtree(folder)  # only the first disposable producer, after its durable acceptance
         self.case.assertEqual(self.fixture.puts, [])
         import writer_effects
-        private = self.stage("private-transfer", lambda: writer_effects.work(
-            self.authority, "private-transfer", writer_effects.transfer, limit=2))
+
+        private = self.stage(
+            "private-transfer",
+            lambda: writer_effects.work(self.authority, "private-transfer", writer_effects.transfer, limit=2),
+        )
         self.case.assertEqual([row["state"] for row in private], ["done", "done"], private)
         with contextlib.closing(artifacts.Archive()) as archive:
             for receipt, plain in [(first, a), (second, b)]:
-                cut, = receipt["evidence"]["bindings"]
-                self.case.assertEqual(gzip.decompress(archive.object_path("ordinary", cut["sha256"], "gzip").read_bytes()), plain)
+                (cut,) = receipt["evidence"]["bindings"]
+                self.case.assertEqual(
+                    gzip.decompress(archive.object_path("ordinary", cut["sha256"], "gzip").read_bytes()), plain
+                )
         self.case.assertEqual(self.fixture.checkpointed(), second["after"])
         return [(first, a), (second, b)]
 
 
 class Workflows(unittest.TestCase):
+    @cost("tool")
+    def test_competing_watcher_landings_recover_one_receipt_each_and_attribute_only_the_producer(self):
+        from concurrent.futures import ThreadPoolExecutor
+        import threading
+
+        host = Outage(self)
+        _, left = host.producer("left", host.base, observer="passive-observer", land=False)
+        _, right = host.producer("right", host.base, land=False, colocate=False)
+        barrier = threading.Barrier(2)
+        admit = commit_writer.Authority.admit
+
+        def race(authority, *args, **kwargs):
+            barrier.wait(timeout=8)
+            return admit(authority, *args, **kwargs)
+
+        def attempt(run, name):
+            try:
+                return landing.land(run, name)
+            except run_common.Problem as error:
+                return json.loads(str(error))
+
+        with mock.patch.object(commit_writer.Authority, "admit", race), ThreadPoolExecutor(max_workers=2) as workers:
+            jobs = [workers.submit(attempt, run, name) for run, name in ((left, "left"), (right, "right"))]
+            answers = [job.result() for job in jobs]
+        self.assertEqual(sorted(answer.get("landed", answer.get("state")) for answer in answers), ["accepted", "stale"])
+        for run, name in ((left, "left"), (right, "right")):
+            answer = landing.land(run, name)
+            restored = commit_writer.Authority(host.root).receipt(answer["submission"])
+            self.assertEqual(restored["producer"], "evidence-" + name)
+            self.assertEqual(restored["descriptor"], answer["receipt"])
+            if name == "left":
+                self.assertEqual(
+                    {b["session"] for b in restored["evidence"]["bindings"]}, {"evidence-left", "passive-observer"}
+                )
+        tip = subprocess.check_output(["git", "-C", str(host.root), "rev-parse", commit_writer.LINE], text=True).strip()
+        self.assertEqual(host.authority.call("show", tip + ":left.txt"), b"left\n")
+        self.assertEqual(host.authority.call("show", tip + ":right.txt"), b"right\n")
+
     @cost("tool")
     def test_watcher_lands_two_scoped_commits_while_the_publisher_is_offline(self):
         rehearsal = Outage(self)
@@ -124,8 +211,9 @@ class Workflows(unittest.TestCase):
             statuses = ledger.status()
             self.assertEqual(sum(row["kind"] == "CommitLanded" for row in statuses), 6)
             self.assertEqual([row["state"] for row in statuses if row["consumer"] == "checkpoint"], ["done", "done"])
-        remote = subprocess.check_output(["git", "--git-dir", str(rehearsal.fixture.remote),
-                                          "rev-parse", "refs/heads/develop"], text=True).strip()
+        remote = subprocess.check_output(
+            ["git", "--git-dir", str(rehearsal.fixture.remote), "rev-parse", "refs/heads/develop"], text=True
+        ).strip()
         self.assertEqual(remote, cuts[-1][0]["after"])
         self.assertTrue(all(cut["state"] == "accepted" for cut, _ in cuts))
 

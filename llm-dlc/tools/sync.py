@@ -4835,6 +4835,10 @@ def main(argv: list[str]) -> int:
         signal.signal(sig, _terminated)
     try:
         with perf.phase(cmd or "help"):
+            if cmd == "commit":
+                from writer_workspace import configured
+                if configured(REPO):
+                    return run(cmd, argv[1:])
             if cmd not in LOCKING:
                 return run(cmd, argv[1:])
             with Operation(cmd, exclusive=LOCKING[cmd] == "exclusive"):

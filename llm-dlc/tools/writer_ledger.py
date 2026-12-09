@@ -1,4 +1,5 @@
 """The host's recoverable event index and independently leased deliveries."""
+
 from __future__ import annotations
 
 import contextlib
@@ -28,6 +29,9 @@ class Ledger:
                 id TEXT PRIMARY KEY, submission TEXT NOT NULL, state TEXT NOT NULL, detail TEXT NOT NULL);
             CREATE TABLE IF NOT EXISTS events(
                 seq INTEGER PRIMARY KEY, id TEXT UNIQUE NOT NULL, kind TEXT NOT NULL, payload TEXT NOT NULL);
+            CREATE INDEX IF NOT EXISTS event_command ON events(json_extract(payload,'$.command'));
+            CREATE INDEX IF NOT EXISTS event_run ON events(COALESCE(json_extract(payload,'$.run'),json_extract(payload,'$.payload.run')));
+            CREATE INDEX IF NOT EXISTS event_revision ON events(COALESCE(json_extract(payload,'$.after'),json_extract(payload,'$.revision'),json_extract(payload,'$.payload.target')));
             CREATE TABLE IF NOT EXISTS deliveries(
                 event TEXT NOT NULL REFERENCES events(id), consumer TEXT NOT NULL,
                 state TEXT NOT NULL DEFAULT 'pending', token TEXT, expiry REAL, tries INTEGER NOT NULL DEFAULT 0,
@@ -64,10 +68,12 @@ class Ledger:
         return row["value"] if row else None
 
     def observe_attempt(self, request, state, detail):
-        self.db.execute("""INSERT INTO attempts VALUES (?,?,?,?)
+        self.db.execute(
+            """INSERT INTO attempts VALUES (?,?,?,?)
             ON CONFLICT(id) DO UPDATE SET state=excluded.state,detail=excluded.detail
             WHERE attempts.state NOT IN ('accepted','satisfied')""",
-                        (request["attempt"], request["submission"], state, encoded(detail)))
+            (request["attempt"], request["submission"], state, encoded(detail)),
+        )
 
     def insert_event(self, event, consumers):
         identity, kind, payload = event["id"], event["kind"], encoded(event)
@@ -75,18 +81,31 @@ class Ledger:
         prior = self.db.execute("SELECT payload FROM events WHERE id=?", (identity,)).fetchone()
         if prior["payload"] != payload:
             raise ValueError("event identity already names different evidence")
-        self.db.executemany("INSERT OR IGNORE INTO deliveries(event,consumer,created) VALUES (?,?,?)",
-                            [(identity, c, time.time()) for c in consumers])
+        self.db.executemany(
+            "INSERT OR IGNORE INTO deliveries(event,consumer,created) VALUES (?,?,?)",
+            [(identity, c, time.time()) for c in consumers],
+        )
         self.project(event)
 
     def project(self, event):
-        if event["kind"] not in {"ViewPublished", "InterventionWindow", "TracePublished", "TraceWithdrawn", "MainAdvanced",
-                                  "DevelopCheckpointPublished", "AgentLegStarted", "AgentLegEnded", "QueueModeChanged"}:
+        if event["kind"] not in {
+            "ViewPublished",
+            "InterventionWindow",
+            "TracePublished",
+            "TraceWithdrawn",
+            "MainAdvanced",
+            "DevelopCheckpointPublished",
+            "AgentLegStarted",
+            "AgentLegEnded",
+            "QueueModeChanged",
+        }:
             return
-        self.db.execute("""INSERT INTO views SELECT ?,seq,? FROM events WHERE id=?
+        self.db.execute(
+            """INSERT INTO views SELECT ?,seq,? FROM events WHERE id=?
             ON CONFLICT(aggregate) DO UPDATE SET seq=excluded.seq,payload=excluded.payload WHERE views.seq<excluded.seq
             AND COALESCE(json_extract(excluded.payload,'$.generation'),0)>=COALESCE(json_extract(views.payload,'$.generation'),0)""",
-                        (event["aggregate"], encoded(event), event["id"]))
+            (event["aggregate"], encoded(event), event["id"]),
+        )
 
     def rebuild(self):
         with self.transaction():
@@ -103,9 +122,15 @@ class Ledger:
         row = self.db.execute("SELECT * FROM commands WHERE id=?", (identity,)).fetchone()
         if not row:
             return None
-        return {**dict(row), "payload": json.loads(row["payload"]), "answer": json.loads(row["answer"]) if row["answer"] else None}
+        return {
+            **dict(row),
+            "payload": json.loads(row["payload"]),
+            "answer": json.loads(row["answer"]) if row["answer"] else None,
+        }
 
-    def issue(self, repository, identity, kind, aggregate, payload, consumers, *, expected=None, select=True, extra_events=()):
+    def issue(
+        self, repository, identity, kind, aggregate, payload, consumers, *, expected=None, select=True, extra_events=()
+    ):
         """The command and its work survive a crash together. Existing keys never change meaning."""
         with self.transaction():
             former = self.command(identity)
@@ -117,12 +142,21 @@ class Ledger:
             if expected is not None and current["generation"] != expected:
                 raise ValueError("command generation is stale")
             generation = current["generation"] + 1
-            self.db.execute("INSERT INTO commands VALUES (?,?,?,?,?,'recorded',NULL)",
-                            (identity, kind, aggregate, generation, encoded(payload)))
+            self.db.execute(
+                "INSERT INTO commands VALUES (?,?,?,?,?,'recorded',NULL)",
+                (identity, kind, aggregate, generation, encoded(payload)),
+            )
             if select:
                 self.db.execute("INSERT OR REPLACE INTO selections VALUES (?,?,?)", (aggregate, generation, identity))
-            event = {"schema": "itl-writer-event/v1", "kind": kind, "repository": repository, "aggregate": aggregate,
-                     "command": identity, "generation": generation, "payload": payload}
+            event = {
+                "schema": "itl-writer-event/v1",
+                "kind": kind,
+                "repository": repository,
+                "aggregate": aggregate,
+                "command": identity,
+                "generation": generation,
+                "payload": payload,
+            }
             event["id"] = hashlib.sha256(encoded([repository, kind, identity]).encode()).hexdigest()
             self.insert_event(event, consumers)
             for extra, deliveries in extra_events:
@@ -140,8 +174,15 @@ class Ledger:
 
     def fact(self, repository, kind, aggregate, cause, fields, consumers=()):
         identity = hashlib.sha256(encoded([repository, kind, aggregate, cause]).encode()).hexdigest()
-        doc = {**fields, "schema": "itl-writer-event/v1", "id": identity, "kind": kind, "aggregate": aggregate,
-               "repository": repository, "cause": cause}
+        doc = {
+            **fields,
+            "schema": "itl-writer-event/v1",
+            "id": identity,
+            "kind": kind,
+            "aggregate": aggregate,
+            "repository": repository,
+            "cause": cause,
+        }
         self.insert_event(doc, consumers)
         return doc
 
@@ -160,35 +201,64 @@ class Ledger:
         if seconds <= 0:
             raise ValueError("a delivery lease must have a positive duration")
         with self.transaction():
-            row = self.db.execute("""SELECT d.event,d.tries,e.payload FROM deliveries d JOIN events e ON d.event=e.id
+            row = self.db.execute(
+                """SELECT d.event,d.tries,e.payload FROM deliveries d JOIN events e ON d.event=e.id
                 WHERE consumer=? AND ((state IN ('pending','retry') AND due<=?) OR (state='leased' AND expiry<=?))
-                AND (? IS NULL OR d.event=?) ORDER BY e.seq LIMIT 1""", (consumer, now, now, event, event)).fetchone()
+                AND (? IS NULL OR d.event=?) ORDER BY e.seq LIMIT 1""",
+                (consumer, now, now, event, event),
+            ).fetchone()
             if not row:
                 return None
             token = uuid.uuid4().hex
-            self.db.execute("""UPDATE deliveries SET state='leased',token=?,expiry=?,tries=tries+1
-                WHERE event=? AND consumer=?""", (token, now + seconds, row["event"], consumer))
-            return {"event": json.loads(row["payload"]), "consumer": consumer, "token": token,
-                    "try": row["tries"] + 1, "expiry": now + seconds}
+            self.db.execute(
+                """UPDATE deliveries SET state='leased',token=?,expiry=?,tries=tries+1
+                WHERE event=? AND consumer=?""",
+                (token, now + seconds, row["event"], consumer),
+            )
+            return {
+                "event": json.loads(row["payload"]),
+                "consumer": consumer,
+                "token": token,
+                "try": row["tries"] + 1,
+                "expiry": now + seconds,
+            }
 
     def settle(self, lease, state, detail, *, delay=0, now=None):
         if state not in {"done", "retry", "blocked"}:
             raise ValueError("unknown delivery outcome")
         now = time.time() if now is None else now
-        changed = self.db.execute("""UPDATE deliveries SET state=?,token=NULL,expiry=NULL,due=?,detail=?
+        changed = self.db.execute(
+            """UPDATE deliveries SET state=?,token=NULL,expiry=NULL,due=?,detail=?
             WHERE event=? AND consumer=? AND state='leased' AND token=? AND expiry>?""",
-            (state, now + delay, encoded(detail), lease["event"]["id"], lease["consumer"], lease["token"], now))
+            (state, now + delay, encoded(detail), lease["event"]["id"], lease["consumer"], lease["token"], now),
+        )
         return changed.rowcount == 1
 
     def retry(self, event, consumer):
-        return bool(self.db.execute("""UPDATE deliveries SET state='pending',due=0
-            WHERE event=? AND consumer=? AND state IN ('retry','blocked')""", (event, consumer)).rowcount)
+        return bool(
+            self.db.execute(
+                """UPDATE deliveries SET state='pending',due=0
+            WHERE event=? AND consumer=? AND state IN ('retry','blocked')""",
+                (event, consumer),
+            ).rowcount
+        )
+
+    def lookup(self, *, event=None, command=None, run=None, commit=None, deliveries=False):
+        columns = {
+            "e.id": event,
+            "json_extract(e.payload,'$.command')": command,
+            "COALESCE(json_extract(e.payload,'$.run'),json_extract(e.payload,'$.payload.run'))": run,
+            "COALESCE(json_extract(e.payload,'$.after'),json_extract(e.payload,'$.revision'),json_extract(e.payload,'$.payload.target'))": commit,
+        }
+        conditions = {column: value for column, value in columns.items() if value is not None}
+        where = " WHERE " + " AND ".join(column + "=?" for column in conditions) if conditions else ""
+        if deliveries:
+            query = """SELECT d.event,e.kind,d.consumer,d.state,d.tries,d.created,d.due,d.expiry,d.detail
+                FROM events e JOIN deliveries d ON d.event=e.id"""
+            rows = self.db.execute(query + where + " ORDER BY e.seq,d.consumer", tuple(conditions.values()))
+            return [{**dict(row), "detail": json.loads(row["detail"]) if row["detail"] else None} for row in rows]
+        rows = self.db.execute("SELECT e.payload FROM events e" + where + " ORDER BY e.seq", tuple(conditions.values()))
+        return [json.loads(row[0]) for row in rows]
 
     def status(self, event=None):
-        query = """SELECT d.event,e.kind,d.consumer,d.state,d.tries,d.created,d.due,d.expiry,d.detail
-            FROM deliveries d JOIN events e ON d.event=e.id"""
-        args = ()
-        if event:
-            query, args = query + " WHERE d.event=?", (event,)
-        rows = self.db.execute(query + " ORDER BY e.seq,d.consumer", args)
-        return [{**dict(row), "detail": json.loads(row["detail"]) if row["detail"] else None} for row in rows]
+        return self.lookup(event=event, deliveries=True)

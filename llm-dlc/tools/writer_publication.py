@@ -1,4 +1,5 @@
 """Freeze a normal release request and execute independent, fenced publication deliveries."""
+
 from __future__ import annotations
 
 import contextlib
@@ -6,7 +7,6 @@ from dataclasses import replace
 import fcntl
 import hashlib
 import json
-from pathlib import Path
 import time
 
 import artifacts
@@ -42,9 +42,11 @@ def record_request(s, authority, state, inventory, folder, skipped):
     if marks:
         promotion.record_withheld(s, state, marks)
         inventory = promotion.inventory(s, old, new, archive=False, test=None)
-    cuts = [{"session": row["session"], "digest": row["digest"].removeprefix("sha256:"), "kind": row["kind"]}
-            for row in inventory["members"]["traces"] if row["disposition"] == "pending"
-            and (row.get("evidence") or {}).get("state") != "unpublished"]
+    cuts = [
+        {"session": row["session"], "digest": row["digest"].removeprefix("sha256:"), "kind": row["kind"]}
+        for row in inventory["members"]["traces"]
+        if row["disposition"] == "pending" and (row.get("evidence") or {}).get("state") != "unpublished"
+    ]
     # The complete frozen selection is stable on retry even after an individual transfer changes disposition.
     with authority.ledger() as ledger:
         if prior := ledger.command(logical):
@@ -52,40 +54,81 @@ def record_request(s, authority, state, inventory, folder, skipped):
         children = []
         for cut in cuts:
             identity = key([logical, "public-transfer", cut["session"], cut["digest"]])
-            event = {"schema": "itl-writer-event/v1", "repository": repo, "id": identity, "command": logical,
-                     "kind": "PublicTransferRequested", "aggregate": destination(cut["session"], cut["digest"]),
-                     "session": cut["session"], "digest": cut["digest"], "kindOfCut": cut["kind"]}
+            event = {
+                "schema": "itl-writer-event/v1",
+                "repository": repo,
+                "id": identity,
+                "command": logical,
+                "kind": "PublicTransferRequested",
+                "aggregate": destination(cut["session"], cut["digest"]),
+                "session": cut["session"],
+                "digest": cut["digest"],
+                "kindOfCut": cut["kind"],
+            }
             children.append((event, ["public-transfer"]))
-        payload = {"base": old, "target": new, "tree": state["tree"], "promotion": state["id"], "skip": skipped,
-                   "cuts": cuts, "transfers": [e["id"] for e, _ in children],
-                   "inventory": key([[r["session"], r["digest"], r["kind"]] for r in inventory["members"]["traces"]]),
-                   "authorizedBy": "promotion-request"}
-        return ledger.issue(repo, logical, "RequestPromotion", "remote/origin/main", payload, ["promotion-finalize"],
-                            select=False, extra_events=children)
+        payload = {
+            "base": old,
+            "target": new,
+            "tree": state["tree"],
+            "promotion": state["id"],
+            "skip": skipped,
+            "cuts": cuts,
+            "transfers": [e["id"] for e, _ in children],
+            "inventory": key([[r["session"], r["digest"], r["kind"]] for r in inventory["members"]["traces"]]),
+            "authorizedBy": "promotion-request",
+        }
+        return ledger.issue(
+            repo,
+            logical,
+            "RequestPromotion",
+            "remote/origin/main",
+            payload,
+            ["promotion-finalize"],
+            select=False,
+            extra_events=children,
+        )
 
 
 def fenced(s, sid, sha):
-    return ((sid, sha) in s.traces.withdrawn_logs() or
-            (artifacts.home() / "publication-fences" / (destination(sid, sha) + ".withdrawn")).exists())
+    return (sid, sha) in s.traces.withdrawn_logs() or (
+        artifacts.home() / "publication-fences" / (destination(sid, sha) + ".withdrawn")
+    ).exists()
 
 
 def mark_withdrawal(sid, sha, occurrence):
     target = artifacts.home() / "publication-fences" / (destination(sid, sha) + ".withdrawn")
     if not target.exists():
-        artifacts.write_durably(target, json.dumps({"session": sid, "sha256": sha, "occurrence": occurrence,
-                                                   "readback": "pending"}).encode(), replace=False)
+        artifacts.write_durably(
+            target,
+            json.dumps(
+                {
+                    "session": sid,
+                    "sha256": sha,
+                    "occurrence": occurrence,
+                    "disposition": "withdrawn" if occurrence else "unpublished",
+                    "readback": "pending",
+                }
+            ).encode(),
+            replace=False,
+        )
 
 
-def retract(s, sid, sha):
-    url = s.traces.log_url(sid, sha)
-    s.traces.delete_log(sid, sha)
-    s.traces.purge_url(url)
-    if s.traces.served(url, sha) != "absent":
-        raise WriterError("withdrawal awaits serving-boundary readback")
+def retract(s, sid, sha, representations=()):
+    names = sorted({sha, *representations})
     target = artifacts.home() / "publication-fences" / (destination(sid, sha) + ".withdrawn")
-    if target.is_file():
+    marker = json.loads(target.read_bytes()) if target.is_file() else {}
+    for name in names:
+        mark_withdrawal(sid, name, marker.get("occurrence"))
+    for name in names:
+        url = s.traces.log_url(sid, name)
+        s.traces.delete_log(sid, name)
+        s.traces.purge_url(url)
+        if s.traces.served(url, name) != "absent":
+            raise WriterError("withdrawal awaits serving-boundary readback")
+    for name in names:
+        target = artifacts.home() / "publication-fences" / (destination(sid, name) + ".withdrawn")
         doc = json.loads(target.read_bytes())
-        artifacts.write_durably(target, json.dumps({**doc, "readback": "absent"}).encode())
+        artifacts.write_durably(target, json.dumps({**doc, "representations": names, "readback": "absent"}).encode())
 
 
 def publish(s, authority, event):
@@ -109,28 +152,64 @@ def publish(s, authority, event):
                 raise WriterError("publication is paused at the cutover barrier")
             if s.traces.served(s.traces.log_url(sid, sha), sha) == "mismatch":
                 raise WriterError("integrity failure at the immutable public content address")
-            row = {"session": sid, "digest": "sha256:" + sha, "kind": event["kindOfCut"],
-                   "disposition": "pending"}
+            from capture_store import CaptureStore
+
+            capture = CaptureStore()
+            prior = promotion.published_urls(s)
+            corrected = None if (sid, sha) in prior else capture.rendition(sid, sha, s.state.Redactor(at=req["target"]))
+            selected = corrected["sha256"] if corrected else sha
+            if corrected:
+                current = authority.ref(LINE)
+                if current != req["target"]:
+                    applicable = capture.rendition(sid, sha, s.state.Redactor(at=current))
+                    if not applicable or applicable["sha256"] != selected:
+                        raise WriterError("a later policy selection superseded this rendition")
+                if fenced(s, sid, selected):
+                    raise WriterError("successor rendition was withdrawn")
+                if s.traces.served(s.traces.log_url(sid, selected), selected) == "mismatch":
+                    raise WriterError("integrity failure at the immutable successor content address")
+                with contextlib.closing(artifacts.Archive()) as archive:
+                    capture.assemble(sid, selected, corrected["cutId"], archive)
+            row = {"session": sid, "digest": "sha256:" + selected, "kind": event["kindOfCut"], "disposition": "pending"}
             try:
                 work = promotion.publish_pending(s, state, {"members": {"traces": [row]}}, folder)
             except Exception:
                 if fenced(s, sid, sha):
-                    retract(s, sid, sha)
-                    if successor := promotion.resealed(s).get((sid, sha)):
-                        retract(s, sid, successor)
+                    successor = promotion.resealed(s).get((sid, sha), selected)
+                    retract(s, sid, sha, (selected, successor))
                 raise
-            represented = promotion.resealed(s).get((sid, sha), sha)
+            represented = promotion.resealed(s).get((sid, selected), selected)
             url = s.traces.log_url(sid, represented)
             if fenced(s, sid, sha) or fenced(s, sid, represented):
-                retract(s, sid, represented)
-                if represented != sha:
-                    retract(s, sid, sha)
+                retract(s, sid, sha, (represented,))
                 raise WriterError("withdrawal won during public transfer")
             plain = s.traces.fetch_log(url)
             if hashlib.sha256(plain).hexdigest() != represented:
                 raise WriterError("served representation failed its digest readback")
-            fields = {"named": sha, "session": sid, "sha256": represented, "bytes": len(plain), "url": url,
-                      "revision": req["target"], "readback": "verified"}
+            if corrected and represented != selected:
+                raise WriterError("uploader readback differs from the qualified successor")
+            if corrected and promotion.resealed(s).get((sid, sha)) != represented:
+                mapped = promotion.record_publication(
+                    s,
+                    sid,
+                    sha,
+                    "resealed",
+                    **{"as": "sha256:" + represented},
+                    by="release " + req["promotion"],
+                    cut=corrected["cutId"],
+                )
+                promotion.seal_publications(s, [mapped])
+            fields = {
+                "named": sha,
+                "session": sid,
+                "sha256": represented,
+                "bytes": len(plain),
+                "url": url,
+                "revision": req["target"],
+                "readback": "verified",
+            }
+            if corrected:
+                fields.update(cutId=corrected["cutId"], locallyAvailableAt=corrected["availableAt"])
             with ledger.transaction():
                 ledger.fact(event["repository"], "TracePublished", destination(sid, sha), event["id"], fields)
             return {**fields, "newPublications": work["published"], "verifiedAt": time.time()}
@@ -138,6 +217,7 @@ def publish(s, authority, event):
 
 def finalize(s, authority, event):
     from promotion_records import Blocked
+
     with authority.ledger() as ledger:
         cmd = ledger.command(event["command"])
         if cmd["state"] == "completed":
@@ -146,10 +226,12 @@ def finalize(s, authority, event):
         for child in req["transfers"]:
             if not any(row["state"] == "done" for row in ledger.status(child)):
                 raise WriterError("awaiting public transfer " + child)
+
         def closed(state, doc, folder):
             if any(row["disposition"] == "pending" for row in doc["members"]["traces"]):
                 raise Blocked("a trace in the frozen range still needs its authorized disposition")
             return {"to_publish": 0, "published": 0, "scans": 0, "from": {}}
+
         bound = replace(s, operations=replace(s.operations, publish_pending_logs=closed))
         code = promotion._release(bound, req["target"], False, req["skip"], expected_base=req["base"])
         if code:
@@ -158,7 +240,12 @@ def finalize(s, authority, event):
         remote = promotion.observed(s, promotion.tag_name(req["target"]))
         if remote["tag_commit"] != req["target"] or not authority.ancestor(req["target"], remote["main"]):
             raise WriterError("the remote has not acknowledged main and its matching promotion tag")
-        fields = {"before": req["base"], "after": req["target"], "tag": remote["tag"], "tagTarget": remote["tag_commit"]}
+        fields = {
+            "before": req["base"],
+            "after": req["target"],
+            "tag": remote["tag"],
+            "tagTarget": remote["tag_commit"],
+        }
         with ledger.transaction():
             fact = ledger.fact(event["repository"], "MainAdvanced", "remote/origin/main", cmd["id"], fields, ["site"])
             ledger.answer(cmd["id"], "completed", fact)
@@ -169,8 +256,13 @@ def release(s, authority, revision, skipped, queue_only):
     if not s.state.person_at_terminal() and s.state.in_agent_session() and not s.traces.rehearsal_state():
         raise WriterError("a promotion request needs the operator's selection")
     made = []
-    code = promotion._release(s, revision, False, skipped,
-                              request=lambda state, doc, folder: made.append(record_request(s, authority, state, doc, folder, skipped)))
+    code = promotion._release(
+        s,
+        revision,
+        False,
+        skipped,
+        request=lambda state, doc, folder: made.append(record_request(s, authority, state, doc, folder, skipped)),
+    )
     if code or not made:
         return code
     cmd = made[0]
@@ -178,11 +270,15 @@ def release(s, authority, revision, skipped, queue_only):
     if queue_only or cmd["state"] == "completed":
         return 0
     pairs = [(e, "public-transfer", publish) for e in cmd["payload"]["transfers"]]
-    pairs.append((key([authority.baseline()["repository"], "RequestPromotion", cmd["id"]]), "promotion-finalize", finalize))
+    pairs.append(
+        (key([authority.baseline()["repository"], "RequestPromotion", cmd["id"]]), "promotion-finalize", finalize)
+    )
     for identity, consumer, handle in pairs:
         with authority.ledger() as ledger:
             ledger.retry(identity, consumer)
-        receipts = writer_effects.work(authority, consumer, lambda e: handle(s, authority, e), event=identity, lease_seconds=3600)
+        receipts = writer_effects.work(
+            authority, consumer, lambda e: handle(s, authority, e), event=identity, lease_seconds=3600
+        )
         if any(row["state"] != "done" for row in receipts):
             print(json.dumps(receipts))
             return 1
@@ -203,8 +299,15 @@ def request_checkpoint(s, authority, revision, queue_only):
     repo = authority.baseline()["repository"]
     identity = key([repo, "RequestCheckpoint", before, head])
     with authority.ledger() as ledger:
-        cmd = ledger.issue(repo, identity, "RequestCheckpoint", "remote/origin/develop",
-                           {"before": before, "target": head}, ["checkpoint"], select=False)
+        cmd = ledger.issue(
+            repo,
+            identity,
+            "RequestCheckpoint",
+            "remote/origin/develop",
+            {"before": before, "target": head},
+            ["checkpoint"],
+            select=False,
+        )
     if queue_only:
         print(json.dumps({"checkpointRequest": identity, "state": cmd["state"], "target": head}))
         return 0
@@ -227,20 +330,32 @@ def checkpoint_effect(s, authority, event):
         observed = checkpoint.remote_ref(s, "develop")
         if observed not in (before, head):
             if observed and authority.ancestor(head, observed):
-                result = {"state": "subsumed", "selected": head, "observed": observed, "individualTransition": "unconfirmed"}
+                result = {
+                    "state": "subsumed",
+                    "selected": head,
+                    "observed": observed,
+                    "individualTransition": "unconfirmed",
+                }
                 with ledger.transaction():
                     ledger.answer(cmd["id"], "completed", result)
                 return result
             raise WriterError(f"stale remote checkpoint expected {before}, observed {observed}")
         code = checkpoint.cmd_checkpoint(s, ["--rev", head], expected_remote=before)
         if code:
-            raise WriterError("the authoritative outgoing-history checkpoint check or remote lease refused this selection")
+            raise WriterError(
+                "the authoritative outgoing-history checkpoint check or remote lease refused this selection"
+            )
         path = checkpoint.receipt_path(s, head)
         saved = json.loads(path.read_bytes()) if path.is_file() else {}
         if (saved.get("before"), saved.get("after")) != (before, head):
             raise WriterError("observed remote target has no matching checkpoint transition receipt")
         with ledger.transaction():
-            result = ledger.fact(event["repository"], "DevelopCheckpointPublished", "remote/origin/develop", cmd["id"],
-                                 {"before": before, "after": head, "receiptSha256": hashlib.sha256(path.read_bytes()).hexdigest()})
+            result = ledger.fact(
+                event["repository"],
+                "DevelopCheckpointPublished",
+                "remote/origin/develop",
+                cmd["id"],
+                {"before": before, "after": head, "receiptSha256": hashlib.sha256(path.read_bytes()).hexdigest()},
+            )
             ledger.answer(cmd["id"], "completed", result)
         return result

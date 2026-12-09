@@ -1,4 +1,5 @@
 """Move the integration workspace to an admitted SHA without taking a producer's working copy."""
+
 from __future__ import annotations
 
 import json
@@ -14,6 +15,12 @@ def configured(root):
     if not (root / ".jj").exists():
         return None
     git_dir = root / ".git"
+    if not git_dir.exists():
+        from git_objects import jj_git_directory
+
+        git_dir = jj_git_directory(root)
+        if git_dir is None:
+            return None
     if git_dir.is_file():
         pointer = git_dir.read_text().strip()
         if not pointer.startswith("gitdir: "):
@@ -30,6 +37,11 @@ def configured(root):
 def generated_subject(verb, detail):
     subject = f"{verb} {' '.join(detail.split())}"
     return subject if len(subject) <= 72 else subject[:69].rstrip() + "..."
+
+
+def phase_workspace(root):
+    name = jj(root, "workspace", "list", "-T", "if(current_workspace, name)")
+    return name if name.startswith("proof-line-") else None
 
 
 def jj(root, *args, snapshot=False):
@@ -59,6 +71,7 @@ def refresh(authority):
 
 class RevisionPath:
     """The small path interface phase_outputs reads, bound to a single Git tree."""
+
     def __init__(self, authority, revision, path=PurePosixPath()):
         self.authority, self.revision, self.path = authority, revision, path
 
@@ -86,12 +99,20 @@ class RevisionPath:
 def phase_checks(authority, scope, incoming, expected):
     sys.path.append(str(Path(__file__).resolve().parents[2] / "jobs"))
     from assembly_records import phase_outputs
+
     base = authority.call("merge-base", incoming, expected).decode().strip()
+
     def content(rev, path):
         member = RevisionPath(authority, rev) / path
         return member.read_bytes() if member.is_file() else None
-    phase_outputs(RevisionPath(authority, incoming), scope, lambda p: content(base, p),
-                  authority.changes(base, incoming), lambda p: content(expected, p))
+
+    phase_outputs(
+        RevisionPath(authority, incoming),
+        scope,
+        lambda p: content(base, p),
+        authority.changes(base, incoming),
+        lambda p: content(expected, p),
+    )
 
 
 def merge_candidate(root, expected, incoming, message):
@@ -112,7 +133,7 @@ def merge_candidate(root, expected, incoming, message):
 
 def land(run, workspace, message, authority):
     import landing
-    from sync_commands.writer import submit
+    from sync_commands.writer import attributed, submit
     import sync
 
     root = run.root
@@ -130,6 +151,8 @@ def land(run, workspace, message, authority):
     result = authority.receipt(submission)
     try:
         if result is None:
+            with landing.timing.stage("preparation", "watcher decisions"):
+                landing.commit_pending_decisions(run)
             old = authority.ref(LINE)
             scope = None
             if workspace.startswith("proof-line-"):
@@ -140,11 +163,22 @@ def land(run, workspace, message, authority):
             if not authority.ancestor(old, incoming) and not authority.ancestor(incoming, old):
                 words = message or (generated_subject("Merge", name + " into the line"),)
                 candidate = merge_candidate(root, old, incoming, words)
+
             def fence(request):
                 if scope and landing.phase_scope(root, run, folder) != scope:
                     return "phase ownership or generation changed during preparation"
-            result = submit(services, authority, submission, old, candidate, producer_root=folder,
-                            phase=scope, fence=fence)
+
+            result = submit(
+                services,
+                authority,
+                submission,
+                old,
+                candidate,
+                producer_root=folder,
+                producer=attributed(services, incoming),
+                phase=scope,
+                fence=fence,
+            )
         if result["state"] not in ("accepted", "satisfied"):
             raise WriterError(json.dumps(result, sort_keys=True))
         # Publishing the canonical ref also covers an exit before the jj workspace reflects it.
@@ -153,7 +187,12 @@ def land(run, workspace, message, authority):
                 checkout = refresh(authority)
             except WriterError as exc:
                 checkout = {"state": "pending", "reason": str(exc)}
-        return {"landed": result["state"], "commit": result["after"], "submission": submission,
-                "receipt": result["descriptor"], "workspaceView": checkout}
+        return {
+            "landed": result["state"],
+            "commit": result["after"],
+            "submission": submission,
+            "receipt": result["descriptor"],
+            "workspaceView": checkout,
+        }
     except (WriterError, OSError) as exc:
         raise run_common.Problem(str(exc)) from exc
