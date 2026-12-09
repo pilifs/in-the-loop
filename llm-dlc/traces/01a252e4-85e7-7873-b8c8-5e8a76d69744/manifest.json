@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "01a252e4-85e7-7873-b8c8-5e8a76d69744",
-  "status": "ended",
+  "status": "open",
   "title": null,
   "first_prompt": "See brief below to address a major bottleneck in our process. Let's implement now in a new workspace so we can merge soon and unblock work. Ask questions to clarify if needed.\n\n# Fixing fresh-workspac",
   "client": {
@@ -12,25 +12,25 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-12-07T23:44:58.683Z",
-  "ended": "2026-12-09T07:59:20.759Z",
-  "duration_seconds": 116062,
+  "ended": "2026-12-09T12:23:50.209Z",
+  "duration_seconds": 131932,
   "stats": {
-    "turns": 16,
-    "api_calls": 519,
-    "tool_calls": 1057,
-    "tool_errors": 31,
-    "compactions": 1,
+    "turns": 19,
+    "api_calls": 542,
+    "tool_calls": 1129,
+    "tool_errors": 33,
+    "compactions": 2,
     "peak_context_tokens": 516862,
     "usage": {
-      "input_tokens": 1438896,
-      "output_tokens": 267430,
-      "cache_read_input_tokens": 147501184,
+      "input_tokens": 2000701,
+      "output_tokens": 279238,
+      "cache_read_input_tokens": 149455616,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 548,
-    "exec": 484,
+    "Bash": 600,
+    "exec": 504,
     "wait": 17,
     "apply_patch": 6,
     "request_user_input_async": 2
@@ -58,24 +58,38 @@
     {
       "index": 1,
       "started": "2026-12-08T01:45:30.743Z",
-      "ended": "2026-12-09T07:59:20.759Z",
+      "ended": "2026-12-09T11:53:07.941Z",
       "turns": 14,
-      "api_calls": 223,
+      "api_calls": 224,
       "usage": {
-        "input_tokens": 1043126,
-        "output_tokens": 107829,
-        "cache_read_input_tokens": 53847296,
+        "input_tokens": 1474190,
+        "output_tokens": 109791,
+        "cache_read_input_tokens": 53860736,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 444424
+      "peak_context_tokens": 444504
+    },
+    {
+      "index": 2,
+      "started": "2026-12-09T11:53:07.950Z",
+      "ended": "2026-12-09T12:23:50.209Z",
+      "turns": 3,
+      "api_calls": 22,
+      "usage": {
+        "input_tokens": 130741,
+        "output_tokens": 9846,
+        "cache_read_input_tokens": 1940992,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 150958
     }
   ],
   "log": {
-    "sha256": "2d6e9f91da0bc16ddfc453fa97f17c65ea5cd636c4f7fe8524eb456414844b77",
-    "bytes": 9334127,
-    "lines": 4284,
-    "gzip_bytes": 1709798,
-    "path": "llm-dlc/traces/01a252e4-85e7-7873-b8c8-5e8a76d69744/logs/2d6e9f91da0bc16ddfc453fa97f17c65ea5cd636c4f7fe8524eb456414844b77.jsonl.gz"
+    "sha256": "0d027844126d92190e3fe0ed26e5c147ed7fe5bf5d5e5a544e5afdd754193127",
+    "bytes": 10695174,
+    "lines": 4490,
+    "gzip_bytes": 2062784,
+    "path": "llm-dlc/traces/01a252e4-85e7-7873-b8c8-5e8a76d69744/logs/0d027844126d92190e3fe0ed26e5c147ed7fe5bf5d5e5a544e5afdd754193127.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -918,6 +932,22 @@
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
       "log_sha256": "2d6e9f91da0bc16ddfc453fa97f17c65ea5cd636c4f7fe8524eb456414844b77"
+    },
+    {
+      "change_id": "kyytklxttzuxyzxkzxownxuzyozmpnvr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
+      "log_sha256": "0d027844126d92190e3fe0ed26e5c147ed7fe5bf5d5e5a544e5afdd754193127"
+    },
+    {
+      "change_id": "tmrxtrsrmxlqrwxxwqkpoqlxqtvwkwww",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Change the settings of pr-first-attempt-evidence on the brief queue",
+      "body": "`brief_queue.py set pr-first-attempt-evidence`: {\"kind\": \"product\", \"client\": \"codex\", \"model\": \"gpt-6.2-astra\", \"effort\": \"max\", \"session\": \"abaf5e8b-2258-41fb-b177-52fb6a14dcb7\", \"proofMode\": \"single-parent\", \"setup\": \"none\", \"generate\": \"none\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
+      "log_sha256": "0d027844126d92190e3fe0ed26e5c147ed7fe5bf5d5e5a544e5afdd754193127"
     }
   ],
   "logs": {
@@ -937,6 +967,12 @@
       "bytes": 6728941,
       "lines": 3132,
       "gzip_bytes": 1206670,
+      "url": null
+    },
+    "0d027844126d92190e3fe0ed26e5c147ed7fe5bf5d5e5a544e5afdd754193127": {
+      "bytes": 10695174,
+      "lines": 4490,
+      "gzip_bytes": 2062784,
       "url": null
     },
     "0e69066646bcbda4e9dd28d0e9936817508ce7c72e78ddb30b9e66d4d6221c2c": {
