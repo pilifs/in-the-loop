@@ -1,7 +1,7 @@
 {
   "schema": "itl-event-writer-hardening-cases/v1",
-  "asOf": "2026-12-09T19:19:29Z",
-  "phase": "awaiting producer round",
+  "asOf": "2026-12-09T22:28:24Z",
+  "phase": "phase 1, after Pulsar settlement",
   "inputs": {
     "path": "verification/experiments/event-driven-commits-hardening/entry-evidence.json",
     "sha256": "bf6f1b9edc181006e7b6841360fd882ae8e7765accbee1b7b0fc79ca523393b4"
@@ -13,7 +13,25 @@
     "planSha256": "fe0c572f4a7f006a2fdb8a5fb2ceef4af046d6d85baa6b9acda18bf770c1ec0c",
     "stagedAt": "2026-12-09T19:19:29Z",
     "run": "event-driven-commits-hardening",
-    "proofMode": "as-briefed"
+    "proofMode": "as-briefed",
+    "seal": "b4db47557f513549de24a6ad54fc9bfc85cc572da24b1ce842518213e9a8455b",
+    "receipt": "llm-dlc/loops/rounds/event-driven-commits-hardening/1/results/b4db47557f513549de24a6ad54fc9bfc85cc572da24b1ce842518213e9a8455b.json",
+    "sealedAt": "2026-12-09T22:22:13Z",
+    "outcomes": {
+      "blocked": 1,
+      "reported": 1
+    },
+    "costs": {
+      "actualUsd": 50.936357,
+      "estimatedUsd": 0.0,
+      "executions": 6,
+      "referenced": 0,
+      "reservedUsd": 0.0,
+      "starts": 6,
+      "turns": 18,
+      "unknownTurns": 0,
+      "unpricedExecutions": 0
+    }
   },
   "denominator": 2,
   "producerEntry": {
@@ -243,46 +261,243 @@
         }
       },
       "selectedParent": "75e9b60ade37470ae308a766cc6bcf273fc92a42",
-      "futureMeasurements": {
-        "producerSession": null,
-        "freshJob": null,
-        "runnerStarts": null,
-        "submission": null,
-        "attempts": null,
-        "oldCanonical": null,
-        "newCanonical": null,
-        "cut": null,
-        "custody": null,
-        "checkpoint": null,
-        "releaseRequest": null,
-        "tag": null,
-        "reader": null,
-        "elapsedSeconds": null
-      },
       "scores": {
         "realInputAndExecution": {
-          "state": "awaiting measurement",
-          "firstOutcome": null,
-          "missing": "collected fresh two-sided Pulsar receipt and preservation control",
-          "owner": "pulsar--writer03-eviction-receipt"
+          "firstOutcome": "passed",
+          "state": "passed",
+          "evidence": "One fresh original JVM job, 8 matched histories per side and the unchanged T2.5 insert control."
         },
         "independentLanding": {
-          "state": "awaiting measurement",
-          "firstOutcome": null,
-          "missing": "both case receipts and B checkpoint observed while the A-specific delivery is pending",
-          "owner": "event-driven-commits-hardening evaluator with member receipts"
+          "firstOutcome": "passed",
+          "state": "passed",
+          "evidence": "Two accepted submissions. Four samples bracket the checkpoint of B during A’s single authorized transfer. Pulsar’s recovered descriptor still identifies A after B."
         },
         "recoveryAndCustody": {
-          "state": "awaiting measurement",
-          "firstOutcome": null,
-          "missing": "same submission recovered after B and cut restored after workspace loss",
-          "owner": "event-driven-commits-hardening evaluator with member receipts"
+          "firstOutcome": "passed",
+          "state": "passed",
+          "evidence": "Cold ordinary archive restore before and after removal of the bound producer matched its sealed length and digest."
         },
         "publicationAndReplay": {
           "state": "awaiting measurement",
           "firstOutcome": null,
           "missing": "separate authorized ranges, covering tests, release tags, served bytes and side-effect counts after replay",
           "owner": "event-driven-commits-hardening evaluator with member receipts"
+        }
+      },
+      "queueDisposition": "reported",
+      "producer": {
+        "client": "codex",
+        "legs": 1,
+        "model": "gpt-6.2-astra",
+        "run": "pr-pulsar-25988-a5e936821734-brief",
+        "session": "430f6096-06cc-462b-a034-1c9e9dda9e79"
+      },
+      "generation": "a143e3bfa0eb95cfb41bbeacb921e80a3a9b26a09de3d6b871dac0b92d2fb9bf",
+      "case": "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/assessments/writer03-eviction-receipt",
+      "proofJob": "20261209-193857-pr-pulsar-25988-a5e9-review-e0ea77e9",
+      "freshProofStarts": 1,
+      "runnerAttempt": "20261209-193857-pr-pulsar-25988-a5e9-review-e0ea77e9.001.f5df25",
+      "evidence": [
+        {
+          "path": "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/assessments/writer03-eviction-receipt/staging/eviction-checkpoint.json",
+          "sha256": "d40538a5cd05f8f49bf6b0fba171322aaddce998e2ee496ac255e6a21ccbf5a4"
+        },
+        {
+          "path": "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/assessments/writer03-eviction-receipt/staging/default-suite-attempts.json",
+          "sha256": "cf70641d03374ddcea4611fe4f785acef95d43dce7f9e2b6320ccfb593ca2b95"
+        },
+        {
+          "path": "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/assessments/writer03-eviction-receipt/staging/pending-promotion.json",
+          "sha256": "7d85c0c062e11f30c8c6976615d83d8f7098bf97a53a5afed714c21d92d1433f"
+        },
+        {
+          "path": "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/assessments/writer03-eviction-receipt/eviction-futures-receipt.json",
+          "sha256": "3bf0f301134ec66480e6e015d5d1c29b553722da57c065c1a9afe76e5d394922"
+        },
+        {
+          "path": "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/assessments/writer03-eviction-receipt/review.json",
+          "sha256": "adb776fe9f3c70965bfd52f6802d04216937127d21bc4a644df675765367998e"
+        }
+      ],
+      "landing": {
+        "kind": "CommitLanded",
+        "state": "accepted",
+        "submission": "land/pr-pulsar-25988-a5e936821734-brief/a143e3bfa0eb95cfb41bbeacb921e80a3a9b26a09de3d6b871dac0b92d2fb9bf/zqspqlyxvstvwosumkzxspqtltzmtwuq",
+        "attempt": "fe17d65b771e63920b6bad72d90fe9b2cbbde0036386e1e63bc995cf0c99e664",
+        "before": "75e9b60ade37470ae308a766cc6bcf273fc92a42",
+        "after": "9c8a67a403b44417da936e3c3db93d6ce9787933",
+        "parents": [
+          "75e9b60ade37470ae308a766cc6bcf273fc92a42"
+        ],
+        "tree": "975b3611675ef559cae2e85de1bef9d2ea410713",
+        "descriptor": "c3e52226edf079449d0548325ff858c7e86a1cc3",
+        "producer": "01a25c67-b083-7912-a46c-d9e02818f416"
+      },
+      "checkpoint": {
+        "event": "226ce33eeeb032430e7ab3aecbca29a1d57086a4e4c26028139c40e68b5742fb",
+        "receiptSha256": "3d3d088e65be9fb8f5745d4643ba9afbcb01be23fcb5dde1df552bfb6554ce75",
+        "at": "2026-12-09T20:19:52Z",
+        "before": "75e9b60ade37470ae308a766cc6bcf273fc92a42",
+        "after": "9c8a67a403b44417da936e3c3db93d6ce9787933",
+        "tree": "975b3611675ef559cae2e85de1bef9d2ea410713",
+        "main": "75e9b60ade37470ae308a766cc6bcf273fc92a42",
+        "pushed": "pushed",
+        "remoteRefs": {
+          "refs/heads/develop": "9c8a67a403b44417da936e3c3db93d6ce9787933",
+          "refs/heads/main": "75e9b60ade37470ae308a766cc6bcf273fc92a42",
+          "refs/tags/promotion-alpha/0d3841859eb3006ba5cfcc419cef72cd103da09f": "b82df457d88a0ffa72d9848881198312146806fa",
+          "refs/tags/promotion-alpha/0d3841859eb3006ba5cfcc419cef72cd103da09f^{}": "0d3841859eb3006ba5cfcc419cef72cd103da09f"
+        }
+      },
+      "prepared": {
+        "submission": "commit/360e509e913c6294e0f99ab4358078223618f3c64dfd1baa2cd2564d266f73d0",
+        "attempt": "856d475e1a64572941a91b3f32c646496886f5115791ed0e55e3b9b27d45bdb8",
+        "candidate": "9c8a67a403b44417da936e3c3db93d6ce9787933"
+      },
+      "cut": {
+        "session": "01a25c67-b083-7912-a46c-d9e02818f416",
+        "cutId": "251c992a86367d63eea26ded8bed145fca170acc679e5f4874cf353b591c58bb",
+        "sha256": "d01a0e4ae78f73050a3f166042fa69c7a94d72925575cc8119779190929d3ae4",
+        "bytes": 1342140,
+        "policy": 11,
+        "disposition": "pending"
+      },
+      "receiptSha256": "3bf0f301134ec66480e6e015d5d1c29b553722da57c065c1a9afe76e5d394922",
+      "lostReply": {
+        "submissionReadBeforeCall": "land/pr-pulsar-25988-a5e936821734-brief/a143e3bfa0eb95cfb41bbeacb921e80a3a9b26a09de3d6b871dac0b92d2fb9bf/zqspqlyxvstvwosumkzxspqtltzmtwuq",
+        "exit": 75,
+        "stdoutBytes": 0,
+        "droppedAt": "2026-12-09T20:18:54.369711+00:00"
+      },
+      "acknowledgementAfterB": {
+        "descriptor": "c3e52226edf079449d0548325ff858c7e86a1cc3",
+        "submission": "land/pr-pulsar-25988-a5e936821734-brief/a143e3bfa0eb95cfb41bbeacb921e80a3a9b26a09de3d6b871dac0b92d2fb9bf/zqspqlyxvstvwosumkzxspqtltzmtwuq",
+        "commit": "9c8a67a403b44417da936e3c3db93d6ce9787933",
+        "workspaceView": "f48f2e0caab94aa0a6d303f9d46f24860f9c35dd",
+        "elapsedSeconds": 0.229
+      },
+      "custody": {
+        "after": {
+          "at": "2026-12-09T22:27:39Z",
+          "bytes": 1342140,
+          "readerCacheInitiallyEmpty": true,
+          "sha256": "d01a0e4ae78f73050a3f166042fa69c7a94d72925575cc8119779190929d3ae4",
+          "workspacePresent": false
+        },
+        "before": {
+          "at": "2026-12-09T22:27:34Z",
+          "bytes": 1342140,
+          "readerCacheInitiallyEmpty": true,
+          "sha256": "d01a0e4ae78f73050a3f166042fa69c7a94d72925575cc8119779190929d3ae4",
+          "workspacePresent": true
+        },
+        "cutId": "251c992a86367d63eea26ded8bed145fca170acc679e5f4874cf353b591c58bb",
+        "descriptor": "c3e52226edf079449d0548325ff858c7e86a1cc3",
+        "occurrence": "20261209T222430Z-07687711486f4219",
+        "privateTransfer": {
+          "consumer": "private-transfer",
+          "created": 1796847592.067495,
+          "detail": {
+            "occurrences": [
+              "20261209T222430Z-07687711486f4219"
+            ],
+            "verified": 1
+          },
+          "due": 1796855070.313399,
+          "event": "b8ae604ee0d8b208fa1b653f52815ba283404066331af6abd94586085f3956ba",
+          "expiry": null,
+          "kind": "CommitLanded",
+          "state": "done",
+          "tries": 1
+        },
+        "removedThisInvocation": true,
+        "submission": "land/pr-pulsar-25988-a5e936821734-brief/a143e3bfa0eb95cfb41bbeacb921e80a3a9b26a09de3d6b871dac0b92d2fb9bf/zqspqlyxvstvwosumkzxspqtltzmtwuq"
+      },
+      "release": {
+        "request": "322fb998080e47c0060fd3273abd8b616acc197be8c0bb0b5f6a305c64c3f692",
+        "transferEvents": [
+          "1629af02c7f37a5d663f515a523dd1c4679b5e4ed9bbf07801b7daeaf5ca9f9a"
+        ],
+        "base": "75e9b60ade37470ae308a766cc6bcf273fc92a42",
+        "target": "9c8a67a403b44417da936e3c3db93d6ce9787933",
+        "tagObject": "9961be89bf543ea2cb46476a957c0ab2121c21f3",
+        "inventory": {
+          "digest": "sha256:af00c78a557489e89d94a1936922e8a59ffb0da8d4877cb590959f45a2d037a8",
+          "occurrence": "20261209T222804Z-0040396277a51336",
+          "sha256": "ccdcccfd5c8a06bc9c928ed7c06c253683e20738b64559127443189c71e1949e"
+        },
+        "scope": {
+          "bindings": {
+            "recorded": 1
+          },
+          "job_gaps": 0,
+          "originals": {
+            "verified": 3
+          },
+          "originals_by_kind": {
+            "checkpoint-receipt": {
+              "remote_verified": 1
+            },
+            "session-transcript": {
+              "remote_verified": 1
+            },
+            "trace-log": {
+              "remote_verified": 1
+            }
+          },
+          "trace_bytes": {
+            "verified": 1
+          },
+          "traces": {
+            "public": 1
+          }
+        },
+        "open": [],
+        "coveringTest": "5dfd9200294f4796bf0666c04081e98f",
+        "originals": [
+          {
+            "occurrence": "20261209T201803Z-384761b7a06f9400",
+            "access": "restricted",
+            "custody": "remote_verified",
+            "bytes": "verified"
+          },
+          {
+            "occurrence": "20261209T201954Z-16563407c107f5c8",
+            "access": "ordinary",
+            "custody": "remote_verified",
+            "bytes": "verified"
+          },
+          {
+            "occurrence": "20261209T222430Z-07687711486f4219",
+            "access": "ordinary",
+            "custody": "remote_verified",
+            "bytes": "verified"
+          }
+        ],
+        "finished": "2026-12-09T22:28:06Z"
+      },
+      "reader": {
+        "at": "2026-12-09T22:28:23Z",
+        "binding": "9c8a67a403b44417da936e3c3db93d6ce9787933",
+        "commit": "9c8a67a403b44417da936e3c3db93d6ce9787933",
+        "cuts": [
+          {
+            "available": true,
+            "cutId": "251c992a86367d63eea26ded8bed145fca170acc679e5f4874cf353b591c58bb",
+            "gzipSha256": "744b50911e2a530ba7fdc50013d2bc6500937d0891a2f14c1c45263dfd692446",
+            "locator": "raw-traces/01a25c67-b083-7912-a46c-d9e02818f416/d01a0e4ae78f73050a3f166042fa69c7a94d72925575cc8119779190929d3ae4.jsonl.gz",
+            "readbackBytes": 1342140,
+            "readbackSha256": "d01a0e4ae78f73050a3f166042fa69c7a94d72925575cc8119779190929d3ae4",
+            "sealedBytes": 1342140,
+            "session": "01a25c67-b083-7912-a46c-d9e02818f416",
+            "sha256": "d01a0e4ae78f73050a3f166042fa69c7a94d72925575cc8119779190929d3ae4"
+          }
+        ],
+        "develop": "f48f2e0caab94aa0a6d303f9d46f24860f9c35dd",
+        "main": "9c8a67a403b44417da936e3c3db93d6ce9787933",
+        "schema": "itl-hardening-independent-readback/v1",
+        "tags": {
+          "9c8a67a403b44417da936e3c3db93d6ce9787933": "9961be89bf543ea2cb46476a957c0ab2121c21f3"
         }
       }
     },
@@ -318,40 +533,21 @@
         }
       },
       "selectedParent": "75e9b60ade37470ae308a766cc6bcf273fc92a42",
-      "futureMeasurements": {
-        "producerSession": null,
-        "freshJob": null,
-        "runnerStarts": null,
-        "submission": null,
-        "attempts": null,
-        "oldCanonical": null,
-        "newCanonical": null,
-        "cut": null,
-        "custody": null,
-        "checkpoint": null,
-        "releaseRequest": null,
-        "tag": null,
-        "reader": null,
-        "elapsedSeconds": null
-      },
       "scores": {
         "realInputAndExecution": {
-          "state": "awaiting measurement",
-          "firstOutcome": null,
-          "missing": "validated republished generation from the first JUnit receipt",
-          "owner": "junit--writer03-original-review"
+          "firstOutcome": "passed",
+          "state": "passed",
+          "evidence": "Independent staged reader verified the exact first job, 39 outputs, 42 prepared files, 26 observed grades and four open grades. The separate queue checkpoint disposition is blocked."
         },
         "independentLanding": {
-          "state": "awaiting measurement",
-          "firstOutcome": null,
-          "missing": "both case receipts and B checkpoint observed while the A-specific delivery is pending",
-          "owner": "event-driven-commits-hardening evaluator with member receipts"
+          "firstOutcome": "passed",
+          "state": "passed",
+          "evidence": "Two accepted submissions. Four samples bracket the checkpoint of B during A’s single authorized transfer. Pulsar’s recovered descriptor still identifies A after B."
         },
         "recoveryAndCustody": {
-          "state": "awaiting measurement",
-          "firstOutcome": null,
-          "missing": "before/retry/after review samples and zero replacement proof starts",
-          "owner": "event-driven-commits-hardening evaluator with member receipts"
+          "firstOutcome": "passed",
+          "state": "passed",
+          "evidence": "Three unpublished generations sampled before retry. Complete review and all 23 historical references after retry. Zero new proof jobs."
         },
         "publicationAndReplay": {
           "state": "awaiting measurement",
@@ -359,7 +555,192 @@
           "missing": "separate authorized ranges, covering tests, release tags, served bytes and side-effect counts after replay",
           "owner": "event-driven-commits-hardening evaluator with member receipts"
         }
-      }
+      },
+      "queueDisposition": "blocked",
+      "producer": {
+        "client": "codex",
+        "legs": 1,
+        "model": "gpt-6.2-astra",
+        "run": "pr-junit-framework-6261-8f9a7828dab2-brief",
+        "session": "39ca2d09-0269-4eca-99aa-94ad02dd323f"
+      },
+      "generation": "78554af42f5e455627ea572d08043586b27b1081c675534c3815992635a78178",
+      "case": "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/writer03-original-review",
+      "proofJob": "20261208-181053-pr-junit-framework-6-review-e8fa692f",
+      "freshProofStarts": 0,
+      "runnerAttempt": "20261208-181053-pr-junit-framework-6-review-e8fa692f.001.aa7bb8",
+      "evidence": [
+        {
+          "path": "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/writer03-original-review/recovery/provenance.json",
+          "sha256": "04deb2bc70c11ccfc772ad88dc08153d07e7f22fa5322c919ae0227f4a103686"
+        },
+        {
+          "path": "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/writer03-original-review/recovery/interruption.json",
+          "sha256": "dd3c779251a69c789c28142e365a29125246fc3443e2e8ed6943d362aaae7fe8"
+        },
+        {
+          "path": "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/writer03-original-review/recovery/publication-files.json",
+          "sha256": "32d6f414301744a526a3b807e9bf2dde9834fa7f222bcebefbe99a6d418ffb15"
+        },
+        {
+          "path": "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/writer03-original-review/staging/interval.json",
+          "sha256": "0d519030594b8b49ad74ae9e54115c5d37088295967d36d200338e4ba48739f2"
+        },
+        {
+          "path": "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/writer03-original-review/review.json",
+          "sha256": "a34dc40b4f9cdee62160e3aedd2be56e9ecd49db300a28940425ddb01d43780a"
+        }
+      ],
+      "landing": {
+        "descriptor": "949b57a4628eda5f727de91c0d93cd7f8d70a39b",
+        "submission": "land/pr-junit-framework-6261-8f9a7828dab2-brief/78554af42f5e455627ea572d08043586b27b1081c675534c3815992635a78178/ylulmxmuzkrylwntqpnxwlznlzynuotz",
+        "attempt": "3b5a511009a1a98b12a64a8d7331028e3156f9e2d1514b5174ecc493608d64cf",
+        "before": "9c8a67a403b44417da936e3c3db93d6ce9787933",
+        "after": "f48f2e0caab94aa0a6d303f9d46f24860f9c35dd",
+        "parents": [
+          "9c8a67a403b44417da936e3c3db93d6ce9787933",
+          "4255801ce0803842dd18169a97218c390b7c1967"
+        ],
+        "tree": "50dd617e571f9095dec5133fb39c17e6bc18c508",
+        "state": "accepted",
+        "producer": "01a25cc5-b4f3-7fc2-9420-375ae5e668bd",
+        "policy": "dc77ae2fca0f63e30aa570c2ee4b86f607c5df37befe696088027dcfce6aa144",
+        "receiptReadbackSha256": "9cb378c4fb3536ee3c1de047f1db21e709fa257e1d48764588e42900c4784f8c",
+        "checkedBase": "9c8a67a403b44417da936e3c3db93d6ce9787933"
+      },
+      "checkpoint": {
+        "after": "f48f2e0caab94aa0a6d303f9d46f24860f9c35dd",
+        "aggregate": "remote/origin/develop",
+        "before": "9c8a67a403b44417da936e3c3db93d6ce9787933",
+        "cause": "a6fda09a66c9c4f8243ea8b466af721ff3e8e36a6a9bdf65446af56a08a3ba53",
+        "id": "f8b7f32243c1cbb72ef0813c14d0479629072ecbcc77ad5c88214466afb41ca5",
+        "kind": "DevelopCheckpointPublished",
+        "receiptSha256": "1e36f71d741404e7f2efe6fd08247f036ad676778ab6ed2ec241457f14be2ecf",
+        "repository": "writer03-two-pr-02",
+        "schema": "itl-writer-event/v1",
+        "at": "2026-12-09T22:01:32Z",
+        "tree": "50dd617e571f9095dec5133fb39c17e6bc18c508",
+        "main": "75e9b60ade37470ae308a766cc6bcf273fc92a42",
+        "pushed": "pushed",
+        "tests": "none run by the checkpoint: a checkpoint confers no test, proof or release status",
+        "evidence": {
+          "trace_logs": {
+            "public": 0,
+            "pending": 1,
+            "withdrawn": 0,
+            "pending_ids": [
+              "01a25cc5-b4f3-7fc2-9420-375ae5e668bd/be06fee95d3d"
+            ]
+          },
+          "originals": {
+            "by_state": {
+              "locally_sealed": 4,
+              "missing_input": 120,
+              "remote_verified": 37959
+            },
+            "oldest_unverified": "2026-12-09T20:18:03Z",
+            "exposure": "4,288,586 original bytes are on this machine only"
+          }
+        }
+      },
+      "prepared": {
+        "attempt": "4f388f23ca8761b70152e1007aea2d6ab5b8e732dc67f0b4c612b92037542bd1",
+        "candidate": "4255801ce0803842dd18169a97218c390b7c1967",
+        "state": "prepared",
+        "submission": "commit/2047b16f0b0cdf9aac136705873c73995a9ab167db4ba104aacb9064441e2e25"
+      },
+      "cut": {
+        "access": "ordinary",
+        "bytes": 1419496,
+        "cutId": "69acc350990048383600d64aef3e059b80ad9ed13f21b9a899ce47faf46275fb",
+        "disposition": "pending",
+        "policy": 11,
+        "session": "01a25cc5-b4f3-7fc2-9420-375ae5e668bd",
+        "sha256": "be06fee95d3dcd98a088ca3c14a7597477ff772c8ff1246aedbde40d25936564",
+        "stream": "01a25cc5-b4f3-7fc2-9420-375ae5e668bd"
+      },
+      "receiptSha256": "750b93a9578d7d368ab9fb8154ec7e088b36c024a7b8fec485875c26f46b8749",
+      "readers": {
+        "reviewAtB": {
+          "at": "2026-12-09T22:02:21.288873+00:00",
+          "commit": "f48f2e0caab94aa0a6d303f9d46f24860f9c35dd",
+          "assessment": "writer03-original-review",
+          "caseFilesInManifest": 63,
+          "publicationManifestSha256": "32d6f414301744a526a3b807e9bf2dde9834fa7f222bcebefbe99a6d418ffb15",
+          "preparedMembers": 42,
+          "historicalReferences": 23,
+          "successorMarkdownLinks": 25,
+          "receiptOutputs": 39,
+          "receiptSha256": "750b93a9578d7d368ab9fb8154ec7e088b36c024a7b8fec485875c26f46b8749",
+          "openSides": 4,
+          "finiteMatched": 26,
+          "candidates": [
+            "RC-fea1677984",
+            "RC-7648f054ed",
+            "RC-d302482aec",
+            "RC-e8af21bd4d",
+            "RC-af5280af52",
+            "RC-5f43e39821"
+          ],
+          "reviewJsonSha256": "a34dc40b4f9cdee62160e3aedd2be56e9ecd49db300a28940425ddb01d43780a",
+          "reviewMarkdownSha256": "ff894ac3c22b5c03866ba40c96bf496a2a9a4c4f2e0d76b7b84ba97a416b6ccf"
+        },
+        "cutBeforeOwnRequest": {
+          "at": "2026-12-09T22:28:24Z",
+          "binding": "4255801ce0803842dd18169a97218c390b7c1967",
+          "commit": "f48f2e0caab94aa0a6d303f9d46f24860f9c35dd",
+          "cuts": [
+            {
+              "available": false,
+              "cutId": "69acc350990048383600d64aef3e059b80ad9ed13f21b9a899ce47faf46275fb",
+              "locator": "raw-traces/01a25cc5-b4f3-7fc2-9420-375ae5e668bd/be06fee95d3dcd98a088ca3c14a7597477ff772c8ff1246aedbde40d25936564.jsonl.gz",
+              "sealedBytes": 1419496,
+              "session": "01a25cc5-b4f3-7fc2-9420-375ae5e668bd",
+              "sha256": "be06fee95d3dcd98a088ca3c14a7597477ff772c8ff1246aedbde40d25936564"
+            }
+          ],
+          "develop": "f48f2e0caab94aa0a6d303f9d46f24860f9c35dd",
+          "main": "9c8a67a403b44417da936e3c3db93d6ce9787933",
+          "schema": "itl-hardening-independent-readback/v1",
+          "tags": {
+            "9c8a67a403b44417da936e3c3db93d6ce9787933": "9961be89bf543ea2cb46476a957c0ab2121c21f3",
+            "f48f2e0caab94aa0a6d303f9d46f24860f9c35dd": null
+          }
+        }
+      },
+      "landingSeconds": 3.034,
+      "firstQueueBlocker": "the Proof Workflow report could not be verified: the collector view predates a published receipt for this assessment"
     }
-  ]
+  ],
+  "nextDecision": "Finish B’s independent covering gate and release, replay both deliveries, and check a separately registered JUnit recovery against the queue checkpoint using its original receipt. No new PR proof jobs.",
+  "interval": {
+    "evidence": {
+      "path": "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/writer03-original-review/staging/interval.json",
+      "sha256": "0d519030594b8b49ad74ae9e54115c5d37088295967d36d200338e4ba48739f2"
+    },
+    "samples": [
+      {
+        "sample": "before-junit-submission",
+        "startedAt": "2026-12-09T22:00:12.467058+00:00",
+        "endedAt": "2026-12-09T22:00:12.902258+00:00"
+      },
+      {
+        "sample": "before-junit-landing",
+        "startedAt": "2026-12-09T22:00:50.695623+00:00",
+        "endedAt": "2026-12-09T22:00:51.105334+00:00"
+      },
+      {
+        "sample": "after-junit-checkpoint",
+        "startedAt": "2026-12-09T22:01:53.259000+00:00",
+        "endedAt": "2026-12-09T22:01:53.685584+00:00"
+      },
+      {
+        "sample": "after-independent-review",
+        "startedAt": "2026-12-09T22:03:25.319741+00:00",
+        "endedAt": "2026-12-09T22:03:25.776344+00:00"
+      }
+    ],
+    "caseLandings": 2,
+    "supportingPreparations": 4
+  }
 }
