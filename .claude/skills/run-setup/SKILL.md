@@ -8,6 +8,8 @@ described in [`jobs/README.md`](../../../jobs/README.md#setup-as-a-tool). Two ca
 the setup agent of a brief, once for its batch, and a domain agent whose case reaches something its setup never
 prepared. Read the README's section before you start, if you have not this session.
 
+Use the [proof storage router](../../../jobs/storage.md) for an allocation, a previous input receipt or a project lookup.
+
 **What you never do.** You don't fetch, clone, download, build or run a test inline, not even to see: every one of
 those is a job's step (VF-072). You don't start a session, a run or a model call: this skill submits jobs and
 nothing else, so a run's agent may use it. You don't allow a source or approve a stand-in for a repository that is

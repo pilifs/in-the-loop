@@ -118,7 +118,7 @@ CREDENTIAL_FILES = {"writer": "r2-originals-writer", "ordinary": "r2-originals-r
 ORDINARY_KINDS = frozenset({
     "job-logs", "job-outputs", "job-diff", "job-result", "job-workdir", "job-run", "example-records",
     "selector-cases", "trace-log", "decisions", "checkpoint-receipt", "promotion-receipt", "promotion-inventory",
-    "promotion-gate", "canary",
+    "promotion-gate", "canary", "proof-replay-input",
     # The release inventory's records (promotion.py): commit ids, session ids, digests, URLs and counts, nothing a log holds.
     "release-facts", "release-inventory", "release-receipt",
 })
@@ -914,7 +914,7 @@ class ObjectWriter:
             self.file.close()
         info = {"digest": self.raw.hexdigest(), "encoding": self.encoding, "role": self.role,
                 "raw_bytes": self.raw_bytes, "stored_bytes": self.stored_bytes, "stored_sha256": self.stored.hexdigest()}
-        install(self.tmp, self.archive.object_path(self.access, info["digest"], self.encoding))
+        self.archive.install_object(self.tmp, self.access, info)
         return info
 
     def abort(self) -> None:
@@ -966,6 +966,9 @@ class Archive:
 
     def object_path(self, access: str, digest: str, encoding: str) -> Path:
         return self.root / "spool" / access / digest[:2] / f"{digest}.{'gz' if encoding == 'gzip' else 'raw'}"
+
+    def install_object(self, tmp: Path, access: str, info: dict) -> None:
+        install(tmp, self.object_path(access, info["digest"], info["encoding"]))
 
     # ----- capture
 
@@ -1295,6 +1298,10 @@ class Archive:
                                 "stored_sha256, state, sealed_at) VALUES (?,?,?,?,?,?,?,?,?)",
                                 (record["access"], o["digest"], o["encoding"], o["role"], o["raw_bytes"], o["stored_bytes"],
                                  o["stored_sha256"], "locally_sealed", record["captured_at"]))
+                if o.get("bulkVerifiedAt") and record["kind"] == "proof-replay-input":
+                    self.db.execute("UPDATE objects SET state='remote_verified',verified_at=?,last_error=NULL "
+                                    "WHERE access=? AND digest=? AND encoding=? AND state!='remote_verified'",
+                                    (o["bulkVerifiedAt"], record["access"], o["digest"], o["encoding"]))
                 self.db.execute("INSERT OR IGNORE INTO needs VALUES (?,?,?)", (record["id"], o["digest"], o["encoding"]))
                 # Bytes that only withdrawn occurrences needed had left the queue: this occurrence needs them sent.
                 self.db.execute("UPDATE objects SET state='locally_sealed', attempts=0, next_try=0, last_error=NULL "
@@ -2034,6 +2041,45 @@ class Archive:
                           f"artifacts.py analyze {record['id']} --purpose 'verify before withdrawal' --verify-snapshot {sha}, "
                           "then retries the withdrawal")
 
+    def verify_spool(self, ids=()):
+        """Check local custody. Streamed replay parts have verified remote custody and no retained spool object.
+        Earlier pilot rows used the ordinary part role; the private intake records identify them exactly.
+        """
+        selected = None
+        if ids:
+            marks = ",".join("?" for _ in ids)
+            selected = {tuple(row) for row in self.db.execute("SELECT DISTINCT o.access,n.digest,n.encoding FROM needs n "
+                        f"JOIN occurrences o ON o.id=n.occurrence WHERE o.id IN ({marks})", tuple(ids))}
+        intakes = {}
+        checked, streamed, bad = 0, 0, []
+        for row in self.db.execute("SELECT access,digest,encoding,state,role FROM objects"):
+            identity = (row["access"], row["digest"], row["encoding"])
+            if selected is not None and identity not in selected:
+                continue
+            path = self.object_path(*identity)
+            if not path.exists() and row["access"] == "ordinary" and row["state"] == "remote_verified":
+                holders = self.db.execute("SELECT o.id,o.kind FROM needs n JOIN occurrences o ON o.id=n.occurrence "
+                                          "WHERE o.access=? AND n.digest=? AND n.encoding=?", identity).fetchall()
+                if holders and all(holder["kind"] == "proof-replay-input" for holder in holders):
+                    for holder in holders:
+                        oid = holder["id"]
+                        if oid not in intakes:
+                            try:
+                                intake = json.loads((self.intake / (oid + ".json")).read_bytes())
+                                intakes[oid] = {(obj["digest"], obj["encoding"]) for obj in intake["objects"] if obj.get("bulkVerifiedAt")}
+                            except (OSError, ValueError, KeyError):
+                                intakes[oid] = set()
+                    if all(identity[1:] in intakes[holder["id"]] for holder in holders):
+                        streamed += 1
+                        continue
+                elif not holders and row["role"].startswith("streamed-"):
+                    streamed += 1
+                    continue
+            checked += 1
+            if self._decode_hash(path, row["encoding"])[0] != row["digest"]:
+                bad.append(row["digest"])
+        return checked, streamed, bad
+
     def verified_files(self) -> set[tuple[str, int]]:
         """(SHA-256, length) of every file that an occurrence verified in the store holds: what stays recoverable
         from the archive whatever happens to this machine. From the journal and the sealed inventories in the spool;
@@ -2073,6 +2119,48 @@ class Archive:
 
 
 # --------------------------------------------------------------------------- reading: the catalog, fetch, analysis
+
+class PinnedInputArchive(Archive):
+    """Seal a leased replay tree using at most one large part and one small-file pack
+    in temporary encoding space. Only the manifest enters the permanent originals spool.
+    The caller retains the immutable tree through completion and verified receipt.
+    """
+
+    def headroom(self, needed: int) -> None:
+        super().headroom(min(needed, PART_MAX + PACK_MAX + SMALL_MAX) + (1 << 20))
+
+    def install_object(self, tmp: Path, access: str, info: dict) -> None:
+        if info["role"] == "manifest":
+            return super().install_object(tmp, access, info)
+        if access != "ordinary":
+            raise ManifestError("the replay input writer accepts classified ordinary inputs only")
+        digest, encoding = info["digest"], info["encoding"]
+        key = object_key(digest, encoding)
+        store = budgeted(store_for(access, "writer"))
+        # Redelivery after a crash asks the store for the exact bytes again. The ordinary
+        # uploader never sees a new bulk object in its queue without a local spool file.
+        try:
+            for attempt in range(1, 4):
+                try:
+                    store.put_if_absent(key, tmp, info["stored_sha256"], attempt=attempt)
+                    seen = read_verified(store, key, digest, encoding, info["raw_bytes"], size=info["stored_bytes"])
+                    if seen != "ok":
+                        raise Unavailable(f"bulk input {digest} readback: {seen}")
+                    break
+                except StoreError as exc:
+                    if attempt == 3:
+                        raise
+                    time.sleep(_transfers().backoff(attempt, exc.retry_after))
+            with self.transaction():
+                self.db.execute("INSERT OR IGNORE INTO objects(access,digest,encoding,role,raw_bytes,stored_bytes,stored_sha256,"
+                                "state,sealed_at,verified_at) VALUES(?,?,?,?,?,?,?,'remote_verified',?,?)",
+                                (access, digest, encoding, "streamed-" + info["role"], info["raw_bytes"], info["stored_bytes"],
+                                 info["stored_sha256"], iso(), iso()))
+                self.event(digest, "bulk input verified", encoding)
+            info["bulkVerifiedAt"] = iso()  # private intake preserves custody after loss of the sqlite index
+        finally:
+            tmp.unlink(missing_ok=True)
+
 
 def safe_member_path(path: str) -> PurePosixPath:
     p = PurePosixPath(path)
@@ -2301,6 +2389,25 @@ class Reader:
         finally:
             shutil.rmtree(scratch, ignore_errors=True)
         return done
+
+    def sample_input(self, occurrence: str, directory: Path, index: int, limit: int = PACK_MAX + SMALL_MAX) -> dict:
+        """Read one ordinary replay member with its original manifest and withdrawal checks.
+        Limit the decoded objects needed, including a small member's shared pack.
+        """
+        receipt = self.receipt(occurrence)
+        if receipt["access"] != "ordinary" or receipt["kind"] != "proof-replay-input" or receipt["status"] != "complete":
+            raise Unavailable("no verified ordinary replay input for this drill")
+        manifest = self.manifest(receipt)
+        sizes = {(obj["digest"], obj["encoding"]): obj["raw_bytes"] for obj in manifest["objects"]}
+        choices = [m for m in manifest["members"] if m["type"] == "file" and m["bytes"] > 0 and
+                   sum(sizes[p] for p in {(part["object"], part["encoding"]) for part in m["parts"]}) <= limit]
+        if not choices:
+            raise Unavailable("no member within the drill budget")
+        member = choices[index % len(choices)]
+        with (directory / "sample").open("xb") as dest:
+            self._write_member("ordinary", member, dest, sizes, directory)
+        return {"bytes": member["bytes"], "sha256": member["sha256"], "candidates": len(choices),
+                "manifest": receipt["inventory"]["sha256"]}
 
     def _raw(self, access: str, part: dict, sizes: dict, scratch: Path) -> Path:
         """An object's original bytes as a file, decoded once for the fetch and hashed as they are written."""
@@ -3068,15 +3175,10 @@ def main(argv: list[str] | None = None) -> int:
             print(f"{sum(p for _, p, _ in results)} of {len(results)} checks passed")
             return 0 if all(p for _, p, _ in results) else 1
         elif args.cmd == "verify":
-            archive, bad, n = Archive(), [], 0
-            for r in archive.db.execute("SELECT * FROM objects").fetchall():
-                if args.ids and not archive.db.execute(
-                        f"SELECT 1 FROM needs WHERE digest=? AND occurrence IN ({','.join('?' * len(args.ids))})", (r["digest"], *args.ids)).fetchone():
-                    continue
-                n += 1
-                if Archive._decode_hash(archive.object_path(r["access"], r["digest"], r["encoding"]), r["encoding"])[0] != r["digest"]:
-                    bad.append(r["digest"])
-            print(f"{n} sealed object(s) re-hashed, {len(bad)} damaged or gone" + "".join(f"\n  {d}" for d in bad))
+            with contextlib.closing(Archive()) as archive:
+                n, streamed, bad = archive.verify_spool(args.ids)
+            print(f"{n} local sealed object(s) re-hashed, {streamed} streamed object(s) in verified remote custody, "
+                  f"{len(bad)} damaged or gone" + "".join(f"\n  {d}" for d in bad))
             return 1 if bad else 0
     except (Unavailable, ManifestError, SpoolFull, StoreError) as e:
         print(f"unavailable: {e}" if isinstance(e, Unavailable) else f"error: {e}", file=sys.stderr)

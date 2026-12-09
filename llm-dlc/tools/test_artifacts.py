@@ -68,6 +68,22 @@ class Case(unittest.TestCase):
 
 
 class Capture(Case):
+    def test_spool_audit_distinguishes_streamed_payloads_from_a_missing_shared_original(self):
+        payload = b"replay fixture" * 90000
+        tree = self.tree(files={"tool": payload})
+        writer = artifacts.PinnedInputArchive()
+        try:
+            replay = writer.capture(tree, "proof-replay-input", "inputs/test")
+            writer.settle([replay["id"]])
+            self.assertEqual(writer.verify_spool([replay["id"]]), (1, 1, []))
+            self.archive.capture(tree, "job-outputs", "job/outputs")
+            digest = sha(payload)
+            original = writer.object_path("ordinary", digest, "gzip")
+            original.rename(self.dir / "saved-original")
+            self.assertEqual(writer.verify_spool([replay["id"]]), (2, 0, [digest]))
+        finally:
+            writer.close()
+
     def test_a_tree_is_sealed_with_every_member_in_its_inventory(self):
         root = self.tree(files={"a/x.txt": b"x" * 10, "a/empty": b"", "b/bin": bytes(range(256)) * 4})
         os.symlink("x.txt", root / "a/link")

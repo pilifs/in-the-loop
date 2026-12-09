@@ -22,6 +22,9 @@ This repo publishes every LLM session alongside the code it produced (Claude Cod
 
 ## Verification jobs
 
+Use the [proof storage router](jobs/storage.md) for registered scratch, input references and reversible release.
+
+
 Don't run proofs and model checks inline: JBMC, TLC, `build.py` on a B9, B11 or D1 example, an app's `verify.sh`, or anything that takes more than a minute or 1 GB, the proof tier of the tests included (two narrow exceptions: a probe, below, and one under [Tests](#tests)). The default test run is not a job: it runs inline though it takes several minutes and a few GB (see [Tests](#tests)). Queue them, as described in [`verification/README.md`](verification/README.md):
 
 - Describe the work with `python3 jobs/pipeline.py submit` (`--example ID` for a demo example), with a title, a description for a reader who did not see the session, the capabilities it exercises, and a rough estimate of CPUs, memory and duration. `verification/pipeline.py`, the command's name before 2026-11-27, runs the same code, and committed jobs and older pages use it.

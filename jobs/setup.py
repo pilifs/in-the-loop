@@ -127,6 +127,7 @@ import json
 import os
 import re
 import shlex
+import contextlib
 import shutil
 import subprocess
 import sys
@@ -142,6 +143,7 @@ import archives  # noqa: E402
 import batch  # noqa: E402
 import readiness  # noqa: E402
 import template  # noqa: E402
+import storage
 
 REQUEST = "itl-setup-request/v1"
 PINS = "itl-input-pins/v1"
@@ -189,6 +191,13 @@ def load(path) -> dict:
         request = json.loads(Path(path).read_text())
     except (OSError, ValueError) as e:
         raise Problem(f"{path}: not a setup request: {e}")
+    if isinstance(request, dict) and isinstance(request.get("sources"), list):
+        try:
+            request = {**request, "sources": [{**source, "mirror": storage.mirror_name(source)}
+                       if isinstance(source, dict) and source.get("url") and "mirror" not in source else source
+                       for source in request["sources"]]}
+        except (ValueError, TypeError) as exc:
+            raise Problem(f"invalid project source: {exc}") from exc
     request = for_this_assessment(request, path)
     wrong = problems(request)
     if wrong:
@@ -595,7 +604,13 @@ def in_a_job(what: str) -> None:
 
 def obtain(source: dict, commits: list[str], problems_: list[str], allow, local) -> dict:
     """Serialize initialization/fetch of one mutable mirror. A complete mirror can be read without a write."""
-    mirror = Path(source["mirror"]).expanduser()
+    if source["mirror"].startswith(storage.VIRTUAL):
+        router = storage.configured()
+        if not router:
+            raise Problem("canonical mirror needs the configured data root")
+        with router.project_writer(storage.project_id(source["url"]), "pin"):
+            return _obtain(source, commits, problems_, allow, local)
+    mirror = storage.host_path(source["mirror"])
     if (mirror / "HEAD").is_file() and all(git(mirror, "cat-file", "-e", f"{c}^{{tree}}", check=False).returncode == 0 for c in commits):
         return _obtain(source, commits, problems_, allow, local)
     import fcntl
@@ -612,7 +627,7 @@ def _obtain(source: dict, commits: list[str], problems_: list[str], allow, local
     machine allows, or, under the rule's "warn" (the default since 2026-11-29), an https one outside the list, which
     is cloned, named in the entry's `unlisted` and in the pins' `warnings`, and proposed for the list (a repository
     on its loopback or a folder needs no permission)."""
-    mirror = Path(source["mirror"]).expanduser()
+    mirror = storage.host_path(source["mirror"])
     entry = {"id": f"source:{source['name']}", "kind": "git-mirror", "name": source["name"], "mirror": source["mirror"],
              **({"url": source["url"]} if source.get("url") else {}), "how": "held"}
 
@@ -786,7 +801,7 @@ def pin_tool(tool: dict, request: dict, scratch: Path, problems_: list[str], all
     if tool.get("wrapperOf"):
         of = tool["wrapperOf"]
         build = "maven" if tool["kind"] == "maven-distribution" else "gradle"
-        wrapper = wrapper_of(Path(source_of(request, of["source"])["mirror"]).expanduser(), of["revision"], build, of.get("base", ""))
+        wrapper = wrapper_of(storage.host_path(source_of(request, of["source"])["mirror"]), of["revision"], build, of.get("base", ""))
         if wrapper is None:
             problems_.append(f"tool {tool['id']}: revision {of['revision']} of {of['source']} has no {template.WRAPPER_PATHS[build]}")
             entry["unresolved"] = f"revision {of['revision']} of {of['source']} has no {build} wrapper to name the distribution"
@@ -912,22 +927,35 @@ def iso_of(seconds: int) -> str:
     return dt.datetime.fromtimestamp(seconds, dt.timezone.utc).isoformat(timespec="seconds")
 
 
+@contextlib.contextmanager
+def mirror_update(source, mirror):
+    import fcntl
+    if source["mirror"].startswith(storage.VIRTUAL):
+        router = storage.configured()
+        if not router:
+            raise Problem("canonical mirror needs the configured data root")
+        with router.project_writer(storage.project_id(source["url"]), "track"):
+            yield
+    else:
+        with (mirror.parent / ("." + mirror.name + ".pin.lock")).open("a") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            yield
+
+
 def track(source: dict, branch: str, problems_: list[str], allow, local) -> str | None:
     """Bring one branch of a source's mirror up to its repository's, and say where it is in the mirror afterwards.
     A rule that reads a branch's history reads the mirror's: a mirror cloned for an earlier batch ends where that
     batch found it, which may be before the commit the rule would choose. Where the source may not be asked (no
     `url`, a source this machine does not allow, no network), the mirror is read as it is, and the entry says where
     the branch stood."""
-    import fcntl
-    mirror = Path(source["mirror"]).expanduser()
+    mirror = storage.host_path(source["mirror"])
     ref = f"refs/heads/{branch}"
     url = source.get("url")
     if url:
         address = url if "://" in url else Path(url).expanduser().resolve().as_uri()
         try:
             readiness.authorise(address, allow, local=local)
-            with (mirror.parent / ("." + mirror.name + ".pin.lock")).open("a") as lock:
-                fcntl.flock(lock, fcntl.LOCK_EX)
+            with mirror_update(source, mirror):
                 subprocess.run(["git", "-c", "http.followRedirects=false", "-C", str(mirror), "fetch", "--quiet", url, f"+{ref}:{ref}"],
                                capture_output=True, env={**os.environ, "GIT_TERMINAL_PROMPT": "0"})
         except readiness.Withheld:
@@ -969,6 +997,16 @@ def pin(request: dict, scratch: Path, allow=None, local=None) -> dict:
     the way (a revision the mirror lacks, a signature that fails, a tool nothing pins), each said under `problems`."""
     if allow is None:
         allow, local = machine_sources()
+    if os.environ.get("ITL_STORAGE_VOLUME"):
+        router = storage.configured()
+        scope = os.environ.get("ITL_STORAGE_ACCESS", "ordinary")
+        named = [source["mirror"] for source in request["sources"]]
+        named.extend(tool[k] for tool in request.get("tools", []) for k in ("path", "tree")
+                     if isinstance(tool.get(k), str) and tool[k].startswith(("/", "~/")))
+        if request.get("keys"):
+            named.append(request["keys"])
+        for path in named:
+            router.declared_read(path, scope)
     keys = Path(request["keys"]).expanduser() if request.get("keys") else None
     found: list[str] = []
     entries: list[dict] = []
@@ -1035,7 +1073,7 @@ def pin(request: dict, scratch: Path, allow=None, local=None) -> dict:
     for source in request["sources"]:
         commits = wanted.get(source["name"], {})
         entries.append(obtain(source, list(commits), found, allow, local))
-        mirror = Path(source["mirror"]).expanduser()
+        mirror = storage.host_path(source["mirror"])
         if not (mirror / "HEAD").is_file():
             continue
         # A case that gives a pull request and no revisions: the mirror's own refs of it, where it has them.
@@ -1071,8 +1109,8 @@ def pin(request: dict, scratch: Path, allow=None, local=None) -> dict:
     # revision of the case like any other (its tree, its signature), with how it was chosen.
     for case in request["cases"]:
         for row in case.get("rebuild") or []:
-            source, consumer = source_of(request, row["source"]), Path(source_of(request, case["source"])["mirror"]).expanduser()
-            mirror, fix = Path(source["mirror"]).expanduser(), (case.get("revisions") or {}).get("fix")
+            source, consumer = source_of(request, row["source"]), storage.host_path(source_of(request, case["source"])["mirror"])
+            mirror, fix = storage.host_path(source["mirror"]), (case.get("revisions") or {}).get("fix")
             at = git(consumer, "show", "-s", "--format=%ct", f"{fix}^{{commit}}", check=False) if fix and (consumer / "HEAD").is_file() else None
             if at is None or at.returncode != 0 or not (mirror / "HEAD").is_file():
                 found.append(f"case {case['case']}: the revision of {row['source']} to rebuild cannot be chosen: " + (
@@ -1202,7 +1240,7 @@ def released(request: dict, case_name: str, scratch: Path, allow=None, local=Non
     side = spec.get("revision") or ("fix" if "fix" in revisions else next(iter(revisions), None))
     if side not in revisions:
         raise Problem(f"case {case_name}: `released.revision` names the side whose files are matched; it has {', '.join(revisions) or 'no revisions'}")
-    commit, mirror = revisions[side], Path(source_of(request, case["source"])["mirror"]).expanduser()
+    commit, mirror = revisions[side], storage.host_path(source_of(request, case["source"])["mirror"])
     other = spec.get("against") or "parent"
     against, changed = revisions.get(other) if other != side else None, None
     if against is not None:
@@ -1321,7 +1359,13 @@ def pin_manifest(request: dict, request_path: str) -> dict:
     that names candidate releases. They read mirrors and files this machine holds, with no network, unless a
     source has no mirror here yet: that pin job's step is a fetch, under the runner's rule."""
     folder, name = folder_of(request), request["batch"]
-    online = request.get("pinNetwork") == "fetch" or any(not (Path(s["mirror"]).expanduser() / "HEAD").is_file() for s in request["sources"])
+    def present(source):
+        try:
+            return (storage.host_path(source["mirror"]) / "HEAD").is_file()
+        except (storage.Held, OSError):
+            return False
+
+    online = request.get("pinNetwork") == "fetch" or any(not present(s) for s in request["sources"])
     # What the request asks to have pinned is part of each job's work, by its digest: a request whose inputs changed
     # (a revision put right, a tool added, another candidate) is pinned again by another job, and one that only
     # gained a task is not. A job whose request has changed under it since says so and pins nothing.
@@ -1743,6 +1787,8 @@ def operation_of(request: dict, case: dict, task: dict, lock: dict) -> dict:
                                                   if rebuild_how(chosen[row["source"]], case["case"]).get("commitTime") else {})} for row in case["rebuild"]],
                                    "is": "a reconstruction: both sides are built against this one tree, which is what the inputs' own repositories build at "
                                          "the chosen revisions, not what their project published"}}
+    if rebuilt.get("rebuilt") and source["mirror"].startswith(storage.VIRTUAL):
+        rebuilt["rebuilt"]["manifest"] = rebuilt_manifest(request, case, lock, tree)
     missing = [i for i in used if i not in by_id or by_id[i].get("inMirror") is False]
     if missing:
         raise Problem(f"case {case['case']}: the lock does not hold {', '.join(missing)}: pin again")
@@ -1759,6 +1805,10 @@ def operation_of(request: dict, case: dict, task: dict, lock: dict) -> dict:
                  "task": {"steps": task["steps"], **{k: task[k] for k in ("timeout", "tests", "independent") if task.get(k)}},
                  "outputs": task.get("outputs") or [],
                  **({"resources": task["resources"]} if task.get("resources") else {})}
+    if source["mirror"].startswith(storage.VIRTUAL):
+        scope = batch.assembly_records.worker(ROOT)
+        operation["storage"] = {"version": 1, "project": source["mirror"][len(storage.VIRTUAL):].removesuffix("/mirror.git"),
+                                "access": storage.worker_access(scope)}
     asked = {k: task[k] for k in ("missing", "askedBy") if task.get(k)}
     if asked:
         operation["requestedBy"] = asked                      # who asked mid-proof and for want of what: not part of what is asked
@@ -2091,6 +2141,21 @@ def template_decisions(item: dict, consumer: dict, folder: str, receipt: dict | 
     return {"said": said, "may": may, "mayNot": may_not, "conditions": conditions}
 
 
+def rebuilt_manifest(request, case, lock, tree):
+    chosen = rebuild_choices(case, lock)
+    inputs = []
+    for spec in case["rebuild"]:
+        source = source_of(request, spec["source"])
+        inputs.append({"repository": storage.project_id(source["url"]), "commit": chosen[spec["source"]]["commit"],
+                       "substitutesFor": [f"{gav}:{spec['version']}" for gav in spec["provides"]],
+                       "recipe": {"tool": "maven", "phase": "install", "skipTests": True,
+                                  "flags": spec.get("flags", []), "script": "jobs/rebuild.py",
+                                  "scriptSha256": readiness.digest(HERE / "rebuild.py")}})
+    return {"schema": "proof-rebuilt-input/v1", "access": "ordinary", "kind": "rebuilt-input",
+            "outputDigest": tree["sha256"], "readiness": tree["key"], "inputs": inputs,
+            "qualification": "Built from the recorded repositories as a substitute for the historical artifacts."}
+
+
 def rebuilt_conditions(item: dict) -> tuple[list[dict], list[str]]:
     """What a task that reads rebuilt inputs must say wherever it is used: the conditions of the record's row, and
     the lines a domain agent may not rely on more than."""
@@ -2100,7 +2165,7 @@ def rebuilt_conditions(item: dict) -> tuple[list[dict], list[str]]:
     inputs = ", ".join(f"{i['source']} at {i['commit'][:12]} ({i['version']})" for i in rebuilt.get("inputs") or [])
     what = (f"an unreleased input is a reconstruction: {inputs}, rebuilt from the input's own repository at the revision chosen by the rule "
             f"({rebuilt.get('rule')}), and laid as the tree {str(rebuilt.get('tree'))[:12]}")
-    return ([{"kind": "reconstructed-input", "side": "both", "by": [f"receipt {str(rebuilt.get('receipt'))[:12]}"], "what": what}],
+    return ([{"kind": "reconstructed-input", **({"manifest": rebuilt["manifest"]} if rebuilt.get("manifest") else {}), "side": "both", "by": [f"receipt {str(rebuilt.get('receipt'))[:12]}"], "what": what}],
             [f"{what}. Both sides were built against that one tree. It is not what the project published under that version: a claim that depends on the "
              "exact bytes of those inputs rests on the reconstruction, and says so."])
 
@@ -2165,19 +2230,27 @@ def unprofiled(request: dict, view: dict | None = None, lock: dict | None = None
 def receipt_of(key: str, entry: dict | None, view: dict) -> dict | None:
     """A request's receipt: as its resolution job wrote it, wherever that job's result is recorded (held to the
     digest the result gives it); else the file in this working copy; else in this machine's store."""
+    def opened(doc):
+        if not doc.get("metadata"):
+            return doc
+        import replay_storage
+        return replay_storage.full_readiness(doc, storage.configured(), storage.worker_access(batch.assembly_records.worker(ROOT)))
+
     jobs = {job["id"]: job for job in view["jobs"]}
     for resolver in reversed((entry or {}).get("resolvers") or []):
         raw, _ = output_of(jobs.get(resolver), f"{readiness.FOLDER}/receipts/{key}.json")
         if raw is not None:
-            return json.loads(raw)
+            return opened(json.loads(raw))
     here = ROOT / readiness.FOLDER / "receipts" / f"{key}.json"
     try:
-        return json.loads(here.read_text())
+        return opened(json.loads(here.read_text()))
     except (OSError, ValueError):
         pass
     try:
         import pipeline as runner
-        return readiness.Store(os.environ.get("ITL_READINESS_STORE") or runner.load_config()["runner"]["readiness_dir"]).receipt(key)
+        config = runner.load_config()["runner"]
+        return readiness.Store(os.environ.get("ITL_READINESS_STORE") or config["readiness_dir"], storage.Router.from_runner(config),
+                               storage.worker_access(batch.assembly_records.worker(ROOT))).receipt(key)
     except Exception:  # noqa: BLE001  (a machine with no store has no receipt there)
         return None
 
@@ -2985,6 +3058,25 @@ def cmd_expand(args) -> int:
     return edit_request(args, _expand)
 
 
+def repository_map(request):
+    rows = []
+    for case in request["cases"]:
+        source = source_of(request, case["source"])
+        repository = template.repository_of(source.get("url", ""))
+        supplied = template.profile_of(repository).get("inputRepositories", [])
+        if not supplied:
+            continue
+        allow, local = machine_sources()
+        for entry in [{"repository": storage.project_id(source["url"]), "provides": ["project pins"]}, *supplied]:
+            url = "https://" + entry["repository"] + ".git"
+            try:
+                approval = readiness.authorise(url, allow, local=local)
+            except readiness.Withheld as exc:
+                approval = exc.outcome
+            rows.append({**entry, "case": case["case"], "approval": approval})
+    return rows
+
+
 def _expand(args) -> int:
     """Write, for each case that uses the task template, what `jobs/template.py` works out for it: the tools it
     needs (added to the request's), the case's JDK, tools, door and repositories, its `landed-tests` task, and its
@@ -3073,7 +3165,8 @@ def _expand(args) -> int:
         raise Problem("expanded, the request is not one:\n  " + "\n  ".join(wrong))
     if changed != request:
         write_json(path, as_filed(changed, path))
-    print(json.dumps({"request": rel(path), "changed": changed != request, "specs": wrote, "toolsAdded": added, "waiting": waiting,
+    print(json.dumps({"request": rel(path), "changed": changed != request, "specs": wrote,
+                      "sourceRepositories": repository_map(request), "toolsAdded": added, "waiting": waiting,
                       # The plan's tasks: those written as the template's step under the plan's name, those the case has
                       # as tasks of its own, and those nothing serves yet (a case without the template: `add` or `map`).
                       **({"planTasks": {"written": plan_written, "kept": plan_kept, "notWritten": plan_left}} if plan_written or plan_kept or plan_left else {}),
@@ -3195,7 +3288,7 @@ def _fallback(args) -> int:
                                  "sources, resources and version template need no parent to compile (the first step of the ladder, before any release)"})
         elif (case["case"], template.SOURCES) in withheld and not case.get("released"):
             source = source_of(request, case["source"])
-            mirror, revisions = Path(source["mirror"]).expanduser(), case["revisions"]
+            mirror, revisions = storage.host_path(source["mirror"]), case["revisions"]
             diff = git(mirror, "diff", "--no-renames", "--name-only", revisions["parent"], revisions["fix"]).stdout.decode().split()
             sides = {side: template.release_candidates(mirror, commit, diff, request.get("resolveFrom") or []) for side, commit in revisions.items()}
             if not sides["fix"]:

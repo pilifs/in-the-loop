@@ -1,0 +1,35 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261209-065902-rehearse-current-drive-storage-on-a-disk",
+  "title": "Rehearse current-drive storage on a disk-backed root",
+  "description": "Use an explicit disk directory for the concurrent PRs, retry, fork and nightly job. Exercise real readiness preparation, byte and inode admission, journal loss, review lookup from another case and the recycle lifecycle. The first fixture correctly rejected a tmpfs root.",
+  "purpose": "verify",
+  "labels": {
+    "capability": [
+      "storage-recycle"
+    ]
+  },
+  "submitted": {
+    "at": "2026-12-09T06:59:02+00:00",
+    "session": "01a25247-4ff0-7c01-9817-f65cc4d00a6b",
+    "run": "single-in-the-loop-proof-storage-current-drive"
+  },
+  "resources": {
+    "cpus": 1.0,
+    "memory": "512M",
+    "duration": "1m",
+    "disk": "128M"
+  },
+  "steps": [
+    {
+      "name": "Run the filesystem and resolver controls",
+      "run": "python3 verification/storage/current-drive/exercise.py > verification/storage/current-drive/lifecycle.json",
+      "cwd": "."
+    }
+  ],
+  "outputs": [
+    "verification/storage/current-drive/lifecycle.json"
+  ],
+  "supersedes": "20261209-063608-rehearse-current-drive-storage-on-a-disk-f0dcb970cc5c"
+}

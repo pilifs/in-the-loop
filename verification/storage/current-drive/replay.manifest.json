@@ -1,0 +1,44 @@
+{
+  "schema": "itl-job-batch/v1",
+  "created": "2026-12-09T06:19:00Z",
+  "submitted": {
+    "by": "current-drive storage domain",
+    "run": "single-in-the-loop-proof-storage-current-drive",
+    "phase": "domain"
+  },
+  "template": {
+    "title": "Restore and replay {row} by its published key",
+    "description": "Use an empty journal and private archive cache in a fresh job export. Verify the full generation, hide the legacy directories, and repeat the registered build behind the closed repository door.",
+    "purpose": "verify",
+    "labels": {
+      "capability": [
+        "proof-storage-archive"
+      ]
+    },
+    "resources": {
+      "cpus": 4,
+      "memory": "8G",
+      "duration": "12m",
+      "disk": "16G",
+      "timeout": "90m"
+    },
+    "steps": [
+      {
+        "name": "Cold archive restore and offline replay",
+        "run": "python3 verification/storage/current-drive/pilot.py replay {row}"
+      }
+    ],
+    "outputs": [
+      "verification/storage/current-drive/{row}-replay.json"
+    ]
+  },
+  "rows": [
+    {
+      "row": "spring"
+    },
+    {
+      "row": "vertx"
+    }
+  ],
+  "batch": "current-drive-cold-replay"
+}

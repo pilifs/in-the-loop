@@ -1,0 +1,35 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261209-064041-measure-verified-storage-through-restore-6e67789b33f4",
+  "title": "Measure verified storage through restore and test release",
+  "description": "Read the three ordinary archive receipts, measure per-generation allocated blocks, inodes and permanent spool footprints. Restore one generation in a disposable volume, quarantine, undo and purge it at simulated grace expiry. Run the bounded rotating restore drill.",
+  "purpose": "maintenance",
+  "labels": {
+    "capability": [
+      "storage-accounting"
+    ]
+  },
+  "submitted": {
+    "at": "2026-12-09T06:43:19+00:00",
+    "session": "01a25247-4ff0-7c01-9817-f65cc4d00a6b",
+    "run": "single-in-the-loop-proof-storage-current-drive"
+  },
+  "resources": {
+    "cpus": 2.0,
+    "memory": "3G",
+    "duration": "7m",
+    "disk": "8G",
+    "timeout": "45m"
+  },
+  "steps": [
+    {
+      "name": "Measure pilot storage and sample an archive member",
+      "run": "python3 verification/storage/current-drive/pilot.py measure vertx",
+      "cwd": "."
+    }
+  ],
+  "outputs": [
+    "verification/storage/current-drive/capacity.json"
+  ]
+}

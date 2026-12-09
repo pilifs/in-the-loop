@@ -1,0 +1,41 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261209-061900-current-drive-cold-r-spring-d0298c26",
+  "title": "Restore and replay spring by its published key",
+  "description": "Use an empty journal and private archive cache in a fresh job export. Verify the full generation, hide the legacy directories, and repeat the registered build behind the closed repository door.",
+  "purpose": "verify",
+  "labels": {
+    "capability": [
+      "proof-storage-archive"
+    ]
+  },
+  "case": "spring",
+  "batch": {
+    "id": "current-drive-cold-replay",
+    "row": "spring",
+    "work": "d0298c260e2a397dc26c3656952bba6e72523ed5db77ae6979a271bf40765939"
+  },
+  "submitted": {
+    "by": "current-drive storage domain",
+    "run": "single-in-the-loop-proof-storage-current-drive",
+    "phase": "domain",
+    "at": "2026-12-09T06:19:00Z"
+  },
+  "resources": {
+    "cpus": 4,
+    "memory": "8G",
+    "duration": "12m",
+    "disk": "16G",
+    "timeout": "90m"
+  },
+  "steps": [
+    {
+      "name": "Cold archive restore and offline replay",
+      "run": "python3 verification/storage/current-drive/pilot.py replay spring"
+    }
+  ],
+  "outputs": [
+    "verification/storage/current-drive/spring-replay.json"
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261209-061900-current-drive-cold-r-vertx-69539465",
+  "title": "Restore and replay vertx by its published key",
+  "description": "Use an empty journal and private archive cache in a fresh job export. Verify the full generation, hide the legacy directories, and repeat the registered build behind the closed repository door.",
+  "purpose": "verify",
+  "labels": {
+    "capability": [
+      "proof-storage-archive"
+    ]
+  },
+  "case": "vertx",
+  "batch": {
+    "id": "current-drive-cold-replay",
+    "row": "vertx",
+    "work": "695394656d01405f17f35125e80a3237ebe65955b6e2580fe5323b170c944fd7"
+  },
+  "submitted": {
+    "by": "current-drive storage domain",
+    "run": "single-in-the-loop-proof-storage-current-drive",
+    "phase": "domain",
+    "at": "2026-12-09T06:19:00Z"
+  },
+  "resources": {
+    "cpus": 4,
+    "memory": "8G",
+    "duration": "12m",
+    "disk": "16G",
+    "timeout": "90m"
+  },
+  "steps": [
+    {
+      "name": "Cold archive restore and offline replay",
+      "run": "python3 verification/storage/current-drive/pilot.py replay vertx"
+    }
+  ],
+  "outputs": [
+    "verification/storage/current-drive/vertx-replay.json"
+  ]
+}

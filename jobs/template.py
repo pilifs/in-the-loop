@@ -538,7 +538,8 @@ def expanded(request: dict, case: dict, folder: str, judgments: list[dict] | Non
     a pin (pin first) or the tree is no build this template knows."""
     options = options_of(case)
     source = next(s for s in request["sources"] if s["name"] == case["source"])
-    mirror = Path(source["mirror"]).expanduser()
+    import storage
+    mirror = storage.host_path(source["mirror"])
     revisions = case.get("revisions") or {}
     if set(revisions) != {"fix", "parent"}:
         raise Problem(f"case {case['case']}: the template takes a case's two pins, `fix` and `parent`")

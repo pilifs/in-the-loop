@@ -1,0 +1,38 @@
+# Proof storage on the runner
+
+The machine configuration selects a dedicated data folder and a separate private journal. On an unconfigured runner existing jobs use their original stores. Bind an empty pilot folder before directing a runner to it. A missing binding or a different inode at the configured path holds admission.
+
+```toml
+[runner]
+data_root = "~/.local/share/in-the-loop/proof-data"
+storage_journal = "~/.local/state/in-the-loop/proof-storage"
+storage_purge = false
+```
+
+```sh
+python3 jobs/pipeline.py storage init
+python3 jobs/pipeline.py storage scratch --owner my-run --case T05 --purpose "Retain the failed caller for review"
+python3 jobs/pipeline.py storage explain --project github.com/spring-projects/spring-boot --pr 51505
+python3 jobs/pipeline.py storage explain --job JOB
+python3 jobs/pipeline.py storage explain --key KEY
+```
+
+Scratch output includes the private writable directory and allocation ID. Keep the ID at handoff. The worker's checkout determines its access scope. Project lookup joins Git references to the journal by key and counts the matching local trees by inode. The public reference names the digest and file totals. The machine journal tracks paths, holders and deadlines. [Storage classes](storage-policy.json)
+
+Inspect the report with `python3 jobs/pipeline.py storage plan`. Record the producer's disposition with `storage review ID --disposition TEXT`. Release a reviewed allocation with `storage release ID --generation GENERATION`. A lease taken since the plan holds it. Use `storage undo ID` during the fourteen-day grace period. An occupied destination keeps both copies. Quarantine stays on the same filesystem and frees zero blocks. Purge requires the machine setting and a fresh eligibility check.
+
+The watcher can run the daily report directly. The supplied user timer catches up after a missed day. The service reads the checkout named by the timer instance and writes the report to the user journal. [Service](systemd/proof-storage-report@.service) · [Timer](systemd/proof-storage-report@.timer)
+
+A setup request can omit `sources[].mirror` for an HTTPS forge project. The pin job chooses the canonical mirror under the volume. The path in a routed operation is a logical name the runner binds inside the consumer's namespace. Use `storage project-rename OLD NEW` to attach another forge name to the same project. New routed resolutions check their local inputs before taking download capacity. The batch view reports `downloadWaitSeconds` separately.
+
+Use `storage restore KEY` to materialize a published ordinary reference. During grace, the command verifies and recalls the existing generation. After purge, it publishes a new generation under the original key. A plan naming the old generation stays fenced. A ready local generation can serve a reader while its archive transfer runs. An unavailable remote receipt leaves the generation pinned. A missing journal holds release. `storage reconcile` checks the volume’s private inventory copy and running attempts, fences previous holders and requires renewed review. `storage recover-leases` consults the recorded runner attempts.
+
+The report lists private review groups, allocated blocks and inodes. A routed job keeps its export until the collector and scratch reviewer permit release. Shared inodes count once in the combined total. An unlinked byte estimate and a measured filesystem free-space change answer different questions when another job is writing.
+
+The current-drive pilot units are user templates. The instance is the escaped absolute checkout path. The daily unit reads the plan and the weekly unit opens a different ordinary input archive, verifies its manifest and reads a bounded member into an empty cache. The pilot configuration keeps purge disabled. [Pilot settings](../verification/storage/current-drive/pilot.toml) · [Restore drill](systemd/proof-storage-drill@.timer)
+
+A same-volume rename preserves the inode binding. For a copied volume, point the data-root setting at the copy and run `storage bind-copy --from OLD` during a drain. It checks the old binding, every area digest, outstanding leases and unfinished transitions. Keys and public receipts keep their original identities.
+
+A routed readiness receipt keeps its full task record and detached entry lists behind the metadata digest. The normal resolver publishes an ordinary bundle reference under `verification/storage/references/ordinary/` after remote verification. `storage explain --key KEY` shows local availability and the next action. The job runner restores both metadata and payload before handing a cold bundle to its consumer.
+
+A routed worker keeps its private filesystem view when its step uses host networking. The generated pin and resolution commands invoke the runner's installed producer code with the checked arguments. An ordinary job command runs in its assigned view. The resolver checks declared paths before giving them to a task, and the private journal and other access classes stay outside that view. Host-account administration remains with the operator.

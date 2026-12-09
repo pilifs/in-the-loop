@@ -24,6 +24,12 @@ def __getattr__(name):
 
 def step_env(runner, job, result, work, env) -> None:
     env["ITL_READINESS_STORE"] = str(runner.runner["readiness_dir"])
+    if runner.runner.get("data_root"):
+        env["ITL_RESOLUTION_WORK"] = str(work.parent / "resolution")
+        env["ITL_STORAGE_ACCESS"] = core.storage.worker_access(core.batch.assembly_records.identity(job))
+    if (job.get("labels") or {}).get("download-admission") == ["on-miss"]:
+        claim = json.loads((runner.state / "claims" / job["id"]).read_bytes())
+        env.update(ITL_DOWNLOAD_STATE=str(runner.state), ITL_DOWNLOAD_CLAIM=claim["generation"])
     env["ITL_FETCH_ALLOW"] = json.dumps(runner.runner["fetch_allow"])
     # How it asks: the gap between two requests to one host, and above what a resolution warns (readiness.FETCH_RULE).
     env["ITL_FETCH_RULE"] = json.dumps({"gap": runner.runner["fetch_gap"], "warnFiles": runner.runner["fetch_warn_files"],
@@ -42,8 +48,13 @@ def also_wrote(job, work) -> list:
     beside the receipts when there are any: most resolutions keep no archive long enough to have one."""
     folder = f"{core.readiness.FOLDER}/entries"
     held = work / folder
-    return [{"path": folder, "required": False, "consumer": "the lists of entries the receipt names by digest"}] \
+    outputs = [{"path": folder, "required": False, "consumer": "the lists of entries the receipt names by digest"}] \
         if held.is_dir() and any(held.iterdir()) else []
+    for key in keys(job):
+        path = f"verification/storage/references/ordinary/{key}.json"
+        if (work / path).is_file() and not core.batch.assembly_records.identity(job):
+            outputs.append({"path": path, "required": True, "consumer": "fresh-host archive lookup"})
+    return outputs
 
 
 def keys(job) -> list:
@@ -64,6 +75,7 @@ def conclusion(job, result):
                      "outcome": receipt.get("outcome"), "why": receipt.get("why"), "level": receipt.get("level"),
                      "rounds": len(receipt.get("rounds") or []), "fetch": receipt.get("fetch"),
                      "reused": bool(receipt.get("reused")), "bundleDigest": (receipt.get("bundle") or {}).get("digest"),
+                     "downloadWaitSeconds": (receipt.get("fetch") or {}).get("downloadWaitSeconds", 0),
                      "warnings": receipt.get("warnings") or []})
     verdicts = {row["verdict"] for row in said}
     return {"verdict": "ready" if verdicts == {"ready"} else "withheld" if "withheld" in verdicts else "none",

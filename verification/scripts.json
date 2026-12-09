@@ -3545,7 +3545,8 @@
    },
    "tests": [],
    "code": [
-    "verification/merged-pr-links/s01-s50/door-maven-war/gate.py"
+    "verification/merged-pr-links/s01-s50/door-maven-war/gate.py",
+    "verification/storage/current-drive/pilot.py"
    ],
    "pages": [
     "examples/597-boot-gradle-incremental-descriptions/recorded-comparison.json",
@@ -3928,7 +3929,8 @@
    "code": [
     "verification/merged-pr-links/t01-t10/assess.py",
     "verification/merged-pr-links/t01-t10/audit.py",
-    "verification/merged-pr-links/t01-t10/measure.py"
+    "verification/merged-pr-links/t01-t10/measure.py",
+    "verification/storage/current-drive/pilot.py"
    ],
    "pages": [
     "examples/638-boot-console-style-order/recorded-comparison.json",
@@ -3944,8 +3946,8 @@
   },
   {
    "script": "verification/merged-pr-links/t01-t10/t05-effects/replay_t05_effects.py",
-   "class": "historical-only tool",
-   "why": "committed jobs ran it, and nothing live names it: it stays where their commands find it",
+   "class": "supported campaign replay",
+   "why": "other code or a live page names it, beside the jobs that ran it",
    "owner": "merged-pr-links",
    "jobs": 1,
    "lastJob": "20261201-023714-replay-the-t05-4-stdout-exception-and-fi",
@@ -3957,7 +3959,9 @@
     "at": "1ee50f71190ef5d5a8d6a21c7ba8dc8b39b3403f"
    },
    "tests": [],
-   "code": [],
+   "code": [
+    "verification/storage/current-drive/pilot.py"
+   ],
    "pages": [],
    "pagesCount": 0,
    "records": [],
@@ -4876,10 +4880,8 @@
     "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-1/repaired-attempt.json"
    ],
    "pagesCount": 8,
-   "records": [
-    "llm-dlc/loops/forks/in-the-loop-concurrency-transfer-10.md"
-   ],
-   "recordsCount": 1
+   "records": [],
+   "recordsCount": 0
   },
   {
    "script": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/public/adapter/one_idle_place_coverage.py",
@@ -6045,8 +6047,10 @@
     "verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/assessments/schedule-cover-1/fork-story.md"
    ],
    "pagesCount": 8,
-   "records": [],
-   "recordsCount": 0
+   "records": [
+    "llm-dlc/loops/forks/in-the-loop-concurrency-transfer-10.md"
+   ],
+   "recordsCount": 1
   },
   {
    "script": "verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/public/adapter/permit_handoff_coverage.py",
@@ -6844,7 +6848,8 @@
     "verification/merged-pr-links/t01-t10/replay.py",
     "verification/merged-pr-links/t01-t10/t05-effects/replay_t05_effects.py",
     "verification/setups/java-pr-fast-follow/case_task.sh",
-    "verification/setups/spring-boot-t01-t10/make_request.py"
+    "verification/setups/spring-boot-t01-t10/make_request.py",
+    "verification/storage/current-drive/pilot.py"
    ],
    "pages": [
     "verification/gates/project-pr-workflow/gradle7.manifest.json",
@@ -6925,6 +6930,68 @@
     "llm-dlc/loops/in-the-loop-jvm-startup-facts-brief-results.md"
    ],
    "recordsCount": 1
+  },
+  {
+   "script": "verification/storage/current-drive/archive_controls.py",
+   "class": "orphan candidate",
+   "why": "no caller of any kind was found",
+   "owner": "storage",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [],
+   "pages": [],
+   "pagesCount": 0,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
+   "script": "verification/storage/current-drive/exercise.py",
+   "class": "historical-only tool",
+   "why": "committed jobs ran it, and nothing live names it: it stays where their commands find it",
+   "owner": "storage",
+   "jobs": 1,
+   "lastJob": "20261209-060410-exercise-concurrent-storage-and-reversib-429e678e5ff8",
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [],
+   "pages": [],
+   "pagesCount": 0,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
+   "script": "verification/storage/current-drive/pilot.py",
+   "class": "supported campaign replay",
+   "why": "other code or a live page names it, beside the jobs that ran it",
+   "owner": "storage",
+   "jobs": 2,
+   "lastJob": "20261209-060900-current-drive-input-vertx-4ecbf81c",
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [],
+   "pages": [
+    "verification/storage/current-drive/seal.manifest.json"
+   ],
+   "pagesCount": 1,
+   "records": [],
+   "recordsCount": 0
   },
   {
    "script": "verification/test_capture.py",
@@ -7202,14 +7269,14 @@
  ],
  "totals": {
   "unit": "scripts",
-  "of": 278,
+  "of": 281,
   "byClass": {
    "shared runner code": 2,
    "compatibility entry point": 1,
    "test": 9,
-   "supported campaign replay": 168,
+   "supported campaign replay": 170,
    "historical-only tool": 72,
-   "orphan candidate": 26
+   "orphan candidate": 27
   }
  }
 }

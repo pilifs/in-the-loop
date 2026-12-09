@@ -1,0 +1,9 @@
+[Unit]
+Description=Report the proof storage release plan
+
+[Service]
+Type=oneshot
+WorkingDirectory=%f
+Environment=VERIFY_CONFIG=verification/storage/current-drive/pilot.toml
+ExecStart=/usr/bin/python3 jobs/pipeline.py storage plan
+UMask=0077

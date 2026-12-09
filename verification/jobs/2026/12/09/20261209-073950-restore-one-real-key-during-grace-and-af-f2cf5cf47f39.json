@@ -1,0 +1,35 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261209-073950-restore-one-real-key-during-grace-and-af-f2cf5cf47f39",
+  "title": "Restore one real key during grace and after local purge",
+  "description": "Use the verified tool-and-keys closure in a disposable volume. Recall it during grace without fetching payloads, then purge the local generation, restore the same key from an empty archive cache, verify its entire manifest and reject the old release plan.",
+  "purpose": "verify",
+  "labels": {
+    "capability": [
+      "storage-recall"
+    ]
+  },
+  "submitted": {
+    "at": "2026-12-09T07:39:50+00:00",
+    "session": "01a25247-4ff0-7c01-9817-f65cc4d00a6b",
+    "run": "single-in-the-loop-proof-storage-current-drive",
+    "phase": "domain"
+  },
+  "resources": {
+    "cpus": 1.0,
+    "memory": "2G",
+    "duration": "2m",
+    "disk": "3G"
+  },
+  "steps": [
+    {
+      "name": "Reopen the archived key on the same journal",
+      "run": "python3 verification/storage/current-drive/pilot.py reopen vertx",
+      "cwd": "."
+    }
+  ],
+  "outputs": [
+    "verification/storage/current-drive/reopened-key.json"
+  ]
+}

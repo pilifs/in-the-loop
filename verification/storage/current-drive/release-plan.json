@@ -1,0 +1,118 @@
+{
+  "schema": "current-drive-capacity-observation/v1",
+  "asOf": "2026-12-09",
+  "mode": "report",
+  "groups": [
+    {
+      "id": "17a13a833de7cc036c8401871189d5c0807e524fb9d57d0d13eed80491538966",
+      "owner": "resolver",
+      "purpose": "readiness-replay",
+      "state": "live",
+      "reason": "Spring T05.4 matched on both pins after cold restore. The original mirror remains available for rollback.",
+      "allocatedBytes": 2859433984,
+      "inodes": 9273,
+      "exclusiveBytes": 2162421760,
+      "eligibleForQuarantine": true,
+      "holdCount": 0
+    },
+    {
+      "id": "2c45aef03467d219e3f8861096e4102ee84dd99978febc03d79d3665b98f5e4a",
+      "owner": "pin-job",
+      "purpose": "setup-tools",
+      "state": "live",
+      "reason": "A fresh archive cache reproduced the tool digests, signing-key fingerprints and coverage of all 22 pinned revisions. The complete disposable restore also passed undo and purge.",
+      "allocatedBytes": 338714624,
+      "inodes": 558,
+      "exclusiveBytes": 336297984,
+      "eligibleForQuarantine": true,
+      "holdCount": 0
+    },
+    {
+      "id": "ca9424de620a22ee5383d2763cd2e4accee3e82462ea8c1920a29e2162d93224",
+      "owner": "resolver",
+      "purpose": "readiness-replay",
+      "state": "live",
+      "reason": "The restored Vert.x parent matched both pre-migration JARs by their archive bytes. The reconstruction is retained by the recorded source commits.",
+      "allocatedBytes": 829018112,
+      "inodes": 2914,
+      "exclusiveBytes": 133705728,
+      "eligibleForQuarantine": true,
+      "holdCount": 0
+    }
+  ],
+  "capacity": {
+    "areas": {
+      "projects": {
+        "allocatedBytes": 1153794048,
+        "inodes": 362
+      },
+      "inputs": {
+        "allocatedBytes": 3329449984,
+        "inodes": 12071
+      },
+      "work": {
+        "allocatedBytes": 4096,
+        "inodes": 1
+      },
+      "scratch": {
+        "allocatedBytes": 4096,
+        "inodes": 1
+      },
+      "staging": {
+        "allocatedBytes": 4096,
+        "inodes": 1
+      },
+      "recycle": {
+        "allocatedBytes": 4096,
+        "inodes": 1
+      }
+    },
+    "volumeAreas": {
+      "allocatedBytes": 4483260416,
+      "inodes": 12437
+    },
+    "uniqueBytes": 3329441792,
+    "uniqueInodes": 12069,
+    "liveBytes": 3329441792,
+    "quarantinedBytes": 0,
+    "pinnedBytes": 0,
+    "eligibleForPurgeBytes": 0,
+    "unlinkedExclusiveBytes": 0,
+    "observedPurgeFreeSpaceDeltaBytes": 0,
+    "observedReleaseBytesLast14Days": 0,
+    "releaseDaysSampled": 0
+  },
+  "legacy": "All legacy inputs and unregistered directories remain with their owners; the pilot retains its canonical mirrors.",
+  "projectLookup": {
+    "project": "github.com/eclipse-vertx/vert.x",
+    "pr": 6112,
+    "groups": [
+      {
+        "key": "ca9424de620a22ee5383d2763cd2e4accee3e82462ea8c1920a29e2162d93224",
+        "access": "ordinary",
+        "local": "live",
+        "next": "lease"
+      },
+      {
+        "key": "2c45aef03467d219e3f8861096e4102ee84dd99978febc03d79d3665b98f5e4a",
+        "access": "ordinary",
+        "local": "live",
+        "next": "lease"
+      }
+    ],
+    "occupancy": {
+      "allocatedBytes": 1204133888,
+      "inodes": 3442
+    }
+  },
+  "reconciled": {
+    "unknown": [],
+    "confirmed": [
+      "17a13a833de7cc036c8401871189d5c0807e524fb9d57d0d13eed80491538966",
+      "2c45aef03467d219e3f8861096e4102ee84dd99978febc03d79d3665b98f5e4a",
+      "ca9424de620a22ee5383d2763cd2e4accee3e82462ea8c1920a29e2162d93224"
+    ],
+    "offMachine": [],
+    "held": []
+  }
+}

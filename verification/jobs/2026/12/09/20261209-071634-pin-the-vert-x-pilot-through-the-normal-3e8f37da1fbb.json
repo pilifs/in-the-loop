@@ -1,0 +1,43 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261209-071634-pin-the-vert-x-pilot-through-the-normal-3e8f37da1fbb",
+  "title": "Pin the Vert.x pilot through the normal storage router",
+  "description": "The project request names the forge repository and exact revisions. The setup pin writer selects its canonical mirror on the pilot volume. Check both trees and signature coverage against the pre-migration lock in a network-isolated job.",
+  "purpose": "verify",
+  "labels": {
+    "capability": [
+      "canonical-storage-pin"
+    ]
+  },
+  "submitted": {
+    "at": "2026-12-09T07:16:34+00:00",
+    "session": "01a25247-4ff0-7c01-9817-f65cc4d00a6b",
+    "run": "single-in-the-loop-proof-storage-current-drive",
+    "phase": "domain"
+  },
+  "resources": {
+    "cpus": 1.0,
+    "memory": "512M",
+    "duration": "1m",
+    "disk": "64M"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Run the ordinary setup pin producer",
+      "run": "VERIFY_CONFIG=\"$PWD/verification/storage/current-drive/pilot.toml\" python3 jobs/setup.py pin verification/storage/current-drive/vertx-pin-request.json --run --out verification/storage/current-drive/vertx-new-pins.json",
+      "cwd": "."
+    },
+    {
+      "name": "Compare every pin with its original lock",
+      "run": "python3 verification/storage/current-drive/pilot.py check-pin vertx",
+      "cwd": "."
+    }
+  ],
+  "outputs": [
+    "verification/storage/current-drive/vertx-new-pins.json"
+  ]
+}

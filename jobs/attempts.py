@@ -110,8 +110,23 @@ class Attempt:
     id = property(lambda self: self.record["id"])
     job = property(lambda self: self.record["job"])
     number = property(lambda self: self.record["number"])
-    run_dir = property(lambda self: self.folder / "run")
-    work_dir = property(lambda self: self.folder / "work")
+    run_dir = property(lambda self: self.bulk / "run")
+    @property
+    def bulk(self):
+        info = self.record.get("storage")
+        if not info:
+            return self.folder
+        if not hasattr(self, "_bulk"):
+            import storage
+            router = storage.configured()
+            if router:
+                router.verify()
+                self._bulk = router.confined(f"work/{storage.name(self.job)}/{storage.name(self.id)}")
+            else:
+                self._bulk = Path(info["path"])
+        return self._bulk
+
+    work_dir = property(lambda self: self.bulk / "work")
 
     def save(self, **changes) -> "Attempt":
         self.record.update(changes)
@@ -132,7 +147,7 @@ class Attempt:
         if error:
             capture["error"] = error
         if state in ("sealed", "recovered"):
-            capture["fingerprints"] = {name: fingerprint(self.folder / name) for name in ("run", "work")}
+            capture["fingerprints"] = {name: fingerprint(self.work_dir if name == "work" else self.run_dir) for name in ("run", "work")}
         return self.save(capture=capture)
 
     def release(self, what: str, why: str) -> int:
@@ -251,7 +266,7 @@ def problems(attempt: Attempt | dict) -> list[dict]:
     released = {r["what"] for r in record.get("released") or []}
     for name in ("run", "work"):
         made = True if name == "run" else bool(record.get("prepared"))   # the work folder comes with the export
-        if made and state != "running" and name not in released and not (attempt.folder / name).exists():
+        if made and state != "running" and name not in released and not (attempt.work_dir if name == "work" else attempt.run_dir).exists():
             found.append({"kind": "attempt-folder-gone", "level": "discrepancy",
                           "detail": f"attempt {attempt.id}: its {name} folder is gone and its record names no release"})
     return found

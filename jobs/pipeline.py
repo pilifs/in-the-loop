@@ -102,6 +102,11 @@ lifecycle = records.load("jobs_lifecycle", Path(__file__).resolve().parent / "li
 scheduling = records.load("jobs_scheduling", Path(__file__).resolve().parent / "scheduling.py")
 # A manifest's rows as ordinary jobs, and the map from rows to jobs.
 batch = records.load("jobs_batch", Path(__file__).resolve().parent / "batch.py")
+import storage
+import storage_cli
+import storage_review
+import storage_capacity
+
 assembly_capacity = records.load("assembly_capacity", Path(__file__).resolve().parent / "assembly_capacity.py")
 # Which families of the brief queue are parked: a queued job that names one waits (the queue admits one family at a time).
 family_gate = records.load("jobs_family_gate", Path(__file__).resolve().parent / "family_gate.py")
@@ -161,6 +166,12 @@ DEFAULTS = {
         "disk_recover": "96G",
         "disk_mode": "report",
         "disk_sample_seconds": 15,    # how often a running job's folders are measured, on a thread of its own
+        "data_root": "",
+        "storage_journal": "~/.local/state/in-the-loop/proof-storage",
+        "storage_purge": False,
+        "disk_inode_floor": 0,
+        "disk_inode_recover": 0,
+        "disk_job_inodes": 0,
         "state_dir": f"{HERE}/.state",
         "keep_workdirs": "failed",    # always | failed | never
         "log_max_bytes": "2M",        # longer logs are kept in full locally and as head and tail in the result
@@ -1102,6 +1113,26 @@ def fetches(job) -> bool:
     return any(step_network(job, s) == "fetch" for s in job.get("steps") or [])
 
 
+def storage_service_step(job, step):
+    """The generated producer commands. Their consumer subprocesses get the isolated input view."""
+    if job.get("purpose") != "resolve" or step.get("cwd", ".") != ".":
+        return False
+    labels = job.get("labels", {})
+    keys = labels.get("readiness", [])
+    if workload_name(job) == "resolution" and len(keys) == 1 and re.fullmatch("[0-9a-f]{64}", keys[0]):
+        base = readiness.FOLDER + "/"
+        return step["run"] == f"python3 jobs/readiness.py resolve {base}{keys[0]}.json --receipt {base}receipts/{keys[0]}.json"
+    if labels.get("setup") and step.get("name") == "pin" and ".." not in step["run"]:
+        return bool(re.fullmatch(r"python3 jobs/setup\.py pin (verification/[A-Za-z0-9_./-]+)/request\.json "
+                                 r"--run --out \1/pins\.json --inputs [0-9a-f]{64}", step["run"]))
+    return False
+
+
+def download_at_start(job):
+    return int(fetches(job) and not (workload_name(job) == "resolution" and
+               (job.get("labels") or {}).get("download-admission") == ["on-miss"]))
+
+
 def plan(job, config):
     """What the runner reserves for the job, and why it can never run here if it cannot."""
     runner, defaults = config["runner"], config["defaults"]
@@ -1155,7 +1186,7 @@ def disk_free(runner):
     filesystem, which is then asked once; where they are two, the smaller figure decides. None when neither can
     be asked."""
     seen, least = set(), None
-    for folder in (runner["state_dir"], runner["readiness_dir"]):
+    for folder in (runner["state_dir"], runner["readiness_dir"], *([Path(runner["data_root"]).expanduser()] if runner.get("data_root") else [])):
         device = disk.device(folder)
         if device in seen:
             continue
@@ -1592,7 +1623,7 @@ class Runner:
             fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
         except FileExistsError:
             return False
-        os.write(fd, json.dumps({"pid": os.getpid(), "host": socket.gethostname(), "at": iso(now()),
+        os.write(fd, json.dumps({"pid": os.getpid(), "host": socket.gethostname(), "at": iso(now()), "generation": uuid.uuid4().hex,
                                  **({"resources": resources} if resources else {})}).encode())
         os.close(fd)
         return True
@@ -1835,8 +1866,7 @@ class Runner:
 
     def start(self, job, path, source, job_plan, memory, disk_look=None):
         job_id = job["id"]
-        resources = assembly_capacity.demand(job_plan["cpus"], memory, download=int(any(
-            step_network(job, s) == "fetch" for s in job.get("steps", []))), spool=job_spool(job))
+        resources = assembly_capacity.demand(job_plan["cpus"], memory, download=download_at_start(job), spool=job_spool(job))
         if not self.claim(job_id, resources):
             return False
         self.moment(job_id, "admitted", source=source)
@@ -1899,6 +1929,18 @@ class Runner:
             roles["preparation"]["code"] = {k: code.get(k) for k in ("commit", "digest", "formatLevel")}
         attempt.save(spec=job, path=path, runnerRoles=roles)
         entry["attempt"] = attempt
+        router = storage.Router.from_runner(self.runner)
+        if router:
+            router.reconcile_leases(lambda aid: attempts.find(self.state, aid))
+            scope = storage.worker_access(batch.assembly_records.identity(job))
+            allocated = router.allocate("work", job_id, job["title"], job.get("case"), allocation=attempt.id,
+                                        reserved=job_plan.get("diskReservation", 0), access=scope)
+            lease = router.lease(attempt.id, job_id, attempt.id, scope)
+            attempt.save(storage={**allocated, "access": scope})
+            entry["storageLease"] = lease
+            (attempt.bulk / "tmp").mkdir()
+            (attempt.run_dir / "logs").mkdir(parents=True)
+            entry["alone"] = attempt.bulk
         run_dir, work = attempt.run_dir, attempt.work_dir
         # What the job's folders hold, sampled on a thread of its own from here to the job's end: the peak a
         # reservation is compared with afterwards, and what admission subtracts from the reservation meanwhile.
@@ -1906,7 +1948,7 @@ class Runner:
         if self.runner["disk_mode"] != "off":
             if measured.get("freeAtStart") is None:
                 measured["freeAtStart"] = disk_free(self.runner)
-            peak = entry["diskPeak"] = disk.Peak(lambda: job_disk_folders(self.runner, job, attempt.folder),
+            peak = entry["diskPeak"] = disk.Peak(lambda: job_disk_folders(self.runner, job, attempt.folder) + ([attempt.bulk] if router else []),
                                                  self.runner["disk_sample_seconds"]).start()
         clock = time.monotonic()
         result = {
@@ -2011,6 +2053,11 @@ class Runner:
         seen = peak.stop() if peak is not None else None    # the last sample: what the folders hold at the job's end, before any release
         if not work.exists():
             pass
+        elif router:
+            # Producer review and collection decide when this export can move to recycle.
+            review = storage_review.handoff(router, attempt, job, capture, ROOT) if capture else {"state": "capture inventory unavailable"}
+            result["storage"] = {"allocation": attempt.id, "generation": allocated["generation"], "access": scope,
+                                 "review": review}
         elif result["status"] == "passed" and keep != "always":
             attempt.release("work", "the job passed, and a passed job's work directory is not an original")
         elif keep == "never" and (not capturing or (sealed and "workdir" in sealed["occurrences"])):
@@ -2022,9 +2069,13 @@ class Runner:
             # Beside the reservation it was admitted with: what it took at its peak and at its end, and what its
             # attempt's folder still holds on this machine now that the work directory was released or kept.
             result["disk"] = {"reservationBytes": measured["reservation"], "freeAtStartBytes": measured.get("freeAtStart"),
-                              "peakBytes": seen["peakBytes"], "endBytes": seen["endBytes"], "retainedBytes": disk.used(attempt.folder),
+                              "peakBytes": seen["peakBytes"], "endBytes": seen["endBytes"], "retainedBytes": disk.used(attempt.folder, *([attempt.bulk] if router else [])),
                               "samples": seen["samples"], "sampleSeconds": seen["seconds"], "wouldDefer": bool(measured.get("wouldDefer")),
                               "covers": ["attempt"] + (["readiness-store"] if workload_name(job) == "resolution" else [])}
+        if router:
+            with router.writer() as db:
+                db.execute("INSERT OR REPLACE INTO settings VALUES(?,?)", ("collect/" + attempt.id, str(disk.used(out))))
+                router.event(db, "reserve collection", attempt.id)
         if on_line:
             batch.immutable.publish(out / "result.json", (json.dumps(result, indent=2, ensure_ascii=False) + "\n").encode())
             with batch.assembly_records.collector_lock(self.state):
@@ -2034,6 +2085,10 @@ class Runner:
             write_json(out / "result.json", result)
         shutil.copy2(out / "result.json", attempt.folder / "result.json")  # the attempt's own, whatever is staged next
         attempt.finished(result["status"])
+        if router:
+            router.finish(lease)
+            for reader in entry.get("inputLeases", []):
+                router.finish(reader)
         if capturing:
             capture.sealed_result(ROOT, self.state, job, attempt.number, source, out / "result.json")
         with self.lock:
@@ -2086,32 +2141,46 @@ class Runner:
         """For each readiness prerequisite: the bundle is read in full against its receipt (one that changed since
         is handed to nobody), and laid over the operation's base as a view of this attempt's own, which the steps
         find by the variable the operation names. Whether every one could be laid."""
-        store = readiness.Store(self.runner["readiness_dir"])
+        router = storage.Router.from_runner(self.runner)
+        scope = batch.assembly_records.identity(job)
+        access = storage.worker_access(scope)
+        store = readiness.Store(self.runner["readiness_dir"], router, access, storage.assigned_readiness(scope, ROOT) if router else ())
         result["readinessStore"] = str(store.root)
         laid = []
         for need in job.get("needs") or []:
             if "readiness" not in need:
                 continue
             key = need["readiness"]
+            if router and (not store.receipt(key) or not store.bundle(key).is_dir()):
+                store.restore_ready(key, ROOT)
             wrong = store.verify(key)
             if wrong:
                 result["status"] = "error"
                 result["attention"].append(f"readiness {key[:12]} could not be handed over: {wrong[0]}")
                 return False
             receipt = store.receipt(key)
+            if receipt.get("storageRef"):
+                if not router or receipt["storageRef"]["access"] != access:
+                    raise storage.Held("no accessible input")
+                entry.setdefault("inputLeases", []).append(router.lease(key, job["id"], entry["attempt"].id, access))
+                entry.setdefault("viewAliases", []).extend(storage.mount_views(readiness.reads_of(receipt["operation"])))
             moved = readiness.drift(receipt)
             if moved:
                 result["status"] = "error"
                 result["attention"].append(f"readiness {key[:12]} could not be handed over: {moved}; resolve it again")
                 return False
             operation, bundle = receipt["operation"], store.bundle(key)
+            if router:
+                router.declared_read(operation["base"]["path"], access)
+                for read in readiness.reads_of(operation):
+                    router.declared_read(read["path"], access, digest=read.get("sha256"))
             try:      # what the task reads beside its base, against the digests the operation names, as the resolution read it
                 reads = readiness.check_reads(operation)
             except readiness.Withheld as e:
                 result["status"] = "error"
                 result["attention"].append(f"readiness {key[:12]} could not be handed over: {e.why}")
                 return False
-            view = entry["attempt"].folder / "readiness" / key[:16]
+            view = entry["attempt"].bulk / "readiness" / key[:16]
             fetched = {f["path"]: bundle / f["path"] for f in receipt["bundle"]["files"]}
             readiness.overlay(Path(operation["base"]["path"]).expanduser(), readiness.left_out(operation), fetched, view,
                               walk=(operation.get("view") or {}).get("walk") or [])
@@ -2119,7 +2188,8 @@ class Runner:
                          "tools": readiness.equip(view, operation, fetched),
                          "bundleDigest": receipt["bundle"]["digest"], "receiptAt": receipt.get("at"), "level": receipt.get("level"),
                          "reads": reads,
-                         "resolvedBy": receipt.get("resolvedBy")})
+                         "resolvedBy": receipt.get("resolvedBy"),
+                         **({"downloadWaitSeconds": receipt["fetch"]["downloadWaitSeconds"]} if "downloadWaitSeconds" in (receipt.get("fetch") or {}) else {})})
             at = readiness.door_of(operation)
             if at:
                 # The operation's task was proved behind a door, closed: this job's steps get the same one, at the
@@ -2139,7 +2209,7 @@ class Runner:
             # the tools the operation declares its task reads. Such a job's steps see nothing else under the home.
             entry.setdefault("readonly", []).extend([str(Path(operation["base"]["path"]).expanduser()), str(bundle),
                                                      *(str(Path(r["path"]).expanduser()) for r in readiness.reads_of(operation))])
-            entry["alone"] = entry["attempt"].folder
+            entry["alone"] = entry["attempt"].bulk
         if laid:
             result["readiness"] = laid
         return True
@@ -2175,6 +2245,8 @@ class Runner:
 
     def run_steps(self, job, work, run_dir, result, entry):
         env = self.step_env(job, result, work)
+        if entry.get("storageLease"):
+            env["TMPDIR"] = str(entry["attempt"].bulk / "tmp")
         env["VERIFY_SOURCE_TREE"] = git("rev-parse", result["sourceCommit"] + "^{tree}").stdout.strip()
         failed = False
         for i, spec in enumerate(job["steps"], 1):
@@ -2199,15 +2271,47 @@ class Runner:
                     raise RuntimeError(f"step {i} ({name}) is to run with no network, and that cannot be enforced "
                                        f"here ({offline.get('why')}): it was not run")
             box, step_env = None, env
-            if network == "none" and entry.get("alone"):
+            run = spec["run"]
+            service = entry.get("storageLease") and storage_service_step(job, spec)
+            if service:
+                # A producer is the runner's installed service, never code supplied in the job's export.
+                # Do not give a submitted environment (including Python or shell startup hooks) this authority.
+                _, script, *arguments = shlex.split(run)
+                for argument in arguments:
+                    if argument.startswith("verification/") and not (work / argument).resolve().is_relative_to(work.resolve()):
+                        raise ValueError("producer input or output leaves the job export")
+                scope = batch.assembly_records.identity(job)
+                if scope and script == "jobs/setup.py":
+                    comparison = json.loads((work / scope["case"] / "comparison.json").read_bytes())
+                    if (comparison.get("setup") or {}).get("request") != arguments[1]:
+                        raise ValueError("storage producer request is outside the assigned setup")
+                if scope and script == "jobs/readiness.py" and job["labels"].get("proof-operation") != job["labels"].get("readiness"):
+                    raise ValueError("storage producer lacks the scoped readiness operation")
+                run = shlex.join([sys.executable, "-I", str(CODE / script), *arguments])
+                step_env = {**os.environ, **{k: v for k, v in env.items() if k.startswith("VERIFY_") and k not in job_env(job)},
+                            "VERIFY_REPO": str(work), "ITL_STORAGE_VOLUME": str(Path(self.runner["data_root"]).expanduser()),
+                            "ITL_STORAGE_JOURNAL": str(Path(self.runner["storage_journal"]).expanduser()),
+                            "ITL_STORAGE_ACCESS": storage.worker_access(scope),
+                            "VERIFY_JOB_ID": job["id"], "VERIFY_SOURCE_COMMIT": result["sourceCommit"],
+                            "VERIFY_ATTEMPT_ID": entry["attempt"].id, "TMPDIR": str(entry["attempt"].bulk / "tmp")}
+                workload_of(job).step_env(self, job, result, work, step_env)
+
+            if entry.get("alone") and not service and (network == "none" or entry.get("storageLease")):
                 # A job on prepared inputs (it needs a readiness): an empty home and /tmp of this step's own, its work
                 # to write in, and the view, the base, the bundle and the declared tools to read (jobs/sandbox.py).
                 # The runner's own wrapper runs inside it, and writes the step's counters beside its log.
                 doors = entry.get("doors") or []
                 box, tmp = sandbox.alone(entry["alone"] / "box" / str(i), [work, log.parent],
-                                         [self.wrapper, entry["alone"] / "readiness", *entry.get("readonly", []), *([readiness.HERE] if doors else [])])
+                                         [self.wrapper, entry["alone"] / "readiness", *entry.get("readonly", []), *([readiness.HERE] if doors else [])],
+                                         hidden=[Path(self.runner[k]).expanduser() for k in ("data_root", "storage_journal")] if self.runner.get("data_root") else [],
+                                         network_isolated=network == "none")
+                if not box:
+                    raise RuntimeError("the job cannot enter its assigned filesystem view")
+                if aliases := entry.get("viewAliases"):
+                    box = box[:-1] + [v for _, src, dst in aliases for v in ("--ro-bind", src, dst)] + ["--"]
                 step_env = {**sandbox.clean(env, Path("/tmp")), **{k: str(v) for k, v in job_env(job).items()}}   # what the job itself sets stays
-                offline["alone"] = {"home": "empty, of this step", "tmp": "empty, of this step"}
+                if offline is not None:
+                    offline["alone"] = {"home": "empty, of this step", "tmp": "empty, of this step"}
                 if doors:
                     # A closed door beside the step, in its own namespace, and in its home what points the tools at it.
                     for at in doors:
@@ -2220,6 +2324,8 @@ class Runner:
                         except (OSError, subprocess.TimeoutExpired):
                             pass
                     # Shown, as the offline condition is: a probe in the step's own sandbox asks the door what it is.
+                    if offline is None:
+                        raise RuntimeError("a consumer using a prepared repository door requires network isolation")
                     offline["door"] = readiness.door_seen(behind, f"http://127.0.0.1:{doors[0]['port']}/", tmp, "closed")
                     if not offline["door"]["enforced"]:
                         raise RuntimeError(f"step {i} ({name}) is to run behind a closed door, and the door could not be shown to be the one "
@@ -2236,14 +2342,39 @@ class Runner:
             # After its children stop, keep that directory with this attempt's private logs.
             diagnostics = work / (".test-evidence-" + uuid.uuid4().hex)
             step_env["ITL_TEST_RUNS"] = str(diagnostics)
-            outcome = step.run(spec["run"], work / spec.get("cwd", "."), step_env, log, log.with_suffix(".stats"),
+            outcome = step.run(run, work / spec.get("cwd", "."), step_env, log, log.with_suffix(".stats"),
                                self.wrapper, timeout)
             if diagnostics.exists():
                 if diagnostics.is_symlink() or not diagnostics.is_dir() or any(
                         p.is_symlink() or not (p.is_dir() or p.is_file()) for p in diagnostics.rglob("*")):
                     raise ValueError("test diagnostics must be regular files in the step's private directory")
                 shutil.move(str(diagnostics), log.parent / f"{i}-test-evidence")
-            if network == "none" and entry.get("alone"):
+            run = spec["run"]
+            service = entry.get("storageLease") and storage_service_step(job, spec)
+            if service:
+                # A producer is the runner's installed service, never code supplied in the job's export.
+                # Do not give a submitted environment (including Python or shell startup hooks) this authority.
+                _, script, *arguments = shlex.split(run)
+                for argument in arguments:
+                    if argument.startswith("verification/") and not (work / argument).resolve().is_relative_to(work.resolve()):
+                        raise ValueError("producer input or output leaves the job export")
+                scope = batch.assembly_records.identity(job)
+                if scope and script == "jobs/setup.py":
+                    comparison = json.loads((work / scope["case"] / "comparison.json").read_bytes())
+                    if (comparison.get("setup") or {}).get("request") != arguments[1]:
+                        raise ValueError("storage producer request is outside the assigned setup")
+                if scope and script == "jobs/readiness.py" and job["labels"].get("proof-operation") != job["labels"].get("readiness"):
+                    raise ValueError("storage producer lacks the scoped readiness operation")
+                run = shlex.join([sys.executable, "-I", str(CODE / script), *arguments])
+                step_env = {**os.environ, **{k: v for k, v in env.items() if k.startswith("VERIFY_") and k not in job_env(job)},
+                            "VERIFY_REPO": str(work), "ITL_STORAGE_VOLUME": str(Path(self.runner["data_root"]).expanduser()),
+                            "ITL_STORAGE_JOURNAL": str(Path(self.runner["storage_journal"]).expanduser()),
+                            "ITL_STORAGE_ACCESS": storage.worker_access(scope),
+                            "VERIFY_JOB_ID": job["id"], "VERIFY_SOURCE_COMMIT": result["sourceCommit"],
+                            "VERIFY_ATTEMPT_ID": entry["attempt"].id, "TMPDIR": str(entry["attempt"].bulk / "tmp")}
+                workload_of(job).step_env(self, job, result, work, step_env)
+
+            if entry.get("alone") and not service and (network == "none" or entry.get("storageLease")):
                 shutil.rmtree(entry["alone"] / "box" / str(i), ignore_errors=True)   # the step's home and /tmp: nothing of them is a result
             entry["stage"] = f"interpret step {i}"
             roles = result.get("runnerRoles")
@@ -2862,14 +2993,23 @@ def runner_elsewhere():
 def readiness_answer(config, known):
     """What a readiness prerequisite's key says to a job that needs it, for the scheduler and the view: the
     receipt in this runner's store, unless a resolution job for the key is on its way."""
-    store = readiness.Store(config["runner"]["readiness_dir"])
+    store = readiness.Store(config["runner"]["readiness_dir"], storage.Router.from_runner(config["runner"]))
 
     def answer(key):
+        if store.router and (why := store.router.wait_reason()):
+            return {"state": "waiting", "why": why}
         resolvers = [job_id for job_id, job in known.specs.items() if key in ((job.get("labels") or {}).get("readiness") or [])]
         on_the_way = [r for r in resolvers if r in known.running or known.statuses.get(r) not in scheduling.TERMINAL]
+        if on_the_way and store.router:
+            try:
+                local = store.receipt(key)
+                if local and local.get("storageRef") and local.get("state") == "ready" and not store.verify_once(key):
+                    return {"state": "satisfied", "why": "verified generation is local; archive transfer may still be pending"}
+            except (storage.Held, OSError) as exc:
+                return {"state": "waiting", "why": str(exc)}
         if on_the_way:
             return {"state": "waiting", "why": f"resolution job {on_the_way[-1]} for readiness {key[:12]} has not finished", "resolvers": resolvers}
-        said = store.check(key)
+        said = store.check(key, ROOT)
         if said["state"] == "waiting" and resolvers:
             said = {"state": "failed", "why": f"resolution job {resolvers[-1]} ended {known.statuses.get(resolvers[-1])} and left no receipt for readiness {key[:12]}"}
         elif said["state"] == "waiting":
@@ -3113,7 +3253,7 @@ def cmd_resolve(args):
             "description": f"Makes the operation in {readiness.FOLDER}/{key}.json ready on this runner (jobs/readiness.py): it runs the "
                            f"operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes "
                            f"a bundle and a receipt once the task has run through with no network. Asked for by: {', '.join(request['wantedBy'])}.",
-            "purpose": "resolve", "workload": "resolution", "labels": {"readiness": [key]},
+            "purpose": "resolve", "workload": "resolution", "labels": {"readiness": [key], **({"download-admission": ["on-miss"]} if operation.get("storage") else {})},
             **({"case": str(operation["consumer"])} if operation.get("consumer") else {}),
             "links": {"jobs": request["wantedBy"], "paths": [f"{readiness.FOLDER}/{key}.json"]},
             "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
@@ -3349,6 +3489,10 @@ def cmd_run(args):
                 decisions[job_id] = {"state": state, "why": why}
                 stuck.append(job_id)
                 continue   # it holds nobody up: the jobs after it are looked at
+            if (router := storage.Router.from_runner(r)) and (reason := router.wait_reason()):
+                decisions[job_id] = {"state": "waiting", "why": reason}
+                stuck.append(job_id)
+                continue
             if drain:
                 # It would start, and admission is stopped (`drain`): held where it is, with the reason, until `admit`.
                 decisions[job_id] = {"state": "deferred", "why": drain_why(drain)}
@@ -3373,12 +3517,21 @@ def cmd_run(args):
                 memory = runner.reservation(job, job_plan, source)
                 why = runner.fits(job_plan["cpus"], memory)
                 if why is None:
-                    request = assembly_capacity.demand(job_plan["cpus"], memory, download=int(any(
-                        step_network(job, s) == "fetch" for s in job["steps"])), spool=job_spool(job))
+                    request = assembly_capacity.demand(job_plan["cpus"], memory, download=download_at_start(job), spool=job_spool(job))
                     why = assembly_capacity.reason(runner.state, assembly_capacity.read(runner.state), request)
                 # The free-disk floor, asked last and only of a job that would start now: in report mode it is logged
                 # and started all the same; enforced, it waits as a job does that has no room in memory.
                 look = runner.disk_look(job_id, job_plan["diskReservation"]) if why is None else None
+                if look and (volume := storage.Router.from_runner(r)):
+                    stats = storage_capacity.capacity(volume, job_plan["diskReservation"], r["disk_floor"], r["disk_recover"],
+                        inodes=r["disk_job_inodes"], inode_floor=r["disk_inode_floor"], inode_recover=r["disk_inode_recover"],
+                        reservations=[{"device": volume.root.stat().st_dev, "unusedBytes": runner.disk_outstanding(),
+                                       "unusedInodes": len(runner.running) * r["disk_job_inodes"], "owner": "active attempts"}],
+                        enforce=r["disk_mode"] == "enforce")
+                    look["volume"] = stats
+                    if stats["wouldDefer"]:
+                        why_storage = f"storage: {stats['availableBytes']} bytes and {stats['availableInodes']} inodes free, including outstanding reservations"
+                        look.update(held=True, said=why_storage, why=why_storage)
                 if look and look["held"] and r["disk_mode"] == "enforce":
                     why = look["why"]
                     runner.disk_log(job_id, look, "deferred")
@@ -3470,7 +3623,9 @@ def result_view(result, where, path=None):
             **({"runnerCode": result["runner"]["code"]} if (result.get("runner") or {}).get("code") else {}),
             "attention": result.get("attention") or [], "sourceCommit": result.get("sourceCommit"),
             "startedAt": result.get("startedAt"), "finishedAt": result.get("finishedAt"), "host": (result.get("runner") or {}).get("host"),
-            **blocks, "conclusion": result.get("conclusion"), "declared": result.get("declared"),
+            **blocks, **({"downloadWaitSeconds": sum(row.get("downloadWaitSeconds", 0) for row in result["readiness"])}
+                        if any("downloadWaitSeconds" in row for row in result.get("readiness", [])) else {}),
+            "conclusion": result.get("conclusion"), "declared": result.get("declared"),
             "attempt": {k: (result.get("attempt") or {}).get(k) for k in ("id", "number", "previous")} if result.get("attempt") else None,
             # The occurrences sealed in the private archive, by id: where the originals are, and nothing of them.
             "capture": {"state": "sealed", "attempt": originals_of.get("attempt"), "occurrences": originals_of.get("occurrences")}
@@ -3555,6 +3710,8 @@ def lifecycle_view(config, revs, full=()):
     except Exception:  # noqa: BLE001
         timed, asked_at = {}, None
     rows, seen = [], set()
+    volume = storage.Router.from_runner(config["runner"])
+    storage_wait = volume.wait_reason() if volume else None
     for job, path, source in sorted(queue, key=queue_order(priorities)):
         job_id = job.get("id") or Path(path).stem
         seen.add(job_id)
@@ -3673,6 +3830,8 @@ def lifecycle_view(config, revs, full=()):
                 why = parked   # likewise: no runner would start it while its family is parked
             elif verdict == "queued" and runner_away:
                 why = f"the runner of {runner_away['root']} (pid {runner_away['pid']}) is at work and has not claimed it: it starts it when it next reads the queue and has room"
+            if storage_wait and verdict in ("queued", "deferred", "waiting"):
+                verdict, why = "waiting", storage_wait
             row.update(state=verdict, why=why, needs=needs,
                        plan={k: p[k] for k in ("cpus", "memoryEstimate", "memoryLimit", "durationEstimate", "timeout")} if p else None)
             if job_id in staged:   # stopped before it ended: it runs again, and the attempt is in its history
@@ -4117,6 +4276,7 @@ def cmd_batch(args):
         before = f"  (after {', '.join(h['job'] + ' ' + (h['status'] or h['state']) for h in row['history'][:-1])})" if len(row["history"]) > 1 else ""
         print(f"  {row['row']:<12} {row['state']:<14} {row['status'] or '-':<14} {row['job']}{before}" + (f"  {row['why']}" if row["why"] else "")
               + (f"  (held: {row['held']})" if row.get("held") and row["held"] != row["why"] else "")
+              + (f"  (download capacity wait {row['downloadWaitSeconds']:.3f}s)" if "downloadWaitSeconds" in row else "")
               + (f"  (not collected yet: its outputs are in no commit; the collect of {row['awaitsCollect']} brings them)" if row.get("awaitsCollect") else ""))
     return 0
 
@@ -4452,6 +4612,10 @@ def prune_workdirs(state_dir: Path, archive=None, dry_run: bool = False, unarchi
             return {}
 
     for attempt in attempts.every(state_dir):
+        if attempt.record.get("storage"):
+            if kept is not None:
+                kept.append((attempt.id, "registered storage: review and release through the storage plan"))
+            continue
         if not attempt.work_dir.is_dir():
             continue
         receipt = receipt_of(attempt.job)
@@ -4713,7 +4877,7 @@ def collect_locked(args, config):
             else:
                 say(f"{job_id}: {kept_result['status']}: was collected before; its staged result is set aside, not sealed")
             continue
-        run_dir = Path(result["attempt"]["folder"]) / "run" if (result.get("attempt") or {}).get("folder") else None
+        run_dir = recorded_run_dir(config["runner"]["state_dir"], result)
         sealed = capture.before_collect(ROOT, config["runner"]["state_dir"], job_id, src, dest, result, run_dir) if capture else True
         if dest.exists():
             shutil.rmtree(dest)
@@ -4873,6 +5037,8 @@ def retained_after_prune(config, result) -> int | None:
         return None
     held = disk.used(named)
     attempt = attempts.find(state_dir, (result.get("attempt") or {}).get("id") or "")
+    if attempt and attempt.record.get("storage"):
+        return disk.used(attempt.folder, attempt.bulk)
     if attempt is None or not attempt.work_dir.is_dir() or config["runner"]["keep_workdirs"] == "always":
         return held
     occurrences = list(((attempt.record.get("capture") or {}).get("occurrences") or {}).values())
@@ -4942,16 +5108,26 @@ def already_collected(dest: Path, staged_digest: str) -> bool:
     return ((kept.get("collected") or {}).get("staged")) == staged_digest
 
 
+def recorded_run_dir(state, result):
+    info = result.get("attempt") or {}
+    if result.get("storage") and info.get("id"):
+        attempt = attempts.find(state, info["id"])
+        return attempt.run_dir if attempt else None
+    return Path(info["folder"]) / "run" if info.get("folder") else None
+
+
 def release_staged(capture, config, job_id, src, dest, collected, staged, sealed=None) -> bool:
     """The last step of a collect: the staged result goes once it is sealed, and is set aside when it could not
     be. With `capture`, it is sealed here first (a collect that was stopped before this step). Whether it went."""
     state_dir = config["runner"]["state_dir"]
     if sealed is None:
-        run_dir = Path(staged["attempt"]["folder"]) / "run" if (staged.get("attempt") or {}).get("folder") else None
+        run_dir = recorded_run_dir(state_dir, staged)
         sealed = True
         if capture and not staged.get("originals"):  # nothing sealed it when it ran: what before_collect would do
             sealed = capture.before_collect(ROOT, state_dir, job_id, src, state_dir / "none", staged, run_dir)
     if sealed:
+        if staged.get("storage") and (router := storage.Router.from_runner(config["runner"])):
+            router.collected(job_id, staged["attempt"]["id"])
         shutil.rmtree(src)
         return True
     aside = state_dir / "uncaptured" / f"{job_id}-{now().strftime('%Y%m%dT%H%M%SZ')}"
@@ -5175,6 +5351,15 @@ def submitted_by(args, at, before=None):
     return submitted
 
 
+def register_storage_needs(runner, job):
+    router = storage.Router.from_runner(runner)
+    if router:
+        try:
+            router.queued(job, storage.worker_access(batch.assembly_records.identity(job)))
+        except (storage.Held, OSError) as exc:
+            print(f"storage waiting for {job['id']}: {exc}", file=sys.stderr)
+
+
 def cmd_submit_manifest(args):
     """A batch: every row of the manifest as an ordinary job, and the map from rows to jobs (jobs/batch.py)."""
     try:
@@ -5191,6 +5376,9 @@ def cmd_submit_manifest(args):
         state, known = load_config()["runner"]["state_dir"], job_times.Seen()
         for row in said["rows"]:
             if row["did"] in ("written", "superseded"):
+                settings = load_config()["runner"]
+                if settings.get("data_root") and (file := layout.find_job(ROOT, row["job"])):
+                    register_storage_needs(settings, json.loads(file.read_bytes()))
                 job_moment(state, row["job"], "written", known, by="submit --manifest", batch=said["batch"])
     if args.json:
         print(json.dumps({"schema": "itl-job-batch-submit/v1", **said}, indent=2))
@@ -5428,6 +5616,7 @@ def cmd_submit(args):
     else:
         write_json(path, job)
     config = load_config()
+    register_storage_needs(config["runner"], job)
     job_moment(config["runner"]["state_dir"], job["id"], "written", by="submit")
     p = plan(job, config)
     print(f"wrote {path.relative_to(ROOT)}: {len(job['steps'])} step(s), {p['cpus']:g} CPU, {fmt_bytes(p['memoryEstimate'])}, "
@@ -5544,6 +5733,8 @@ def cmd_validate(args):
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="pipeline.py", description=__doc__.split("\n\n")[0])
     sub = parser.add_subparsers(dest="command", required=True)
+
+    storage_cli.register(sub, lambda: sys.modules[__name__])
 
     def budget(p):
         p.add_argument("--workers", type=int, help="jobs at once")

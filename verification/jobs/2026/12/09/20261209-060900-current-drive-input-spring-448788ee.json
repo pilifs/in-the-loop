@@ -1,0 +1,41 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261209-060900-current-drive-input-spring-448788ee",
+  "title": "Seal the spring replay closure on the current drive",
+  "description": "Copy and verify the original ready bundle, pinned sources, declared reads and consumer harness. Seal the immutable generation using the originals service and require a verified off-machine receipt before writing the public input reference.",
+  "purpose": "maintenance",
+  "labels": {
+    "capability": [
+      "proof-storage-archive"
+    ]
+  },
+  "case": "spring",
+  "batch": {
+    "id": "current-drive-input-pilot",
+    "row": "spring",
+    "work": "448788ee9e0a50c16be2a2256d2c68c3c8d874556ad7dd6c99f357915b276975"
+  },
+  "submitted": {
+    "by": "current-drive storage domain",
+    "run": "single-in-the-loop-proof-storage-current-drive",
+    "phase": "domain",
+    "at": "2026-12-09T06:09:00Z"
+  },
+  "resources": {
+    "cpus": 2,
+    "memory": "2G",
+    "duration": "20m",
+    "disk": "12G",
+    "timeout": "90m"
+  },
+  "steps": [
+    {
+      "name": "Seal and verify the pinned closure",
+      "run": "python3 verification/storage/current-drive/pilot.py seal spring"
+    }
+  ],
+  "outputs": [
+    "verification/storage/current-drive/spring-input.json"
+  ]
+}
