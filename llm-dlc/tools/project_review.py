@@ -321,9 +321,18 @@ def collect(root, pair, view):
             raise Problem("the source handoff must match this assessment and its pinned trees")
         return project_routing.source_report(pair, plan, routing, handoff)
     current = {j["id"]: j for j in view["jobs"]}
-    selection = plan.get("verificationBatch", {"name": pair["entry"] + "-proof", "row": "review"})
-    batch = within(root / "verification/batches", selection["name"] + ".json")
-    history = load(batch)["rows"].get(selection["row"], {}).get("history", []) if batch.exists() else []
+    source_case, owner = folder(pair), pair["entry"]
+    plan_sha = digest((directory / "plan.json").read_bytes())
+    retained = plan.get("retainedAttempt")
+    if retained:
+        from project_evidence import retained_registration
+        source_case, owner = retained_registration(root, pair, plan)
+        plan_sha = retained["planSha256"]
+        history = [{"job": retained["job"]}]
+    else:
+        selection = plan.get("verificationBatch", {"name": pair["entry"] + "-proof", "row": "review"})
+        batch = within(root / "verification/batches", selection["name"] + ".json")
+        history = load(batch)["rows"].get(selection["row"], {}).get("history", []) if batch.exists() else []
     attempts, conclusions = [], {}
     pending = False
     first_useful = None
@@ -345,24 +354,29 @@ def collect(root, pair, view):
             continue
         evidence = JobOutput(root, job, state["result"])
         receipt = evidence.receipt
-        if ("verificationBatch" in plan or pair.get("assessment") or routing) and receipt["job"]["spec"].get("case") != pair["entry"]:
+        if ("verificationBatch" in plan or pair.get("assessment") or routing) and receipt["job"]["spec"].get("case") != owner:
             raise Problem("the selected batch row belongs to another project comparison")
+        if retained and digest(evidence.raw) != retained["receiptSha256"]:
+            raise Problem("the collector returned a different receipt for the retained attempt")
         attempt.update(status=receipt["status"], execution=receipt.get("execution"), fulfillment=receipt.get("fulfillment"),
                        sourceCommit=receipt["sourceCommit"], finishedAt=receipt["finishedAt"], receiptSha256=digest(evidence.raw),
                        specification=relative(root / receipt["job"]["path"], directory))
         if routing:
             attempt["wallSeconds"] = (receipt.get("usage") or {}).get("wallSeconds")
-        prefix = (folder(pair) / "runs" / job).as_posix() + "/"
+        prefix = (source_case / "runs" / job).as_posix() + "/"
+        out = directory / "runs" / job
+        if retained and (prefix + "execution.json" not in evidence.outputs
+                         or any(not name.startswith(prefix) for name in evidence.outputs)):
+            raise Problem("the retained attempt needs its original execution and case-owned output inventory")
         for name in evidence.outputs:
             if name.startswith(prefix):
                 content = evidence.output(name)
-                dest = root / name
+                dest = within(directory, str(Path("runs") / job / name.removeprefix(prefix)))
                 if dest.exists() and dest.read_bytes() != content:
                     raise Problem(f"previously retained evidence differs at {name}")
                 dest.parent.mkdir(parents=True, exist_ok=True)
                 if not dest.exists():
                     dest.write_bytes(content)
-        out = directory / "runs" / job
         path = out / "execution.json"
         if not path.exists():
             attempt["blocker"] = next(iter(receipt.get("attention", [])), "the job produced no execution record")
@@ -380,14 +394,16 @@ def collect(root, pair, view):
             raise Problem("the collected job output belongs to a different project comparison")
         ops = {}
         if routing and raw.get("observations") and (out/"observations.json").is_file():
-            registered = job_setup.shown(receipt["sourceCommit"],str(folder(pair)/"plan.json"))
+            registered = job_setup.shown(receipt["sourceCommit"],str(source_case/"plan.json"))
             if registered and digest(registered) == raw["planSha256"]:
                 ops = linkage_stops(out,json.loads(registered),load(out/"observations.json"))
                 if ops:
                     attempt["operationalStops"] = ops
                     attempt["blocker"] = next(iter(ops.values()))["exception"]+" during the original caller and its control"
-        if (raw["planSha256"] != digest((directory / "plan.json").read_bytes()) or not handoff
+        if (raw["planSha256"] != plan_sha or not handoff
                 or raw["handoffSha256"] != digest((directory / "handoff.json").read_bytes())):
+            if retained:
+                raise Problem("the retained execution does not bind the original plan and current setup handoff")
             if not attempt.get("blocker"):
                 attempt["previousRegistration"] = "recorded against the preceding version of the plan or setup"
             attempt["evidence"] = relative(path, directory)
@@ -406,6 +422,9 @@ def collect(root, pair, view):
                     first_useful = receipt["finishedAt"]
             continue
         attempt["evidence"] = relative(path, directory)
+        if retained:
+            attempt["retainedFrom"] = {"assessment": retained["assessment"], "revision": retained["revision"],
+                                       "planSha256": plan_sha}
         if receipt["status"] != "passed" or (receipt.get("fulfillment") or {}).get("state") != "fulfilled":
             attempt.setdefault("blocker", next(iter(receipt.get("attention", [])), "the job did not fulfill its outputs"))
             continue

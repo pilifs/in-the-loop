@@ -50,6 +50,8 @@ def collect_inputs(authority, revision, pair, view, root):
     writer_outputs.materialize(authority, revision, [batch, *references], root)
     referenced = set(JOB.findall(json.dumps(inputs)))
     jobs = {row["id"] for row in view.get("jobs", []) if row["id"] in referenced}
+    if retained := plan.get("retainedAttempt"):
+        jobs.add(retained["job"])
     if (root / batch).is_file():
         jobs.update(row["job"] for row in read(root / batch)["rows"].get(selected["row"], {}).get("history", []))
     jobs.update(row["id"] for row in view.get("jobs", []) if row.get("case") == pair["entry"])
@@ -69,7 +71,9 @@ def collect_inputs(authority, revision, pair, view, root):
             if claimed and claimed != preparation.sha(receipt):
                 raise WriterError("collector receipt differs from the canonical result")
             rows[job] = {**prior, "state": "collected", "result": {"where": "collected", "status": result["status"]}}
-            extra = [item["path"] for item in result.get("outputs", []) if Path(item["path"]) in references]
+            extra = [item["path"] for item in result.get("outputs", []) if Path(item["path"]) in references
+                     or plan.get("retainedAttempt", {}).get("job") == job
+                     and preparation.delivered_run_member(pair, plan, job, Path(item["path"]))]
             writer_outputs.materialize(authority, revision, extra, root)
         elif prior.get("result"):
             raise WriterError("awaiting canonical collection of " + job)
@@ -78,13 +82,16 @@ def collect_inputs(authority, revision, pair, view, root):
 
 def register(authority, pair, view):
     revision = authority.ref(LINE)
-    aggregate = "review/" + str(project_pr.folder(pair))
+    case = project_pr.folder(pair)
+    aggregate = "review/" + str(case)
     home = authority.directory / "prepared-reviews"
     home.mkdir(parents=True, mode=0o700, exist_ok=True)
+    registration = authority.command("cat-file", "blob", f"{revision}:{case}/plan.json")
+    retained_job = (json.loads(registration.stdout).get("retainedAttempt") or {}).get("job") if not registration.returncode else None
     selected = [
         {k: row.get(k) for k in ("id", "state", "why", "result", "case")}
         for row in view.get("jobs", [])
-        if row.get("case") == pair.get("entry") or row.get("id") in json.dumps(pair)
+        if row.get("case") == pair.get("entry") or row.get("id") == retained_job or row.get("id") in json.dumps(pair)
     ]
     address = key([revision, aggregate, selected])
     directory = home / address

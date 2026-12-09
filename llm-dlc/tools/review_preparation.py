@@ -37,6 +37,16 @@ def input_paths(doc):
             yield path
 
 
+def delivered_run_member(pair, plan, job, path):
+    """Map only the named producer's run directory into a receiving assessment."""
+    from project_evidence import retained_source
+    case = folder(pair)
+    retained = plan.get("retainedAttempt")
+    source = retained_source(pair, retained) if retained and retained["job"] == job else case
+    origin = source / "runs" / job
+    return case / "runs" / job / path.relative_to(origin) if path.is_relative_to(origin) else None
+
+
 @contextmanager
 def reading(stage, *origins):
     token = _roots.set((stage.resolve(), *(root.resolve() for root in origins)))
@@ -182,12 +192,12 @@ def _freeze(root, pair, view, dest):
             payloads = {}
             for name in evidence.outputs:
                 path = Path(name)
-                run_member = path.is_relative_to(rel / "runs" / row["id"])
+                run_member = delivered_run_member(pair, plan, row["id"], path)
                 if not run_member and path not in referenced_paths:
                     continue
                 data = evidence.output(name)
                 if run_member:
-                    owned = within(case, path.relative_to(rel).as_posix())
+                    owned = within(case, run_member.relative_to(rel).as_posix())
                     if owned.is_file() and owned.read_bytes() != data:
                         raise Problem(f"previously retained evidence differs at {name}")
                 capture = localize(root, tree, evidence.directory / "outputs" / path)
@@ -258,6 +268,10 @@ def _prepare(frozen, destination):
         validate_members(case, review)
     declared = {Path(path).relative_to(rel).as_posix() for receipt in record["receipts"].values()
                 for path in receipt["outputs"] if Path(path).is_relative_to(rel)}
+    plan = load(case / "plan.json")
+    if plan.get("retainedAttempt"):
+        declared.update(str(member.relative_to(rel)) for job, receipt in record["receipts"].items()
+                        for name in receipt["outputs"] if (member := delivered_run_member(pair, plan, job, Path(name))))
     owned = {name: digest for name, digest in files(case).items() if record["files"].get(name) != digest or name in declared
              or name in ("review.json", "review.md", "runtime-setup.json", "subject-evidence.json", "original-deployment.json")}
     manifest = {"schema": "prepared-project-review/v1", "inputSha256": record["inputSha256"],

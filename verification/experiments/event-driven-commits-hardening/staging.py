@@ -238,6 +238,59 @@ def land(scope, role, drop):
     return 0
 
 
+def restore_pulsar(scope, remove):
+    """Verify private custody with fresh ordinary readers on either side of producer loss."""
+    checkout = check_remote(scope)
+    env = environment(scope)
+    request = json.loads((scope / "pulsar-request.json").read_bytes())
+    receipt = json.loads(tool(checkout, env, "writer", "receipt", request["submission"]))
+    cut, = receipt["evidence"]["bindings"]
+    if (receipt["state"], receipt["phase"], receipt["after"], cut["session"], cut["access"]) != (
+        "accepted", request["scope"], request["candidate"], receipt["producer"], "ordinary"
+    ):
+        raise ValueError("the admitted Pulsar submission must own one ordinary cut")
+    status = json.loads(tool(checkout, env, "writer", "status", "--commit", receipt["after"]))
+    landing, = (e for e in status["observations"] if e["kind"] == "CommitLanded"
+                and e["submission"] == request["submission"])
+    transfer, = (d for d in status["deliveries"] if d["event"] == landing["id"] and d["consumer"] == "private-transfer")
+    if transfer["state"] != "done" or transfer["detail"]["verified"] != 1:
+        raise ValueError("the private archive has not acknowledged Pulsar's cut")
+    occurrence, = transfer["detail"]["occurrences"]
+    folder = scope / ("checkout-" + NAMES["pulsar"])
+    if scope.is_symlink() or folder.is_symlink() or member_folder(scope, "pulsar") != folder:
+        raise ValueError("unexpected Pulsar rehearsal workspace")
+
+    def cold_read():
+        with tempfile.TemporaryDirectory(dir=scope / "tmp", prefix="archive-reader-") as tmp:
+            temp = Path(tmp)
+            reader = {**env, "ITL_ORIGINALS_CACHE": str(temp / "empty-cache")}
+            payload = temp / (cut["sha256"] + ".jsonl")
+            result = json.loads(output([sys.executable, "llm-dlc/tools/artifacts.py", "fetch", occurrence,
+                                        "--flat", "--to", str(payload)], checkout, reader))
+            with payload.open("rb") as stream:
+                sha = hashlib.file_digest(stream, "sha256").hexdigest()
+            if (result["id"], result["files"], result["bytes"], sha) != (occurrence, 1, cut["bytes"], cut["sha256"]):
+                raise ValueError("the independently restored bytes differ from the admitted cut")
+            return {"at": rehearsal.promotion.utc(), "bytes": result["bytes"], "sha256": sha,
+                    "workspacePresent": folder.is_dir(), "readerCacheInitiallyEmpty": True}
+
+    before = cold_read()
+    removed = False
+    if remove and folder.exists():
+        binding = json.loads((scope / "pulsar-member.json").read_bytes())
+        if (binding["stagingWorkspace"] != str(folder) or binding["scope"] != request["scope"]
+                or submission(scope, "pulsar") != request
+                or output(["jj", "workspace", "root", "--name", "default"], folder, env) != str(checkout)
+                or output(["jj", "diff", "--name-only"], folder, env)):
+            raise ValueError("Pulsar's disposable staging workspace differs from the admitted producer")
+        output(["jj", "workspace", "forget", NAMES["pulsar"]], checkout, env)
+        shutil.rmtree(folder)
+        removed = True
+    return {"submission": request["submission"], "descriptor": receipt["descriptor"], "occurrence": occurrence,
+            "cutId": cut["cutId"], "privateTransfer": transfer, "before": before,
+            "removedThisInvocation": removed, "after": cold_read() if removed else before}
+
+
 def initialize(scope, revision):
     import queue_state
     import run_common
@@ -370,6 +423,9 @@ def main():
     landing = sub.add_parser("land", help="run the selected producer's normal watcher landing")
     landing.add_argument("role", choices=NAMES)
     landing.add_argument("--lose-first-reply", action="store_true")
+    restore = sub.add_parser("restore-pulsar", help="read the admitted cut from the independent ordinary archive")
+    restore.add_argument("--remove-workspace", action="store_true",
+                         help="after a verified cold read, remove only the bound staging producer and read again")
     gate = sub.add_parser("cover", help="obtain the normal covering default-test receipt for a checkpointed case")
     gate.add_argument("revision")
     call = sub.add_parser("call")
@@ -393,6 +449,8 @@ def main():
         result = initialize(scope, args.revision)
     elif args.action == "readback":
         result = readback(scope, args)
+    elif args.action == "restore-pulsar":
+        result = restore_pulsar(scope, args.remove_workspace)
     else:
         result = refs(scope)
     print(json.dumps(result, indent=2, sort_keys=True))

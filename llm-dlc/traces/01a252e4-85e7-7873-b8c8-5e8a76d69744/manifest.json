@@ -1508,6 +1508,22 @@
       "summary": "Merge: keep single-parent proof work in the parent session",
       "body": "Brings change sxkzpsuptqml (commit 1ef892d9c149, made in the parent-session workspace on base tqkqmztp) to the default line at the user's request (2026-12-09 ~22:55Z): with proofMode=single-parent, the parent registers cases in its own workspace and continues across cycles in the same session; both prompts carry the user's exact wording; at the stopping point the parent summarizes outcome and evidence, and for an unsuccessful proof records the first blocker and what would justify a later attempt. The watcher keeps its continue-or-stop decision; there is no new review step. Touches agent_client.py, brief_queue.py, feature-loop.sh, project_submission.py, queue.schema.json, queue_state.py, run_record.py, single_run.py and their tests.\n\nMerge: made as llm-dlc/operating-notes.md 'A landing that conflicts' describes (jj rebase -r @ -d @- -d sxkzpsuptqml, then merge_resolution.py resolve). The one conflict, session 01a252e4's trace manifest, was settled by sync.py regenerate as the union of both sides; nothing was left for judgment. Tests: the author's 1,805 changed-path tests in 95 groups passed on the change; at the user's word no further tests were run for this merge (the default run is owed at the next promotion). The running loop of event-driven-commits-hardening executes a temporary copy of feature-loop.sh from foundation-domain-streams and is not affected; proofMode=single-parent entries started from now on use the new behaviour.",
       "log_sha256": "f43c760cf86ed61b64fad48a04fb46150f577af532c92f9260887a2a5fe34251"
+    },
+    {
+      "change_id": "mqtzoktrmznpyzyzvzzuzouupzryukku",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Recover the Pulsar cut after JUnit advances the staging line",
+      "body": "The two real producers landed once each. Pulsar job 20261209-193857-pr-pulsar-25988-a5e9-review-e0ea77e9 reproduced all eight histories on both pins. JUnit restored original job 20261208-181053-pr-junit-framework-6-review-e8fa692f with 39 verified outputs, 26 finite grades and four open grades. Round 1 seal b4db47557f51 preserves the separate JUnit queue checkpoint blocker.\n\nResending Pulsar after B returned its original receipt. Empty ordinary archive caches restored the same 1,342,140 bytes before and after removal of its registered staging worktree. Independent Git and served-byte readers verified the tag at A, develop at B and B unavailable under A’s order. The final A inventory accounted for all three originals. The changed-path selector had no further tests. Next are B’s covering gate and separate authorization, delivery replay, and a JUnit checkpoint reassessment with no new proof job.",
+      "log_sha256": "f43c760cf86ed61b64fad48a04fb46150f577af532c92f9260887a2a5fe34251"
+    },
+    {
+      "change_id": "qpkmkzxwlwolwzwnuntprqszvpwrznvm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Attribute test writes to the session under the monitored directory",
+      "body": "The independent covering run dca02aa063a14ff38765451ebf348049 on JUnit staging B reported the enclosing checkout UUID instead of the session whose manifest the test wrote. Snapshot each path relative to its monitored root before identifying or excluding its session. All five guard tests passed, including a checkout under another session UUID and the private mount-namespace control.\n\nThat same frozen tree also omitted two case scripts from its committed inventory. Keep its failed test evidence and original staging request 99b639eea411dc7904c3f78808399835615ab226bd2f6d737cc4c837ab81ff26. Its authorized delivery verified 1,419,496 bytes independently of that covering gate.",
+      "log_sha256": "f43c760cf86ed61b64fad48a04fb46150f577af532c92f9260887a2a5fe34251"
     }
   ],
   "logs": {

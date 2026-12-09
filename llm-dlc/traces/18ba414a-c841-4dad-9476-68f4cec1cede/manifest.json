@@ -77,16 +77,16 @@
   "commits": [
     {
       "change_id": "msxquxtpzvnkostprutqpptpmsorvxwx",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "e43c67efc573f8b386ef8bc65570f4f489eb881b",
+      "immutable": true,
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
       "log_sha256": "2462faeae17576f5553871fd14eb699dcf09d90a750ba7f1af6719a3eb32328c"
     },
     {
       "change_id": "lqlssknrrysvyswuzllvwsluyslmxzky",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "b318a31cf4f09e335352cc7c442c53fe323fd04f",
+      "immutable": true,
       "summary": "Set up brief 03 by reusing the concurrency-transfer-10 builds",
       "body": "Brief 03 (event-driven commits hardening) uses two cases whose comparisons already name verification/setups/concurrency-transfer-10/request.json: Pulsar #25988 (landed-tests at builds, receipt 9552c2c0497a) and JUnit Framework #6261 (landed-tests at tests-run, receipt 1a72b5b98efb). The setup reuses that request, its lock 079be08ef99a and both receipts unchanged, and submitted no job. A request of the brief's own was drafted and dropped before submission: a readiness key covers the batch name and lock path, so it would have rebuilt both cases from source under new keys.\n\nChecked read-only: both receipts are satisfied and every archive entry list reads in full. The Pulsar class paths that classpath.py writes from the receipt give the managed-ledger jar digests the plan binds on both sides. JUnit job e8fa692f's result (SHA-256 750b93a9578d) and all 39 declared outputs match the checkout, including the 26 observation rows. Its private-archive copy is remote only, so restoring it is left to the domain run. Also left to the domain run and its watcher: the one Pulsar proof start, and provisioning the scoped writer, producer workspaces and staging boundary. The page lists the exact writer, checkpoint, release-rehearsal and readback commands at 04b284e6. Its Setup record section was written by setup.py record. The record also rewrote the shared folder's own record with only renderer wording changes, and those files were restored.",
       "log_sha256": "b555a0b1b8d1b07c18059a4cd1fd3ee8d14dd0d42609dfac4c4965537380828a"

@@ -1,0 +1,99 @@
+{
+ "schema": "round-declaration/v1",
+ "parent": "event-driven-commits-hardening",
+ "round": "2",
+ "phase": 1,
+ "requires": [
+  {
+   "round": "1",
+   "state": "sealed"
+  }
+ ],
+ "decision": "Can the independent JUnit queue checkpoint publish the retained revision-1 receipt with zero replacement jobs, and can the inventory-corrected staging revision obtain its own covering receipt?",
+ "accepts": "Parent after a sealed queue result, independent receipt and grade comparison, and inspection of the staged repair candidate before separate release authority.",
+ "policy": {
+  "budget": "seal"
+ },
+ "views": {
+  "junit-first-receipt": {
+   "name": "junit-first-receipt",
+   "mode": "assisted-assets",
+   "snapshot": "09e1c98af42b280262f943f77fa30d1fba716841",
+   "assets": [
+    {
+     "path": "llm-dlc/loops/rounds/event-driven-commits-hardening/1/results/b4db47557f513549de24a6ad54fc9bfc85cc572da24b1ce842518213e9a8455b.json",
+     "sha256": "3e60e5d6da8d75c48f3c54ba3c3cb3030ec00d71a040f4e52370cd2e05bc4171",
+     "role": "input-receipt"
+    },
+    {
+     "path": "verification/experiments/event-driven-commits-hardening/junit-checkpoint.md",
+     "sha256": "6fce674c4243b243f905263c784f6ea1f73cd1450cbfa7cfc03be7cc4fc79794",
+     "role": "hint"
+    },
+    {
+     "path": "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/schedule-cover-1/plan-revisions/1.plan.json",
+     "sha256": "9a1089e1097ec660370556acae5d79ac66ce4db752ea192c27a4d304c156fe2c",
+     "role": "registration"
+    },
+    {
+     "path": "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/schedule-cover-1/review.md",
+     "sha256": "118ce2bd2d6cb7541c6b026dea5bf111d60c324620b75bd9a7ed7e6202da4769",
+     "role": "previous-report"
+    },
+    {
+     "path": "verification/results/2026/12/08/20261208-181053-pr-junit-framework-6-review-e8fa692f/result.json",
+     "sha256": "750b93a9578d7d368ab9fb8154ec7e088b36c024a7b8fec485875c26f46b8749",
+     "role": "input-receipt"
+    }
+   ],
+   "sha256": "c5b3945c8328778c228ff52286bf8f7ce9d06e670abc79ed6e2fe93f4c8f9c19"
+  },
+  "line": {
+   "name": "line",
+   "mode": "ordinary",
+   "sha256": "486be0d120666e8d9bcfb841abb94c3cc89aa99f9ae6f578420080ec7e25b8eb"
+  }
+ },
+ "settings": {
+  "domain": {
+   "session": "fresh"
+  }
+ },
+ "positions": [
+  {
+   "position": "junit",
+   "url": "https://github.com/junit-team/junit-framework/pull/6261",
+   "revisions": {
+    "parent": "12f007f531867169baefe4483b7d7e5dd15acc77",
+    "fix": "2805ce8946de27fb24add53fd842efcd9efd2940"
+   },
+   "workType": "proof-case",
+   "writes": [],
+   "after": [],
+   "members": [
+    {
+     "slot": "junit--writer03-checkpoint-recovery",
+     "assessment": "writer03-checkpoint-recovery",
+     "arm": "writer03-checkpoint-recovery",
+     "operation": "delegate",
+     "attempt": "reassessment",
+     "mode": "assisted-assets",
+     "session": "fresh",
+     "view": "junit-first-receipt",
+     "of": {
+      "round": "1",
+      "slot": "junit--writer03-original-review"
+     },
+     "reason": "The sealed queue checkpoint could not requalify evidence owned by the historical job, and the exact B tree failed its covering gate.",
+     "changedInputs": [
+      "A digest-bound retainedAttempt reopens the original registration and all 39 outputs through the ordinary publisher.",
+      "The normal script-inventory projection supplies a separate repair tree. The first B order and tag observations remain recorded."
+     ],
+     "repairInformed": true
+    }
+   ],
+   "note": "One fresh assisted evaluation. Zero proof starts. Prepare a separately covered repair candidate. The parent owns any later authorization to move staging main."
+  }
+ ],
+ "planSha256": "d33a945f59aa432c64a8b34dda27ba1b4afefe845e9ca957024233544bc82a16"
+}
