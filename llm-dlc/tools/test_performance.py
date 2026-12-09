@@ -33,6 +33,7 @@ import measure
 import promotion
 import redaction_rules
 import redactor
+import verified_bytes
 import sync
 import trace_uploader
 import transfers
@@ -52,7 +53,9 @@ PAIRS = [("/ho" + "me/" + USER, "~", 0, "home"), ("zorbhost", "host", re.I, "hos
 def patch_both(name: str, new) -> contextlib.ExitStack:
     """Patch a helper redactor.py defines and sync.py imports, in both modules, with one object."""
     stack = contextlib.ExitStack()
-    for module in (sync, redactor):
+    for module in (sync, redactor, verified_bytes):
+        if not hasattr(module, name):
+            continue
         stack.enter_context(mock.patch.object(module, name, new))
     return stack
 
@@ -759,7 +762,7 @@ class Previews(unittest.TestCase):
                         mock.patch.object(sync, "older_than_stamp", return_value=False)]
         for p in self.patches:
             p.start()
-        for f in (sync.TRANSCRIPT_CACHE, sync.SCAN_CACHE, sync.CHECK_CACHE, sync.CHECK_CACHE.with_name(redactor.SnapshotBytes.NAME)):
+        for f in (sync.TRANSCRIPT_CACHE, sync.SCAN_CACHE, sync.CHECK_CACHE, redactor.CheckCache.verified_store(sync.CHECK_CACHE)):
             f.unlink(missing_ok=True)
         self.r = MadeUpRedactor()
         # a session synced once, then grown; a subagent; a log not uploaded; one that is; a summary
@@ -936,6 +939,7 @@ class WorkspaceBytes(unittest.TestCase):
             found = sync.check_sessions({"s1": self.manifest}, redact, False, scans, checks, rendered=False, bound=self.bound)
             observed["reported verifications"] = sync.perf.counters["workspace snapshot byte verifications"]
             observed["reported inflation"] = sync.perf.counters["workspace bytes inflated for identification"]
+            observed["scan lines"] = sync.perf.counters["scan lines scanned (not cached)"]
         observed["sessions examined"] = checked.call_count
         scans.save()
         checks.save()
@@ -943,6 +947,24 @@ class WorkspaceBytes(unittest.TestCase):
 
     def test_a_policy_change_reuses_verified_workspace_bytes_and_checks_its_own_literal(self):
         passes = [self.check(policy) for policy in ("A", "B", "A")]
+        logs = {}
+        retained = mock.Mock(wraps=logs.get)
+        def emitted(policy):
+            pairs = [] if policy == "A" else [("orchard sample", "[removed]", 0, "fixture-literal")]
+            engine = redactor.Redactor((pairs, USER), {})
+            for _ in range(2):
+                cache = redactor.LocalCache(self.root / "transcript.json", engine.fingerprint())
+                data = redactor.redacted_incrementally(self.data, "s1", engine, cache, retained)
+                logs[sync.sha256(data)] = data
+                cache.save()
+            audit = redactor.redacted_incrementally(self.data, "s1", engine, None, retained)
+            self.assertEqual(data, audit)
+            return data, bool(sync.decision_file_leaks(self.data.decode(), engine))
+        warm = [emitted(policy) for policy in ("A", "B", "A")]
+        self.assertEqual(retained.call_count, 3)
+        self.assertEqual([v[1] for v in warm], [False, True, False])
+        self.assertEqual(warm[0], warm[2])
+        self.assertNotEqual(warm[0][0], warm[1][0])
         full_a, full_b = [self.check(p, state="audit-" + p, full=True)[0] for p in ("A", "B")]
         key = "s1", self.sha
         self.assertEqual(full_a, (([], [], [], 0), {key: "eligible"}))
@@ -961,6 +983,21 @@ class WorkspaceBytes(unittest.TestCase):
         self.assertEqual(outcome, full_a)
         self.assertEqual(tuple(reads[field] for field in fields), counts[0])
         self.assertGreaterEqual(reads["archive bytes inflated for verification"], len(self.data))
+
+    def test_new_byte_verifier_reidentifies_object_and_reuses_scanner_results(self):
+        original, cold = self.check("B")
+        first, warm = self.check("B")
+        self.assertEqual(original, first)
+        self.assertEqual(warm["compressed hashes"], 0)
+        with mock.patch.object(verified_bytes, "BYTE_FORMAT", "second-verifier"):
+            newer, migration = self.check("B")
+            again, repeat = self.check("B")
+            audited, full = self.check("B", full=True)
+        self.assertEqual((newer, again, audited), (original,) * 3)
+        self.assertEqual((cold["compressed hashes"], migration["compressed hashes"],
+                          repeat["compressed hashes"], full["compressed hashes"]), (1, 1, 0, 1))
+        self.assertEqual(migration["scan lines"], 0)
+        self.assertGreater(full["scan lines"], 0)
 
     def test_same_size_corruption_is_reported_beside_a_good_archive_and_missing_bytes_invalidate_the_verdict(self):
         passing, _ = self.check()
@@ -1073,6 +1110,22 @@ class Checks(unittest.TestCase):
         self.assertEqual(reopened.byte_cache.entries, {})
         self.assertEqual(reopened.digest(path), (sync.sha256(b"two"), 3))
 
+    def test_an_older_verifier_finishing_late_keeps_both_versions_warm(self):
+        path = self.snapshot_file("shared.gz", b"sample")
+        first = sync.CheckCache(self.r, self.path)
+        first.digest(path)
+        first.save()
+        with mock.patch.object(verified_bytes, "BYTE_FORMAT", "next-verifier"):
+            second = sync.CheckCache(self.r, self.path)
+            with mock.patch.object(verified_bytes, "gz_digest", wraps=verified_bytes.gz_digest) as read:
+                second.digest(path)
+                second.save()
+                first.save()
+                sync.CheckCache(self.r, self.path).digest(path)
+                self.assertEqual(read.call_count, 1)
+        with mock.patch.object(verified_bytes, "gz_digest", side_effect=AssertionError("lost the first verifier's record")):
+            self.assertEqual(sync.CheckCache(self.r, self.path).digest(path), (sync.sha256(b"sample"), 6))
+
     def test_legacy_content_needs_a_fresh_device_identity(self):
         path = self.snapshot_file("legacy:copy.gz", b"one")
         stored, st = sync.sha256(path.read_bytes()), path.stat()
@@ -1084,11 +1137,12 @@ class Checks(unittest.TestCase):
         old.save()
         checks = sync.CheckCache(self.r, self.path)
         self.assertEqual(checks.entries, {})
-        self.assertEqual(set(checks.byte_cache.entries), {"gz:" + stored})
+        self.assertEqual(checks.byte_cache.entries, {})
         with mock.patch.object(hashlib, "file_digest", wraps=hashlib.file_digest) as digest, \
-                mock.patch.object(redactor, "gz_digest", side_effect=AssertionError("inflated a verified encoding")):
+                mock.patch.object(verified_bytes, "gz_digest", wraps=verified_bytes.gz_digest) as inflate:
             self.assertEqual(checks.digest(path), (sync.sha256(b"one"), 3))
             digest.assert_called_once()
+            inflate.assert_called_once()
             same_inode_elsewhere = mock.Mock(st_dev=st.st_dev + 1, st_ino=st.st_ino, st_size=st.st_size,
                                             st_mtime_ns=st.st_mtime_ns, st_ctime_ns=st.st_ctime_ns)
             self.assertIsNone(checks.byte_cache.by_identity(redactor.stat_key(path, same_inode_elsewhere)))
@@ -1096,7 +1150,7 @@ class Checks(unittest.TestCase):
             old.save()  # the old tool can finish after migration
             self.assertEqual(sync.CheckCache(self.r, self.path).digest(path), (sync.sha256(b"one"), 3))
             digest.assert_called_once()
-        with mock.patch.object(redactor, "BYTE_FORMAT", "incompatible/v2"):
+        with mock.patch.object(verified_bytes, "BYTE_FORMAT", "incompatible/v2"):
             self.assertEqual(sync.CheckCache(self.r, self.path).byte_cache.entries, {})
 
     def test_unknown_formats_and_malformed_byte_records_are_cold_misses(self):
@@ -1114,7 +1168,7 @@ class Checks(unittest.TestCase):
             with self.subTest(invalid=invalid):
                 cache_file.write_text(invalid)
                 checks = sync.CheckCache(self.r, self.path)
-                with mock.patch.object(redactor, "gz_digest", wraps=redactor.gz_digest) as inflate:
+                with mock.patch.object(verified_bytes, "gz_digest", wraps=verified_bytes.gz_digest) as inflate:
                     self.assertEqual(checks.digest(path), (actual, 3))
                     inflate.assert_called_once()
                 checks.save()
@@ -1490,7 +1544,42 @@ class Fingerprints(unittest.TestCase):
     of sync.py, which is safe only while redactor.py runs nothing from sync.py or metrics.py."""
 
     TOOLS = Path(__file__).resolve().parent
-    SOURCES = ("sync.py", "redactor.py", "redaction_rules.py", "measure.py", "metrics.py", "loop_stats.py",
+
+    @cost("tool")
+    def test_two_running_scanners_keep_the_identity_they_loaded(self):
+        snippet = (
+            "import json,sys; import redactor,verified_bytes; "
+            "r=redactor.Redactor(([], 'fixture'),{}); "
+            "print(json.dumps([r.fingerprint(),verified_bytes.BYTE_FORMAT]),flush=True); "
+            "sys.stdin.readline(); import detections; "
+            "print(json.dumps([detections.loaded_fingerprint(r),verified_bytes.BYTE_FORMAT]),flush=True)"
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for name in ("redactor", "redaction_rules", "detections", "verified_bytes", "cache_files", "measure",
+                         "repo_context", "policy_client"):
+                shutil.copyfile(self.TOOLS / (name + ".py"), root / (name + ".py"))
+            def start():
+                return subprocess.Popen([sys.executable, "-B", "-c", snippet], cwd=root,
+                                        stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+            with start() as old:
+                a = json.loads(old.stdout.readline())
+                with (root / "verified_bytes.py").open("a") as f:
+                    f.write("\nVERIFIER_REVISION = 2\n")
+                with start() as verifier:
+                    b = json.loads(verifier.stdout.readline())
+                    self.assertEqual(a[0], b[0])
+                    self.assertNotEqual(a[1], b[1])
+                    with (root / "detections.py").open("a") as f:
+                        f.write("\nFINDING_REVISION = 2\n")
+                    with start() as finding:
+                        c = json.loads(finding.stdout.readline())
+                        self.assertNotEqual(b[0], c[0])
+                        self.assertEqual(b[1], c[1])
+                        self.assertEqual(json.loads(finding.communicate("\n")[0]), c)
+                    self.assertEqual(json.loads(verifier.communicate("\n")[0]), b)
+                self.assertEqual(json.loads(old.communicate("\n")[0]), a)
+    SOURCES = ("sync.py", "redactor.py", "cache_files.py", "verified_bytes.py", "redaction_rules.py", "measure.py", "metrics.py", "loop_stats.py",
                "trace_uploader.py", "trace_literals.py", "trace_publisher.py", "trace_publication.py", "repo_context.py", "git_objects.py", "served_logs.py", "trace_store.py", "decisions_store.py", "sync_interfaces.py", "decisions.py", "codex_rollout.py", "agy_transcript.py", "transfers.py", "transfer_budget.py", "artifacts.py", "policy_client.py", "detections.py")
 
     def imports(self, name: str) -> set[str]:
@@ -1507,7 +1596,7 @@ class Fingerprints(unittest.TestCase):
 
     def test_redactor_runs_nothing_from_sync_or_metrics(self):
         allowed = set(sys.stdlib_module_names) | {"__future__"}
-        self.assertEqual(self.imports("redactor.py") - allowed, {"redaction_rules", "measure"})
+        self.assertEqual(self.imports("redactor.py") - allowed, {"redaction_rules", "measure", "cache_files", "verified_bytes", "detections"})
         self.assertEqual(self.imports("repo_context.py") - allowed, {"redactor", "measure"})
         self.assertEqual(self.imports("git_objects.py") - allowed, {"measure"})
         self.assertEqual(self.imports("served_logs.py") - allowed, {"measure", "transfer_budget"})
@@ -1516,7 +1605,7 @@ class Fingerprints(unittest.TestCase):
         self.assertEqual(self.imports("sync_interfaces.py") - allowed, set())
         self.assertEqual(self.imports("measure.py") - allowed, set())
         self.assertEqual(self.imports("redaction_rules.py") - allowed, set())
-        self.assertEqual({p.name for p in redactor.FINGERPRINTED}, {"redaction_rules.py", "redactor.py"})
+        self.assertEqual({p.name for p in redactor.FINGERPRINTED}, {"redaction_rules.py", "redactor.py", "detections.py", "cache_files.py"})
         self.assertEqual(sync.ScanCache(MadeUpRedactor(), path=None).fingerprint, MadeUpRedactor().fingerprint())
         self.assertEqual(sync.CheckCache(MadeUpRedactor(), path=None).fingerprint, MadeUpRedactor().fingerprint())
         self.assertEqual(sync.transcript_cache(MadeUpRedactor()).fingerprint, MadeUpRedactor().fingerprint())
@@ -1590,7 +1679,7 @@ class Fingerprints(unittest.TestCase):
         for edited, redactor_changes, tools_change in (("sync.py", False, True), ("sync_commands/scan.py", False, True), ("metrics.py", False, True),
                                                      *((name + ".py", False, True) for name in ("agy_transcript", "repo_context", "git_objects", "served_logs",
                                                                                               "trace_store", "decisions_store", "sync_interfaces", "trace_publisher", "trace_uploader", "trace_literals")),
-                                                       ("measure.py", False, False), ("redactor.py", True, False),
+                                                       ("measure.py", False, False), ("verified_bytes.py", False, False), ("redactor.py", True, False),
                                                        ("redaction_rules.py", True, False)):
             after = self.fingerprints(edited)
             self.assertEqual((after[0] != before[0], after[1] != before[1]), (redactor_changes, tools_change), edited)
@@ -2520,7 +2609,7 @@ class Uploads(unittest.TestCase):
     def fresh_machine(self):
         """A machine that has uploaded and scanned nothing: no cache, no upload record, no publication on record (a
         later run's manifests would read it as already public) and an empty detection store."""
-        for f in (sync.SCAN_CACHE, sync.CHECK_CACHE, sync.CHECK_CACHE.with_name(redactor.SnapshotBytes.NAME),
+        for f in (sync.SCAN_CACHE, sync.CHECK_CACHE, redactor.CheckCache.verified_store(sync.CHECK_CACHE),
                   sync.UPLOADS, *sync.STATE.glob(detections.NAME + "*")):
             f.unlink(missing_ok=True)
         shutil.rmtree(sync.STATE / "facts", ignore_errors=True)

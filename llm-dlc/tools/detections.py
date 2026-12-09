@@ -69,7 +69,8 @@ def _read_sources() -> tuple[bytes, ...] | None:
 # the same working copy adds a rule, a jj operation updates the checkout while a commit's check runs for minutes),
 # so its results are kept under these and no others. Until 2026-12-02 the files were read again each time a cache
 # was opened, and a scan by the old rules was then filed as one by the new.
-LOADED = _read_sources()
+LOADED = (*redactor.LOADED_SCANNER, Path(__file__).read_bytes())
+EXECUTION = redactor.LOADED_CODE + redactor.cache_files.loaded_code(sys._getframe().f_code)
 
 
 def rules_changed() -> bool:
@@ -83,6 +84,7 @@ def loaded_fingerprint(redact) -> str:
     if LOADED is None:
         raise OSError("the redaction rules could not be read when this process began")
     h = hashlib.sha256(f"{redactor.CACHE_VERSION}\0{sys.version}\0".encode())
+    h.update(EXECUTION)
     for data in LOADED:
         h.update(data + b"\0")
     h.update(json.dumps(redact.inputs, ensure_ascii=False).encode())
@@ -119,6 +121,7 @@ def versions(redact, folder: Path) -> tuple[str, str]:
     if LOADED is None:
         raise OSError("the redaction rules could not be read when this process began")
     h = hashlib.sha256(f"{redactor.CACHE_VERSION}\0{sys.version}\0".encode())
+    h.update(EXECUTION)
     for data in LOADED:  # the rules this process scans by, not what the files hold now
         h.update(data + b"\0")
     literals = hmac.new(host_key(folder), json.dumps(inputs, ensure_ascii=False).encode(), hashlib.sha256).hexdigest()
