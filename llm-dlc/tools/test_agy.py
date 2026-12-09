@@ -51,6 +51,8 @@ import sync  # noqa: E402
 import tool_time  # noqa: E402
 import worker_view  # noqa: E402
 from cost_tier import cost  # noqa: E402
+sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
+from cost_tier import cost  # noqa: E402
 
 STANDIN = TOOLS / "agy_standin.py"
 CONV_ID = "11111111-2222-4333-8444-555555555555"
@@ -187,6 +189,45 @@ class AgyTranscriptTests(unittest.TestCase):
 
 
 class AgySafetyAndHooksTests(unittest.TestCase):
+    @cost("tool")
+    def test_configured_guard_qualifies_private_state_and_reports_broken_setup(self):
+        import agy_client
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            config = root / ".agents/hooks.json"
+            script = root / "llm-dlc/tools/agy_guard.py"
+            for source, target in ((ROOT / ".agents/hooks.json", config), (TOOLS / "agy_guard.py", script)):
+                target.parent.mkdir(parents=True)
+                shutil.copyfile(source, target)
+            subprocess.run(["git", "init", "-q", str(root)], check=True)
+            catalog = root / ".local/state/llm-traces" / ("finding-" + "values.json")
+            ordinary = root / "ordinary"
+            catalog.parent.mkdir(parents=True)
+            for path in (catalog, ordinary):
+                path.write_text("synthetic sample")
+            settings = lambda: agy_client.agy_settings(root, None, "read-only", root_of=lambda _: root,
+                                                        trace_state=catalog.parent, tmp_of=lambda _: root)
+            self.assertIn(f"read_file({catalog})", str(settings()))
+            doc = json.loads(config.read_bytes())
+            hook = doc["llm-dlc-guard"]["PreToolUse"][0]["hooks"][0]
+            for tool, path, denied in (("read_file", catalog, True), ("run_command", catalog, True),
+                                       ("read_file", ordinary, False), ("run_command", ordinary, False)):
+                args = {"Path": str(path)} if tool == "read_file" else {"CommandLine": "cat " + str(path)}
+                result = subprocess.run(["sh", "-c", hook["command"]], cwd=root, check=True, capture_output=True,
+                                        input=json.dumps({"cwd": str(root), "toolCall": {"name": tool, "args": args}}).encode())
+                self.assertEqual(bool(result.stdout), denied)
+                if denied:
+                    self.assertEqual(json.loads(result.stdout)["decision"], "deny")
+                else:
+                    self.assertEqual(path.read_text(), "synthetic sample")
+            with mock.patch.dict(os.environ, {"PATH": str(root / "no-bin")}):
+                with self.assertRaisesRegex(ValueError, "interpreter python3"):
+                    settings()
+            hook["command"] = hook["command"].replace("agy_guard.py", "absent.py")
+            config.write_text(json.dumps(doc))
+            with self.assertRaisesRegex(ValueError, "guard path"):
+                settings()
+
     @cost("tool")
     def test_guard_blocks_person_only_and_secrets_and_allows_normal_work(self):
         deny_cases = [

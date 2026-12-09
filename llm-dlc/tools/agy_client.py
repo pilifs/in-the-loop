@@ -101,10 +101,33 @@ def _jj_backing_dirs(root: Path) -> list[Path]:
     return out
 
 
+def guard_problem(root: Path) -> str | None:
+    """Check the pre-tool command this workspace declares before granting a guarded turn."""
+    import shutil
+    config = root / ".agents/hooks.json"
+    try:
+        rules = json.loads(config.read_bytes())["llm-dlc-guard"]["PreToolUse"]
+        tools = set()
+        expected = 'python3 "$(jj workspace root 2>/dev/null || git rev-parse --show-toplevel 2>/dev/null || pwd)/llm-dlc/tools/agy_guard.py"'
+        for rule in rules:
+            if any(h.get("command") == expected and h.get("type") == "command" for h in rule["hooks"]):
+                tools.update(rule["matcher"].split("|"))
+        if not {"read_file", "view_file", "run_command"} <= tools or not (root / "llm-dlc/tools/agy_guard.py").is_file():
+            return "agy pre-tool guard path or guarded tool declaration is unavailable"
+        if not shutil.which("python3"):
+            return "agy pre-tool guard interpreter python3 is unavailable"
+    except (OSError, ValueError, KeyError, TypeError):
+        return "agy pre-tool guard configuration is unavailable"
+    return None
+
+
 def agy_settings(cwd: Path, session: str | None, sandbox: str, *, root_of, trace_state: Path, tmp_of) -> dict:
     """Session-only `--settings` JSON for `agy -p`: mounts local toolchains read-only, jj/trace state read-write,
     and denies sensitive credential files and person-only llm-dlc commands."""
     root = root_of(cwd)
+    if (root / AGY_INSTRUCTIONS).exists() or (root / ".agents/hooks.json").exists():
+        if problem := guard_problem(root):
+            raise ValueError(problem)
     home = Path.home()
     allow: list[str] = []
     for tool_dir in (home / "tools", home / ".cargo", home / ".rustup", home / ".sdkman"):
@@ -130,6 +153,7 @@ def agy_settings(cwd: Path, session: str | None, sandbox: str, *, root_of, trace
         ):
             allow.append(f"unsandboxed({cmd})")
     deny = [
+        f"read_file({trace_state / ('finding-' + 'values.json')})",
         f"write_file({root / 'llm-dlc' / 'allowlist.json'})",
         f"write_file({root / 'llm-dlc' / 'reviewed-findings.json'})",
         f"read_file({home}/.config/in-the-loop/r2-originals-*)",
@@ -661,6 +685,8 @@ def instructions_agy(ac, cwd: Path) -> dict:
                                    "sha256": hashlib.sha256(hooks_path.read_bytes()).hexdigest()})
             if not isinstance(hooks_doc, dict) or not hooks_doc:
                 out["problems"].append(f"{hooks_path} must be a non-empty JSON object of named hooks")
+            elif problem := guard_problem(root):
+                out["problems"].append(problem)
         except (OSError, ValueError) as e:
             out["problems"].append(f"{hooks_path} is not valid JSON: {e}")
     skills_cfg = root / ".agents" / "skills.json"

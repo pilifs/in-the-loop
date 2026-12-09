@@ -12,28 +12,28 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-12-07T20:52:15.837Z",
-  "ended": "2026-12-09T13:26:56.229Z",
-  "duration_seconds": 146080,
+  "ended": "2026-12-09T14:00:46.634Z",
+  "duration_seconds": 148111,
   "stats": {
     "turns": 8,
-    "api_calls": 1002,
-    "tool_calls": 2118,
-    "tool_errors": 69,
+    "api_calls": 1126,
+    "tool_calls": 2389,
+    "tool_errors": 73,
     "compactions": 3,
     "peak_context_tokens": 541540,
     "usage": {
-      "input_tokens": 1169765,
-      "output_tokens": 555734,
-      "cache_read_input_tokens": 277878528,
+      "input_tokens": 1229340,
+      "output_tokens": 629484,
+      "cache_read_input_tokens": 321602688,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 1061,
-    "exec": 979,
-    "apply_patch": 64,
+    "Bash": 1171,
+    "exec": 1101,
+    "apply_patch": 102,
     "wait": 12,
-    "send_message_to_user_async": 2
+    "send_message_to_user_async": 3
   },
   "files_touched": [
     "ARCHITECTURE.md",
@@ -60,22 +60,36 @@
     "jobs/workloads/generic.py",
     "jobs/workloads/verification.py",
     "llm-dlc/loops/in-the-loop-proof-storage-two-drives-brief-results.md",
+    "llm-dlc/project-proof.md",
     "llm-dlc/tools/agy_client.py",
     "llm-dlc/tools/agy_guard.py",
     "llm-dlc/tools/brief_queue.py",
+    "llm-dlc/tools/cache_files.py",
+    "llm-dlc/tools/detections.py",
     "llm-dlc/tools/operation_events.py",
+    "llm-dlc/tools/project_evidence.py",
+    "llm-dlc/tools/project_review.py",
     "llm-dlc/tools/proof_line.py",
+    "llm-dlc/tools/queue.schema.json",
     "llm-dlc/tools/queue_state.py",
+    "llm-dlc/tools/redaction_rules.py",
+    "llm-dlc/tools/redactor.py",
+    "llm-dlc/tools/review_preparation.py",
     "llm-dlc/tools/sync.py",
     "llm-dlc/tools/sync_commands/push.py",
     "llm-dlc/tools/test_agy.py",
+    "llm-dlc/tools/test_checkpoint.py",
     "llm-dlc/tools/test_detections.py",
+    "llm-dlc/tools/test_forked_proving.py",
     "llm-dlc/tools/test_performance.py",
+    "llm-dlc/tools/test_redact_by_default.py",
     "llm-dlc/tools/test_run_operations.py",
     "llm-dlc/tools/verified_bytes.py",
     "verification/experiments/run-operations-recovery/baseline.py",
     "verification/experiments/run-operations-recovery/handoff.md",
     "verification/experiments/run-operations-recovery/incidents.py",
+    "verification/experiments/run-operations-recovery/rehearse.py",
+    "verification/experiments/run-operations-recovery/reviews.py",
     "verification/experiments/run-operations-recovery/search.py",
     "verification/jobs/2026/12/09/20261209-095332-account-for-the-mounted-spring-project-a-c22db379ea41.json",
     "verification/storage/two-drives/faults.py",
@@ -132,24 +146,24 @@
     {
       "index": 3,
       "started": "2026-12-09T10:25:39.716Z",
-      "ended": "2026-12-09T13:26:56.229Z",
+      "ended": "2026-12-09T14:00:46.634Z",
       "turns": 2,
-      "api_calls": 125,
+      "api_calls": 249,
       "usage": {
-        "input_tokens": 273190,
-        "output_tokens": 71123,
-        "cache_read_input_tokens": 24822400,
+        "input_tokens": 332765,
+        "output_tokens": 144873,
+        "cache_read_input_tokens": 68546560,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 290563
+      "peak_context_tokens": 410431
     }
   ],
   "log": {
-    "sha256": "68ca4faa2870b7e3c1002595643dbc27393237a2104687009565d2608cca8538",
-    "bytes": 16546093,
-    "lines": 8227,
-    "gzip_bytes": 3181482,
-    "path": "llm-dlc/traces/01a25247-4ff0-7c01-9817-f65cc4d00a6b/logs/68ca4faa2870b7e3c1002595643dbc27393237a2104687009565d2608cca8538.jsonl.gz"
+    "sha256": "df6924b7f37af0332f25559f79b8f8ef8259928ddd8916ed4cdea61214336c3d",
+    "bytes": 17858498,
+    "lines": 9234,
+    "gzip_bytes": 3400455,
+    "path": "llm-dlc/traces/01a25247-4ff0-7c01-9817-f65cc4d00a6b/logs/df6924b7f37af0332f25559f79b8f8ef8259928ddd8916ed4cdea61214336c3d.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -440,6 +454,14 @@
       "summary": "Keep declared work paths outside the effective empty home (verification pending)",
       "body": "A routed step can have work paths below the masked host home. Mount its same private home backing at a separate path for HOME while keeping the declared work paths and prepared settings. Job 20261209-132101-verify-the-runner-search-tool-in-isolate repeats the matching-line and missing-prerequisite controls and retains nested step diagnostics on failure. The fixture and sandbox compiled.",
       "log_sha256": "68ca4faa2870b7e3c1002595643dbc27393237a2104687009565d2608cca8538"
+    },
+    {
+      "change_id": "slznqyowuourpqkvmlqwxtwkzrnvvuxx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Verify the configured agy guard before a guarded turn",
+      "body": "The supported direct read and shell reference both deny the private finding catalog and permit an ordinary fixture. A missing interpreter or a mismatched configured guard now stops the adapter with a named cause. All thirteen agy tests passed with manufactured state and a stand-in client. Existing person-only decisions are preserved.",
+      "log_sha256": "df6924b7f37af0332f25559f79b8f8ef8259928ddd8916ed4cdea61214336c3d"
     }
   ],
   "logs": {
@@ -645,6 +667,12 @@
       "bytes": 5505231,
       "lines": 2849,
       "gzip_bytes": 988288,
+      "url": null
+    },
+    "df6924b7f37af0332f25559f79b8f8ef8259928ddd8916ed4cdea61214336c3d": {
+      "bytes": 17858498,
+      "lines": 9234,
+      "gzip_bytes": 3400455,
       "url": null
     },
     "e428855ef25104b5fd80799d598603e8164bd05b8d78f4f9f5f2cda1a6a96aec": {
