@@ -874,20 +874,25 @@ def project_status(root: Path, url: str, revision: str | None = None, *, selecte
                 jobs.append({"job": j["id"], "state": j["state"], "why": project_pr.public_reason(j["why"]),
                              "receiptCommit": (j.get("result") or {}).get("commit")})
     return {**record, "workflow": "Proof Workflow", "state": (published.get("state") if published.get("state") != "queued" else None) or
-            ("open" if record.get("blocker") or setup_stop else state), "queueEntry": entry.get("name", record["entry"]),
+            ("open" if record.get("blocker") or setup_stop else state), "queueEntry": entry.get("name", None if record.get("parentRun") else record["entry"]),
             "generation": entry.get("generation"), "disposition": entry.get("disposition"),
             "firstBlocker": published.get("firstBlocker") or record.get("blocker") or setup_stop or entry.get("problem"), "report": str(directory / "review.md"), "jobs": jobs}
 
 
 def show_project(row):
     print(f"Proof Workflow · {row['url']} · {row['state']}")
+    if row.get("parentRun") and not row.get("queueEntry"):
+        print(f"  Owned by run {row['parentRun']} in its workspace")
     if row.get("before"):
         print(f"  {row['kind'].capitalize()} comparison  {row['before'][:12]} → {row['after'][:12]}")
     if row.get("firstBlocker"):
         print(f"  First blocker  {row['firstBlocker']}")
     for job in row["jobs"]:
         print(f"  {job['job']}  {job['state']}")
-    print(f"  Review  {row['report']}")
+    if row.get("parentRun") and not row.get("queueEntry"):
+        print(f"  Case  {Path(row['report']).parent}")
+    else:
+        print(f"  Review  {row['report']}")
 
 
 # -- the watcher's landed line, and the reviews that are on it
@@ -3605,6 +3610,8 @@ def link_reassessment(root: Path, rows: list[dict], key: str) -> list[dict]:
     made = []
     with locked(root, "linking a reassessment to the entry it reassesses") as data:
         for row in rows:
+            if row.get("queueEntry") is None:
+                continue
             case = Path(row.get("report") or "").parent   # the reassessment's own folder: CASE/assessments/KEY
             if case.parent.name != "assessments":
                 continue
@@ -3796,7 +3803,7 @@ def cli_prove(root: Path, args: argparse.Namespace):
                               routing_index=getattr(args, "routing_index", None), correction=getattr(args,"correction",None))
     if getattr(args, "reassess", None):
         link_reassessment(watcher_root(root), projects, args.reassess)
-    if getattr(args, "family", None):
+    if getattr(args, "family", None) and any(row.get("queueEntry") for row in projects):
         home = watcher_root(root)
         with locked(home) as data:
             named_ = {project_pr.run_name(p) for p in projects}

@@ -1,7 +1,7 @@
 {
   "schema": "itl-event-writer-hardening-cases/v1",
   "asOf": "2026-12-09T22:58:27.222311+00:00",
-  "phase": "phase 1 complete, independent JUnit reassessment requested",
+  "phase": "phase 1 complete, awaiting round 2",
   "inputs": {
     "path": "verification/experiments/event-driven-commits-hardening/entry-evidence.json",
     "sha256": "bf6f1b9edc181006e7b6841360fd882ae8e7765accbee1b7b0fc79ca523393b4"
@@ -1340,5 +1340,30 @@
       "independent queue checkpoint of the historically owned JUnit receipt",
       "external Git, CDN, archive and live polling behavior"
     ]
+  },
+  "reassessment": {
+    "round": "2",
+    "disposition": "staged",
+    "at": "2026-12-09T23:07:20Z",
+    "planSha256": "d33a945f59aa432c64a8b34dda27ba1b4afefe845e9ca957024233544bc82a16",
+    "declaration": "llm-dlc/loops/rounds/event-driven-commits-hardening/2/declaration.json",
+    "assessment": "writer03-checkpoint-recovery",
+    "of": {
+      "round": "1",
+      "slot": "junit--writer03-original-review"
+    },
+    "session": "fresh",
+    "repairInformed": true,
+    "authorizedFreshProofJobs": 0,
+    "decision": "Can the independent JUnit queue checkpoint publish the retained revision-1 receipt with zero replacement jobs, and can the inventory-corrected staging revision obtain its own covering receipt?",
+    "accepts": "Parent after a sealed queue result, independent receipt and grade comparison, and inspection of the staged repair candidate before separate release authority.",
+    "handoffVerification": {
+      "run": "65ad4fb5f5f846798170c63ae9d7d56c",
+      "tree": "03ae01bc04e560cd700462860f3ed1810c528607",
+      "suites": 92,
+      "executed": 1758,
+      "skipped": 0,
+      "outcome": "clean-pass"
+    }
   }
 }

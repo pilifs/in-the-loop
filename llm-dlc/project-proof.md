@@ -26,6 +26,8 @@ Setup artifact manifests can include a `members` map of ZIP names to SHA-256s of
 
 With `proofMode=single-parent` (the product default), the domain session implements the change and proves its PR examples in the same run. Use the prepared comparison and setup receipts, register claims and controls before measurement, submit jobs, and publish the requested evidence. The session can work on another obligation while those jobs run and return to the first after compaction. Request missing preparation through the setup procedure. Brief writing and setup keep their own handoffs.
 
+Inside that domain run, use `brief_queue.py prove URL` in the parent workspace. A call registers the comparison there with no child entry. Repeating it for the same pins and assessment reopens the case. Commit the registration and evidence with your work. When you reach the stopping point, use the cycle’s closing message to summarize the outcome and cite the evidence. For an unsuccessful proof, name the first blocker and what would make a later attempt worthwhile. The existing watcher verdict uses that message, and the same session produces the final run summary. Codex and Claude Code turns disable their native subagent tools in this mode.
+
 For a campaign commissioned to use separate evaluators, the product run is the campaign's evaluator: it commits its work, declares one finite round, and ends its turn. The watcher lands the run, the line produces each review, and the same brief is started again, once, with the round's results. One round is declared at a time, since what a round shows decides the next.
 
 Write the round as a JSON file and stage it from your run's own workspace:

@@ -12,27 +12,27 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-12-07T20:52:15.837Z",
-  "ended": "2026-12-09T23:06:42.150Z",
-  "duration_seconds": 180866,
+  "ended": "2026-12-09T23:14:48.531Z",
+  "duration_seconds": 181353,
   "stats": {
     "turns": 13,
-    "api_calls": 2349,
-    "tool_calls": 5544,
-    "tool_errors": 178,
+    "api_calls": 2382,
+    "tool_calls": 5611,
+    "tool_errors": 180,
     "compactions": 8,
     "peak_context_tokens": 550751,
     "usage": {
-      "input_tokens": 2634947,
-      "output_tokens": 1314187,
-      "cache_read_input_tokens": 666160000,
+      "input_tokens": 2645483,
+      "output_tokens": 1324155,
+      "cache_read_input_tokens": 678643712,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 2893,
-    "exec": 2288,
+    "Bash": 2927,
+    "exec": 2317,
     "apply_patch": 321,
-    "wait": 37,
+    "wait": 41,
     "send_message_to_user_async": 4,
     "sleep": 1
   },
@@ -285,24 +285,24 @@
     {
       "index": 8,
       "started": "2026-12-09T19:35:22.761Z",
-      "ended": "2026-12-09T23:06:42.150Z",
+      "ended": "2026-12-09T23:14:48.531Z",
       "turns": 1,
-      "api_calls": 199,
+      "api_calls": 232,
       "usage": {
-        "input_tokens": 289541,
-        "output_tokens": 88507,
-        "cache_read_input_tokens": 51615872,
+        "input_tokens": 300077,
+        "output_tokens": 98475,
+        "cache_read_input_tokens": 64099584,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 369096
+      "peak_context_tokens": 386740
     }
   ],
   "log": {
-    "sha256": "fb3fd2207cd2f9f44eee8e4681e4dbebcb0166565a7d57ba86f7338730298dd5",
-    "bytes": 39070616,
-    "lines": 19893,
-    "gzip_bytes": 7602336,
-    "path": "llm-dlc/traces/01a25247-4ff0-7c01-9817-f65cc4d00a6b/logs/fb3fd2207cd2f9f44eee8e4681e4dbebcb0166565a7d57ba86f7338730298dd5.jsonl.gz"
+    "sha256": "27de37a389aa280559ac35489c4d062f11aa77342410c826d529a556a85c8365",
+    "bytes": 39291252,
+    "lines": 20157,
+    "gzip_bytes": 7629861,
+    "path": "llm-dlc/traces/01a25247-4ff0-7c01-9817-f65cc4d00a6b/logs/27de37a389aa280559ac35489c4d062f11aa77342410c826d529a556a85c8365.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -1001,6 +1001,22 @@
       "summary": "Record both staged deliveries and the held JUnit release",
       "body": "Both PRs landed once and both content addresses were served under their own orders. Pulsar tagged its exact original target while develop contained JUnit. JUnit request 99b639eea411dc7904c3f78808399835615ab226bd2f6d737cc4c837ab81ff26 held main at A because its frozen inventory omitted the two new scripts. A separate checkout reproduced the failure. Regenerating the two index files passed all eight inventory checks. The restricted transcript, checkpoint receipt and cut for each case reached verified private custody.\n\nTwo live replays preserved both landing receipts, the release hold, all refs and physical work counts. An empty reader recreated all five views from thirty events without issuing deliveries. The JUnit reader rechecked 39 outputs, 23 historical references and all grades after replay. Stable changed-path tests passed 1,757 of 1,757. The next decision is an independent reassessment of JUnit, with zero fresh proof jobs, using original job 20261208-181053-pr-junit-framework-6-review-e8fa692f. Pulsar job 20261209-193857-pr-pulsar-25988-a5e9-review-e0ea77e9 and both first outcomes remain frozen.",
       "log_sha256": "fb3fd2207cd2f9f44eee8e4681e4dbebcb0166565a7d57ba86f7338730298dd5"
+    },
+    {
+      "change_id": "ozxrynyvqxxxmlvroomsvnzkqwzqvqoo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Stage round 2 of event-driven-commits-hardening",
+      "body": "The brief event-driven-commits-hardening declared its round 2 (1 position(s), 1 membership(s), plan d33a945f59aa). It is staged: nothing of it is released until the brief's phase has landed with the declaration.",
+      "log_sha256": "5d1947ed040035df9c793b8f4386ed0fba4bde8478e53ceb1ec54258b761d031"
+    },
+    {
+      "change_id": "lmopkxmrxxtsuozlmnsvmlyttxszzkzm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Stage the independent JUnit checkpoint and covering-gate repair",
+      "body": "Round 2 plan d33a945f59aa432c64a8b34dda27ba1b4afefe845e9ca957024233544bc82a16 declares one fresh, assisted JUnit reassessment of round 1 slot junit--writer03-original-review. It must requalify original job 20261208-181053-pr-junit-framework-6-review-e8fa692f at the real queue checkpoint and prepare a separately covered inventory repair. It has zero new proof jobs. The first B request stays held and Pulsar job 20261209-193857-pr-pulsar-25988-a5e9-review-e0ea77e9 stays the only fresh upstream execution.\n\nMerge the actual watcher journal that staged the round and carries the missing trace binding of two older changes. The standard regenerator combined the one conflicted session manifest. The original round seal, all five committed assets, both producer receipts and 12 report links were independently verified. On the combined tree run 65ad4fb5f5f846798170c63ae9d7d56c passed 1,758 tests in 92 suites with zero skips. The phase now waits for the watcher to release round 2.",
+      "log_sha256": "27de37a389aa280559ac35489c4d062f11aa77342410c826d529a556a85c8365"
     }
   ],
   "logs": {
@@ -1056,6 +1072,12 @@
       "bytes": 31586305,
       "lines": 16537,
       "gzip_bytes": 6089300,
+      "url": null
+    },
+    "27de37a389aa280559ac35489c4d062f11aa77342410c826d529a556a85c8365": {
+      "bytes": 39291252,
+      "lines": 20157,
+      "gzip_bytes": 7629861,
       "url": null
     },
     "2981823d9144be105e09f4c715d99f717d7fcf8df08a5f7f5014771827ec4dcf": {
@@ -1146,6 +1168,12 @@
       "bytes": 30638697,
       "lines": 15754,
       "gzip_bytes": 5945203,
+      "url": null
+    },
+    "5d1947ed040035df9c793b8f4386ed0fba4bde8478e53ceb1ec54258b761d031": {
+      "bytes": 39123337,
+      "lines": 19949,
+      "gzip_bytes": 7608729,
       "url": null
     },
     "5e7f2641a66ca1c9f210f6deef20a745fd8cd50fd370779bdff6952f7c2634fb": {
