@@ -1,0 +1,467 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261209-060006-replay-transfer-10-vert-x-parent-on-lega-b8d6a737d119",
+  "title": "Replay transfer-10 Vert.x parent on legacy inputs",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 32.1s, peak 958.6 MiB (estimated 6m00s, 4.0 GiB); 2 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/09/20261209-060006-replay-transfer-10-vert-x-parent-on-lega-b8d6a737d119.json",
+    "sha256": "cfc9c3e3c2dd0b1fb3e3cb43d08b5fa15c09295ad5fd54f54e1cfd0329e9650f",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261209-060006-replay-transfer-10-vert-x-parent-on-lega-b8d6a737d119",
+      "title": "Replay transfer-10 Vert.x parent on legacy inputs",
+      "description": "Rebuild the parent with the same two reconstructed inputs, wrapper choice and JDKs recorded by transfer-10. The migrated parent must repeat this baseline on restored inputs.",
+      "purpose": "build",
+      "labels": {
+        "capability": [
+          "storage-transfer-control"
+        ]
+      },
+      "case": "t5-vertx-6112",
+      "submitted": {
+        "at": "2026-12-09T06:00:06+00:00",
+        "session": "01a25247-4ff0-7c01-9817-f65cc4d00a6b",
+        "run": "single-in-the-loop-proof-storage-current-drive",
+        "phase": "domain"
+      },
+      "needs": [
+        {
+          "readiness": "456cc9f17411d487f25e48dba1d2e74621beb7748b841d3a370055f93c99b615"
+        }
+      ],
+      "resources": {
+        "cpus": 2.0,
+        "memory": "4G",
+        "duration": "6m",
+        "disk": "4G"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Build the parent",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/t5-vertx-6112.json parent verification/storage/current-drive/vertx-baseline",
+          "cwd": "."
+        }
+      ],
+      "outputs": [
+        "verification/storage/current-drive/vertx-baseline/tests-parent.json",
+        "verification/storage/current-drive/vertx-baseline/artifacts-parent.json"
+      ],
+      "format": 4
+    }
+  },
+  "sourceCommit": "d8ab6b78a2e416d3d23d289d56df4257176120b9",
+  "runnerRoles": {
+    "source": "d8ab6b78a2e416d3d23d289d56df4257176120b9",
+    "requiredLevel": 4,
+    "capabilities": [
+      "door.held.read",
+      "resources.disk"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "2bd47d43bd9de8f04b88382e523397a09d78f552",
+        "digest": "d032c2d70fb96d263f138b84ac3ddcbd60ecd8561987d845e6b87bdbc203dac6",
+        "formatLevel": 5
+      },
+      "inputs": [
+        {
+          "key": "456cc9f17411d487f25e48dba1d2e74621beb7748b841d3a370055f93c99b615",
+          "bundleDigest": "cdc8dbf2fc5eb6b41afe5bd68cd69c8caa9e42f96b3fe1e63df07fcbebd383d0",
+          "resolvedBy": {
+            "job": "20261207-193531-resolve-456cc9f17411-t5-vertx-6112-build",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "2bd47d43bd9de8f04b88382e523397a09d78f552",
+        "digest": "d032c2d70fb96d263f138b84ac3ddcbd60ecd8561987d845e6b87bdbc203dac6",
+        "formatLevel": 5
+      }
+    }
+  },
+  "startedAt": "2026-12-09T06:13:50+00:00",
+  "finishedAt": "2026-12-09T06:14:46+00:00",
+  "wallSeconds": 56.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2829591,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "d032c2d70fb96d263f138b84ac3ddcbd60ecd8561987d845e6b87bdbc203dac6",
+      "commit": "2bd47d43bd9de8f04b88382e523397a09d78f552",
+      "formatLevel": 5
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 1440.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 360.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 1005178880,
+    "wallSeconds": 32.1,
+    "cpuSeconds": 43.1,
+    "memoryOfEstimate": 0.23,
+    "durationOfEstimate": 0.09
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Build the parent",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/t5-vertx-6112.json parent verification/storage/current-drive/vertx-baseline",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 1440.0,
+      "cancelled": false,
+      "wallSeconds": 32.12,
+      "cpuSeconds": 43.086,
+      "cpuThrottledSeconds": 5.554,
+      "peakMemoryBytes": 1005178880,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-build-the-parent.log",
+        "lines": 408,
+        "bytes": 76060,
+        "sha256": "bf9c685e0d9cebf155936bb5a12a0ea7dc9e51220206f72cf2f05bdefc31b9e8",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] Tests are skipped.",
+        "[INFO] ",
+        "[INFO] --- source:3.3.1:jar-no-fork (attach-sources) @ vertx-core ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- source:3.3.1:test-jar-no-fork (attach-sources) @ vertx-core ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- jar:2.3.1:test-jar (attach-test-jar) @ vertx-core ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261209-060006-replay-transfer-10-vert-x-parent-on-lega-b8d6a737d119/001-ec296e/work/verification/storage/current-drive/vertx-baseline/.build-t5-vertx-6112-parent-1rh66dxb/tree/vertx-core/target/vertx-core-5.1.0-SNAPSHOT",
+        "[INFO] ",
+        "[INFO] --- assembly:3.7.1:single (package-docs) @ vertx-core ---",
+        "[INFO] Building zip: /home/filip/code/in-the-loop/verification/.state/attempts/20261209-060006-replay-transfer-10-vert-x-parent-on-lega-b8d6a737d119/001-ec296e/work/verification/storage/current-drive/vertx-baseline/.build-t5-vertx-6112-parent-1rh66dxb/tree/vertx-core/target/vertx-core-5.1.0-SNAPSHOT",
+        "[INFO] ",
+        "[INFO] --- assembly:3.7.1:single (default-jar) @ vertx-core ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261209-060006-replay-transfer-10-vert-x-parent-on-lega-b8d6a737d119/001-ec296e/work/verification/storage/current-drive/vertx-baseline/.build-t5-vertx-6112-parent-1rh66dxb/tree/vertx-core/target/vertx-core-5.1.0-SNAPSHOT",
+        "[WARNING] Configuration option 'appendAssemblyId' is set to false.",
+        "Instead of attaching the assembly file: /home/filip/code/in-the-loop/verification/.state/attempts/20261209-060006-replay-transfer-10-vert-x-parent-on-lega-b8d6a737d119/001-ec296e/work/verification/storage/current-drive/vertx-baseline/.build-t5-vertx-6112-parent-1rh66dxb/tree/vertx-core/target/vertx-",
+        "NOTE: If multiple descriptors or descriptor-formats are provided for this project, the value of this file will be non-deterministic!",
+        "[WARNING] Replacing pre-existing project main-artifact file: /home/filip/code/in-the-loop/verification/.state/attempts/20261209-060006-replay-transfer-10-vert-x-parent-on-lega-b8d6a737d119/001-ec296e/work/verification/storage/current-drive/vertx-baseline/.build-t5-vertx-6112-parent-1rh66dxb/tree/ver",
+        "with assembly file: /home/filip/code/in-the-loop/verification/.state/attempts/20261209-060006-replay-transfer-10-vert-x-parent-on-lega-b8d6a737d119/001-ec296e/work/verification/storage/current-drive/vertx-baseline/.build-t5-vertx-6112-parent-1rh66dxb/tree/vertx-core/target/vertx-core-5.1.0-SNAPSHOT.",
+        "[INFO] ",
+        "[INFO] --- dependency:3.8.1:build-classpath (default-cli) @ vertx-core ---",
+        "[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261209-060006-replay-transfer-10-vert-x-parent-on-lega-b8d6a737d119/001-ec296e/work/verification/storage/current-drive/vertx-baseline/.build-t5-vertx-6112-parent-1rh66dxb/tree/vertx-core/target/itl-runtime-class",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Reactor Summary for Vert.x Core Aggregator 5.1.0-SNAPSHOT:",
+        "[INFO] ",
+        "[INFO] Vert.x Core Aggregator ............................. SUCCESS [  5.739 s]",
+        "[INFO] Vert.x Core Logging ................................ SUCCESS [  4.872 s]",
+        "[INFO] Vert.x Core ........................................ SUCCESS [ 17.859 s]",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  30.134 s",
+        "[INFO] Finished at: 2026-12-09T06:14:46Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"t5-vertx-6112\", \"decisions\": {\"agentPreload\": {\"agents\": [], \"asked\": false, \"jvms\": 0}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out\", \"jdks\": {\"jdk-11.0.33-10\":",
+        "binding control on vertx-core-5.1.0-SNAPSHOT.jar: packed again it is bound at the level of its entries; with io/vertx/core/json/jackson/HybridJacksonPool$StripedLockFreePool$Node.class changed it is not bound",
+        "2 jar(s) kept; changed classes found: 6"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/storage/current-drive/vertx-baseline/tests-parent.json",
+      "change": "added",
+      "bytes": 873,
+      "sha256": "ea23d4c6102d5c85fe421d85d78467a9a26ae3c9581e08b9b57a77e66da15006",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/storage/current-drive/vertx-baseline/artifacts-parent.json",
+      "change": "added",
+      "bytes": 161287,
+      "sha256": "e4218d144fe2f8eb5f57207cc1317d1a6be6f6eabe5efba04e443fa80048bd36",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-09T06:16:42+00:00",
+    "applied": [
+      "verification/storage/current-drive/vertx-baseline/tests-parent.json",
+      "verification/storage/current-drive/vertx-baseline/artifacts-parent.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "0700a297e212d6340f08a5da5445ee2a049e3bc3724523efca6a0cddff5bb32c",
+    "disk": {
+      "resultBytes": 274432,
+      "retainedBytes": 13262848
+    }
+  },
+  "attempt": {
+    "id": "20261209-060006-replay-transfer-10-vert-x-parent-on-lega-b8d6a737d119.001.ec296e",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261209-060006-replay-transfer-10-vert-x-parent-on-lega-b8d6a737d119/001-ec296e",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "456cc9f17411d487f25e48dba1d2e74621beb7748b841d3a370055f93c99b615",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261209-060006-replay-transfer-10-vert-x-parent-on-lega-b8d6a737d119/001-ec296e/readiness/456cc9f17411d487",
+      "env": "CT10_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261209-060006-replay-transfer-10-vert-x-parent-on-lega-b8d6a737d119/001-ec296e/readiness/456cc9f17411d487/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261209-060006-replay-transfer-10-vert-x-parent-on-lega-b8d6a737d119/001-ec296e/readiness/456cc9f17411d487/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261209-060006-replay-transfer-10-vert-x-parent-on-lega-b8d6a737d119/001-ec296e/readiness/456cc9f17411d487/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml"
+      },
+      "bundleDigest": "cdc8dbf2fc5eb6b41afe5bd68cd69c8caa9e42f96b3fe1e63df07fcbebd383d0",
+      "receiptAt": "2026-12-07T19:41:18+00:00",
+      "level": "builds",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/vert.x.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/java/11.0.33.0+10-tem",
+          "verified": true,
+          "sha256": "aac693f9ff4b4811889541958e14300f106bd582c34c09af55d89a79b777cd42",
+          "files": 488,
+          "bytes": 325799546
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        },
+        {
+          "path": "/home/filip/.cache/in-the-loop/readiness/produced/6ad8b2673e7d555797d624ebf9e644f2796b957fff79fb21a3a8578c869411aa",
+          "verified": true,
+          "sha256": "6ad8b2673e7d555797d624ebf9e644f2796b957fff79fb21a3a8578c869411aa",
+          "files": 24,
+          "bytes": 1954036
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261207-193531-resolve-456cc9f17411-t5-vertx-6112-build",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 24.2,
+  "declared": [
+    {
+      "path": "verification/storage/current-drive/vertx-baseline/tests-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261209-060006-replay-transfer-10-vert-x-parent-on-lega-b8d6a737d119.001.ec296e"
+    },
+    {
+      "path": "verification/storage/current-drive/vertx-baseline/artifacts-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261209-060006-replay-transfer-10-vert-x-parent-on-lega-b8d6a737d119.001.ec296e"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 824.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 56.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 24.2,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 32.1,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 43.1,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 32.1
+    },
+    "queue": {
+      "writtenAt": null,
+      "announcedAt": null,
+      "seenAt": "2026-12-09T06:13:49+00:00",
+      "admittedAt": "2026-12-09T06:13:50+00:00",
+      "startedAt": "2026-12-09T06:13:50+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 1.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261209T061446Z-7310883781e74516",
+      "outputs": "20261209T061446Z-7611640382d38b4b",
+      "diff": "20261209T061446Z-795777c729747b29"
+    }
+  },
+  "disk": {
+    "reservationBytes": 4294967296,
+    "freeAtStartBytes": 183339053056,
+    "peakBytes": 3332423680,
+    "endBytes": 3225264128,
+    "retainedBytes": 13242368,
+    "samples": 4,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}

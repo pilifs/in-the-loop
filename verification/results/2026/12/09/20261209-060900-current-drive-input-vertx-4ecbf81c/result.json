@@ -1,0 +1,305 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261209-060900-current-drive-input-vertx-4ecbf81c",
+  "title": "Seal the vertx replay closure on the current drive",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 1m06s, peak 1.0 GiB (estimated 20m00s, 2.0 GiB); 1 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/09/20261209-060900-current-drive-input-vertx-4ecbf81c.json",
+    "sha256": "5f29856d9e339bc750aa596e42a2a488092ee40f17443de375961bb936dc7f62",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261209-060900-current-drive-input-vertx-4ecbf81c",
+      "title": "Seal the vertx replay closure on the current drive",
+      "description": "Copy and verify the original ready bundle, pinned sources, declared reads and consumer harness. Seal the immutable generation using the originals service and require a verified off-machine receipt before writing the public input reference.",
+      "purpose": "maintenance",
+      "labels": {
+        "capability": [
+          "proof-storage-archive"
+        ]
+      },
+      "case": "vertx",
+      "batch": {
+        "id": "current-drive-input-pilot",
+        "row": "vertx",
+        "work": "4ecbf81c02ca7eef85acaf4d35fe8699fdbd694e7c8d82c8bdbacf8ef8fd99c6"
+      },
+      "submitted": {
+        "by": "current-drive storage domain",
+        "run": "single-in-the-loop-proof-storage-current-drive",
+        "phase": "domain",
+        "at": "2026-12-09T06:09:00Z"
+      },
+      "resources": {
+        "cpus": 2,
+        "memory": "2G",
+        "duration": "20m",
+        "disk": "12G",
+        "timeout": "90m"
+      },
+      "steps": [
+        {
+          "name": "Seal and verify the pinned closure",
+          "run": "python3 verification/storage/current-drive/pilot.py seal vertx"
+        }
+      ],
+      "outputs": [
+        "verification/storage/current-drive/vertx-input.json"
+      ]
+    }
+  },
+  "sourceCommit": "d8ab6b78a2e416d3d23d289d56df4257176120b9",
+  "runnerRoles": {
+    "source": "d8ab6b78a2e416d3d23d289d56df4257176120b9",
+    "requiredLevel": 2,
+    "capabilities": [
+      "resources.disk"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "2bd47d43bd9de8f04b88382e523397a09d78f552",
+        "digest": "d032c2d70fb96d263f138b84ac3ddcbd60ecd8561987d845e6b87bdbc203dac6",
+        "formatLevel": 5
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "2bd47d43bd9de8f04b88382e523397a09d78f552",
+        "digest": "d032c2d70fb96d263f138b84ac3ddcbd60ecd8561987d845e6b87bdbc203dac6",
+        "formatLevel": 5
+      }
+    }
+  },
+  "startedAt": "2026-12-09T06:13:50+00:00",
+  "finishedAt": "2026-12-09T06:15:17+00:00",
+  "wallSeconds": 87.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2829591,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "d032c2d70fb96d263f138b84ac3ddcbd60ecd8561987d845e6b87bdbc203dac6",
+      "commit": "2bd47d43bd9de8f04b88382e523397a09d78f552",
+      "formatLevel": 5
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 3221225472,
+    "timeoutSeconds": 5400.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 2147483648,
+    "durationSeconds": 1200.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 1087361024,
+    "wallSeconds": 66.8,
+    "cpuSeconds": 28.0,
+    "memoryOfEstimate": 0.51,
+    "durationOfEstimate": 0.06
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Seal and verify the pinned closure",
+      "run": "python3 verification/storage/current-drive/pilot.py seal vertx",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 5400.0,
+      "cancelled": false,
+      "wallSeconds": 66.846,
+      "cpuSeconds": 27.951,
+      "cpuThrottledSeconds": 14.524,
+      "peakMemoryBytes": 1087361024,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-seal-and-verify-the-pinned-clo.log",
+        "lines": 0,
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "host",
+        "enforced": false,
+        "why": "the host's network, as the runner's machine gives it"
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/storage/current-drive/vertx-input.json",
+      "change": "added",
+      "bytes": 983,
+      "sha256": "eabba8d2138a1cb7406c9b743b31b8ecfc160b16c88f6c459ad6104a558e6fbe",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-09T06:16:42+00:00",
+    "applied": [
+      "verification/storage/current-drive/vertx-input.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "8869ac84763da78031b39479aade9d7aca6550265caf2beca337601a6d817183",
+    "disk": {
+      "resultBytes": 24576,
+      "retainedBytes": 61440
+    }
+  },
+  "attempt": {
+    "id": "20261209-060900-current-drive-input-vertx-4ecbf81c.001.4941d8",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261209-060900-current-drive-input-vertx-4ecbf81c/001-4941d8",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 20.7,
+  "declared": [
+    {
+      "path": "verification/storage/current-drive/vertx-input.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261209-060900-current-drive-input-vertx-4ecbf81c.001.4941d8"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 290.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 87.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 20.7,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 66.8,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 28.0,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 66.8
+    },
+    "queue": {
+      "writtenAt": null,
+      "announcedAt": null,
+      "seenAt": "2026-12-09T06:13:49+00:00",
+      "admittedAt": "2026-12-09T06:13:50+00:00",
+      "startedAt": "2026-12-09T06:13:50+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 1.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261209T061517Z-723039266f30903c",
+      "outputs": "20261209T061517Z-740302d189b7aa22",
+      "diff": "20261209T061517Z-75862091b2dea061"
+    }
+  },
+  "disk": {
+    "reservationBytes": 12884901888,
+    "freeAtStartBytes": 183338999808,
+    "peakBytes": 3212664832,
+    "endBytes": 3212664832,
+    "retainedBytes": 49152,
+    "samples": 6,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}
