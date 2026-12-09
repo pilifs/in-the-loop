@@ -9,3 +9,5 @@ The recovery comparison is Spring Boot #51505, T05.4. Use the committed parent a
 Job `20261209-060006-replay-transfer-10-vert-x-parent-on-lega-b8d6a737d119` rebuilds the Vert.x parent before migration on the original readiness key. Preserve its output beside the migrated observation.
 
 The disposable lifecycle job is `20261209-060410-exercise-concurrent-storage-and-reversib-429e678e5ff8`. The archive jobs are `20261209-060900-current-drive-input-spring-448788ee` and `20261209-060900-current-drive-input-vertx-4ecbf81c`. Each must return a complete ordinary archive receipt. The next decision is to restore each receipt in a fresh volume before running its network-isolated consumer.
+
+Both sealing jobs passed. The Spring closure contains 2,844,648,230 bytes and the Vert.x closure contains 821,159,960 bytes. Cold replay jobs `20261209-061900-current-drive-cold-r-spring-d0298c26` and `20261209-061900-current-drive-cold-r-vertx-69539465` must reproduce the observations with their own empty cache, using these verified receipts. The source and fresh volume are both held through comparison.

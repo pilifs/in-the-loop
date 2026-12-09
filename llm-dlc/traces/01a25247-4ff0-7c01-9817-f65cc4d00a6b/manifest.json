@@ -12,49 +12,49 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-12-07T20:52:15.837Z",
-  "ended": "2026-12-09T06:12:55.923Z",
-  "duration_seconds": 120040,
+  "ended": "2026-12-09T06:19:47.758Z",
+  "duration_seconds": 120452,
   "stats": {
     "turns": 2,
-    "api_calls": 99,
-    "tool_calls": 206,
-    "tool_errors": 9,
+    "api_calls": 136,
+    "tool_calls": 279,
+    "tool_errors": 12,
     "compactions": 0,
-    "peak_context_tokens": 240104,
+    "peak_context_tokens": 270912,
     "usage": {
-      "input_tokens": 269152,
-      "output_tokens": 41064,
-      "cache_read_input_tokens": 16939904,
+      "input_tokens": 289532,
+      "output_tokens": 55657,
+      "cache_read_input_tokens": 26440064,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 108,
-    "exec": 98
+    "Bash": 144,
+    "exec": 135
   },
   "files_touched": [],
   "context_windows": [
     {
       "index": 0,
       "started": "2026-12-07T20:52:15.837Z",
-      "ended": "2026-12-09T06:12:55.923Z",
+      "ended": "2026-12-09T06:19:47.758Z",
       "turns": 2,
-      "api_calls": 99,
+      "api_calls": 136,
       "usage": {
-        "input_tokens": 269152,
-        "output_tokens": 41064,
-        "cache_read_input_tokens": 16939904,
+        "input_tokens": 289532,
+        "output_tokens": 55657,
+        "cache_read_input_tokens": 26440064,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 240104
+      "peak_context_tokens": 270912
     }
   ],
   "log": {
-    "sha256": "6545588ddfb6811e462ff22b57f2624116c5ae2f2d2ad59be04bd66c10ffd5da",
-    "bytes": 2661279,
-    "lines": 747,
-    "gzip_bytes": 574775,
-    "path": "llm-dlc/traces/01a25247-4ff0-7c01-9817-f65cc4d00a6b/logs/6545588ddfb6811e462ff22b57f2624116c5ae2f2d2ad59be04bd66c10ffd5da.jsonl.gz"
+    "sha256": "b9bf79115d74bb1f52e0e1090efe2a641629f5cc6a5c30c76c0b72b2ba0cee39",
+    "bytes": 3134681,
+    "lines": 1011,
+    "gzip_bytes": 654009,
+    "path": "llm-dlc/traces/01a25247-4ff0-7c01-9817-f65cc4d00a6b/logs/b9bf79115d74bb1f52e0e1090efe2a641629f5cc6a5c30c76c0b72b2ba0cee39.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -73,6 +73,14 @@
       "summary": "Route proof attempts and seal replay inputs (verification pending)",
       "body": "Bind a dedicated volume to its journal. Give registered attempts private work and scratch, serialize leases and recycle transitions, and retain only the immutable manifest in the originals spool for streamed replay inputs. The disposable controls exercised both sides of the rename, a late lease, substitution, undo collision, interrupted transfer and corrupt-object cold restore. The affected suites passed apart from the script inventory, which was rendered and then passed all eight tests.\n\nExercise the real closures in jobs 20261209-060900-current-drive-input-spring-448788ee and 20261209-060900-current-drive-input-vertx-4ecbf81c. Job 20261209-060006-replay-transfer-10-vert-x-parent-on-lega-b8d6a737d119 measures the Vert.x control, and 20261209-060410-exercise-concurrent-storage-and-reversib-429e678e5ff8 repeats the lifecycle on the runner. Restore into a clean journal after the receipts land.",
       "log_sha256": "6545588ddfb6811e462ff22b57f2624116c5ae2f2d2ad59be04bd66c10ffd5da"
+    },
+    {
+      "change_id": "lvxortopxnspupyznrvuouktxxurxxym",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Replay two verified archive closures by key (verification pending)",
+      "body": "The Spring Boot and Vert.x sealing jobs passed remote readback. Their public references match the producing job output digests. Cold jobs 20261209-061900-current-drive-cold-r-spring-d0298c26 and 20261209-061900-current-drive-cold-r-vertx-69539465 replay them in fresh volumes. The isolated archive controls passed for interrupted upload and absent or corrupted objects.",
+      "log_sha256": "b9bf79115d74bb1f52e0e1090efe2a641629f5cc6a5c30c76c0b72b2ba0cee39"
     }
   ],
   "logs": {
@@ -86,6 +94,12 @@
       "bytes": 2661279,
       "lines": 747,
       "gzip_bytes": 574775,
+      "url": null
+    },
+    "b9bf79115d74bb1f52e0e1090efe2a641629f5cc6a5c30c76c0b72b2ba0cee39": {
+      "bytes": 3134681,
+      "lines": 1011,
+      "gzip_bytes": 654009,
       "url": null
     }
   },
