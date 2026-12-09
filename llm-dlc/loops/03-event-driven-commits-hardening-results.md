@@ -26,4 +26,12 @@ python3 verification/experiments/event-driven-commits-hardening/staging.py refs
 python3 verification/experiments/event-driven-commits-hardening/staging.py call pulsar writer receipt writer03-initial-readback
 ```
 
-The next decision is whether a registered producer can use its owning rehearsal while the same producer is refused outside that rehearsal. Repeat the first failed read on the repaired implementation before giving each queue member its workspace.
+## Repair and producer round
+
+Change `vvyorlkvtpky` repairs the rehearsal identity check for linked Git and non-colocated jj workspaces. The regression exercises a correctly registered producer, a mismatched environment and an unregistered workspace. Changed-path run `8c08162522ab449d9d5eb73ddee59a27` passed all 1,529 tests in 79 suites with zero skips. The preceding run recorded a process-exit timing race in the fork-record test. Its isolated retry and the complete repeat passed.
+
+The scoped driver binds each producer to the released queue member's actual case, generation and domain run. A lost response is injected in the staging transport after the ordinary watcher landing returns and before a receipt reaches the caller. A separate Git checkout reads staging refs, annotated tags, the original trailer and manifest. Its served-object read streams gzip bytes from the scoped CDN, checks the uncompressed length and digest, and emits only measurements.
+
+The two case members use fresh sessions. The parent queue retained the same configured evaluator session as brief 02. Independent checkout observations and the two producer receipts will support the verdict; the parent session history is shared with the implementation. [Pulsar producer instructions](../../verification/experiments/event-driven-commits-hardening/pulsar.md) · [JUnit producer instructions](../../verification/experiments/event-driven-commits-hardening/junit.md)
+
+After B's interval is recorded, the parent will recover A's original acknowledgement, check custody, remove its disposable producer and restore its cut. The remaining steps are to settle the frozen A range, verify that B's cut is still unavailable, request B separately and replay both settlements. Each PR retains four acceptance scores. The scope uses a local bare Git remote, directory archive and directory CDN. External publication and live polling remain operator-owned.

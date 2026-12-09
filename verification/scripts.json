@@ -1062,12 +1062,12 @@
    "recordsCount": 1
   },
   {
-   "script": "verification/experiments/event-driven-commits/rehearse.py",
-   "class": "supported campaign replay",
-   "why": "other code or a live page names it, beside the jobs that ran it",
+   "script": "verification/experiments/event-driven-commits-hardening/inputs.py",
+   "class": "orphan candidate",
+   "why": "no caller of any kind was found",
    "owner": "experiments",
-   "jobs": 7,
-   "lastJob": "20261209-175650-verify-restored-run-custody-and-final-wr-5b426d709cc3",
+   "jobs": 0,
+   "lastJob": null,
    "lastJobStatus": null,
    "lastWorkedAt": null,
    "replayCheck": {
@@ -1076,14 +1076,56 @@
    },
    "tests": [],
    "code": [],
+   "pages": [],
+   "pagesCount": 0,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
+   "script": "verification/experiments/event-driven-commits-hardening/staging.py",
+   "class": "orphan candidate",
+   "why": "no caller of any kind was found",
+   "owner": "experiments",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [],
+   "pages": [],
+   "pagesCount": 0,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
+   "script": "verification/experiments/event-driven-commits/rehearse.py",
+   "class": "supported campaign replay",
+   "why": "other code or a live page names it, beside the jobs that ran it",
+   "owner": "experiments",
+   "jobs": 7,
+   "lastJob": "20261209-175650-verify-restored-run-custody-and-final-wr-5b426d709cc3",
+   "lastJobStatus": "passed",
+   "lastWorkedAt": "5f27f9a9643c0260234ad80ac98bce92cb5b2854",
+   "replayCheck": {
+    "kind": "job",
+    "by": "20261209-175650-verify-restored-run-custody-and-final-wr-5b426d709cc3",
+    "at": "5f27f9a9643c0260234ad80ac98bce92cb5b2854"
+   },
+   "tests": [],
+   "code": [],
    "pages": [
     "llm-dlc/decisions/single-in-the-loop-run-operations-recovery.md"
    ],
    "pagesCount": 1,
    "records": [
-    "llm-dlc/loops/02-event-driven-commits-results.md"
+    "llm-dlc/loops/02-event-driven-commits-results.md",
+    "llm-dlc/loops/03-event-driven-commits-hardening-setup.md"
    ],
-   "recordsCount": 1
+   "recordsCount": 2
   },
   {
    "script": "verification/experiments/formal-verification-opportunities/audit.py",
@@ -2791,6 +2833,7 @@
     "llm-dlc/tools/test_writer_runs.py"
    ],
    "code": [
+    "verification/experiments/event-driven-commits-hardening/inputs.py",
     "verification/experiments/run-operations-recovery/rehearse.py"
    ],
    "pages": [
@@ -5362,8 +5405,10 @@
     "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/fork-story.md"
    ],
    "pagesCount": 7,
-   "records": [],
-   "recordsCount": 0
+   "records": [
+    "llm-dlc/loops/03-event-driven-commits-hardening-setup.md"
+   ],
+   "recordsCount": 1
   },
   {
    "script": "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/public/adapter/shared_eviction_coverage.py",
@@ -6218,9 +6263,9 @@
     "verification/assembly/attempts/20261208-181125-pr-resilience4j-2506-review-b556d961/20261208-181125-pr-resilience4j-2506-review-b556d961.001.a5fded/receipt.json",
     "verification/assembly/attempts/20261208-181125-pr-resilience4j-2506-review-b556d961/20261208-181125-pr-resilience4j-2506-review-b556d961.001.a5fded/spec.json",
     "verification/experiments/event-driven-commits/acceptance-receipt.json",
-    "verification/experiments/event-driven-commits/functional-receipt.json"
+    "verification/experiments/event-driven-commits/final-receipt.json"
    ],
-   "pagesCount": 11,
+   "pagesCount": 12,
    "records": [
     "llm-dlc/loops/forks/in-the-loop-concurrency-transfer-10.md"
    ],
@@ -7670,14 +7715,14 @@
  ],
  "totals": {
   "unit": "scripts",
-  "of": 296,
+  "of": 298,
   "byClass": {
    "shared runner code": 2,
    "compatibility entry point": 1,
    "test": 9,
    "supported campaign replay": 184,
    "historical-only tool": 74,
-   "orphan candidate": 26
+   "orphan candidate": 28
   }
  }
 }
