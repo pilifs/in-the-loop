@@ -13,6 +13,10 @@ test -f "$root/.volume"
 if ! command -v setfacl >/dev/null; then sudo apt-get install acl; fi
 getent group "$account" >/dev/null || sudo groupadd --system "$account"
 getent passwd "$account" >/dev/null || sudo useradd --system --gid "$account" --home-dir /var/lib/itl-proof-cleanup --no-create-home --shell /usr/sbin/nologin "$account"
+test "$(id -u "$account")" -ne 0
+test "$(id -u "$account")" -ne "$(id -u)"
+test "$(id -gn "$account")" = "$account"
+test "$(getent passwd "$account" | cut -d: -f7)" = /usr/sbin/nologin
 if ! sudo test -f "$release/.storage-installed"; then
     sudo install -d -m 0755 "$release"
     git archive "$rev" | sudo tar --no-same-owner -x -C "$release"
