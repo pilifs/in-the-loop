@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-09T19:17:00.475Z",
-  "duration_seconds": 2080174,
+  "ended": "2026-12-09T19:36:22.789Z",
+  "duration_seconds": 2081336,
   "stats": {
-    "turns": 3585,
-    "api_calls": 15528,
-    "tool_calls": 13518,
+    "turns": 3587,
+    "api_calls": 15534,
+    "tool_calls": 13523,
     "tool_errors": 137,
     "compactions": 36,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 38642,
-      "output_tokens": 6248872,
-      "cache_read_input_tokens": 4970413704,
-      "cache_creation_input_tokens": 21370083
+      "input_tokens": 38658,
+      "output_tokens": 6250922,
+      "cache_read_input_tokens": 4972514385,
+      "cache_creation_input_tokens": 21374736
     }
   },
   "tools": {
-    "Bash": 12950,
+    "Bash": 12955,
     "SendMessage": 293,
     "Edit": 80,
     "ToolSearch": 43,
@@ -609,24 +609,24 @@
     {
       "index": 36,
       "started": "2026-12-09T08:55:14.081Z",
-      "ended": "2026-12-09T19:17:00.475Z",
-      "turns": 84,
-      "api_calls": 318,
+      "ended": "2026-12-09T19:36:22.789Z",
+      "turns": 86,
+      "api_calls": 324,
       "usage": {
-        "input_tokens": 802,
-        "output_tokens": 106432,
-        "cache_read_input_tokens": 76615086,
-        "cache_creation_input_tokens": 513010
+        "input_tokens": 818,
+        "output_tokens": 108482,
+        "cache_read_input_tokens": 78715767,
+        "cache_creation_input_tokens": 517663
       },
-      "peak_context_tokens": 347925
+      "peak_context_tokens": 352578
     }
   ],
   "log": {
-    "sha256": "8b8578018f5020f09270df00cd65d3b2c137d9a8dc2b69229ed5dc76fb64c1b1",
-    "bytes": 243114213,
-    "lines": 142217,
-    "gzip_bytes": 38538351,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/8b8578018f5020f09270df00cd65d3b2c137d9a8dc2b69229ed5dc76fb64c1b1.jsonl.gz"
+    "sha256": "f218591fffc2b43e7c9158f332d4c7b1aae75d99ad3ec7ee61fa0fd53cdb80a2",
+    "bytes": 243192245,
+    "lines": 142279,
+    "gzip_bytes": 38547397,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/f218591fffc2b43e7c9158f332d4c7b1aae75d99ad3ec7ee61fa0fd53cdb80a2.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -42135,19 +42135,19 @@
       "log_sha256": "beae854938254c3fd69ec63bad24c1ad8a0b377e21897211a34b8a4689a7f04e"
     },
     {
-      "change_id": "xnzryslmrxpkowqxwtwznruxusrqpsvn",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Record the watcher’s decisions and queue log for event-driven-commits-hardening-setup",
-      "body": "Record the watcher’s progress on the single-agent run event-driven-commits-hardening-setup before landing its work.",
-      "log_sha256": "59473ddeda66262b22eeef370f18b782d393db964e5e13f6dea9c88d522b998e"
-    },
-    {
       "change_id": "lqlssknrrysvyswuzllvwsluyslmxzky",
       "commit_id": null,
       "immutable": false,
       "summary": "Set up brief 03 by reusing the concurrency-transfer-10 builds",
       "body": "Brief 03 (event-driven commits hardening) uses two cases whose comparisons already name verification/setups/concurrency-transfer-10/request.json: Pulsar #25988 (landed-tests at builds, receipt 9552c2c0497a) and JUnit Framework #6261 (landed-tests at tests-run, receipt 1a72b5b98efb). The setup reuses that request, its lock 079be08ef99a and both receipts unchanged, and submitted no job. A request of the brief's own was drafted and dropped before submission: a readiness key covers the batch name and lock path, so it would have rebuilt both cases from source under new keys.\n\nChecked read-only: both receipts are satisfied and every archive entry list reads in full. The Pulsar class paths that classpath.py writes from the receipt give the managed-ledger jar digests the plan binds on both sides. JUnit job e8fa692f's result (SHA-256 750b93a9578d) and all 39 declared outputs match the checkout, including the 26 observation rows. Its private-archive copy is remote only, so restoring it is left to the domain run. Also left to the domain run and its watcher: the one Pulsar proof start, and provisioning the scoped writer, producer workspaces and staging boundary. The page lists the exact writer, checkpoint, release-rehearsal and readback commands at 04b284e6. Its Setup record section was written by setup.py record. The record also rewrote the shared folder's own record with only renderer wording changes, and those files were restored.",
+      "log_sha256": "59473ddeda66262b22eeef370f18b782d393db964e5e13f6dea9c88d522b998e"
+    },
+    {
+      "change_id": "xnzryslmrxpkowqxwtwznruxusrqpsvn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the watcher’s decisions and queue log for event-driven-commits-hardening-setup",
+      "body": "Record the watcher’s progress on the single-agent run event-driven-commits-hardening-setup before landing its work.",
       "log_sha256": "59473ddeda66262b22eeef370f18b782d393db964e5e13f6dea9c88d522b998e"
     },
     {
@@ -42181,6 +42181,14 @@
       "summary": "Stage round 1 of event-driven-commits-hardening",
       "body": "The brief event-driven-commits-hardening declared its round 1 (2 position(s), 2 membership(s), plan fe0c572f4a7f). It is staged: nothing of it is released until the brief's phase has landed with the declaration.",
       "log_sha256": "8b8578018f5020f09270df00cd65d3b2c137d9a8dc2b69229ed5dc76fb64c1b1"
+    },
+    {
+      "change_id": "ynnyvvonsrltzkolzzklwynqvukqrvwv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the watcher’s decisions and queue log for event-driven-commits-hardening",
+      "body": "Record the watcher’s progress on the single-agent run event-driven-commits-hardening before landing its work.",
+      "log_sha256": "f218591fffc2b43e7c9158f332d4c7b1aae75d99ad3ec7ee61fa0fd53cdb80a2"
     }
   ],
   "logs": {
@@ -56659,6 +56667,12 @@
       "lines": 19801,
       "gzip_bytes": 7091682,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/f21473647c8b0c0928e7201165da06d85dcad7d7b2171225b3656b0a785f5640.jsonl.gz"
+    },
+    "f218591fffc2b43e7c9158f332d4c7b1aae75d99ad3ec7ee61fa0fd53cdb80a2": {
+      "bytes": 243192245,
+      "lines": 142279,
+      "gzip_bytes": 38547397,
+      "url": null
     },
     "f21b32a7e642c883873b437eb8f9a5d521a7c882b3ad0273816bb05932ca2846": {
       "bytes": 57986486,
