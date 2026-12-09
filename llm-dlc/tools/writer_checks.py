@@ -86,6 +86,15 @@ class Evidence:
                     return {"session": session, "sha256": digest, "bytes": row.get("bytes"), "policy": policy,
                             "occurrence": occurrence, "access": "restricted", "disposition": "withheld"}
             raise WriterError(f"missing restricted custody for withheld {session} {digest}")
+        if row.get("cutId"):
+            from capture_store import CaptureStore
+            if archive.closed("ordinary", digest, "gzip"):
+                raise WriterError(f"ordinary custody is closed for {session} {digest}")
+            restored = CaptureStore().restore(session, digest, row["cutId"])
+            if not restored or row.get("bytes") != len(restored[1]):
+                raise WriterError(f"missing verified segment custody for {session} {digest}")
+            return {"session": session, "sha256": digest, "bytes": len(restored[1]), "policy": policy,
+                    "cutId": row["cutId"], "stream": restored[0]["stream"], "access": "ordinary", "disposition": "pending"}
         path = archive.object_path("ordinary", digest, "gzip")
         if not path.is_file():
             path = self.producer_root / "llm-dlc" / "traces" / session / "logs" / (digest + ".jsonl.gz")

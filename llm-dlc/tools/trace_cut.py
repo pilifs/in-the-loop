@@ -8,12 +8,17 @@ import codex_rollout
 from commit_writer import WriterError
 
 
+def private(value):
+    return (value.get("channel") in ("analysis", "summary") or value.get("visibility") == "private"
+            or value.get("role") in ("system", "developer") or value.get("isCompactSummary") or value.get("isMeta"))
+
+
 def visible(value):
     if isinstance(value, list):
         return [item for part in value if (item := visible(part)) is not None]
     if not isinstance(value, dict):
         return value
-    if value.get("channel") in ("analysis", "summary") or value.get("role") in ("system", "developer"):
+    if private(value):
         return None
     if value.get("type") in ("thinking", "redacted_thinking", "reasoning", "reasoning_text",
                               "analysis", "summary_text", "compacted") or value.get("isCompactSummary"):
@@ -45,7 +50,7 @@ def normalize(records):
         safe = []
         for row in records[:end]:
             payload = row.get("payload") or {}
-            if payload.get("channel") in ("analysis", "summary") or payload.get("type") == "reasoning":
+            if private(row) or private(payload) or payload.get("type") == "reasoning":
                 safe.append({"type": "private-boundary", "timestamp": row.get("timestamp")})
             else:
                 safe.append(row)
@@ -53,7 +58,8 @@ def normalize(records):
     if agy_transcript.looks_like_agy(records):
         if any(row.get("type") not in agy_transcript.AGY_STEP_TYPES for row in records):
             raise WriterError("unreviewed Antigravity record shape requires a private format review")
-        return list(map(visible, agy_transcript.claude_view(records))), len(records)
+        safe = [{"type": "PRIVATE_BOUNDARY"} if private(row) else row for row in records]
+        return list(map(visible, agy_transcript.claude_view(safe))), len(records)
     known = {"user", "assistant", "system", "progress", "queue-operation", "file-history-snapshot",
              "last-prompt", "ai-title", "summary", "custom-title", "attachment"}
     result = []
@@ -63,7 +69,7 @@ def normalize(records):
             raise WriterError("unreviewed provider record shape requires a private format review")
         if kind in ("user", "assistant") and isinstance(row.get("message"), dict):
             message = row["message"]
-            if row.get("channel") in ("analysis", "summary") or row.get("isCompactSummary") or row.get("isMeta"):
+            if private(row) or private(message):
                 result.append(None)
                 continue
             selected = {k: row[k] for k in ("type", "timestamp", "uuid", "sessionId", "parentUuid") if k in row}

@@ -1218,19 +1218,19 @@ def sync_session(transcript: Path, redact: Redactor, status: str,
     # A session that ran in another workspace keeps that workspace, which its log's paths name: rendered here, it is
     # rendered as its own workspace would render it.
     workspace = old["workspace"] if old.get("workspace") and not own_transcript(transcript) else redact.string(str(REPO))
-    data = (capture(transcript, sid, sid, redact) if capture else
-            redacted(transcript, sid, old.get("log", {}).get("sha256"), redact, sid, cache))
+    def snapshot(path, stream, known):
+        result = capture(path, sid, stream, redact) if capture else redacted(path, sid, known, redact, stream, cache)
+        return result if isinstance(result, tuple) else (result, store_log(sid, result))
+    data, log = snapshot(transcript, sid, old.get("log", {}).get("sha256"))
     entries = log_entries(data)
-    log = store_log(sid, data)
     known_subagents = {s["agent"]: s["log"]["sha256"] for s in old.get("subagents", [])}
     subagents, subagent_entries = [], []
     for sub_name, sub in agy_transcript.subagent_files(transcript, sid):
-        sub_data = (capture(sub, sid, f"{sid}/{sub_name}", redact) if capture else
-                    redacted(sub, sid, known_subagents.get(sub_name), redact, f"{sid}/{sub_name}", cache))
+        sub_data, sub_log = snapshot(sub, f"{sid}/{sub_name}", known_subagents.get(sub_name))
         sub_entries = log_entries(sub_data)
         s = summarize(sub_entries, redact.string(str(REPO)))
         subagents.append({"agent": sub_name, "models": s["models"], "stats": s["stats"],
-                          "log": store_log(sid, sub_data)})
+                          "log": sub_log})
         subagent_entries.append((sub_name, sub_entries))
     m = {
         "schema": SCHEMA,

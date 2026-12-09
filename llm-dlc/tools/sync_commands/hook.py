@@ -27,6 +27,14 @@ def run(services: Services) -> None:
     try:
         payload = json.load(sys.stdin)
         is_agy = isinstance(payload, dict) and ("hookEventName" in payload or "transcriptPath" in payload)
+        from writer_workspace import configured
+        authority = configured(services.repo.REPO)
+        if authority and isinstance(payload, dict) and (observed := _transcript_path(payload)) and observed.exists():
+            from capture_store import capture_session
+            sid = services.traces.sid_of(observed)
+            # Hooks identify the stream. The capture worker resolves its source through the provider registry.
+            if services.traces.transcript_of(sid).resolve() == observed.resolve():
+                capture_session(services, authority, sid)
         if services.traces.langfuse_config() is None:  # before reading and redacting the whole transcript
             return
         transcript = _transcript_path(payload) if isinstance(payload, dict) else None

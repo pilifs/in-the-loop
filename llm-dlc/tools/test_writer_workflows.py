@@ -14,6 +14,7 @@ from unittest import mock
 
 import artifacts
 import commit_writer
+from capture_store import CaptureStore
 import landing
 import run_common
 import sync
@@ -80,8 +81,7 @@ class Outage:
         self.case.assertEqual(receipt["producer"], sid)
         self.case.assertNotIn("unrelated.txt", receipt["paths"])
         sha = binding["sha256"]
-        gz = folder / "llm-dlc" / "traces" / sid / "logs" / (sha + ".jsonl.gz")
-        payload = gzip.decompress(gz.read_bytes())
+        payload = CaptureStore().restore(sid, sha, binding["cutId"])[1]
         self.case.assertEqual(hashlib.sha256(payload).hexdigest(), sha)
         return folder, receipt, payload
 
@@ -93,6 +93,10 @@ class Outage:
         _, second, b = self.producer("second", first["after"])
         shutil.rmtree(folder)  # only the first disposable producer, after its durable acceptance
         self.case.assertEqual(self.fixture.puts, [])
+        import writer_effects
+        private = self.stage("private-transfer", lambda: writer_effects.work(
+            self.authority, "private-transfer", writer_effects.transfer, limit=2))
+        self.case.assertEqual([row["state"] for row in private], ["done", "done"], private)
         with contextlib.closing(artifacts.Archive()) as archive:
             for receipt, plain in [(first, a), (second, b)]:
                 cut, = receipt["evidence"]["bindings"]
@@ -107,7 +111,6 @@ class Workflows(unittest.TestCase):
         rehearsal = Outage(self)
         cuts = rehearsal.land_two()
         with rehearsal.authority.ledger() as ledger:
-            self.assertEqual(rehearsal.authority.reconcile(ledger)["indexed"], 3)
             self.assertEqual(rehearsal.authority.reconcile(ledger)["indexed"], 0)
             self.assertEqual(len(ledger.status()), 6)
         remote = subprocess.check_output(["git", "--git-dir", str(rehearsal.fixture.remote),

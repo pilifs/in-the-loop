@@ -604,3 +604,14 @@ can also submit explicitly. Worker phases use their watcher's scoped landing. Or
 per-path `in the commit` acknowledgements. A repeated submission can retrieve the same outcome after further edits.
 The watcher validates the producer's phase files at their immutable revision and records the integration checkout's
 refresh separately.
+
+`sync.py writer capture SESSION` resolves the session through the provider registry and seals each completed
+stream. A client hook on an initialized line runs this local capture as well. Incomplete JSON, UTF-8 tails and
+Codex items awaiting a response identity stay private. The full provider reader supplies normalized records.
+A cut binds the exact scanner, generation, offsets, per-record digest and predecessor, and the uncompressed
+JSONL digest and length. The restricted index identifies which source records a decision affects. Each rendition
+keeps its own immutable identity. A later append or correction can reuse unchanged redacted segments.
+
+`sync.py writer work private-transfer --limit N` claims individual admitted deliveries and assembles their
+legacy gzip files from verified segments outside the writer lock. It records completion after the ordinary
+archive verifies the requested occurrences off host. A public link still needs separate public readback.

@@ -12,26 +12,26 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-12-07T20:52:15.837Z",
-  "ended": "2026-12-09T16:27:48.486Z",
-  "duration_seconds": 156933,
+  "ended": "2026-12-09T16:37:28.088Z",
+  "duration_seconds": 157512,
   "stats": {
     "turns": 10,
-    "api_calls": 1568,
-    "tool_calls": 3432,
-    "tool_errors": 113,
+    "api_calls": 1597,
+    "tool_calls": 3503,
+    "tool_errors": 114,
     "compactions": 5,
     "peak_context_tokens": 550463,
     "usage": {
-      "input_tokens": 1669014,
-      "output_tokens": 868516,
-      "cache_read_input_tokens": 436180096,
+      "input_tokens": 1690940,
+      "output_tokens": 892580,
+      "cache_read_input_tokens": 446447744,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 1691,
-    "exec": 1520,
-    "apply_patch": 187,
+    "Bash": 1726,
+    "exec": 1549,
+    "apply_patch": 194,
     "wait": 30,
     "send_message_to_user_async": 3,
     "sleep": 1
@@ -76,6 +76,7 @@
     "llm-dlc/tools/operation_events.py",
     "llm-dlc/tools/project_evidence.py",
     "llm-dlc/tools/project_review.py",
+    "llm-dlc/tools/promotion.py",
     "llm-dlc/tools/proof_line.py",
     "llm-dlc/tools/queue.schema.json",
     "llm-dlc/tools/queue_state.py",
@@ -84,9 +85,11 @@
     "llm-dlc/tools/review_preparation.py",
     "llm-dlc/tools/sync.py",
     "llm-dlc/tools/sync_commands/commit.py",
+    "llm-dlc/tools/sync_commands/hook.py",
     "llm-dlc/tools/sync_commands/push.py",
     "llm-dlc/tools/sync_commands/writer.py",
     "llm-dlc/tools/test_agy.py",
+    "llm-dlc/tools/test_capture_store.py",
     "llm-dlc/tools/test_checkpoint.py",
     "llm-dlc/tools/test_commit_writer.py",
     "llm-dlc/tools/test_detections.py",
@@ -100,11 +103,13 @@
     "llm-dlc/tools/test_run_operations.py",
     "llm-dlc/tools/test_writer_workflows.py",
     "llm-dlc/tools/trace_cut.py",
+    "llm-dlc/tools/trace_uploader.py",
     "llm-dlc/tools/verified_bytes.py",
     "llm-dlc/tools/writer_checks.py",
     "llm-dlc/tools/writer_commit.py",
     "llm-dlc/tools/writer_effects.py",
     "llm-dlc/tools/writer_ledger.py",
+    "llm-dlc/tools/writer_publication.py",
     "llm-dlc/tools/writer_workspace.py",
     "verification/README.md",
     "verification/experiments/event-driven-commits/rehearse.py",
@@ -197,24 +202,24 @@
     {
       "index": 5,
       "started": "2026-12-09T15:44:48.279Z",
-      "ended": "2026-12-09T16:27:48.486Z",
+      "ended": "2026-12-09T16:37:28.088Z",
       "turns": 2,
-      "api_calls": 137,
+      "api_calls": 166,
       "usage": {
-        "input_tokens": 250345,
-        "output_tokens": 82429,
-        "cache_read_input_tokens": 30609536,
+        "input_tokens": 272271,
+        "output_tokens": 106493,
+        "cache_read_input_tokens": 40877184,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 331970
+      "peak_context_tokens": 374824
     }
   ],
   "log": {
-    "sha256": "15d90711b5f1405e56bf10d9e0753e4565140a8484550bdd9194e052a6a40480",
-    "bytes": 24851550,
-    "lines": 13070,
-    "gzip_bytes": 4774203,
-    "path": "llm-dlc/traces/01a25247-4ff0-7c01-9817-f65cc4d00a6b/logs/15d90711b5f1405e56bf10d9e0753e4565140a8484550bdd9194e052a6a40480.jsonl.gz"
+    "sha256": "002e15e881212760b1cd2a9a4d589af48ac28c316d4442d43a1192ff7f4fce04",
+    "bytes": 25341675,
+    "lines": 13324,
+    "gzip_bytes": 4868589,
+    "path": "llm-dlc/traces/01a25247-4ff0-7c01-9817-f65cc4d00a6b/logs/002e15e881212760b1cd2a9a4d589af48ac28c316d4442d43a1192ff7f4fce04.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -593,9 +598,23 @@
       "summary": "Land scoped work through the watcher (verification pending)",
       "body": "An initialized authority prepares ordinary commits in sparse private jj workspaces, acknowledges scoped files and refreshes the integration view after acceptance. A two-producer outage rehearsal removed a producer, restored both immutable cuts and published the first while the second stayed on develop. Real fixture default run a781bc8610e04b30ac00107eae9a10d5 passed both targets. Without its covering receipt the release refused and main stayed put. The prior five-control job passed in 2.4 seconds.\n\nVerification jobs 20261209-162014-rehearse-two-watcher-landings-during-a-p-498a5365cdc2 and 20261209-162021-exercise-the-stock-release-rehearsal-for-c03d7340f09c retain the outage and stock readbacks. Next seal and index incremental capture segments, qualify policy changes and move each downstream consumer through its own fenced delivery.",
       "log_sha256": "15d90711b5f1405e56bf10d9e0753e4565140a8484550bdd9194e052a6a40480"
+    },
+    {
+      "change_id": "mzlrkoopqvxrtskpkrmkooyulvktxxvq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Seal completed provider records into verified immutable cuts",
+      "body": "The local capture store binds ordered normalized segments, source offsets, scanner identity and the concatenated JSONL digest. Codex responses wait for finality and partial, private or unreviewed input stays private. The correction control rescanned one of three records and restored both versions by digest. Five capture controls, 39 redaction tests, the five core writer tests and the watcher outage with independent private transfer passed.\n\nBoth prior jobs passed. The outage receipt from 20261209-162014-rehearse-two-watcher-landings-during-a-p-498a5365cdc2 verifies main, tag, develop, bytes and the real test gate. The stock receipt from 20261209-162021-exercise-the-stock-release-rehearsal-for-c03d7340f09c passed all five outside checks. Next use durable commands and leases for conditional publication, review delivery and authorized run continuations, then rehearse cutover and rollback.",
+      "log_sha256": "002e15e881212760b1cd2a9a4d589af48ac28c316d4442d43a1192ff7f4fce04"
     }
   ],
   "logs": {
+    "002e15e881212760b1cd2a9a4d589af48ac28c316d4442d43a1192ff7f4fce04": {
+      "bytes": 25341675,
+      "lines": 13324,
+      "gzip_bytes": 4868589,
+      "url": null
+    },
     "0702d161c14d0321746d069a66df785728caee86aee63001fb11587a8b678fc8": {
       "bytes": 12432184,
       "lines": 6157,

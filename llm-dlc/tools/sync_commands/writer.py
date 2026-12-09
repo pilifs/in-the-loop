@@ -58,9 +58,14 @@ def run(services: Services, argv: list[str]) -> int:
     commands.add_parser("reconcile", help="index admitted Git descriptors and schedule their deliveries")
     status = commands.add_parser("status")
     status.add_argument("--event")
+    capture = commands.add_parser("capture", help="seal complete public records of a known provider session")
+    capture.add_argument("session")
     retry = commands.add_parser("retry")
     retry.add_argument("event")
     retry.add_argument("consumer")
+    work = commands.add_parser("work", help="execute eligible deliveries for one consumer")
+    work.add_argument("consumer", choices=["private-transfer"])
+    work.add_argument("--limit", type=int, default=1)
     args = parser.parse_args(argv)
     try:
         writer = Authority(services.repo.REPO)
@@ -85,6 +90,13 @@ def run(services: Services, argv: list[str]) -> int:
             result = writer.admit(args.attempt, Evidence(writer, services).evaluate)
         elif args.action == "receipt":
             result = writer.receipt(args.submission) or writer.pending_receipt(args.submission)
+        elif args.action == "work":
+            import writer_effects
+            result = {"receipts": writer_effects.work(writer, args.consumer, writer_effects.transfer, limit=args.limit)}
+        elif args.action == "capture":
+            from capture_store import capture_session
+            writer.baseline()
+            result = capture_session(services, writer, args.session)
         else:
             with writer.ledger() as ledger:
                 if args.action == "reconcile":

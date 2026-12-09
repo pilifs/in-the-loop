@@ -35,7 +35,7 @@ def preparation(root, parents):
 def manifests(services, authority, base, folder, message, change):
     """Only sessions with recent activity in this workspace, plus the identified producer, can add a cut."""
     import sync
-    import trace_cut
+    from capture_store import CaptureStore
     from writer_checks import Evidence
     me = services.state.running_session()
     paths = services.traces.session_transcripts()
@@ -54,14 +54,15 @@ def manifests(services, authority, base, folder, message, change):
         jj(folder, "sparse", "set", "--add", target, snapshot=True)
     for sid, source in sorted(sessions.items()):
         prior = checker.manifest(base, sid)
-        _, m, _, _ = sync.sync_session(source, redact, "open", prior=prior, save=False, capture=trace_cut.snapshot)
+        _, m, _, _ = sync.sync_session(source, redact, "open", prior=prior, save=False, capture=CaptureStore().snapshot)
         cut = m["log"]["sha256"]
         if (sid, cut) not in services.repo.session_trailers(message):
             message = message.rstrip("\n") + ("\n" if services.repo.session_trailers(message) else "\n\n")
             message += f"LLM-Trace: {sid} sha256:{cut}"
         logs = m["logs"]
         for log in [m["log"], *(agent["log"] for agent in m.get("subagents", []))]:
-            logs.setdefault(log["sha256"], {k: log[k] for k in ("bytes", "lines", "gzip_bytes")} | {"url": None})
+            info = logs.setdefault(log["sha256"], {"url": None})
+            info.update({k: log[k] for k in ("bytes", "lines", "gzip_bytes", "cutId", "stream", "generation") if k in log})
         text = services.state.without_home(message)
         row = {"change_id": change, "commit_id": None, "immutable": False,
                "summary": services.repo.commit_summary(text), "body": sync.commit_body(text), "log_sha256": cut}
