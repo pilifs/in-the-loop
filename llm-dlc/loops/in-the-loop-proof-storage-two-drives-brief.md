@@ -4,79 +4,45 @@ queue.setup: none
 ---
 # Storage for the proof assembly line, across two drives
 
-**Part two of two.** The user split [`in-the-loop-proof-storage-lifecycle-brief.md`](in-the-loop-proof-storage-lifecycle-brief.md) (2026-12-05) in two. [`in-the-loop-proof-storage-current-drive-brief.md`](in-the-loop-proof-storage-current-drive-brief.md) came first: it built the storage router, the durable map, recovery by key and reversible cleanup on the machine's one disk, under a configured data root. This brief runs once the proposed 4 TB drive is attached. It moves the data root onto that drive, runs the tests that need two disks, and scales the implementation across both. Start from what part one landed and its results page: what it built, measured and left open. Then improve on it where it fell short.
+Move one project's routed work onto the mounted data drive. Preserve its storage keys and historical receipts, demonstrate rollback, and measure what each disk must retain. Run this as the fast-follow to [storage hardening](in-the-loop-storage-hardening-brief.md), once [current-drive storage](in-the-loop-proof-storage-current-drive-brief.md) and hardening have landed. Promotion-log throughput can consume the router's staging area after the move.
 
-## Before this brief starts: the user's steps
+## 1. Verify the mounted drive and take the hardening handoff
 
-These need root, so the user does them, at their terminal. The run prepares the exact commands and checks the result. It never runs `sudo` itself.
-- Attach the drive.
-- Format it as one ext4 data filesystem, and mount it at `/srv/in-the-loop` by filesystem UUID (an `/etc/fstab` entry).
-- Create the cleanup service's own account, and give it the data root's recycle area.
-- Enable the system timer, when the run asks for it.
+On 9 December 2026 the 4 TB drive was already formatted as ext4 and mounted at `/srv/in-the-loop`. Its mounted filesystem UUID matched the UUID in `/etc/fstab`. The OS filesystem was 89% used and the mount root contained `lost+found`. Installation is complete. Begin with a read-only check of the mountpoint, filesystem type, configured UUID, available bytes and free inodes on both devices. Use `/srv/in-the-loop/proof-data` as the data root, creating it only after the mount check succeeds. If the mount is absent or has the wrong identity, hold affected work and report the observed mismatch. Rehearsal on a disposable root can still proceed.
 
-If the drive is not mounted when the run starts, the run says so in its first reply, does what needs no drive (rehearsals on a disposable root, the plan for the move, the commands for the user), and stops there.
+Record the landed router revision and link both predecessors' results. Carry forward hardening's three passing receipts: Commons Lang concurrent readers, Commons Numbers cold recovery and Guava interrupted cleanup. Identify the exact input keys, independent outputs and lease behavior they established. If an exercise remains blocked, name the affected guarantee and resolve it before relying on it for cutover. Use those receipts as the one-drive baseline. Spend this run's proof work on behavior that can change across filesystems.
 
-## 1. The data filesystem
+## 2. Cut over one project and demonstrate rollback
 
-Mount the proposed 4 TB drive as one dedicated ext4 data filesystem at `/srv/in-the-loop`, identified by filesystem UUID in machine configuration. Keep Ubuntu, the Git/jj checkouts and small control records on the existing disk. The new drive provides about 3.64 TiB before formatting and reserves. A single filesystem lets a bursty build use free capacity across classes and lets cleanup move an allocation into recovery by atomic rename. Verify the expected mount before allocating or reclaiming. A missing or substituted mount holds the affected work with a reason. Rehearse on a disposable root before installing the drive. [Ubuntu mount documentation][mount]
+Use Spring Boot #51505 as the first consumer. Refresh the inventory of allocations, owners, active leases, legacy absolute paths, Git alternates and unknown references. Check staging headroom before copying. Ubuntu, Git/jj checkouts, the storage journal and the originals service's spool stay on the OS disk. Include retained workspace trace logs in the OS budget.
 
-| On the data drive | Who writes it and what it is for |
+1. Drain writers and leases on the volume being copied and finish or recover any interrupted release. Copy the existing volume marker and all six router areas: `projects/`, `inputs/`, `work/`, `scratch/`, `staging/` and `recycle/`. Preserve hard links within the copy. The one-project scope applies to the writers switched on first. The router's copy verifier checks the **whole bound volume**.
+2. Follow the landed `jobs/storage.md` procedure for `storage bind-copy --from OLD`. Verify the destination UUID, area digests, logical keys and historical lookups. Switch the pilot writer and prove a write through the superseded binding is fenced. Keep the old source available through rollback. Preserve access classes, private work and temporary directories, and holds on unknown readers. All writers take their existing locks and record their changes.
+3. From a fresh checkout and empty pilot cache, restore T05.4 by its **original key** onto the new drive with legacy paths unavailable. Use the landed `verification/storage/current-drive/spring-input.json` and `spring-replay.json` as the reference. Run the registered caller offline. Match the parent's 31-byte diagnostic, exception chain and absent result file, and the fix's output digest. Follow a historical classpath and Git alternate through their verified mappings.
+4. Demonstrate rollback with a disposable post-cutover write. Drain again, preserve and verify that write before switching back, then reopen its key and an older key. Record which binding can write after each switch. Finish with the pilot using the verified data drive.
+
+## 3. Exercise two-disk failures with small fixtures
+
+Use an isolated mount namespace or disposable filesystem for mount faults. Enable admission enforcement with small byte and inode allowances in the rehearsal configuration. Leave the live mounts serving their users. Drive the normal admission and storage paths with one small allocation and one waiting job.
+
+| Condition | Required observation |
 | --- | --- |
-| `projects/<forge>/<owner>/<repo>/` | The pin job maintains the canonical mirror under a per-project lock. A project view indexes PR, exact parent and landed pins, assessment and task. Multiple PRs can refer to one input. Give other work a run or job identity. |
-| `inputs/` | The resolver publishes immutable, verified inputs for reuse across authorized projects. Index bundles by readiness operation and files by digest within their access class. Toolchains, build distributions, dependency artifacts and pinned source snapshots belong here. |
-| `work/<job>/<attempt>/` | The runner allocates independent writable build, test, proof and retry directories. It supplies `TMPDIR` and the task’s declared views. Preserve the resolver’s existing round-to-round scratch lifetime. |
-| `scratch/<run-or-session>/<allocation>/` | Generate, setup and domain agents can keep a probe, failing harness or working notes, with an owner, purpose and related case. The watcher can find them at handoff. |
-| `staging/` and `recycle/` | The storage service owns incomplete transfers, restores and locally recoverable releases. Account for both areas on the drive. |
+| OS disk short, data disk healthy, then the reverse | Exercise bytes and inodes independently. Existing reservations count on the device that owes them. The job names the constrained device, stays deferred below the applicable threshold and resumes once after recovery. |
+| Data mount missing or replaced at the same path | The job waits before creating any directory. Check the underlying OS directory for **zero new files and zero payload bytes**. Restore the expected mount and observe admission. |
+| A lease arrives after a cleanup plan | The stale plan leaves the allocation accessible to its reader. Independent writable attempts and access rules still hold on the new drive. |
 
+Keep these controls deterministic. The real Spring restore supplies the end-to-end recovery evidence. Run substantial restores and proof work through jobs.
 
-The layout is the one part one built under its data root. Moving the root must preserve every key and receipt, and a changed input digest must still change its key.
+## 4. Hand over the timers and budget each disk
 
-## 2. Move onto the drive without breaking what exists
+The current-drive pilot already has a daily report and a weekly bounded restore drill running as user timers tied to its checkout. Inventory their units, schedules, configuration and last successful receipts. Prepare the exact privileged steps for the user to perform at their terminal. Confirm the dedicated cleanup identity, its access to the recycle area and journal, and a stable checkout and configuration for the system service. Coordinate retirement of each pilot schedule with activation of its replacement. Verify one active schedule per duty, the actual executing identity, a successful report, a verified drill and the next scheduled times.
 
-- **Inventory first.** Take part one's report of legacy paths, owners, readers and unknowns, and bring it up to date.
-- **Pilot one project.** Copy and verify it, switch new writers, and keep the old source for rollback. Let old producers drain before cutover.
-- **Keep history readable.** Historical keys and receipts stay readable through verified mappings, including absolute classpaths and Git alternates.
-- **What stays on the existing disk:** Ubuntu, the Git/jj checkouts, small control records, and the originals spool where the originals service keeps it. Budget what stays on each disk.
+Keep production cleanup report-only. Exercise dry run, quarantine, undo, restart during release, grace expiry and purge under the service identity on **disposable allocations**. Verify the restored digest and distinguish bytes moved to recycle from blocks actually freed by purge. Leave archive custody with the originals service.
 
-## 3. The tests that need two disks
+Publish a compact before/after for each device: allocated blocks and inodes, reserved and available headroom, peak and retained bytes per attempt, cold and warm setup time, archive transfer bytes, restore time and outstanding holds. Recommend separate floors and recovery targets, timer settings and conditions for enabling production cleanup. Give the number of observed release days alongside any recycle-size estimate. With too little history, give a provisional budget and the observation that would justify changing it. A hard per-job write ceiling requires a separate quota test. The user decides production purge, quotas and enforcement.
 
-1. **Reuse under load, across disks.** Run two PRs of one project concurrently, a retry, a same-named fork and a non-PR job, on the drive. Show one preparation for identical inputs, independent writable outputs and correct access for each reader. Race a cleanup plan against a new lease.
-2. **Headroom and a missing mount.** In a rehearsal, exhaust headroom on each disk in turn, and observe deferral and resumption above its recovery target. Then remove the data mount, and show that jobs wait without writing onto `/`.
-3. **Recovery.** Restore Spring Boot #51505's T05.4 proof by key onto the drive, from a fresh checkout with an empty cache. Schedule the small rotating restore drill.
-4. **Cleanup by the service.** Run cleanup under its own account and the system timer: dry run, quarantine, undo, grace expiry and purge on test allocations, including restart during release. Measure the recycle area from observed daily releases.
+## Stopping point
 
-## 4. Decide production settings from measurements
+One project runs on the new drive and its original key restores from an empty cache with the registered result. The wrong-mount and per-disk byte and inode tests pass, rollback preserves old and new keys, and the superseded writer is fenced. Link the command and receipt for each result, the hardening 3/3 baseline, and the measured budget for each disk.
 
-Publish a compact before/after, with allocated blocks and inodes per disk, peak and retained bytes per attempt, cold versus warm setup time, archive bytes transferred, restore time, and every item still held. Compare it with part one's report. From the two, recommend:
-- the production mount and timer settings;
-- when to enable automatic production cleanup;
-- whether to enforce disk limits (a hard per-job ceiling needs a write quota, and a test that exceeds its reservation);
-- the floor and recovery target for each disk.
-
-These are the user's to choose: the run recommends, the user decides.
-
-## Ownership
-
-- Every writer records its change and takes its turn with the others, as VF-121 in `verification/findings.md` asks.
-- The user does every root step listed above.
-
-[continuous]: https://github.com/pilifs/in-the-loop/blob/0d3841859eb3006ba5cfcc419cef72cd103da09f/llm-dlc/loops/in-the-loop-continuous-merged-pr-verification-brief.md
-[setup]: https://github.com/pilifs/in-the-loop/blob/0d3841859eb3006ba5cfcc419cef72cd103da09f/jobs/setup.py
-[spring-flat]: https://github.com/pilifs/in-the-loop/blob/0d3841859eb3006ba5cfcc419cef72cd103da09f/verification/setups/java-pr-fast-follow/request.json
-[spring-nested]: https://github.com/pilifs/in-the-loop/blob/0d3841859eb3006ba5cfcc419cef72cd103da09f/verification/setups/java-pr-proof-transfer-20/request.json
-[readiness]: https://github.com/pilifs/in-the-loop/blob/0d3841859eb3006ba5cfcc419cef72cd103da09f/jobs/readiness.py
-[findings]: https://github.com/pilifs/in-the-loop/blob/0d3841859eb3006ba5cfcc419cef72cd103da09f/verification/findings.md
-[attempts]: https://github.com/pilifs/in-the-loop/blob/0d3841859eb3006ba5cfcc419cef72cd103da09f/jobs/attempts.py
-[pipeline-config]: https://github.com/pilifs/in-the-loop/blob/0d3841859eb3006ba5cfcc419cef72cd103da09f/verification/pipeline.toml
-[mount]: https://manpages.ubuntu.com/manpages/resolute/man8/mount.8.html
-[skill]: https://github.com/pilifs/in-the-loop/blob/0d3841859eb3006ba5cfcc419cef72cd103da09f/.claude/skills/run-setup/SKILL.md
-[worker]: https://github.com/pilifs/in-the-loop/blob/0d3841859eb3006ba5cfcc419cef72cd103da09f/llm-dlc/project-proof.md
-[jobs]: https://github.com/pilifs/in-the-loop/blob/0d3841859eb3006ba5cfcc419cef72cd103da09f/jobs/README.md
-[slimming]: https://github.com/pilifs/in-the-loop/blob/0d3841859eb3006ba5cfcc419cef72cd103da09f/llm-dlc/operating-notes.md#a-receipt-too-large-to-commit-is-slimmed-before-a-line-that-holds-it-lands
-[archive]: https://github.com/pilifs/in-the-loop/blob/0d3841859eb3006ba5cfcc419cef72cd103da09f/llm-dlc/specification.md#original-outputs
-[transfers]: https://github.com/pilifs/in-the-loop/blob/0d3841859eb3006ba5cfcc419cef72cd103da09f/llm-dlc/tools/transfers.py
-[artifacts]: https://github.com/pilifs/in-the-loop/blob/0d3841859eb3006ba5cfcc419cef72cd103da09f/llm-dlc/tools/artifacts.py
-[timer]: https://manpages.ubuntu.com/manpages/resolute/man5/systemd.timer.5.html
-[trash]: https://specifications.freedesktop.org/trash/latest/
-[disk]: https://github.com/pilifs/in-the-loop/blob/0d3841859eb3006ba5cfcc419cef72cd103da09f/jobs/disk.py
-[t05]: https://github.com/pilifs/in-the-loop/blob/0d3841859eb3006ba5cfcc419cef72cd103da09f/verification/merged-pr-links/t01-t10/t05-effects/comparison.json
+Record the timer handover and disposable cleanup result separately. If a privileged step is pending, name the exact user action and distinguish completed migration evidence from outstanding service acceptance. The fast-follow ends at this pilot. Fleet-wide migration and production purge are subsequent operator decisions.
