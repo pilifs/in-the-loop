@@ -1,0 +1,85 @@
+{
+  "schema": "junit-6261-schedule-check/v1",
+  "claim": "T6.8",
+  "side": "parent",
+  "allowed": [
+    "inner=PVE outer=same fallback=0"
+  ],
+  "verdict": "refuted",
+  "predicted": "refuted",
+  "complete": true,
+  "runs": 1,
+  "transitions": 862,
+  "instructions": 2728,
+  "longestRun": 862,
+  "terminals": [
+    {
+      "terminal": "inner=incomplete outer=incomplete fallback=0 | unfinished",
+      "kind": "blocked",
+      "runs": 1,
+      "first": 0
+    }
+  ],
+  "outside": [
+    "inner=incomplete outer=incomplete fallback=0 | unfinished"
+  ],
+  "firstStop": null,
+  "runLimit": 20000,
+  "raceObligations": 0,
+  "ranWhole": {},
+  "clockReads": 0,
+  "replaysInReceipt": [
+    {
+      "terminal": "inner=incomplete outer=incomplete fallback=0 | unfinished",
+      "of": 0,
+      "repeated": true
+    }
+  ],
+  "recordsBytes": 18075,
+  "controllerSha256": "3d0400aaee7573431a34b27746feeb70f1bc8b9053ab23ef928cc078423f39b9",
+  "scenarioSha256": "d4869c7274fca98102d3b340e74910892befd56b1b6c92922fe0723effc5ebca",
+  "scenarioLines": 228,
+  "explorerSeconds": 4.3,
+  "guardCheck": {
+    "what": "Per run that ended: the position of the first instruction of DeferredSupplier.rejectSimpleDeadlock, of the athrow in Preconditions.condition and of the first instruction of FutureTask.get; the instructions executed in FutureTask.awaitDone; the parks. Rejected before any wait: the guard was entered and threw, FutureTask.get was first entered after the throw, and the actor executed nothing of awaitDone and never parked.",
+    "runsChecked": 0,
+    "rejectedBeforeAnyWait": 0,
+    "runsThatDiffer": [],
+    "firstRunChecked": null
+  },
+  "blockedTerminals": [
+    {
+      "terminal": "inner=incomplete outer=incomplete fallback=0 | unfinished",
+      "run": 0,
+      "actor": "A",
+      "on": "park",
+      "at": "java.util.concurrent.locks.LockSupport.park(Ljava/lang/Object;)V:32",
+      "blockerType": "java.util.concurrent.FutureTask",
+      "blockerIsTheTaskItAwaits": true,
+      "blockerIsATaskRunningOnItsOwnStack": true,
+      "frames": [
+        "java.util.concurrent.locks.LockSupport.park",
+        "java.util.concurrent.FutureTask.awaitDone",
+        "java.util.concurrent.FutureTask.get",
+        "org.junit.platform.engine.support.store.NamespacedHierarchicalStore$DeferredSupplier.get",
+        "org.junit.platform.engine.support.store.NamespacedHierarchicalStore$StoredValue$DeferredOptionalValue.evaluate",
+        "org.junit.platform.engine.support.store.NamespacedHierarchicalStore$StoredValue$DeferredOptionalValue.isPresent",
+        "org.junit.platform.engine.support.store.NamespacedHierarchicalStore$StoredValue.isNonNullAndPresent",
+        "org.junit.platform.engine.support.store.NamespacedHierarchicalStore.getStoredValue",
+        "org.junit.platform.engine.support.store.NamespacedHierarchicalStore.computeIfAbsent",
+        "OwnValueRequestRejectedBeforeWaiting.lambda$askForOwnValue$0",
+        "OwnValueRequestRejectedBeforeWaiting$$Lambda/hidden.apply",
+        "org.junit.platform.engine.support.store.NamespacedHierarchicalStore.lambda$computeIfAbsent$0",
+        "org.junit.platform.engine.support.store.NamespacedHierarchicalStore$$Lambda/hidden.get",
+        "org.junit.platform.engine.support.store.NamespacedHierarchicalStore$DeferredSupplier$$Lambda/hidden.call",
+        "java.util.concurrent.FutureTask.run",
+        "org.junit.platform.engine.support.store.NamespacedHierarchicalStore$DeferredSupplier.run",
+        "org.junit.platform.engine.support.store.NamespacedHierarchicalStore$StoredValue$DeferredOptionalValue.execute",
+        "org.junit.platform.engine.support.store.NamespacedHierarchicalStore.computeIfAbsent",
+        "OwnValueRequestRejectedBeforeWaiting.askForOwnValue",
+        "OwnValueRequestRejectedBeforeWaiting.actor0"
+      ]
+    }
+  ],
+  "wallSeconds": 4.9
+}

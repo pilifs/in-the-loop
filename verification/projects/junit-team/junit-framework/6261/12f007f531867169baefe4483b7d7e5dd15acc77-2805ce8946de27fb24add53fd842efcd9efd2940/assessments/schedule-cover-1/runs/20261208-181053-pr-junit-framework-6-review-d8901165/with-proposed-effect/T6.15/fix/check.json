@@ -1,0 +1,103 @@
+{
+  "schema": "junit-6261-schedule-check/v1",
+  "claim": "T6.15",
+  "side": "fix",
+  "allowed": [
+    "A=V B=V get=V creators=1 fallback=0"
+  ],
+  "verdict": "open",
+  "predicted": "established",
+  "complete": false,
+  "runs": 60,
+  "transitions": 67256,
+  "instructions": 206848,
+  "longestRun": 1179,
+  "terminals": [
+    {
+      "terminal": "A=V B=V get=V creators=1 fallback=0 | returned,returned",
+      "kind": "complete",
+      "runs": 60,
+      "first": 0
+    }
+  ],
+  "outside": [],
+  "firstStop": "60 runs made and a further order still asked for",
+  "runLimit": 60,
+  "raceObligations": null,
+  "ranWhole": {},
+  "clockReads": 0,
+  "replaysInReceipt": [],
+  "recordsBytes": 604789,
+  "controllerSha256": "3d0400aaee7573431a34b27746feeb70f1bc8b9053ab23ef928cc078423f39b9",
+  "scenarioSha256": "457f7e6078c778e495c812c6caaaa7edf3b252f895286de12aade781b9acae64",
+  "scenarioLines": 182,
+  "explorerSeconds": 103.2,
+  "returnOrder": {
+    "what": "Per run that ended: the order of each actor's last areturn of NamespacedHierarchicalStore.computeIfAbsent, and whether the first store to FutureTask.outcome precedes both.",
+    "runsChecked": 60,
+    "returnOrders": {
+      "A,B": 54,
+      "B,A": 6
+    },
+    "runsThatDiffer": []
+  },
+  "wallSeconds": 104.4,
+  "directedWait": {
+    "found": true,
+    "what": "One schedule: the creator's transitions up to its read of the gate's waiting thread, then the requester while it can move, then the creator to its end, then the requester. Positions are transitions of that run.",
+    "transitions": 1316,
+    "scheduleSha256": "b75ea8c0b24c039b26a64a9312418153c9abe93ebd3cffc58938af81e209f61e",
+    "kind": "complete",
+    "observation": "A=V B=V get=V creators=1 fallback=0",
+    "ends": "returned,returned",
+    "requesterParks": [
+      {
+        "at": "java.util.concurrent.locks.LockSupport.park",
+        "endedAt": 1254
+      }
+    ],
+    "requesterParkedOnceInLockSupportParkOfAnObject": true,
+    "requesterStoodAtThePark": {
+      "afterItsTransition": 892,
+      "lastInstructionBefore": "java.util.concurrent.locks.LockSupport.park",
+      "creatorsTransitionsWhileItCouldNotMove": [
+        893,
+        1008
+      ]
+    },
+    "taskItReadInAwaitDone": 564,
+    "thatTaskWasRunBy": [
+      "A"
+    ],
+    "outcomeStoredAt": [
+      932
+    ],
+    "creatorsUnparks": [
+      {
+        "position": 1008,
+        "afterFinishCompletionBegan": true
+      }
+    ],
+    "returnsOfComputeIfAbsent": {
+      "A": [
+        1250
+      ],
+      "B": [
+        1312
+      ]
+    },
+    "suppliersRunnerField": {
+      "writesByA": [
+        368,
+        1019
+      ],
+      "readsByB": [
+        789,
+        1280
+      ]
+    },
+    "stoodAtTheParkThenOutcomeThenWakeThenParkEndedThenReturn": true,
+    "secondRunRepeatedIt": true,
+    "clockReads": 0
+  }
+}

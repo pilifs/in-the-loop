@@ -1,0 +1,63 @@
+{
+  "schema": "junit-6261-schedule-check/v1",
+  "claim": "T6.8",
+  "side": "fix",
+  "allowed": [
+    "inner=PVE outer=same fallback=0"
+  ],
+  "verdict": "established",
+  "predicted": "established",
+  "complete": true,
+  "runs": 1,
+  "transitions": 2559,
+  "instructions": 9034,
+  "longestRun": 2559,
+  "terminals": [
+    {
+      "terminal": "inner=PVE outer=same fallback=0 | returned",
+      "kind": "complete",
+      "runs": 1,
+      "first": 0
+    }
+  ],
+  "outside": [],
+  "firstStop": null,
+  "runLimit": 20000,
+  "raceObligations": 0,
+  "ranWhole": {},
+  "clockReads": 0,
+  "replaysInReceipt": [
+    {
+      "terminal": "inner=PVE outer=same fallback=0 | returned",
+      "of": 0,
+      "repeated": true
+    }
+  ],
+  "recordsBytes": 44793,
+  "controllerSha256": "3d0400aaee7573431a34b27746feeb70f1bc8b9053ab23ef928cc078423f39b9",
+  "scenarioSha256": "d4869c7274fca98102d3b340e74910892befd56b1b6c92922fe0723effc5ebca",
+  "scenarioLines": 228,
+  "explorerSeconds": 8.8,
+  "guardCheck": {
+    "what": "Per run that ended: the position of the first instruction of DeferredSupplier.rejectSimpleDeadlock, of the athrow in Preconditions.condition and of the first instruction of FutureTask.get; the instructions executed in FutureTask.awaitDone; the parks. Rejected before any wait: the guard was entered and threw, FutureTask.get was first entered after the throw, and the actor executed nothing of awaitDone and never parked.",
+    "runsChecked": 1,
+    "rejectedBeforeAnyWait": 1,
+    "runsThatDiffer": [],
+    "firstRunChecked": {
+      "run": 0,
+      "guardEntered": [
+        784
+      ],
+      "guardThrew": [
+        2220
+      ],
+      "firstFutureTaskGet": [
+        2322
+      ],
+      "instructionsOfAwaitDone": 0,
+      "parks": 0
+    }
+  },
+  "blockedTerminals": [],
+  "wallSeconds": 9.4
+}
