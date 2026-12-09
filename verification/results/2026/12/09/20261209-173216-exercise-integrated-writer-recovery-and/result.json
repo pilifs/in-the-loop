@@ -1,0 +1,312 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261209-173216-exercise-integrated-writer-recovery-and",
+  "title": "Exercise integrated writer recovery and original proof reviews",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 39.3s, peak 3.5 GiB (estimated 2m00s, 6.0 GiB); 1 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/09/20261209-173216-exercise-integrated-writer-recovery-and.json",
+    "sha256": "188664f04ea53ff746c64a2853244fb18de4221c244dae141765b1eb5c7f0a53",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261209-173216-exercise-integrated-writer-recovery-and",
+      "title": "Exercise integrated writer recovery and original proof reviews",
+      "description": "Reopen persisted local submissions, review and run commands after faults. Check the Pulsar and Jackson incidents, the two original proof receipts, a real default test gate and remote byte readback on isolated stores.",
+      "purpose": "verify",
+      "labels": {
+        "capability": [
+          "commit-writer:integrated"
+        ]
+      },
+      "case": "event-driven-commits",
+      "submitted": {
+        "at": "2026-12-09T17:32:16+00:00",
+        "session": "01a25247-4ff0-7c01-9817-f65cc4d00a6b",
+        "run": "single-event-driven-commits"
+      },
+      "requires": [
+        "python3",
+        "git",
+        "jj",
+        "cargo"
+      ],
+      "resources": {
+        "cpus": 2.0,
+        "memory": "6G",
+        "duration": "2m",
+        "timeout": "10m",
+        "disk": "6G",
+        "memoryLimit": "9G",
+        "notes": "The preceding attempt exhausted 3 GiB reading the retained JUnit and Resilience4j evidence. Keep the source and commands identical and measure the full run."
+      },
+      "steps": [
+        {
+          "name": "Rehearse writer and incident recovery",
+          "run": "python3 verification/experiments/event-driven-commits/rehearse.py --all --output verification/experiments/event-driven-commits/functional-receipt.json",
+          "cwd": "."
+        }
+      ],
+      "outputs": [
+        "verification/experiments/event-driven-commits/functional-receipt.json"
+      ],
+      "supersedes": "20261209-172537-exercise-integrated-writer-recovery-and-6addaf6a9081",
+      "source": {
+        "revision": "1af1cd29f797ae07969a5645152d3d46b5eb6c32"
+      }
+    }
+  },
+  "sourceCommit": "1af1cd29f797ae07969a5645152d3d46b5eb6c32",
+  "runnerRoles": {
+    "source": "1af1cd29f797ae07969a5645152d3d46b5eb6c32",
+    "requiredLevel": 2,
+    "capabilities": [
+      "resources.disk"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "6976fc4c5a37da98b19b3a03d892bd64d5b3ad44",
+        "digest": "5870c24d4bde35b10023ed13154a074350cde103b6235db76e8ec3abe6bb3473",
+        "formatLevel": 5
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "6976fc4c5a37da98b19b3a03d892bd64d5b3ad44",
+        "digest": "5870c24d4bde35b10023ed13154a074350cde103b6235db76e8ec3abe6bb3473",
+        "formatLevel": 5
+      }
+    }
+  },
+  "startedAt": "2026-12-09T17:34:31+00:00",
+  "finishedAt": "2026-12-09T17:35:25+00:00",
+  "wallSeconds": 54.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2792783,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "5870c24d4bde35b10023ed13154a074350cde103b6235db76e8ec3abe6bb3473",
+      "commit": "6976fc4c5a37da98b19b3a03d892bd64d5b3ad44",
+      "formatLevel": 5
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 9663676416,
+    "timeoutSeconds": 600.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 6442450944,
+    "durationSeconds": 120.0,
+    "notes": "The preceding attempt exhausted 3 GiB reading the retained JUnit and Resilience4j evidence. Keep the source and commands identical and measure the full run."
+  },
+  "usage": {
+    "peakMemoryBytes": 3762102272,
+    "wallSeconds": 39.3,
+    "cpuSeconds": 39.4,
+    "memoryOfEstimate": 0.58,
+    "durationOfEstimate": 0.33
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Rehearse writer and incident recovery",
+      "run": "python3 verification/experiments/event-driven-commits/rehearse.py --all --output verification/experiments/event-driven-commits/functional-receipt.json",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 600.0,
+      "cancelled": false,
+      "wallSeconds": 39.29,
+      "cpuSeconds": 39.42,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 3762102272,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-rehearse-writer-and-incident-r.log",
+        "lines": 0,
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "host",
+        "enforced": false,
+        "why": "the host's network, as the runner's machine gives it"
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/experiments/event-driven-commits/functional-receipt.json",
+      "change": "added",
+      "bytes": 4736,
+      "sha256": "25f3c50bf420b5f835e39885ed2d303d3832d6527a615db3418e41f51952f94d",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-09T17:36:51+00:00",
+    "applied": [
+      "verification/experiments/event-driven-commits/functional-receipt.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "eb6711c707437d0e8bef8f60748bf665655d9b343c8d72e56c51afbb92890c0e",
+    "disk": {
+      "resultBytes": 28672,
+      "retainedBytes": 69632
+    }
+  },
+  "attempt": {
+    "id": "20261209-173216-exercise-integrated-writer-recovery-and.001.a0ac24",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261209-173216-exercise-integrated-writer-recovery-and/001-a0ac24",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 14.6,
+  "declared": [
+    {
+      "path": "verification/experiments/event-driven-commits/functional-receipt.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261209-173216-exercise-integrated-writer-recovery-and.001.a0ac24"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 135.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 54.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 14.6,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 39.3,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 39.4,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 39.3
+    },
+    "queue": {
+      "writtenAt": null,
+      "announcedAt": null,
+      "seenAt": "2026-12-09T17:34:31+00:00",
+      "admittedAt": "2026-12-09T17:34:31+00:00",
+      "startedAt": "2026-12-09T17:34:31+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261209T173525Z-480891f40b563a0a",
+      "outputs": "20261209T173525Z-52570704f7617b67",
+      "diff": "20261209T173525Z-556687defd31372d"
+    }
+  },
+  "disk": {
+    "reservationBytes": 6442450944,
+    "freeAtStartBytes": 224771551232,
+    "peakBytes": 3227709440,
+    "endBytes": 3227709440,
+    "retainedBytes": 57344,
+    "samples": 5,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}

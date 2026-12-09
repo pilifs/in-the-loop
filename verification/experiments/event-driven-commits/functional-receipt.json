@@ -1,0 +1,119 @@
+{
+  "faults": {
+    "operations": {
+      "completed": 1,
+      "counts": {
+        "manual-watcher-handover": 1,
+        "permission-denied": 0,
+        "permission-no-verdict": 5,
+        "user-wakeup": 1
+      },
+      "manualHandoversPerCompletedCase": 1,
+      "observable": 1,
+      "outsideWindow": "unknown",
+      "rebuildExternalActions": 0
+    },
+    "seconds": 15.46,
+    "tests": 22
+  },
+  "outage": {
+    "beforeMain": "1ea4b87f298dd31a4f35df6d7b9b31dc15a7e84f",
+    "checkedBase": "d371cc39d602e6765c94a5680dfc79e2859958a2",
+    "coveringTest": {
+      "outcome": "clean-pass",
+      "run": "1c6c327e88744d578c9a0eed44d1a255",
+      "tally": "default tier: 2 of 2 passed",
+      "tree": "1495ee0382898a20a45cf4cfe15a5f04c00d2030"
+    },
+    "cursor": "ba769c083c80ee7a0abf171b0f048068ed33e4d8",
+    "cuts": [
+      {
+        "binding": {
+          "access": "ordinary",
+          "bytes": 102,
+          "cutId": "0277254045fca0b614cb2f3a7ad17526b7b13b5752f8be2687745734662fffdc",
+          "disposition": "pending",
+          "policy": 11,
+          "session": "evidence-first",
+          "sha256": "77ba55a28ed1c5dff49b6d09c9e3ca155abed7395fc62a7ea291fecea62e7c40",
+          "stream": "evidence-first"
+        },
+        "commit": "59036478ee51f4ee931483655d663a7159ca1009",
+        "descriptor": "c7bcd503d6e15cd40301da7bb2916ccbd10e85fd",
+        "servedBytes": 102,
+        "submission": "land/single-first/0/rzooqzpyrxotkotyzxktozrryxwlprqo"
+      },
+      {
+        "binding": {
+          "access": "ordinary",
+          "bytes": 103,
+          "cutId": "392892c0a0d2828dc59155a80bef5898e52521df4c3effe60626067d4256919a",
+          "disposition": "pending",
+          "policy": 11,
+          "session": "evidence-second",
+          "sha256": "bdc03676898242da718973f6a36bcfb9cefccf6ee8eb3bcec3723bdb5a3862fe",
+          "stream": "evidence-second"
+        },
+        "commit": "3802793634a740366511f6a19dfe6f1a163a3b23",
+        "descriptor": "ba769c083c80ee7a0abf171b0f048068ed33e4d8",
+        "servedBytes": null,
+        "submission": "land/single-second/0/wwkuwxsmsrzkmwrxrmwxoxyyqxnszvyx"
+      }
+    ],
+    "develop": "3802793634a740366511f6a19dfe6f1a163a3b23",
+    "main": "59036478ee51f4ee931483655d663a7159ca1009",
+    "missingGate": "blocked",
+    "schema": "itl-writer-rehearsal/v1",
+    "seconds": {
+      "land-first": 0.24063,
+      "land-second": 0.23379,
+      "prepare-first": 0.25785,
+      "prepare-second": 0.259975,
+      "private-transfer": 0.029872
+    },
+    "source": "1af1cd29f797ae07969a5645152d3d46b5eb6c32",
+    "tagTarget": "59036478ee51f4ee931483655d663a7159ca1009"
+  },
+  "reviews": {
+    "cases": {
+      "junit": {
+        "input": "aa8b30ca0f537bd62220e68cf5ed0258d014602ceb08731e3f36d6bb6be36edf",
+        "job": "20261208-181053-pr-junit-framework-6-review-e8fa692f",
+        "originalReceipt": "750b93a9578d7d368ab9fb8154ec7e088b36c024a7b8fec485875c26f46b8749",
+        "preparedFiles": 42,
+        "revision": "8e81f2c0a7782b0920aca328a804279921401f68"
+      },
+      "resilience": {
+        "conflictingRows": "refused",
+        "correctedPublisher": {
+          "job": "20261208-181125-pr-resilience4j-2506-review-a206aacc",
+          "publisherKind": "open",
+          "receiptSha256": "9160eb0872403a9be0c48eef0cc0e82cd0de016ccb0f838db036de91daf33dad"
+        },
+        "derivation": {
+          "adapter": "verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/assessments/schedule-cover-1/public/adapter/review_one_permit_schedules.py",
+          "adapterSha256": "30e11d79bd4f36ed6a35e788bc85bb1577bf44536c4f588c0a4391f3f93536b4",
+          "claim": "X4.7",
+          "derivedKind": "open",
+          "inputs": {
+            "execution.json": "972f90c03ed9a8847e4e18f4362a8ba338b172585023c9cbfb17b3dff1590b6a",
+            "lost-return-finite.json": "0bdbefb0b797a2b531978b223bc4d62b91461567def3451b801dc6303e047788",
+            "observations.json": "33843680f9fd2cba614af2d00d935ec070d845026f8220ca9bc142dcb2983c51"
+          },
+          "originalKinds": [
+            "finite",
+            "open"
+          ],
+          "reason": "The same line combines the original and two recompilations. Preserve it as diagnostic evidence and leave the original-only claim open.",
+          "side": "fix"
+        },
+        "job": "20261208-181125-pr-resilience4j-2506-review-b556d961",
+        "originalReceipt": "b27ac82362bea88872be785c418699b6b95952f8461ef5b270c98c5b57cca5d2",
+        "previousGeneration": "7bc9014f261e178dbe670f83933354e669ccf57a"
+      }
+    },
+    "replacementProofJobs": 0,
+    "schema": "itl-writer-review-rehearsal/v1"
+  },
+  "schema": "itl-writer-functional/v1"
+}
