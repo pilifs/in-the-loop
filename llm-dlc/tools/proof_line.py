@@ -748,6 +748,10 @@ class _Admission:
             queue_state.update_entry(target, resumeReady=key)
         else:
             queue_state.update_entry(target, finished=[run, token])
+            legs = self.budget.legs(run) if hasattr(self.budget, "legs") else None
+            occurrence = digest([run, token, legs, "manual-watcher-handover"])
+            queue_state.append_command(self.root, {"time": self.clock(), "action": "manual-watcher-handover",
+                                                  "run": run, "generation": token, "occurrence": occurrence, "id": occurrence})
             # A landing somebody asked for, of the run as it stands: the notes step sends no such setup back
             # (brief_queue.step), since its answer would be the same word again, without end.
             queue_state.update_entry(target, asIs={"run": run, "legs": self.budget.legs(run) if hasattr(self.budget, "legs") else None, "at": self.clock()})
@@ -761,11 +765,34 @@ class _Admission:
             owes = getattr(self.api, "setup_owes", None)
 
             def stands(entry, stage, run):
+                end = None
                 try:
                     end = self.api.run_end(self.root, run)
-                    jobs = self.budget.jobs(run, end.get("ended"))
+                    jobs = self.budget.jobs(run, (end or {}).get("ended"))
                 except (OSError, ValueError, KeyError) as exc:
+                    self.report.setdefault("jobObservations", {})[run] = [{
+                        "job": run, "reason": "observation-unavailable", "level": "action",
+                        "source": "queue-head" if end else "run-end", "observedAt": (end or {}).get("ended")}]
+                    queue_state.update_entry(entry, jobObservations=self.report["jobObservations"][run])
                     return "attention", f"{run} has stopped, and where it stands could not be read: {exc}"
+                observed = (end or {}).get("ended")
+                rows = list((jobs or {}).get("observations", []))
+                if end is None or jobs is None:
+                    rows.append({"job": run, "reason": "observation-unavailable", "level": "action",
+                                 "source": "run-end" if end is None else "queue-head", "observedAt": observed})
+                elif not rows:
+                    for key, level in (("outstanding", "wait"), ("stuck", "action")):
+                        rows.extend({"job": job, "reason": "job-" + key, "level": level, "source": "queue",
+                                     "observedAt": observed} for job in jobs.get(key, []))
+                if rows:
+                    self.report.setdefault("jobObservations", {})[run] = rows
+                    queue_state.update_entry(entry, jobObservations=rows)
+                else:
+                    self.report.get("jobObservations", {}).pop(run, None)
+                    if not self.report.get("jobObservations"):
+                        self.report.pop("jobObservations", None)
+                    if "jobObservations" in entry:
+                        queue_state.discard_field(entry, "jobObservations")
                 where, why = phase_of(self.root, entry, stage, run, end, jobs)
                 if where == "ended" and stage == "setup":
                     # It ended by itself with nothing of its own outstanding. Is its setup written down, and does its
@@ -816,6 +843,13 @@ class _Admission:
             if row["stage"] == "domain" and acquiring and not row["why"] and proving.key_of(e):
                 # Its proving session has one turn at a time: it waits in the session's inbox, and holds nobody up.
                 row["why"] = proving.busy(self.data, e, job_waiters)
+                if row["why"]:
+                    observed = self.report.setdefault("jobObservations", {}).setdefault(row.get("run") or e["name"], [])
+                    wait = {"job": e["name"], "reason": "waiting-for-proving-session", "level": "wait",
+                            "source": "proving-session", "observedAt": (e.get("jobCheckpoint") or {}).get("at")}
+                    if wait not in observed:
+                        observed.append(wait)
+                    queue_state.update_entry(e, jobObservations=observed)
             if row.get("ownerContinue"):
                 legs = self.budget.legs(row["run"])
                 if e.get("ownerReadyLeg") != legs:
@@ -1259,7 +1293,32 @@ def jobs_of(mine, since, outstanding=("waiting", "deferred", "queued", "running"
         (stamp_epoch(a.get("finishedAt")) or 0) > since for a in j.get("attempts") or [])]
     # A job that will not start as things are, and has never run: nothing came back for the run to read, and nothing will.
     stuck = [f"{j['id']} ({j.get('state')})" for j in mine if j.get("state") in STUCK and not j.get("attempts")]
-    return {"outstanding": out, "returnedSince": back, "stuck": stuck, "all": len(mine)}
+    rows = [reason for job in mine for reason in job.get("operationalReasons", [])]
+    return {"outstanding": out, "returnedSince": back, "stuck": stuck, "all": len(mine),
+            **({"observations": rows} if rows else {})}
+
+
+def collector_observations(root):
+    """Outstanding hook failures can outlive their phase. Read the collector's small record directly."""
+    if not (root / "jobs/pipeline.py").is_file():
+        return []
+    import sys
+    modules = str(Path(__file__).resolve().parents[2] / "jobs")
+    if modules not in sys.path:
+        sys.path.append(modules)
+    import pipeline
+    path = pipeline.load_config()["runner"]["state_dir"] / "last-collect.json"
+    try:
+        record = json.loads(path.read_bytes())
+    except FileNotFoundError:
+        return []
+    except (OSError, ValueError):
+        return [{"job": "collector", "reason": "observation-unavailable", "level": "action",
+                 "source": "collector", "observedAt": None}]
+    incidents = pipeline.job_attention.hooks(record, [], [], None)
+    return [{"job": job, "reason": "collection-hook", "level": "action", "source": "collector",
+             "hook": key, "occurrence": value["openedAt"], "observedAt": value["openedAt"]}
+            for key, value in incidents.items() if not value.get("clearedAt") for job in value["jobs"] or ["collector"]]
 
 
 def run_spent(root, run):

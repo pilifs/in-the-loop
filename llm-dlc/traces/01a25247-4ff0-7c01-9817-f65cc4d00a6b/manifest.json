@@ -12,26 +12,26 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-12-07T20:52:15.837Z",
-  "ended": "2026-12-09T14:00:46.634Z",
-  "duration_seconds": 148111,
+  "ended": "2026-12-09T14:42:09.187Z",
+  "duration_seconds": 150593,
   "stats": {
     "turns": 8,
-    "api_calls": 1126,
-    "tool_calls": 2389,
-    "tool_errors": 73,
+    "api_calls": 1244,
+    "tool_calls": 2651,
+    "tool_errors": 91,
     "compactions": 3,
     "peak_context_tokens": 541540,
     "usage": {
-      "input_tokens": 1229340,
-      "output_tokens": 629484,
-      "cache_read_input_tokens": 321602688,
+      "input_tokens": 1283683,
+      "output_tokens": 715076,
+      "cache_read_input_tokens": 377971584,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 1171,
-    "exec": 1101,
-    "apply_patch": 102,
+    "Bash": 1284,
+    "exec": 1219,
+    "apply_patch": 133,
     "wait": 12,
     "send_message_to_user_async": 3
   },
@@ -60,6 +60,7 @@
     "jobs/workloads/generic.py",
     "jobs/workloads/verification.py",
     "llm-dlc/loops/in-the-loop-proof-storage-two-drives-brief-results.md",
+    "llm-dlc/loops/in-the-loop-run-operations-recovery-brief-results.md",
     "llm-dlc/project-proof.md",
     "llm-dlc/tools/agy_client.py",
     "llm-dlc/tools/agy_guard.py",
@@ -83,8 +84,13 @@
     "llm-dlc/tools/test_forked_proving.py",
     "llm-dlc/tools/test_performance.py",
     "llm-dlc/tools/test_redact_by_default.py",
+    "llm-dlc/tools/test_review.py",
+    "llm-dlc/tools/test_review_candidates.py",
+    "llm-dlc/tools/test_review_preparation.py",
+    "llm-dlc/tools/test_round_handoff.py",
     "llm-dlc/tools/test_run_operations.py",
     "llm-dlc/tools/verified_bytes.py",
+    "verification/README.md",
     "verification/experiments/run-operations-recovery/baseline.py",
     "verification/experiments/run-operations-recovery/handoff.md",
     "verification/experiments/run-operations-recovery/incidents.py",
@@ -146,24 +152,24 @@
     {
       "index": 3,
       "started": "2026-12-09T10:25:39.716Z",
-      "ended": "2026-12-09T14:00:46.634Z",
+      "ended": "2026-12-09T14:42:09.187Z",
       "turns": 2,
-      "api_calls": 249,
+      "api_calls": 367,
       "usage": {
-        "input_tokens": 332765,
-        "output_tokens": 144873,
-        "cache_read_input_tokens": 68546560,
+        "input_tokens": 387108,
+        "output_tokens": 230465,
+        "cache_read_input_tokens": 124915456,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 410431
+      "peak_context_tokens": 537968
     }
   ],
   "log": {
-    "sha256": "df6924b7f37af0332f25559f79b8f8ef8259928ddd8916ed4cdea61214336c3d",
-    "bytes": 17858498,
-    "lines": 9234,
-    "gzip_bytes": 3400455,
-    "path": "llm-dlc/traces/01a25247-4ff0-7c01-9817-f65cc4d00a6b/logs/df6924b7f37af0332f25559f79b8f8ef8259928ddd8916ed4cdea61214336c3d.jsonl.gz"
+    "sha256": "95392efe5f741350789041738572e933cda62aed11d5e518be4911f7e2846256",
+    "bytes": 19087801,
+    "lines": 10339,
+    "gzip_bytes": 3581551,
+    "path": "llm-dlc/traces/01a25247-4ff0-7c01-9817-f65cc4d00a6b/logs/95392efe5f741350789041738572e933cda62aed11d5e518be4911f7e2846256.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -462,6 +468,14 @@
       "summary": "Verify the configured agy guard before a guarded turn",
       "body": "The supported direct read and shell reference both deny the private finding catalog and permit an ordinary fixture. A missing interpreter or a mismatched configured guard now stops the adapter with a named cause. All thirteen agy tests passed with manufactured state and a stand-in client. Existing person-only decisions are preserved.",
       "log_sha256": "df6924b7f37af0332f25559f79b8f8ef8259928ddd8916ed4cdea61214336c3d"
+    },
+    {
+      "change_id": "ussszykqyrynzmtsswzwxzxwvksynnpn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Report actionable jobs and observed interventions (verification pending)",
+      "body": "The watcher, status and report retain per-job observations and distinguish action, waiting, cleared incidents and notes. Five operational tests, the shared-fork control, ordinary wave and phase tests and the public passing-job report passed. Two waiting polls raised zero alarms. A new stuck sibling and a later new blocker raised one each. On the identical 3,182 receipts 607 need action, including 86 passes, against 1,198 and 504 before.\n\nThe Jackson excerpt covers one completed and observable case. The journal and watcher report identify one handover and one wakeup, with five no-verdict call IDs and zero denials. Job 20261209-132823-verify-the-runner-search-tool-in-isolate repeats the search and missing-prerequisite controls with its own effective home. Next take the verified scanner split and private publisher, then stamp the separate home policy and check the returned job and affected suite.",
+      "log_sha256": "95392efe5f741350789041738572e933cda62aed11d5e518be4911f7e2846256"
     }
   ],
   "logs": {
@@ -607,6 +621,12 @@
       "bytes": 11992612,
       "lines": 5795,
       "gzip_bytes": 2283534,
+      "url": null
+    },
+    "95392efe5f741350789041738572e933cda62aed11d5e518be4911f7e2846256": {
+      "bytes": 19087801,
+      "lines": 10339,
+      "gzip_bytes": 3581551,
       "url": null
     },
     "96f092b08e102666c10f3eaf6b0d1bf42b2dde10b52d758e94df6b2e97c7b879": {

@@ -168,7 +168,8 @@ def clean(env: dict, tmp: Path | None = None) -> dict:
     return kept
 
 
-def alone(box: Path, writable: list, readable: list, discarded: dict | None = None, hidden=(), network_isolated=True) -> tuple[list[str] | None, Path]:
+def alone(box: Path, writable: list, readable: list, discarded: dict | None = None, hidden=(), network_isolated=True,
+          empty_effective_home=False) -> tuple[list[str] | None, Path]:
     """The command prefix for a task that is to see prepared inputs and nothing a machine has gathered since: no
     network, an empty home directory, an empty /tmp and /var/tmp of its own (under `box`) and an empty /dev/shm,
     `writable` files and folders (its work), and `readable` ones bound read-only (the prepared inputs, the bundle,
@@ -184,13 +185,13 @@ def alone(box: Path, writable: list, readable: list, discarded: dict | None = No
         for part in ("upper", "work"):
             (Path(kept) / part).mkdir(parents=True, exist_ok=True)
         over.append((str(folder), str(Path(kept) / "upper"), str(Path(kept) / "work")))
-    binds = [("rw", str(home), "/run/itl-home"), ("rw", str(tmp), "/tmp"), ("rw", str(var), "/var/tmp")] + [("rw", str(p), str(p)) for p in writable] + \
+    binds = [("rw", str(tmp), "/tmp"), ("rw", str(var), "/var/tmp")] + [("rw", str(p), str(p)) for p in writable] + \
         [("ro", str(p), str(p)) for p in readable if Path(p).exists()]
     box = prefix(home=home, binds=binds, overlays=over, empty=["/dev/shm", *(p for p in hidden if not p.is_relative_to(Path.home()))], network_isolated=network_isolated)
-    if box:
-        # Work and inputs can be mounted below the masked host home. Keep their ancestor
-        # directories out of the effective home while retaining any explicitly prepared settings.
-        box[-1:-1] = ["--setenv", "HOME", "/run/itl-home"]
+    if box and empty_effective_home:
+        # A second mount of the masked home would share the directories bwrap creates for
+        # work beneath it. An unseeded step gets a separate filesystem for its effective home.
+        box[-1:-1] = ["--tmpfs", "/run/itl-home", "--setenv", "HOME", "/run/itl-home"]
     return box, tmp
 
 

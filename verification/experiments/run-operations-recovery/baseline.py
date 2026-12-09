@@ -103,5 +103,57 @@ def historical():
                        "permission-no-verdict": len(calls)}}
 
 
+def pulsar_history():
+    import sync
+    from verified_bytes import gz_digest
+    checked = "5ecd034c7bef267b0d549ae6af6289ff6843ecc6"
+    members = ("c1679ceefda47b4045633da93d79c013a4bdf40d", "30ebcbe1ac5e6647e154864ae835b4bc64995f09",
+               "862085a4c453cbcf5da7b1d0088228eecf849a36", "3c67c8a619b39ab73c56c29241dcf8e3ad23cec5")
+    missing, verified = [], {}
+    for member in members:
+        git("merge-base", "--is-ancestor", member, checked)
+        for sid, digest in sync.session_trailers(git("show", "-s", "--format=%B", member).decode()):
+            manifest = "llm-dlc/traces/" + sid + "/manifest.json"
+            if digest in json.loads(git("show", checked + ":" + manifest))["logs"]:
+                continue
+            missing.append({"member": member, "session": sid, "digest": digest})
+            if digest not in verified:
+                local = ROOT / "llm-dlc/traces" / sid / "logs" / (digest + ".jsonl.gz")
+                verified[digest] = local.is_file() and gz_digest(local)[0] == digest
+    producer = "95f9ffe14b227539d19504bfba56177362e28361"
+    example = missing[0]
+    manifest = "llm-dlc/traces/" + example["session"] + "/manifest.json"
+    assert example["digest"] not in json.loads(git("show", producer + "^:" + manifest))["logs"]
+    assert example["digest"] in json.loads(git("show", producer + ":" + manifest))["logs"]
+    assert len(missing) == 6
+    return {"checked": checked, "tree": git("rev-parse", checked + "^{tree}").decode().strip(), "parent": members[0],
+            "missingBindings": missing, "payloadsVerifiedHere": verified, "originalAdoptMissingBytes": 0,
+            "producer": producer, "producerTree": git("rev-parse", producer + "^{tree}").decode().strip(),
+            "producerBinds": example}
+
+
 if __name__ == "__main__":
-    print(json.dumps({"receipts": receipt_counts(), "jackson": historical()}, indent=2))
+    if sys.argv[1:] == ["--pulsar"]:
+        document = pulsar_history()
+    elif sys.argv[1:] == ["--compare"]:
+        sys.path.insert(0, str(ROOT / "jobs"))
+        import job_attention
+        rows = [job_attention.from_receipt(receipt) for _, _, receipt in cohort()]
+        job_attention.annotate(rows)
+        selected = [r for r in rows if any(o["level"] == "action" for o in r["operationalReasons"])]
+        document = {**receipt_counts(), "newSelected": len(selected),
+                    "newPassedSelected": sum(r["result"]["status"] == "passed" for r in selected),
+                    "examples": {kind: next(o for r in rows for o in r["operationalReasons"] if o["reason"] == kind)
+                                 for kind in ("outputs-unapplied", "resource-estimate", "passed-successor")}}
+    elif sys.argv[1:] == ["--client"]:
+        saved = json.loads(Path(__file__).with_name("baseline.json").read_bytes())["jackson"]
+        document = {"run": saved["run"], "case": saved["run"].removesuffix("-generate"), "session_id": saved["watcherSession"],
+                    "window": saved["toolWindow"],
+                    "tools": [{"id": r["call"], "start": r["at"], "permissionOutcome": r["outcome"]} for r in saved["toolCalls"]],
+                    "observations": [{"id": "P151/wakeup", "source": "watcher-report", "kind": "user-wakeup", "at": saved["mergedAt"]},
+                                     {"id": "P151/handover", "source": "watcher-report", "kind": "manual-watcher-handover",
+                                      "at": saved["mergedAt"], "occurrence": saved["merge"],
+                                      "corroboratingQueueEvent": saved["journalEvents"]["brief"]["event"]}]}
+    else:
+        document = {"receipts": receipt_counts(), "jackson": historical()}
+    print(json.dumps(document, indent=2))

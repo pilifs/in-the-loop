@@ -404,6 +404,7 @@ class QueueRecord(TypedDict, total=False):
 
 
 class EntryFields(TypedDict, total=False):
+    jobObservations: list
     added: str
     agent: dict
     asIs: dict

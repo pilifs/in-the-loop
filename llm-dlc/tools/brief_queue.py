@@ -2193,7 +2193,7 @@ HANDOVER_LIMIT = 8
 AS_COMMAND = False  # this file is the command at work (set under __main__): only a command can become another
 NEXT_ARGV = ["next"]  # what the landed code is started with: the rest of this call, with no run left to speak for
 ACCUMULATED = ("caseRules", "earlierWork")  # the report's maps that add up over a call; its other maps are states
-STATE_MAPS = ("blocked", "waiting", "attention", "finished")  # the dispatcher's states by entry, kept across a change of family
+STATE_MAPS = ("blocked", "waiting", "attention", "finished", "jobObservations")
 OWN = None  # the call of `next` under way, for a step that asks whether it landed the queue's code (code_landed)
 TURN = None  # the handover's lock as this `next` holds it: `doing` tells whoever waits what it is at
 WORK = None  # the queue as this `next` works on it (Working): `sync` saves it between two steps of the dispatcher
@@ -2661,19 +2661,52 @@ def watch_look(root: Path) -> dict | None:
     # `next` was at work, or there was nothing to poll) has no word on it, and must not make it new again.
     of_next = ({"attention": report.get("attention") or {}, "roundProblems": sorted(report.get("roundProblems") or []), "refused": report.get("refused")}
                if polled else {key: before.get(key) for key in ("attention", "roundProblems", "refused")})
-    standing = {"unlanded": [{k: v for k, v in row.items() if k != "minutes"} for row in round_handoff.unlanded(sys.modules[__name__], root, data)],
+    observations = dict(report.get("jobObservations") or {})
+    collector = proof_line.collector_observations(root)
+    if collector:
+        observations["collector"] = collector
+    actions = {json.dumps([row["job"], row["reason"], row.get("hook"), row.get("occurrence")]): row
+               for rows in observations.values() for row in rows if row["level"] == "action"}
+    if not polled:
+        actions.update({k: v for k, v in (before.get("jobActions") or {}).items() if v["source"] != "collector"})
+    waits = {entry["name"] for entry in data.get("entries", []) if entry.get("waiting")}
+    waits.update(report.get("waiting") or {})
+    waits.update(row["job"] for rows in observations.values() for row in rows if row["reason"] == "waiting-for-proving-session")
+    unlanded = [row for row in round_handoff.unlanded(sys.modules[__name__], root, data) if row["entry"] not in waits]
+    standing = {"unlanded": [{k: v for k, v in row.items() if k != "minutes"} for row in unlanded],
+                "jobActions": actions,
                 "attention": of_next.get("attention") or {}, "roundProblems": of_next.get("roundProblems") or [], "refused": of_next.get("refused")}
     said = json.dumps(standing, sort_keys=True)
     fresh = said != data.get("watchSaid")
     if fresh:
         with locked(root) as mine:
-            queue_state.set_queue_fields(mine, watchSaid=said)
-    flags = {key: value for key, value in standing.items() if value and value != before.get(key)} if fresh else {}
-    if flags.get("unlanded"):   # with how long each has waited, as `rounds` says it
-        flags["unlanded"] = round_handoff.unlanded(sys.modules[__name__], root, data)
+            fresh = said != mine.get("watchSaid")
+            if fresh:
+                try:
+                    before = json.loads(mine.get("watchSaid") or "{}")
+                except ValueError:
+                    before = {}
+                queue_state.set_queue_fields(mine, watchSaid=said)
+    flags = {}
+    if fresh:
+        for key in ("attention", "roundProblems", "refused", "unlanded"):
+            value, prior = standing[key], before.get(key)
+            if key == "attention":
+                value = {k: v for k, v in value.items() if (prior or {}).get(k) != v}
+            elif isinstance(value, list):
+                value = [item for item in value if item not in (prior or [])]
+            elif value == prior:
+                continue
+            if value:
+                flags[key] = value
+    if fresh and (added := [value for key, value in actions.items() if key not in (before.get("jobActions") or {})]):
+        flags["jobActions"] = added
+    if flags.get("unlanded"):
+        flags["unlanded"] = [row for row in unlanded if {k: v for k, v in row.items() if k != "minutes"} in flags["unlanded"]]
     if not events and not flags:
         return None
     return {"kind": "queue", **events, **({"flags": flags} if flags else {}),
+            **({"jobObservations": observations} if observations else {}),
             **({"next": report["next"]} if report.get("next") else {}),
             "note": "what the queue did by itself is above; a phase under `flags.unlanded` has ended and is not landed: one that waits "
                     "on its own jobs is continued when they are back, one that stopped otherwise is yours (`single_run.py start RUN`, "
@@ -3078,6 +3111,7 @@ def describe(root: Path) -> dict:
                  for k, v in e.get("runs", {}).items() if (c := single_run.session_costs.spent(single_run.Run(root, v).dir))}
         due = queue_state.next_step(e, steps_of(s))
         rows.append({"name": e["name"], "workflow": workflow_name(e), "state": e["state"], "source": e["source"], "runs": runs, "nextStep": due,
+                     **({"jobObservations": e["jobObservations"]} if e.get("jobObservations") else {}),
                      "family": families.key_of(e), **({"holdAfter": True} if s.get("holdAfter") == "yes" else {}),
                      **({"member": {k: e["member"][k] for k in ("parent", "round", "slot", "arm", "settings", "proving", "label") if k in e["member"]}}
                         if e.get("member") else {}),
@@ -3854,6 +3888,9 @@ def cli_status(root: Path, args: argparse.Namespace):
                   + (f"; {r['waitingOnJobs']['why']} since {r['waitingOnJobs']['since']}" if r.get("waitingOnJobs") else "")
                   + (f"; NEEDS THE WATCHER: {r['attention']['why']}" if r.get("attention") else "")
                   + (f"; PROBLEM {r['problem']}" if r.get("problem") else ""))
+            for observation in r.get("jobObservations") or []:
+                print(f"    {observation['job']}  {observation['level']}  {observation['reason']} "
+                      f"({observation['source']}, last observed {observation['observedAt'] or 'unknown'})")
         for flag in d.get("costly") or []:
             print("costly: " + flag["said"])
         if len(d["families"]["families"]) > 1 or d["rounds"]:
@@ -4375,6 +4412,22 @@ def cli_rules(root: Path, args: argparse.Namespace):
 
 
 def cli_report(root: Path, args: argparse.Namespace):
+    if args.interventions:
+        import operation_events
+        clients = []
+        for specification in args.client_outcomes:
+            run, separator, name = specification.partition("=")
+            scoped = bool(separator) and not Path(specification).is_file()
+            try:
+                doc = json.loads(Path(name if scoped else specification).read_bytes())
+                if not isinstance(doc, dict):
+                    doc = {}
+            except (OSError, ValueError):
+                doc = {}
+            clients.append({**doc, "run": run} if scoped else doc)
+        result = operation_events.report(queue_state.journal_rows(watcher_root(root)), clients, args.since, args.until)
+        print(json.dumps(result, indent=2))
+        return
     if args.sessions or args.session or (args.url and not args.url.lower().startswith(("http:", "https:"))):
         return cli_session_report(root, args)
     if args.url:
@@ -4519,6 +4572,9 @@ def queue_parser() -> argparse.ArgumentParser:
     view.add_argument("--revision")
     view.add_argument("--json", action="store_true")
     view.add_argument("--sessions", action="store_true", help="every session on record, with the briefs and phases it worked")
+    view.add_argument("--interventions", action="store_true", help="count identified queue and normalized client observations")
+    view.add_argument("--client-outcomes", action="append", default=[], metavar="[RUN=]FILE", help="session tool outcomes with a recorded or explicit run")
+    view.add_argument("--until", metavar="WHEN", help="last event time in an intervention report")
     view.add_argument("--session", metavar="ID", help="one session, by its id or the beginning of it")
     view.add_argument("--since", metavar="WHEN", help="with NAME, --session or --sessions: only what ran at or after this date or time (2026-12-02)")
     settle = sub.add_parser("reconcile", help="the Proof Workflow's entries with their landed reports or next steps; settle "
