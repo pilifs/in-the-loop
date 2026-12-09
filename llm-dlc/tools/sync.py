@@ -3768,15 +3768,17 @@ def push_revisions(args: list[str]) -> str:
     and changes it names, all bookmarks for --all, and otherwise every bookmark not already among
     the remote ones' ancestors (more than jj pushes by default, never less)."""
     picked, rest = [], iter(args)
+    bookmark_flags = ("--bookmark", "--branch", "-b")
+    revision_flags = ("--revision", "--revisions", "-r", "--change", "-c")
     for a in rest:
         flag, eq, value = a.partition("=")
-        if flag in ("--bookmark", "-b", "--revisions", "-r", "--change", "-c") and not eq:
+        if not eq and (flag in bookmark_flags or flag in revision_flags):
             value = next(rest, "")
-        if flag in ("--bookmark", "-b"):
+        if flag in bookmark_flags:
             kind, colon, name = value.partition(":")
             picked.append(f"bookmarks({kind}:{json.dumps(name)})" if colon and kind.isalpha()
                           else f"bookmarks(exact:{json.dumps(value)})")
-        elif flag in ("--revisions", "-r", "--change", "-c"):
+        elif flag in revision_flags:
             picked.append(f"({value})")
         elif a == "--all":
             picked.append("bookmarks()")

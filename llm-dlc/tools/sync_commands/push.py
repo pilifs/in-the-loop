@@ -11,7 +11,7 @@ def usage(args):
     """Parse before sync takes a lock or recovers a journal. The original arguments go to jj."""
     parser = argparse.ArgumentParser(prog="sync.py push", allow_abbrev=False,
                                      description="Check and publish the traced revision using jj git push.")
-    for flags in (("-b", "--bookmark"), ("-t", "--tag"), ("-r", "--revision"), ("-c", "--change"),
+    for flags in (("-b", "--bookmark", "--branch"), ("-t", "--tag"), ("-r", "--revision", "--revisions"), ("-c", "--change"),
                   ("-o", "--option"), ("-R", "--repository"), ("--remote",), ("--named",),
                   ("--at-operation",), ("--color",), ("--config",), ("--config-file",), ("--skip-tests",)):
         parser.add_argument(*flags, action="append")

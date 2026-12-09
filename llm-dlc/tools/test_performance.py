@@ -2262,6 +2262,10 @@ class PublicationGate(unittest.TestCase):
     @cost("tool")
     def test_what_a_push_publishes(self):
         self.assertEqual(sync.push_revisions(["--bookmark", "main"]), 'bookmarks(exact:"main")')
+        from sync_commands import push
+        for flags in (["--branch", "main", "--revisions=@-"], ["--bookmark=main", "--revision", "@-"]):
+            self.assertIsNone(push.usage(flags))
+            self.assertEqual(sync.push_revisions(flags), 'bookmarks(exact:"main") | (@-)')
         self.assertEqual(sync.push_revisions(["-b=glob:feat*", "--remote", "origin"]), 'bookmarks(glob:"feat*")')
         self.assertEqual(sync.push_revisions(["-b", "main", "-r", "@-", "--change=xyz"]),
                          'bookmarks(exact:"main") | (@-) | (xyz)')
