@@ -12,25 +12,25 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-12-07T23:44:58.683Z",
-  "ended": "2026-12-09T12:32:08.209Z",
-  "duration_seconds": 132430,
+  "ended": "2026-12-09T12:32:57.463Z",
+  "duration_seconds": 132479,
   "stats": {
     "turns": 19,
-    "api_calls": 573,
-    "tool_calls": 1187,
+    "api_calls": 577,
+    "tool_calls": 1193,
     "tool_errors": 35,
     "compactions": 2,
     "peak_context_tokens": 516862,
     "usage": {
-      "input_tokens": 2031892,
-      "output_tokens": 294476,
-      "cache_read_input_tokens": 155001344,
+      "input_tokens": 2033507,
+      "output_tokens": 294882,
+      "cache_read_input_tokens": 155782528,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 627,
-    "exec": 535,
+    "Bash": 629,
+    "exec": 539,
     "wait": 17,
     "apply_patch": 6,
     "request_user_input_async": 2
@@ -72,24 +72,24 @@
     {
       "index": 2,
       "started": "2026-12-09T11:53:07.950Z",
-      "ended": "2026-12-09T12:32:08.209Z",
+      "ended": "2026-12-09T12:32:57.463Z",
       "turns": 3,
-      "api_calls": 53,
+      "api_calls": 57,
       "usage": {
-        "input_tokens": 161932,
-        "output_tokens": 25084,
-        "cache_read_input_tokens": 7486720,
+        "input_tokens": 163547,
+        "output_tokens": 25490,
+        "cache_read_input_tokens": 8267904,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 194802
+      "peak_context_tokens": 196327
     }
   ],
   "log": {
-    "sha256": "bf19c5f9dd39f41501b6570237a01ae7bce60087d16f848d14095a4718cbee55",
-    "bytes": 11145174,
-    "lines": 4717,
-    "gzip_bytes": 2134249,
-    "path": "llm-dlc/traces/01a252e4-85e7-7873-b8c8-5e8a76d69744/logs/bf19c5f9dd39f41501b6570237a01ae7bce60087d16f848d14095a4718cbee55.jsonl.gz"
+    "sha256": "666a3334f8b94402e39c7af2000ecb9ec746d10889a04c4a157d1bf2c8a16dd9",
+    "bytes": 11166575,
+    "lines": 4739,
+    "gzip_bytes": 2137069,
+    "path": "llm-dlc/traces/01a252e4-85e7-7873-b8c8-5e8a76d69744/logs/666a3334f8b94402e39c7af2000ecb9ec746d10889a04c4a157d1bf2c8a16dd9.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -935,115 +935,123 @@
     },
     {
       "change_id": "kyytklxttzuxyzxkzxownxuzyozmpnvr",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "9b6a216fc76beffe2376809c1ab336cbacd4f66f",
+      "immutable": true,
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
       "log_sha256": "0d027844126d92190e3fe0ed26e5c147ed7fe5bf5d5e5a544e5afdd754193127"
     },
     {
       "change_id": "tmrxtrsrmxlqrwxxwqkpoqlxqtvwkwww",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "de620df90e9784f544a47aa2509561678aa9ad1a",
+      "immutable": true,
       "summary": "Change the settings of pr-first-attempt-evidence on the brief queue",
       "body": "`brief_queue.py set pr-first-attempt-evidence`: {\"kind\": \"product\", \"client\": \"codex\", \"model\": \"gpt-6.2-astra\", \"effort\": \"max\", \"session\": \"abaf5e8b-2258-41fb-b177-52fb6a14dcb7\", \"proofMode\": \"single-parent\", \"setup\": \"none\", \"generate\": \"none\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
       "log_sha256": "0d027844126d92190e3fe0ed26e5c147ed7fe5bf5d5e5a544e5afdd754193127"
     },
     {
       "change_id": "txmlukwkmlszsyqurprqvzovokprotly",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "8d4a8a059f4d2993571759f50de43ff4e0ced098",
+      "immutable": true,
       "summary": "Change the settings of in-the-loop-continuous-merged-pr-verific on the brief queue",
       "body": "`brief_queue.py set in-the-loop-continuous-merged-pr-verific`: {\"kind\": \"product\", \"client\": \"codex\", \"model\": \"gpt-6.2-astra\", \"effort\": \"max\", \"session\": \"abaf5e8b-2258-41fb-b177-52fb6a14dcb7\", \"proofMode\": \"as-briefed\", \"setup\": \"none\", \"generate\": \"none\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
       "log_sha256": "bde2aec86ed284f264ef6860a260b7dd7684a55d9aa390390b147b6e6935c583"
     },
     {
       "change_id": "xtsqnqtussquznyoqzrtmvkqttuxqqkp",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "357e4fd1f1b98f2001088cab0be0e99e2b77c507",
+      "immutable": true,
       "summary": "Change the settings of in-the-loop-merge-intake-hardening on the brief queue",
       "body": "`brief_queue.py set in-the-loop-merge-intake-hardening`: {\"kind\": \"product\", \"client\": \"codex\", \"model\": \"gpt-6.2-astra\", \"effort\": \"max\", \"session\": \"abaf5e8b-2258-41fb-b177-52fb6a14dcb7\", \"proofMode\": \"as-briefed\", \"setup\": \"none\", \"generate\": \"none\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
       "log_sha256": "646e2f70d0f616156d9ed3daaf8f49286800c2f8f5de13e3bde08e5467422796"
     },
     {
       "change_id": "pswouyyzlzpowkqkkvvsmtlqmnwvvpxt",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "783f7f12e17d5dcbe8f63d38d0eb6441e684759a",
+      "immutable": true,
       "summary": "Change the settings of in-the-loop-lean-kernel-check on the brief queue",
       "body": "`brief_queue.py set in-the-loop-lean-kernel-check`: {\"kind\": \"product\", \"client\": \"codex\", \"model\": \"gpt-6.2-astra\", \"effort\": \"max\", \"session\": \"abaf5e8b-2258-41fb-b177-52fb6a14dcb7\", \"proofMode\": \"single-parent\", \"setup\": \"none\", \"generate\": \"none\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
       "log_sha256": "fafef8a203d8b5b55573064a1a4b28851bea469f9757de73363c1632f95597ce"
     },
     {
       "change_id": "pkmloksnmmxkorurvqpynxkxkskvosvx",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "20d68584170acfdb67e65a5b8b4477bd7f5a2242",
+      "immutable": true,
       "summary": "Change the settings of in-the-loop-lean-live-hardening-5 on the brief queue",
       "body": "`brief_queue.py set in-the-loop-lean-live-hardening-5`: {\"kind\": \"product\", \"client\": \"codex\", \"model\": \"gpt-6.2-astra\", \"effort\": \"max\", \"session\": \"abaf5e8b-2258-41fb-b177-52fb6a14dcb7\", \"proofMode\": \"single-parent\", \"setup\": \"none\", \"generate\": \"none\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
       "log_sha256": "cd07392df74d38df350a18557d5f2707632e8f5b8dd33b1888be080ca5646863"
     },
     {
       "change_id": "yvlttmqvzyyxkruqqqvtxnrzmxnpltxz",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "0d5db266c92508681b1b5ebf713b247cf2da73da",
+      "immutable": true,
       "summary": "Change the settings of proof-follow-ups on the brief queue",
       "body": "`brief_queue.py set proof-follow-ups`: {\"kind\": \"product\", \"client\": \"codex\", \"model\": \"gpt-6.2-astra\", \"effort\": \"max\", \"session\": \"abaf5e8b-2258-41fb-b177-52fb6a14dcb7\", \"proofMode\": \"as-briefed\", \"setup\": \"claude-opus-5-5\", \"setupEffort\": \"high\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
       "log_sha256": "2df6dd7f74247ed0ce019619fe47cd4a2d88b83ad0530a81f161bab89c3ba4f4"
     },
     {
       "change_id": "xxnqrktnvqyktzszttnsnmzorrytunxu",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "6b234cb0a1001db7a51ad37cac6d689497277e26",
+      "immutable": true,
       "summary": "Change the settings of apache-kafka-30-pr-project-affinity on the brief queue",
       "body": "`brief_queue.py set apache-kafka-30-pr-project-affinity`: {\"kind\": \"product\", \"client\": \"codex\", \"model\": \"gpt-6.2-astra\", \"effort\": \"max\", \"session\": \"abaf5e8b-2258-41fb-b177-52fb6a14dcb7\", \"proofMode\": \"as-briefed\", \"setup\": \"none\", \"generate\": \"none\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
       "log_sha256": "775b8fa9745715f7fa0c1750928e9d3a36a3a273dae93125ffb8518cc62572d1"
     },
     {
       "change_id": "uxxwszvqywtmzkxwxmwnvkotmvzyxypx",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "69b2d13cbcae4bc71d4c11483bf1b51ebdc8403c",
+      "immutable": true,
       "summary": "Change the settings of the family pr-first-attempt-evidence",
       "body": "{\"members.domain.session\": \"fresh\", \"members.domain.forkLife\": \"\"}",
       "log_sha256": "37ffc14520213b5e7347da96dd49cc7d49c44977e2482081030dc4b19897d5e7"
     },
     {
       "change_id": "uwunwzqkyoynrvzqskosyuqowtnuorql",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "fbb358e6d222679081d6bcf1ecf580455a8d93f9",
+      "immutable": true,
       "summary": "Change the settings of the family in-the-loop-merge-intake-hardening",
       "body": "{\"members.domain.session\": \"fresh\", \"members.domain.forkLife\": \"\"}",
       "log_sha256": "1a407b860a05cce3879a0b36aa4bd3d29bd25d1dd936515ca1888521fa50a889"
     },
     {
       "change_id": "ttmpovovrutzxxkqtuqktpqptnrosoxt",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "301e0840b246785fb9ae278cd2a65592e60ba512",
+      "immutable": true,
       "summary": "Change the settings of the family in-the-loop-lean-live-hardening-5",
       "body": "{\"members.domain.session\": \"fresh\", \"members.domain.forkLife\": \"\"}",
       "log_sha256": "aa2345b8db87fb2c405b4487b977f4f96c35b660c8d14ca2a7ca1fe902fe2f47"
     },
     {
       "change_id": "qpyyrvpzptlvquuxowxqrytlzwtsyxoz",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "1006b941aaaab9121183dd8f1d7e1dabf54e65f5",
+      "immutable": true,
       "summary": "Take in-the-loop-promotion-log-throughput off the brief queue",
       "body": "in-the-loop-promotion-log-throughput is taken off the brief queue (llm-dlc/tools/brief_queue.py remove). Its records and whatever of it landed stay as they are.",
       "log_sha256": "014ca0bc36a5c9ce053434ec36b7dc6d7184fed251ebb6b62b7721d0f38be509"
     },
     {
       "change_id": "suztsvsrpylpsqpvqrqpsvzkqxqnqllk",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "3adf93444512eb3e62f1a82cdc25ab8ef1e4dd9e",
+      "immutable": true,
       "summary": "Replace the December queue briefs and select assisted Kafka evaluation",
       "body": "The 15-turn sequence pins product parents to the storage Astra session and retains separate generation, setup, independent assessments and existing case owners where the brief requires them. The watcher handoff records the original Transfer-10 family, the order of the evidence gates and the operator hold. Kafka has one first attempt per PR in five rounds of six. Its forecast and roster regression agree on 30 unique comparisons, with 12 assisted transfer positions. The paired-worker scheduler retains separate regression coverage.\n\nValidated all brief stopping points, local links, settings and the read-only Kafka forecast. Ran the changed-path tests and test-cost inventory lint.",
       "log_sha256": "4396122dd1ab64afbd842e579e4b8ceb3425f722c010377cd3c948fae74005c3"
     },
     {
       "change_id": "srqpywqxxnollonmpvylnoxkuuttovut",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "7039ade9d920538cc84a158320f9b7e52431e6bc",
+      "immutable": true,
       "summary": "Queue the brief proof-follow-ups-brief",
       "body": "The brief ~/code/scripts/analysis/proof-follow-ups-brief.md is copied unchanged to llm-dlc/loops/proof-follow-ups-brief.md and put on the brief queue (llm-dlc/tools/brief_queue.py), after proof-follow-ups, with its own settings {\"client\": \"codex\", \"model\": \"gpt-6.2-astra\", \"effort\": \"max\", \"session\": \"abaf5e8b-2258-41fb-b177-52fb6a14dcb7\", \"setup\": \"claude-opus-5-5\", \"kind\": \"product\", \"proofMode\": \"as-briefed\", \"setupEffort\": \"high\", \"generate\": \"none\"}. It was written by the generation run proof-follow-ups-generate from the handoff ~/code/scripts/analysis/proof-follow-ups-planning-handoff-2026-12-05.md.",
       "log_sha256": "bf19c5f9dd39f41501b6570237a01ae7bce60087d16f848d14095a4718cbee55"
+    },
+    {
+      "change_id": "lmouvlnmrvkwoqqlrzyrylkorptprrow",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
+      "log_sha256": "666a3334f8b94402e39c7af2000ecb9ec746d10889a04c4a157d1bf2c8a16dd9"
     }
   ],
   "logs": {
@@ -1243,6 +1251,12 @@
       "bytes": 2091042,
       "lines": 450,
       "gzip_bytes": 437227,
+      "url": null
+    },
+    "666a3334f8b94402e39c7af2000ecb9ec746d10889a04c4a157d1bf2c8a16dd9": {
+      "bytes": 11166575,
+      "lines": 4739,
+      "gzip_bytes": 2137069,
       "url": null
     },
     "683ef584ac4cc9adc49bccf99781c308ee090bae99ac12c22d3cbf0acd3841c0": {
