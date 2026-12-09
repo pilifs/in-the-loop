@@ -91,6 +91,11 @@ class Operations(unittest.TestCase):
                 new = look()["flags"]["jobActions"]
                 self.assertEqual(new[0]["reason"], "observation-unavailable")
                 self.assertIsNone(look())
+                mine.append({"id": "other", "state": "invalid", "submittedAt": "t4"})
+                additional = look()["flags"]["jobActions"]
+                self.assertEqual([r["job"] for r in additional], ["other"])
+                del mine[1]
+                self.assertIsNone(look(), "clearing one job must not repeat its sibling's standing alert")
                 self.observed = {"waitingPolls": len(waits), "falseWaitAlerts": sum(v is not None for v in waits),
                                  "firstBlockerAlerts": len(alert["flags"]["jobActions"]), "alertsAfterReopen": int(bool(reopened)),
                                  "resolutionAlerts": int(bool(cleared)), "newBlockerAlerts": len(new),

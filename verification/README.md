@@ -376,9 +376,11 @@ written, whether or not the archive answers ([`jobs/attempts.py`](../jobs/attemp
 
 ## Reading results
 
-Read `status`, `summary` and `attention` first. For many results at once, `report` gives the ones that need
-attention first, each with its steps' last lines, then the clean passes, then how estimates compared with use;
-`report --format json` gives the same for an agent, with each job's description and expectation next to its result.
+Read `status`, `summary` and `operationalReasons` first. The report lists actionable receipts first, including a
+passed job whose collection hook still needs attention. It retains resource notes with passes and identifies the
+passing successor of a cleared incident. The JSON projection gives each observation its job, source, reason,
+last observation time and level. A named job awaiting collection appears under `withoutLocalReceipt`.
+`status JOB` shows the same operational reasons for a live job.
 Filters: `--status failed`, `--capability D1`, `--since 2026-11-02T00:00`, or job ids.
 
 | Status | Meaning | What to do |

@@ -1,5 +1,6 @@
 """Rebuild the Pulsar parent and replay Jackson's handoff without polling the host queue."""
 import argparse
+from contextlib import nullcontext
 import hashlib
 import json
 import os
@@ -9,11 +10,13 @@ import sys
 import tempfile
 from types import SimpleNamespace
 import unittest
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "llm-dlc/tools"))
 import single_run
 import sync
+import brief_queue
 from test_wave_operations import Wave
 
 
@@ -72,10 +75,19 @@ def pulsar(folder):
         return {"commit": revision, "tree": git("rev-parse", revision + "^{tree}"), "members": members}
 
     before, after = inspect(first), inspect(later)
+    assert subprocess.run(["git", "merge-base", "--is-ancestor", producer, candidate], cwd=repo).returncode == 1
+    git("merge-base", "--is-ancestor", producer, later)
+    git("merge-base", "--is-ancestor", first, later)
     assert before["members"]["peer"]["binding"] and not before["members"]["affected"]["binding"]
     assert all(m["payloadAvailable"] for m in before["members"].values())
     assert all(m["binding"] for m in after["members"].values())
-    return {"selectedParent": selected, "producer": producer, "digest": sha, "first": before, "later": after}
+    independent = folder / "reader"
+    command(folder, "git", "clone", "--no-local", "--quiet", "--branch", "first", str(repo), str(independent))
+    reopened = {key: command(independent, "git", "rev-parse", "origin/" + key + "^{tree}") for key in ("first", "later")}
+    assert reopened == {"first": before["tree"], "later": after["tree"]}
+    assert sync.session_trailers(command(independent, "git", "show", "-s", "--format=%B", member)) == [("affected", sha)]
+    return {"selectedParent": selected, "producer": producer, "digest": sha, "first": before, "later": after,
+            "secondCheckoutTrees": reopened}
 
 
 def replay_jackson():
@@ -91,13 +103,28 @@ def replay_jackson():
         wave.data = json.loads(saved.read_bytes())
         seed = len(wave.starts)
         before = {"landings": len(wave.lands), "admissions": len(wave.starts) - seed}
-        wave.poll()
-        after = {"landings": len(wave.lands), "admissions": len(wave.starts) - seed}
-        assert before == {"landings": 0, "admissions": 0} and after == {"landings": 1, "admissions": 1}
-        wave.poll()
+        def dispatch(_root, finished, *, wait):
+            assert finished is False and wait == 0
+            return wave.poll()
+        with mock.patch.object(brief_queue, "cmd_next", dispatch), mock.patch.object(brief_queue, "read", return_value=wave.data), \
+                mock.patch.object(brief_queue, "locked", return_value=nullcontext(wave.data)), \
+                mock.patch.object(brief_queue, "polls", return_value=True), mock.patch.object(brief_queue.round_handoff, "unlanded", return_value=[]):
+            brief_queue.watch_look(wave.root)
+            after = {"landings": len(wave.lands), "admissions": len(wave.starts) - seed}
+            assert before == {"landings": 0, "admissions": 0} and after == {"landings": 1, "admissions": 1}
+            brief_queue.watch_look(wave.root)
         assert (len(wave.lands), len(wave.starts) - seed) == (1, 1)
+        legacy = Wave(test, autoLand=0)
+        legacy.case(0)
+        legacy.poll()
+        legacy.tick()
+        legacy.poll()
+        assert not legacy.lands
+        legacy.poll(acknowledge=("c0-generate", legacy.by_name("c0")["generation"]))
+        assert len(legacy.lands) == 1
         return {"beforeOrdinaryPoll": before, "afterOrdinaryPoll": after, "afterIdenticalPoll": after,
-                "authorization": "watcher ordinary poll, autoLand enabled, clean exit and ready sibling stage"}
+                "authorization": "watcher ordinary poll, autoLand enabled, clean exit and ready sibling stage",
+                "watcherOnly": {"ordinaryPollLandings": 0, "namedAcknowledgmentLandings": len(legacy.lands)}}
     finally:
         test.doCleanups()
 

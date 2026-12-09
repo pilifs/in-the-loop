@@ -1,0 +1,315 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261209-132101-verify-the-runner-search-tool-in-isolate",
+  "title": "Verify the runner search tool in isolated work",
+  "status": "failed",
+  "summary": "failed: 1 failed step(s) in 2.0s, peak 92.3 MiB (estimated 2m00s, 1.0 GiB); not fulfilled: required output verification/experiments/run-operations-recovery/search-result.json is not there (missing)",
+  "attention": [
+    "declared output verification/experiments/run-operations-recovery/search-result.json was not produced",
+    "step 1 (Run positive and missing-tool controls) exited 1, expected 0",
+    "required output verification/experiments/run-operations-recovery/search-result.json is not there (missing): the job is not fulfilled without it"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/09/20261209-132101-verify-the-runner-search-tool-in-isolate.json",
+    "sha256": "a2f9eae4574b43abcdf2688dac06a0c488b9d18356903be1a5a5ce29ab099b53",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261209-132101-verify-the-runner-search-tool-in-isolate",
+      "title": "Verify the runner search tool in isolated work",
+      "description": "Use two disposable queues to run the same search with and without the machine ripgrep prerequisite. Record the empty home, binary, matching line, status and missing-tool receipt.",
+      "purpose": "test",
+      "submitted": {
+        "at": "2026-12-09T13:21:01+00:00",
+        "session": "01a25247-4ff0-7c01-9817-f65cc4d00a6b",
+        "run": "single-in-the-loop-run-operations-recovery"
+      },
+      "resources": {
+        "cpus": 1.0,
+        "memory": "1G",
+        "duration": "2m",
+        "timeout": "6m",
+        "disk": "4G"
+      },
+      "environment": {
+        "network": "host"
+      },
+      "steps": [
+        {
+          "name": "Run positive and missing-tool controls",
+          "run": "python3 verification/experiments/run-operations-recovery/search.py",
+          "cwd": "."
+        }
+      ],
+      "outputs": [
+        "verification/experiments/run-operations-recovery/search-result.json"
+      ],
+      "supersedes": "20261209-131550-verify-the-runner-search-tool-in-isolate"
+    }
+  },
+  "sourceCommit": "c70a631421d0be64d647a8dbdddc9d3aba2724a1",
+  "runnerRoles": {
+    "source": "c70a631421d0be64d647a8dbdddc9d3aba2724a1",
+    "requiredLevel": 2,
+    "capabilities": [
+      "resources.disk"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "21870ceb941d5a2fcfdb59e81c5e6f6f3611ca53",
+        "digest": "d0f3c6f6b1eca0dc80ef5a9e8b3a75cc9986d19695358db89652319729ce8352",
+        "formatLevel": 5
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "21870ceb941d5a2fcfdb59e81c5e6f6f3611ca53",
+        "digest": "d0f3c6f6b1eca0dc80ef5a9e8b3a75cc9986d19695358db89652319729ce8352",
+        "formatLevel": 5
+      }
+    }
+  },
+  "startedAt": "2026-12-09T13:23:48+00:00",
+  "finishedAt": "2026-12-09T13:24:04+00:00",
+  "wallSeconds": 16.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 4027913,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "d0f3c6f6b1eca0dc80ef5a9e8b3a75cc9986d19695358db89652319729ce8352",
+      "commit": "21870ceb941d5a2fcfdb59e81c5e6f6f3611ca53",
+      "formatLevel": 5
+    }
+  },
+  "limits": {
+    "cpus": 1.0,
+    "memoryLimitBytes": 1610612736,
+    "timeoutSeconds": 360.0
+  },
+  "estimate": {
+    "cpus": 1.0,
+    "memoryBytes": 1073741824,
+    "durationSeconds": 120.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 96796672,
+    "wallSeconds": 2.0,
+    "cpuSeconds": 1.1,
+    "memoryOfEstimate": 0.09,
+    "durationOfEstimate": 0.02
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Run positive and missing-tool controls",
+      "run": "python3 verification/experiments/run-operations-recovery/search.py",
+      "cwd": ".",
+      "status": "failed",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 360.0,
+      "cancelled": false,
+      "wallSeconds": 2.006,
+      "cpuSeconds": 1.056,
+      "cpuThrottledSeconds": 0.005,
+      "peakMemoryBytes": 96796672,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-run-positive-and-missing-tool.log",
+        "lines": 7,
+        "bytes": 1474,
+        "sha256": "41882c62c8ebbc4a36550156a9644eb8876b0c44c0e5f447c913a9f8163b06e0",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "Traceback (most recent call last):",
+        "  File \"/home/filip/code/in-the-loop/verification/.state/attempts/20261209-132101-verify-the-runner-search-tool-in-isolate/001-56cf05/work/verification/experiments/run-operations-recovery/search.py\", line 71, in <module>",
+        "    observations = {name: exercise(Path(tmp) / name, name == \"missing\") for name in (\"present\", \"missing\")}",
+        "                          ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "  File \"/home/filip/code/in-the-loop/verification/.state/attempts/20261209-132101-verify-the-runner-search-tool-in-isolate/001-56cf05/work/verification/experiments/run-operations-recovery/search.py\", line 60, in exercise",
+        "    raise RuntimeError((result[\"attention\"], [(s[\"name\"], s[\"status\"], s.get(\"tail\", [])[-6:]) for s in result[\"steps\"]]))",
+        "RuntimeError: (['declared output match.json was not produced', 'step 1 (Search the fixture) exited 1, expected 0', 'required output match.json is not there (missing): the job is not fulfilled without it'], [('Search the fixture', 'failed', ['    step()', '    ~~~~^^', '  File \"/home/filip/.cache/in-"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "host",
+        "enforced": false,
+        "why": "the host's network, as the runner's machine gives it"
+      }
+    }
+  ],
+  "outputs": [],
+  "collected": {
+    "at": "2026-12-09T13:25:14+00:00",
+    "applied": [],
+    "conflicts": [],
+    "kept": [],
+    "why": "not applied: the job failed",
+    "staged": "9bf22951f603bdeb80c7375f32b46a5da6d6acfe8ac7e3cfe31204db89aaca1f",
+    "disk": {
+      "resultBytes": 24576,
+      "retainedBytes": 3218726912
+    }
+  },
+  "attempt": {
+    "id": "20261209-132101-verify-the-runner-search-tool-in-isolate.001.56cf05",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261209-132101-verify-the-runner-search-tool-in-isolate/001-56cf05",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 13.9,
+  "declared": [
+    {
+      "path": "verification/experiments/run-operations-recovery/search-result.json",
+      "required": true,
+      "state": "missing",
+      "files": {},
+      "producer": "20261209-132101-verify-the-runner-search-tool-in-isolate.001.56cf05"
+    }
+  ],
+  "execution": {
+    "status": "failed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 0,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": {
+      "step": 1,
+      "name": "Run positive and missing-tool controls",
+      "reason": "exit",
+      "exitCode": 1
+    }
+  },
+  "fulfillment": {
+    "state": "unfulfilled",
+    "unmet": [
+      {
+        "kind": "step",
+        "step": 1,
+        "why": "exit 1, expected 0"
+      },
+      {
+        "kind": "output",
+        "path": "verification/experiments/run-operations-recovery/search-result.json",
+        "state": "missing",
+        "why": "required output verification/experiments/run-operations-recovery/search-result.json is not there (missing)"
+      }
+    ]
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 167.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 16.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 13.9,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 2.0,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 1.1,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 2.0
+    },
+    "queue": {
+      "writtenAt": null,
+      "announcedAt": null,
+      "seenAt": "2026-12-09T13:23:48+00:00",
+      "admittedAt": "2026-12-09T13:23:48+00:00",
+      "startedAt": "2026-12-09T13:23:48+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261209T132404Z-400737eb8a60a0a9",
+      "outputs": "20261209T132404Z-413815da9abd183a",
+      "workdir": "20261209T132410Z-6306232893c1de40"
+    }
+  },
+  "workdir": "/home/filip/code/in-the-loop/verification/.state/attempts/20261209-132101-verify-the-runner-search-tool-in-isolate/001-56cf05/work",
+  "disk": {
+    "reservationBytes": 4294967296,
+    "freeAtStartBytes": 230883057664,
+    "peakBytes": 3218714624,
+    "endBytes": 3218714624,
+    "retainedBytes": 3218714624,
+    "samples": 3,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}
