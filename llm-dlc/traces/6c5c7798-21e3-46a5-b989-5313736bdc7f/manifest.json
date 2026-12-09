@@ -40737,106 +40737,114 @@
     },
     {
       "change_id": "snystlmvruprwqwtnuvxwzltqrvoqutp",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "0453d184227876ea4f9d2ba7d4a611324654955c",
+      "immutable": true,
       "summary": "Record the admitted project phase",
       "body": "pr-resilience4j-2506-5b07519d9213-brief owns the domain phase of its pinned comparison.",
       "log_sha256": "b444fbf306abc45386512a0cc4f9e62a47cdd80d34c45effba99a1f03b0c777c"
     },
     {
       "change_id": "xzwrnlvlxzxszkkvqpupyskrosukwspx",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "765f937b10210d7924d5b3cf377f3e2b21225c9f",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261208-180907-pr-pulsar-25988-5c13-review-f2b94b60: passed: 1 passed step(s) in 1h54m, peak 3.3 GiB (estimated 3h30m, 6.0 GiB); 30 output file(s) changed Applied 30 output(s). Collected by the watcher of the pr-resilience4j-2506-5b07519d9213-brief run, which keeps the queue while the run is under way.",
       "log_sha256": "438a202c088e6108966880e28dee73e910c5b4bed2b534a1b3f3fdd0dc61dde7"
     },
     {
       "change_id": "yxumsntxswoztpvxsnrmsqyovtuytyvt",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "65d4b5222e8308979a69ac0c6ce840e8a307f70c",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261208-181125-pr-resilience4j-2506-review-b556d961: passed: 1 passed step(s) in 58m05s, peak 8.7 GiB (estimated 2h00m, 12.0 GiB); 51 output file(s) changed Applied 51 output(s). Collected by the watcher of the pr-resilience4j-2506-5b07519d9213-brief run, which keeps the queue while the run is under way.",
       "log_sha256": "7aaf8c155a51beb79599219f3cc3c19ff055100e14bd7b9ce63c33aa40ea72d3"
     },
     {
       "change_id": "wxzmytkwxwlwqouvxsxlppmpwxruqypp",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "1f803f6c1248d37dbd08e7801394b51362d7bf77",
+      "immutable": true,
       "summary": "Change the settings of in-the-loop-proof-storage-current-drive on the brief queue",
       "body": "`brief_queue.py set in-the-loop-proof-storage-current-drive`: {\"holdAfter\": \"no\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
       "log_sha256": "88bf2b78c29b3497b7b2485e1cab109af3d8ec6276d0be4b9feb5a5d39021f3c"
     },
     {
       "change_id": "xzsrwonmnukrlyyrnopmmzowyvuwltzq",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "a94f377127669d142caafc5aea209cc246c0b0b6",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261208-181125-pr-resilience4j-2506-review-a206aacc: passed: 1 passed step(s) in 58m07s, peak 8.7 GiB (estimated 2h00m, 12.0 GiB); 51 output file(s) changed Applied 51 output(s). Collected by the watcher of the pr-resilience4j-2506-5b07519d9213-brief run, which keeps the queue while the run is under way.",
       "log_sha256": "d0c6e1b882ec607412ba4c3b868f747157215fa0f9fb421fb1451b38d4118d74"
     },
     {
       "change_id": "rymvzkoqyxolnorvzmplvtzopttstxzq",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "3fdf0fd1850924682fd752f31ff44572eac2678e",
+      "immutable": true,
       "summary": "Register the Resilience4j #2506 schedule scenarios and queue their review job (verification pending)",
       "body": "Reassessment schedule-cover-1 of resilience4j/resilience4j#2506 (round 2 of the concurrency transfer study, X4): what the schedule explorer, as landed, establishes on 'one bulkhead permit is owned exactly once, whichever of a cancellation, a release and an expiry wins'. Plan revision 1, registered before any evidence, pins schedule-cover.json with three case-owned scenarios on the original fix archives: H's release against W1's cancellation (X4.6, two actors), the same with W1's own timeout task run by a third actor (X4.19), and the same two with a continuation of W1 that returns the permit inside the grant (X4.20). The parent has no asynchronous entry and gets rows that say so. The first review's caller, its seventeen histories, the runtime manifest and the source fixture are byte-for-byte copies under the assessment's public/ folder; the sealed first review is not written.\n\nOne thing is shaped in the scenarios, as the card allows: logical time. The bulkhead's shared timeout scheduler is given a JDK scheduler whose thread factory makes no thread, so the bulkhead's own schedule calls queue the two real timeout tasks and nothing runs them but the third actor of X4.19. With nothing shaped the scheduler's worker is a live thread that is no actor, and a probe was refused for it before any transition; that state is a registered diagnostic.\n\nThe rows are expected to stay open. Capped probes on the setup's cached archives, which are not evidence, admitted all three scenarios with nothing refused and nothing run whole, and showed that no search ends within a bound a job can keep: the controller reports a field of a hidden class (the bulkhead's lambdas) without its object, and the explorer must then reorder it against every compare-and-set of the other actor. In one cancel-first run 85 pairs of transitions were dependent, 82 of them only for that reason. Run limits of 600, 200 and 150 are registered as the job's bound, with the measurement expected. The missing piece is kept as a tested patch under proposals/0baea7981eae... (five lines of the controller, a fixture and a tool-tier test; not applied to shared code).\n\nThe job is 20261208-181125-pr-resilience4j-2506-review-b556d961 (batch pr-resilience4j-2506-5b07519d9213-proof): one step, public/adapter/review_one_permit_schedules.py, which runs the seventeen caller histories, keeps X4.7's three-subject line whole and out of the rows as the brief asks, explores each scenario with the explorer as landed, and then runs three registered diagnostics that are no rows: the unshaped state; the first review's diagnostic class (the return of a reserved permit left out) explored with X4.6's scenario to see whether the explorer itself finds the lost permit, with one directed schedule on the original class, an unchanged recompilation and that class; and the explorations again with the proposal's controller.\n\nVerified so far: the tests chosen for the change pass (3 targets, 59 tests). Nothing is measured yet. The step's schedule part was rehearsed in a scratch copy on the cached archives with limits of 3 to 14 runs and its three rows went through the publisher's qualification as open rows; in that rehearsal the directed schedule ended in the allowed observation on the original and the recompilation and in the lost permit on the diagnostic class, and with the proposal's controller the explorer found the lost permit itself at its eleventh run. The proposal's test fails on the landed controller and passes with the change, with the file's other default tests (14 in 5.3 s, in a scratch copy). evidence-notes.md says what the next leg does.",
       "log_sha256": "b1ba057baa315e4734a46b8b6c8de5c6d86047e8c57839a55d5fb9f2f75a6fad"
     },
     {
       "change_id": "sylyllmwqnlqppmsnyplqlmxlmywwnpt",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "1971bdff5f0e8bb2c378f2a8535b5169441d7758",
+      "immutable": true,
       "summary": "Keep the first Resilience4j #2506 schedule job's records and queue the corrected review job (verification pending)",
       "body": "Reassessment schedule-cover-1 of resilience4j/resilience4j#2506 (round 2 of the concurrency transfer study, X4). The first job, 20261208-181125-pr-resilience4j-2506-review-b556d961, ran under plan revision 1 and passed, and every measurement came out as registered: with the schedule explorer as landed the three explorations of the original fix archives stopped unfinished at their run limits with only allowed observations (X4.6: 600 runs, both allowed observations, the cancellation-first one first at run 144; X4.19: 200 runs; X4.20: 150 runs), the state with nothing shaped was refused for the scheduler's worker thread, and the same explorer reached the lost permit on the diagnostic class at run 144 of 400. Its records are added under runs/ as they came (51 files).\n\nThe publisher refused to make a review from that job: 'successful attempts disagree on (X4.7, fix)'. The fault is in the case's own job step, not in a measurement. The step replaces X4.7's finite row, whose one line holds three subjects, by an open row that points at the line kept whole; it did so with an augmented assignment that read the list of rows before the called function replaced it, so the finite row stayed in the execution beside the open one. This is a harness failure, and the round allows one diagnosis and one corrected attempt.\n\nThe correction is that one statement in review() of public/adapter/review_one_permit_schedules.py. No scenario, run limit, diagnostic or prediction changed. Plan revision 2 records the first job in the plan's account of prior work and changes nothing else; it is needed because the publisher reads the rows of every passed attempt made under the plan in force and the first job's execution is a kept record that is never changed. Under revision 2 the first job is listed as an attempt made under revision 1 and its finite observations are graded against that plan.\n\nThe corrected job is 20261208-181125-pr-resilience4j-2506-review-a206aacc (batch pr-resilience4j-2506-5b07519d9213-proof, where it supersedes the first job in the row). It is the second of at most three jobs for the case.\n\nVerified: the tests chosen for the change pass (3 targets, 59 tests). Two rehearsals that write nothing into the checkout and are no evidence: the publisher's collection with revision 2 in force lists the first job as an attempt under revision 1 with 20 finite rows matched and refuses nothing; and the publisher's whole publication, run on the first job's rows as the corrected step writes them with its output sent to a scratch folder, gives a reported review with 19 finite sides matched, X4.6, X4.7, X4.19 and X4.20 open on the fix, the 17 fix-only claims open on the parent, seven remaining-defect findings and three questions. evidence-notes.md holds the first job's numbers and the next action; fork-story.md has the snag.",
       "log_sha256": "b1ba057baa315e4734a46b8b6c8de5c6d86047e8c57839a55d5fb9f2f75a6fad"
     },
     {
       "change_id": "qoprzqkswvoksnlomtvuwywpukynwkww",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "d689dc74d87373c4791c07862666855c582388ff",
+      "immutable": true,
       "summary": "Publish the Resilience4j #2506 schedule-cover review: one permit's ownership stays open at the explorer's run limits",
       "body": "Reassessment schedule-cover-1 of resilience4j/resilience4j#2506 (round 2 of the concurrency transfer study, X4): what the schedule explorer, as landed, establishes on 'one bulkhead permit is owned exactly once, whichever of a cancellation, a release and an expiry wins'. The answer is no stretch result. On the original fix archives the exploration of the release against the cancellation (X4.6) stopped unfinished at its registered limit of 600 runs, with both allowed observations, nothing outside them, no refusal and a further order still asked for (661,598 transitions). The same with the first waiter's own timeout task as a third actor (X4.19) and with a return of the permit inside the grant (X4.20) stopped at 200 and 150 runs with one allowed observation each. The review reports the three as open rows. The parent has no asynchronous entry and its rows say so.\n\nThe other half of the card's condition holds: with the same scenario and allowed observations the explorer as landed reaches the lost permit on the diagnostic class that leaves out the return of a reserved permit, first at run 144 of 400, and that schedule ran twice more with the same result; one directed schedule ends in the allowed observation on the original class and on an unchanged recompilation and in the lost permit on the diagnostic class. The state made by public calls alone is refused before any transition, because the bulkhead's timeout scheduler starts a thread that is no actor; the registered scenarios use a scheduler that makes no thread, as the card allows for its timeout.\n\nWhy no search ends is measured, not guessed: the controller reports a field of a hidden class (the bulkhead's lambdas) without its object, so 5 to 92 of the 10 to 112 dependent pairs of a run exist only for that reason. The case's proposal (proposals/0baea7981eae..., a five-line change to the controller with a test, not applied to shared code) removes those pairs, and a labelled diagnostic that is no row and is not counted ran the explorations with it: 5 to 20 pairs a run, the cancellation-first observation at run 10 instead of 144, and still no end within 800, 300 and 200 runs.\n\nThe review also carries the first review's finite observations, made again: 16 caller histories on 19 sides, all as registered, among them the seven remaining defects it leads with (X4.18 on both pins; X4.8, X4.9, X4.10, X4.12, X4.14 and X4.15 on the merge only), and one question for the maintainers on what a throwing event listener is meant to leave.\n\nTwo jobs, both passed, results in commit 319b68f8b6d1 (jj change mwtlsxtupqtq): 20261208-181125-pr-resilience4j-2506-review-b556d961 under plan revision 1, which the publisher could not use because the case's own step had left X4.7's finite row beside its replacement, and 20261208-181125-pr-resilience4j-2506-review-a206aacc under plan revision 2, the one corrected attempt, whose rows the review reports. The two agree in every count, observation and first-seen run and differ in times, in the rebuilt archives' digests and in a few bytes of the compressed records. No job is pending for this case.\n\nVerified: project-publish gives state reported from the second job (19 finite sides matched, 21 open sides), with the first job listed as an attempt under revision 1 and its 20 finite rows matched; the review binds the final evidence-notes.md by digest; the tests chosen for the change are none (the case's files are run by its jobs) and the commit's check must report 0 errors. repaired-attempt.json is the round's record (stretchResult false; the lost permit shown by the landed explorer true), evidence-notes.md holds the numbers of both jobs and the harness correction, and fork-story.md is finished.",
       "log_sha256": "b1ba057baa315e4734a46b8b6c8de5c6d86047e8c57839a55d5fb9f2f75a6fad"
     },
     {
       "change_id": "mwtlsxtupqtqpxtqnsvnoxxxqyxrnmrz",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "0ffa1a48fbf41db77051aa9bb555e255c9d34e74",
+      "immutable": true,
       "summary": "Merge the single-agent run pr-resilience4j-2506-5b07519d9213-brief into the line",
       "body": "The single-agent run pr-resilience4j-2506-5b07519d9213-brief (session ad0032ad-7ef1-4a38-b793-2096de294906) worked in the workspace proof-line-proving-45ad0255b641 while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "b1ba057baa315e4734a46b8b6c8de5c6d86047e8c57839a55d5fb9f2f75a6fad"
     },
     {
       "change_id": "uuovqlomyuxwlvvzsnwnxrpomkzkmmvm",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "2b28df7d4641fa8bf178bc084e1a4a365c50476a",
+      "immutable": true,
       "summary": "Bring the script inventory up to the landed scripts",
       "body": "The landing of the workspace proof-line-proving-45ad0255b641 left verification/scripts.md and scripts.json behind the scripts under verification/ (added verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/assessments/schedule-cover-1/public/adapter/review_one_permit_schedules.py). landing.py rendered them again with `jobs/script_inventory.py --write`, as it does when a landed line has a script the inventory lacks or lacks one it lists (VF-097 item 8), so that jobs/test_script_inventory.py holds on the line without anyone running it by hand.",
       "log_sha256": "b1ba057baa315e4734a46b8b6c8de5c6d86047e8c57839a55d5fb9f2f75a6fad"
     },
     {
       "change_id": "ozzxurzzwktmlxnzwktxryrlynpnpvpt",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "a93d9504c417241a5dd5626e861dc1d2ce4b9b7b",
+      "immutable": true,
       "summary": "Bring the review candidates up to the landed reviews",
       "body": "The landing brought reviews whose findings verification/review-candidates.md did not list yet, or no longer lists as they are: review_candidates.py rendered it again from every published review (4 candidate(s) new to the page). The page is generated; what was decided about a candidate is in verification/review-candidates.json.",
       "log_sha256": "b1ba057baa315e4734a46b8b6c8de5c6d86047e8c57839a55d5fb9f2f75a6fad"
     },
     {
       "change_id": "msmqrlqztzywwuwrzxloukrnwpqtwpkz",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "92bd0bcfe89f30f75e0f56b17c5e6d228bbf404e",
+      "immutable": true,
       "summary": "Record the completed project phase",
       "body": "pr-resilience4j-2506-5b07519d9213-brief finished its pinned domain phase.",
       "log_sha256": "b1ba057baa315e4734a46b8b6c8de5c6d86047e8c57839a55d5fb9f2f75a6fad"
     },
     {
       "change_id": "zlpsulwyytqrmvwuwykurvrmzptukzlk",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "b641f70ecb995d8fee0476e8e44460b158aee65a",
+      "immutable": true,
       "summary": "Bring the record of in-the-loop-concurrency-transfer-10's forks up to da",
       "body": "pr-resilience4j-2506-5b07519d9213-brief landed its turn of the family's forked proving session. `llm-dlc/loops/forks/in-the-loop-concurrency-transfer-10.md` is the family's record of its past fork sessions: the facts of each are written from the queue's and the runs' records, and a case's story is taken from the file its fork wrote in the case's folder.",
+      "log_sha256": "b1ba057baa315e4734a46b8b6c8de5c6d86047e8c57839a55d5fb9f2f75a6fad"
+    },
+    {
+      "change_id": "ltupmnkpwkoyxomxqlwpywmskppuvszp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the continued project phase",
+      "body": "pr-pulsar-25988-5c13e2602dd2-brief reads what its jobs returned.",
       "log_sha256": "b1ba057baa315e4734a46b8b6c8de5c6d86047e8c57839a55d5fb9f2f75a6fad"
     }
   ],
