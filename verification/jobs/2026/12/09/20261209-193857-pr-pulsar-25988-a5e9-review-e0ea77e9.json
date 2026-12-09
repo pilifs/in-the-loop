@@ -1,0 +1,65 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261209-193857-pr-pulsar-25988-a5e9-review-e0ea77e9",
+  "title": "Compare ownership of a pending Pulsar cache eviction on the parent and landing",
+  "description": "Repeat the revision-1 finite JVM observations on both Pulsar managed-ledger deployments. Under the witnessed empty reads, compare the returned eviction futures and the ordered executor admissions. Check the independent insertion control in the same receipt.",
+  "purpose": "test",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "public:jvm"
+    ],
+    "proof-line": [
+      "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/assessments/writer03-eviction-receipt"
+    ],
+    "proof-generation": [
+      "a143e3bfa0eb95cfb41bbeacb921e80a3a9b26a09de3d6b871dac0b92d2fb9bf"
+    ],
+    "proof-producer": [
+      "pr-pulsar-25988-a5e936821734-brief"
+    ],
+    "proof-family": [
+      "event-driven-commits-hardening"
+    ]
+  },
+  "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker.",
+  "case": "pr-pulsar-25988-a5e936821734",
+  "batch": {
+    "id": "pr-pulsar-25988-a5e936821734-proof",
+    "row": "review",
+    "work": "e0ea77e94aeb310f846cd7db2b5e1cc7300cfe4bc0ef967fa40cfb3ad1534545"
+  },
+  "submitted": {
+    "at": "2026-12-09T19:38:57.710151+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "9552c2c0497a46eadc3fc291f5a2b2cffebcd72faf90f94622b957bb2cc8aecf"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac"
+  ],
+  "resources": {
+    "cpus": 4,
+    "memory": "6G",
+    "duration": "20m",
+    "memoryLimit": "9G",
+    "timeout": "80m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Observe eviction futures, ordered admissions and threshold controls on both revisions",
+      "run": "ITL_FRESH_OBSERVATIONS=1 python3 llm-dlc/tools/project_worker.py verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/assessments/writer03-eviction-receipt ffb56012d3d79cfe713d7f223ce4961e52b2459650da6e199ef785b719ed7dea",
+      "phase": "other"
+    }
+  ],
+  "outputs": [
+    "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/assessments/writer03-eviction-receipt/runs"
+  ]
+}

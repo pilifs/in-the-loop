@@ -1,0 +1,89 @@
+{
+  "schema": "pulsar-eviction-staging-promotion/v1",
+  "at": "2026-12-09T21:09:10Z",
+  "rehearsal": "writer03-two-pr-02",
+  "entry": "pr-pulsar-25988-a5e936821734-brief",
+  "generation": "a143e3bfa0eb95cfb41bbeacb921e80a3a9b26a09de3d6b871dac0b92d2fb9bf",
+  "producerSession": "01a25c67-b083-7912-a46c-d9e02818f416",
+  "job": "20261209-193857-pr-pulsar-25988-a5e9-review-e0ea77e9",
+  "startedAttempts": [
+    "20261209-193857-pr-pulsar-25988-a5e9-review-e0ea77e9.001.f5df25"
+  ],
+  "resultSha256": "3bf0f301134ec66480e6e015d5d1c29b553722da57c065c1a9afe76e5d394922",
+  "landingSubmission": "land/pr-pulsar-25988-a5e936821734-brief/a143e3bfa0eb95cfb41bbeacb921e80a3a9b26a09de3d6b871dac0b92d2fb9bf/zqspqlyxvstvwosumkzxspqtltzmtwuq",
+  "landingAttempt": "fe17d65b771e63920b6bad72d90fe9b2cbbde0036386e1e63bc995cf0c99e664",
+  "A": "9c8a67a403b44417da936e3c3db93d6ce9787933",
+  "acceptedTree": "975b3611675ef559cae2e85de1bef9d2ea410713",
+  "coveringTestRun": "5dfd9200294f4796bf0666c04081e98f",
+  "coveringGateSha256": "456b294b41047922cdbd6b1b8f19186dd2427fe5aa826d1c68967512642fd65f",
+  "promotionRequest": "322fb998080e47c0060fd3273abd8b616acc197be8c0bb0b5f6a305c64c3f692",
+  "command": {
+    "aggregate": "remote/origin/main",
+    "answer": null,
+    "generation": 1,
+    "id": "322fb998080e47c0060fd3273abd8b616acc197be8c0bb0b5f6a305c64c3f692",
+    "kind": "RequestPromotion",
+    "payload": {
+      "authorizedBy": "promotion-request",
+      "base": "75e9b60ade37470ae308a766cc6bcf273fc92a42",
+      "cuts": [
+        {
+          "digest": "d01a0e4ae78f73050a3f166042fa69c7a94d72925575cc8119779190929d3ae4",
+          "kind": "trace-snapshot",
+          "session": "01a25c67-b083-7912-a46c-d9e02818f416"
+        }
+      ],
+      "inventory": "f0e7651a9ca9e1b50feca0b2ecf3879de61970fcf496cf30cd90f2ff2fa61dde",
+      "promotion": "20261209T210834Z-9c8a67a403b4",
+      "skip": null,
+      "target": "9c8a67a403b44417da936e3c3db93d6ce9787933",
+      "transfers": [
+        "1629af02c7f37a5d663f515a523dd1c4679b5e4ed9bbf07801b7daeaf5ca9f9a"
+      ],
+      "tree": "975b3611675ef559cae2e85de1bef9d2ea410713"
+    },
+    "state": "recorded"
+  },
+  "deliveries": [
+    {
+      "event": "1629af02c7f37a5d663f515a523dd1c4679b5e4ed9bbf07801b7daeaf5ca9f9a",
+      "consumer": "public-transfer",
+      "kind": "PublicTransferRequested",
+      "created": 1796850516.1563206,
+      "state": "pending",
+      "tries": 0
+    },
+    {
+      "event": "652042f5226ec0aafe20546b3713e4769e89d9235dd8f568c45a0d6fb56888e2",
+      "consumer": "promotion-finalize",
+      "kind": "RequestPromotion",
+      "created": 1796850516.1562653,
+      "state": "pending",
+      "tries": 0
+    }
+  ],
+  "commandStatusSha256": "954d7fd0e75dcfeda49e7401b11ede4ef5ff3935163545d7114b24b8c1fc3809",
+  "independentReadback": {
+    "at": "2026-12-09T21:09:10Z",
+    "binding": "9c8a67a403b44417da936e3c3db93d6ce9787933",
+    "commit": "9c8a67a403b44417da936e3c3db93d6ce9787933",
+    "cuts": [
+      {
+        "available": false,
+        "cutId": "251c992a86367d63eea26ded8bed145fca170acc679e5f4874cf353b591c58bb",
+        "locator": "raw-traces/01a25c67-b083-7912-a46c-d9e02818f416/d01a0e4ae78f73050a3f166042fa69c7a94d72925575cc8119779190929d3ae4.jsonl.gz",
+        "sealedBytes": 1342140,
+        "session": "01a25c67-b083-7912-a46c-d9e02818f416",
+        "sha256": "d01a0e4ae78f73050a3f166042fa69c7a94d72925575cc8119779190929d3ae4"
+      }
+    ],
+    "develop": "9c8a67a403b44417da936e3c3db93d6ce9787933",
+    "main": "75e9b60ade37470ae308a766cc6bcf273fc92a42",
+    "schema": "itl-hardening-independent-readback/v1",
+    "tags": {
+      "9c8a67a403b44417da936e3c3db93d6ce9787933": null
+    }
+  },
+  "independentReadbackSha256": "366a861ceedaa08eee72d67cc54b3266050840820d5abbc3893ca7968db64e8b",
+  "handoff": "JUnit records its checkpoint while the single public transfer for A is pending. The parent owns independent settlement."
+}

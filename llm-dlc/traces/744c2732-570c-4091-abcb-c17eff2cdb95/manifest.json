@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "744c2732-570c-4091-abcb-c17eff2cdb95",
-  "status": "open",
+  "status": "ended",
   "title": null,
   "first_prompt": "You are the SETUP AGENT for `verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/assessments/writer03-eviction-receipt/pr-pulsar",
   "client": {
@@ -12,51 +12,73 @@
     "claude-opus-5-5"
   ],
   "started": "2026-12-09T19:54:40.319Z",
-  "ended": "2026-12-09T19:57:15.979Z",
-  "duration_seconds": 156,
+  "ended": "2026-12-09T19:59:53.887Z",
+  "duration_seconds": 314,
   "stats": {
-    "turns": 1,
-    "api_calls": 17,
-    "tool_calls": 20,
+    "turns": 5,
+    "api_calls": 20,
+    "tool_calls": 23,
     "tool_errors": 0,
-    "compactions": 0,
-    "peak_context_tokens": 108338,
+    "compactions": 1,
+    "peak_context_tokens": 110105,
     "usage": {
-      "input_tokens": 34,
-      "output_tokens": 10364,
-      "cache_read_input_tokens": 1393907,
-      "cache_creation_input_tokens": 96575
+      "input_tokens": 40,
+      "output_tokens": 14018,
+      "cache_read_input_tokens": 1563402,
+      "cache_creation_input_tokens": 144254
     }
   },
   "tools": {
-    "Bash": 20
+    "Bash": 23
   },
   "files_touched": [],
   "context_windows": [
     {
       "index": 0,
       "started": "2026-12-09T19:54:40.319Z",
-      "ended": "2026-12-09T19:57:15.979Z",
+      "ended": "2026-12-09T19:58:23.685Z",
       "turns": 1,
-      "api_calls": 17,
+      "api_calls": 18,
       "usage": {
-        "input_tokens": 34,
-        "output_tokens": 10364,
-        "cache_read_input_tokens": 1393907,
-        "cache_creation_input_tokens": 96575
+        "input_tokens": 36,
+        "output_tokens": 11592,
+        "cache_read_input_tokens": 1502243,
+        "cache_creation_input_tokens": 98342
       },
-      "peak_context_tokens": 108338
+      "peak_context_tokens": 110105
+    },
+    {
+      "index": 1,
+      "started": "2026-12-09T19:58:53.280Z",
+      "ended": "2026-12-09T19:59:53.887Z",
+      "turns": 4,
+      "api_calls": 2,
+      "usage": {
+        "input_tokens": 4,
+        "output_tokens": 2426,
+        "cache_read_input_tokens": 61159,
+        "cache_creation_input_tokens": 45912
+      },
+      "peak_context_tokens": 57675
     }
   ],
   "log": {
-    "sha256": "f18dcf54505d85ee8ccd2cfc418d6a4e1ab9360e186363c6a333dab3ca51fa94",
-    "bytes": 976820,
-    "lines": 218,
-    "gzip_bytes": 213617,
-    "path": "llm-dlc/traces/744c2732-570c-4091-abcb-c17eff2cdb95/logs/f18dcf54505d85ee8ccd2cfc418d6a4e1ab9360e186363c6a333dab3ca51fa94.jsonl.gz"
+    "sha256": "832caff082b21c1d238922e9065ac31cb6145db6eb473e6ddaf33a88b8581454",
+    "bytes": 1471499,
+    "lines": 324,
+    "gzip_bytes": 355201,
+    "path": "llm-dlc/traces/744c2732-570c-4091-abcb-c17eff2cdb95/logs/832caff082b21c1d238922e9065ac31cb6145db6eb473e6ddaf33a88b8581454.jsonl.gz"
   },
   "subagents": [],
   "commits": [
+    {
+      "change_id": "wmxnzknwytkxukvqwmmlxqyxnzqykwyx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the admitted project phase",
+      "body": "pr-pulsar-25988-a5e936821734-brief-setup owns the setup phase of its pinned comparison.",
+      "log_sha256": "832caff082b21c1d238922e9065ac31cb6145db6eb473e6ddaf33a88b8581454"
+    },
     {
       "change_id": "xsuvlrmsrqwmrxnuzxlxrvkokowswsko",
       "commit_id": null,
@@ -64,9 +86,23 @@
       "summary": "Record the setup of pr-pulsar-25988-a5e936821734-brief (reused request)",
       "body": "The writer03-eviction-receipt assessment of apache/pulsar#25988 reuses the first assessment's setup request (verification/setups/concurrency-transfer-10/request.json, case t2-pulsar-25988), its input lock and receipt 9552c2c0497a unchanged: the plan's only task, landed-tests, is ready at builds on the pinned Temurin 25.0.5+8-LTS with both sides' managed-ledger archives at the plan's digests and the runtime closure kept. No job was submitted. Verified read-only: setup.py check reports no problems; the handoff the landing will write completes (lock 079be08e..., receipt 9552c2c0...), and the environment admission gate admits all eight claims T2.1-T2.8 with no role or route stopped. The batch's own setup-record files, which record --into also rewrote because the shared case is not read as reused, were restored.",
       "log_sha256": "f18dcf54505d85ee8ccd2cfc418d6a4e1ab9360e186363c6a333dab3ca51fa94"
+    },
+    {
+      "change_id": "tnrqqpwxloxytunlmssmprwrzsmlwmuz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Measure who owns a pending Pulsar eviction (verification pending)",
+      "body": "Register the three digest-checked revision-1 caller sources, both original deployments and the verified compile and observation handoff. Job 20261209-193857-pr-pulsar-25988-a5e9-review-e0ea77e9 measures eight controlled histories, including the public insertion boundary, in one fresh attempt with four CPUs, a 9 GiB limit and an 80-minute timeout. The changed-test selector found no separate case tests.",
+      "log_sha256": "832caff082b21c1d238922e9065ac31cb6145db6eb473e6ddaf33a88b8581454"
     }
   ],
   "logs": {
+    "832caff082b21c1d238922e9065ac31cb6145db6eb473e6ddaf33a88b8581454": {
+      "bytes": 1471499,
+      "lines": 324,
+      "gzip_bytes": 355201,
+      "url": null
+    },
     "f18dcf54505d85ee8ccd2cfc418d6a4e1ab9360e186363c6a333dab3ca51fa94": {
       "bytes": 976820,
       "lines": 218,
