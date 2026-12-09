@@ -1,0 +1,53 @@
+{
+ "schema": "itl-job-batch/v1",
+ "batch": "pr-junit-framework-6261-f0a17aca1ea5-proof",
+ "created": "2026-12-08T18:10:53.244808+00:00",
+ "title": "Review https://github.com/junit-team/junit-framework/pull/6261 on the pinned landed change",
+ "template": {},
+ "rows": [
+  {
+   "row": "review",
+   "override": {
+    "title": "Every schedule of a store creator that asks for its own value, on the original JUnit #6261 archives, with thirteen caller histories",
+    "description": "JUnit #6261 adds a guard to the two reads of a deferred value in NamespacedHierarchicalStore (junit-platform-engine): a thread that asks for a value it is itself creating gets a PreconditionViolationException, where the parent waits on its own unfinished FutureTask. This is the job of the review's reassessment `schedule-cover-1`, which asks what the schedule explorer (examples/tools/targets/schedule_explorer.py, as it landed) establishes on the question the first review left open. On the parent and the landed junit-platform-engine archives, rebuilt from the setup's bundle and bound to its receipt, the step first runs the thirteen registered caller histories of the first review, unchanged, one JVM a side each. It then explores two registered scenarios on the same archives with the store, its ConcurrentHashMap and its FutureTask stepped as they are: one actor whose creator asks the store for the key it is creating (T6.8: the landing should reject the request before any wait in every schedule, the parent should end with the actor parked on its own task), and a creator with a second requester let in from inside the creator (T6.15: both revisions should give the requester the created value). Capped checks on the setup's cached archives say that all four explorations will be refused in their first run: the second lookup of the key makes ConcurrentHashMap compare two CompositeKey records, and a record's generated equals reaches the native Class.isInstance through a method handle's linker, a call the controller registers no effect for. The job records that first stop with its receipt and with where the actor stood. As a registered diagnostic that is no review row, the step then repeats the four explorations with the controller of the case's proposal (proposals/6145e5bbbf53...), which gives such a native call the effect registered for the method it reaches: T6.8 to its end on both sides, T6.15 for at most 60 runs a side, plus one directed schedule of T6.15, run twice, in which the requester parks on the store's task before the value is published. Those records lie under with-proposed-effect/ and count for nothing in the review. No class of JUnit or the JDK is replaced, rewritten or summarized, and the shared explorer is not changed. This is the second job of the reassessment and the one corrected attempt for a harness stop: the first job (20261208-181053-pr-junit-framework-6-review-e8fa692f) passed and measured all of the above as expected, but the review's page could not be rendered from the plan it ran under, whose priorWork field was a record where the renderer expects text. Plan revision 2 writes that field as a paragraph and changes nothing else; a revised plan has another digest, so the same step runs again under it.",
+    "purpose": "test",
+    "workload": "generic",
+    "case": "pr-junit-framework-6261-f0a17aca1ea5",
+    "labels": {
+     "capability": [
+      "public:jvm",
+      "schedule-coverage:schedule-explorer"
+     ]
+    },
+    "requires": [
+     "java",
+     "javac"
+    ],
+    "needs": [
+     {
+      "readiness": "1a72b5b98efb6ae9ed827770d9b6693a2b4a57f0d5571018f35b096164268c3a"
+     }
+    ],
+    "environment": {
+     "network": "none"
+    },
+    "resources": {
+     "cpus": 4,
+     "memory": "8G",
+     "duration": "45m"
+    },
+    "steps": [
+     {
+      "name": "Observe thirteen store histories on both pins and explore every schedule of a creator that asks for its own value and of a second requester",
+      "run": "python3 verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/schedule-cover-1/public/adapter/review_own_value_request_schedules.py 288ef67f8affb75ce361107d6c77c09f0327bc031fce83657aaeebcbc8d85dc9",
+      "phase": "other"
+     }
+    ],
+    "outputs": [
+     "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/schedule-cover-1/runs"
+    ],
+    "expected": "Twenty-six original-JVM observations (thirteen histories on each pin) with their predictions; four explorations (two claims on each pin) with the explorer's receipt and run records, the independent checker's summary of each and, where the controller refused, the first stop and where the actor stood; and the diagnostic's four explorations with the proposal's controller, under their own folder."
+   }
+  }
+ ]
+}
