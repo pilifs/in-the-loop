@@ -1,0 +1,71 @@
+job 1 runs 3000 job 2 runs 3789
+of job 1's runs, the same choices, steps and observation at the same number in job 2: 3000
+first run number whose choices differ: None
+job 1 kinds by instructions an actor and observation:
+    (597, 304) A=pending B=pending handles=distinct jobs=[B,A] started=0 576
+    (304, 597) A=pending B=pending handles=distinct jobs=[A,B] started=0 576
+    (597, 304) A=pending B=pending handles=distinct jobs=[A,B] started=0 432
+    (304, 597) A=pending B=pending handles=distinct jobs=[B,A] started=0 432
+    (304, 461) A=pending B=pending handles=distinct jobs=[A,B] started=0 342
+    (304, 461) A=pending B=pending handles=distinct jobs=[B,A] started=0 259
+    (461, 304) A=pending B=pending handles=distinct jobs=[B,A] started=0 216
+    (461, 304) A=pending B=pending handles=distinct jobs=[A,B] started=0 162
+    (304, 56) A=pending B=pending handles=same jobs=[A] started=0 4
+    (56, 304) A=pending B=pending handles=same jobs=[B] started=0 1
+   all returned: True clock reads: 0
+job 2 kinds by instructions an actor and observation:
+    (597, 304) A=pending B=pending handles=distinct jobs=[B,A] started=0 721
+    (304, 597) A=pending B=pending handles=distinct jobs=[A,B] started=0 720
+    (597, 304) A=pending B=pending handles=distinct jobs=[A,B] started=0 541
+    (304, 597) A=pending B=pending handles=distinct jobs=[B,A] started=0 540
+    (304, 461) A=pending B=pending handles=distinct jobs=[A,B] started=0 432
+    (304, 461) A=pending B=pending handles=distinct jobs=[B,A] started=0 324
+    (461, 304) A=pending B=pending handles=distinct jobs=[B,A] started=0 288
+    (461, 304) A=pending B=pending handles=distinct jobs=[A,B] started=0 216
+    (304, 56) A=pending B=pending handles=same jobs=[A] started=0 5
+    (56, 304) A=pending B=pending handles=same jobs=[B] started=0 2
+   all returned: True clock reads: 0
+job 2 after run 3000 kinds by instructions an actor and observation:
+    (597, 304) A=pending B=pending handles=distinct jobs=[B,A] started=0 145
+    (304, 597) A=pending B=pending handles=distinct jobs=[A,B] started=0 144
+    (597, 304) A=pending B=pending handles=distinct jobs=[A,B] started=0 109
+    (304, 597) A=pending B=pending handles=distinct jobs=[B,A] started=0 108
+    (304, 461) A=pending B=pending handles=distinct jobs=[A,B] started=0 90
+    (461, 304) A=pending B=pending handles=distinct jobs=[B,A] started=0 72
+    (304, 461) A=pending B=pending handles=distinct jobs=[B,A] started=0 65
+    (461, 304) A=pending B=pending handles=distinct jobs=[A,B] started=0 54
+    (304, 56) A=pending B=pending handles=same jobs=[A] started=0 1
+    (56, 304) A=pending B=pending handles=same jobs=[B] started=0 1
+   all returned: True clock reads: 0
+job 2: runs at which the given schedule was shorter than in every earlier run (run, length): [(1, 66), (380, 22), (1515, 12)]
+job 2: first position at which B moves, in blocks (run, position, runs): [[0, 125, 1], [1, 65, 379], [380, 21, 1135], [1515, 11, 2270], [3785, 125, 1], [3786, 65, 2], [3788, 11, 1]] ... blocks 7
+job 2: first position at which A moves, in blocks (run, position, runs): [[0, 0, 3789]] ... blocks 1
+job 2 runs in which B moves first: 0 A first: 3789
+job 1 runs in which B moves first: 0 A first: 3000
+T2.13 landing, runs 0 and 1: given 0 and 1699, 3402 and 3513 transitions, the same for the first 1698
+   both   1695  actor 0  org.apache.bookkeeper.mledger.impl.cache.RangeEntryCacheManagerImpl$$Lambda/hidden.<init>(Lorg/apache/bookkeeper/mledger/impl/cache/RangeEntryCacheManagerImpl;Ljava/util/concurrent/CompletableFuture;)V:1  op 183  []
+   both   1696  actor 0  java.lang.Object.<init>()V:0  op 177  []
+   both   1697  actor 0  org.apache.bookkeeper.mledger.impl.cache.RangeEntryCacheManagerImpl$$Lambda/hidden.<init>(Lorg/apache/bookkeeper/mledger/impl/cache/RangeEntryCacheManagerImpl;Ljava/util/concurrent/CompletableFuture;)V:6  op 181  [["F", "org.apache.bookkeeper.mledger.impl.cache.RangeEntryCacheManagerImpl$$Lambda+0x00000000851d9238.arg$1", "w"]]
+   run 0  1698  actor 0  org.apache.bookkeeper.mledger.impl.cache.RangeEntryCacheManagerImpl$$Lambda/hidden.<init>(Lorg/apache/bookkeeper/mledger/impl/cache/RangeEntryCacheManagerImpl;Ljava/util/concurrent/CompletableFuture;)V:11  op 181  [["F", "org.apache.bookkeeper.mledger.impl.cache.RangeEntryCacheManagerImpl$$Lambda+0x00000000851d9238.arg$2", "w"]]
+   run 0  1699  actor 0  org.apache.bookkeeper.mledger.impl.cache.RangeEntryCacheManagerImpl$$Lambda/hidden.<init>(Lorg/apache/bookkeeper/mledger/impl/cache/RangeEntryCacheManagerImpl;Ljava/util/concurrent/CompletableFuture;)V:14  op 177  []
+   run 1  1698  actor 1  OneEvictionForTwoInserts.actor1()V:0  op 178  [["s", "OneEvictionForTwoInserts.fixture", "r"]]
+   run 1  1699  actor 1  OneEvictionForTwoInserts.actor1()V:3  op 180  [["f", 2409, "OneEvictionForTwoInserts$Fixture.cache", "r"]]
+T2.13 landing, runs 1 and 2: given 1699 and 3440, 3513 and 3363 transitions, the same for the first 3017
+   both   3014  actor 1  java.util.concurrent.ThreadLocalRandom.nextSecondarySeed()I:65  op 178  [["s", "java.util.concurrent.ThreadLocalRandom.SECONDARY", "r"]]
+   both   3015  actor 1  java.util.concurrent.ThreadLocalRandom.nextSecondarySeed()I:69  op 182  [["u", 2400, "putInt", "w", "object"]]
+   both   3016  actor 1  java.util.concurrent.ThreadLocalRandom.nextSecondarySeed()I:73  op 172  []
+   run 1  3017  actor 1  java.util.concurrent.ConcurrentSkipListMap.doPut(Ljava/lang/Object;Ljava/lang/Object;Z)Ljava/lang/Object;:381  op 184  []
+   run 1  3018  actor 1  java.util.concurrent.ThreadLocalRandom.nextSecondarySeed()I:0  op 184  []
+   run 2  3017  actor 1  java.util.concurrent.ConcurrentSkipListMap.doPut(Ljava/lang/Object;Ljava/lang/Object;Z)Ljava/lang/Object;:540  op 182  []
+   run 2  3018  actor 1  java.util.concurrent.ConcurrentSkipListMap.addCount(J)V:1  op 180  [["f", 2515, "java.util.concurrent.ConcurrentSkipListMap.adder", "r"]]
+T2.13 landing, runs 0 and 2: given 0 and 3440, 3402 and 3363 transitions, the same for the first 1698
+   both   1695  actor 0  org.apache.bookkeeper.mledger.impl.cache.RangeEntryCacheManagerImpl$$Lambda/hidden.<init>(Lorg/apache/bookkeeper/mledger/impl/cache/RangeEntryCacheManagerImpl;Ljava/util/concurrent/CompletableFuture;)V:1  op 183  []
+   both   1696  actor 0  java.lang.Object.<init>()V:0  op 177  []
+   both   1697  actor 0  org.apache.bookkeeper.mledger.impl.cache.RangeEntryCacheManagerImpl$$Lambda/hidden.<init>(Lorg/apache/bookkeeper/mledger/impl/cache/RangeEntryCacheManagerImpl;Ljava/util/concurrent/CompletableFuture;)V:6  op 181  [["F", "org.apache.bookkeeper.mledger.impl.cache.RangeEntryCacheManagerImpl$$Lambda+0x00000000851d9238.arg$1", "w"]]
+   run 0  1698  actor 0  org.apache.bookkeeper.mledger.impl.cache.RangeEntryCacheManagerImpl$$Lambda/hidden.<init>(Lorg/apache/bookkeeper/mledger/impl/cache/RangeEntryCacheManagerImpl;Ljava/util/concurrent/CompletableFuture;)V:11  op 181  [["F", "org.apache.bookkeeper.mledger.impl.cache.RangeEntryCacheManagerImpl$$Lambda+0x00000000851d9238.arg$2", "w"]]
+   run 0  1699  actor 0  org.apache.bookkeeper.mledger.impl.cache.RangeEntryCacheManagerImpl$$Lambda/hidden.<init>(Lorg/apache/bookkeeper/mledger/impl/cache/RangeEntryCacheManagerImpl;Ljava/util/concurrent/CompletableFuture;)V:14  op 177  []
+   run 2  1698  actor 1  OneEvictionForTwoInserts.actor1()V:0  op 178  [["s", "OneEvictionForTwoInserts.fixture", "r"]]
+   run 2  1699  actor 1  OneEvictionForTwoInserts.actor1()V:3  op 180  [["f", 2409, "OneEvictionForTwoInserts$Fixture.cache", "r"]]
+run 1 given is a prefix of run 0 choices up to its last entry: True last differs: True
+run 2 given is a prefix of run 1 choices up to its last entry: True run 2 made 3363 choices of 3440 given
+run 2 terminal: {"kind": "refused", "class": "harness", "at": "schedule position 3363", "why": "actor 1 is not enabled there: the run is not the one the schedule was taken from"}

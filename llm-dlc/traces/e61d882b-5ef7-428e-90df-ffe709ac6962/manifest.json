@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-09T04:01:28.587Z",
-  "duration_seconds": 1869825,
+  "ended": "2026-12-09T04:01:52.800Z",
+  "duration_seconds": 1869849,
   "stats": {
     "turns": 765,
-    "api_calls": 8250,
-    "tool_calls": 7219,
+    "api_calls": 8252,
+    "tool_calls": 7220,
     "tool_errors": 68,
     "compactions": 29,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 119271,
-      "output_tokens": 5538490,
-      "cache_read_input_tokens": 2707346199,
-      "cache_creation_input_tokens": 16099680
+      "input_tokens": 119275,
+      "output_tokens": 5540754,
+      "cache_read_input_tokens": 2707658907,
+      "cache_creation_input_tokens": 16102442
     }
   },
   "tools": {
-    "Bash": 6461,
+    "Bash": 6462,
     "SendMessage": 279,
     "Edit": 129,
     "Read": 97,
@@ -583,24 +583,24 @@
     {
       "index": 29,
       "started": "2026-12-09T02:59:55.840Z",
-      "ended": "2026-12-09T04:01:28.587Z",
+      "ended": "2026-12-09T04:01:52.800Z",
       "turns": 3,
-      "api_calls": 25,
+      "api_calls": 27,
       "usage": {
-        "input_tokens": 60,
-        "output_tokens": 15059,
-        "cache_read_input_tokens": 3422310,
-        "cache_creation_input_tokens": 142064
+        "input_tokens": 64,
+        "output_tokens": 17323,
+        "cache_read_input_tokens": 3735018,
+        "cache_creation_input_tokens": 144826
       },
-      "peak_context_tokens": 155798
+      "peak_context_tokens": 158560
     }
   ],
   "log": {
-    "sha256": "23a43f2c5e4ea90ca95ace1d9c41771fa075f541a1ff003e81e1a3887b6e3ed6",
-    "bytes": 148760052,
-    "lines": 71854,
-    "gzip_bytes": 25527549,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/23a43f2c5e4ea90ca95ace1d9c41771fa075f541a1ff003e81e1a3887b6e3ed6.jsonl.gz"
+    "sha256": "f7c123e2ab22188b9d1b188d7c10028470d3fd822aa0fd9397ae4baa3d730071",
+    "bytes": 148778201,
+    "lines": 71863,
+    "gzip_bytes": 25530553,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/f7c123e2ab22188b9d1b188d7c10028470d3fd822aa0fd9397ae4baa3d730071.jsonl.gz"
   },
   "subagents": [
     {
@@ -35628,6 +35628,22 @@
       "summary": "Record the watcher’s decisions and queue log for pr-pulsar-25988-5c13e2602dd2-brief",
       "body": "Record the watcher’s progress on the single-agent run pr-pulsar-25988-5c13e2602dd2-brief before landing its work.",
       "log_sha256": "23a43f2c5e4ea90ca95ace1d9c41771fa075f541a1ff003e81e1a3887b6e3ed6"
+    },
+    {
+      "change_id": "mpznwtlkyxzkuzwztqqkztsyywxvowpr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Publish the Pulsar #25988 schedule-cover review from the second job: the parent's search is complete and refuted",
+      "body": "Reassessment schedule-cover-1 of apache/pulsar#25988 (round 2 of the concurrency transfer study, T2): what the schedule explorer, as landed, establishes on 'two triggers above the threshold share one eviction'. The review now reports the second job, 20261208-180907-pr-pulsar-25988-5c13-review-f2b94b60, which ran the same step under plan revision 2 and passed in 1h54m at a 3.3 GiB peak. On the landed archive every schedule of the two triggers ends with one shared pending future and one accepted job (22 runs, complete, accepted by the independent checker with 88 races). On the parent the explorer's search is now complete too: 3,785 runs within the registered 6,000, 1,292,615 transitions, 39,915 races checked, and four outcomes in all, two of them two distinct pending futures with two accepted jobs (first at runs 1 and 4). The explorer itself ran the first schedule of each outcome a second time, so the review's sentence that it found the witness and ran it twice is true as written. The control below the threshold is established on both sides in one run each.\n\nPlan revision 2 had registered six predictions for this search, after the first job's evidence and labelled so. Five held (complete within the limit, refuted, exactly the first job's four observations with both callers returned in every run, each first schedule repeated by the explorer, the installer check differing in no run). One did not: the search was expected to end between about 3,030 and 3,300 runs and took 3,785. The notes say why the forecast was wrong: the kinds of run it expected to even out stayed unequal (756 against 504, 4 against 1). The second job's first 3,000 runs are the first job's run for run, in choices, instructions an actor and observation.\n\nStill open, on both sides, with the first stop of each in the notes: T2.13, the same property through the public insert (the explorer stops because two runs of one schedule take different branches of ConcurrentSkipListMap.doPut, whose index levels are drawn at random; in the second job the landing's stop came as the explorer's refusal of a schedule that no longer applied, and the job step's row words it 'wrote no receipt', which is wrong there and is said so in the notes), and T2.10, the induction over eviction epochs, for which no route here produces a certificate. The three registered remaining defects (T2.7, T2.8, T2.11) were observed again on both revisions with the strings registered for them, and the two maintainer questions stand. No further remaining-defect claim is registered: the code gives no reason for one.\n\nThe first job, 20261208-180907-pr-pulsar-25988-5c13-review-476ff335, is listed by the review as an attempt under plan revision 1 and its own report stays as review-under-revision-1.md. repaired-attempt.json is the round's record for both jobs: a repaired core transfer by the round's three conditions, two jobs of at most three, three legs, no harness correction; scoring is the parent's. readings/job-2-run-records.txt (71 lines, SHA-256 ab728fc23788460cacb1473de56cbc9697641200a7a5bfc62e9ea9203189fdd0) is what was read from both jobs' run records. No job is pending for this case.\n\nVerified: project-publish gives state reported from the second job (18 finite sides matched, three schedule covers, one schedule counterexample, four open sides) and binds the final evidence-notes.md by digest; the round's record is generated from the two jobs' summaries, their collected receipts and the published review; the tests chosen for the change are none (the case's files are run by its jobs).",
+      "log_sha256": "f7c123e2ab22188b9d1b188d7c10028470d3fd822aa0fd9397ae4baa3d730071"
+    },
+    {
+      "change_id": "ypyqnvpswmzyzkmwpxskntsqnznpqsno",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run pr-pulsar-25988-5c13e2602dd2-brief into the line",
+      "body": "The single-agent run pr-pulsar-25988-5c13e2602dd2-brief (session ad0032ad-7ef1-4a38-b793-2096de294906) worked in the workspace proof-line-proving-45ad0255b641 while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "f7c123e2ab22188b9d1b188d7c10028470d3fd822aa0fd9397ae4baa3d730071"
     }
   ],
   "logs": {
@@ -42141,6 +42157,12 @@
       "bytes": 130849138,
       "lines": 62920,
       "gzip_bytes": 22327371,
+      "url": null
+    },
+    "f7c123e2ab22188b9d1b188d7c10028470d3fd822aa0fd9397ae4baa3d730071": {
+      "bytes": 148778201,
+      "lines": 71863,
+      "gzip_bytes": 25530553,
       "url": null
     },
     "f83e40d6b70b3d73039c5b81a4014b749931c37eb05f496b7a44b799f6b3a3e9": {
