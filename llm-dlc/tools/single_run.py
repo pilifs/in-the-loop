@@ -135,7 +135,7 @@ import landing
 import loop_stats
 import queue_keeping
 import run_common
-from run_record import (unfinished_setup, record_gaps, GENERATE_CLIENT, GENERATE_COMPACT, GENERATE_EFFORT, GENERATE_HANDOFF, GENERATE_KINDS,
+from run_record import (single_parent, unfinished_setup, record_gaps, GENERATE_CLIENT, GENERATE_COMPACT, GENERATE_EFFORT, GENERATE_HANDOFF, GENERATE_KINDS,
                         GENERATE_MODEL, GENERATE_TEMPLATE, NAME, PLANNING_HANDOFF, PLANNING_TEMPLATE, Problem,
                         Run, SETUP_CLIENT, SETUP_EFFORT, SETUP_MODEL, SETUP_NOTES, SETUP_RECORD,
                         SETUP_SECTIONS, SETUP_TEMPLATE, SIGN_IN_STATUS, needs_now, notes_of,
@@ -734,12 +734,13 @@ def proof_guidance(queued: dict) -> str:
     if queued.get("phase") != "domain" or queued.get("kind") == "proof-domain":
         return ""
     mode = (queued.get("settings") or {}).get("proofMode")
-    if mode == "single-parent":
-        return ("Own the product implementation, proofs and evaluation in this domain session. Complete the brief’s "
-                "domain tasks yourself, even when it describes several agents. For example, register a claim and "
-                "control, submit the proof job and prepare another case while it runs. Choose the sequence and use "
-                "the receipts to finish every requested review. Commit your next decision and job IDs before compaction. "
-                "Surface any acceptance criterion requiring an independent evaluator.")
+    if single_parent(queued):
+        return ("I trust you to carry this brief through in your own session. Choose how to break down the work "
+                "and which step to take next. Use another cycle when you need one. Submit builds, jobs or tests "
+                "when needed, and use their results to guide your next decision.\n\n"
+                "When you reach the stopping point, summarize the outcome and its evidence in your closing message. "
+                "If a proof is unsuccessful, record the first blocker and what would justify trying again later. "
+                "Leave that proof for a later attempt.")
     if mode == "two-pr-fork":
         return ("Own the product decisions and evaluate the sealed results. Delegate the full registered proof backlog "
                 "for each PR to the brief-lived fork. Group eligible PRs in one round with their controls, allowed "
@@ -785,6 +786,8 @@ def _loop(run: Run) -> int:
         env["ITL_SETUP_ROUTING_INDEX"] = json.dumps(routing_index)
     if guidance := proof_guidance(data.get("queue") or {}):
         env["FEATURE_LOOP_PROOF_GUIDANCE"] = guidance
+        if single_parent(data["queue"]):
+            env["FEATURE_LOOP_SINGLE_PARENT"] = "1"
     env.pop("ITL_CASE_CONTINUE", None)
     if (data.get("queue") or {}).get("openCases"):
         env["ITL_CASE_CONTINUE"] = str(run.continuation(data))

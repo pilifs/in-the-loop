@@ -456,6 +456,16 @@ run_claude() {
   [[ -n "$COMPACT_AT" ]] && compact=(--autocompact "$COMPACT_AT")
   local codex_compact=()
   [[ -n "$COMPACT_AT" ]] && codex_compact=(--compact-at "$COMPACT_AT")
+  local agent_options=()
+  if [[ -n "${FEATURE_LOOP_SINGLE_PARENT:-}" ]]; then
+    case "$CLIENT" in
+      codex)
+        agent_options=(--no-subagents)
+        [[ -z "$fresh" ]] && agent_options+=(--require-thread)
+        ;;
+      claude) agent_options=(--disallowedTools Agent Task) ;;
+    esac
+  fi
   FRESH=
   (
     [[ -n "${LOOP_WATCH_PID:-}" ]] && printf '%s\n' "$BASHPID" >"$LOOP_WATCH_PID"
@@ -471,11 +481,11 @@ run_claude() {
         exec python3 "$AGENT_CLIENT" compact --client "$CLIENT" --session "$SESSION_ID" --cwd "$ROOT"
       fi
       exec python3 "$AGENT_CLIENT" run --client "$CLIENT" --session "$SESSION_ID" --model "$MODEL" --effort "$EFFORT" \
-        --cwd "$ROOT" "${codex_compact[@]}" "$1"
+        --cwd "$ROOT" "${codex_compact[@]}" "${agent_options[@]}" "$1"
     fi
     unset CODEX_THREAD_ID CODEX_SESSION_ID "${!ANTIGRAVITY_@}"  # a Codex or agy session that started this loop is not this session
     exec claude -p "$1" "${session[@]}" --model "$MODEL" --effort "$EFFORT" "${compact[@]}" \
-      --permission-mode auto --output-format stream-json --verbose </dev/null
+      "${agent_options[@]}" --permission-mode auto --output-format stream-json --verbose </dev/null
   ) | tee ${2:+"$2"} | LOOP_TURN_SESSION=$SESSION_ID LOOP_TURN_CLIENT=$CLIENT LOOP_TURN_KIND=${3:-turn} LOOP_TURN_FRESH=$fresh show_progress
 }
 

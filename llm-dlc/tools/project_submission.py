@@ -54,10 +54,15 @@ def submit_project(root: Path, argument: str, get=None, *, assessment=None, revi
         for r in members:
             if project_routing.digest(r["routing"]) != r["routingSha256"] or r["routing"]["revisions"] != r["revisions"]:
                 raise Problem("a frozen source decision has different evidence or revisions")
-    # All project submissions use the watcher's queue. Read the supplied list in the caller's checkout first.
-    caller, root = root, watcher_root(root)
-    # A `prove` from inside a run: the run produces the review itself, and the queue is told so (generator_wait).
-    submitter = enclosing_run(caller, root)
+    home = watcher_root(root)
+    submitter = enclosing_run(root, home)
+    run = run_record.owning_parent(home, submitter) if inputs is None else None
+    parent_run = run["name"] if run else None
+    parent_name = run["queue"]["entry"] if run else None
+    if run and Path(run["folder"]).resolve() != root.resolve():
+        raise Problem(f"register this case in the workspace of {parent_run}: {run['folder']}")
+    if not run:
+        root = home
     line = None  # the watcher's landed line, read when a new entry would be queued
     if (revision or correction) and len(set(urls)) != 1:
         raise Problem("a pinned revision selects one PR")
@@ -130,16 +135,34 @@ def submit_project(root: Path, argument: str, get=None, *, assessment=None, revi
         name = project_pr.run_name(record)
         made = None
         prepared_routing = None
-        stood = standing(root, directory)  # what was there before this submission wrote anything
+        stood = None if parent_run else standing(root, directory)
         if not record.get("blocker") and not (root / directory / "comparison.json").is_file():
             prepared_routing = project_routing.assess(record, audit, get or project_pr.github)
-        with locked(root) as data:
+        with locked(home) as data:
             path = root / directory / "comparison.json"
             if path.is_file() and record.get("kind") and json.loads(path.read_text()).get("kind") != record["kind"]:
                 record["variant"] = record["kind"]
                 directory, name = project_pr.folder(record), project_pr.run_name(record)
                 path = root / directory / "comparison.json"
+            case = str(directory)
+            other = next((e for e in dead_letter.everywhere(data) if case in e.get("ownedCases", [])
+                          and e["name"] != parent_name and e["state"] not in ("removed", "done")), None)
+            if other:
+                raise Problem(f"{case} already belongs to parent {other['name']}")
+            if parent_run:
+                owner = next((e for e in dead_letter.everywhere(data)
+                              if e.get("project") == str(directory) and e["state"] != "done"), None)
+                if owner:
+                    raise Problem(f"{directory} already belongs to {owner['name']} ({owner['state']})")
+                parent = next((e for e in data["entries"] if e["name"] == parent_name
+                               and e.get("runs", {}).get("domain") == parent_run and e["state"] == "domain"), None)
+                if parent is None:
+                    raise Problem(f"the domain run {parent_run} no longer owns {parent_name}")
+                if case not in parent.get("ownedCases", []):
+                    queue_state.update_entry(parent, ownedCases=[*parent.get("ownedCases", []), case])
             if not path.is_file():
+                if parent_run:
+                    record["parentRun"] = parent_run
                 previous = project_pr.history(root, url)
                 record.update(submittedAt=datetime.now(timezone.utc).isoformat(timespec="microseconds"), entry=name)
                 if previous and not assessment and (inputs or {}).get("previousReport") is None:
@@ -199,13 +222,28 @@ def submit_project(root: Path, argument: str, get=None, *, assessment=None, revi
                     files.append(str(directory / "routing.json"))
                 if record.get("setup", {}).get("created"):
                     files.append(record["setup"]["request"])
-                if (not reuse_from and record.get("routingSha256") and routing["decision"] == "scope"
+                if (not parent_run and not reuse_from and record.get("routingSha256") and routing["decision"] == "scope"
                         and any(e.get("project") == str(directory) and "publish" in e.get("done", [])
                                 for e in dead_letter.everywhere(data))):
                     import project_review
                     if project_review.published_scope(path.parent, record):
                         result.append(project_status(root, url, selected=record))
                         continue
+            if parent_run:
+                # Only prepare explicitly requested reuse. The parent decides what to run and
+                # reports the outcome in its closing message, including an unsuccessful proof.
+                if reuse_from and record.get("reuseFrom") != reuse_from:
+                    raise Problem("this reassessment key is frozen to another evidence registration")
+                if reuse_from and not record.get("blocker"):
+                    if not record.get("routingSha256"):
+                        raise Problem("reusing evidence requires a frozen routing decision")
+                    import immutable
+                    import project_assessment
+                    plan = project_assessment.register(root, record, routing, reuse_from)
+                    project_assessment.recover_inputs(root, record, reuse_from)
+                    immutable.publish(path.parent / "plan.json", immutable.encoded(plan))
+                result.append(project_status(root, url, selected=record))
+                continue
             reviews_before = project_pr.wrote(root / directory)  # what stands at the review's paths before this submission writes
             if assessment and record.get("blocker"):
                 import project_review
@@ -341,8 +379,11 @@ def submit_project(root: Path, argument: str, get=None, *, assessment=None, revi
     batch_path = Path("verification/project-submissions") / batch_id / (proof_line.digest(members) + ".json")
     import immutable
     immutable.publish(root / batch_path, immutable.encoded({"schema": "project-submission/v1", "members": members}))
-    commit(root, [str(batch_path), *completed_files, LOG], "Record the revision pairs and input order of a project submission",
-           "Each input position names its immutable project comparison, including duplicates and unresolved entries.")
+    if not parent_run:
+        commit(root, [str(batch_path), *completed_files, LOG], "Record the revision pairs and input order of a project submission",
+               "Each input position names its immutable project comparison, including duplicates and unresolved entries.")
     for row in result:
+        if parent_run:
+            row.update(parentRun=parent_run, queueEntry=None)
         row["submissionBatch"] = batch_id
     return result
