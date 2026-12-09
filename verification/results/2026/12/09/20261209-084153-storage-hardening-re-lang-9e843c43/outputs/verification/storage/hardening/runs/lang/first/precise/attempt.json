@@ -1,0 +1,125 @@
+{
+  "schema": "itl-job-attempt/v1",
+  "id": "20261209-084341-storage-lang-first-5-precise-87ae39f4.001.762b50",
+  "job": "20261209-084341-storage-lang-first-5-precise-87ae39f4",
+  "number": 1,
+  "token": "762b50",
+  "host": "vm-1",
+  "runnerHost": "claude-vm",
+  "pid": 1143785,
+  "source": "bb2a3ede12099fa495ada764cb43daf81b25b515",
+  "startedAt": "2026-12-09T08:43:42+00:00",
+  "state": "finished",
+  "status": "passed",
+  "finishedAt": "2026-12-09T08:43:47+00:00",
+  "previous": null,
+  "capture": {
+    "state": "sealed",
+    "at": "2026-12-09T08:43:46+00:00",
+    "occurrences": {
+      "logs": "20261209T084346Z-61861645cab85e3a",
+      "outputs": "20261209T084346Z-642482e377e2304c",
+      "diff": "20261209T084346Z-66816059c5c25ccc"
+    },
+    "attempt": 1,
+    "fingerprints": {
+      "run": {
+        "sha256": "030d2d3fb21e73190a7991e880d1b17d2a2756680186bd08b3b4f55479006a89",
+        "files": 4,
+        "bytes": 18176
+      },
+      "work": {
+        "sha256": "188a7e26654b090dbfcc99d6bba0515260449eaa84b4618ff52ce38a9a7b23e9",
+        "files": 16,
+        "bytes": 48493
+      }
+    }
+  },
+  "released": [],
+  "spec": {
+    "$schema": "../../../../../jobs/schema/job.schema.json",
+    "schema": "itl-job/v2",
+    "id": "20261209-084341-storage-lang-first-5-precise-87ae39f4",
+    "title": "Replay lang precise on its original two pins",
+    "description": "Execute the registered original-JVM control and strict native caller from the shared verified input.",
+    "purpose": "verify",
+    "labels": {
+      "capability": [
+        "target:replay",
+        "proof-storage"
+      ]
+    },
+    "case": "precise",
+    "batch": {
+      "id": "storage-lang-first-5fcbff",
+      "row": "precise",
+      "work": "87ae39f4b709dd3b12a69cca3d09c572aca4f4cfa52eaf6a5c71e10616b23ca8"
+    },
+    "submitted": {
+      "at": "2026-12-09T08:43:41+00:00"
+    },
+    "needs": [
+      {
+        "readiness": "a8c817f067be99a8e9f5c03be371d2d800cbdf2a8c536bae951b64c51bd8a792"
+      }
+    ],
+    "resources": {
+      "cpus": 2,
+      "memory": "2G",
+      "duration": "1m",
+      "timeout": "6m"
+    },
+    "environment": {
+      "network": "none"
+    },
+    "steps": [
+      {
+        "name": "Run the registered caller on both pins",
+        "run": "python3 caller.py precise",
+        "phase": "proof"
+      }
+    ],
+    "outputs": [
+      "observations/precise.json"
+    ]
+  },
+  "path": "verification/jobs/2026/12/09/20261209-084341-storage-lang-first-5-precise-87ae39f4.json",
+  "runnerRoles": {
+    "source": "bb2a3ede12099fa495ada764cb43daf81b25b515",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": null,
+        "digest": "6eeb2565c7887af6ca6b23c94812e22b91927b26e2e322a52ff110655ce3a3f6",
+        "formatLevel": 5
+      },
+      "inputs": [
+        {
+          "key": "a8c817f067be99a8e9f5c03be371d2d800cbdf2a8c536bae951b64c51bd8a792",
+          "bundleDigest": "1bb3e8cc66a072dbf18397f0fe6c2e515acea9d358740c171a9bd2e45ac29963",
+          "resolvedBy": {
+            "job": "20261209-091500-storage-hardening-in-lang-7b6a7fbe",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": null,
+        "digest": "6eeb2565c7887af6ca6b23c94812e22b91927b26e2e322a52ff110655ce3a3f6",
+        "formatLevel": 5
+      }
+    }
+  },
+  "storage": {
+    "id": "20261209-084341-storage-lang-first-5-precise-87ae39f4.001.762b50",
+    "generation": "26ae2ce2f9d88b4ae7c0198bd4459270",
+    "path": "/home/filip/.local/share/in-the-loop/current-drive-pilot/data/work/20261209-084341-storage-lang-first-5-precise-87ae39f4/20261209-084341-storage-lang-first-5-precise-87ae39f4.001.762b50",
+    "access": "ordinary"
+  },
+  "prepared": true
+}

@@ -1,0 +1,25 @@
+Traceback (most recent call last):
+  File "/home/filip/code/in-the-loop/verification/.state/attempts/20261209-084153-storage-hardening-re-lang-9e843c43/001-5fcbff/work/verification/storage/hardening/exercise.py", line 365, in <module>
+    Replay(parser.parse_args().case).run()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/home/filip/code/in-the-loop/verification/.state/attempts/20261209-084153-storage-hardening-re-lang-9e843c43/001-5fcbff/work/verification/storage/hardening/exercise.py", line 328, in run
+    self.snapshots["consumerAfter"] = self.footprint()
+                                      ~~~~~~~~~~~~~~^^
+  File "/home/filip/code/in-the-loop/verification/.state/attempts/20261209-084153-storage-hardening-re-lang-9e843c43/001-5fcbff/work/verification/storage/hardening/exercise.py", line 219, in footprint
+    return {**seen, "blocks": geometry(self.router, seen, self.op["storage"]["project"])}
+                              ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/filip/code/in-the-loop/verification/.state/attempts/20261209-084153-storage-hardening-re-lang-9e843c43/001-5fcbff/work/verification/storage/hardening/exercise.py", line 106, in geometry
+    return {"perKey": {k: storage.measure(p) for k, p in rows.items()}, "allocatedBytes": total,
+                          ~~~~~~~~~~~~~~~^^^
+  File "/home/filip/code/in-the-loop/verification/.state/attempts/20261209-084153-storage-hardening-re-lang-9e843c43/001-5fcbff/work/jobs/storage.py", line 139, in measure
+    for st, row in itertools.chain([(folder.lstat(), None)], members(folder, contents=contents)):
+                   ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/filip/code/in-the-loop/verification/.state/attempts/20261209-084153-storage-hardening-re-lang-9e843c43/001-5fcbff/work/jobs/storage.py", line 116, in members
+    yield from walk(folder)
+  File "/home/filip/code/in-the-loop/verification/.state/attempts/20261209-084153-storage-hardening-re-lang-9e843c43/001-5fcbff/work/jobs/storage.py", line 115, in walk
+    yield from walk(path)
+  File "/home/filip/code/in-the-loop/verification/.state/attempts/20261209-084153-storage-hardening-re-lang-9e843c43/001-5fcbff/work/jobs/storage.py", line 115, in walk
+    yield from walk(path)
+  File "/home/filip/code/in-the-loop/verification/.state/attempts/20261209-084153-storage-hardening-re-lang-9e843c43/001-5fcbff/work/jobs/storage.py", line 109, in walk
+    raise Held("link leaves the allocation")
+storage.Held: link leaves the allocation

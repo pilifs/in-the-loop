@@ -1,0 +1,15 @@
+Traceback (most recent call last):
+  File "/home/filip/code/in-the-loop/verification/.state/attempts/20261209-084153-storage-hardening-re-numbers-f6d9029d/001-c6976a/work/verification/storage/hardening/exercise.py", line 365, in <module>
+    Replay(parser.parse_args().case).run()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/home/filip/code/in-the-loop/verification/.state/attempts/20261209-084153-storage-hardening-re-numbers-f6d9029d/001-c6976a/work/verification/storage/hardening/exercise.py", line 312, in run
+    self.start(jobs, "retry" if self.case == "guava" else "first")
+    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/filip/code/in-the-loop/verification/.state/attempts/20261209-084153-storage-hardening-re-numbers-f6d9029d/001-c6976a/work/verification/storage/hardening/exercise.py", line 245, in start
+    raise RuntimeError("reader did not start: " + self.diagnostic(jobs, log))
+RuntimeError: reader did not start: (at most 2.0 GiB a job), isolation none, keeping 8.0 GiB of the machine free, jobs at oom_score_adj 1000, state /home/filip/.local/share/in-the-loop/current-drive-pilot/data/scratch/storage-hardening/63428b843d9c1c5f49c1cb23622d89be/runner
+code: 6eeb2565c788, job format level 5; no handover (handover is off)
+disk: a floor of 64.0 GiB free at admission, held until 96.0 GiB is free again, report only: a job it would defer starts all the same, and is logged; 155.3 GiB free now
+20261209-084341-storage-numbers-firs-formal-6982766c: unschedulable: a step of it is to run with no network, and this machine cannot take the network away (the sandbox did not start (exit 1): bwrap: No permissions to create a new namespace, likely because the kernel does not allow non-privileged user namespaces. See <https://deb.li/bubblewrap> or <file:///usr/share/doc/bubblewrap/README.Debian.gz>.)
+finished 0 job(s)
+

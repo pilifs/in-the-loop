@@ -1,0 +1,406 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261209-084153-storage-hardening-re-lang-9e843c43",
+  "title": "Exercise the lang storage replay through the ordinary runner",
+  "status": "failed",
+  "summary": "failed: 1 failed step(s) in 8.6s, peak 641.2 MiB (estimated 3m00s, 5.0 GiB); 9 output file(s) changed",
+  "attention": [
+    "step 1 (Run and evaluate the registered storage exercise) exited 1, expected 0"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/09/20261209-084153-storage-hardening-re-lang-9e843c43.json",
+    "sha256": "5f68a390d4415233087d70c99111c91af4ba217a2ab6da82e2f01c60e9ecd4e1",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261209-084153-storage-hardening-re-lang-9e843c43",
+      "title": "Exercise the lang storage replay through the ordinary runner",
+      "description": "Replay the registered caller and strict targets in a disposable project queue on the current-drive storage router. Compare independently attributable attempts, operator usage, and archive and cleanup state to the original review.",
+      "purpose": "maintenance",
+      "labels": {
+        "capability": [
+          "proof-storage",
+          "target:replay"
+        ]
+      },
+      "case": "lang",
+      "batch": {
+        "id": "storage-hardening-replays",
+        "row": "lang",
+        "work": "9e843c43e87a8b8748d8d26d5839023dd89039dcd23b213b54e65c77974c4857"
+      },
+      "submitted": {
+        "at": "2026-12-09T08:41:53+00:00"
+      },
+      "resources": {
+        "cpus": 4,
+        "memory": "5G",
+        "duration": "3m",
+        "timeout": "15m"
+      },
+      "steps": [
+        {
+          "name": "Run and evaluate the registered storage exercise",
+          "run": "python3 verification/storage/hardening/exercise.py lang"
+        }
+      ],
+      "outputs": [
+        "verification/storage/hardening/runs/lang"
+      ]
+    }
+  },
+  "sourceCommit": "2b2403273499fa2133e287e5b7d8b28d14ceaff0",
+  "runnerRoles": {
+    "source": "2b2403273499fa2133e287e5b7d8b28d14ceaff0",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "371186b19fc6f3ff01046c86e868401f36cc157d",
+        "digest": "6eeb2565c7887af6ca6b23c94812e22b91927b26e2e322a52ff110655ce3a3f6",
+        "formatLevel": 5
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "371186b19fc6f3ff01046c86e868401f36cc157d",
+        "digest": "6eeb2565c7887af6ca6b23c94812e22b91927b26e2e322a52ff110655ce3a3f6",
+        "formatLevel": 5
+      }
+    }
+  },
+  "startedAt": "2026-12-09T08:43:22+00:00",
+  "finishedAt": "2026-12-09T08:43:49+00:00",
+  "wallSeconds": 27.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 1139514,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "6eeb2565c7887af6ca6b23c94812e22b91927b26e2e322a52ff110655ce3a3f6",
+      "commit": "371186b19fc6f3ff01046c86e868401f36cc157d",
+      "formatLevel": 5
+    }
+  },
+  "limits": {
+    "cpus": 4.0,
+    "memoryLimitBytes": 8053063680,
+    "timeoutSeconds": 900.0
+  },
+  "estimate": {
+    "cpus": 4.0,
+    "memoryBytes": 5368709120,
+    "durationSeconds": 180.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 672346112,
+    "wallSeconds": 8.6,
+    "cpuSeconds": 14.8,
+    "memoryOfEstimate": 0.13,
+    "durationOfEstimate": 0.05
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Run and evaluate the registered storage exercise",
+      "run": "python3 verification/storage/hardening/exercise.py lang",
+      "cwd": ".",
+      "status": "failed",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 900.0,
+      "cancelled": false,
+      "wallSeconds": 8.625,
+      "cpuSeconds": 14.778,
+      "cpuThrottledSeconds": 2.65,
+      "peakMemoryBytes": 672346112,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-run-and-evaluate-the-registere.log",
+        "lines": 25,
+        "bytes": 2560,
+        "sha256": "728ae23c6de3f0ab51facef80a2d07ee4581a093c45659897e444d2326257655",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "Traceback (most recent call last):",
+        "  File \"/home/filip/code/in-the-loop/verification/.state/attempts/20261209-084153-storage-hardening-re-lang-9e843c43/001-5fcbff/work/verification/storage/hardening/exercise.py\", line 365, in <module>",
+        "    Replay(parser.parse_args().case).run()",
+        "    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^",
+        "  File \"/home/filip/code/in-the-loop/verification/.state/attempts/20261209-084153-storage-hardening-re-lang-9e843c43/001-5fcbff/work/verification/storage/hardening/exercise.py\", line 328, in run",
+        "    self.snapshots[\"consumerAfter\"] = self.footprint()",
+        "                                      ~~~~~~~~~~~~~~^^",
+        "  File \"/home/filip/code/in-the-loop/verification/.state/attempts/20261209-084153-storage-hardening-re-lang-9e843c43/001-5fcbff/work/verification/storage/hardening/exercise.py\", line 219, in footprint",
+        "    return {**seen, \"blocks\": geometry(self.router, seen, self.op[\"storage\"][\"project\"])}",
+        "                              ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "  File \"/home/filip/code/in-the-loop/verification/.state/attempts/20261209-084153-storage-hardening-re-lang-9e843c43/001-5fcbff/work/verification/storage/hardening/exercise.py\", line 106, in geometry",
+        "    return {\"perKey\": {k: storage.measure(p) for k, p in rows.items()}, \"allocatedBytes\": total,",
+        "                          ~~~~~~~~~~~~~~~^^^",
+        "  File \"/home/filip/code/in-the-loop/verification/.state/attempts/20261209-084153-storage-hardening-re-lang-9e843c43/001-5fcbff/work/jobs/storage.py\", line 139, in measure",
+        "    for st, row in itertools.chain([(folder.lstat(), None)], members(folder, contents=contents)):",
+        "                   ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "  File \"/home/filip/code/in-the-loop/verification/.state/attempts/20261209-084153-storage-hardening-re-lang-9e843c43/001-5fcbff/work/jobs/storage.py\", line 116, in members",
+        "    yield from walk(folder)",
+        "  File \"/home/filip/code/in-the-loop/verification/.state/attempts/20261209-084153-storage-hardening-re-lang-9e843c43/001-5fcbff/work/jobs/storage.py\", line 115, in walk",
+        "    yield from walk(path)",
+        "  File \"/home/filip/code/in-the-loop/verification/.state/attempts/20261209-084153-storage-hardening-re-lang-9e843c43/001-5fcbff/work/jobs/storage.py\", line 115, in walk",
+        "    yield from walk(path)",
+        "  File \"/home/filip/code/in-the-loop/verification/.state/attempts/20261209-084153-storage-hardening-re-lang-9e843c43/001-5fcbff/work/jobs/storage.py\", line 109, in walk",
+        "    raise Held(\"link leaves the allocation\")",
+        "storage.Held: link leaves the allocation"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "host",
+        "enforced": false,
+        "why": "the host's network, as the runner's machine gives it"
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/storage/hardening/runs/lang/before.json",
+      "change": "added",
+      "bytes": 2134,
+      "sha256": "7d2615266b0aeb5a53cf6554f6ef1b11e6fe53e04bcd4a4928663d511ff1e071",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/storage/hardening/runs/lang/first/precise/attempt-result.json",
+      "change": "added",
+      "bytes": 11524,
+      "sha256": "5ca83bce98247e38629903d288a404471fa947d3ea9d573ac9b4ff5ce66fff25",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/storage/hardening/runs/lang/first/precise/attempt.json",
+      "change": "added",
+      "bytes": 3808,
+      "sha256": "a4130a901df0942e597632a8cf31ab8732fad94c6a30b107ae043fa85ceb7815",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/storage/hardening/runs/lang/first/precise/collected.json",
+      "change": "added",
+      "bytes": 11853,
+      "sha256": "bbee6f2f73fff8278027787a85672c2212924ea5d75e143e8eae77722a4acc3a",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/storage/hardening/runs/lang/first/precise/proof.json",
+      "change": "added",
+      "bytes": 8818,
+      "sha256": "47a801bdea4aa5402ab65896c1b0fa7af077e85783e911243da78fc01f7754ce",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/storage/hardening/runs/lang/first/preserved/attempt-result.json",
+      "change": "added",
+      "bytes": 11572,
+      "sha256": "b745ce8ef368c362c5c59725cd49f7eab916605d74214c233e4219b085b080dc",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/storage/hardening/runs/lang/first/preserved/attempt.json",
+      "change": "added",
+      "bytes": 3832,
+      "sha256": "2c92c2c7cd8d35eea50af10fdd82e8d17bc8b2c5a2559963255d2ab443646019",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/storage/hardening/runs/lang/first/preserved/collected.json",
+      "change": "added",
+      "bytes": 11903,
+      "sha256": "1e8ba3efb5961465312fa9c44e55025d92974aacee0e7b82adaf0a4d31bd637f",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/storage/hardening/runs/lang/first/preserved/proof.json",
+      "change": "added",
+      "bytes": 8768,
+      "sha256": "43441164f9c0938ce1bef7f06271bcf4b50d56a0a693f7bda8e41d7fd6b603c8",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-09T08:46:53+00:00",
+    "applied": [],
+    "conflicts": [],
+    "kept": [
+      "verification/storage/hardening/runs/lang/before.json",
+      "verification/storage/hardening/runs/lang/first/precise/attempt-result.json",
+      "verification/storage/hardening/runs/lang/first/precise/attempt.json",
+      "verification/storage/hardening/runs/lang/first/precise/collected.json",
+      "verification/storage/hardening/runs/lang/first/precise/proof.json",
+      "verification/storage/hardening/runs/lang/first/preserved/attempt-result.json",
+      "verification/storage/hardening/runs/lang/first/preserved/attempt.json",
+      "verification/storage/hardening/runs/lang/first/preserved/collected.json",
+      "verification/storage/hardening/runs/lang/first/preserved/proof.json"
+    ],
+    "why": "not applied: the job failed",
+    "staged": "9a278a31b7e524559f6b7bf873a23eb967da6d02f6a3089af9cc2ef305ae1272",
+    "disk": {
+      "resultBytes": 229376,
+      "retainedBytes": 245760
+    }
+  },
+  "attempt": {
+    "id": "20261209-084153-storage-hardening-re-lang-9e843c43.001.5fcbff",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261209-084153-storage-hardening-re-lang-9e843c43/001-5fcbff",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 18.4,
+  "declared": [
+    {
+      "path": "verification/storage/hardening/runs/lang",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 9
+      },
+      "producer": "20261209-084153-storage-hardening-re-lang-9e843c43.001.5fcbff"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "failed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 0,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": {
+      "step": 1,
+      "name": "Run and evaluate the registered storage exercise",
+      "reason": "exit",
+      "exitCode": 1
+    }
+  },
+  "fulfillment": {
+    "state": "unfulfilled",
+    "unmet": [
+      {
+        "kind": "step",
+        "step": 1,
+        "why": "exit 1, expected 0"
+      }
+    ]
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 89.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 27.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 18.4,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 8.6,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 14.8,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 8.6
+    },
+    "queue": {
+      "writtenAt": null,
+      "announcedAt": "2026-12-09T08:42:49+00:00",
+      "seenAt": "2026-12-09T08:43:22+00:00",
+      "admittedAt": "2026-12-09T08:43:22+00:00",
+      "startedAt": "2026-12-09T08:43:22+00:00",
+      "runnerAtWorkWhenAnnounced": false,
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": 33.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261209T084349Z-57205916f93301f0",
+      "outputs": "20261209T084349Z-6088753a4360efe2",
+      "diff": "20261209T084349Z-631624dde716e41c",
+      "workdir": "20261209T084449Z-929225bae4019c5e"
+    }
+  },
+  "workdir": "/home/filip/code/in-the-loop/verification/.state/attempts/20261209-084153-storage-hardening-re-lang-9e843c43/001-5fcbff/work",
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 176404307968,
+    "peakBytes": 3215712256,
+    "endBytes": 3215712256,
+    "retainedBytes": 3215712256,
+    "samples": 5,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}
