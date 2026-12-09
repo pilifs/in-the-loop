@@ -1,0 +1,268 @@
+{
+ "accepts": "parent after independent Git, served-byte, original-receipt and replay checks on both case rows",
+ "blockers": [
+  {
+   "blocker": "step",
+   "effective": {
+    "checkout": "whole",
+    "checkoutWhy": "its view does not narrow: a view hides nothing unless it asks to (`narrow: true`)",
+    "generation": "78554af42f5e455627ea572d08043586b27b1081c675534c3815992635a78178",
+    "landed": {
+     "pr-junit-framework-6261-8f9a7828dab2-brief": "tzvpxxum Merge the single-agent run pr-junit-framework-6261-8f9a7828dab2-brief...",
+     "pr-junit-framework-6261-8f9a7828dab2-brief-setup": "ornkwtvs Merge the single-agent run pr-junit-framework-6261-8f9a7828dab2-brief..."
+    },
+    "mode": "assisted-assets",
+    "requestedMode": "assisted-assets",
+    "runs": {
+     "domain": {
+      "client": "codex",
+      "legs": 1,
+      "model": "gpt-6.2-astra",
+      "run": "pr-junit-framework-6261-8f9a7828dab2-brief",
+      "session": "39ca2d09-0269-4eca-99aa-94ad02dd323f"
+     },
+     "generate": {
+      "client": "codex",
+      "legs": 1,
+      "model": "gpt-6.2-astra",
+      "run": "pr-junit-framework-6261-8f9a7828dab2-generate",
+      "session": "858304f5-a779-49e7-ac74-027a3902ffff"
+     },
+     "setup": {
+      "client": "claude",
+      "legs": 1,
+      "model": "claude-opus-5-5",
+      "run": "pr-junit-framework-6261-8f9a7828dab2-brief-setup",
+      "session": "bfc3a116-e9f6-4924-9ae8-57e2c5713089"
+     }
+    },
+    "toolRevision": "72e44e0b6b8b591fa4de4fb2eaf4ff7d46da7ac2",
+    "viewSha256": "49ca32b61f8e3fababc353459692c5cdb013b40610b8a147d220179fcb1a6b72"
+   },
+   "entry": "pr-junit-framework-6261-8f9a7828dab2-brief",
+   "slot": "junit--writer03-original-review",
+   "stage": "checkpoint",
+   "state": "blocked",
+   "url": "https://github.com/junit-team/junit-framework/pull/6261",
+   "why": "the Proof Workflow report could not be verified: the collector view predates a published receipt for this assessment"
+  }
+ ],
+ "costs": {
+  "executions": [
+   {
+    "actualUsd": 3.722507,
+    "basis": "the run's turns",
+    "for": "pr-pulsar-25988-a5e936821734",
+    "phase": "generate",
+    "run": "pr-pulsar-25988-a5e936821734-generate",
+    "turns": 3,
+    "unknownTurns": 0
+   },
+   {
+    "actualUsd": 1.854694,
+    "basis": "the run's turns",
+    "for": "pr-pulsar-25988-a5e936821734-brief",
+    "phase": "setup",
+    "run": "pr-pulsar-25988-a5e936821734-brief-setup",
+    "turns": 3,
+    "unknownTurns": 0
+   },
+   {
+    "actualUsd": 30.136206,
+    "basis": "the run's turns",
+    "for": "pr-pulsar-25988-a5e936821734-brief",
+    "phase": "domain",
+    "run": "pr-pulsar-25988-a5e936821734-brief",
+    "turns": 3,
+    "unknownTurns": 0
+   },
+   {
+    "actualUsd": 3.897109,
+    "basis": "the run's turns",
+    "for": "pr-junit-framework-6261-8f9a7828dab2",
+    "phase": "generate",
+    "run": "pr-junit-framework-6261-8f9a7828dab2-generate",
+    "turns": 3,
+    "unknownTurns": 0
+   },
+   {
+    "actualUsd": 1.88555,
+    "basis": "the run's turns",
+    "for": "pr-junit-framework-6261-8f9a7828dab2-brief",
+    "phase": "setup",
+    "run": "pr-junit-framework-6261-8f9a7828dab2-brief-setup",
+    "turns": 3,
+    "unknownTurns": 0
+   },
+   {
+    "actualUsd": 9.440291,
+    "basis": "the run's turns",
+    "for": "pr-junit-framework-6261-8f9a7828dab2-brief",
+    "phase": "domain",
+    "run": "pr-junit-framework-6261-8f9a7828dab2-brief",
+    "turns": 3,
+    "unknownTurns": 0
+   }
+  ],
+  "note": "each execution once, by its run; a turn that reported no cost and an execution with no cost record are counted and not priced",
+  "totals": {
+   "actualUsd": 50.936357,
+   "estimatedUsd": 0.0,
+   "executions": 6,
+   "referenced": 0,
+   "reservedUsd": 0.0,
+   "starts": 6,
+   "turns": 18,
+   "unknownTurns": 0,
+   "unpricedExecutions": 0
+  }
+ },
+ "decision": "Whether the ordinary writer can recover both real PR submissions and publish each frozen range under its own staging authority.",
+ "denominator": {
+  "byOutcome": {
+   "blocked": 1,
+   "reported": 1
+  },
+  "members": 2,
+  "positions": 2
+ },
+ "exposures": [],
+ "family": "event-driven-commits-hardening",
+ "line": "0cab5f8ee120dcdef3ea4957bd6c5757a0cdb81f",
+ "members": [
+  {
+   "arm": "writer03-eviction-receipt",
+   "assessment": "writer03-eviction-receipt",
+   "attempt": "first",
+   "case": "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/assessments/writer03-eviction-receipt",
+   "entry": "pr-pulsar-25988-a5e936821734",
+   "operation": "delegate",
+   "outcome": {
+    "effective": {
+     "checkout": "whole",
+     "checkoutWhy": "its view does not narrow: a view hides nothing unless it asks to (`narrow: true`)",
+     "generation": "a143e3bfa0eb95cfb41bbeacb921e80a3a9b26a09de3d6b871dac0b92d2fb9bf",
+     "landed": {
+      "pr-pulsar-25988-a5e936821734-brief": "zkqzzrmk Merge the single-agent run pr-pulsar-25988-a5e936821734-brief into th...",
+      "pr-pulsar-25988-a5e936821734-brief-setup": "pyxpokpp Merge the single-agent run pr-pulsar-25988-a5e936821734-brief-setup i..."
+     },
+     "mode": "assisted-assets",
+     "requestedMode": "assisted-assets",
+     "runs": {
+      "domain": {
+       "client": "codex",
+       "legs": 1,
+       "model": "gpt-6.2-astra",
+       "run": "pr-pulsar-25988-a5e936821734-brief",
+       "session": "430f6096-06cc-462b-a034-1c9e9dda9e79"
+      },
+      "generate": {
+       "client": "codex",
+       "legs": 1,
+       "model": "gpt-6.2-astra",
+       "run": "pr-pulsar-25988-a5e936821734-generate",
+       "session": "f3ee063b-6615-4950-987d-7a4555bf170a"
+      },
+      "setup": {
+       "client": "claude",
+       "legs": 1,
+       "model": "claude-opus-5-5",
+       "run": "pr-pulsar-25988-a5e936821734-brief-setup",
+       "session": "744c2732-570c-4091-abcb-c17eff2cdb95"
+      }
+     },
+     "toolRevision": "72e44e0b6b8b591fa4de4fb2eaf4ff7d46da7ac2",
+     "viewSha256": "5e7b6eaa1128a77a87bd0daf13b9cda472698beeb089c8fbdf9d6eb01cb6a899"
+    },
+    "entry": "pr-pulsar-25988-a5e936821734-brief",
+    "evidence": {
+     "commit": "0cab5f8ee120dcdef3ea4957bd6c5757a0cdb81f",
+     "review": "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/assessments/writer03-eviction-receipt/review.json",
+     "reviewSha256": "adb776fe9f3c70965bfd52f6802d04216937127d21bc4a644df675765367998e"
+    },
+    "note": "reported; a reported review may still hold open proof obligations",
+    "state": "reported"
+   },
+   "position": "pulsar",
+   "requested": {
+    "mode": "assisted-assets",
+    "session": "fresh",
+    "view": "pulsar-history"
+   },
+   "slot": "pulsar--writer03-eviction-receipt",
+   "url": "https://github.com/apache/pulsar/pull/25988",
+   "workType": "proof-case"
+  },
+  {
+   "arm": "writer03-original-review",
+   "assessment": "writer03-original-review",
+   "attempt": "first",
+   "case": "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/writer03-original-review",
+   "entry": "pr-junit-framework-6261-8f9a7828dab2",
+   "operation": "delegate",
+   "outcome": {
+    "blocker": "step",
+    "effective": {
+     "checkout": "whole",
+     "checkoutWhy": "its view does not narrow: a view hides nothing unless it asks to (`narrow: true`)",
+     "generation": "78554af42f5e455627ea572d08043586b27b1081c675534c3815992635a78178",
+     "landed": {
+      "pr-junit-framework-6261-8f9a7828dab2-brief": "tzvpxxum Merge the single-agent run pr-junit-framework-6261-8f9a7828dab2-brief...",
+      "pr-junit-framework-6261-8f9a7828dab2-brief-setup": "ornkwtvs Merge the single-agent run pr-junit-framework-6261-8f9a7828dab2-brief..."
+     },
+     "mode": "assisted-assets",
+     "requestedMode": "assisted-assets",
+     "runs": {
+      "domain": {
+       "client": "codex",
+       "legs": 1,
+       "model": "gpt-6.2-astra",
+       "run": "pr-junit-framework-6261-8f9a7828dab2-brief",
+       "session": "39ca2d09-0269-4eca-99aa-94ad02dd323f"
+      },
+      "generate": {
+       "client": "codex",
+       "legs": 1,
+       "model": "gpt-6.2-astra",
+       "run": "pr-junit-framework-6261-8f9a7828dab2-generate",
+       "session": "858304f5-a779-49e7-ac74-027a3902ffff"
+      },
+      "setup": {
+       "client": "claude",
+       "legs": 1,
+       "model": "claude-opus-5-5",
+       "run": "pr-junit-framework-6261-8f9a7828dab2-brief-setup",
+       "session": "bfc3a116-e9f6-4924-9ae8-57e2c5713089"
+      }
+     },
+     "toolRevision": "72e44e0b6b8b591fa4de4fb2eaf4ff7d46da7ac2",
+     "viewSha256": "49ca32b61f8e3fababc353459692c5cdb013b40610b8a147d220179fcb1a6b72"
+    },
+    "entry": "pr-junit-framework-6261-8f9a7828dab2-brief",
+    "stage": "checkpoint",
+    "state": "blocked",
+    "why": "the Proof Workflow report could not be verified: the collector view predates a published receipt for this assessment"
+   },
+   "position": "junit",
+   "requested": {
+    "mode": "assisted-assets",
+    "session": "fresh",
+    "view": "junit-history"
+   },
+   "slot": "junit--writer03-original-review",
+   "url": "https://github.com/junit-team/junit-framework/pull/6261",
+   "workType": "proof-case"
+  }
+ ],
+ "pairs": [],
+ "parent": "event-driven-commits-hardening",
+ "planSha256": "fe0c572f4a7f006a2fdb8a5fb2ceef4af046d6d85baa6b9acda18bf770c1ec0c",
+ "round": "1",
+ "schema": "round-results/v1",
+ "sealSha256": "b4db47557f513549de24a6ad54fc9bfc85cc572da24b1ce842518213e9a8455b",
+ "sealedAt": "2026-12-09T22:22:13Z",
+ "waited": {
+  "since": "2026-12-09T19:38:39Z",
+  "until": "2026-12-09T22:22:13Z"
+ }
+}
