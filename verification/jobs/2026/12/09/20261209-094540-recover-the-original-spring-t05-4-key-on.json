@@ -1,0 +1,41 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261209-094540-recover-the-original-spring-t05-4-key-on",
+  "title": "Recover the original Spring T05.4 key on the data drive",
+  "description": "Use a fresh job export, cold volume and empty ordinary archive cache. Mask the old volume and legacy paths during restore. Verify both historical Git trees through the remapped alternate, run the registered offline caller and compare both exact outcomes. Record transfer and per-device measurements.",
+  "purpose": "verify",
+  "labels": {
+    "capability": [
+      "proof-storage"
+    ]
+  },
+  "submitted": {
+    "at": "2026-12-09T09:45:40+00:00",
+    "session": "01a25247-4ff0-7c01-9817-f65cc4d00a6b",
+    "run": "single-in-the-loop-proof-storage-two-drives"
+  },
+  "needs": [
+    {
+      "job": "20261209-092959-switch-the-spring-pilot-and-prove-its-wh-e27f3b44ad2e"
+    }
+  ],
+  "resources": {
+    "cpus": 4.0,
+    "memory": "8G",
+    "duration": "12m",
+    "timeout": "80m",
+    "disk": "16G"
+  },
+  "steps": [
+    {
+      "name": "Cold recovery and offline paired Spring observations",
+      "run": "python3 verification/storage/two-drives/spring.py",
+      "cwd": "."
+    }
+  ],
+  "outputs": [
+    "verification/storage/two-drives/spring.json"
+  ],
+  "supersedes": "20261209-093303-recover-the-original-spring-t05-4-key-on-5503bf64938f"
+}

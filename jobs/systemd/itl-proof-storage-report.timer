@@ -1,0 +1,10 @@
+[Unit]
+Description=Daily proof storage release report
+
+[Timer]
+OnCalendar=daily
+Persistent=true
+Unit=itl-proof-storage@report.service
+
+[Install]
+WantedBy=timers.target

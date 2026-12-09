@@ -4072,6 +4072,7 @@
     "jobs/script_inventory.py",
     "jobs/setup.py",
     "jobs/storage.py",
+    "jobs/storage_service.py",
     "jobs/workloads/generic.py",
     "jobs/workloads/resolution.py",
     "jobs/workloads/verification.py",
@@ -4095,7 +4096,10 @@
     "verification/merged-pr-links/s01-s50/maven-war/readiness_gate.py",
     "verification/storage/current-drive/exercise.py",
     "verification/storage/hardening/exercise.py",
-    "verification/storage/hardening/prepare.py"
+    "verification/storage/hardening/prepare.py",
+    "verification/storage/two-drives/faults.py",
+    "verification/storage/two-drives/inventory.py",
+    "verification/storage/two-drives/migrate.py"
    ],
    "pages": [
     "ARCHITECTURE.md",
@@ -6999,7 +7003,9 @@
     "at": "31f2f4d53285a3b07e64d1a6e180cc824e500c25"
    },
    "tests": [],
-   "code": [],
+   "code": [
+    "verification/storage/two-drives/spring.py"
+   ],
    "pages": [
     "verification/storage/current-drive/replay.manifest.json",
     "verification/storage/current-drive/seal.manifest.json"
@@ -7037,11 +7043,12 @@
    "owner": "storage",
    "jobs": 6,
    "lastJob": "20261209-084611-storage-hardening-re-numbers-f6d9029d",
-   "lastJobStatus": null,
-   "lastWorkedAt": null,
+   "lastJobStatus": "passed",
+   "lastWorkedAt": "60648a3995d5e6c68e62d2c183e294fa789e47bf",
    "replayCheck": {
-    "kind": "none",
-    "by": null
+    "kind": "job",
+    "by": "20261209-084611-storage-hardening-re-numbers-f6d9029d",
+    "at": "60648a3995d5e6c68e62d2c183e294fa789e47bf"
    },
    "tests": [],
    "code": [],
@@ -7060,11 +7067,12 @@
    "owner": "storage",
    "jobs": 3,
    "lastJob": "20261209-091500-storage-hardening-in-numbers-f33ff0e2",
-   "lastJobStatus": null,
-   "lastWorkedAt": null,
+   "lastJobStatus": "passed",
+   "lastWorkedAt": "cc8e4d8c58dcb2a3d307dc1ec82b8f2e5a1a9a65",
    "replayCheck": {
-    "kind": "none",
-    "by": null
+    "kind": "job",
+    "by": "20261209-091500-storage-hardening-in-numbers-f33ff0e2",
+    "at": "cc8e4d8c58dcb2a3d307dc1ec82b8f2e5a1a9a65"
    },
    "tests": [],
    "code": [
@@ -7085,6 +7093,80 @@
    "owner": "storage",
    "jobs": 1,
    "lastJob": "20261209-085920-read-the-six-storage-replay-attempts-bac-8579826205b9",
+   "lastJobStatus": "passed",
+   "lastWorkedAt": "7409e2c043883dbb025dbc4be05d747dcd7582bf",
+   "replayCheck": {
+    "kind": "job",
+    "by": "20261209-085920-read-the-six-storage-replay-attempts-bac-8579826205b9",
+    "at": "7409e2c043883dbb025dbc4be05d747dcd7582bf"
+   },
+   "tests": [],
+   "code": [],
+   "pages": [],
+   "pagesCount": 0,
+   "records": [
+    "llm-dlc/loops/in-the-loop-storage-hardening-brief-results.md"
+   ],
+   "recordsCount": 1
+  },
+  {
+   "script": "verification/storage/two-drives/faults.py",
+   "class": "supported campaign replay",
+   "why": "other code or a live page names it, beside the jobs that ran it",
+   "owner": "storage",
+   "jobs": 5,
+   "lastJob": "20261209-100826-check-the-actual-fstab-guard-without-exp",
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [
+    "verification/storage/two-drives/inventory.py"
+   ],
+   "pages": [
+    "verification/storage/two-drives/jobs.json"
+   ],
+   "pagesCount": 1,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
+   "script": "verification/storage/two-drives/inventory.py",
+   "class": "supported campaign replay",
+   "why": "other code or a live page names it, beside the jobs that ran it",
+   "owner": "storage",
+   "jobs": 2,
+   "lastJob": "20261209-095332-account-for-the-mounted-spring-project-a-c22db379ea41",
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [
+    "verification/storage/two-drives/faults.py",
+    "verification/storage/two-drives/migrate.py",
+    "verification/storage/two-drives/service.py",
+    "verification/storage/two-drives/spring.py"
+   ],
+   "pages": [
+    "verification/storage/two-drives/jobs.json"
+   ],
+   "pagesCount": 1,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
+   "script": "verification/storage/two-drives/migrate.py",
+   "class": "supported campaign replay",
+   "why": "other code or a live page names it, beside the jobs that ran it",
+   "owner": "storage",
+   "jobs": 1,
+   "lastJob": "20261209-092959-switch-the-spring-pilot-and-prove-its-wh-e27f3b44ad2e",
    "lastJobStatus": null,
    "lastWorkedAt": null,
    "replayCheck": {
@@ -7093,8 +7175,54 @@
    },
    "tests": [],
    "code": [],
-   "pages": [],
-   "pagesCount": 0,
+   "pages": [
+    "verification/storage/two-drives/jobs.json"
+   ],
+   "pagesCount": 1,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
+   "script": "verification/storage/two-drives/service.py",
+   "class": "supported campaign replay",
+   "why": "other code or a live page names it, beside the jobs that ran it",
+   "owner": "storage",
+   "jobs": 3,
+   "lastJob": "20261209-095619-verify-acls-and-hard-links-across-a-phys-05cceb202759",
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [],
+   "pages": [
+    "verification/storage/two-drives/jobs.json"
+   ],
+   "pagesCount": 1,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
+   "script": "verification/storage/two-drives/spring.py",
+   "class": "supported campaign replay",
+   "why": "other code or a live page names it, beside the jobs that ran it",
+   "owner": "storage",
+   "jobs": 2,
+   "lastJob": "20261209-094540-recover-the-original-spring-t05-4-key-on",
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [],
+   "pages": [
+    "verification/storage/two-drives/jobs.json"
+   ],
+   "pagesCount": 1,
    "records": [],
    "recordsCount": 0
   },
@@ -7375,12 +7503,12 @@
  ],
  "totals": {
   "unit": "scripts",
-  "of": 285,
+  "of": 290,
   "byClass": {
    "shared runner code": 2,
    "compatibility entry point": 1,
    "test": 9,
-   "supported campaign replay": 173,
+   "supported campaign replay": 178,
    "historical-only tool": 74,
    "orphan candidate": 26
   }

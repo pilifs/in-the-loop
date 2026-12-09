@@ -50,6 +50,30 @@ class Release(unittest.TestCase):
         self.router = storage.Router(base / "disk", base / "journal")
         self.router.initialize()
 
+    def test_binding_copy_verifies_links_across_areas_and_preserves_the_old_writer_on_failure(self):
+        import shutil
+        old = self.router
+        one = old.root / "inputs" / "member"
+        one.write_bytes(b"shared input")
+        os.link(one, old.root / "scratch" / "member")
+        (old.root / "work" / "readiness").symlink_to(one)
+        new = storage.Router(old.root.with_name("copy"), old.control)
+        shutil.copytree(old.root, new.root, symlinks=True)
+        with self.assertRaisesRegex(storage.Held, "copied scratch differs"):
+            new.bind_copy(old.root)
+        self.assertIsNone(old.wait_reason())
+        other = new.root / "scratch" / "member"
+        other.unlink()
+        os.link(new.root / "inputs" / "member", other)
+        os.setxattr(one, "user.proof-policy", b"retained")
+        with self.assertRaisesRegex(storage.Held, "copied inputs differs"):
+            new.bind_copy(old.root)
+        os.setxattr(other, "user.proof-policy", b"retained")
+        receipt = new.bind_copy(old.root)
+        self.assertEqual(receipt["areas"]["scratch"]["hardLinks"], 1)
+        with self.assertRaises(storage.Held):
+            old.allocate("scratch", "old", "stale write")
+
     def test_changed_input_is_pinned_even_with_a_clean_release_plan(self):
         r = self.router
         with r.staging("resolver", "fixture") as tmp:

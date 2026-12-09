@@ -199,7 +199,7 @@ def _restore(router, ref, reader):
         return router.live(row)
 
 
-def replay(router, ref, repo, command, scratch, reader):
+def replay(router, ref, repo, command, scratch, reader, *, hidden=()):
     """The runner prepares from the archive with a fresh private cache, then closes the network.
     Bind restored bytes at legacy names inside the namespace. Nothing at a legacy path is opened on the host.
     """
@@ -226,7 +226,9 @@ def replay(router, ref, repo, command, scratch, reader):
         box = scratch / "box"
         build = scratch / "build"
         build.mkdir()
-        prefix, tmp = sandbox.alone(box, [repo, build], [view, bundle, base, settings])
+        parents = sorted({router.root, router.control, *hidden}, key=lambda path: len(path.parts))
+        mask = [p for p in parents if not any(parent in parents for parent in p.parents)]
+        prefix, tmp = sandbox.alone(box, [repo, build], [view, bundle, base, settings], hidden=mask)
         if not prefix:
             raise storage.Held("offline namespace unavailable")
         aliases = []
@@ -250,7 +252,9 @@ def replay(router, ref, repo, command, scratch, reader):
         # The negative control examines the same namespace and mounts that run the comparison.
         probe = subprocess.run([*prefix, sys.executable, "-c",
             "import os,socket; from pathlib import Path; assert not (Path.home()/'.cache/in-the-loop/readiness/receipts').exists(); "
-            "assert set(n for _,n in socket.if_nameindex()) <= {'lo'}; assert not (Path.home()/'.gradle').exists()"],
+            "assert set(n for _,n in socket.if_nameindex()) <= {'lo'}; assert not (Path.home()/'.gradle').exists(); "
+            "import sys; assert not any(Path(p).exists() for p in sys.argv[1:])",
+            *[str(p / marker) for p in parents for marker in (".volume", "binding.json") if (p / marker).is_file()]],
             env=env, cwd=repo)
         if probe.returncode:
             raise storage.Held("legacy isolation or closed network control failed")

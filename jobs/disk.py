@@ -59,22 +59,23 @@ def device(path) -> int | None:
     return None
 
 
-def used(*folders) -> int:
+def usage_by_device(*folders) -> dict:
     """The bytes these folders take on disk: the blocks of every file, folder and link under them (st_blocks, so a
     sparse file counts what it holds and a small one its whole block), no link followed, and an inode that has
     several names counted once, across the folders too. A folder that is not there holds 0, and a file that goes
     away while this walks is left out: the folders of a job at work change under any reader."""
-    seen, total = set(), 0
+    seen, totals = set(), {}
 
     def count(path):
-        nonlocal total
         try:
             st = os.lstat(path)
         except OSError:
             return None
         if (st.st_dev, st.st_ino) not in seen:
             seen.add((st.st_dev, st.st_ino))
-            total += st.st_blocks * 512
+            row = totals.setdefault(st.st_dev, {"bytes": 0, "inodes": 0})
+            row["bytes"] += st.st_blocks * 512
+            row["inodes"] += 1
         return st
 
     for folder in folders:
@@ -84,7 +85,11 @@ def used(*folders) -> int:
         for base, dirs, names in os.walk(folder, onerror=lambda _e: None):
             for name in dirs + names:
                 count(os.path.join(base, name))
-    return total
+    return totals
+
+
+def used(*folders) -> int:
+    return sum(r["bytes"] for r in usage_by_device(*folders).values())
 
 
 class Peak:
@@ -99,22 +104,31 @@ class Peak:
         peak.stop()   # {"peakBytes": ..., "endBytes": ..., "samples": ..., "seconds": 15.0}
     """
 
-    def __init__(self, folders, seconds: float = 15.0):
+    def __init__(self, folders, seconds: float = 15.0, *, by_device=False):
         self.folders = folders
         self.seconds = max(0.05, float(seconds))
         self.peak = self.last = 0     # the highest sample and the latest one: readable while it runs
         self.samples = 0
+        self.by_device, self.last_devices, self.device_peaks = by_device, {}, {}
         self._stop, self._thread, self._lock, self._said = threading.Event(), None, threading.Lock(), None
 
     def sample(self) -> int:
         """One sample, now. Never raises: a measurement does not fail the work it measures."""
         try:
             folders = self.folders() if callable(self.folders) else self.folders
-            now = used(*folders)
+            if self.by_device:
+                devices = usage_by_device(*folders)
+                now = sum(r["bytes"] for r in devices.values())
+            else:
+                now = used(*folders)
         except Exception:  # noqa: BLE001
             return self.last
         with self._lock:
             self.last, self.peak, self.samples = now, max(self.peak, now), self.samples + 1
+            if self.by_device:
+                self.last_devices = devices
+                for dev, usage in devices.items():
+                    self.device_peaks[dev] = max(self.device_peaks.get(dev, 0), usage["bytes"])
         return now
 
     def _run(self):
@@ -136,6 +150,9 @@ class Peak:
                 self._thread.join()
             end = self.sample()
             self._said = {"peakBytes": self.peak, "endBytes": end, "samples": self.samples, "seconds": self.seconds}
+            if self.by_device:
+                self._said["devices"] = {str(d): {"peakBytes": peak, **self.last_devices.get(d, {"bytes": 0, "inodes": 0})}
+                                         for d, peak in self.device_peaks.items()}
         return dict(self._said)
 
     def __enter__(self) -> "Peak":

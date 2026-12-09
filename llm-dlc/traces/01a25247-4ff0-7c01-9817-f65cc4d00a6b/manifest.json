@@ -12,28 +12,58 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-12-07T20:52:15.837Z",
-  "ended": "2026-12-09T09:14:44.492Z",
-  "duration_seconds": 130949,
+  "ended": "2026-12-09T10:22:58.850Z",
+  "duration_seconds": 135043,
   "stats": {
-    "turns": 4,
-    "api_calls": 623,
-    "tool_calls": 1214,
-    "tool_errors": 33,
-    "compactions": 1,
+    "turns": 6,
+    "api_calls": 871,
+    "tool_calls": 1755,
+    "tool_errors": 58,
+    "compactions": 2,
     "peak_context_tokens": 541540,
     "usage": {
-      "input_tokens": 680317,
-      "output_tokens": 342481,
-      "cache_read_input_tokens": 195695488,
+      "input_tokens": 894717,
+      "output_tokens": 480278,
+      "cache_read_input_tokens": 251072256,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 618,
-    "Bash": 594,
-    "wait": 2
+    "Bash": 851,
+    "exec": 851,
+    "apply_patch": 39,
+    "wait": 12,
+    "send_message_to_user_async": 2
   },
-  "files_touched": [],
+  "files_touched": [
+    "ARCHITECTURE.md",
+    "jobs/disk.py",
+    "jobs/pipeline.py",
+    "jobs/replay_storage.py",
+    "jobs/storage.md",
+    "jobs/storage.py",
+    "jobs/storage_capacity.py",
+    "jobs/storage_cli.py",
+    "jobs/storage_copy.py",
+    "jobs/storage_drill.py",
+    "jobs/storage_service.py",
+    "jobs/systemd/handover-proof-storage.sh",
+    "jobs/systemd/itl-proof-cleanup-exercise.service",
+    "jobs/systemd/itl-proof-prepare@.service",
+    "jobs/systemd/itl-proof-storage-drill.timer",
+    "jobs/systemd/itl-proof-storage-report.timer",
+    "jobs/systemd/itl-proof-storage@.service",
+    "jobs/test_storage.py",
+    "llm-dlc/loops/in-the-loop-proof-storage-two-drives-brief-results.md",
+    "verification/jobs/2026/12/09/20261209-095332-account-for-the-mounted-spring-project-a-c22db379ea41.json",
+    "verification/storage/two-drives/faults.py",
+    "verification/storage/two-drives/inventory.py",
+    "verification/storage/two-drives/migrate.py",
+    "verification/storage/two-drives/pilot.toml",
+    "verification/storage/two-drives/registration.md",
+    "verification/storage/two-drives/service.py",
+    "verification/storage/two-drives/spring.py"
+  ],
   "context_windows": [
     {
       "index": 0,
@@ -52,24 +82,38 @@
     {
       "index": 1,
       "started": "2026-12-09T07:59:00.270Z",
-      "ended": "2026-12-09T09:14:44.492Z",
+      "ended": "2026-12-09T09:17:48.340Z",
       "turns": 2,
-      "api_calls": 182,
+      "api_calls": 187,
       "usage": {
-        "input_tokens": 284222,
-        "output_tokens": 90251,
-        "cache_read_input_tokens": 42856448,
+        "input_tokens": 285583,
+        "output_tokens": 94458,
+        "cache_read_input_tokens": 44491392,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 325394
+      "peak_context_tokens": 328282
+    },
+    {
+      "index": 2,
+      "started": "2026-12-09T09:17:48.347Z",
+      "ended": "2026-12-09T10:22:58.850Z",
+      "turns": 2,
+      "api_calls": 243,
+      "usage": {
+        "input_tokens": 213039,
+        "output_tokens": 133590,
+        "cache_read_input_tokens": 53741824,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 329072
     }
   ],
   "log": {
-    "sha256": "aee02240566a1f51e4b0f9da7e05e4974462fef0821c3e9964aa30579aee5956",
-    "bytes": 9603980,
-    "lines": 4956,
-    "gzip_bytes": 1756384,
-    "path": "llm-dlc/traces/01a25247-4ff0-7c01-9817-f65cc4d00a6b/logs/aee02240566a1f51e4b0f9da7e05e4974462fef0821c3e9964aa30579aee5956.jsonl.gz"
+    "sha256": "5febb619a14c7a1f3ff691474dda8d1ee5bcf9a052c2a679b00e16fd966c3362",
+    "bytes": 13415348,
+    "lines": 7067,
+    "gzip_bytes": 2492895,
+    "path": "llm-dlc/traces/01a25247-4ff0-7c01-9817-f65cc4d00a6b/logs/5febb619a14c7a1f3ff691474dda8d1ee5bcf9a052c2a679b00e16fd966c3362.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -171,54 +215,170 @@
     },
     {
       "change_id": "uumrryunwzowvmzqskquuyszxqyqlqvs",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "15afa9394041bc0e60215a1166f6129c23211f78",
+      "immutable": true,
       "summary": "Register the three current-drive storage replays (verification pending)",
       "body": "Use the original ordered archives, JDK and checker on the landed router. Jobs 20261209-091500-storage-hardening-in-lang-7b6a7fbe, 20261209-091500-storage-hardening-in-numbers-f33ff0e2 and 20261209-091500-storage-hardening-in-guava-39e038ce prepare independently verified archive references. Next exercise overlapping Lang readers, a cold Numbers consumer and an interrupted Guava retry. The operations validate, the producer compiles and the changed-test selector found no affected suites.",
       "log_sha256": "652e694522148d32de46701ece4cc3b48815c195a17e4732b90d3a45ca35bafb"
     },
     {
       "change_id": "xtlnmnoquozrpunvruksposwkpxslxqt",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "cb8f146d0af96f5c84abaa6987a0cb780488d827",
+      "immutable": true,
       "summary": "Replay the archived callers through disposable runner queues (verification pending)",
       "body": "All three producer jobs passed remote archive verification. Record their exact payload and metadata receipts and run jobs 20261209-084153-storage-hardening-re-lang-9e843c43, 20261209-084153-storage-hardening-re-numbers-f6d9029d and 20261209-084153-storage-hardening-re-guava-57a2f0dc. Each worker must reproduce the registered caller bytecode, ordered jars, JVM controls and strict checker outcomes. Compare the two readers, independent restore and interrupted retry using the collected results. All three source registrations materialized and the scripts compiled. The changed-test selector found no affected suites.",
       "log_sha256": "1c0cf8e36376e3e8a1b9974ed9c87aa8e167407fd8768f390684e78707ea2fcd"
     },
     {
       "change_id": "wnqsstlyuwlxpllqklyuwrxqskkmtrlo",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "8da73e254df18369cdc1f6e5b83ce008e59d331d",
+      "immutable": true,
       "summary": "Preserve the three first-pass storage outcomes",
       "body": "All three input archives passed. The first Lang run produced the registered verdicts, Numbers stopped before its offline consumer, and Guava preserved the conflicting second output. Pin the six original collector receipts by SHA-256. The next jobs are 20261209-084611-storage-hardening-re-lang-9e843c43, 20261209-084611-storage-hardening-re-numbers-f6d9029d and 20261209-084611-storage-hardening-re-guava-57a2f0dc. The registered proof conditions and byte identities carry through the repairs.",
       "log_sha256": "65f3b9c8320ee5ba7b5ab37860c1afc3a16bdc5cce2cc351331a5a67aaf78503"
     },
     {
       "change_id": "vsrrpmsovvzwpskynypwmmqozrxvtylv",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "71c0956dc5f25e03bd35eb15f4b476a53b6355c7",
+      "immutable": true,
       "summary": "Measure shared project blocks and repeat the three storage replays (verification pending)",
       "body": "The operator query counts links to the same payload once across overlapping roots and measures symlinks themselves. Separate the masked Numbers archive restore from the offline worker and preserve both Guava outputs under distinct paths. Keep the failed machinery receipts. Recheck the cases in 20261209-084611-storage-hardening-re-lang-9e843c43, 20261209-084611-storage-hardening-re-numbers-f6d9029d and 20261209-084611-storage-hardening-re-guava-57a2f0dc. Next open the six attempt records from fresh archive caches. The affected run passed 99 of 100 suites and flagged the script inventory. Regenerating it cleared all eight inventory tests. The three storage regressions passed separately.",
       "log_sha256": "65d357f877cbfce95eaaea926385acd8124a86f60b6f2d3257c0494e17c7ae5b"
     },
     {
       "change_id": "nukswvoqnqymwuynwqnukuknqsrkvwwl",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "d957dac942662b00d025b4e0b5fbef341a2bdaf6",
+      "immutable": true,
       "summary": "Retain three passing storage replays and check remote attempt records (verification pending)",
       "body": "Lang shared both original inodes for 2.729 seconds of simultaneous proof execution. Numbers recovered its key and private metadata in 1.299 seconds and reproduced all eight negative-fraction outputs. Guava retained the interrupted first attempt, confirmed the lease, and repeated the original verdicts after undoing a 6,197,248-byte quarantine. All 31 evidence files match their collector output digests. Job 20261209-085920-read-the-six-storage-replay-attempts-bac-8579826205b9 opens six receipts and five outputs from fresh archive caches and publishes the three ordinary readiness keys. All 23 affected suites passed their 447 tests; the evidence ledger changed during that run, so the final tree still needs a stable check.",
       "log_sha256": "ad94d746367ac5afd604e0b8cfec105b88f5b04afef236154d6e48060043a108"
     },
     {
       "change_id": "orntsptkpuspvmzynsmpnqxwqkuxspnw",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "042328c3d14739c4b98f3c7f92e4ca953355600a",
+      "immutable": true,
       "summary": "Verify all three current-drive storage replays and publish their keys",
       "body": "A fresh ordinary archive reader recovered six exact attempt receipts and five matching proof outputs. The interrupted and retried Guava attempts resolve separately. The report records all three first-pass machinery failures, subsequent passes, exact keys, usage and the still-open Guava parent obligation. Both ordinary discovery paths resolve all three inputs. The 28 report links and all ten immutable outer receipts were verified. The stable affected selection passed 2,308 tests in 111 suites, and the final evidence and inventory selection passed 217 tests in nine suites. Production purge stays disabled.",
       "log_sha256": "aee02240566a1f51e4b0f9da7e05e4974462fef0821c3e9964aa30579aee5956"
+    },
+    {
+      "change_id": "lxunkwmvquoowxoxplyytyuvwmootwyz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register the mounted Spring storage pilot and inventory both disks (verification pending)",
+      "body": "The host mount and fstab agree on ext4 UUID ec939b2e-3289-4f32-90ad-2db84899bffc. Measure the whole pilot, the OS trace and originals footprint, and validate all three landed hardening results in job 20261209-092509-inventory-both-devices-before-the-spring-8a30b6f92155. Next switch under a whole-volume writer drain, preserve the new key across rollback and compare the cold Spring caller to its original observations. Twelve affected suites passed 300 tests. Regenerating the script inventory cleared all eight tests of the remaining suite.",
+      "log_sha256": "50ff76fb4c6b417beccb2e518148047aeff9afd6055be4f5cc06ef67d824be85"
+    },
+    {
+      "change_id": "pluypztsrmkvyouknnmlovquupzzqvmn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Fence both binding switches and replay the original Spring key on the mounted disk (verification pending)",
+      "body": "Job 20261209-092959-switch-the-spring-pilot-and-prove-its-wh-e27f3b44ad2e copies all six areas under the writer lock, preserves hard links across area boundaries and reopens old and new generations through rollback. Job 20261209-093303-recover-the-original-spring-t05-4-key-on-5503bf64938f restores the original archive in an empty cache and repeats the offline caller. The host mount UUID is checked before the destination can be created. All four storage regressions and eight inventory tests passed, and cost lint passed. Next exercise the two independent admission floors and prepare the system timer handover.",
+      "log_sha256": "fb38a769c9c52afc33fe681448889b2cad25a158a9395e15682969c7bbd33b00"
+    },
+    {
+      "change_id": "rtvttokpnmlrypwrsyrnqmvkzslukouv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Charge routed disk and inode reservations to their owning device (verification pending)",
+      "body": "Measure the state and data devices separately and preserve legacy admission for unrouted jobs. A colocated pair pays each reservation once. Job 20261209-094005-hold-and-resume-the-ordinary-queue-for-e-0f9313ddbf2a exercises each resource and mount substitution in disposable fixtures while the live source is being inventoried. All 19 disk-admission tests, four storage tests and eight script-inventory tests passed. Next verify the actual switch, remote replay, timer receipts and service identity.",
+      "log_sha256": "94ca63fd112a675e64ae4e10dea9c047cd82513a474f2d0205dc05059573a8a7"
+    },
+    {
+      "change_id": "wonpsmkttyuywqortutnrxmvlsqwpsoo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record all three binding switches and isolate the cold Spring consumer (verification pending)",
+      "body": "All six area digests and hard-link relationships matched on all three switches. The original data-drive copy took 25.394 seconds and rollback took 11.436 seconds. The two retained keys reopened on each device and the superseded writer was fenced each time. Both collector outputs matched their recorded hashes. Keep historical Spring evidence in its OS export after its cross-device rename failed. Explicitly hide both volume and journal paths from the offline caller and repeat in 20261209-094540-recover-the-original-spring-t05-4-key-on. The four storage regression tests passed.",
+      "log_sha256": "44464b7bba5b720aebce28d2e685a2c83c57ed6b10b5e6dfc8c0a9f43cb2d741"
+    },
+    {
+      "change_id": "zkslluqsoqoytsvzkonrsyrlnoqwrvmw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Select the exact attempt when checking recovered admission (verification pending)",
+      "body": "The masked and substituted volume tests completed and the recovered worker passed. Job lookup also returned the producer review allocation. Select the exact work allocation by its attempt ID, then repeat all resource and mount controls in 20261209-094747-hold-and-resume-the-ordinary-queue-for-e. The updated fixture compiled. The service handover exercise follows in 20261209-094732-verify-mounted-pilot-timers-and-rehearse-08f572797d17.",
+      "log_sha256": "83c7d598f09517feeb399cc2e665221bb493ea0d56b65fbf1a3a789fc6ad1435"
+    },
+    {
+      "change_id": "tlulwlwqkxsuowwqpyuzxplymttknpnt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Prepare a dedicated report-only system timer handover (verification pending)",
+      "body": "The existing user timers both ran against the mounted configuration. The operator installer pins its checkout, gives the dedicated identity read-only access to the live journal and recycle area, and changes each schedule only after its new service succeeds. The originals service supplies ordinary bounded evidence. Job 20261209-094732-verify-mounted-pilot-timers-and-rehearse-08f572797d17 checks both actual pilot receipts, an altered sample, service handoff, and a genuine crash during disposable release. All unit files passed systemd-analyze verify, the installer passed bash syntax validation and all eight inventory tests passed. The system account installation and its UID receipts require the operator.",
+      "log_sha256": "11e614ebe5c92c5b78b2c60d6ef2d1cd70ab53ff42c47e59cd4abcaa79bc4e76"
+    },
+    {
+      "change_id": "pxyqopyzpupszwxxorlvoqtzknztxpow",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Preserve the cold Spring and fault proofs and verify the mounted writers (verification pending)",
+      "body": "The Spring archive restored in 58.421 seconds. The warm opening took 2.131 seconds and both historical verdicts matched. Four real device-pressure waits each admitted the job once after recovery. Missing and substituted mounts admitted nothing and wrote zero fallback bytes. Both collector files match their SHA-256 digests. The service harness now treats an empty system unit inventory as an observation. Next read 20261209-095347-verify-mounted-pilot-timers-and-rehearse and 20261209-095332-account-for-the-mounted-spring-project-a-c22db379ea41, then close the disk budgets and operator handover. The scripts compiled and the eight inventory and four storage regressions passed.",
+      "log_sha256": "0702d161c14d0321746d069a66df785728caee86aee63001fb11587a8b678fc8"
+    },
+    {
+      "change_id": "rnvxuxlqrzuzvmmplkzqoqwqxmmtyqry",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Preserve access ACLs on a physical volume copy (verification pending)",
+      "body": "Copy and verify extended attributes as well as Unix mode and ownership. A destination whose root, marker, or generation has a different access policy stays unbound. The unit control changes only an attribute and proves the old writer remains valid. All four storage regressions passed. Job 20261209-095619-verify-acls-and-hard-links-across-a-phys-05cceb202759 repeats the control across the real OS and data devices with named POSIX access and default ACLs. Next reconcile its receipt with the service rehearsal and final inventory.",
+      "log_sha256": "78cc0257e632cfb44505a236f5c288884cdf327bdbc8c3f3140d03ea29b619b0"
+    },
+    {
+      "change_id": "ttqkslkrkqpymskwrttztnvvznymlyrn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Verify the cleanup handoff and test the real OS underlay in a private mount namespace (verification pending)",
+      "body": "The bounded service handoff and disposable release crash passed with the current user. The physical copy carried POSIX access and default ACLs, rejected altered access metadata and preserved the hard link. Both immutable collector outputs matched their hashes. The stable product selection passed 2,220 tests in 105 suites with no skips. The installed report provider reads the live collector while its code stays pinned. Job 20261209-100255-check-the-actual-fstab-guard-without-exp-cd171d4cddef checks zero fallback writes for the actual UUID guard and positive outstanding inode reservations on both devices. Next reconcile this and the closing inventory into the operating budget.",
+      "log_sha256": "c9a0d13f24cc57c352aa308a7f59648e090d5f677eb45ade3e96f609e3d33692"
+    },
+    {
+      "change_id": "yvsnuomoxktpzwqpvtknppowtqruwrsr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Resolve the mounted-control job by its recorded title (verification pending)",
+      "body": "The stronger physical-mount rehearsal first stopped at the fixture lookup because the runner truncates long titles in file names. Resolve the exact title from the committed job records, preserving the original identity and assertions. The corrected job is 20261209-100520-check-the-actual-fstab-guard-without-exp. The final two real new-drive writers and the closing capacity audit have passed. Next verify the actual OS underlay, reconcile every receipt and publish the measured budgets.",
+      "log_sha256": "5e7f2641a66ca1c9f210f6deef20a745fd8cd50fd370779bdff6952f7c2634fb"
+    },
+    {
+      "change_id": "yuurnxrrwvqqmmummvktwpmronspxpur",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record physical Spring writer usage and check the dedicated account before handover",
+      "body": "Two ordinary Spring workers ran on the mounted device, kept distinct work and temporary directories and produced separate collected outputs. The audit followed a retained Spring worktree pointer into the verified mirror and measured both devices, the journal, rollback source, originals spool and workspace trace footprint. Its output matched its immutable collector digest. The installer checks the existing service account is a separate non-root identity in the expected group with a non-login shell before granting access. Bash syntax and systemd unit verification passed. The remaining proof is 20261209-100520-check-the-actual-fstab-guard-without-exp.",
+      "log_sha256": "69cffe6d7f4aa2cfc64704c8607c5a9641894eedc1d4e99a874868aefc40f8c1"
+    },
+    {
+      "change_id": "npvsrkykwynkryuommukxomtnquqktwr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Verify the kernel mount actually opened by the pilot (verification pending)",
+      "body": "The physical underlay control found that a path-only findmnt lookup can return an older mount hidden under a parent bind. Read the visible file descriptor mount ID, resolve that exact node and compare its device and UUID before opening or initializing storage. Apply the same guard in the operator installer. Job 20261209-100826-check-the-actual-fstab-guard-without-exp repeats the real OS fallback, substituted device, fresh-init and normal queue controls. Its predecessor 20261209-100520-check-the-actual-fstab-guard-without-exp stopped at the independent UUID observation. The live positive lookup, four storage regressions, eight inventory tests, installer syntax, and fixture compilation passed. Next verify both returned evidence files and the complete affected selection.",
+      "log_sha256": "4c5f2843c7faec5f8ddb2b1a96f53c484246f5f40aede84aaeb776bf28199bc1"
+    },
+    {
+      "change_id": "mtnyuyypkpsnzlrmklqrwknursplwqko",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Complete the two-drive Spring pilot and publish its measured budgets",
+      "body": "The original Spring key restored cold in 58.421 seconds and the fixed result digest and parent diagnostic matched. Three drained switches preserved both generations and fenced superseded writers. Each data/OS byte and inode shortage recovered once; a hidden or substituted mount admitted no attempt and wrote zero fallback bytes. All 15,509 retained source entries matched for access and hard-link relationships. The evidence ledger verifies all 13 outer receipts, including five failed first passes with passing successors, and nine returned files. The complete affected selection passed 2,220 tests in 105 suites (a88d43b7581f43509edc70bfafc6135d); the final evidence selection passed 441 tests in 15 suites (34d258214b4b49fbbac1c1d15958ae25). All 27 local report and registration links resolved.\n\nSpring remains on the verified data drive with its rollback source on the OS disk. The existing daily and weekly user timers succeeded. The operator runs bash jobs/systemd/handover-proof-storage.sh 4b524250ce92 from their login terminal to install and verify the system cleanup identity and activate its replacement schedules. Production remains report-only, with purge disabled. No domain jobs or independent proof evaluations remain outstanding.",
+      "log_sha256": "5febb619a14c7a1f3ff691474dda8d1ee5bcf9a052c2a679b00e16fd966c3362"
     }
   ],
   "logs": {
+    "0702d161c14d0321746d069a66df785728caee86aee63001fb11587a8b678fc8": {
+      "bytes": 12432184,
+      "lines": 6157,
+      "gzip_bytes": 2350452,
+      "url": null
+    },
+    "11e614ebe5c92c5b78b2c60d6ef2d1cd70ab53ff42c47e59cd4abcaa79bc4e76": {
+      "bytes": 12292207,
+      "lines": 6051,
+      "gzip_bytes": 2329469,
+      "url": null
+    },
     "1c0cf8e36376e3e8a1b9974ed9c87aa8e167407fd8768f390684e78707ea2fcd": {
       "bytes": 8356849,
       "lines": 3968,
@@ -237,16 +397,46 @@
       "gzip_bytes": 299197,
       "url": null
     },
+    "44464b7bba5b720aebce28d2e685a2c83c57ed6b10b5e6dfc8c0a9f43cb2d741": {
+      "bytes": 12110302,
+      "lines": 5897,
+      "gzip_bytes": 2300656,
+      "url": null
+    },
+    "4c5f2843c7faec5f8ddb2b1a96f53c484246f5f40aede84aaeb776bf28199bc1": {
+      "bytes": 12995813,
+      "lines": 6618,
+      "gzip_bytes": 2433002,
+      "url": null
+    },
     "5032a1f731b299638390e274047722c7bca2307e70d8d1284bb5f61daf96040a": {
       "bytes": 4597830,
       "lines": 2041,
       "gzip_bytes": 864482,
       "url": null
     },
+    "50ff76fb4c6b417beccb2e518148047aeff9afd6055be4f5cc06ef67d824be85": {
+      "bytes": 11230301,
+      "lines": 5318,
+      "gzip_bytes": 2152111,
+      "url": null
+    },
+    "5e7f2641a66ca1c9f210f6deef20a745fd8cd50fd370779bdff6952f7c2634fb": {
+      "bytes": 12874235,
+      "lines": 6508,
+      "gzip_bytes": 2414908,
+      "url": null
+    },
     "5ef417f5783815d48ece4cd21be9b8aabc7fae182c30d38cba09d2e0345a6084": {
       "bytes": 6103982,
       "lines": 3460,
       "gzip_bytes": 1063933,
+      "url": null
+    },
+    "5febb619a14c7a1f3ff691474dda8d1ee5bcf9a052c2a679b00e16fd966c3362": {
+      "bytes": 13415348,
+      "lines": 7067,
+      "gzip_bytes": 2492895,
       "url": null
     },
     "63306fcaa11f0bc9b6b81f15996473e4a65abe6422a5fa096b05c705800fd82e": {
@@ -277,6 +467,30 @@
       "bytes": 8856805,
       "lines": 4253,
       "gzip_bytes": 1652769,
+      "url": null
+    },
+    "69cffe6d7f4aa2cfc64704c8607c5a9641894eedc1d4e99a874868aefc40f8c1": {
+      "bytes": 12935276,
+      "lines": 6571,
+      "gzip_bytes": 2423415,
+      "url": null
+    },
+    "78cc0257e632cfb44505a236f5c288884cdf327bdbc8c3f3140d03ea29b619b0": {
+      "bytes": 12526976,
+      "lines": 6237,
+      "gzip_bytes": 2364229,
+      "url": null
+    },
+    "83c7d598f09517feeb399cc2e665221bb493ea0d56b65fbf1a3a789fc6ad1435": {
+      "bytes": 12168075,
+      "lines": 5946,
+      "gzip_bytes": 2309147,
+      "url": null
+    },
+    "94ca63fd112a675e64ae4e10dea9c047cd82513a474f2d0205dc05059573a8a7": {
+      "bytes": 11992612,
+      "lines": 5795,
+      "gzip_bytes": 2283534,
       "url": null
     },
     "96f092b08e102666c10f3eaf6b0d1bf42b2dde10b52d758e94df6b2e97c7b879": {
@@ -321,10 +535,22 @@
       "gzip_bytes": 751405,
       "url": null
     },
+    "c9a0d13f24cc57c352aa308a7f59648e090d5f677eb45ade3e96f609e3d33692": {
+      "bytes": 12786231,
+      "lines": 6421,
+      "gzip_bytes": 2401508,
+      "url": null
+    },
     "dc966b5bac803a13a500902154c0a48d3d4a9eb3d650906b3f9d1c9d54b941a8": {
       "bytes": 5505231,
       "lines": 2849,
       "gzip_bytes": 988288,
+      "url": null
+    },
+    "fb38a769c9c52afc33fe681448889b2cad25a158a9395e15682969c7bbd33b00": {
+      "bytes": 11740748,
+      "lines": 5623,
+      "gzip_bytes": 2241988,
       "url": null
     }
   },

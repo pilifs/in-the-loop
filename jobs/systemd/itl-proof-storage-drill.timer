@@ -1,0 +1,10 @@
+[Unit]
+Description=Weekly bounded restore of one ordinary proof input
+
+[Timer]
+OnCalendar=weekly
+Persistent=true
+Unit=itl-proof-storage@drill.service
+
+[Install]
+WantedBy=timers.target

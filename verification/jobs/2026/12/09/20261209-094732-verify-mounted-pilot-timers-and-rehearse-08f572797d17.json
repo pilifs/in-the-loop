@@ -1,0 +1,40 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261209-094732-verify-mounted-pilot-timers-and-rehearse-08f572797d17",
+  "title": "Verify mounted pilot timers and rehearse the dedicated cleanup service",
+  "description": "Read both live user timer receipts and schedules, run the ordinary-custody handoff and independently verify the bounded member. Exercise a late lease, interrupted release, quarantine, undo, grace and purge on a separate disposable volume. Record the executing identity and system service installation separately.",
+  "purpose": "verify",
+  "labels": {
+    "capability": [
+      "proof-storage"
+    ]
+  },
+  "submitted": {
+    "at": "2026-12-09T09:47:32+00:00",
+    "session": "01a25247-4ff0-7c01-9817-f65cc4d00a6b",
+    "run": "single-in-the-loop-proof-storage-two-drives"
+  },
+  "needs": [
+    {
+      "job": "20261209-092959-switch-the-spring-pilot-and-prove-its-wh-e27f3b44ad2e"
+    }
+  ],
+  "resources": {
+    "cpus": 1.0,
+    "memory": "1G",
+    "duration": "2m",
+    "timeout": "10m",
+    "disk": "128M"
+  },
+  "steps": [
+    {
+      "name": "Verify schedules, archive handoff and disposable cleanup",
+      "run": "python3 verification/storage/two-drives/service.py",
+      "cwd": "."
+    }
+  ],
+  "outputs": [
+    "verification/storage/two-drives/service.json"
+  ]
+}

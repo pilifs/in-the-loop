@@ -1,0 +1,19 @@
+[Unit]
+Description=Exercise reversible cleanup on a disposable allocation
+RequiresMountsFor=/srv/in-the-loop
+
+[Service]
+Type=oneshot
+User=itl-proof-cleanup
+Group=itl-proof-cleanup
+WorkingDirectory=/opt/in-the-loop-proof/current
+Environment=VERIFY_CONFIG=/etc/itl-proof-storage/pilot.toml
+Environment=PYTHONDONTWRITEBYTECODE=1
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/srv/in-the-loop/proof-cleanup-drills
+StateDirectory=itl-proof-cleanup
+PrivateTmp=true
+RestrictAddressFamilies=AF_UNIX
+UMask=0077
+ExecStart=/usr/bin/python3 jobs/storage_service.py exercise disposable
