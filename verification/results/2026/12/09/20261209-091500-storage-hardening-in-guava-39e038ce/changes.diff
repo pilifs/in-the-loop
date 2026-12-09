@@ -1,0 +1,147 @@
+--- /dev/null
++++ b/verification/storage/hardening/guava-preparation.json
+@@ -0,0 +1,72 @@
++{
++  "producer": {
++    "revision": "cc8e4d8c58dcb2a3d307dc1ec82b8f2e5a1a9a65",
++    "job": "20261209-091500-storage-hardening-in-guava-39e038ce",
++    "attempt": "20261209-091500-storage-hardening-in-guava-39e038ce.001.215630"
++  },
++  "project": "github.com/google/guava",
++  "key": "af45a7326052b791612d42217b20fac74b9117510f758875ee9d073ff4c30f15",
++  "before": {
++    "items": [],
++    "occupancy": {
++      "allocatedBytes": 0,
++      "inodes": 0
++    }
++  },
++  "prepared": {
++    "items": [
++      {
++        "key": "6f4cf95262b566517e5f9d792f17b386cfce72c65dbc40fd5aacb154823fcb6d",
++        "generation": "09fcb0ca93a8ec67853e6fd8b19e2b1b",
++        "kind": "inputs",
++        "owner": "resolver",
++        "access": "ordinary",
++        "local": "live",
++        "references": [
++          {
++            "project": "github.com/google/guava",
++            "pr": "8921",
++            "job": "20261209-091500-storage-hardening-in-guava-39e038ce",
++            "assessment": "",
++            "task": "storage-hardening-replay",
++            "parent": "0934bda08fa75a2d3bfb30ba721904b436dd82d3",
++            "landed": "9d7e29c251d8ad9ae0401a5b21f795409661c99c"
++          }
++        ],
++        "archiveReceipt": "20261209T083631Z-184266bd1b41213b",
++        "archiveState": "verified",
++        "next": "lease"
++      },
++      {
++        "key": "af45a7326052b791612d42217b20fac74b9117510f758875ee9d073ff4c30f15",
++        "generation": "92bbb700efdc205daeb22184c0a35e60",
++        "kind": "inputs",
++        "owner": "resolver",
++        "access": "ordinary",
++        "local": "live",
++        "references": [
++          {
++            "project": "github.com/google/guava",
++            "pr": "8921",
++            "job": "20261209-091500-storage-hardening-in-guava-39e038ce",
++            "assessment": "",
++            "task": "storage-hardening-replay",
++            "parent": "0934bda08fa75a2d3bfb30ba721904b436dd82d3",
++            "landed": "9d7e29c251d8ad9ae0401a5b21f795409661c99c"
++          }
++        ],
++        "archiveReceipt": "20261209T083628Z-248931b43ab01559",
++        "archiveState": "verified",
++        "next": "lease"
++      }
++    ],
++    "occupancy": {
++      "allocatedBytes": 6209536,
++      "inodes": 9
++    }
++  },
++  "verified": {
++    "storageRef": "20261209T083628Z-248931b43ab01559",
++    "metadata": "20261209T083631Z-184266bd1b41213b"
++  }
++}
+--- /dev/null
++++ b/verification/storage/hardening/guava-ready.json
+@@ -0,0 +1,69 @@
++{
++  "schema": "itl-readiness-receipt/v1",
++  "key": "af45a7326052b791612d42217b20fac74b9117510f758875ee9d073ff4c30f15",
++  "state": "ready",
++  "stage": null,
++  "outcome": "ready",
++  "level": "builds",
++  "at": "2026-12-09T08:36:24+00:00",
++  "startedAt": "2026-12-09T08:36:24+00:00",
++  "storageRef": {
++    "schema": "proof-storage-ref/v1",
++    "key": "af45a7326052b791612d42217b20fac74b9117510f758875ee9d073ff4c30f15",
++    "role": "readiness-bundle",
++    "access": "ordinary",
++    "manifestDigest": "e05dc392b818dcaaab296abe6aa405f5180d719a53366589d562ce2e36f7d2b4",
++    "files": 3,
++    "bytes": 6175690,
++    "archiveReceipt": "20261209T083628Z-248931b43ab01559",
++    "producer": {
++      "job": "20261209-091500-storage-hardening-in-guava-39e038ce",
++      "revision": "cc8e4d8c58dcb2a3d307dc1ec82b8f2e5a1a9a65",
++      "attempt": "20261209-091500-storage-hardening-in-guava-39e038ce.001.215630"
++    },
++    "operation": "af45a7326052b791612d42217b20fac74b9117510f758875ee9d073ff4c30f15",
++    "project": "github.com/google/guava",
++    "task": "storage-hardening-replay",
++    "pr": "8921",
++    "pins": {
++      "parent": "0934bda08fa75a2d3bfb30ba721904b436dd82d3",
++      "fix": "9d7e29c251d8ad9ae0401a5b21f795409661c99c"
++    },
++    "archiveManifest": "21fd72ec04a680dfe8a1b4adc606aa0d70203c40d1a6d97a17d0075051190dd4",
++    "archiveBytes": 6175540
++  },
++  "metadata": {
++    "schema": "proof-storage-ref/v1",
++    "key": "6f4cf95262b566517e5f9d792f17b386cfce72c65dbc40fd5aacb154823fcb6d",
++    "role": "readiness-metadata",
++    "access": "ordinary",
++    "manifestDigest": "93765d98cde5e00739ec4d99dc385cb6c0354f2ae2836498acfadf6f45918441",
++    "files": 1,
++    "bytes": 7377,
++    "archiveReceipt": "20261209T083631Z-184266bd1b41213b",
++    "producer": {
++      "revision": "cc8e4d8c58dcb2a3d307dc1ec82b8f2e5a1a9a65",
++      "job": "20261209-091500-storage-hardening-in-guava-39e038ce",
++      "attempt": "20261209-091500-storage-hardening-in-guava-39e038ce.001.215630"
++    },
++    "project": "github.com/google/guava",
++    "operation": "af45a7326052b791612d42217b20fac74b9117510f758875ee9d073ff4c30f15",
++    "task": "storage-hardening-replay",
++    "pr": "8921",
++    "pins": {
++      "parent": "0934bda08fa75a2d3bfb30ba721904b436dd82d3",
++      "fix": "9d7e29c251d8ad9ae0401a5b21f795409661c99c"
++    },
++    "archiveManifest": "b0a843a175ac2d89f712964aea53d2812ede7aad499cdedbef0343befbe54c82",
++    "archiveBytes": 2748,
++    "receiptDigest": "c707c3231efe61abb212e974cb1c7becf7302f3aea07413e116817650f9d8cc5"
++  },
++  "why": "Producer detail is in the verified private readiness record.",
++  "bundle": {
++    "digest": "8da33f48ef969dd5f99f46aede103dceafc07bbd591c1cad227dcbf3aca643c4",
++    "count": 2
++  },
++  "offline": {
++    "evidence": {}
++  }
++}

@@ -1,0 +1,320 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261209-091500-storage-hardening-in-numbers-f33ff0e2",
+  "title": "Archive the pinned numbers replay inputs",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 11.0s, peak 162.0 MiB (estimated 3m00s, 2.0 GiB); 2 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/09/20261209-091500-storage-hardening-in-numbers-f33ff0e2.json",
+    "sha256": "92f143c68110c8002a2fe8d234729eef66c32f161c4723932211de0083aa6b14",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261209-091500-storage-hardening-in-numbers-f33ff0e2",
+      "title": "Archive the pinned numbers replay inputs",
+      "description": "Measure the project on the configured current-drive pilot. Resolve both original archives by their registered hashes, verify the exact JDK and checker, and retain the verified payload and metadata references for a second reader.",
+      "purpose": "maintenance",
+      "labels": {
+        "capability": [
+          "proof-storage-archive"
+        ]
+      },
+      "case": "numbers",
+      "batch": {
+        "id": "storage-hardening-inputs",
+        "row": "numbers",
+        "work": "f33ff0e2c6d141ac79546f5f92e8be96fd0a6bad774dcdeb2e8f0a6159942739"
+      },
+      "submitted": {
+        "at": "2026-12-09T09:15:00Z"
+      },
+      "resources": {
+        "cpus": 2,
+        "memory": "2G",
+        "duration": "3m",
+        "timeout": "20m"
+      },
+      "steps": [
+        {
+          "name": "Resolve and verify the registered input group",
+          "run": "python3 verification/storage/hardening/prepare.py numbers"
+        }
+      ],
+      "outputs": [
+        "verification/storage/hardening/numbers-preparation.json",
+        "verification/storage/hardening/numbers-ready.json"
+      ]
+    }
+  },
+  "sourceCommit": "cc8e4d8c58dcb2a3d307dc1ec82b8f2e5a1a9a65",
+  "runnerRoles": {
+    "source": "cc8e4d8c58dcb2a3d307dc1ec82b8f2e5a1a9a65",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "29c2d72785a8e38fb289d62fce8ed3ea4eb1eb67",
+        "digest": "6eeb2565c7887af6ca6b23c94812e22b91927b26e2e322a52ff110655ce3a3f6",
+        "formatLevel": 5
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "29c2d72785a8e38fb289d62fce8ed3ea4eb1eb67",
+        "digest": "6eeb2565c7887af6ca6b23c94812e22b91927b26e2e322a52ff110655ce3a3f6",
+        "formatLevel": 5
+      }
+    }
+  },
+  "startedAt": "2026-12-09T08:36:02+00:00",
+  "finishedAt": "2026-12-09T08:36:34+00:00",
+  "wallSeconds": 32.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 1096533,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "6eeb2565c7887af6ca6b23c94812e22b91927b26e2e322a52ff110655ce3a3f6",
+      "commit": "29c2d72785a8e38fb289d62fce8ed3ea4eb1eb67",
+      "formatLevel": 5
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 3221225472,
+    "timeoutSeconds": 1200.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 2147483648,
+    "durationSeconds": 180.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 169918464,
+    "wallSeconds": 11.0,
+    "cpuSeconds": 2.0,
+    "memoryOfEstimate": 0.08,
+    "durationOfEstimate": 0.06
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Resolve and verify the registered input group",
+      "run": "python3 verification/storage/hardening/prepare.py numbers",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 1200.0,
+      "cancelled": false,
+      "wallSeconds": 11.035,
+      "cpuSeconds": 1.975,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 169918464,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-resolve-and-verify-the-registe.log",
+        "lines": 1,
+        "bytes": 148,
+        "sha256": "fed83a6306fedc0e5eefd5e78ce3924600ec3a2a52f97f238a350355c27edd6a",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "readiness a3e2b78c02a7: ready after 0 fetch run(s) and 1 round(s), 2 file(s) fetched; round 1 ran through with no network and asked for nothing new"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "host",
+        "enforced": false,
+        "why": "the host's network, as the runner's machine gives it"
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/storage/hardening/numbers-preparation.json",
+      "change": "added",
+      "bytes": 2352,
+      "sha256": "4416d49380c1f5990aa51004ac9a630c5884e616912d6108c38986f7cc63db10",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/storage/hardening/numbers-ready.json",
+      "change": "added",
+      "bytes": 2740,
+      "sha256": "14fc9c31713de8a56c7e8338dbdfbccfa4a71c77f45753ea6809d70c194b6f93",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-09T08:38:47+00:00",
+    "applied": [
+      "verification/storage/hardening/numbers-preparation.json",
+      "verification/storage/hardening/numbers-ready.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "3f19a12997d4c6b0d974b07cbab1ef4907d58849525dd1b90bb18db2af50f656",
+    "disk": {
+      "resultBytes": 32768,
+      "retainedBytes": 73728
+    }
+  },
+  "attempt": {
+    "id": "20261209-091500-storage-hardening-in-numbers-f33ff0e2.001.975f24",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261209-091500-storage-hardening-in-numbers-f33ff0e2/001-975f24",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 20.3,
+  "declared": [
+    {
+      "path": "verification/storage/hardening/numbers-preparation.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261209-091500-storage-hardening-in-numbers-f33ff0e2.001.975f24"
+    },
+    {
+      "path": "verification/storage/hardening/numbers-ready.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261209-091500-storage-hardening-in-numbers-f33ff0e2.001.975f24"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": null,
+      "state": "unknown"
+    },
+    "elapsed": {
+      "seconds": 32.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 20.3,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 11.0,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 2.0,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 11.0
+    },
+    "queue": {
+      "writtenAt": null,
+      "announcedAt": "2026-12-09T08:35:52+00:00",
+      "seenAt": "2026-12-09T08:36:02+00:00",
+      "admittedAt": "2026-12-09T08:36:02+00:00",
+      "startedAt": "2026-12-09T08:36:02+00:00",
+      "runnerAtWorkWhenAnnounced": true,
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": 10.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261209T083634Z-347164e2668bb1ef",
+      "outputs": "20261209T083634Z-377167f6cb29f7b1",
+      "diff": "20261209T083634Z-4053344ab4d0351c"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 176512667648,
+    "peakBytes": 3215282176,
+    "endBytes": 3215282176,
+    "retainedBytes": 61440,
+    "samples": 4,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}
