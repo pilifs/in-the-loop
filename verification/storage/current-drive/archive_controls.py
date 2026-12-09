@@ -64,9 +64,25 @@ def exercise(tmp):
             path.write_bytes(saved)
             dest = replay.restore(clean, good, archives.Reader(cache=tmp / "cold-good"))
             assert storage.digest_file(dest / "tool") == key
+            old = clean.explain(allocation=key)[0]["generation"]
+            def eligible(row):
+                replay.verified_receipt(reader, good)
+                return None
+            clean.release(key, old, eligible, now=0)
+            assert replay.restore(clean, good, reader) == dest
+            clean.release(key, old, eligible, now=0)
+            clean.purge(key, eligible=eligible, enabled=True, now=storage.GRACE + 1)
+            assert replay.restore(clean, good, reader) == dest and storage.digest_file(dest / "tool") == key
+            assert clean.explain(allocation=key)[0]["generation"] != old
+            try:
+                clean.release(key, old, eligible)
+            except storage.Held:
+                pass
+            else:
+                raise AssertionError("a plan for the purged generation released its replacement")
     return {"schema": "storage-archive-controls/v1", "interruptedUploadKeptSource": True,
             "missingAndCorruptedObjectHeldPublication": True, "freshJournalRestored": True,
-            "rawBytes": good["bytes"], "verifiedStoredBytes": good["archiveBytes"], "retainedSpoolBytes": spool}
+            "recallDuringGrace": True, "sameKeyRestoredAfterPurge": True, "rawBytes": good["bytes"], "verifiedStoredBytes": good["archiveBytes"], "retainedSpoolBytes": spool}
 
 
 if __name__ == "__main__":

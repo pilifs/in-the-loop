@@ -592,19 +592,41 @@ class Router:
             db.commit()
             self.recover(db)
 
+    def _undo(self, db, row):
+        if row["state"] != "quarantined":
+            raise Held("allocation is not quarantined")
+        path = self.bin(row)
+        self.check_inode(row, path)
+        if self.live(row).exists() or measure(path, contents=True)["digest"] != row["digest"]:
+            raise Held("restore collision or changed contents; both locations preserved")
+        self.event(db, "undo intent", row["id"])
+        db.execute("UPDATE allocations SET state='restoring',deadline=NULL WHERE id=?", (row["id"],))
+        db.commit()
+        self.recover(db)
+
     def undo(self, allocation, access="ordinary"):
         with self.writer() as db:
-            row = self.get(db, allocation, access)
-            if row["state"] != "quarantined":
-                raise Held("allocation is not quarantined")
-            path = self.bin(row)
+            self._undo(db, self.get(db, allocation, access))
+
+    def recall(self, key, expected, access):
+        """Reuse a verified live copy, or recall it during grace. A purged generation needs a fresh restore."""
+        with self.writer() as db:
+            row = db.execute("SELECT * FROM allocations WHERE id=? AND access=?", (key, access)).fetchone()
+            if row is None:
+                return None
+            if row["kind"] != "inputs" or row["digest"] != expected:
+                raise Held("input key differs from the published archive reference")
+            if row["state"] == "purged":
+                return None
+            if row["state"] == "quarantined":
+                self._undo(db, row)
+            elif row["state"] != "live":
+                raise Held("input generation has an unfinished transition")
+            path = self.live(row)
             self.check_inode(row, path)
-            if self.live(row).exists() or measure(path, contents=True)["digest"] != row["digest"]:
-                raise Held("restore collision or changed contents; both locations preserved")
-            self.event(db, "undo intent", allocation)
-            db.execute("UPDATE allocations SET state='restoring',deadline=NULL WHERE id=?", (allocation,))
-            db.commit()
-            self.recover(db)
+            if measure(path, contents=True)["digest"] != expected:
+                raise Held("local input generation differs from its archive reference")
+            return path
 
     def purge(self, allocation, *, enabled=False, eligible=None, now=None, access="ordinary"):
         with self.writer() as db:
@@ -641,7 +663,7 @@ class Router:
                 if row["state"] != "purging":
                     raise Held("quarantined generation is missing")
                 measured = {"exclusiveBytes": 0}
-            db.execute("UPDATE allocations SET state='purged',freed=? WHERE id=?", (measured["exclusiveBytes"], allocation))
+            db.execute("UPDATE allocations SET state='purged',freed=freed+? WHERE id=?", (measured["exclusiveBytes"], allocation))
             after = os.statvfs(self.root)
             self.event(db, "purge measured", allocation, str((after.f_bavail - before.f_bavail) * after.f_frsize))
             self.event(db, "purge", allocation)
@@ -658,6 +680,23 @@ class Router:
     def mirror(self, project):
         self.verify()
         return self.confined("projects/" + self.canonical(project) + "/mirror.git")
+
+    @contextlib.contextmanager
+    def input_writer(self, key, action):
+        if not HEX.fullmatch(key):
+            raise Held("invalid durable input key")
+        self.verify()
+        locks = self.control / "seal-locks"
+        locks.mkdir(mode=0o700, exist_ok=True)
+        with (locks / key).open("a") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            with self.writer() as db:
+                self.event(db, action + " started", key)
+            try:
+                yield
+            finally:
+                with self.writer() as db:
+                    self.event(db, action + " ended", key)
 
     @contextlib.contextmanager
     def project_writer(self, project, action):
@@ -752,9 +791,10 @@ class Router:
             if expected and content["digest"] != expected:
                 raise Held("staged input differs from its manifest")
             prior = db.execute("SELECT * FROM allocations WHERE id=?", (key,)).fetchone()
-            if prior:
-                if prior["access"] != access or prior["state"] != "live" or prior["digest"] != content["digest"]:
-                    raise Held("input key has another generation or access class")
+            if prior and (prior["access"] != access or prior["kind"] != "inputs" or prior["purpose"] != role
+                          or prior["digest"] != content["digest"] or prior["state"] not in ("live", "purged")):
+                raise Held("input key has another generation or access class")
+            if prior and prior["state"] == "live":
                 self.check_inode(prior, self.live(prior))
                 if measure(self.live(prior), contents=True)["digest"] != prior["digest"]:
                     raise Held("published generation no longer matches its manifest")
@@ -790,8 +830,14 @@ class Router:
                 entries.append((access, sha, mode, key, rel))
             generation = secrets.token_hex(16)
             dev, ino = identity(stage)
-            db.execute("INSERT INTO allocations(id,generation,kind,owner,purpose,access,rel,dev,ino,state,digest,reserved,reserved_inodes)"
-                       " VALUES(?,?,'inputs',?,?,?,?,?,?,'publishing',?,0,0)", (key, generation, owner, role, access, relative, dev, ino, content["digest"]))
+            if prior:
+                db.execute("UPDATE allocations SET generation=?,dev=?,ino=?,state='publishing',deadline=NULL WHERE id=?",
+                           (generation, dev, ino, key))
+                db.execute("DELETE FROM blobs WHERE allocation=?", (key,))
+                self.event(db, "replace purged generation", key, prior["generation"])
+            else:
+                db.execute("INSERT INTO allocations(id,generation,kind,owner,purpose,access,rel,dev,ino,state,digest,reserved,reserved_inodes)"
+                           " VALUES(?,?,'inputs',?,?,?,?,?,?,'publishing',?,0,0)", (key, generation, owner, role, access, relative, dev, ino, content["digest"]))
             db.executemany("INSERT INTO blobs VALUES(?,?,?,?,?)", entries)
             db.execute("INSERT INTO settings VALUES(?,?)", ("stage/" + key, str(stage.relative_to(self.root))))
             self.event(db, "publish intent", key, content["digest"])

@@ -12,50 +12,50 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-12-07T20:52:15.837Z",
-  "ended": "2026-12-09T07:38:23.238Z",
-  "duration_seconds": 125167,
+  "ended": "2026-12-09T07:43:42.777Z",
+  "duration_seconds": 125487,
   "stats": {
     "turns": 2,
-    "api_calls": 383,
-    "tool_calls": 749,
+    "api_calls": 397,
+    "tool_calls": 773,
     "tool_errors": 24,
     "compactions": 0,
-    "peak_context_tokens": 501183,
+    "peak_context_tokens": 513557,
     "usage": {
-      "input_tokens": 381636,
-      "output_tokens": 219769,
-      "cache_read_input_tokens": 122469632,
+      "input_tokens": 385218,
+      "output_tokens": 229718,
+      "cache_read_input_tokens": 129569024,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 382,
-    "Bash": 366,
-    "wait": 1
+    "exec": 395,
+    "Bash": 376,
+    "wait": 2
   },
   "files_touched": [],
   "context_windows": [
     {
       "index": 0,
       "started": "2026-12-07T20:52:15.837Z",
-      "ended": "2026-12-09T07:38:23.238Z",
+      "ended": "2026-12-09T07:43:42.777Z",
       "turns": 2,
-      "api_calls": 383,
+      "api_calls": 397,
       "usage": {
-        "input_tokens": 381636,
-        "output_tokens": 219769,
-        "cache_read_input_tokens": 122469632,
+        "input_tokens": 385218,
+        "output_tokens": 229718,
+        "cache_read_input_tokens": 129569024,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 501183
+      "peak_context_tokens": 513557
     }
   ],
   "log": {
-    "sha256": "3be8e71ebc130636ca887d8ac1ad76cb55af6db58bc0eb36a7be2444832931f0",
-    "bytes": 5693579,
-    "lines": 3022,
-    "gzip_bytes": 1012268,
-    "path": "llm-dlc/traces/01a25247-4ff0-7c01-9817-f65cc4d00a6b/logs/3be8e71ebc130636ca887d8ac1ad76cb55af6db58bc0eb36a7be2444832931f0.jsonl.gz"
+    "sha256": "c4196d55cadcf328125efa0e3322eaefdca43684943be5d7157059890a45a630",
+    "bytes": 5815136,
+    "lines": 3145,
+    "gzip_bytes": 1027521,
+    "path": "llm-dlc/traces/01a25247-4ff0-7c01-9817-f65cc4d00a6b/logs/c4196d55cadcf328125efa0e3322eaefdca43684943be5d7157059890a45a630.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -130,6 +130,14 @@
       "summary": "Isolate storage independently of network access (verification pending)",
       "body": "Give registered workers a private filesystem view with either network policy. Generated pin and readiness steps execute the runner-installed producer with validated arguments and its own environment. Protect the volume and journal from redeclaration as inputs. An isolated real runner confirmed that the host-network worker could not see another case’s scratch while the normal generated pin still succeeded. All 105 affected suites passed.\n\nJob 20261209-073333-check-routed-worker-views-with-host-and-1b8b053c50d2 repeats the whole lifecycle with a host-network and an offline worker together. The remaining recovery check reopens a key after its local generation has been released.",
       "log_sha256": "3be8e71ebc130636ca887d8ac1ad76cb55af6db58bc0eb36a7be2444832931f0"
+    },
+    {
+      "change_id": "rqrruzqqzrtzpvwpunvylwyouxntltqs",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Recall released inputs under their durable key (verification pending)",
+      "body": "Check custody before recall, undo a verified generation during grace and serialize a cold restore after purge. Preserve the public key and prior release accounting while issuing a new fenced generation. The private-store regression restored the same bytes on both paths and rejected the old plan. All 100 affected suites passed.\n\nJob 20261209-073950-restore-one-real-key-during-grace-and-af-f2cf5cf47f39 repeats both paths on the real archived tool catalog in a disposable volume. Verify the originals service’s local spool audit for streamed payloads before closing the evaluation.",
+      "log_sha256": "c4196d55cadcf328125efa0e3322eaefdca43684943be5d7157059890a45a630"
     }
   ],
   "logs": {
@@ -167,6 +175,12 @@
       "bytes": 3134681,
       "lines": 1011,
       "gzip_bytes": 654009,
+      "url": null
+    },
+    "c4196d55cadcf328125efa0e3322eaefdca43684943be5d7157059890a45a630": {
+      "bytes": 5815136,
+      "lines": 3145,
+      "gzip_bytes": 1027521,
       "url": null
     },
     "c7a8ae15ee09d759318fb0ed4158c391dc1667484cf0dd25842b55cc705a869a": {

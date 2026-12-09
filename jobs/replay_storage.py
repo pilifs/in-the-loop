@@ -121,15 +121,9 @@ def verified_receipt(reader, ref):
 
 
 def seal(router, ref):
-    import fcntl
-    router.verify()
-    key = ref["key"]
-    if not storage.HEX.fullmatch(key) or ref["access"] != "ordinary":
+    if ref["access"] != "ordinary":
         raise storage.Held("no sealable ordinary input")
-    locks = router.control / "seal-locks"
-    locks.mkdir(mode=0o700, exist_ok=True)
-    with (locks / key).open("a") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
+    with router.input_writer(ref["key"], "seal"):
         return _seal(router, ref)
 
 
@@ -172,21 +166,29 @@ def _seal(router, ref):
 
 
 def restore(router, ref, reader):
+    with router.input_writer(ref["key"], "restore"):
+        return _restore(router, ref, reader)
+
+
+def _restore(router, ref, reader):
     verified_receipt(reader, ref)
     key = ref["key"]
-    with router.staging("restore", "restore " + key) as tmp:
-        stage = Path(tmp) / "verified"
-        laid = reader.fetch(ref["archiveReceipt"], stage, flat=True)
-        if laid["unsafe_links"] or laid["other"] or (laid["files"], laid["bytes"]) != (ref["files"], ref["bytes"]):
-            raise storage.Held("incomplete archive generation")
-        storage.freeze(stage)
-        router.publish(stage, key, "resolver", role=ref["role"], expected=ref["manifestDigest"])
-        if ref.get("project"):
-            pins = ref.get("pins") or {}
-            router.reference(key, project=ref["project"], pr=ref.get("pr", ""), job=ref["producer"].get("job") or "",
-                             task=ref.get("task", ""), parent=pins.get("parent", ""), landed=pins.get("fix", ""))
+    if router.recall(key, ref["manifestDigest"], ref["access"]) is None:
+        with router.staging("restore", "restore " + key) as tmp:
+            stage = Path(tmp) / "verified"
+            laid = reader.fetch(ref["archiveReceipt"], stage, flat=True)
+            if laid["unsafe_links"] or laid["other"] or (laid["files"], laid["bytes"]) != (ref["files"], ref["bytes"]):
+                raise storage.Held("incomplete archive generation")
+            storage.freeze(stage)
+            router.publish(stage, key, "resolver", role=ref["role"], expected=ref["manifestDigest"])
+    if ref.get("project"):
+        pins = ref.get("pins") or {}
+        router.reference(key, project=ref["project"], pr=ref.get("pr", ""), job=ref["producer"].get("job") or "",
+                         task=ref.get("task", ""), parent=pins.get("parent", ""), landed=pins.get("fix", ""))
     with router.writer() as db:
         row = router.get(db, key)
+        if row["state"] != "live":
+            raise storage.Held("restored generation is no longer live")
         db.execute("UPDATE allocations SET archive=?,disposition=COALESCE(disposition,?) WHERE id=?",
                        (ref["archiveReceipt"], "complete ordinary generation has verified archive custody", key))
         router.event(db, "restore verified", key, ref["archiveReceipt"])

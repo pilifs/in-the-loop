@@ -25,3 +25,5 @@ Job `20261209-071634-pin-the-vert-x-pilot-through-the-normal-3e8f37da1fbb` takes
 Both final jobs passed. The normal pin producer selected the canonical Vert.x mirror and matched both original trees and signature records. The remaining review checks the registered filesystem view of host-network steps and the generated producer commands through a fully configured runner.
 
 The host-network fixture hid the sibling marker, and the installed producer pinned both revisions through a fully configured runner. Job `20261209-073333-check-routed-worker-views-with-host-and-1b8b053c50d2` repeats the complete controls with both host and isolated network policies.
+
+Job `20261209-073950-restore-one-real-key-during-grace-and-af-f2cf5cf47f39` uses the real tool catalog on a disposable volume. A grace-period recall must use zero payload downloads. After local purge, the same public key must restore a new generation, retain its manifest identity and reject the stale plan. The private-store variant passed all three checks.

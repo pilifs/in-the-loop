@@ -210,13 +210,53 @@ def measure_pilot(router):
     (HERE / "capacity.json").write_text(json.dumps(result, indent=2) + "\n")
 
 
+def reopen_key():
+    """Recall a quarantined generation, then rebuild the same public key after a real local purge."""
+    ref = json.loads((HERE / "transfer-input.json").read_bytes())
+    key = ref["key"]
+    with tempfile.TemporaryDirectory(dir=Path.home() / ".cache/in-the-loop/tmp") as tmp:
+        base = Path(tmp)
+        router = storage.Router(base / "data", base / "journal")
+        router.initialize()
+        reader = replay.artifacts.Reader(cache=base / "cache-one")
+        path = replay.restore(router, ref, reader)
+        before = router.explain(allocation=key)[0]["generation"]
+        def eligible(row):
+            replay.verified_receipt(reader, ref)
+            return None
+        router.release(key, before, eligible, now=0)
+        class DuringGrace(replay.artifacts.Reader):
+            def fetch(self, *args, **kwargs):
+                raise AssertionError("recall during grace requested remote payload bytes")
+        assert replay.restore(router, ref, DuringGrace(cache=base / "grace-cache")) == path
+        assert router.explain(allocation=key)[0]["generation"] == before
+        router.release(key, before, eligible, now=0)
+        freed = router.purge(key, enabled=True, eligible=eligible, now=storage.grace_period() + 1)
+        started = time.monotonic()
+        assert replay.restore(router, ref, replay.artifacts.Reader(cache=base / "cache-two")) == path
+        second = time.monotonic() - started
+        after = router.explain(allocation=key)[0]["generation"]
+        assert before != after and storage.measure(path, contents=True)["digest"] == ref["manifestDigest"]
+        try:
+            router.release(key, before, eligible)
+        except storage.Held:
+            pass
+        else:
+            raise AssertionError("earlier plan released the replacement")
+    (HERE / "reopened-key.json").write_text(json.dumps({"key": key, "manifestDigest": ref["manifestDigest"],
+        "archiveReceipt": ref["archiveReceipt"], "graceRecallPayloadReads": 0, "purgedExclusiveBytes": freed,
+        "postPurgeColdRestoreSeconds": round(second, 3), "newGeneration": True, "stalePlanHeld": True}, indent=2) + "\n")
+
+
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("action", choices=("seal", "replay", "transfer", "measure", "check-pin"))
+    parser.add_argument("action", choices=("seal", "replay", "transfer", "measure", "check-pin", "reopen"))
     parser.add_argument("case", choices=CASES)
     args = parser.parse_args()
     if not os.environ.get("VERIFY_ATTEMPT_ID"):
         parser.error("this pilot runs as a job")
+    if args.action == "reopen":
+        return reopen_key()
     if args.action == "check-pin":
         primary = json.loads((HERE / "vertx-new-pins.json").read_bytes())
         original = json.loads((ROOT / "verification/setups/concurrency-transfer-10/input-lock.json").read_bytes())
