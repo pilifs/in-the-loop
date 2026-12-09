@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-09T08:05:59.600Z",
-  "duration_seconds": 2039913,
+  "ended": "2026-12-09T08:07:24.706Z",
+  "duration_seconds": 2039998,
   "stats": {
     "turns": 3489,
-    "api_calls": 15161,
-    "tool_calls": 13220,
+    "api_calls": 15163,
+    "tool_calls": 13222,
     "tool_errors": 135,
     "compactions": 35,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 37716,
-      "output_tokens": 6119738,
-      "cache_read_input_tokens": 4872031241,
-      "cache_creation_input_tokens": 20815600
+      "input_tokens": 37720,
+      "output_tokens": 6120830,
+      "cache_read_input_tokens": 4872881624,
+      "cache_creation_input_tokens": 20817013
     }
   },
   "tools": {
-    "Bash": 12660,
+    "Bash": 12662,
     "SendMessage": 293,
     "Edit": 80,
     "ToolSearch": 42,
@@ -594,24 +594,24 @@
     {
       "index": 35,
       "started": "2026-12-08T16:17:58.888Z",
-      "ended": "2026-12-09T08:05:59.600Z",
+      "ended": "2026-12-09T08:07:24.706Z",
       "turns": 118,
-      "api_calls": 426,
+      "api_calls": 428,
       "usage": {
-        "input_tokens": 1086,
-        "output_tokens": 153307,
-        "cache_read_input_tokens": 116613330,
-        "cache_creation_input_tokens": 410986
+        "input_tokens": 1090,
+        "output_tokens": 154399,
+        "cache_read_input_tokens": 117463713,
+        "cache_creation_input_tokens": 412399
       },
-      "peak_context_tokens": 424821
+      "peak_context_tokens": 426234
     }
   ],
   "log": {
-    "sha256": "9e45daadfbbfca8de4d9c82d15f406019de41328c20c7132fb25135be2e21f52",
-    "bytes": 237246479,
-    "lines": 138475,
-    "gzip_bytes": 37600583,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/9e45daadfbbfca8de4d9c82d15f406019de41328c20c7132fb25135be2e21f52.jsonl.gz"
+    "sha256": "43ac2c478bff9845a1e851cad31c0cada63aaef1ec1b6c98a2dfc4c50874fe41",
+    "bytes": 237278459,
+    "lines": 138497,
+    "gzip_bytes": 37604677,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/43ac2c478bff9845a1e851cad31c0cada63aaef1ec1b6c98a2dfc4c50874fe41.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -41310,6 +41310,14 @@
       "summary": "Move in-the-loop-proof-storage-two-drives on the brief queue",
       "body": "in-the-loop-proof-storage-two-drives (queued) is moved after in-the-loop-storage-hardening on the brief queue (llm-dlc/tools/brief_queue.py move). Until 2026-12-04 `move` wrote this line of the queue's log and committed nothing, so the line went into whichever commit came next. Its records, its runs and the steps it has taken stay as they are.",
       "log_sha256": "9e45daadfbbfca8de4d9c82d15f406019de41328c20c7132fb25135be2e21f52"
+    },
+    {
+      "change_id": "srpxkkounwuvtyvwrkqsqqytutsnpozu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Park the family in-the-loop-proof-storage-two-drives",
+      "body": "`brief_queue.py families park`: the family in-the-loop-proof-storage-two-drives is given no turn until the queue entry in-the-loop-storage-hardening is done. Its entries keep their places in the queue, and nothing at work is interrupted. Reason: The user's word (2026-12-09 ~08:05Z): two-drives (revised) is the fast follower of storage-hardening, in the same Codex Astra max session abaf5e8b, so it waits until storage-hardening has landed.",
+      "log_sha256": "43ac2c478bff9845a1e851cad31c0cada63aaef1ec1b6c98a2dfc4c50874fe41"
     }
   ],
   "logs": {
@@ -45494,6 +45502,12 @@
       "lines": 42440,
       "gzip_bytes": 12303714,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/43a4ade282b14e46f7c37c442d632208269e8adcc5a0b1e4142568f657d66265.jsonl.gz"
+    },
+    "43ac2c478bff9845a1e851cad31c0cada63aaef1ec1b6c98a2dfc4c50874fe41": {
+      "bytes": 237278459,
+      "lines": 138497,
+      "gzip_bytes": 37604677,
+      "url": null
     },
     "43de8defae6d6f54bd3b41bd85cd16fc1220ea0a36e122a2590c0f886af349a1": {
       "bytes": 142489265,
