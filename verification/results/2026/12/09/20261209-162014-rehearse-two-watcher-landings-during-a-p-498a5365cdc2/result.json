@@ -1,0 +1,307 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261209-162014-rehearse-two-watcher-landings-during-a-p-498a5365cdc2",
+  "title": "Rehearse two watcher landings during a publication outage",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 3.8s, peak 120.4 MiB (estimated 1m00s, 1.0 GiB); 1 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/09/20261209-162014-rehearse-two-watcher-landings-during-a-p-498a5365cdc2.json",
+    "sha256": "be9ee6037499d05d79606e4040e5f725c4217c25dcade77359e622f85154b260",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261209-162014-rehearse-two-watcher-landings-during-a-p-498a5365cdc2",
+      "title": "Rehearse two watcher landings during a publication outage",
+      "description": "Use the normal commit, watcher landing, checkpoint and release entry points on disposable repositories. Lose a producer, execute the complete fixture test suite for the first commit, and independently read the bare main, annotated tag and served uncompressed bytes. The second commit remains on develop outside the first authorized publication.",
+      "purpose": "verify",
+      "labels": {
+        "capability": [
+          "commit-writer:outage"
+        ]
+      },
+      "case": "event-driven-commits",
+      "submitted": {
+        "at": "2026-12-09T16:20:14+00:00",
+        "session": "01a25247-4ff0-7c01-9817-f65cc4d00a6b",
+        "run": "single-event-driven-commits",
+        "phase": "domain"
+      },
+      "requires": [
+        "python3",
+        "git",
+        "jj",
+        "cargo"
+      ],
+      "resources": {
+        "cpus": 2.0,
+        "memory": "1G",
+        "duration": "1m",
+        "timeout": "5m",
+        "disk": "512M"
+      },
+      "steps": [
+        {
+          "name": "Land twice and inspect the authorized promotion",
+          "run": "python3 verification/experiments/event-driven-commits/rehearse.py --output verification/experiments/event-driven-commits/outage-receipt.json",
+          "cwd": "."
+        }
+      ],
+      "outputs": [
+        "verification/experiments/event-driven-commits/outage-receipt.json"
+      ]
+    }
+  },
+  "sourceCommit": "dc4a2b7ff27824f698905aa53d97c77adca8bb17",
+  "runnerRoles": {
+    "source": "dc4a2b7ff27824f698905aa53d97c77adca8bb17",
+    "requiredLevel": 2,
+    "capabilities": [
+      "resources.disk"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "b193ee420107fc7c01b61ac0dae7e0121873d470",
+        "digest": "5870c24d4bde35b10023ed13154a074350cde103b6235db76e8ec3abe6bb3473",
+        "formatLevel": 5
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "b193ee420107fc7c01b61ac0dae7e0121873d470",
+        "digest": "5870c24d4bde35b10023ed13154a074350cde103b6235db76e8ec3abe6bb3473",
+        "formatLevel": 5
+      }
+    }
+  },
+  "startedAt": "2026-12-09T16:25:04+00:00",
+  "finishedAt": "2026-12-09T16:25:34+00:00",
+  "wallSeconds": 30.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2035376,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "5870c24d4bde35b10023ed13154a074350cde103b6235db76e8ec3abe6bb3473",
+      "commit": "b193ee420107fc7c01b61ac0dae7e0121873d470",
+      "formatLevel": 5
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 1610612736,
+    "timeoutSeconds": 300.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 1073741824,
+    "durationSeconds": 60.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 126275584,
+    "wallSeconds": 3.8,
+    "cpuSeconds": 3.8,
+    "memoryOfEstimate": 0.12,
+    "durationOfEstimate": 0.06
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Land twice and inspect the authorized promotion",
+      "run": "python3 verification/experiments/event-driven-commits/rehearse.py --output verification/experiments/event-driven-commits/outage-receipt.json",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 300.0,
+      "cancelled": false,
+      "wallSeconds": 3.809,
+      "cpuSeconds": 3.787,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 126275584,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-land-twice-and-inspect-the-aut.log",
+        "lines": 0,
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "host",
+        "enforced": false,
+        "why": "the host's network, as the runner's machine gives it"
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/experiments/event-driven-commits/outage-receipt.json",
+      "change": "added",
+      "bytes": 1939,
+      "sha256": "1946a0fbf2ca92476c989b5849fe77df518059ae5524090c8cce3dda669f9f71",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-09T16:26:31+00:00",
+    "applied": [
+      "verification/experiments/event-driven-commits/outage-receipt.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "8ed27c594a4ca4ef679eb697a2e86ac6a62223f541aaf9c38ac4db63ba5fe73d",
+    "disk": {
+      "resultBytes": 24576,
+      "retainedBytes": 61440
+    }
+  },
+  "attempt": {
+    "id": "20261209-162014-rehearse-two-watcher-landings-during-a-p-498a5365cdc2.001.aba61c",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261209-162014-rehearse-two-watcher-landings-during-a-p-498a5365cdc2/001-aba61c",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 25.9,
+  "declared": [
+    {
+      "path": "verification/experiments/event-driven-commits/outage-receipt.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261209-162014-rehearse-two-watcher-landings-during-a-p-498a5365cdc2.001.aba61c"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 290.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 30.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 25.9,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 3.8,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 3.8,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 3.8
+    },
+    "queue": {
+      "writtenAt": null,
+      "announcedAt": null,
+      "seenAt": "2026-12-09T16:25:04+00:00",
+      "admittedAt": "2026-12-09T16:25:04+00:00",
+      "startedAt": "2026-12-09T16:25:04+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261209T162534Z-804009678a78f5f1",
+      "outputs": "20261209T162534Z-859208327eb5433b",
+      "diff": "20261209T162534Z-896862029733f714"
+    }
+  },
+  "disk": {
+    "reservationBytes": 536870912,
+    "freeAtStartBytes": 232384114688,
+    "peakBytes": 3221319680,
+    "endBytes": 3221319680,
+    "retainedBytes": 49152,
+    "samples": 4,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}
