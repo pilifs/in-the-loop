@@ -1,0 +1,302 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261209-092509-inventory-both-devices-before-the-spring-8a30b6f92155",
+  "title": "Inventory both devices before the Spring volume move",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 11m36s, peak 1.5 GiB (estimated 4m00s, 1.0 GiB); 1 output file(s) changed",
+  "attention": [
+    "took 11m36s, 2.9× the estimate"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/09/20261209-092509-inventory-both-devices-before-the-spring-8a30b6f92155.json",
+    "sha256": "047f57d251dbc79a1a7a0a35e75e9f4d3c8cf8e66bedba14178aa1400d057405",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261209-092509-inventory-both-devices-before-the-spring-8a30b6f92155",
+      "title": "Inventory both devices before the Spring volume move",
+      "description": "Read the fstab and mounted identity, original keys, leases, legacy owners and retained workspace trace footprint. Capture the immutable one-drive controls and the available staging space before the pilot moves.",
+      "purpose": "maintenance",
+      "labels": {
+        "capability": [
+          "proof-storage"
+        ]
+      },
+      "submitted": {
+        "at": "2026-12-09T09:25:09+00:00",
+        "session": "01a25247-4ff0-7c01-9817-f65cc4d00a6b",
+        "run": "single-in-the-loop-proof-storage-two-drives"
+      },
+      "resources": {
+        "cpus": 1.0,
+        "memory": "1G",
+        "duration": "4m",
+        "timeout": "20m",
+        "disk": "200M"
+      },
+      "steps": [
+        {
+          "name": "Inventory both drives and validate hardening receipts",
+          "run": "python3 verification/storage/two-drives/inventory.py",
+          "cwd": "."
+        }
+      ],
+      "outputs": [
+        "verification/storage/two-drives/before.json"
+      ]
+    }
+  },
+  "sourceCommit": "63ed35ad4e198d5731fde7d2eabff4b15cc37197",
+  "runnerRoles": {
+    "source": "63ed35ad4e198d5731fde7d2eabff4b15cc37197",
+    "requiredLevel": 2,
+    "capabilities": [
+      "resources.disk"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "73119a921183ccc8f98a98bfa807af64d385b2b7",
+        "digest": "b9162f3a410b565663e4d2ad8bbfaa81b252dd905f7ca81db5e57b9215ca0006",
+        "formatLevel": 5
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "73119a921183ccc8f98a98bfa807af64d385b2b7",
+        "digest": "b9162f3a410b565663e4d2ad8bbfaa81b252dd905f7ca81db5e57b9215ca0006",
+        "formatLevel": 5
+      }
+    }
+  },
+  "startedAt": "2026-12-09T09:29:51+00:00",
+  "finishedAt": "2026-12-09T09:41:40+00:00",
+  "wallSeconds": 709.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2006497,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "b9162f3a410b565663e4d2ad8bbfaa81b252dd905f7ca81db5e57b9215ca0006",
+      "commit": "73119a921183ccc8f98a98bfa807af64d385b2b7",
+      "formatLevel": 5
+    }
+  },
+  "limits": {
+    "cpus": 1.0,
+    "memoryLimitBytes": 1610612736,
+    "timeoutSeconds": 1200.0
+  },
+  "estimate": {
+    "cpus": 1.0,
+    "memoryBytes": 1073741824,
+    "durationSeconds": 240.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 1610612736,
+    "wallSeconds": 696.5,
+    "cpuSeconds": 256.7,
+    "memoryOfEstimate": 1.5,
+    "durationOfEstimate": 2.9
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Inventory both drives and validate hardening receipts",
+      "run": "python3 verification/storage/two-drives/inventory.py",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 1200.0,
+      "cancelled": false,
+      "wallSeconds": 696.494,
+      "cpuSeconds": 256.739,
+      "cpuThrottledSeconds": 0.001,
+      "peakMemoryBytes": 1610612736,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 89940,
+      "log": {
+        "path": "logs/1-inventory-both-drives-and-vali.log",
+        "lines": 0,
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "host",
+        "enforced": false,
+        "why": "the host's network, as the runner's machine gives it"
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/storage/two-drives/before.json",
+      "change": "added",
+      "bytes": 37947,
+      "sha256": "4d3bc9376deb4426555e8e6a97367f30187afdc5ba64df06de2bcc9274174a8b",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-09T09:42:33+00:00",
+    "applied": [
+      "verification/storage/two-drives/before.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "68eaf152eb99129ec3e89777c2edfc12bd83c6f0d9e0017eb3995b4439d98eb6",
+    "disk": {
+      "resultBytes": 61440,
+      "retainedBytes": 135168
+    }
+  },
+  "attempt": {
+    "id": "20261209-092509-inventory-both-devices-before-the-spring-8a30b6f92155.001.e61437",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261209-092509-inventory-both-devices-before-the-spring-8a30b6f92155/001-e61437",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 13.0,
+  "declared": [
+    {
+      "path": "verification/storage/two-drives/before.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261209-092509-inventory-both-devices-before-the-spring-8a30b6f92155.001.e61437"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 282.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 709.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 13.0,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 696.5,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 256.7,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 696.5
+    },
+    "queue": {
+      "writtenAt": null,
+      "announcedAt": "2026-12-09T09:29:28+00:00",
+      "seenAt": "2026-12-09T09:29:50+00:00",
+      "admittedAt": "2026-12-09T09:29:51+00:00",
+      "startedAt": "2026-12-09T09:29:51+00:00",
+      "runnerAtWorkWhenAnnounced": false,
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": 22.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 1.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261209T094140Z-771040bd6d3967d8",
+      "outputs": "20261209T094140Z-794387b493a0563f",
+      "diff": "20261209T094140Z-8151425a74c0cbdc"
+    }
+  },
+  "disk": {
+    "reservationBytes": 209715200,
+    "freeAtStartBytes": 174068776960,
+    "peakBytes": 3215781888,
+    "endBytes": 3215781888,
+    "retainedBytes": 122880,
+    "samples": 47,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}

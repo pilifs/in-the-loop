@@ -1,0 +1,1102 @@
+--- /dev/null
++++ b/verification/storage/two-drives/before.json
+@@ -0,0 +1,1099 @@
++{
++  "mount": {
++    "mounted": {
++      "target": "/srv/in-the-loop",
++      "source": "/dev/sdb",
++      "fstype": "ext4",
++      "uuid": "ec939b2e-3289-4f32-90ad-2db84899bffc"
++    },
++    "fstab": {
++      "target": "/srv/in-the-loop",
++      "source": "UUID=ec939b2e-3289-4f32-90ad-2db84899bffc",
++      "fstype": "ext4",
++      "uuid": "ec939b2e-3289-4f32-90ad-2db84899bffc"
++    }
++  },
++  "devices": {
++    "os": {
++      "device": 2050,
++      "blockBytes": 4096,
++      "allocatedBlocks": 322414536,
++      "availableBytes": 170848780288,
++      "filesystemReservedBytes": 16777216,
++      "usedInodes": 32484606,
++      "availableInodes": 150755970
++    },
++    "data": {
++      "device": 2064,
++      "blockBytes": 4096,
++      "allocatedBlocks": 519,
++      "availableBytes": 3896777351168,
++      "filesystemReservedBytes": 40024477696,
++      "usedInodes": 12,
++      "availableInodes": 244195316
++    }
++  },
++  "areas": {
++    "projects": {
++      "allocatedBytes": 1153794048,
++      "inodes": 362
++    },
++    "inputs": {
++      "allocatedBytes": 3345051648,
++      "inodes": 12126
++    },
++    "work": {
++      "allocatedBytes": 2674688,
++      "inodes": 639
++    },
++    "scratch": {
++      "allocatedBytes": 6311936,
++      "inodes": 1388
++    },
++    "staging": {
++      "allocatedBytes": 196608,
++      "inodes": 69
++    },
++    "recycle": {
++      "allocatedBytes": 4096,
++      "inodes": 1
++    }
++  },
++  "allocations": [
++    {
++      "id": "17a13a833de7cc036c8401871189d5c0807e524fb9d57d0d13eed80491538966",
++      "generation": "48cd21aec64a8ec690e9946a35b95dce",
++      "kind": "inputs",
++      "owner": "resolver",
++      "access": "ordinary",
++      "state": "live",
++      "rel": "inputs/ordinary/17a13a833de7cc036c8401871189d5c0807e524fb9d57d0d13eed80491538966",
++      "disposition": "Spring T05.4 matched on both pins after cold restore. The original mirror remains available for rollback.",
++      "digest": "206e0ad968915f7e9e6ea6e324c15482b6a77734ca01cb4cb181e99eaf0b7da5",
++      "reserved": 0,
++      "reserved_inodes": 0
++    },
++    {
++      "id": "19a48ea5c21cbe99d18551729e92dd13",
++      "generation": "58d7ef135fa3b34464c1b2b416070302",
++      "kind": "staging",
++      "owner": "storage-hardening",
++      "access": "ordinary",
++      "state": "live",
++      "rel": "staging/storage-hardening/19a48ea5c21cbe99d18551729e92dd13",
++      "disposition": "published or verified handoff",
++      "digest": null,
++      "reserved": 0,
++      "reserved_inodes": 0
++    },
++    {
++      "id": "1a9fe4b2c078955e8a2e359227b2ac82",
++      "generation": "7e018119c99ce6ca5931a9f1d6f9c725",
++      "kind": "scratch",
++      "owner": "20261209-084341-storage-guava-first-bounded-chains-dc600d67",
++      "access": "ordinary",
++      "state": "live",
++      "rel": "scratch/20261209-084341-storage-guava-first-bounded-chains-dc600d67/1a9fe4b2c078955e8a2e359227b2ac82",
++      "disposition": null,
++      "digest": null,
++      "reserved": 0,
++      "reserved_inodes": 0
++    },
++    {
++      "id": "1fef15fea7384783af634c2800633815",
++      "generation": "29276942946b8e39afeec89aad77a775",
++      "kind": "staging",
++      "owner": "resolver",
++      "access": "ordinary",
++      "state": "purged",
++      "rel": "staging/resolver/1fef15fea7384783af634c2800633815",
++      "disposition": "published or verified handoff",
++      "digest": null,
++      "reserved": 0,
++      "reserved_inodes": 0
++    },
++    {
++      "id": "20261209-084341-storage-guava-first-bounded-chains-dc600d67.001.1784b0",
++      "generation": "6a080dcb72dfc10306896f1a1689edc7",
++      "kind": "work",
++      "owner": "20261209-084341-storage-guava-first-bounded-chains-dc600d67",
++      "access": "ordinary",
++      "state": "live",
++      "rel": "work/20261209-084341-storage-guava-first-bounded-chains-dc600d67/20261209-084341-storage-guava-first-bounded-chains-dc600d67.001.1784b0",
++      "disposition": null,
++      "digest": null,
++      "reserved": 2147483648,
++      "reserved_inodes": 0
++    },
++    {
++      "id": "20261209-084341-storage-guava-first-bounded-chains-dc600d67.002.8affd1",
++      "generation": "abfb54bb57de239de2b49939d78cd892",
++      "kind": "work",
++      "owner": "20261209-084341-storage-guava-first-bounded-chains-dc600d67",
++      "access": "ordinary",
++      "state": "live",
++      "rel": "work/20261209-084341-storage-guava-first-bounded-chains-dc600d67/20261209-084341-storage-guava-first-bounded-chains-dc600d67.002.8affd1",
++      "disposition": null,
++      "digest": null,
++      "reserved": 2147483648,
++      "reserved_inodes": 0
++    },
++    {
++      "id": "20261209-084341-storage-lang-first-5-precise-87ae39f4.001.762b50",
++      "generation": "26ae2ce2f9d88b4ae7c0198bd4459270",
++      "kind": "work",
++      "owner": "20261209-084341-storage-lang-first-5-precise-87ae39f4",
++      "access": "ordinary",
++      "state": "live",
++      "rel": "work/20261209-084341-storage-lang-first-5-precise-87ae39f4/20261209-084341-storage-lang-first-5-precise-87ae39f4.001.762b50",
++      "disposition": null,
++      "digest": null,
++      "reserved": 2147483648,
++      "reserved_inodes": 0
++    },
++    {
++      "id": "20261209-084341-storage-lang-first-5-preserved-28dfce64.001.0e230c",
++      "generation": "ca8d3765de9a0b2a2076aaf18ed0e8f9",
++      "kind": "work",
++      "owner": "20261209-084341-storage-lang-first-5-preserved-28dfce64",
++      "access": "ordinary",
++      "state": "live",
++      "rel": "work/20261209-084341-storage-lang-first-5-preserved-28dfce64/20261209-084341-storage-lang-first-5-preserved-28dfce64.001.0e230c",
++      "disposition": null,
++      "digest": null,
++      "reserved": 2147483648,
++      "reserved_inodes": 0
++    },
++    {
++      "id": "20261209-084353-storage-guava-undo-a-bounded-chains-dc600d67.001.9ee132",
++      "generation": "cbd72b5713a340e514b553cc5aba862e",
++      "kind": "work",
++      "owner": "20261209-084353-storage-guava-undo-a-bounded-chains-dc600d67",
++      "access": "ordinary",
++      "state": "live",
++      "rel": "work/20261209-084353-storage-guava-undo-a-bounded-chains-dc600d67/20261209-084353-storage-guava-undo-a-bounded-chains-dc600d67.001.9ee132",
++      "disposition": null,
++      "digest": null,
++      "reserved": 2147483648,
++      "reserved_inodes": 0
++    },
++    {
++      "id": "20261209-085740-storage-guava-first-bounded-chains-c6bc3f51.001.19eeda",
++      "generation": "fa8de1040b060d1b07784788f8867956",
++      "kind": "work",
++      "owner": "20261209-085740-storage-guava-first-bounded-chains-c6bc3f51",
++      "access": "ordinary",
++      "state": "live",
++      "rel": "work/20261209-085740-storage-guava-first-bounded-chains-c6bc3f51/20261209-085740-storage-guava-first-bounded-chains-c6bc3f51.001.19eeda",
++      "disposition": null,
++      "digest": null,
++      "reserved": 2147483648,
++      "reserved_inodes": 0
++    },
++    {
++      "id": "20261209-085740-storage-guava-first-bounded-chains-c6bc3f51.002.1947ec",
++      "generation": "2c2f5ffec01a6381b8e0896c46004540",
++      "kind": "work",
++      "owner": "20261209-085740-storage-guava-first-bounded-chains-c6bc3f51",
++      "access": "ordinary",
++      "state": "live",
++      "rel": "work/20261209-085740-storage-guava-first-bounded-chains-c6bc3f51/20261209-085740-storage-guava-first-bounded-chains-c6bc3f51.002.1947ec",
++      "disposition": null,
++      "digest": null,
++      "reserved": 2147483648,
++      "reserved_inodes": 0
++    },
++    {
++      "id": "20261209-085740-storage-lang-first-6-precise-ce1d0830.001.bd61d1",
++      "generation": "d93a0d1dbffd03a20125c484b0217710",
++      "kind": "work",
++      "owner": "20261209-085740-storage-lang-first-6-precise-ce1d0830",
++      "access": "ordinary",
++      "state": "live",
++      "rel": "work/20261209-085740-storage-lang-first-6-precise-ce1d0830/20261209-085740-storage-lang-first-6-precise-ce1d0830.001.bd61d1",
++      "disposition": null,
++      "digest": null,
++      "reserved": 2147483648,
++      "reserved_inodes": 0
++    },
++    {
++      "id": "20261209-085740-storage-lang-first-6-preserved-6c6ef8a5.001.b120de",
++      "generation": "99da3a26d7829219280c77923bdb41b5",
++      "kind": "work",
++      "owner": "20261209-085740-storage-lang-first-6-preserved-6c6ef8a5",
++      "access": "ordinary",
++      "state": "live",
++      "rel": "work/20261209-085740-storage-lang-first-6-preserved-6c6ef8a5/20261209-085740-storage-lang-first-6-preserved-6c6ef8a5.001.b120de",
++      "disposition": null,
++      "digest": null,
++      "reserved": 2147483648,
++      "reserved_inodes": 0
++    },
++    {
++      "id": "20261209-085754-storage-guava-undo-0-bounded-chains-a806f775.001.441293",
++      "generation": "14e883b847a8144c4b37ee0ec8cdb220",
++      "kind": "work",
++      "owner": "20261209-085754-storage-guava-undo-0-bounded-chains-a806f775",
++      "access": "ordinary",
++      "state": "live",
++      "rel": "work/20261209-085754-storage-guava-undo-0-bounded-chains-a806f775/20261209-085754-storage-guava-undo-0-bounded-chains-a806f775.001.441293",
++      "disposition": null,
++      "digest": null,
++      "reserved": 2147483648,
++      "reserved_inodes": 0
++    },
++    {
++      "id": "2c45aef03467d219e3f8861096e4102ee84dd99978febc03d79d3665b98f5e4a",
++      "generation": "0ad691b5ebb4b74f90da8e332e7f2356",
++      "kind": "inputs",
++      "owner": "pin-job",
++      "access": "ordinary",
++      "state": "live",
++      "rel": "inputs/ordinary/2c45aef03467d219e3f8861096e4102ee84dd99978febc03d79d3665b98f5e4a",
++      "disposition": "A fresh archive cache reproduced the tool digests, signing-key fingerprints and coverage of all 22 pinned revisions. The complete disposable restore also passed undo and purge.",
++      "digest": "1e3891b500ddda173825e7603ef2d9eecd04a8c94a7729bccc7e8f3376a0ed53",
++      "reserved": 0,
++      "reserved_inodes": 0
++    },
++    {
++      "id": "2cfab259c1264d1e1a28832a3b3ef9c3",
++      "generation": "1082b2ebeee87c739413bb342de7e055",
++      "kind": "scratch",
++      "owner": "20261209-084353-storage-guava-undo-a-bounded-chains-dc600d67",
++      "access": "ordinary",
++      "state": "live",
++      "rel": "scratch/20261209-084353-storage-guava-undo-a-bounded-chains-dc600d67/2cfab259c1264d1e1a28832a3b3ef9c3",
++      "disposition": null,
++      "digest": null,
++      "reserved": 0,
++      "reserved_inodes": 0
++    },
++    {
++      "id": "340daf3992eac24e4c211df577e4b6f7",
++      "generation": "ce9a9d2c65c1058bebac5069663f36e4",
++      "kind": "scratch",
++      "owner": "20261209-084341-storage-lang-first-5-precise-87ae39f4",
++      "access": "ordinary",
++      "state": "live",
++      "rel": "scratch/20261209-084341-storage-lang-first-5-precise-87ae39f4/340daf3992eac24e4c211df577e4b6f7",
++      "disposition": null,
++      "digest": null,
++      "reserved": 0,
++      "reserved_inodes": 0
++    },
++    {
++      "id": "5fa51ea8a0a576edf546d4579d8caa20",
++      "generation": "2f89d32d1bc19845eea1909ea0b26d70",
++      "kind": "scratch",
++      "owner": "storage-hardening",
++      "access": "ordinary",
++      "state": "live",
++      "rel": "scratch/storage-hardening/5fa51ea8a0a576edf546d4579d8caa20",
++      "disposition": null,
++      "digest": null,
++      "reserved": 0,
++      "reserved_inodes": 0
++    },
++    {
++      "id": "63428b843d9c1c5f49c1cb23622d89be",
++      "generation": "c5a74de25a970098626b3ba9ac27112e",
++      "kind": "scratch",
++      "owner": "storage-hardening",
++      "access": "ordinary",
++      "state": "live",
++      "rel": "scratch/storage-hardening/63428b843d9c1c5f49c1cb23622d89be",
++      "disposition": null,
++      "digest": null,
++      "reserved": 0,
++      "reserved_inodes": 0
++    },
++    {
++      "id": "6b6d906ff2d59943fe0ebeb378d0bfff",
++      "generation": "1c9094de7a166034bcabab6c391c7fd3",
++      "kind": "scratch",
++      "owner": "storage-hardening",
++      "access": "ordinary",
++      "state": "live",
++      "rel": "scratch/storage-hardening/6b6d906ff2d59943fe0ebeb378d0bfff",
++      "disposition": null,
++      "digest": null,
++      "reserved": 0,
++      "reserved_inodes": 0
++    },
++    {
++      "id": "6da3139aaef5bc3f033b3695194bfe65",
++      "generation": "e50a5cbaba1ce1e221d281edcbc60497",
++      "kind": "scratch",
++      "owner": "storage-hardening",
++      "access": "ordinary",
++      "state": "live",
++      "rel": "scratch/storage-hardening/6da3139aaef5bc3f033b3695194bfe65",
++      "disposition": null,
++      "digest": null,
++      "reserved": 0,
++      "reserved_inodes": 0
++    },
++    {
++      "id": "6f4cf95262b566517e5f9d792f17b386cfce72c65dbc40fd5aacb154823fcb6d",
++      "generation": "09fcb0ca93a8ec67853e6fd8b19e2b1b",
++      "kind": "inputs",
++      "owner": "resolver",
++      "access": "ordinary",
++      "state": "live",
++      "rel": "inputs/ordinary/6f4cf95262b566517e5f9d792f17b386cfce72c65dbc40fd5aacb154823fcb6d",
++      "disposition": "complete ordinary generation has verified archive custody",
++      "digest": "93765d98cde5e00739ec4d99dc385cb6c0354f2ae2836498acfadf6f45918441",
++      "reserved": 0,
++      "reserved_inodes": 0
++    },
++    {
++      "id": "73b6ac2dcbcf5fe1c8cd3d35f80bb375",
++      "generation": "29cec3ff582a831dcaad66acce478d41",
++      "kind": "staging",
++      "owner": "resolver",
++      "access": "ordinary",
++      "state": "purged",
++      "rel": "staging/resolver/73b6ac2dcbcf5fe1c8cd3d35f80bb375",
++      "disposition": "published or verified handoff",
++      "digest": null,
++      "reserved": 0,
++      "reserved_inodes": 0
++    },
++    {
++      "id": "768f7c1fc0056cf849133b035f5223500ff6227e7aca881f89d2b18a4219a4a3",
++      "generation": "2af9a7bb7db5fd50dc2ab06af359ac52",
++      "kind": "inputs",
++      "owner": "resolver",
++      "access": "ordinary",
++      "state": "live",
++      "rel": "inputs/ordinary/768f7c1fc0056cf849133b035f5223500ff6227e7aca881f89d2b18a4219a4a3",
++      "disposition": "complete ordinary generation has verified archive custody",
++      "digest": "728eb1e4b7ad080940ff95bfb1f67051961a2e73f68ae1f33d3b38b5fdcfb51f",
++      "reserved": 0,
++      "reserved_inodes": 0
++    },
++    {
++      "id": "962464624517cab68fce8b664506e4de",
++      "generation": "b8f22ffd86e373aed74c4c021e9e52d6",
++      "kind": "scratch",
++      "owner": "20261209-085740-storage-guava-first-bounded-chains-c6bc3f51",
++      "access": "ordinary",
++      "state": "live",
++      "rel": "scratch/20261209-085740-storage-guava-first-bounded-chains-c6bc3f51/962464624517cab68fce8b664506e4de",
++      "disposition": null,
++      "digest": null,
++      "reserved": 0,
++      "reserved_inodes": 0
++    },
++    {
++      "id": "a3e2b78c02a7fffc082136e0b7ed31afdcf53a11315d5b7d9a7448df79decf73",
++      "generation": "c45247e0987fee23f599f556e21ed41a",
++      "kind": "inputs",
++      "owner": "resolver",
++      "access": "ordinary",
++      "state": "live",
++      "rel": "inputs/ordinary/a3e2b78c02a7fffc082136e0b7ed31afdcf53a11315d5b7d9a7448df79decf73",
++      "disposition": "complete ordinary generation has verified archive custody",
++      "digest": "295a53fb8db8ca2d7b963b906390f7784028b1c9de666477208501b3f131ca7a",
++      "reserved": 0,
++      "reserved_inodes": 0
++    },
++    {
++      "id": "a8c817f067be99a8e9f5c03be371d2d800cbdf2a8c536bae951b64c51bd8a792",
++      "generation": "d45633bf31f871540ab99b7985a18c04",
++      "kind": "inputs",
++      "owner": "resolver",
++      "access": "ordinary",
++      "state": "live",
++      "rel": "inputs/ordinary/a8c817f067be99a8e9f5c03be371d2d800cbdf2a8c536bae951b64c51bd8a792",
++      "disposition": "complete ordinary generation has verified archive custody",
++      "digest": "9b92cd7ee945d6a2509e7f2df07c0f187159a9b164335b171c3a24919359a97e",
++      "reserved": 0,
++      "reserved_inodes": 0
++    },
++    {
++      "id": "af45a7326052b791612d42217b20fac74b9117510f758875ee9d073ff4c30f15",
++      "generation": "92bbb700efdc205daeb22184c0a35e60",
++      "kind": "inputs",
++      "owner": "resolver",
++      "access": "ordinary",
++      "state": "live",
++      "rel": "inputs/ordinary/af45a7326052b791612d42217b20fac74b9117510f758875ee9d073ff4c30f15",
++      "disposition": "disposable replay, both pins verified off machine",
++      "digest": "e05dc392b818dcaaab296abe6aa405f5180d719a53366589d562ce2e36f7d2b4",
++      "reserved": 0,
++      "reserved_inodes": 0
++    },
++    {
++      "id": "b49dfdf489479ce2a316bf6b03bc8283",
++      "generation": "19763715353bde386b4a13885c8d9476",
++      "kind": "scratch",
++      "owner": "20261209-085740-storage-lang-first-6-preserved-6c6ef8a5",
++      "access": "ordinary",
++      "state": "live",
++      "rel": "scratch/20261209-085740-storage-lang-first-6-preserved-6c6ef8a5/b49dfdf489479ce2a316bf6b03bc8283",
++      "disposition": null,
++      "digest": null,
++      "reserved": 0,
++      "reserved_inodes": 0
++    },
++    {
++      "id": "b830129ac01f6dd42c4972ee6d0a274d",
++      "generation": "6ed7e02c5373f490d64770d074a7bb83",
++      "kind": "scratch",
++      "owner": "20261209-085740-storage-lang-first-6-precise-ce1d0830",
++      "access": "ordinary",
++      "state": "live",
++      "rel": "scratch/20261209-085740-storage-lang-first-6-precise-ce1d0830/b830129ac01f6dd42c4972ee6d0a274d",
++      "disposition": null,
++      "digest": null,
++      "reserved": 0,
++      "reserved_inodes": 0
++    },
++    {
++      "id": "bca757777ec9a7171e06d5836527b3d1",
++      "generation": "e40231b771fefdf8e3112c0d1f44eda0",
++      "kind": "scratch",
++      "owner": "20261209-084341-storage-lang-first-5-preserved-28dfce64",
++      "access": "ordinary",
++      "state": "live",
++      "rel": "scratch/20261209-084341-storage-lang-first-5-preserved-28dfce64/bca757777ec9a7171e06d5836527b3d1",
++      "disposition": null,
++      "digest": null,
++      "reserved": 0,
++      "reserved_inodes": 0
++    },
++    {
++      "id": "c48d6ea2743099e9986d467237a710bb",
++      "generation": "4d6a97e9bb94fbcc62d265bee56b9d0b",
++      "kind": "staging",
++      "owner": "storage-hardening",
++      "access": "ordinary",
++      "state": "live",
++      "rel": "staging/storage-hardening/c48d6ea2743099e9986d467237a710bb",
++      "disposition": "published or verified handoff",
++      "digest": null,
++      "reserved": 0,
++      "reserved_inodes": 0
++    },
++    {
++      "id": "ca9424de620a22ee5383d2763cd2e4accee3e82462ea8c1920a29e2162d93224",
++      "generation": "5c080e2bda1e557c6674c0cfaefe3b3a",
++      "kind": "inputs",
++      "owner": "resolver",
++      "access": "ordinary",
++      "state": "live",
++      "rel": "inputs/ordinary/ca9424de620a22ee5383d2763cd2e4accee3e82462ea8c1920a29e2162d93224",
++      "disposition": "The restored Vert.x parent matched both pre-migration JARs by their archive bytes. The reconstruction is retained by the recorded source commits.",
++      "digest": "120f326cfaa9ebe2c8e9d07eb034be151036dba1d61525ab49348b2fb3615099",
++      "reserved": 0,
++      "reserved_inodes": 0
++    },
++    {
++      "id": "cbea17ed52268f2a517cae2ee060a498",
++      "generation": "5c10217eff0eb378cbe4c410b7de74bc",
++      "kind": "scratch",
++      "owner": "20261209-085754-storage-guava-undo-0-bounded-chains-a806f775",
++      "access": "ordinary",
++      "state": "live",
++      "rel": "scratch/20261209-085754-storage-guava-undo-0-bounded-chains-a806f775/cbea17ed52268f2a517cae2ee060a498",
++      "disposition": null,
++      "digest": null,
++      "reserved": 0,
++      "reserved_inodes": 0
++    },
++    {
++      "id": "d1eaf6540a844e7b430b66088714e856",
++      "generation": "f5655be6d95e22f0603f994a03327463",
++      "kind": "staging",
++      "owner": "storage-hardening",
++      "access": "ordinary",
++      "state": "live",
++      "rel": "staging/storage-hardening/d1eaf6540a844e7b430b66088714e856",
++      "disposition": "published or verified handoff",
++      "digest": null,
++      "reserved": 0,
++      "reserved_inodes": 0
++    },
++    {
++      "id": "e0757baa3ce831254a371a3d0bfeb2e799e41461f00fcc6adbbc0232a08b6f81",
++      "generation": "2e150fbd13502dc1d9b57258e844a0f6",
++      "kind": "inputs",
++      "owner": "resolver",
++      "access": "ordinary",
++      "state": "live",
++      "rel": "inputs/ordinary/e0757baa3ce831254a371a3d0bfeb2e799e41461f00fcc6adbbc0232a08b6f81",
++      "disposition": "complete ordinary generation has verified archive custody",
++      "digest": "3c00de71fc4d68d22addbee0a17e8b8b456100872d7e87b12255f76f7dc537f9",
++      "reserved": 0,
++      "reserved_inodes": 0
++    },
++    {
++      "id": "e927eff647b0fdd1c5b4e9311915e31e",
++      "generation": "7e3c86ebaf563935c858686cb5744286",
++      "kind": "staging",
++      "owner": "resolver",
++      "access": "ordinary",
++      "state": "purged",
++      "rel": "staging/resolver/e927eff647b0fdd1c5b4e9311915e31e",
++      "disposition": "published or verified handoff",
++      "digest": null,
++      "reserved": 0,
++      "reserved_inodes": 0
++    },
++    {
++      "id": "e9546eecfead8809830fcff835ab1ee6",
++      "generation": "5934754a44802e0145192f6dd5747b1b",
++      "kind": "scratch",
++      "owner": "storage-hardening",
++      "access": "ordinary",
++      "state": "live",
++      "rel": "scratch/storage-hardening/e9546eecfead8809830fcff835ab1ee6",
++      "disposition": null,
++      "digest": null,
++      "reserved": 0,
++      "reserved_inodes": 0
++    },
++    {
++      "id": "f84a9df474e83256f4fda803f7d9eef8",
++      "generation": "019a3027492fef9153f358bb929d969e",
++      "kind": "scratch",
++      "owner": "storage-hardening",
++      "access": "ordinary",
++      "state": "live",
++      "rel": "scratch/storage-hardening/f84a9df474e83256f4fda803f7d9eef8",
++      "disposition": null,
++      "digest": null,
++      "reserved": 0,
++      "reserved_inodes": 0
++    }
++  ],
++  "leases": [],
++  "unregistered": [],
++  "collectReservedBytes": 16384,
++  "releaseDays": 1,
++  "hardening": {
++    "lang": {
++      "job": "20261209-084611-storage-hardening-re-lang-9e843c43",
++      "sha256": "c663b05ecf41fcdd4d4f8cbbf954470c44482b7668e62cfa6a85dbf98e6694a1"
++    },
++    "numbers": {
++      "job": "20261209-084611-storage-hardening-re-numbers-f6d9029d",
++      "sha256": "8df967f2052f62be89030c83f68e8e1ba2688e17502852b091e39d45b532478c"
++    },
++    "guava": {
++      "job": "20261209-084611-storage-hardening-re-guava-57a2f0dc",
++      "sha256": "e67f7edfd3a934f3fa6031798c0f9f233bc2a57100ec73c2a33318f487e92048"
++    }
++  },
++  "hardeningReaderSchema": null,
++  "legacy": {
++    "schema": "proof-storage-inventory/v1",
++    "availableBytes": 170848686080,
++    "availableInodes": 150755956,
++    "receiptStates": {
++      "failed": 131,
++      "ready": 256
++    },
++    "listedBytes": 56333063203,
++    "distinctListedBytes": 11854640090,
++    "projects": {
++      "github.com/aeron-io/agrona": {
++        "~/.cache/in-the-loop/git-mirrors/agrona.git": [
++          "java-pr-proof-transfer-20"
++        ]
++      },
++      "github.com/apache/arrow-java": {
++        "~/.cache/in-the-loop/git-mirrors/arrow-java.git": [
++          "guided-java-pr-calibration-10"
++        ]
++      },
++      "github.com/apache/avro": {
++        "~/.cache/in-the-loop/git-mirrors/avro.git": [
++          "java-pr-project-depth",
++          "vf097-replays"
++        ]
++      },
++      "github.com/apache/commons-cli": {
++        "~/.cache/in-the-loop/git-mirrors/commons-cli.git": [
++          "guided-java-pr-calibration-10",
++          "pr-commons-cli-443-4dde07de0306"
++        ]
++      },
++      "github.com/apache/commons-codec": {
++        "~/.cache/in-the-loop/git-mirrors/commons-codec-full.git": [
++          "formal-verification-opportunities",
++          "java-pr-fast-follow",
++          "verification-intake-fast-follow-10"
++        ]
++      },
++      "github.com/apache/commons-collections": {
++        "~/.cache/in-the-loop/git-mirrors/commons-collections.git": [
++          "java-pr-fast-follow",
++          "java-pr-proof-transfer-20",
++          "pr-commons-collect-731-1393bc51f5f3",
++          "pr-commons-collect-742-22b415755218",
++          "preservation-bytecode"
++        ]
++      },
++      "github.com/apache/commons-imaging": {
++        "~/.cache/in-the-loop/git-mirrors/commons-imaging.git": [
++          "pr-commons-imaging-551-f04bd1e4ad54",
++          "pr-commons-imaging-558-db574b819c7c"
++        ]
++      },
++      "github.com/apache/commons-io": {
++        "~/.cache/in-the-loop/git-mirrors/commons-io.git": [
++          "formal-verification-opportunities",
++          "java-pr-fast-follow",
++          "java-pr-project-depth",
++          "pr-proof-workflow"
++        ]
++      },
++      "github.com/apache/commons-lang": {
++        "~/.cache/in-the-loop/git-mirrors/commons-lang.git": [
++          "assembly-commons-lang-1635",
++          "java-pr-fast-follow",
++          "java-pr-proof-transfer-20"
++        ]
++      },
++      "github.com/apache/commons-numbers": {
++        "~/.cache/in-the-loop/git-mirrors/commons-numbers.git": [
++          "guided-java-pr-calibration-10"
++        ]
++      },
++      "github.com/apache/commons-pool": {
++        "~/.cache/in-the-loop/git-mirrors/commons-pool.git": [
++          "concurrency-transfer-10"
++        ]
++      },
++      "github.com/apache/flink": {
++        "~/.cache/in-the-loop/git-mirrors/flink.git": [
++          "concurrency-transfer-10",
++          "vf128-wrapper-readiness"
++        ]
++      },
++      "github.com/apache/hadoop": {
++        "~/.cache/in-the-loop/git-mirrors/hadoop.git": [
++          "concurrency-transfer-10"
++        ]
++      },
++      "github.com/apache/hop": {
++        "~/.cache/in-the-loop/git-mirrors/hop.git": [
++          "guided-java-pr-calibration-10"
++        ]
++      },
++      "github.com/apache/incubator-xtable": {
++        "~/.cache/in-the-loop/git-mirrors/incubator-xtable.git": [
++          "guided-java-pr-calibration-10"
++        ]
++      },
++      "github.com/apache/kafka": {
++        "~/.cache/in-the-loop/git-mirrors/kafka.git": [
++          "java-pr-intake-2026-11-30",
++          "vf097-replays"
++        ]
++      },
++      "github.com/apache/logging-log4j2": {
++        "~/.cache/in-the-loop/git-mirrors/logging-log4j2.git": [
++          "java-pr-project-depth",
++          "preservation-bytecode",
++          "verification-intake-fast-follow-10",
++          "vf097-replays"
++        ]
++      },
++      "github.com/apache/lucene": {
++        "~/.cache/in-the-loop/git-mirrors/lucene.git": [
++          "concurrency-transfer-10",
++          "java-pr-intake-2026-11-30",
++          "java-pr-project-depth",
++          "vf097-replays"
++        ]
++      },
++      "github.com/apache/maven": {
++        "~/.cache/in-the-loop/git-mirrors/maven.git": [
++          "guided-java-pr-calibration-10",
++          "java-pr-proof-transfer-20"
++        ]
++      },
++      "github.com/apache/parquet-java": {
++        "~/.cache/in-the-loop/git-mirrors/parquet-java.git": [
++          "java-pr-project-depth",
++          "java-pr-project-depth-sources"
++        ]
++      },
++      "github.com/apache/pulsar": {
++        "~/.cache/in-the-loop/git-mirrors/pulsar.git": [
++          "concurrency-transfer-10"
++        ]
++      },
++      "github.com/apache/ratis": {
++        "~/.cache/in-the-loop/git-mirrors/ratis.git": [
++          "concurrency-transfer-10",
++          "vf128-wrapper-readiness"
++        ]
++      },
++      "github.com/apache/tika": {
++        "~/.cache/in-the-loop/git-mirrors/tika.git": [
++          "java-pr-intake-2026-11-30",
++          "run-lessons-replays",
++          "run-lessons-replays-callers",
++          "verification-intake-fast-follow-10"
++        ]
++      },
++      "github.com/assertj/assertj": {
++        "~/.cache/in-the-loop/git-mirrors/assertj.git": [
++          "java-pr-fast-follow"
++        ]
++      },
++      "github.com/ben-manes/caffeine": {
++        "~/.cache/in-the-loop/git-mirrors/caffeine.git": [
++          "java-pr-fast-follow",
++          "run-lessons-replays",
++          "verification-intake-fast-follow-10",
++          "vf097-replays-jdks"
++        ]
++      },
++      "github.com/cyan4973/xxhash": {
++        "~/.cache/in-the-loop/git-mirrors/xxHash.git": [
++          "formal-verification-opportunities"
++        ]
++      },
++      "github.com/eclipse-collections/eclipse-collections": {
++        "~/.cache/in-the-loop/git-mirrors/eclipse-collections.git": [
++          "assembly-eclipse-collections-1434",
++          "preservation-bytecode"
++        ]
++      },
++      "github.com/eclipse-vertx/vert.x": {
++        "~/.cache/in-the-loop/git-mirrors/vert.x.git": [
++          "concurrency-transfer-10"
++        ]
++      },
++      "github.com/eclipse-vertx/vertx-codegen": {
++        "~/.cache/in-the-loop/git-mirrors/vertx-codegen.git": [
++          "concurrency-transfer-10"
++        ]
++      },
++      "github.com/fasterxml/jackson-annotations": {
++        "~/.cache/in-the-loop/git-mirrors/jackson-annotations.git": [
++          "proof-campaign-replays"
++        ]
++      },
++      "github.com/fasterxml/jackson-bom": {
++        "~/.cache/in-the-loop/git-mirrors/jackson-bom.git": [
++          "pr-jackson-core-1693-3242c3e4a84d",
++          "pr-jackson-core-1698-e733eae1f0cd",
++          "pr-jackson-core-1825-c5af6af50249",
++          "proof-campaign-replays"
++        ]
++      },
++      "github.com/fasterxml/jackson-core": {
++        "~/.cache/in-the-loop/git-mirrors/jackson-core.git": [
++          "java-pr-fast-follow",
++          "java-pr-project-depth",
++          "java-pr-project-depth-sources",
++          "pr-jackson-core-1693-3242c3e4a84d",
++          "pr-jackson-core-1698-e733eae1f0cd",
++          "pr-jackson-core-1825-c5af6af50249",
++          "proof-campaign-replays",
++          "vf097-replays"
++        ]
++      },
++      "github.com/fasterxml/jackson-databind": {
++        "~/.cache/in-the-loop/git-mirrors/jackson-databind.git": [
++          "java-pr-fast-follow",
++          "java-pr-project-depth",
++          "java-pr-project-depth-sources",
++          "proof-campaign-replays",
++          "vf097-replays"
++        ]
++      },
++      "github.com/fasterxml/jackson-dataformats-binary": {
++        "~/.cache/in-the-loop/git-mirrors/jackson-dataformats-binary.git": [
++          "guided-java-pr-calibration-10",
++          "proof-campaign-replays"
++        ],
++        "~/.cache/in-the-loop/git-mirrors/fasterxml/jackson-dataformats-binary.git": [
++          "pr-jackson-datafor-905-ad819507ced2"
++        ]
++      },
++      "github.com/fasterxml/jackson-parent": {
++        "~/.cache/in-the-loop/git-mirrors/jackson-parent.git": [
++          "proof-campaign-replays"
++        ]
++      },
++      "github.com/google/gson": {
++        "~/.cache/in-the-loop/git-mirrors/gson.git": [
++          "java-pr-fast-follow",
++          "verification-intake-fast-follow-10"
++        ]
++      },
++      "github.com/google/guava": {
++        "~/.cache/in-the-loop/git-mirrors/guava.git": [
++          "java-pr-intake-2026-11-30",
++          "java-pr-intake-2026-11-30-observation-jdk",
++          "java-pr-proof-transfer-20",
++          "vf097-replays-jdks"
++        ]
++      },
++      "github.com/gradle/gradle": {
++        "~/.cache/in-the-loop/git-mirrors/gradle.git": [
++          "guided-java-pr-calibration-10",
++          "proof-campaign-replays"
++        ],
++        "~/.cache/in-the-loop/git-mirrors/gradle/gradle.git": [
++          "pr-gradle-39630-937350fe19e3"
++        ]
++      },
++      "github.com/grpc/grpc-java": {
++        "~/.cache/in-the-loop/git-mirrors/grpc-java.git": [
++          "guided-java-pr-calibration-10",
++          "proof-campaign-replays"
++        ]
++      },
++      "github.com/h2database/h2database": {
++        "~/.cache/in-the-loop/git-mirrors/h2database.git": [
++          "java-pr-proof-transfer-20"
++        ],
++        "~/.cache/in-the-loop/git-mirrors/h2database/h2database.git": [
++          "pr-h2database-4572-eb873dab814f"
++        ]
++      },
++      "github.com/jhy/jsoup": {
++        "~/.cache/in-the-loop/git-mirrors/jsoup.git": [
++          "java-pr-fast-follow",
++          "pr-jsoup-2595-a2efbe9387fa",
++          "pr-jsoup-2615-cc9e90192da1"
++        ]
++      },
++      "github.com/junit-team/junit-framework": {
++        "~/.cache/in-the-loop/git-mirrors/junit-framework.git": [
++          "concurrency-transfer-10",
++          "java-pr-fast-follow",
++          "pr-proof-workflow",
++          "verification-intake-fast-follow-10",
++          "vf097-replays"
++        ],
++        "~/.cache/in-the-loop/git-mirrors/junit-team/junit-framework.git": [
++          "pr-junit-framework-6307-9d98b7524908"
++        ]
++      },
++      "github.com/libgdx/libgdx": {
++        "~/.cache/in-the-loop/git-mirrors/libgdx.git": [
++          "preservation-bytecode"
++        ]
++      },
++      "github.com/lz4/lz4-java": {
++        "~/.cache/in-the-loop/git-mirrors/lz4-java.git": [
++          "formal-verification-opportunities"
++        ]
++      },
++      "github.com/micronaut-projects/micronaut-core": {
++        "~/.cache/in-the-loop/git-mirrors/micronaut-core.git": [
++          "run-lessons-replays",
++          "verification-intake-fast-follow-10"
++        ]
++      },
++      "github.com/netty/netty": {
++        "~/.cache/in-the-loop/git-mirrors/netty.git": [
++          "verification-intake-fast-follow-10"
++        ]
++      },
++      "github.com/pilifs/in-the-loop": {
++        "~/code/in-the-loop/.git": [
++          "formal-verification-opportunities"
++        ]
++      },
++      "github.com/qos-ch/logback": {
++        "~/.cache/in-the-loop/git-mirrors/logback.git": [
++          "java-pr-fast-follow"
++        ]
++      },
++      "github.com/reactivex/rxjava": {
++        "~/.cache/in-the-loop/git-mirrors/RxJava.git": [
++          "concurrency-transfer-10",
++          "transfer-10-rxjava-jdk26"
++        ]
++      },
++      "github.com/reactor/reactor-core": {
++        "~/.cache/in-the-loop/git-mirrors/reactor-core.git": [
++          "java-pr-proof-transfer-20",
++          "pr-reactor-core-3707-140bd9117d4d"
++        ]
++      },
++      "github.com/resilience4j/resilience4j": {
++        "~/.cache/in-the-loop/git-mirrors/resilience4j.git": [
++          "concurrency-transfer-10",
++          "pr-resilience4j-2507-4668470137f7",
++          "pr-resilience4j-2510-508c5babb80c"
++        ]
++      },
++      "github.com/spring-projects/spring-boot": {
++        "~/.cache/in-the-loop/git-mirrors/spring-boot.git": [
++          "assembly-spring-boot-51173",
++          "proof-assembly-line",
++          "run-lessons-replays",
++          "s16-online",
++          "spring-boot-t01-t10",
++          "verification-intake-fast-follow-10"
++        ]
++      },
++      "github.com/spring-projects/spring-framework": {
++        "~/.cache/in-the-loop/git-mirrors/spring-framework.git": [
++          "java-pr-fast-follow",
++          "java-pr-project-depth",
++          "preservation-bytecode",
++          "vf097-replays"
++        ],
++        "~/.cache/in-the-loop/git-mirrors/spring-projects/spring-framework.git": [
++          "java-pr-proof-transfer-20",
++          "pr-spring-framewo-37234-7a405fbcacf2"
++        ]
++      },
++      "github.com/square/retrofit": {
++        "~/.cache/in-the-loop/git-mirrors/retrofit.git": [
++          "preservation-bytecode"
++        ]
++      },
++      "github.com/vavr-io/vavr": {
++        "~/.cache/in-the-loop/git-mirrors/vavr.git": [
++          "java-pr-fast-follow"
++        ]
++      },
++      "github.com/vert-x3/vertx-dependencies": {
++        "~/.cache/in-the-loop/git-mirrors/vertx-dependencies.git": [
++          "concurrency-transfer-10"
++        ]
++      },
++      "github.com/vigna/fastutil": {
++        "~/.cache/in-the-loop/git-mirrors/fastutil.git": [
++          "preservation-bytecode"
++        ]
++      },
++      "github.com/xerial/sqlite-jdbc": {
++        "~/.cache/in-the-loop/git-mirrors/sqlite-jdbc.git": [
++          "guided-java-pr-calibration-10"
++        ]
++      }
++    },
++    "areas": [
++      {
++        "area": "git-mirrors",
++        "owner": "pin jobs",
++        "knownReaders": "pin jobs and declared mirror reads",
++        "allocatedBytes": 11922100224,
++        "inodes": 18284
++      },
++      {
++        "area": "originals/spool",
++        "owner": "originals service",
++        "knownReaders": "archive uploader and recovery",
++        "allocatedBytes": 69274574848,
++        "inodes": 73011
++      },
++      {
++        "area": "readiness/bundles",
++        "owner": "resolver",
++        "knownReaders": "jobs holding readiness keys",
++        "allocatedBytes": 58650734592,
++        "inodes": 636529
++      },
++      {
++        "area": "readiness/work",
++        "owner": "resolver",
++        "knownReaders": "resolver rounds and later reviews",
++        "allocatedBytes": 215677411328,
++        "inodes": 5706533
++      },
++      {
++        "area": "readiness/failed",
++        "owner": "resolver",
++        "knownReaders": "case review",
++        "allocatedBytes": 18920194048,
++        "inodes": 123775
++      },
++      {
++        "area": "readiness/staging",
++        "owner": "resolver",
++        "knownReaders": "in-flight resolutions",
++        "allocatedBytes": 8192,
++        "inodes": 2
++      },
++      {
++        "area": "readiness/produced",
++        "owner": "resolver",
++        "knownReaders": "dependent tasks",
++        "allocatedBytes": 5230592,
++        "inodes": 102
++      },
++      {
++        "area": "readiness/entries",
++        "owner": "resolver",
++        "knownReaders": "receipt readers",
++        "allocatedBytes": 54661120,
++        "inodes": 9
++      },
++      {
++        "area": "readiness/pool",
++        "owner": "resolver",
++        "knownReaders": "later resolutions",
++        "allocatedBytes": 12758650880,
++        "inodes": 50425
++      },
++      {
++        "area": "readiness/snapshots",
++        "owner": "resolver",
++        "knownReaders": "repository door",
++        "allocatedBytes": 1605632,
++        "inodes": 149
++      }
++    ],
++    "unknown": "Unregistered paths, shell readers, absolute classpaths and git alternates require individual review. All legacy areas are held."
++  },
++  "springLegacyMappings": [
++    {
++      "logical": "~/.cache/in-the-loop/git-mirrors/spring-boot.git",
++      "member": "reads/0"
++    },
++    {
++      "logical": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
++      "member": "reads/1"
++    },
++    {
++      "logical": "~/.sdkman/candidates/java/8.0.512.0+9-tem",
++      "member": "reads/2"
++    },
++    {
++      "logical": "~/.sdkman/candidates/java/11.0.33.0+10-tem",
++      "member": "reads/3"
++    },
++    {
++      "logical": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
++      "member": "reads/4"
++    },
++    {
++      "logical": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
++      "member": "reads/5"
++    },
++    {
++      "logical": "~/.cache/in-the-loop/spring-boot-pr-links-s01-s50/tools/gradle-9.7.0",
++      "member": "reads/6"
++    }
++  ],
++  "workspaceTraces": {
++    "checkouts": 73,
++    "allocatedBytes": 258350821376,
++    "inodes": 295913
++  },
++  "journal": {
++    "allocatedBytes": 3104768,
++    "inodes": 12
++  },
++  "volume": {
++    "allocatedBytes": 4511129600,
++    "inodes": 14588
++  },
++  "destinationExisted": false,
++  "attempt": "20261209-092509-inventory-both-devices-before-the-spring-8a30b6f92155.001.e61437"
++}
