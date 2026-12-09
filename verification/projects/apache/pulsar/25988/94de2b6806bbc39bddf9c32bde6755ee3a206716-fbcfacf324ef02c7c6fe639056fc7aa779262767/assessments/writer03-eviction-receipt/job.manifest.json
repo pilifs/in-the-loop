@@ -1,0 +1,54 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "pr-pulsar-25988-a5e936821734-proof",
+  "created": "2026-12-09T19:38:57.710151+00:00",
+  "title": "Review https://github.com/apache/pulsar/pull/25988 on the pinned landed change",
+  "template": {},
+  "rows": [
+    {
+      "row": "review",
+      "override": {
+        "title": "Compare ownership of a pending Pulsar cache eviction on the parent and landing",
+        "description": "Repeat the revision-1 finite JVM observations on both Pulsar managed-ledger deployments. Under the witnessed empty reads, compare the returned eviction futures and the ordered executor admissions. Check the independent insertion control in the same receipt.",
+        "purpose": "test",
+        "workload": "generic",
+        "case": "pr-pulsar-25988-a5e936821734",
+        "labels": {
+          "capability": [
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac"
+        ],
+        "needs": [
+          {
+            "readiness": "9552c2c0497a46eadc3fc291f5a2b2cffebcd72faf90f94622b957bb2cc8aecf"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 4,
+          "memory": "6G",
+          "duration": "20m",
+          "memoryLimit": "9G",
+          "timeout": "80m"
+        },
+        "steps": [
+          {
+            "name": "Observe eviction futures, ordered admissions and threshold controls on both revisions",
+            "run": "ITL_FRESH_OBSERVATIONS=1 python3 llm-dlc/tools/project_worker.py verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/assessments/writer03-eviction-receipt ffb56012d3d79cfe713d7f223ce4961e52b2459650da6e199ef785b719ed7dea",
+            "phase": "other"
+          }
+        ],
+        "outputs": [
+          "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/assessments/writer03-eviction-receipt/runs"
+        ],
+        "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker."
+      }
+    }
+  ]
+}
