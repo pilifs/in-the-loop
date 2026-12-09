@@ -12,26 +12,26 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-12-07T20:52:15.837Z",
-  "ended": "2026-12-09T09:51:42.273Z",
-  "duration_seconds": 133166,
+  "ended": "2026-12-09T09:54:47.604Z",
+  "duration_seconds": 133352,
   "stats": {
     "turns": 6,
-    "api_calls": 749,
-    "tool_calls": 1514,
-    "tool_errors": 46,
+    "api_calls": 762,
+    "tool_calls": 1545,
+    "tool_errors": 47,
     "compactions": 2,
     "peak_context_tokens": 541540,
     "usage": {
-      "input_tokens": 850471,
-      "output_tokens": 414907,
-      "cache_read_input_tokens": 216267264,
+      "input_tokens": 856136,
+      "output_tokens": 422322,
+      "cache_read_input_tokens": 219362816,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 750,
-    "exec": 741,
-    "apply_patch": 21,
+    "Bash": 763,
+    "exec": 754,
+    "apply_patch": 26,
     "wait": 2
   },
   "files_touched": [
@@ -53,6 +53,7 @@
     "jobs/systemd/itl-proof-storage-report.timer",
     "jobs/systemd/itl-proof-storage@.service",
     "jobs/test_storage.py",
+    "verification/jobs/2026/12/09/20261209-095332-account-for-the-mounted-spring-project-a-c22db379ea41.json",
     "verification/storage/two-drives/faults.py",
     "verification/storage/two-drives/inventory.py",
     "verification/storage/two-drives/migrate.py",
@@ -93,24 +94,24 @@
     {
       "index": 2,
       "started": "2026-12-09T09:17:48.347Z",
-      "ended": "2026-12-09T09:51:42.273Z",
+      "ended": "2026-12-09T09:54:47.604Z",
       "turns": 2,
-      "api_calls": 121,
+      "api_calls": 134,
       "usage": {
-        "input_tokens": 168793,
-        "output_tokens": 68219,
-        "cache_read_input_tokens": 18936832,
+        "input_tokens": 174458,
+        "output_tokens": 75634,
+        "cache_read_input_tokens": 22032384,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 232195
+      "peak_context_tokens": 243794
     }
   ],
   "log": {
-    "sha256": "11e614ebe5c92c5b78b2c60d6ef2d1cd70ab53ff42c47e59cd4abcaa79bc4e76",
-    "bytes": 12292207,
-    "lines": 6051,
-    "gzip_bytes": 2329469,
-    "path": "llm-dlc/traces/01a25247-4ff0-7c01-9817-f65cc4d00a6b/logs/11e614ebe5c92c5b78b2c60d6ef2d1cd70ab53ff42c47e59cd4abcaa79bc4e76.jsonl.gz"
+    "sha256": "0702d161c14d0321746d069a66df785728caee86aee63001fb11587a8b678fc8",
+    "bytes": 12432184,
+    "lines": 6157,
+    "gzip_bytes": 2350452,
+    "path": "llm-dlc/traces/01a25247-4ff0-7c01-9817-f65cc4d00a6b/logs/0702d161c14d0321746d069a66df785728caee86aee63001fb11587a8b678fc8.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -305,9 +306,23 @@
       "summary": "Prepare a dedicated report-only system timer handover (verification pending)",
       "body": "The existing user timers both ran against the mounted configuration. The operator installer pins its checkout, gives the dedicated identity read-only access to the live journal and recycle area, and changes each schedule only after its new service succeeds. The originals service supplies ordinary bounded evidence. Job 20261209-094732-verify-mounted-pilot-timers-and-rehearse-08f572797d17 checks both actual pilot receipts, an altered sample, service handoff, and a genuine crash during disposable release. All unit files passed systemd-analyze verify, the installer passed bash syntax validation and all eight inventory tests passed. The system account installation and its UID receipts require the operator.",
       "log_sha256": "11e614ebe5c92c5b78b2c60d6ef2d1cd70ab53ff42c47e59cd4abcaa79bc4e76"
+    },
+    {
+      "change_id": "pxyqopyzpupszwxxorlvoqtzknztxpow",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Preserve the cold Spring and fault proofs and verify the mounted writers (verification pending)",
+      "body": "The Spring archive restored in 58.421 seconds. The warm opening took 2.131 seconds and both historical verdicts matched. Four real device-pressure waits each admitted the job once after recovery. Missing and substituted mounts admitted nothing and wrote zero fallback bytes. Both collector files match their SHA-256 digests. The service harness now treats an empty system unit inventory as an observation. Next read 20261209-095347-verify-mounted-pilot-timers-and-rehearse and 20261209-095332-account-for-the-mounted-spring-project-a-c22db379ea41, then close the disk budgets and operator handover. The scripts compiled and the eight inventory and four storage regressions passed.",
+      "log_sha256": "0702d161c14d0321746d069a66df785728caee86aee63001fb11587a8b678fc8"
     }
   ],
   "logs": {
+    "0702d161c14d0321746d069a66df785728caee86aee63001fb11587a8b678fc8": {
+      "bytes": 12432184,
+      "lines": 6157,
+      "gzip_bytes": 2350452,
+      "url": null
+    },
     "11e614ebe5c92c5b78b2c60d6ef2d1cd70ab53ff42c47e59cd4abcaa79bc4e76": {
       "bytes": 12292207,
       "lines": 6051,

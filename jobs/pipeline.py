@@ -1953,7 +1953,7 @@ class Runner:
             router.reconcile_leases(lambda aid: attempts.find(self.state, aid))
             scope = storage.worker_access(batch.assembly_records.identity(job))
             allocated = router.allocate("work", job_id, job["title"], job.get("case"), allocation=attempt.id,
-                                        reserved=job_plan.get("diskReservation", 0), access=scope)
+                                        reserved=job_plan.get("diskReservation", 0), inodes=self.runner["disk_job_inodes"], access=scope)
             lease = router.lease(attempt.id, job_id, attempt.id, scope)
             attempt.save(storage={**allocated, "access": scope})
             entry["storageLease"] = lease

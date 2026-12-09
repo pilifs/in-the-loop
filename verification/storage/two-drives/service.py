@@ -76,7 +76,8 @@ def main():
                         raise RuntimeError("service accepted a changed sample")
             write("service", {"attempt": os.environ["VERIFY_ATTEMPT_ID"], "pilotTimers": actual,
                               "functionalRehearsal": paired, "disposable": cleanup, "devices": devices(),
-                              "systemUnits": ask("systemctl", "list-unit-files", "--no-legend", "itl-proof-*").splitlines()})
+                              "systemUnits": [line for line in ask("systemctl", "list-unit-files", "--no-legend").splitlines()
+                                              if line.split()[0].startswith("itl-proof-")]})
     finally:
         router.finish(lease)
 

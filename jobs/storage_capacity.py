@@ -28,15 +28,25 @@ def capacity(router, requested, floor, recover, *, inodes=0, inode_floor=0, inod
         remaining = fs.f_favail - sum(r["unusedInodes"] for r in owed)
         mark = "low-capacity-" + str(device)
         previous = db.execute("SELECT value FROM settings WHERE key=?", (mark,)).fetchone()
-        low = room - requested < floor or remaining - inodes < inode_floor
-        held = low or bool(previous and (room < max(recover, floor) or remaining < max(inode_recover, inode_floor)))
+        reasons = []
+        if room - requested < floor:
+            reasons.append("byte floor")
+        if remaining - inodes < inode_floor:
+            reasons.append("inode floor")
+        if previous and not reasons:
+            if room < max(recover, floor):
+                reasons.append("byte recovery target")
+            if remaining < max(inode_recover, inode_floor):
+                reasons.append("inode recovery target")
+        held = bool(reasons)
+        since = float(previous[0]) if previous else time.time()
         if held and not previous:
-            db.execute("INSERT INTO settings VALUES(?,?)", (mark, str(time.time())))
+            db.execute("INSERT INTO settings VALUES(?,?)", (mark, str(since)))
             router.event(db, "capacity below floor", str(device))
         if not held and previous:
             db.execute("DELETE FROM settings WHERE key=?", (mark,))
             router.event(db, "capacity recovered", str(device))
-        return {"device": device, "heldSince": float(previous[0]) if previous else time.time() if held else None,
+        return {"device": device, "heldSince": since if held else None, "constraints": reasons,
                 "availableBytes": free, "availableInodes": fs.f_favail, "unusedReservedBytes": free - room,
                 "unusedReservedInodes": fs.f_favail - remaining, "requestedBytes": requested, "requestedInodes": inodes,
                 "floorBytes": floor, "recoveryBytes": recover, "floorInodes": inode_floor, "recoveryInodes": inode_recover,
@@ -75,7 +85,8 @@ def admission(router, settings, requested, running, state_dir, collection_device
         observed.append({"role": "+".join(g["names"]), **stats})
     held = [r for r in observed if r["wouldDefer"]]
     first = (held or observed)[0]
-    reason = ", ".join(f"{r['role']} device {r['device']} ({r['availableBytes']} bytes and {r['availableInodes']} inodes available, "
+    reason = ", ".join(f"{r['role']} device {r['device']} at {' and '.join(r['constraints'])} "
+                       f"({r['availableBytes']} bytes and {r['availableInodes']} inodes available, "
                        f"{r['unusedReservedBytes']} bytes and {r['unusedReservedInodes']} inodes reserved)" for r in held)
     return {"devices": observed, "freeBytes": first["availableBytes"], "outstandingBytes": first["unusedReservedBytes"],
             "reservationBytes": first["requestedBytes"], "floorBytes": first["floorBytes"], "recoverBytes": first["recoveryBytes"],

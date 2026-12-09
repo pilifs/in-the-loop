@@ -26,11 +26,14 @@ def until(check, description, log=None):
 
 
 class Queue:
-    def __init__(self, os_dir, data_dir):
+    def __init__(self, os_dir, data_dir, pilot=None):
         self.os_dir, self.data_dir = os_dir, data_dir
         self.state, self.repo = os_dir / "state", os_dir / "repo"
-        self.router = storage.Router(data_dir / "volume", os_dir / "journal")
-        self.router.initialize()
+        self.router = pilot or storage.Router(data_dir / "volume", os_dir / "journal")
+        if pilot:
+            self.router.verify()
+        else:
+            self.router.initialize()
         self.repo.mkdir()
         self.state.mkdir()
         self.log = os_dir / "runner.log"
@@ -46,6 +49,8 @@ class Queue:
             free = fs.f_bavail * fs.f_frsize
             settings.update({prefix + "floor": free - (8 << 20), prefix + "recover": free - (4 << 20),
                              prefix + "inode_floor": fs.f_favail - 5000, prefix + "inode_recover": fs.f_favail - 3000})
+        if pilot:
+            settings.update(storage_mount=pilot.mount, storage_uuid=pilot.filesystem_uuid, disk_mode="report")
         config.write_text("[runner]\n" + "".join(f"{k} = {json.dumps(v)}\n" for k,v in settings.items()))
         self.env = {**os.environ, "VERIFY_REPO": str(self.repo), "VERIFY_REPO_STORE": "", "VERIFY_MACHINE_CONFIG": "",
                     "VERIFY_CONFIG": str(config), "ITL_ORIGINALS_OFF": "1"}
@@ -54,7 +59,10 @@ class Queue:
         shell(["git", "init", "-q", str(self.repo)])
         self.prefix = os.environ["VERIFY_ATTEMPT_ID"].split(".")[-1]
         self.commit_count = 0
-        self.private = self.router.allocate("scratch", "fixture", "private access control", access="case-fixture")
+        self.private = self.router.allocate("scratch", "spring-51505", "private access control", access="case-fixture")
+        if pilot:
+            self.router.reference(self.private["id"], project="github.com/spring-projects/spring-boot", pr="51505",
+                                  task="access-class control", access="case-fixture")
         (Path(self.private["path"]) / "sentinel").write_text("private")
         (self.repo / "worker.py").write_text(
             "import json,os,sys,time\nfrom pathlib import Path\n"
@@ -64,6 +72,7 @@ class Queue:
             "p=Path.cwd(); t=Path('/tmp'); (t/'own-private-file').write_text(sys.argv[1]); "
             "Path('observation.json').write_text(json.dumps({'case':sys.argv[1], 'work':[p.stat().st_dev,p.stat().st_ino],"
             "'tmp':[t.stat().st_dev,t.stat().st_ino]}))\n"
+            "Path('observations').mkdir(); (Path('observations')/(sys.argv[1]+'.json')).write_bytes(Path('observation.json').read_bytes())\n"
             "if sys.argv[1]=='anchor':\n"
             " for i in range(900):\n"
             "  if Path('finish').exists(): break\n"
@@ -79,7 +88,7 @@ class Queue:
         self.cmd("submit", "--title", title, "--description", "Measure this disposable storage admission and its isolated writable directories.",
                  "--purpose", "test", "--cpus", "1", "--memory", "256M", "--duration", "1m", "--timeout", "12m",
                  "--disk", "512K", "--network", "host", "--step", "Observe the storage view", "python3 worker.py " + case,
-                 "--output", "observation.json")
+                 "--output", "observations/" + case + ".json")
         file, = self.repo.glob("verification/jobs/**/*" + title + "*.json")
         job = json.loads(file.read_bytes())["id"]
         shell(["git", "add", "."], cwd=self.repo)
