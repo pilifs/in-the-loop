@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-09T04:00:58.605Z",
-  "duration_seconds": 2025212,
+  "ended": "2026-12-09T04:05:44.808Z",
+  "duration_seconds": 2025498,
   "stats": {
-    "turns": 3445,
-    "api_calls": 14999,
-    "tool_calls": 13095,
+    "turns": 3446,
+    "api_calls": 15002,
+    "tool_calls": 13097,
     "tool_errors": 135,
     "compactions": 35,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 37304,
-      "output_tokens": 6057694,
-      "cache_read_input_tokens": 4813186393,
-      "cache_creation_input_tokens": 20698272
+      "input_tokens": 37312,
+      "output_tokens": 6058506,
+      "cache_read_input_tokens": 4814110224,
+      "cache_creation_input_tokens": 20699765
     }
   },
   "tools": {
-    "Bash": 12535,
+    "Bash": 12537,
     "SendMessage": 293,
     "Edit": 80,
     "ToolSearch": 42,
@@ -594,24 +594,24 @@
     {
       "index": 35,
       "started": "2026-12-08T16:17:58.888Z",
-      "ended": "2026-12-09T04:00:58.605Z",
-      "turns": 74,
-      "api_calls": 264,
+      "ended": "2026-12-09T04:05:44.808Z",
+      "turns": 75,
+      "api_calls": 267,
       "usage": {
-        "input_tokens": 674,
-        "output_tokens": 91263,
-        "cache_read_input_tokens": 57768482,
-        "cache_creation_input_tokens": 293658
+        "input_tokens": 682,
+        "output_tokens": 92075,
+        "cache_read_input_tokens": 58692313,
+        "cache_creation_input_tokens": 295151
       },
-      "peak_context_tokens": 307445
+      "peak_context_tokens": 308938
     }
   ],
   "log": {
-    "sha256": "ef335169400a9acc94fe71bbf7f9b441a0cdfe668aeaea4c8a095612c1a226b1",
-    "bytes": 235362874,
-    "lines": 136888,
-    "gzip_bytes": 37388611,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/ef335169400a9acc94fe71bbf7f9b441a0cdfe668aeaea4c8a095612c1a226b1.jsonl.gz"
+    "sha256": "f0dcfec57af8fdf8147dbe2b35497ccbefa2c8ace7e5f78ffb8c43daa3ff23d1",
+    "bytes": 235391236,
+    "lines": 136917,
+    "gzip_bytes": 37391184,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/f0dcfec57af8fdf8147dbe2b35497ccbefa2c8ace7e5f78ffb8c43daa3ff23d1.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -40841,59 +40841,67 @@
     },
     {
       "change_id": "ltupmnkpwkoyxomxqlwpywmskppuvszp",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "dd0b72ee24c93b971b9b03f09641ea58d1cd87aa",
+      "immutable": true,
       "summary": "Record the continued project phase",
       "body": "pr-pulsar-25988-5c13e2602dd2-brief reads what its jobs returned.",
       "log_sha256": "b1ba057baa315e4734a46b8b6c8de5c6d86047e8c57839a55d5fb9f2f75a6fad"
     },
     {
       "change_id": "qywzslszrnsxpqrkmxyryqxupkylrwxo",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "cc2e6b82e8cc8e3a07071357942e058b33cb5624",
+      "immutable": true,
       "summary": "Record the watcher’s decisions and queue log for pr-pulsar-25988-5c13e2602dd2-brief",
       "body": "Record the watcher’s progress on the single-agent run pr-pulsar-25988-5c13e2602dd2-brief before landing its work.",
       "log_sha256": "ef335169400a9acc94fe71bbf7f9b441a0cdfe668aeaea4c8a095612c1a226b1"
     },
     {
       "change_id": "mpznwtlkyxzkuzwztqqkztsyywxvowpr",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "466b53d1e20b5ce54aec28b1d7e372d9bac87999",
+      "immutable": true,
       "summary": "Publish the Pulsar #25988 schedule-cover review from the second job: the parent's search is complete and refuted",
       "body": "Reassessment schedule-cover-1 of apache/pulsar#25988 (round 2 of the concurrency transfer study, T2): what the schedule explorer, as landed, establishes on 'two triggers above the threshold share one eviction'. The review now reports the second job, 20261208-180907-pr-pulsar-25988-5c13-review-f2b94b60, which ran the same step under plan revision 2 and passed in 1h54m at a 3.3 GiB peak. On the landed archive every schedule of the two triggers ends with one shared pending future and one accepted job (22 runs, complete, accepted by the independent checker with 88 races). On the parent the explorer's search is now complete too: 3,785 runs within the registered 6,000, 1,292,615 transitions, 39,915 races checked, and four outcomes in all, two of them two distinct pending futures with two accepted jobs (first at runs 1 and 4). The explorer itself ran the first schedule of each outcome a second time, so the review's sentence that it found the witness and ran it twice is true as written. The control below the threshold is established on both sides in one run each.\n\nPlan revision 2 had registered six predictions for this search, after the first job's evidence and labelled so. Five held (complete within the limit, refuted, exactly the first job's four observations with both callers returned in every run, each first schedule repeated by the explorer, the installer check differing in no run). One did not: the search was expected to end between about 3,030 and 3,300 runs and took 3,785. The notes say why the forecast was wrong: the kinds of run it expected to even out stayed unequal (756 against 504, 4 against 1). The second job's first 3,000 runs are the first job's run for run, in choices, instructions an actor and observation.\n\nStill open, on both sides, with the first stop of each in the notes: T2.13, the same property through the public insert (the explorer stops because two runs of one schedule take different branches of ConcurrentSkipListMap.doPut, whose index levels are drawn at random; in the second job the landing's stop came as the explorer's refusal of a schedule that no longer applied, and the job step's row words it 'wrote no receipt', which is wrong there and is said so in the notes), and T2.10, the induction over eviction epochs, for which no route here produces a certificate. The three registered remaining defects (T2.7, T2.8, T2.11) were observed again on both revisions with the strings registered for them, and the two maintainer questions stand. No further remaining-defect claim is registered: the code gives no reason for one.\n\nThe first job, 20261208-180907-pr-pulsar-25988-5c13-review-476ff335, is listed by the review as an attempt under plan revision 1 and its own report stays as review-under-revision-1.md. repaired-attempt.json is the round's record for both jobs: a repaired core transfer by the round's three conditions, two jobs of at most three, three legs, no harness correction; scoring is the parent's. readings/job-2-run-records.txt (71 lines, SHA-256 ab728fc23788460cacb1473de56cbc9697641200a7a5bfc62e9ea9203189fdd0) is what was read from both jobs' run records. No job is pending for this case.\n\nVerified: project-publish gives state reported from the second job (18 finite sides matched, three schedule covers, one schedule counterexample, four open sides) and binds the final evidence-notes.md by digest; the round's record is generated from the two jobs' summaries, their collected receipts and the published review; the tests chosen for the change are none (the case's files are run by its jobs).",
       "log_sha256": "ef335169400a9acc94fe71bbf7f9b441a0cdfe668aeaea4c8a095612c1a226b1"
     },
     {
       "change_id": "ypyqnvpswmzyzkmwpxskntsqnznpqsno",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "3dced2cd4480d299d548e3c91d19b26f6bd5f49d",
+      "immutable": true,
       "summary": "Merge the single-agent run pr-pulsar-25988-5c13e2602dd2-brief into the line",
       "body": "The single-agent run pr-pulsar-25988-5c13e2602dd2-brief (session ad0032ad-7ef1-4a38-b793-2096de294906) worked in the workspace proof-line-proving-45ad0255b641 while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "ef335169400a9acc94fe71bbf7f9b441a0cdfe668aeaea4c8a095612c1a226b1"
     },
     {
       "change_id": "mrqxulslvmzvqqorsxtuxuktpwxnnzkx",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "20a7b9a3fe87dd8ee33f7d6358a5e0a9ea01a9db",
+      "immutable": true,
       "summary": "Bring the review candidates up to the landed reviews",
       "body": "The landing brought reviews whose findings verification/review-candidates.md did not list yet, or no longer lists as they are: review_candidates.py rendered it again from every published review (0 candidate(s) new to the page). The page is generated; what was decided about a candidate is in verification/review-candidates.json.",
       "log_sha256": "ef335169400a9acc94fe71bbf7f9b441a0cdfe668aeaea4c8a095612c1a226b1"
     },
     {
       "change_id": "nqruszvmuqvwvkqqvspyqvrsxrtuypty",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "30409c014a872f35f1b91171caeb4f3839ed452d",
+      "immutable": true,
       "summary": "Record the completed project phase",
       "body": "pr-pulsar-25988-5c13e2602dd2-brief finished its pinned domain phase.",
       "log_sha256": "ef335169400a9acc94fe71bbf7f9b441a0cdfe668aeaea4c8a095612c1a226b1"
     },
     {
       "change_id": "wsvttorwntumvzsorqwovnkypszpnkkv",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "9195bbf71ade0effdd010ef965084b31c2c98a26",
+      "immutable": true,
       "summary": "Bring the record of in-the-loop-concurrency-transfer-10's forks up to da",
       "body": "pr-pulsar-25988-5c13e2602dd2-brief landed its turn of the family's forked proving session. `llm-dlc/loops/forks/in-the-loop-concurrency-transfer-10.md` is the family's record of its past fork sessions: the facts of each are written from the queue's and the runs' records, and a case's story is taken from the file its fork wrote in the case's folder.",
       "log_sha256": "ef335169400a9acc94fe71bbf7f9b441a0cdfe668aeaea4c8a095612c1a226b1"
+    },
+    {
+      "change_id": "sumtwtwpspmzptltlkrvulyqlustqrty",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Seal round 2 of in-the-loop-concurrency-transfer-10",
+      "body": "Every membership of round 2 of the brief in-the-loop-concurrency-transfer-10 has a landed report or a recorded disposition (6 reported). The results receipt llm-dlc/loops/rounds/in-the-loop-concurrency-transfer-10/2/results/b0d62ee5062f9aa23a40fd528f43ee1e368b573fefbf82efc298736ac2854ce4.json is the round's one record of them, and llm-dlc/loops/rounds/in-the-loop-concurrency-transfer-10/2/results/b0d62ee5062f9aa23a40fd528f43ee1e368b573fefbf82efc298736ac2854ce4.md is what the brief's next phase is given.",
+      "log_sha256": "f0dcfec57af8fdf8147dbe2b35497ccbefa2c8ace7e5f78ffb8c43daa3ff23d1"
     }
   ],
   "logs": {
@@ -54962,6 +54970,12 @@
       "lines": 70584,
       "gzip_bytes": 18556662,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/f0d52d2364a49bf2e8fdae118fd61edcfc01baa71cd8afb9566b1f9abb224660.jsonl.gz"
+    },
+    "f0dcfec57af8fdf8147dbe2b35497ccbefa2c8ace7e5f78ffb8c43daa3ff23d1": {
+      "bytes": 235391236,
+      "lines": 136917,
+      "gzip_bytes": 37391184,
+      "url": null
     },
     "f107fbb7d05a466678efd5dec53456caeabf2910a401840cddcabcc3bcbbe9a6": {
       "bytes": 185418325,
