@@ -1,0 +1,101 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a25cc5-b4f3-7fc2-9420-375ae5e668bd",
+  "status": "open",
+  "title": null,
+  "first_prompt": "Complete the Proof Workflow for `~/code/in-the-loop/verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/",
+  "client": {
+    "tool": "codex",
+    "version": "0.174.0"
+  },
+  "models": [
+    "gpt-6.2-astra"
+  ],
+  "started": "2026-12-09T21:46:31.145Z",
+  "ended": "2026-12-09T22:07:05.218Z",
+  "duration_seconds": 1234,
+  "stats": {
+    "turns": 1,
+    "api_calls": 86,
+    "tool_calls": 347,
+    "tool_errors": 7,
+    "compactions": 0,
+    "peak_context_tokens": 201882,
+    "usage": {
+      "input_tokens": 154894,
+      "output_tokens": 42332,
+      "cache_read_input_tokens": 13025280,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "Bash": 256,
+    "exec": 86,
+    "apply_patch": 5
+  },
+  "files_touched": [
+    "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/writer03-original-review/evidence-notes.md",
+    "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/writer03-original-review/recovery/readback.py",
+    "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/writer03-original-review/recovery/recover.py",
+    "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/writer03-original-review/results.md"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-09T21:46:31.145Z",
+      "ended": "2026-12-09T22:07:05.218Z",
+      "turns": 1,
+      "api_calls": 86,
+      "usage": {
+        "input_tokens": 154894,
+        "output_tokens": 42332,
+        "cache_read_input_tokens": 13025280,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 201882
+    }
+  ],
+  "log": {
+    "sha256": "d566294ee09f6aa61cdbc9185f3ac25e8d2f971ec4eccffd962f21e299d37130",
+    "bytes": 2153371,
+    "lines": 810,
+    "gzip_bytes": 409170,
+    "path": "llm-dlc/traces/01a25cc5-b4f3-7fc2-9420-375ae5e668bd/logs/d566294ee09f6aa61cdbc9185f3ac25e8d2f971ec4eccffd962f21e299d37130.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "wpnqurqsvxkrmlywznuyxuolpmzuzmlw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Recover the JUnit store review from its first passed receipt",
+      "body": "Reopen schedule-cover-1 registration 1 on the landed JUnit #6261 pair and publish all 26 finite observations, four open schedule grades and six register candidates. Two independent consumer processes verified the same 42-file generation. Killing the first before installation left the unpublished case intact. The retry used the original receipt and started zero proof jobs. The packet and its 39 original job outputs passed readback, and all 233 selected tests passed.",
+      "log_sha256": "844d9e0bf2b299388acbd21f4db3092d0aba18cdeb6e83996221274f887130dc"
+    },
+    {
+      "change_id": "mrtsmzysmryswvnnroxrtuvtvnvlmlss",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the JUnit checkpoint during Pulsar’s pending delivery",
+      "body": "The staging watcher integrated the original JUnit producer and the Pulsar landing as a two-parent merge. Independent readers verified all 64 case files, the two distinct cuts, the baseline main and the missing release tags while Pulsar’s public transfer remained pending. Record the four before-and-after samples, exact receipts, two case landings, four supporting preparations and the covering-test obligation for JUnit. All 174 selected tests passed.",
+      "log_sha256": "d566294ee09f6aa61cdbc9185f3ac25e8d2f971ec4eccffd962f21e299d37130"
+    }
+  ],
+  "logs": {
+    "844d9e0bf2b299388acbd21f4db3092d0aba18cdeb6e83996221274f887130dc": {
+      "bytes": 1768019,
+      "lines": 514,
+      "gzip_bytes": 356714,
+      "url": null
+    },
+    "d566294ee09f6aa61cdbc9185f3ac25e8d2f971ec4eccffd962f21e299d37130": {
+      "bytes": 2153371,
+      "lines": 810,
+      "gzip_bytes": 409170,
+      "url": null
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-proof-line-d882f6ea3b45f7269d"
+}
