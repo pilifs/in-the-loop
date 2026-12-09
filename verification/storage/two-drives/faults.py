@@ -89,8 +89,8 @@ class Queue:
                  "--purpose", "test", "--cpus", "1", "--memory", "256M", "--duration", "1m", "--timeout", "12m",
                  "--disk", "512K", "--network", "host", "--step", "Observe the storage view", "python3 worker.py " + case,
                  "--output", "observations/" + case + ".json")
-        file, = self.repo.glob("verification/jobs/**/*" + title + "*.json")
-        job = json.loads(file.read_bytes())["id"]
+        records = (json.loads(path.read_bytes()) for path in self.repo.glob("verification/jobs/**/*.json"))
+        job, = (r["id"] for r in records if r["title"] == title)
         shell(["git", "add", "."], cwd=self.repo)
         tree = shell(["git", "write-tree"], cwd=self.repo)
         parent = ["-p", "HEAD"] if self.commit_count else []
