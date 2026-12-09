@@ -273,7 +273,9 @@ def download_drill(base, repo):
             assert not called.is_set() and not waiting.done()
             occupied.unlink()
             cold = waiting.result(timeout=10)
-        assert called.is_set() and cold["sha256"] == warm["sha256"] and not json.loads(claim.read_bytes())["resources"]["downloads"]
+        assert called.is_set() and cold["bytes"] == warm["bytes"]
+        assert readiness.digest(base / "cold-stage/maven.zip") == readiness.digest(base / "warm-stage/maven.zip") == pin["sha256"]
+        assert not json.loads(claim.read_bytes())["resources"]["downloads"]
         waited = readiness.NOTICED["downloadWaitSeconds"]
     return {"distribution": pin["id"], "heldInputUsedDownloadSlots": 0, "cacheMissAcquiredSlot": True,
             "downloadWaitSeconds": round(waited, 3), "transport": "local stand-in serving the pinned distribution"}
