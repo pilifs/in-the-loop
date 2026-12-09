@@ -1,0 +1,318 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261209-172537-exercise-integrated-writer-recovery-and-6addaf6a9081",
+  "title": "Exercise integrated writer recovery and original proof reviews",
+  "status": "out-of-memory",
+  "summary": "out-of-memory: 1 out-of-memory step(s) in 31.7s, peak 3.0 GiB (estimated 2m00s, 2.0 GiB); not fulfilled: required output verification/experiments/event-driven-commits/functional-receipt.json is not there (never-reached)",
+  "attention": [
+    "declared output verification/experiments/event-driven-commits/functional-receipt.json was not produced",
+    "step 1 (Rehearse writer and incident recovery) was killed at its 3.0 GiB memory limit",
+    "required output verification/experiments/event-driven-commits/functional-receipt.json is not there (never-reached): the job is not fulfilled without it"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/09/20261209-172537-exercise-integrated-writer-recovery-and-6addaf6a9081.json",
+    "sha256": "5b07f3a013b3a2e994f28791a5bae0abfe9dc77c6034776805b24899144f72a7",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261209-172537-exercise-integrated-writer-recovery-and-6addaf6a9081",
+      "title": "Exercise integrated writer recovery and original proof reviews",
+      "description": "Reopen persisted local submissions, review and run commands after faults. Check the Pulsar and Jackson incidents, the two original proof receipts, a real default test gate and remote byte readback on isolated stores.",
+      "purpose": "verify",
+      "labels": {
+        "capability": [
+          "commit-writer:integrated"
+        ]
+      },
+      "case": "event-driven-commits",
+      "submitted": {
+        "at": "2026-12-09T17:25:37+00:00",
+        "session": "01a25247-4ff0-7c01-9817-f65cc4d00a6b",
+        "run": "single-event-driven-commits",
+        "phase": "domain"
+      },
+      "requires": [
+        "python3",
+        "git",
+        "jj",
+        "cargo"
+      ],
+      "resources": {
+        "cpus": 2.0,
+        "memory": "2G",
+        "duration": "2m",
+        "timeout": "10m",
+        "disk": "2G"
+      },
+      "steps": [
+        {
+          "name": "Rehearse writer and incident recovery",
+          "run": "python3 verification/experiments/event-driven-commits/rehearse.py --all --output verification/experiments/event-driven-commits/functional-receipt.json",
+          "cwd": "."
+        }
+      ],
+      "outputs": [
+        "verification/experiments/event-driven-commits/functional-receipt.json"
+      ]
+    }
+  },
+  "sourceCommit": "1af1cd29f797ae07969a5645152d3d46b5eb6c32",
+  "runnerRoles": {
+    "source": "1af1cd29f797ae07969a5645152d3d46b5eb6c32",
+    "requiredLevel": 2,
+    "capabilities": [
+      "resources.disk"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "d5a3fe8549caacda8da4f1b72f8040015d10f2e1",
+        "digest": "5870c24d4bde35b10023ed13154a074350cde103b6235db76e8ec3abe6bb3473",
+        "formatLevel": 5
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "d5a3fe8549caacda8da4f1b72f8040015d10f2e1",
+        "digest": "5870c24d4bde35b10023ed13154a074350cde103b6235db76e8ec3abe6bb3473",
+        "formatLevel": 5
+      }
+    }
+  },
+  "startedAt": "2026-12-09T17:29:25+00:00",
+  "finishedAt": "2026-12-09T17:30:13+00:00",
+  "wallSeconds": 48.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2715965,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "5870c24d4bde35b10023ed13154a074350cde103b6235db76e8ec3abe6bb3473",
+      "commit": "d5a3fe8549caacda8da4f1b72f8040015d10f2e1",
+      "formatLevel": 5
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 3221225472,
+    "timeoutSeconds": 600.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 2147483648,
+    "durationSeconds": 120.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 3221225472,
+    "wallSeconds": 31.7,
+    "cpuSeconds": 31.9,
+    "memoryOfEstimate": 1.5,
+    "durationOfEstimate": 0.26
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Rehearse writer and incident recovery",
+      "run": "python3 verification/experiments/event-driven-commits/rehearse.py --all --output verification/experiments/event-driven-commits/functional-receipt.json",
+      "cwd": ".",
+      "status": "out-of-memory",
+      "exitCode": 137,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 600.0,
+      "cancelled": false,
+      "wallSeconds": 31.732,
+      "cpuSeconds": 31.851,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 3221225472,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 1,
+      "limitOoms": 1,
+      "memoryHighEvents": 376,
+      "log": {
+        "path": "logs/1-rehearse-writer-and-incident-r.log",
+        "lines": 1,
+        "bytes": 137,
+        "sha256": "3f33ea9a5153f9669b76a6e8bfe430ab10170b83a162c334bccfa9b9c10dd0c8",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "/home/filip/code/in-the-loop/verification/.state/step-wrapper.sh: line 10: 2724355 Killed                     bash -c \"$VERIFY_STEP_RUN\""
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "host",
+        "enforced": false,
+        "why": "the host's network, as the runner's machine gives it"
+      }
+    }
+  ],
+  "outputs": [],
+  "collected": {
+    "at": "2026-12-09T17:30:30+00:00",
+    "applied": [],
+    "conflicts": [],
+    "kept": [],
+    "why": "not applied: the job out-of-memory",
+    "staged": "f0e92849b5a6b0791fc4c4e433c6b7d8f909b5977c160bf9e108f5bd790d0d9f",
+    "disk": {
+      "resultBytes": 24576,
+      "retainedBytes": 3227668480
+    }
+  },
+  "attempt": {
+    "id": "20261209-172537-exercise-integrated-writer-recovery-and-6addaf6a9081.001.5ab33a",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261209-172537-exercise-integrated-writer-recovery-and-6addaf6a9081/001-5ab33a",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 16.2,
+  "declared": [
+    {
+      "path": "verification/experiments/event-driven-commits/functional-receipt.json",
+      "required": true,
+      "state": "never-reached",
+      "files": {},
+      "producer": "20261209-172537-exercise-integrated-writer-recovery-and-6addaf6a9081.001.5ab33a"
+    }
+  ],
+  "execution": {
+    "status": "out-of-memory",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 0,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": {
+      "step": 1,
+      "name": "Rehearse writer and incident recovery",
+      "reason": "memory-limit",
+      "exitCode": 137
+    }
+  },
+  "fulfillment": {
+    "state": "unfulfilled",
+    "unmet": [
+      {
+        "kind": "step",
+        "step": 1,
+        "why": "memory-limit"
+      },
+      {
+        "kind": "output",
+        "path": "verification/experiments/event-driven-commits/functional-receipt.json",
+        "state": "never-reached",
+        "why": "required output verification/experiments/event-driven-commits/functional-receipt.json is not there (never-reached)"
+      }
+    ]
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 228.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 48.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 16.2,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 31.7,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 31.9,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 31.7
+    },
+    "queue": {
+      "writtenAt": null,
+      "announcedAt": null,
+      "seenAt": "2026-12-09T17:29:25+00:00",
+      "admittedAt": "2026-12-09T17:29:25+00:00",
+      "startedAt": "2026-12-09T17:29:25+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261209T173013Z-5273905492fafc56",
+      "outputs": "20261209T173013Z-540820df9b55aba4",
+      "workdir": "20261209T173022Z-77236614dcf33363"
+    }
+  },
+  "workdir": "/home/filip/code/in-the-loop/verification/.state/attempts/20261209-172537-exercise-integrated-writer-recovery-and-6addaf6a9081/001-5ab33a/work",
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 228269027328,
+    "peakBytes": 3227656192,
+    "endBytes": 3227656192,
+    "retainedBytes": 3227656192,
+    "samples": 5,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}
