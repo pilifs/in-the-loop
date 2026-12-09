@@ -12,25 +12,25 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-12-07T20:52:15.837Z",
-  "ended": "2026-12-09T13:17:45.958Z",
-  "duration_seconds": 145530,
+  "ended": "2026-12-09T13:18:52.549Z",
+  "duration_seconds": 145597,
   "stats": {
     "turns": 8,
-    "api_calls": 970,
-    "tool_calls": 2041,
-    "tool_errors": 67,
+    "api_calls": 974,
+    "tool_calls": 2052,
+    "tool_errors": 68,
     "compactions": 3,
     "peak_context_tokens": 541540,
     "usage": {
-      "input_tokens": 1144081,
-      "output_tokens": 536744,
-      "cache_read_input_tokens": 269158272,
+      "input_tokens": 1149987,
+      "output_tokens": 538957,
+      "cache_read_input_tokens": 270170624,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 1024,
-    "exec": 947,
+    "Bash": 1031,
+    "exec": 951,
     "apply_patch": 56,
     "wait": 12,
     "send_message_to_user_async": 2
@@ -128,24 +128,24 @@
     {
       "index": 3,
       "started": "2026-12-09T10:25:39.716Z",
-      "ended": "2026-12-09T13:17:45.958Z",
+      "ended": "2026-12-09T13:18:52.549Z",
       "turns": 2,
-      "api_calls": 93,
+      "api_calls": 97,
       "usage": {
-        "input_tokens": 247506,
-        "output_tokens": 52133,
-        "cache_read_input_tokens": 16102144,
+        "input_tokens": 253412,
+        "output_tokens": 54346,
+        "cache_read_input_tokens": 17114496,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 248727
+      "peak_context_tokens": 256949
     }
   ],
   "log": {
-    "sha256": "d8dd1b1b6601e10df78bc4acb96b24b4796b9336393778444429ea61640b6c0a",
-    "bytes": 16090208,
-    "lines": 7954,
-    "gzip_bytes": 3102691,
-    "path": "llm-dlc/traces/01a25247-4ff0-7c01-9817-f65cc4d00a6b/logs/d8dd1b1b6601e10df78bc4acb96b24b4796b9336393778444429ea61640b6c0a.jsonl.gz"
+    "sha256": "60a1019197437a1add3954bb3b470aa5999e317a0d565679237693670899aedd",
+    "bytes": 16160031,
+    "lines": 7993,
+    "gzip_bytes": 3112625,
+    "path": "llm-dlc/traces/01a25247-4ff0-7c01-9817-f65cc4d00a6b/logs/60a1019197437a1add3954bb3b470aa5999e317a0d565679237693670899aedd.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -420,6 +420,14 @@
       "summary": "Give the search fixture disk-backed scratch (verification pending)",
       "body": "The first search job stopped before either step: the storage router correctly refused a volume under the system temporary directory. The fixture compiles and now allocates a disposable directory on disk outside a checkout. Job 20261209-131550-verify-the-runner-search-tool-in-isolate repeats both controls. The operator baseline and incident fixtures remain pinned in 792fa214c17e.",
       "log_sha256": "d8dd1b1b6601e10df78bc4acb96b24b4796b9336393778444429ea61640b6c0a"
+    },
+    {
+      "change_id": "vnrusmklypvnrupnvkvrnxltpzpyqnqp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Validate push arguments before opening the publication journal",
+      "body": "The public entry point returns help or a usage error before taking a lock, checking tests, publishing logs or moving a ref. Nine publication-gate tests passed, including a clean temporary checkout with zero recorded effects for help and an unsupported option, and the exact bookmark and remote forwarded for the ordinary call. The separate dirty-checkout gate is preserved.",
+      "log_sha256": "60a1019197437a1add3954bb3b470aa5999e317a0d565679237693670899aedd"
     }
   ],
   "logs": {
@@ -493,6 +501,12 @@
       "bytes": 13415348,
       "lines": 7067,
       "gzip_bytes": 2492895,
+      "url": null
+    },
+    "60a1019197437a1add3954bb3b470aa5999e317a0d565679237693670899aedd": {
+      "bytes": 16160031,
+      "lines": 7993,
+      "gzip_bytes": 3112625,
       "url": null
     },
     "63306fcaa11f0bc9b6b81f15996473e4a65abe6422a5fa096b05c705800fd82e": {

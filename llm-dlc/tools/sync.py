@@ -4824,6 +4824,10 @@ def runtime_made(desc: str) -> bool:
 
 def main(argv: list[str]) -> int:
     cmd = argv[0] if argv else ""
+    if cmd == "push":
+        from sync_commands.push import usage
+        if (answer := usage(argv[1:])) is not None:
+            return answer
     if cmd and (why := rehearsal_problem()):
         # A hook is no command of a person's: in a kept clone it runs as before, and with a rehearsal's state folder
         # set elsewhere it does nothing, quietly, since it is what would write the rehearsal's addresses into a manifest.

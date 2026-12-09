@@ -2031,6 +2031,32 @@ class CommitChecks(unittest.TestCase):
 
 
 class PublicationGate(unittest.TestCase):
+    @cost("tool")
+    def test_push_usage_precedes_every_external_effect(self):
+        with tempfile.TemporaryDirectory() as folder, contextlib.chdir(folder):
+            subprocess.run(["git", "init", "-q"], check=True)
+            self.assertEqual(subprocess.check_output(["git", "status", "--porcelain"]), b"")
+            calls = []
+            svc = mock.Mock()
+            svc.repo.uncommitted_work.return_value = []
+            svc.operations.without_skip_tests.side_effect = sync.without_skip_tests
+            svc.operations.tests_gate.side_effect = lambda _: calls.append("tests") or True
+            svc.state.journaled.side_effect = lambda *a, **kw: calls.append("journal") or contextlib.nullcontext("step")
+            def remote(args, step):
+                calls.extend(["upload", ("remote", args)])
+                return 0
+            svc.traces.publish.side_effect = remote
+            flags = ["--bookmark", "main", "--remote", "stand-in"]
+            with mock.patch.object(sync, "services", return_value=svc), mock.patch.object(sync, "Operation", return_value=contextlib.nullcontext()) as lock, \
+                    mock.patch.object(sync, "save_perf"), mock.patch.object(sync, "rehearsal_problem", return_value=None), \
+                    contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(sync.main(["push", "--help"]), 0)
+                self.assertEqual(sync.main(["push", "--unsupported-push-option"]), 2)
+                self.assertEqual(calls, [])
+                lock.assert_not_called()
+                self.assertEqual(sync.main(["push", *flags]), 0)
+                self.assertEqual(calls, ["tests", "journal", "upload", ("remote", flags)])
+
     """push's last step before `jj git push`: the revision it publishes holds, byte for byte, the
     trace files that `check` read on disk, and every log its new commits point at is uploaded."""
 
