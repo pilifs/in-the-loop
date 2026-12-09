@@ -16,11 +16,15 @@ import io
 import json
 import re
 import string
+import sys
 from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Callable, NamedTuple
 from urllib.parse import unquote
+
+# The scanner can be imported later than this module in a long-lived client.
+LOADED_RULE_CODE = sys._getframe().f_code
 
 # Bump when redaction changes the bytes it produces (5: Codex account identifiers and usage; 6: Codex encrypted
 # reasoning; 7: the same quoted in text; 8: signed-URL credentials; 9: preserve whole markers in those parameters;
@@ -496,6 +500,12 @@ class _Plan(NamedTuple):
     marking: list[tuple[int, int, str, re.Pattern, Callable[[str], bool]]] = []  # the review rules, as _mark applies them
 
 
+def home_pattern(literal: str) -> str:
+    """A home component ends at a path separator, including the dashed project spelling."""
+    continuation = r"[\w.]" if literal.startswith("-") else r"[\w.\-]"
+    return re.escape(literal) + "(?!" + continuation + ")"
+
+
 class Rules:
     """The rules, with the literals of one machine. Hits come back with no judgement applied:
     what a person has reviewed is the caller's business."""
@@ -510,11 +520,18 @@ class Rules:
         self.marked: dict[str, tuple[str, str]] = {}  # finding id -> (kind, value) of what these rules marked: never stored here
         self.marks = 0  # how many values they marked, each occurrence counted
         self.literals = [(kind, re.compile(rf"(?<![A-Za-z0-9]){re.escape(lit)}(?![A-Za-z0-9])" if kind == "hostname"
-                                           else re.escape(lit), flags), rep)
+                                           else home_pattern(lit) if kind == "home" else re.escape(lit), flags), rep)
                          for lit, rep, flags, kind in pairs]
         # Also match right after a literal backslash-n/t/r: JSON echoed inside a tool result
         # keeps its escapes, so there is no word boundary before the name.
-        self.user_re = (re.compile(rf"(?:(?<=\\[nrt])|(?<![A-Za-z0-9_])){re.escape(user)}\b")
+        # In a home component, punctuation such as a dot or hyphen can belong to a longer
+        # username. Preserve that whole value for the foreign-home marker. An ordinary
+        # word in prose and the dashed spelling of a project retain their own boundaries.
+        word = re.escape(user)
+        self.user_re = (re.compile(rf"(?:(?<!/home/)(?<!/Users/)(?<!-home-)(?<!-Users-)"
+                                   rf"(?:(?<=\\[nrt])|(?<![A-Za-z0-9_])){word}\b"
+                                   rf"|(?:(?<=/home/)|(?<=/Users/)){word}(?![\w.\-])"
+                                   rf"|(?:(?<=-home-)|(?<=-Users-)){word}(?![\w.]))")
                         if len(user) >= 3 else None)
         self._user_hint = (self.user_re, user)  # the name the pattern holds, as long as it is this pattern
         self.secret_res = [(p[0], re.compile(p[1], re.S), p[2] if len(p) > 2 else f"[REDACTED:{p[0]}]")
@@ -925,6 +942,6 @@ RULES_STAMP = f"{{RULES_HASH}}@{{RULES_GENERATED}}"
 
 _STAMP_MARK = "# --- " + "stamp"
 # --- stamp: written by `sync.py stamp`; the hash covers everything above this line.
-RULES_HASH = "4cc48dbe4cc50614ca8c88529ac44b8420548565b00b0e6f1e74cafe352c45d7"
-RULES_GENERATED = "2026-12-08T10:51:24+00:00"
+RULES_HASH = "4f5b30e2e2567863ac836fa592f06958919acbaca2fad0fdd6179eaf3656374c"
+RULES_GENERATED = "2026-12-09T15:28:02+00:00"
 RULES_STAMP = f"{RULES_HASH}@{RULES_GENERATED}"

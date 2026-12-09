@@ -128,6 +128,10 @@ class Checkpoint(Sandbox):
                                "verification/results/sample/notes.md": text, f"llm-dlc/traces/{SESSION}/notes.md": policy.string(text)})
             status, _, err = self.run_checkpoint("--rev", "@-", "--dry-run")
             self.assertEqual(status, 0, err)
+            longer = home + "stone"
+            self.commit("Longer configured-home prefix", {f"llm-dlc/traces/{SESSION}/notes.md": longer})
+            status, _, err = self.run_checkpoint("--rev", "@-", "--dry-run")
+            self.assertEqual(status, 0, err)
             self.commit("Trace copy with a raw home", {f"llm-dlc/traces/{SESSION}/notes.md": text})
             status, out, err = self.run_checkpoint("--rev", "@-", "--dry-run")
             self.assertEqual(status, 1)

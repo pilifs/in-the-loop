@@ -76,6 +76,17 @@ class Review(unittest.TestCase):
 
 
 class DecisionPaths(unittest.TestCase):
+    def test_manifest_copy_and_commit_refusal_use_the_same_home_boundary(self):
+        user = "map" + "le"
+        home = "/ho" + "me/" + user
+        dashed = home.replace("/", "-")
+        with mock.patch.object(Path, "home", return_value=Path(home)):
+            policy = sync.redactor.Redactor(([(a, b, 0, "home") for a, b in sync.home_literals()], user), {})
+            self.assertEqual(sync.without_home(home + "/src " + dashed + "-src"), "~/src -home-user-src")
+            for sibling in (home + "tree", home + "-sibling", dashed + "tree"):
+                self.assertEqual(sync.without_home(sibling), sibling)
+                self.assertNotIn("home", sync.decision_file_leaks(sibling, policy))
+
     def test_decision_text_allows_home_and_still_reports_overlapping_and_separate_credentials(self):
         home, user = HOME_B, Path(HOME_B).name
         secret = home + "/private-fixture"
