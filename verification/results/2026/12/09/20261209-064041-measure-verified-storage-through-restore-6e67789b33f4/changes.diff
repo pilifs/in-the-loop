@@ -1,0 +1,120 @@
+--- /dev/null
++++ b/verification/storage/current-drive/capacity.json
+@@ -0,0 +1,117 @@
++{
++  "inputs": [
++    {
++      "key": "17a13a833de7cc036c8401871189d5c0807e524fb9d57d0d13eed80491538966",
++      "role": "readiness-replay",
++      "rawBytes": 2844648230,
++      "archiveStoredBytes": 1913201500,
++      "local": {
++        "allocatedBytes": 2859433984,
++        "inodes": 9273,
++        "exclusiveBytes": 2162421760
++      },
++      "retainedManifestSpoolBytes": 489042,
++      "spoolAllocatedBytes": 491520
++    },
++    {
++      "key": "2c45aef03467d219e3f8861096e4102ee84dd99978febc03d79d3665b98f5e4a",
++      "role": "setup-tools",
++      "rawBytes": 337803276,
++      "archiveStoredBytes": 165816343,
++      "local": {
++        "allocatedBytes": 338714624,
++        "inodes": 558,
++        "exclusiveBytes": 336297984
++      },
++      "retainedManifestSpoolBytes": 19604,
++      "spoolAllocatedBytes": 20480
++    },
++    {
++      "key": "ca9424de620a22ee5383d2763cd2e4accee3e82462ea8c1920a29e2162d93224",
++      "role": "readiness-replay",
++      "rawBytes": 821159960,
++      "archiveStoredBytes": 538505111,
++      "local": {
++        "allocatedBytes": 829018112,
++        "inodes": 2914,
++        "exclusiveBytes": 133705728
++      },
++      "retainedManifestSpoolBytes": 113536,
++      "spoolAllocatedBytes": 114688
++    }
++  ],
++  "release": {
++    "before": {
++      "allocatedBytes": 338817024,
++      "inodes": 578,
++      "exclusiveBytes": 338817024
++    },
++    "quarantinedBytes": 338817024,
++    "quarantineFreedBytes": 0,
++    "afterPurgeBytes": 0,
++    "unlinkedExclusiveBytes": 338817024
++  },
++  "vertxParent": {
++    "key": "ca9424de620a22ee5383d2763cd2e4accee3e82462ea8c1920a29e2162d93224",
++    "verifiedRestoreSeconds": 16.456,
++    "emptyHomeAndNetworkControl": true,
++    "revision": "bbcaea29509111af4e830d6f0635a40f24582312",
++    "binding": {
++      "vertx-core-5.1.0-SNAPSHOT.jar": "archive",
++      "vertx-core-logging-5.1.0-SNAPSHOT.jar": "archive"
++    },
++    "rebuiltInputs": {
++      "schema": "proof-rebuilt-input/v1",
++      "access": "ordinary",
++      "kind": "rebuilt-input",
++      "outputDigest": "6ad8b2673e7d555797d624ebf9e644f2796b957fff79fb21a3a8578c869411aa",
++      "readiness": "58d362942eea43e4ffd8f7d3052e9ebd99f642aa306e88dca5a8e39511f178cb",
++      "inputs": [
++        {
++          "repository": "github.com/vert-x3/vertx-dependencies",
++          "commit": "03669e5e384e193a123d204e5f110c07966e2bb1",
++          "substitutesFor": [
++            "io.vertx:vertx-dependencies:5.1.0-SNAPSHOT"
++          ],
++          "recipe": {
++            "tool": "maven",
++            "phase": "install",
++            "skipTests": true,
++            "flags": [],
++            "script": "jobs/rebuild.py",
++            "scriptSha256": "0ba0b3ac9dde251a540f7145cca8c1576b1e772ec1e9bcad9631b7ba62a33737"
++          },
++          "member": "rebuild/0"
++        },
++        {
++          "repository": "github.com/eclipse-vertx/vertx-codegen",
++          "commit": "81dcd0f8d383540eaf6b8bcfeb38d4eb173b444c",
++          "substitutesFor": [
++            "io.vertx:vertx-codegen:5.1.0-SNAPSHOT",
++            "io.vertx:vertx-codegen-api:5.1.0-SNAPSHOT",
++            "io.vertx:vertx-codegen-json:5.1.0-SNAPSHOT"
++          ],
++          "recipe": {
++            "tool": "maven",
++            "phase": "install",
++            "skipTests": true,
++            "flags": [],
++            "script": "jobs/rebuild.py",
++            "scriptSha256": "0ba0b3ac9dde251a540f7145cca8c1576b1e772ec1e9bcad9631b7ba62a33737"
++          },
++          "member": "rebuild/1"
++        }
++      ],
++      "qualification": "Built from the recorded repositories as a substitute for the historical artifacts.",
++      "recipeSha256": "65ffff65ddab004bd547138d97439e72f22e4d360c893cc0d3fed577a5ba3c12"
++    }
++  },
++  "rotatingDrill": {
++    "key": "17a13a833de7cc036c8401871189d5c0807e524fb9d57d0d13eed80491538966",
++    "bytes": 4706,
++    "sha256": "a21fe5c49e95701133ae4ef04e37842bbd2b7cc6007d7cc6d5aa6d32e276b03b",
++    "candidates": 7454,
++    "manifest": "efff2876990c8423793b117e4ed7bbf15e72ba7064637788df74cf79d15df568",
++    "seconds": 0.896
++  }
++}

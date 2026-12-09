@@ -1,0 +1,341 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261209-064041-measure-verified-storage-through-restore-6e67789b33f4",
+  "title": "Measure verified storage through restore and test release",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 56.7s, peak 2.3 GiB (estimated 7m00s, 3.0 GiB); 1 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/09/20261209-064041-measure-verified-storage-through-restore-6e67789b33f4.json",
+    "sha256": "5e73e1ec6a56154c5c022293e8af0ffdfd5b5a6d371147681cd34526683bee0a",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261209-064041-measure-verified-storage-through-restore-6e67789b33f4",
+      "title": "Measure verified storage through restore and test release",
+      "description": "Read the three ordinary archive receipts, measure per-generation allocated blocks, inodes and permanent spool footprints. Restore one generation in a disposable volume, quarantine, undo and purge it at simulated grace expiry. Run the bounded rotating restore drill.",
+      "purpose": "maintenance",
+      "labels": {
+        "capability": [
+          "storage-accounting"
+        ]
+      },
+      "submitted": {
+        "at": "2026-12-09T06:43:19+00:00",
+        "session": "01a25247-4ff0-7c01-9817-f65cc4d00a6b",
+        "run": "single-in-the-loop-proof-storage-current-drive"
+      },
+      "resources": {
+        "cpus": 2.0,
+        "memory": "3G",
+        "duration": "7m",
+        "disk": "8G",
+        "timeout": "45m"
+      },
+      "steps": [
+        {
+          "name": "Measure pilot storage and sample an archive member",
+          "run": "python3 verification/storage/current-drive/pilot.py measure vertx",
+          "cwd": "."
+        }
+      ],
+      "outputs": [
+        "verification/storage/current-drive/capacity.json"
+      ]
+    }
+  },
+  "sourceCommit": "fbe7017071c8b7df22f7e63f8333b4c7a1bb6712",
+  "runnerRoles": {
+    "source": "fbe7017071c8b7df22f7e63f8333b4c7a1bb6712",
+    "requiredLevel": 2,
+    "capabilities": [
+      "resources.disk"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "f6662b167545380a74e069033028ee5ca4a3e293",
+        "digest": "d032c2d70fb96d263f138b84ac3ddcbd60ecd8561987d845e6b87bdbc203dac6",
+        "formatLevel": 5
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "f6662b167545380a74e069033028ee5ca4a3e293",
+        "digest": "d032c2d70fb96d263f138b84ac3ddcbd60ecd8561987d845e6b87bdbc203dac6",
+        "formatLevel": 5
+      }
+    }
+  },
+  "startedAt": "2026-12-09T06:56:55+00:00",
+  "finishedAt": "2026-12-09T06:58:05+00:00",
+  "wallSeconds": 70.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3480989,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "d032c2d70fb96d263f138b84ac3ddcbd60ecd8561987d845e6b87bdbc203dac6",
+      "commit": "f6662b167545380a74e069033028ee5ca4a3e293",
+      "formatLevel": 5
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 4831838208,
+    "timeoutSeconds": 2700.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 3221225472,
+    "durationSeconds": 420.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 2474409984,
+    "wallSeconds": 56.7,
+    "cpuSeconds": 52.5,
+    "memoryOfEstimate": 0.77,
+    "durationOfEstimate": 0.13
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Measure pilot storage and sample an archive member",
+      "run": "python3 verification/storage/current-drive/pilot.py measure vertx",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 2700.0,
+      "cancelled": false,
+      "wallSeconds": 56.691,
+      "cpuSeconds": 52.508,
+      "cpuThrottledSeconds": 5.361,
+      "peakMemoryBytes": 2474409984,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-measure-pilot-storage-and-samp.log",
+        "lines": 408,
+        "bytes": 51808,
+        "sha256": "c988e296972e7ebf7ccde8fa0bb94bd3744bafe5b01338db416c19ba313b5ee9",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] Tests are skipped.",
+        "[INFO] ",
+        "[INFO] --- source:3.3.1:jar-no-fork (attach-sources) @ vertx-core ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- source:3.3.1:test-jar-no-fork (attach-sources) @ vertx-core ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- jar:2.3.1:test-jar (attach-test-jar) @ vertx-core ---",
+        "[INFO] Building jar: /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/target/vertx-core-5.1.0-SNAPSHOT-tests.jar",
+        "[INFO] ",
+        "[INFO] --- assembly:3.7.1:single (package-docs) @ vertx-core ---",
+        "[INFO] Building zip: /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/target/vertx-core-5.1.0-SNAPSHOT-docs.zip",
+        "[INFO] ",
+        "[INFO] --- assembly:3.7.1:single (default-jar) @ vertx-core ---",
+        "[INFO] Building jar: /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/target/vertx-core-5.1.0-SNAPSHOT.jar",
+        "[WARNING] Configuration option 'appendAssemblyId' is set to false.",
+        "Instead of attaching the assembly file: /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/target/vertx-core-5.1.0-SNAPSHOT.jar, it will become the file for main project artifact.",
+        "NOTE: If multiple descriptors or descriptor-formats are provided for this project, the value of this file will be non-deterministic!",
+        "[WARNING] Replacing pre-existing project main-artifact file: /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/target/classes",
+        "with assembly file: /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/target/vertx-core-5.1.0-SNAPSHOT.jar",
+        "[INFO] ",
+        "[INFO] --- dependency:3.8.1:build-classpath (default-cli) @ vertx-core ---",
+        "[INFO] Wrote classpath file '/home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/target/itl-runtime-classpath.txt'.",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Reactor Summary for Vert.x Core Aggregator 5.1.0-SNAPSHOT:",
+        "[INFO] ",
+        "[INFO] Vert.x Core Aggregator ............................. SUCCESS [  5.805 s]",
+        "[INFO] Vert.x Core Logging ................................ SUCCESS [  4.805 s]",
+        "[INFO] Vert.x Core ........................................ SUCCESS [ 16.174 s]",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  28.417 s",
+        "[INFO] Finished at: 2026-12-09T06:58:04Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"t5-vertx-6112\", \"decisions\": {\"agentPreload\": {\"agents\": [], \"asked\": false, \"jvms\": 0}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out\", \"jdks\": {\"jdk-11.0.33-10\":",
+        "binding control on vertx-core-5.1.0-SNAPSHOT.jar: packed again it is bound at the level of its entries; with io/vertx/core/json/jackson/HybridJacksonPool$StripedLockFreePool$Node.class changed it is not bound",
+        "2 jar(s) kept; changed classes found: 6"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "host",
+        "enforced": false,
+        "why": "the host's network, as the runner's machine gives it"
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/storage/current-drive/capacity.json",
+      "change": "added",
+      "bytes": 3968,
+      "sha256": "c1b44a5c782e47162edf029efd94de5f4a56e3935a77e672f31d8833bc9b6ae7",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-09T06:59:54+00:00",
+    "applied": [
+      "verification/storage/current-drive/capacity.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "cb9d8d207055a22523109c8f08c100638dde82571fb3e5e3bcc4f58d3c763089",
+    "disk": {
+      "resultBytes": 86016,
+      "retainedBytes": 118784
+    }
+  },
+  "attempt": {
+    "id": "20261209-064041-measure-verified-storage-through-restore-6e67789b33f4.001.863405",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261209-064041-measure-verified-storage-through-restore-6e67789b33f4/001-863405",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 13.7,
+  "declared": [
+    {
+      "path": "verification/storage/current-drive/capacity.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261209-064041-measure-verified-storage-through-restore-6e67789b33f4.001.863405"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 816.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 70.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 13.7,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 56.7,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 52.5,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 56.7
+    },
+    "queue": {
+      "writtenAt": null,
+      "announcedAt": "2026-12-09T06:56:01+00:00",
+      "seenAt": "2026-12-09T06:56:55+00:00",
+      "admittedAt": "2026-12-09T06:56:55+00:00",
+      "startedAt": "2026-12-09T06:56:55+00:00",
+      "runnerAtWorkWhenAnnounced": false,
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": 54.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261209T065805Z-850171f75cefe6a5",
+      "outputs": "20261209T065805Z-87421123c76565a3",
+      "diff": "20261209T065805Z-8944265667ccc6d4"
+    }
+  },
+  "disk": {
+    "reservationBytes": 8589934592,
+    "freeAtStartBytes": 178267004928,
+    "peakBytes": 3215241216,
+    "endBytes": 3215241216,
+    "retainedBytes": 106496,
+    "samples": 6,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}

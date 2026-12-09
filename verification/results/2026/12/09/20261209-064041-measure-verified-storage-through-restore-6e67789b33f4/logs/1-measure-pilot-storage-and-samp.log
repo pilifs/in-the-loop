@@ -1,0 +1,408 @@
+case=t5-vertx-6112 step=parent revision=bbcaea29509111af4e830d6f0635a40f24582312 tool=maven door=http://127.0.0.1:18480/ phase=offline
+jdks: jdk-11.0.33-10=11.0.33+10, jdk-21.0.13-9-LTS=21.0.13+9-LTS; the build runs on jdk-21.0.13-9-LTS
+main modules: vertx-core; landed test classes at this pin: 
+build: /home/filip/.sdkman/candidates/maven/3.10.0/bin/mvn -B -e --no-transfer-progress -pl vertx-core -am --global-toolchains /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/toolchains.xml --toolchains /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/toolchains.xml -Drat.skip=true -Dcheckstyle.skip=true -Dspotbugs.skip=true -Dpmd.skip=true -Dcpd.skip=true -Djapicmp.skip=true -Dmaven.javadoc.skip=true -Djacoco.skip=true -Danimal.sniffer.skip=true -Dcyclonedx.skip=true -Dspdx.skip=true -Denforcer.skip=true -Dspotless.check.skip=true -Dspotless.apply.skip=true -Drevapi.skip=true -Dlicense.skip=true -Dforbiddenapis.skip=true -Dbnd.baseline.skip=true -Dgpg.skip=true -Dmaven.source.skip=true -Dsortpom.skip=true -Dimpsort.skip=true -DskipTests package dependency:build-classpath -DincludeScope=runtime -Dmdep.outputFile=target/itl-runtime-classpath.txt
+[INFO] Error stacktraces are turned on.
+[INFO] Scanning for projects...
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO] 
+[INFO] Vert.x Core Aggregator                                             [pom]
+[INFO] Vert.x Core Logging                                                [jar]
+[INFO] Vert.x Core                                                        [jar]
+[INFO] 
+[INFO] -------------------< io.vertx:vertx-core-aggregator >-------------------
+[INFO] Building Vert.x Core Aggregator 5.1.0-SNAPSHOT                     [1/3]
+[INFO]   from pom.xml
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] --- source:3.3.1:jar-no-fork (attach-sources) @ vertx-core-aggregator ---
+[INFO] Skipping source per configuration.
+[INFO] 
+[INFO] --- source:3.3.1:test-jar-no-fork (attach-sources) @ vertx-core-aggregator ---
+[INFO] Skipping source per configuration.
+[INFO] 
+[INFO] --- jar:3.4.2:test-jar (attach-test-jar) @ vertx-core-aggregator ---
+[WARNING] JAR will be empty - no content was marked for inclusion!
+[INFO] Building jar: /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/target/vertx-core-aggregator-5.1.0-SNAPSHOT-tests.jar
+[INFO] 
+[INFO] --- dependency:3.8.1:build-classpath (default-cli) @ vertx-core-aggregator ---
+[INFO] No dependencies found.
+[INFO] Wrote classpath file '/home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/target/itl-runtime-classpath.txt'.
+[INFO] 
+[INFO] --------------------< io.vertx:vertx-core-logging >---------------------
+[INFO] Building Vert.x Core Logging 5.1.0-SNAPSHOT                        [2/3]
+[INFO]   from vertx-core-logging/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- dependency:3.8.1:properties (default) @ vertx-core-logging ---
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ vertx-core-logging ---
+[INFO] skip non existing resourceDirectory /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core-logging/src/main/resources
+[INFO] 
+[INFO] --- compiler:3.14.0:compile (default-compile) @ vertx-core-logging ---
+[WARNING]  Parameter 'optimize' (user property 'maven.compiler.optimize') is deprecated: This property is a no-op in javac.
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 13 source files with javac [debug release 11 module-path] to target/classes
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ vertx-core-logging ---
+[INFO] Copying 1 resource from src/test/resources to target/test-classes
+[INFO] 
+[INFO] --- compiler:3.14.0:testCompile (default-testCompile) @ vertx-core-logging ---
+[WARNING]  Parameter 'optimize' (user property 'maven.compiler.optimize') is deprecated: This property is a no-op in javac.
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 7 source files with javac [debug release 11 module-path] to target/test-classes
+[INFO] Annotation processing is enabled because one or more processors were found
+  on the class path. A future release of javac may disable annotation processing
+  unless at least one processor is specified by name (-processor), or a search
+  path is specified (--processor-path, --processor-module-path), or annotation
+  processing is enabled explicitly (-proc:only, -proc:full).
+  Use -Xlint:-options to suppress this message.
+  Use -proc:none to disable annotation processing.
+[INFO] 
+[INFO] --- compiler:3.14.0:testCompile (compile-module-logging-with-slf4j) @ vertx-core-logging ---
+[WARNING]  Parameter 'optimize' (user property 'maven.compiler.optimize') is deprecated: This property is a no-op in javac.
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 2 source files with javac [debug release 11 module-path] to target/module-logging-with-slf4j-classes
+[INFO] 
+[INFO] --- compiler:3.14.0:testCompile (compile-module-logging) @ vertx-core-logging ---
+[WARNING]  Parameter 'optimize' (user property 'maven.compiler.optimize') is deprecated: This property is a no-op in javac.
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 2 source files with javac [debug release 11 module-path] to target/module-logging-classes
+[INFO] 
+[INFO] --- surefire:3.5.3:test (default-test) @ vertx-core-logging ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- exec:3.3.0:exec (test-module-logging-with-jul) @ vertx-core-logging ---
+[INFO] 
+[INFO] --- exec:3.3.0:exec (test-module-logging-with-sl4j) @ vertx-core-logging ---
+[INFO] 
+[INFO] --- surefire:3.5.3:test (test-jul) @ vertx-core-logging ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- surefire:3.5.3:test (test-slf4j) @ vertx-core-logging ---
+[WARNING]  Parameter 'systemProperties' is deprecated: Use systemPropertyVariables instead.
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- surefire:3.5.3:test (test-log4j2) @ vertx-core-logging ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- surefire:3.5.3:test (test-classpath-logging-selection-jul) @ vertx-core-logging ---
+[WARNING]  Parameter 'systemProperties' is deprecated: Use systemPropertyVariables instead.
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- surefire:3.5.3:test (test-classpath-logging-selection-slf4j) @ vertx-core-logging ---
+[WARNING]  Parameter 'systemProperties' is deprecated: Use systemPropertyVariables instead.
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- surefire:3.5.3:test (test-classpath-logging-selection-log4j2) @ vertx-core-logging ---
+[WARNING]  Parameter 'systemProperties' is deprecated: Use systemPropertyVariables instead.
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- surefire:3.5.3:test (test-classpath-logging-selection-slf4j-over-log4j) @ vertx-core-logging ---
+[WARNING]  Parameter 'systemProperties' is deprecated: Use systemPropertyVariables instead.
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- surefire:3.5.3:test (test-classpath-logging-selection-force-jul) @ vertx-core-logging ---
+[WARNING]  Parameter 'systemProperties' is deprecated: Use systemPropertyVariables instead.
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- surefire:3.5.3:test (test-classpath-logging-selection-slf4j-no-impl) @ vertx-core-logging ---
+[WARNING]  Parameter 'systemProperties' is deprecated: Use systemPropertyVariables instead.
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jar:3.4.2:jar (default-jar) @ vertx-core-logging ---
+[INFO] Building jar: /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core-logging/target/vertx-core-logging-5.1.0-SNAPSHOT.jar
+[INFO] 
+[INFO] --- source:3.3.1:jar-no-fork (attach-sources) @ vertx-core-logging ---
+[INFO] Skipping source per configuration.
+[INFO] 
+[INFO] --- source:3.3.1:test-jar-no-fork (attach-sources) @ vertx-core-logging ---
+[INFO] Skipping source per configuration.
+[INFO] 
+[INFO] --- jar:3.4.2:test-jar (attach-test-jar) @ vertx-core-logging ---
+[INFO] Building jar: /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core-logging/target/vertx-core-logging-5.1.0-SNAPSHOT-tests.jar
+[INFO] 
+[INFO] --- dependency:3.8.1:build-classpath (default-cli) @ vertx-core-logging ---
+[INFO] Wrote classpath file '/home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core-logging/target/itl-runtime-classpath.txt'.
+[INFO] 
+[INFO] ------------------------< io.vertx:vertx-core >-------------------------
+[INFO] Building Vert.x Core 5.1.0-SNAPSHOT                                [3/3]
+[INFO]   from vertx-core/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ vertx-core ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] Copying 0 resource from src/main/resources to target/classes
+[INFO] 
+[INFO] --- compiler:3.14.0:compile (default-compile) @ vertx-core ---
+[WARNING]  Parameter 'optimize' (user property 'maven.compiler.optimize') is deprecated: This property is a no-op in javac.
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 718 source files with javac [debug release 11 module-path] to target/classes
+[INFO] Loaded data_object_converters code generator
+[INFO] Generated model io.vertx.core.VertxOptions: io.vertx.core.VertxOptionsConverter
+[INFO] Generated model io.vertx.core.file.CopyOptions: io.vertx.core.file.CopyOptionsConverter
+[INFO] Generated model io.vertx.core.net.JdkSSLEngineOptions: io.vertx.core.net.JdkSSLEngineOptionsConverter
+[INFO] Generated model io.vertx.core.eventbus.MessageConsumerOptions: io.vertx.core.eventbus.MessageConsumerOptionsConverter
+[INFO] Generated model io.vertx.core.net.TrafficShapingOptions: io.vertx.core.net.TrafficShapingOptionsConverter
+[INFO] Generated model io.vertx.core.net.ClientOptionsBase: io.vertx.core.net.ClientOptionsBaseConverter
+[INFO] Generated model io.vertx.core.net.ProxyOptions: io.vertx.core.net.ProxyOptionsConverter
+[INFO] Generated model io.vertx.core.datagram.DatagramSocketOptions: io.vertx.core.datagram.DatagramSocketOptionsConverter
+[INFO] Generated model io.vertx.core.http.WebSocketConnectOptions: io.vertx.core.http.WebSocketConnectOptionsConverter
+[INFO] Generated model io.vertx.core.tracing.TracingOptions: io.vertx.core.tracing.TracingOptionsConverter
+[INFO] Generated model io.vertx.core.net.PfxOptions: io.vertx.core.net.PfxOptionsConverter
+[INFO] Generated model io.vertx.core.net.PemTrustOptions: io.vertx.core.net.PemTrustOptionsConverter
+[INFO] Generated model io.vertx.core.net.ClientSSLOptions: io.vertx.core.net.ClientSSLOptionsConverter
+[INFO] Generated model io.vertx.core.http.HttpConnectOptions: io.vertx.core.http.HttpConnectOptionsConverter
+[INFO] Generated model io.vertx.core.file.FileSystemOptions: io.vertx.core.file.FileSystemOptionsConverter
+[INFO] Generated model io.vertx.core.net.ServerSSLOptions: io.vertx.core.net.ServerSSLOptionsConverter
+[INFO] Generated model io.vertx.core.net.KeyStoreOptions: io.vertx.core.net.KeyStoreOptionsConverter
+[INFO] Generated model io.vertx.core.file.OpenOptions: io.vertx.core.file.OpenOptionsConverter
+[INFO] Generated model io.vertx.core.net.SSLOptions: io.vertx.core.net.SSLOptionsConverter
+[INFO] Generated model io.vertx.core.DeploymentOptions: io.vertx.core.DeploymentOptionsConverter
+[INFO] Generated model io.vertx.core.dns.DnsClientOptions: io.vertx.core.dns.DnsClientOptionsConverter
+[INFO] Generated model io.vertx.core.dns.AddressResolverOptions: io.vertx.core.dns.AddressResolverOptionsConverter
+[INFO] Generated model io.vertx.core.net.PemKeyCertOptions: io.vertx.core.net.PemKeyCertOptionsConverter
+[INFO] Generated model io.vertx.core.net.JksOptions: io.vertx.core.net.JksOptionsConverter
+[INFO] Generated model io.vertx.core.net.NetClientOptions: io.vertx.core.net.NetClientOptionsConverter
+[INFO] Generated model io.vertx.core.net.TCPSSLOptions: io.vertx.core.net.TCPSSLOptionsConverter
+[INFO] Generated model io.vertx.core.http.WebSocketClientOptions: io.vertx.core.http.WebSocketClientOptionsConverter
+[INFO] Generated model io.vertx.core.http.HttpServerOptions: io.vertx.core.http.HttpServerOptionsConverter
+[INFO] Generated model io.vertx.core.http.HttpClientOptions: io.vertx.core.http.HttpClientOptionsConverter
+[INFO] Generated model io.vertx.core.net.OpenSSLEngineOptions: io.vertx.core.net.OpenSSLEngineOptionsConverter
+[INFO] Generated model io.vertx.core.http.PoolOptions: io.vertx.core.http.PoolOptionsConverter
+[INFO] Generated model io.vertx.core.eventbus.EventBusOptions: io.vertx.core.eventbus.EventBusOptionsConverter
+[INFO] Generated model io.vertx.core.http.Http2Settings: io.vertx.core.http.Http2SettingsConverter
+[INFO] Generated model io.vertx.core.net.NetServerOptions: io.vertx.core.net.NetServerOptionsConverter
+[INFO] Generated model io.vertx.core.metrics.MetricsOptions: io.vertx.core.metrics.MetricsOptionsConverter
+[INFO] Generated model io.vertx.core.http.RequestOptions: io.vertx.core.http.RequestOptionsConverter
+[INFO] Generated model io.vertx.core.http.GoAway: io.vertx.core.http.GoAwayConverter
+[WARNING] Supported source version 'RELEASE_8' from annotation processor 'io.vertx.docgen.processor.JavaDocGenProcessor' less than -source '11'
+[WARNING] The following options were not recognized by any processor: '[maven.artifactId, maven.version, maven.groupId]'
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java/module-info.java:[105,51] module not found: io.vertx.core.jacksonv3
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java/module-info.java:[109,46] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java/module-info.java:[110,50] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java/module-info.java:[111,53] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java/module-info.java:[112,52] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java/module-info.java:[113,50] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java/module-info.java:[114,57] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java/module-info.java:[115,53] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java/module-info.java:[116,54] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java/module-info.java:[117,55] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java/module-info.java:[118,65] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java/module-info.java:[119,51] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java/module-info.java:[120,51] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java/module-info.java:[121,59] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java/module-info.java:[122,61] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java/module-info.java:[123,59] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java/module-info.java:[124,57] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java/module-info.java:[125,56] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java/module-info.java:[126,74] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java/module-info.java:[127,55] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java/module-info.java:[128,57] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java/module-info.java:[129,53] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java/module-info.java:[130,57] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java/module-info.java:[131,63] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java/module-info.java:[132,54] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java/module-info.java:[133,55] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java/module-info.java:[134,57] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java/module-info.java:[135,57] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java/module-info.java:[136,65] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java/module-info.java:[137,59] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java/module-info.java:[138,55] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java/module-info.java:[139,56] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java/module-info.java:[105,51] module not found: io.vertx.core.jacksonv3
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java/module-info.java:[109,46] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java/module-info.java:[110,50] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java/module-info.java:[111,53] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java/module-info.java:[112,52] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java/module-info.java:[113,50] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java/module-info.java:[114,57] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java/module-info.java:[115,53] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java/module-info.java:[116,54] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java/module-info.java:[117,55] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java/module-info.java:[118,65] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java/module-info.java:[119,51] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java/module-info.java:[120,51] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java/module-info.java:[121,59] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java/module-info.java:[122,61] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java/module-info.java:[123,59] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java/module-info.java:[124,57] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java/module-info.java:[125,56] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java/module-info.java:[126,74] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java/module-info.java:[127,55] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java/module-info.java:[128,57] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java/module-info.java:[129,53] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java/module-info.java:[130,57] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java/module-info.java:[131,63] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java/module-info.java:[132,54] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java/module-info.java:[133,55] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java/module-info.java:[134,57] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java/module-info.java:[135,57] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java/module-info.java:[136,65] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java/module-info.java:[137,59] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java/module-info.java:[138,55] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java/module-info.java:[139,56] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java/module-info.java:[105,51] module not found: io.vertx.core.jacksonv3
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java/module-info.java:[109,46] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java/module-info.java:[110,50] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java/module-info.java:[111,53] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java/module-info.java:[112,52] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java/module-info.java:[113,50] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java/module-info.java:[114,57] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java/module-info.java:[115,53] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java/module-info.java:[116,54] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java/module-info.java:[117,55] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java/module-info.java:[118,65] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java/module-info.java:[119,51] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java/module-info.java:[120,51] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java/module-info.java:[121,59] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java/module-info.java:[122,61] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java/module-info.java:[123,59] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java/module-info.java:[124,57] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java/module-info.java:[125,56] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java/module-info.java:[126,74] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java/module-info.java:[127,55] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java/module-info.java:[128,57] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java/module-info.java:[129,53] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java/module-info.java:[130,57] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java/module-info.java:[131,63] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java/module-info.java:[132,54] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java/module-info.java:[133,55] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java/module-info.java:[134,57] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java/module-info.java:[135,57] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java/module-info.java:[136,65] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java/module-info.java:[137,59] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java/module-info.java:[138,55] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java/module-info.java:[139,56] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java/module-info.java:[105,51] module not found: io.vertx.core.jacksonv3
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java/module-info.java:[109,46] module not found: io.vertx.core.tests
+[INFO] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java/io/vertx/core/Promise.java: Some input files use or override a deprecated API.
+[INFO] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java/io/vertx/core/Promise.java: Recompile with -Xlint:deprecation for details.
+[INFO] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java/io/vertx/core/Promise.java: Some input files additionally use or override a deprecated API that is marked for removal.
+[INFO] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java/io/vertx/core/streams/ReadStream.java: Some input files use unchecked or unsafe operations.
+[INFO] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java/io/vertx/core/streams/ReadStream.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- compiler:3.14.0:compile (Java21) @ vertx-core ---
+[WARNING]  Parameter 'optimize' (user property 'maven.compiler.optimize') is deprecated: This property is a no-op in javac.
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 17 source files with javac [debug release 21 module-path] to target/classes/META-INF/versions/21
+[INFO] JDK-8318913 workaround: patched module-info.class requires version from [21.0.13] to [21] on 4 JDK modules [java.base, java.compiler, java.logging, java.naming]
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java21/module-info.java:[108,51] module not found: io.vertx.core.jacksonv3
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java21/module-info.java:[112,46] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java21/module-info.java:[112,74] module not found: io.vertx.core.java21.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java21/module-info.java:[113,50] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java21/module-info.java:[114,53] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java21/module-info.java:[115,52] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java21/module-info.java:[116,50] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java21/module-info.java:[117,57] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java21/module-info.java:[118,53] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java21/module-info.java:[119,54] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java21/module-info.java:[120,55] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java21/module-info.java:[121,65] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java21/module-info.java:[122,51] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java21/module-info.java:[123,51] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java21/module-info.java:[124,59] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java21/module-info.java:[125,61] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java21/module-info.java:[126,59] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java21/module-info.java:[127,57] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java21/module-info.java:[128,56] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java21/module-info.java:[129,74] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java21/module-info.java:[130,55] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java21/module-info.java:[131,57] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java21/module-info.java:[132,53] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java21/module-info.java:[133,57] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java21/module-info.java:[134,63] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java21/module-info.java:[135,54] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java21/module-info.java:[136,55] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java21/module-info.java:[137,57] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java21/module-info.java:[138,57] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java21/module-info.java:[139,65] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java21/module-info.java:[140,59] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java21/module-info.java:[141,55] module not found: io.vertx.core.tests
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java21/module-info.java:[142,56] module not found: io.vertx.core.tests
+[INFO] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java21/io/vertx/core/json/jackson/v3/HybridJacksonPool.java: /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java21/io/vertx/core/json/jackson/v3/HybridJacksonPool.java uses or overrides a deprecated API.
+[INFO] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java21/io/vertx/core/json/jackson/v3/HybridJacksonPool.java: Recompile with -Xlint:deprecation for details.
+[INFO] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java21/io/vertx/core/json/jackson/v3/JacksonCodec.java: Some input files use unchecked or unsafe operations.
+[INFO] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/main/java21/io/vertx/core/json/jackson/v3/JacksonCodec.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- resources:3.3.1:copy-resources (copy-service-helper) @ vertx-core ---
+[INFO] Copying 2 resources from src/test/classpath/servicehelper to target/servicehelper-classes
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ vertx-core ---
+[INFO] Copying 136 resources from src/test/resources to target/test-classes
+[INFO] 
+[INFO] --- compiler:3.14.0:testCompile (default-testCompile) @ vertx-core ---
+[WARNING]  Parameter 'optimize' (user property 'maven.compiler.optimize') is deprecated: This property is a no-op in javac.
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 432 source files with javac [debug release 11 module-path] to target/test-classes
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/test/java/io/vertx/tests/context/ContextTest.java:[1177,8] putLocal(java.lang.Object,java.lang.Object) in io.vertx.core.internal.ContextInternal has been deprecated and marked for removal
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/test/java/io/vertx/tests/context/ContextTest.java:[1181,34] <T>getLocal(java.lang.Object) in io.vertx.core.internal.ContextInternal has been deprecated and marked for removal
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/test/java/io/vertx/tests/context/ContextTest.java:[1183,8] removeLocal(java.lang.Object) in io.vertx.core.internal.ContextInternal has been deprecated and marked for removal
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/test/java/io/vertx/tests/context/ContextTest.java:[1185,34] <T>getLocal(java.lang.Object) in io.vertx.core.internal.ContextInternal has been deprecated and marked for removal
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/test/java/io/vertx/tests/context/ContextTest.java:[1188,25] <T>getLocal(java.lang.Object) in io.vertx.core.internal.ContextInternal has been deprecated and marked for removal
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/test/java/io/vertx/tests/future/FutureTest.java:[333,5] io.vertx.core.impl.NoStackTraceThrowable in io.vertx.core.impl has been deprecated and marked for removal
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/test/java/io/vertx/tests/future/FutureTest.java:[333,38] io.vertx.core.impl.NoStackTraceThrowable in io.vertx.core.impl has been deprecated and marked for removal
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/test/java/io/vertx/tests/future/FutureTest.java:[342,5] io.vertx.core.impl.NoStackTraceThrowable in io.vertx.core.impl has been deprecated and marked for removal
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/test/java/io/vertx/tests/future/FutureTest.java:[342,38] io.vertx.core.impl.NoStackTraceThrowable in io.vertx.core.impl has been deprecated and marked for removal
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/test/java/io/vertx/tests/future/FutureTest.java:[1916,31] io.vertx.core.impl.NoStackTraceThrowable in io.vertx.core.impl has been deprecated and marked for removal
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/test/java/io/vertx/tests/future/FutureTest.java:[1937,31] io.vertx.core.impl.NoStackTraceThrowable in io.vertx.core.impl has been deprecated and marked for removal
+[WARNING] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/test/java/io/vertx/tests/http/HttpTest.java:[3743,27] sendHead() in io.vertx.core.http.HttpClientRequest has been deprecated and marked for removal
+[INFO] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/test/java/io/vertx/benchmarks/HeadersSetBenchmark.java: Some input files use or override a deprecated API.
+[INFO] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/test/java/io/vertx/benchmarks/HeadersSetBenchmark.java: Recompile with -Xlint:deprecation for details.
+[INFO] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/test/java/io/vertx/benchmarks/JsonEncodeBenchmark.java: Some input files use unchecked or unsafe operations.
+[INFO] /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/src/test/java/io/vertx/benchmarks/JsonEncodeBenchmark.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- compiler:3.14.0:testCompile (test-service-helper) @ vertx-core ---
+[WARNING]  Parameter 'optimize' (user property 'maven.compiler.optimize') is deprecated: This property is a no-op in javac.
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 1 source file with javac [debug release 11] to target/servicehelper-classes
+[INFO] Annotation processing is enabled because one or more processors were found
+  on the class path. A future release of javac may disable annotation processing
+  unless at least one processor is specified by name (-processor), or a search
+  path is specified (--processor-path, --processor-module-path), or annotation
+  processing is enabled explicitly (-proc:only, -proc:full).
+  Use -Xlint:-options to suppress this message.
+  Use -proc:none to disable annotation processing.
+[INFO] 
+[INFO] --- surefire:3.5.3:test (default-test) @ vertx-core ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- source:3.3.1:jar-no-fork (attach-sources) @ vertx-core ---
+[INFO] Skipping source per configuration.
+[INFO] 
+[INFO] --- source:3.3.1:test-jar-no-fork (attach-sources) @ vertx-core ---
+[INFO] Skipping source per configuration.
+[INFO] 
+[INFO] --- jar:2.3.1:test-jar (attach-test-jar) @ vertx-core ---
+[INFO] Building jar: /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/target/vertx-core-5.1.0-SNAPSHOT-tests.jar
+[INFO] 
+[INFO] --- assembly:3.7.1:single (package-docs) @ vertx-core ---
+[INFO] Building zip: /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/target/vertx-core-5.1.0-SNAPSHOT-docs.zip
+[INFO] 
+[INFO] --- assembly:3.7.1:single (default-jar) @ vertx-core ---
+[INFO] Building jar: /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/target/vertx-core-5.1.0-SNAPSHOT.jar
+[WARNING] Configuration option 'appendAssemblyId' is set to false.
+Instead of attaching the assembly file: /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/target/vertx-core-5.1.0-SNAPSHOT.jar, it will become the file for main project artifact.
+NOTE: If multiple descriptors or descriptor-formats are provided for this project, the value of this file will be non-deterministic!
+[WARNING] Replacing pre-existing project main-artifact file: /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/target/classes
+with assembly file: /home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/target/vertx-core-5.1.0-SNAPSHOT.jar
+[INFO] 
+[INFO] --- dependency:3.8.1:build-classpath (default-cli) @ vertx-core ---
+[INFO] Wrote classpath file '/home/filip/.cache/in-the-loop/tmp/tmpzaxqr_3j/build/.build-t5-vertx-6112-parent-v6zi2fdc/tree/vertx-core/target/itl-runtime-classpath.txt'.
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for Vert.x Core Aggregator 5.1.0-SNAPSHOT:
+[INFO] 
+[INFO] Vert.x Core Aggregator ............................. SUCCESS [  5.805 s]
+[INFO] Vert.x Core Logging ................................ SUCCESS [  4.805 s]
+[INFO] Vert.x Core ........................................ SUCCESS [ 16.174 s]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  28.417 s
+[INFO] Finished at: 2026-12-09T06:58:04Z
+[INFO] ------------------------------------------------------------------------
+build-exit=0
+{"buildExit": 0, "case": "t5-vertx-6112", "decisions": {"agentPreload": {"agents": [], "asked": false, "jvms": 0}, "buildOn": "jdk-21.0.13-9-LTS", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "jdks": {"jdk-11.0.33-10": {"feature": 11, "implementor": "Eclipse Adoptium", "version": "11.0.33+10"}, "jdk-21.0.13-9-LTS": {"feature": 21, "implementor": "Eclipse Adoptium", "version": "21.0.13+9-LTS"}}, "parentSide": {"mode": "build-only", "said": "the landing changed no test class", "why": "absent"}, "profile": [], "runtime": {"vertx-core": {"entries": 38, "siblings": ["vertx-core-logging-5.1.0-SNAPSHOT.jar"]}}}, "errors": 0, "failing": [], "failures": 0, "landedClasses": [], "reports": 0, "revision": "bbcaea29509111af4e830d6f0635a40f24582312", "skipped": 0, "step": "parent", "tests": 0}
+binding control on vertx-core-5.1.0-SNAPSHOT.jar: packed again it is bound at the level of its entries; with io/vertx/core/json/jackson/HybridJacksonPool$StripedLockFreePool$Node.class changed it is not bound
+2 jar(s) kept; changed classes found: 6
