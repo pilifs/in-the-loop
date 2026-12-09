@@ -1,0 +1,365 @@
+{
+  "schema": "itl-event-writer-hardening-cases/v1",
+  "asOf": "2026-12-09T19:19:29Z",
+  "phase": "awaiting producer round",
+  "inputs": {
+    "path": "verification/experiments/event-driven-commits-hardening/entry-evidence.json",
+    "sha256": "bf6f1b9edc181006e7b6841360fd882ae8e7765accbee1b7b0fc79ca523393b4"
+  },
+  "round": {
+    "id": "1",
+    "parent": "event-driven-commits-hardening",
+    "declaration": "llm-dlc/loops/rounds/event-driven-commits-hardening/1/declaration.json",
+    "planSha256": "fe0c572f4a7f006a2fdb8a5fb2ceef4af046d6d85baa6b9acda18bf770c1ec0c",
+    "stagedAt": "2026-12-09T19:19:29Z",
+    "run": "event-driven-commits-hardening",
+    "proofMode": "as-briefed"
+  },
+  "denominator": 2,
+  "producerEntry": {
+    "first": {
+      "attempt": 1,
+      "selectedRevision": "04b284e645186328c8f360ff8fee2d3ad39099b1",
+      "command": "writer receipt writer03-initial-readback",
+      "watcher": {
+        "exit": 0,
+        "state": "unknown",
+        "attempts": []
+      },
+      "pulsar": {
+        "exit": 2,
+        "status": "blocked"
+      },
+      "junit": {
+        "exit": 2,
+        "status": "blocked"
+      },
+      "firstMissingFact": "The staging clone marker is not found through a registered jj producer worktree. Both before-case readbacks refused the owning rehearsal state.",
+      "owner": "llm-dlc/tools/trace_uploader.py",
+      "refsMoved": false,
+      "resumeCommand": "python3 verification/experiments/event-driven-commits-hardening/staging.py --name writer03-two-pr-02 call ROLE writer receipt writer03-initial-readback"
+    },
+    "repaired": {
+      "schema": "itl-hardening-producer-readback/v1",
+      "scope": "writer03-two-pr-02",
+      "testedRevision": "75e9b60ade37470ae308a766cc6bcf273fc92a42",
+      "repairChange": "vvyorlkvtpky",
+      "observedAt": "2026-12-09T19:19:14Z",
+      "stage": {
+        "active": {
+          "generation": 2,
+          "journal": "39bcfbe7fb589a8dd3308783446862bf24ae9c3e",
+          "kind": "WriterBarrier",
+          "mode": "active",
+          "ref": "e0520df567648119d4a78cfca08b7c4dcbba52f8",
+          "repository": "writer03-two-pr-02",
+          "schema": "itl-commit-writer/v1",
+          "tip": "75e9b60ade37470ae308a766cc6bcf273fc92a42",
+          "version": 1
+        },
+        "created": "2026-12-09T19:18:46Z",
+        "destinations": {
+          "archive": "store",
+          "git": "remote.git",
+          "served": "cdn"
+        },
+        "freeBytes": 206726029312,
+        "initial": {
+          "refs/heads/develop": "75e9b60ade37470ae308a766cc6bcf273fc92a42",
+          "refs/heads/main": "75e9b60ade37470ae308a766cc6bcf273fc92a42",
+          "refs/tags/promotion-alpha/0d3841859eb3006ba5cfcc419cef72cd103da09f": "b82df457d88a0ffa72d9848881198312146806fa",
+          "refs/tags/promotion-alpha/0d3841859eb3006ba5cfcc419cef72cd103da09f^{}": "0d3841859eb3006ba5cfcc419cef72cd103da09f"
+        },
+        "installed": {
+          "commit": "75e9b60ade37470ae308a766cc6bcf273fc92a42",
+          "import": "3aaf4f526994021e67a541542ca2f08c40e0308a803a698385b9d4765038324a",
+          "inventory": "e8fb429654c6374e5ade1a84264df4ccb649d1973b0671863250a283a305d2c5",
+          "mode": {
+            "generation": 1,
+            "journal": "39bcfbe7fb589a8dd3308783446862bf24ae9c3e",
+            "kind": "WriterBarrier",
+            "mode": "paused",
+            "ref": "042ab8e1397ac64c42bdeef4221a3e32a7d79dd6",
+            "repository": "writer03-two-pr-02",
+            "schema": "itl-commit-writer/v1",
+            "tip": "75e9b60ade37470ae308a766cc6bcf273fc92a42",
+            "version": 1
+          },
+          "repository": "writer03-two-pr-02"
+        },
+        "members": {
+          "junit": {
+            "parent": "75e9b60ade37470ae308a766cc6bcf273fc92a42",
+            "selection": {
+              "aggregate": "parent/proof-line-writer03-junit",
+              "answer": null,
+              "generation": 1,
+              "id": "02de919938b66ed96ea73fd49f5babf8cbadb11e841b11e76014f043ca6b287f",
+              "kind": "SelectEligibleParent",
+              "payload": {
+                "memberGeneration": "1",
+                "parent": "75e9b60ade37470ae308a766cc6bcf273fc92a42",
+                "proof": {
+                  "baseline": "75e9b60ade37470ae308a766cc6bcf273fc92a42",
+                  "generation": "1",
+                  "parent": "75e9b60ade37470ae308a766cc6bcf273fc92a42",
+                  "visitedBindings": []
+                },
+                "run": "proof-line-writer03-junit"
+              },
+              "state": "recorded"
+            },
+            "workspace": "proof-line-writer03-junit"
+          },
+          "pulsar": {
+            "parent": "75e9b60ade37470ae308a766cc6bcf273fc92a42",
+            "selection": {
+              "aggregate": "parent/proof-line-writer03-pulsar",
+              "answer": null,
+              "generation": 1,
+              "id": "7ab7ec59ec796681bf809bcfdd9828026e47e6b432084f850ed9e4cddbd230c6",
+              "kind": "SelectEligibleParent",
+              "payload": {
+                "memberGeneration": "1",
+                "parent": "75e9b60ade37470ae308a766cc6bcf273fc92a42",
+                "proof": {
+                  "baseline": "75e9b60ade37470ae308a766cc6bcf273fc92a42",
+                  "generation": "1",
+                  "parent": "75e9b60ade37470ae308a766cc6bcf273fc92a42",
+                  "visitedBindings": []
+                },
+                "run": "proof-line-writer03-pulsar"
+              },
+              "state": "recorded"
+            },
+            "workspace": "proof-line-writer03-pulsar"
+          }
+        },
+        "polling": {
+          "authority": "watcher-only",
+          "generation": 0,
+          "lastHandled": null,
+          "scope": "brief-queue"
+        },
+        "queue": {
+          "file": "llm-dlc/loop-summaries/queue.json",
+          "freshProofStarts": {
+            "junit": 0,
+            "pulsar": 1
+          },
+          "initialEntries": 0,
+          "paidLaunchOwner": "brief-queue round",
+          "sourceFamily": "event-driven-commits-hardening"
+        },
+        "schema": "itl-hardening-staging/v1",
+        "scope": "writer03-two-pr-02",
+        "tools": "75e9b60ade37470ae308a766cc6bcf273fc92a42",
+        "writerRef": "refs/itl/writer/v1/line"
+      },
+      "observations": {
+        "watcher": {
+          "exit": 0,
+          "receipt": {
+            "attempts": [],
+            "state": "unknown",
+            "submission": "writer03-initial-readback"
+          },
+          "workspace": "checkout"
+        },
+        "pulsar": {
+          "exit": 0,
+          "receipt": {
+            "attempts": [],
+            "state": "unknown",
+            "submission": "writer03-initial-readback"
+          },
+          "workspace": "checkout-proof-line-writer03-pulsar",
+          "wrongRehearsalExit": 2,
+          "selectedParent": "75e9b60ade37470ae308a766cc6bcf273fc92a42"
+        },
+        "junit": {
+          "exit": 0,
+          "receipt": {
+            "attempts": [],
+            "state": "unknown",
+            "submission": "writer03-initial-readback"
+          },
+          "workspace": "checkout-proof-line-writer03-junit",
+          "wrongRehearsalExit": 2,
+          "selectedParent": "75e9b60ade37470ae308a766cc6bcf273fc92a42"
+        }
+      },
+      "unmovedRefs": {
+        "refs/heads/develop": "75e9b60ade37470ae308a766cc6bcf273fc92a42",
+        "refs/heads/main": "75e9b60ade37470ae308a766cc6bcf273fc92a42",
+        "refs/tags/promotion-alpha/0d3841859eb3006ba5cfcc419cef72cd103da09f": "b82df457d88a0ffa72d9848881198312146806fa",
+        "refs/tags/promotion-alpha/0d3841859eb3006ba5cfcc419cef72cd103da09f^{}": "0d3841859eb3006ba5cfcc419cef72cd103da09f"
+      },
+      "queueExists": true,
+      "distinctCaseLandings": 0,
+      "freshProofStarts": 0,
+      "coverageRun": "8c08162522ab449d9d5eb73ddee59a27",
+      "acceptanceBoundary": "producer readback before the two case deliveries",
+      "verdict": "passed"
+    }
+  },
+  "publication": {
+    "destinations": "dedicated release stand-ins only",
+    "redactionPolicy": 11,
+    "required": "committed eligible cut plus authorized served-byte readback and raw-original custody under the frozen promotion rules"
+  },
+  "proofJobStartsAtHandoff": 0,
+  "setupJobStartsInThisSetup": 0,
+  "cases": [
+    {
+      "role": "pulsar",
+      "slot": "pulsar--writer03-eviction-receipt",
+      "assessment": "writer03-eviction-receipt",
+      "upstream": {
+        "parent": "94de2b6806bbc39bddf9c32bde6755ee3a206716",
+        "fix": "fbcfacf324ef02c7c6fe639056fc7aa779262767"
+      },
+      "input": "fresh execution required on both original deployments",
+      "originalJob": "20261207-223121-pr-pulsar-25988-5088-review-a9f129ca",
+      "originalReceipt": "97c527dad4761bc5305981d721413234a8ea470f903a81ed8d173513dfe7696b",
+      "setupJob": "20261206-023956-concurrency-transfer-t2-pulsar-25988-land-2ea369f2",
+      "readiness": "9552c2c0497a46eadc3fc291f5a2b2cffebcd72faf90f94622b957bb2cc8aecf",
+      "registrationSha256": "5eefefbe29b14213728db1eac553c31a50dcb5709bc087681856e6db33d5264d",
+      "authorizedFreshProofStarts": 1,
+      "sourceEnvironment": {
+        "task": "landed-tests",
+        "match": "exact",
+        "version": "25.0.5+8-LTS",
+        "vendor": "Eclipse Adoptium",
+        "jdkId": "tool:jdk-25.0.5-8-LTS",
+        "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+        "artifacts": {
+          "parent": {
+            "managed-ledger-5.0.0-M1-SNAPSHOT.jar": "197a3d5245010fae74bdb45090e6481117a15e10b424ef865e2662c5feb54c08"
+          },
+          "fix": {
+            "managed-ledger-5.0.0-M1-SNAPSHOT.jar": "a9e3f69ffdec9ad4a1cb2b167d43078c1043945e06cc798f4b20b788319470d9"
+          }
+        }
+      },
+      "selectedParent": "75e9b60ade37470ae308a766cc6bcf273fc92a42",
+      "futureMeasurements": {
+        "producerSession": null,
+        "freshJob": null,
+        "runnerStarts": null,
+        "submission": null,
+        "attempts": null,
+        "oldCanonical": null,
+        "newCanonical": null,
+        "cut": null,
+        "custody": null,
+        "checkpoint": null,
+        "releaseRequest": null,
+        "tag": null,
+        "reader": null,
+        "elapsedSeconds": null
+      },
+      "scores": {
+        "realInputAndExecution": {
+          "state": "awaiting measurement",
+          "firstOutcome": null,
+          "missing": "collected fresh two-sided Pulsar receipt and preservation control",
+          "owner": "pulsar--writer03-eviction-receipt"
+        },
+        "independentLanding": {
+          "state": "awaiting measurement",
+          "firstOutcome": null,
+          "missing": "both case receipts and B checkpoint observed while the A-specific delivery is pending",
+          "owner": "event-driven-commits-hardening evaluator with member receipts"
+        },
+        "recoveryAndCustody": {
+          "state": "awaiting measurement",
+          "firstOutcome": null,
+          "missing": "same submission recovered after B and cut restored after workspace loss",
+          "owner": "event-driven-commits-hardening evaluator with member receipts"
+        },
+        "publicationAndReplay": {
+          "state": "awaiting measurement",
+          "firstOutcome": null,
+          "missing": "separate authorized ranges, covering tests, release tags, served bytes and side-effect counts after replay",
+          "owner": "event-driven-commits-hardening evaluator with member receipts"
+        }
+      }
+    },
+    {
+      "role": "junit",
+      "slot": "junit--writer03-original-review",
+      "assessment": "writer03-original-review",
+      "upstream": {
+        "parent": "12f007f531867169baefe4483b7d7e5dd15acc77",
+        "fix": "2805ce8946de27fb24add53fd842efcd9efd2940"
+      },
+      "input": "independently restored revision-1 original receipt",
+      "originalJob": "20261208-181053-pr-junit-framework-6-review-e8fa692f",
+      "originalReceipt": "750b93a9578d7d368ab9fb8154ec7e088b36c024a7b8fec485875c26f46b8749",
+      "setupJob": "20261206-023956-concurrency-transfer-t6-junit-6261-landed-2d1a5172",
+      "readiness": "1a72b5b98efb6ae9ed827770d9b6693a2b4a57f0d5571018f35b096164268c3a",
+      "registrationSha256": "9a1089e1097ec660370556acae5d79ac66ce4db752ea192c27a4d304c156fe2c",
+      "authorizedFreshProofStarts": 0,
+      "sourceEnvironment": {
+        "task": "landed-tests",
+        "match": "exact",
+        "version": "25.0.5+8-LTS",
+        "vendor": "Eclipse Adoptium",
+        "jdkId": "tool:jdk-25.0.5-8-LTS",
+        "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+        "artifacts": {
+          "parent": {
+            "junit-platform-engine-6.2.0-SNAPSHOT.jar": "c217a5544ced432167161033a53ba01806abc440c2a4618cbffb8cd0b8bc4773"
+          },
+          "fix": {
+            "junit-platform-engine-6.2.0-SNAPSHOT.jar": "fb15e1b061d2dd2c47bae929a3699e2a35386b35cbff139295466d1c94aa49fb"
+          }
+        }
+      },
+      "selectedParent": "75e9b60ade37470ae308a766cc6bcf273fc92a42",
+      "futureMeasurements": {
+        "producerSession": null,
+        "freshJob": null,
+        "runnerStarts": null,
+        "submission": null,
+        "attempts": null,
+        "oldCanonical": null,
+        "newCanonical": null,
+        "cut": null,
+        "custody": null,
+        "checkpoint": null,
+        "releaseRequest": null,
+        "tag": null,
+        "reader": null,
+        "elapsedSeconds": null
+      },
+      "scores": {
+        "realInputAndExecution": {
+          "state": "awaiting measurement",
+          "firstOutcome": null,
+          "missing": "validated republished generation from the first JUnit receipt",
+          "owner": "junit--writer03-original-review"
+        },
+        "independentLanding": {
+          "state": "awaiting measurement",
+          "firstOutcome": null,
+          "missing": "both case receipts and B checkpoint observed while the A-specific delivery is pending",
+          "owner": "event-driven-commits-hardening evaluator with member receipts"
+        },
+        "recoveryAndCustody": {
+          "state": "awaiting measurement",
+          "firstOutcome": null,
+          "missing": "before/retry/after review samples and zero replacement proof starts",
+          "owner": "event-driven-commits-hardening evaluator with member receipts"
+        },
+        "publicationAndReplay": {
+          "state": "awaiting measurement",
+          "firstOutcome": null,
+          "missing": "separate authorized ranges, covering tests, release tags, served bytes and side-effect counts after replay",
+          "owner": "event-driven-commits-hardening evaluator with member receipts"
+        }
+      }
+    }
+  ]
+}

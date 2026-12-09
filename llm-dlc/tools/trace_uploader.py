@@ -73,9 +73,31 @@ def rehearsal_checkout(services: Services) -> str | None:
     everything else it would write to is a stand-in only in the environment its rehearsal gave the writer: kept
     with `--keep` and entered from an ordinary shell, a command there would reach the real CDN, this machine's
     state folder and its archive."""
+    root = services.repo.REPO
+    dotgit = root / ".git"
     try:
-        return (services.repo.REPO / ".git" / REHEARSAL_CHECKOUT).read_text().strip() or None
-    except OSError:
+        if dotgit.is_file():
+            prefix, separator, target = dotgit.read_text().strip().partition(": ")
+            if prefix != "gitdir" or not separator:
+                return None
+            worktree = (root / target).resolve()
+            common = (worktree / (worktree / "commondir").read_text().strip()).resolve()
+            name = (common / REHEARSAL_CHECKOUT).read_text().strip()
+            # The shared clone must register this exact working tree. A copied pointer is insufficient.
+            backlink = (worktree / (worktree / "gitdir").read_text().strip()).resolve()
+            return name if name and worktree.parent == common / "worktrees" and backlink == dotgit.resolve() else None
+        if dotgit.exists() or not (root / ".jj/repo").is_file():
+            return (dotgit / REHEARSAL_CHECKOUT).read_text().strip() or None
+        from git_objects import jj_git_directory
+        from run_common import workspaces
+
+        common = jj_git_directory(root)
+        if common is None:
+            return None
+        name = (common / REHEARSAL_CHECKOUT).read_text().strip()
+        registered = workspaces(common.parent).values()
+        return name if name and any(path and path.resolve() == root.resolve() for path in registered) else None
+    except (OSError, ValueError, RuntimeError):
         return None
 
 

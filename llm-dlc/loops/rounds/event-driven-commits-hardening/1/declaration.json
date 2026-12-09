@@ -1,0 +1,133 @@
+{
+ "schema": "round-declaration/v1",
+ "parent": "event-driven-commits-hardening",
+ "round": "1",
+ "phase": 0,
+ "requires": [],
+ "decision": "Whether the ordinary writer can recover both real PR submissions and publish each frozen range under its own staging authority.",
+ "accepts": "parent after independent Git, served-byte, original-receipt and replay checks on both case rows",
+ "policy": {
+  "budget": "seal"
+ },
+ "views": {
+  "junit-history": {
+   "name": "junit-history",
+   "mode": "assisted-assets",
+   "snapshot": "75e9b60ade37470ae308a766cc6bcf273fc92a42",
+   "assets": [
+    {
+     "path": "verification/experiments/event-driven-commits-hardening/entry-evidence.json",
+     "sha256": "bf6f1b9edc181006e7b6841360fd882ae8e7765accbee1b7b0fc79ca523393b4",
+     "role": "input-receipt"
+    },
+    {
+     "path": "verification/experiments/event-driven-commits-hardening/junit.md",
+     "sha256": "7c83a673d803fb77d57d5e3abccac3d599d6d34e9d777443c79e552e58a74541",
+     "role": "hint"
+    },
+    {
+     "path": "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/schedule-cover-1/plan-revisions/1.plan.json",
+     "sha256": "9a1089e1097ec660370556acae5d79ac66ce4db752ea192c27a4d304c156fe2c",
+     "role": "registration"
+    },
+    {
+     "path": "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/schedule-cover-1/review.md",
+     "sha256": "118ce2bd2d6cb7541c6b026dea5bf111d60c324620b75bd9a7ed7e6202da4769",
+     "role": "previous-report"
+    }
+   ],
+   "sha256": "49ca32b61f8e3fababc353459692c5cdb013b40610b8a147d220179fcb1a6b72"
+  },
+  "line": {
+   "name": "line",
+   "mode": "ordinary",
+   "sha256": "486be0d120666e8d9bcfb841abb94c3cc89aa99f9ae6f578420080ec7e25b8eb"
+  },
+  "pulsar-history": {
+   "name": "pulsar-history",
+   "mode": "assisted-assets",
+   "snapshot": "75e9b60ade37470ae308a766cc6bcf273fc92a42",
+   "assets": [
+    {
+     "path": "verification/experiments/event-driven-commits-hardening/entry-evidence.json",
+     "sha256": "bf6f1b9edc181006e7b6841360fd882ae8e7765accbee1b7b0fc79ca523393b4",
+     "role": "input-receipt"
+    },
+    {
+     "path": "verification/experiments/event-driven-commits-hardening/pulsar.md",
+     "sha256": "4b215cf6e057dbfebd33f195aef68054f68f0362165eca69e723a76658cbe20b",
+     "role": "hint"
+    },
+    {
+     "path": "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/plan-revisions/1.plan.json",
+     "sha256": "5eefefbe29b14213728db1eac553c31a50dcb5709bc087681856e6db33d5264d",
+     "role": "registration"
+    },
+    {
+     "path": "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/review.md",
+     "sha256": "33e0bad2f2bc5f0720febdca287e1f41cd489d421a0f7ca4079b3f87709ed078",
+     "role": "previous-report"
+    }
+   ],
+   "sha256": "5e7b6eaa1128a77a87bd0daf13b9cda472698beeb089c8fbdf9d6eb01cb6a899"
+  }
+ },
+ "settings": {
+  "domain": {
+   "session": "fresh"
+  }
+ },
+ "positions": [
+  {
+   "position": "pulsar",
+   "url": "https://github.com/apache/pulsar/pull/25988",
+   "revisions": {
+    "parent": "94de2b6806bbc39bddf9c32bde6755ee3a206716",
+    "fix": "fbcfacf324ef02c7c6fe639056fc7aa779262767"
+   },
+   "workType": "proof-case",
+   "writes": [],
+   "after": [],
+   "members": [
+    {
+     "slot": "pulsar--writer03-eviction-receipt",
+     "assessment": "writer03-eviction-receipt",
+     "arm": "writer03-eviction-receipt",
+     "operation": "delegate",
+     "attempt": "first",
+     "mode": "assisted-assets",
+     "session": "fresh",
+     "view": "pulsar-history"
+    }
+   ],
+   "note": "Assisted successor on both original deployments. One fresh runner job. Leave A's frozen public delivery pending."
+  },
+  {
+   "position": "junit",
+   "url": "https://github.com/junit-team/junit-framework/pull/6261",
+   "revisions": {
+    "parent": "12f007f531867169baefe4483b7d7e5dd15acc77",
+    "fix": "2805ce8946de27fb24add53fd842efcd9efd2940"
+   },
+   "workType": "proof-case",
+   "writes": [],
+   "after": [
+    "pulsar"
+   ],
+   "members": [
+    {
+     "slot": "junit--writer03-original-review",
+     "assessment": "writer03-original-review",
+     "arm": "writer03-original-review",
+     "operation": "delegate",
+     "attempt": "first",
+     "mode": "assisted-assets",
+     "session": "fresh",
+     "view": "junit-history"
+    }
+   ],
+   "note": "Recover revision 1 from the first receipt. Zero new proof jobs. Checkpoint B during A's pending interval."
+  }
+ ],
+ "planSha256": "fe0c572f4a7f006a2fdb8a5fb2ceef4af046d6d85baa6b9acda18bf770c1ec0c"
+}
