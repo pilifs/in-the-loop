@@ -91,6 +91,16 @@ class Writer(Sandbox):
         self.assertEqual(current["state"], "satisfied")
         self.cli("reconcile")
         self.assertEqual(len(self.cli("status")["deliveries"]), 3)
+        start = self.authority.ref("refs/itl/writer/v1/base")
+        with self.authority.ledger() as ledger:
+            delivery = ledger.claim("projections")
+            ledger.settle(delivery, "done", {"verified": True})
+        replay = self.cli("reconcile", "--from", start)
+        self.assertEqual((replay["replayed"], replay["externalActions"]), (2, 0))
+        tracker = self.cli("status", "--consumer", "projections")
+        self.assertEqual([r["state"] for r in tracker["deliveries"]], ["done"])
+        self.assertEqual(tracker["consumers"][0]["settledThrough"], delivery["event"]["id"])
+        self.assertIsNone(tracker["consumers"][0]["nextOutstanding"])
 
     @cost("tool")
     def test_candidate_scope_size_refusal_and_unrelated_dirty_change(self):
@@ -148,6 +158,12 @@ class Deliveries(unittest.TestCase):
             self.assertFalse(ledger.settle(first, "done", {}, now=3))
             self.assertTrue(ledger.settle(second, "blocked", {"reason": "outage"}, now=3))
             self.assertTrue(ledger.retry("one", "transfer"))
+            later = {"kind": "CommitLanded", "id": "two"}
+            ledger.advance("cursor", "next-cursor", later, ["transfer"])
+            second_event = ledger.claim("transfer", event="two", now=3)
+            self.assertTrue(ledger.settle(second_event, "done", {}, now=3))
+            progress, = ledger.consumer_progress("transfer")
+            self.assertEqual((progress["nextOutstanding"], progress["observedThrough"], progress["settledThrough"]), ("one", "two", None))
             self.assertIsNotNone(ledger.claim("projection", now=3))
             self.assertIsNotNone(ledger.claim("transfer", now=3))
 

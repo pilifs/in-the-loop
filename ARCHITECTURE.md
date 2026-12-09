@@ -239,6 +239,11 @@ loses the response. `sync.py writer reconcile` reads descriptors after its curso
 deliveries and the new cursor in one SQLite transaction. The submitting workspace supplies the exact candidate and
 the trace archive holds newly bound cuts. [Writer contract](llm-dlc/specification.md#local-commit-writer)
 
+The ledger derives each consumer's contiguous settled position from its delivery receipts. Its observed position
+can be further ahead while an earlier job awaits recovery. Reconciliation from a named journal descriptor
+verifies its ancestry and fills missing rows while retaining completed receipts and their lease history.
+An uninitialized checkout can inspect its status before restoring a private backup. [Delivery ledger](llm-dlc/tools/writer_ledger.py)
+
 With a writer baseline installed, `sync.py commit` prepares the selected files beside the working copy in
 an empty sparse jj workspace. An ordinary private phase retains its candidate and its watcher admits that
 phase. The integration workspace follows the admitted SHA. The watcher can report a pending checkout refresh

@@ -243,7 +243,37 @@ class Ledger:
             ).rowcount
         )
 
-    def lookup(self, *, event=None, command=None, run=None, commit=None, deliveries=False):
+    def consumer_progress(self, consumer=None):
+        rows = self.db.execute(
+            """
+            WITH work AS (
+                SELECT d.consumer,d.state,e.seq,e.id FROM deliveries d JOIN events e ON d.event=e.id
+                WHERE (? IS NULL OR d.consumer=?)
+            ), gaps AS (
+                SELECT consumer, max(seq) AS last, min(CASE WHEN state!='done' THEN seq END) AS first_open,
+                       sum(state!='done') AS outstanding FROM work GROUP BY consumer
+            )
+            SELECT g.consumer,g.outstanding,seen.id AS observedThrough,opened.id AS nextOutstanding,
+                   (SELECT id FROM work WHERE consumer=g.consumer AND state='done'
+                    AND (g.first_open IS NULL OR seq<g.first_open) ORDER BY seq DESC LIMIT 1) AS settledThrough
+            FROM gaps g JOIN events seen ON seen.seq=g.last LEFT JOIN events opened ON opened.seq=g.first_open
+            ORDER BY g.consumer""",
+            (consumer, consumer),
+        )
+        result = [dict(row) for row in rows]
+        if consumer and not result:
+            return [
+                {
+                    "consumer": consumer,
+                    "outstanding": 0,
+                    "observedThrough": None,
+                    "nextOutstanding": None,
+                    "settledThrough": None,
+                }
+            ]
+        return result
+
+    def lookup(self, *, event=None, command=None, run=None, commit=None, consumer=None, deliveries=False):
         columns = {
             "e.id": event,
             "json_extract(e.payload,'$.command')": command,
@@ -251,6 +281,8 @@ class Ledger:
             "COALESCE(json_extract(e.payload,'$.after'),json_extract(e.payload,'$.revision'),json_extract(e.payload,'$.payload.target'))": commit,
         }
         conditions = {column: value for column, value in columns.items() if value is not None}
+        if consumer and deliveries:
+            conditions["d.consumer"] = consumer
         where = " WHERE " + " AND ".join(column + "=?" for column in conditions) if conditions else ""
         if deliveries:
             query = """SELECT d.event,e.kind,d.consumer,d.state,d.tries,d.created,d.due,d.expiry,d.detail

@@ -28,7 +28,7 @@ def run(services: Services) -> None:
         payload = json.load(sys.stdin)
         is_agy = isinstance(payload, dict) and ("hookEventName" in payload or "transcriptPath" in payload)
         from writer_workspace import configured
-        authority = configured(services.repo.REPO)
+        authority = configured(getattr(getattr(services, "repo", None), "REPO", None))
         if authority and isinstance(payload, dict) and (observed := _transcript_path(payload)) and observed.exists():
             from capture_store import capture_session
             sid = services.traces.sid_of(observed)

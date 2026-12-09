@@ -107,13 +107,15 @@ def run(services: Services, argv: list[str]) -> int:
     resume.add_argument("attempt")
     receipt = commands.add_parser("receipt", help="read a logical submission's outcome")
     receipt.add_argument("submission")
-    commands.add_parser("reconcile", help="index admitted Git descriptors and schedule their deliveries")
+    reconcile = commands.add_parser("reconcile", help="index admitted Git descriptors and schedule their deliveries")
+    reconcile.add_argument("--from", dest="cursor", help="reconcile after this immutable journal descriptor")
     status = commands.add_parser("status")
     status.add_argument("--event")
     status.add_argument("--commit")
     status.add_argument("--command")
     status.add_argument("--submission")
     status.add_argument("--run")
+    status.add_argument("--consumer")
     capture = commands.add_parser("capture", help="seal complete public records of a known provider session")
     capture.add_argument("session")
     retry = commands.add_parser("retry")
@@ -196,7 +198,11 @@ def run(services: Services, argv: list[str]) -> int:
                 raise WriterError("resume this scoped phase through the owning watcher's landing")
             result = writer.admit(args.attempt, Evidence(writer, services).evaluate)
         elif args.action == "receipt":
-            result = writer.receipt(args.submission) or writer.pending_receipt(args.submission)
+            result = (
+                writer.receipt(args.submission) or writer.pending_receipt(args.submission)
+                if writer.ref(LINE)
+                else {"submission": args.submission, "state": "unknown"}
+            )
         elif args.action == "work":
             result = {"receipts": writer_effects.consume(services, writer, args.consumer, args.limit)}
         elif args.action == "polling":
@@ -249,22 +255,33 @@ def run(services: Services, argv: list[str]) -> int:
                 if args.action == "backup"
                 else writer_recovery.restore(writer, args.source, services.state.STATE)
             )
+        elif args.action == "status" and not writer.ref(LINE):
+            result = {
+                "mode": {"mode": "uninitialized"},
+                "commit": None,
+                "cursor": None,
+                "consumers": [],
+                "deliveries": [],
+            }
         else:
             with writer.ledger() as ledger:
                 if args.action == "reconcile":
-                    result = writer.reconcile(ledger)
+                    result = writer.reconcile_from(ledger, args.cursor) if args.cursor else writer.reconcile(ledger)
                 elif args.action == "rebuild":
                     result = {"views": ledger.rebuild(), "externalActions": 0, "cursor": ledger.cursor()}
                 elif args.action == "retry":
                     result = {"retried": ledger.retry(args.event, args.consumer)}
                 else:
+                    if args.consumer and args.consumer not in writer_effects.CONSUMERS:
+                        raise WriterError("unknown delivery consumer " + args.consumer)
                     filters = {"event": args.event, "commit": args.commit, "run": args.run, "command": args.command}
-                    rows = ledger.lookup(**filters, deliveries=True)
+                    rows = ledger.lookup(**filters, consumer=args.consumer, deliveries=True)
                     result = {
                         "commit": writer.ref(LINE),
                         "cursor": ledger.cursor(),
                         "mode": writer.mode(),
                         "deliveries": rows,
+                        "consumers": ledger.consumer_progress(args.consumer),
                     }
                     if any(filters.values()):
                         result["observations"] = ledger.lookup(**filters)

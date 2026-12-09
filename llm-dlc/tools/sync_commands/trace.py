@@ -10,7 +10,9 @@ import json
 def run(services: Services, args: list[str]) -> int:
     from writer_workspace import configured
     machine = "--json" in args
-    if machine or configured(services.repo.REPO) or not (services.repo.REPO / ".jj").exists():
+    root = services.repo.REPO
+    git_checkout = (root / ".git").exists() or (root / "HEAD").is_file() and (root / "objects").is_dir()
+    if machine or configured(root) or git_checkout and not (root / ".jj").exists():
         import writer_trace
         return writer_trace.run(services, [arg for arg in args if arg != "--json"], machine)
     if len(args) > 1:

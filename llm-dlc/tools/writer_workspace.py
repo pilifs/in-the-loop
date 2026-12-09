@@ -12,7 +12,7 @@ import run_common
 
 
 def configured(root):
-    if not (root / ".jj").exists():
+    if root is None or not (root / ".jj").exists():
         return None
     git_dir = root / ".git"
     if not git_dir.exists():

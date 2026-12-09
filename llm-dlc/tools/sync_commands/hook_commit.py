@@ -47,7 +47,7 @@ def run(services: Services) -> None:
         if any(s == services.traces.sid_of(transcript) and sha for s, sha in services.repo.session_trailers(parents[0]["description"])):
             return  # already recorded, for example by `sync.py commit`
         from writer_workspace import configured
-        if authority := configured(services.repo.REPO):
+        if authority := configured(getattr(services.repo, "REPO", None)):
             from writer_commit import after_plain_commit
             after_plain_commit(services, authority, transcript, parents[0], at)
             return

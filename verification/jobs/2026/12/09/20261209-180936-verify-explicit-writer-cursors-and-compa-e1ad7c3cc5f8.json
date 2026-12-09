@@ -1,0 +1,44 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261209-180936-verify-explicit-writer-cursors-and-compa-e1ad7c3cc5f8",
+  "title": "Verify explicit writer cursors and compatibility entry points",
+  "description": "Replay from a named descriptor without reopening settled deliveries, expose gaps in each consumer cursor, and exercise the operator parent selector and the older hook and trace entry points.",
+  "purpose": "test",
+  "labels": {
+    "capability": [
+      "commit-writer:reader"
+    ]
+  },
+  "case": "event-driven-commits",
+  "submitted": {
+    "at": "2026-12-09T18:09:36+00:00",
+    "session": "01a25247-4ff0-7c01-9817-f65cc4d00a6b",
+    "run": "single-event-driven-commits",
+    "phase": "domain"
+  },
+  "requires": [
+    "git",
+    "jj",
+    "python3"
+  ],
+  "resources": {
+    "cpus": 1.0,
+    "memory": "768M",
+    "duration": "20s",
+    "timeout": "3m",
+    "disk": "1G"
+  },
+  "steps": [
+    {
+      "name": "Check cursor replay, parent selection, hooks and trace lookup",
+      "run": "PYTHONPATH=llm-dlc/tools python3 -m unittest -v test_commit_writer test_writer_cutover.Cutover.test_paused_baseline_imports_earlier_notification_and_preserves_the_authored_brief test_writer_cutover.Cutover.test_limits_are_scoped_and_an_old_preparation_cannot_launch_after_reselection test_agy.AgySafetyAndHooksTests.test_camelcase_hooks_emit_json_and_prefer_full_transcript test_performance.Trailers.test_trace_says_what_a_commits_trailer_resolves_to",
+      "cwd": ".",
+      "promises": {
+        "tests": {
+          "min": 9
+        }
+      }
+    }
+  ]
+}

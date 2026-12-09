@@ -172,3 +172,22 @@ independently enumerated by Git. The 28 controls included a corrected 124-byte c
 5.3 ms after normalization and remote readback took a further 99.2 ms. The old address retained its identity,
 the successor required one PUT, and both addresses were purged. The two writer lock sections took 11 and 9 ms.
 [Cutover receipt](../../verification/experiments/event-driven-commits/acceptance-receipt.json) · [Reader parity](../../verification/experiments/event-driven-commits/reader-parity.json)
+
+## Final fault controls
+
+The final recovery job passed all 30 controls in its integrated rehearsal. The complete job took 47.1 seconds
+and peaked at 3.5 GiB. Its source was `5f27f9a9643c0260234ad80ac98bce92cb5b2854`. The collector at
+`1f453dca9aee1908a0916b980b2194c6c20ce29b` retained the raw job receipt with SHA-256
+`f40a0a7a196f6221f15c0ccc79e6c527419ed42fc8f54cb5320d98254c00b3ec`. The 5,942-byte declared output
+matched `1d338ab0703094cf20ba42fc770bbe1a4661105d35c8d849bb1c9593bc32b84f`. The first submission's
+descriptor was `9c188c5b2eae816bdb683d78209f3923efc4b7e6`. Independent Git readback placed main and
+its tag at `3af13b8f5d4d`, and develop at `f724bfb9199c`. The positive gate used covering run
+`2641ac7637b740659dc65f1953abb0ff`. Both original proof reviews were replayed, with zero proof-job minutes
+repeated for presentation. [Final fault receipt](../../verification/experiments/event-driven-commits/final-receipt.json)
+
+Changed-path run `77d302f0bd38485da0f9118bb2d8ea9a` passed 113 of 116 suites. The remaining cases exposed
+two compatibility issues. An older trace caller supplied its own revision reader without a Git working tree,
+and an export hook had no repository service. The fixes keep both entry points usable while real Git clones and
+initialized writers use the verified reader. Job `20261209-180936-verify-explicit-writer-cursors-and-compa-e1ad7c3cc5f8`
+checks the operator's cursor and parent-selection commands and those compatibility paths. The next decision is
+to compare its verdict with the full corrected changed-path run and record the final handover.

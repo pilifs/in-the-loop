@@ -236,7 +236,7 @@ def register(authority, services, run, args, *, extra=None, generation=None, dep
     parent = (
         getattr(args, "start_revision", None)
         or entry.get("selectedParent")
-        or (pin.get("parent") if pin.get("memberGeneration") == member_generation else None)
+        or (pin.get("parent") if str(pin.get("memberGeneration")) == str(member_generation) else None)
         or authority.ref(LINE)
     )
     proof = parent_check(authority, services, parent, member_generation)
@@ -308,7 +308,7 @@ def blocked(authority, ledger, run, command):
     selected = ledger.selected("parent/" + run.name)
     if selected["command"]:
         pin = ledger.command(selected["command"])["payload"]
-        if (pin["parent"], pin["memberGeneration"]) != (payload["parent"], payload["memberGeneration"]):
+        if (pin["parent"], str(pin["memberGeneration"])) != (payload["parent"], str(payload["memberGeneration"])):
             return "member generation or selected parent changed"
     data = queue_state.read(run.root)
     entry = next((r for r in data.get("entries", []) if r["name"] == payload.get("entry")), None)

@@ -110,6 +110,7 @@ class Authority:
     @contextlib.contextmanager
     def admission_lock(self):
         from landing_timing import active
+
         attempt = active()
         if attempt:
             attempt.asks()
@@ -415,3 +416,23 @@ class Authority:
                 inserted += 1
             else:
                 return {"indexed": inserted, "cursor": head, "commit": tip}
+
+    def reconcile_from(self, ledger, start):
+        """Verify the explicit boundary. Replay missing delivery records while retaining every settled attempt."""
+        start = full_sha(start)
+        base, head = self.ref(BASE), self.ref(JOURNAL)
+        if not base or not self.ref(start) or not self.ancestor(base, start) or not self.ancestor(start, head):
+            raise WriterError("selected cursor is outside this canonical descriptor journal")
+        result = self.reconcile(ledger)
+        selected = result["cursor"]
+        tail = self.call("rev-list", "--reverse", "--first-parent", selected, "^" + start).decode().splitlines()
+        previous = start
+        for oid in tail:
+            record, parents = self.read(oid)
+            if parents != [previous] or record["previous"] != previous:
+                raise WriterError("descriptor gap after the selected cursor")
+            event = {**record, "descriptor": oid, "id": key([record["repository"], record["line"], oid])}
+            with ledger.transaction():
+                ledger.insert_event(event, EFFECTS if record["kind"] == "CommitLanded" else ())
+            previous = oid
+        return {**result, "from": start, "replayed": len(tail), "externalActions": 0}

@@ -644,6 +644,12 @@ public transfer, checkpoint, promotion finalization, review intake, review publi
 Test costs precede their dependent script inventory. The ledger retains the event, lease attempt and failure
 reason. The same `writer retry EVENT CONSUMER` addresses a single failed delivery.
 
+`writer status --consumer NAME` reports the latest observed event, the contiguous settled position and the
+first outstanding event for that consumer. A later completion cannot conceal an earlier gap. `writer reconcile
+--from DESCRIPTOR` verifies the selected position is on this writer's journal and fills missing delivery rows
+through the observed tip. A settled receipt retains its state, and the operation runs no consumer. Status and
+receipt lookup on an uninitialized host preserve the empty destination needed for a restore.
+
 On the initialized line, `single_run.py start` records a continuation command with its selected Git SHA,
 generation, retained instructions and dependency. `--queue-leg` returns its command ID. A worker rechecks
 the member, hold, budget, capacity and selected SHA before launch. An ambiguous spawn consumes its reservation

@@ -12,26 +12,26 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-12-07T20:52:15.837Z",
-  "ended": "2026-12-09T17:58:31.963Z",
-  "duration_seconds": 162376,
+  "ended": "2026-12-09T18:15:24.892Z",
+  "duration_seconds": 163389,
   "stats": {
     "turns": 10,
-    "api_calls": 1877,
-    "tool_calls": 4194,
-    "tool_errors": 135,
+    "api_calls": 1953,
+    "tool_calls": 4378,
+    "tool_errors": 141,
     "compactions": 6,
     "peak_context_tokens": 550751,
     "usage": {
-      "input_tokens": 2037051,
-      "output_tokens": 1084714,
-      "cache_read_input_tokens": 538200320,
+      "input_tokens": 2073977,
+      "output_tokens": 1117280,
+      "cache_read_input_tokens": 563186304,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 2060,
-    "exec": 1829,
-    "apply_patch": 271,
+    "Bash": 2157,
+    "exec": 1904,
+    "apply_patch": 283,
     "wait": 30,
     "send_message_to_user_async": 3,
     "sleep": 1
@@ -153,7 +153,13 @@
     "verification/storage/two-drives/pilot.toml",
     "verification/storage/two-drives/registration.md",
     "verification/storage/two-drives/service.py",
-    "verification/storage/two-drives/spring.py"
+    "verification/storage/two-drives/spring.py",
+    "~/.cache/in-the-loop/agent-tmp/abaf5e8b-2258-41fb-b177-52fb6a14dcb7/event-writer-cursor/llm-dlc/tools/commit_writer.py",
+    "~/.cache/in-the-loop/agent-tmp/abaf5e8b-2258-41fb-b177-52fb6a14dcb7/event-writer-cursor/llm-dlc/tools/sync_commands/writer.py",
+    "~/.cache/in-the-loop/agent-tmp/abaf5e8b-2258-41fb-b177-52fb6a14dcb7/event-writer-cursor/llm-dlc/tools/test_commit_writer.py",
+    "~/.cache/in-the-loop/agent-tmp/abaf5e8b-2258-41fb-b177-52fb6a14dcb7/event-writer-cursor/llm-dlc/tools/test_writer_cutover.py",
+    "~/.cache/in-the-loop/agent-tmp/abaf5e8b-2258-41fb-b177-52fb6a14dcb7/event-writer-cursor/llm-dlc/tools/writer_ledger.py",
+    "~/.cache/in-the-loop/agent-tmp/abaf5e8b-2258-41fb-b177-52fb6a14dcb7/event-writer-cursor/llm-dlc/tools/writer_runs.py"
   ],
   "context_windows": [
     {
@@ -243,24 +249,24 @@
     {
       "index": 6,
       "started": "2026-12-09T17:25:18.404Z",
-      "ended": "2026-12-09T17:58:31.963Z",
+      "ended": "2026-12-09T18:15:24.892Z",
       "turns": 0,
-      "api_calls": 151,
+      "api_calls": 227,
       "usage": {
-        "input_tokens": 226632,
-        "output_tokens": 76377,
-        "cache_read_input_tokens": 31067008,
+        "input_tokens": 263558,
+        "output_tokens": 108943,
+        "cache_read_input_tokens": 56052992,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 299912
+      "peak_context_tokens": 361886
     }
   ],
   "log": {
-    "sha256": "51d6dab7187f42b17dbb424fbc943c8f0580b66362daadc50744690b3e944149",
-    "bytes": 30638697,
-    "lines": 15754,
-    "gzip_bytes": 5945203,
-    "path": "llm-dlc/traces/01a25247-4ff0-7c01-9817-f65cc4d00a6b/logs/51d6dab7187f42b17dbb424fbc943c8f0580b66362daadc50744690b3e944149.jsonl.gz"
+    "sha256": "10d59629163d4a03cae5517bf8fc2b9a2a4fa352d94e0dc6b11f847ec5efa1ee",
+    "bytes": 31407670,
+    "lines": 16412,
+    "gzip_bytes": 6049481,
+    "path": "llm-dlc/traces/01a25247-4ff0-7c01-9817-f65cc4d00a6b/logs/10d59629163d4a03cae5517bf8fc2b9a2a4fa352d94e0dc6b11f847ec5efa1ee.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -687,6 +693,14 @@
       "summary": "Recover retained controller inputs across hosts (verification pending)",
       "body": "Preserve the queue and pending controllers in the paused backup. A process from a different boot becomes an uncertain launch with its original reservation. Retain the first successful public readback timestamp on replay. The restored-host, rejected-checkpoint, watcher-alert and site controls passed, including an offline historical link lookup.\n\nCheck the two 28-control and reader-parity outputs from collector 246304951f58 against their SHA-256 values. The original promotion inventory and all 998 session metrics agreed. Final job 20261209-175650-verify-restored-run-custody-and-final-wr-5b426d709cc3 exercises the augmented recovery boundary and all prior faults. Next retain its receipt and the full changed-path verdict for the independent evaluator.",
       "log_sha256": "51d6dab7187f42b17dbb424fbc943c8f0580b66362daadc50744690b3e944149"
+    },
+    {
+      "change_id": "rmwsklkzspkpxsllsuuzmywyrsokyzqp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Expose consumer progress and preserve trace readers (verification pending)",
+      "body": "Report the contiguous settled cursor and next outstanding event per consumer. Reconcile from a named journal descriptor without replaying completed effects. Keep the existing injected revision reader and repository-independent hooks usable, and qualify numeric parent selections through the ordinary CLI. Nine focused tests and the isolated workflow replay passed.\n\nThe 30-control fault job passed in 47.1 seconds on source 5f27f9a9643c. Retain its verified receipt. Job 20261209-180936-verify-explicit-writer-cursors-and-compa-e1ad7c3cc5f8 measures the final reader changes. Next repeat all changed-path suites and record the final handover with the independent operator decisions.",
+      "log_sha256": "10d59629163d4a03cae5517bf8fc2b9a2a4fa352d94e0dc6b11f847ec5efa1ee"
     }
   ],
   "logs": {
@@ -700,6 +714,12 @@
       "bytes": 12432184,
       "lines": 6157,
       "gzip_bytes": 2350452,
+      "url": null
+    },
+    "10d59629163d4a03cae5517bf8fc2b9a2a4fa352d94e0dc6b11f847ec5efa1ee": {
+      "bytes": 31407670,
+      "lines": 16412,
+      "gzip_bytes": 6049481,
       "url": null
     },
     "11e614ebe5c92c5b78b2c60d6ef2d1cd70ab53ff42c47e59cd4abcaa79bc4e76": {

@@ -113,11 +113,16 @@ class Cutover(unittest.TestCase):
         self.assertEqual(public["revision"], current["revision"])
         self.assertEqual(public["inventory"], current["inventory"])
         import writer_trace
+
         named = hashlib.sha256(b"historical fixture").hexdigest()
         locator = sync.log_url("legacy-session", named)
-        historical = host.fixture.commit("Inspect an older record\n\nLLM-Trace-Log: " + locator, {"legacy.txt":"record"})
-        with mock.patch.object(sync, "fetch_log", side_effect=AssertionError("a historical lookup contacted the network")):
-            row, = writer_trace.lookup(sync.services(), historical)["bindings"]
+        historical = host.fixture.commit(
+            "Inspect an older record\n\nLLM-Trace-Log: " + locator, {"legacy.txt": "record"}
+        )
+        with mock.patch.object(
+            sync, "fetch_log", side_effect=AssertionError("a historical lookup contacted the network")
+        ):
+            (row,) = writer_trace.lookup(sync.services(), historical)["bindings"]
         self.assertEqual((row["historicalLocator"], row["binding"], row["state"]), (locator, named, "pending"))
         self.assertNotIn("publicUrl", row)
 
@@ -140,6 +145,9 @@ class Cutover(unittest.TestCase):
                 self.assertEqual(code, 0, err.getvalue())
             return json.loads(out.getvalue())
 
+        self.assertEqual(cli("status")["mode"]["mode"], "uninitialized")
+        self.assertEqual(cli("receipt", "unsubmitted")["state"], "unknown")
+        self.assertFalse((host.authority.directory / "events.sqlite").exists())
         installed = cli("init", "--base", host.base, "--repository", "cutover-demo")
         self.assertEqual(installed["mode"]["mode"], "paused")
         self.assertEqual(cli("init", "--base", host.base)["import"], installed["import"])
@@ -187,7 +195,11 @@ class Cutover(unittest.TestCase):
         self.assertEqual(submit(sync.services(), host.authority, "later", host.base, later)["state"], "accepted")
         with host.authority.ledger() as ledger:
             self.assertIsNone(writer_runs.blocked(host.authority, ledger, run, original))
-        writer_runs.select_parent(sync.services(), host.authority, run.name, 0, later)
+        with contextlib.redirect_stdout(io.StringIO()) as selected:
+            self.assertEqual(
+                sync.run("writer", ["select-parent", "--run", run.name, "--generation", "0", "--rev", later]), 0
+            )
+        self.assertEqual(json.loads(selected.getvalue())["payload"]["parent"], later)
         with self.assertRaisesRegex(WriterError, "selected parent"):
             writer_runs.reserve(host.authority, run, original)
         args.start_revision = None
