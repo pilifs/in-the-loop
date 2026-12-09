@@ -1,0 +1,38 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261209-084153-storage-hardening-re-lang-9e843c43",
+  "title": "Exercise the lang storage replay through the ordinary runner",
+  "description": "Replay the registered caller and strict targets in a disposable project queue on the current-drive storage router. Compare independently attributable attempts, operator usage, and archive and cleanup state to the original review.",
+  "purpose": "maintenance",
+  "labels": {
+    "capability": [
+      "proof-storage",
+      "target:replay"
+    ]
+  },
+  "case": "lang",
+  "batch": {
+    "id": "storage-hardening-replays",
+    "row": "lang",
+    "work": "9e843c43e87a8b8748d8d26d5839023dd89039dcd23b213b54e65c77974c4857"
+  },
+  "submitted": {
+    "at": "2026-12-09T08:41:53+00:00"
+  },
+  "resources": {
+    "cpus": 4,
+    "memory": "5G",
+    "duration": "3m",
+    "timeout": "15m"
+  },
+  "steps": [
+    {
+      "name": "Run and evaluate the registered storage exercise",
+      "run": "python3 verification/storage/hardening/exercise.py lang"
+    }
+  ],
+  "outputs": [
+    "verification/storage/hardening/runs/lang"
+  ]
+}

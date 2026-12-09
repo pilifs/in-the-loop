@@ -1,0 +1,42 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "storage-hardening-replays",
+  "created": "2026-12-09T08:41:53+00:00",
+  "template": {
+    "title": "Exercise the {row} storage replay through the ordinary runner",
+    "description": "Replay the registered caller and strict targets in a disposable project queue on the current-drive storage router. Compare independently attributable attempts, operator usage, and archive and cleanup state to the original review.",
+    "purpose": "maintenance",
+    "labels": {
+      "capability": [
+        "proof-storage",
+        "target:replay"
+      ]
+    },
+    "steps": [
+      {
+        "name": "Run and evaluate the registered storage exercise",
+        "run": "python3 verification/storage/hardening/exercise.py {row}"
+      }
+    ],
+    "resources": {
+      "cpus": 4,
+      "memory": "5G",
+      "duration": "3m",
+      "timeout": "15m"
+    },
+    "outputs": [
+      "verification/storage/hardening/runs/{row}"
+    ]
+  },
+  "rows": [
+    {
+      "row": "lang"
+    },
+    {
+      "row": "numbers"
+    },
+    {
+      "row": "guava"
+    }
+  ]
+}

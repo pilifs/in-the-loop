@@ -12,25 +12,25 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-12-07T20:52:15.837Z",
-  "ended": "2026-12-09T08:35:29.136Z",
-  "duration_seconds": 128593,
+  "ended": "2026-12-09T08:42:30.644Z",
+  "duration_seconds": 129015,
   "stats": {
     "turns": 4,
-    "api_calls": 475,
-    "tool_calls": 944,
-    "tool_errors": 26,
+    "api_calls": 497,
+    "tool_calls": 987,
+    "tool_errors": 28,
     "compactions": 1,
     "peak_context_tokens": 541540,
     "usage": {
-      "input_tokens": 590960,
-      "output_tokens": 267933,
-      "cache_read_input_tokens": 156230656,
+      "input_tokens": 619404,
+      "output_tokens": 283924,
+      "cache_read_input_tokens": 160588160,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 473,
-    "exec": 469,
+    "Bash": 494,
+    "exec": 491,
     "wait": 2
   },
   "files_touched": [],
@@ -52,24 +52,24 @@
     {
       "index": 1,
       "started": "2026-12-09T07:59:00.270Z",
-      "ended": "2026-12-09T08:35:29.136Z",
+      "ended": "2026-12-09T08:42:30.644Z",
       "turns": 2,
-      "api_calls": 34,
+      "api_calls": 56,
       "usage": {
-        "input_tokens": 194865,
-        "output_tokens": 15703,
-        "cache_read_input_tokens": 3391616,
+        "input_tokens": 223309,
+        "output_tokens": 31694,
+        "cache_read_input_tokens": 7749120,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 176932
+      "peak_context_tokens": 218866
     }
   ],
   "log": {
-    "sha256": "652e694522148d32de46701ece4cc3b48815c195a17e4732b90d3a45ca35bafb",
-    "bytes": 7909970,
-    "lines": 3789,
-    "gzip_bytes": 1492638,
-    "path": "llm-dlc/traces/01a25247-4ff0-7c01-9817-f65cc4d00a6b/logs/652e694522148d32de46701ece4cc3b48815c195a17e4732b90d3a45ca35bafb.jsonl.gz"
+    "sha256": "1c0cf8e36376e3e8a1b9974ed9c87aa8e167407fd8768f390684e78707ea2fcd",
+    "bytes": 8356849,
+    "lines": 3968,
+    "gzip_bytes": 1563528,
+    "path": "llm-dlc/traces/01a25247-4ff0-7c01-9817-f65cc4d00a6b/logs/1c0cf8e36376e3e8a1b9974ed9c87aa8e167407fd8768f390684e78707ea2fcd.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -176,9 +176,23 @@
       "summary": "Register the three current-drive storage replays (verification pending)",
       "body": "Use the original ordered archives, JDK and checker on the landed router. Jobs 20261209-091500-storage-hardening-in-lang-7b6a7fbe, 20261209-091500-storage-hardening-in-numbers-f33ff0e2 and 20261209-091500-storage-hardening-in-guava-39e038ce prepare independently verified archive references. Next exercise overlapping Lang readers, a cold Numbers consumer and an interrupted Guava retry. The operations validate, the producer compiles and the changed-test selector found no affected suites.",
       "log_sha256": "652e694522148d32de46701ece4cc3b48815c195a17e4732b90d3a45ca35bafb"
+    },
+    {
+      "change_id": "xtlnmnoquozrpunvruksposwkpxslxqt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Replay the archived callers through disposable runner queues (verification pending)",
+      "body": "All three producer jobs passed remote archive verification. Record their exact payload and metadata receipts and run jobs 20261209-084153-storage-hardening-re-lang-9e843c43, 20261209-084153-storage-hardening-re-numbers-f6d9029d and 20261209-084153-storage-hardening-re-guava-57a2f0dc. Each worker must reproduce the registered caller bytecode, ordered jars, JVM controls and strict checker outcomes. Compare the two readers, independent restore and interrupted retry using the collected results. All three source registrations materialized and the scripts compiled. The changed-test selector found no affected suites.",
+      "log_sha256": "1c0cf8e36376e3e8a1b9974ed9c87aa8e167407fd8768f390684e78707ea2fcd"
     }
   ],
   "logs": {
+    "1c0cf8e36376e3e8a1b9974ed9c87aa8e167407fd8768f390684e78707ea2fcd": {
+      "bytes": 8356849,
+      "lines": 3968,
+      "gzip_bytes": 1563528,
+      "url": null
+    },
     "3be8e71ebc130636ca887d8ac1ad76cb55af6db58bc0eb36a7be2444832931f0": {
       "bytes": 5693579,
       "lines": 3022,
