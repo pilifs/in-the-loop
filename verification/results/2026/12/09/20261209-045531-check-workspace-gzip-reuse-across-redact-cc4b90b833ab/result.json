@@ -1,0 +1,315 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261209-045531-check-workspace-gzip-reuse-across-redact-cc4b90b833ab",
+  "title": "Check workspace gzip reuse across redaction policies",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 1.0s, peak 61.8 MiB (estimated 5.0s, 256.0 MiB)",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/09/20261209-045531-check-workspace-gzip-reuse-across-redact-cc4b90b833ab.json",
+    "sha256": "9edf99c03385ac79fa217e4d22b671c3a04f40f377aa10c5848036b4e88868e8",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261209-045531-check-workspace-gzip-reuse-across-redact-cc4b90b833ab",
+      "title": "Check workspace gzip reuse across redaction policies",
+      "description": "Run the one-session A, B, A replay against real hashing, scanning, persistence and full audits. Exercise file replacement, removal, concurrent and legacy saves, and a stand-in upload whose outgoing encoding must match its checked digest.",
+      "purpose": "test",
+      "labels": {
+        "capability": [
+          "trace-byte-verification"
+        ]
+      },
+      "links": {
+        "paths": [
+          "llm-dlc/loops/in-the-loop-trace-byte-cache-brief.md"
+        ]
+      },
+      "expected": "All 22 unit tests execute and pass, including zero workspace identification reads on B and the final A and policy B's refusal of the fixture literal.",
+      "case": "in-the-loop-trace-byte-cache",
+      "submitted": {
+        "at": "2026-12-09T04:55:31+00:00",
+        "session": "01a2591d-57a7-7461-9c87-69556865eda6",
+        "run": "single-in-the-loop-trace-byte-cache",
+        "phase": "domain"
+      },
+      "requires": [
+        "python3"
+      ],
+      "resources": {
+        "cpus": 1.0,
+        "memory": "256M",
+        "duration": "5s",
+        "disk": "16M",
+        "notes": "Single Python process using tiny files and a directory-backed archive and transport."
+      },
+      "steps": [
+        {
+          "name": "Workspace checks and guarded upload",
+          "run": "python3 llm-dlc/tools/test_performance.py WorkspaceBytes AtomicWrites Checks.test_verified_snapshots_are_not_decompressed_again Checks.test_only_the_changed_file_is_identified_again Checks.test_a_replacement_during_identification_records_neither_file Checks.test_legacy_content_needs_a_fresh_device_identity Checks.test_unknown_formats_and_malformed_byte_records_are_cold_misses Checks.test_stale_writers_keep_other_workspaces_snapshots_and_prefix_lengths Checks.test_a_waiting_save_reads_the_previous_writers_atomic_replacement_under_the_lock Checks.test_save_prunes_missing_and_replaced_stats_and_only_unreachable_content Checks.test_save_does_not_merge_another_fingerprint Checks.test_full_check_recomputes_and_saves_only_fresh_results Checks.test_bytes_rewritten_in_place_under_their_old_time_are_not_taken_for_the_bytes_seen_before Checks.test_changed_bytes_are_verified_by_what_they_hold Uploads.test_a_log_whose_bytes_do_not_match_its_name_is_not_put Uploads.test_the_transport_receives_the_gzip_that_was_checked Uploads.test_a_log_on_record_as_withdrawn_is_sent_by_no_upload_whatever_this_manifest_says Uploads.test_a_withdrawal_of_the_log_a_log_was_sealed_again_as_stands_for_the_log_itself Uploads.test_a_log_check_scanned_is_not_scanned_again Uploads.test_pre_policy_query_hashes_and_approved_legacy_markers_publish_only_the_scrubbed_successor",
+          "cwd": ".",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 22
+            }
+          }
+        }
+      ]
+    }
+  },
+  "sourceCommit": "f10c2a61d3bc60432d8141a548d6fb0e6205d863",
+  "runnerRoles": {
+    "source": "f10c2a61d3bc60432d8141a548d6fb0e6205d863",
+    "requiredLevel": 2,
+    "capabilities": [
+      "resources.disk"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "09e81fc4c6f730c69dd52982e3227ad31d1787b4",
+        "digest": "d032c2d70fb96d263f138b84ac3ddcbd60ecd8561987d845e6b87bdbc203dac6",
+        "formatLevel": 5
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "09e81fc4c6f730c69dd52982e3227ad31d1787b4",
+        "digest": "d032c2d70fb96d263f138b84ac3ddcbd60ecd8561987d845e6b87bdbc203dac6",
+        "formatLevel": 5
+      }
+    }
+  },
+  "startedAt": "2026-12-09T05:10:44+00:00",
+  "finishedAt": "2026-12-09T05:10:59+00:00",
+  "wallSeconds": 15.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2069299,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "d032c2d70fb96d263f138b84ac3ddcbd60ecd8561987d845e6b87bdbc203dac6",
+      "commit": "09e81fc4c6f730c69dd52982e3227ad31d1787b4",
+      "formatLevel": 5
+    }
+  },
+  "limits": {
+    "cpus": 1.0,
+    "memoryLimitBytes": 402653184,
+    "timeoutSeconds": 300
+  },
+  "estimate": {
+    "cpus": 1.0,
+    "memoryBytes": 268435456,
+    "durationSeconds": 5.0,
+    "notes": "Single Python process using tiny files and a directory-backed archive and transport."
+  },
+  "usage": {
+    "peakMemoryBytes": 64815104,
+    "wallSeconds": 1.0,
+    "cpuSeconds": 0.7,
+    "memoryOfEstimate": 0.24,
+    "durationOfEstimate": 0.2
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Workspace checks and guarded upload",
+      "run": "python3 llm-dlc/tools/test_performance.py WorkspaceBytes AtomicWrites Checks.test_verified_snapshots_are_not_decompressed_again Checks.test_only_the_changed_file_is_identified_again Checks.test_a_replacement_during_identification_records_neither_file Checks.test_legacy_content_needs_a_fresh_device_identity Checks.test_unknown_formats_and_malformed_byte_records_are_cold_misses Checks.test_stale_writers_keep_other_workspaces_snapshots_and_prefix_lengths Checks.test_a_waiting_save_reads_the_previous_writers_atomic_replacement_under_the_lock Checks.test_save_prunes_missing_and_replaced_stats_and_only_unreachable_content Checks.test_save_does_not_merge_another_fingerprint Checks.test_full_check_recomputes_and_saves_only_fresh_results Checks.test_bytes_rewritten_in_place_under_their_old_time_are_not_taken_for_the_bytes_seen_before Checks.test_changed_bytes_are_verified_by_what_they_hold Uploads.test_a_log_whose_bytes_do_not_match_its_name_is_not_put Uploads.test_the_transport_receives_the_gzip_that_was_checked Uploads.test_a_log_on_record_as_withdrawn_is_sent_by_no_upload_whatever_this_manifest_says Uploads.test_a_withdrawal_of_the_log_a_log_was_sealed_again_as_stands_for_the_log_itself Uploads.test_a_log_check_scanned_is_not_scanned_again Uploads.test_pre_policy_query_hashes_and_approved_legacy_markers_publish_only_the_scrubbed_successor",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 300,
+      "cancelled": false,
+      "wallSeconds": 1.004,
+      "cpuSeconds": 0.726,
+      "cpuThrottledSeconds": 0.13,
+      "peakMemoryBytes": 64815104,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-workspace-checks-and-guarded-u.log",
+        "lines": 6,
+        "bytes": 279,
+        "sha256": "82fe90cbb9c7ac8c17e8c156b9c8aa47737677d0ae806b6ea1c26dc77bb36162",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "......................",
+        "----------------------------------------------------------------------",
+        "Ran 22 tests in 0.445s",
+        "",
+        "OK",
+        "note  s1/2a7fd2d40e76: sealed again as 245a9f6d2d13 before its upload: 0 marker(s) put back to a value a person approved, 1 value(s) of review kinds redacted"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "host",
+        "enforced": false,
+        "why": "the host's network, as the runner's machine gives it"
+      },
+      "evidence": [
+        {
+          "source": "log: unittest",
+          "runs": 1,
+          "suites": [],
+          "executed": 22,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 22
+          },
+          "unmet": []
+        }
+      ]
+    }
+  ],
+  "outputs": [],
+  "collected": {
+    "at": "2026-12-09T05:11:51+00:00",
+    "applied": [],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "84ca248eaa7e71af9867372161171d5bc709b2c8ca2bd6e00b85f9e33dfc2749",
+    "disk": {
+      "resultBytes": 24576,
+      "retainedBytes": 45056
+    }
+  },
+  "attempt": {
+    "id": "20261209-045531-check-workspace-gzip-reuse-across-redact-cc4b90b833ab.001.72f71e",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261209-045531-check-workspace-gzip-reuse-across-redact-cc4b90b833ab/001-72f71e",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 14.0,
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 913.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 15.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 14.0,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 1.0,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 0.7,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "test": 1.0
+    },
+    "queue": {
+      "writtenAt": null,
+      "announcedAt": null,
+      "seenAt": "2026-12-09T05:10:44+00:00",
+      "admittedAt": "2026-12-09T05:10:44+00:00",
+      "startedAt": "2026-12-09T05:10:44+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261209T051059Z-748000d57954a5a9"
+    }
+  },
+  "disk": {
+    "reservationBytes": 16777216,
+    "freeAtStartBytes": 184001748992,
+    "peakBytes": 3213467648,
+    "endBytes": 3213467648,
+    "retainedBytes": 32768,
+    "samples": 3,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}
