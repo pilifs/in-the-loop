@@ -1,0 +1,318 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261209-042850-schedule-explorer-after-round-2-s-fixes-a3cc5589342d",
+  "title": "Schedule explorer after round 2's fixes: every schedule of the fixtures on the JVM, and the negative controls",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 47.7s, peak 121.9 MiB (estimated 10m00s, 3.0 GiB); 1 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/09/20261209-042850-schedule-explorer-after-round-2-s-fixes-a3cc5589342d.json",
+    "sha256": "9ed9a69a326b26d49533a3cb11289127989b3793eb6af0bca19f4dec2ecb7670",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261209-042850-schedule-explorer-after-round-2-s-fixes-a3cc5589342d",
+      "title": "Schedule explorer after round 2's fixes: every schedule of the fixtures on the JVM, and the negative controls",
+      "description": "The proof-tier test of the schedule explorer (examples/tools/targets/schedule_explorer.py), run again because the search and the checker changed after round 2 of the concurrency transfer study: each request is now run when a run asks for it, the first schedule of every observation is run a second time whether or not the search ended, and the checker refutes from a search that stopped short only by a schedule run twice. The test compiles five small scenarios, runs every order of their dependent transitions on the JVM under the debugger interface, and checks each result with the independent checker (lib/python/schedule_cover.py): a racy counter must show count=1 and count=2, a locked one count=2 only, an atomic increment never loses and a split get-and-set does, two monitors taken in opposite orders reach a blocked terminal, and a task that waits for its own result ends parked on itself. Two controls must be refused by the checker: a controller told not to stop at field stores, and run records with one order taken out. The same verdicts as before the change are expected: a complete search makes the same runs in another order.",
+      "purpose": "test",
+      "labels": {
+        "kind": [
+          "library"
+        ],
+        "capability": [
+          "jvmcontract:prove"
+        ]
+      },
+      "links": {
+        "paths": [
+          "examples/tools/targets/schedule_explorer.py",
+          "lib/python/schedule_cover.py",
+          "examples/tools/targets/java/schedules/ScheduleController.java"
+        ]
+      },
+      "expected": "The one test passes: unittest reports OK with one test run and none skipped.",
+      "submitted": {
+        "at": "2026-12-09T04:28:50+00:00",
+        "session": "2dca147d-9441-4ae8-ae79-418de6a68614",
+        "run": "single-in-the-loop-concurrency-transfer-10"
+      },
+      "requires": [
+        "java",
+        "javac"
+      ],
+      "resources": {
+        "cpus": 2.0,
+        "memory": "3G",
+        "duration": "10m"
+      },
+      "steps": [
+        {
+          "name": "explore",
+          "run": "TEST_COST=proof python3 -m unittest -v examples.tools.targets.test_schedule_explorer.OnTheJvm.test_every_schedule_of_the_fixtures_and_the_blinded_control 2>&1 | tee explore.log; grep -q \"^OK$\" explore.log && ! grep -q skipped explore.log",
+          "cwd": "."
+        }
+      ],
+      "outputs": [
+        "explore.log"
+      ]
+    }
+  },
+  "sourceCommit": "4858c5af95a937057d18bab9ff29e3d792cc3619",
+  "runnerRoles": {
+    "source": "4858c5af95a937057d18bab9ff29e3d792cc3619",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "aecd4a4d6e5b9e6709f915e5e281258f90ab113e",
+        "digest": "d032c2d70fb96d263f138b84ac3ddcbd60ecd8561987d845e6b87bdbc203dac6",
+        "formatLevel": 5
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "aecd4a4d6e5b9e6709f915e5e281258f90ab113e",
+        "digest": "d032c2d70fb96d263f138b84ac3ddcbd60ecd8561987d845e6b87bdbc203dac6",
+        "formatLevel": 5
+      }
+    }
+  },
+  "startedAt": "2026-12-09T04:31:07+00:00",
+  "finishedAt": "2026-12-09T04:32:08+00:00",
+  "wallSeconds": 61.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 1430773,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "d032c2d70fb96d263f138b84ac3ddcbd60ecd8561987d845e6b87bdbc203dac6",
+      "commit": "aecd4a4d6e5b9e6709f915e5e281258f90ab113e",
+      "formatLevel": 5
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 4831838208,
+    "timeoutSeconds": 2400.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 3221225472,
+    "durationSeconds": 600.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 127868928,
+    "wallSeconds": 47.7,
+    "cpuSeconds": 90.9,
+    "memoryOfEstimate": 0.04,
+    "durationOfEstimate": 0.08
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "explore",
+      "run": "TEST_COST=proof python3 -m unittest -v examples.tools.targets.test_schedule_explorer.OnTheJvm.test_every_schedule_of_the_fixtures_and_the_blinded_control 2>&1 | tee explore.log; grep -q \"^OK$\" explore.log && ! grep -q skipped explore.log",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 2400.0,
+      "cancelled": false,
+      "wallSeconds": 47.715,
+      "cpuSeconds": 90.855,
+      "cpuThrottledSeconds": 6.232,
+      "peakMemoryBytes": 127868928,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-explore.log",
+        "lines": 6,
+        "bytes": 282,
+        "sha256": "9d6295079e75270c82de17cae8f2cf692d04c097b444701b591eb57d23921c2a",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "test_every_schedule_of_the_fixtures_and_the_blinded_control (examples.tools.targets.test_schedule_explorer.OnTheJvm.test_every_schedule_of_the_fixtures_and_the_blinded_control) ... ok",
+        "",
+        "----------------------------------------------------------------------",
+        "Ran 1 test in 47.597s",
+        "",
+        "OK"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "host",
+        "enforced": false,
+        "why": "the host's network, as the runner's machine gives it"
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "explore.log",
+      "change": "modified",
+      "bytes": 282,
+      "sha256": "9d6295079e75270c82de17cae8f2cf692d04c097b444701b591eb57d23921c2a",
+      "sourceSha256": "1169863ed948f33d948353625c2ea997012a0597e645bee9373a7574b6284826"
+    }
+  ],
+  "collected": {
+    "at": "2026-12-09T04:32:59+00:00",
+    "applied": [
+      "explore.log"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "bdab3154ed15e1907d7979191f694a28f9666549420a5ae33a27308a1226ffda",
+    "disk": {
+      "resultBytes": 28672,
+      "retainedBytes": 57344
+    }
+  },
+  "attempt": {
+    "id": "20261209-042850-schedule-explorer-after-round-2-s-fixes-a3cc5589342d.001.c37551",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261209-042850-schedule-explorer-after-round-2-s-fixes-a3cc5589342d/001-c37551",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 13.2,
+  "declared": [
+    {
+      "path": "explore.log",
+      "required": true,
+      "state": "modified",
+      "files": {
+        "modified": 1
+      },
+      "producer": "20261209-042850-schedule-explorer-after-round-2-s-fixes-a3cc5589342d.001.c37551"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 137.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 61.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 13.2,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 47.7,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 90.9,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 47.7
+    },
+    "queue": {
+      "writtenAt": "2026-12-09T04:28:50+00:00",
+      "announcedAt": "2026-12-09T04:30:25+00:00",
+      "seenAt": "2026-12-09T04:31:06+00:00",
+      "admittedAt": "2026-12-09T04:31:07+00:00",
+      "startedAt": "2026-12-09T04:31:07+00:00",
+      "runnerAtWorkWhenAnnounced": false,
+      "writtenToAnnounced": {
+        "seconds": 95.0,
+        "state": "measured"
+      },
+      "announcedToSeen": {
+        "seconds": 41.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 1.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 137.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261209T043208Z-1086540de0c05c76",
+      "outputs": "20261209T043208Z-1306858cdcf4a6c9",
+      "diff": "20261209T043208Z-150137e1c908715e"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 186419253248,
+    "peakBytes": 3211505664,
+    "endBytes": 3211505664,
+    "retainedBytes": 45056,
+    "samples": 6,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}
