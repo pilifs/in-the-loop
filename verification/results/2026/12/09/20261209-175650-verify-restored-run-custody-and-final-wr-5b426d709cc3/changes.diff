@@ -1,0 +1,156 @@
+--- /dev/null
++++ b/verification/experiments/event-driven-commits/final-receipt.json
+@@ -0,0 +1,153 @@
++{
++  "faults": {
++    "correction": {
++      "bytes": 124,
++      "bytesHashed": 124,
++      "cutId": "ca43497effb93791c67a99504151c48443ce12f56c301bf08c5e6a8fa18a889e",
++      "locallyAvailableAt": 1796839202.954443,
++      "named": "c275a6ce2cc67d5cf6f4b8bed61dc8c4a6cb55f7bc300b72a2ba9b171b646f16",
++      "recordsRedacted": 1,
++      "safeAt": 1796839202.9509401,
++      "sealedAt": 1796839202.9544728,
++      "sha256": "091ca00f8eff009a7757c5fc9d81d2854ab867992cbde9dde4ff1cdce40fd69a",
++      "verifiedAt": 1796839203.0533373,
++      "verifiedPurges": 2,
++      "verifiedTransfers": 1
++    },
++    "operations": {
++      "completed": 1,
++      "counts": {
++        "manual-watcher-handover": 1,
++        "permission-denied": 0,
++        "permission-no-verdict": 5,
++        "user-wakeup": 1
++      },
++      "manualHandoversPerCompletedCase": 1,
++      "observable": 1,
++      "outsideWindow": "unknown",
++      "rebuildExternalActions": 0
++    },
++    "seconds": 23.243,
++    "tests": 30
++  },
++  "outage": {
++    "beforeMain": "ab4824d149e7abff8fe5070dd7a0d2626177c431",
++    "checkedBase": "b0fc8f92b1da128b012438d0efc5dc026a467da6",
++    "coveringTest": {
++      "outcome": "clean-pass",
++      "run": "2641ac7637b740659dc65f1953abb0ff",
++      "tally": "default tier: 2 of 2 passed",
++      "tree": "57db4cd05dd4b0022f9b67214ac2061ccd8773da"
++    },
++    "cursor": "dc336146c6aeebe8a78ff94a5aaf5a1fcbb1e92d",
++    "cuts": [
++      {
++        "binding": {
++          "access": "ordinary",
++          "bytes": 102,
++          "cutId": "b786a1dd29e5c8a98ab4710be0158f552ff1a754fe566649a2faa5d072bd48fc",
++          "disposition": "pending",
++          "policy": 11,
++          "session": "evidence-first",
++          "sha256": "77ba55a28ed1c5dff49b6d09c9e3ca155abed7395fc62a7ea291fecea62e7c40",
++          "stream": "evidence-first"
++        },
++        "capture": {
++          "bytesHashed": 102,
++          "pendingSourceBytes": 0,
++          "recordsRedacted": 1,
++          "safeAt": 1796839203.8177495,
++          "sealedAt": 1796839203.8183122
++        },
++        "commit": "3af13b8f5d4dab9e2188f42438f0df131cc1cf04",
++        "descriptor": "9c188c5b2eae816bdb683d78209f3923efc4b7e6",
++        "servedBytes": 102,
++        "submission": "land/single-first/0/lwrquvllswznqplyqxywyppwnymnnwkv"
++      },
++      {
++        "binding": {
++          "access": "ordinary",
++          "bytes": 103,
++          "cutId": "879cc74f55fcc20a993ffe49de911b88182055b2e8823b9552a5c79fdf49f427",
++          "disposition": "pending",
++          "policy": 11,
++          "session": "evidence-second",
++          "sha256": "bdc03676898242da718973f6a36bcfb9cefccf6ee8eb3bcec3723bdb5a3862fe",
++          "stream": "evidence-second"
++        },
++        "capture": {
++          "bytesHashed": 103,
++          "pendingSourceBytes": 0,
++          "recordsRedacted": 1,
++          "safeAt": 1796839204.5412977,
++          "sealedAt": 1796839204.5420775
++        },
++        "commit": "f724bfb9199c0665993b59b4c6c86dfa8cef9169",
++        "descriptor": "dc336146c6aeebe8a78ff94a5aaf5a1fcbb1e92d",
++        "servedBytes": null,
++        "submission": "land/single-second/0/vpvllxusmvttuusrvptvxqqvlrounksr"
++      }
++    ],
++    "develop": "f724bfb9199c0665993b59b4c6c86dfa8cef9169",
++    "main": "3af13b8f5d4dab9e2188f42438f0df131cc1cf04",
++    "missingGate": "blocked",
++    "schema": "itl-writer-rehearsal/v1",
++    "seconds": {
++      "authorized-promotion": 0.517834,
++      "land-first": 0.232616,
++      "land-second": 0.253176,
++      "missing-covering-test": 0.519186,
++      "prepare-first": 0.244338,
++      "prepare-second": 0.251648,
++      "private-transfer": 0.031119,
++      "writer-lock-first": 0.009,
++      "writer-lock-second": 0.01,
++      "writer-wait-first": 0.0,
++      "writer-wait-second": 0.0
++    },
++    "source": "5f27f9a9643c0260234ad80ac98bce92cb5b2854",
++    "tagTarget": "3af13b8f5d4dab9e2188f42438f0df131cc1cf04"
++  },
++  "reviews": {
++    "cases": {
++      "junit": {
++        "input": "aa8b30ca0f537bd62220e68cf5ed0258d014602ceb08731e3f36d6bb6be36edf",
++        "job": "20261208-181053-pr-junit-framework-6-review-e8fa692f",
++        "originalReceipt": "750b93a9578d7d368ab9fb8154ec7e088b36c024a7b8fec485875c26f46b8749",
++        "preparedFiles": 42,
++        "revision": "5ce479a524c4b059d80a5919f059f47087b9a6d1"
++      },
++      "resilience": {
++        "conflictingRows": "refused",
++        "correctedPublisher": {
++          "job": "20261208-181125-pr-resilience4j-2506-review-a206aacc",
++          "publisherKind": "open",
++          "receiptSha256": "9160eb0872403a9be0c48eef0cc0e82cd0de016ccb0f838db036de91daf33dad"
++        },
++        "derivation": {
++          "adapter": "verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/assessments/schedule-cover-1/public/adapter/review_one_permit_schedules.py",
++          "adapterSha256": "30e11d79bd4f36ed6a35e788bc85bb1577bf44536c4f588c0a4391f3f93536b4",
++          "claim": "X4.7",
++          "derivedKind": "open",
++          "inputs": {
++            "execution.json": "972f90c03ed9a8847e4e18f4362a8ba338b172585023c9cbfb17b3dff1590b6a",
++            "lost-return-finite.json": "0bdbefb0b797a2b531978b223bc4d62b91461567def3451b801dc6303e047788",
++            "observations.json": "33843680f9fd2cba614af2d00d935ec070d845026f8220ca9bc142dcb2983c51"
++          },
++          "originalKinds": [
++            "finite",
++            "open"
++          ],
++          "reason": "The same line combines the original and two recompilations. Preserve it as diagnostic evidence and leave the original-only claim open.",
++          "side": "fix"
++        },
++        "job": "20261208-181125-pr-resilience4j-2506-review-b556d961",
++        "originalReceipt": "b27ac82362bea88872be785c418699b6b95952f8461ef5b270c98c5b57cca5d2",
++        "previousGeneration": "b4becb77a4a88f3c3827320428bdd053001e6cd4"
++      }
++    },
++    "replacementProofJobs": 0,
++    "schema": "itl-writer-review-rehearsal/v1"
++  },
++  "schema": "itl-writer-functional/v1"
++}

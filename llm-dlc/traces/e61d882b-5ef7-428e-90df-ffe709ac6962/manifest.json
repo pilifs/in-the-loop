@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "e61d882b-5ef7-428e-90df-ffe709ac6962",
-  "status": "ended",
+  "status": "open",
   "title": "/run-brief invocation options",
   "first_prompt": "<command-name>/clear</command-name>\n            <command-message>clear</command-message>\n            <command-args></command-args>",
   "client": {
@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-09T17:25:27.049Z",
-  "duration_seconds": 1918064,
+  "ended": "2026-12-09T18:01:28.968Z",
+  "duration_seconds": 1920226,
   "stats": {
     "turns": 785,
-    "api_calls": 8511,
-    "tool_calls": 7442,
+    "api_calls": 8514,
+    "tool_calls": 7444,
     "tool_errors": 69,
     "compactions": 30,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 119895,
-      "output_tokens": 5811132,
-      "cache_read_input_tokens": 2770326025,
-      "cache_creation_input_tokens": 16709676
+      "input_tokens": 119903,
+      "output_tokens": 5813381,
+      "cache_read_input_tokens": 2771409957,
+      "cache_creation_input_tokens": 16713288
     }
   },
   "tools": {
-    "Bash": 6660,
+    "Bash": 6662,
     "SendMessage": 279,
     "Edit": 130,
     "Read": 100,
@@ -603,24 +603,24 @@
     {
       "index": 30,
       "started": "2026-12-09T08:47:13.234Z",
-      "ended": "2026-12-09T17:25:27.049Z",
+      "ended": "2026-12-09T18:01:28.968Z",
       "turns": 16,
-      "api_calls": 185,
+      "api_calls": 188,
       "usage": {
-        "input_tokens": 434,
-        "output_tokens": 141928,
-        "cache_read_input_tokens": 43453459,
-        "cache_creation_input_tokens": 345808
+        "input_tokens": 442,
+        "output_tokens": 144177,
+        "cache_read_input_tokens": 44537391,
+        "cache_creation_input_tokens": 349420
       },
-      "peak_context_tokens": 360343
+      "peak_context_tokens": 363955
     }
   ],
   "log": {
-    "sha256": "396803caf9a5bae3c707dc33e43b36081014688c234cb9a67a5151f81b511596",
-    "bytes": 155709516,
-    "lines": 75654,
-    "gzip_bytes": 26876818,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/396803caf9a5bae3c707dc33e43b36081014688c234cb9a67a5151f81b511596.jsonl.gz"
+    "sha256": "606e35b2dd75afe6e65da79a663c4448213a01165310d0393656f9fa3d85c85b",
+    "bytes": 155746082,
+    "lines": 75680,
+    "gzip_bytes": 26880959,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/606e35b2dd75afe6e65da79a663c4448213a01165310d0393656f9fa3d85c85b.jsonl.gz"
   },
   "subagents": [
     {
@@ -37272,6 +37272,30 @@
       "summary": "Record verification results for 2 job(s)",
       "body": "Outputs applied for 1 of the 2 job(s); 1 declared or produced none. 20261209-172537-exercise-integrated-writer-recovery-and-6addaf6a9081: out-of-memory: 1 out-of-memory step(s) in 31.7s, peak 3.0 GiB (estimated 2m00s, 2.0 GiB); not fulfilled: required output verification/experiments/event-driven-commits/functional-receipt.json is not there (never-reached) 20261209-172544-compare-the-pinned-writer-migration-inve-508ebfe8b99a: passed: 1 passed step(s) in 8.4s, peak 279.6 MiB (estimated 2m00s, 3.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the event-driven-commits run, which keeps the queue while the run is under way.",
       "log_sha256": "396803caf9a5bae3c707dc33e43b36081014688c234cb9a67a5151f81b511596"
+    },
+    {
+      "change_id": "slzknrmznrspnwyvmkymrzsrqztqwpus",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261209-173216-exercise-integrated-writer-recovery-and: passed: 1 passed step(s) in 39.3s, peak 3.5 GiB (estimated 2m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the event-driven-commits run, which keeps the queue while the run is under way.",
+      "log_sha256": "606e35b2dd75afe6e65da79a663c4448213a01165310d0393656f9fa3d85c85b"
+    },
+    {
+      "change_id": "mtlxyvnxlxkqnltupzwzvosvrnuuxmrs",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261209-174725-qualify-the-writer-cutover-correction-an-ec5336e6b147: passed: 2 passed step(s) in 58.5s, peak 3.5 GiB (estimated 2m00s, 6.0 GiB); 2 output file(s) changed Applied 2 output(s). Collected by the watcher of the event-driven-commits run, which keeps the queue while the run is under way.",
+      "log_sha256": "606e35b2dd75afe6e65da79a663c4448213a01165310d0393656f9fa3d85c85b"
+    },
+    {
+      "change_id": "srmklopyroqyxonlyonvqxwzkonqonuo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261209-175650-verify-restored-run-custody-and-final-wr-5b426d709cc3: passed: 1 passed step(s) in 47.1s, peak 3.5 GiB (estimated 2m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the event-driven-commits run, which keeps the queue while the run is under way.",
+      "log_sha256": "606e35b2dd75afe6e65da79a663c4448213a01165310d0393656f9fa3d85c85b"
     }
   ],
   "logs": {
@@ -39831,6 +39855,12 @@
       "lines": 21997,
       "gzip_bytes": 8092254,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/603d5015e8e5bf4971c1ae4efeeaae6539d82343c6142915f8a90897cb1c0af6.jsonl.gz"
+    },
+    "606e35b2dd75afe6e65da79a663c4448213a01165310d0393656f9fa3d85c85b": {
+      "bytes": 155746082,
+      "lines": 75680,
+      "gzip_bytes": 26880959,
+      "url": null
     },
     "60c1d2f5671997067f731f42d8743d0101d2c424405d1cba6e28a3a5dfb42c52": {
       "bytes": 105584171,
