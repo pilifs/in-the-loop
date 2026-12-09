@@ -1,0 +1,133 @@
+"""Check a pinned submission against its checked parent and seal the newly referenced cuts."""
+from __future__ import annotations
+
+import contextlib
+import json
+from pathlib import Path
+import re
+import sqlite3
+
+import artifacts
+import checkpoint
+from commit_writer import WriterError, key
+from repo_context import LEGACY_TRACES
+
+
+MANIFEST = re.compile(r"^(?:llm-dlc/traces|changes/traces|traces)/([A-Za-z0-9_-]+)/manifest\.json$")
+SHA = re.compile(r"[0-9a-f]{64}")
+
+
+class Evidence:
+    def __init__(self, authority, services, *, producer_root=None):
+        self.authority, self.s = authority, services
+        self.producer_root = Path(producer_root or authority.root)
+
+    def policy(self, candidate):
+        redact = self.s.state.Redactor(at=candidate)
+        return key([checkpoint.POLICY, checkpoint.MAX_BLOB, checkpoint.OPENED_MAX,
+                    self.s.state.REDACTION_POLICY, redact.fingerprint()])
+
+    def manifest(self, revision, session):
+        if not re.fullmatch(r"[A-Za-z0-9_-]+", session):
+            raise WriterError("invalid trace session identifier")
+        for directory in ("llm-dlc/traces", *LEGACY_TRACES):
+            path = f"{directory}/{session}/manifest.json"
+            # Distinguish an absent path from a damaged or unreadable object.
+            if self.authority.call("ls-tree", "-z", revision, "--", path):
+                doc = json.loads(self.authority.call("cat-file", "blob", f"{revision}:{path}"))
+                if not isinstance(doc, dict) or doc.get("session_id", session) != session:
+                    raise WriterError(f"invalid manifest for {session} at {revision}")
+                return doc
+        return {}
+
+    def bindings(self, old, new, commits, paths):
+        changed = {m[1] for p in paths if (m := MANIFEST.fullmatch(p))}
+        wanted, links, seen = {}, [], {}
+        for commit, description in checkpoint.messages(self.s, commits):
+            for session, digest in self.s.repo.session_trailers(description):
+                if digest:
+                    wanted.setdefault((session, digest), commit)
+                else:
+                    links.append({"session": session, "commit": commit})
+        for session in sorted(changed):
+            before = self.manifest(old, session).get("logs", {})
+            current = seen[session] = self.manifest(new, session)
+            logs = current.get("logs", {})
+            for name in before.keys() - logs.keys():
+                raise WriterError(f"missing prior binding {session} {name} at {new}. The manifest producer owns repair")
+            for digest in logs.keys() - before.keys():
+                wanted.setdefault((session, digest), new)
+            named = [current.get("log") or {}, *((row.get("log") or {}) for row in current.get("subagents", []))]
+            if any(item.get("sha256") and item["sha256"] not in logs for item in named):
+                raise WriterError(f"manifest {session} names a cut missing from its log inventory at {new}")
+        bindings = []
+        for (session, digest), commit in sorted(wanted.items()):
+            if not SHA.fullmatch(digest):
+                raise WriterError(f"invalid trace digest in manifest {session} at {new}")
+            if session not in seen:
+                seen[session] = self.manifest(new, session)
+            row = seen[session].get("logs", {}).get(digest)
+            if not isinstance(row, dict):
+                raise WriterError(f"missing binding at {new} for member {commit}, session {session}, digest {digest}. "
+                                  "The manifest producer must land its binding")
+            bindings.append((session, digest, row, seen[session].get("redaction_policy")))
+        return bindings, links
+
+    def custody(self, archive, session, digest, row, policy, candidate):
+        if row.get("withdrawn"):
+            # The private retention procedure records a restricted snapshot and its source digest.
+            found = archive.db.execute("""SELECT id FROM occurrences WHERE session=? AND access='restricted'
+                AND kind='withheld-log' AND status='complete' AND state='remote_verified' ORDER BY id DESC""", (session,))
+            for occurrence, in found:
+                checked = archive.db.execute("""SELECT event FROM events WHERE subject=? AND detail=? AND event IN
+                    ('checking snapshot restore','verified snapshot restore') ORDER BY n DESC LIMIT 1""",
+                                             (occurrence, digest)).fetchone()
+                if checked and checked[0] == "verified snapshot restore":
+                    return {"session": session, "sha256": digest, "bytes": row.get("bytes"), "policy": policy,
+                            "occurrence": occurrence, "access": "restricted", "disposition": "withheld"}
+            raise WriterError(f"missing restricted custody for withheld {session} {digest}")
+        path = archive.object_path("ordinary", digest, "gzip")
+        if not path.is_file():
+            path = self.producer_root / "llm-dlc" / "traces" / session / "logs" / (digest + ".jsonl.gz")
+        try:
+            record = archive.seal_log(path, digest, f"traces/{session}/{digest}.jsonl", session=session,
+                                      source={"commit": candidate})
+        except (artifacts.ManifestError, OSError, sqlite3.Error) as exc:
+            raise WriterError(f"local trace custody blocked for {session} {digest} ({type(exc).__name__}). "
+                              "The producer retains the cut until custody succeeds") from exc
+        if not record or record.get("status") != "complete":
+            raise WriterError(f"local trace custody unavailable for {session} {digest}")
+        raw = record["raw"]
+        if raw["sha256"] != digest or row.get("bytes") not in (None, raw["bytes"]):
+            raise WriterError(f"trace custody length or digest differs from the binding {session} {digest}")
+        return {"session": session, "sha256": digest, "bytes": raw["bytes"], "policy": policy,
+                "occurrence": record["id"], "access": "ordinary", "disposition": "pending"}
+
+    def evaluate(self, request, satisfied):
+        old, new = request["before"], request["candidate"]
+        if self.policy(new) != request["policy"]:
+            raise WriterError("scanner policy changed. Prepare a linked attempt with the current policy")
+        if satisfied:
+            return {"bindings": [], "checkedBase": old, "alreadyReachable": True}
+        issues = checkpoint.altered_view(self.s)
+        if issues:
+            raise WriterError("altered repository view: " + ", ".join(issues))
+        changed = self.authority.changes(old, new)
+        outside = [p for p in changed if not any(p == q or p.startswith(q + "/") for q in request["paths"])]
+        if outside:
+            raise WriterError("outside submitted scope: " + ", ".join(outside[:8]))
+        commits, blobs = checkpoint.outgoing(self.s, new, [old])
+        redact = self.s.state.Redactor(at=new)
+        problems, stats = checkpoint.scan(self.s, redact, commits, blobs, new, [old])
+        problems.extend(self.s.decisions.decision_problems(new))
+        if problems:
+            raise WriterError("candidate refused: " + " | ".join(problems[:8]))
+        bindings, legacy = self.bindings(old, new, commits, changed)
+        receipts = []
+        if bindings:
+            if artifacts.off():
+                raise WriterError("required local trace custody is switched off")
+            with contextlib.closing(artifacts.Archive()) as archive:
+                receipts = [self.custody(archive, *b, new) for b in bindings]
+        return {"checkedBase": old, "candidate": new, "tree": request["tree"], "exposure": stats,
+                "bindings": receipts, "legacyLinks": legacy, "changedPaths": changed}

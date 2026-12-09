@@ -1,0 +1,255 @@
+"""Canonical local line, immutable requests and a recoverable journal in private Git refs."""
+from __future__ import annotations
+
+import contextlib
+import fcntl
+import hashlib
+import json
+from pathlib import Path
+import re
+import uuid
+
+import git_objects
+from writer_ledger import Ledger, encoded
+
+PREFIX = "refs/itl/writer/v1/"
+LINE, JOURNAL, BASE = (PREFIX + name for name in ("line", "journal", "base"))
+FORMAT = "itl-commit-writer/v1"
+EFFECTS = ("private-transfer", "projections", "notify")
+
+
+class WriterError(ValueError):
+    pass
+
+
+def key(value):
+    return hashlib.sha256(encoded(value).encode()).hexdigest()
+
+
+def full_sha(value):
+    if not isinstance(value, str) or not re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", value):
+        raise WriterError("the writer requires a full immutable Git object ID")
+    return value
+
+
+def identifier(value):
+    if not isinstance(value, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:/-]{0,255}", value):
+        raise WriterError("invalid logical identifier")
+    return value
+
+
+def path_scope(paths):
+    if any(not p or p.startswith("/") or "\\" in p or any(ord(c) < 32 for c in p)
+           or any(c in ("", ".", "..", ".git", ".jj") for c in p.split("/")) for p in paths):
+        raise WriterError("scope must contain repository-relative paths")
+    return sorted(set(paths))
+
+
+class Authority:
+    def __init__(self, root):
+        self.root = Path(root)
+        common = self.call("rev-parse", "--path-format=absolute", "--git-common-dir").decode().strip()
+        self.directory = Path(common) / "itl-writer-v1"
+
+    def command(self, *args, data=None):
+        return git_objects.git(self.root, "--no-replace-objects", "-c", "core.fsync=committed", *args, data=data)
+
+    def call(self, *args, data=None):
+        r = self.command(*args, data=data)
+        if r.returncode:
+            raise WriterError(f"git {args[0]} failed: {r.stderr.decode(errors='replace').strip()[:400]}")
+        return r.stdout
+
+    def ref(self, name):
+        r = self.command("rev-parse", "--verify", "--quiet", name)
+        if r.returncode not in (0, 1):
+            raise WriterError("could not read authority ref " + name)
+        return r.stdout.decode().strip() or None
+
+    def ledger(self):
+        return Ledger(self.directory / "events.sqlite")
+
+    @contextlib.contextmanager
+    def lock(self):
+        self.directory.mkdir(parents=True, exist_ok=True, mode=0o700)
+        with (self.directory / "writer.lock").open("ab") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            yield
+
+    def descriptor(self, payload, parents=()):
+        tree = self.call("mktree", data=b"").decode().strip()
+        fields = ["tree " + tree, *("parent " + full_sha(p) for p in dict.fromkeys(parents)),
+                  "author ITL Writer <writer@localhost> 1 +0000",
+                  "committer ITL Writer <writer@localhost> 1 +0000", "", encoded(payload), ""]
+        return self.call("hash-object", "-w", "-t", "commit", "--stdin",
+                         data="\n".join(fields).encode()).decode().strip()
+
+    def read(self, oid):
+        head, _, body = self.call("cat-file", "commit", full_sha(oid)).partition(b"\n\n")
+        doc = json.loads(body)
+        if not isinstance(doc, dict) or doc.get("schema") != FORMAT:
+            raise WriterError("unsupported authority descriptor " + oid)
+        return doc, [v[7:].decode() for v in head.splitlines() if v.startswith(b"parent ")]
+
+    def transaction(self, lines):
+        self.call("update-ref", "--stdin", data=("\n".join(["start", *lines, "prepare", "commit", ""])).encode())
+
+    def initialize(self, base, repository=None):
+        base = full_sha(base)
+        self.call("cat-file", "-e", base + "^{commit}")
+        with self.lock():
+            if existing := self.ref(BASE):
+                doc, _ = self.read(existing)
+                if base != doc["after"] or repository and doc["repository"] != repository:
+                    raise WriterError("this authority already has a different baseline")
+                return doc
+            doc = {"schema": FORMAT, "repository": identifier(repository or uuid.uuid4().hex), "line": "develop",
+                   "kind": "WriterInitialized", "before": None, "after": base, "previous": None}
+            oid = self.descriptor(doc, [base])
+            self.transaction([f"create {BASE} {oid}", f"create {LINE} {base}", f"create {JOURNAL} {oid}"])
+            return doc
+
+    def baseline(self):
+        base = self.ref(BASE)
+        if not base:
+            raise WriterError("no checked baseline has been installed for this repository")
+        return self.read(base)[0]
+
+    def changes(self, old, new):
+        raw = self.call("diff", "--no-ext-diff", "--name-only", "--no-renames", "-z", old, new, "--")
+        return path_scope([s.decode() for s in raw.split(b"\0") if s])
+
+    def request(self, submission, expected, candidate, *, paths=None, attempt=None, producer=None, policy=None,
+                phase=None):
+        base = self.baseline()
+        expected, candidate = full_sha(expected), full_sha(candidate)
+        tree, *parents = self.call("show", "-s", "--format=%T %P", candidate).decode().strip().split()
+        request = {"schema": FORMAT, "kind": "SubmissionRecorded", "repository": base["repository"],
+                   "line": base["line"], "submission": identifier(submission), "before": expected,
+                   "candidate": candidate, "tree": tree, "parents": parents,
+                   "paths": self.changes(expected, candidate) if paths is None else path_scope(paths),
+                   "producer": identifier(producer) if producer else None, "policy": policy, "phase": phase}
+        request["attempt"] = identifier(attempt or key(request))
+        name = PREFIX + "attempts/" + key(request["attempt"])
+        by_submission = PREFIX + "submissions/" + key(submission) + "/" + key(request["attempt"])
+        oid = self.descriptor(request, [candidate, expected])
+        with self.lock():
+            previous = self.ref(name)
+            if previous and previous != oid:
+                raise WriterError("attempt ID already names different frozen inputs")
+            if not previous:
+                self.transaction([f"create {name} {oid}", f"create {by_submission} {oid}"])
+        with self.ledger() as ledger, ledger.transaction():
+            ledger.db.execute("INSERT OR IGNORE INTO attempts VALUES (?,?,?,?)",
+                              (request["attempt"], submission, "recorded", encoded({"pin": oid})))
+            ledger.insert_event({**request, "id": key([request["repository"], name, oid]), "pin": oid}, [])
+        return request
+
+    def pending_receipt(self, submission):
+        prefix = PREFIX + "submissions/" + key(identifier(submission)) + "/"
+        pinned = self.call("for-each-ref", "--format=%(objectname)", prefix).decode().split()
+        with self.ledger() as ledger:
+            attempts = []
+            for sha in pinned:
+                request = self.read(sha)[0]
+                row = ledger.db.execute("SELECT state,detail FROM attempts WHERE id=?", (request["attempt"],)).fetchone()
+                attempts.append({"attempt": request["attempt"], "pin": sha, "state": row["state"] if row else "recorded",
+                                 **(json.loads(row["detail"]) if row else {})})
+        return {"submission": submission, "state": "pending" if attempts else "unknown", "attempts": attempts}
+
+    def saved_attempt(self, attempt):
+        oid = self.ref(PREFIX + "attempts/" + key(identifier(attempt)))
+        if not oid:
+            raise WriterError("unknown attempt " + attempt)
+        return self.read(oid)[0]
+
+    def receipt(self, submission):
+        oid = self.ref(PREFIX + "accepted/" + key(identifier(submission)))
+        if oid:
+            return {**self.read(oid)[0], "descriptor": oid}
+        return None
+
+    def ancestor(self, old, new):
+        r = self.command("merge-base", "--is-ancestor", old, new)
+        if r.returncode not in (0, 1):
+            raise WriterError("could not determine the ancestry of the pinned commits")
+        return r.returncode == 0
+
+    def admit(self, attempt, evaluate, *, fence=None):
+        """The evaluator reads immutable objects and acquires custody outside the authority lock."""
+        request = self.saved_attempt(attempt)
+        submission = request["submission"]
+        if accepted := self.receipt(submission):
+            return accepted
+        old, new, current = request["before"], request["candidate"], self.ref(LINE)
+        if old != current:
+            return self.pending(request, "stale", expected=old, observed=current)
+        satisfied = self.ancestor(new, old)
+        if not satisfied and not self.ancestor(old, new):
+            return self.pending(request, "blocked", reason="candidate lacks the expected parent")
+        try:
+            evidence = evaluate(request, satisfied)
+        except (OSError, ValueError, RuntimeError) as exc:
+            return self.pending(request, "blocked", reason=str(exc))
+        accepted_ref = PREFIX + "accepted/" + key(submission)
+        with self.lock():
+            if accepted := self.receipt(submission):
+                return accepted
+            current = self.ref(LINE)
+            if current != old:
+                return self.pending(request, "stale", expected=old, observed=current)
+            if fence and (reason := fence(request)):
+                return self.pending(request, "blocked", reason=reason)
+            previous = self.ref(JOURNAL)
+            prior, _ = self.read(previous)
+            if prior["after"] != old:
+                raise WriterError("canonical ref and journal disagree; reconcile the authority before admitting work")
+            doc = {"schema": FORMAT, "repository": request["repository"], "line": request["line"],
+                   "kind": "SubmissionSatisfied" if satisfied else "CommitLanded",
+                   "state": "satisfied" if satisfied else "accepted", "submission": submission, "attempt": attempt,
+                   "previous": previous, "before": old, "after": old if satisfied else new,
+                   "candidate": new, "tree": request["tree"], "parents": request["parents"],
+                   "paths": request["paths"], "producer": request["producer"], "phase": request["phase"],
+                   "policy": request["policy"], "evidence": evidence}
+            oid = self.descriptor(doc, [previous])
+            line = f"verify {LINE} {old}" if satisfied else f"update {LINE} {new} {old}"
+            self.transaction([line, f"create {accepted_ref} {oid}", f"update {JOURNAL} {oid} {previous}"])
+        return {**doc, "descriptor": oid}
+
+    def pending(self, request, state, **detail):
+        if accepted := self.receipt(request["submission"]):
+            return accepted
+        with self.ledger() as ledger:
+            ledger.observe_attempt(request, state, detail)
+        return {"schema": FORMAT, "submission": request["submission"], "attempt": request["attempt"],
+                "state": state, **detail}
+
+    def reconcile(self, ledger):
+        """Walk only descriptors beyond the cursor. A restart after Git acceptance rediscovers the landing."""
+        inserted = 0
+        while True:
+            cursor = ledger.cursor()
+            with self.lock():
+                tip, head = self.ref(LINE), self.ref(JOURNAL)
+            if head is None or self.read(head)[0]["after"] != tip:
+                raise WriterError("canonical ref and journal disagree")
+            pending, at = [], head
+            while at != cursor:
+                if not at:
+                    raise WriterError("journal gap or non-forward movement from the saved cursor")
+                doc, parents = self.read(at)
+                previous = doc["previous"]
+                if parents != ([previous] if previous else [doc["after"]]):
+                    raise WriterError("journal descriptor has an unexpected parent")
+                pending.append((at, doc))
+                at = previous
+            for oid, doc in reversed(pending):
+                previous = doc["previous"]
+                if previous and self.read(previous)[0]["after"] != doc["before"]:
+                    raise WriterError("journal transition has an unexpected old SHA")
+                event = {**doc, "id": key([doc["repository"], doc["line"], oid]), "descriptor": oid}
+                if not ledger.advance(previous, oid, event, EFFECTS if doc["kind"] == "CommitLanded" else ()):
+                    break
+                inserted += 1
+            else:
+                return {"indexed": inserted, "cursor": head, "commit": tip}

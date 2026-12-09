@@ -12,26 +12,26 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-12-07T20:52:15.837Z",
-  "ended": "2026-12-09T15:57:06.101Z",
-  "duration_seconds": 155090,
+  "ended": "2026-12-09T16:16:18.528Z",
+  "duration_seconds": 156243,
   "stats": {
     "turns": 10,
-    "api_calls": 1456,
-    "tool_calls": 3161,
-    "tool_errors": 100,
+    "api_calls": 1524,
+    "tool_calls": 3328,
+    "tool_errors": 109,
     "compactions": 5,
     "peak_context_tokens": 550463,
     "usage": {
-      "input_tokens": 1550292,
-      "output_tokens": 800815,
-      "cache_read_input_tokens": 407972864,
+      "input_tokens": 1631041,
+      "output_tokens": 844303,
+      "cache_read_input_tokens": 422944896,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 1559,
-    "exec": 1409,
-    "apply_patch": 159,
+    "Bash": 1640,
+    "exec": 1476,
+    "apply_patch": 178,
     "wait": 30,
     "send_message_to_user_async": 3,
     "sleep": 1
@@ -64,11 +64,14 @@
     "llm-dlc/loops/in-the-loop-proof-storage-two-drives-brief-results.md",
     "llm-dlc/loops/in-the-loop-run-operations-recovery-brief-results.md",
     "llm-dlc/project-proof.md",
+    "llm-dlc/specification.md",
     "llm-dlc/tools/agy_client.py",
     "llm-dlc/tools/agy_guard.py",
     "llm-dlc/tools/brief_queue.py",
     "llm-dlc/tools/cache_files.py",
+    "llm-dlc/tools/commit_writer.py",
     "llm-dlc/tools/detections.py",
+    "llm-dlc/tools/landing.py",
     "llm-dlc/tools/operation_events.py",
     "llm-dlc/tools/project_evidence.py",
     "llm-dlc/tools/project_review.py",
@@ -79,9 +82,12 @@
     "llm-dlc/tools/redactor.py",
     "llm-dlc/tools/review_preparation.py",
     "llm-dlc/tools/sync.py",
+    "llm-dlc/tools/sync_commands/commit.py",
     "llm-dlc/tools/sync_commands/push.py",
+    "llm-dlc/tools/sync_commands/writer.py",
     "llm-dlc/tools/test_agy.py",
     "llm-dlc/tools/test_checkpoint.py",
+    "llm-dlc/tools/test_commit_writer.py",
     "llm-dlc/tools/test_detections.py",
     "llm-dlc/tools/test_forked_proving.py",
     "llm-dlc/tools/test_performance.py",
@@ -91,7 +97,13 @@
     "llm-dlc/tools/test_review_preparation.py",
     "llm-dlc/tools/test_round_handoff.py",
     "llm-dlc/tools/test_run_operations.py",
+    "llm-dlc/tools/test_writer_workflows.py",
+    "llm-dlc/tools/trace_cut.py",
     "llm-dlc/tools/verified_bytes.py",
+    "llm-dlc/tools/writer_checks.py",
+    "llm-dlc/tools/writer_commit.py",
+    "llm-dlc/tools/writer_ledger.py",
+    "llm-dlc/tools/writer_workspace.py",
     "verification/README.md",
     "verification/experiments/run-operations-recovery/baseline.py",
     "verification/experiments/run-operations-recovery/handoff.md",
@@ -182,24 +194,24 @@
     {
       "index": 5,
       "started": "2026-12-09T15:44:48.279Z",
-      "ended": "2026-12-09T15:57:06.101Z",
+      "ended": "2026-12-09T16:16:18.528Z",
       "turns": 2,
-      "api_calls": 25,
+      "api_calls": 93,
       "usage": {
-        "input_tokens": 131623,
-        "output_tokens": 14728,
-        "cache_read_input_tokens": 2402304,
+        "input_tokens": 212372,
+        "output_tokens": 58216,
+        "cache_read_input_tokens": 17374336,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 157105
+      "peak_context_tokens": 274256
     }
   ],
   "log": {
-    "sha256": "2f9dc51908a3273d6e3533d693a55f89780f668e1490fabd612cfc6a85af5e01",
-    "bytes": 22883289,
-    "lines": 12130,
-    "gzip_bytes": 4395442,
-    "path": "llm-dlc/traces/01a25247-4ff0-7c01-9817-f65cc4d00a6b/logs/2f9dc51908a3273d6e3533d693a55f89780f668e1490fabd612cfc6a85af5e01.jsonl.gz"
+    "sha256": "40f67d7fd45ad3b0b7d93944b648f8cc4b2d717d4f7cc3f50fb2f075a30c86a1",
+    "bytes": 24064521,
+    "lines": 12688,
+    "gzip_bytes": 4617731,
+    "path": "llm-dlc/traces/01a25247-4ff0-7c01-9817-f65cc4d00a6b/logs/40f67d7fd45ad3b0b7d93944b648f8cc4b2d717d4f7cc3f50fb2f075a30c86a1.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -562,6 +574,14 @@
       "summary": "Pin the event writer baseline and first recovery controls",
       "body": "Develop starts at d3fee0b1f1af. On that tree the precursor rehearsal passed 19 tests in 22.686 seconds and the scanner policy regression passed. The inventory identifies the current commit writers, archive, consumers and barriers. The isolated search receipt 20261209-132823-verify-the-runner-search-tool-in-isolate belongs to the precursor. No new job has been submitted.\n\nNext admit pinned candidates using a compare-and-swap on the canonical tip, accepted submission and descriptor journal together. Test competing arrivals and recovery before extending publication and run consumers.",
       "log_sha256": "2f9dc51908a3273d6e3533d693a55f89780f668e1490fabd612cfc6a85af5e01"
+    },
+    {
+      "change_id": "lroulooszprstssnuxpotnvtxsxrxznv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Recover accepted local submissions from Git (verification pending)",
+      "body": "The canonical tip, once-only acceptance and linked descriptor move together. Pin candidate and parent objects before evaluation, check exact scope, checkpoint exposure and local archive custody outside the writer lock, and reconstruct events and leased deliveries after an interrupted response. The five focused controls pass in a disposable jj repository. A disk-full archive refuses admission and verifies the same retained bytes on retry.\n\nWorker job 20261209-160446-recover-canonical-landings-and-verified-05d064949a04 repeats the controls. The changed selection exercised 64 suites. Its service-contract and landing-timing regressions were corrected and the affected checks rerun. Next route ordinary commits and watcher landings through the authority and rehearse two independent landings while publication is unavailable.",
+      "log_sha256": "40f67d7fd45ad3b0b7d93944b648f8cc4b2d717d4f7cc3f50fb2f075a30c86a1"
     }
   ],
   "logs": {
@@ -611,6 +631,12 @@
       "bytes": 1129022,
       "lines": 157,
       "gzip_bytes": 299197,
+      "url": null
+    },
+    "40f67d7fd45ad3b0b7d93944b648f8cc4b2d717d4f7cc3f50fb2f075a30c86a1": {
+      "bytes": 24064521,
+      "lines": 12688,
+      "gzip_bytes": 4617731,
       "url": null
     },
     "44464b7bba5b720aebce28d2e685a2c83c57ed6b10b5e6dfc8c0a9f43cb2d741": {

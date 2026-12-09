@@ -30,6 +30,7 @@ Identifiers:
               LLM-Trace-Log: https://terminalvalue.net/raw-traces/<session-id>/<sha256>.jsonl.gz
 
 Commands:
+  sync.py writer                submit a pinned change, look up its receipt, reconcile local effects
   sync.py hook                  Claude Code Stop/SessionEnd hook: Langfuse only, leaves the repo alone
   sync.py hook-commit           Claude Code PostToolUse hook: traces a plain `jj commit` or `git commit`
   sync.py trace [REV]           what a commit's LLM-Trace lines resolve to now: the session, its summary, and its
@@ -5018,6 +5019,9 @@ def approve_delegated(who: dict, args: list[str]):
 
 
 def run(cmd: str, args: list[str]) -> int:
+    if cmd == "writer":
+        from sync_commands.writer import run as writer_command
+        return writer_command(services(), args)
     if cmd == "_policy":
         # Standalone diagnostics can request a verdict; the machine's private policy inputs stay here.
         if args == ["findings"]:

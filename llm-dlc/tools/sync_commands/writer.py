@@ -1,0 +1,100 @@
+"""The local authority's submission, receipt and reconciliation commands."""
+from __future__ import annotations
+
+import argparse
+import json
+import sqlite3
+import sys
+from pathlib import Path
+
+import checkpoint
+from commit_writer import Authority, LINE, WriterError, full_sha
+from writer_checks import Evidence
+from sync_interfaces import Services
+
+
+def attributed(services, candidate):
+    """Colocation and activity trailers do not identify who produced a change."""
+    r = services.repo.jj("log", "--no-graph", "-r", candidate, "-T", "change_id")
+    if r.returncode:
+        return None
+    try:
+        records = (json.loads(line) for line in (services.state.STATE / "commits-made.jsonl").read_text().splitlines())
+        sessions = {item["session"] for item in records if item.get("change") == r.stdout.strip() and item.get("session")}
+    except (OSError, ValueError):
+        return None
+    return sessions.pop() if len(sessions) == 1 else None
+
+
+def submit(services, authority, submission, expected, candidate, *, attempt=None, paths=None, phase=None,
+           producer_root=None, fence=None):
+    candidate = full_sha(candidate)
+    check = Evidence(authority, services, producer_root=producer_root)
+    # A caller that lost its answer may only know the logical key. An explicitly supplied attempt still has
+    # to match its frozen inputs, even if the submission already landed.
+    if not attempt and (receipt := authority.receipt(submission)):
+        return receipt
+    request = authority.request(submission, expected, candidate, attempt=attempt, paths=paths,
+                                producer=attributed(services, candidate), policy=check.policy(candidate), phase=phase)
+    return authority.admit(request["attempt"], check.evaluate, fence=fence)
+
+
+def run(services: Services, argv: list[str]) -> int:
+    parser = argparse.ArgumentParser(prog="sync.py writer", description=__doc__)
+    commands = parser.add_subparsers(dest="action", required=True)
+    init = commands.add_parser("init", help="install an explicitly selected checked integration baseline")
+    init.add_argument("--base", required=True)
+    init.add_argument("--repository")
+    send = commands.add_parser("submit", help="pin and evaluate a committed candidate")
+    send.add_argument("--submission", required=True)
+    send.add_argument("--attempt")
+    send.add_argument("--expected", required=True)
+    send.add_argument("--rev", required=True)
+    send.add_argument("--only", nargs="+")
+    resume = commands.add_parser("resume", help="retry an immutable attempt after its blocker clears")
+    resume.add_argument("attempt")
+    receipt = commands.add_parser("receipt", help="read a logical submission's outcome")
+    receipt.add_argument("submission")
+    commands.add_parser("reconcile", help="index admitted Git descriptors and schedule their deliveries")
+    status = commands.add_parser("status")
+    status.add_argument("--event")
+    retry = commands.add_parser("retry")
+    retry.add_argument("event")
+    retry.add_argument("consumer")
+    args = parser.parse_args(argv)
+    try:
+        writer = Authority(services.repo.REPO)
+        if args.action == "init":
+            folder = services.repo.jj("workspace", "root", "--name", "default")
+            if folder.returncode or Path(folder.stdout.strip()).resolve() != writer.root.resolve():
+                raise WriterError("initialize the authority from its integration workspace")
+            current = checkpoint.resolve(services, "@-")
+            if current["commit"] != args.base or current["conflict"]:
+                raise WriterError("initialization needs the exact conflict-free parent of the integration workspace")
+            result = writer.initialize(args.base, args.repository)
+        elif args.action == "submit":
+            from run_common import workspaces
+            if any(p and p.resolve() == writer.root.resolve() and name.startswith("proof-line-")
+                   for name, p in workspaces(writer.root).items()):
+                raise WriterError("a proof phase submits through its watcher's scoped landing")
+            result = submit(services, writer, args.submission, args.expected, args.rev,
+                            paths=args.only, attempt=args.attempt)
+        elif args.action == "resume":
+            if writer.saved_attempt(args.attempt).get("phase"):
+                raise WriterError("resume this scoped phase through the owning watcher's landing")
+            result = writer.admit(args.attempt, Evidence(writer, services).evaluate)
+        elif args.action == "receipt":
+            result = writer.receipt(args.submission) or writer.pending_receipt(args.submission)
+        else:
+            with writer.ledger() as ledger:
+                if args.action == "reconcile":
+                    result = writer.reconcile(ledger)
+                elif args.action == "retry":
+                    result = {"retried": ledger.retry(args.event, args.consumer)}
+                else:
+                    result = {"commit": writer.ref(LINE), "cursor": ledger.cursor(), "deliveries": ledger.status(args.event)}
+        print(json.dumps(result, sort_keys=True))
+        return 1 if result.get("state") in {"blocked", "stale"} else 0
+    except (ValueError, RuntimeError, OSError, sqlite3.Error) as exc:
+        print(f"writer: {exc}", file=sys.stderr)
+        return 1

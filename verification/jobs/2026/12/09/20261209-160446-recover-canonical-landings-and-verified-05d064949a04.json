@@ -1,0 +1,44 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261209-160446-recover-canonical-landings-and-verified-05d064949a04",
+  "title": "Recover canonical landings and verified local trace custody",
+  "description": "Run the new authority and archive controls on an independent worker using disposable jj workspaces, a bare remote and a private archive fixture. Race two same-base submissions, reopen a lost receipt, rebuild a blank event index, exercise scoped refusals and recover a trace cut after local disk refusal.",
+  "purpose": "test",
+  "labels": {
+    "capability": [
+      "commit-writer:recovery"
+    ]
+  },
+  "case": "event-driven-commits",
+  "submitted": {
+    "at": "2026-12-09T16:04:46+00:00",
+    "session": "01a25247-4ff0-7c01-9817-f65cc4d00a6b",
+    "run": "single-event-driven-commits",
+    "phase": "domain"
+  },
+  "requires": [
+    "python3",
+    "git",
+    "jj"
+  ],
+  "resources": {
+    "cpus": 1.0,
+    "memory": "512M",
+    "duration": "30s",
+    "timeout": "3m",
+    "disk": "128M"
+  },
+  "steps": [
+    {
+      "name": "Exercise the five writer and custody controls",
+      "run": "python3 llm-dlc/tools/test_commit_writer.py -v",
+      "cwd": ".",
+      "promises": {
+        "tests": {
+          "min": 5
+        }
+      }
+    }
+  ]
+}

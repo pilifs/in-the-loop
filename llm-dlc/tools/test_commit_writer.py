@@ -1,0 +1,156 @@
+"""Recovery and ownership at the canonical Git ref, using a disposable jj workspace and archive."""
+import contextlib
+from concurrent.futures import ThreadPoolExecutor
+import gzip
+import hashlib
+import io
+import json
+import os
+from pathlib import Path
+import sys
+import tempfile
+import threading
+import unittest
+from unittest import mock
+
+import artifacts
+import commit_writer
+import sync
+sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
+from cost_tier import cost  # noqa: E402
+from test_checkpoint import Sandbox
+from sync_commands import writer
+from writer_ledger import Ledger
+
+
+class Writer(Sandbox):
+    def setUp(self):
+        super().setUp()
+        self.authority = commit_writer.Authority(self.root)
+        self.base = self.jj("log", "--no-graph", "-r", "@-", "-T", "commit_id")
+        self.authority.initialize(self.base, "test-repository")
+        self.archive = Path(self.tmp.name) / "isolated-archive"
+        patch = mock.patch.dict(os.environ, {"ITL_ORIGINALS_HOME": str(self.archive), "ITL_ORIGINALS_OFF": "",
+                                             "ITL_ORIGINALS_RESERVE": "0"})
+        patch.start()
+        self.addCleanup(patch.stop)
+
+    def cli(self, *args, status=0):
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            code = sync.run("writer", list(args))
+        self.assertEqual(code, status, err.getvalue() or out.getvalue())
+        return json.loads(out.getvalue())
+
+    def send(self, name, sha, *, expected=None, status=0, scope=()):
+        return self.cli("submit", "--submission", name, "--rev", sha, "--expected", expected or self.base,
+                        *(["--only", *scope] if scope else []), status=status)
+
+    @cost("tool")
+    def test_same_base_then_retry_after_lost_answer_and_rebuild_from_refs(self):
+        a = self.commit("First worker", {"one": "one\n"})
+        self.jj("new", self.base)
+        b = self.commit("Second worker", {"two": "two\n"})
+        ready = threading.Barrier(2)
+        def run(candidate):
+            request = self.authority.request(candidate, self.base, candidate)
+            def prepared(*_):
+                ready.wait(timeout=5)
+                return {"bindings": []}
+            return self.authority.admit(request["attempt"], prepared)
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            replies = list(pool.map(run, [a, b]))
+        first, stale = sorted(replies, key=lambda row: row["state"])
+        self.assertEqual((first["state"], stale["state"], stale["observed"]), ("accepted", "stale", first["after"]))
+        change = self.jj("log", "--no-graph", "-r", stale["submission"], "-T", "change_id")
+        self.jj("rebase", "-r", stale["submission"], "-d", first["after"])
+        linked = self.jj("log", "--no-graph", "-r", change, "-T", "commit_id")
+        again = self.send(stale["submission"], linked, expected=first["after"])
+        self.assertEqual(again["after"], linked)
+        self.assertEqual(self.authority.admit(first["attempt"], self.fail), first)
+        self.assertEqual(self.cli("receipt", first["submission"]), first)
+        self.assertEqual(self.cli("reconcile")["indexed"], 3)
+        self.assertEqual(self.cli("reconcile")["indexed"], 0)
+        self.assertEqual(len(self.cli("status")["deliveries"]), 6)
+        with Ledger(Path(self.tmp.name) / "restored" / "blank.sqlite") as fresh:
+            self.assertEqual(self.authority.reconcile(fresh)["indexed"], 3)
+            self.assertEqual(len(fresh.status()), 6)
+
+    @cost("tool")
+    def test_once_only_submission_attempt_collision_and_already_reachable(self):
+        a = self.commit("Candidate", {"one": "one"})
+        one = self.authority.request("logical", self.base, a, attempt="first")
+        self.authority.request("logical", self.base, a, attempt="competitor")
+        # Simulate exit immediately after durable intake. A fresh process needs only the attempt and Git pins.
+        restarted = commit_writer.Authority(self.root)
+        accepted = restarted.admit(one["attempt"], lambda r, satisfied: {})
+        self.assertEqual(restarted.admit("competitor", self.fail), accepted)
+        with self.assertRaisesRegex(ValueError, "different frozen inputs"):
+            restarted.request("other", self.base, a, attempt="first")
+        current = self.send("already-present", a, expected=a)
+        self.assertEqual(current["state"], "satisfied")
+        self.cli("reconcile")
+        self.assertEqual(len(self.cli("status")["deliveries"]), 3)
+
+    @cost("tool")
+    def test_candidate_scope_size_refusal_and_unrelated_dirty_change(self):
+        a = self.commit("Scoped candidate", {"one": "allowed"})
+        (self.root / "unrelated").write_text("an uncommitted edit")
+        self.assertIn("outside submitted scope", self.send("scope", a, scope=["two"], status=1)["reason"])
+        import checkpoint
+        with mock.patch.object(checkpoint, "MAX_BLOB", len("allowed") - 1):
+            self.assertIn("over the", self.send("size", a, status=1)["reason"])
+        with mock.patch.object(checkpoint, "MAX_BLOB", len("allowed")):
+            self.assertEqual(self.send("size", a, scope=["one"])["after"], a)
+        self.assertEqual((self.root / "unrelated").read_text(), "an uncommitted edit")
+        self.assertNotIn("unrelated", self.authority.changes(self.base, a))
+        b = self.commit("Private environment file", {"bad/.env": "synthetic"})
+        self.assertIn("environment file", self.send("raw", b, expected=a, status=1)["reason"])
+        self.assertEqual(self.authority.ref(commit_writer.LINE), a)
+
+    @cost("tool")
+    def test_missing_binding_is_distinct_from_failed_custody_and_retry_after_space_recovers(self):
+        session, plain = "session-qualifier", b'{"type":"user","text":"fixture"}\n'
+        digest = hashlib.sha256(plain).hexdigest()
+        message = f"Record a trace cut\n\nLLM-Trace: {session} sha256:{digest}"
+        a = self.commit(message, {"one": "one"})
+        self.assertIn("missing binding", self.send("missing", a, status=1)["reason"])
+        directory = self.root / "llm-dlc/traces" / session
+        manifest = {"session_id": session, "redaction_policy": 10, "log": {"sha256": digest},
+                    "logs": {digest: {"bytes": len(plain)}}}
+        b = self.commit("Admit the producer binding", {str((directory / "manifest.json").relative_to(self.root)): json.dumps(manifest)})
+        path = directory / "logs" / (digest + ".jsonl.gz")
+        path.parent.mkdir()
+        path.write_bytes(gzip.compress(plain))
+        with mock.patch.object(artifacts.Archive, "headroom", side_effect=artifacts.SpoolFull("test volume full")):
+            blocked = self.send("repair", b, status=1)
+        self.assertIn("SpoolFull", blocked["reason"])
+        self.assertTrue(path.exists())
+        self.assertEqual(self.authority.ref(commit_writer.LINE), self.base)
+        result = self.cli("resume", blocked["attempt"])
+        binding, = result["evidence"]["bindings"]
+        self.assertEqual((binding["sha256"], binding["bytes"]), (digest, len(plain)))
+        path.unlink()
+        with contextlib.closing(artifacts.Archive()) as archive:
+            self.assertEqual(gzip.decompress(archive.object_path("ordinary", digest, "gzip").read_bytes()), plain)
+        self.assertIsNone(result["producer"])
+        self.assertEqual(self.cli("resume", blocked["attempt"]), result)
+
+
+class Deliveries(unittest.TestCase):
+    def test_expired_lease_cannot_complete_a_successor_and_retry_is_scoped(self):
+        with tempfile.TemporaryDirectory() as tmp, Ledger(Path(tmp) / "events.sqlite") as ledger:
+            event = {"kind": "CommitLanded", "id": "one"}
+            self.assertTrue(ledger.advance(None, "cursor", event, ["projection", "transfer"]))
+            first = ledger.claim("transfer", now=0, seconds=2)
+            self.assertIsNone(ledger.claim("transfer", now=1))
+            second = ledger.claim("transfer", now=2)
+            self.assertFalse(ledger.settle(first, "done", {}, now=3))
+            self.assertTrue(ledger.settle(second, "blocked", {"reason": "outage"}, now=3))
+            self.assertTrue(ledger.retry("one", "transfer"))
+            self.assertIsNotNone(ledger.claim("projection", now=3))
+            self.assertIsNotNone(ledger.claim("transfer", now=3))
+
+
+if __name__ == "__main__":
+    unittest.main()

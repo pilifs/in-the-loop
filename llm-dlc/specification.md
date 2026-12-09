@@ -575,3 +575,24 @@ Redaction and scan entries sit under a fingerprint of everything besides the con
 A cold pass, when these caches are empty or do not apply (an edit to the rules or `redactor.py`, `stamp`, `--full`, a new machine, a new session's first transcript), is split across processes, one per CPU (`LLM_TRACES_PROCESSES`; 1 keeps it in one process). Redaction and scanning work line by line, so each worker builds the same rules from the same literals and returns what one process would: a redacted line, or a line's findings, which go into the redactor's per-line memo as if it had scanned the line itself. A worker whose rules or `redactor.py` differ from what the command read when it started (an edit in between) takes no work, and the command does it itself. The workers start only for at least 4 M characters not yet done, so a commit's new lines never start them; once started, they also take texts of 250 k characters or more. They read and write no file.
 
 Within a process, the rules skip what cannot match. Each rule that has one carries a gate in `GATES`: words, one of which every match of the rule holds (compared as `re.I` compares, for a case-insensitive rule), or an assertion-free pattern that matches inside every match, or both. A gate is tested once per line, on the line's JSON strings joined by `\0`, and a rule whose gate fails is skipped on every string of that line; a rule also skips any string shorter than its shortest match. Redaction applies the rules one after another, so a gate there holds for a string only until a rule changes it; after that, every later rule runs. The results are those of the rules without gates, which `stamp --equivalent` checked on every stored line when the gates went in. That comparison runs in one process per CPU too, each loading both versions of the rules from their source text; it stamps only if the rules file still holds the text it compared.
+## Local commit writer
+
+The machine-local authority has a checked bootstrap SHA and a repository identity. Its Git refs live below
+`refs/itl/writer/v1/`, outside the refspecs for a checkpoint or promotion. The canonical ref is `line`.
+`sync.py writer init --base SHA` installs the integration workspace's selected parent. A private producer freezes
+its candidate with jj and submits it with `sync.py writer submit --submission KEY --expected OLD --rev CANDIDATE`.
+All revisions here are full Git commit IDs. An optional `--attempt ID` identifies immutable inputs explicitly.
+`--only PATH ...` declares the permitted paths. A stale response identifies both tips. Revalidate the change
+against the observed tip and submit a new attempt under the same logical key.
+
+`sync.py writer receipt KEY` reads the durable acceptance. `writer resume ATTEMPT` evaluates a recorded attempt
+again after a custody failure. Admission checks newly exposed Git objects and decisions using checkpoint policy,
+validates the changed trace bindings in the candidate tree and requires archive custody for each new digest.
+The receipt records the producer when there is an attributable commit record.
+
+A single Git ref transaction advances the line, the accepted-submission ref and the descriptor journal. A
+candidate already reachable from the expected tip gets a satisfied receipt. Every attempt pins the candidate and
+its expected parent. `writer reconcile` reconstructs events and deliveries after a saved cursor. `writer status`
+reports the current ref, cursor and each delivery. `writer retry EVENT CONSUMER` reopens one blocked or delayed
+delivery. The event index is under the common Git directory in `itl-writer-v1/`. A local archive receipt covers
+workspace loss. A verified private transfer covers loss of the archive disk.
