@@ -1,0 +1,318 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261209-095332-account-for-the-mounted-spring-project-a-c22db379ea41",
+  "title": "Account for the mounted Spring project and its retained historical readers",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 7m47s, peak 3.0 GiB (estimated 5m00s, 2.0 GiB); 1 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/09/20261209-095332-account-for-the-mounted-spring-project-a-c22db379ea41.json",
+    "sha256": "04e12279e33fd55e6819cf3bff196d4e9821891b463a1d8d823afa300b738b6e",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261209-095332-account-for-the-mounted-spring-project-a-c22db379ea41",
+      "title": "Account for the mounted Spring project and its retained historical readers",
+      "description": "Run two ordinary Spring pilot writers with separate data-drive work and temporary directories, check their collected outputs and private-access controls, validate a historical Spring worktree against the mounted mirror, inventory Git alternates and outstanding holds, and measure both devices after rollback and cold recovery.",
+      "purpose": "verify",
+      "labels": {
+        "capability": [
+          "proof-storage"
+        ]
+      },
+      "submitted": {
+        "at": "2026-12-09T09:53:32+00:00",
+        "session": "01a25247-4ff0-7c01-9817-f65cc4d00a6b",
+        "run": "single-in-the-loop-proof-storage-two-drives"
+      },
+      "needs": [
+        {
+          "job": "20261209-094540-recover-the-original-spring-t05-4-key-on"
+        },
+        {
+          "job": "20261209-094747-hold-and-resume-the-ordinary-queue-for-e"
+        },
+        {
+          "job": "20261209-095347-verify-mounted-pilot-timers-and-rehearse"
+        }
+      ],
+      "resources": {
+        "cpus": 2.0,
+        "memory": "2G",
+        "duration": "5m",
+        "timeout": "25m",
+        "disk": "5G"
+      },
+      "steps": [
+        {
+          "name": "Measure the two drives and check routed writer isolation",
+          "run": "python3 verification/storage/two-drives/inventory.py after",
+          "cwd": "."
+        }
+      ],
+      "outputs": [
+        "verification/storage/two-drives/after.json"
+      ]
+    }
+  },
+  "sourceCommit": "ed43449750cf9ba1620f21b86327e778e7cd3359",
+  "runnerRoles": {
+    "source": "ed43449750cf9ba1620f21b86327e778e7cd3359",
+    "requiredLevel": 2,
+    "capabilities": [
+      "resources.disk"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "3b8307857394217c6964045867ad677aa41433ff",
+        "digest": "b9162f3a410b565663e4d2ad8bbfaa81b252dd905f7ca81db5e57b9215ca0006",
+        "formatLevel": 5
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "3b8307857394217c6964045867ad677aa41433ff",
+        "digest": "b9162f3a410b565663e4d2ad8bbfaa81b252dd905f7ca81db5e57b9215ca0006",
+        "formatLevel": 5
+      }
+    }
+  },
+  "startedAt": "2026-12-09T09:56:13+00:00",
+  "finishedAt": "2026-12-09T10:04:15+00:00",
+  "wallSeconds": 482.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2377859,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "b9162f3a410b565663e4d2ad8bbfaa81b252dd905f7ca81db5e57b9215ca0006",
+      "commit": "3b8307857394217c6964045867ad677aa41433ff",
+      "formatLevel": 5
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 3221225472,
+    "timeoutSeconds": 1500.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 2147483648,
+    "durationSeconds": 300.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 3221225472,
+    "wallSeconds": 467.6,
+    "cpuSeconds": 158.3,
+    "memoryOfEstimate": 1.5,
+    "durationOfEstimate": 1.56
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Measure the two drives and check routed writer isolation",
+      "run": "python3 verification/storage/two-drives/inventory.py after",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 1500.0,
+      "cancelled": false,
+      "wallSeconds": 467.634,
+      "cpuSeconds": 158.252,
+      "cpuThrottledSeconds": 0.106,
+      "peakMemoryBytes": 3221225472,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 18565,
+      "log": {
+        "path": "logs/1-measure-the-two-drives-and-che.log",
+        "lines": 0,
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "host",
+        "enforced": false,
+        "why": "the host's network, as the runner's machine gives it"
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/storage/two-drives/after.json",
+      "change": "added",
+      "bytes": 45975,
+      "sha256": "5aeaf442fee46db88fed9bbe67ce19a5b6818eb196bf6dbcc06de3599f95ba7f",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-09T10:05:36+00:00",
+    "applied": [
+      "verification/storage/two-drives/after.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "78ba79d27103838c4e3fae05fa9052c45e698d5487f1c31965e4494ee16aef1a",
+    "disk": {
+      "resultBytes": 69632,
+      "retainedBytes": 151552
+    }
+  },
+  "attempt": {
+    "id": "20261209-095332-account-for-the-mounted-spring-project-a-c22db379ea41.001.066522",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261209-095332-account-for-the-mounted-spring-project-a-c22db379ea41/001-066522",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 13.7,
+  "declared": [
+    {
+      "path": "verification/storage/two-drives/after.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261209-095332-account-for-the-mounted-spring-project-a-c22db379ea41.001.066522"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 161.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 482.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 13.7,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 467.6,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 158.3,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 467.6
+    },
+    "queue": {
+      "writtenAt": null,
+      "announcedAt": "2026-12-09T09:55:05+00:00",
+      "seenAt": "2026-12-09T09:55:47+00:00",
+      "admittedAt": "2026-12-09T09:56:13+00:00",
+      "startedAt": "2026-12-09T09:56:13+00:00",
+      "runnerAtWorkWhenAnnounced": false,
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": 42.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 26.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "decisions": [
+        {
+          "state": "waiting",
+          "why": "20261209-095347-verify-mounted-pilot-timers-and-rehearse has not finished",
+          "at": "2026-12-09T09:55:48+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261209T100415Z-285417ef03fef23d",
+      "outputs": "20261209T100415Z-313962b34350756e",
+      "diff": "20261209T100415Z-3378849b5a5b03cb"
+    }
+  },
+  "disk": {
+    "reservationBytes": 5368709120,
+    "freeAtStartBytes": 238022631424,
+    "peakBytes": 3217760256,
+    "endBytes": 3217760256,
+    "retainedBytes": 139264,
+    "samples": 33,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}
