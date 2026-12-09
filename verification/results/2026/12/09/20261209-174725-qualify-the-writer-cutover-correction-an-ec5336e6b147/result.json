@@ -1,0 +1,372 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261209-174725-qualify-the-writer-cutover-correction-an-ec5336e6b147",
+  "title": "Qualify the writer cutover, correction and reader parity",
+  "status": "passed",
+  "summary": "passed: 2 passed step(s) in 58.5s, peak 3.5 GiB (estimated 2m00s, 6.0 GiB); 2 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/09/20261209-174725-qualify-the-writer-cutover-correction-an-ec5336e6b147.json",
+    "sha256": "dc6fdd5bbe990f1d5a28f13bf099f136a8849d40496920d0f88b319a28c6032b",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261209-174725-qualify-the-writer-cutover-correction-an-ec5336e6b147",
+      "title": "Qualify the writer cutover, correction and reader parity",
+      "description": "Exercise competing watcher landings, cold restore, late reviews and site workers, both polling modes, controlled launch ambiguity and authorized successor readback. Compare the published metrics reader and the frozen promotion membership against immutable Git inputs at the original integration SHA.",
+      "purpose": "verify",
+      "labels": {
+        "capability": [
+          "commit-writer:acceptance"
+        ]
+      },
+      "case": "event-driven-commits",
+      "submitted": {
+        "at": "2026-12-09T17:47:25+00:00",
+        "session": "01a25247-4ff0-7c01-9817-f65cc4d00a6b",
+        "run": "single-event-driven-commits",
+        "phase": "domain"
+      },
+      "requires": [
+        "python3",
+        "git",
+        "jj",
+        "cargo"
+      ],
+      "resources": {
+        "cpus": 2.0,
+        "memory": "6G",
+        "duration": "2m",
+        "memoryLimit": "9G",
+        "timeout": "12m",
+        "disk": "6G"
+      },
+      "steps": [
+        {
+          "name": "Verify isolated writer transitions and original proof reviews",
+          "run": "python3 verification/experiments/event-driven-commits/rehearse.py --all --output verification/experiments/event-driven-commits/acceptance-receipt.json",
+          "cwd": "."
+        },
+        {
+          "name": "Compare pinned metric readers and promotion membership",
+          "run": "python3 verification/experiments/event-driven-commits/rehearse.py --shadow 90ae2dab96277848ca42907f742e086f56d38a43 d3fee0b1f1af691ae63b45db3e21a099751fea9b --output verification/experiments/event-driven-commits/reader-parity.json",
+          "cwd": "."
+        }
+      ],
+      "outputs": [
+        "verification/experiments/event-driven-commits/acceptance-receipt.json",
+        "verification/experiments/event-driven-commits/reader-parity.json"
+      ]
+    }
+  },
+  "sourceCommit": "a4f23667f4d53f45228f7e8fa8841c3cb3c8137e",
+  "runnerRoles": {
+    "source": "a4f23667f4d53f45228f7e8fa8841c3cb3c8137e",
+    "requiredLevel": 2,
+    "capabilities": [
+      "resources.disk"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "70c14b538419ac758c9c01ec8295fb1701df664c",
+        "digest": "5870c24d4bde35b10023ed13154a074350cde103b6235db76e8ec3abe6bb3473",
+        "formatLevel": 5
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "70c14b538419ac758c9c01ec8295fb1701df664c",
+        "digest": "5870c24d4bde35b10023ed13154a074350cde103b6235db76e8ec3abe6bb3473",
+        "formatLevel": 5
+      }
+    }
+  },
+  "startedAt": "2026-12-09T17:53:55+00:00",
+  "finishedAt": "2026-12-09T17:55:08+00:00",
+  "wallSeconds": 73.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2988629,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "5870c24d4bde35b10023ed13154a074350cde103b6235db76e8ec3abe6bb3473",
+      "commit": "70c14b538419ac758c9c01ec8295fb1701df664c",
+      "formatLevel": 5
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 9663676416,
+    "timeoutSeconds": 720.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 6442450944,
+    "durationSeconds": 120.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 3757019136,
+    "wallSeconds": 58.5,
+    "cpuSeconds": 59.8,
+    "memoryOfEstimate": 0.58,
+    "durationOfEstimate": 0.49
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Verify isolated writer transitions and original proof reviews",
+      "run": "python3 verification/experiments/event-driven-commits/rehearse.py --all --output verification/experiments/event-driven-commits/acceptance-receipt.json",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 720.0,
+      "cancelled": false,
+      "wallSeconds": 49.897,
+      "cpuSeconds": 50.46,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 3757019136,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-verify-isolated-writer-transit.log",
+        "lines": 0,
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "host",
+        "enforced": false,
+        "why": "the host's network, as the runner's machine gives it"
+      }
+    },
+    {
+      "index": 2,
+      "name": "Compare pinned metric readers and promotion membership",
+      "run": "python3 verification/experiments/event-driven-commits/rehearse.py --shadow 90ae2dab96277848ca42907f742e086f56d38a43 d3fee0b1f1af691ae63b45db3e21a099751fea9b --output verification/experiments/event-driven-commits/reader-parity.json",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 720.0,
+      "cancelled": false,
+      "wallSeconds": 8.621,
+      "cpuSeconds": 9.302,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 185208832,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-compare-pinned-metric-readers.log",
+        "lines": 0,
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "host",
+        "enforced": false,
+        "why": "the host's network, as the runner's machine gives it"
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/experiments/event-driven-commits/acceptance-receipt.json",
+      "change": "added",
+      "bytes": 5942,
+      "sha256": "e4a192cd1cd67b6ae1beaa9663b3ac26c81b9c9302cb3000bf8323f19d1fc19e",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/event-driven-commits/reader-parity.json",
+      "change": "added",
+      "bytes": 1996,
+      "sha256": "f0fc1f38d5ec080121fa8dc1b134f54b82d3a2d999c0a04f0f7fae122c30c9fb",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-09T17:56:24+00:00",
+    "applied": [
+      "verification/experiments/event-driven-commits/acceptance-receipt.json",
+      "verification/experiments/event-driven-commits/reader-parity.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "902cf8b4edef2d6bc5ca2aa8d462ee4534311e1a3d40d19a794074cd4ad6a86b",
+    "disk": {
+      "resultBytes": 32768,
+      "retainedBytes": 86016
+    }
+  },
+  "attempt": {
+    "id": "20261209-174725-qualify-the-writer-cutover-correction-an-ec5336e6b147.001.5cf2e1",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261209-174725-qualify-the-writer-cutover-correction-an-ec5336e6b147/001-5cf2e1",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 15.1,
+  "declared": [
+    {
+      "path": "verification/experiments/event-driven-commits/acceptance-receipt.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261209-174725-qualify-the-writer-cutover-correction-an-ec5336e6b147.001.5cf2e1"
+    },
+    {
+      "path": "verification/experiments/event-driven-commits/reader-parity.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261209-174725-qualify-the-writer-cutover-correction-an-ec5336e6b147.001.5cf2e1"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 2,
+      "preparation": 0,
+      "ran": 2,
+      "asExpected": 2,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 390.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 73.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 15.1,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 58.5,
+      "state": "measured",
+      "ran": 2,
+      "planned": 2
+    },
+    "cpuSeconds": 59.8,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 58.5
+    },
+    "queue": {
+      "writtenAt": null,
+      "announcedAt": null,
+      "seenAt": "2026-12-09T17:53:54+00:00",
+      "admittedAt": "2026-12-09T17:53:55+00:00",
+      "startedAt": "2026-12-09T17:53:55+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 1.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261209T175508Z-963080256b3e6b92",
+      "outputs": "20261209T175509Z-00229807c6d250d4",
+      "diff": "20261209T175509Z-037751326c472134"
+    }
+  },
+  "disk": {
+    "reservationBytes": 6442450944,
+    "freeAtStartBytes": 227864797184,
+    "peakBytes": 3227914240,
+    "endBytes": 3227914240,
+    "retainedBytes": 73728,
+    "samples": 6,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}

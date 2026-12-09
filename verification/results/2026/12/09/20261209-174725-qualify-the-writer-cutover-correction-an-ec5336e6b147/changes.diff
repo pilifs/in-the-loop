@@ -1,0 +1,232 @@
+--- /dev/null
++++ b/verification/experiments/event-driven-commits/acceptance-receipt.json
+@@ -0,0 +1,153 @@
++{
++  "faults": {
++    "correction": {
++      "bytes": 124,
++      "bytesHashed": 124,
++      "cutId": "f45103a04cf4539c567c9cd76504aecc6141ce79a6875be89ed636946bf5699a",
++      "locallyAvailableAt": 1796838876.8070602,
++      "named": "8329fa3cd4ae16c97d1d51c07423b0aa8ee957e8a3d210dc317d75075520838f",
++      "recordsRedacted": 1,
++      "safeAt": 1796838876.8017118,
++      "sealedAt": 1796838876.8071184,
++      "sha256": "091ca00f8eff009a7757c5fc9d81d2854ab867992cbde9dde4ff1cdce40fd69a",
++      "verifiedAt": 1796838876.9062996,
++      "verifiedPurges": 2,
++      "verifiedTransfers": 1
++    },
++    "operations": {
++      "completed": 1,
++      "counts": {
++        "manual-watcher-handover": 1,
++        "permission-denied": 0,
++        "permission-no-verdict": 5,
++        "user-wakeup": 1
++      },
++      "manualHandoversPerCompletedCase": 1,
++      "observable": 1,
++      "outsideWindow": "unknown",
++      "rebuildExternalActions": 0
++    },
++    "seconds": 24.208,
++    "tests": 28
++  },
++  "outage": {
++    "beforeMain": "6186a00b472b9e333cd0e14cc25ca525cdf65af7",
++    "checkedBase": "43080e6c16b18755f35faaa63e86b7adb361c611",
++    "coveringTest": {
++      "outcome": "clean-pass",
++      "run": "38a621c28792483296b714877a86c126",
++      "tally": "default tier: 2 of 2 passed",
++      "tree": "681a6fd0ae2b4e0664f6fc4068e56535a156f362"
++    },
++    "cursor": "9d87c5ea1a3c66193aefd6d0ad429e730ed4e4cd",
++    "cuts": [
++      {
++        "binding": {
++          "access": "ordinary",
++          "bytes": 102,
++          "cutId": "61708f73b7bbb10646672282e9115f5ccfac27ebb517d0126eb4c44c82ddf3f4",
++          "disposition": "pending",
++          "policy": 11,
++          "session": "evidence-first",
++          "sha256": "77ba55a28ed1c5dff49b6d09c9e3ca155abed7395fc62a7ea291fecea62e7c40",
++          "stream": "evidence-first"
++        },
++        "capture": {
++          "bytesHashed": 102,
++          "pendingSourceBytes": 0,
++          "recordsRedacted": 1,
++          "safeAt": 1796838877.7498014,
++          "sealedAt": 1796838877.750421
++        },
++        "commit": "c1257a8d730e0120608054985b47ab19a01ac919",
++        "descriptor": "c8a52a5f9ce7af09e4991dfd38009e9a7df08f1d",
++        "servedBytes": 102,
++        "submission": "land/single-first/0/rlvtstrsvmqqnuzovorrlynwtlrqlypz"
++      },
++      {
++        "binding": {
++          "access": "ordinary",
++          "bytes": 103,
++          "cutId": "dd7e9a0ee4ed2eeb655401181ae43c8ec35b43f0d353ce9a6c28d699edf1e0f0",
++          "disposition": "pending",
++          "policy": 11,
++          "session": "evidence-second",
++          "sha256": "bdc03676898242da718973f6a36bcfb9cefccf6ee8eb3bcec3723bdb5a3862fe",
++          "stream": "evidence-second"
++        },
++        "capture": {
++          "bytesHashed": 103,
++          "pendingSourceBytes": 0,
++          "recordsRedacted": 1,
++          "safeAt": 1796838878.5608778,
++          "sealedAt": 1796838878.561529
++        },
++        "commit": "7e238a3b13bf48a0671750ab4a68c122c81cf109",
++        "descriptor": "9d87c5ea1a3c66193aefd6d0ad429e730ed4e4cd",
++        "servedBytes": null,
++        "submission": "land/single-second/0/lmnowotnqpxslozykkmssqokovqmnopt"
++      }
++    ],
++    "develop": "7e238a3b13bf48a0671750ab4a68c122c81cf109",
++    "main": "c1257a8d730e0120608054985b47ab19a01ac919",
++    "missingGate": "blocked",
++    "schema": "itl-writer-rehearsal/v1",
++    "seconds": {
++      "authorized-promotion": 0.593161,
++      "land-first": 0.259843,
++      "land-second": 0.251047,
++      "missing-covering-test": 0.567784,
++      "prepare-first": 0.265196,
++      "prepare-second": 0.262095,
++      "private-transfer": 0.038032,
++      "writer-lock-first": 0.011,
++      "writer-lock-second": 0.009,
++      "writer-wait-first": 0.0,
++      "writer-wait-second": 0.0
++    },
++    "source": "a4f23667f4d53f45228f7e8fa8841c3cb3c8137e",
++    "tagTarget": "c1257a8d730e0120608054985b47ab19a01ac919"
++  },
++  "reviews": {
++    "cases": {
++      "junit": {
++        "input": "aa8b30ca0f537bd62220e68cf5ed0258d014602ceb08731e3f36d6bb6be36edf",
++        "job": "20261208-181053-pr-junit-framework-6-review-e8fa692f",
++        "originalReceipt": "750b93a9578d7d368ab9fb8154ec7e088b36c024a7b8fec485875c26f46b8749",
++        "preparedFiles": 42,
++        "revision": "8b904cd3c1f405801119e2b15088123776e829ca"
++      },
++      "resilience": {
++        "conflictingRows": "refused",
++        "correctedPublisher": {
++          "job": "20261208-181125-pr-resilience4j-2506-review-a206aacc",
++          "publisherKind": "open",
++          "receiptSha256": "9160eb0872403a9be0c48eef0cc0e82cd0de016ccb0f838db036de91daf33dad"
++        },
++        "derivation": {
++          "adapter": "verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/assessments/schedule-cover-1/public/adapter/review_one_permit_schedules.py",
++          "adapterSha256": "30e11d79bd4f36ed6a35e788bc85bb1577bf44536c4f588c0a4391f3f93536b4",
++          "claim": "X4.7",
++          "derivedKind": "open",
++          "inputs": {
++            "execution.json": "972f90c03ed9a8847e4e18f4362a8ba338b172585023c9cbfb17b3dff1590b6a",
++            "lost-return-finite.json": "0bdbefb0b797a2b531978b223bc4d62b91461567def3451b801dc6303e047788",
++            "observations.json": "33843680f9fd2cba614af2d00d935ec070d845026f8220ca9bc142dcb2983c51"
++          },
++          "originalKinds": [
++            "finite",
++            "open"
++          ],
++          "reason": "The same line combines the original and two recompilations. Preserve it as diagnostic evidence and leave the original-only claim open.",
++          "side": "fix"
++        },
++        "job": "20261208-181125-pr-resilience4j-2506-review-b556d961",
++        "originalReceipt": "b27ac82362bea88872be785c418699b6b95952f8461ef5b270c98c5b57cca5d2",
++        "previousGeneration": "489d9ec8e681f64673cf256b2f5745f31f399115"
++      }
++    },
++    "replacementProofJobs": 0,
++    "schema": "itl-writer-review-rehearsal/v1"
++  },
++  "schema": "itl-writer-functional/v1"
++}
+--- /dev/null
++++ b/verification/experiments/event-driven-commits/reader-parity.json
+@@ -0,0 +1,73 @@
++{
++  "archiveObligations": {
++    "missing_input": {
++      "bytes": 0,
++      "occurrences": 120
++    },
++    "remote_verified": {
++      "bytes": 390475105767,
++      "occurrences": 37817
++    }
++  },
++  "bindingInventorySha256": "469ebac2d3d935d5017196fed69b367d7940ab839efe4020a50ed3770e5d49d9",
++  "bindings": 8731,
++  "commits": 5998,
++  "commitsWithUndigestedTrailers": 0,
++  "dispositions": {
++    "available": 1407,
++    "pending": 7300,
++    "withdrawn": 24
++  },
++  "executedEffects": 0,
++  "explainedDifferences": {
++    "available to pending (historical locator alone)": 5583,
++    "pending to available (verified receipt or release tag)": 154
++  },
++  "manifests": 998,
++  "metricFiles": 998,
++  "metricsReaderComparison": {
++    "different": [],
++    "legacySchema": [],
++    "same": 998,
++    "sessionValuesSha256": "7c4f0f890b9fd1b32aada97bb13ccc60ffbfa7f0aee5cc2bf4923d44408e6d16"
++  },
++  "oldLinkOnlyCommits": 0,
++  "perSessionMetricBlobsSha256": "df3a4cf7e4aed025f2e6fafd678f536b50be4393a6c8013afffffea7a1926d5a",
++  "promotionRange": {
++    "base": "90ae2dab96277848ca42907f742e086f56d38a43",
++    "commitDifferences": [],
++    "expected": {
++      "commits": 144,
++      "jobs": 42,
++      "legacy_trailers": 0,
++      "merges": 5,
++      "session_logs": 26,
++      "sessions": 9,
++      "subagent_logs": 24,
++      "trace_snapshots": 209,
++      "trailers": 401
++    },
++    "membershipSha256": "453d1b0495f19c1c99b82adaa1d1fbb2e5cf4f0ee0a0cca37f35a60c4484087b"
++  },
++  "queue": {
++    "byState": {
++      "domain": 1,
++      "done": 180,
++      "queued": 15,
++      "removed": 8
++    },
++    "entries": 204,
++    "hold": false,
++    "notificationStateSha256": "f738c2a05e4f0844d23c2183fd58635d77ef55b4212846746d0ee747d82ea3c4",
++    "selectedRuns": [
++      "event-driven-commits"
++    ],
++    "sourceChoices": []
++  },
++  "reachableTrailerBindings": 7978,
++  "reachableUnlisted": 0,
++  "releaseTags": 1,
++  "revision": "d3fee0b1f1af691ae63b45db3e21a099751fea9b",
++  "schema": "itl-writer-shadow/v1",
++  "sessionsWithSeveralBindings": 470
++}
