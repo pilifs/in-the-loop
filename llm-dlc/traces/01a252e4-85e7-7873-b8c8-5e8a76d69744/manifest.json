@@ -12,25 +12,25 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-12-07T23:44:58.683Z",
-  "ended": "2026-12-09T12:29:07.466Z",
-  "duration_seconds": 132249,
+  "ended": "2026-12-09T12:29:43.694Z",
+  "duration_seconds": 132285,
   "stats": {
     "turns": 19,
-    "api_calls": 561,
-    "tool_calls": 1167,
+    "api_calls": 563,
+    "tool_calls": 1172,
     "tool_errors": 34,
     "compactions": 2,
     "peak_context_tokens": 516862,
     "usage": {
-      "input_tokens": 2026365,
-      "output_tokens": 290769,
-      "cache_read_input_tokens": 152511744,
+      "input_tokens": 2028843,
+      "output_tokens": 292173,
+      "cache_read_input_tokens": 153075712,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 620,
-    "exec": 522,
+    "Bash": 622,
+    "exec": 525,
     "wait": 17,
     "apply_patch": 6,
     "request_user_input_async": 2
@@ -72,24 +72,24 @@
     {
       "index": 2,
       "started": "2026-12-09T11:53:07.950Z",
-      "ended": "2026-12-09T12:29:07.466Z",
+      "ended": "2026-12-09T12:29:43.694Z",
       "turns": 3,
-      "api_calls": 41,
+      "api_calls": 43,
       "usage": {
-        "input_tokens": 156405,
-        "output_tokens": 21377,
-        "cache_read_input_tokens": 4997120,
+        "input_tokens": 158883,
+        "output_tokens": 22781,
+        "cache_read_input_tokens": 5561088,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 185969
+      "peak_context_tokens": 190404
     }
   ],
   "log": {
-    "sha256": "aa2345b8db87fb2c405b4487b977f4f96c35b660c8d14ca2a7ca1fe902fe2f47",
-    "bytes": 11041619,
-    "lines": 4624,
-    "gzip_bytes": 2120150,
-    "path": "llm-dlc/traces/01a252e4-85e7-7873-b8c8-5e8a76d69744/logs/aa2345b8db87fb2c405b4487b977f4f96c35b660c8d14ca2a7ca1fe902fe2f47.jsonl.gz"
+    "sha256": "014ca0bc36a5c9ce053434ec36b7dc6d7184fed251ebb6b62b7721d0f38be509",
+    "bytes": 11078824,
+    "lines": 4642,
+    "gzip_bytes": 2125116,
+    "path": "llm-dlc/traces/01a252e4-85e7-7873-b8c8-5e8a76d69744/logs/014ca0bc36a5c9ce053434ec36b7dc6d7184fed251ebb6b62b7721d0f38be509.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -1020,9 +1020,23 @@
       "summary": "Change the settings of the family in-the-loop-lean-live-hardening-5",
       "body": "{\"members.domain.session\": \"fresh\", \"members.domain.forkLife\": \"\"}",
       "log_sha256": "aa2345b8db87fb2c405b4487b977f4f96c35b660c8d14ca2a7ca1fe902fe2f47"
+    },
+    {
+      "change_id": "qpyyrvpzptlvquuxowxqrytlzwtsyxoz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Take in-the-loop-promotion-log-throughput off the brief queue",
+      "body": "in-the-loop-promotion-log-throughput is taken off the brief queue (llm-dlc/tools/brief_queue.py remove). Its records and whatever of it landed stay as they are.",
+      "log_sha256": "014ca0bc36a5c9ce053434ec36b7dc6d7184fed251ebb6b62b7721d0f38be509"
     }
   ],
   "logs": {
+    "014ca0bc36a5c9ce053434ec36b7dc6d7184fed251ebb6b62b7721d0f38be509": {
+      "bytes": 11078824,
+      "lines": 4642,
+      "gzip_bytes": 2125116,
+      "url": null
+    },
     "0685be46c9854ad16a95cb4ee1e73039e0456ab28cafe324d6ca35cc2c0a74dc": {
       "bytes": 8096092,
       "lines": 3761,
