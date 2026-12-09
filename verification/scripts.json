@@ -1066,8 +1066,8 @@
    "class": "supported campaign replay",
    "why": "other code or a live page names it, beside the jobs that ran it",
    "owner": "experiments",
-   "jobs": 2,
-   "lastJob": "20261209-162021-exercise-the-stock-release-rehearsal-for-c03d7340f09c",
+   "jobs": 4,
+   "lastJob": "20261209-172544-compare-the-pinned-writer-migration-inve-508ebfe8b99a",
    "lastJobStatus": null,
    "lastWorkedAt": null,
    "replayCheck": {
@@ -2777,17 +2777,19 @@
   {
    "script": "verification/experiments/run-operations-recovery/incidents.py",
    "class": "supported campaign replay",
-   "why": "other code or a live page names it",
+   "why": "a test names it, and the default test run runs that test",
    "owner": "experiments",
    "jobs": 0,
    "lastJob": null,
    "lastJobStatus": null,
    "lastWorkedAt": null,
    "replayCheck": {
-    "kind": "none",
-    "by": null
+    "kind": "test",
+    "by": "llm-dlc/tools/test_writer_runs.py"
    },
-   "tests": [],
+   "tests": [
+    "llm-dlc/tools/test_writer_runs.py"
+   ],
    "code": [
     "verification/experiments/run-operations-recovery/rehearse.py"
    ],
@@ -2841,6 +2843,7 @@
    },
    "tests": [],
    "code": [
+    "verification/experiments/event-driven-commits/rehearse.py",
     "verification/experiments/run-operations-recovery/rehearse.py"
    ],
    "pages": [
@@ -4862,7 +4865,9 @@
    "tests": [
     "lib/tools/test_changed_selection.py"
    ],
-   "code": [],
+   "code": [
+    "llm-dlc/tools/writer_reviews.py"
+   ],
    "pages": [
     "verification/assembly/attempts/20261203-224012-pr-commons-collect-7-review-389b922a/20261203-224012-pr-commons-collect-7-review-389b922a.001.ab87f0/receipt.json",
     "verification/assembly/attempts/20261203-224012-pr-commons-collect-7-review-389b922a/20261203-224012-pr-commons-collect-7-review-389b922a.001.ab87f0/spec.json",
@@ -4919,7 +4924,9 @@
    "tests": [
     "lib/tools/test_changed_selection.py"
    ],
-   "code": [],
+   "code": [
+    "llm-dlc/tools/writer_reviews.py"
+   ],
    "pages": [
     "verification/assembly/attempts/20261203-224012-pr-commons-collect-7-review-389b922a/20261203-224012-pr-commons-collect-7-review-389b922a.001.ab87f0/receipt.json",
     "verification/assembly/attempts/20261203-224012-pr-commons-collect-7-review-389b922a/20261203-224012-pr-commons-collect-7-review-389b922a.001.ab87f0/spec.json",

@@ -75,3 +75,16 @@ Integrated verification job `20261209-172537-exercise-integrated-writer-recovery
 `20261209-172544-compare-the-pinned-writer-migration-inve-508ebfe8b99a` compares the reviewed and kickoff SHAs.
 The next decision is to qualify the switch from the old writer at a paused baseline, restore pending work on
 an empty host, and evaluate both worker receipts before recommending a live cutover.
+
+At source `1af1cd29f797ae07969a5645152d3d46b5eb6c32`, the shadow job passed in 8.4 seconds at 279.6 MiB.
+It counted 5,998 commits, 998 manifests, 8,731 bindings and 998 metrics files. All 7,978 reachable distinct
+trailer bindings were present. Of the dispositions, 1,407 had verified publication evidence, 24 were withdrawn
+and 7,300 were pending. Of the pending bindings, 5,583 carried only a historical locator. Publication receipts
+or tags supplied 154 links absent from the manifests. The selected range included 144 commits, five merges,
+42 jobs and 209 trace snapshots. All 204 queue entries were inspected and this observation found zero pending
+source choices. The output matched the collector's declared 1,387 bytes and SHA-256
+`3dfb9bbde28bae6478f440392dfb970b62279d15b0866b6becd528dfbb58c503`. [Shadow receipt](../../verification/experiments/event-driven-commits/shadow-receipt.json)
+
+The integrated attempt exhausted its 3 GiB ceiling after 31.7 seconds and produced no functional receipt.
+Job `20261209-173216-exercise-integrated-writer-recovery-and` repeats the same source and command with a
+9 GiB limit. Continue qualifying cutover and existing authorization while it runs.

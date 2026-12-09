@@ -12,26 +12,26 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-12-07T20:52:15.837Z",
-  "ended": "2026-12-09T17:32:45.440Z",
-  "duration_seconds": 160830,
+  "ended": "2026-12-09T17:37:22.240Z",
+  "duration_seconds": 161106,
   "stats": {
     "turns": 10,
-    "api_calls": 1769,
-    "tool_calls": 3932,
-    "tool_errors": 124,
+    "api_calls": 1787,
+    "tool_calls": 3973,
+    "tool_errors": 127,
     "compactions": 6,
     "peak_context_tokens": 550751,
     "usage": {
-      "input_tokens": 1954684,
-      "output_tokens": 1024954,
-      "cache_read_input_tokens": 512041216,
+      "input_tokens": 1972895,
+      "output_tokens": 1036040,
+      "cache_read_input_tokens": 515284608,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 1932,
-    "exec": 1721,
-    "apply_patch": 245,
+    "Bash": 1952,
+    "exec": 1739,
+    "apply_patch": 248,
     "wait": 30,
     "send_message_to_user_async": 3,
     "sleep": 1
@@ -92,6 +92,7 @@
     "llm-dlc/tools/sync.py",
     "llm-dlc/tools/sync_commands/commit.py",
     "llm-dlc/tools/sync_commands/hook.py",
+    "llm-dlc/tools/sync_commands/hook_commit.py",
     "llm-dlc/tools/sync_commands/push.py",
     "llm-dlc/tools/sync_commands/trace.py",
     "llm-dlc/tools/sync_commands/unpublish.py",
@@ -110,6 +111,7 @@
     "llm-dlc/tools/test_review_preparation.py",
     "llm-dlc/tools/test_round_handoff.py",
     "llm-dlc/tools/test_run_operations.py",
+    "llm-dlc/tools/test_writer_cutover.py",
     "llm-dlc/tools/test_writer_publication.py",
     "llm-dlc/tools/test_writer_recovery.py",
     "llm-dlc/tools/test_writer_review.py",
@@ -240,24 +242,24 @@
     {
       "index": 6,
       "started": "2026-12-09T17:25:18.404Z",
-      "ended": "2026-12-09T17:32:45.440Z",
+      "ended": "2026-12-09T17:37:22.240Z",
       "turns": 0,
-      "api_calls": 43,
+      "api_calls": 61,
       "usage": {
-        "input_tokens": 144265,
-        "output_tokens": 16617,
-        "cache_read_input_tokens": 4907904,
+        "input_tokens": 162476,
+        "output_tokens": 27703,
+        "cache_read_input_tokens": 8151296,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 169912
+      "peak_context_tokens": 196912
     }
   ],
   "log": {
-    "sha256": "2981823d9144be105e09f4c715d99f717d7fcf8df08a5f7f5014771827ec4dcf",
-    "bytes": 28935660,
-    "lines": 14842,
-    "gzip_bytes": 5625392,
-    "path": "llm-dlc/traces/01a25247-4ff0-7c01-9817-f65cc4d00a6b/logs/2981823d9144be105e09f4c715d99f717d7fcf8df08a5f7f5014771827ec4dcf.jsonl.gz"
+    "sha256": "f758939d57afced3dc554d7c3f8676661e093cea4ece95c3b012dbc7947a94c3",
+    "bytes": 29331740,
+    "lines": 14979,
+    "gzip_bytes": 5705287,
+    "path": "llm-dlc/traces/01a25247-4ff0-7c01-9817-f65cc4d00a6b/logs/f758939d57afced3dc554d7c3f8676661e093cea4ece95c3b012dbc7947a94c3.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -660,6 +662,14 @@
       "summary": "Recover proof reviews and agent continuations (verification pending)",
       "body": "Bind the complete review and its sidecars to the collected receipt and selected assessment. Journal the selected run parent, approved inputs, launch reservation and ordinary queue wake. Exercise interrupted publication, incompatible decisions, scope, stop, restore and unknown launches against real local Git and jj.\n\nEight focused run, review and recovery controls passed. The original JUnit receipt rendered 42 files and contradictory Resilience4j rows preserved the prior review. Integrated job 20261209-172537-exercise-integrated-writer-recovery-and-6addaf6a9081 and migration job 20261209-172544-compare-the-pinned-writer-migration-inve-508ebfe8b99a retain the independent runner observations. Next qualify cutover at a paused baseline, recover pending work and evaluate both receipts.",
       "log_sha256": "2981823d9144be105e09f4c715d99f717d7fcf8df08a5f7f5014771827ec4dcf"
+    },
+    {
+      "change_id": "mnoltsllslpwlquxyqpxrtpmnkwmnxmu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record migration parity and retry recovery (verification pending)",
+      "body": "Verify the 1,387-byte collector output at 6976fc4c5a37 against its declared SHA-256. All 7,978 reachable bindings appear in the pinned manifests. The inventory separates verified public evidence, withdrawn cuts and historical locators. The integrated job reached its 3 GiB ceiling before recording a verdict.\n\nRetry 20261209-173216-exercise-integrated-writer-recovery-and pins the exact source and command from the first attempt with a 9 GiB cap. Next test the paused baseline switch, compatible rollback and command recovery on an empty host.",
+      "log_sha256": "f758939d57afced3dc554d7c3f8676661e093cea4ece95c3b012dbc7947a94c3"
     }
   ],
   "logs": {
@@ -955,6 +965,12 @@
       "bytes": 15386561,
       "lines": 7645,
       "gzip_bytes": 2951351,
+      "url": null
+    },
+    "f758939d57afced3dc554d7c3f8676661e093cea4ece95c3b012dbc7947a94c3": {
+      "bytes": 29331740,
+      "lines": 14979,
+      "gzip_bytes": 5705287,
       "url": null
     },
     "fb38a769c9c52afc33fe681448889b2cad25a158a9395e15682969c7bbd33b00": {

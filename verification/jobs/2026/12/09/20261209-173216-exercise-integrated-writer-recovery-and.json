@@ -1,0 +1,48 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261209-173216-exercise-integrated-writer-recovery-and",
+  "title": "Exercise integrated writer recovery and original proof reviews",
+  "description": "Reopen persisted local submissions, review and run commands after faults. Check the Pulsar and Jackson incidents, the two original proof receipts, a real default test gate and remote byte readback on isolated stores.",
+  "purpose": "verify",
+  "labels": {
+    "capability": [
+      "commit-writer:integrated"
+    ]
+  },
+  "case": "event-driven-commits",
+  "submitted": {
+    "at": "2026-12-09T17:32:16+00:00",
+    "session": "01a25247-4ff0-7c01-9817-f65cc4d00a6b",
+    "run": "single-event-driven-commits"
+  },
+  "requires": [
+    "python3",
+    "git",
+    "jj",
+    "cargo"
+  ],
+  "resources": {
+    "cpus": 2.0,
+    "memory": "6G",
+    "duration": "2m",
+    "timeout": "10m",
+    "disk": "6G",
+    "memoryLimit": "9G",
+    "notes": "The preceding attempt exhausted 3 GiB reading the retained JUnit and Resilience4j evidence. Keep the source and commands identical and measure the full run."
+  },
+  "steps": [
+    {
+      "name": "Rehearse writer and incident recovery",
+      "run": "python3 verification/experiments/event-driven-commits/rehearse.py --all --output verification/experiments/event-driven-commits/functional-receipt.json",
+      "cwd": "."
+    }
+  ],
+  "outputs": [
+    "verification/experiments/event-driven-commits/functional-receipt.json"
+  ],
+  "supersedes": "20261209-172537-exercise-integrated-writer-recovery-and-6addaf6a9081",
+  "source": {
+    "revision": "1af1cd29f797ae07969a5645152d3d46b5eb6c32"
+  }
+}
