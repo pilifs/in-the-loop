@@ -42128,114 +42128,122 @@
     },
     {
       "change_id": "msxquxtpzvnkostprutqpptpmsorvxwx",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "e43c67efc573f8b386ef8bc65570f4f489eb881b",
+      "immutable": true,
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
       "log_sha256": "beae854938254c3fd69ec63bad24c1ad8a0b377e21897211a34b8a4689a7f04e"
     },
     {
       "change_id": "lqlssknrrysvyswuzllvwsluyslmxzky",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "b318a31cf4f09e335352cc7c442c53fe323fd04f",
+      "immutable": true,
       "summary": "Set up brief 03 by reusing the concurrency-transfer-10 builds",
       "body": "Brief 03 (event-driven commits hardening) uses two cases whose comparisons already name verification/setups/concurrency-transfer-10/request.json: Pulsar #25988 (landed-tests at builds, receipt 9552c2c0497a) and JUnit Framework #6261 (landed-tests at tests-run, receipt 1a72b5b98efb). The setup reuses that request, its lock 079be08ef99a and both receipts unchanged, and submitted no job. A request of the brief's own was drafted and dropped before submission: a readiness key covers the batch name and lock path, so it would have rebuilt both cases from source under new keys.\n\nChecked read-only: both receipts are satisfied and every archive entry list reads in full. The Pulsar class paths that classpath.py writes from the receipt give the managed-ledger jar digests the plan binds on both sides. JUnit job e8fa692f's result (SHA-256 750b93a9578d) and all 39 declared outputs match the checkout, including the 26 observation rows. Its private-archive copy is remote only, so restoring it is left to the domain run. Also left to the domain run and its watcher: the one Pulsar proof start, and provisioning the scoped writer, producer workspaces and staging boundary. The page lists the exact writer, checkpoint, release-rehearsal and readback commands at 04b284e6. Its Setup record section was written by setup.py record. The record also rewrote the shared folder's own record with only renderer wording changes, and those files were restored.",
       "log_sha256": "59473ddeda66262b22eeef370f18b782d393db964e5e13f6dea9c88d522b998e"
     },
     {
       "change_id": "xnzryslmrxpkowqxwtwznruxusrqpsvn",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "cf6db94e60b3c4c7e8d2e2184316d96ac65dc6e2",
+      "immutable": true,
       "summary": "Record the watcher’s decisions and queue log for event-driven-commits-hardening-setup",
       "body": "Record the watcher’s progress on the single-agent run event-driven-commits-hardening-setup before landing its work.",
       "log_sha256": "59473ddeda66262b22eeef370f18b782d393db964e5e13f6dea9c88d522b998e"
     },
     {
       "change_id": "xyzuksosllsusvrzlokmlpyuvtvkrqmw",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "4fabe1890645b9f3d72ee91cff0007e3602fe460",
+      "immutable": true,
       "summary": "Merge the single-agent run event-driven-commits-hardening-setup into...",
       "body": "The single-agent run event-driven-commits-hardening-setup (session 18ba414a-c841-4dad-9476-68f4cec1cede) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "59473ddeda66262b22eeef370f18b782d393db964e5e13f6dea9c88d522b998e"
     },
     {
       "change_id": "vmlymusyomxppzxrruumstmrtsrpryty",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "96e17e3d189b856be548a0b526b04edc3d65a2b9",
+      "immutable": true,
       "summary": "Put the setup record of event-driven-commits-hardening into its brief",
       "body": "The setup run event-driven-commits-hardening-setup left a 'Setup record' section in its record (jobs/setup.py writes it, in five fixed sections), and brief_queue.py put it into llm-dlc/loops/03-event-driven-commits-hardening.md and ~/code/scripts/analysis/03-event-driven-commits-hardening.md, for the domain agent.",
       "log_sha256": "59473ddeda66262b22eeef370f18b782d393db964e5e13f6dea9c88d522b998e"
     },
     {
       "change_id": "zutxntwrryxwovnlymvtlqupuvwuzuqs",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "aa35c6ec92f31a697a3ee612b71ee63cbd916100",
+      "immutable": true,
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
       "log_sha256": "59473ddeda66262b22eeef370f18b782d393db964e5e13f6dea9c88d522b998e"
     },
     {
       "change_id": "zykztlptnuotkozqkxnqmnoltqylvpzx",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "47a0b9283ded666f9ef5b386d2a63a3d404473f1",
+      "immutable": true,
       "summary": "Stage round 1 of event-driven-commits-hardening",
       "body": "The brief event-driven-commits-hardening declared its round 1 (2 position(s), 2 membership(s), plan fe0c572f4a7f). It is staged: nothing of it is released until the brief's phase has landed with the declaration.",
       "log_sha256": "8b8578018f5020f09270df00cd65d3b2c137d9a8dc2b69229ed5dc76fb64c1b1"
     },
     {
       "change_id": "ynnyvvonsrltzkolzzklwynqvukqrvwv",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "2507c8559047c75f71a29d8a6fc63c484eff2af6",
+      "immutable": true,
       "summary": "Record the watcher’s decisions and queue log for event-driven-commits-hardening",
       "body": "Record the watcher’s progress on the single-agent run event-driven-commits-hardening before landing its work.",
       "log_sha256": "f218591fffc2b43e7c9158f332d4c7b1aae75d99ad3ec7ee61fa0fd53cdb80a2"
     },
     {
       "change_id": "utyqkzzxzqospvputmvqktyupnoqzyyk",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "bfe028ff5def44cb5bb8c0ef4e797e7df15a23c3",
+      "immutable": true,
       "summary": "Record the two-PR writer baseline and first producer refusal",
       "body": "The configured setup landed at 2c4d4bf16da0. An independent ordinary archive restore verified JUnit's 49,503-byte result, all 39 files and 26 caller observations. An isolated replay refused the sibling-only Pulsar parent, admitted the eligible peer and reopened the owning binding. Both real staging workspaces started at the landed writer 04b284e64518.\n\nBoth producers received exit 2 on their first receipt lookup while the staging watcher opened the same ledger. The initial refs, selected parents, input hashes and reproduction commands are retained. Next qualify membership of a linked rehearsal workspace, then stage the two distinct producer roles. Zero new proof jobs have started.",
       "log_sha256": "f218591fffc2b43e7c9158f332d4c7b1aae75d99ad3ec7ee61fa0fd53cdb80a2"
     },
     {
       "change_id": "vvyorlkvtpkypntwuvypoquzpprsstom",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "268b70a5b3a8139bf716ad7cab322d0fafc51746",
+      "immutable": true,
       "summary": "Recognize registered producers in their owning release rehearsal",
       "body": "The landed writer refused both real linked producer workspaces in the two-PR staging rehearsal. Resolve a Git worktree through its shared clone and reverse registration, or a non-colocated jj workspace through its owning registry. The existing rehearsal identity and private-state checks continue to apply. A copied pointer or a workspace of another rehearsal fails the guard.\n\nThe focused tests exercised valid and mismatched ownership. Changed-path run 8c08162522ab449d9d5eb73ddee59a27 cleanly passed 1,529 tests across all 79 selected suites with zero skips. Next re-open both producer readers in a distinct staging attempt and declare the two case members. Neither case has spent its proof budget.",
       "log_sha256": "f218591fffc2b43e7c9158f332d4c7b1aae75d99ad3ec7ee61fa0fd53cdb80a2"
     },
     {
       "change_id": "zptvqryumxzvyqulukvoommrrkoopsqk",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "160ae27491d853db034330b54ae78873149abd1a",
+      "immutable": true,
       "summary": "Prepare the scoped two-PR watcher and independent reader",
       "body": "Bind the staging worktrees to the real queue member and generation. The driver uses the normal watcher landing, can lose the first Pulsar acknowledgement, obtains a covering test receipt and reads Git tags and served bytes from a separate checkout. The producer instructions allocate one original-deployment Pulsar job and zero JUnit proof jobs.\n\nChecked the scope and absent-binding refusals, initial remote refs and member paths. All 227 tests in the twelve selected suites passed with zero skips. The two member instructions passed the case-material checks. Next repeat both first-refusal reads at this committed repair and stage both assisted members for the watcher.",
       "log_sha256": "f218591fffc2b43e7c9158f332d4c7b1aae75d99ad3ec7ee61fa0fd53cdb80a2"
     },
     {
       "change_id": "mkqqlsqqurxlvvzqypoyxvpmurpxxtyq",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "73a1b59480dc01b51ce72027191222219bcf6050",
+      "immutable": true,
       "summary": "Stage the two real writer producers and retain their entry receipts",
       "body": "The queue accepted round 1, plan fe0c572f4a7f006a2fdb8a5fb2ceef4af046d6d85baa6b9acda18bf770c1ec0c. Its two assisted members have separate workspaces and distinct budgets. Pulsar owns one fresh caller job and A's pending promotion. JUnit owns the original receipt recovery and B's checkpoint during that interval. No new proof job has started yet.\n\nBoth repaired producers and the watcher read the same ledger at 75e9b60ade37470ae308a766cc6bcf273fc92a42. Both refused a mismatched rehearsal and independent Git refs held. Verified all eight pinned assets, nine report links, the two-case table and all 434 selected tests across 16 suites. The next evaluator decision is to independently settle the frozen staged ranges and score both cases after the watcher returns their receipts.",
       "log_sha256": "f218591fffc2b43e7c9158f332d4c7b1aae75d99ad3ec7ee61fa0fd53cdb80a2"
     },
     {
       "change_id": "snqytswxupyzvqynlyypnvrolxyvqtou",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "c565661f7a884812055b1571b5b79eeb5d61f2fe",
+      "immutable": true,
       "summary": "Merge the staged round with its watcher's trace binding",
       "body": "The queue's staging commit e02805a0debd owns the missing setup-era trace binding 8058a43a03ab. Merge its two queue-journal revisions with the feature handoff and let the trace regenerator reconcile the one conflicting manifest. The staged declaration, repair and case assets match the exercised inputs; the declaration still has two members and plan fe0c572f4a7f.\n\nThe repository check now reports zero errors. Merged-tree selection c88ff1468297481d8315ed91fc905a98 passed all 1,529 tests across 79 suites without skips. Round 1 awaits the watcher's await-round handoff. There are no fresh proof job IDs yet. After the real members return, restore the Pulsar cut, settle each frozen release in order and grade both PRs from independent readback.",
       "log_sha256": "f218591fffc2b43e7c9158f332d4c7b1aae75d99ad3ec7ee61fa0fd53cdb80a2"
     },
     {
       "change_id": "pqopswwnlyxntkspzzwwsntrqkvppmmw",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "51df1bca568e77443a7fcf31a792cc288dd9207c",
+      "immutable": true,
       "summary": "Merge the single-agent run event-driven-commits-hardening into the line",
       "body": "The single-agent run event-driven-commits-hardening (session abaf5e8b-2258-41fb-b177-52fb6a14dcb7) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "f218591fffc2b43e7c9158f332d4c7b1aae75d99ad3ec7ee61fa0fd53cdb80a2"
+    },
+    {
+      "change_id": "txsmzyoqmxusnrsnrtyuozuwnzxrynrp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue a brief to be generated from 1 pull requests: pr-pulsar-25988-a5e936821734",
+      "body": "The list of pull requests ~/code/in-the-loop/verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/assessments/writer03-eviction-receipt/pr-pulsar-25988-a5e936821734-urls.md is copied unchanged to verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/assessments/writer03-eviction-receipt/pr-pulsar-25988-a5e936821734-urls.md and put on the brief queue (llm-dlc/tools/brief_queue.py), at the end. A brief author (gpt-6.2-astra) writes its brief into llm-dlc/loops/pr-pulsar-25988-a5e936821734-brief.md, and that brief is then queued right after the list, with a setup phase and a domain run as any other.",
       "log_sha256": "f218591fffc2b43e7c9158f332d4c7b1aae75d99ad3ec7ee61fa0fd53cdb80a2"
     }
   ],
