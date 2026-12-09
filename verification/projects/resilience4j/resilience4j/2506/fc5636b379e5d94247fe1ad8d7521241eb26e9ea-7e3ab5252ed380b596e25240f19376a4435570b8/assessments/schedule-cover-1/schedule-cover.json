@@ -1,0 +1,111 @@
+{
+  "schema": "schedule-cover-question/v1",
+  "claims": [
+    {
+      "claim": "X4.6",
+      "actors": 2,
+      "scenario": {
+        "class": "OnePermitOwnedOnceByCancelAndRelease",
+        "source": "public/scenario/OnePermitOwnedOnceByCancelAndRelease.java",
+        "sha256": "cbeb34fbe5618daa531877af21a6c284c2853a591611240ffac4c7dddd73b135"
+      },
+      "allowed": [
+        "cancel=true W1=cancelled W2=granted available=0 events=P returned=W2 final=1",
+        "cancel=false W1=granted W2=pending available=0 events=P returned=W1 W2-after=granted available-after=0 events-after=P,P returned-last=W2 final=1"
+      ],
+      "expected": {
+        "fix": "established"
+      },
+      "runLimits": {
+        "fix": 600
+      }
+    },
+    {
+      "claim": "X4.19",
+      "actors": 3,
+      "scenario": {
+        "class": "OnePermitOwnedOnceByCancelReleaseAndExpiry",
+        "source": "public/scenario/OnePermitOwnedOnceByCancelReleaseAndExpiry.java",
+        "sha256": "ca7bfd4c3a95917647fc80b489b94f4e0c6f9fbc100f07c2924a0fb7c58b53f5"
+      },
+      "allowed": [
+        "cancel=true W1=cancelled W2=granted available=0 events=P returned=W2 final=1",
+        "cancel=false W1=granted W2=pending available=0 events=P returned=W1 W2-after=granted available-after=0 events-after=P,P returned-last=W2 final=1",
+        "cancel=false W1=expired(BulkheadFullException) W2=granted available=0 events=R,P returned=W2 final=1",
+        "cancel=false W1=expired(BulkheadFullException) W2=granted available=0 events=P,R returned=W2 final=1"
+      ],
+      "expected": {
+        "fix": "established"
+      },
+      "runLimits": {
+        "fix": 200
+      }
+    },
+    {
+      "claim": "X4.20",
+      "actors": 2,
+      "scenario": {
+        "class": "OnePermitOwnedOnceWithInlineReturn",
+        "source": "public/scenario/OnePermitOwnedOnceWithInlineReturn.java",
+        "sha256": "fdad33f9c1234c0fc46f7757536657d61eb727cab41c9eed1f0c278aafbdc15f"
+      },
+      "allowed": [
+        "cancel=true W1=cancelled W2=granted callback-exit=absent trace=P,W2-success available=0 returned=W2 final=1",
+        "cancel=false W1=granted W2=granted callback-exit=W2-pending,1 trace=P,enter,exit,P,W2-success available=0 returned=W1-in-callback,W2 final=1"
+      ],
+      "expected": {
+        "fix": "established"
+      },
+      "runLimits": {
+        "fix": 150
+      }
+    }
+  ],
+  "diagnostics": {
+    "asPublicCallsMakeIt": {
+      "scenario": {
+        "class": "OnePermitOwnedOnceOnTheBulkheadsOwnScheduler",
+        "source": "public/scenario/OnePermitOwnedOnceOnTheBulkheadsOwnScheduler.java",
+        "sha256": "e4452d16a18edbc616a3e0cacd27840f32a6c3b624394f6b670211e074086509"
+      },
+      "actors": 2,
+      "expectedStop": "actors: a thread the scenario started that is no registered actor (the bulkhead's own timeout scheduler's worker)"
+    },
+    "lostReturnControl": {
+      "claim": "X4.7",
+      "sameQuestion": "X4.6",
+      "sourceFixture": "public/fixtures/fix-source/SemaphoreBulkhead.java",
+      "sourceBlob": "63765076dafeb7dd414a2a316ea1dc210f88d63a",
+      "classSha256": {
+        "recompiled-unchanged": "07c91052b23d33c484365bddc0ba62a63bfea4b67fe3728525289055fe8b6f23",
+        "lost-reserved-permit": "b3f910077caa2260fe54b80c8de1c9256649a7dbf6bbac4969df7e87f4d612cf"
+      },
+      "expected": "refuted",
+      "lostObservation": "cancel=true W1=cancelled W2=pending available=0 events=none owners=0 ledger=broken",
+      "runLimits": {
+        "landed": 400,
+        "withProposedController": 60
+      }
+    },
+    "withProposedController": {
+      "proposal": "0baea7981eae5f8df7e6112e4bfcc22deb3e4051c5cbba54a79fe8e65b061418",
+      "controllerPath": "examples/tools/targets/java/schedules/ScheduleController.java",
+      "controllerSha256": "184536af407ac41a782ee714d52df1fcabe38c9532c8022bdeca16d6de92b75e",
+      "claims": [
+        "X4.6",
+        "X4.19",
+        "X4.20"
+      ],
+      "runLimits": {
+        "X4.6": 800,
+        "X4.19": 300,
+        "X4.20": 200
+      },
+      "expected": {
+        "X4.6": "open or established: not known whether 800 runs end the search",
+        "X4.19": "open at 300 runs",
+        "X4.20": "open at 200 runs"
+      }
+    }
+  }
+}

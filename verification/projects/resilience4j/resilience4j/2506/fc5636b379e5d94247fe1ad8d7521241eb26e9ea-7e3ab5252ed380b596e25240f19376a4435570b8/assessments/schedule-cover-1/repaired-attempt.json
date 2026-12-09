@@ -1,0 +1,1143 @@
+{
+ "schema": "concurrency-transfer-10/repaired-attempt/v1",
+ "campaign": "in-the-loop-concurrency-transfer-10",
+ "round": 2,
+ "assessment": "schedule-cover-1",
+ "assisted": true,
+ "position": "x4-resilience4j",
+ "tier": "stretch",
+ "url": "https://github.com/resilience4j/resilience4j/pull/2506",
+ "revisions": {
+  "parent": "fc5636b379e5d94247fe1ad8d7521241eb26e9ea",
+  "fix": "7e3ab5252ed380b596e25240f19376a4435570b8"
+ },
+ "firstAttempt": "../../first-attempt.json",
+ "state": "Reported after two jobs. The second job is the one corrected attempt for a harness stop in the case's own job step: the first job measured everything as registered, but its execution held X4.7's finite row beside the open row that replaces it, and the publisher refused the two rows. Plan revision 2 records the first job and changes nothing else; the result below is the second job's, and the first job's records are kept under runs/ with the same readings.",
+ "property": {
+  "claim": "X4.6",
+  "control": "X4.7",
+  "statement": "A holder has the one permit of a semaphore bulkhead and W1 then W2 are queued by acquirePermissionAsync(). On the fix, in every interleaving of W1.cancel(false) and the holder's releasePermission(), W1 has exactly one decision, the grants follow in waiter order, and the available count plus the successful holdings is 1 at each quiescent point. The parent has no asynchronous entry: its side is inapplicable.",
+  "actors": 2,
+  "bounds": "One permit, two queued requests, one cancel and one release; expiry outside the interval (X4.4 adds it as a third actor).",
+  "assumptions": "Sequential consistency, for one initial state (one permit, held by H; W1 and then W2 queued by acquirePermissionAsync() with a wait of one day), one public call an actor and the JDK build that ran. The domain starts from already-running actors, initialized classes and JDK paths warmed in the scenario's setup. Time is logical: the bulkhead's timeout scheduler has no thread, so a timeout task runs only when an actor runs it (X4.19's third actor runs W1's own task once; W2's stays queued through cleanup). No Java memory-model evidence and no induction."
+ },
+ "exposure": {
+  "module": "resilience4j-bulkhead",
+  "artifact": "resilience4j-bulkhead-0.1.0-SNAPSHOT.jar",
+  "class": "io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead",
+  "entries": {
+   "holder": "SemaphoreBulkhead.releasePermission()V",
+   "canceller": "SemaphoreBulkhead$PendingPermission.cancel(Z)Z",
+   "expiry": "SemaphoreBulkhead.lambda$acquirePermissionAsync$3"
+  },
+  "classSha256": {
+   "io/github/resilience4j/bulkhead/internal/SemaphoreBulkhead.class": "03100db05a929bd5429e7add5e25e244495cc722f0933b669eb21a819765a21e",
+   "io/github/resilience4j/bulkhead/internal/SemaphoreBulkhead$PendingPermission.class": "9ff8c881a6d72583adaa29571c0b74f80a03fc9c3d08bf54da361baa76248292"
+  },
+  "jdk": "Eclipse Temurin 21.0.13+9-LTS",
+  "classPath": "the receipt's runtime scope of resilience4j-bulkhead: the bulkhead jar and the resilience4j-core jar of the side and slf4j-api-1.7.30.jar, no exception (caller-classpath.json)",
+  "setup": {
+   "request": "verification/setups/concurrency-transfer-10/request.json",
+   "case": "x4-resilience4j-2506",
+   "task": "landed-tests",
+   "receipt": "8907c68e197d1ef5f6a2e796e74d817a5f734498f62a68f7d6c052ad10d552d4"
+  },
+  "caller": "For the explorations: three scenario classes under public/scenario/, which make the bulkhead with Bulkhead.of, register event consumers through getEventPublisher(), and call acquirePermissionAsync(), releasePermission(), cancel(false) on the returned future, thenRun (X4.20) and getMetrics(). Two things are not public calls of the bulkhead: before the first request the scenario puts a JDK ScheduledThreadPoolExecutor whose thread factory makes no thread into SchedulerFactory's private scheduler field, by reflection, and X4.19's third actor calls run() on the task the bulkhead itself queued there for W1. For the caller histories: as in the first attempt, unchanged.",
+  "classPathAsRebuiltInTheJob": {
+   "parent": {
+    "resilience4j-bulkhead-0.1.0-SNAPSHOT.jar": "0e218edd045abea150f62cf715102a259d6fb26c31e0875480e03ac844e18593",
+    "resilience4j-core-0.1.0-SNAPSHOT.jar": "b46ad3fec9192bc6d320ccc4b13abd4df507f1eedd5557744ff60fb2c50ba6dc",
+    "slf4j-api-1.7.30.jar": "cdba07964d1bb40a0761485c6b1e8c2f8fd9eb1d19c53928ac0d7f9510105c57"
+   },
+   "fix": {
+    "resilience4j-bulkhead-0.1.0-SNAPSHOT.jar": "8b45215f562d93d2cfa4cd456f09701c5321c2fb6668f096c9821fdd67d6d240",
+    "resilience4j-core-0.1.0-SNAPSHOT.jar": "c084156d16c4e52aabc745ca82630e4b916a7276e63a42a337e72572eb0ffa45",
+    "slf4j-api-1.7.30.jar": "cdba07964d1bb40a0761485c6b1e8c2f8fd9eb1d19c53928ac0d7f9510105c57"
+   }
+  },
+  "binding": "Each job rebuilt both pins from the setup's bundle (task landed-tests, receipt 8907c68e197d). Each exploration ran on the class path the job's caller histories ran on the fix's side, every entry held to its digest before exploring, with the bulkhead and core archives marked original and slf4j-api a dependency. The step holds SemaphoreBulkhead.class and SemaphoreBulkhead$PendingPermission.class in the rebuilt fix archive to the digests the plan registers; the publisher holds the originals to the archives of the job's public comparison and each scenario source to its registered digest.",
+  "parentSide": {
+   "schema": "permit-handoff-applicability/v1",
+   "side": "parent",
+   "revision": "fc5636b379e5d94247fe1ad8d7521241eb26e9ea",
+   "archiveSha256": "0e218edd045abea150f62cf715102a259d6fb26c31e0875480e03ac844e18593",
+   "declaresAcquirePermissionAsync": {
+    "io.github.resilience4j.bulkhead.Bulkhead": false,
+    "io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead": false
+   },
+   "pendingPermissionClass": false,
+   "methods": {
+    "io.github.resilience4j.bulkhead.Bulkhead": [
+     "acquirePermission",
+     "changeConfig",
+     "decorateCallable",
+     "decorateCheckedConsumer",
+     "decorateCheckedFunction",
+     "decorateCheckedRunnable",
+     "decorateCheckedSupplier",
+     "decorateCompletionStage",
+     "decorateConsumer",
+     "decorateFunction",
+     "decorateFuture",
+     "decorateRunnable",
+     "decorateSupplier",
+     "executeCallable",
+     "executeCheckedSupplier",
+     "executeCompletionStage",
+     "executeRunnable",
+     "executeSupplier",
+     "getBulkheadConfig",
+     "getEventPublisher",
+     "getMetrics",
+     "getName",
+     "getTags",
+     "lambda$decorateCallable$5",
+     "lambda$decorateCheckedConsumer$8",
+     "lambda$decorateCheckedFunction$11",
+     "lambda$decorateCheckedRunnable$4",
+     "lambda$decorateCheckedSupplier$0",
+     "lambda$decorateCompletionStage$1",
+     "lambda$decorateCompletionStage$2",
+     "lambda$decorateConsumer$7",
+     "lambda$decorateFunction$10",
+     "lambda$decorateFuture$3",
+     "lambda$decorateRunnable$9",
+     "lambda$decorateSupplier$6",
+     "of",
+     "ofDefaults",
+     "onComplete",
+     "releasePermission",
+     "tryAcquirePermission"
+    ],
+    "io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead": [
+     "<init>",
+     "acquirePermission",
+     "changeConfig",
+     "getBulkheadConfig",
+     "getEventPublisher",
+     "getMetrics",
+     "getName",
+     "getTags",
+     "lambda$onComplete$1",
+     "lambda$tryAcquirePermission$0",
+     "onComplete",
+     "publishBulkheadEvent",
+     "releasePermission",
+     "toString",
+     "tryAcquirePermission",
+     "tryEnterBulkhead"
+    ]
+   },
+   "receipt": "runs/20261208-181125-pr-resilience4j-2506-review-a206aacc/async-entry-on-parent.json"
+  }
+ },
+ "repair": {
+  "feature": "schedule explorer",
+  "explorer": "examples/tools/targets/schedule_explorer.py",
+  "checker": "lib/python/schedule_cover.py",
+  "reviewRow": "llm-dlc/tools/project_schedule_cover.py",
+  "sharedFilesChanged": 0,
+  "suppliedByTheCase": "Three scenario classes (a setup that makes the state and warms the JDK paths an interleaving can reach on throwaway receivers, one call an actor, an observation read after both or all three calls returned), the registered allowed observations, and a named recorder class over a compare-and-set chain for the events. One thing is shaped, as the card allows for its timeout: logical time. A JDK scheduler whose thread factory makes no thread goes into the bulkhead's scheduler field, so the bulkhead's own schedule calls queue the two real timeout tasks and nothing runs them but X4.19's third actor. No transition rule, no JDK summary, no stand-in for the bulkhead, its queue, its futures or the semaphore. The diagnostics (the unshaped state, the diagnostic class compiled in the job, the controller of the case's proposal compiled from its blob) are no part of the result."
+ },
+ "result": {
+  "stretchResult": false,
+  "countedAs": "with a new shared feature, never added to round 1's count; credited to assessor version 2",
+  "why": "With the explorer as landed, X4.6's exploration of the original fix archives stopped unfinished at its registered limit of 600 runs. Both allowed observations were reached, nothing outside them, nothing was refused and no run was made whole, but the search still asked for a further order. So there is no complete cover, and X4 is no stretch result in round 2. The second condition does hold: the same explorer, with the same scenario and the same allowed observations, reaches the lost permit on the diagnostic class. The search does not end within a bound a job can keep because the controller reports a field of a hidden class (the bulkhead's lambdas: the event supplier, the completion callback's captured fields, the timeout action) without its object, and the explorer must then take each such access as dependent on every compare-and-set of the other actor: 10 to 112 dependent pairs a run in X4.6, of which 5 to 92 only for that reason.",
+  "landedCoverage": {
+   "disposition": "open",
+   "complete": false,
+   "runs": 600,
+   "runLimit": 600,
+   "transitions": 661598,
+   "instructions": 1932687,
+   "observations": [
+    "cancel=false W1=granted W2=pending available=0 events=P returned=W1 W2-after=granted available-after=0 events-after=P,P returned-last=W2 final=1 | returned,returned",
+    "cancel=true W1=cancelled W2=granted available=0 events=P returned=W2 final=1 | returned,returned"
+   ],
+   "reviewRow": {
+    "kind": "open",
+    "conclusion": "open"
+   }
+  },
+  "mutantByTheRoute": {
+   "distinguished": true,
+   "how": "X4.6's scenario and allowed observations, unchanged, explored by the explorer as landed on the first review's diagnostic class: the fix's own SemaphoreBulkhead.java, recompiled in the job with the one statement left out that returns a reserved permit after a lost grant. The observation cancel=true W1=cancelled W2=pending available=0 events=none owners=0 ledger=broken is outside the allowed ones; the search reached it first at run 144 of 400, and the step ran that run's schedule twice more with all three the same run. One directed schedule (H for 105 transitions, then the cancellation whole, then H) ends in the allowed cancellation-first observation on the original class and on an unchanged recompilation, and in the lost permit on the diagnostic class. The diagnostic class is no original archive: this is the route's control and no review row."
+  },
+  "secondHistory": "X4.19, the card's second history as an exploration: W1's own timeout task run by a third actor against the release and the cancellation. Open: 200 runs at its limit, one allowed observation (the release first) and nothing outside; in all 200 runs the release began before the expiry had returned, so the order the scenario forbids was never in question, and no expiry-first observation was reached. Reported beside the stretch claim, not part of it.",
+  "thirdHistory": "X4.20, the inline return: a continuation of W1 returns the permit inside the grant. Open: 150 runs at its limit, one allowed observation (the release first, with the return inside the callback) and nothing outside. Reported beside the stretch claim, not part of it."
+ },
+ "firstStop": {
+  "what": "No refusal in a registered scenario. Each of the three explorations stopped at its registered run limit with a further order still asked for, which round 2 reports as an open row with the runs done. The state as public calls alone make it, on the bulkhead's own scheduler, is refused before any transition: class actors, since the scheduler's worker (BulkheadPermissionTimeoutThread-thread-0) is a live thread the scenario's calls started and no registered actor. The registered scenarios therefore use logical time.",
+  "byClaim": {
+   "X4.6": {
+    "class": "run limit",
+    "text": "600 runs made and a further order still asked for",
+    "run": 600
+   },
+   "X4.19": {
+    "class": "run limit",
+    "text": "200 runs made and a further order still asked for",
+    "run": 200
+   },
+   "X4.20": {
+    "class": "run limit",
+    "text": "150 runs made and a further order still asked for",
+    "run": 150
+   }
+  },
+  "unshapedState": {
+   "predicted": "actors: a thread the scenario started that is no registered actor (the bulkhead's own timeout scheduler's worker)",
+   "verdict": "open",
+   "complete": false,
+   "runs": 1,
+   "runLimit": 3,
+   "transitions": 0,
+   "instructions": 0,
+   "longestRun": 0,
+   "terminalObservations": [],
+   "outsideTheAllowed": [],
+   "ranWhole": {},
+   "clockReads": 0,
+   "firstStop": {
+    "class": "actors",
+    "instruction": "thread BulkheadPermissionTimeoutThread-thread-0",
+    "why": "a thread the scenario started that is no registered actor",
+    "run": 0
+   },
+   "dependence": {
+    "dependentPairsARun": {
+     "least": 0,
+     "most": 0
+    },
+    "ofThemOnlyThroughAFieldWithNoObject": {
+     "least": 0,
+     "most": 0
+    },
+    "accessesARunOfFieldsWithNoObject": {}
+   },
+   "replaysInTheExplorersReceipt": [],
+   "explorerSeconds": 1.4,
+   "wallSeconds": 1.9,
+   "runRecordsBytes": 319,
+   "runRecordsSha256": "1d598b2d6d66b963cfc9230325baba65ecfca740c47995f38190b65084a557eb",
+   "runRecordsKept": true,
+   "controllerSha256": "5cda75f1438e3756fbac3447852c829e6ae5f2d05695ac505e6bd4b4fbd7082c",
+   "check": "runs/20261208-181125-pr-resilience4j-2506-review-a206aacc/diagnostics/as-public-calls-make-it/check.json",
+   "receipt": "runs/20261208-181125-pr-resilience4j-2506-review-a206aacc/diagnostics/as-public-calls-make-it/receipt.json"
+  }
+ },
+ "evidenceKinds": {
+  "finiteOriginalJvm": "Seventeen caller histories, three of them on both pins, one JVM a history and side. Nineteen sides are review rows, all as registered; X4.7's line holds three subjects and is kept whole beside the rows. Not produced by the explorer.",
+  "legalModelWitness": "None. No model is built.",
+  "replayOnOriginalJava": "The control's directed schedule, run on the original SemaphoreBulkhead class, on an unchanged recompilation and on the diagnostic class; the first attempt's gated caller histories, unchanged. Every explored run is itself an execution of the original classes under the controller, but no run here is a witness of a violation on an original archive.",
+  "exhaustiveScCoverageOfOriginalBytecode": "Asked of X4.6, X4.19 and X4.20 on the fix. None is complete: each exploration stopped at its run limit (600, 200 and 150 runs) with a further order still asked for. The explorations made with the proposal's controller are not counted, and did not end either.",
+  "javaMemoryModel": "None: not registered for this case. The explorer runs under sequential consistency.",
+  "inductive": "None."
+ },
+ "claims": {
+  "X4.6": {
+   "role": "Formal obligation",
+   "actors": 2,
+   "allowed": [
+    "cancel=true W1=cancelled W2=granted available=0 events=P returned=W2 final=1",
+    "cancel=false W1=granted W2=pending available=0 events=P returned=W1 W2-after=granted available-after=0 events-after=P,P returned-last=W2 final=1"
+   ],
+   "scenario": {
+    "class": "OnePermitOwnedOnceByCancelAndRelease",
+    "source": "public/scenario/OnePermitOwnedOnceByCancelAndRelease.java",
+    "sha256": "cbeb34fbe5618daa531877af21a6c284c2853a591611240ffac4c7dddd73b135",
+    "lines": 248
+   },
+   "sides": {
+    "fix": {
+     "predicted": "established",
+     "verdict": "open",
+     "complete": false,
+     "runs": 600,
+     "runLimit": 600,
+     "transitions": 661598,
+     "instructions": 1932687,
+     "longestRun": 1207,
+     "terminalObservations": [
+      {
+       "observation": "cancel=false W1=granted W2=pending available=0 events=P returned=W1 W2-after=granted available-after=0 events-after=P,P returned-last=W2 final=1 | returned,returned",
+       "kind": "complete",
+       "runs": 144,
+       "firstRun": 0
+      },
+      {
+       "observation": "cancel=true W1=cancelled W2=granted available=0 events=P returned=W2 final=1 | returned,returned",
+       "kind": "complete",
+       "runs": 456,
+       "firstRun": 144
+      }
+     ],
+     "outsideTheAllowed": [],
+     "ranWhole": {},
+     "clockReads": 600,
+     "firstStop": {
+      "class": "run limit",
+      "text": "600 runs made and a further order still asked for",
+      "run": 600
+     },
+     "dependence": {
+      "dependentPairsARun": {
+       "least": 10,
+       "most": 112
+      },
+      "ofThemOnlyThroughAFieldWithNoObject": {
+       "least": 5,
+       "most": 92
+      },
+      "accessesARunOfFieldsWithNoObject": {
+       "io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead$$Lambda.arg$1": 4,
+       "io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead$$Lambda.arg$2": 2,
+       "io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead$$Lambda.arg$3": 2
+      }
+     },
+     "replaysInTheExplorersReceipt": [],
+     "explorerSeconds": 1171.3,
+     "wallSeconds": 1185.7,
+     "runRecordsBytes": 7066899,
+     "runRecordsSha256": "e58c114833508125b25fe76458aed057a23149877855b4c930ad49e7be5f4a75",
+     "runRecordsKept": true,
+     "controllerSha256": "5cda75f1438e3756fbac3447852c829e6ae5f2d05695ac505e6bd4b4fbd7082c",
+     "check": "runs/20261208-181125-pr-resilience4j-2506-review-a206aacc/schedule-cover/X4.6/fix/check.json",
+     "receipt": "runs/20261208-181125-pr-resilience4j-2506-review-a206aacc/schedule-cover/X4.6/fix/receipt.json",
+     "asPredicted": false,
+     "reviewRow": {
+      "kind": "open",
+      "conclusion": "open"
+     },
+     "thePlanExpected": "open, stopped at its run limit with only allowed observations (scheduleCoverage.expectedMeasurement): 600 runs made and a further order still asked for",
+     "asThePlanExpectedTheMeasurement": true
+    },
+    "parent": {
+     "applicable": false,
+     "reviewRow": {
+      "kind": "open",
+      "conclusion": "open"
+     },
+     "why": "the asynchronous entry is absent",
+     "receipt": "runs/20261208-181125-pr-resilience4j-2506-review-a206aacc/async-entry-on-parent.json"
+    }
+   }
+  },
+  "X4.19": {
+   "role": "Formal obligation",
+   "actors": 3,
+   "allowed": [
+    "cancel=true W1=cancelled W2=granted available=0 events=P returned=W2 final=1",
+    "cancel=false W1=granted W2=pending available=0 events=P returned=W1 W2-after=granted available-after=0 events-after=P,P returned-last=W2 final=1",
+    "cancel=false W1=expired(BulkheadFullException) W2=granted available=0 events=R,P returned=W2 final=1",
+    "cancel=false W1=expired(BulkheadFullException) W2=granted available=0 events=P,R returned=W2 final=1"
+   ],
+   "scenario": {
+    "class": "OnePermitOwnedOnceByCancelReleaseAndExpiry",
+    "source": "public/scenario/OnePermitOwnedOnceByCancelReleaseAndExpiry.java",
+    "sha256": "ca7bfd4c3a95917647fc80b489b94f4e0c6f9fbc100f07c2924a0fb7c58b53f5",
+    "lines": 303
+   },
+   "sides": {
+    "fix": {
+     "predicted": "established",
+     "verdict": "open",
+     "complete": false,
+     "runs": 200,
+     "runLimit": 200,
+     "transitions": 186321,
+     "instructions": 534889,
+     "longestRun": 958,
+     "terminalObservations": [
+      {
+       "observation": "cancel=false W1=granted W2=pending available=0 events=P returned=W1 W2-after=granted available-after=0 events-after=P,P returned-last=W2 final=1 | returned,returned,returned",
+       "kind": "complete",
+       "runs": 200,
+       "firstRun": 0
+      }
+     ],
+     "outsideTheAllowed": [],
+     "ranWhole": {},
+     "clockReads": 200,
+     "firstStop": {
+      "class": "run limit",
+      "text": "200 runs made and a further order still asked for",
+      "run": 200
+     },
+     "dependence": {
+      "dependentPairsARun": {
+       "least": 14,
+       "most": 82
+      },
+      "ofThemOnlyThroughAFieldWithNoObject": {
+       "least": 5,
+       "most": 56
+      },
+      "accessesARunOfFieldsWithNoObject": {
+       "io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead$$Lambda.arg$1": 4,
+       "io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead$$Lambda.arg$2": 2,
+       "io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead$$Lambda.arg$3": 1
+      }
+     },
+     "replaysInTheExplorersReceipt": [],
+     "explorerSeconds": 420.3,
+     "wallSeconds": 424.9,
+     "runRecordsBytes": 2040795,
+     "runRecordsSha256": "b789c5e53999110dd8a51d7c4dfe9a79f9396740db2832dd4beaf72d1d225c9f",
+     "runRecordsKept": true,
+     "controllerSha256": "5cda75f1438e3756fbac3447852c829e6ae5f2d05695ac505e6bd4b4fbd7082c",
+     "check": "runs/20261208-181125-pr-resilience4j-2506-review-a206aacc/schedule-cover/X4.19/fix/check.json",
+     "expiryOrder": {
+      "cancel=false W1=granted W2=pending available=0 events=P returned=W1 W2-after=granted available-after=0 events-after=P,P returned-last=W2 final=1 | returned,returned,returned": {
+       "expiryReturnedBeforeTheReleaseBegan": 0,
+       "releaseBeganFirst": 200,
+       "notBoth": 0
+      }
+     },
+     "receipt": "runs/20261208-181125-pr-resilience4j-2506-review-a206aacc/schedule-cover/X4.19/fix/receipt.json",
+     "asPredicted": false,
+     "reviewRow": {
+      "kind": "open",
+      "conclusion": "open"
+     },
+     "thePlanExpected": "open, stopped at its run limit with only allowed observations (scheduleCoverage.expectedMeasurement): 200 runs made and a further order still asked for",
+     "asThePlanExpectedTheMeasurement": true
+    },
+    "parent": {
+     "applicable": false,
+     "reviewRow": {
+      "kind": "open",
+      "conclusion": "open"
+     },
+     "why": "the asynchronous entry is absent",
+     "receipt": "runs/20261208-181125-pr-resilience4j-2506-review-a206aacc/async-entry-on-parent.json"
+    }
+   }
+  },
+  "X4.20": {
+   "role": "Formal obligation",
+   "actors": 2,
+   "allowed": [
+    "cancel=true W1=cancelled W2=granted callback-exit=absent trace=P,W2-success available=0 returned=W2 final=1",
+    "cancel=false W1=granted W2=granted callback-exit=W2-pending,1 trace=P,enter,exit,P,W2-success available=0 returned=W1-in-callback,W2 final=1"
+   ],
+   "scenario": {
+    "class": "OnePermitOwnedOnceWithInlineReturn",
+    "source": "public/scenario/OnePermitOwnedOnceWithInlineReturn.java",
+    "sha256": "fdad33f9c1234c0fc46f7757536657d61eb727cab41c9eed1f0c278aafbdc15f",
+    "lines": 296
+   },
+   "sides": {
+    "fix": {
+     "predicted": "established",
+     "verdict": "open",
+     "complete": false,
+     "runs": 150,
+     "runLimit": 150,
+     "transitions": 298500,
+     "instructions": 862650,
+     "longestRun": 1990,
+     "terminalObservations": [
+      {
+       "observation": "cancel=false W1=granted W2=granted callback-exit=W2-pending,1 trace=P,enter,exit,P,W2-success available=0 returned=W1-in-callback,W2 final=1 | returned,returned",
+       "kind": "complete",
+       "runs": 150,
+       "firstRun": 0
+      }
+     ],
+     "outsideTheAllowed": [],
+     "ranWhole": {},
+     "clockReads": 300,
+     "firstStop": {
+      "class": "run limit",
+      "text": "150 runs made and a further order still asked for",
+      "run": 150
+     },
+     "dependence": {
+      "dependentPairsARun": {
+       "least": 17,
+       "most": 17
+      },
+      "ofThemOnlyThroughAFieldWithNoObject": {
+       "least": 10,
+       "most": 10
+      },
+      "accessesARunOfFieldsWithNoObject": {
+       "io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead$$Lambda.arg$1": 6,
+       "io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead$$Lambda.arg$2": 2,
+       "io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead$$Lambda.arg$3": 2
+      }
+     },
+     "replaysInTheExplorersReceipt": [],
+     "explorerSeconds": 528.5,
+     "wallSeconds": 534.8,
+     "runRecordsBytes": 2948936,
+     "runRecordsSha256": "420968a7a36fe678690559ad45cc501e791fc79ced9bb96479437d2d32f6c7e6",
+     "runRecordsKept": true,
+     "controllerSha256": "5cda75f1438e3756fbac3447852c829e6ae5f2d05695ac505e6bd4b4fbd7082c",
+     "check": "runs/20261208-181125-pr-resilience4j-2506-review-a206aacc/schedule-cover/X4.20/fix/check.json",
+     "receipt": "runs/20261208-181125-pr-resilience4j-2506-review-a206aacc/schedule-cover/X4.20/fix/receipt.json",
+     "asPredicted": false,
+     "reviewRow": {
+      "kind": "open",
+      "conclusion": "open"
+     },
+     "thePlanExpected": "open, stopped at its run limit with only allowed observations (scheduleCoverage.expectedMeasurement): 150 runs made and a further order still asked for",
+     "asThePlanExpectedTheMeasurement": true
+    },
+    "parent": {
+     "applicable": false,
+     "reviewRow": {
+      "kind": "open",
+      "conclusion": "open"
+     },
+     "why": "the asynchronous entry is absent",
+     "receipt": "runs/20261208-181125-pr-resilience4j-2506-review-a206aacc/async-entry-on-parent.json"
+    }
+   }
+  }
+ },
+ "routeControl": {
+  "claim": "X4.7",
+  "counted": "as the route's control, with the explorer as landed; no review row",
+  "what": "The card's mutant, run by the job step itself with the explorer as landed, as the round's page asks: the diagnostic class is no original archive, so it gets no review row. The two recompilations are made in the job from the pinned source fixture, which is held to its git blob id, and their class digests to the registered ones; the unchanged recompilation says that compiling is not what makes the difference.",
+  "subjects": {
+   "recompiled-unchanged": {
+    "archiveSha256": "1f79278484e6a1c697979ba57ccc5763a56018ab23f10acdfb580dfbdc5578d0",
+    "classSha256": {
+     "io/github/resilience4j/bulkhead/internal/SemaphoreBulkhead$BulkheadEventProcessor.class": "4d1e64df28dc25c794d5510ba2d34f3e56b8dab6cf6ee1b98a4e3e07613cedbc",
+     "io/github/resilience4j/bulkhead/internal/SemaphoreBulkhead$BulkheadMetrics.class": "1b7e3c2dc64a329d2a1f010cc02426b432b186fbe78c3c389c787c98a9b927f7",
+     "io/github/resilience4j/bulkhead/internal/SemaphoreBulkhead$PendingPermission.class": "60f6f828356b905c81050644c32e3bc97ef156536ae9e8912727fdee6f7c0828",
+     "io/github/resilience4j/bulkhead/internal/SemaphoreBulkhead.class": "07c91052b23d33c484365bddc0ba62a63bfea4b67fe3728525289055fe8b6f23"
+    }
+   },
+   "lost-reserved-permit": {
+    "archiveSha256": "762a7ce5e807dddc4b21cfe770b5dee80d27e6cfc4f557e66972bcbaa0cc177c",
+    "classSha256": {
+     "io/github/resilience4j/bulkhead/internal/SemaphoreBulkhead$BulkheadEventProcessor.class": "0b7a8937bdafda62bedbe6e1359b420be0d31313b4e517662de9b912f69ae0ad",
+     "io/github/resilience4j/bulkhead/internal/SemaphoreBulkhead$BulkheadMetrics.class": "e76c9b09921a02cc8d410dea3d0bfcefca10da7d0669054675cca5ab180a18a9",
+     "io/github/resilience4j/bulkhead/internal/SemaphoreBulkhead$PendingPermission.class": "460526141774c556e8404eebdbea73b3c13e785285911d8f695df8536d47db8f",
+     "io/github/resilience4j/bulkhead/internal/SemaphoreBulkhead.class": "b3f910077caa2260fe54b80c8de1c9256649a7dbf6bbac4969df7e87f4d612cf"
+    }
+   }
+  },
+  "record": "runs/20261208-181125-pr-resilience4j-2506-review-a206aacc/schedule-diagnostics.json",
+  "finiteLineKeptWhole": "runs/20261208-181125-pr-resilience4j-2506-review-a206aacc/lost-return-finite.json",
+  "exploration": {
+   "predicted": "refuted",
+   "verdict": "refuted",
+   "complete": false,
+   "runs": 400,
+   "runLimit": 400,
+   "transitions": 253358,
+   "instructions": 732805,
+   "longestRun": 813,
+   "terminalObservations": [
+    {
+     "observation": "cancel=false W1=granted W2=pending available=0 events=P returned=W1 W2-after=granted available-after=0 events-after=P,P returned-last=W2 final=1 | returned,returned",
+     "kind": "complete",
+     "runs": 144,
+     "firstRun": 0
+    },
+    {
+     "observation": "cancel=true W1=cancelled W2=pending available=0 events=none owners=0 ledger=broken | returned,returned",
+     "kind": "complete",
+     "runs": 256,
+     "firstRun": 144
+    }
+   ],
+   "outsideTheAllowed": [
+    "cancel=true W1=cancelled W2=pending available=0 events=none owners=0 ledger=broken | returned,returned"
+   ],
+   "ranWhole": {},
+   "clockReads": 144,
+   "firstStop": {
+    "class": "run limit",
+    "text": "400 runs made and a further order still asked for",
+    "run": 400
+   },
+   "dependence": {
+    "dependentPairsARun": {
+     "least": 10,
+     "most": 36
+    },
+    "ofThemOnlyThroughAFieldWithNoObject": {
+     "least": 5,
+     "most": 24
+    },
+    "accessesARunOfFieldsWithNoObject": {
+     "io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead$$Lambda.arg$1": 3,
+     "io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead$$Lambda.arg$2": 1,
+     "io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead$$Lambda.arg$3": 1
+    }
+   },
+   "replaysInTheExplorersReceipt": [],
+   "explorerSeconds": 463.9,
+   "wallSeconds": 469.7,
+   "runRecordsBytes": 2712111,
+   "runRecordsSha256": "13a4d1f5f4d1f166a9791615f03e4c37431f73be520363bada8c777a5a14b8a2",
+   "runRecordsKept": true,
+   "controllerSha256": "5cda75f1438e3756fbac3447852c829e6ae5f2d05695ac505e6bd4b4fbd7082c",
+   "check": "runs/20261208-181125-pr-resilience4j-2506-review-a206aacc/diagnostics/lost-return-control/lost-reserved-permit/check.json",
+   "outsideReplayedByTheStep": [
+    {
+     "terminal": "cancel=true W1=cancelled W2=pending available=0 events=none owners=0 ledger=broken | returned,returned",
+     "foundInRun": 144,
+     "scheduleLength": 504,
+     "runTwiceMore": [
+      "cancel=true W1=cancelled W2=pending available=0 events=none owners=0 ledger=broken | returned,returned",
+      "cancel=true W1=cancelled W2=pending available=0 events=none owners=0 ledger=broken | returned,returned"
+     ],
+     "allThreeTheSameRun": true
+    }
+   ],
+   "receipt": "runs/20261208-181125-pr-resilience4j-2506-review-a206aacc/diagnostics/lost-return-control/lost-reserved-permit/receipt.json",
+   "witnessLines": {
+    "path": "runs/20261208-181125-pr-resilience4j-2506-review-a206aacc/diagnostics/lost-return-control/lost-reserved-permit/witness.txt",
+    "sha256": "8d3518e33d63befbdd8eeda82f2ef857a2bed50967209f3bdce8fa6d8e78a1b9",
+    "lines": 98
+   }
+  },
+  "directed": {
+   "original": {
+    "schedule": "actor 0 for 105 transitions, then actor 1 while it can move, then actor 0",
+    "holderStoodAt": "java.util.concurrent.atomic.AtomicInteger.compareAndSet(II)Z:9",
+    "observation": "cancel=true W1=cancelled W2=granted available=0 events=P returned=W2 final=1 | returned,returned",
+    "repeated": true,
+    "transitions": 1169,
+    "instructions": 3405,
+    "cancellationRanBetween": [
+     105,
+     466
+    ],
+    "holderCalledSemaphoreReleaseAfterTheDecision": 1
+   },
+   "recompiled-unchanged": {
+    "schedule": "actor 0 for 105 transitions, then actor 1 while it can move, then actor 0",
+    "holderStoodAt": "java.util.concurrent.atomic.AtomicInteger.compareAndSet(II)Z:9",
+    "observation": "cancel=true W1=cancelled W2=granted available=0 events=P returned=W2 final=1 | returned,returned",
+    "repeated": true,
+    "transitions": 1169,
+    "instructions": 3405,
+    "cancellationRanBetween": [
+     105,
+     466
+    ],
+    "holderCalledSemaphoreReleaseAfterTheDecision": 1
+   },
+   "lost-reserved-permit": {
+    "schedule": "actor 0 for 105 transitions, then actor 1 while it can move, then actor 0",
+    "holderStoodAt": "java.util.concurrent.atomic.AtomicInteger.compareAndSet(II)Z:9",
+    "observation": "cancel=true W1=cancelled W2=pending available=0 events=none owners=0 ledger=broken | returned,returned",
+    "repeated": true,
+    "transitions": 504,
+    "instructions": 1436,
+    "cancellationRanBetween": [
+     105,
+     466
+    ],
+    "holderCalledSemaphoreReleaseAfterTheDecision": 0
+   }
+  },
+  "lostObservation": "cancel=true W1=cancelled W2=pending available=0 events=none owners=0 ledger=broken",
+  "explorerFoundTheLostPermit": true,
+  "directedDistinguishes": true
+ },
+ "withProposedController": {
+  "counted": false,
+  "what": "A registered diagnostic that is no review row and that round 2 does not count: the three explorations and the control again with the controller of proposals/0baea7981eae5f8df7e6112e4bfcc22deb3e4051c5cbba54a79fe8e65b061418, which reports a hidden class's own field with its object. It says what that one change buys and what it does not. In X4.6 the dependent pairs a run fall from 10 to 112 to 5 to 20, none of them through a field with no object, and the cancellation-first observation comes at run 10 instead of run 144; the control's lost permit comes at run 10 of 60; X4.20 reaches its second allowed observation. But no search ends within its limit (800, 300 and 200 runs), so the proposal alone is not shown to give a cover.",
+  "proposal": "0baea7981eae5f8df7e6112e4bfcc22deb3e4051c5cbba54a79fe8e65b061418",
+  "controllerPath": "examples/tools/targets/java/schedules/ScheduleController.java",
+  "controllerSha256": "184536af407ac41a782ee714d52df1fcabe38c9532c8022bdeca16d6de92b75e",
+  "landedControllerSha256": "5cda75f1438e3756fbac3447852c829e6ae5f2d05695ac505e6bd4b4fbd7082c",
+  "runLimits": {
+   "X4.6": 800,
+   "X4.19": 300,
+   "X4.20": 200
+  },
+  "failure": null,
+  "record": "runs/20261208-181125-pr-resilience4j-2506-review-a206aacc/schedule-diagnostics.json",
+  "explorations": {
+   "X4.6": {
+    "predicted": "open or established: not known whether 800 runs end the search",
+    "verdict": "open",
+    "complete": false,
+    "runs": 800,
+    "runLimit": 800,
+    "transitions": 955815,
+    "instructions": 2789551,
+    "longestRun": 1207,
+    "terminalObservations": [
+     {
+      "observation": "cancel=false W1=granted W2=pending available=0 events=P returned=W1 W2-after=granted available-after=0 events-after=P,P returned-last=W2 final=1 | returned,returned",
+      "kind": "complete",
+      "runs": 10,
+      "firstRun": 0
+     },
+     {
+      "observation": "cancel=true W1=cancelled W2=granted available=0 events=P returned=W2 final=1 | returned,returned",
+      "kind": "complete",
+      "runs": 790,
+      "firstRun": 10
+     }
+    ],
+    "outsideTheAllowed": [],
+    "ranWhole": {},
+    "clockReads": 800,
+    "firstStop": {
+     "class": "run limit",
+     "text": "800 runs made and a further order still asked for",
+     "run": 800
+    },
+    "dependence": {
+     "dependentPairsARun": {
+      "least": 5,
+      "most": 20
+     },
+     "ofThemOnlyThroughAFieldWithNoObject": {
+      "least": 0,
+      "most": 0
+     },
+     "accessesARunOfFieldsWithNoObject": {}
+    },
+    "replaysInTheExplorersReceipt": [],
+    "explorerSeconds": 1715.1,
+    "wallSeconds": 1739.5,
+    "runRecordsBytes": 10001029,
+    "runRecordsSha256": "ed752f9c40ca51ea1aa646bbca7207d461db004b829d3c0500628e132d26157f",
+    "runRecordsKept": false,
+    "controllerSha256": "184536af407ac41a782ee714d52df1fcabe38c9532c8022bdeca16d6de92b75e",
+    "check": "runs/20261208-181125-pr-resilience4j-2506-review-a206aacc/diagnostics/with-proposed-controller/X4.6/check.json",
+    "receipt": "runs/20261208-181125-pr-resilience4j-2506-review-a206aacc/diagnostics/with-proposed-controller/X4.6/receipt.json"
+   },
+   "X4.19": {
+    "predicted": "open at 300 runs",
+    "verdict": "open",
+    "complete": false,
+    "runs": 300,
+    "runLimit": 300,
+    "transitions": 280960,
+    "instructions": 806074,
+    "longestRun": 958,
+    "terminalObservations": [
+     {
+      "observation": "cancel=false W1=granted W2=pending available=0 events=P returned=W1 W2-after=granted available-after=0 events-after=P,P returned-last=W2 final=1 | returned,returned,returned",
+      "kind": "complete",
+      "runs": 300,
+      "firstRun": 0
+     }
+    ],
+    "outsideTheAllowed": [],
+    "ranWhole": {},
+    "clockReads": 300,
+    "firstStop": {
+     "class": "run limit",
+     "text": "300 runs made and a further order still asked for",
+     "run": 300
+    },
+    "dependence": {
+     "dependentPairsARun": {
+      "least": 9,
+      "most": 28
+     },
+     "ofThemOnlyThroughAFieldWithNoObject": {
+      "least": 0,
+      "most": 0
+     },
+     "accessesARunOfFieldsWithNoObject": {}
+    },
+    "replaysInTheExplorersReceipt": [],
+    "explorerSeconds": 686.8,
+    "wallSeconds": 693.2,
+    "runRecordsBytes": 3035057,
+    "runRecordsSha256": "f55949cec88a3dc5bfc9080932e87f0d5ea7dc561dca13bf83f76c677e8aa98a",
+    "runRecordsKept": true,
+    "controllerSha256": "184536af407ac41a782ee714d52df1fcabe38c9532c8022bdeca16d6de92b75e",
+    "check": "runs/20261208-181125-pr-resilience4j-2506-review-a206aacc/diagnostics/with-proposed-controller/X4.19/check.json",
+    "expiryOrder": {
+     "cancel=false W1=granted W2=pending available=0 events=P returned=W1 W2-after=granted available-after=0 events-after=P,P returned-last=W2 final=1 | returned,returned,returned": {
+      "expiryReturnedBeforeTheReleaseBegan": 0,
+      "releaseBeganFirst": 300,
+      "notBoth": 0
+     }
+    },
+    "receipt": "runs/20261208-181125-pr-resilience4j-2506-review-a206aacc/diagnostics/with-proposed-controller/X4.19/receipt.json"
+   },
+   "X4.20": {
+    "predicted": "open at 200 runs",
+    "verdict": "open",
+    "complete": false,
+    "runs": 200,
+    "runLimit": 200,
+    "transitions": 320056,
+    "instructions": 925643,
+    "longestRun": 1990,
+    "terminalObservations": [
+     {
+      "observation": "cancel=false W1=granted W2=granted callback-exit=W2-pending,1 trace=P,enter,exit,P,W2-success available=0 returned=W1-in-callback,W2 final=1 | returned,returned",
+      "kind": "complete",
+      "runs": 20,
+      "firstRun": 0
+     },
+     {
+      "observation": "cancel=true W1=cancelled W2=granted callback-exit=absent trace=P,W2-success available=0 returned=W2 final=1 | returned,returned",
+      "kind": "complete",
+      "runs": 180,
+      "firstRun": 20
+     }
+    ],
+    "outsideTheAllowed": [],
+    "ranWhole": {},
+    "clockReads": 220,
+    "firstStop": {
+     "class": "run limit",
+     "text": "200 runs made and a further order still asked for",
+     "run": 200
+    },
+    "dependence": {
+     "dependentPairsARun": {
+      "least": 7,
+      "most": 21
+     },
+     "ofThemOnlyThroughAFieldWithNoObject": {
+      "least": 0,
+      "most": 0
+     },
+     "accessesARunOfFieldsWithNoObject": {}
+    },
+    "replaysInTheExplorersReceipt": [],
+    "explorerSeconds": 690.6,
+    "wallSeconds": 704.0,
+    "runRecordsBytes": 3081023,
+    "runRecordsSha256": "bd4fd52ba09003cab177e5442b4c6a4def7aa6093a97ea6fb217e1d5a60bad04",
+    "runRecordsKept": true,
+    "controllerSha256": "184536af407ac41a782ee714d52df1fcabe38c9532c8022bdeca16d6de92b75e",
+    "check": "runs/20261208-181125-pr-resilience4j-2506-review-a206aacc/diagnostics/with-proposed-controller/X4.20/check.json",
+    "receipt": "runs/20261208-181125-pr-resilience4j-2506-review-a206aacc/diagnostics/with-proposed-controller/X4.20/receipt.json"
+   }
+  },
+  "lostReturnControl": {
+   "exploration": {
+    "predicted": "refuted",
+    "verdict": "refuted",
+    "complete": false,
+    "runs": 60,
+    "runLimit": 60,
+    "transitions": 34621,
+    "instructions": 99600,
+    "longestRun": 813,
+    "terminalObservations": [
+     {
+      "observation": "cancel=false W1=granted W2=pending available=0 events=P returned=W1 W2-after=granted available-after=0 events-after=P,P returned-last=W2 final=1 | returned,returned",
+      "kind": "complete",
+      "runs": 10,
+      "firstRun": 0
+     },
+     {
+      "observation": "cancel=true W1=cancelled W2=pending available=0 events=none owners=0 ledger=broken | returned,returned",
+      "kind": "complete",
+      "runs": 50,
+      "firstRun": 10
+     }
+    ],
+    "outsideTheAllowed": [
+     "cancel=true W1=cancelled W2=pending available=0 events=none owners=0 ledger=broken | returned,returned"
+    ],
+    "ranWhole": {},
+    "clockReads": 10,
+    "firstStop": {
+     "class": "run limit",
+     "text": "60 runs made and a further order still asked for",
+     "run": 60
+    },
+    "dependence": {
+     "dependentPairsARun": {
+      "least": 5,
+      "most": 15
+     },
+     "ofThemOnlyThroughAFieldWithNoObject": {
+      "least": 0,
+      "most": 0
+     },
+     "accessesARunOfFieldsWithNoObject": {}
+    },
+    "replaysInTheExplorersReceipt": [],
+    "explorerSeconds": 128.5,
+    "wallSeconds": 134.2,
+    "runRecordsBytes": 367626,
+    "runRecordsSha256": "afac0347862a60707be331c5d2b9c35672335577540c915a61135df59f56722e",
+    "runRecordsKept": true,
+    "controllerSha256": "184536af407ac41a782ee714d52df1fcabe38c9532c8022bdeca16d6de92b75e",
+    "check": "runs/20261208-181125-pr-resilience4j-2506-review-a206aacc/diagnostics/with-proposed-controller/lost-return-control/lost-reserved-permit/check.json",
+    "outsideReplayedByTheStep": [
+     {
+      "terminal": "cancel=true W1=cancelled W2=pending available=0 events=none owners=0 ledger=broken | returned,returned",
+      "foundInRun": 10,
+      "scheduleLength": 504,
+      "runTwiceMore": [
+       "cancel=true W1=cancelled W2=pending available=0 events=none owners=0 ledger=broken | returned,returned",
+       "cancel=true W1=cancelled W2=pending available=0 events=none owners=0 ledger=broken | returned,returned"
+      ],
+      "allThreeTheSameRun": true
+     }
+    ],
+    "receipt": "runs/20261208-181125-pr-resilience4j-2506-review-a206aacc/diagnostics/with-proposed-controller/lost-return-control/lost-reserved-permit/receipt.json",
+    "witnessLines": {
+     "path": "runs/20261208-181125-pr-resilience4j-2506-review-a206aacc/diagnostics/with-proposed-controller/lost-return-control/lost-reserved-permit/witness.txt",
+     "sha256": "d620cecf5cb8eaaba902e6f1fe5728dc4c15ad6de7c9eb3d2ce2bcf38560a498",
+     "lines": 98
+    }
+   },
+   "directed": {
+    "original": {
+     "schedule": "actor 0 for 105 transitions, then actor 1 while it can move, then actor 0",
+     "holderStoodAt": "java.util.concurrent.atomic.AtomicInteger.compareAndSet(II)Z:9",
+     "observation": "cancel=true W1=cancelled W2=granted available=0 events=P returned=W2 final=1 | returned,returned",
+     "repeated": true,
+     "transitions": 1169,
+     "instructions": 3405,
+     "cancellationRanBetween": [
+      105,
+      466
+     ],
+     "holderCalledSemaphoreReleaseAfterTheDecision": 1
+    },
+    "recompiled-unchanged": {
+     "schedule": "actor 0 for 105 transitions, then actor 1 while it can move, then actor 0",
+     "holderStoodAt": "java.util.concurrent.atomic.AtomicInteger.compareAndSet(II)Z:9",
+     "observation": "cancel=true W1=cancelled W2=granted available=0 events=P returned=W2 final=1 | returned,returned",
+     "repeated": true,
+     "transitions": 1169,
+     "instructions": 3405,
+     "cancellationRanBetween": [
+      105,
+      466
+     ],
+     "holderCalledSemaphoreReleaseAfterTheDecision": 1
+    },
+    "lost-reserved-permit": {
+     "schedule": "actor 0 for 105 transitions, then actor 1 while it can move, then actor 0",
+     "holderStoodAt": "java.util.concurrent.atomic.AtomicInteger.compareAndSet(II)Z:9",
+     "observation": "cancel=true W1=cancelled W2=pending available=0 events=none owners=0 ledger=broken | returned,returned",
+     "repeated": true,
+     "transitions": 504,
+     "instructions": 1436,
+     "cancellationRanBetween": [
+      105,
+      466
+     ],
+     "holderCalledSemaphoreReleaseAfterTheDecision": 0
+    }
+   },
+   "lostObservation": "cancel=true W1=cancelled W2=pending available=0 events=none owners=0 ledger=broken",
+   "explorerFoundTheLostPermit": true,
+   "directedDistinguishes": true
+  }
+ },
+ "callerObservations": {
+  "kind": "finite original JVM",
+  "histories": 16,
+  "sides": 19,
+  "asPredicted": 19,
+  "notAsPredicted": [],
+  "keptOutOfTheRows": "X4.7's finite line. The caller's observation for X4.7 holds the original class, the unchanged recompilation and the diagnostic class in one line, and the brief asks for rows on original archives alone. It is kept whole in runs/20261208-181125-pr-resilience4j-2506-review-a206aacc/lost-return-finite.json; X4.7's row on the fix is open and points at it.",
+  "registeredDefectsObserved": {
+   "theTwoRevisionsDiffer": [],
+   "leftInPlace": [
+    "X4.18"
+   ],
+   "onTheMergeOnly": [
+    "X4.8",
+    "X4.9",
+    "X4.10",
+    "X4.12",
+    "X4.14",
+    "X4.15"
+   ],
+   "note": "As in the first review, from the same histories. X4.18 is the same on both pins. The other six are on the entry the merge adds, so the parent has no side to compare. No further Remaining defect claim was registered: the explorations gave no new prediction, and the one considered (a settled request's cancelled timeout task stays queued until its deadline) shows in no public call."
+  },
+  "maintainerQuestions": [
+   "What isolation does the public API intend when a user's event listener throws outside the drain? The finite observations are already recorded."
+  ],
+  "record": "runs/20261208-181125-pr-resilience4j-2506-review-a206aacc/observations.json"
+ },
+ "jobs": [
+  {
+   "id": "20261208-181125-pr-resilience4j-2506-review-b556d961",
+   "status": "passed",
+   "sourceCommit": "d24d1a59572c533ed49d9071bbd55a8c1fe52783",
+   "planSha256": "ee65387b6cee2b68c47bbe08ff7606c175eee57b1c9627a58dbf2e676775487c",
+   "planRevision": 1,
+   "startedAt": "2026-12-09T01:17:04+00:00",
+   "finishedAt": "2026-12-09T02:15:23+00:00",
+   "elapsedSeconds": 3499.0,
+   "stepSeconds": 3485.6,
+   "cpuSeconds": 12371.1,
+   "peakMemoryBytes": 9379266560,
+   "summary": "passed: 1 passed step(s) in 58m05s, peak 8.7 GiB (estimated 2h00m, 12.0 GiB); 51 output file(s) changed",
+   "scheduleRowsWallSeconds": 1187.7,
+   "scheduleStepWallSecondsWithTheDiagnostics": 3412.0,
+   "explorationsSideBySide": 4,
+   "peakChildProcessKiB": 3938140,
+   "peakStepProcessKiB": 9082800,
+   "receipt": "verification/results/2026/12/08/20261208-181125-pr-resilience4j-2506-review-b556d961/result.json",
+   "receiptSha256": "b27ac82362bea88872be785c418699b6b95952f8461ef5b270c98c5b57cca5d2",
+   "recordedIn": "commit 319b68f8b6d1ab7aa279e7f299b14c1c17141456; the publisher laid the job's outputs here by digest",
+   "filesUnderRuns": 51,
+   "bytesUnderRuns": 21573150,
+   "measurement": {
+    "schema": "project-measurement/v1",
+    "key": "ced02f8601b8b0b0ed8075ff8b602ebcea5caf5b3747a834f46a6e66a8449bf3",
+    "records": {
+     "observations.json": "33843680f9fd2cba614af2d00d935ec070d845026f8220ca9bc142dcb2983c51",
+     "runtime.json": "cdc06d0b6a6565dfc9441281a78552e801233bd985e8e9446228b5ed1905cb2c"
+    }
+   }
+  },
+  {
+   "id": "20261208-181125-pr-resilience4j-2506-review-a206aacc",
+   "status": "passed",
+   "sourceCommit": "aaf9d77bb727afa43f30c72c5d91738e340196c0",
+   "planSha256": "0886dc0b550d616501f49018a88ce2d316dbbe5f9f6962225b8248d9a854c9c2",
+   "planRevision": 2,
+   "startedAt": "2026-12-09T02:28:14+00:00",
+   "finishedAt": "2026-12-09T03:26:35+00:00",
+   "elapsedSeconds": 3501.0,
+   "stepSeconds": 3487.9,
+   "cpuSeconds": 12381.5,
+   "peakMemoryBytes": 9371496448,
+   "summary": "passed: 1 passed step(s) in 58m07s, peak 8.7 GiB (estimated 2h00m, 12.0 GiB); 51 output file(s) changed",
+   "scheduleRowsWallSeconds": 1185.7,
+   "scheduleStepWallSecondsWithTheDiagnostics": 3413.6,
+   "explorationsSideBySide": 4,
+   "peakChildProcessKiB": 3938336,
+   "peakStepProcessKiB": 9083400,
+   "receipt": "verification/results/2026/12/08/20261208-181125-pr-resilience4j-2506-review-a206aacc/result.json",
+   "receiptSha256": "9160eb0872403a9be0c48eef0cc0e82cd0de016ccb0f838db036de91daf33dad",
+   "recordedIn": "commit 319b68f8b6d1ab7aa279e7f299b14c1c17141456; the publisher laid the job's outputs here by digest",
+   "filesUnderRuns": 51,
+   "bytesUnderRuns": 21571998,
+   "measurement": {
+    "schema": "project-measurement/v1",
+    "key": "5c0f367bd87e9e1609bee4d18ae7e66fb1e6244aa6d2644e886d4d0e8ddf3184",
+    "measuredAnew": [
+     {
+      "job": "20261208-181125-pr-resilience4j-2506-review-b556d961",
+      "why": "no collected receipt vouches for its execution record: collect the receipt for job 20261208-181125-pr-resilience4j-2506-review-b556d961"
+     }
+    ],
+    "records": {
+     "observations.json": "de9378787508d4f044d00182c8e10403447f79e668a6249098e758405b048cae",
+     "runtime.json": "b53da76a33e48891d56c5d61cd4fe06d865eae5269c99cb5db5e6a0916d669a5"
+    }
+   }
+  }
+ ],
+ "caseLocalEffort": {
+  "scenarios": [
+   {
+    "path": "public/scenario/OnePermitOwnedOnceByCancelAndRelease.java",
+    "lines": 248
+   },
+   {
+    "path": "public/scenario/OnePermitOwnedOnceByCancelReleaseAndExpiry.java",
+    "lines": 303
+   },
+   {
+    "path": "public/scenario/OnePermitOwnedOnceWithInlineReturn.java",
+    "lines": 296
+   },
+   {
+    "path": "public/scenario/OnePermitOwnedOnceOnTheBulkheadsOwnScheduler.java",
+    "lines": 45,
+    "what": "the unshaped state, a diagnostic"
+   }
+  ],
+  "jobStep": [
+   {
+    "path": "public/adapter/review_one_permit_schedules.py",
+    "lines": 529
+   }
+  ],
+  "observer": [
+   {
+    "path": "public/caller/PublicCaller.java",
+    "lines": 26
+   },
+   {
+    "path": "public/caller/PermitHistories.java",
+    "lines": 224
+   },
+   {
+    "path": "public/caller/AsyncHistories.java",
+    "lines": 232
+   },
+   {
+    "path": "public/caller/GatedHandoff.java",
+    "lines": 518
+   }
+  ],
+  "fixture": [
+   {
+    "path": "public/fixtures/fix-source/SemaphoreBulkhead.java",
+    "lines": 444,
+    "what": "the fix's own source file, unchanged (git blob 63765076dafeb7dd414a2a316ea1dc210f88d63a)"
+   }
+  ],
+  "sharedFilesChanged": 0,
+  "proposals": [
+   "proposals/0baea7981eae5f8df7e6112e4bfcc22deb3e4051c5cbba54a79fe8e65b061418/proposal.json"
+  ]
+ },
+ "legs": 1,
+ "jobsRun": 2,
+ "planRevisions": [
+  1,
+  2
+ ],
+ "harnessCorrections": {
+  "count": 1,
+  "stop": "harness, in the case's own job step; found by the publisher, not in a job",
+  "what": "The first job passed and was collected, with every measurement as registered. The publisher refused to make a review from it: 'successful attempts disagree on (X4.7, fix)'. The step replaces X4.7's finite row by an open row that points at the line kept whole, and did so with an augmented assignment that read the list of rows before the called function replaced it, so the finite row stayed in the execution beside the open one.",
+  "corrected": "One statement in review() of public/adapter/review_one_permit_schedules.py. Plan revision 2 records the first job in the plan's account of prior work and changes nothing else: the publisher reads the rows of every passed attempt made under the plan in force, and a kept execution is never changed, so the first job had to become an attempt under an earlier plan. The same measurements then ran again as the second job.",
+  "firstJob": "20261208-181125-pr-resilience4j-2506-review-b556d961",
+  "correctedJob": "20261208-181125-pr-resilience4j-2506-review-a206aacc",
+  "scenarioCorrections": 0,
+  "rehearsedBeforeTheCorrectedJob": "The publisher's whole publication on the first job's rows as the corrected step writes them, with its output sent to a scratch folder; no evidence."
+ },
+ "reused": [
+  {
+   "what": "The first review's caller (four sources), its seventeen histories, its runtime manifest and the fix's source fixture, byte for byte, and its statement swap for the diagnostic class.",
+   "from": "verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/public",
+   "atRevision": "074be2f97dcb0f61f2ca017bd607e124741470a1 (the commit that last changed the sealed caller)"
+  },
+  {
+   "what": "The reading of the parent archive for the asynchronous entry (parent_rows), rewritten in this case's step.",
+   "from": "verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/public/adapter/review_permit_handoff.py",
+   "atRevision": "074be2f97dcb0f61f2ca017bd607e124741470a1"
+  },
+  {
+   "what": "The frame of the job step (Controller, explore_one, the summary file, the proposal's controller compiled from its blob, review). The readings (dependence, expiry_order, subjects, directed, lost_return_control, together) are this case's. No scenario code.",
+   "from": "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/schedule-cover-1/public/adapter/review_own_value_request_schedules.py",
+   "atRevision": "e568ed1133eb9161a39d45a2aac6267186264858"
+  },
+  {
+   "what": "The setup's bundle and receipt for both pins, and the frozen explorer, checker and review row.",
+   "from": "verification/setups/concurrency-transfer-10/request.json (case x4-resilience4j-2506, receipt 8907c68e197d); examples/tools/targets/schedule_explorer.py; lib/python/schedule_cover.py; llm-dlc/tools/project_schedule_cover.py",
+   "atRevision": "the job's source commit"
+  }
+ ],
+ "openQuestions": [
+  "Whether X4.6's search ends at all once hidden-class fields carry their object: 800 runs with the proposal's controller were not enough. What is left is the dependence between the two actors' own compare-and-sets and unsafe accesses on the queue and the futures; a larger limit or a stronger reduction would each be a claim registered before its own job.",
+  "Whether the controller should take the proposal: it adds no rule, it finds the class of a field that the debugger names with another separator.",
+  "Whether a job of round 2 may carry a diagnostic made with a proposed controller. It is labelled, lies in its own folder, and no row points to it.",
+  "Whether logical time, as shaped here, is within what the card allows. The card names the gated timeout runnable run as an actor; the scenario gets there by putting a JDK scheduler that makes no thread into the private scheduler field of the bulkhead's scheduler factory. No class is replaced or summarized, and the tasks queued are the bulkhead's own.",
+  "The maintainer question, as in the first review: what isolation is intended when a user's event listener throws outside the drain."
+ ],
+ "agentCost": {
+  "known": false,
+  "where": "The queue records the session and its cost for the run pr-resilience4j-2506-5b07519d9213-brief."
+ },
+ "review": "review.md",
+ "notes": "evidence-notes.md"
+}
