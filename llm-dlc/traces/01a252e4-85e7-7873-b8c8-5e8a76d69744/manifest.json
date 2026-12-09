@@ -12,25 +12,25 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-12-07T23:44:58.683Z",
-  "ended": "2026-12-09T12:26:42.035Z",
-  "duration_seconds": 132103,
+  "ended": "2026-12-09T12:27:18.248Z",
+  "duration_seconds": 132140,
   "stats": {
     "turns": 19,
-    "api_calls": 551,
-    "tool_calls": 1149,
+    "api_calls": 554,
+    "tool_calls": 1155,
     "tool_errors": 34,
     "compactions": 2,
     "peak_context_tokens": 516862,
     "usage": {
-      "input_tokens": 2016161,
-      "output_tokens": 285902,
-      "cache_read_input_tokens": 150903552,
+      "input_tokens": 2019405,
+      "output_tokens": 287055,
+      "cache_read_input_tokens": 151425536,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 611,
-    "exec": 513,
+    "Bash": 614,
+    "exec": 516,
     "wait": 17,
     "apply_patch": 6,
     "request_user_input_async": 2
@@ -72,24 +72,24 @@
     {
       "index": 2,
       "started": "2026-12-09T11:53:07.950Z",
-      "ended": "2026-12-09T12:26:42.035Z",
+      "ended": "2026-12-09T12:27:18.248Z",
       "turns": 3,
-      "api_calls": 31,
+      "api_calls": 34,
       "usage": {
-        "input_tokens": 146201,
-        "output_tokens": 16510,
-        "cache_read_input_tokens": 3388928,
+        "input_tokens": 149445,
+        "output_tokens": 17663,
+        "cache_read_input_tokens": 3910912,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 172319
+      "peak_context_tokens": 176337
     }
   ],
   "log": {
-    "sha256": "2df6dd7f74247ed0ce019619fe47cd4a2d88b83ad0530a81f161bab89c3ba4f4",
-    "bytes": 10902850,
-    "lines": 4559,
-    "gzip_bytes": 2097520,
-    "path": "llm-dlc/traces/01a252e4-85e7-7873-b8c8-5e8a76d69744/logs/2df6dd7f74247ed0ce019619fe47cd4a2d88b83ad0530a81f161bab89c3ba4f4.jsonl.gz"
+    "sha256": "775b8fa9745715f7fa0c1750928e9d3a36a3a273dae93125ffb8518cc62572d1",
+    "bytes": 10949291,
+    "lines": 4580,
+    "gzip_bytes": 2104861,
+    "path": "llm-dlc/traces/01a252e4-85e7-7873-b8c8-5e8a76d69744/logs/775b8fa9745715f7fa0c1750928e9d3a36a3a273dae93125ffb8518cc62572d1.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -988,6 +988,14 @@
       "summary": "Change the settings of proof-follow-ups on the brief queue",
       "body": "`brief_queue.py set proof-follow-ups`: {\"kind\": \"product\", \"client\": \"codex\", \"model\": \"gpt-6.2-astra\", \"effort\": \"max\", \"session\": \"abaf5e8b-2258-41fb-b177-52fb6a14dcb7\", \"proofMode\": \"as-briefed\", \"setup\": \"claude-opus-5-5\", \"setupEffort\": \"high\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
       "log_sha256": "2df6dd7f74247ed0ce019619fe47cd4a2d88b83ad0530a81f161bab89c3ba4f4"
+    },
+    {
+      "change_id": "xxnqrktnvqyktzszttnsnmzorrytunxu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Change the settings of apache-kafka-30-pr-project-affinity on the brief queue",
+      "body": "`brief_queue.py set apache-kafka-30-pr-project-affinity`: {\"kind\": \"product\", \"client\": \"codex\", \"model\": \"gpt-6.2-astra\", \"effort\": \"max\", \"session\": \"abaf5e8b-2258-41fb-b177-52fb6a14dcb7\", \"proofMode\": \"as-briefed\", \"setup\": \"none\", \"generate\": \"none\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
+      "log_sha256": "775b8fa9745715f7fa0c1750928e9d3a36a3a273dae93125ffb8518cc62572d1"
     }
   ],
   "logs": {
@@ -1169,6 +1177,12 @@
       "bytes": 6032531,
       "lines": 2603,
       "gzip_bytes": 1101595,
+      "url": null
+    },
+    "775b8fa9745715f7fa0c1750928e9d3a36a3a273dae93125ffb8518cc62572d1": {
+      "bytes": 10949291,
+      "lines": 4580,
+      "gzip_bytes": 2104861,
       "url": null
     },
     "7821a7ee1b26971f2702e5785d20f8fbce4c463345fd19de43d3273a326cc817": {
