@@ -272,7 +272,7 @@ class Store(unittest.TestCase):
         log = (LINE * 2).encode()
         with mock.patch.object(redactor, "FINGERPRINTED", tuple(edited)):
             self.assertTrue(detections.rules_changed())
-            self.assertNotEqual(redactor.Redactor.fingerprint(redact), before[1])  # what a cache opened now used to be keyed by
+            self.assertEqual(redactor.Redactor.fingerprint(redact), before[1])  # base and sync clients keep the loaded scanner
             self.assertEqual((detections.versions(redact, self.state), redact.fingerprint()), before)
             self.scans(redact).hits("s1", sync.sha256(log), log)  # scanned by the rules in memory, kept under their key
             # A command started after the edit has loaded the new rules: it finds nothing of the old ones' results.

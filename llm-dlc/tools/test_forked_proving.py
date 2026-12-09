@@ -151,11 +151,17 @@ class OwnedPullRequests(Forks):
         self.assertNotIn("domain-land", first["done"])
         self.assertIn(a.name, self.landed)
         self.assertEqual(self.session_of(a.name), self.session_of(b.name))
+        self.assertTrue(any(r["job"] == "job-a" and r["level"] == "wait" and r["source"] == "queue"
+                            for r in first["jobObservations"]))
         # A's result arriving during B's turn cannot replace B's workspace marker.
         self.job_out[a.name] = []
         self.poll()
         self.assertFalse(a.running())
         self.assertTrue(b.running())
+        shared = [r for r in self.named(a.name)["jobObservations"] if r["reason"] == "waiting-for-proving-session"]
+        self.assertTrue(shared)
+        self.assertEqual((shared[0]["source"], shared[0]["level"], shared[0]["observedAt"]),
+                         ("proving-session", "wait", first["jobCheckpoint"]["at"]))
         self.job_out[a.name] = ["job-a"]
         self.job_out[b.name] = ["job-b"]
         self.end(b.name)

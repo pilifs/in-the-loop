@@ -1,0 +1,75 @@
+"""The public publisher stages all members of a review before making them visible."""
+import hashlib
+import json
+from pathlib import Path
+import tempfile
+import unittest
+from unittest import mock
+
+import project_pr
+import project_review
+import review_preparation
+from project_evidence import JobOutput, write
+
+
+class ReviewPreparation(unittest.TestCase):
+    def test_queued_null_then_collected_receipt_and_retried_private_render(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            scratch = Path(tmp)
+            repo = scratch / "repo"
+            pair = {"url": "https://github.com/fixture/project/pull/1", "before": "a" * 40, "after": "b" * 40,
+                    "entry": "fixture-review", "kind": "submitted", "compare": "fixture comparison",
+                    "submittedHead": "b" * 40, "targetTip": "a" * 40, "submittedAt": "2026-12-07T00:00:00Z"}
+            rel = project_pr.folder(pair)
+            case = repo / rel
+            supporting = "verification/fixtures/standalone-observation.json"
+            plan = {"schema": "project-review-plan/v1", "url": pair["url"], "summary": "One registered open claim",
+                    "revisions": {"parent": pair["before"], "fix": pair["after"]},
+                    "supportingReceipt": supporting,
+                    "claims": [{"id": "Q", "statement": "Observe the original", "role": "Control",
+                                "basis": "Independent fixture", "domain": "one sample"}]}
+            job = "20261207-000000-fixture"
+            write(case / "comparison.json", pair)
+            write(case / "plan.json", plan)
+            write(repo / "verification/batches/fixture-review-proof.json", {"rows": {"review": {"history": [{"job": job}]}}})
+            view = {"jobs": [{"id": job, "state": "queued", "why": None}]}
+            pending = project_review.publish(repo, pair, view)
+            self.assertEqual(pending["attempts"][0]["blocker"], "awaiting a collected job receipt")
+            self.assertIn("awaiting a collected job receipt", (case / "review.md").read_text())
+            self.assertEqual(pending["claims"][0]["sides"]["fix"]["kind"], "open")
+            previous = review_preparation.files(case)
+            collected = repo / "verification/results/2026/12/07" / job
+            name = (rel / "runs" / job / "sample.txt").as_posix()
+            member = collected / "outputs" / name
+            member.parent.mkdir(parents=True)
+            member.write_bytes(b"sample")
+            digest = hashlib.sha256(member.read_bytes()).hexdigest()
+            external = collected / "outputs" / supporting
+            external.parent.mkdir(parents=True)
+            external.write_bytes(b"{}")
+            write(collected / "result.json", {"id": job, "status": "passed", "sourceCommit": pair["after"],
+                  "finishedAt": "2026-12-07T00:01:00Z", "job": {"path": "verification/jobs/sample.json", "spec": {}},
+                  "outputs": [{"path": name, "bytes": 6, "sha256": digest},
+                              {"path": supporting, "bytes": 2, "sha256": review_preparation.sha(external)}]})
+            view["jobs"][0].update(state="collected", result={"where": "collected"})
+            frozen = review_preparation.freeze(repo, pair, view, scratch / "frozen")
+            external.unlink()
+            self.assertEqual(JobOutput(frozen / "tree", job).output(supporting), b"{}")
+            candidate = scratch / "retry"
+            def stop_after_json(*_):
+                self.assertTrue((candidate / rel / "review.json").is_file())
+                raise RuntimeError("presentation")
+            with mock.patch.object(project_review, "render", side_effect=stop_after_json):
+                with self.assertRaisesRegex(RuntimeError, "presentation"):
+                    review_preparation.prepare(frozen, candidate)
+            self.assertFalse(candidate.exists())
+            self.assertEqual(review_preparation.files(case), previous)
+            review, manifest = review_preparation.prepare(frozen, candidate)
+            review_preparation.install(repo, pair, candidate, manifest)
+            self.assertEqual((repo / name).read_bytes(), b"sample")
+            self.assertEqual(json.loads((case / "review.json").read_bytes()), review)
+            self.assertEqual(review["attempts"][0]["receiptSha256"], review_preparation.sha(collected / "result.json"))
+
+
+if __name__ == "__main__":
+    unittest.main()

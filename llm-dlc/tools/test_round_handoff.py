@@ -1480,8 +1480,9 @@ class OneFamilyAtATime(Campaign):
         self.end("pr-up-11-brief-setup")
         code, seen = brief_queue.cmd_watch(self.root, timeout=0)
         flagged = {row["entry"]: row for row in seen["flags"]["unlanded"]}
-        self.assertEqual((code, seen["kind"], sorted(flagged)), (0, "queue", ["pr-up-11-brief", "pr-up-12"]))
-        self.assertIn("waiting for 1 job(s) of its own", flagged["pr-up-11-brief"]["why"])
+        self.assertEqual((code, seen["kind"], sorted(flagged)), (0, "queue", ["pr-up-12"]))
+        waiting, = seen["jobObservations"]["pr-up-11-brief-setup"]
+        self.assertEqual((waiting["job"], waiting["level"], waiting["source"]), ("job-7", "wait", "queue"))
         self.assertIn("did not end well", flagged["pr-up-12"]["why"])
         self.assertEqual(brief_queue.cmd_watch(self.root, timeout=0), (3, {"kind": "nothing", "note": "nothing yet: watch again"}),
                          "what stands is said once")

@@ -361,8 +361,9 @@ def home_literals() -> list[tuple[str, str]]:
 
 def without_home(text: str) -> str:
     """TEXT with each of the two forms written as the redactor writes it (`~`, `-home-user`)."""
+    expression = getattr(redaction_rules, "home_pattern", re.escape)
     for literal, shown in home_literals():
-        text = text.replace(literal, shown)
+        text = re.sub(expression(literal), lambda _: shown, text)
     return text
 
 
@@ -798,13 +799,9 @@ def write_if_changed(path: Path, text: str) -> bool:
 # Results kept between commands, on this machine only, so that bytes already redacted or scanned
 # are not processed again. An entry is used only when its exact inputs are shown to be the same:
 # the content, by its SHA-256, and everything else that decides the result, by a fingerprint.
-# Redacted logs and scans are decided by redactor.py and the rules alone, and
-# their fingerprint (Redactor.fingerprint) covers those two files, the Python version and this
-# machine's redaction literals: an edit to the rest of sync.py keeps them. The workspace
-# byte verifier uses its own format version, independent of those rules. What depends on the
-# rest of sync.py or on metrics.py (a session's synced state, check's metrics entries, the Stop
-# hook's cursor) adds tools_digest(). Anything else, a missing or damaged file included, means the
-# work is done again. `--full` (or LLM_TRACES_FULL=1) trusts no cached result and records fresh
+# Redacted logs and scans use the loaded rule, scanner and literal identity. Verified workspace
+# bytes use a separate store for each verifier. Session-level decisions also depend on the
+# tool implementation. A full audit trusts no cached result and records fresh
 # ones. The files hold digests, lengths, kinds, finding ids, masked values and counts, never a
 # finding's value or any log content.
 
@@ -929,30 +926,11 @@ class CheckCache(redactor.CheckCache):
     def __init__(self, redact: Redactor, path: Path | None = ..., trusted: bool = True) -> None:
         super().__init__(redact, CHECK_CACHE if path is ... else path, trusted)
 
-    def for_check(self, path: Path):
-        """On a stat hit, open the object only if scanning, metrics or a prefix needs its content."""
-        try:
-            mark = redactor.stat_key(path, path.stat())
-        except FileNotFoundError:
-            return None
-        known = self.byte_cache.by_identity(mark)
-        if known is None:
-            result = self.snapshot(path)
-            if result:
-                perf.count("trace compressed bytes read", len(result[3]))
-            return result
-        stored, entry = known
-
-        def read():
-            gz = path.read_bytes()
-            perf.count("trace compressed bytes read", len(gz))
-            if sha256(gz) != stored:
-                raise TraceInputError(f"log {path.name} changed during its check")
-            return decompress(gz)
-        return entry["sha256"], entry["bytes"], None, read
+    changed_input = TraceInputError
 
 
 # --------------------------------------------------------------------------- manifest
+
 
 def manifest_path(sid: str) -> Path:
     return trace_store.manifest_path(TRACES, sid)
@@ -3790,15 +3768,17 @@ def push_revisions(args: list[str]) -> str:
     and changes it names, all bookmarks for --all, and otherwise every bookmark not already among
     the remote ones' ancestors (more than jj pushes by default, never less)."""
     picked, rest = [], iter(args)
+    bookmark_flags = ("--bookmark", "--branch", "-b")
+    revision_flags = ("--revision", "--revisions", "-r", "--change", "-c")
     for a in rest:
         flag, eq, value = a.partition("=")
-        if flag in ("--bookmark", "-b", "--revisions", "-r", "--change", "-c") and not eq:
+        if not eq and (flag in bookmark_flags or flag in revision_flags):
             value = next(rest, "")
-        if flag in ("--bookmark", "-b"):
+        if flag in bookmark_flags:
             kind, colon, name = value.partition(":")
             picked.append(f"bookmarks({kind}:{json.dumps(name)})" if colon and kind.isalpha()
                           else f"bookmarks(exact:{json.dumps(value)})")
-        elif flag in ("--revisions", "-r", "--change", "-c"):
+        elif flag in revision_flags:
             picked.append(f"({value})")
         elif a == "--all":
             picked.append("bookmarks()")
@@ -3863,7 +3843,8 @@ def check_sessions(manifests: dict[str, dict], redact: Redactor, remote: bool,
     use_receipts = checks.path is not None and not remote
     if use_receipts:
         verdicts = trace_store.SessionChecks(checks.path.parent / "session-verdicts", bound.state.atomic_write)
-        policy = sha256(json.dumps([bound.state.tools_digest(), artifacts.LOADED_CODE, checks.fingerprint, redact.reviewed, redact.marking,
+        policy = sha256(json.dumps([bound.state.tools_digest(), artifacts.LOADED_CODE, checks.byte_cache.fingerprint,
+                                    checks.fingerprint, redact.reviewed, redact.marking,
                                     bound.traces.PRICING.read_text(), rendered], sort_keys=True).encode())
     for sid, manifest in manifests.items():
         perf.count("trace manifests examined")
@@ -4824,6 +4805,10 @@ def runtime_made(desc: str) -> bool:
 
 def main(argv: list[str]) -> int:
     cmd = argv[0] if argv else ""
+    if cmd == "push":
+        from sync_commands.push import usage
+        if (answer := usage(argv[1:])) is not None:
+            return answer
     if cmd and (why := rehearsal_problem()):
         # A hook is no command of a person's: in a kept clone it runs as before, and with a rehearsal's state folder
         # set elsewhere it does nothing, quietly, since it is what would write the rehearsal's addresses into a manifest.

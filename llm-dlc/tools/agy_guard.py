@@ -39,7 +39,7 @@ DENIED_READ_PATTERNS = (
     re.compile(r"(?:^|/)\.gemini/antigravity-cli/antigravity-oauth-token$"),
     re.compile(r"(?:^|/)\.claude\.json$"),
     re.compile(r"(?:^|/)llm-dlc/infra/langfuse/\.env$"),
-    re.compile(r"(?:^|/)\.local/state/llm-traces/finding-ids\.key$"),
+    re.compile(r"(?:^|/)\.local/state/llm-traces/finding-(?:ids\.key|values\.json)$"),
 )
 
 # Shell command patterns blocked from agent sessions.
@@ -70,8 +70,8 @@ DENIED_COMMAND_PATTERNS = (
      "Reading or referencing Antigravity OAuth tokens is blocked."),
     (re.compile(r"(?:^|[\s'\"/~])\.claude\.json\b"),
      "Reading ~/.claude.json is blocked (contains account identifiers)."),
-    (re.compile(r"finding-ids\.key"),
-     "Reading or referencing the finding-ids key is blocked."),
+    (re.compile(r"\bfinding-(?:ids\.key|values\.json)\b"),
+     "Reading or referencing private finding state is blocked."),
 )
 
 

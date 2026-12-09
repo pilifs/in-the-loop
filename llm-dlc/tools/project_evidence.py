@@ -40,8 +40,9 @@ def exhausted_unwinding(verdict):
 
 
 def within(directory, name):
+    from review_preparation import registered_read
     path = directory / name
-    if not job_setup.inside(str(name)) or not path.resolve().is_relative_to(directory.resolve()):
+    if not job_setup.inside(str(name)) or not (path.resolve().is_relative_to(directory.resolve()) or registered_read(directory, path)):
         raise project_pr.Problem(f"evidence path leaves its registered directory: {name}")
     return path
 

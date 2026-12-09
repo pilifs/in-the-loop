@@ -123,7 +123,7 @@ def missing(requires) -> list:
         "jvmcontract": lambda: shutil.which("cargo") or (Path.home() / ".cargo/bin/cargo").exists(),
         "gradle": lambda: shutil.which("java") or os.environ.get("JAVA_HOME"),
     }
-    return [r for r in requires if not (checks.get(r) or (lambda r=r: shutil.which(r)))()]
+    return [r for r in requires if not (checks.get(r) or (lambda r=r: shutil.which(r, path=core.sandbox.runner_path())))()]
 
 
 # jvmcontract, built once per tree of lib/

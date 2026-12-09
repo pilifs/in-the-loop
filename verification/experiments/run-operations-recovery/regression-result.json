@@ -1,0 +1,119 @@
+{
+  "sourceRevision": "00b4fe444b7ca8889f59585879ba7db49ea1a20d",
+  "sourceChange": "zwsvzvypnoswyxlprzyxllnvmpynspnm",
+  "sourceTree": "cf22d786d428b8634e94df201b33c5c6953a09c3",
+  "seconds": 23.253,
+  "tests": 19,
+  "expectedCounts": {
+    "waitingPolls": 2,
+    "falseWaitAlerts": 0,
+    "firstBlockerAlerts": 1,
+    "alertsAfterReopen": 0,
+    "resolutionAlerts": 0,
+    "newBlockerAlerts": 1,
+    "presentationCases": 2,
+    "proofSubmissions": 0,
+    "proofExecutions": 0
+  },
+  "observedCounts": {
+    "waitingPolls": 2,
+    "falseWaitAlerts": 0,
+    "firstBlockerAlerts": 1,
+    "alertsAfterReopen": 0,
+    "resolutionAlerts": 0,
+    "newBlockerAlerts": 1,
+    "presentationCases": 2,
+    "proofSubmissions": 0,
+    "proofExecutions": 0
+  },
+  "watcher": {
+    "waitingPolls": 2,
+    "falseWaitAlerts": 0,
+    "firstBlockerAlerts": 1,
+    "alertsAfterReopen": 0,
+    "resolutionAlerts": 0,
+    "newBlockerAlerts": 1,
+    "runningAndStuck": [
+      {
+        "job": "active",
+        "reason": "job-running",
+        "level": "wait",
+        "source": "queue",
+        "observedAt": "t1"
+      },
+      {
+        "job": "sibling",
+        "reason": "job-blocked",
+        "level": "action",
+        "source": "queue",
+        "observedAt": "t2"
+      }
+    ]
+  },
+  "handover": {
+    "beforeOrdinaryPoll": {
+      "landings": 0,
+      "admissions": 0
+    },
+    "afterOrdinaryPoll": {
+      "landings": 1,
+      "admissions": 1
+    },
+    "afterIdenticalPoll": {
+      "landings": 1,
+      "admissions": 1
+    },
+    "authorization": "watcher ordinary poll, autoLand enabled, clean exit and ready sibling stage",
+    "watcherOnly": {
+      "ordinaryPollLandings": 0,
+      "namedAcknowledgmentLandings": 1
+    }
+  },
+  "historicalCounts": {
+    "manual-watcher-handover": 1,
+    "user-wakeup": 1,
+    "permission-denied": 0,
+    "permission-no-verdict": 5
+  },
+  "completedCases": 1,
+  "observableCases": 1,
+  "receipts": {
+    "receiptCount": 3182,
+    "oldSelected": 1198,
+    "passedSelected": 504,
+    "newSelected": 607,
+    "newPassedSelected": 86
+  },
+  "reviews": {
+    "junit": {
+      "job": "20261208-181053-pr-junit-framework-6-review-e8fa692f",
+      "receiptSha256": "750b93a9578d7d368ab9fb8154ec7e088b36c024a7b8fec485875c26f46b8749",
+      "proofSubmissions": 0,
+      "proofExecutions": 0
+    },
+    "resilience": {
+      "job": "20261208-181125-pr-resilience4j-2506-review-b556d961",
+      "receiptSha256": "b27ac82362bea88872be785c418699b6b95952f8461ef5b270c98c5b57cca5d2",
+      "proofSubmissions": 0,
+      "proofExecutions": 0
+    }
+  },
+  "search": {
+    "present": {
+      "job": "20261209-143855-isolated-search-prerequisite-921920adeeff",
+      "status": "passed",
+      "resultSha256": "bb184264afd4186f1e9de38f25e711609baa078cd0bde5625e9fb9a66ce251dd",
+      "resolved": "/run/itl-tools/rg",
+      "exit": 0,
+      "line": "proof search ready",
+      "homeEntries": 0
+    },
+    "missing": {
+      "job": "20261209-143856-isolated-search-prerequisite-921920adeeff",
+      "status": "error",
+      "resultSha256": "4d61594ab62593698efd1b762670892716efcd256114f6a5771cc49a7db7149c",
+      "missing": "rg",
+      "executedSteps": 0
+    }
+  }
+}

@@ -278,6 +278,25 @@
         "jobCheckpoint": {
           "type": "object"
         },
+        "jobObservations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["job", "reason", "level", "source", "observedAt"],
+            "properties": {
+              "job": {"type": "string"},
+              "reason": {"type": "string"},
+              "level": {"enum": ["action", "cleared", "info", "wait"]},
+              "source": {"type": "string"},
+              "observedAt": {"type": ["string", "null"]},
+              "commit": {"type": ["string", "null"]},
+              "successor": {"type": "string"},
+              "hook": {"type": "string"},
+              "occurrence": {"type": ["string", "null"]}
+            },
+            "additionalProperties": false
+          }
+        },
         "kind": {
           "type": "string"
         },

@@ -98,6 +98,7 @@ evidence = records.load("jobs_evidence", Path(__file__).resolve().parent / "evid
 sandbox = records.load("jobs_sandbox", Path(__file__).resolve().parent / "sandbox.py")
 # What became of a job, each question apart: what its processes did, what it delivered, what it cost.
 lifecycle = records.load("jobs_lifecycle", Path(__file__).resolve().parent / "lifecycle.py")
+job_attention = records.load("jobs_attention", Path(__file__).resolve().parent / "job_attention.py")
 # Whether a committed job may start, and why not: one decision, for the runner and for every view.
 scheduling = records.load("jobs_scheduling", Path(__file__).resolve().parent / "scheduling.py")
 # A manifest's rows as ordinary jobs, and the map from rows to jobs.
@@ -2238,6 +2239,7 @@ class Runner:
     def step_env(self, job, result, work):
         limit_mb = result["limits"]["memoryLimitBytes"] // (1024 * 1024)
         env = dict(os.environ)
+        env["PATH"] = sandbox.runner_path()
         workload_of(job).step_env(self, job, result, work, env)   # what the job's kind of work needs in every step
         env.update({"VERIFY_JOB_ID": job["id"], "VERIFY_CPUS": f"{result['limits']['cpus']:g}",
                     "VERIFY_MEMORY_LIMIT_MB": str(limit_mb), "VERIFY_WORKDIR": str(work),
@@ -2325,12 +2327,13 @@ class Runner:
                 box, tmp = sandbox.alone(entry["alone"] / "box" / str(i), [work, log.parent],
                                          [self.wrapper, entry["alone"] / "readiness", *entry.get("readonly", []), *([readiness.HERE] if doors else [])],
                                          hidden=[Path(self.runner[k]).expanduser() for k in ("data_root", "storage_journal")] if self.runner.get("data_root") else [],
-                                         network_isolated=network == "none")
+                                         network_isolated=network == "none", empty_effective_home=not result.get("readiness"))
                 if not box:
                     raise RuntimeError("the job cannot enter its assigned filesystem view")
                 if aliases := entry.get("viewAliases"):
                     box = box[:-1] + [v for _, src, dst in aliases for v in ("--ro-bind", src, dst)] + ["--"]
                 step_env = {**sandbox.clean(env, Path("/tmp")), **{k: str(v) for k, v in job_env(job).items()}}   # what the job itself sets stays
+                sandbox.search_tool(box, step_env)
                 if offline is not None:
                     offline["alone"] = {"home": "empty, of this step", "tmp": "empty, of this step"}
                 if doors:
@@ -3942,6 +3945,7 @@ def lifecycle_view(config, revs, full=()):
         last_collect = json.loads((state / "last-collect.json").read_text())
     except (OSError, ValueError):
         last_collect = None
+    job_attention.annotate(rows, last_collect)
     idle = None
     if all(v == "available" for k, v in available.items() if k in ("queue", "live")):
         # Nothing running, nothing that could start, nothing to collect. Unknown when the queue or the state could not be read.
@@ -4175,6 +4179,8 @@ def cmd_status(args):
                 result = row.get("result") or {}
                 latest = next(iter(reversed(row.get("attempts", []))), {})
                 print(f"{row['id']}  {row['state']}  {result.get('status') or row.get('why') or ''}")
+                for observation in row.get("operationalReasons", []):
+                    print(f"  {observation['level']}: {observation['reason']} ({observation['source']})")
                 if details := attempts.describe(result.get("runnerRoles") or latest.get("runnerRoles")):
                     print("  " + details)
                 elif code := result.get("runnerCode"):
@@ -4191,6 +4197,7 @@ def cmd_status(args):
     drain, floor = view.get("drain"), view.get("disk") or {"mode": "off"}
     if args.json:
         print(json.dumps({**rows, "not committed": not_committed, **({"unknown": unknown} if unknown else {}),
+                          "operationalReasons": [reason for job in view["jobs"] for reason in job.get("operationalReasons", [])],
                           **({"transfers": transfers} if transfers else {}), **({"draining": drain} if drain else {})}, indent=2))
         return 0
     if unknown:
@@ -4251,6 +4258,10 @@ def cmd_status(args):
     if view["priorities"]["uncommittedChanges"]:
         print(f"{PRIORITIES} has uncommitted changes: the runner reads it from {view['snapshot']['revision'][:12]}, so commit them first")
     hooks = [h for h in (view.get("lastCollect") or {}).get("hooks") or [] if h.get("exitCode")]
+    for job in view["jobs"]:
+        for observation in job.get("operationalReasons", []):
+            if observation["level"] == "action" and observation["reason"] in ("collection-hook", "observation-unavailable"):
+                print(f"needs attention: {job['id']} {observation['reason']} ({observation['source']})")
     for hook in hooks:
         print(f"the last collect's hook failed, and nothing has run it since: {hook['command']}: exit {hook['exitCode']}")
     if view.get("collectedNotCommitted"):
@@ -5020,8 +5031,11 @@ def collect_locked(args, config):
         say("\nNo result is new: every one here was collected before, by a collect that was stopped before it "
             "released them. What it wrote is in the working copy as it left it.")
     if fresh or report["hooks"]:
-        write_json(config["runner"]["state_dir"] / "last-collect.json",
-                   {"at": report["at"], "collected": [row["id"] for row in report["collected"]], "hooks": report["hooks"]})
+        destination = config["runner"]["state_dir"] / "last-collect.json"
+        prior = json.loads(destination.read_text()) if destination.is_file() else {}
+        ids = [row["id"] for row in report["collected"]]
+        write_json(destination, {"at": report["at"], "collected": ids, "hooks": report["hooks"],
+                                 "hookIncidents": job_attention.hooks(prior, ids, report["hooks"], report["at"])})
     try:  # earlier failures' kept work directories whose originals have since been read back from the store
         # Not where the runner is told to keep every one (keep_workdirs = "always"): that is said for a reason, and
         # a collect is not the one to undo it. `pipeline.py prune` is a person's own word, and still removes them.
@@ -5186,8 +5200,19 @@ def result_rel(job_id):
 
 def load_results(args):
     results = []
-    for p in layout.results(ROOT).values():
-        r = json.loads((p / "result.json").read_text())
+    projections = []
+    for ident, p in layout.results(ROOT).items():
+        try:
+            r = json.loads((p / "result.json").read_text())
+            if r.get("id") != ident:
+                raise ValueError("receipt identity mismatch")
+        except (OSError, ValueError, AttributeError):
+            r = {"id": ident, "status": "unknown", "problem": "observation-unavailable", "title": ident,
+                 "summary": "The collected receipt could not be read.", "attention": [], "sourceCommit": "",
+                 "finishedAt": None, "job": {"spec": {}}, "steps": [], "outputs": []}
+        projection = job_attention.from_receipt(r)
+        projection["result"] = {k: r[k] for k in ("status", "finishedAt", "attention", "collected", "problem") if k in r}
+        projections.append(projection)
         if args.ids and r["id"] not in args.ids:
             continue
         if args.status and r["status"] not in args.status:
@@ -5197,6 +5222,15 @@ def load_results(args):
         if args.capability and not set(args.capability) & set(job_capabilities(r["job"]["spec"])):
             continue
         results.append(r)
+    last = load_config()["runner"]["state_dir"] / "last-collect.json"
+    try:
+        last_collect = json.loads(last.read_bytes())
+    except (OSError, ValueError):
+        last_collect = None
+    job_attention.annotate(projections, last_collect)
+    reasons = {r["id"]: r["operationalReasons"] for r in projections}
+    for r in results:
+        r["operationalReasons"] = reasons[r["id"]]
     results.sort(key=lambda r: (STATUS_ORDER.index(r["status"]) if r["status"] in STATUS_ORDER else 0, r["finishedAt"] or ""))
     return results
 
@@ -5237,6 +5271,16 @@ def calibration(results):
 
 def cmd_report(args):
     results = load_results(args)
+    missing = set(args.ids or []) - {r["id"] for r in results}
+    pending = []
+    if missing:
+        observed = {j["id"]: j for j in view_of(args)["jobs"]}
+        for ident in sorted(missing):
+            row = observed.get(ident, {"id": ident, "state": "unknown"})
+            if row["state"] == "collected" and not (row.get("result") or {}).get("problem"):
+                continue  # a collected receipt excluded by a report filter
+            pending.append({"id": ident, "state": row["state"], "operationalReasons":
+                            row.get("operationalReasons") or job_attention.reasons(row)})
     def runner_note(result):
         if text := attempts.describe(result.get("runnerRoles")):
             return text
@@ -5251,10 +5295,11 @@ def cmd_report(args):
                 for s in result["steps"] for e in s.get("evidence", []) if "files" in e]
 
     if args.format == "json":
-        print(json.dumps({"schema": "verification-report/v1", "results": [{
+        print(json.dumps({"schema": "verification-report/v1", "withoutLocalReceipt": pending, "results": [{
             "id": r["id"], "submittedAt": (r["job"]["spec"].get("submitted") or {}).get("at"),
             "title": r.get("title"), "status": r["status"], "summary": r["summary"],
-            "machine": machine_label(r), "attention": r["attention"], "capabilities": job_capabilities(r["job"]["spec"]),
+            "machine": machine_label(r), "attention": r["attention"], "operationalReasons": r["operationalReasons"],
+            "capabilities": job_capabilities(r["job"]["spec"]),
             "links": r["job"]["spec"].get("links", {}), "description": r["job"]["spec"].get("description"),
             "expected": r["job"]["spec"].get("expected"), "sourceCommit": r["sourceCommit"],
             "finishedAt": r["finishedAt"], "usage": r.get("usage"), "estimate": r.get("estimate"),
@@ -5275,8 +5320,13 @@ def cmd_report(args):
     for r in results:
         counts[r["status"]] = counts.get(r["status"], 0) + 1
     print(f"# Verification results: {len(results)} job(s)" + (" (" + ", ".join(f"{n} {s}" for s, n in counts.items()) + ")" if results else ""))
-    needs = [r for r in results if r["status"] != "passed" or r["attention"]]
-    clean = [r for r in results if r not in needs]
+    if pending:
+        print("\n## Without a local receipt\n")
+        for row in pending:
+            print(f"- `{row['id']}` {row['state']}: " + ", ".join(r["reason"] for r in row["operationalReasons"]))
+    needs = [r for r in results if any(x["level"] == "action" for x in r["operationalReasons"])]
+    need_ids = {r["id"] for r in needs}
+    clean = [r for r in results if r["id"] not in need_ids]
     if needs:
         print("\n## Needs attention\n")
         for r in needs:
@@ -5288,6 +5338,7 @@ def cmd_report(args):
             if note := job_times.said((r.get("timing") or {}).get("queue")):
                 print(f"- {note}")
             print(f"- {r['summary']}")
+            print("- Reasons: " + ", ".join(x["reason"] for x in r["operationalReasons"] if x["level"] == "action"))
             if details := runner_note(r):
                 print(f"- {details}")
             for count in counted(r):
@@ -5303,14 +5354,20 @@ def cmd_report(args):
                     print(f"- step {s['index']} `{s['name']}` {s['status']}; last lines of `{result_rel(r['id'])}/{s['log']['path']}`:")
                     print("\n```\n" + "\n".join((s.get("tail") or [])[-args.tail:]) + "\n```")
             print(f"- result: `{result_rel(r['id'])}/result.json`\n")
-    if clean:
-        print("\n## Passed\n")
-        for r in clean:
+    for heading, group in (("Passed", [r for r in clean if r["status"] == "passed"]),
+                           ("Cleared incidents", [r for r in clean if r["status"] != "passed"])):
+        if not group:
+            continue
+        print(f"\n## {heading}\n")
+        for r in group:
             note = submitted_note(r["id"], r["job"]["spec"].get("submitted"))
             waited = (r.get("timing") or {}).get("queue") or {}
             if (waited.get("writtenToStart") or {}).get("seconds") and waited["writtenToStart"]["seconds"] >= 60:
                 note = ", ".join(filter(None, [note, job_times.said(waited)]))   # a wait of a minute or more is said
             print(f"- `{r['id']}` {r.get('title')}: {r['summary']} (on {machine_label(r)}){', ' + note if note else ''}")
+            print("  " + ", ".join(x["reason"] for x in r["operationalReasons"]))
+            for note in r["attention"]:
+                print("  " + note)
             if details := runner_note(r):
                 print(f"  {details}")
             for count in counted(r):
@@ -5439,7 +5496,7 @@ def unfound_commands(steps: list, path: str | None = None) -> list[tuple[int, st
             if word in SHELL_WORDS or word in found or word.isdigit():
                 continue
             found.add(word)
-            if shutil.which(word, path=path) is None:
+            if shutil.which(word, path=sandbox.runner_path() if path is None else path) is None:
                 out.append((n, word))
     return out
 
@@ -5638,9 +5695,8 @@ def cmd_submit(args):
     print(f"wrote {path.relative_to(ROOT)}: {len(job['steps'])} step(s), {p['cpus']:g} CPU, {fmt_bytes(p['memoryEstimate'])}, "
           f"~{fmt_seconds(p['durationEstimate'])} (limit {fmt_bytes(p['memoryLimit'])}, timeout {fmt_seconds(p['timeout'])})")
     for n, word in unfound_commands(job["steps"]):
-        print(f"warn  step {n} calls `{word}`, which is on no folder of this machine's PATH: the step will fail with "
-              f"\"command not found\" unless it installs it. A command your own shell has may not be here (`rg` is not: use "
-              f"grep)", file=sys.stderr)
+        print(f"warn  step {n} calls `{word}`, which is on no folder of this machine's PATH: "
+              "install it in the runner tool environment or provide it in the step", file=sys.stderr)
     if p["cannotRun"]:
         local = [f for f in config["files"] if not f.endswith("/pipeline.toml")]
         print("note: the local runner cannot run it: " + "; ".join(p["cannotRun"]) + ". It waits for a bigger runner. "

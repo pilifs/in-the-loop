@@ -25,7 +25,7 @@ sys.path.insert(0, str(HERE.parents[1] / "jobs"))
 import project_review  # noqa: E402
 import review_candidates as register  # noqa: E402
 import review_findings as found  # noqa: E402
-from test_review_findings import CONTROL, FIX, INTENT, LEFT, PARENT, REGRESSED, UNSEEN, claim, review  # noqa: E402
+from test_review_findings import CONTROL, FIX, INTENT, LEFT, PARENT, RECEIPT, REGRESSED, UNSEEN, claim, review  # noqa: E402
 
 PAIR = f"{PARENT}-{FIX}"
 CASE = f"verification/projects/acme/widgets/7/{PAIR}"
@@ -432,6 +432,10 @@ class PublicationWritesTheCandidates(Checkout):
         (directory / "plan.json").write_text(json.dumps({"schema": "project-review-plan/v1", "claims": []}))
         pair = {"url": "https://github.com/acme/widgets/pull/7", "before": PARENT, "after": FIX, "kind": "landed"}
         collected = review(INTENT, CONTROL, LEFT, REGRESSED, questions=["Is reuse of the builder supported?"])
+        evidence = directory / RECEIPT
+        evidence.parent.mkdir(parents=True)
+        evidence.write_text(json.dumps({c["id"]: {side: row.get("observation") for side, row in c["sides"].items()}
+                                        for c in collected["claims"]}))
         with mock.patch.object(project_review, "collect", lambda *a: copy.deepcopy(collected)), \
                 mock.patch("project_plan.in_force", lambda d: {"revision": 0}), \
                 mock.patch("project_plan.labelled_at_publication", lambda d, state, attempts: state):

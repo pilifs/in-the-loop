@@ -63,6 +63,21 @@ def line(**fields):
 
 
 class Markers(unittest.TestCase):
+    def test_configured_home_and_dashed_project_end_at_the_username(self):
+        user = "or" + "chid"
+        home = "/ho" + "me/" + user
+        dashed = home.replace("/", "-")
+        pairs = [(home, "~", 0, "home"), (dashed, "-home-user", 0, "home")]
+        policy = sync.redactor.Redactor((pairs, user), {}, (KEY.hex(), [], []))
+        self.assertEqual([policy.string(p) for p in (home, home + "/src", dashed, dashed + "-src")],
+                         ["~", "~/src", "-home-user", "-home-user-src"])
+        for suffix in ("ette", "-other", ".other", "_other", "2"):
+            sibling = home + suffix
+            self.assertEqual(set(policy.leaks(sibling)) & {"home", "username"}, set())
+            self.assertIn("other-home-dir", policy.raw_hits(sibling)[1])
+            self.assertTrue(policy.string(sibling).startswith("[REDACTED:other-home-dir#"))
+        self.assertEqual(policy.string(dashed + "ette-src"), dashed + "ette-src")
+
     """Where a log is made, a value of a review kind becomes a marker: the log then holds nothing left to review."""
 
     def test_a_value_of_each_review_kind_becomes_its_marker_and_nothing_is_left_to_review(self):

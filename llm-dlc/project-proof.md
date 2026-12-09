@@ -136,6 +136,10 @@ A review states what its setup did to the build it rests on. Where the setup tur
 
 ## What a review says first
 
+The current publisher prepares a review privately. A queued job with an empty reason has one open attempt awaiting its receipt. Collection supplies the original receipt and its verified outputs. If rendering fails, the prior JSON, Markdown and retained members stay visible. The same evidence can be reopened after the renderer is corrected.
+
+`review_preparation.freeze(root, pair, view, directory)` records the comparison, assessment, plan revision, batch, source commits, receipts and output digests. Pass that directory and a fresh destination to `review_preparation.prepare(frozen, destination)`. It returns the review and a manifest naming its input digest and every prepared member relative to the case. A changed registration or missing frozen output prevents delivery. The current single publisher installs the validated members under its existing publication lock. [JUnit and Resilience4j rehearsal](../verification/experiments/run-operations-recovery/reviews.py)
+
 A case can bind an existing artifact observer to the ordinary publisher with `consumer-evidence.json`.
 It names the frozen plan digest, collector job, observer source, the observation kind, the claim IDs and their
 predictions. The publisher reopens the plan and observer at the job's source commit. It checks the assessment,
