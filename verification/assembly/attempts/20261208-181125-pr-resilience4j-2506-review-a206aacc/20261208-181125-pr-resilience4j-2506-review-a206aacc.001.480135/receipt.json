@@ -1,0 +1,783 @@
+{
+  "$schema": "../../schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261208-181125-pr-resilience4j-2506-review-a206aacc",
+  "title": "Schedules of a cancellation, a release and an expiry over one bulkhead permit, on the original Resilience4j #2506 archives, with seventeen caller histories",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 58m07s, peak 8.7 GiB (estimated 2h00m, 12.0 GiB); 51 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/08/20261208-181125-pr-resilience4j-2506-review-a206aacc.json",
+    "sha256": "82b0a4006d14d245b40fd1b7f9f24f16799ec2f2694946dfd5d97b927b4a72b1",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261208-181125-pr-resilience4j-2506-review-a206aacc",
+      "title": "Schedules of a cancellation, a release and an expiry over one bulkhead permit, on the original Resilience4j #2506 archives, with seventeen caller histories",
+      "description": "Resilience4j #2506 gives SemaphoreBulkhead (resilience4j-bulkhead) an asynchronous acquirePermissionAsync(): a queued request is granted, cancelled or expired exactly once, and the one permit must be owned exactly once whichever wins. This is the job of the review's reassessment `schedule-cover-1`, which asks what the schedule explorer (examples/tools/targets/schedule_explorer.py, as it landed) establishes on the question the first review left open. On the parent and the landed bulkhead archives, rebuilt from the setup's bundle and bound to its receipt, the step first runs the first review's seventeen caller histories, unchanged, one JVM a side each. It then explores three registered scenarios on the landed archives, with the semaphore, the queue, the futures and the grant loop stepped as they are, from one state (H holds the permit, W1 and then W2 are queued): H's release against W1's cancellation (X4.6, at most 600 runs), the same with W1's own timeout task run by a third actor (X4.19, 200 runs), and the same two with a continuation of W1 that returns the permit inside the grant (X4.20, 150 runs). The parent has no such entry and gets rows that say so. The scenarios give the bulkhead's timeout scheduler a JDK scheduler that makes no thread, so that the two real timeout tasks are queued and nothing runs them but the third actor. Capped checks on the setup's cached archives say that the explorer admits all three and that none of its searches ends: the controller reports the fields of the bulkhead's lambda classes without their object, so the explorer must reorder each such access against every compare-and-set of the other actor (85 dependent pairs in one run, 82 of them only for that reason). The run limits are this job's bound, and the rows are expected to be open with only allowed observations. Three registered diagnostics follow, none a review row: the same state made with nothing shaped, which the controller should refuse for the scheduler's worker thread; the first review's diagnostic class, which leaves out the return of a reserved permit, explored with the same scenario (at most 400 runs) to see whether the explorer itself finds the lost permit, with one directed schedule on the original, an unchanged recompilation and that class; and the three explorations and that control again with the controller of the case's proposal (proposals/0baea7981eae...), which reports a hidden class's own field with its object (at most 800, 300, 200 and 60 runs). No class of Resilience4j or the JDK is replaced or summarized, and the shared explorer is not changed. This is the second job of the reassessment and its one corrected attempt: the first, 20261208-181125-pr-resilience4j-2506-review-b556d961, made the same measurements and passed, and its rows could not be published because the step left X4.7's finite row in the execution beside the open row that replaces it (one augmented assignment read the list before the rows were replaced). That statement is corrected, plan revision 2 records the first job, and nothing else differs: the scenarios, run limits, diagnostics and predictions are those registered before the first job.",
+      "purpose": "test",
+      "workload": "generic",
+      "labels": {
+        "capability": [
+          "public:jvm",
+          "schedule-coverage:schedule-explorer"
+        ],
+        "proof-line": [
+          "verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/assessments/schedule-cover-1"
+        ],
+        "proof-generation": [
+          "054ff9ae17c3234823e6c684a12eda01537fc6c8a6c97462ff0d5ba0ea73c9f1"
+        ],
+        "proof-producer": [
+          "pr-resilience4j-2506-5b07519d9213-brief"
+        ],
+        "proof-family": [
+          "in-the-loop-concurrency-transfer-10"
+        ]
+      },
+      "expected": "Original-JVM observations for sixteen histories with their predictions (three on both pins) and the seventeenth, X4.7's, kept whole beside them; three explorations of the landed archives with the explorer's receipt and run records and the independent checker's summary of each; rows for the parent that say the entry is absent; and the three diagnostics under their own folder.",
+      "case": "pr-resilience4j-2506-5b07519d9213",
+      "batch": {
+        "id": "pr-resilience4j-2506-5b07519d9213-proof",
+        "row": "review",
+        "work": "a206aaccd4a4ee88b1f2d12361b78e4a1a3f52bbb35ba5269f2f162b1c5e6716"
+      },
+      "submitted": {
+        "at": "2026-12-08T18:11:25.159805+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "8907c68e197d1ef5f6a2e796e74d817a5f734498f62a68f7d6c052ad10d552d4"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac"
+      ],
+      "resources": {
+        "cpus": 6,
+        "memory": "12G",
+        "duration": "2h"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Observe seventeen permit histories on both pins and explore the schedules of a cancellation, a release and an expiry over one permit",
+          "run": "python3 verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/assessments/schedule-cover-1/public/adapter/review_one_permit_schedules.py e7668d4aae8eefca925c328f10eb51e0dd2fb14fb0fe0e2297b2109b1355467d",
+          "phase": "other"
+        }
+      ],
+      "outputs": [
+        "verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/assessments/schedule-cover-1/runs"
+      ],
+      "supersedes": "20261208-181125-pr-resilience4j-2506-review-b556d961"
+    }
+  },
+  "sourceCommit": "aaf9d77bb727afa43f30c72c5d91738e340196c0",
+  "runnerRoles": {
+    "source": "aaf9d77bb727afa43f30c72c5d91738e340196c0",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "65d4b5222e8308979a69ac0c6ce840e8a307f70c",
+        "digest": "d032c2d70fb96d263f138b84ac3ddcbd60ecd8561987d845e6b87bdbc203dac6",
+        "formatLevel": 5
+      },
+      "inputs": [
+        {
+          "key": "8907c68e197d1ef5f6a2e796e74d817a5f734498f62a68f7d6c052ad10d552d4",
+          "bundleDigest": "7b6ec1fc170b643de0e6df6417aa277e1c6832c8be6eeed25b7ac269b0cf9ece",
+          "resolvedBy": {
+            "job": "20261207-173201-resolve-8907c68e197d-x4-resilience4j-250",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "65d4b5222e8308979a69ac0c6ce840e8a307f70c",
+        "digest": "d032c2d70fb96d263f138b84ac3ddcbd60ecd8561987d845e6b87bdbc203dac6",
+        "formatLevel": 5
+      }
+    }
+  },
+  "startedAt": "2026-12-09T02:28:14+00:00",
+  "finishedAt": "2026-12-09T03:26:35+00:00",
+  "wallSeconds": 3501.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2410345,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "d032c2d70fb96d263f138b84ac3ddcbd60ecd8561987d845e6b87bdbc203dac6",
+      "commit": "65d4b5222e8308979a69ac0c6ce840e8a307f70c",
+      "formatLevel": 5
+    }
+  },
+  "limits": {
+    "cpus": 6.0,
+    "memoryLimitBytes": 19327352832,
+    "timeoutSeconds": 28800.0
+  },
+  "estimate": {
+    "cpus": 6.0,
+    "memoryBytes": 12884901888,
+    "durationSeconds": 7200.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 9371496448,
+    "wallSeconds": 3487.9,
+    "cpuSeconds": 12381.5,
+    "memoryOfEstimate": 0.73,
+    "durationOfEstimate": 0.48
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Observe seventeen permit histories on both pins and explore the schedules of a cancellation, a release and an expiry over one permit",
+      "run": "python3 verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/assessments/schedule-cover-1/public/adapter/review_one_permit_schedules.py e7668d4aae8eefca925c328f10eb51e0dd2fb14fb0fe0e2297b2109b1355467d",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 28800.0,
+      "cancelled": false,
+      "wallSeconds": 3487.855,
+      "cpuSeconds": 12381.464,
+      "cpuThrottledSeconds": 1029.833,
+      "peakMemoryBytes": 9371496448,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-observe-seventeen-permit-histo.log",
+        "lines": 658,
+        "bytes": 70928,
+        "sha256": "f62279e72571d542e55fa26b53aa86f1a1b03314773190dd3e95d12ba9c49f2c",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "  diagnostics/with-proposed-controller/X4.6: 300 runs, 355330 transitions, 782 s",
+        "  diagnostics/with-proposed-controller/X4.6: 350 runs, 415458 transitions, 875 s",
+        "  diagnostics/with-proposed-controller/X4.6: 400 runs, 475417 transitions, 969 s",
+        "  diagnostics/with-proposed-controller/X4.6: 450 runs, 535513 transitions, 1062 s",
+        "  diagnostics/with-proposed-controller/X4.6: 500 runs, 595425 transitions, 1156 s",
+        "  diagnostics/with-proposed-controller/X4.6: 550 runs, 655136 transitions, 1249 s",
+        "  diagnostics/with-proposed-controller/X4.6: 600 runs, 715276 transitions, 1343 s",
+        "  diagnostics/with-proposed-controller/X4.6: 650 runs, 774840 transitions, 1436 s",
+        "  diagnostics/with-proposed-controller/X4.6: 700 runs, 835163 transitions, 1530 s",
+        "  diagnostics/with-proposed-controller/X4.6: 750 runs, 895495 transitions, 1624 s",
+        "  runs/20261208-181125-pr-resilience4j-2506-review-a206aacc/diagnostics/with-proposed-controller/X4.6: {\"verdict\": \"open\", \"complete\": false, \"runs\": 800, \"transitions\": 955815, \"outside\": [], \"firstStop\": \"800 runs made and a further order still asked for\", \"harnessFailure\": null}",
+        "{",
+        " \"job\": \"20261208-181125-pr-resilience4j-2506-review-a206aacc\",",
+        " \"rows\": 40,",
+        " \"measurement\": {",
+        "  \"schema\": \"project-measurement/v1\",",
+        "  \"key\": \"5c0f367bd87e9e1609bee4d18ae7e66fb1e6244aa6d2644e886d4d0e8ddf3184\",",
+        "  \"fields\": {",
+        "   \"plan\": \"7ea1b107d416d367e4f5f748bc95a30fcd05398e6b014479ce686aec013ece39\",",
+        "   \"handoff\": \"793e170d3190f81a94903b48a8b436326a47b1858b9b45b4478ecd8abfe3e23f\",",
+        "   \"jdk\": \"f642a1d96f0205454e4a3b7e54d29c411cafba122776421056f082b22b9e27ee\",",
+        "   \"orderedClasspaths\": \"29d60e728546597e563599218671bdb7656413a1f7885ab2e83789fc5067d562\",",
+        "   \"caller\": \"089e3cce4cf77e326d232d6edc6a9de9bd902e2981cb99d24ff8c17be25d6da4\",",
+        "   \"inputs\": \"f70c50c8ba5975e0b629f464cb6e0988ec133b6054df81bc8a944f3d754a1fd5\",",
+        "   \"runtime\": \"7f40bbe054019de70eb17bb57d53d3758888b045865dba91b5db0834c66900fc\",",
+        "   \"classOrigins\": \"5d8ec7d0802f65a3615f92ad925533c7c59e83e57684ef816be95942b27f83bb\",",
+        "   \"measurement\": \"643cd75532149190d0f6c507c8a41d2df5d4a6e06bd8430a2c959b64cb6f4e09\"",
+        "  },",
+        "  \"measuredAnew\": [",
+        "   {",
+        "    \"job\": \"20261208-181125-pr-resilience4j-2506-review-b556d961\",",
+        "    \"why\": \"no collected receipt vouches for its execution record: collect the receipt for job 20261208-181125-pr-resilience4j-2506-review-b556d961\"",
+        "   }",
+        "  ],",
+        "  \"records\": {",
+        "   \"observations.json\": \"de9378787508d4f044d00182c8e10403447f79e668a6249098e758405b048cae\",",
+        "   \"runtime.json\": \"b53da76a33e48891d56c5d61cd4fe06d865eae5269c99cb5db5e6a0916d669a5\"",
+        "  }",
+        " }",
+        "}"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/assessments/schedule-cover-1/runs/20261208-181125-pr-resilience4j-2506-review-a206aacc/async-entry-on-parent.json",
+      "change": "added",
+      "bytes": 2147,
+      "sha256": "8631b304e9a37471b590e916517fe895a5f0098e283582ce9be78ef9c18237a4",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/assessments/schedule-cover-1/runs/20261208-181125-pr-resilience4j-2506-review-a206aacc/diagnostics/as-public-calls-make-it/check.json",
+      "change": "added",
+      "bytes": 1368,
+      "sha256": "8fbd5144e9b441a36ec50f2bb67bef0203772e8df8bb1af43a478bb7f0653748",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/assessments/schedule-cover-1/runs/20261208-181125-pr-resilience4j-2506-review-a206aacc/diagnostics/as-public-calls-make-it/classpath.json",
+      "change": "added",
+      "bytes": 1125,
+      "sha256": "48fc0ed210045531ebdf28e63ea2b2631fffde736b3ad44c6dacaa761d769635",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/assessments/schedule-cover-1/runs/20261208-181125-pr-resilience4j-2506-review-a206aacc/diagnostics/as-public-calls-make-it/receipt.json",
+      "change": "added",
+      "bytes": 1206,
+      "sha256": "b5b1ad4882b5681a01d8e4c7bf5cc2dd50385200e5027643b5e2e4a0a1d7ef58",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/assessments/schedule-cover-1/runs/20261208-181125-pr-resilience4j-2506-review-a206aacc/diagnostics/as-public-calls-make-it/runs.jsonl.gz",
+      "change": "added",
+      "bytes": 319,
+      "sha256": "1d598b2d6d66b963cfc9230325baba65ecfca740c47995f38190b65084a557eb",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/assessments/schedule-cover-1/runs/20261208-181125-pr-resilience4j-2506-review-a206aacc/diagnostics/lost-return-control/directed/lost-reserved-permit/classpath.json",
+      "change": "added",
+      "bytes": 839,
+      "sha256": "f487be41a5229fba4cd31a008b16e0fe5d79f2737fbe8f97c55008dcf4f929b2",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/assessments/schedule-cover-1/runs/20261208-181125-pr-resilience4j-2506-review-a206aacc/diagnostics/lost-return-control/directed/original/classpath.json",
+      "change": "added",
+      "bytes": 638,
+      "sha256": "aa11fbf7c1352fc32fb8c2aee96b0aaccd2d2be8e02b5c26807757b342540c2e",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/assessments/schedule-cover-1/runs/20261208-181125-pr-resilience4j-2506-review-a206aacc/diagnostics/lost-return-control/directed/recompiled-unchanged/classpath.json",
+      "change": "added",
+      "bytes": 839,
+      "sha256": "65f92f2a36e40371be8cad1f34991437cd49fdeca1fd0acdb1370ee066c748d2",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/assessments/schedule-cover-1/runs/20261208-181125-pr-resilience4j-2506-review-a206aacc/diagnostics/lost-return-control/lost-reserved-permit/check.json",
+      "change": "added",
+      "bytes": 2969,
+      "sha256": "796c58b727a8b890eacc6c5dcb514865a5446f4560cedf568cc6ec5be07b6c26",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/assessments/schedule-cover-1/runs/20261208-181125-pr-resilience4j-2506-review-a206aacc/diagnostics/lost-return-control/lost-reserved-permit/classpath.json",
+      "change": "added",
+      "bytes": 1310,
+      "sha256": "eb3cc64a9e9c1818ec3d157a6694f8a7653ea18fb5c862d5f38bb58768d3136e",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/assessments/schedule-cover-1/runs/20261208-181125-pr-resilience4j-2506-review-a206aacc/diagnostics/lost-return-control/lost-reserved-permit/receipt.json",
+      "change": "added",
+      "bytes": 16128,
+      "sha256": "21f7d36d6e44f1203049a3e556f118cd5717ee767b76f873bd53703b5f46493d",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/assessments/schedule-cover-1/runs/20261208-181125-pr-resilience4j-2506-review-a206aacc/diagnostics/lost-return-control/lost-reserved-permit/runs.jsonl.gz",
+      "change": "added",
+      "bytes": 2712111,
+      "sha256": "13a4d1f5f4d1f166a9791615f03e4c37431f73be520363bada8c777a5a14b8a2",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/assessments/schedule-cover-1/runs/20261208-181125-pr-resilience4j-2506-review-a206aacc/diagnostics/lost-return-control/lost-reserved-permit/witness.txt",
+      "change": "added",
+      "bytes": 13827,
+      "sha256": "8d3518e33d63befbdd8eeda82f2ef857a2bed50967209f3bdce8fa6d8e78a1b9",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/assessments/schedule-cover-1/runs/20261208-181125-pr-resilience4j-2506-review-a206aacc/diagnostics/with-proposed-controller/X4.19/check.json",
+      "change": "added",
+      "bytes": 2328,
+      "sha256": "b06539c9c650cadeb21e010d88d0694899e7ccd1b8c9114501316d34f6ae4c37",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/assessments/schedule-cover-1/runs/20261208-181125-pr-resilience4j-2506-review-a206aacc/diagnostics/with-proposed-controller/X4.19/classpath.json",
+      "change": "added",
+      "bytes": 1121,
+      "sha256": "c6ecfa568a908373767d89015374e6ae139b0515f9ae0a2de23095f6170b7a87",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/assessments/schedule-cover-1/runs/20261208-181125-pr-resilience4j-2506-review-a206aacc/diagnostics/with-proposed-controller/X4.19/receipt.json",
+      "change": "added",
+      "bytes": 10639,
+      "sha256": "1e0242f33f1b7f7b37ebb01cd5558287e44a21c96152a8b16e03a009a24c1c74",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/assessments/schedule-cover-1/runs/20261208-181125-pr-resilience4j-2506-review-a206aacc/diagnostics/with-proposed-controller/X4.19/runs.jsonl.gz",
+      "change": "added",
+      "bytes": 3035057,
+      "sha256": "f55949cec88a3dc5bfc9080932e87f0d5ea7dc561dca13bf83f76c677e8aa98a",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/assessments/schedule-cover-1/runs/20261208-181125-pr-resilience4j-2506-review-a206aacc/diagnostics/with-proposed-controller/X4.20/check.json",
+      "change": "added",
+      "bytes": 2146,
+      "sha256": "c053662dd35210b700a8182e6080bbcf3f2dae12942e26cd4df3b6c72fa445c3",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/assessments/schedule-cover-1/runs/20261208-181125-pr-resilience4j-2506-review-a206aacc/diagnostics/with-proposed-controller/X4.20/classpath.json",
+      "change": "added",
+      "bytes": 1105,
+      "sha256": "abdb627cafe05619229fa0d685dac58f61cfe6c5046a0dd4cdcf1a315f360529",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/assessments/schedule-cover-1/runs/20261208-181125-pr-resilience4j-2506-review-a206aacc/diagnostics/with-proposed-controller/X4.20/receipt.json",
+      "change": "added",
+      "bytes": 40390,
+      "sha256": "1368c258ac7b0fab05fb18377b572ff4ace88ccb84b9a62f73117d77b1753842",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/assessments/schedule-cover-1/runs/20261208-181125-pr-resilience4j-2506-review-a206aacc/diagnostics/with-proposed-controller/X4.20/runs.jsonl.gz",
+      "change": "added",
+      "bytes": 3081023,
+      "sha256": "bd4fd52ba09003cab177e5442b4c6a4def7aa6093a97ea6fb217e1d5a60bad04",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/assessments/schedule-cover-1/runs/20261208-181125-pr-resilience4j-2506-review-a206aacc/diagnostics/with-proposed-controller/X4.6/check.json",
+      "change": "added",
+      "bytes": 2142,
+      "sha256": "d788a8a6c9937acb701c9d2915323cbb3b5c7377642953ad0d4980254042f6bd",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/assessments/schedule-cover-1/runs/20261208-181125-pr-resilience4j-2506-review-a206aacc/diagnostics/with-proposed-controller/X4.6/classpath.json",
+      "change": "added",
+      "bytes": 1109,
+      "sha256": "f87339ce1f78818d98827fe499caa448141a34fa5552d30c7d1a287a900450f3",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/assessments/schedule-cover-1/runs/20261208-181125-pr-resilience4j-2506-review-a206aacc/diagnostics/with-proposed-controller/X4.6/receipt.json",
+      "change": "added",
+      "bytes": 23437,
+      "sha256": "e6a364bbe2d0f100b9e2ed0a4ecc42242fabd8962253c8f2ff116f740f8208ad",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/assessments/schedule-cover-1/runs/20261208-181125-pr-resilience4j-2506-review-a206aacc/diagnostics/with-proposed-controller/lost-return-control/directed/lost-reserved-permit/classpath.json",
+      "change": "added",
+      "bytes": 839,
+      "sha256": "f487be41a5229fba4cd31a008b16e0fe5d79f2737fbe8f97c55008dcf4f929b2",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/assessments/schedule-cover-1/runs/20261208-181125-pr-resilience4j-2506-review-a206aacc/diagnostics/with-proposed-controller/lost-return-control/directed/original/classpath.json",
+      "change": "added",
+      "bytes": 638,
+      "sha256": "aa11fbf7c1352fc32fb8c2aee96b0aaccd2d2be8e02b5c26807757b342540c2e",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/assessments/schedule-cover-1/runs/20261208-181125-pr-resilience4j-2506-review-a206aacc/diagnostics/with-proposed-controller/lost-return-control/directed/recompiled-unchanged/classpath.json",
+      "change": "added",
+      "bytes": 839,
+      "sha256": "65f92f2a36e40371be8cad1f34991437cd49fdeca1fd0acdb1370ee066c748d2",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/assessments/schedule-cover-1/runs/20261208-181125-pr-resilience4j-2506-review-a206aacc/diagnostics/with-proposed-controller/lost-return-control/lost-reserved-permit/check.json",
+      "change": "added",
+      "bytes": 2696,
+      "sha256": "da896a508a1d7d3246a598039eb2509b3f2d1bbc722a3ec098cb01db811946aa",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/assessments/schedule-cover-1/runs/20261208-181125-pr-resilience4j-2506-review-a206aacc/diagnostics/with-proposed-controller/lost-return-control/lost-reserved-permit/classpath.json",
+      "change": "added",
+      "bytes": 1310,
+      "sha256": "eb3cc64a9e9c1818ec3d157a6694f8a7653ea18fb5c862d5f38bb58768d3136e",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/assessments/schedule-cover-1/runs/20261208-181125-pr-resilience4j-2506-review-a206aacc/diagnostics/with-proposed-controller/lost-return-control/lost-reserved-permit/receipt.json",
+      "change": "added",
+      "bytes": 16122,
+      "sha256": "258c9874554c9ca593d7f767bde8d2f28523f60fecd61d8ead4cee11f6396a7e",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/assessments/schedule-cover-1/runs/20261208-181125-pr-resilience4j-2506-review-a206aacc/diagnostics/with-proposed-controller/lost-return-control/lost-reserved-permit/runs.jsonl.gz",
+      "change": "added",
+      "bytes": 367626,
+      "sha256": "afac0347862a60707be331c5d2b9c35672335577540c915a61135df59f56722e",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/assessments/schedule-cover-1/runs/20261208-181125-pr-resilience4j-2506-review-a206aacc/diagnostics/with-proposed-controller/lost-return-control/lost-reserved-permit/witness.txt",
+      "change": "added",
+      "bytes": 13806,
+      "sha256": "d620cecf5cb8eaaba902e6f1fe5728dc4c15ad6de7c9eb3d2ce2bcf38560a498",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/assessments/schedule-cover-1/runs/20261208-181125-pr-resilience4j-2506-review-a206aacc/execution.json",
+      "change": "added",
+      "bytes": 29066,
+      "sha256": "703e9a44f831804cf1df860c62e2662b035cd70eccbcda46337ba4d89fb39841",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/assessments/schedule-cover-1/runs/20261208-181125-pr-resilience4j-2506-review-a206aacc/fresh-builds.json",
+      "change": "added",
+      "bytes": 13279,
+      "sha256": "6035e3109320d7e38b513d1f890890b840bd0e2628ff1cd08b48ac4763a76ef4",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/assessments/schedule-cover-1/runs/20261208-181125-pr-resilience4j-2506-review-a206aacc/lost-return-finite.json",
+      "change": "added",
+      "bytes": 1965,
+      "sha256": "894efc3f833c46640f222db43628bce0830ca9ddf6e2cd8d0831e9c974b5a752",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/assessments/schedule-cover-1/runs/20261208-181125-pr-resilience4j-2506-review-a206aacc/observations.json",
+      "change": "added",
+      "bytes": 16447,
+      "sha256": "de9378787508d4f044d00182c8e10403447f79e668a6249098e758405b048cae",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/assessments/schedule-cover-1/runs/20261208-181125-pr-resilience4j-2506-review-a206aacc/runtime.json",
+      "change": "added",
+      "bytes": 1416,
+      "sha256": "b53da76a33e48891d56c5d61cd4fe06d865eae5269c99cb5db5e6a0916d669a5",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/assessments/schedule-cover-1/runs/20261208-181125-pr-resilience4j-2506-review-a206aacc/schedule-cover/X4.19/fix/check.json",
+      "change": "added",
+      "bytes": 2584,
+      "sha256": "ff7912be4aa167a88d46a46c2c42bbb0143935ec3f5c06cbb7ff2d1efc1bea58",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/assessments/schedule-cover-1/runs/20261208-181125-pr-resilience4j-2506-review-a206aacc/schedule-cover/X4.19/fix/classpath.json",
+      "change": "added",
+      "bytes": 1121,
+      "sha256": "c6ecfa568a908373767d89015374e6ae139b0515f9ae0a2de23095f6170b7a87",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/assessments/schedule-cover-1/runs/20261208-181125-pr-resilience4j-2506-review-a206aacc/schedule-cover/X4.19/fix/receipt.json",
+      "change": "added",
+      "bytes": 10639,
+      "sha256": "8b442998ea10fc9868329ac0a2aee7dd58a646fa65f31c10310a4b80c1b40e23",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/assessments/schedule-cover-1/runs/20261208-181125-pr-resilience4j-2506-review-a206aacc/schedule-cover/X4.19/fix/runs.jsonl.gz",
+      "change": "added",
+      "bytes": 2040795,
+      "sha256": "b789c5e53999110dd8a51d7c4dfe9a79f9396740db2832dd4beaf72d1d225c9f",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/assessments/schedule-cover-1/runs/20261208-181125-pr-resilience4j-2506-review-a206aacc/schedule-cover/X4.20/fix/check.json",
+      "change": "added",
+      "bytes": 2060,
+      "sha256": "ad666b48d4a26898bf0c8bb0ecf1a10904b5e2a26bfe982b77bcd6fc1963d7e3",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/assessments/schedule-cover-1/runs/20261208-181125-pr-resilience4j-2506-review-a206aacc/schedule-cover/X4.20/fix/classpath.json",
+      "change": "added",
+      "bytes": 1105,
+      "sha256": "abdb627cafe05619229fa0d685dac58f61cfe6c5046a0dd4cdcf1a315f360529",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/assessments/schedule-cover-1/runs/20261208-181125-pr-resilience4j-2506-review-a206aacc/schedule-cover/X4.20/fix/receipt.json",
+      "change": "added",
+      "bytes": 23258,
+      "sha256": "4b1aaec3cd88ead39ba0653dcbd2eb0996e563a7a8febaa8f506a2f51a081786",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/assessments/schedule-cover-1/runs/20261208-181125-pr-resilience4j-2506-review-a206aacc/schedule-cover/X4.20/fix/runs.jsonl.gz",
+      "change": "added",
+      "bytes": 2948936,
+      "sha256": "420968a7a36fe678690559ad45cc501e791fc79ced9bb96479437d2d32f6c7e6",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/assessments/schedule-cover-1/runs/20261208-181125-pr-resilience4j-2506-review-a206aacc/schedule-cover/X4.6/fix/check.json",
+      "change": "added",
+      "bytes": 2331,
+      "sha256": "b964f2fd3fd436927bd737133adb68e9c072c9d8e3e1448fe321d621a841d5fb",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/assessments/schedule-cover-1/runs/20261208-181125-pr-resilience4j-2506-review-a206aacc/schedule-cover/X4.6/fix/classpath.json",
+      "change": "added",
+      "bytes": 1109,
+      "sha256": "f87339ce1f78818d98827fe499caa448141a34fa5552d30c7d1a287a900450f3",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/assessments/schedule-cover-1/runs/20261208-181125-pr-resilience4j-2506-review-a206aacc/schedule-cover/X4.6/fix/receipt.json",
+      "change": "added",
+      "bytes": 23439,
+      "sha256": "aef66155df33183f1556690c86f377c7e5d4204eb80c831b96e0e84d2ed9bdea",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/assessments/schedule-cover-1/runs/20261208-181125-pr-resilience4j-2506-review-a206aacc/schedule-cover/X4.6/fix/runs.jsonl.gz",
+      "change": "added",
+      "bytes": 7066899,
+      "sha256": "e58c114833508125b25fe76458aed057a23149877855b4c930ad49e7be5f4a75",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/assessments/schedule-cover-1/runs/20261208-181125-pr-resilience4j-2506-review-a206aacc/schedule-cover-summary.json",
+      "change": "added",
+      "bytes": 6714,
+      "sha256": "4c144fc2daae6aaf6564dddc39b82951fcf96e03c9274302d39a4cca51088464",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/assessments/schedule-cover-1/runs/20261208-181125-pr-resilience4j-2506-review-a206aacc/schedule-diagnostics.json",
+      "change": "added",
+      "bytes": 19636,
+      "sha256": "4e680aa11daf227c25d36b55dac08583be855ead1552debc3c664e547f5753d4",
+      "sourceSha256": null
+    }
+  ],
+  "collected": null,
+  "attempt": {
+    "id": "20261208-181125-pr-resilience4j-2506-review-a206aacc.001.480135",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261208-181125-pr-resilience4j-2506-review-a206aacc/001-480135",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "8907c68e197d1ef5f6a2e796e74d817a5f734498f62a68f7d6c052ad10d552d4",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261208-181125-pr-resilience4j-2506-review-a206aacc/001-480135/readiness/8907c68e197d1ef5",
+      "env": "CT10_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261208-181125-pr-resilience4j-2506-review-a206aacc/001-480135/readiness/8907c68e197d1ef5/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261208-181125-pr-resilience4j-2506-review-a206aacc/001-480135/readiness/8907c68e197d1ef5/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261208-181125-pr-resilience4j-2506-review-a206aacc/001-480135/readiness/8907c68e197d1ef5/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline"
+      },
+      "bundleDigest": "7b6ec1fc170b643de0e6df6417aa277e1c6832c8be6eeed25b7ac269b0cf9ece",
+      "receiptAt": "2026-12-07T17:58:18+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/resilience4j.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261207-173201-resolve-8907c68e197d-x4-resilience4j-250",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "gradle"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 12.7,
+  "declared": [
+    {
+      "path": "verification/projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/assessments/schedule-cover-1/runs",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 51,
+        "unchanged": 51
+      },
+      "producer": "20261208-181125-pr-resilience4j-2506-review-a206aacc.001.480135"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 29808.8,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 3501.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 12.7,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 3487.9,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 12381.5,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 3487.9
+    },
+    "queue": {
+      "writtenAt": "2026-12-09T02:25:24+00:00",
+      "announcedAt": "2026-12-09T02:27:23+00:00",
+      "seenAt": "2026-12-09T02:28:14+00:00",
+      "admittedAt": "2026-12-09T02:28:14+00:00",
+      "startedAt": "2026-12-09T02:28:14+00:00",
+      "runnerAtWorkWhenAnnounced": false,
+      "writtenToAnnounced": {
+        "seconds": 119.0,
+        "state": "measured"
+      },
+      "announcedToSeen": {
+        "seconds": 51.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 170.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261209T032635Z-54952237f2602c3b",
+      "outputs": "20261209T032635Z-731047fc72233c30",
+      "diff": "20261209T032635Z-777105234fa992cc"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 187906400256,
+    "peakBytes": 3596509184,
+    "endBytes": 3172950016,
+    "retainedBytes": 30969856,
+    "samples": 225,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}

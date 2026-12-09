@@ -1,0 +1,658 @@
+case=x4-resilience4j-2506 step=fix revision=7e3ab5252ed380b596e25240f19376a4435570b8 tool=gradle door=http://127.0.0.1:18480/ phase=offline
+jdks: jdk-21.0.13-9-LTS=21.0.13+9-LTS; the build runs on jdk-21.0.13-9-LTS
+main modules: resilience4j-bulkhead resilience4j-reactor; landed test classes at this pin: io.github.resilience4j.bulkhead.BulkheadTest io.github.resilience4j.bulkhead.internal.SemaphoreBulkheadTest io.github.resilience4j.reactor.bulkhead.operator.BulkheadOperatorQueueingTest io.github.resilience4j.reactor.bulkhead.operator.FluxBulkheadTest io.github.resilience4j.reactor.bulkhead.operator.MonoBulkheadTest
+build: /tmp/resilience4j-2506-tjebpf6c/build/.build-x4-resilience4j-2506-fix-0t7xg794/gradle-dist-9.4.1/gradle-9.4.1/bin/gradle -I /home/filip/code/in-the-loop/verification/.state/attempts/20261208-181125-pr-resilience4j-2506-review-a206aacc/001-480135/readiness/8907c68e197d1ef5/itl-readiness.init.gradle -I /tmp/resilience4j-2506-tjebpf6c/build/.build-x4-resilience4j-2506-fix-0t7xg794/preload.init.gradle -I /tmp/resilience4j-2506-tjebpf6c/build/.build-x4-resilience4j-2506-fix-0t7xg794/runtime.init.gradle --no-daemon --console=plain --max-workers=4 --no-build-cache -Dorg.gradle.caching=false --no-configuration-cache --no-scan -Pkotlin.compiler.execution.strategy=in-process -Porg.gradle.java.installations.auto-detect=false -Porg.gradle.java.installations.auto-download=false -Porg.gradle.java.installations.paths=/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem -Dmaven.repo.local=/tmp/resilience4j-2506-tjebpf6c/build/.build-x4-resilience4j-2506-fix-0t7xg794/mavenlocal-empty --continue :resilience4j-bulkhead:test --tests io.github.resilience4j.bulkhead.BulkheadTest --tests io.github.resilience4j.bulkhead.internal.SemaphoreBulkheadTest :resilience4j-reactor:test --tests io.github.resilience4j.reactor.bulkhead.operator.BulkheadOperatorQueueingTest --tests io.github.resilience4j.reactor.bulkhead.operator.FluxBulkheadTest --tests io.github.resilience4j.reactor.bulkhead.operator.MonoBulkheadTest :resilience4j-bulkhead:jar :resilience4j-reactor:jar :resilience4j-bulkhead:itlRuntimeClasspath :resilience4j-reactor:itlRuntimeClasspath
+
+Welcome to Gradle 9.4.1!
+
+Here are the highlights of this release:
+ - Java 26 support
+ - Non-class-based JVM tests
+ - Enhanced console progress bar
+
+For more details see https://docs.gradle.org/9.4.1/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.4.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Task :resilience4j-core:compileJava
+/tmp/resilience4j-2506-tjebpf6c/build/.build-x4-resilience4j-2506-fix-0t7xg794/tree/resilience4j-core/src/main/java/io/github/resilience4j/core/ContextPropagator.java:83: warning: [unchecked] unchecked call to accept(T) as a member of the raw type Consumer
+                propagator.copy().accept(value);
+                                        ^
+  where T is a type-variable:
+    T extends Object declared in interface Consumer
+/tmp/resilience4j-2506-tjebpf6c/build/.build-x4-resilience4j-2506-fix-0t7xg794/tree/resilience4j-core/src/main/java/io/github/resilience4j/core/ContextPropagator.java:86: warning: [unchecked] unchecked call to accept(T) as a member of the raw type Consumer
+                propagator.clear().accept(value);
+                                         ^
+  where T is a type-variable:
+    T extends Object declared in interface Consumer
+/tmp/resilience4j-2506-tjebpf6c/build/.build-x4-resilience4j-2506-fix-0t7xg794/tree/resilience4j-core/src/main/java/io/github/resilience4j/core/ContextPropagator.java:114: warning: [unchecked] unchecked call to accept(T) as a member of the raw type Consumer
+                values.forEach((p, v) -> p.copy().accept(v));
+                                                        ^
+  where T is a type-variable:
+    T extends Object declared in interface Consumer
+/tmp/resilience4j-2506-tjebpf6c/build/.build-x4-resilience4j-2506-fix-0t7xg794/tree/resilience4j-core/src/main/java/io/github/resilience4j/core/ContextPropagator.java:117: warning: [unchecked] unchecked call to accept(T) as a member of the raw type Consumer
+                values.forEach((p, v) -> p.clear().accept(v));
+                                                         ^
+  where T is a type-variable:
+    T extends Object declared in interface Consumer
+/tmp/resilience4j-2506-tjebpf6c/build/.build-x4-resilience4j-2506-fix-0t7xg794/tree/resilience4j-core/src/main/java/io/github/resilience4j/core/ContextPropagator.java:134: warning: [unchecked] unchecked call to accept(T) as a member of the raw type Consumer
+                propagator.copy().accept(value);
+                                        ^
+  where T is a type-variable:
+    T extends Object declared in interface Consumer
+/tmp/resilience4j-2506-tjebpf6c/build/.build-x4-resilience4j-2506-fix-0t7xg794/tree/resilience4j-core/src/main/java/io/github/resilience4j/core/ContextPropagator.java:137: warning: [unchecked] unchecked call to accept(T) as a member of the raw type Consumer
+                propagator.clear().accept(value);
+                                         ^
+  where T is a type-variable:
+    T extends Object declared in interface Consumer
+/tmp/resilience4j-2506-tjebpf6c/build/.build-x4-resilience4j-2506-fix-0t7xg794/tree/resilience4j-core/src/main/java/io/github/resilience4j/core/ContextPropagator.java:165: warning: [unchecked] unchecked call to accept(T) as a member of the raw type Consumer
+                values.forEach((p, v) -> p.copy().accept(v));
+                                                        ^
+  where T is a type-variable:
+    T extends Object declared in interface Consumer
+/tmp/resilience4j-2506-tjebpf6c/build/.build-x4-resilience4j-2506-fix-0t7xg794/tree/resilience4j-core/src/main/java/io/github/resilience4j/core/ContextPropagator.java:168: warning: [unchecked] unchecked call to accept(T) as a member of the raw type Consumer
+                values.forEach((p, v) -> p.clear().accept(v));
+                                                         ^
+  where T is a type-variable:
+    T extends Object declared in interface Consumer
+/tmp/resilience4j-2506-tjebpf6c/build/.build-x4-resilience4j-2506-fix-0t7xg794/tree/resilience4j-core/src/main/java/io/github/resilience4j/core/ContextPropagator.java:195: warning: [unchecked] unchecked call to accept(T) as a member of the raw type Consumer
+                values.forEach((p, v) -> p.copy().accept(v));
+                                                        ^
+  where T is a type-variable:
+    T extends Object declared in interface Consumer
+/tmp/resilience4j-2506-tjebpf6c/build/.build-x4-resilience4j-2506-fix-0t7xg794/tree/resilience4j-core/src/main/java/io/github/resilience4j/core/ContextPropagator.java:198: warning: [unchecked] unchecked call to accept(T) as a member of the raw type Consumer
+                values.forEach((p, v) -> p.clear().accept(v));
+                                                         ^
+  where T is a type-variable:
+    T extends Object declared in interface Consumer
+/tmp/resilience4j-2506-tjebpf6c/build/.build-x4-resilience4j-2506-fix-0t7xg794/tree/resilience4j-core/src/main/java/io/github/resilience4j/core/ContextPropagator.java:216: warning: [unchecked] unchecked call to accept(T) as a member of the raw type Consumer
+                propagator.copy().accept(value);
+                                        ^
+  where T is a type-variable:
+    T extends Object declared in interface Consumer
+/tmp/resilience4j-2506-tjebpf6c/build/.build-x4-resilience4j-2506-fix-0t7xg794/tree/resilience4j-core/src/main/java/io/github/resilience4j/core/ContextPropagator.java:219: warning: [unchecked] unchecked call to accept(T) as a member of the raw type Consumer
+                propagator.clear().accept(value);
+                                         ^
+  where T is a type-variable:
+    T extends Object declared in interface Consumer
+/tmp/resilience4j-2506-tjebpf6c/build/.build-x4-resilience4j-2506-fix-0t7xg794/tree/resilience4j-core/src/main/java/io/github/resilience4j/core/CheckedFunctionUtils.java:75: warning: [dep-ann] deprecated item is not annotated with @Deprecated
+    public static <X extends Throwable, T> CheckedSupplier<T> recover(CheckedSupplier<T> supplier,
+                                                              ^
+13 warnings
+
+> Task :resilience4j-bulkhead:compileJava
+/tmp/resilience4j-2506-tjebpf6c/build/.build-x4-resilience4j-2506-fix-0t7xg794/tree/resilience4j-bulkhead/src/main/java/io/github/resilience4j/bulkhead/ThreadPoolBulkheadConfig.java:130: warning: [unchecked] unchecked conversion
+        private Class<? extends ContextPropagator>[] contextPropagatorClasses = new Class[0];
+                                                                                ^
+  required: Class<? extends ContextPropagator>[]
+  found:    Class[]
+/tmp/resilience4j-2506-tjebpf6c/build/.build-x4-resilience4j-2506-fix-0t7xg794/tree/resilience4j-bulkhead/src/main/java/io/github/resilience4j/bulkhead/ThreadPoolBulkheadConfig.java:185: warning: [unchecked] Possible heap pollution from parameterized vararg type Class<? extends ContextPropagator>
+            @Nullable Class<? extends ContextPropagator>... contextPropagatorClasses) {
+                                                            ^
+/tmp/resilience4j-2506-tjebpf6c/build/.build-x4-resilience4j-2506-fix-0t7xg794/tree/resilience4j-bulkhead/src/main/java/io/github/resilience4j/bulkhead/ThreadPoolBulkheadConfig.java:188: warning: [unchecked] unchecked conversion
+                : new Class[0];
+                  ^
+  required: Class<? extends ContextPropagator>[]
+  found:    Class[]
+3 warnings
+
+> Task :resilience4j-bulkhead:processResources NO-SOURCE
+> Task :resilience4j-bulkhead:classes
+> Task :resilience4j-core:processResources NO-SOURCE
+> Task :resilience4j-core:classes
+> Task :resilience4j-core:jar
+> Task :resilience4j-bulkhead:jar
+> Task :resilience4j-core:compileTestFixturesJava
+> Task :resilience4j-test:compileJava
+
+> Task :resilience4j-bulkhead:compileTestJava
+/tmp/resilience4j-2506-tjebpf6c/build/.build-x4-resilience4j-2506-fix-0t7xg794/tree/resilience4j-bulkhead/src/test/java/io/github/resilience4j/bulkhead/ThreadPoolBulkheadConfigTest.java:118: warning: [unchecked] unchecked generic array creation for varargs parameter of type Class<? extends ContextPropagator>[]
+            .contextPropagator(TestCtxPropagator.class)
+                              ^
+/tmp/resilience4j-2506-tjebpf6c/build/.build-x4-resilience4j-2506-fix-0t7xg794/tree/resilience4j-bulkhead/src/test/java/io/github/resilience4j/bulkhead/ThreadPoolBulkheadConfigTest.java:182: warning: [unchecked] unchecked generic array creation for varargs parameter of type Class<? extends ContextPropagator>[]
+            .contextPropagator(TestCtxPropagator2.class)
+                              ^
+/tmp/resilience4j-2506-tjebpf6c/build/.build-x4-resilience4j-2506-fix-0t7xg794/tree/resilience4j-bulkhead/src/test/java/io/github/resilience4j/bulkhead/ThreadPoolBulkheadConfigTest.java:209: warning: [unchecked] unchecked generic array creation for varargs parameter of type Class<? extends ContextPropagator>[]
+            .contextPropagator(TestCtxPropagator2.class)
+                              ^
+/tmp/resilience4j-2506-tjebpf6c/build/.build-x4-resilience4j-2506-fix-0t7xg794/tree/resilience4j-bulkhead/src/test/java/io/github/resilience4j/bulkhead/internal/FixedThreadPoolBulkheadTest.java:58: warning: [unchecked] unchecked generic array creation for varargs parameter of type Class<? extends ContextPropagator>[]
+            .contextPropagator(TestContextPropagators.TestThreadLocalContextPropagatorWithHolder.class)
+                              ^
+4 warnings
+
+> Task :resilience4j-bulkhead:processTestResources NO-SOURCE
+> Task :resilience4j-bulkhead:testClasses
+> Task :resilience4j-core:processTestFixturesResources NO-SOURCE
+> Task :resilience4j-core:testFixturesClasses
+> Task :resilience4j-core:testFixturesJar
+> Task :resilience4j-test:processResources NO-SOURCE
+> Task :resilience4j-test:classes
+> Task :resilience4j-test:jar
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+> Task :resilience4j-bulkhead:test
+> Task :resilience4j-circuitbreaker:compileJava
+> Task :resilience4j-circuitbreaker:processResources NO-SOURCE
+> Task :resilience4j-circuitbreaker:classes
+> Task :resilience4j-circuitbreaker:jar
+> Task :resilience4j-ratelimiter:compileJava
+
+> Task :resilience4j-retry:compileJava
+/tmp/resilience4j-2506-tjebpf6c/build/.build-x4-resilience4j-2506-fix-0t7xg794/tree/resilience4j-retry/src/main/java/io/github/resilience4j/retry/RetryConfig.java:163: warning: [unchecked] unchecked conversion
+        return consumeResultBeforeRetryAttempt;
+               ^
+  required: BiConsumer<Integer,T>
+  found:    BiConsumer
+  where T is a type-variable:
+    T extends Object declared in method <T>getConsumeResultBeforeRetryAttempt()
+/tmp/resilience4j-2506-tjebpf6c/build/.build-x4-resilience4j-2506-fix-0t7xg794/tree/resilience4j-retry/src/main/java/io/github/resilience4j/retry/Retry.java:61: warning: [unchecked] unchecked call to RetryImpl(String,RetryConfig,Map<String,String>) as a member of the raw type RetryImpl
+        return new RetryImpl(name, retryConfig, tags);
+               ^
+/tmp/resilience4j-2506-tjebpf6c/build/.build-x4-resilience4j-2506-fix-0t7xg794/tree/resilience4j-retry/src/main/java/io/github/resilience4j/retry/Retry.java:85: warning: [unchecked] unchecked call to RetryImpl(String,RetryConfig,Map<String,String>) as a member of the raw type RetryImpl
+        return new RetryImpl(name, retryConfigSupplier.get(), tags);
+               ^
+/tmp/resilience4j-2506-tjebpf6c/build/.build-x4-resilience4j-2506-fix-0t7xg794/tree/resilience4j-retry/src/main/java/io/github/resilience4j/retry/Retry.java:189: warning: [unchecked] unchecked call to onResult(T) as a member of the raw type Context
+                    final boolean validationOfResult = context.onResult(null);
+                                                                       ^
+  where T is a type-variable:
+    T extends Object declared in interface Context
+/tmp/resilience4j-2506-tjebpf6c/build/.build-x4-resilience4j-2506-fix-0t7xg794/tree/resilience4j-retry/src/main/java/io/github/resilience4j/retry/Retry.java:265: warning: [unchecked] unchecked call to onResult(T) as a member of the raw type Context
+                    final boolean validationOfResult = context.onResult(null);
+                                                                       ^
+  where T is a type-variable:
+    T extends Object declared in interface Context
+/tmp/resilience4j-2506-tjebpf6c/build/.build-x4-resilience4j-2506-fix-0t7xg794/tree/resilience4j-retry/src/main/java/io/github/resilience4j/retry/Retry.java:376: warning: [unchecked] unchecked call to onResult(T) as a member of the raw type Context
+                    final boolean validationOfResult = context.onResult(null);
+                                                                       ^
+  where T is a type-variable:
+    T extends Object declared in interface Context
+/tmp/resilience4j-2506-tjebpf6c/build/.build-x4-resilience4j-2506-fix-0t7xg794/tree/resilience4j-retry/src/main/java/io/github/resilience4j/retry/Retry.java:439: warning: [unchecked] unchecked call to onResult(T) as a member of the raw type Context
+                    final boolean validationOfResult = context.onResult(null);
+                                                                       ^
+  where T is a type-variable:
+    T extends Object declared in interface Context
+/tmp/resilience4j-2506-tjebpf6c/build/.build-x4-resilience4j-2506-fix-0t7xg794/tree/resilience4j-retry/src/main/java/io/github/resilience4j/retry/internal/RetryImpl.java:115: warning: [unchecked] asyncContext() in RetryImpl implements <T>asyncContext() in Retry
+    public AsyncContext asyncContext() {
+                        ^
+  return type requires unchecked conversion from AsyncContext to AsyncContext<T>
+  where T is a type-variable:
+    T extends Object declared in method <T>asyncContext()
+/tmp/resilience4j-2506-tjebpf6c/build/.build-x4-resilience4j-2506-fix-0t7xg794/tree/resilience4j-retry/src/main/java/io/github/resilience4j/retry/internal/RetryImpl.java:109: warning: [unchecked] context() in RetryImpl implements <T>context() in Retry
+    public Context context() {
+                   ^
+  return type requires unchecked conversion from Context to Context<T>
+  where T is a type-variable:
+    T extends Object declared in method <T>context()
+9 warnings
+
+> Task :resilience4j-timelimiter:compileJava
+> Task :resilience4j-micrometer:compileJava
+> Task :resilience4j-micrometer:processResources NO-SOURCE
+> Task :resilience4j-micrometer:classes
+> Task :resilience4j-ratelimiter:processResources NO-SOURCE
+> Task :resilience4j-ratelimiter:classes
+> Task :resilience4j-ratelimiter:jar
+> Task :resilience4j-retry:processResources NO-SOURCE
+> Task :resilience4j-retry:classes
+> Task :resilience4j-retry:jar
+> Task :resilience4j-timelimiter:processResources NO-SOURCE
+> Task :resilience4j-timelimiter:classes
+> Task :resilience4j-timelimiter:jar
+> Task :resilience4j-micrometer:jar
+
+> Task :resilience4j-reactor:compileJava
+/tmp/resilience4j-2506-tjebpf6c/build/.build-x4-resilience4j-2506-fix-0t7xg794/tree/resilience4j-reactor/src/main/java/io/github/resilience4j/reactor/adapter/ReactorAdapter.java:35: warning: [deprecation] DirectProcessor in reactor.core.publisher has been deprecated
+        DirectProcessor<T> directProcessor = DirectProcessor.create();
+        ^
+/tmp/resilience4j-2506-tjebpf6c/build/.build-x4-resilience4j-2506-fix-0t7xg794/tree/resilience4j-reactor/src/main/java/io/github/resilience4j/reactor/adapter/ReactorAdapter.java:35: warning: [deprecation] DirectProcessor in reactor.core.publisher has been deprecated
+        DirectProcessor<T> directProcessor = DirectProcessor.create();
+                                             ^
+/tmp/resilience4j-2506-tjebpf6c/build/.build-x4-resilience4j-2506-fix-0t7xg794/tree/resilience4j-reactor/src/main/java/io/github/resilience4j/reactor/adapter/ReactorAdapter.java:35: warning: [deprecation] <E>create() in DirectProcessor has been deprecated
+        DirectProcessor<T> directProcessor = DirectProcessor.create();
+                                                            ^
+  where E is a type-variable:
+    E extends Object declared in method <E>create()
+3 warnings
+
+> Task :resilience4j-reactor:processResources NO-SOURCE
+> Task :resilience4j-reactor:classes
+> Task :resilience4j-reactor:jar
+> Task :resilience4j-micrometer:compileTestFixturesJava
+> Task :resilience4j-micrometer:processTestFixturesResources NO-SOURCE
+> Task :resilience4j-micrometer:testFixturesClasses
+> Task :resilience4j-micrometer:testFixturesJar
+
+> Task :resilience4j-reactor:compileTestJava
+/tmp/resilience4j-2506-tjebpf6c/build/.build-x4-resilience4j-2506-fix-0t7xg794/tree/resilience4j-reactor/src/test/java/io/github/resilience4j/reactor/bulkhead/operator/BulkheadSubscriberWhiteboxVerification.java:35: warning: [deprecation] MonoProcessor in reactor.core.publisher has been deprecated
+            Bulkhead.ofDefaults("verification"), MonoProcessor.create(), true) {
+                                                 ^
+/tmp/resilience4j-2506-tjebpf6c/build/.build-x4-resilience4j-2506-fix-0t7xg794/tree/resilience4j-reactor/src/test/java/io/github/resilience4j/reactor/bulkhead/operator/BulkheadSubscriberWhiteboxVerification.java:35: warning: [deprecation] <T>create() in MonoProcessor has been deprecated
+            Bulkhead.ofDefaults("verification"), MonoProcessor.create(), true) {
+                                                              ^
+  where T is a type-variable:
+    T extends Object declared in method <T>create()
+/tmp/resilience4j-2506-tjebpf6c/build/.build-x4-resilience4j-2506-fix-0t7xg794/tree/resilience4j-reactor/src/test/java/io/github/resilience4j/reactor/ratelimiter/operator/RateLimiterSubscriberWhiteboxVerification.java:34: warning: [deprecation] MonoProcessor in reactor.core.publisher has been deprecated
+        return new RateLimiterSubscriber<Integer>(RateLimiter.ofDefaults("verification"), MonoProcessor.create()) {
+                                                                                          ^
+/tmp/resilience4j-2506-tjebpf6c/build/.build-x4-resilience4j-2506-fix-0t7xg794/tree/resilience4j-reactor/src/test/java/io/github/resilience4j/reactor/ratelimiter/operator/RateLimiterSubscriberWhiteboxVerification.java:34: warning: [deprecation] <T>create() in MonoProcessor has been deprecated
+        return new RateLimiterSubscriber<Integer>(RateLimiter.ofDefaults("verification"), MonoProcessor.create()) {
+                                                                                                       ^
+  where T is a type-variable:
+    T extends Object declared in method <T>create()
+/tmp/resilience4j-2506-tjebpf6c/build/.build-x4-resilience4j-2506-fix-0t7xg794/tree/resilience4j-reactor/src/test/java/io/github/resilience4j/reactor/circuitbreaker/operator/CircuitBreakerSubscriberWhiteboxVerification.java:35: warning: [deprecation] MonoProcessor in reactor.core.publisher has been deprecated
+            MonoProcessor.create(), false) {
+            ^
+/tmp/resilience4j-2506-tjebpf6c/build/.build-x4-resilience4j-2506-fix-0t7xg794/tree/resilience4j-reactor/src/test/java/io/github/resilience4j/reactor/circuitbreaker/operator/CircuitBreakerSubscriberWhiteboxVerification.java:35: warning: [deprecation] <T>create() in MonoProcessor has been deprecated
+            MonoProcessor.create(), false) {
+                         ^
+  where T is a type-variable:
+    T extends Object declared in method <T>create()
+6 warnings
+
+> Task :resilience4j-reactor:processTestResources NO-SOURCE
+> Task :resilience4j-reactor:testClasses
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+> Task :resilience4j-reactor:test
+> Task :resilience4j-bulkhead:itlRuntimeClasspath
+> Task :resilience4j-reactor:itlRuntimeClasspath
+
+[Incubating] Problems report is available at: file:///tmp/resilience4j-2506-tjebpf6c/build/.build-x4-resilience4j-2506-fix-0t7xg794/tree/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.4.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 33s
+28 actionable tasks: 28 executed
+build-exit=0
+{"buildExit": 0, "case": "x4-resilience4j-2506", "decisions": {"agentPreload": {"agents": [{"jar": "byte-buddy-agent-1.15.11.jar", "sha256": "316d2c0795c2a4d4c4756f2e6f9349837c7430ac34e0477ead874d05f5cc19e5"}], "asked": true, "jvms": 2}, "buildOn": "jdk-21.0.13-9-LTS", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "gradleHome": "the step's own, removed with the step", "jdks": {"jdk-21.0.13-9-LTS": {"feature": 21, "implementor": "Eclipse Adoptium", "version": "21.0.13+9-LTS"}}, "profile": [], "runtime": {"resilience4j-bulkhead": {"entries": 2, "siblings": ["resilience4j-core-0.1.0-SNAPSHOT.jar"]}, "resilience4j-reactor": {"entries": 16, "siblings": ["resilience4j-bulkhead-0.1.0-SNAPSHOT.jar", "resilience4j-circuitbreaker-0.1.0-SNAPSHOT.jar", "resilience4j-core-0.1.0-SNAPSHOT.jar", "resilience4j-micrometer-0.1.0-SNAPSHOT.jar", "resilience4j-ratelimiter-0.1.0-SNAPSHOT.jar", "resilience4j-retry-0.1.0-SNAPSHOT.jar", "resilience4j-timelimiter-0.1.0-SNAPSHOT.jar"]}}}, "errors": 0, "failing": [], "failures": 0, "landedClasses": ["io.github.resilience4j.bulkhead.BulkheadTest", "io.github.resilience4j.bulkhead.internal.SemaphoreBulkheadTest", "io.github.resilience4j.reactor.bulkhead.operator.BulkheadOperatorQueueingTest", "io.github.resilience4j.reactor.bulkhead.operator.FluxBulkheadTest", "io.github.resilience4j.reactor.bulkhead.operator.MonoBulkheadTest"], "reports": 5, "revision": "7e3ab5252ed380b596e25240f19376a4435570b8", "skipped": 0, "step": "fix", "tests": 112}
+binding control on resilience4j-bulkhead-0.1.0-SNAPSHOT.jar: packed again it is bound at the level of its entries; with io/github/resilience4j/bulkhead/Bulkhead$BulkheadFuture.class changed it is not bound
+8 jar(s) kept; changed classes found: 16
+case=x4-resilience4j-2506 step=parent revision=fc5636b379e5d94247fe1ad8d7521241eb26e9ea tool=gradle door=http://127.0.0.1:18480/ phase=offline
+jdks: jdk-21.0.13-9-LTS=21.0.13+9-LTS; the build runs on jdk-21.0.13-9-LTS
+main modules: resilience4j-bulkhead resilience4j-reactor; landed test classes at this pin: io.github.resilience4j.bulkhead.BulkheadTest io.github.resilience4j.bulkhead.internal.SemaphoreBulkheadTest io.github.resilience4j.reactor.bulkhead.operator.FluxBulkheadTest io.github.resilience4j.reactor.bulkhead.operator.MonoBulkheadTest; not at this pin: io.github.resilience4j.reactor.bulkhead.operator.BulkheadOperatorQueueingTest
+build: /tmp/resilience4j-2506-tjebpf6c/build/.build-x4-resilience4j-2506-parent-w87fruzz/gradle-dist-9.4.1/gradle-9.4.1/bin/gradle -I /home/filip/code/in-the-loop/verification/.state/attempts/20261208-181125-pr-resilience4j-2506-review-a206aacc/001-480135/readiness/8907c68e197d1ef5/itl-readiness.init.gradle -I /tmp/resilience4j-2506-tjebpf6c/build/.build-x4-resilience4j-2506-parent-w87fruzz/preload.init.gradle -I /tmp/resilience4j-2506-tjebpf6c/build/.build-x4-resilience4j-2506-parent-w87fruzz/runtime.init.gradle --no-daemon --console=plain --max-workers=4 --no-build-cache -Dorg.gradle.caching=false --no-configuration-cache --no-scan -Pkotlin.compiler.execution.strategy=in-process -Porg.gradle.java.installations.auto-detect=false -Porg.gradle.java.installations.auto-download=false -Porg.gradle.java.installations.paths=/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem -Dmaven.repo.local=/tmp/resilience4j-2506-tjebpf6c/build/.build-x4-resilience4j-2506-parent-w87fruzz/mavenlocal-empty --continue :resilience4j-bulkhead:test --tests io.github.resilience4j.bulkhead.BulkheadTest --tests io.github.resilience4j.bulkhead.internal.SemaphoreBulkheadTest :resilience4j-reactor:test --tests io.github.resilience4j.reactor.bulkhead.operator.FluxBulkheadTest --tests io.github.resilience4j.reactor.bulkhead.operator.MonoBulkheadTest :resilience4j-bulkhead:jar :resilience4j-reactor:jar :resilience4j-bulkhead:itlRuntimeClasspath :resilience4j-reactor:itlRuntimeClasspath
+
+Welcome to Gradle 9.4.1!
+
+Here are the highlights of this release:
+ - Java 26 support
+ - Non-class-based JVM tests
+ - Enhanced console progress bar
+
+For more details see https://docs.gradle.org/9.4.1/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.4.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Task :resilience4j-core:compileJava
+/tmp/resilience4j-2506-tjebpf6c/build/.build-x4-resilience4j-2506-parent-w87fruzz/tree/resilience4j-core/src/main/java/io/github/resilience4j/core/ContextPropagator.java:83: warning: [unchecked] unchecked call to accept(T) as a member of the raw type Consumer
+                propagator.copy().accept(value);
+                                        ^
+  where T is a type-variable:
+    T extends Object declared in interface Consumer
+/tmp/resilience4j-2506-tjebpf6c/build/.build-x4-resilience4j-2506-parent-w87fruzz/tree/resilience4j-core/src/main/java/io/github/resilience4j/core/ContextPropagator.java:86: warning: [unchecked] unchecked call to accept(T) as a member of the raw type Consumer
+                propagator.clear().accept(value);
+                                         ^
+  where T is a type-variable:
+    T extends Object declared in interface Consumer
+/tmp/resilience4j-2506-tjebpf6c/build/.build-x4-resilience4j-2506-parent-w87fruzz/tree/resilience4j-core/src/main/java/io/github/resilience4j/core/ContextPropagator.java:114: warning: [unchecked] unchecked call to accept(T) as a member of the raw type Consumer
+                values.forEach((p, v) -> p.copy().accept(v));
+                                                        ^
+  where T is a type-variable:
+    T extends Object declared in interface Consumer
+/tmp/resilience4j-2506-tjebpf6c/build/.build-x4-resilience4j-2506-parent-w87fruzz/tree/resilience4j-core/src/main/java/io/github/resilience4j/core/ContextPropagator.java:117: warning: [unchecked] unchecked call to accept(T) as a member of the raw type Consumer
+                values.forEach((p, v) -> p.clear().accept(v));
+                                                         ^
+  where T is a type-variable:
+    T extends Object declared in interface Consumer
+/tmp/resilience4j-2506-tjebpf6c/build/.build-x4-resilience4j-2506-parent-w87fruzz/tree/resilience4j-core/src/main/java/io/github/resilience4j/core/ContextPropagator.java:134: warning: [unchecked] unchecked call to accept(T) as a member of the raw type Consumer
+                propagator.copy().accept(value);
+                                        ^
+  where T is a type-variable:
+    T extends Object declared in interface Consumer
+/tmp/resilience4j-2506-tjebpf6c/build/.build-x4-resilience4j-2506-parent-w87fruzz/tree/resilience4j-core/src/main/java/io/github/resilience4j/core/ContextPropagator.java:137: warning: [unchecked] unchecked call to accept(T) as a member of the raw type Consumer
+                propagator.clear().accept(value);
+                                         ^
+  where T is a type-variable:
+    T extends Object declared in interface Consumer
+/tmp/resilience4j-2506-tjebpf6c/build/.build-x4-resilience4j-2506-parent-w87fruzz/tree/resilience4j-core/src/main/java/io/github/resilience4j/core/ContextPropagator.java:165: warning: [unchecked] unchecked call to accept(T) as a member of the raw type Consumer
+                values.forEach((p, v) -> p.copy().accept(v));
+                                                        ^
+  where T is a type-variable:
+    T extends Object declared in interface Consumer
+/tmp/resilience4j-2506-tjebpf6c/build/.build-x4-resilience4j-2506-parent-w87fruzz/tree/resilience4j-core/src/main/java/io/github/resilience4j/core/ContextPropagator.java:168: warning: [unchecked] unchecked call to accept(T) as a member of the raw type Consumer
+                values.forEach((p, v) -> p.clear().accept(v));
+                                                         ^
+  where T is a type-variable:
+    T extends Object declared in interface Consumer
+/tmp/resilience4j-2506-tjebpf6c/build/.build-x4-resilience4j-2506-parent-w87fruzz/tree/resilience4j-core/src/main/java/io/github/resilience4j/core/ContextPropagator.java:195: warning: [unchecked] unchecked call to accept(T) as a member of the raw type Consumer
+                values.forEach((p, v) -> p.copy().accept(v));
+                                                        ^
+  where T is a type-variable:
+    T extends Object declared in interface Consumer
+/tmp/resilience4j-2506-tjebpf6c/build/.build-x4-resilience4j-2506-parent-w87fruzz/tree/resilience4j-core/src/main/java/io/github/resilience4j/core/ContextPropagator.java:198: warning: [unchecked] unchecked call to accept(T) as a member of the raw type Consumer
+                values.forEach((p, v) -> p.clear().accept(v));
+                                                         ^
+  where T is a type-variable:
+    T extends Object declared in interface Consumer
+/tmp/resilience4j-2506-tjebpf6c/build/.build-x4-resilience4j-2506-parent-w87fruzz/tree/resilience4j-core/src/main/java/io/github/resilience4j/core/ContextPropagator.java:216: warning: [unchecked] unchecked call to accept(T) as a member of the raw type Consumer
+                propagator.copy().accept(value);
+                                        ^
+  where T is a type-variable:
+    T extends Object declared in interface Consumer
+/tmp/resilience4j-2506-tjebpf6c/build/.build-x4-resilience4j-2506-parent-w87fruzz/tree/resilience4j-core/src/main/java/io/github/resilience4j/core/ContextPropagator.java:219: warning: [unchecked] unchecked call to accept(T) as a member of the raw type Consumer
+                propagator.clear().accept(value);
+                                         ^
+  where T is a type-variable:
+    T extends Object declared in interface Consumer
+/tmp/resilience4j-2506-tjebpf6c/build/.build-x4-resilience4j-2506-parent-w87fruzz/tree/resilience4j-core/src/main/java/io/github/resilience4j/core/CheckedFunctionUtils.java:75: warning: [dep-ann] deprecated item is not annotated with @Deprecated
+    public static <X extends Throwable, T> CheckedSupplier<T> recover(CheckedSupplier<T> supplier,
+                                                              ^
+13 warnings
+
+> Task :resilience4j-bulkhead:compileJava
+/tmp/resilience4j-2506-tjebpf6c/build/.build-x4-resilience4j-2506-parent-w87fruzz/tree/resilience4j-bulkhead/src/main/java/io/github/resilience4j/bulkhead/ThreadPoolBulkheadConfig.java:130: warning: [unchecked] unchecked conversion
+        private Class<? extends ContextPropagator>[] contextPropagatorClasses = new Class[0];
+                                                                                ^
+  required: Class<? extends ContextPropagator>[]
+  found:    Class[]
+/tmp/resilience4j-2506-tjebpf6c/build/.build-x4-resilience4j-2506-parent-w87fruzz/tree/resilience4j-bulkhead/src/main/java/io/github/resilience4j/bulkhead/ThreadPoolBulkheadConfig.java:185: warning: [unchecked] Possible heap pollution from parameterized vararg type Class<? extends ContextPropagator>
+            @Nullable Class<? extends ContextPropagator>... contextPropagatorClasses) {
+                                                            ^
+/tmp/resilience4j-2506-tjebpf6c/build/.build-x4-resilience4j-2506-parent-w87fruzz/tree/resilience4j-bulkhead/src/main/java/io/github/resilience4j/bulkhead/ThreadPoolBulkheadConfig.java:188: warning: [unchecked] unchecked conversion
+                : new Class[0];
+                  ^
+  required: Class<? extends ContextPropagator>[]
+  found:    Class[]
+3 warnings
+
+> Task :resilience4j-bulkhead:processResources NO-SOURCE
+> Task :resilience4j-bulkhead:classes
+> Task :resilience4j-core:processResources NO-SOURCE
+> Task :resilience4j-core:classes
+> Task :resilience4j-core:jar
+> Task :resilience4j-bulkhead:jar
+> Task :resilience4j-core:compileTestFixturesJava
+> Task :resilience4j-test:compileJava
+
+> Task :resilience4j-bulkhead:compileTestJava
+/tmp/resilience4j-2506-tjebpf6c/build/.build-x4-resilience4j-2506-parent-w87fruzz/tree/resilience4j-bulkhead/src/test/java/io/github/resilience4j/bulkhead/ThreadPoolBulkheadConfigTest.java:118: warning: [unchecked] unchecked generic array creation for varargs parameter of type Class<? extends ContextPropagator>[]
+            .contextPropagator(TestCtxPropagator.class)
+                              ^
+/tmp/resilience4j-2506-tjebpf6c/build/.build-x4-resilience4j-2506-parent-w87fruzz/tree/resilience4j-bulkhead/src/test/java/io/github/resilience4j/bulkhead/ThreadPoolBulkheadConfigTest.java:182: warning: [unchecked] unchecked generic array creation for varargs parameter of type Class<? extends ContextPropagator>[]
+            .contextPropagator(TestCtxPropagator2.class)
+                              ^
+/tmp/resilience4j-2506-tjebpf6c/build/.build-x4-resilience4j-2506-parent-w87fruzz/tree/resilience4j-bulkhead/src/test/java/io/github/resilience4j/bulkhead/ThreadPoolBulkheadConfigTest.java:209: warning: [unchecked] unchecked generic array creation for varargs parameter of type Class<? extends ContextPropagator>[]
+            .contextPropagator(TestCtxPropagator2.class)
+                              ^
+/tmp/resilience4j-2506-tjebpf6c/build/.build-x4-resilience4j-2506-parent-w87fruzz/tree/resilience4j-bulkhead/src/test/java/io/github/resilience4j/bulkhead/internal/FixedThreadPoolBulkheadTest.java:58: warning: [unchecked] unchecked generic array creation for varargs parameter of type Class<? extends ContextPropagator>[]
+            .contextPropagator(TestContextPropagators.TestThreadLocalContextPropagatorWithHolder.class)
+                              ^
+4 warnings
+
+> Task :resilience4j-bulkhead:processTestResources NO-SOURCE
+> Task :resilience4j-bulkhead:testClasses
+> Task :resilience4j-core:processTestFixturesResources NO-SOURCE
+> Task :resilience4j-core:testFixturesClasses
+> Task :resilience4j-core:testFixturesJar
+> Task :resilience4j-test:processResources NO-SOURCE
+> Task :resilience4j-test:classes
+> Task :resilience4j-test:jar
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+> Task :resilience4j-bulkhead:test
+> Task :resilience4j-circuitbreaker:compileJava
+> Task :resilience4j-circuitbreaker:processResources NO-SOURCE
+> Task :resilience4j-circuitbreaker:classes
+> Task :resilience4j-circuitbreaker:jar
+> Task :resilience4j-ratelimiter:compileJava
+
+> Task :resilience4j-retry:compileJava
+/tmp/resilience4j-2506-tjebpf6c/build/.build-x4-resilience4j-2506-parent-w87fruzz/tree/resilience4j-retry/src/main/java/io/github/resilience4j/retry/RetryConfig.java:163: warning: [unchecked] unchecked conversion
+        return consumeResultBeforeRetryAttempt;
+               ^
+  required: BiConsumer<Integer,T>
+  found:    BiConsumer
+  where T is a type-variable:
+    T extends Object declared in method <T>getConsumeResultBeforeRetryAttempt()
+/tmp/resilience4j-2506-tjebpf6c/build/.build-x4-resilience4j-2506-parent-w87fruzz/tree/resilience4j-retry/src/main/java/io/github/resilience4j/retry/Retry.java:61: warning: [unchecked] unchecked call to RetryImpl(String,RetryConfig,Map<String,String>) as a member of the raw type RetryImpl
+        return new RetryImpl(name, retryConfig, tags);
+               ^
+/tmp/resilience4j-2506-tjebpf6c/build/.build-x4-resilience4j-2506-parent-w87fruzz/tree/resilience4j-retry/src/main/java/io/github/resilience4j/retry/Retry.java:85: warning: [unchecked] unchecked call to RetryImpl(String,RetryConfig,Map<String,String>) as a member of the raw type RetryImpl
+        return new RetryImpl(name, retryConfigSupplier.get(), tags);
+               ^
+/tmp/resilience4j-2506-tjebpf6c/build/.build-x4-resilience4j-2506-parent-w87fruzz/tree/resilience4j-retry/src/main/java/io/github/resilience4j/retry/Retry.java:189: warning: [unchecked] unchecked call to onResult(T) as a member of the raw type Context
+                    final boolean validationOfResult = context.onResult(null);
+                                                                       ^
+  where T is a type-variable:
+    T extends Object declared in interface Context
+/tmp/resilience4j-2506-tjebpf6c/build/.build-x4-resilience4j-2506-parent-w87fruzz/tree/resilience4j-retry/src/main/java/io/github/resilience4j/retry/Retry.java:265: warning: [unchecked] unchecked call to onResult(T) as a member of the raw type Context
+                    final boolean validationOfResult = context.onResult(null);
+                                                                       ^
+  where T is a type-variable:
+    T extends Object declared in interface Context
+/tmp/resilience4j-2506-tjebpf6c/build/.build-x4-resilience4j-2506-parent-w87fruzz/tree/resilience4j-retry/src/main/java/io/github/resilience4j/retry/Retry.java:376: warning: [unchecked] unchecked call to onResult(T) as a member of the raw type Context
+                    final boolean validationOfResult = context.onResult(null);
+                                                                       ^
+  where T is a type-variable:
+    T extends Object declared in interface Context
+/tmp/resilience4j-2506-tjebpf6c/build/.build-x4-resilience4j-2506-parent-w87fruzz/tree/resilience4j-retry/src/main/java/io/github/resilience4j/retry/Retry.java:439: warning: [unchecked] unchecked call to onResult(T) as a member of the raw type Context
+                    final boolean validationOfResult = context.onResult(null);
+                                                                       ^
+  where T is a type-variable:
+    T extends Object declared in interface Context
+/tmp/resilience4j-2506-tjebpf6c/build/.build-x4-resilience4j-2506-parent-w87fruzz/tree/resilience4j-retry/src/main/java/io/github/resilience4j/retry/internal/RetryImpl.java:115: warning: [unchecked] asyncContext() in RetryImpl implements <T>asyncContext() in Retry
+    public AsyncContext asyncContext() {
+                        ^
+  return type requires unchecked conversion from AsyncContext to AsyncContext<T>
+  where T is a type-variable:
+    T extends Object declared in method <T>asyncContext()
+/tmp/resilience4j-2506-tjebpf6c/build/.build-x4-resilience4j-2506-parent-w87fruzz/tree/resilience4j-retry/src/main/java/io/github/resilience4j/retry/internal/RetryImpl.java:109: warning: [unchecked] context() in RetryImpl implements <T>context() in Retry
+    public Context context() {
+                   ^
+  return type requires unchecked conversion from Context to Context<T>
+  where T is a type-variable:
+    T extends Object declared in method <T>context()
+9 warnings
+
+> Task :resilience4j-timelimiter:compileJava
+> Task :resilience4j-micrometer:compileJava
+> Task :resilience4j-micrometer:processResources NO-SOURCE
+> Task :resilience4j-micrometer:classes
+> Task :resilience4j-ratelimiter:processResources NO-SOURCE
+> Task :resilience4j-ratelimiter:classes
+> Task :resilience4j-ratelimiter:jar
+> Task :resilience4j-retry:processResources NO-SOURCE
+> Task :resilience4j-retry:classes
+> Task :resilience4j-retry:jar
+> Task :resilience4j-timelimiter:processResources NO-SOURCE
+> Task :resilience4j-timelimiter:classes
+> Task :resilience4j-timelimiter:jar
+> Task :resilience4j-micrometer:jar
+
+> Task :resilience4j-reactor:compileJava
+/tmp/resilience4j-2506-tjebpf6c/build/.build-x4-resilience4j-2506-parent-w87fruzz/tree/resilience4j-reactor/src/main/java/io/github/resilience4j/reactor/adapter/ReactorAdapter.java:35: warning: [deprecation] DirectProcessor in reactor.core.publisher has been deprecated
+        DirectProcessor<T> directProcessor = DirectProcessor.create();
+        ^
+/tmp/resilience4j-2506-tjebpf6c/build/.build-x4-resilience4j-2506-parent-w87fruzz/tree/resilience4j-reactor/src/main/java/io/github/resilience4j/reactor/adapter/ReactorAdapter.java:35: warning: [deprecation] DirectProcessor in reactor.core.publisher has been deprecated
+        DirectProcessor<T> directProcessor = DirectProcessor.create();
+                                             ^
+/tmp/resilience4j-2506-tjebpf6c/build/.build-x4-resilience4j-2506-parent-w87fruzz/tree/resilience4j-reactor/src/main/java/io/github/resilience4j/reactor/adapter/ReactorAdapter.java:35: warning: [deprecation] <E>create() in DirectProcessor has been deprecated
+        DirectProcessor<T> directProcessor = DirectProcessor.create();
+                                                            ^
+  where E is a type-variable:
+    E extends Object declared in method <E>create()
+3 warnings
+
+> Task :resilience4j-reactor:processResources NO-SOURCE
+> Task :resilience4j-reactor:classes
+> Task :resilience4j-reactor:jar
+> Task :resilience4j-micrometer:compileTestFixturesJava
+> Task :resilience4j-micrometer:processTestFixturesResources NO-SOURCE
+> Task :resilience4j-micrometer:testFixturesClasses
+> Task :resilience4j-micrometer:testFixturesJar
+
+> Task :resilience4j-reactor:compileTestJava
+/tmp/resilience4j-2506-tjebpf6c/build/.build-x4-resilience4j-2506-parent-w87fruzz/tree/resilience4j-reactor/src/test/java/io/github/resilience4j/reactor/bulkhead/operator/BulkheadSubscriberWhiteboxVerification.java:35: warning: [deprecation] MonoProcessor in reactor.core.publisher has been deprecated
+            Bulkhead.ofDefaults("verification"), MonoProcessor.create(), true) {
+                                                 ^
+/tmp/resilience4j-2506-tjebpf6c/build/.build-x4-resilience4j-2506-parent-w87fruzz/tree/resilience4j-reactor/src/test/java/io/github/resilience4j/reactor/bulkhead/operator/BulkheadSubscriberWhiteboxVerification.java:35: warning: [deprecation] <T>create() in MonoProcessor has been deprecated
+            Bulkhead.ofDefaults("verification"), MonoProcessor.create(), true) {
+                                                              ^
+  where T is a type-variable:
+    T extends Object declared in method <T>create()
+/tmp/resilience4j-2506-tjebpf6c/build/.build-x4-resilience4j-2506-parent-w87fruzz/tree/resilience4j-reactor/src/test/java/io/github/resilience4j/reactor/ratelimiter/operator/RateLimiterSubscriberWhiteboxVerification.java:34: warning: [deprecation] MonoProcessor in reactor.core.publisher has been deprecated
+        return new RateLimiterSubscriber<Integer>(RateLimiter.ofDefaults("verification"), MonoProcessor.create()) {
+                                                                                          ^
+/tmp/resilience4j-2506-tjebpf6c/build/.build-x4-resilience4j-2506-parent-w87fruzz/tree/resilience4j-reactor/src/test/java/io/github/resilience4j/reactor/ratelimiter/operator/RateLimiterSubscriberWhiteboxVerification.java:34: warning: [deprecation] <T>create() in MonoProcessor has been deprecated
+        return new RateLimiterSubscriber<Integer>(RateLimiter.ofDefaults("verification"), MonoProcessor.create()) {
+                                                                                                       ^
+  where T is a type-variable:
+    T extends Object declared in method <T>create()
+/tmp/resilience4j-2506-tjebpf6c/build/.build-x4-resilience4j-2506-parent-w87fruzz/tree/resilience4j-reactor/src/test/java/io/github/resilience4j/reactor/circuitbreaker/operator/CircuitBreakerSubscriberWhiteboxVerification.java:35: warning: [deprecation] MonoProcessor in reactor.core.publisher has been deprecated
+            MonoProcessor.create(), false) {
+            ^
+/tmp/resilience4j-2506-tjebpf6c/build/.build-x4-resilience4j-2506-parent-w87fruzz/tree/resilience4j-reactor/src/test/java/io/github/resilience4j/reactor/circuitbreaker/operator/CircuitBreakerSubscriberWhiteboxVerification.java:35: warning: [deprecation] <T>create() in MonoProcessor has been deprecated
+            MonoProcessor.create(), false) {
+                         ^
+  where T is a type-variable:
+    T extends Object declared in method <T>create()
+6 warnings
+
+> Task :resilience4j-reactor:processTestResources NO-SOURCE
+> Task :resilience4j-reactor:testClasses
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+> Task :resilience4j-reactor:test
+> Task :resilience4j-bulkhead:itlRuntimeClasspath
+> Task :resilience4j-reactor:itlRuntimeClasspath
+
+[Incubating] Problems report is available at: file:///tmp/resilience4j-2506-tjebpf6c/build/.build-x4-resilience4j-2506-parent-w87fruzz/tree/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.4.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 33s
+28 actionable tasks: 28 executed
+build-exit=0
+{"buildExit": 0, "case": "x4-resilience4j-2506", "decisions": {"agentPreload": {"agents": [{"jar": "byte-buddy-agent-1.15.11.jar", "sha256": "316d2c0795c2a4d4c4756f2e6f9349837c7430ac34e0477ead874d05f5cc19e5"}], "asked": true, "jvms": 2}, "buildOn": "jdk-21.0.13-9-LTS", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "gradleHome": "the step's own, removed with the step", "jdks": {"jdk-21.0.13-9-LTS": {"feature": 21, "implementor": "Eclipse Adoptium", "version": "21.0.13+9-LTS"}}, "notAtThisPin": ["io.github.resilience4j.reactor.bulkhead.operator.BulkheadOperatorQueueingTest"], "parentSide": {"mode": "tests", "ran": 77}, "profile": [], "runtime": {"resilience4j-bulkhead": {"entries": 2, "siblings": ["resilience4j-core-0.1.0-SNAPSHOT.jar"]}, "resilience4j-reactor": {"entries": 16, "siblings": ["resilience4j-bulkhead-0.1.0-SNAPSHOT.jar", "resilience4j-circuitbreaker-0.1.0-SNAPSHOT.jar", "resilience4j-core-0.1.0-SNAPSHOT.jar", "resilience4j-micrometer-0.1.0-SNAPSHOT.jar", "resilience4j-ratelimiter-0.1.0-SNAPSHOT.jar", "resilience4j-retry-0.1.0-SNAPSHOT.jar", "resilience4j-timelimiter-0.1.0-SNAPSHOT.jar"]}}}, "errors": 0, "failing": [], "failures": 0, "landedClasses": ["io.github.resilience4j.bulkhead.BulkheadTest", "io.github.resilience4j.bulkhead.internal.SemaphoreBulkheadTest", "io.github.resilience4j.reactor.bulkhead.operator.FluxBulkheadTest", "io.github.resilience4j.reactor.bulkhead.operator.MonoBulkheadTest"], "reports": 4, "revision": "fc5636b379e5d94247fe1ad8d7521241eb26e9ea", "skipped": 0, "step": "parent", "tests": 77}
+binding control on resilience4j-bulkhead-0.1.0-SNAPSHOT.jar: packed again it is bound at the level of its entries; with io/github/resilience4j/bulkhead/Bulkhead$BulkheadFuture.class changed it is not bound
+8 jar(s) kept; changed classes found: 12
+pins parent X4.3 {'return': 'available=1,0,1,0,1 events=P,P | start[available=1 events=] acquire[available=0 events=P] release[available=1 events=P] acquire[available=0 events=P,P] release[available=1 events=P,P]'}
+pins parent X4.17 {'return': 'async-entry=absent wait=acquirePermission caller-while-held=TIMED_WAITING(in SemaphoreBulkhead.tryEnterBulkhead) after-release=caller-returned available=0,0,1 events=P | while-held[available=0 events=] after-release[available=0 events=P] second-caller-returns-permit[available=1 events=P]'}
+pins parent X4.18 {'return': "first=IllegalStateException sameException=true available=0 second=BulkheadFullException events=P,R | start[available=1 events=] first->threw(IllegalStateException,the listener's own)[available=0 events=P] second->threw(BulkheadFullException)[available=0 events=P,R]"}
+pins fix X4.1 {'return': 'cancel=true W1=cancelled W2=granted available=0,1 events=P | queued[W1=pending W2=pending available=0 events=] cancel->true[W1=cancelled W2=pending available=0 events=] release[W1=cancelled W2=granted available=0 events=P] return(W2)[W1=cancelled W2=granted available=1 events=P]'}
+pins fix X4.2 {'return': 'cancel=false W1=granted W2=pending,granted available=0,0,1 events=P,P | queued[W1=pending W2=pending available=0 events=] release[W1=granted W2=pending available=0 events=P] cancel->false[W1=granted W2=pending available=0 events=P] return(W1)[W1=granted W2=granted available=0 events=P,P] return(W2)[W1=granted W2=granted available=1 events=P,P]'}
+pins fix X4.3 {'return': 'available=1,0,1,0,1 events=P,P | start[available=1 events=] acquire[available=0 events=P] release[available=1 events=P] acquire[available=0 events=P,P] release[available=1 events=P,P]'}
+pins fix X4.4 {'return': 'expiry, cancel, release: queued[W1=pending W2=pending available=0 events=];T:expiry(scheduled task)[W1=rejected(BulkheadFullException) W2=pending available=0 events=R];C:cancel->false[W1=rejected(BulkheadFullException) W2=pending available=0 events=R];H:release[W1=rejected(BulkheadFullException) W2=granted available=0 events=R,P];drained[owners=W2 available=0];return(W2)[W1=rejected(BulkheadFullException) W2=granted available=1 events=R,P];end[owners=none available=1] || cancel, expiry, release: queued[W1=pending W2=pending available=0 events=];C:cancel->true[W1=cancelled W2=pending available=0 events=];T:expiry(cancelled task: no action)[W1=cancelled W2=pending available=0 events=];H:release[W1=cancelled W2=granted available=0 events=P];drained[owners=W2 available=0];return(W2)[W1=cancelled W2=granted available=1 events=P];end[owners=none available=1] || release, expiry, cancel: queued[W1=pending W2=pending available=0 events=];H:release[W1=granted W2=pending available=0 events=P];T:expiry(cancelled task: no action)[W1=granted W2=pending available=0 events=P];C:cancel->false[W1=granted W2=pending available=0 events=P];drained[owners=W1 available=0];return(W1)[W1=granted W2=granted available=0 events=P,P];return(W2)[W1=granted W2=granted available=1 events=P,P];end[owners=none available=1] || expiry decided, then cancel and release, then expiry completes: queued[W1=pending W2=pending available=0 events=];T:at completeExceptionally(W1) in the timeout action[state=EXPIRED queued=W1,W2 permits=0];C:cancel->false[W1=pending W2=pending available=0 events=];H:release[W1=pending W2=granted available=0 events=P];T:expiry(scheduled task)[W1=rejected(BulkheadFullException) W2=granted available=0 events=P,R];drained[owners=W2 available=0];return(W2)[W1=rejected(BulkheadFullException) W2=granted available=1 events=P,R];end[owners=none available=1] || release polled W1, then expiry and cancel, then release resumes: queued[W1=pending W2=pending available=0 events=];H:at tryGrant(W1) in the drain of releasePermission[state=PENDING queued=W2 permits=0];T:expiry(scheduled task)[W1=rejected(BulkheadFullException) W2=pending available=0 events=R];C:cancel->false[W1=rejected(BulkheadFullException) W2=pending available=0 events=R];H:release[W1=rejected(BulkheadFullException) W2=granted available=0 events=R,P];drained[owners=W2 available=0];return(W2)[W1=rejected(BulkheadFullException) W2=granted available=1 events=R,P];end[owners=none available=1] || cancel decided, then expiry and release, then cancel completes: queued[W1=pending W2=pending available=0 events=];C:at super.cancel(W1)[state=CANCELLED queued=W1,W2 permits=0];T:expiry(scheduled task)[W1=pending W2=pending available=0 events=];H:release[W1=pending W2=granted available=0 events=P];C:cancel->true[W1=cancelled W2=granted available=0 events=P];drained[owners=W2 available=0];return(W2)[W1=cancelled W2=granted available=1 events=P];end[owners=none available=1]'}
+pins fix X4.5 {'return': 'trace=P,enter,exit,P,W2-success cancel=false available=0,1 | at-exit[W2=pending available=1] queued[W1=pending W2=pending available=0 trace=] release->returned[W1=granted W2=granted available=0 trace=P,enter,exit,P,W2-success] cancel->false[W1=granted W2=granted available=0 trace=P,enter,exit,P,W2-success] return(W2)[W1=granted W2=granted available=1 trace=P,enter,exit,P,W2-success]'}
+pins fix X4.7 {'return': 'original SemaphoreBulkhead.class=03100db05a929bd5429e7add5e25e244495cc722f0933b669eb21a819765a21e: queued[W1=pending W2=pending available=0 events=];H:at tryGrant(W1) in the drain of releasePermission[state=PENDING queued=W2 permits=0];C:cancel->true[W1=cancelled W2=pending available=0 events=];H:release[W1=cancelled W2=granted available=0 events=P];drained[owners=W2 available=0];return(W2)[W1=cancelled W2=granted available=1 events=P];end[owners=none available=1] || recompiled-unchanged SemaphoreBulkhead.class=07c91052b23d33c484365bddc0ba62a63bfea4b67fe3728525289055fe8b6f23: queued[W1=pending W2=pending available=0 events=];H:at tryGrant(W1) in the drain of releasePermission[state=PENDING queued=W2 permits=0];C:cancel->true[W1=cancelled W2=pending available=0 events=];H:release[W1=cancelled W2=granted available=0 events=P];drained[owners=W2 available=0];return(W2)[W1=cancelled W2=granted available=1 events=P];end[owners=none available=1] || lost-reserved-permit SemaphoreBulkhead.class=b3f910077caa2260fe54b80c8de1c9256649a7dbf6bbac4969df7e87f4d612cf: queued[W1=pending W2=pending available=0 events=];H:at tryGrant(W1) in the drain of releasePermission[state=PENDING queued=W2 permits=0];C:cancel->true[W1=cancelled W2=pending available=0 events=];H:release[W1=cancelled W2=pending available=0 events=];drained[owners=none available=0];end[owners=none available=0]'}
+pins fix X4.8 {'return': "sameException=true W1=pending available=1 events=F | queued[W1=pending available=0 events=] onComplete->threw(IllegalStateException,the listener's own)[W1=pending available=1 events=F] withdraw(W1)->true[W1=cancelled available=1 events=F]"}
+pins fix X4.9 {'return': "sameException=true first=no-future available=0 second=BulkheadFullException events=P,R | start[available=1 events=] first->threw(IllegalStateException,the listener's own)[available=0 events=P] second->future(rejected(BulkheadFullException))[available=0 events=P,R]"}
+pins fix X4.10 {'return': "release=IllegalArgumentException sameException=false W1=granted W2=granted trace=P,enter,exit,P,W2-success available=1 | at-exit[W2=pending available=1] queued[W1=pending W2=pending available=0 trace=] release->threw(IllegalArgumentException:Self-suppression not permitted,cause=the listener's own)[W1=granted W2=granted available=0 trace=P,enter,exit,P,W2-success] return(W2)[W1=granted W2=granted available=1 trace=P,enter,exit,P,W2-success]"}
+pins fix X4.11 {'return': "release=IllegalStateException sameException=true W1=granted W2=granted trace=P,enter,exit,P,W2-success available=1 | at-exit[W2=pending available=1] queued[W1=pending W2=pending available=0 trace=] release->threw(IllegalStateException,the listener's own)[W1=granted W2=granted available=0 trace=P,enter,exit,P,W2-success] return(W2)[W1=granted W2=granted available=1 trace=P,enter,exit,P,W2-success]"}
+pins fix X4.12 {'return': "first-release=IllegalArgumentException W3=pending available=1 W4=pending settled-available=1 | at-exit[W2=pending available=1] queued[W1=pending W2=pending available=0 trace=] release->threw(IllegalArgumentException:Self-suppression not permitted,cause=the listener's own)[W1=granted W2=granted available=0 trace=P,enter,exit,P,W2-success] return(W2)[W1=granted W2=granted available=1 trace=P,enter,exit,P,W2-success] H2:acquire[W1=granted W2=granted available=0 trace=P,enter,exit,P,W2-success,P] W3 queued[W1=granted W2=granted W3=pending available=0 trace=P,enter,exit,P,W2-success,P] H2:release->returned[W1=granted W2=granted W3=pending available=1 trace=P,enter,exit,P,W2-success,P] W4 queued[W1=granted W2=granted W3=pending W4=pending available=1 trace=P,enter,exit,P,W2-success,P] withdraw(W3)->true[W1=granted W2=granted W3=cancelled W4=pending available=1 trace=P,enter,exit,P,W2-success,P] withdraw(W4)->true[W1=granted W2=granted W3=cancelled W4=cancelled available=1 trace=P,enter,exit,P,W2-success,P]"}
+pins fix X4.13 {'return': "first-release=IllegalStateException W3=granted available=0 W4=pending settled-available=1 | at-exit[W2=pending available=1] queued[W1=pending W2=pending available=0 trace=] release->threw(IllegalStateException,the listener's own)[W1=granted W2=granted available=0 trace=P,enter,exit,P,W2-success] return(W2)[W1=granted W2=granted available=1 trace=P,enter,exit,P,W2-success] H2:acquire[W1=granted W2=granted available=0 trace=P,enter,exit,P,W2-success,P] W3 queued[W1=granted W2=granted W3=pending available=0 trace=P,enter,exit,P,W2-success,P] H2:release->returned[W1=granted W2=granted W3=granted available=0 trace=P,enter,exit,P,W2-success,P,P] W4 queued[W1=granted W2=granted W3=granted W4=pending available=0 trace=P,enter,exit,P,W2-success,P,P] return(W3)[W1=granted W2=granted W3=granted W4=granted available=0 trace=P,enter,exit,P,W2-success,P,P,P] return(W4)[W1=granted W2=granted W3=granted W4=granted available=1 trace=P,enter,exit,P,W2-success,P,P,P]"}
+pins fix X4.14 {'return': "release=AssertionError sameError=true W1=granted W2=pending,pending available=0,1 events=P | queued[W1=pending W2=pending available=0 events=] release->threw(AssertionError,the listener's own)[W1=granted W2=pending available=0 events=P] return(W1)[W1=granted W2=pending available=1 events=P] withdraw(W2)->true[W1=granted W2=cancelled available=1 events=P]"}
+pins fix X4.15 {'return': "second-call=IllegalStateException future=none available=0,0 owners-after-W1-returns=none events=F,P,P | queued[W1=pending available=0 events=] onComplete->threw(IllegalStateException,the listener's own)[W1=pending available=1 events=F] second-call->threw(IllegalStateException,the listener's own)[W1=granted available=0 events=F,P] return(W1)[W1=granted available=0 events=F,P,P]"}
+pins fix X4.16 {'return': "second-call=returned future=W2 available=0,0 owners-after-W1-returns=W2 events=F,P,P | queued[W1=pending available=0 events=] onComplete->threw(IllegalStateException,the listener's own)[W1=pending available=1 events=F] second-call->future[W1=granted W2=pending available=0 events=F,P] return(W1)[W1=granted W2=granted available=0 events=F,P,P] return(W2)[W1=granted W2=granted available=1 events=F,P,P]"}
+pins fix X4.17 {'return': 'async-entry=present wait=acquirePermissionAsync caller-while-held=returned(future=pending) after-release=future-granted available=0,0,1 events=P | while-held[available=0 events=] after-release[available=0 events=P] second-caller-returns-permit[available=1 events=P]'}
+pins fix X4.18 {'return': "first=IllegalStateException sameException=true available=0 second=BulkheadFullException events=P,R | start[available=1 events=] first->threw(IllegalStateException,the listener's own)[available=0 events=P] second->threw(BulkheadFullException)[available=0 events=P,R]"}
+exploring OnePermitOwnedOnceByCancelAndRelease under runs/20261208-181125-pr-resilience4j-2506-review-a206aacc/schedule-cover/X4.6/fix, at most 600 runs
+exploring OnePermitOwnedOnceByCancelReleaseAndExpiry under runs/20261208-181125-pr-resilience4j-2506-review-a206aacc/schedule-cover/X4.19/fix, at most 200 runs
+exploring OnePermitOwnedOnceWithInlineReturn under runs/20261208-181125-pr-resilience4j-2506-review-a206aacc/schedule-cover/X4.20/fix, at most 150 runs
+  schedule-cover/X4.6/fix: 50 runs, 40649 transitions, 97 s
+  schedule-cover/X4.19/fix: 50 runs, 46971 transitions, 109 s
+  schedule-cover/X4.20/fix: 50 runs, 99500 transitions, 189 s
+  schedule-cover/X4.6/fix: 100 runs, 81292 transitions, 191 s
+  schedule-cover/X4.19/fix: 100 runs, 93421 transitions, 214 s
+  schedule-cover/X4.6/fix: 150 runs, 124072 transitions, 289 s
+  schedule-cover/X4.19/fix: 150 runs, 139871 transitions, 319 s
+  schedule-cover/X4.20/fix: 100 runs, 199000 transitions, 374 s
+  schedule-cover/X4.6/fix: 200 runs, 182522 transitions, 413 s
+  runs/20261208-181125-pr-resilience4j-2506-review-a206aacc/schedule-cover/X4.19/fix: {"verdict": "open", "complete": false, "runs": 200, "transitions": 186321, "outside": [], "firstStop": "200 runs made and a further order still asked for", "harnessFailure": null}
+  schedule-cover/X4.6/fix: 250 runs, 240972 transitions, 516 s
+  runs/20261208-181125-pr-resilience4j-2506-review-a206aacc/schedule-cover/X4.20/fix: {"verdict": "open", "complete": false, "runs": 150, "transitions": 298500, "outside": [], "firstStop": "150 runs made and a further order still asked for", "harnessFailure": null}
+  schedule-cover/X4.6/fix: 300 runs, 299498 transitions, 611 s
+  schedule-cover/X4.6/fix: 350 runs, 359848 transitions, 704 s
+  schedule-cover/X4.6/fix: 400 runs, 420198 transitions, 798 s
+  schedule-cover/X4.6/fix: 450 runs, 480548 transitions, 892 s
+  schedule-cover/X4.6/fix: 500 runs, 540898 transitions, 986 s
+  schedule-cover/X4.6/fix: 550 runs, 601248 transitions, 1080 s
+  runs/20261208-181125-pr-resilience4j-2506-review-a206aacc/schedule-cover/X4.6/fix: {"verdict": "open", "complete": false, "runs": 600, "transitions": 661598, "outside": [], "firstStop": "600 runs made and a further order still asked for", "harnessFailure": null}
+exploring OnePermitOwnedOnceOnTheBulkheadsOwnScheduler under runs/20261208-181125-pr-resilience4j-2506-review-a206aacc/diagnostics/as-public-calls-make-it, at most 3 runs
+exploring OnePermitOwnedOnceByCancelAndRelease under runs/20261208-181125-pr-resilience4j-2506-review-a206aacc/diagnostics/lost-return-control/lost-reserved-permit, at most 400 runs
+  runs/20261208-181125-pr-resilience4j-2506-review-a206aacc/diagnostics/as-public-calls-make-it: {"verdict": "open", "complete": false, "runs": 1, "transitions": 0, "outside": [], "firstStop": {"kind": "refused", "class": "actors", "at": "thread BulkheadPermissionTimeoutThread-thread-0", "why": "a thread the scenario started that is no registered actor", "run": 0, "schedule": []}, "harnessFailure": null}
+  diagnostics/lost-return-control/lost-reserved-permit: 50 runs, 40649 transitions, 72 s
+  diagnostics/lost-return-control/lost-reserved-permit: 100 runs, 81292 transitions, 141 s
+  diagnostics/lost-return-control/lost-reserved-permit: 150 runs, 120202 transitions, 207 s
+  diagnostics/lost-return-control/lost-reserved-permit: 200 runs, 146767 transitions, 259 s
+  diagnostics/lost-return-control/lost-reserved-permit: 250 runs, 173393 transitions, 310 s
+  diagnostics/lost-return-control/lost-reserved-permit: 300 runs, 200066 transitions, 362 s
+  diagnostics/lost-return-control/lost-reserved-permit: 350 runs, 226636 transitions, 414 s
+  runs/20261208-181125-pr-resilience4j-2506-review-a206aacc/diagnostics/lost-return-control/lost-reserved-permit: {"verdict": "refuted", "complete": false, "runs": 400, "transitions": 253358, "outside": ["cancel=true W1=cancelled W2=pending available=0 events=none owners=0 ledger=broken | returned,returned"], "firstStop": "400 runs made and a further order still asked for", "harnessFailure": null}
+exploring OnePermitOwnedOnceWithInlineReturn under runs/20261208-181125-pr-resilience4j-2506-review-a206aacc/diagnostics/with-proposed-controller/X4.20, at most 200 runs
+exploring OnePermitOwnedOnceByCancelAndRelease under runs/20261208-181125-pr-resilience4j-2506-review-a206aacc/diagnostics/with-proposed-controller/X4.6, at most 800 runs
+exploring OnePermitOwnedOnceByCancelReleaseAndExpiry under runs/20261208-181125-pr-resilience4j-2506-review-a206aacc/diagnostics/with-proposed-controller/X4.19, at most 300 runs
+exploring OnePermitOwnedOnceByCancelAndRelease under runs/20261208-181125-pr-resilience4j-2506-review-a206aacc/diagnostics/with-proposed-controller/lost-return-control/lost-reserved-permit, at most 60 runs
+  with-proposed-controller/lost-return-control/lost-reserved-permit: 50 runs, 29271 transitions, 111 s
+  runs/20261208-181125-pr-resilience4j-2506-review-a206aacc/diagnostics/with-proposed-controller/lost-return-control/lost-reserved-permit: {"verdict": "refuted", "complete": false, "runs": 60, "transitions": 34621, "outside": ["cancel=true W1=cancelled W2=pending available=0 events=none owners=0 ledger=broken | returned,returned"], "firstStop": "60 runs made and a further order still asked for", "harnessFailure": null}
+  diagnostics/with-proposed-controller/X4.19: 50 runs, 46680 transitions, 154 s
+  diagnostics/with-proposed-controller/X4.6: 50 runs, 55761 transitions, 173 s
+  diagnostics/with-proposed-controller/X4.20: 50 runs, 86431 transitions, 222 s
+  diagnostics/with-proposed-controller/X4.19: 100 runs, 93169 transitions, 264 s
+  diagnostics/with-proposed-controller/X4.6: 100 runs, 115664 transitions, 301 s
+  diagnostics/with-proposed-controller/X4.19: 150 runs, 140298 transitions, 373 s
+  diagnostics/with-proposed-controller/X4.20: 100 runs, 164224 transitions, 382 s
+  diagnostics/with-proposed-controller/X4.6: 150 runs, 175384 transitions, 430 s
+  diagnostics/with-proposed-controller/X4.19: 200 runs, 187405 transitions, 479 s
+  diagnostics/with-proposed-controller/X4.20: 150 runs, 242184 transitions, 539 s
+  diagnostics/with-proposed-controller/X4.6: 200 runs, 235086 transitions, 557 s
+  diagnostics/with-proposed-controller/X4.19: 250 runs, 234047 transitions, 584 s
+  diagnostics/with-proposed-controller/X4.6: 250 runs, 294989 transitions, 684 s
+  runs/20261208-181125-pr-resilience4j-2506-review-a206aacc/diagnostics/with-proposed-controller/X4.19: {"verdict": "open", "complete": false, "runs": 300, "transitions": 280960, "outside": [], "firstStop": "300 runs made and a further order still asked for", "harnessFailure": null}
+  runs/20261208-181125-pr-resilience4j-2506-review-a206aacc/diagnostics/with-proposed-controller/X4.20: {"verdict": "open", "complete": false, "runs": 200, "transitions": 320056, "outside": [], "firstStop": "200 runs made and a further order still asked for", "harnessFailure": null}
+  diagnostics/with-proposed-controller/X4.6: 300 runs, 355330 transitions, 782 s
+  diagnostics/with-proposed-controller/X4.6: 350 runs, 415458 transitions, 875 s
+  diagnostics/with-proposed-controller/X4.6: 400 runs, 475417 transitions, 969 s
+  diagnostics/with-proposed-controller/X4.6: 450 runs, 535513 transitions, 1062 s
+  diagnostics/with-proposed-controller/X4.6: 500 runs, 595425 transitions, 1156 s
+  diagnostics/with-proposed-controller/X4.6: 550 runs, 655136 transitions, 1249 s
+  diagnostics/with-proposed-controller/X4.6: 600 runs, 715276 transitions, 1343 s
+  diagnostics/with-proposed-controller/X4.6: 650 runs, 774840 transitions, 1436 s
+  diagnostics/with-proposed-controller/X4.6: 700 runs, 835163 transitions, 1530 s
+  diagnostics/with-proposed-controller/X4.6: 750 runs, 895495 transitions, 1624 s
+  runs/20261208-181125-pr-resilience4j-2506-review-a206aacc/diagnostics/with-proposed-controller/X4.6: {"verdict": "open", "complete": false, "runs": 800, "transitions": 955815, "outside": [], "firstStop": "800 runs made and a further order still asked for", "harnessFailure": null}
+{
+ "job": "20261208-181125-pr-resilience4j-2506-review-a206aacc",
+ "rows": 40,
+ "measurement": {
+  "schema": "project-measurement/v1",
+  "key": "5c0f367bd87e9e1609bee4d18ae7e66fb1e6244aa6d2644e886d4d0e8ddf3184",
+  "fields": {
+   "plan": "7ea1b107d416d367e4f5f748bc95a30fcd05398e6b014479ce686aec013ece39",
+   "handoff": "793e170d3190f81a94903b48a8b436326a47b1858b9b45b4478ecd8abfe3e23f",
+   "jdk": "f642a1d96f0205454e4a3b7e54d29c411cafba122776421056f082b22b9e27ee",
+   "orderedClasspaths": "29d60e728546597e563599218671bdb7656413a1f7885ab2e83789fc5067d562",
+   "caller": "089e3cce4cf77e326d232d6edc6a9de9bd902e2981cb99d24ff8c17be25d6da4",
+   "inputs": "f70c50c8ba5975e0b629f464cb6e0988ec133b6054df81bc8a944f3d754a1fd5",
+   "runtime": "7f40bbe054019de70eb17bb57d53d3758888b045865dba91b5db0834c66900fc",
+   "classOrigins": "5d8ec7d0802f65a3615f92ad925533c7c59e83e57684ef816be95942b27f83bb",
+   "measurement": "643cd75532149190d0f6c507c8a41d2df5d4a6e06bd8430a2c959b64cb6f4e09"
+  },
+  "measuredAnew": [
+   {
+    "job": "20261208-181125-pr-resilience4j-2506-review-b556d961",
+    "why": "no collected receipt vouches for its execution record: collect the receipt for job 20261208-181125-pr-resilience4j-2506-review-b556d961"
+   }
+  ],
+  "records": {
+   "observations.json": "de9378787508d4f044d00182c8e10403447f79e668a6249098e758405b048cae",
+   "runtime.json": "b53da76a33e48891d56c5d61cd4fe06d865eae5269c99cb5db5e6a0916d669a5"
+  }
+ }
+}
