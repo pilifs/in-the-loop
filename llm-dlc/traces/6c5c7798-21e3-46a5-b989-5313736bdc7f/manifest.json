@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
-  "status": "open",
+  "status": "ended",
   "title": "Moonshot loop status",
   "first_prompt": "Inspect the state of the currently running moonshot loop -- share # of turns, tokens used so far, and summarize changes / issues",
   "client": {
@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-09T21:38:06.765Z",
-  "duration_seconds": 2088640,
+  "ended": "2026-12-09T21:46:53.985Z",
+  "duration_seconds": 2089167,
   "stats": {
-    "turns": 3597,
-    "api_calls": 15567,
-    "tool_calls": 13549,
+    "turns": 3598,
+    "api_calls": 15570,
+    "tool_calls": 13551,
     "tool_errors": 137,
     "compactions": 36,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 38744,
-      "output_tokens": 6261157,
-      "cache_read_input_tokens": 4984478958,
-      "cache_creation_input_tokens": 21395352
+      "input_tokens": 38752,
+      "output_tokens": 6261952,
+      "cache_read_input_tokens": 4985600135,
+      "cache_creation_input_tokens": 21396881
     }
   },
   "tools": {
-    "Bash": 12981,
+    "Bash": 12983,
     "SendMessage": 293,
     "Edit": 80,
     "ToolSearch": 43,
@@ -609,24 +609,24 @@
     {
       "index": 36,
       "started": "2026-12-09T08:55:14.081Z",
-      "ended": "2026-12-09T21:38:06.765Z",
-      "turns": 96,
-      "api_calls": 357,
+      "ended": "2026-12-09T21:46:53.985Z",
+      "turns": 97,
+      "api_calls": 360,
       "usage": {
-        "input_tokens": 904,
-        "output_tokens": 118717,
-        "cache_read_input_tokens": 90680340,
-        "cache_creation_input_tokens": 538279
+        "input_tokens": 912,
+        "output_tokens": 119512,
+        "cache_read_input_tokens": 91801517,
+        "cache_creation_input_tokens": 539808
       },
-      "peak_context_tokens": 373194
+      "peak_context_tokens": 374723
     }
   ],
   "log": {
-    "sha256": "1b19f572e1dc73b639d03228ee23a80f5844511210e59e22e9a81279d98c4407",
-    "bytes": 243550239,
-    "lines": 142602,
-    "gzip_bytes": 38586424,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/1b19f572e1dc73b639d03228ee23a80f5844511210e59e22e9a81279d98c4407.jsonl.gz"
+    "sha256": "db5c44a873dc1668f580c352b0234a118c9e56b044486e746b24adcbae21e223",
+    "bytes": 243577726,
+    "lines": 142631,
+    "gzip_bytes": 38588733,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/db5c44a873dc1668f580c352b0234a118c9e56b044486e746b24adcbae21e223.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -42519,6 +42519,14 @@
       "log_sha256": "1b19f572e1dc73b639d03228ee23a80f5844511210e59e22e9a81279d98c4407"
     },
     {
+      "change_id": "yyxpnykmumvoqokzxznonlolrzptvktl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the setup of pr-junit-framework-6261-8f9a7828dab2-brief",
+      "body": "The writer03-original-review assessment of junit-team/junit-framework#6261 reuses the setup request its comparison names (verification/setups/concurrency-transfer-10/request.json, case t6-junit-6261, lock 079be08e…) without change: no job, operation or lock was written. Its plan's environments, revisions, routing digest and route task/module/runtime digest are identical to schedule-cover-1's, and task landed-tests is ready at tests-run by receipt 1a72b5b98efb on Temurin 25.0.5+8-LTS. Verified read-only: setup.py check found no problems; the handoff computed in memory binds the lock, receipt and pinned JDK for compile, observation and checker; the admission gate makes T6.1-T6.15 eligible with no blocked claim or role stop. The page records the routing sibling digest (19e6da96…), the decisions, and the still-open tool gap (record/judge write the shared batch folder for a reused request whose cases name no comparison); setup.py record's rewrite of the shared batch record was restored, not committed.",
+      "log_sha256": "db5c44a873dc1668f580c352b0234a118c9e56b044486e746b24adcbae21e223"
+    },
+    {
       "change_id": "ornkwtvsnzxouypovwwnzvztoqumpxpo",
       "commit_id": null,
       "immutable": false,
@@ -42541,6 +42549,22 @@
       "summary": "Put the setup record of pr-junit-framework-6261-8f9a7828dab2-brief into its brief",
       "body": "The setup run pr-junit-framework-6261-8f9a7828dab2-brief-setup left a 'Setup record' section in its record (jobs/setup.py writes it, in five fixed sections), and brief_queue.py put it into verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/writer03-original-review/pr-junit-framework-6261-8f9a7828dab2-brief.md and ~/code/in-the-loop/verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/writer03-original-review/pr-junit-framework-6261-8f9a7828dab2-brief.md, for the domain agent.",
       "log_sha256": "1b19f572e1dc73b639d03228ee23a80f5844511210e59e22e9a81279d98c4407"
+    },
+    {
+      "change_id": "lpusxnzsqzopwprsqpntoonzuuymrvqo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the admitted project phase",
+      "body": "pr-junit-framework-6261-8f9a7828dab2-brief owns the domain phase of its pinned comparison.",
+      "log_sha256": "db5c44a873dc1668f580c352b0234a118c9e56b044486e746b24adcbae21e223"
+    },
+    {
+      "change_id": "pwuuronqtsztywltrzooruqyrzowmupv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the watcher’s decisions and queue log for pr-junit-framework-6261-8f9a7828dab2-brief",
+      "body": "Record the watcher’s progress on the single-agent run pr-junit-framework-6261-8f9a7828dab2-brief before landing its work.",
+      "log_sha256": "db5c44a873dc1668f580c352b0234a118c9e56b044486e746b24adcbae21e223"
     }
   ],
   "logs": {
@@ -55576,6 +55600,12 @@
       "lines": 21106,
       "gzip_bytes": 7458175,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/db5118eef125404b42f8d2997ff7328d771b14f6e854792ecfd3e44149d44a21.jsonl.gz"
+    },
+    "db5c44a873dc1668f580c352b0234a118c9e56b044486e746b24adcbae21e223": {
+      "bytes": 243577726,
+      "lines": 142631,
+      "gzip_bytes": 38588733,
+      "url": null
     },
     "db66f3ccd0bcd4d3da81739f1f9eb6a0af453c6f5fb0639cedb269309a8d226b": {
       "bytes": 116072071,
