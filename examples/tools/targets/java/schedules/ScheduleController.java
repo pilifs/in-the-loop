@@ -880,11 +880,63 @@ public final class ScheduleController {
         return "[\"u\"," + (object == null ? "-1" : identity(object)) + "," + quote(name) + ",\"" + mode + "\"," + quote(what) + "]";
     }
 
+    /**
+     * The native member that the form of a direct method handle linked to in the frame the actor stands in: its class,
+     * name and descriptor. Null when the frame is no such form, when its first argument is no direct method handle, or
+     * when the class has a method of that name that is not native: the call is then refused as before.
+     */
+    private String[] linked(Actor actor) {
+        try {
+            StackFrame frame = actor.thread.frame(0);
+            String form = frame.location().declaringType().name();
+            if (!form.equals("java.lang.invoke.DirectMethodHandle$Holder") && !form.startsWith("java.lang.invoke.LambdaForm$DMH")) {
+                return null;
+            }
+            List<Value> arguments = frame.getArgumentValues();
+            if (arguments.isEmpty() || !(arguments.get(0) instanceof ObjectReference)) {
+                return null;
+            }
+            ObjectReference handle = (ObjectReference) arguments.get(0);
+            Field held = handle.referenceType().fieldByName("member");
+            Value member = held == null ? null : handle.getValue(held);
+            if (!(member instanceof ObjectReference) || !((ObjectReference) member).referenceType().name().equals("java.lang.invoke.MemberName")) {
+                return null;
+            }
+            ReferenceType memberName = ((ObjectReference) member).referenceType();
+            Value owner = ((ObjectReference) member).getValue(memberName.fieldByName("clazz"));
+            Value name = ((ObjectReference) member).getValue(memberName.fieldByName("name"));
+            if (!(owner instanceof com.sun.jdi.ClassObjectReference) || !(name instanceof StringReference)) {
+                return null;
+            }
+            ReferenceType type = ((com.sun.jdi.ClassObjectReference) owner).reflectedType();
+            List<Method> named = type.methodsByName(((StringReference) name).value());
+            if (named.isEmpty() || named.stream().anyMatch(method -> !method.isNative())) {
+                return null;
+            }
+            return new String[] {type.name(), ((StringReference) name).value(), named.size() == 1 ? named.get(0).signature() : ""};
+        } catch (IncompatibleThreadStateException wrong) {
+            throw new Refusal("harness", where(actor.at), "the frame of a method handle's form");
+        }
+    }
+
     /** What a call did that entered no Java frame: a registered effect, or a refusal that names it. */
     private void effect(Actor actor, Ref ref, Transition into, Location from) {
         String owner = declared(ref, from);
         String name = ref.name;
         into.call = "native " + owner + "." + name + ref.descriptor;
+        if (owner.equals("java.lang.invoke.MethodHandle") && name.startsWith("linkTo")) {
+            // A method handle's linker that entered no Java frame ran a native method, and the effect is that method's own.
+            // The form of a direct method handle holds the handle as its first argument, and the handle names its member.
+            String[] member = linked(actor);
+            if (member != null) {
+                into.call = "native " + member[0] + "." + member[1] + member[2] + " linked by " + owner + "." + name;
+                if (PURE_OWNERS.contains(member[0]) || PURE.getOrDefault(member[0], Set.of()).contains(member[1])) {
+                    return;
+                }
+                throw new Refusal(member[0].startsWith("java.") || member[0].startsWith("jdk.") || member[0].startsWith("sun.") ? "jdk-summary" : "operation",
+                        where(from), "the method handle's call to " + member[0] + "." + member[1] + member[2] + " ran no Java frame and has no registered effect");
+            }
+        }
         if (owner.equals("jdk.internal.misc.Unsafe")) {
             if (PURE_UNSAFE.contains(name)) {
                 return;
@@ -1003,6 +1055,11 @@ public final class ScheduleController {
 
     private void watch(Location at, int op, Ref ref) {
         ReferenceType type = named(ref.owner, at.declaringType());
+        if (type == null && at.declaringType().name().replace('/', '+').equals(ref.owner.replace('/', '.'))) {
+            // a hidden class (a lambda's) is named in its own instructions with '+' before the suffix the JVM gave it and
+            // by the debugger with '/', so no search by name finds it: the field is the instruction's own class's
+            type = at.declaringType();
+        }
         Field field = type == null ? null : type.fieldByName(ref.name);
         if (field == null) {
             return;         // not loaded yet: the access is reported without its object

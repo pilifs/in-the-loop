@@ -37,6 +37,7 @@ import os
 import subprocess
 import sys
 import time
+import zlib
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -177,23 +178,36 @@ def search(run, actors, keep, *, max_runs=20000, progress=None):
 
     `keep(record)` is called for each run. Returns (runs, terminals, refusal, stopped): the number of transitions of
     each run, the terminal observations with the first schedule that reached each, the refusal that ended the search
-    or None, and the reason it stopped short or None."""
+    or None, and the reason it stopped short or None.
+
+    A request is run as soon as a run asks for it, shallowest first, and the search takes that run up when it
+    reaches the request, deepest first as before. A complete search therefore makes the same runs as one that makes
+    each on arrival, and an observation one request away from a run already made is reached before everything
+    under a deeper request has been worked through."""
     runs, terminals, refusal, stopped = [], {}, None, None
-    record = run([])
-    nodes = []
-    depth = 0
-    while True:
+    ahead = {}                      # (position, actor) of an open request -> the run that takes it, packed
+
+    def made(record):
+        nonlocal refusal
         keep(record)
         index = len(runs)
         runs.append(len(record["events"]))
         end = record["terminal"]
         if end["kind"] == "refused":
             refusal = {**end, "run": index, "schedule": record["choices"]}
-            break
+            return
         seen = terminals.setdefault(end["observation"] + " | " + end["ends"], {
             "kind": end["kind"], "observation": end["observation"], "ends": end["ends"], "runs": 0, "first": index,
             "schedule": record["choices"], "waiting": end["waiting"]})
         seen["runs"] += 1
+        if progress and len(runs) % 50 == 0:
+            progress(len(runs), sum(runs))
+
+    record = run([])
+    made(record)
+    nodes = []
+    depth = 0
+    while refusal is None:
         events = record["events"]
         nodes = nodes[:depth + 1 if nodes else 0]
         for event in events[len(nodes):]:
@@ -204,27 +218,38 @@ def search(run, actors, keep, *, max_runs=20000, progress=None):
                 node["ask"].update(wanted)
             elif not node["ask"] & set(wanted):
                 node["ask"].add(wanted[0])
+        for position, node in enumerate(nodes):
+            for actor in sorted(node["ask"] - node["done"]):
+                if (position, actor) in ahead or refusal is not None or stopped is not None:
+                    continue
+                if len(runs) >= max_runs:
+                    stopped = f"{max_runs} runs made and a further order still asked for"
+                    continue
+                other = run([earlier["chosen"] for earlier in nodes[:position]] + [actor])
+                again = other["events"]
+                if other["terminal"]["kind"] != "refused" or len(again) > position:
+                    if any(not same_instructions(a, b) for a, b in zip(events[:position], again)) or len(again) <= position or again[position]["a"] != actor:
+                        raise Stop(f"run {len(runs)} did not repeat the instructions of the run it continues: the scenario is not deterministic under a schedule")
+                made(other)
+                ahead[(position, actor)] = zlib.compress(json.dumps(other, separators=(",", ":")).encode())
+        if refusal is not None or stopped is not None:
+            break
         depth = next((d for d in range(len(nodes) - 1, -1, -1) if nodes[d]["ask"] - nodes[d]["done"]), None)
         if depth is None:
-            break
-        if len(runs) >= max_runs:
-            stopped = f"{max_runs} runs made and a further order still asked for"
             break
         actor = min(nodes[depth]["ask"] - nodes[depth]["done"])
         nodes[depth]["done"].add(actor)
         nodes[depth]["chosen"] = actor
-        record = run([node["chosen"] for node in nodes[:depth + 1]])
-        again = record["events"]
-        if record["terminal"]["kind"] != "refused" or len(again) > depth:
-            if any(not same_instructions(a, b) for a, b in zip(events[:depth], again)) or len(again) <= depth or again[depth]["a"] != actor:
-                raise Stop(f"run {len(runs)} did not repeat the instructions of the run it continues: the scenario is not deterministic under a schedule")
-        if progress and len(runs) % 50 == 0:
-            progress(len(runs), sum(runs))
+        record = json.loads(zlib.decompress(ahead.pop((depth, actor))))
     return runs, terminals, refusal, stopped
 
 
 def cover(run, actors, keep, *, max_runs=20000, progress=None):
-    """Search, then run the first schedule of each terminal observation a second time. Returns the receipt's core."""
+    """Search, then run the first schedule of each terminal observation a second time. Returns the receipt's core.
+
+    The second run is made whether or not the search went on to its end: a schedule that ended outside what a claim
+    allows refutes the claim from a search that stopped at its run limit or at a refusal too, and is reported as run
+    twice, so it is run twice."""
     whole = {}
 
     def kept(record):
@@ -234,13 +259,12 @@ def cover(run, actors, keep, *, max_runs=20000, progress=None):
 
     runs, terminals, refusal, stopped = search(run, actors, kept, max_runs=max_runs, progress=progress)
     replays = []
-    if refusal is None and stopped is None:
-        for key, seen in terminals.items():
-            again = run(seen["schedule"])
-            end = again["terminal"]
-            replays.append({"terminal": key, "schedule": seen["schedule"], "of": seen["first"],
-                            "repeated": end.get("observation", "") + " | " + end.get("ends", "") == key and again["choices"] == seen["schedule"]})
-            keep({**again, "replayOf": seen["first"]})
+    for key, seen in terminals.items():
+        again = run(seen["schedule"])
+        end = again["terminal"]
+        replays.append({"terminal": key, "schedule": seen["schedule"], "of": seen["first"],
+                        "repeated": end.get("observation", "") + " | " + end.get("ends", "") == key and again["choices"] == seen["schedule"]})
+        keep({**again, "replayOf": seen["first"]})
     return {"complete": refusal is None and stopped is None, "refusal": refusal, "stopped": stopped,
             "runs": len(runs), "transitions": sum(runs), "longestRun": max(runs),
             "terminals": sorted(terminals.values(), key=lambda t: t["first"]), "replays": replays, "ranWhole": whole}

@@ -231,11 +231,22 @@ def verify(receipt, records, allowed=None):
                "rests_on": ["sequential consistency", "the JVM's report of the object and field of each field access",
                             "the registered effects of native methods", "class loading, initialization and linkage run whole",
                             "no spurious wakeup, no interrupt, no timeout"]}
+    by_first = {r["replayOf"]: r for r in replays}
+
+    def repeated(key, terminal):
+        """Whether the records hold a second run of this observation's first schedule, with the same result."""
+        again, original = by_first.get(terminal["first"]), explored[terminal["first"]]
+        return (again is not None and again["choices"] == original["choices"]
+                and again["terminal"].get("observation", "") + " | " + again["terminal"].get("ends", "") == key
+                and [(e["a"], e["at"], e["op"]) for e in again["events"]] == [(e["a"], e["at"], e["op"]) for e in original["events"]])
+
     if not receipt["complete"]:
         summary["open"] = receipt.get("refusal") or receipt.get("stopped")
         if not summary["open"]:
             raise ValueError("an incomplete exploration that names no first stop")
-        return _judge(summary, allowed)
+        # A search that stopped short refutes a claim only by a schedule that was run a second time. One made by an
+        # explorer that replayed complete searches alone has none, and its outside observation stays open.
+        return _judge(summary, allowed, {key for key, terminal in terminals.items() if repeated(key, terminal)})
     obligations = 0
     for number, record in enumerate(explored):
         choices = record["choices"]
@@ -244,22 +255,23 @@ def verify(receipt, records, allowed=None):
             tried = children[tuple(choices[:position])]
             if (every and not set(wanted) <= tried) or (not every and not set(wanted) & tried):
                 raise ValueError(f"run {number} shows a race at position {position} whose other order (actor {' or '.join(map(str, wanted))}) no run takes")
-    by_first = {r["replayOf"]: r for r in replays}
     for key, terminal in terminals.items():
-        again = by_first.get(terminal["first"])
-        original = explored[terminal["first"]]
-        if (again is None or again["choices"] != original["choices"] or again["terminal"].get("observation", "") + " | " + again["terminal"].get("ends", "") != key
-                or [(e["a"], e["at"], e["op"]) for e in again["events"]] != [(e["a"], e["at"], e["op"]) for e in original["events"]]):
+        if not repeated(key, terminal):
             raise ValueError(f"the schedule of the observation {key!r} was not run a second time with the same result")
     summary.update(complete=True, raceObligations=obligations)
-    return _judge(summary, allowed)
+    return _judge(summary, allowed, set(terminals))
 
 
-def _judge(summary, allowed):
-    """With the observations a claim allows: established when the exploration is complete and saw no other."""
+def _judge(summary, allowed, repeated):
+    """With the observations a claim allows: established when the exploration is complete and saw no other, refuted
+    by an observation outside them whose schedule was run a second time (`repeated`). `outside` lists those first;
+    one that was not run again is in `unrepeated` as well and refutes nothing."""
     if allowed is not None:
         outside = [t["terminal"] for t in summary["terminals"] if t["terminal"].split(" | ")[0] not in allowed]
+        twice = [key for key in outside if key in repeated]
         summary["allowed"] = list(allowed)
-        summary["outside"] = outside
-        summary["verdict"] = "refuted" if outside else "established" if summary["complete"] else "open"
+        summary["outside"] = twice + [key for key in outside if key not in repeated]
+        if len(twice) < len(outside):
+            summary["unrepeated"] = [key for key in outside if key not in repeated]
+        summary["verdict"] = "refuted" if twice else "established" if summary["complete"] else "open"
     return summary

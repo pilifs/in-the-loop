@@ -101,6 +101,20 @@ class Qualification(unittest.TestCase):
         self.assertEqual((row["kind"], row["conclusion"]), ("open", "open"))
         self.assertIn("First stop, `jdk-summary`: a call with no registered effect. At `T0.run()V:3`", row["blocker"])
 
+    def test_an_outside_observation_of_a_search_that_stopped_short_counts_when_it_was_run_again(self):
+        from targets import schedule_explorer
+        records = []
+        short = schedule_explorer.cover(RACY.run, 2, records.append, max_runs=2)
+        receipt = {"schema": schedule_explorer.SCHEMA, "scenario": "program", "actors": 2, **short}
+        self.case.store("parent", receipt, records)
+        row = self.case.qualify("parent")
+        self.assertEqual((row["kind"], row["conclusion"], row["scheduleCover"]["witness"]["replayed"]), ("schedule counterexample", "matched", True))
+        # without its second run the same observation refutes nothing: the row is open at the search's stop
+        self.case.store("parent", {**receipt, "replays": []}, [r for r in records if "replayOf" not in r])
+        row = self.case.qualify("parent")
+        self.assertEqual((row["kind"], row["conclusion"], row["scheduleCover"]["outside"]), ("open", "open", ["x=1 | returned,returned"]))
+        self.assertIn("stopped short: 2 runs made", row["blocker"])
+
     def refused(self, pattern, side="fix"):
         with self.assertRaisesRegex(Problem, pattern):
             self.case.qualify(side)

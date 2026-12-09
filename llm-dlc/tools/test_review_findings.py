@@ -242,6 +242,16 @@ class WhatAReviewFound(unittest.TestCase):
         self.assertTrue(long.endswith("…`"))
 
 
+class ThePlansPriorWork(unittest.TestCase):
+    def test_prior_work_is_printed_whether_the_plan_holds_a_sentence_or_a_record(self):
+        said = project_review.render(review(INTENT, CONTROL, priorWork="Example 650's model."))
+        self.assertIn("\nExample 650's model.\n", said)
+        record = {"review": "reviews/first.md", "planSha256": "5e3162be", "finite": "Retain the thirteen caller questions."}
+        page = project_review.render(review(INTENT, CONTROL, priorWork=record))       # a record ended the rendering with a TypeError
+        self.assertIn("\nreview: reviews/first.md. planSha256: 5e3162be. finite: Retain the thirteen caller questions.\n", page)
+        self.assertNotIn("priorWork", project_review.render(review(INTENT, CONTROL)))
+
+
 class ThePullRequestsOwnQuestion(unittest.TestCase):
     def worded(self, parent, fix, expected=("same", "same"), **more):
         return found.own_question(review(claim("q1", "Intent", parent, fix, expected), CONTROL, **more))

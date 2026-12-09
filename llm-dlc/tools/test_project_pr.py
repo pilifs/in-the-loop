@@ -93,8 +93,15 @@ class ProjectComparison(unittest.TestCase):
         self.assertEqual(chosen({"a-batch": [fallback], "b-again": [built]}), ("b-again", "library-17", False))
         # With nothing better on record, the setup that has only the fallback is reused as before.
         self.assertEqual(chosen({"a-batch": [fallback]}), ("a-batch", "library-17", False))
-        # Among setups that each built the asked task, the first by name.
+        # Among setups that each built the asked task, the first by name where no record names a job.
         self.assertEqual(chosen({"a-batch": [fallback, built], "b-again": [built]}), ("a-batch", "library-17", False))
+        # A setup made again for the pair is the one reused: its task was made ready by the later job.
+        first = {**built, "job": {"id": "20261206-023956-a-batch-library-17-landed-tests-6ef17bc8", "status": "passed"}}
+        again = {**built, "job": {"id": "20261208-172000-b-again-library-17-landed-tests-dc3d84f5", "status": "passed"}}
+        self.assertEqual(chosen({"a-batch": [first], "b-again": [again]}), ("b-again", "library-17", False))
+        self.assertEqual(chosen({"a-batch": [again], "b-again": [first]}), ("a-batch", "library-17", False))
+        # A later job does not make a fallback the better setup.
+        self.assertEqual(chosen({"a-batch": [first], "b-again": [{**fallback, "job": again["job"]}]}), ("a-batch", "library-17", False))
         # Another case's ready row is no reason to reuse a setup.
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

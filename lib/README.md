@@ -525,9 +525,15 @@ python3 examples/tools/targets/schedule_explorer.py witness DIR --terminal 'coun
 - **The search** runs one schedule, reads from it which transitions of different actors touched the same thing with
   nothing ordering them, and asks for the run that takes them the other way round, until no request is left (dynamic
   partial-order reduction with backtrack sets). Each run is a fresh JVM, so a schedule is replayed by its list of
-  choices. The first schedule of each terminal observation is run a second time.
+  choices. A request is run once as soon as a run asks for it, shallowest first, and taken up when the search
+  reaches it: a complete search makes the same runs either way, and an observation one request from a run already
+  made is reached before everything under a deeper request. The first schedule of each terminal observation is run
+  a second time, whether or not the search went on to its end.
 - **A blocked terminal** is a state in which no actor is enabled: each waits for a monitor another actor holds, or is
   parked with no permit. It is reported with what each actor waits for and its frames, and no timeout decides it.
+- **A native method behind a method handle** (a record's generated `equals` reaches `Class.isInstance` this way)
+  has the effect registered for that method: the controller reads the member from the handle in the linker's frame.
+  A hidden class's own field (what a lambda captured) is reported with its object, like any other field.
 - **What is refused**, with the instruction as the first stop: a native method with no registered effect, `Object.wait`,
   `Thread.start`, `join`, `sleep` and `interrupt`, a timed park (unless the claim registers that timed waits never
   expire), a thread the scenario started that is no actor, and a frame the JVM entered that the instruction does not
@@ -538,7 +544,9 @@ python3 examples/tools/targets/schedule_explorer.py witness DIR --terminal 'coun
   logged inside a transition is one another thread can see, that every head carries the footprint its kind needs and
   every native call a registered effect, that runs with the same first choices executed the same instructions, and
   that for every race a run shows, the tree of runs holds the other order. A controller told to pass over field stores
-  reports one count for the racy counter fixture; the check refuses its records.
+  reports one count for the racy counter fixture; the check refuses its records. From a search that stopped short
+  (a run limit, a refusal) it concludes one thing only: a schedule that ended outside the allowed observations and
+  was run a second time with the same instructions refutes the claim. Without the second run the row stays open.
 - **What a result rests on**: sequential consistency; the JVM's report of the object of each field access; the
   registered effects of native methods; class loading and linkage being the same whoever triggers them; no spurious
   wakeup, interrupt or timeout; no JVM background thread changing what the actors see. An unsafe or array access whose
@@ -550,7 +558,8 @@ when the exploration is complete and saw no other, and refuted by a schedule tha
 Workflow a case registers the question in its plan and the review reads the records again
 ([`project-proof.md`](../llm-dlc/project-proof.md#schedules-on-the-jvm)). The route came out of the concurrency
 transfer study, whose ten first attempts with the routes above explored no state on six unfamiliar projects.
-[Why this route](../verification/experiments/concurrency-transfer-10/repair.md)
+[Why this route](../verification/experiments/concurrency-transfer-10/repair.md) ·
+[What its first five unfamiliar cases changed](../verification/experiments/concurrency-transfer-10/round-2-score.md)
 
 ## How a boundary contract is checked
 

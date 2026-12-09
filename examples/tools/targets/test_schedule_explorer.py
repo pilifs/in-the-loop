@@ -172,7 +172,9 @@ class Search(unittest.TestCase):
         short = schedule_explorer.cover(RACY.run, 2, records.append, max_runs=2)
         self.assertFalse(short["complete"])
         self.assertIn("2 runs", short["stopped"])
-        self.assertEqual(short["replays"], [])
+        # the observations it did reach were each run a second time, as after a complete search
+        self.assertEqual([(r["terminal"], r["repeated"]) for r in short["replays"]],
+                         [(t["observation"] + " | " + t["ends"], True) for t in short["terminals"]])
 
         def refused(schedule):
             record = RACY.run(schedule)
@@ -183,6 +185,38 @@ class Search(unittest.TestCase):
         self.assertEqual((stopped["complete"], stopped["runs"], stopped["refusal"]["class"]), (False, 1, "jdk-summary"))
         receipt = {"schema": schedule_explorer.SCHEMA, "scenario": "program", "actors": 2, **stopped}
         self.assertEqual(schedule_cover.verify(receipt, kept, allowed=["x=2"])["verdict"], "open")
+
+    def test_each_request_of_a_run_is_run_before_the_search_goes_under_the_deepest(self):
+        first = RACY.run([])
+        asked = sorted({(position, actor) for position, wanted, every in schedule_explorer.requests(first["events"], 2)
+                        for actor in (wanted if every else wanted[:1]) if actor != first["choices"][position]})
+        self.assertGreater(len(asked), 0)
+        kept = []
+        short = schedule_explorer.cover(RACY.run, 2, kept.append, max_runs=1 + len(asked))
+        records = [record for record in kept if "replayOf" not in record]      # the second runs follow the search
+        self.assertEqual([record["choices"][:len(record["given"])] for record in records[1:]],
+                         [first["choices"][:position] + [actor] for position, actor in asked])
+        whole, every = covered(RACY)
+        self.assertTrue(whole["complete"])
+        self.assertEqual([record["choices"] for record in every[:len(records)]], [record["choices"] for record in records])
+        self.assertEqual(len({tuple(record["choices"]) for record in every if "replayOf" not in record}), whole["runs"])
+        self.assertLessEqual(short["runs"], 1 + len(asked))
+
+    def test_a_search_that_stops_short_refutes_only_by_a_schedule_run_twice(self):
+        records = []
+        short = schedule_explorer.cover(RACY.run, 2, records.append, max_runs=2)
+        receipt = {"schema": schedule_explorer.SCHEMA, "scenario": "program", "actors": 2, **short}
+        reached = [t["observation"] for t in short["terminals"]]
+        self.assertIn("x=1", reached)                   # two runs reach the lost update
+        refuted = schedule_cover.verify(receipt, records, allowed=["x=2"])
+        self.assertEqual((refuted["verdict"], refuted["complete"], refuted["outside"]), ("refuted", False, ["x=1 | returned,returned"]))
+        self.assertNotIn("unrepeated", refuted)
+        self.assertEqual(schedule_cover.verify(receipt, records, allowed=["x=1", "x=2"])["verdict"], "open")
+        # the same records without the second runs, as an explorer that replayed complete searches alone left them
+        once = [r for r in records if "replayOf" not in r]
+        unrepeated = schedule_cover.verify({**receipt, "replays": []}, once, allowed=["x=2"])
+        self.assertEqual((unrepeated["verdict"], unrepeated["outside"], unrepeated["unrepeated"]),
+                         ("open", ["x=1 | returned,returned"], ["x=1 | returned,returned"]))
 
     def test_a_run_that_does_not_repeat_its_prefix_stops_the_search(self):
         calls = []
@@ -342,6 +376,51 @@ class OnTheJvm(unittest.TestCase):
             self.assertEqual(len({e["fp"][0][1] for e in stores}), 1)       # both stores name the one counter object
             self.assertEqual(lost["identityChecks"][0], lost["identityChecks"][1])
             for event in lost["events"]:
+                schedule_cover._footprint(event)
+                schedule_cover._local(event["tail"], event["at"])
+
+    @cost("tool")
+    def test_a_native_method_a_method_handle_links_to_has_its_own_registered_effect(self):
+        jdk = jdk_with_debugger()
+        if not jdk:
+            self.skipTest("no JDK with the debugger interface")
+        with tempfile.TemporaryDirectory() as temp:
+            work = Path(temp)
+            controller, launcher = schedule_explorer.build(jdk, work / "build")
+            subprocess.run([str(Path(jdk) / "bin/javac"), "-nowarn", "-d", str(work / "classes"), str(FIXTURES / "RecordEquals.java")], check=True)
+            run = schedule_explorer.one_run(jdk, controller, f"{launcher}:{work / 'classes'}", "RecordEquals", 1, [], work / "run.json")
+            self.assertEqual((run["terminal"]["kind"], run["terminal"].get("observation")), ("complete", "equal=true"), run["terminal"])
+            # the record's own equals was stepped, and the one call that ran no Java frame is named by the method it reached
+            self.assertTrue(any(e["at"].startswith("RecordEquals$Key.equals(") for e in run["events"]))
+            linked = [e["call"] for e in run["events"] if "linked by" in (e.get("call") or "")]
+            self.assertEqual(linked, ["native java.lang.Class.isInstance(Ljava/lang/Object;)Z linked by java.lang.invoke.MethodHandle.linkToSpecial"])
+            for event in run["events"]:
+                schedule_cover._footprint(event)
+                schedule_cover._local(event["tail"], event["at"])
+        # the checker reads the effect from the method named, and still refuses a linker call that names none
+        self.assertIsNone(schedule_cover.native_effect(linked[0]))
+        with self.assertRaisesRegex(ValueError, "no registered effect"):
+            schedule_cover.native_effect("native java.lang.invoke.MethodHandle.linkToSpecial(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/invoke/MemberName;)I")
+
+    @cost("tool")
+    def test_a_field_of_a_hidden_class_is_reported_with_its_object(self):
+        jdk = jdk_with_debugger()
+        if not jdk:
+            self.skipTest("no JDK with the debugger interface")
+        with tempfile.TemporaryDirectory() as temp:
+            work = Path(temp)
+            controller, launcher = schedule_explorer.build(jdk, work / "build")
+            subprocess.run([str(Path(jdk) / "bin/javac"), "-nowarn", "-d", str(work / "classes"), str(FIXTURES / "LambdaField.java")], check=True)
+            run = schedule_explorer.one_run(jdk, controller, f"{launcher}:{work / 'classes'}", "LambdaField", 2, [], work / "run.json")
+            self.assertEqual((run["terminal"]["kind"], run["terminal"].get("observation")), ("complete", "seen=1 counter=1"), run["terminal"])
+            # a lambda's class is hidden: its constructor stores what it captured and its method reads it, and both name the lambda object
+            captured = [e for e in run["events"] if "$$Lambda/hidden." in e["at"] and e["op"] in (READ, WRITE)]
+            self.assertEqual([e["op"] for e in captured], [WRITE, READ])
+            self.assertEqual([[entry[0] for entry in e["fp"]] for e in captured], [["f"], ["f"]])
+            self.assertEqual(len({e["fp"][0][1] for e in captured}), 1)
+            # so the other actor's compare-and-set of a counter the lambda never sees races with neither: no other order is asked for
+            self.assertEqual(schedule_explorer.requests(run["events"], 2), [])
+            for event in run["events"]:
                 schedule_cover._footprint(event)
                 schedule_cover._local(event["tail"], event["at"])
 
