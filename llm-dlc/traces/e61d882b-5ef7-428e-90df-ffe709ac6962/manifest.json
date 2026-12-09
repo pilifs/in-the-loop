@@ -12,28 +12,28 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-09T13:11:51.045Z",
-  "duration_seconds": 1902848,
+  "ended": "2026-12-09T13:25:33.451Z",
+  "duration_seconds": 1903670,
   "stats": {
-    "turns": 782,
-    "api_calls": 8449,
-    "tool_calls": 7390,
+    "turns": 783,
+    "api_calls": 8461,
+    "tool_calls": 7401,
     "tool_errors": 69,
     "compactions": 30,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 119745,
-      "output_tokens": 5771231,
-      "cache_read_input_tokens": 2750386492,
-      "cache_creation_input_tokens": 16639324
+      "input_tokens": 119773,
+      "output_tokens": 5779640,
+      "cache_read_input_tokens": 2753938518,
+      "cache_creation_input_tokens": 16652870
     }
   },
   "tools": {
-    "Bash": 6611,
+    "Bash": 6621,
     "SendMessage": 279,
     "Edit": 130,
     "Read": 100,
-    "Write": 96,
+    "Write": 97,
     "ToolSearch": 49,
     "AskUserQuestion": 27,
     "ListAgents": 20,
@@ -97,6 +97,7 @@
     "~/.claude/projects/-home-user-code-in-the-loop/memory/java-pr-intake-observation.md",
     "~/.claude/projects/-home-user-code-in-the-loop/memory/java-pr-project-depth-rationale.md",
     "~/.claude/projects/-home-user-code-in-the-loop/memory/model-by-brief-type.md",
+    "~/.claude/projects/-home-user-code-in-the-loop/memory/new-brief-admission-rule.md",
     "~/.claude/projects/-home-user-code-in-the-loop/memory/optimization-backlog-2026-11-27.md",
     "~/.claude/projects/-home-user-code-in-the-loop/memory/organic-pr-composition-productize.md",
     "~/.claude/projects/-home-user-code-in-the-loop/memory/post-promotion-architecture-update.md",
@@ -602,24 +603,24 @@
     {
       "index": 30,
       "started": "2026-12-09T08:47:13.234Z",
-      "ended": "2026-12-09T13:11:51.045Z",
-      "turns": 13,
-      "api_calls": 123,
+      "ended": "2026-12-09T13:25:33.451Z",
+      "turns": 14,
+      "api_calls": 135,
       "usage": {
-        "input_tokens": 284,
-        "output_tokens": 102027,
-        "cache_read_input_tokens": 23513926,
-        "cache_creation_input_tokens": 275456
+        "input_tokens": 312,
+        "output_tokens": 110436,
+        "cache_read_input_tokens": 27065952,
+        "cache_creation_input_tokens": 289002
       },
-      "peak_context_tokens": 289190
+      "peak_context_tokens": 303294
     }
   ],
   "log": {
-    "sha256": "59605b9e6b9df4679afcdb684e89ffdfe8061a28f229fdff37d913ad29c2f8c9",
-    "bytes": 154868971,
-    "lines": 75126,
-    "gzip_bytes": 26756508,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/59605b9e6b9df4679afcdb684e89ffdfe8061a28f229fdff37d913ad29c2f8c9.jsonl.gz"
+    "sha256": "ec028ce5d6789c87d1e53cef542c05ef554b1723a9f667e85765fd74a00e0657",
+    "bytes": 155048853,
+    "lines": 75229,
+    "gzip_bytes": 26783083,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/ec028ce5d6789c87d1e53cef542c05ef554b1723a9f667e85765fd74a00e0657.jsonl.gz"
   },
   "subagents": [
     {
@@ -37111,6 +37112,30 @@
       "summary": "Queue the brief durable-brief-records",
       "body": "The brief ~/code/scripts/analysis/16-durable-brief-records.md is copied unchanged to llm-dlc/loops/16-durable-brief-records.md and put on the brief queue (llm-dlc/tools/brief_queue.py), at the end, with its own settings {\"kind\": \"product\", \"generate\": \"none\", \"setup\": \"none\", \"client\": \"codex\", \"model\": \"gpt-6.2-astra\", \"effort\": \"max\", \"session\": \"abaf5e8b-2258-41fb-b177-52fb6a14dcb7\", \"proofMode\": \"single-parent\", \"prompt\": \"aspirational-product\", \"handover\": \"compact\", \"handoverCompactAt\": \"450k\", \"workspace\": \"foundation-domain-streams\", \"memory\": \"20G\", \"cycles\": \"0\", \"holdAfter\": \"no\"}.",
       "log_sha256": "59605b9e6b9df4679afcdb684e89ffdfe8061a28f229fdff37d913ad29c2f8c9"
+    },
+    {
+      "change_id": "snxyrrvlptnrpulwqwmpqouvstotlwtm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Park the family durable-brief-records",
+      "body": "`brief_queue.py families park`: the family durable-brief-records is given no turn until the queue entry apache-kafka-30-pr-project-affinity is done. Its entries keep their places in the queue, and nothing at work is interrupted. Reason: The brief's own 'When to run' (the user queued it 2026-12-09 ~13:17Z at the end): after the current 15-brief queue clears, including the transfer-10 handoff and the Kafka campaign's recorded disposition. Kafka is the last of the 15, and it is itself parked until the watcher records turn 14.",
+      "log_sha256": "ec028ce5d6789c87d1e53cef542c05ef554b1723a9f667e85765fd74a00e0657"
+    },
+    {
+      "change_id": "olyxywlunuoyqrzvnpmqzqtkmxmqwxkx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 0 of the 1 job(s); 1 declared or produced none. 20261209-131550-verify-the-runner-search-tool-in-isolate: failed: 1 failed step(s) in 2.0s, peak 93.0 MiB (estimated 2m00s, 1.0 GiB); not fulfilled: required output verification/experiments/run-operations-recovery/search-result.json is not there (missing) Collected by the watcher of the in-the-loop-run-operations-recovery run, which keeps the queue while the run is under way.",
+      "log_sha256": "ec028ce5d6789c87d1e53cef542c05ef554b1723a9f667e85765fd74a00e0657"
+    },
+    {
+      "change_id": "ozqpztzyynyyvpzylpsuzvpvlxrurwuk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 0 of the 1 job(s); 1 declared or produced none. 20261209-132101-verify-the-runner-search-tool-in-isolate: failed: 1 failed step(s) in 2.0s, peak 92.3 MiB (estimated 2m00s, 1.0 GiB); not fulfilled: required output verification/experiments/run-operations-recovery/search-result.json is not there (missing) Collected by the watcher of the in-the-loop-run-operations-recovery run, which keeps the queue while the run is under way.",
+      "log_sha256": "ec028ce5d6789c87d1e53cef542c05ef554b1723a9f667e85765fd74a00e0657"
     }
   ],
   "logs": {
@@ -43647,6 +43672,12 @@
       "lines": 12828,
       "gzip_bytes": 5545384,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/eb46806113b7a7e9839951392762eb1981040b89360466473fe0ec41a7c1e9ea.jsonl.gz"
+    },
+    "ec028ce5d6789c87d1e53cef542c05ef554b1723a9f667e85765fd74a00e0657": {
+      "bytes": 155048853,
+      "lines": 75229,
+      "gzip_bytes": 26783083,
+      "url": null
     },
     "ec2b708de67607613b9c558acee23440f7f63c4ad3201530713c281a67c74e08": {
       "bytes": 101454358,

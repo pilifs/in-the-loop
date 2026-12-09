@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "/home/filip/code/in-the-loop/verification/.state/attempts/20261209-132101-verify-the-runner-search-tool-in-isolate/001-56cf05/work/verification/experiments/run-operations-recovery/search.py", line 71, in <module>
+    observations = {name: exercise(Path(tmp) / name, name == "missing") for name in ("present", "missing")}
+                          ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/filip/code/in-the-loop/verification/.state/attempts/20261209-132101-verify-the-runner-search-tool-in-isolate/001-56cf05/work/verification/experiments/run-operations-recovery/search.py", line 60, in exercise
+    raise RuntimeError((result["attention"], [(s["name"], s["status"], s.get("tail", [])[-6:]) for s in result["steps"]]))
+RuntimeError: (['declared output match.json was not produced', 'step 1 (Search the fixture) exited 1, expected 0', 'required output match.json is not there (missing): the job is not fulfilled without it'], [('Search the fixture', 'failed', ['    step()', '    ~~~~^^', '  File "/home/filip/.cache/in-the-loop/runner-search-urvqixcf/present/volume/work/20261209-132402-isolated-search-prerequisite-921920adeeff/20261209-132402-isolated-search-prerequisite-921920adeeff.001.f61ffe/work/worker.py", line 13, in step', '    assert not any(Path.home().iterdir()), "the effective home is populated"', '           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^', 'AssertionError: the effective home is populated'])])
