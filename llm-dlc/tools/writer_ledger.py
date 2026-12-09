@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import contextlib
+import hashlib
 import json
 from pathlib import Path
 import sqlite3
@@ -33,6 +34,13 @@ class Ledger:
                 due REAL NOT NULL DEFAULT 0, detail TEXT, created REAL NOT NULL,
                 PRIMARY KEY(event,consumer));
             CREATE INDEX IF NOT EXISTS due_work ON deliveries(consumer,state,due);
+            CREATE TABLE IF NOT EXISTS commands(
+                id TEXT PRIMARY KEY, kind TEXT NOT NULL, aggregate TEXT NOT NULL, generation INTEGER NOT NULL,
+                payload TEXT NOT NULL, state TEXT NOT NULL, answer TEXT);
+            CREATE TABLE IF NOT EXISTS selections(
+                aggregate TEXT PRIMARY KEY, generation INTEGER NOT NULL, command TEXT NOT NULL REFERENCES commands(id));
+            CREATE TABLE IF NOT EXISTS views(
+                aggregate TEXT PRIMARY KEY, seq INTEGER NOT NULL, payload TEXT NOT NULL);
         """)
 
     def __enter__(self):
@@ -69,6 +77,72 @@ class Ledger:
             raise ValueError("event identity already names different evidence")
         self.db.executemany("INSERT OR IGNORE INTO deliveries(event,consumer,created) VALUES (?,?,?)",
                             [(identity, c, time.time()) for c in consumers])
+        self.project(event)
+
+    def project(self, event):
+        if event["kind"] not in {"ViewPublished", "TracePublished", "TraceWithdrawn", "MainAdvanced",
+                                  "DevelopCheckpointPublished", "AgentLegStarted", "AgentLegEnded", "QueueModeChanged"}:
+            return
+        self.db.execute("""INSERT INTO views SELECT ?,seq,? FROM events WHERE id=?
+            ON CONFLICT(aggregate) DO UPDATE SET seq=excluded.seq,payload=excluded.payload WHERE views.seq<excluded.seq""",
+                        (event["aggregate"], encoded(event), event["id"]))
+
+    def rebuild(self):
+        with self.transaction():
+            self.db.execute("DELETE FROM views")
+            for row in self.db.execute("SELECT payload FROM events ORDER BY seq"):
+                self.project(json.loads(row[0]))
+        return self.db.execute("SELECT count(*) FROM views").fetchone()[0]
+
+    def selected(self, aggregate):
+        row = self.db.execute("SELECT generation,command FROM selections WHERE aggregate=?", (aggregate,)).fetchone()
+        return dict(row) if row else {"generation": 0, "command": None}
+
+    def command(self, identity):
+        row = self.db.execute("SELECT * FROM commands WHERE id=?", (identity,)).fetchone()
+        if not row:
+            return None
+        return {**dict(row), "payload": json.loads(row["payload"]), "answer": json.loads(row["answer"]) if row["answer"] else None}
+
+    def issue(self, repository, identity, kind, aggregate, payload, consumers, *, expected=None, select=True, extra_events=()):
+        """The command and its work survive a crash together. Existing keys never change meaning."""
+        with self.transaction():
+            former = self.command(identity)
+            if former:
+                if (former["kind"], former["aggregate"], former["payload"]) != (kind, aggregate, payload):
+                    raise ValueError("command identity already names different inputs")
+                return former
+            current = self.selected(aggregate)
+            if expected is not None and current["generation"] != expected:
+                raise ValueError("command generation is stale")
+            generation = current["generation"] + 1
+            self.db.execute("INSERT INTO commands VALUES (?,?,?,?,?,'recorded',NULL)",
+                            (identity, kind, aggregate, generation, encoded(payload)))
+            if select:
+                self.db.execute("INSERT OR REPLACE INTO selections VALUES (?,?,?)", (aggregate, generation, identity))
+            event = {"schema": "itl-writer-event/v1", "kind": kind, "repository": repository, "aggregate": aggregate,
+                     "command": identity, "generation": generation, "payload": payload}
+            event["id"] = hashlib.sha256(encoded([repository, kind, identity]).encode()).hexdigest()
+            self.insert_event(event, consumers)
+            for extra, deliveries in extra_events:
+                self.insert_event(extra, deliveries)
+            return self.command(identity)
+
+    def answer(self, identity, state, answer):
+        command = self.command(identity)
+        if command["state"] == "completed":
+            if command["answer"] != answer:
+                raise ValueError("a completed command already has a different receipt")
+            return command
+        self.db.execute("UPDATE commands SET state=?,answer=? WHERE id=?", (state, encoded(answer), identity))
+        return self.command(identity)
+
+    def fact(self, repository, kind, aggregate, cause, fields, consumers=()):
+        identity = hashlib.sha256(encoded([repository, kind, aggregate, cause]).encode()).hexdigest()
+        doc = {"schema": "itl-writer-event/v1", "id": identity, "kind": kind, "aggregate": aggregate,
+               "repository": repository, "cause": cause, **fields}
+        self.insert_event(doc, consumers)
+        return doc
 
     def advance(self, previous, descriptor, event, consumers):
         with self.transaction():
@@ -80,14 +154,14 @@ class Ledger:
             self.db.execute("INSERT OR REPLACE INTO progress VALUES ('journal',?)", (descriptor,))
         return True
 
-    def claim(self, consumer, *, seconds=120, now=None):
+    def claim(self, consumer, *, seconds=120, now=None, event=None):
         now = time.time() if now is None else now
         if seconds <= 0:
             raise ValueError("a delivery lease must have a positive duration")
         with self.transaction():
             row = self.db.execute("""SELECT d.event,d.tries,e.payload FROM deliveries d JOIN events e ON d.event=e.id
                 WHERE consumer=? AND ((state IN ('pending','retry') AND due<=?) OR (state='leased' AND expiry<=?))
-                ORDER BY e.seq LIMIT 1""", (consumer, now, now)).fetchone()
+                AND (? IS NULL OR d.event=?) ORDER BY e.seq LIMIT 1""", (consumer, now, now, event, event)).fetchone()
             if not row:
                 return None
             token = uuid.uuid4().hex

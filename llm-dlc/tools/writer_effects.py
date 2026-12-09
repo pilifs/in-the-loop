@@ -35,12 +35,14 @@ def transfer(event):
         return {"occurrences": occurrences, "verified": len(occurrences)}
 
 
-def work(authority, consumer, handler, *, limit=1, lease_seconds=600):
+def work(authority, consumer, handler, *, limit=1, lease_seconds=600, event=None):
     receipts = []
     with authority.ledger() as ledger:
         authority.reconcile(ledger)
         for _ in range(limit):
-            lease = ledger.claim(consumer, seconds=lease_seconds)
+            if authority.mode()["mode"] != "active":
+                break
+            lease = ledger.claim(consumer, seconds=lease_seconds, event=event)
             if lease is None:
                 break
             try:

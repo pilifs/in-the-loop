@@ -58,13 +58,21 @@ def run(services: Services, argv: list[str]) -> int:
     commands.add_parser("reconcile", help="index admitted Git descriptors and schedule their deliveries")
     status = commands.add_parser("status")
     status.add_argument("--event")
+    status.add_argument("--commit")
+    status.add_argument("--command")
+    status.add_argument("--submission")
+    status.add_argument("--run")
     capture = commands.add_parser("capture", help="seal complete public records of a known provider session")
     capture.add_argument("session")
     retry = commands.add_parser("retry")
     retry.add_argument("event")
     retry.add_argument("consumer")
+    commands.add_parser("rebuild", help="rebuild read-only views from recorded facts without running effects")
+    commands.add_parser("pause", help="fence admission and new effect leases")
+    resume_writer = commands.add_parser("activate", help="resume a compatible writer after reconciliation")
+    resume_writer.add_argument("--version", type=int, default=1)
     work = commands.add_parser("work", help="execute eligible deliveries for one consumer")
-    work.add_argument("consumer", choices=["private-transfer"])
+    work.add_argument("consumer", choices=["private-transfer", "public-transfer", "promotion-finalize", "checkpoint"])
     work.add_argument("--limit", type=int, default=1)
     args = parser.parse_args(argv)
     try:
@@ -92,19 +100,43 @@ def run(services: Services, argv: list[str]) -> int:
             result = writer.receipt(args.submission) or writer.pending_receipt(args.submission)
         elif args.action == "work":
             import writer_effects
-            result = {"receipts": writer_effects.work(writer, args.consumer, writer_effects.transfer, limit=args.limit)}
+            import writer_publication
+            handlers = {"private-transfer": writer_effects.transfer,
+                        "public-transfer": lambda event: writer_publication.publish(services, writer, event),
+                        "checkpoint": lambda event: writer_publication.checkpoint_effect(services, writer, event),
+                        "promotion-finalize": lambda event: writer_publication.finalize(services, writer, event)}
+            result = {"receipts": writer_effects.work(writer, args.consumer, handlers[args.consumer], limit=args.limit)}
         elif args.action == "capture":
             from capture_store import capture_session
             writer.baseline()
             result = capture_session(services, writer, args.session)
+        elif args.action in ("pause", "activate"):
+            with writer.ledger() as ledger:
+                writer.reconcile(ledger)
+            result = writer.set_mode("paused" if args.action == "pause" else "active", getattr(args, "version", 1))
         else:
             with writer.ledger() as ledger:
                 if args.action == "reconcile":
                     result = writer.reconcile(ledger)
+                elif args.action == "rebuild":
+                    result = {"views": ledger.rebuild(), "externalActions": 0, "cursor": ledger.cursor()}
                 elif args.action == "retry":
                     result = {"retried": ledger.retry(args.event, args.consumer)}
                 else:
-                    result = {"commit": writer.ref(LINE), "cursor": ledger.cursor(), "deliveries": ledger.status(args.event)}
+                    rows = ledger.status(args.event)
+                    if args.commit or args.run or args.command:
+                        events = {row["id"]: json.loads(row["payload"]) for row in ledger.db.execute("SELECT id,payload FROM events")}
+                        def matches(row):
+                            fact = events[row["event"]]
+                            return ((not args.commit or args.commit in (fact.get("after"), fact.get("revision"), fact.get("payload", {}).get("target")))
+                                    and (not args.run or fact.get("run", fact.get("payload", {}).get("run")) == args.run)
+                                    and (not args.command or fact.get("command") == args.command))
+                        rows = [row for row in rows if matches(row)]
+                    result = {"commit": writer.ref(LINE), "cursor": ledger.cursor(), "mode": writer.mode(), "deliveries": rows}
+                    if args.command:
+                        result["command"] = ledger.command(args.command)
+                    if args.submission:
+                        result["submission"] = writer.receipt(args.submission) or writer.pending_receipt(args.submission)
         print(json.dumps(result, sort_keys=True))
         return 1 if result.get("state") in {"blocked", "stale"} else 0
     except (ValueError, RuntimeError, OSError, sqlite3.Error) as exc:

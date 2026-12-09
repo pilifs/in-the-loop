@@ -8,6 +8,11 @@ import json
 
 
 def run(services: Services, args: list[str]) -> int:
+    from writer_workspace import configured
+    machine = "--json" in args
+    if machine or configured(services.repo.REPO) or not (services.repo.REPO / ".jj").exists():
+        import writer_trace
+        return writer_trace.run(services, [arg for arg in args if arg != "--json"], machine)
     if len(args) > 1:
         print("usage: sync.py trace [REV]", file=sys.stderr)
         return 2

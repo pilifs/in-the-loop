@@ -615,3 +615,16 @@ keeps its own immutable identity. A later append or correction can reuse unchang
 `sync.py writer work private-transfer --limit N` claims individual admitted deliveries and assembles their
 legacy gzip files from verified segments outside the writer lock. It records completion after the ordinary
 archive verifies the requested occurrences off host. A public link still needs separate public readback.
+
+`sync.py checkpoint --rev REV --queue` and `sync.py release --rev REV --queue` acknowledge durable requests.
+On an initialized line the ordinary synchronous forms execute the deliveries of their own request. A rejected
+checkpoint leaves local admission available. An earlier request subsumed by a later remote tip records that
+observation separately from a confirmed individual transition. A promotion request retains its old main SHA,
+selected revision, full range identity and eligible trace identities. Each public delivery requires that
+authorization. `writer work public-transfer`, `writer work promotion-finalize` and `writer work checkpoint`
+can run independently. Remote success is confirmed from the served representation or the branch and tag.
+
+`sync.py writer status --command ID` lists the command and its deliveries. The same interface accepts
+`--submission`, `--event`, `--run` or `--commit`. `writer rebuild` replays only read models from their facts.
+`sync.py trace --json REV` reads that revision's committed manifests and overlays verified publication,
+withdrawal and release facts. Its public link is present once the selected representation has verified readback.

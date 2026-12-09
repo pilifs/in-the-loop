@@ -14,6 +14,7 @@ from writer_ledger import Ledger, encoded
 
 PREFIX = "refs/itl/writer/v1/"
 LINE, JOURNAL, BASE = (PREFIX + name for name in ("line", "journal", "base"))
+CONTROL = PREFIX + "control"
 FORMAT = "itl-commit-writer/v1"
 EFFECTS = ("private-transfer", "projections", "notify")
 
@@ -115,6 +116,28 @@ class Authority:
             raise WriterError("no checked baseline has been installed for this repository")
         return self.read(base)[0]
 
+    def mode(self):
+        ref = self.ref(CONTROL)
+        if ref:
+            return {**self.read(ref)[0], "ref": ref}
+        return {"mode": "active", "version": 1, "generation": 0, "ref": None}
+
+    def set_mode(self, mode, version=1):
+        if mode not in ("paused", "active") or version != 1:
+            raise WriterError("this writer can resume only protocol version 1")
+        with self.lock():
+            prior = self.mode()
+            if prior["mode"] == mode:
+                return prior
+            base = self.baseline()
+            doc = {"schema": FORMAT, "kind": "WriterBarrier", "repository": base["repository"], "mode": mode,
+                   "version": version, "generation": prior["generation"] + 1, "tip": self.ref(LINE),
+                   "journal": self.ref(JOURNAL)}
+            descriptor = self.descriptor(doc, [prior["ref"]] if prior["ref"] else [])
+            command = (f"update {CONTROL} {descriptor} {prior['ref']}" if prior["ref"] else f"create {CONTROL} {descriptor}")
+            self.transaction([command])
+            return {**doc, "ref": descriptor}
+
     def changes(self, old, new):
         raw = self.call("diff", "--no-ext-diff", "--name-only", "--no-renames", "-z", old, new, "--")
         return path_scope([s.decode() for s in raw.split(b"\0") if s])
@@ -132,13 +155,16 @@ class Authority:
         request["attempt"] = identifier(attempt or key(request))
         name = PREFIX + "attempts/" + key(request["attempt"])
         by_submission = PREFIX + "submissions/" + key(submission) + "/" + key(request["attempt"])
+        by_candidate = PREFIX + "candidates/" + candidate + "/" + key(request["attempt"])
         oid = self.descriptor(request, [candidate, expected])
         with self.lock():
             previous = self.ref(name)
             if previous and previous != oid:
                 raise WriterError("attempt ID already names different frozen inputs")
             if not previous:
-                self.transaction([f"create {name} {oid}", f"create {by_submission} {oid}"])
+                if self.mode()["mode"] != "active":
+                    raise WriterError("writer intake is paused at the cutover barrier")
+                self.transaction([f"create {name} {oid}", f"create {by_submission} {oid}", f"create {by_candidate} {oid}"])
         with self.ledger() as ledger, ledger.transaction():
             ledger.db.execute("INSERT OR IGNORE INTO attempts VALUES (?,?,?,?)",
                               (request["attempt"], submission, "recorded", encoded({"pin": oid})))
@@ -181,6 +207,9 @@ class Authority:
         submission = request["submission"]
         if accepted := self.receipt(submission):
             return accepted
+        authorization = self.mode()
+        if authorization["mode"] != "active":
+            return self.pending(request, "blocked", reason="writer admission is paused")
         old, new, current = request["before"], request["candidate"], self.ref(LINE)
         if old != current:
             return self.pending(request, "stale", expected=old, observed=current)
@@ -198,6 +227,8 @@ class Authority:
             current = self.ref(LINE)
             if current != old:
                 return self.pending(request, "stale", expected=old, observed=current)
+            if self.mode() != authorization:
+                return self.pending(request, "blocked", reason="writer generation changed during preparation")
             if fence and (reason := fence(request)):
                 return self.pending(request, "blocked", reason=reason)
             previous = self.ref(JOURNAL)

@@ -33,6 +33,12 @@ class Outage:
         case.addCleanup(self.fixture.tearDown)
         case.addCleanup(self.fixture.doCleanups)
         self.root = self.fixture.root
+        # This fixture's destinations are the local bare repository, folder CDN and directory archive.
+        for patch in (mock.patch.object(sync, "person_at_terminal", return_value=True),
+                      mock.patch.object(sync, "fetch_log", lambda url: gzip.decompress(
+                          (self.fixture.cdn / url.removeprefix(sync.CDN_BASE + "/")).read_bytes()))):
+            patch.start()
+            case.addCleanup(patch.stop)
         if baseline_files:
             self.fixture.commit("Install the rehearsal tests", baseline_files)
             self.fixture.checkpointed()
@@ -62,7 +68,7 @@ class Outage:
             for k, v in paths(folder).items():
                 stack.enter_context(mock.patch.object(sync, k, v))
             for k, v in {"session_transcripts": [source], "running_session": sid, "own_transcript": True,
-                         "running_transcript": None}.items():
+                         "running_transcript": None, "transcript_of": source}.items():
                 stack.enter_context(mock.patch.object(sync, k, return_value=v))
             stack.enter_context(contextlib.redirect_stdout(out))
             stack.enter_context(contextlib.redirect_stderr(err))
@@ -112,7 +118,9 @@ class Workflows(unittest.TestCase):
         cuts = rehearsal.land_two()
         with rehearsal.authority.ledger() as ledger:
             self.assertEqual(rehearsal.authority.reconcile(ledger)["indexed"], 0)
-            self.assertEqual(len(ledger.status()), 6)
+            statuses = ledger.status()
+            self.assertEqual(sum(row["kind"] == "CommitLanded" for row in statuses), 6)
+            self.assertEqual([row["state"] for row in statuses if row["consumer"] == "checkpoint"], ["done", "done"])
         remote = subprocess.check_output(["git", "--git-dir", str(rehearsal.fixture.remote),
                                           "rev-parse", "refs/heads/develop"], text=True).strip()
         self.assertEqual(remote, cuts[-1][0]["after"])

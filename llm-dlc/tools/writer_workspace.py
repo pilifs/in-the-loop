@@ -14,7 +14,14 @@ def configured(root):
     if not (root / ".jj").exists():
         return None
     git_dir = root / ".git"
-    if git_dir.is_dir() and not (git_dir / "itl-writer-v1").exists():
+    if git_dir.is_file():
+        pointer = git_dir.read_text().strip()
+        if not pointer.startswith("gitdir: "):
+            return None
+        git_dir = root / pointer.removeprefix("gitdir: ")
+        if (git_dir / "commondir").is_file():
+            git_dir = git_dir / (git_dir / "commondir").read_text().strip()
+    if not (git_dir / "itl-writer-v1").is_dir():
         return None
     writer = Authority(root)
     return writer if writer.ref(BASE) else None

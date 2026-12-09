@@ -35,16 +35,10 @@ def preparation(root, parents):
 def manifests(services, authority, base, folder, message, change):
     """Only sessions with recent activity in this workspace, plus the identified producer, can add a cut."""
     import sync
-    from capture_store import CaptureStore
+    from capture_store import CaptureStore, active_sources
     from writer_checks import Evidence
     me = services.state.running_session()
-    paths = services.traces.session_transcripts()
-    if extra := services.traces.running_transcript(me, paths):
-        paths.append(extra)
-    sessions = {services.traces.sid_of(p): p for p in paths
-                if services.traces.sid_of(p) == me or time.time() - p.stat().st_mtime < services.state.LIVE_SECONDS}
-    if me and me not in sessions:
-        raise WriterError(f"missing capture source for identified producer {me}")
+    sessions = active_sources(services, authority, me)
     if not sessions:
         return message, []
     checker = Evidence(authority, services)

@@ -207,6 +207,7 @@ def capture_session(services, authority, sid):
     source = services.traces.transcript_of(sid)
     if not source.is_file() or services.traces.sid_of(source) != sid:
         raise WriterError("capture source is unavailable for " + sid)
+    register_activity(authority, sid, source)
     redact = services.state.Redactor(at=authority.ref("refs/itl/writer/v1/line"))
     services.traces.seal_transcripts([source])
     outputs = []
@@ -215,3 +216,27 @@ def capture_session(services, authority, sid):
         outputs.append({k: state[k] for k in ("cutId", "sha256", "safeAt", "sealedAt", "recordsRedacted",
                                               "bytesHashed", "pendingSourceBytes")} | {"stream": stream, "bytes": cut["bytes"]})
     return {"session": sid, "cuts": outputs}
+
+
+def register_activity(authority, sid, source):
+    folder = authority.directory / "activity" / key(str(authority.root.resolve()))
+    save(folder / key(sid), {"session": sid, "mtime": source.stat().st_mtime})
+
+
+def active_sources(services, authority, producer):
+    folder = authority.directory / "activity" / key(str(authority.root.resolve()))
+    cutoff = time.time() - services.state.LIVE_SECONDS
+    sessions = {}
+    for p in folder.glob("*"):
+        record = load(p)
+        if record["mtime"] >= cutoff:
+            source = services.traces.transcript_of(record["session"])
+            if source.is_file() and source.stat().st_mtime >= cutoff:
+                sessions[record["session"]] = source
+    if producer:
+        source = services.traces.transcript_of(producer)
+        if not source.is_file() or services.traces.sid_of(source) != producer:
+            raise WriterError(f"missing capture source for identified producer {producer}")
+        register_activity(authority, producer, source)
+        sessions[producer] = source
+    return sessions

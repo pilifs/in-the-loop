@@ -27,6 +27,29 @@ def run(services: Services, args: list[str]) -> int:
             print(f"ERROR {e}", file=sys.stderr)
             return 1
     url = services.traces.log_url(sid, sha)
+    from writer_workspace import configured
+    if authority := configured(services.repo.REPO):
+        import writer_publication
+        import promotion
+        try:
+            writer_publication.mark_withdrawal(sid, sha, occurrence if reason else None)
+            with writer_publication.destination_lock(sid, sha):
+                names = set([sha, promotion.resealed(services).get((sid, sha), sha)])
+                for name in sorted(names):
+                    writer_publication.retract(services, sid, name)
+            fields = {"session": sid, "sha256": sha, "representations": sorted(names), "readback": "absent"}
+            disposition = "withdrawn" if reason else "unpublished"
+            details = {"reason": reason, "occurrence": occurrence} if reason else {"url": url}
+            fact = services.traces.record_publication(sid, sha, disposition, **details)
+            services.traces.seal_publications([fact])
+            with authority.ledger() as ledger, ledger.transaction():
+                ledger.fact(authority.baseline()["repository"], "TraceWithdrawn", writer_publication.destination(sid, sha),
+                            writer_publication.key([disposition, sid, sha, details]), fields)
+            print(f"{disposition} {url}")
+            return 0
+        except (OSError, RuntimeError, ValueError) as exc:
+            print(f"withdrawal pending: {exc}", file=sys.stderr)
+            return 1
     try:
         services.traces.delete_log(sid, sha)
     except (OSError, RuntimeError, ValueError) as e:

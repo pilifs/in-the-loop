@@ -41,3 +41,13 @@ Worker verification job `20261209-162014-rehearse-two-watcher-landings-during-a-
 Both jobs passed from `dc4a2b7ff27824f698905aa53d97c77adca8bb17`. The collector at `d9816b9c23ae45a384d2bbf9491017c8d6392eb6` verified their outputs. The outage took 3.8 seconds with 120.4 MiB peak. Main and its tag selected `de3422e8f11a` and develop selected `3f4dcbd4dc38`. Covering run `f3ca79d6f6e843119d599b866cf659fc` passed the complete fixture suite. The stock rehearsal took 57.0 seconds with 4.4 GiB peak and all five outside checks passed. Its stock test exception is separate from the exercised positive gate. [Outage receipt](../../verification/experiments/event-driven-commits/outage-receipt.json) · [Stock receipt](../../verification/experiments/event-driven-commits/stock-receipt.json)
 
 The five capture controls cover partial Unicode records, stateful providers, private or unreviewed input, rotation, altered bytes and an approved correction. The three-record correction rescanned one record. Restoring the old cut and scanning the corrected representation with full audit produced the expected bytes. The outage rehearsal also completed with segmented custody and independent private transfer. Next fence conditional public transfers and review generations, then integrate the run controller and its cutover controls.
+
+## Publication deliveries
+
+Three remote-effect controls passed in 6.614 seconds. A transfer whose acknowledgement was lost produced one PUT
+across two workers. An integrity mismatch preserved the other bytes at the key. A withdrawal during transfer
+removed the object and verified the purge. A later checkpoint that already contained an earlier selection
+reported the individual transition as unconfirmed. The combined outage and real fixture promotion gate passed
+with covering run `f6bd9dd1ea674f66a56b5b5006647631`. The independent worker job for the capture and remote-effect
+controls is `20261209-164432-check-segmented-capture-and-fenced-publi-0c7899789221`. The next slice binds review
+preparation and conditional visibility to the original collector input, then fences queue and agent generations.

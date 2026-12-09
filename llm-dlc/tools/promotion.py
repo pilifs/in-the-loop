@@ -1294,6 +1294,8 @@ def cmd_release(s: Services, args: list[str]) -> int:
         return s.operations.release_facts(args[1:])
     if args[:1] == ["rehearse"]:
         return s.operations.rehearse_release(args[1:])
+    queue_only = "--queue" in args
+    args = [a for a in args if a != "--queue"]
     args, skipped = s.operations.without_skip_tests(args)
     for i, a in enumerate(args):
         revision = i > 0 and args[i - 1] == "--rev"
@@ -1306,10 +1308,21 @@ def cmd_release(s: Services, args: list[str]) -> int:
     if len(rest) != 2 or rest[0] != "--rev":
         return usage()
     with s.repo.read_only_jj():
+        if not dry:
+            from writer_workspace import configured
+            if authority := configured(s.repo.REPO):
+                import writer_publication
+                try:
+                    return writer_publication.release(s, authority, rest[1], skipped, queue_only)
+                except (OSError, RuntimeError, ValueError) as exc:
+                    print(f"promotion: {exc}", file=sys.stderr)
+                    return 1
+        if queue_only:
+            return usage()
         return s.operations.release_revision(rest[1], dry, skipped)
 
 
-def _release(s: Services, rev: str, dry: bool, skipped: str | None) -> int:
+def _release(s: Services, rev: str, dry: bool, skipped: str | None, *, request=None, expected_base=None) -> int:
     started = time.perf_counter()
 
     def no(why: str) -> int:
@@ -1321,6 +1334,8 @@ def _release(s: Services, rev: str, dry: bool, skipped: str | None) -> int:
     try:
         target = checkpoint.resolve(s, rev)
         there = observed(s, tag_name(target["commit"]))
+        if expected_base and there["main"] != expected_base and there["tag_commit"] != target["commit"]:
+            return no("the selected remote main changed after the promotion request")
     except (ValueError, RuntimeError) as e:
         return no(str(e))
     if dry:
@@ -1334,12 +1349,12 @@ def _release(s: Services, rev: str, dry: bool, skipped: str | None) -> int:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except OSError:
             return no("another promotion is at work on this machine: ask again when it has ended")
-        return _asked(s, target, there, False, skipped, started, no)
+        return _asked(s, target, there, False, skipped, started, no, request=request)
     finally:
         lock.close()
 
 
-def _asked(s: Services, target: dict, there: dict, dry: bool, skipped: str | None, started: float, no) -> int:
+def _asked(s: Services, target: dict, there: dict, dry: bool, skipped: str | None, started: float, no, *, request=None) -> int:
     head, main, develop = target["commit"], there["main"], there["develop"]
     if main is None:
         return no(f"{REMOTE} has no {MAIN}")
@@ -1421,6 +1436,9 @@ def _asked(s: Services, target: dict, there: dict, dry: bool, skipped: str | Non
     s.state.atomic_write(folder / "review.md", view)
     save(s, path, state)
     try:
+        if request is not None:
+            request(state, doc, folder)
+            return 0
         _cut(s, path, state, folder, skipped, started, doc)
     except promotion_records.Blocked as e:
         state["last_failure"] = {"at": utc(), "stage": state.get("stage"), "reason": str(e)}

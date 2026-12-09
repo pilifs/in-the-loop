@@ -599,13 +599,19 @@ def transcript_of(sid: str) -> Path:
     with that id, else the transcript wherever it is on this machine (another workspace's project folder). The last is
     what lets `sync.py sync SESSION` re-render a session that ran in another workspace after a merge left its manifest
     in conflict (2026-11-27: the merge of a promotion's record with the line, on the Fable session's manifest)."""
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", sid):
+        raise ValueError("invalid transcript session identifier")
     claude = claude_project_dir() / f"{sid}.jsonl"
     if claude.exists():
         return claude
     if (agy := agy_transcript.transcript_for(sid)) is not None:
         return agy
-    elsewhere = transcript_anywhere(sid) if sid not in asked_threads() else None  # a thread only asked is no session here
-    return next((p for p in codex_transcripts() if sid_of(p) == sid), None) or elsewhere or claude
+    if sid in asked_threads():
+        return claude
+    # Resolve the requested session by filename. Only matching rollouts can need their workspace header read.
+    candidates = sorted(codex_rollout.SESSIONS.glob(f"*/*/*/rollout-*{sid}.jsonl"))
+    here = next((p for p in candidates if codex_rollout.rollout_cwd(p) == str(REPO)), None)
+    return here or transcript_anywhere(sid) or claude
 
 
 def current_here(sid: str, live: bool, transcript: Path, me: str | None) -> bool:
@@ -1217,7 +1223,8 @@ def sync_session(transcript: Path, redact: Redactor, status: str,
     old = load_manifest(sid) if prior is None else prior
     # A session that ran in another workspace keeps that workspace, which its log's paths name: rendered here, it is
     # rendered as its own workspace would render it.
-    workspace = old["workspace"] if old.get("workspace") and not own_transcript(transcript) else redact.string(str(REPO))
+    workspace = (old["workspace"] if old.get("workspace") and (prior is not None or not own_transcript(transcript))
+                 else redact.string(str(REPO)))
     def snapshot(path, stream, known):
         result = capture(path, sid, stream, redact) if capture else redacted(path, sid, known, redact, stream, cache)
         return result if isinstance(result, tuple) else (result, store_log(sid, result))
