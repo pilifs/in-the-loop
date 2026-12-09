@@ -4098,6 +4098,7 @@
     "verification/storage/hardening/exercise.py",
     "verification/storage/hardening/prepare.py",
     "verification/storage/two-drives/faults.py",
+    "verification/storage/two-drives/inventory.py",
     "verification/storage/two-drives/migrate.py"
    ],
    "pages": [
@@ -7110,11 +7111,11 @@
   },
   {
    "script": "verification/storage/two-drives/faults.py",
-   "class": "historical-only tool",
-   "why": "committed jobs ran it, and nothing live names it: it stays where their commands find it",
+   "class": "supported campaign replay",
+   "why": "other code or a live page names it, beside the jobs that ran it",
    "owner": "storage",
-   "jobs": 2,
-   "lastJob": "20261209-094747-hold-and-resume-the-ordinary-queue-for-e",
+   "jobs": 5,
+   "lastJob": "20261209-100826-check-the-actual-fstab-guard-without-exp",
    "lastJobStatus": null,
    "lastWorkedAt": null,
    "replayCheck": {
@@ -7122,19 +7123,23 @@
     "by": null
    },
    "tests": [],
-   "code": [],
-   "pages": [],
-   "pagesCount": 0,
+   "code": [
+    "verification/storage/two-drives/inventory.py"
+   ],
+   "pages": [
+    "verification/storage/two-drives/jobs.json"
+   ],
+   "pagesCount": 1,
    "records": [],
    "recordsCount": 0
   },
   {
    "script": "verification/storage/two-drives/inventory.py",
-   "class": "historical-only tool",
-   "why": "committed jobs ran it, and only historical tools or orphan candidates call it: it stays where those commands find it",
+   "class": "supported campaign replay",
+   "why": "other code or a live page names it, beside the jobs that ran it",
    "owner": "storage",
-   "jobs": 1,
-   "lastJob": "20261209-092509-inventory-both-devices-before-the-spring-8a30b6f92155",
+   "jobs": 2,
+   "lastJob": "20261209-095332-account-for-the-mounted-spring-project-a-c22db379ea41",
    "lastJobStatus": null,
    "lastWorkedAt": null,
    "replayCheck": {
@@ -7148,15 +7153,17 @@
     "verification/storage/two-drives/service.py",
     "verification/storage/two-drives/spring.py"
    ],
-   "pages": [],
-   "pagesCount": 0,
+   "pages": [
+    "verification/storage/two-drives/jobs.json"
+   ],
+   "pagesCount": 1,
    "records": [],
    "recordsCount": 0
   },
   {
    "script": "verification/storage/two-drives/migrate.py",
-   "class": "historical-only tool",
-   "why": "committed jobs ran it, and nothing live names it: it stays where their commands find it",
+   "class": "supported campaign replay",
+   "why": "other code or a live page names it, beside the jobs that ran it",
    "owner": "storage",
    "jobs": 1,
    "lastJob": "20261209-092959-switch-the-spring-pilot-and-prove-its-wh-e27f3b44ad2e",
@@ -7168,18 +7175,20 @@
    },
    "tests": [],
    "code": [],
-   "pages": [],
-   "pagesCount": 0,
+   "pages": [
+    "verification/storage/two-drives/jobs.json"
+   ],
+   "pagesCount": 1,
    "records": [],
    "recordsCount": 0
   },
   {
    "script": "verification/storage/two-drives/service.py",
-   "class": "historical-only tool",
-   "why": "committed jobs ran it, and nothing live names it: it stays where their commands find it",
+   "class": "supported campaign replay",
+   "why": "other code or a live page names it, beside the jobs that ran it",
    "owner": "storage",
-   "jobs": 1,
-   "lastJob": "20261209-094732-verify-mounted-pilot-timers-and-rehearse-08f572797d17",
+   "jobs": 3,
+   "lastJob": "20261209-095619-verify-acls-and-hard-links-across-a-phys-05cceb202759",
    "lastJobStatus": null,
    "lastWorkedAt": null,
    "replayCheck": {
@@ -7188,15 +7197,17 @@
    },
    "tests": [],
    "code": [],
-   "pages": [],
-   "pagesCount": 0,
+   "pages": [
+    "verification/storage/two-drives/jobs.json"
+   ],
+   "pagesCount": 1,
    "records": [],
    "recordsCount": 0
   },
   {
    "script": "verification/storage/two-drives/spring.py",
-   "class": "historical-only tool",
-   "why": "committed jobs ran it, and nothing live names it: it stays where their commands find it",
+   "class": "supported campaign replay",
+   "why": "other code or a live page names it, beside the jobs that ran it",
    "owner": "storage",
    "jobs": 2,
    "lastJob": "20261209-094540-recover-the-original-spring-t05-4-key-on",
@@ -7208,8 +7219,10 @@
    },
    "tests": [],
    "code": [],
-   "pages": [],
-   "pagesCount": 0,
+   "pages": [
+    "verification/storage/two-drives/jobs.json"
+   ],
+   "pagesCount": 1,
    "records": [],
    "recordsCount": 0
   },
@@ -7495,8 +7508,8 @@
    "shared runner code": 2,
    "compatibility entry point": 1,
    "test": 9,
-   "supported campaign replay": 173,
-   "historical-only tool": 79,
+   "supported campaign replay": 178,
+   "historical-only tool": 74,
    "orphan candidate": 26
   }
  }

@@ -1,0 +1,361 @@
+{
+  "schema": "two-drive-pilot-receipts/v1",
+  "jobs": [
+    {
+      "job": "20261209-092509-inventory-both-devices-before-the-spring-8a30b6f92155",
+      "definition": "verification/jobs/2026/12/09/20261209-092509-inventory-both-devices-before-the-spring-8a30b6f92155.json",
+      "command": [
+        "python3 verification/storage/two-drives/inventory.py"
+      ],
+      "status": "passed",
+      "source": "63ed35ad4e198d5731fde7d2eabff4b15cc37197",
+      "attempt": "20261209-092509-inventory-both-devices-before-the-spring-8a30b6f92155.001.e61437",
+      "result": "verification/results/2026/12/09/20261209-092509-inventory-both-devices-before-the-spring-8a30b6f92155/result.json",
+      "resultRevision": "5284faa4d5fe63aacf21b5a6f92680f63dd11893",
+      "resultSha256": "462c7186935fdfe3e43ef56453a186adca0510cf534ff81719f10c4f828ab1c1",
+      "outputs": [
+        {
+          "path": "verification/storage/two-drives/before.json",
+          "sha256": "4d3bc9376deb4426555e8e6a97367f30187afdc5ba64df06de2bcc9274174a8b"
+        }
+      ],
+      "osRunnerExport": {
+        "peakBytes": 3215781888,
+        "endBytes": 3215781888,
+        "retainedBytesAfterCollection": 135168
+      }
+    },
+    {
+      "job": "20261209-092959-switch-the-spring-pilot-and-prove-its-wh-e27f3b44ad2e",
+      "definition": "verification/jobs/2026/12/09/20261209-092959-switch-the-spring-pilot-and-prove-its-wh-e27f3b44ad2e.json",
+      "command": [
+        "python3 verification/storage/two-drives/migrate.py"
+      ],
+      "status": "passed",
+      "source": "f29bf4234fe5c6daa0b6a32b1294771aefc1bd49",
+      "attempt": "20261209-092959-switch-the-spring-pilot-and-prove-its-wh-e27f3b44ad2e.001.37df81",
+      "result": "verification/results/2026/12/09/20261209-092959-switch-the-spring-pilot-and-prove-its-wh-e27f3b44ad2e/result.json",
+      "resultRevision": "ddaa4c8efd732bfcadbd61fed6e40fa55a52f3fd",
+      "resultSha256": "45ec78c20ce49a47646e993d8ab4d831ed1182ea9d371c15a264f6f66da6b8aa",
+      "outputs": [
+        {
+          "path": "verification/storage/two-drives/migration.json",
+          "sha256": "7176334596d8fcc97110c17f634e024bcbe3d2c0c10b9a9e34f24aadc347d04f"
+        }
+      ],
+      "osRunnerExport": {
+        "peakBytes": 3216891904,
+        "endBytes": 3216891904,
+        "retainedBytesAfterCollection": 118784
+      }
+    },
+    {
+      "job": "20261209-093303-recover-the-original-spring-t05-4-key-on-5503bf64938f",
+      "definition": "verification/jobs/2026/12/09/20261209-093303-recover-the-original-spring-t05-4-key-on-5503bf64938f.json",
+      "command": [
+        "python3 verification/storage/two-drives/spring.py"
+      ],
+      "status": "failed",
+      "source": "f29bf4234fe5c6daa0b6a32b1294771aefc1bd49",
+      "attempt": "20261209-093303-recover-the-original-spring-t05-4-key-on-5503bf64938f.001.8bc6bb",
+      "result": "verification/results/2026/12/09/20261209-093303-recover-the-original-spring-t05-4-key-on-5503bf64938f/result.json",
+      "resultRevision": "ddaa4c8efd732bfcadbd61fed6e40fa55a52f3fd",
+      "resultSha256": "a2c4223a6e1e1b3fd6d7f358f8d08a6cdd1fd849c498962d94e36c5939019014",
+      "outputs": [],
+      "osRunnerExport": {
+        "peakBytes": 3216551936,
+        "endBytes": 3216551936,
+        "retainedBytesAfterCollection": 3216564224
+      }
+    },
+    {
+      "job": "20261209-094005-hold-and-resume-the-ordinary-queue-for-e-0f9313ddbf2a",
+      "definition": "verification/jobs/2026/12/09/20261209-094005-hold-and-resume-the-ordinary-queue-for-e-0f9313ddbf2a.json",
+      "command": [
+        "python3 verification/storage/two-drives/faults.py"
+      ],
+      "status": "failed",
+      "source": "11dab2ef1d8831cbaedca81bd024de1e95ae8ee0",
+      "attempt": "20261209-094005-hold-and-resume-the-ordinary-queue-for-e-0f9313ddbf2a.001.c19204",
+      "result": "verification/results/2026/12/09/20261209-094005-hold-and-resume-the-ordinary-queue-for-e-0f9313ddbf2a/result.json",
+      "resultRevision": "f80839cc6c6512d31cab1b5219a14fe7af4adfd8",
+      "resultSha256": "848e6e116c4377ed3c7b28c8ab358116652a9bc629c0051510b96052c1dd763e",
+      "outputs": [],
+      "osRunnerExport": {
+        "peakBytes": 3216986112,
+        "endBytes": 3216986112,
+        "retainedBytesAfterCollection": 3216998400
+      }
+    },
+    {
+      "job": "20261209-094540-recover-the-original-spring-t05-4-key-on",
+      "definition": "verification/jobs/2026/12/09/20261209-094540-recover-the-original-spring-t05-4-key-on.json",
+      "command": [
+        "python3 verification/storage/two-drives/spring.py"
+      ],
+      "status": "passed",
+      "source": "db79d843d2c939ed0d68a43bc9403a53e0cf5dff",
+      "attempt": "20261209-094540-recover-the-original-spring-t05-4-key-on.001.e7aa91",
+      "result": "verification/results/2026/12/09/20261209-094540-recover-the-original-spring-t05-4-key-on/result.json",
+      "resultRevision": "1a8615137bc18329ccb0faf5ea93890a776b51c1",
+      "resultSha256": "cb02b8b878b7b7429e9d276ec2418fa3daf40ee665e347f0b294df5d0b99a8cd",
+      "outputs": [
+        {
+          "path": "verification/storage/two-drives/spring.json",
+          "sha256": "1c9a1740910298e9b062ad2711924eddb64b63cbee9d374b0a742d8e402e3f15"
+        }
+      ],
+      "osRunnerExport": {
+        "peakBytes": 3216969728,
+        "endBytes": 3216969728,
+        "retainedBytesAfterCollection": 86016
+      }
+    },
+    {
+      "job": "20261209-094732-verify-mounted-pilot-timers-and-rehearse-08f572797d17",
+      "definition": "verification/jobs/2026/12/09/20261209-094732-verify-mounted-pilot-timers-and-rehearse-08f572797d17.json",
+      "command": [
+        "python3 verification/storage/two-drives/service.py"
+      ],
+      "status": "failed",
+      "source": "ecde50180365828d8ee8e056b44b47aa9f1021a2",
+      "attempt": "20261209-094732-verify-mounted-pilot-timers-and-rehearse-08f572797d17.001.f6b536",
+      "result": "verification/results/2026/12/09/20261209-094732-verify-mounted-pilot-timers-and-rehearse-08f572797d17/result.json",
+      "resultRevision": "3b8307857394217c6964045867ad677aa41433ff",
+      "resultSha256": "602742b57aebf9ef96f0eb5a62d28687f74fe1e1c80ccabbd61b2cdd7e31da77",
+      "outputs": [],
+      "osRunnerExport": {
+        "peakBytes": 3216969728,
+        "endBytes": 3216969728,
+        "retainedBytesAfterCollection": 3216982016
+      }
+    },
+    {
+      "job": "20261209-094747-hold-and-resume-the-ordinary-queue-for-e",
+      "definition": "verification/jobs/2026/12/09/20261209-094747-hold-and-resume-the-ordinary-queue-for-e.json",
+      "command": [
+        "python3 verification/storage/two-drives/faults.py"
+      ],
+      "status": "passed",
+      "source": "aef903413361ac4978513d434c9dcb9e1485b8b5",
+      "attempt": "20261209-094747-hold-and-resume-the-ordinary-queue-for-e.001.484d55",
+      "result": "verification/results/2026/12/09/20261209-094747-hold-and-resume-the-ordinary-queue-for-e/result.json",
+      "resultRevision": "28f8255c473737b8bcba5b69dbb828998d943ba6",
+      "resultSha256": "a616e06bf9229c1568f55569018881f74a9f9d1a48c1942fc698578d9176da9b",
+      "outputs": [
+        {
+          "path": "verification/storage/two-drives/faults.json",
+          "sha256": "80f7050ce7a550fe33aa001e3c6e1cd3e6e7a77d77f0d10f77b85ccaa3dd01b5"
+        }
+      ],
+      "osRunnerExport": {
+        "peakBytes": 3217190912,
+        "endBytes": 3217190912,
+        "retainedBytesAfterCollection": 118784
+      }
+    },
+    {
+      "job": "20261209-095332-account-for-the-mounted-spring-project-a-c22db379ea41",
+      "definition": "verification/jobs/2026/12/09/20261209-095332-account-for-the-mounted-spring-project-a-c22db379ea41.json",
+      "command": [
+        "python3 verification/storage/two-drives/inventory.py after"
+      ],
+      "status": "passed",
+      "source": "ed43449750cf9ba1620f21b86327e778e7cd3359",
+      "attempt": "20261209-095332-account-for-the-mounted-spring-project-a-c22db379ea41.001.066522",
+      "result": "verification/results/2026/12/09/20261209-095332-account-for-the-mounted-spring-project-a-c22db379ea41/result.json",
+      "resultRevision": "76434ed47f9be7013a67e5635152c7cb75deb1f8",
+      "resultSha256": "b9c1bd018d718d6283d439a9bf4d3cb9d0b3d35c69963a00fb1b5a375d5a9893",
+      "outputs": [
+        {
+          "path": "verification/storage/two-drives/after.json",
+          "sha256": "5aeaf442fee46db88fed9bbe67ce19a5b6818eb196bf6dbcc06de3599f95ba7f"
+        }
+      ],
+      "osRunnerExport": {
+        "peakBytes": 3217760256,
+        "endBytes": 3217760256,
+        "retainedBytesAfterCollection": 151552
+      }
+    },
+    {
+      "job": "20261209-095347-verify-mounted-pilot-timers-and-rehearse",
+      "definition": "verification/jobs/2026/12/09/20261209-095347-verify-mounted-pilot-timers-and-rehearse.json",
+      "command": [
+        "python3 verification/storage/two-drives/service.py"
+      ],
+      "status": "passed",
+      "source": "ed43449750cf9ba1620f21b86327e778e7cd3359",
+      "attempt": "20261209-095347-verify-mounted-pilot-timers-and-rehearse.001.fa72cd",
+      "result": "verification/results/2026/12/09/20261209-095347-verify-mounted-pilot-timers-and-rehearse/result.json",
+      "resultRevision": "d81b1e1923579b3e97c5064cbe4f67bf8efff20d",
+      "resultSha256": "3e45ea82083e6d764cbd05ca11028984517bf01b63db43269fc71ed40107af7c",
+      "outputs": [
+        {
+          "path": "verification/storage/two-drives/service.json",
+          "sha256": "9e2ac258c4c34b8d973fc8bdc1b4f65eba2d49d3fd95fbf6f7273702c1be351f"
+        }
+      ],
+      "osRunnerExport": {
+        "peakBytes": 3217080320,
+        "endBytes": 3217080320,
+        "retainedBytesAfterCollection": 69632
+      }
+    },
+    {
+      "job": "20261209-095619-verify-acls-and-hard-links-across-a-phys-05cceb202759",
+      "definition": "verification/jobs/2026/12/09/20261209-095619-verify-acls-and-hard-links-across-a-phys-05cceb202759.json",
+      "command": [
+        "python3 verification/storage/two-drives/service.py permissions"
+      ],
+      "status": "passed",
+      "source": "a4a4bf1a6fedcb504a25e2c63e8ca5d71009e7d1",
+      "attempt": "20261209-095619-verify-acls-and-hard-links-across-a-phys-05cceb202759.001.1a2973",
+      "result": "verification/results/2026/12/09/20261209-095619-verify-acls-and-hard-links-across-a-phys-05cceb202759/result.json",
+      "resultRevision": "c186d0fa25ea341e4e8249da252ffa39116fc32d",
+      "resultSha256": "708122434a85d03d75207b9c0e7cf7b79fdf6e9cfe9eaac828a95f879997a002",
+      "outputs": [
+        {
+          "path": "verification/storage/two-drives/permissions.json",
+          "sha256": "3799dbf368a76e5d5eb9d273a1ecc77e1ea900ab0da7e9746c668d5a95b50ac6"
+        }
+      ],
+      "osRunnerExport": {
+        "peakBytes": 3216793600,
+        "endBytes": 3216793600,
+        "retainedBytesAfterCollection": 61440
+      }
+    },
+    {
+      "job": "20261209-100255-check-the-actual-fstab-guard-without-exp-cd171d4cddef",
+      "definition": "verification/jobs/2026/12/09/20261209-100255-check-the-actual-fstab-guard-without-exp-cd171d4cddef.json",
+      "command": [
+        "python3 verification/storage/two-drives/faults.py physical"
+      ],
+      "status": "failed",
+      "source": "ec7588d030986a9ad8ed9d4af7f7cd8b86198721",
+      "attempt": "20261209-100255-check-the-actual-fstab-guard-without-exp-cd171d4cddef.001.ca05e2",
+      "result": "verification/results/2026/12/09/20261209-100255-check-the-actual-fstab-guard-without-exp-cd171d4cddef/result.json",
+      "resultRevision": "76434ed47f9be7013a67e5635152c7cb75deb1f8",
+      "resultSha256": "2cd8c2e62b7e6d03b71bdc6f21072f5aeef039a9629c5d78e42a529659027a09",
+      "outputs": [],
+      "osRunnerExport": {
+        "peakBytes": 3216674816,
+        "endBytes": 3216674816,
+        "retainedBytesAfterCollection": 3216687104
+      }
+    },
+    {
+      "job": "20261209-100520-check-the-actual-fstab-guard-without-exp",
+      "definition": "verification/jobs/2026/12/09/20261209-100520-check-the-actual-fstab-guard-without-exp.json",
+      "command": [
+        "python3 verification/storage/two-drives/faults.py physical"
+      ],
+      "status": "failed",
+      "source": "326f37a2072abd9cca36197f0baa5d4b9cd19203",
+      "attempt": "20261209-100520-check-the-actual-fstab-guard-without-exp.001.e7f6d1",
+      "result": "verification/results/2026/12/09/20261209-100520-check-the-actual-fstab-guard-without-exp/result.json",
+      "resultRevision": "bb9f21ec29d86220555953a1fa05ad671d5dfe68",
+      "resultSha256": "db9421a2ee058cfbba3f6f90613e31aa40ee8808963cff356a53727d52e3d52f",
+      "outputs": [],
+      "osRunnerExport": {
+        "peakBytes": 3216699392,
+        "endBytes": 3216699392,
+        "retainedBytesAfterCollection": 3216711680
+      }
+    },
+    {
+      "job": "20261209-100826-check-the-actual-fstab-guard-without-exp",
+      "definition": "verification/jobs/2026/12/09/20261209-100826-check-the-actual-fstab-guard-without-exp.json",
+      "command": [
+        "python3 verification/storage/two-drives/faults.py physical"
+      ],
+      "status": "passed",
+      "source": "4b524250ce92b10aca7fbd2160c5ffe5326dc559",
+      "attempt": "20261209-100826-check-the-actual-fstab-guard-without-exp.001.a61508",
+      "result": "verification/results/2026/12/09/20261209-100826-check-the-actual-fstab-guard-without-exp/result.json",
+      "resultRevision": "2183a0203e9a04680a76c08982d6bb8adaa54bdd",
+      "resultSha256": "9ddb36b3a1bc5585c4c344f0657ab044586fa777e220b9fcc93505f0c7e39afc",
+      "outputs": [
+        {
+          "path": "verification/storage/two-drives/physical-mounts.json",
+          "sha256": "025fdb44d925805a5466542f4d5908fc2e9ce05dc4a66cfe4ffe16e62f90996b"
+        },
+        {
+          "path": "verification/storage/two-drives/device-reservations.json",
+          "sha256": "e00835d1ba010bbfd210348a3b614ca04fc402b3af0bbb87be43b33274cd8272"
+        }
+      ],
+      "osRunnerExport": {
+        "peakBytes": 3217432576,
+        "endBytes": 3217432576,
+        "retainedBytesAfterCollection": 126976
+      }
+    }
+  ],
+  "stableAffectedTests": {
+    "id": "a88d43b7581f43509edc70bfafc6135d",
+    "tree": "d825e626f980ea0b229e42d200907c870e7d55f3",
+    "treeVerified": true,
+    "suites": 105,
+    "executed": 2220,
+    "skipped": 0,
+    "outcome": "clean-pass",
+    "command": "python3 lib/tools/test_costs.py run --changed --from 443c14e576ce --python-jobs 5"
+  },
+  "springAttemptUsage": {
+    "20261209-094540-recover-the-original-spring-t05-4-key-on.001.e7aa91": {
+      "os": {
+        "sampledPeakBytes": 3219292160,
+        "retainedBytes": 2494464,
+        "coldJournalBytes": 2408448,
+        "runnerAttemptBytes": 86016
+      },
+      "data": {
+        "sampledPeakBytes": 6898282496,
+        "retainedBytes": 4386295808
+      }
+    },
+    "20261209-095627-storage-fixture-066522-mounted-one-49b5779353a3.001.192a09": {
+      "os": {
+        "sampledPeakBytes": 16384,
+        "retainedBytes": 28672,
+        "retainedInodes": 5
+      },
+      "data": {
+        "sampledPeakBytes": 131072,
+        "retainedBytes": 94208,
+        "retainedInodes": 25
+      }
+    },
+    "20261209-095628-storage-fixture-066522-mounted-two-abbf7fa505dc.001.74e5de": {
+      "os": {
+        "sampledPeakBytes": 16384,
+        "retainedBytes": 28672,
+        "retainedInodes": 5
+      },
+      "data": {
+        "sampledPeakBytes": 135168,
+        "retainedBytes": 98304,
+        "retainedInodes": 26
+      }
+    }
+  },
+  "collectedAt": "2183a0203e9a04680a76c08982d6bb8adaa54bdd",
+  "previousAffectedTests": {
+    "id": "980a35f6d9604470bcf786f4b5d507f8",
+    "tree": "fc4fee17f27ea6e166660f7519eae59d16ca2f06",
+    "treeVerified": true,
+    "suites": 105,
+    "executed": 2220,
+    "skipped": 0
+  },
+  "retainedSourceAccess": {
+    "sourceEntriesChecked": 15509,
+    "sourceEntriesWithPosixAcl": 0,
+    "entriesWithMultipleHardLinks": 1534,
+    "differentAccessOrHardLinkTopology": 0,
+    "rootAccessMatched": true,
+    "method": "For the marker and every retained path in the six OS source areas, compare storage_copy.permissions at the same data path without following symlinks. Compare the equivalence of hard-linked inodes in both directions. Check root permissions separately."
+  }
+}
