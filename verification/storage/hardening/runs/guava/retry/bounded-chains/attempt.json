@@ -1,0 +1,125 @@
+{
+  "schema": "itl-job-attempt/v1",
+  "id": "20261209-085740-storage-guava-first-bounded-chains-c6bc3f51.002.1947ec",
+  "job": "20261209-085740-storage-guava-first-bounded-chains-c6bc3f51",
+  "number": 2,
+  "token": "1947ec",
+  "host": "vm-1",
+  "runnerHost": "claude-vm",
+  "pid": 1430903,
+  "source": "399ef025724c9a6306624bab51ee8a0dd8ecd606",
+  "startedAt": "2026-12-09T08:57:47+00:00",
+  "state": "finished",
+  "status": "passed",
+  "finishedAt": "2026-12-09T08:57:52+00:00",
+  "previous": "20261209-085740-storage-guava-first-bounded-chains-c6bc3f51.001.19eeda",
+  "capture": {
+    "state": "sealed",
+    "at": "2026-12-09T08:57:52+00:00",
+    "occurrences": {
+      "logs": "20261209T085752Z-188032a9c8b6de62",
+      "outputs": "20261209T085752Z-204902f1a5979942",
+      "diff": "20261209T085752Z-2199393c1592a979"
+    },
+    "attempt": 2,
+    "fingerprints": {
+      "run": {
+        "sha256": "5c0d68deef98fda0354f4e7b48f485d72233a3817ac7e1e56cd9cdd36778d7d3",
+        "files": 4,
+        "bytes": 26124
+      },
+      "work": {
+        "sha256": "d5140a1dbeb535384b53c0dd19e0ed524f661be4ade7afe81b9bd87abaa79edd",
+        "files": 16,
+        "bytes": 43612
+      }
+    }
+  },
+  "released": [],
+  "spec": {
+    "$schema": "../../../../../jobs/schema/job.schema.json",
+    "schema": "itl-job/v2",
+    "id": "20261209-085740-storage-guava-first-bounded-chains-c6bc3f51",
+    "title": "Replay guava bounded-chains on its original two pins",
+    "description": "Execute the registered original-JVM control and strict native caller from the shared verified input.",
+    "purpose": "verify",
+    "labels": {
+      "capability": [
+        "target:replay",
+        "proof-storage"
+      ]
+    },
+    "case": "bounded-chains",
+    "batch": {
+      "id": "storage-guava-first-0acbc9",
+      "row": "bounded-chains",
+      "work": "c6bc3f511ae6f3d7ff1df56fae6a38b1ed0be46c1d48cff7fb22f07bc2a19f11"
+    },
+    "submitted": {
+      "at": "2026-12-09T08:57:40+00:00"
+    },
+    "needs": [
+      {
+        "readiness": "af45a7326052b791612d42217b20fac74b9117510f758875ee9d073ff4c30f15"
+      }
+    ],
+    "resources": {
+      "cpus": 2,
+      "memory": "2G",
+      "duration": "1m",
+      "timeout": "6m"
+    },
+    "environment": {
+      "network": "none"
+    },
+    "steps": [
+      {
+        "name": "Run the registered caller on both pins",
+        "run": "python3 caller.py bounded-chains first",
+        "phase": "proof"
+      }
+    ],
+    "outputs": [
+      "observations/first/bounded-chains.json"
+    ]
+  },
+  "path": "verification/jobs/2026/12/09/20261209-085740-storage-guava-first-bounded-chains-c6bc3f51.json",
+  "runnerRoles": {
+    "source": "399ef025724c9a6306624bab51ee8a0dd8ecd606",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": null,
+        "digest": "b9162f3a410b565663e4d2ad8bbfaa81b252dd905f7ca81db5e57b9215ca0006",
+        "formatLevel": 5
+      },
+      "inputs": [
+        {
+          "key": "af45a7326052b791612d42217b20fac74b9117510f758875ee9d073ff4c30f15",
+          "bundleDigest": "8da33f48ef969dd5f99f46aede103dceafc07bbd591c1cad227dcbf3aca643c4",
+          "resolvedBy": {
+            "job": "20261209-091500-storage-hardening-in-guava-39e038ce",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": null,
+        "digest": "b9162f3a410b565663e4d2ad8bbfaa81b252dd905f7ca81db5e57b9215ca0006",
+        "formatLevel": 5
+      }
+    }
+  },
+  "storage": {
+    "id": "20261209-085740-storage-guava-first-bounded-chains-c6bc3f51.002.1947ec",
+    "generation": "2c2f5ffec01a6381b8e0896c46004540",
+    "path": "/home/filip/.local/share/in-the-loop/current-drive-pilot/data/work/20261209-085740-storage-guava-first-bounded-chains-c6bc3f51/20261209-085740-storage-guava-first-bounded-chains-c6bc3f51.002.1947ec",
+    "access": "ordinary"
+  },
+  "prepared": true
+}

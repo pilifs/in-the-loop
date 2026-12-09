@@ -1,0 +1,125 @@
+{
+  "schema": "itl-job-attempt/v1",
+  "id": "20261209-085740-storage-lang-first-6-preserved-6c6ef8a5.001.b120de",
+  "job": "20261209-085740-storage-lang-first-6-preserved-6c6ef8a5",
+  "number": 1,
+  "token": "b120de",
+  "host": "vm-1",
+  "runnerHost": "claude-vm",
+  "pid": 1429518,
+  "source": "29b040d2531a364227441a47ea79093d5e2b0170",
+  "startedAt": "2026-12-09T08:57:41+00:00",
+  "state": "finished",
+  "status": "passed",
+  "finishedAt": "2026-12-09T08:57:46+00:00",
+  "previous": null,
+  "capture": {
+    "state": "sealed",
+    "at": "2026-12-09T08:57:45+00:00",
+    "occurrences": {
+      "logs": "20261209T085745Z-6635509b04d7e9ca",
+      "outputs": "20261209T085745Z-678881c1383e88c9",
+      "diff": "20261209T085745Z-695543f482f526d5"
+    },
+    "attempt": 1,
+    "fingerprints": {
+      "run": {
+        "sha256": "050d2ce2741ef0afa893f0d8b5e13f97c844bcc15035acb8ca3b47630e618b49",
+        "files": 4,
+        "bytes": 18214
+      },
+      "work": {
+        "sha256": "9ef3cac4f9caa60894faf0b0d41fe9a384b191bcd3c5bd0158646f7d14cfa8f9",
+        "files": 16,
+        "bytes": 48940
+      }
+    }
+  },
+  "released": [],
+  "spec": {
+    "$schema": "../../../../../jobs/schema/job.schema.json",
+    "schema": "itl-job/v2",
+    "id": "20261209-085740-storage-lang-first-6-preserved-6c6ef8a5",
+    "title": "Replay lang preserved on its original two pins",
+    "description": "Execute the registered original-JVM control and strict native caller from the shared verified input.",
+    "purpose": "verify",
+    "labels": {
+      "capability": [
+        "target:replay",
+        "proof-storage"
+      ]
+    },
+    "case": "preserved",
+    "batch": {
+      "id": "storage-lang-first-6f5358",
+      "row": "preserved",
+      "work": "6c6ef8a5c91baad69f2f9ea4ba7f2569d7773fe84ccd24b07c77c5ef2e04e7bb"
+    },
+    "submitted": {
+      "at": "2026-12-09T08:57:40+00:00"
+    },
+    "needs": [
+      {
+        "readiness": "a8c817f067be99a8e9f5c03be371d2d800cbdf2a8c536bae951b64c51bd8a792"
+      }
+    ],
+    "resources": {
+      "cpus": 2,
+      "memory": "2G",
+      "duration": "1m",
+      "timeout": "6m"
+    },
+    "environment": {
+      "network": "none"
+    },
+    "steps": [
+      {
+        "name": "Run the registered caller on both pins",
+        "run": "python3 caller.py preserved first",
+        "phase": "proof"
+      }
+    ],
+    "outputs": [
+      "observations/first/preserved.json"
+    ]
+  },
+  "path": "verification/jobs/2026/12/09/20261209-085740-storage-lang-first-6-preserved-6c6ef8a5.json",
+  "runnerRoles": {
+    "source": "29b040d2531a364227441a47ea79093d5e2b0170",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": null,
+        "digest": "b9162f3a410b565663e4d2ad8bbfaa81b252dd905f7ca81db5e57b9215ca0006",
+        "formatLevel": 5
+      },
+      "inputs": [
+        {
+          "key": "a8c817f067be99a8e9f5c03be371d2d800cbdf2a8c536bae951b64c51bd8a792",
+          "bundleDigest": "1bb3e8cc66a072dbf18397f0fe6c2e515acea9d358740c171a9bd2e45ac29963",
+          "resolvedBy": {
+            "job": "20261209-091500-storage-hardening-in-lang-7b6a7fbe",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": null,
+        "digest": "b9162f3a410b565663e4d2ad8bbfaa81b252dd905f7ca81db5e57b9215ca0006",
+        "formatLevel": 5
+      }
+    }
+  },
+  "storage": {
+    "id": "20261209-085740-storage-lang-first-6-preserved-6c6ef8a5.001.b120de",
+    "generation": "99da3a26d7829219280c77923bdb41b5",
+    "path": "/home/filip/.local/share/in-the-loop/current-drive-pilot/data/work/20261209-085740-storage-lang-first-6-preserved-6c6ef8a5/20261209-085740-storage-lang-first-6-preserved-6c6ef8a5.001.b120de",
+    "access": "ordinary"
+  },
+  "prepared": true
+}

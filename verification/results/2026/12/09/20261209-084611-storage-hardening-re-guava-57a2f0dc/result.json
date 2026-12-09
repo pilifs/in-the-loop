@@ -1,0 +1,397 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261209-084611-storage-hardening-re-guava-57a2f0dc",
+  "title": "Exercise the guava storage replay through the ordinary runner",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 21.9s, peak 551.0 MiB (estimated 3m00s, 5.0 GiB); 13 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/09/20261209-084611-storage-hardening-re-guava-57a2f0dc.json",
+    "sha256": "458da70b84fc57e037ad7ea8ded4f97c034a4506d9e1aed4da6be6ea207a319f",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261209-084611-storage-hardening-re-guava-57a2f0dc",
+      "title": "Exercise the guava storage replay through the ordinary runner",
+      "description": "Repeat the registered storage comparison after the first rehearsal. Measure links as directory entries, keep cold restore and offline execution in separately confined processes, and collect the post-undo verdict in a new file. The prior receipts and original proof predictions stand.",
+      "purpose": "maintenance",
+      "labels": {
+        "capability": [
+          "proof-storage",
+          "target:replay"
+        ]
+      },
+      "case": "guava",
+      "batch": {
+        "id": "storage-hardening-rechecks",
+        "row": "guava",
+        "work": "57a2f0dcfe03fed39ead336d4b7071c84ec00d0f2530f8bebe845abd8113d551"
+      },
+      "submitted": {
+        "at": "2026-12-09T08:46:11+00:00"
+      },
+      "resources": {
+        "cpus": 4,
+        "memory": "5G",
+        "duration": "3m",
+        "timeout": "15m"
+      },
+      "steps": [
+        {
+          "name": "Run and evaluate the registered storage exercise",
+          "run": "python3 verification/storage/hardening/exercise.py guava"
+        }
+      ],
+      "outputs": [
+        "verification/storage/hardening/runs/guava"
+      ]
+    }
+  },
+  "sourceCommit": "60648a3995d5e6c68e62d2c183e294fa789e47bf",
+  "runnerRoles": {
+    "source": "60648a3995d5e6c68e62d2c183e294fa789e47bf",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "b7b8a4bfdec60617f1547746b4c607177d5dc013",
+        "digest": "6eeb2565c7887af6ca6b23c94812e22b91927b26e2e322a52ff110655ce3a3f6",
+        "formatLevel": 5
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "b7b8a4bfdec60617f1547746b4c607177d5dc013",
+        "digest": "6eeb2565c7887af6ca6b23c94812e22b91927b26e2e322a52ff110655ce3a3f6",
+        "formatLevel": 5
+      }
+    }
+  },
+  "startedAt": "2026-12-09T08:57:19+00:00",
+  "finishedAt": "2026-12-09T08:58:02+00:00",
+  "wallSeconds": 43.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 1425577,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "6eeb2565c7887af6ca6b23c94812e22b91927b26e2e322a52ff110655ce3a3f6",
+      "commit": "b7b8a4bfdec60617f1547746b4c607177d5dc013",
+      "formatLevel": 5
+    }
+  },
+  "limits": {
+    "cpus": 4.0,
+    "memoryLimitBytes": 8053063680,
+    "timeoutSeconds": 900.0
+  },
+  "estimate": {
+    "cpus": 4.0,
+    "memoryBytes": 5368709120,
+    "durationSeconds": 180.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 577736704,
+    "wallSeconds": 21.9,
+    "cpuSeconds": 27.4,
+    "memoryOfEstimate": 0.11,
+    "durationOfEstimate": 0.12
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Run and evaluate the registered storage exercise",
+      "run": "python3 verification/storage/hardening/exercise.py guava",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 900.0,
+      "cancelled": false,
+      "wallSeconds": 21.938,
+      "cpuSeconds": 27.35,
+      "cpuThrottledSeconds": 0.691,
+      "peakMemoryBytes": 577736704,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-run-and-evaluate-the-registere.log",
+        "lines": 0,
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "host",
+        "enforced": false,
+        "why": "the host's network, as the runner's machine gives it"
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/storage/hardening/runs/guava/after-undo/bounded-chains/attempt-result.json",
+      "change": "added",
+      "bytes": 11753,
+      "sha256": "a01781404868445d3d4c37438ce37d0f791eec0b6524fa4dba4c7fa8d9939378",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/storage/hardening/runs/guava/after-undo/bounded-chains/attempt.json",
+      "change": "added",
+      "bytes": 3904,
+      "sha256": "0a56b7bc9770385b2e7ed5fe07bbe5c163514c93c8d6bf2791617d9b87e237af",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/storage/hardening/runs/guava/after-undo/bounded-chains/collected.json",
+      "change": "added",
+      "bytes": 12094,
+      "sha256": "012fc0ac92a529c02c906ff8adf91d5a8714e28d8a4359f11a64c893f1206b64",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/storage/hardening/runs/guava/after-undo/bounded-chains/proof.json",
+      "change": "added",
+      "bytes": 12778,
+      "sha256": "6a3041a6a79dc441b70de12474c04d610f715f21693bceb98d96cf51c19ab712",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/storage/hardening/runs/guava/after.json",
+      "change": "added",
+      "bytes": 14825,
+      "sha256": "d25f2ddcc00b32565d88ab670e97c1edd68c5b87f5fe11f54498cd846849c8b8",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/storage/hardening/runs/guava/before.json",
+      "change": "added",
+      "bytes": 9011,
+      "sha256": "1b51974db5d4ab4688a71a42153e70f8865e006c08dba7767a633f3d1a6694e3",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/storage/hardening/runs/guava/exercise.json",
+      "change": "added",
+      "bytes": 37281,
+      "sha256": "d075c6378cd07a372f198c63a839c1b54fd41d7d1d7e154a908138271e06d4b7",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/storage/hardening/runs/guava/interrupted/bounded-chains/attempt-result.json",
+      "change": "added",
+      "bytes": 11668,
+      "sha256": "480bf5670978c642a3ba5bfceb7c6e8f9d912abd910cbb213c1c5ef58851514b",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/storage/hardening/runs/guava/interrupted/bounded-chains/attempt.json",
+      "change": "added",
+      "bytes": 3904,
+      "sha256": "7a9b35fbf41254ba2ba8648c287671907153e6d5dea6f6ff116cba164d603ddf",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/storage/hardening/runs/guava/retry/bounded-chains/attempt-result.json",
+      "change": "added",
+      "bytes": 11828,
+      "sha256": "947181268b88591d97dadba51098ae31e714369cc2ce642f6675904846347326",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/storage/hardening/runs/guava/retry/bounded-chains/attempt.json",
+      "change": "added",
+      "bytes": 3968,
+      "sha256": "72d13ffaa45318f1f6432d2ff264b209cba3526baac05e01c3a15e568f1dbbf9",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/storage/hardening/runs/guava/retry/bounded-chains/collected.json",
+      "change": "added",
+      "bytes": 12170,
+      "sha256": "ff2e646d91284f442a3a00f81dc4779a09f4dbe35d03e78ad9153a179aaddd99",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/storage/hardening/runs/guava/retry/bounded-chains/proof.json",
+      "change": "added",
+      "bytes": 12770,
+      "sha256": "4f36b96d10b7bc23f33177a8a18e36400cf66605390ad41645561ed4bacad21d",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-09T08:59:32+00:00",
+    "applied": [
+      "verification/storage/hardening/runs/guava/after-undo/bounded-chains/attempt-result.json",
+      "verification/storage/hardening/runs/guava/after-undo/bounded-chains/attempt.json",
+      "verification/storage/hardening/runs/guava/after-undo/bounded-chains/collected.json",
+      "verification/storage/hardening/runs/guava/after-undo/bounded-chains/proof.json",
+      "verification/storage/hardening/runs/guava/after.json",
+      "verification/storage/hardening/runs/guava/before.json",
+      "verification/storage/hardening/runs/guava/exercise.json",
+      "verification/storage/hardening/runs/guava/interrupted/bounded-chains/attempt-result.json",
+      "verification/storage/hardening/runs/guava/interrupted/bounded-chains/attempt.json",
+      "verification/storage/hardening/runs/guava/retry/bounded-chains/attempt-result.json",
+      "verification/storage/hardening/runs/guava/retry/bounded-chains/attempt.json",
+      "verification/storage/hardening/runs/guava/retry/bounded-chains/collected.json",
+      "verification/storage/hardening/runs/guava/retry/bounded-chains/proof.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "644e5d9fd0080625fd70b719434336f4ff36af43c41674de32457eb621d56475",
+    "disk": {
+      "resultBytes": 192512,
+      "retainedBytes": 430080
+    }
+  },
+  "attempt": {
+    "id": "20261209-084611-storage-hardening-re-guava-57a2f0dc.001.0acbc9",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261209-084611-storage-hardening-re-guava-57a2f0dc/001-0acbc9",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 20.3,
+  "declared": [
+    {
+      "path": "verification/storage/hardening/runs/guava",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 13
+      },
+      "producer": "20261209-084611-storage-hardening-re-guava-57a2f0dc.001.0acbc9"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 668.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 43.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 20.3,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 21.9,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 27.4,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 21.9
+    },
+    "queue": {
+      "writtenAt": null,
+      "announcedAt": "2026-12-09T08:56:48+00:00",
+      "seenAt": "2026-12-09T08:57:19+00:00",
+      "admittedAt": "2026-12-09T08:57:19+00:00",
+      "startedAt": "2026-12-09T08:57:19+00:00",
+      "runnerAtWorkWhenAnnounced": false,
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": 31.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261209T085802Z-17283010ea283d3c",
+      "outputs": "20261209T085802Z-27842530520ad5c2",
+      "diff": "20261209T085802Z-337853216006df8a"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 174509473792,
+    "peakBytes": 3216068608,
+    "endBytes": 3216068608,
+    "retainedBytes": 417792,
+    "samples": 4,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}

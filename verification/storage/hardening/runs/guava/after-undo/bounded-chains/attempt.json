@@ -1,0 +1,125 @@
+{
+  "schema": "itl-job-attempt/v1",
+  "id": "20261209-085754-storage-guava-undo-0-bounded-chains-a806f775.001.441293",
+  "job": "20261209-085754-storage-guava-undo-0-bounded-chains-a806f775",
+  "number": 1,
+  "token": "441293",
+  "host": "vm-1",
+  "runnerHost": "claude-vm",
+  "pid": 1432580,
+  "source": "d8c248f019115a980641b7ed9cd29e4d6de9f0d4",
+  "startedAt": "2026-12-09T08:57:54+00:00",
+  "state": "finished",
+  "status": "passed",
+  "finishedAt": "2026-12-09T08:57:59+00:00",
+  "previous": null,
+  "capture": {
+    "state": "sealed",
+    "at": "2026-12-09T08:57:59+00:00",
+    "occurrences": {
+      "logs": "20261209T085759Z-51480056fd20c3ad",
+      "outputs": "20261209T085759Z-5303799ae0343df5",
+      "diff": "20261209T085759Z-541643771918c069"
+    },
+    "attempt": 1,
+    "fingerprints": {
+      "run": {
+        "sha256": "20137a94f4e22877fb8fea10bb7547a391d72ffe2d59fd9e11684ae20f678569",
+        "files": 4,
+        "bytes": 26139
+      },
+      "work": {
+        "sha256": "f5810bd44c655c4f7ee4b04036fa7fff60c0cc90a6fe15486ec9953ca4bb8b0c",
+        "files": 21,
+        "bytes": 47510
+      }
+    }
+  },
+  "released": [],
+  "spec": {
+    "$schema": "../../../../../jobs/schema/job.schema.json",
+    "schema": "itl-job/v2",
+    "id": "20261209-085754-storage-guava-undo-0-bounded-chains-a806f775",
+    "title": "Replay guava bounded-chains on its original two pins",
+    "description": "Execute the registered original-JVM control and strict native caller from the shared verified input.",
+    "purpose": "verify",
+    "labels": {
+      "capability": [
+        "target:replay",
+        "proof-storage"
+      ]
+    },
+    "case": "bounded-chains",
+    "batch": {
+      "id": "storage-guava-undo-0acbc9",
+      "row": "bounded-chains",
+      "work": "a806f7755ed2e40666af0525e74be8ffef6130ac16184f8bf5f4761444058170"
+    },
+    "submitted": {
+      "at": "2026-12-09T08:57:54+00:00"
+    },
+    "needs": [
+      {
+        "readiness": "af45a7326052b791612d42217b20fac74b9117510f758875ee9d073ff4c30f15"
+      }
+    ],
+    "resources": {
+      "cpus": 2,
+      "memory": "2G",
+      "duration": "1m",
+      "timeout": "6m"
+    },
+    "environment": {
+      "network": "none"
+    },
+    "steps": [
+      {
+        "name": "Run the registered caller on both pins",
+        "run": "python3 caller.py bounded-chains undo",
+        "phase": "proof"
+      }
+    ],
+    "outputs": [
+      "observations/undo/bounded-chains.json"
+    ]
+  },
+  "path": "verification/jobs/2026/12/09/20261209-085754-storage-guava-undo-0-bounded-chains-a806f775.json",
+  "runnerRoles": {
+    "source": "d8c248f019115a980641b7ed9cd29e4d6de9f0d4",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": null,
+        "digest": "b9162f3a410b565663e4d2ad8bbfaa81b252dd905f7ca81db5e57b9215ca0006",
+        "formatLevel": 5
+      },
+      "inputs": [
+        {
+          "key": "af45a7326052b791612d42217b20fac74b9117510f758875ee9d073ff4c30f15",
+          "bundleDigest": "8da33f48ef969dd5f99f46aede103dceafc07bbd591c1cad227dcbf3aca643c4",
+          "resolvedBy": {
+            "job": "20261209-091500-storage-hardening-in-guava-39e038ce",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": null,
+        "digest": "b9162f3a410b565663e4d2ad8bbfaa81b252dd905f7ca81db5e57b9215ca0006",
+        "formatLevel": 5
+      }
+    }
+  },
+  "storage": {
+    "id": "20261209-085754-storage-guava-undo-0-bounded-chains-a806f775.001.441293",
+    "generation": "14e883b847a8144c4b37ee0ec8cdb220",
+    "path": "/home/filip/.local/share/in-the-loop/current-drive-pilot/data/work/20261209-085754-storage-guava-undo-0-bounded-chains-a806f775/20261209-085754-storage-guava-undo-0-bounded-chains-a806f775.001.441293",
+    "access": "ordinary"
+  },
+  "prepared": true
+}

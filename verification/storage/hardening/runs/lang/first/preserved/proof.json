@@ -1,0 +1,309 @@
+{
+  "job": "20261209-085740-storage-lang-first-6-preserved-6c6ef8a5",
+  "attempt": "20261209-085740-storage-lang-first-6-preserved-6c6ef8a5.001.b120de",
+  "source": "29b040d2531a364227441a47ea79093d5e2b0170",
+  "input": "a8c817f067be99a8e9f5c03be371d2d800cbdf2a8c536bae951b64c51bd8a792",
+  "work": "/home/filip/.local/share/in-the-loop/current-drive-pilot/data/work/20261209-085740-storage-lang-first-6-preserved-6c6ef8a5/20261209-085740-storage-lang-first-6-preserved-6c6ef8a5.001.b120de/work",
+  "workInode": [
+    2050,
+    39452691
+  ],
+  "tmpInode": [
+    2050,
+    39939968
+  ],
+  "jarMembers": [
+    {
+      "member": "jars/parent/0-commons-lang3-3.21.0-SNAPSHOT.jar",
+      "sha256": "e83aa9d86adf5d0c613f107c54faedd5f9e57f12cdb4ec308f554537c35e2f38",
+      "inode": [
+        2050,
+        39451366
+      ],
+      "allocatedBytes": 720896
+    },
+    {
+      "member": "jars/fix/0-commons-lang3-3.21.0-SNAPSHOT.jar",
+      "sha256": "4f6b509b49e10b69de68d29cd4c7c0f378a6ee5f9e97f22778e24290de675d1c",
+      "inode": [
+        2050,
+        39452334
+      ],
+      "allocatedBytes": 720896
+    }
+  ],
+  "leaseObservedAtNs": 1796806662493428491,
+  "startedNs": 1796806662594018598,
+  "finishedNs": 1796806665459175533,
+  "offlineInterfaces": [
+    "lo"
+  ],
+  "producerPathsUnavailable": true,
+  "jdk": {
+    "JAVA_VERSION": "21.0.13",
+    "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
+    "IMPLEMENTOR": "Eclipse Adoptium",
+    "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
+    "OS_ARCH": "x86_64"
+  },
+  "checkerSha256": "935d4dbb817f2900637f9066676dd4abd8f34edac86b0be1fb1baa8980fc37b0",
+  "sides": {
+    "parent": {
+      "pin": "1dd7cb14c233140a8e76ba5441b6360a239a98dc",
+      "classes": {
+        "datawork/Decimals.class": "973afb8efbb593d1b82ef8f14ede46f78f64e5030fe214da6ad3fe3933080fe4"
+      },
+      "orderedSha256": [
+        "28ad5b10b2fbf252b2471a2974dd20a92279fc39ae6d5c2e4b4c7e447444a8ee",
+        "e83aa9d86adf5d0c613f107c54faedd5f9e57f12cdb4ec308f554537c35e2f38"
+      ],
+      "rows": [
+        {
+          "id": 0,
+          "input": [
+            "0.100000001490116121",
+            "0.1",
+            "1eE"
+          ],
+          "direct": {
+            "precise": [
+              "Float",
+              1036831949
+            ],
+            "preserved": [
+              [
+                "Float",
+                1036831949
+              ],
+              "java.lang.NumberFormatException"
+            ]
+          },
+          "adapter": {
+            "precise": 0,
+            "preserved": 1
+          }
+        },
+        {
+          "id": 1,
+          "input": [
+            "0.100000001490116122",
+            "0.5",
+            "1eE"
+          ],
+          "direct": {
+            "precise": [
+              "Float",
+              1036831949
+            ],
+            "preserved": [
+              [
+                "Float",
+                1056964608
+              ],
+              "java.lang.NumberFormatException"
+            ]
+          },
+          "adapter": {
+            "precise": 0,
+            "preserved": 1
+          }
+        },
+        {
+          "id": 2,
+          "input": [
+            "-0.100000001490116121",
+            "17",
+            "1eE"
+          ],
+          "direct": {
+            "precise": [
+              "Float",
+              -1110651699
+            ],
+            "preserved": [
+              [
+                "Integer",
+                17
+              ],
+              "java.lang.NumberFormatException"
+            ]
+          },
+          "adapter": {
+            "precise": 0,
+            "preserved": 1
+          }
+        }
+      ],
+      "strict": {
+        "verdict": "verified",
+        "conclusion": "established",
+        "entry": "datawork.Decimals#preserved(int)",
+        "assume": "code >= 0 && code < 3",
+        "assert": "result == 1",
+        "problem": null,
+        "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over code: int in 0.0 s; loops unwound 256 times with unwinding assertions",
+        "witness": null,
+        "exit": 0,
+        "argv": [
+          "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/39301a96f0e79a68e84ea72af8c559a7a6d71432/jvmcontract",
+          "prove",
+          "datawork.Decimals#preserved(int)",
+          "--classes",
+          "/tmp/parent/caller.jar",
+          "--classpath",
+          "/home/filip/.local/share/in-the-loop/current-drive-pilot/data/work/20261209-085740-storage-lang-first-6-preserved-6c6ef8a5/20261209-085740-storage-lang-first-6-preserved-6c6ef8a5.001.b120de/readiness/a8c817f067be99a8/jars/parent/0-commons-lang3-3.21.0-SNAPSHOT.jar",
+          "--assume",
+          "code >= 0 && code < 3",
+          "--assert",
+          "result == 1",
+          "--engine",
+          "native",
+          "--gaps",
+          "strict",
+          "--unwind",
+          "256",
+          "--max-array-length",
+          "16384",
+          "--timeout",
+          "120",
+          "--work",
+          "verifier/work",
+          "--report",
+          "verifier/report",
+          "--json"
+        ],
+        "stdoutSha256": "cb7d01147508f447215a15d58c758b9876ae28612fb41feaedb0533fe5603d8d"
+      }
+    },
+    "fix": {
+      "pin": "5904c573ffacaa5d8836ffc2b346f400c8901ed1",
+      "classes": {
+        "datawork/Decimals.class": "973afb8efbb593d1b82ef8f14ede46f78f64e5030fe214da6ad3fe3933080fe4"
+      },
+      "orderedSha256": [
+        "28ad5b10b2fbf252b2471a2974dd20a92279fc39ae6d5c2e4b4c7e447444a8ee",
+        "4f6b509b49e10b69de68d29cd4c7c0f378a6ee5f9e97f22778e24290de675d1c"
+      ],
+      "rows": [
+        {
+          "id": 0,
+          "input": [
+            "0.100000001490116121",
+            "0.1",
+            "1eE"
+          ],
+          "direct": {
+            "precise": [
+              "BigDecimal",
+              "100000001490116121",
+              18
+            ],
+            "preserved": [
+              [
+                "Float",
+                1036831949
+              ],
+              "java.lang.NumberFormatException"
+            ]
+          },
+          "adapter": {
+            "precise": 1,
+            "preserved": 1
+          }
+        },
+        {
+          "id": 1,
+          "input": [
+            "0.100000001490116122",
+            "0.5",
+            "1eE"
+          ],
+          "direct": {
+            "precise": [
+              "BigDecimal",
+              "100000001490116122",
+              18
+            ],
+            "preserved": [
+              [
+                "Float",
+                1056964608
+              ],
+              "java.lang.NumberFormatException"
+            ]
+          },
+          "adapter": {
+            "precise": 1,
+            "preserved": 1
+          }
+        },
+        {
+          "id": 2,
+          "input": [
+            "-0.100000001490116121",
+            "17",
+            "1eE"
+          ],
+          "direct": {
+            "precise": [
+              "BigDecimal",
+              "-100000001490116121",
+              18
+            ],
+            "preserved": [
+              [
+                "Integer",
+                17
+              ],
+              "java.lang.NumberFormatException"
+            ]
+          },
+          "adapter": {
+            "precise": 1,
+            "preserved": 1
+          }
+        }
+      ],
+      "strict": {
+        "verdict": "verified",
+        "conclusion": "established",
+        "entry": "datawork.Decimals#preserved(int)",
+        "assume": "code >= 0 && code < 3",
+        "assert": "result == 1",
+        "problem": null,
+        "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over code: int in 0.0 s; loops unwound 256 times with unwinding assertions",
+        "witness": null,
+        "exit": 0,
+        "argv": [
+          "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/39301a96f0e79a68e84ea72af8c559a7a6d71432/jvmcontract",
+          "prove",
+          "datawork.Decimals#preserved(int)",
+          "--classes",
+          "/tmp/fix/caller.jar",
+          "--classpath",
+          "/home/filip/.local/share/in-the-loop/current-drive-pilot/data/work/20261209-085740-storage-lang-first-6-preserved-6c6ef8a5/20261209-085740-storage-lang-first-6-preserved-6c6ef8a5.001.b120de/readiness/a8c817f067be99a8/jars/fix/0-commons-lang3-3.21.0-SNAPSHOT.jar",
+          "--assume",
+          "code >= 0 && code < 3",
+          "--assert",
+          "result == 1",
+          "--engine",
+          "native",
+          "--gaps",
+          "strict",
+          "--unwind",
+          "256",
+          "--max-array-length",
+          "16384",
+          "--timeout",
+          "120",
+          "--work",
+          "verifier/work",
+          "--report",
+          "verifier/report",
+          "--json"
+        ],
+        "stdoutSha256": "dc3fd8840ea4ea8b6157fb7e75baf75a6f1f3f5db02a08a7e58a0ae2c36b351b"
+      }
+    }
+  }
+}

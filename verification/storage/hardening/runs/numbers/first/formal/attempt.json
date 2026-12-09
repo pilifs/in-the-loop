@@ -1,0 +1,125 @@
+{
+  "schema": "itl-job-attempt/v1",
+  "id": "20261209-085740-storage-numbers-firs-formal-15fc0213.001.ad45a4",
+  "job": "20261209-085740-storage-numbers-firs-formal-15fc0213",
+  "number": 1,
+  "token": "ad45a4",
+  "host": "vm-1",
+  "runnerHost": "claude-vm",
+  "pid": 1429812,
+  "source": "b927f6baad4d646e75701304883838a2343c1462",
+  "startedAt": "2026-12-09T08:57:43+00:00",
+  "state": "finished",
+  "status": "passed",
+  "finishedAt": "2026-12-09T08:57:46+00:00",
+  "previous": null,
+  "capture": {
+    "state": "sealed",
+    "at": "2026-12-09T08:57:46+00:00",
+    "occurrences": {
+      "logs": "20261209T085746Z-20486487fff36ebb",
+      "outputs": "20261209T085746Z-250104929804ef2c",
+      "diff": "20261209T085746Z-3226920bd11cee3e"
+    },
+    "attempt": 1,
+    "fingerprints": {
+      "run": {
+        "sha256": "c68db522edc67709aa9ef4bb89207bbf2c88afa0c31607cd69631a5552a2fe50",
+        "files": 4,
+        "bytes": 24642
+      },
+      "work": {
+        "sha256": "03653a39e4dd1b9053356ec599868c443c1982517047b24418aaf2079837257e",
+        "files": 16,
+        "bytes": 39029
+      }
+    }
+  },
+  "released": [],
+  "spec": {
+    "$schema": "../../../../../jobs/schema/job.schema.json",
+    "schema": "itl-job/v2",
+    "id": "20261209-085740-storage-numbers-firs-formal-15fc0213",
+    "title": "Replay numbers formal on its original two pins",
+    "description": "Execute the registered original-JVM control and strict native caller from the shared verified input.",
+    "purpose": "verify",
+    "labels": {
+      "capability": [
+        "target:replay",
+        "proof-storage"
+      ]
+    },
+    "case": "formal",
+    "batch": {
+      "id": "storage-numbers-first-bb3da2",
+      "row": "formal",
+      "work": "15fc021344d753facca96f373d286dc4c7d494bbb6efcc984dd32ba280a05f6e"
+    },
+    "submitted": {
+      "at": "2026-12-09T08:57:40+00:00"
+    },
+    "needs": [
+      {
+        "readiness": "a3e2b78c02a7fffc082136e0b7ed31afdcf53a11315d5b7d9a7448df79decf73"
+      }
+    ],
+    "resources": {
+      "cpus": 2,
+      "memory": "2G",
+      "duration": "1m",
+      "timeout": "6m"
+    },
+    "environment": {
+      "network": "none"
+    },
+    "steps": [
+      {
+        "name": "Run the registered caller on both pins",
+        "run": "python3 caller.py formal first",
+        "phase": "proof"
+      }
+    ],
+    "outputs": [
+      "observations/first/formal.json"
+    ]
+  },
+  "path": "verification/jobs/2026/12/09/20261209-085740-storage-numbers-firs-formal-15fc0213.json",
+  "runnerRoles": {
+    "source": "b927f6baad4d646e75701304883838a2343c1462",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": null,
+        "digest": "b9162f3a410b565663e4d2ad8bbfaa81b252dd905f7ca81db5e57b9215ca0006",
+        "formatLevel": 5
+      },
+      "inputs": [
+        {
+          "key": "a3e2b78c02a7fffc082136e0b7ed31afdcf53a11315d5b7d9a7448df79decf73",
+          "bundleDigest": "7fc709eb13e63373d679ef09f1920f278b6680412719321320fb80092426257d",
+          "resolvedBy": {
+            "host": "claude-vm",
+            "job": "20261209-091500-storage-hardening-in-numbers-f33ff0e2"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": null,
+        "digest": "b9162f3a410b565663e4d2ad8bbfaa81b252dd905f7ca81db5e57b9215ca0006",
+        "formatLevel": 5
+      }
+    }
+  },
+  "storage": {
+    "id": "20261209-085740-storage-numbers-firs-formal-15fc0213.001.ad45a4",
+    "generation": "46b55fea8dc617c09c152de1eec7c7f2",
+    "path": "/home/filip/.local/share/in-the-loop/current-drive-pilot/data/scratch/storage-hardening/6da3139aaef5bc3f033b3695194bfe65/cold-data/work/20261209-085740-storage-numbers-firs-formal-15fc0213/20261209-085740-storage-numbers-firs-formal-15fc0213.001.ad45a4",
+    "access": "ordinary"
+  },
+  "prepared": true
+}
