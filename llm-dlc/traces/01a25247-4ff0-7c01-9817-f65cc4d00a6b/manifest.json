@@ -12,25 +12,25 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-12-07T20:52:15.837Z",
-  "ended": "2026-12-09T07:43:42.777Z",
-  "duration_seconds": 125487,
+  "ended": "2026-12-09T07:50:41.567Z",
+  "duration_seconds": 125906,
   "stats": {
     "turns": 2,
-    "api_calls": 397,
-    "tool_calls": 773,
+    "api_calls": 418,
+    "tool_calls": 810,
     "tool_errors": 24,
     "compactions": 0,
-    "peak_context_tokens": 513557,
+    "peak_context_tokens": 530126,
     "usage": {
-      "input_tokens": 385218,
-      "output_tokens": 229718,
-      "cache_read_input_tokens": 129569024,
+      "input_tokens": 390203,
+      "output_tokens": 243689,
+      "cache_read_input_tokens": 140513024,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 395,
-    "Bash": 376,
+    "exec": 416,
+    "Bash": 392,
     "wait": 2
   },
   "files_touched": [],
@@ -38,24 +38,24 @@
     {
       "index": 0,
       "started": "2026-12-07T20:52:15.837Z",
-      "ended": "2026-12-09T07:43:42.777Z",
+      "ended": "2026-12-09T07:50:41.567Z",
       "turns": 2,
-      "api_calls": 397,
+      "api_calls": 418,
       "usage": {
-        "input_tokens": 385218,
-        "output_tokens": 229718,
-        "cache_read_input_tokens": 129569024,
+        "input_tokens": 390203,
+        "output_tokens": 243689,
+        "cache_read_input_tokens": 140513024,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 513557
+      "peak_context_tokens": 530126
     }
   ],
   "log": {
-    "sha256": "c4196d55cadcf328125efa0e3322eaefdca43684943be5d7157059890a45a630",
-    "bytes": 5815136,
-    "lines": 3145,
-    "gzip_bytes": 1027521,
-    "path": "llm-dlc/traces/01a25247-4ff0-7c01-9817-f65cc4d00a6b/logs/c4196d55cadcf328125efa0e3322eaefdca43684943be5d7157059890a45a630.jsonl.gz"
+    "sha256": "96f092b08e102666c10f3eaf6b0d1bf42b2dde10b52d758e94df6b2e97c7b879",
+    "bytes": 5985277,
+    "lines": 3321,
+    "gzip_bytes": 1049763,
+    "path": "llm-dlc/traces/01a25247-4ff0-7c01-9817-f65cc4d00a6b/logs/96f092b08e102666c10f3eaf6b0d1bf42b2dde10b52d758e94df6b2e97c7b879.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -138,6 +138,14 @@
       "summary": "Recall released inputs under their durable key (verification pending)",
       "body": "Check custody before recall, undo a verified generation during grace and serialize a cold restore after purge. Preserve the public key and prior release accounting while issuing a new fenced generation. The private-store regression restored the same bytes on both paths and rejected the old plan. All 100 affected suites passed.\n\nJob 20261209-073950-restore-one-real-key-during-grace-and-af-f2cf5cf47f39 repeats both paths on the real archived tool catalog in a disposable volume. Verify the originals service’s local spool audit for streamed payloads before closing the evaluation.",
       "log_sha256": "c4196d55cadcf328125efa0e3322eaefdca43684943be5d7157059890a45a630"
+    },
+    {
+      "change_id": "pnpxszrouzqpvvstoopwmmpqwxwstzxx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Account for streamed proof inputs in the originals spool audit",
+      "body": "The local audit rehashes retained files and identifies intentional remote-only custody through the original private intake markers. A shared object owed to any ordinary spooled capture still reports damage if it goes missing. On the actual three pilot receipts, 33 local objects rehashed successfully and 206 were accounted for as streamed. Thirty spooled objects shared with other captures occupied 143,028,224 bytes of blocks in addition to the three new manifests.\n\nThe real tool catalog was recalled during grace without downloading payloads, then restored after purge from an empty cache in 5.213 seconds with its original digest and a new fenced generation. The host/isolated worker job passed. The attribution and per-attempt evidence include both jobs. All 104 affected suites passed, with 2,153 tests executed, and the tier lint passed.",
+      "log_sha256": "96f092b08e102666c10f3eaf6b0d1bf42b2dde10b52d758e94df6b2e97c7b879"
     }
   ],
   "logs": {
@@ -169,6 +177,12 @@
       "bytes": 2661279,
       "lines": 747,
       "gzip_bytes": 574775,
+      "url": null
+    },
+    "96f092b08e102666c10f3eaf6b0d1bf42b2dde10b52d758e94df6b2e97c7b879": {
+      "bytes": 5985277,
+      "lines": 3321,
+      "gzip_bytes": 1049763,
       "url": null
     },
     "b9bf79115d74bb1f52e0e1090efe2a641629f5cc6a5c30c76c0b72b2ba0cee39": {

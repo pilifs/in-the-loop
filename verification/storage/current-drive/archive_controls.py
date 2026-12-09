@@ -39,6 +39,8 @@ def exercise(tmp):
         assert router.explain(allocation=key)[0]["archiveReceipt"] is None
         good = replay.seal(router, ref)
         with contextlib.closing(archives.Archive()) as journal:
+            local_count, streamed_count, bad = journal.verify_spool([good["archiveReceipt"]])
+            assert local_count >= 1 and streamed_count >= 1 and not bad
             reader = archives.Reader(cache=tmp / "consumer-cache", journal=journal)
             doc = replay.verified_receipt(reader, good)
             manifest = reader.manifest(doc)
@@ -82,7 +84,7 @@ def exercise(tmp):
                 raise AssertionError("a plan for the purged generation released its replacement")
     return {"schema": "storage-archive-controls/v1", "interruptedUploadKeptSource": True,
             "missingAndCorruptedObjectHeldPublication": True, "freshJournalRestored": True,
-            "recallDuringGrace": True, "sameKeyRestoredAfterPurge": True, "rawBytes": good["bytes"], "verifiedStoredBytes": good["archiveBytes"], "retainedSpoolBytes": spool}
+            "spoolAudit": {"local": local_count, "remoteOnly": streamed_count, "damaged": 0}, "recallDuringGrace": True, "sameKeyRestoredAfterPurge": True, "rawBytes": good["bytes"], "verifiedStoredBytes": good["archiveBytes"], "retainedSpoolBytes": spool}
 
 
 if __name__ == "__main__":

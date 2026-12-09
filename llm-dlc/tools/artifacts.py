@@ -2041,6 +2041,45 @@ class Archive:
                           f"artifacts.py analyze {record['id']} --purpose 'verify before withdrawal' --verify-snapshot {sha}, "
                           "then retries the withdrawal")
 
+    def verify_spool(self, ids=()):
+        """Check local custody. Streamed replay parts have verified remote custody and no retained spool object.
+        Earlier pilot rows used the ordinary part role; the private intake records identify them exactly.
+        """
+        selected = None
+        if ids:
+            marks = ",".join("?" for _ in ids)
+            selected = {tuple(row) for row in self.db.execute("SELECT DISTINCT o.access,n.digest,n.encoding FROM needs n "
+                        f"JOIN occurrences o ON o.id=n.occurrence WHERE o.id IN ({marks})", tuple(ids))}
+        intakes = {}
+        checked, streamed, bad = 0, 0, []
+        for row in self.db.execute("SELECT access,digest,encoding,state,role FROM objects"):
+            identity = (row["access"], row["digest"], row["encoding"])
+            if selected is not None and identity not in selected:
+                continue
+            path = self.object_path(*identity)
+            if not path.exists() and row["access"] == "ordinary" and row["state"] == "remote_verified":
+                holders = self.db.execute("SELECT o.id,o.kind FROM needs n JOIN occurrences o ON o.id=n.occurrence "
+                                          "WHERE o.access=? AND n.digest=? AND n.encoding=?", identity).fetchall()
+                if holders and all(holder["kind"] == "proof-replay-input" for holder in holders):
+                    for holder in holders:
+                        oid = holder["id"]
+                        if oid not in intakes:
+                            try:
+                                intake = json.loads((self.intake / (oid + ".json")).read_bytes())
+                                intakes[oid] = {(obj["digest"], obj["encoding"]) for obj in intake["objects"] if obj.get("bulkVerifiedAt")}
+                            except (OSError, ValueError, KeyError):
+                                intakes[oid] = set()
+                    if all(identity[1:] in intakes[holder["id"]] for holder in holders):
+                        streamed += 1
+                        continue
+                elif not holders and row["role"].startswith("streamed-"):
+                    streamed += 1
+                    continue
+            checked += 1
+            if self._decode_hash(path, row["encoding"])[0] != row["digest"]:
+                bad.append(row["digest"])
+        return checked, streamed, bad
+
     def verified_files(self) -> set[tuple[str, int]]:
         """(SHA-256, length) of every file that an occurrence verified in the store holds: what stays recoverable
         from the archive whatever happens to this machine. From the journal and the sealed inventories in the spool;
@@ -2115,7 +2154,7 @@ class PinnedInputArchive(Archive):
             with self.transaction():
                 self.db.execute("INSERT OR IGNORE INTO objects(access,digest,encoding,role,raw_bytes,stored_bytes,stored_sha256,"
                                 "state,sealed_at,verified_at) VALUES(?,?,?,?,?,?,?,'remote_verified',?,?)",
-                                (access, digest, encoding, info["role"], info["raw_bytes"], info["stored_bytes"],
+                                (access, digest, encoding, "streamed-" + info["role"], info["raw_bytes"], info["stored_bytes"],
                                  info["stored_sha256"], iso(), iso()))
                 self.event(digest, "bulk input verified", encoding)
             info["bulkVerifiedAt"] = iso()  # private intake preserves custody after loss of the sqlite index
@@ -3136,15 +3175,10 @@ def main(argv: list[str] | None = None) -> int:
             print(f"{sum(p for _, p, _ in results)} of {len(results)} checks passed")
             return 0 if all(p for _, p, _ in results) else 1
         elif args.cmd == "verify":
-            archive, bad, n = Archive(), [], 0
-            for r in archive.db.execute("SELECT * FROM objects").fetchall():
-                if args.ids and not archive.db.execute(
-                        f"SELECT 1 FROM needs WHERE digest=? AND occurrence IN ({','.join('?' * len(args.ids))})", (r["digest"], *args.ids)).fetchone():
-                    continue
-                n += 1
-                if Archive._decode_hash(archive.object_path(r["access"], r["digest"], r["encoding"]), r["encoding"])[0] != r["digest"]:
-                    bad.append(r["digest"])
-            print(f"{n} sealed object(s) re-hashed, {len(bad)} damaged or gone" + "".join(f"\n  {d}" for d in bad))
+            with contextlib.closing(Archive()) as archive:
+                n, streamed, bad = archive.verify_spool(args.ids)
+            print(f"{n} local sealed object(s) re-hashed, {streamed} streamed object(s) in verified remote custody, "
+                  f"{len(bad)} damaged or gone" + "".join(f"\n  {d}" for d in bad))
             return 1 if bad else 0
     except (Unavailable, ManifestError, SpoolFull, StoreError) as e:
         print(f"unavailable: {e}" if isinstance(e, Unavailable) else f"error: {e}", file=sys.stderr)

@@ -12,19 +12,19 @@
     "codex-auto-review"
   ],
   "started": "2026-12-09T05:54:57.859Z",
-  "ended": "2026-12-09T07:40:02.766Z",
-  "duration_seconds": 6305,
+  "ended": "2026-12-09T07:50:40.874Z",
+  "duration_seconds": 6943,
   "stats": {
-    "turns": 27,
-    "api_calls": 36,
+    "turns": 31,
+    "api_calls": 41,
     "tool_calls": 0,
     "tool_errors": 0,
     "compactions": 0,
-    "peak_context_tokens": 171939,
+    "peak_context_tokens": 184924,
     "usage": {
-      "input_tokens": 224559,
-      "output_tokens": 3781,
-      "cache_read_input_tokens": 3825536,
+      "input_tokens": 752169,
+      "output_tokens": 4146,
+      "cache_read_input_tokens": 4201216,
       "cache_creation_input_tokens": 0
     }
   },
@@ -34,24 +34,24 @@
     {
       "index": 0,
       "started": "2026-12-09T05:54:57.859Z",
-      "ended": "2026-12-09T07:40:02.766Z",
-      "turns": 27,
-      "api_calls": 36,
+      "ended": "2026-12-09T07:50:40.874Z",
+      "turns": 31,
+      "api_calls": 41,
       "usage": {
-        "input_tokens": 224559,
-        "output_tokens": 3781,
-        "cache_read_input_tokens": 3825536,
+        "input_tokens": 752169,
+        "output_tokens": 4146,
+        "cache_read_input_tokens": 4201216,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 171939
+      "peak_context_tokens": 184924
     }
   ],
   "log": {
-    "sha256": "a5696296409940b07e1ce9d617f65c131bf5966cb6e452e1b961337fb271868b",
-    "bytes": 1598684,
-    "lines": 425,
-    "gzip_bytes": 284228,
-    "path": "llm-dlc/traces/01a2595d-fed5-75b2-bde9-47923dc91151/logs/a5696296409940b07e1ce9d617f65c131bf5966cb6e452e1b961337fb271868b.jsonl.gz"
+    "sha256": "046106c8e28edf6ea922c6aa1f4dc31032d3df8551855b86c832d3fc85da292f",
+    "bytes": 1774545,
+    "lines": 484,
+    "gzip_bytes": 304310,
+    "path": "llm-dlc/traces/01a2595d-fed5-75b2-bde9-47923dc91151/logs/046106c8e28edf6ea922c6aa1f4dc31032d3df8551855b86c832d3fc85da292f.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -134,9 +134,23 @@
       "summary": "Recall released inputs under their durable key (verification pending)",
       "body": "Check custody before recall, undo a verified generation during grace and serialize a cold restore after purge. Preserve the public key and prior release accounting while issuing a new fenced generation. The private-store regression restored the same bytes on both paths and rejected the old plan. All 100 affected suites passed.\n\nJob 20261209-073950-restore-one-real-key-during-grace-and-af-f2cf5cf47f39 repeats both paths on the real archived tool catalog in a disposable volume. Verify the originals service’s local spool audit for streamed payloads before closing the evaluation.",
       "log_sha256": "a5696296409940b07e1ce9d617f65c131bf5966cb6e452e1b961337fb271868b"
+    },
+    {
+      "change_id": "pnpxszrouzqpvvstoopwmmpqwxwstzxx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Account for streamed proof inputs in the originals spool audit",
+      "body": "The local audit rehashes retained files and identifies intentional remote-only custody through the original private intake markers. A shared object owed to any ordinary spooled capture still reports damage if it goes missing. On the actual three pilot receipts, 33 local objects rehashed successfully and 206 were accounted for as streamed. Thirty spooled objects shared with other captures occupied 143,028,224 bytes of blocks in addition to the three new manifests.\n\nThe real tool catalog was recalled during grace without downloading payloads, then restored after purge from an empty cache in 5.213 seconds with its original digest and a new fenced generation. The host/isolated worker job passed. The attribution and per-attempt evidence include both jobs. All 104 affected suites passed, with 2,153 tests executed, and the tier lint passed.",
+      "log_sha256": "046106c8e28edf6ea922c6aa1f4dc31032d3df8551855b86c832d3fc85da292f"
     }
   ],
   "logs": {
+    "046106c8e28edf6ea922c6aa1f4dc31032d3df8551855b86c832d3fc85da292f": {
+      "bytes": 1774545,
+      "lines": 484,
+      "gzip_bytes": 304310,
+      "url": null
+    },
     "0567a82c198feead90970472ef7dcd2b9e23a9c3f1d7f039858aa9f7d90c1a64": {
       "bytes": 1263226,
       "lines": 343,
