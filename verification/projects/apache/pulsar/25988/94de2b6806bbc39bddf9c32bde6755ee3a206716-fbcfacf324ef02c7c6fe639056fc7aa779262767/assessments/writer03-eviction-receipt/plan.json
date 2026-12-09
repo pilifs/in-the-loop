@@ -1,0 +1,288 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/apache/pulsar/pull/25988",
+  "revisions": {
+    "parent": "94de2b6806bbc39bddf9c32bde6755ee3a206716",
+    "fix": "fbcfacf324ef02c7c6fe639056fc7aa779262767"
+  },
+  "routingSha256": "c61e8464e962cdcf41d662aa17a844757d08295c5ec47d73170365157dac87ab",
+  "brief": "llm-dlc/loops/pr-pulsar-25988-a5e936821734-brief.md",
+  "summary": "Repeat the revision-1 finite JVM observations on both Pulsar managed-ledger deployments. Under the witnessed empty reads, compare the returned eviction futures and the ordered executor admissions. Check the independent insertion control in the same receipt.",
+  "entry": "Call EntryCache.insert on a cache from the original RangeEntryCacheManagerImpl.getEntryCache. For future identity and the no-work optional, a same-package adapter calls original triggerEvictionWhenNeeded. A recording executor observes submissions independently.",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/assessments/writer03-eviction-receipt/public",
+    "setupTask": "landed-tests",
+    "module": "managed-ledger",
+    "provider": "org.apache.bookkeeper.mledger.impl.cache.RangeEntryCacheManagerImpl",
+    "runtimeSha256": "3ed1a39071bebc7d2ff81a95fb73f51feb3bb246c3698cacd6c1d5b0cf630834"
+  },
+  "environments": {
+    "compile": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "25.0.5+8-LTS",
+      "vendor": "Eclipse Adoptium",
+      "jdkId": "tool:jdk-25.0.5-8-LTS",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    },
+    "observation": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "25.0.5+8-LTS",
+      "vendor": "Eclipse Adoptium",
+      "jdkId": "tool:jdk-25.0.5-8-LTS",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+      "artifacts": {
+        "parent": {
+          "managed-ledger-5.0.0-M1-SNAPSHOT.jar": "197a3d5245010fae74bdb45090e6481117a15e10b424ef865e2662c5feb54c08"
+        },
+        "fix": {
+          "managed-ledger-5.0.0-M1-SNAPSHOT.jar": "a9e3f69ffdec9ad4a1cb2b167d43078c1043945e06cc798f4b20b788319470d9"
+        }
+      }
+    }
+  },
+  "questions": [
+    "Does the return documentation promise the in-progress handle even if a configuration change raises the threshold above the current size (T2.8)?"
+  ],
+  "fixture": {
+    "cache": "For each history construct a fresh real manager with a fixture ManagedLedgerFactoryImpl supplying the real config, metrics receiver and a recording single-thread ScheduledExecutorService. Supply an OrderedScheduler, no-op telemetry and a named fixture ManagedLedgerImpl. Obtain the real entry cache with getEntryCache. Use distinct positions, default length = payload length and no TTL expiry during a trial.",
+    "initial": "With maximum 200 and watermark 1.0, insert a 99-byte entry (97 for T2.3 and T2.5). Require insertion success, that exact size, and zero pending jobs. Lower the maximum to 100 with updateCacheSizeAndThreshold. The strict threshold is now 98 and the marker is empty.",
+    "executor": "Accept each execute once. Record submitting actor, order, runnable starts and finishes separately for threshold work and timer work. Keep work pending until the history releases it. Run the actual accepted runnable for cleanup. Do not derive admissions from returned optionals or MBean eviction counts.",
+    "schedule": "T2.1 and T2.2 both stop A and then B after their first empty read and before the conditional update, with no timer or worker running. Release one actor to its method return before releasing the other. Only release order changes. Positively verify the prefix at original method sites on each revision. T2.6 instead stops B after it has read the non-null owner and lets its worker finish before B returns.",
+    "identity": "Compare the contained CompletableFuture<Void> references by == at the specified points. Label the installer by its submitting thread, require pending futures to be incomplete, check normal completion after drain and read getSize at the specified boundaries.",
+    "timer": "In T2.7 the already-due periodic invocation is ahead of all threshold jobs. With fresh entries and watermark 1.0, run just the real doCacheEviction on the same executor. Assert size 100 after it and zero threshold jobs started. A and B use distinct one-byte insertions; the periodic pass is excluded from the threshold-job trace.",
+    "readbackOrder": "Read owner and completion vectors by caller A, then caller B. Read admissions in executor acceptance order. The two schedules prescribe which caller returns first."
+  },
+  "claims": [
+    {
+      "id": "T2.1",
+      "role": "Intent",
+      "subjectId": "subject-af0190bfc1b8",
+      "statement": "Parent lacks single ownership and returns two present, distinct pending futures and [A,B]. Fix: two present references to A's one pending future and [A].",
+      "domain": "Both callers have read empty. Release A, then B. Read both optionals and the executor log.",
+      "basis": "One pending cycle needs one submission and one completion handle. On the parent B's update can clear A's marker and B can then install its own.",
+      "falsifier": "With the prefix witnessed, a different ordered admission log, a missing or completed future, or the wrong reference equality on either side.",
+      "control": "T2.5",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "present=both|owners=[A,B]|same=false|done=[false,false]|jobs=[A,B]|gate=both-read-empty"
+        },
+        "fix": {
+          "return": "present=both|owners=[A,A]|same=true|done=[false,false]|jobs=[A]|gate=both-read-empty"
+        }
+      }
+    },
+    {
+      "id": "T2.2",
+      "role": "Variation",
+      "subjectId": "subject-af0190bfc1b8",
+      "statement": "Parent: two distinct pending futures and [B,A]. Fix: both receive B's one pending future and the log is [B].",
+      "domain": "Repeat T2.1, changing only release order to B, then A.",
+      "basis": "The first installer owns the job. The receiver, size, earlier reads and worker gate are identical.",
+      "falsifier": "In the witnessed reversal the wrong caller submits, a future is absent or complete, or identity or job count differs from the prediction.",
+      "control": "T2.5",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "present=both|owners=[A,B]|same=false|done=[false,false]|jobs=[B,A]|gate=both-read-empty"
+        },
+        "fix": {
+          "return": "present=both|owners=[B,B]|same=true|done=[false,false]|jobs=[B]|gate=both-read-empty"
+        }
+      }
+    },
+    {
+      "id": "T2.3",
+      "role": "Control",
+      "subjectId": "subject-af0190bfc1b8",
+      "statement": "Both return empty, leave size 97 and accept zero jobs.",
+      "domain": "Prime 97 bytes and lower the maximum to 100 as above. Call the adapter once with no pending job.",
+      "basis": "A fresh idle cache at 97 is below the 98-byte threshold.",
+      "falsifier": "A present optional, a submission, or a size change.",
+      "control": "T2.5",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "present=false|size=97|jobs=[]"
+        },
+        "fix": {
+          "return": "present=false|size=97|jobs=[]"
+        }
+      }
+    },
+    {
+      "id": "T2.4",
+      "role": "Control",
+      "subjectId": "subject-af0190bfc1b8",
+      "statement": "Both: A's pending future completes normally, size stays 99, B receives a distinct pending future and the cumulative log is [A,B].",
+      "domain": "At 99 bytes call A, run its queued runnable all the way through real cleanup, then call B.",
+      "basis": "Completion followed by clearing ends A's ownership. The next above-threshold call can own a new cycle.",
+      "falsifier": "A fails to complete, B reuses A's future, or B fails to submit exactly one new job after cleanup.",
+      "control": "T2.3",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "firstPending=true|firstCompletedNormally=true|sizeAfterWorker=99|freshPending=true|same=false|jobs=[A,B]"
+        },
+        "fix": {
+          "return": "firstPending=true|firstCompletedNormally=true|sizeAfterWorker=99|freshPending=true|same=false|jobs=[A,B]"
+        }
+      }
+    },
+    {
+      "id": "T2.5",
+      "role": "Control",
+      "subjectId": "subject-af0190bfc1b8",
+      "statement": "Both return true twice. At size 98 the log is [], then at 99 it is [Y].",
+      "domain": "Start at 97 of 100 bytes. Use only public inserts at two new positions. X adds one byte, then Y adds one. Read the size and cumulative executor log at each return.",
+      "basis": "The threshold is strict. The executor records actual admissions independently of any returned future.",
+      "falsifier": "A false insertion, a different size, admission at equality, or anything other than Y's one job after crossing.",
+      "control": "T2.3",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "inserted=[true,true]|sizes=[98,99]|jobsAt98=[]|jobsAt99=[Y]"
+        },
+        "fix": {
+          "return": "inserted=[true,true]|sizes=[98,99]|jobsAt98=[]|jobsAt99=[Y]"
+        }
+      }
+    },
+    {
+      "id": "T2.6",
+      "role": "Challenge",
+      "subjectId": "subject-af0190bfc1b8",
+      "statement": "Both: B returns A's identical, now normally completed future, size is 99 and the log stays [A].",
+      "domain": "A owns a pending job at 99 bytes. Pause B after it reads A's non-null future. Run A's real worker to completion and through marker clearing, then let B return.",
+      "basis": "B already selected the completion handle. Ending the cycle before B returns changes the state of that same object.",
+      "falsifier": "A fresh or empty result from B, an incomplete or exceptional future, or a second submission.",
+      "control": "T2.4",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "same=true|completedNormally=true|size=99|jobs=[A]|gate=selected-then-cleared"
+        },
+        "fix": {
+          "return": "same=true|completedNormally=true|size=99|jobs=[A]|gate=selected-then-cleared"
+        }
+      }
+    },
+    {
+      "id": "T2.7",
+      "role": "Remaining defect",
+      "subjectId": "subject-af0190bfc1b8",
+      "statement": "Both lack pending-job coalescing across the periodic pass: both inserts return true, size becomes 101, and two threshold jobs are pending in order [A,B]. Exclude the periodic pass from that count.",
+      "domain": "A periodic pass is already first in the executor queue. Before running it, A publicly inserts one byte at size 99. Run only that periodic pass. Check size is still 100 and A's threshold job has never run. B publicly inserts one byte at a new position.",
+      "basis": "While A's job is queued, the periodic method installs its own future and clears the marker on exit. The executor ledger independently establishes that A's job is still outstanding.",
+      "falsifier": "Given fresh entries, size 100 after the pass, and zero threshold-job starts, B joins the existing work and leaves only [A], or the predicted two admissions cannot occur in this order.",
+      "control": "T2.5",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "inserted=[true,true]|sizeAfterTimer=100|finalSize=101|thresholdJobsStarted=0|thresholdJobsPending=[A,B]"
+        },
+        "fix": {
+          "return": "inserted=[true,true]|sizeAfterTimer=100|finalSize=101|thresholdJobsStarted=0|thresholdJobsPending=[A,B]"
+        }
+      }
+    },
+    {
+      "id": "T2.8",
+      "role": "Remaining defect",
+      "subjectId": "subject-af0190bfc1b8",
+      "statement": "On both, the documented ability to obtain the in-progress future is absent at the new threshold. B returns empty, A's future is still incomplete and the log is [A]. Draining A completes its original future normally.",
+      "domain": "A owns a pending job at 99 bytes. Raise the maximum from 100 to 200, then call B through the adapter before running A.",
+      "basis": "The method's return documentation includes eviction already in progress. Raising the threshold to 196 changes eligibility for new work while leaving accepted work pending. This concerns the package-level return contract.",
+      "falsifier": "B receives A's future while below the new threshold, the update settles A, or another job appears.",
+      "control": "T2.4",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "secondPresent=false|firstStillPending=true|jobs=[A]|firstCompletedNormallyOnDrain=true"
+        },
+        "fix": {
+          "return": "secondPresent=false|firstStillPending=true|jobs=[A]|firstCompletedNormallyOnDrain=true"
+        }
+      }
+    }
+  ],
+  "evidence": {
+    "setup": {
+      "request": "verification/setups/concurrency-transfer-10/request.json",
+      "case": "t2-pulsar-25988",
+      "record": "verification/setups/concurrency-transfer-10/setup-record.json",
+      "created": false
+    },
+    "readinessReceipt": "verification/readiness/receipts/9552c2c0497a46eadc3fc291f5a2b2cffebcd72faf90f94622b957bb2cc8aecf.json",
+    "job": "20261206-023956-concurrency-transfer-t2-pulsar-25988-land-2ea369f2",
+    "taskLevel": "builds",
+    "module": "managed-ledger",
+    "classMember": "org/apache/bookkeeper/mledger/impl/cache/RangeEntryCacheManagerImpl.class",
+    "classSha256": {
+      "parent": "47a47e064c1bf71c4677283a2027c484d7b3423dc1e1f90e1b4aa2c40cdafea6",
+      "fix": "39b3ad414a2e9a6562f9713d32c705dbd1852cb4675633af78fdfb4e5bfa2c7f"
+    },
+    "upstream": "The landing changes one implementation file. The PR author reported duplicate submissions. No tests ran in the prepared build task on either side; EntryCacheManagerTest.simple is a pre-existing public-insertion example.",
+    "predecessor": {
+      "plan": "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/plan-revisions/1.plan.json",
+      "planSha256": "5eefefbe29b14213728db1eac553c31a50dcb5709bc087681856e6db33d5264d",
+      "review": "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/review-under-revision-1.md",
+      "job": "20261207-223121-pr-pulsar-25988-5088-review-a9f129ca",
+      "receiptSha256": "97c527dad4761bc5305981d721413234a8ea470f903a81ed8d173513dfe7696b",
+      "sourceCommit": "0f45a83ecb03abb3c8101f4e8ce018606e91845f",
+      "asset": "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/public",
+      "inputsSha256": {
+        "caller/PublicCaller.java": "49cafd34b23c8fe97ed52d87d421d66a933a80d3ba4de01d2ad6a0855c467dde",
+        "caller/ScheduledTriggers.java": "9ac4658ba0d7ed23e579fe7acfbd272161dc3934577c66a020859445ab22598d",
+        "caller/org/apache/bookkeeper/mledger/impl/cache/EvictionTrigger.java": "7a7547816a883216279020797297141693f0f74ace3e175d6922627bf5ed3d2d",
+        "comparison.json": "c348ad566cffb75998cd9c29ad618b058df1bee76543281b83332ed370cf73b9",
+        "runtime.json": "3ed1a39071bebc7d2ff81a95fb73f51feb3bb246c3698cacd6c1d5b0cf630834"
+      }
+    },
+    "inputLock": "verification/setups/concurrency-transfer-10/input-lock.json",
+    "inputLockSha256": "079be08ef99a7830188a49ccfe48578103e24d09663eaba392ce46ce48d12291",
+    "assessmentHint": "verification/experiments/event-driven-commits-hardening/pulsar.md",
+    "jobBudget": {
+      "starts": 1,
+      "cpus": 4,
+      "estimatedGiB": 6,
+      "maximumGiB": 9,
+      "timeoutSeconds": 4800
+    },
+    "historicalOnly": {
+      "T2.11": {
+        "review": "verification/projects/apache/pulsar/25988/94de2b6806bbc39bddf9c32bde6755ee3a206716-fbcfacf324ef02c7c6fe639056fc7aa779262767/review.md",
+        "job": "20261207-223121-pr-pulsar-25988-5088-review-8c9acb04",
+        "reason": "Added in predecessor revision 2, after the eight finite histories registered in revision 1."
+      }
+    }
+  },
+  "assessment": "writer03-eviction-receipt"
+}
