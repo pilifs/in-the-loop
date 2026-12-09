@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "e61d882b-5ef7-428e-90df-ffe709ac6962",
-  "status": "ended",
+  "status": "open",
   "title": "/run-brief invocation options",
   "first_prompt": "<command-name>/clear</command-name>\n            <command-message>clear</command-message>\n            <command-args></command-args>",
   "client": {
@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-09T00:02:01.017Z",
-  "duration_seconds": 1855458,
+  "ended": "2026-12-09T00:25:34.800Z",
+  "duration_seconds": 1856871,
   "stats": {
     "turns": 760,
-    "api_calls": 8200,
-    "tool_calls": 7178,
+    "api_calls": 8203,
+    "tool_calls": 7180,
     "tool_errors": 66,
     "compactions": 28,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 119147,
-      "output_tokens": 5512453,
-      "cache_read_input_tokens": 2692578865,
-      "cache_creation_input_tokens": 15935983
+      "input_tokens": 119155,
+      "output_tokens": 5513532,
+      "cache_read_input_tokens": 2693915364,
+      "cache_creation_input_tokens": 15938549
     }
   },
   "tools": {
-    "Bash": 6420,
+    "Bash": 6422,
     "SendMessage": 279,
     "Edit": 129,
     "Read": 97,
@@ -569,24 +569,24 @@
     {
       "index": 28,
       "started": "2026-12-08T10:20:31.847Z",
-      "ended": "2026-12-09T00:02:01.017Z",
+      "ended": "2026-12-09T00:25:34.800Z",
       "turns": 10,
-      "api_calls": 241,
+      "api_calls": 244,
       "usage": {
-        "input_tokens": 550,
-        "output_tokens": 165424,
-        "cache_read_input_tokens": 71757487,
-        "cache_creation_input_tokens": 429341
+        "input_tokens": 558,
+        "output_tokens": 166503,
+        "cache_read_input_tokens": 73093986,
+        "cache_creation_input_tokens": 431907
       },
-      "peak_context_tokens": 444521
+      "peak_context_tokens": 447087
     }
   ],
   "log": {
-    "sha256": "526571c1ec26151af8a5c7a2d2dab3ff87614ed42eadf05c79c2c0c7df008087",
-    "bytes": 146845715,
-    "lines": 71250,
-    "gzip_bytes": 25080845,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/526571c1ec26151af8a5c7a2d2dab3ff87614ed42eadf05c79c2c0c7df008087.jsonl.gz"
+    "sha256": "2bb92e742768e7007987cd9a31453a10a449081cf4cd5ed18812564256f0b17a",
+    "bytes": 146879820,
+    "lines": 71275,
+    "gzip_bytes": 25086103,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/2bb92e742768e7007987cd9a31453a10a449081cf4cd5ed18812564256f0b17a.jsonl.gz"
   },
   "subagents": [
     {
@@ -35449,99 +35449,107 @@
     },
     {
       "change_id": "lozuuouutqxzotonpppxkskzrswlozrx",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "9e28c78f1467d288a260f5165faec0b9c2adb5ba",
+      "immutable": true,
       "summary": "Publish the first Pulsar #25988 schedule review and queue a second job for the parent's search (verification pending)",
       "body": "Reassessment schedule-cover-1 of apache/pulsar#25988 (round 2 of the concurrency transfer study, T2). The first job, 20261208-180907-pr-pulsar-25988-5c13-review-476ff335, passed in 1h30m at a 3.6 GiB peak, and review.md is the published report of it under plan revision 1. On the landed archive the schedule explorer covered two triggers above the threshold completely in 22 runs, every one with both callers returned, one shared pending future and one accepted job by its installer, and the independent checker accepted the records (T2.9, established as predicted). On the parent it found the two-job schedule at its runs 1 and 4 (refuted as predicted) and stopped at the 3,000 runs registered as its time bound, not complete, so the job step ran each of those schedules twice more with the explorer's controller. The control below the threshold (T2.12) is covered in one run on each side. The public-insert claim (T2.13) is open on both sides as expected: two runs of one schedule take different instructions in the JDK's ConcurrentSkipListMap. The 18 caller observations matched their predictions and the induction row (T2.10) stays open.\n\nPlan revision 2 raises the parent's registered limit for T2.9 from 3,000 to 6,000 runs and registers what the second job's search is predicted to show: complete between about 3,030 and 3,300 runs, refuted, the four observations the first job saw, each first schedule repeated by the explorer itself. It was made after the first job's evidence for T2.9, and its record and the review label it so; no prediction, scenario, digest or allowed observation changed. The basis is the first job's run records: the runs come in blocks of 126 and the search's shallowest switches before run 1,515 return in the opposite order after it.\n\nThe second job is 20261208-180907-pr-pulsar-25988-5c13-review-f2b94b60 (batch pr-pulsar-25988-5c13e2602dd2-proof), the same step on plan revision 2; it is job 2 of at most 3. Verified: the review was written by project-publish from the collected job; the step's path for a complete exploration that is refuted, which the first job never took, was rehearsed in a scratch copy on the setup's cached landed archive with one allowed observation removed (22 runs, the explorer's own repetition recognised, the shared review row accepted it); the tests of what changed chose nothing. The notes say what to do when the job is back.",
       "log_sha256": "7d55a474b1c0de0cfe89ad1999d71807062f26cf8660a56c10c3cfbdd8dc29c0"
     },
     {
       "change_id": "suplyxvzxzsstwnmsotwuqmoovooouko",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "0f6ef44a6bc283c43f16bdd40dab496cd0c80172",
+      "immutable": true,
       "summary": "Record the continued project phase",
       "body": "pr-pulsar-25988-5c13e2602dd2-brief reads what its jobs returned.",
       "log_sha256": "7d55a474b1c0de0cfe89ad1999d71807062f26cf8660a56c10c3cfbdd8dc29c0"
     },
     {
       "change_id": "wtmltuyyqwrwxmwykoultvxtmmvzwnsu",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "232d09e28f1f50ca1379cb9a10f68a540a4bd9ef",
+      "immutable": true,
       "summary": "Record what the first Pulsar #25988 schedule job measured, in the case notes and the round's record",
       "body": "Reassessment schedule-cover-1 of apache/pulsar#25988 (round 2 of the concurrency transfer study, T2). evidence-notes.md now holds what job 20261208-180907-pr-pulsar-25988-5c13-review-476ff335 measured: the landed archive covered in 22 runs with one shared pending future and one accepted job in each; the parent refuted by the explorer's own search at its runs 1 and 4, with the first witness schedule written out by position (a caller whose compare-and-set fails reads the winner's future inside updateAndGet and stores null over it, then installs its own); the search stopped at its registered 3,000 runs; the control covered on both sides; the public-insert claim open on both sides at the explorer's stop inside ConcurrentSkipListMap.doPut; eighteen caller observations as registered; the induction row open. The notes also say why a second job was queued, from a reading of the first job's run records, keep the five kinds of evidence apart, and list each open claim with its first stop and each remaining defect and maintainer question with what was observed.\n\nrepaired-attempt.json is the round's record after the first job: a repaired core transfer by the round's three conditions (a complete landed exploration with only registered observations, the independent check, the parent's counterexample found by the explorer itself), with the qualification that the parent's search was not complete, so the two further runs of each witness schedule were the job step's, made with the explorer's controller. Scoring is the parent session's. review-under-revision-1.md and .json keep the first job's report, since the second job (20261208-180907-pr-pulsar-25988-5c13-review-f2b94b60, running) will be published over review.md. No further Remaining defect claim is registered: the one candidate the code gives, the job's unconditional clearing of the marker after T2.7's history, was judged in the first review to be T2.7's defect one step further, and nothing measured changes that.\n\nVerified: the record is generated from the job's summary, its collected receipt and the published review; the three kinds of parent run named in the notes were checked against the marker accesses of one run of each in the records; the tests of what changed chose nothing. fork-story.md covers both legs.",
       "log_sha256": "7d55a474b1c0de0cfe89ad1999d71807062f26cf8660a56c10c3cfbdd8dc29c0"
     },
     {
       "change_id": "qyvsqpplrwlotxuslzukzppupnytnroo",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "e3963c120cbf6383590f9eef83b0a808f5b6cb5b",
+      "immutable": true,
       "summary": "Merge the single-agent run pr-pulsar-25988-5c13e2602dd2-brief into the line",
       "body": "The single-agent run pr-pulsar-25988-5c13e2602dd2-brief (session ad0032ad-7ef1-4a38-b793-2096de294906) worked in the workspace proof-line-proving-45ad0255b641 while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "7d55a474b1c0de0cfe89ad1999d71807062f26cf8660a56c10c3cfbdd8dc29c0"
     },
     {
       "change_id": "nlwpntlkmlmyysosusrvsvoovrqvmmpn",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "52080ade73ccb7f464481ff306be2f9bf9b88ada",
+      "immutable": true,
       "summary": "Bring the review candidates up to the landed reviews",
       "body": "The landing brought reviews whose findings verification/review-candidates.md did not list yet, or no longer lists as they are: review_candidates.py rendered it again from every published review (0 candidate(s) new to the page). The page is generated; what was decided about a candidate is in verification/review-candidates.json.",
       "log_sha256": "7d55a474b1c0de0cfe89ad1999d71807062f26cf8660a56c10c3cfbdd8dc29c0"
     },
     {
       "change_id": "xwwvzumtpwnuvmqyywmoyrrnovnxxzpq",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "e6579d3e1e597b9f2c1830bef1428955ae927e60",
+      "immutable": true,
       "summary": "Record the admitted project phase",
       "body": "pr-junit-framework-6261-f0a17aca1ea5-brief owns the domain phase of its pinned comparison.",
       "log_sha256": "6cbaf3f59c37b4c06498d270cabbaa439b1205f7d8bdc94ae9961eb023889cff"
     },
     {
       "change_id": "zwtklklunypuyuumrllzntvvolxmmmyz",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "0590584f91bedcc8d3b28434d4dc401f0617e8a4",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261208-181053-pr-junit-framework-6-review-e8fa692f: passed: 1 passed step(s) in 10m11s, peak 6.1 GiB (estimated 45m00s, 8.0 GiB); 39 output file(s) changed Applied 39 output(s). Collected by the watcher of the pr-junit-framework-6261-f0a17aca1ea5-brief run, which keeps the queue while the run is under way.",
       "log_sha256": "526571c1ec26151af8a5c7a2d2dab3ff87614ed42eadf05c79c2c0c7df008087"
     },
     {
       "change_id": "rzwysovwpzknktlxtrmpmklpmwkpunqp",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "bd4419185c57c579f46bac41c5b82b3a0352bdd5",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261208-181053-pr-junit-framework-6-review-d8901165: passed: 1 passed step(s) in 10m13s, peak 5.9 GiB (estimated 45m00s, 8.0 GiB); 39 output file(s) changed Applied 39 output(s). Collected by the watcher of the pr-junit-framework-6261-f0a17aca1ea5-brief run, which keeps the queue while the run is under way.",
       "log_sha256": "526571c1ec26151af8a5c7a2d2dab3ff87614ed42eadf05c79c2c0c7df008087"
     },
     {
       "change_id": "uzvtovprzzpvqkzpzktmsnmttzkkopum",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "aa554c03dae2a251d8221377033bda9d726a80a7",
+      "immutable": true,
       "summary": "Record the watcher’s decisions and queue log for pr-junit-framework-6261-f0a17aca1ea5-brief",
       "body": "Record the watcher’s progress on the single-agent run pr-junit-framework-6261-f0a17aca1ea5-brief before landing its work.",
       "log_sha256": "526571c1ec26151af8a5c7a2d2dab3ff87614ed42eadf05c79c2c0c7df008087"
     },
     {
       "change_id": "tmwpqqplwnksttqvnyutlpsqmlynszzl",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "e568ed1133eb9161a39d45a2aac6267186264858",
+      "immutable": true,
       "summary": "Register the JUnit #6261 schedule scenarios and queue their review job (verification pending)",
       "body": "Reassessment schedule-cover-1 of junit-team/junit-framework#6261 (round 2 of the concurrency transfer study, T6): what the schedule explorer, as landed, establishes on 'a creator that asks NamespacedHierarchicalStore for the value it is creating is rejected before it waits'. Plan revision 1, registered before any evidence, pins schedule-cover.json with two case-owned scenarios on the original junit-platform-engine archives: T6.8, one actor whose creator asks for its own key (parent predicted refuted by a blocked terminal, landing established), and T6.15, a creator with a second requester let in from inside the creator (established on both). The first review's caller, its thirteen histories and its runtime manifest are byte-for-byte copies under the assessment's own public/ folder, which the route's asset now names; the sealed first review is not written.\n\nThe rows are expected to stay open. Capped probes on the setup's cached archives, which are not evidence, were refused in the first run of all four explorations: the second lookup of a key makes ConcurrentHashMap compare two CompositeKey records, and the equals the compiler gives a record reaches the native Class.isInstance through MethodHandle.linkToSpecial, a call for which the controller registers no effect (first stop jdk-summary, at DirectMethodHandle$Holder.invokeSpecial, index 11). The plan registers that expectation beside the property's predictions, which are unchanged. The missing piece is kept as a proposal and not applied: proposals/6145e5bbbf53... changes the controller to give a native method that a method handle's linker calls the effect registered for that method, with a fixture and a tool-tier test (14 tests of the explorer pass in a scratch copy outside the checkout; the controller as landed refuses the fixture).\n\nThe job is 20261208-181053-pr-junit-framework-6-review-e8fa692f (batch pr-junit-framework-6261-f0a17aca1ea5-proof): one step, public/adapter/review_own_value_request_schedules.py, which runs the thirteen caller histories on both pins, explores each scenario on each side with the explorer as landed, and records each first stop with where the actor stood. As a registered diagnostic that is no review row, it then repeats the explorations with the proposal's controller, compiled from its blob (T6.8 to its end, T6.15 for at most 60 runs a side, and one directed schedule in which the requester parks on the store's task before the value is published), under a folder no row points to.\n\nVerified so far: the tests chosen for the change pass (7 targets, 233 tests). Nothing is measured yet. The job step's schedule part was rehearsed in a scratch copy on the cached archives and its four rows given to the publisher's qualification, which wrote four open rows with the first stop; with the proposal's controller the probes completed T6.8 in one run on each side (the landing rejected before any instruction of FutureTask.awaitDone, the parent parked on the FutureTask running on its own stack). evidence-notes.md says where the case stands and what the next leg does; fork-story.md is the story so far.",
       "log_sha256": "526571c1ec26151af8a5c7a2d2dab3ff87614ed42eadf05c79c2c0c7df008087"
     },
     {
       "change_id": "uvozrowtzqkwuooroswqsrqzsnxrtkys",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "18700c587865326656346d0b260f3ad99dc154fb",
+      "immutable": true,
       "summary": "Keep the first JUnit #6261 schedule job's records and queue its corrected attempt (verification pending)",
       "body": "The first job of reassessment schedule-cover-1 of junit-team/junit-framework#6261, 20261208-181053-pr-junit-framework-6-review-e8fa692f, passed (10m11s, peak 6.1 GiB) and measured what plan revision 1 expected: all 26 caller observations as registered, and T6.8 and T6.15 open on both revisions at one first stop, in the first run of each exploration: the controller refuses the generated equals of the store's record key, which reaches the native Class.isInstance through MethodHandle.linkToSpecial. The registered diagnostic with the proposal's controller, which is no review row, completed T6.8 in one run on each side (the landing rejected before any wait, the parent parked on the FutureTask running on its own stack, each repeated by the explorer) and left T6.15 unfinished at its 60 runs a side. Its 39 files are laid under runs/ from the collecting commit fd942acb766a.\n\nThe publisher wrote review.json from that job and then stopped in its page renderer, a harness stop: project_review.render appends the review's priorWork as a line of text, and this assessment's generated plan held it as a record. That first report is kept as review-under-revision-1.json. Plan revision 2 writes priorWork as one paragraph with the same content and changes nothing else; since a revised plan has another digest, the same step is queued again as the one corrected attempt the round allows.\n\nThe job is 20261208-181053-pr-junit-framework-6-review-d8901165 (batch pr-junit-framework-6261-f0a17aca1ea5-proof, superseding the first).\n\nVerified: the tests chosen for the change pass. evidence-notes.md has what the first job observed and the next action.",
       "log_sha256": "526571c1ec26151af8a5c7a2d2dab3ff87614ed42eadf05c79c2c0c7df008087"
     },
     {
       "change_id": "yqxtsotmpwstqsqozrnnuuylpvuwwmsz",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "3795b85017ec15cb8ea308fab265baac4b21b68d",
+      "immutable": true,
       "summary": "Publish the JUnit #6261 schedule review: the explorer stops at the store key's generated equals",
       "body": "Reassessment schedule-cover-1 of junit-team/junit-framework#6261 (round 2 of the concurrency transfer study, T6) is reported from its second job, 20261208-181053-pr-junit-framework-6-review-d8901165 (passed, step 613 s, peak 5.9 GiB, plan revision 2). The schedule explorer as landed establishes nothing on this card: all four explorations (T6.8, a creator that asks the store for its own value, and T6.15, a second requester, on each revision) are refused in their first run at one instruction, after 600, 597, 920 and 870 transitions. The second lookup of the key makes ConcurrentHashMap.get compare two CompositeKey records, and a record's generated equals reaches the native Class.isInstance through MethodHandle.linkToSpecial, for which the controller registers no effect. Both claims are open on both revisions with that first stop, and T6 is no repaired core transfer. All 26 caller observations are as registered; the three Remaining defect claims and the maintainer question on put stand as the first review observed them.\n\nThe second job is the one corrected attempt for a harness stop of the publisher after the first job (see the commit before this one); the two jobs' schedule summaries and diagnostics are equal apart from times and sizes, and their 26 observed lines are the same. The registered diagnostic with the controller of proposals/6145e5bbbf53..., which is no review row and which round 2 does not count, says what one registration would give: T6.8 completes in one run on each side and the independent checker accepts both (the landing ends in the allowed observation with the guard's throw before any instruction of FutureTask.awaitDone; the parent ends parked on the FutureTask running on its own stack; the explorer repeated each), while T6.15 does not finish in its 60 runs a side.\n\nAdds review.md and review.json, repaired-attempt.json (the round's record for this case), the second job's 39 files under runs/, a second proposal for shared code that is applied nowhere (proposals/7b004a76a29d...: the page renderer prints a plan's priorWork record field by field; 21 tests of test_review_findings.py pass in a scratch copy outside the checkout), and the finished evidence-notes.md and fork-story.md. Verified: the publisher accepted the collected job and rendered the page; the tests chosen for the change pass (4 targets, 174 tests).\n\nNot fixed, and not of this case: sync.py check reports one error on this line about an earlier landed commit (change wtmltuyyqwrw names a log of session 6c5c7798 that this tree's manifest does not list, while the default workspace's does); sync.py adopt-logs reports the same and changes nothing, and merging lines is the watcher's.",
       "log_sha256": "526571c1ec26151af8a5c7a2d2dab3ff87614ed42eadf05c79c2c0c7df008087"
+    },
+    {
+      "change_id": "snystlmvruprwqwtnuvxwzltqrvoqutp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the admitted project phase",
+      "body": "pr-resilience4j-2506-5b07519d9213-brief owns the domain phase of its pinned comparison.",
+      "log_sha256": "2bb92e742768e7007987cd9a31453a10a449081cf4cd5ed18812564256f0b17a"
     }
   ],
   "logs": {
@@ -36517,6 +36525,12 @@
       "bytes": 127315740,
       "lines": 61539,
       "gzip_bytes": 21665155,
+      "url": null
+    },
+    "2bb92e742768e7007987cd9a31453a10a449081cf4cd5ed18812564256f0b17a": {
+      "bytes": 146879820,
+      "lines": 71275,
+      "gzip_bytes": 25086103,
       "url": null
     },
     "2bc3b6c28269f893d185a225a94cfda60e98a55189a995aa08f7d1029bd51c03": {
