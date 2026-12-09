@@ -2,10 +2,10 @@
 queue.kind: product
 queue.generate: none
 queue.setup: none
-queue.client: claude
-queue.model: claude-fable-5-2
-queue.effort: high
-queue.session: new
+queue.client: codex
+queue.model: gpt-6.2-astra
+queue.effort: max
+queue.session: abaf5e8b-2258-41fb-b177-52fb6a14dcb7
 queue.proofMode: single-parent
 queue.prompt: aspirational-product
 queue.handover: compact
@@ -67,6 +67,7 @@ Use one fresh live path for the feature and the following retained examples for 
 | Date (UTC) | Revision | Change |
 |---|---|---|
 | 2026-12-09 | 1 | Commissioned as post-queue brief 16. Initial scope covers in-file settings, revision history, results, compatibility and clean-checkout readback. |
+| 2026-12-09 | 2 | Aligned frontmatter client/model/effort/session (`codex`, `gpt-6.2-astra`, `max`, `abaf5e8b-2258-41fb-b177-52fb6a14dcb7`) with the live queue entry. |
 
 [settings]: https://github.com/pilifs/in-the-loop/blob/7039ade9d920538cc84a158320f9b7e52431e6bc/llm-dlc/tools/queue_settings.py#L18-L100
 [parser]: https://github.com/pilifs/in-the-loop/blob/7039ade9d920538cc84a158320f9b7e52431e6bc/llm-dlc/tools/brief_queue.py#L406-L430

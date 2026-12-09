@@ -397,6 +397,19 @@ class TheProofWorkflowsPhases(World):
         self.assertIn("starts in a session of its own", self.queue("defaults", "--kind", "proof-domain", "session=previous")[2])
         self.assertIn("every Proof Workflow case has a setup phase", self.queue("defaults", "--kind", "proof-setup", "setup=none")[2])
 
+    def test_a_product_planning_generated_brief_keeps_its_kinds_prompt_and_explicit_override(self):
+        data = brief_queue.read(self.root)
+        planned = {"name": "plan-brief", "state": "queued", "source": "p.md", "copy": "p.md", "done": [], "runs": {},
+                   "kind": "product", "settings": {"generate": "none"}, "generatedBy": "plan", brief_queue.SETTINGS_BY: "kind"}
+        s, origin = brief_queue.resolved(data, planned)
+        self.assertEqual((s["prompt"], origin["prompt"]), ("aspirational-product", "kind product"))
+        pr_list = {**planned, "name": "list-brief", "kind": "pull-requests"}
+        s2, origin2 = brief_queue.resolved(data, pr_list)
+        self.assertEqual((s2["prompt"], origin2["prompt"]), ("project", "workflow"))
+        override = {**pr_list, "settings": {"generate": "none", "prompt": "aspirational"}}
+        s3, origin3 = brief_queue.resolved(data, override)
+        self.assertEqual((s3["prompt"], origin3["prompt"]), ("aspirational", "entry"))
+
 
 class TheOneCommand(World):
     def test_defaults_shows_the_kinds_and_a_change_is_checked_logged_and_committed_with_the_file(self):

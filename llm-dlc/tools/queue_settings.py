@@ -259,9 +259,10 @@ def resolved(data: dict, entry: dict) -> tuple[dict, dict]:
     s.update(given)
     origin.update(dict.fromkeys(given, "entry"))
     if entry.get("generatedBy"):
-        # A generated brief has the project's texts. Under the kinds' settings a Proof Workflow case has the template
-        # its domain phase's kind names (`project`, unless a person changed it), or the one given with the entry.
-        if not (entry.get("project") and of_kind and ("prompt" in of_kind or "prompt" in given)):
+        # A generated PR-list brief has the project's texts. Under the kinds' settings, a Proof Workflow case uses
+        # its domain phase's template, a product-planning brief uses its kind's template, and an explicit `prompt`
+        # on the entry wins over the workflow default.
+        if not (of_kind and (entry.get("project") or kind == "product" or "prompt" in given) and ("prompt" in of_kind or "prompt" in given)):
             s["prompt"], origin["prompt"] = "project", "workflow"
         s["generate"], origin["generate"] = "none", "workflow"
         if entry.get("project") and s["setup"] == "none":

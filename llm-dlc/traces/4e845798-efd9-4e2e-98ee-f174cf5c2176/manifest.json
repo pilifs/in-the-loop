@@ -1,0 +1,571 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "4e845798-efd9-4e2e-98ee-f174cf5c2176",
+  "status": "open",
+  "title": null,
+  "first_prompt": "Review recent work executed in this repository (read-only!) Where do you see opportunities to improve product and process? Low hanging fruit would be ideal. Check upcoming briefs as well to ensure tha",
+  "client": {
+    "tool": "agy",
+    "version": null
+  },
+  "models": [
+    "gemini-4-neon"
+  ],
+  "started": "2026-12-09T22:57:09Z",
+  "ended": "2026-12-09T23:58:28Z",
+  "duration_seconds": 3679,
+  "stats": {
+    "turns": 2,
+    "api_calls": 190,
+    "tool_calls": 395,
+    "tool_errors": 22,
+    "compactions": 1,
+    "peak_context_tokens": 510225,
+    "usage": {
+      "input_tokens": 1072691,
+      "output_tokens": 178011,
+      "cache_read_input_tokens": 49009293,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "Bash": 176,
+    "Read": 152,
+    "Edit": 50,
+    "update_steps": 7,
+    "Agent": 3,
+    "Write": 3,
+    "manage_task": 2,
+    "AskUserQuestion": 1,
+    "send_message": 1
+  },
+  "files_touched": [
+    ".claude/settings.json",
+    ".codex/rules/llm-dlc.rules",
+    "ARCHITECTURE.md",
+    "examples/README.md",
+    "examples/tools/build.py",
+    "examples/tools/targets/runtime_simplematch/README.md",
+    "examples/tools/test_build.py",
+    "jobs/classpath.py",
+    "jobs/profiles/resilience4j/resilience4j.json",
+    "jobs/script_inventory.py",
+    "jobs/setup.py",
+    "jobs/test_classpath.py",
+    "jobs/test_setup.py",
+    "lib/src/bmc/array_list.rs",
+    "lib/src/bmc/mod.rs",
+    "lib/src/bmc/runtime.rs",
+    "lib/src/classpath.rs",
+    "lib/src/interp/mod.rs",
+    "lib/src/interp/natives.rs",
+    "lib/tests/claims.rs",
+    "lib/tests/fixtures/claims/claims/QuickWins.java",
+    "llm-dlc/loops/16-durable-brief-records.md",
+    "llm-dlc/loops/proof-follow-ups-brief.md",
+    "llm-dlc/tools/codex_rollout.py",
+    "llm-dlc/tools/finding_numbers.py",
+    "llm-dlc/tools/landing.py",
+    "llm-dlc/tools/project_pr.py",
+    "llm-dlc/tools/project_routing.py",
+    "llm-dlc/tools/project_worker.py",
+    "llm-dlc/tools/queue_settings.py",
+    "llm-dlc/tools/sync_commands/check.py",
+    "llm-dlc/tools/test_agy.py",
+    "llm-dlc/tools/test_codex.py",
+    "llm-dlc/tools/test_landing.py",
+    "llm-dlc/tools/test_project_classpath.py",
+    "llm-dlc/tools/test_project_routing.py",
+    "llm-dlc/tools/test_queue_kinds.py",
+    "verification/README.md",
+    "verification/example-targets-runtime/mutant/attempt/slice.json",
+    "~/.gemini/antigravity-cli/brain/4e845798-efd9-4e2e-98ee-f174cf5c2176/scratch/clean_findings.py"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-09T22:57:09Z",
+      "ended": "2026-12-09T23:36:00Z",
+      "turns": 2,
+      "api_calls": 74,
+      "usage": {
+        "input_tokens": 543092,
+        "output_tokens": 106047,
+        "cache_read_input_tokens": 23555257,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 510225
+    },
+    {
+      "index": 1,
+      "started": "2026-12-09T23:36:00Z",
+      "ended": "2026-12-09T23:58:28Z",
+      "turns": 0,
+      "api_calls": 116,
+      "usage": {
+        "input_tokens": 529599,
+        "output_tokens": 71964,
+        "cache_read_input_tokens": 25454036,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 400518
+    }
+  ],
+  "log": {
+    "sha256": "fa67446a5abc5e4a2d71ea6572ea905f9d5dea8565f7685d48790718f237e392",
+    "bytes": 2707124,
+    "lines": 613,
+    "gzip_bytes": 757582,
+    "path": "llm-dlc/traces/4e845798-efd9-4e2e-98ee-f174cf5c2176/logs/fa67446a5abc5e4a2d71ea6572ea905f9d5dea8565f7685d48790718f237e392.jsonl.gz"
+  },
+  "subagents": [
+    {
+      "agent": "f05cc590-c8ff-46b0-9146-788a4c76815c",
+      "models": [
+        "gemini-4-neon"
+      ],
+      "stats": {
+        "turns": 0,
+        "api_calls": 16,
+        "tool_calls": 82,
+        "tool_errors": 1,
+        "compactions": 0,
+        "peak_context_tokens": 298565,
+        "usage": {
+          "input_tokens": 299372,
+          "output_tokens": 42018,
+          "cache_read_input_tokens": 2478572,
+          "cache_creation_input_tokens": 0
+        }
+      },
+      "log": {
+        "sha256": "9026fac610947ec0ad3ceefb751953d29106ce4dbea5e7340fb693b926205931",
+        "bytes": 832096,
+        "lines": 101,
+        "gzip_bytes": 256244,
+        "path": "llm-dlc/traces/4e845798-efd9-4e2e-98ee-f174cf5c2176/logs/9026fac610947ec0ad3ceefb751953d29106ce4dbea5e7340fb693b926205931.jsonl.gz"
+      }
+    },
+    {
+      "agent": "c130c022-258d-42fb-af03-3ee40eb95c73",
+      "models": [
+        "gemini-4-neon"
+      ],
+      "stats": {
+        "turns": 0,
+        "api_calls": 25,
+        "tool_calls": 64,
+        "tool_errors": 4,
+        "compactions": 0,
+        "peak_context_tokens": 319935,
+        "usage": {
+          "input_tokens": 322211,
+          "output_tokens": 41751,
+          "cache_read_input_tokens": 3944817,
+          "cache_creation_input_tokens": 0
+        }
+      },
+      "log": {
+        "sha256": "e567cc4b4bde6d087920178471b4720e509eb2c2fc5786c76f49e181311633a8",
+        "bytes": 919483,
+        "lines": 92,
+        "gzip_bytes": 261326,
+        "path": "llm-dlc/traces/4e845798-efd9-4e2e-98ee-f174cf5c2176/logs/e567cc4b4bde6d087920178471b4720e509eb2c2fc5786c76f49e181311633a8.jsonl.gz"
+      }
+    },
+    {
+      "agent": "094173f1-5bdc-4765-b9ad-71728ddfe352",
+      "models": [
+        "gemini-4-neon"
+      ],
+      "stats": {
+        "turns": 0,
+        "api_calls": 33,
+        "tool_calls": 156,
+        "tool_errors": 5,
+        "compactions": 0,
+        "peak_context_tokens": 482110,
+        "usage": {
+          "input_tokens": 482171,
+          "output_tokens": 48161,
+          "cache_read_input_tokens": 9408654,
+          "cache_creation_input_tokens": 0
+        }
+      },
+      "log": {
+        "sha256": "9b1ddbda2be9a6494d8de8470552ebb038ef94beafa2ac8658c5d76481e31acb",
+        "bytes": 1465807,
+        "lines": 191,
+        "gzip_bytes": 431656,
+        "path": "llm-dlc/traces/4e845798-efd9-4e2e-98ee-f174cf5c2176/logs/9b1ddbda2be9a6494d8de8470552ebb038ef94beafa2ac8658c5d76481e31acb.jsonl.gz"
+      }
+    }
+  ],
+  "commits": [
+    {
+      "change_id": "ozxrynyvqxxxmlvroomsvnzkqwzqvqoo",
+      "commit_id": "eee3bcb32c4aedaf61f263c54c6314c9e6a36f6c",
+      "immutable": true,
+      "summary": "Stage round 2 of event-driven-commits-hardening",
+      "body": "The brief event-driven-commits-hardening declared its round 2 (1 position(s), 1 membership(s), plan d33a945f59aa). It is staged: nothing of it is released until the brief's phase has landed with the declaration.",
+      "log_sha256": "99c6c73670a1a74c0e73a11724510a875eca76085d10d1f2fa3468fa0c7f95e8"
+    },
+    {
+      "change_id": "xpomomnmlxulttsztrwtkwrlozotstrl",
+      "commit_id": "f34d27e02b7c68233433c2c47013b9ea2e05cefa",
+      "immutable": true,
+      "summary": "Change the settings of proof-follow-ups-brief on the brief queue",
+      "body": "`brief_queue.py set proof-follow-ups-brief`: {\"proofMode\": \"single-parent\", \"prompt\": \"aspirational-product\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
+      "log_sha256": "db04133d8556790411c8612f58088bd3586efd4d62e6538946faed3934ec8a97"
+    },
+    {
+      "change_id": "pwxzonnlvzsvutnykrvlmvmtxwrnolxz",
+      "commit_id": "cba9fa24b61a41e5350c246030371130764f7513",
+      "immutable": true,
+      "summary": "Record the watcher’s decisions and queue log for event-driven-commits-hardening",
+      "body": "Record the watcher’s progress on the single-agent run event-driven-commits-hardening before landing its work.",
+      "log_sha256": "6ee24101a89e72c94fa82ae869798bab59861b027dc16f5aac72b72b5263cfe9"
+    },
+    {
+      "change_id": "knyysuyzulptqpkrkypnmnlyurqyklvp",
+      "commit_id": "c64abacb0caaf5fd3dbf998bb12fb0012c687f4b",
+      "immutable": true,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
+      "log_sha256": "6afe2f33ef4396e58cef255be4299b273ea25443b143b15aafc64d78f553c74d"
+    },
+    {
+      "change_id": "qlznqtutxxlxsxsozsuyxrzuzxpzkytn",
+      "commit_id": "43d2fd83d3c9016fe83caa308797690356db80c2",
+      "immutable": true,
+      "summary": "Park the family merged-pr-discovery",
+      "body": "`brief_queue.py families park`: the family merged-pr-discovery is given no turn until the queue entry first-attempt-evidence-hardening is done. Its entries keep their places in the queue, and nothing at work is interrupted. Reason: Strict 04 -> 05 -> 06 -> 07 ordering per user pre-flight config (2026-12-09).",
+      "log_sha256": "e960e791084216e54599e4c4baae36a34f3b66a3a5215bb5761f6e9092a37499"
+    },
+    {
+      "change_id": "ornvlwuvnspmoqssmrlzqqzmuwrpkzns",
+      "commit_id": "fac92a6af64ba510f379b29aee16e53d55df9bd9",
+      "immutable": true,
+      "summary": "Publish a recovered assessment from its original collector receipt",
+      "body": "The JUnit queue checkpoint could not verify a historical job registered under a different assessment. A successor can now select one original public comparison attempt, exact numbered plan and receipt digest. Both publishers verify its original owner, unchanged claims and controls, execution handoff, and each output before installing the review. The writer accepts a canonical historical receipt without a new job notification.\n\nThe actual JUnit revision-1 receipt 20261208-181053-pr-junit-framework-6-review-e8fa692f reproduced 26 matched finite results, all four open schedule grades and 39 outputs. The disposable writer admitted 42 files. Redelivery preserved the review. Wrong receipts, altered controls and stale evidence were refused. Stable run ff23010f2ec248d09364e9b93ed4a732 passed 1,757 tests across 92 suites with zero skips. The separate JUnit reassessment will decide the real queue checkpoint.",
+      "log_sha256": "59c038e20ea78c012f92ec5310f49c750c14300a260e3dc30c54f8efe72cb2ce"
+    },
+    {
+      "change_id": "rnvwttumlznltovrzvwxwuxuvropkxuq",
+      "commit_id": "08427833f2e8be6ab958374b87c89571c53583af",
+      "immutable": true,
+      "summary": "Record both staged deliveries and the held JUnit release",
+      "body": "Both PRs landed once and both content addresses were served under their own orders. Pulsar tagged its exact original target while develop contained JUnit. JUnit request 99b639eea411dc7904c3f78808399835615ab226bd2f6d737cc4c837ab81ff26 held main at A because its frozen inventory omitted the two new scripts. A separate checkout reproduced the failure. Regenerating the two index files passed all eight inventory checks. The restricted transcript, checkpoint receipt and cut for each case reached verified private custody.\n\nTwo live replays preserved both landing receipts, the release hold, all refs and physical work counts. An empty reader recreated all five views from thirty events without issuing deliveries. The JUnit reader rechecked 39 outputs, 23 historical references and all grades after replay. Stable changed-path tests passed 1,757 of 1,757. The next decision is an independent reassessment of JUnit, with zero fresh proof jobs, using original job 20261208-181053-pr-junit-framework-6-review-e8fa692f. Pulsar job 20261209-193857-pr-pulsar-25988-a5e9-review-e0ea77e9 and both first outcomes remain frozen.",
+      "log_sha256": "59c038e20ea78c012f92ec5310f49c750c14300a260e3dc30c54f8efe72cb2ce"
+    },
+    {
+      "change_id": "lmopkxmrxxtsuozlmnsvmlyttxszzkzm",
+      "commit_id": "66490bb50a60a27f793646c07cc6836c0c3e24a2",
+      "immutable": true,
+      "summary": "Stage the independent JUnit checkpoint and covering-gate repair",
+      "body": "Round 2 plan d33a945f59aa432c64a8b34dda27ba1b4afefe845e9ca957024233544bc82a16 declares one fresh, assisted JUnit reassessment of round 1 slot junit--writer03-original-review. It must requalify original job 20261208-181053-pr-junit-framework-6-review-e8fa692f at the real queue checkpoint and prepare a separately covered inventory repair. It has zero new proof jobs. The first B request stays held and Pulsar job 20261209-193857-pr-pulsar-25988-a5e9-review-e0ea77e9 stays the only fresh upstream execution.\n\nMerge the actual watcher journal that staged the round and carries the missing trace binding of two older changes. The standard regenerator combined the one conflicted session manifest. The original round seal, all five committed assets, both producer receipts and 12 report links were independently verified. On the combined tree run 65ad4fb5f5f846798170c63ae9d7d56c passed 1,758 tests in 92 suites with zero skips. The phase now waits for the watcher to release round 2.",
+      "log_sha256": "59c038e20ea78c012f92ec5310f49c750c14300a260e3dc30c54f8efe72cb2ce"
+    },
+    {
+      "change_id": "vzmpokknzyszrlpklnvovspvtrytrztv",
+      "commit_id": "adef98fa6d5173c9454d7010f98972ae4f15eda6",
+      "immutable": true,
+      "summary": "Merge the single-agent run event-driven-commits-hardening into the line",
+      "body": "The single-agent run event-driven-commits-hardening (session abaf5e8b-2258-41fb-b177-52fb6a14dcb7) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "59c038e20ea78c012f92ec5310f49c750c14300a260e3dc30c54f8efe72cb2ce"
+    },
+    {
+      "change_id": "ywmpotxvxmxvwvpvuomupqqqwkqoywwo",
+      "commit_id": "287507a2573257ecf54c8b5a2b7624df083cbb76",
+      "immutable": true,
+      "summary": "Queue a brief to be generated from 1 pull requests: pr-junit-framework-6261-d9063c1f71f6",
+      "body": "The list of pull requests ~/code/in-the-loop/verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/writer03-checkpoint-recovery/pr-junit-framework-6261-d9063c1f71f6-urls.md is copied unchanged to verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/writer03-checkpoint-recovery/pr-junit-framework-6261-d9063c1f71f6-urls.md and put on the brief queue (llm-dlc/tools/brief_queue.py), at the end. A brief author (gpt-6.2-astra) writes its brief into llm-dlc/loops/pr-junit-framework-6261-d9063c1f71f6-brief.md, and that brief is then queued right after the list, with a setup phase and a domain run as any other.",
+      "log_sha256": "a51dae547f90557d1974d28cc1e1114a288159820377d719d82bf7d1fdc027c0"
+    },
+    {
+      "change_id": "mnqoystwoorxpktywvmnnunmxvqmvyqw",
+      "commit_id": "a4a34b294ccd75044afc70d3563305a4eb1b2d81",
+      "immutable": true,
+      "summary": "Record the revision pairs and input order of a project submission",
+      "body": "Each input position names its immutable project comparison, including duplicates and unresolved entries.",
+      "log_sha256": "59a9bfcebab34451d3b752a39b0a606bd0d8a00f50b23992129cce2c8b371593"
+    },
+    {
+      "change_id": "wsunznmypvoqwtvnttrrmytlnkoyzkyn",
+      "commit_id": "5bf16c1fac133c948f9c00dbdbf03682bd0bc11f",
+      "immutable": true,
+      "summary": "Release round 2 of event-driven-commits-hardening",
+      "body": "Each membership of round 2 of the brief event-driven-commits-hardening (plan d33a945f59aa) has its record under llm-dlc/loops/rounds/event-driven-commits-hardening/2/members/, with the queue entry that works it, the view it was declared with and what was in force when it was admitted.",
+      "log_sha256": "2b1f565a2800e5f6cfbdfcd7cada5366b7d44473f0a9ec9e96c91d829c5582a4"
+    },
+    {
+      "change_id": "trpqzoywnqumvzxynwrmnztuyqlxmoqz",
+      "commit_id": "7a43a5fa9b3f755a1d8540f1f2ff697505a5910a",
+      "immutable": true,
+      "summary": "Record the admitted project phase",
+      "body": "pr-junit-framework-6261-d9063c1f71f6-generate owns the generate phase of its pinned comparison.",
+      "log_sha256": "8b304e0850c7be4ba497474fe0a8fbf446ba7886c3bbee5938b3eb7fd0308c6d"
+    },
+    {
+      "change_id": "mvvmkurvsxpzpyrnsutpwoktvqpwuzlt",
+      "commit_id": "8227ace97d127f75a5219ab6116fabd7d48562fc",
+      "immutable": true,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
+      "log_sha256": "b7b1d95289c1f9d5bdbd75478de482eefe1850539a665421195ea29e070b30e3"
+    },
+    {
+      "change_id": "sswmsqwnyqkwvklpqnpqzxmwuszrxlpt",
+      "commit_id": "f4bc8316be585ae075c95d40f2e7536268f0fe3f",
+      "immutable": true,
+      "summary": "Register the first JUnit store receipt for checkpoint recovery",
+      "body": "Bind the JUnit #6261 reassessment to the original job and its numbered plan. The brief gives the caller histories, independent controls, three remaining-defect predictions, and the criteria for repeat delivery at the ordinary queue checkpoint.\n\nVerified the original 39 output lengths and digests, 26 finite side outcomes, four open schedule grades, and the identity of the registered scenario assets. The brief and generation record passed the material check and all 174 selected repository tests passed.",
+      "log_sha256": "a089d5326293856410953833621f8fcffd0878211640edbac25ab2d91886e194"
+    },
+    {
+      "change_id": "spuxyuwyszuwsoywutvwooulnlpplpws",
+      "commit_id": "2e3c109867ec18b119949c042f5ec744698e90ee",
+      "immutable": true,
+      "summary": "Merge the single-agent run pr-junit-framework-6261-d9063c1f71f6-gener...",
+      "body": "The single-agent run pr-junit-framework-6261-d9063c1f71f6-generate (session 364efaed-79d2-4c53-9c70-934e3eaf9d34) worked in the workspace proof-line-6569ce897a91d9f414 while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "a089d5326293856410953833621f8fcffd0878211640edbac25ab2d91886e194"
+    },
+    {
+      "change_id": "xnkltouvputvovsxwnrkvrlvymkprnwn",
+      "commit_id": "9cf17ff8c3cfb1b13546d3b14e9b68f5b7ac5d4a",
+      "immutable": true,
+      "summary": "Record the completed project phase",
+      "body": "pr-junit-framework-6261-d9063c1f71f6-generate finished its pinned generate phase.",
+      "log_sha256": "9a4cbf33e7b50bb43cab7681ce68605f5c04562fae82010a45d8489d93794881"
+    },
+    {
+      "change_id": "oqmvswlywmwprprqmqzptnxztsrunxvl",
+      "commit_id": "babb976409d9686035d76e06444b7d186f00a03f",
+      "immutable": true,
+      "summary": "Queue the brief pr-junit-framework-6261-d9063c1f71f6-brief",
+      "body": "The brief ~/code/in-the-loop/verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/writer03-checkpoint-recovery/pr-junit-framework-6261-d9063c1f71f6-brief.md is copied unchanged to verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/writer03-checkpoint-recovery/pr-junit-framework-6261-d9063c1f71f6-brief.md and put on the brief queue (llm-dlc/tools/brief_queue.py), after pr-junit-framework-6261-d9063c1f71f6, with its own settings {\"setup\": \"claude-opus-5-5\", \"setupEffort\": \"high\", \"client\": \"codex\", \"model\": \"gpt-6.2-astra\", \"effort\": \"max\", \"generate\": \"none\"}. It was written by the generation run pr-junit-framework-6261-d9063c1f71f6-generate from the pull requests of ~/code/in-the-loop/verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/writer03-checkpoint-recovery/pr-junit-framework-6261-d9063c1f71f6-urls.md.",
+      "log_sha256": "3c054be5ed104dd98f0d73211c2d5e0b2b203080866982f8a9f5db3a364d16d9"
+    },
+    {
+      "change_id": "rylnknopqyxvxwkrllturusmzykwzxkp",
+      "commit_id": "52c8e39624f5a0dab60ffd4867040ed94c8a4f47",
+      "immutable": true,
+      "summary": "Freeze the generated project brief",
+      "body": "The domain handoff uses these exact authored questions.",
+      "log_sha256": "a2d15eeb1143950c11403b0f591602bd32e3d2872fbfd29c7e26caab4078c4a8"
+    },
+    {
+      "change_id": "kzwkwqzplrvqtwwqpszmpouylqtvyvro",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the admitted project phase",
+      "body": "pr-junit-framework-6261-d9063c1f71f6-brief-setup owns the setup phase of its pinned comparison.",
+      "log_sha256": "d64609fd19ef7a1310d6be60fc113e1472b081a79886d8b9b5af89282f03ba45"
+    },
+    {
+      "change_id": "okkvvzvqzvunqytxrwykvtzvowskmnll",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the watcher’s decisions and queue log for pr-junit-framework-6261-d9063c1f71f6-brief-setup",
+      "body": "Record the watcher’s progress on the single-agent run pr-junit-framework-6261-d9063c1f71f6-brief-setup before landing its work.",
+      "log_sha256": "aea7a63aa939508b18417d8f721415ede4673efd0c8fafb36b128f2322f5bd9c"
+    },
+    {
+      "change_id": "rvmmzvntvxpvtzoqpxyynztrnrltmzqp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the reused setup of the JUnit #6261 checkpoint-recovery brief",
+      "body": "The setup phase of pr-junit-framework-6261-d9063c1f71f6-brief (assessment writer03-checkpoint-recovery) reuses the request its comparison names, verification/setups/concurrency-transfer-10/request.json case t6-junit-6261, with its input lock 079be08e and readiness receipt 1a72b5b98efb unchanged: no job was submitted and no request, operation or lock was written. Read-only checks: setup.py check finds no problems; the handoff computed in memory binds the lock and task landed-tests at tests-run (154 tests executed) on Eclipse Adoptium 25.0.5+8-LTS for compile, observation and checker; the environment admission gate makes T6.1-T6.15 eligible with no blocked role and no route stop. The plan's route, environments, revisions and routing digest are identical to schedule-cover-1's, and the brief's routing sibling (19e6da96) is recorded on the page since the shared request may not change. record --into wrote the Setup record section; it also rewrote the shared batch's setup-record files, which were restored uncommitted. The reuse-detection gap in jobs/setup.py for_this_assessment (a request case with no comparison field is not treated as reused) is noted for the integration writer.",
+      "log_sha256": "ff62521533e623fe5387d27609518f6b48262d31754b2b28325168e7c1ca2dbd"
+    },
+    {
+      "change_id": "lwtymrunvzltpllrvpxkwwrykzpryqzy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run pr-junit-framework-6261-d9063c1f71f6-brief...",
+      "body": "The single-agent run pr-junit-framework-6261-d9063c1f71f6-brief-setup (session 997d8351-edfa-4298-b831-83c72d40114c) worked in the workspace proof-line-6569ce897a91d9f414 while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "ff62521533e623fe5387d27609518f6b48262d31754b2b28325168e7c1ca2dbd"
+    },
+    {
+      "change_id": "snumwspzrzyznwrkuunososmssvmxpuq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the completed project phase",
+      "body": "pr-junit-framework-6261-d9063c1f71f6-brief-setup finished its pinned setup phase.",
+      "log_sha256": "1a6fbdad137c1de77d9bce5136cc427dee546932d765a6f5e578d0173105f99f"
+    },
+    {
+      "change_id": "ktnzktmszzzzozqvuvswpqupyzpruunz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Put the setup record of pr-junit-framework-6261-d9063c1f71f6-brief into its brief",
+      "body": "The setup run pr-junit-framework-6261-d9063c1f71f6-brief-setup left a 'Setup record' section in its record (jobs/setup.py writes it, in five fixed sections), and brief_queue.py put it into verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/writer03-checkpoint-recovery/pr-junit-framework-6261-d9063c1f71f6-brief.md and ~/code/in-the-loop/verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/writer03-checkpoint-recovery/pr-junit-framework-6261-d9063c1f71f6-brief.md, for the domain agent.",
+      "log_sha256": "ef6cc3c2a4f87b20ce0861a4623b433d12bdbb44c54cddc2e1e6109d8c056ac5"
+    },
+    {
+      "change_id": "puwrsvurzrywrvqltkplxwuovpzyxyun",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the admitted project phase",
+      "body": "pr-junit-framework-6261-d9063c1f71f6-brief owns the domain phase of its pinned comparison.",
+      "log_sha256": "fa67446a5abc5e4a2d71ea6572ea905f9d5dea8565f7685d48790718f237e392"
+    },
+    {
+      "change_id": "nsqqyqqovuttptqupvvppmnprnpwslls",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Fix generated product-brief prompt resolution and align pre-flight briefs",
+      "body": "Keep kind-product prompts (aspirational-product) and explicit entry prompt overrides on generated product-planning briefs in queue_settings.py while preserving workflow/project routing for PR-list and legacy generated entries. Update Turn 12 (proof-follow-ups-brief.md) to record single-parent shared-session ownership and Turn 16 (16-durable-brief-records.md) frontmatter to match the live queue settings (codex, gpt-6.2-astra, max, shared session). Verified with llm-dlc/tools/test_queue_kinds.py (21 passed).",
+      "log_sha256": "fa67446a5abc5e4a2d71ea6572ea905f9d5dea8565f7685d48790718f237e392"
+    }
+  ],
+  "logs": {
+    "1a6fbdad137c1de77d9bce5136cc427dee546932d765a6f5e578d0173105f99f": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
+    },
+    "2b1f565a2800e5f6cfbdfcd7cada5366b7d44473f0a9ec9e96c91d829c5582a4": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
+    },
+    "3c054be5ed104dd98f0d73211c2d5e0b2b203080866982f8a9f5db3a364d16d9": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
+    },
+    "59a9bfcebab34451d3b752a39b0a606bd0d8a00f50b23992129cce2c8b371593": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
+    },
+    "59c038e20ea78c012f92ec5310f49c750c14300a260e3dc30c54f8efe72cb2ce": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
+    },
+    "6afe2f33ef4396e58cef255be4299b273ea25443b143b15aafc64d78f553c74d": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
+    },
+    "6ee24101a89e72c94fa82ae869798bab59861b027dc16f5aac72b72b5263cfe9": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
+    },
+    "8b304e0850c7be4ba497474fe0a8fbf446ba7886c3bbee5938b3eb7fd0308c6d": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
+    },
+    "9026fac610947ec0ad3ceefb751953d29106ce4dbea5e7340fb693b926205931": {
+      "bytes": 832096,
+      "lines": 101,
+      "gzip_bytes": 256244,
+      "url": null
+    },
+    "99c6c73670a1a74c0e73a11724510a875eca76085d10d1f2fa3468fa0c7f95e8": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
+    },
+    "9a4cbf33e7b50bb43cab7681ce68605f5c04562fae82010a45d8489d93794881": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
+    },
+    "9b1ddbda2be9a6494d8de8470552ebb038ef94beafa2ac8658c5d76481e31acb": {
+      "bytes": 1465807,
+      "lines": 191,
+      "gzip_bytes": 431656,
+      "url": null
+    },
+    "a089d5326293856410953833621f8fcffd0878211640edbac25ab2d91886e194": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
+    },
+    "a2d15eeb1143950c11403b0f591602bd32e3d2872fbfd29c7e26caab4078c4a8": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
+    },
+    "a51dae547f90557d1974d28cc1e1114a288159820377d719d82bf7d1fdc027c0": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
+    },
+    "aea7a63aa939508b18417d8f721415ede4673efd0c8fafb36b128f2322f5bd9c": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
+    },
+    "b7b1d95289c1f9d5bdbd75478de482eefe1850539a665421195ea29e070b30e3": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
+    },
+    "d64609fd19ef7a1310d6be60fc113e1472b081a79886d8b9b5af89282f03ba45": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
+    },
+    "db04133d8556790411c8612f58088bd3586efd4d62e6538946faed3934ec8a97": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
+    },
+    "e567cc4b4bde6d087920178471b4720e509eb2c2fc5786c76f49e181311633a8": {
+      "bytes": 919483,
+      "lines": 92,
+      "gzip_bytes": 261326,
+      "url": null
+    },
+    "e960e791084216e54599e4c4baae36a34f3b66a3a5215bb5761f6e9092a37499": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
+    },
+    "ef6cc3c2a4f87b20ce0861a4623b433d12bdbb44c54cddc2e1e6109d8c056ac5": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
+    },
+    "fa67446a5abc5e4a2d71ea6572ea905f9d5dea8565f7685d48790718f237e392": {
+      "bytes": 2707124,
+      "lines": 613,
+      "gzip_bytes": 757582,
+      "url": null
+    },
+    "ff62521533e623fe5387d27609518f6b48262d31754b2b28325168e7c1ca2dbd": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-low-hanging-fixes"
+}
