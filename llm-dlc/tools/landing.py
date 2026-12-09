@@ -244,6 +244,9 @@ def commit_pending_decisions(run: Run) -> None:
 def land(run: Run, workspace: str, message: tuple[str, str] | None = None, at_work: bool = False) -> dict:
     """Bring WORKSPACE's line to the default workspace's (see the header), and the session logs it names. AT_WORK:
     its session is still working there, and what it has not committed stays there."""
+    import writer_workspace
+    if authority := writer_workspace.configured(run.root):
+        return writer_workspace.land(run, workspace, message, authority)
     sys.path.append(str(Path(__file__).resolve().parents[2] / "jobs"))
     from assembly_records import collector_lock
     common_store = store(run.root)

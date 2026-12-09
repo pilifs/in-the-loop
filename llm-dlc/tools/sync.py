@@ -1210,21 +1210,23 @@ def unbound_commits() -> tuple[list[str], list[str]]:
 
 
 def sync_session(transcript: Path, redact: Redactor, status: str,
-                 cache: LocalCache | None = None) -> tuple[str, dict, list[dict], list[tuple]]:
+                 cache: LocalCache | None = None, *, prior=None, save=True, capture=None) -> tuple[str, dict, list[dict], list[tuple]]:
     """Snapshot one session's log (and subagent logs) and rewrite its manifest. Returns the session
     id, the manifest, the log's entries, and (agent, entries) of each subagent log."""
     sid = sid_of(transcript)
-    old = load_manifest(sid)
+    old = load_manifest(sid) if prior is None else prior
     # A session that ran in another workspace keeps that workspace, which its log's paths name: rendered here, it is
     # rendered as its own workspace would render it.
     workspace = old["workspace"] if old.get("workspace") and not own_transcript(transcript) else redact.string(str(REPO))
-    data = redacted(transcript, sid, old.get("log", {}).get("sha256"), redact, sid, cache)
+    data = (capture(transcript, sid, sid, redact) if capture else
+            redacted(transcript, sid, old.get("log", {}).get("sha256"), redact, sid, cache))
     entries = log_entries(data)
     log = store_log(sid, data)
     known_subagents = {s["agent"]: s["log"]["sha256"] for s in old.get("subagents", [])}
     subagents, subagent_entries = [], []
     for sub_name, sub in agy_transcript.subagent_files(transcript, sid):
-        sub_data = redacted(sub, sid, known_subagents.get(sub_name), redact, f"{sid}/{sub_name}", cache)
+        sub_data = (capture(sub, sid, f"{sid}/{sub_name}", redact) if capture else
+                    redacted(sub, sid, known_subagents.get(sub_name), redact, f"{sid}/{sub_name}", cache))
         sub_entries = log_entries(sub_data)
         s = summarize(sub_entries, redact.string(str(REPO)))
         subagents.append({"agent": sub_name, "models": s["models"], "stats": s["stats"],
@@ -1251,7 +1253,8 @@ def sync_session(transcript: Path, redact: Redactor, status: str,
         # candidate) shortens the paths of edited files by it, as the workspace's own sync does.
         "workspace": workspace,
     }
-    save_manifest(sid, m)
+    if save:
+        save_manifest(sid, m)
     return sid, m, entries, subagent_entries
 
 

@@ -1062,6 +1062,30 @@
    "recordsCount": 1
   },
   {
+   "script": "verification/experiments/event-driven-commits/rehearse.py",
+   "class": "supported campaign replay",
+   "why": "other code or a live page names it, beside the jobs that ran it",
+   "owner": "experiments",
+   "jobs": 2,
+   "lastJob": "20261209-162021-exercise-the-stock-release-rehearsal-for-c03d7340f09c",
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [],
+   "pages": [
+    "llm-dlc/decisions/single-in-the-loop-run-operations-recovery.md"
+   ],
+   "pagesCount": 1,
+   "records": [
+    "llm-dlc/loops/02-event-driven-commits-results.md"
+   ],
+   "recordsCount": 1
+  },
+  {
    "script": "verification/experiments/formal-verification-opportunities/audit.py",
    "class": "supported campaign replay",
    "why": "other code or a live page names it, beside the jobs that ran it",
@@ -2792,13 +2816,15 @@
    "tests": [],
    "code": [],
    "pages": [
+    "llm-dlc/decisions/single-in-the-loop-run-operations-recovery.md",
     "verification/experiments/run-operations-recovery/handoff.md"
    ],
-   "pagesCount": 1,
+   "pagesCount": 2,
    "records": [
+    "llm-dlc/loops/02-event-driven-commits-results.md",
     "llm-dlc/loops/in-the-loop-run-operations-recovery-brief-results.md"
    ],
-   "recordsCount": 1
+   "recordsCount": 2
   },
   {
    "script": "verification/experiments/run-operations-recovery/reviews.py",
@@ -2833,11 +2859,12 @@
    "owner": "experiments",
    "jobs": 4,
    "lastJob": "20261209-132823-verify-the-runner-search-tool-in-isolate",
-   "lastJobStatus": null,
-   "lastWorkedAt": null,
+   "lastJobStatus": "passed",
+   "lastWorkedAt": "e26a268f111583a0ea7afb5744ff2763e2b01cad",
    "replayCheck": {
-    "kind": "none",
-    "by": null
+    "kind": "job",
+    "by": "20261209-132823-verify-the-runner-search-tool-in-isolate",
+    "at": "e26a268f111583a0ea7afb5744ff2763e2b01cad"
    },
    "tests": [],
    "code": [],
@@ -7636,12 +7663,12 @@
  ],
  "totals": {
   "unit": "scripts",
-  "of": 295,
+  "of": 296,
   "byClass": {
    "shared runner code": 2,
    "compatibility entry point": 1,
    "test": 9,
-   "supported campaign replay": 183,
+   "supported campaign replay": 184,
    "historical-only tool": 74,
    "orphan candidate": 26
   }

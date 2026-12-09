@@ -1,0 +1,152 @@
+"""Move the integration workspace to an admitted SHA without taking a producer's working copy."""
+from __future__ import annotations
+
+import json
+from pathlib import PurePosixPath, Path
+import sys
+import uuid
+
+from commit_writer import Authority, BASE, LINE, WriterError
+import run_common
+
+
+def configured(root):
+    if not (root / ".jj").exists():
+        return None
+    git_dir = root / ".git"
+    if git_dir.is_dir() and not (git_dir / "itl-writer-v1").exists():
+        return None
+    writer = Authority(root)
+    return writer if writer.ref(BASE) else None
+
+
+def generated_subject(verb, detail):
+    subject = f"{verb} {' '.join(detail.split())}"
+    return subject if len(subject) <= 72 else subject[:69].rstrip() + "..."
+
+
+def jj(root, *args, snapshot=False):
+    result = run_common.jj(root, *args, snapshot=snapshot)
+    if result.returncode:
+        raise WriterError(f"jj {args[0]}: {result.stderr.strip()[:400]}")
+    return result.stdout.strip()
+
+
+def refresh(authority):
+    """Call under the integration-workspace lock. Admission itself needs no filesystem changes here."""
+    root, tip = authority.root, authority.ref(LINE)
+    parents = run_common.working_parents(root)
+    if parents == [tip]:
+        return {"commit": tip, "state": "current"}
+    if len(parents) != 1 or not authority.ancestor(parents[0], tip):
+        raise WriterError("integration workspace has a different parent. Preserve its candidate before refreshing")
+    dirty = set(jj(root, "diff", "--name-only", snapshot=True).splitlines())
+    overlapping = sorted(dirty.intersection(authority.changes(parents[0], tip)))
+    if overlapping:
+        raise WriterError("integration workspace has overlapping uncommitted edits: " + ", ".join(overlapping[:8]))
+    jj(root, "rebase", "-r", "@", "-d", tip, snapshot=True)
+    if run_common.working_parents(root) != [tip]:
+        raise WriterError("integration workspace refresh has no matching parent receipt")
+    return {"commit": tip, "state": "refreshed"}
+
+
+class RevisionPath:
+    """The small path interface phase_outputs reads, bound to a single Git tree."""
+    def __init__(self, authority, revision, path=PurePosixPath()):
+        self.authority, self.revision, self.path = authority, revision, path
+
+    def __truediv__(self, child):
+        return RevisionPath(self.authority, self.revision, self.path / child)
+
+    def is_file(self):
+        entry = self.authority.call("ls-tree", "-z", self.revision, "--", str(self.path))
+        return entry.startswith((b"100644 blob ", b"100755 blob "))
+
+    def read_bytes(self):
+        if not self.is_file():
+            raise WriterError(f"expected a regular file at {self.revision}:{self.path}")
+        return self.authority.call("cat-file", "blob", self.revision + ":" + str(self.path))
+
+    def glob(self, pattern):
+        if not self.authority.call("ls-tree", "-z", self.revision, "--", str(self.path)):
+            return
+        names = self.authority.call("ls-tree", "--name-only", "-z", self.revision + ":" + str(self.path))
+        for raw in names.split(b"\0"):
+            if raw and PurePosixPath(raw.decode()).match(pattern):
+                yield self / raw.decode()
+
+
+def phase_checks(authority, scope, incoming, expected):
+    sys.path.append(str(Path(__file__).resolve().parents[2] / "jobs"))
+    from assembly_records import phase_outputs
+    base = authority.call("merge-base", incoming, expected).decode().strip()
+    def content(rev, path):
+        member = RevisionPath(authority, rev) / path
+        return member.read_bytes() if member.is_file() else None
+    phase_outputs(RevisionPath(authority, incoming), scope, lambda p: content(base, p),
+                  authority.changes(base, incoming), lambda p: content(expected, p))
+
+
+def merge_candidate(root, expected, incoming, message):
+    """Create a private jj candidate beside both working copies. Only its identity is returned."""
+    mark = "Prepare private landing " + uuid.uuid4().hex
+    jj(root, "new", "--no-edit", expected, incoming, "-m", mark)
+    query = "description(substring:" + json.dumps(mark) + ")"
+    change = jj(root, "log", "--no-graph", "-r", query, "-T", "change_id")
+    if not change or len(change) != 32:
+        raise WriterError("the private merge candidate could not be identified")
+    conflict = jj(root, "log", "--no-graph", "-r", change, "-T", "conflict")
+    if conflict == "true":
+        raise WriterError(f"producer must resolve private merge {change} against {expected}")
+    args = [arg for paragraph in message for arg in ("-m", paragraph)]
+    jj(root, "describe", "-r", change, *args)
+    return jj(root, "log", "--no-graph", "-r", change, "-T", "commit_id")
+
+
+def land(run, workspace, message, authority):
+    import landing
+    from sync_commands.writer import submit
+    import sync
+
+    root = run.root
+    services = sync.services()
+    if services.repo.REPO.resolve() != root.resolve():
+        raise run_common.Problem("run the writer tools belonging to the integration checkout")
+    folder = run_common.workspaces(root).get(workspace)
+    if not folder:
+        raise run_common.Problem(f"unknown producer workspace {workspace}")
+    incoming = jj(folder, "log", "--no-graph", "-r", "@-", "-T", "commit_id")
+    source_change = jj(folder, "log", "--no-graph", "-r", "@-", "-T", "change_id")
+    name = getattr(run, "name", None) or run.dir.name
+    generation = (run.read().get("scope") or {}).get("generation") or len(run.read().get("legs") or [])
+    submission = f"land/{name}/{generation}/{source_change}"
+    result = authority.receipt(submission)
+    try:
+        if result is None:
+            old = authority.ref(LINE)
+            scope = None
+            if workspace.startswith("proof-line-"):
+                sys.path.append(str(Path(__file__).resolve().parents[2] / "jobs"))
+                scope = landing.phase_scope(root, run, folder)
+                phase_checks(authority, scope, incoming, old)
+            candidate = incoming
+            if not authority.ancestor(old, incoming) and not authority.ancestor(incoming, old):
+                words = message or (generated_subject("Merge", name + " into the line"),)
+                candidate = merge_candidate(root, old, incoming, words)
+            def fence(request):
+                if scope and landing.phase_scope(root, run, folder) != scope:
+                    return "phase ownership or generation changed during preparation"
+            result = submit(services, authority, submission, old, candidate, producer_root=folder,
+                            phase=scope, fence=fence)
+        if result["state"] not in ("accepted", "satisfied"):
+            raise WriterError(json.dumps(result, sort_keys=True))
+        # Publishing the canonical ref also covers an exit before the jj workspace reflects it.
+        with landing.sync_lock(root):
+            try:
+                checkout = refresh(authority)
+            except WriterError as exc:
+                checkout = {"state": "pending", "reason": str(exc)}
+        return {"landed": result["state"], "commit": result["after"], "submission": submission,
+                "receipt": result["descriptor"], "workspaceView": checkout}
+    except (WriterError, OSError) as exc:
+        raise run_common.Problem(str(exc)) from exc

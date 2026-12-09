@@ -596,3 +596,11 @@ its expected parent. `writer reconcile` reconstructs events and deliveries after
 reports the current ref, cursor and each delivery. `writer retry EVENT CONSUMER` reopens one blocked or delayed
 delivery. The event index is under the common Git directory in `itl-writer-v1/`. A local archive receipt covers
 workspace loss. A verified private transfer covers loss of the archive disk.
+
+On an initialized line, ordinary commits freeze changed paths from one working-copy snapshot. A sparse private
+workspace builds the candidate and its session manifest. Its producer identity comes from the actual invocation.
+An additional activity trailer has its own cut. `sync.py commit --submission KEY --expected SHA --only PATH -m MESSAGE`
+can also submit explicitly. Worker phases use their watcher's scoped landing. Ordinary commits retain the
+per-path `in the commit` acknowledgements. A repeated submission can retrieve the same outcome after further edits.
+The watcher validates the producer's phase files at their immutable revision and records the integration checkout's
+refresh separately.

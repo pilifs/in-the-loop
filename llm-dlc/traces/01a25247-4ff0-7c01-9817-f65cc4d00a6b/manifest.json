@@ -12,26 +12,26 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-12-07T20:52:15.837Z",
-  "ended": "2026-12-09T16:16:18.528Z",
-  "duration_seconds": 156243,
+  "ended": "2026-12-09T16:27:48.486Z",
+  "duration_seconds": 156933,
   "stats": {
     "turns": 10,
-    "api_calls": 1524,
-    "tool_calls": 3328,
-    "tool_errors": 109,
+    "api_calls": 1568,
+    "tool_calls": 3432,
+    "tool_errors": 113,
     "compactions": 5,
     "peak_context_tokens": 550463,
     "usage": {
-      "input_tokens": 1631041,
-      "output_tokens": 844303,
-      "cache_read_input_tokens": 422944896,
+      "input_tokens": 1669014,
+      "output_tokens": 868516,
+      "cache_read_input_tokens": 436180096,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 1640,
-    "exec": 1476,
-    "apply_patch": 178,
+    "Bash": 1691,
+    "exec": 1520,
+    "apply_patch": 187,
     "wait": 30,
     "send_message_to_user_async": 3,
     "sleep": 1
@@ -69,6 +69,7 @@
     "llm-dlc/tools/agy_guard.py",
     "llm-dlc/tools/brief_queue.py",
     "llm-dlc/tools/cache_files.py",
+    "llm-dlc/tools/capture_store.py",
     "llm-dlc/tools/commit_writer.py",
     "llm-dlc/tools/detections.py",
     "llm-dlc/tools/landing.py",
@@ -102,9 +103,11 @@
     "llm-dlc/tools/verified_bytes.py",
     "llm-dlc/tools/writer_checks.py",
     "llm-dlc/tools/writer_commit.py",
+    "llm-dlc/tools/writer_effects.py",
     "llm-dlc/tools/writer_ledger.py",
     "llm-dlc/tools/writer_workspace.py",
     "verification/README.md",
+    "verification/experiments/event-driven-commits/rehearse.py",
     "verification/experiments/run-operations-recovery/baseline.py",
     "verification/experiments/run-operations-recovery/handoff.md",
     "verification/experiments/run-operations-recovery/incidents.py",
@@ -194,24 +197,24 @@
     {
       "index": 5,
       "started": "2026-12-09T15:44:48.279Z",
-      "ended": "2026-12-09T16:16:18.528Z",
+      "ended": "2026-12-09T16:27:48.486Z",
       "turns": 2,
-      "api_calls": 93,
+      "api_calls": 137,
       "usage": {
-        "input_tokens": 212372,
-        "output_tokens": 58216,
-        "cache_read_input_tokens": 17374336,
+        "input_tokens": 250345,
+        "output_tokens": 82429,
+        "cache_read_input_tokens": 30609536,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 274256
+      "peak_context_tokens": 331970
     }
   ],
   "log": {
-    "sha256": "40f67d7fd45ad3b0b7d93944b648f8cc4b2d717d4f7cc3f50fb2f075a30c86a1",
-    "bytes": 24064521,
-    "lines": 12688,
-    "gzip_bytes": 4617731,
-    "path": "llm-dlc/traces/01a25247-4ff0-7c01-9817-f65cc4d00a6b/logs/40f67d7fd45ad3b0b7d93944b648f8cc4b2d717d4f7cc3f50fb2f075a30c86a1.jsonl.gz"
+    "sha256": "15d90711b5f1405e56bf10d9e0753e4565140a8484550bdd9194e052a6a40480",
+    "bytes": 24851550,
+    "lines": 13070,
+    "gzip_bytes": 4774203,
+    "path": "llm-dlc/traces/01a25247-4ff0-7c01-9817-f65cc4d00a6b/logs/15d90711b5f1405e56bf10d9e0753e4565140a8484550bdd9194e052a6a40480.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -582,6 +585,14 @@
       "summary": "Recover accepted local submissions from Git (verification pending)",
       "body": "The canonical tip, once-only acceptance and linked descriptor move together. Pin candidate and parent objects before evaluation, check exact scope, checkpoint exposure and local archive custody outside the writer lock, and reconstruct events and leased deliveries after an interrupted response. The five focused controls pass in a disposable jj repository. A disk-full archive refuses admission and verifies the same retained bytes on retry.\n\nWorker job 20261209-160446-recover-canonical-landings-and-verified-05d064949a04 repeats the controls. The changed selection exercised 64 suites. Its service-contract and landing-timing regressions were corrected and the affected checks rerun. Next route ordinary commits and watcher landings through the authority and rehearse two independent landings while publication is unavailable.",
       "log_sha256": "40f67d7fd45ad3b0b7d93944b648f8cc4b2d717d4f7cc3f50fb2f075a30c86a1"
+    },
+    {
+      "change_id": "uokqtvrsrrwskpknquvwywztzlzuqqpq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Land scoped work through the watcher (verification pending)",
+      "body": "An initialized authority prepares ordinary commits in sparse private jj workspaces, acknowledges scoped files and refreshes the integration view after acceptance. A two-producer outage rehearsal removed a producer, restored both immutable cuts and published the first while the second stayed on develop. Real fixture default run a781bc8610e04b30ac00107eae9a10d5 passed both targets. Without its covering receipt the release refused and main stayed put. The prior five-control job passed in 2.4 seconds.\n\nVerification jobs 20261209-162014-rehearse-two-watcher-landings-during-a-p-498a5365cdc2 and 20261209-162021-exercise-the-stock-release-rehearsal-for-c03d7340f09c retain the outage and stock readbacks. Next seal and index incremental capture segments, qualify policy changes and move each downstream consumer through its own fenced delivery.",
+      "log_sha256": "15d90711b5f1405e56bf10d9e0753e4565140a8484550bdd9194e052a6a40480"
     }
   ],
   "logs": {
@@ -595,6 +606,12 @@
       "bytes": 12292207,
       "lines": 6051,
       "gzip_bytes": 2329469,
+      "url": null
+    },
+    "15d90711b5f1405e56bf10d9e0753e4565140a8484550bdd9194e052a6a40480": {
+      "bytes": 24851550,
+      "lines": 13070,
+      "gzip_bytes": 4774203,
       "url": null
     },
     "1c0cf8e36376e3e8a1b9974ed9c87aa8e167407fd8768f390684e78707ea2fcd": {

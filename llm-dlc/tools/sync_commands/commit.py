@@ -9,6 +9,12 @@ import sys
 
 
 def run(services: Services, args: list[str]) -> int:
+    explicit = None
+    if args[:1] == ["--submission"]:
+        if len(args) < 5 or args[2] != "--expected":
+            print("usage: sync.py commit --submission KEY --expected SHA [--only PATH ...] -m SUMMARY", file=sys.stderr)
+            return 2
+        explicit, args = {"submission": args[1], "expected": args[3]}, args[4:]
     try:
         only, args = services.repo.only_paths(args)
     except services.state.Ambiguous as unclear:
@@ -18,6 +24,18 @@ def run(services: Services, args: list[str]) -> int:
     if message is None or only == []:
         print("usage: sync.py commit [--only PATH ...] -m SUMMARY [-m PARAGRAPH ...]", file=sys.stderr)
         return 2
+    from writer_workspace import configured
+    from commit_writer import WriterError
+    try:
+        authority = configured(services.repo.REPO)
+        if authority:
+            import writer_commit
+            return writer_commit.commit(services, authority, only, message, explicit)
+        if explicit:
+            raise WriterError("no canonical writer is configured for this submission")
+    except (WriterError, OSError) as exc:
+        print(f"commit: {exc}", file=sys.stderr)
+        return 1
     made = services.operations.beside(only, message) if only else None
     if made:
         if made["theirs"]:
