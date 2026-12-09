@@ -1,0 +1,72 @@
+{
+  "schema": "resilience4j-2506-schedule-check/v1",
+  "scenario": "OnePermitOwnedOnceByCancelAndRelease",
+  "allowed": [
+    "cancel=true W1=cancelled W2=granted available=0 events=P returned=W2 final=1",
+    "cancel=false W1=granted W2=pending available=0 events=P returned=W1 W2-after=granted available-after=0 events-after=P,P returned-last=W2 final=1"
+  ],
+  "verdict": "refuted",
+  "complete": false,
+  "runs": 60,
+  "transitions": 34621,
+  "instructions": 99600,
+  "longestRun": 813,
+  "terminals": [
+    {
+      "terminal": "cancel=false W1=granted W2=pending available=0 events=P returned=W1 W2-after=granted available-after=0 events-after=P,P returned-last=W2 final=1 | returned,returned",
+      "kind": "complete",
+      "runs": 10,
+      "first": 0
+    },
+    {
+      "terminal": "cancel=true W1=cancelled W2=pending available=0 events=none owners=0 ledger=broken | returned,returned",
+      "kind": "complete",
+      "runs": 50,
+      "first": 10
+    }
+  ],
+  "outside": [
+    "cancel=true W1=cancelled W2=pending available=0 events=none owners=0 ledger=broken | returned,returned"
+  ],
+  "firstStop": "60 runs made and a further order still asked for",
+  "runLimit": 60,
+  "ranWhole": {},
+  "clockReads": 10,
+  "replaysInReceipt": [],
+  "recordsBytes": 367626,
+  "recordsSha256": "afac0347862a60707be331c5d2b9c35672335577540c915a61135df59f56722e",
+  "controllerSha256": "184536af407ac41a782ee714d52df1fcabe38c9532c8022bdeca16d6de92b75e",
+  "scenarioSha256": "cbeb34fbe5618daa531877af21a6c284c2853a591611240ffac4c7dddd73b135",
+  "scenarioLines": 248,
+  "explorerSeconds": 128.5,
+  "exploredSeconds": 129.5,
+  "firstRunOfEachTerminal": {
+    "cancel=false W1=granted W2=pending available=0 events=P returned=W1 W2-after=granted available-after=0 events-after=P,P returned-last=W2 final=1": 0,
+    "cancel=true W1=cancelled W2=pending available=0 events=none owners=0 ledger=broken": 10
+  },
+  "predicted": "refuted",
+  "dependence": {
+    "dependentPairsARun": {
+      "least": 5,
+      "most": 15
+    },
+    "ofThemOnlyThroughAFieldWithNoObject": {
+      "least": 0,
+      "most": 0
+    },
+    "accessesARunOfFieldsWithNoObject": {}
+  },
+  "outsideReplayedByThisStep": [
+    {
+      "terminal": "cancel=true W1=cancelled W2=pending available=0 events=none owners=0 ledger=broken | returned,returned",
+      "foundInRun": 10,
+      "scheduleLength": 504,
+      "runTwiceMore": [
+        "cancel=true W1=cancelled W2=pending available=0 events=none owners=0 ledger=broken | returned,returned",
+        "cancel=true W1=cancelled W2=pending available=0 events=none owners=0 ledger=broken | returned,returned"
+      ],
+      "allThreeTheSameRun": true
+    }
+  ],
+  "wallSeconds": 134.2
+}

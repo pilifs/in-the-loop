@@ -1,0 +1,190 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "42abe37691e54e8e818107ad85b872fd6d9573f43903b10b1c7f665ca6c05652",
+  "runtimeSha256": "b53da76a33e48891d56c5d61cd4fe06d865eae5269c99cb5db5e6a0916d669a5",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/AsyncHistories.java": "6ba2eefabc8e15df0e8e1e0fe89a06ab4d102ec3f755d6e4bcba5206a63314cc",
+    "caller/GatedHandoff.java": "2a9224a041a1021914fb854709908398607e2ca3f4331446c46ffbb6933c7225",
+    "caller/PermitHistories.java": "0c8b74d9d040ab4d51fc770d4809d10978c4cfd329dba2dfa4ddd0111d966a3e",
+    "caller/PublicCaller.java": "71bf203e3a1de4a5e923f72574b5e90fb66ab6a5a096e145f0c0ded0b65fb5ac",
+    "fixtures/fix-source/SemaphoreBulkhead.java": "ef1ed7d6a57b5e038c3af47b58b544848e57bfdb3b9a1fb686852c35a7d2e1c4"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "AsyncHistories.class": "912bda20af87299070a67fd3824a959281e7501d7a609fd63046fe8dec11c1ad",
+        "GatedHandoff$Session.class": "de9b711a1535eff329ce50d0c40ae55b6db0d5c1447d894fdd6cd4ca0b5e5246",
+        "GatedHandoff$Unobserved.class": "5701d4df2dcb1a87db70c05f4bde731a4e746fe974d8268463099746ccece705",
+        "GatedHandoff.class": "bffb651728d0bf105f779ebe2fad4eaa85d623568aa6224954d07654ca6b9f5a",
+        "PermitHistories$Call.class": "3a68499c19837df75f6fe3c5087c182ae46e9c0b26bcb5e74156b36b4d3e478f",
+        "PermitHistories$Run.class": "d1a281f04e5779807a92e95f8a6905d6a9cd5c9375e467f70dc72252da195558",
+        "PermitHistories.class": "c6f52d76bda6b7cab55746ceab8ffd70b4809ad0a5b8cb85fbe743a18d98475d",
+        "PublicCaller.class": "7bd08155db216f09da35ddf4abc9ac7e4b389f8211558203ff11b9838499e17f",
+        "UpgradeObservation.class": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "X4.3",
+          "outcome": {
+            "return": "available=1,0,1,0,1 events=P,P | start[available=1 events=] acquire[available=0 events=P] release[available=1 events=P] acquire[available=0 events=P,P] release[available=1 events=P,P]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "X4.17",
+          "outcome": {
+            "return": "async-entry=absent wait=acquirePermission caller-while-held=TIMED_WAITING(in SemaphoreBulkhead.tryEnterBulkhead) after-release=caller-returned available=0,0,1 events=P | while-held[available=0 events=] after-release[available=0 events=P] second-caller-returns-permit[available=1 events=P]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "X4.18",
+          "outcome": {
+            "return": "first=IllegalStateException sameException=true available=0 second=BulkheadFullException events=P,R | start[available=1 events=] first->threw(IllegalStateException,the listener's own)[available=0 events=P] second->threw(BulkheadFullException)[available=0 events=P,R]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "X4.1",
+          "outcome": {
+            "return": "cancel=true W1=cancelled W2=granted available=0,1 events=P | queued[W1=pending W2=pending available=0 events=] cancel->true[W1=cancelled W2=pending available=0 events=] release[W1=cancelled W2=granted available=0 events=P] return(W2)[W1=cancelled W2=granted available=1 events=P]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "X4.2",
+          "outcome": {
+            "return": "cancel=false W1=granted W2=pending,granted available=0,0,1 events=P,P | queued[W1=pending W2=pending available=0 events=] release[W1=granted W2=pending available=0 events=P] cancel->false[W1=granted W2=pending available=0 events=P] return(W1)[W1=granted W2=granted available=0 events=P,P] return(W2)[W1=granted W2=granted available=1 events=P,P]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "X4.3",
+          "outcome": {
+            "return": "available=1,0,1,0,1 events=P,P | start[available=1 events=] acquire[available=0 events=P] release[available=1 events=P] acquire[available=0 events=P,P] release[available=1 events=P,P]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "X4.4",
+          "outcome": {
+            "return": "expiry, cancel, release: queued[W1=pending W2=pending available=0 events=];T:expiry(scheduled task)[W1=rejected(BulkheadFullException) W2=pending available=0 events=R];C:cancel->false[W1=rejected(BulkheadFullException) W2=pending available=0 events=R];H:release[W1=rejected(BulkheadFullException) W2=granted available=0 events=R,P];drained[owners=W2 available=0];return(W2)[W1=rejected(BulkheadFullException) W2=granted available=1 events=R,P];end[owners=none available=1] || cancel, expiry, release: queued[W1=pending W2=pending available=0 events=];C:cancel->true[W1=cancelled W2=pending available=0 events=];T:expiry(cancelled task: no action)[W1=cancelled W2=pending available=0 events=];H:release[W1=cancelled W2=granted available=0 events=P];drained[owners=W2 available=0];return(W2)[W1=cancelled W2=granted available=1 events=P];end[owners=none available=1] || release, expiry, cancel: queued[W1=pending W2=pending available=0 events=];H:release[W1=granted W2=pending available=0 events=P];T:expiry(cancelled task: no action)[W1=granted W2=pending available=0 events=P];C:cancel->false[W1=granted W2=pending available=0 events=P];drained[owners=W1 available=0];return(W1)[W1=granted W2=granted available=0 events=P,P];return(W2)[W1=granted W2=granted available=1 events=P,P];end[owners=none available=1] || expiry decided, then cancel and release, then expiry completes: queued[W1=pending W2=pending available=0 events=];T:at completeExceptionally(W1) in the timeout action[state=EXPIRED queued=W1,W2 permits=0];C:cancel->false[W1=pending W2=pending available=0 events=];H:release[W1=pending W2=granted available=0 events=P];T:expiry(scheduled task)[W1=rejected(BulkheadFullException) W2=granted available=0 events=P,R];drained[owners=W2 available=0];return(W2)[W1=rejected(BulkheadFullException) W2=granted available=1 events=P,R];end[owners=none available=1] || release polled W1, then expiry and cancel, then release resumes: queued[W1=pending W2=pending available=0 events=];H:at tryGrant(W1) in the drain of releasePermission[state=PENDING queued=W2 permits=0];T:expiry(scheduled task)[W1=rejected(BulkheadFullException) W2=pending available=0 events=R];C:cancel->false[W1=rejected(BulkheadFullException) W2=pending available=0 events=R];H:release[W1=rejected(BulkheadFullException) W2=granted available=0 events=R,P];drained[owners=W2 available=0];return(W2)[W1=rejected(BulkheadFullException) W2=granted available=1 events=R,P];end[owners=none available=1] || cancel decided, then expiry and release, then cancel completes: queued[W1=pending W2=pending available=0 events=];C:at super.cancel(W1)[state=CANCELLED queued=W1,W2 permits=0];T:expiry(scheduled task)[W1=pending W2=pending available=0 events=];H:release[W1=pending W2=granted available=0 events=P];C:cancel->true[W1=cancelled W2=granted available=0 events=P];drained[owners=W2 available=0];return(W2)[W1=cancelled W2=granted available=1 events=P];end[owners=none available=1]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "X4.5",
+          "outcome": {
+            "return": "trace=P,enter,exit,P,W2-success cancel=false available=0,1 | at-exit[W2=pending available=1] queued[W1=pending W2=pending available=0 trace=] release->returned[W1=granted W2=granted available=0 trace=P,enter,exit,P,W2-success] cancel->false[W1=granted W2=granted available=0 trace=P,enter,exit,P,W2-success] return(W2)[W1=granted W2=granted available=1 trace=P,enter,exit,P,W2-success]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "X4.7",
+          "outcome": {
+            "return": "original SemaphoreBulkhead.class=03100db05a929bd5429e7add5e25e244495cc722f0933b669eb21a819765a21e: queued[W1=pending W2=pending available=0 events=];H:at tryGrant(W1) in the drain of releasePermission[state=PENDING queued=W2 permits=0];C:cancel->true[W1=cancelled W2=pending available=0 events=];H:release[W1=cancelled W2=granted available=0 events=P];drained[owners=W2 available=0];return(W2)[W1=cancelled W2=granted available=1 events=P];end[owners=none available=1] || recompiled-unchanged SemaphoreBulkhead.class=07c91052b23d33c484365bddc0ba62a63bfea4b67fe3728525289055fe8b6f23: queued[W1=pending W2=pending available=0 events=];H:at tryGrant(W1) in the drain of releasePermission[state=PENDING queued=W2 permits=0];C:cancel->true[W1=cancelled W2=pending available=0 events=];H:release[W1=cancelled W2=granted available=0 events=P];drained[owners=W2 available=0];return(W2)[W1=cancelled W2=granted available=1 events=P];end[owners=none available=1] || lost-reserved-permit SemaphoreBulkhead.class=b3f910077caa2260fe54b80c8de1c9256649a7dbf6bbac4969df7e87f4d612cf: queued[W1=pending W2=pending available=0 events=];H:at tryGrant(W1) in the drain of releasePermission[state=PENDING queued=W2 permits=0];C:cancel->true[W1=cancelled W2=pending available=0 events=];H:release[W1=cancelled W2=pending available=0 events=];drained[owners=none available=0];end[owners=none available=0]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "X4.8",
+          "outcome": {
+            "return": "sameException=true W1=pending available=1 events=F | queued[W1=pending available=0 events=] onComplete->threw(IllegalStateException,the listener's own)[W1=pending available=1 events=F] withdraw(W1)->true[W1=cancelled available=1 events=F]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "X4.9",
+          "outcome": {
+            "return": "sameException=true first=no-future available=0 second=BulkheadFullException events=P,R | start[available=1 events=] first->threw(IllegalStateException,the listener's own)[available=0 events=P] second->future(rejected(BulkheadFullException))[available=0 events=P,R]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "X4.10",
+          "outcome": {
+            "return": "release=IllegalArgumentException sameException=false W1=granted W2=granted trace=P,enter,exit,P,W2-success available=1 | at-exit[W2=pending available=1] queued[W1=pending W2=pending available=0 trace=] release->threw(IllegalArgumentException:Self-suppression not permitted,cause=the listener's own)[W1=granted W2=granted available=0 trace=P,enter,exit,P,W2-success] return(W2)[W1=granted W2=granted available=1 trace=P,enter,exit,P,W2-success]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "X4.11",
+          "outcome": {
+            "return": "release=IllegalStateException sameException=true W1=granted W2=granted trace=P,enter,exit,P,W2-success available=1 | at-exit[W2=pending available=1] queued[W1=pending W2=pending available=0 trace=] release->threw(IllegalStateException,the listener's own)[W1=granted W2=granted available=0 trace=P,enter,exit,P,W2-success] return(W2)[W1=granted W2=granted available=1 trace=P,enter,exit,P,W2-success]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "X4.12",
+          "outcome": {
+            "return": "first-release=IllegalArgumentException W3=pending available=1 W4=pending settled-available=1 | at-exit[W2=pending available=1] queued[W1=pending W2=pending available=0 trace=] release->threw(IllegalArgumentException:Self-suppression not permitted,cause=the listener's own)[W1=granted W2=granted available=0 trace=P,enter,exit,P,W2-success] return(W2)[W1=granted W2=granted available=1 trace=P,enter,exit,P,W2-success] H2:acquire[W1=granted W2=granted available=0 trace=P,enter,exit,P,W2-success,P] W3 queued[W1=granted W2=granted W3=pending available=0 trace=P,enter,exit,P,W2-success,P] H2:release->returned[W1=granted W2=granted W3=pending available=1 trace=P,enter,exit,P,W2-success,P] W4 queued[W1=granted W2=granted W3=pending W4=pending available=1 trace=P,enter,exit,P,W2-success,P] withdraw(W3)->true[W1=granted W2=granted W3=cancelled W4=pending available=1 trace=P,enter,exit,P,W2-success,P] withdraw(W4)->true[W1=granted W2=granted W3=cancelled W4=cancelled available=1 trace=P,enter,exit,P,W2-success,P]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "X4.13",
+          "outcome": {
+            "return": "first-release=IllegalStateException W3=granted available=0 W4=pending settled-available=1 | at-exit[W2=pending available=1] queued[W1=pending W2=pending available=0 trace=] release->threw(IllegalStateException,the listener's own)[W1=granted W2=granted available=0 trace=P,enter,exit,P,W2-success] return(W2)[W1=granted W2=granted available=1 trace=P,enter,exit,P,W2-success] H2:acquire[W1=granted W2=granted available=0 trace=P,enter,exit,P,W2-success,P] W3 queued[W1=granted W2=granted W3=pending available=0 trace=P,enter,exit,P,W2-success,P] H2:release->returned[W1=granted W2=granted W3=granted available=0 trace=P,enter,exit,P,W2-success,P,P] W4 queued[W1=granted W2=granted W3=granted W4=pending available=0 trace=P,enter,exit,P,W2-success,P,P] return(W3)[W1=granted W2=granted W3=granted W4=granted available=0 trace=P,enter,exit,P,W2-success,P,P,P] return(W4)[W1=granted W2=granted W3=granted W4=granted available=1 trace=P,enter,exit,P,W2-success,P,P,P]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "X4.14",
+          "outcome": {
+            "return": "release=AssertionError sameError=true W1=granted W2=pending,pending available=0,1 events=P | queued[W1=pending W2=pending available=0 events=] release->threw(AssertionError,the listener's own)[W1=granted W2=pending available=0 events=P] return(W1)[W1=granted W2=pending available=1 events=P] withdraw(W2)->true[W1=granted W2=cancelled available=1 events=P]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "X4.15",
+          "outcome": {
+            "return": "second-call=IllegalStateException future=none available=0,0 owners-after-W1-returns=none events=F,P,P | queued[W1=pending available=0 events=] onComplete->threw(IllegalStateException,the listener's own)[W1=pending available=1 events=F] second-call->threw(IllegalStateException,the listener's own)[W1=granted available=0 events=F,P] return(W1)[W1=granted available=0 events=F,P,P]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "X4.16",
+          "outcome": {
+            "return": "second-call=returned future=W2 available=0,0 owners-after-W1-returns=W2 events=F,P,P | queued[W1=pending available=0 events=] onComplete->threw(IllegalStateException,the listener's own)[W1=pending available=1 events=F] second-call->future[W1=granted W2=pending available=0 events=F,P] return(W1)[W1=granted W2=granted available=0 events=F,P,P] return(W2)[W1=granted W2=granted available=1 events=F,P,P]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "X4.17",
+          "outcome": {
+            "return": "async-entry=present wait=acquirePermissionAsync caller-while-held=returned(future=pending) after-release=future-granted available=0,0,1 events=P | while-held[available=0 events=] after-release[available=0 events=P] second-caller-returns-permit[available=1 events=P]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "X4.18",
+          "outcome": {
+            "return": "first=IllegalStateException sameException=true available=0 second=BulkheadFullException events=P,R | start[available=1 events=] first->threw(IllegalStateException,the listener's own)[available=0 events=P] second->threw(BulkheadFullException)[available=0 events=P,R]"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

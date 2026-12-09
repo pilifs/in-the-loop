@@ -1,0 +1,58 @@
+{
+  "schema": "resilience4j-2506-schedule-check/v1",
+  "scenario": "OnePermitOwnedOnceWithInlineReturn",
+  "allowed": [
+    "cancel=true W1=cancelled W2=granted callback-exit=absent trace=P,W2-success available=0 returned=W2 final=1",
+    "cancel=false W1=granted W2=granted callback-exit=W2-pending,1 trace=P,enter,exit,P,W2-success available=0 returned=W1-in-callback,W2 final=1"
+  ],
+  "verdict": "open",
+  "complete": false,
+  "runs": 200,
+  "transitions": 320056,
+  "instructions": 925643,
+  "longestRun": 1990,
+  "terminals": [
+    {
+      "terminal": "cancel=false W1=granted W2=granted callback-exit=W2-pending,1 trace=P,enter,exit,P,W2-success available=0 returned=W1-in-callback,W2 final=1 | returned,returned",
+      "kind": "complete",
+      "runs": 20,
+      "first": 0
+    },
+    {
+      "terminal": "cancel=true W1=cancelled W2=granted callback-exit=absent trace=P,W2-success available=0 returned=W2 final=1 | returned,returned",
+      "kind": "complete",
+      "runs": 180,
+      "first": 20
+    }
+  ],
+  "outside": [],
+  "firstStop": "200 runs made and a further order still asked for",
+  "runLimit": 200,
+  "ranWhole": {},
+  "clockReads": 220,
+  "replaysInReceipt": [],
+  "recordsBytes": 3081023,
+  "recordsSha256": "bd4fd52ba09003cab177e5442b4c6a4def7aa6093a97ea6fb217e1d5a60bad04",
+  "controllerSha256": "184536af407ac41a782ee714d52df1fcabe38c9532c8022bdeca16d6de92b75e",
+  "scenarioSha256": "fdad33f9c1234c0fc46f7757536657d61eb727cab41c9eed1f0c278aafbdc15f",
+  "scenarioLines": 296,
+  "explorerSeconds": 690.6,
+  "exploredSeconds": 691.8,
+  "firstRunOfEachTerminal": {
+    "cancel=false W1=granted W2=granted callback-exit=W2-pending,1 trace=P,enter,exit,P,W2-success available=0 returned=W1-in-callback,W2 final=1": 0,
+    "cancel=true W1=cancelled W2=granted callback-exit=absent trace=P,W2-success available=0 returned=W2 final=1": 20
+  },
+  "predicted": "open at 200 runs",
+  "dependence": {
+    "dependentPairsARun": {
+      "least": 7,
+      "most": 21
+    },
+    "ofThemOnlyThroughAFieldWithNoObject": {
+      "least": 0,
+      "most": 0
+    },
+    "accessesARunOfFieldsWithNoObject": {}
+  },
+  "wallSeconds": 704.0
+}

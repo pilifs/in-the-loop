@@ -12,24 +12,24 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-08T00:17:24.462Z",
-  "ended": "2026-12-09T02:27:07.378Z",
-  "duration_seconds": 94183,
+  "ended": "2026-12-09T03:32:59.545Z",
+  "duration_seconds": 98135,
   "stats": {
     "turns": 114,
-    "api_calls": 1629,
-    "tool_calls": 1700,
+    "api_calls": 1658,
+    "tool_calls": 1732,
     "tool_errors": 18,
     "compactions": 19,
     "peak_context_tokens": 565887,
     "usage": {
-      "input_tokens": 37459,
-      "output_tokens": 2743701,
-      "cache_read_input_tokens": 467041872,
-      "cache_creation_input_tokens": 7182141
+      "input_tokens": 37517,
+      "output_tokens": 2787423,
+      "cache_read_input_tokens": 471743968,
+      "cache_creation_input_tokens": 7254507
     }
   },
   "tools": {
-    "Bash": 1459,
+    "Bash": 1491,
     "Read": 143,
     "Write": 92,
     "Edit": 3,
@@ -389,24 +389,24 @@
     {
       "index": 19,
       "started": "2026-12-09T02:22:15.581Z",
-      "ended": "2026-12-09T02:27:07.378Z",
+      "ended": "2026-12-09T03:32:59.545Z",
       "turns": 1,
-      "api_calls": 29,
+      "api_calls": 58,
       "usage": {
-        "input_tokens": 58,
-        "output_tokens": 25552,
-        "cache_read_input_tokens": 2706901,
-        "cache_creation_input_tokens": 112791
+        "input_tokens": 116,
+        "output_tokens": 69274,
+        "cache_read_input_tokens": 7408997,
+        "cache_creation_input_tokens": 185157
       },
-      "peak_context_tokens": 124670
+      "peak_context_tokens": 197036
     }
   ],
   "log": {
-    "sha256": "bd400485b1ee5c7fd7805c1745392d4b21cfb66057c1d932a0b8f26e6ee13276",
-    "bytes": 58003773,
-    "lines": 19372,
-    "gzip_bytes": 11077554,
-    "path": "llm-dlc/traces/ad0032ad-7ef1-4a38-b793-2096de294906/logs/bd400485b1ee5c7fd7805c1745392d4b21cfb66057c1d932a0b8f26e6ee13276.jsonl.gz"
+    "sha256": "57b436f1d36da60ed439aa63b4ac974271d537e9d6298cff934f235ea6559552",
+    "bytes": 58558638,
+    "lines": 19695,
+    "gzip_bytes": 11144829,
+    "path": "llm-dlc/traces/ad0032ad-7ef1-4a38-b793-2096de294906/logs/57b436f1d36da60ed439aa63b4ac974271d537e9d6298cff934f235ea6559552.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -825,6 +825,14 @@
       "summary": "Keep the first Resilience4j #2506 schedule job's records and queue the corrected review job (verification pending)",
       "body": "Reassessment schedule-cover-1 of resilience4j/resilience4j#2506 (round 2 of the concurrency transfer study, X4). The first job, 20261208-181125-pr-resilience4j-2506-review-b556d961, ran under plan revision 1 and passed, and every measurement came out as registered: with the schedule explorer as landed the three explorations of the original fix archives stopped unfinished at their run limits with only allowed observations (X4.6: 600 runs, both allowed observations, the cancellation-first one first at run 144; X4.19: 200 runs; X4.20: 150 runs), the state with nothing shaped was refused for the scheduler's worker thread, and the same explorer reached the lost permit on the diagnostic class at run 144 of 400. Its records are added under runs/ as they came (51 files).\n\nThe publisher refused to make a review from that job: 'successful attempts disagree on (X4.7, fix)'. The fault is in the case's own job step, not in a measurement. The step replaces X4.7's finite row, whose one line holds three subjects, by an open row that points at the line kept whole; it did so with an augmented assignment that read the list of rows before the called function replaced it, so the finite row stayed in the execution beside the open one. This is a harness failure, and the round allows one diagnosis and one corrected attempt.\n\nThe correction is that one statement in review() of public/adapter/review_one_permit_schedules.py. No scenario, run limit, diagnostic or prediction changed. Plan revision 2 records the first job in the plan's account of prior work and changes nothing else; it is needed because the publisher reads the rows of every passed attempt made under the plan in force and the first job's execution is a kept record that is never changed. Under revision 2 the first job is listed as an attempt made under revision 1 and its finite observations are graded against that plan.\n\nThe corrected job is 20261208-181125-pr-resilience4j-2506-review-a206aacc (batch pr-resilience4j-2506-5b07519d9213-proof, where it supersedes the first job in the row). It is the second of at most three jobs for the case.\n\nVerified: the tests chosen for the change pass (3 targets, 59 tests). Two rehearsals that write nothing into the checkout and are no evidence: the publisher's collection with revision 2 in force lists the first job as an attempt under revision 1 with 20 finite rows matched and refuses nothing; and the publisher's whole publication, run on the first job's rows as the corrected step writes them with its output sent to a scratch folder, gives a reported review with 19 finite sides matched, X4.6, X4.7, X4.19 and X4.20 open on the fix, the 17 fix-only claims open on the parent, seven remaining-defect findings and three questions. evidence-notes.md holds the first job's numbers and the next action; fork-story.md has the snag.",
       "log_sha256": "bd400485b1ee5c7fd7805c1745392d4b21cfb66057c1d932a0b8f26e6ee13276"
+    },
+    {
+      "change_id": "qoprzqkswvoksnlomtvuwywpukynwkww",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Publish the Resilience4j #2506 schedule-cover review: one permit's ownership stays open at the explorer's run limits",
+      "body": "Reassessment schedule-cover-1 of resilience4j/resilience4j#2506 (round 2 of the concurrency transfer study, X4): what the schedule explorer, as landed, establishes on 'one bulkhead permit is owned exactly once, whichever of a cancellation, a release and an expiry wins'. The answer is no stretch result. On the original fix archives the exploration of the release against the cancellation (X4.6) stopped unfinished at its registered limit of 600 runs, with both allowed observations, nothing outside them, no refusal and a further order still asked for (661,598 transitions). The same with the first waiter's own timeout task as a third actor (X4.19) and with a return of the permit inside the grant (X4.20) stopped at 200 and 150 runs with one allowed observation each. The review reports the three as open rows. The parent has no asynchronous entry and its rows say so.\n\nThe other half of the card's condition holds: with the same scenario and allowed observations the explorer as landed reaches the lost permit on the diagnostic class that leaves out the return of a reserved permit, first at run 144 of 400, and that schedule ran twice more with the same result; one directed schedule ends in the allowed observation on the original class and on an unchanged recompilation and in the lost permit on the diagnostic class. The state made by public calls alone is refused before any transition, because the bulkhead's timeout scheduler starts a thread that is no actor; the registered scenarios use a scheduler that makes no thread, as the card allows for its timeout.\n\nWhy no search ends is measured, not guessed: the controller reports a field of a hidden class (the bulkhead's lambdas) without its object, so 5 to 92 of the 10 to 112 dependent pairs of a run exist only for that reason. The case's proposal (proposals/0baea7981eae..., a five-line change to the controller with a test, not applied to shared code) removes those pairs, and a labelled diagnostic that is no row and is not counted ran the explorations with it: 5 to 20 pairs a run, the cancellation-first observation at run 10 instead of 144, and still no end within 800, 300 and 200 runs.\n\nThe review also carries the first review's finite observations, made again: 16 caller histories on 19 sides, all as registered, among them the seven remaining defects it leads with (X4.18 on both pins; X4.8, X4.9, X4.10, X4.12, X4.14 and X4.15 on the merge only), and one question for the maintainers on what a throwing event listener is meant to leave.\n\nTwo jobs, both passed, results in commit 319b68f8b6d1 (jj change mwtlsxtupqtq): 20261208-181125-pr-resilience4j-2506-review-b556d961 under plan revision 1, which the publisher could not use because the case's own step had left X4.7's finite row beside its replacement, and 20261208-181125-pr-resilience4j-2506-review-a206aacc under plan revision 2, the one corrected attempt, whose rows the review reports. The two agree in every count, observation and first-seen run and differ in times, in the rebuilt archives' digests and in a few bytes of the compressed records. No job is pending for this case.\n\nVerified: project-publish gives state reported from the second job (19 finite sides matched, 21 open sides), with the first job listed as an attempt under revision 1 and its 20 finite rows matched; the review binds the final evidence-notes.md by digest; the tests chosen for the change are none (the case's files are run by its jobs) and the commit's check must report 0 errors. repaired-attempt.json is the round's record (stretchResult false; the lost permit shown by the landed explorer true), evidence-notes.md holds the numbers of both jobs and the harness correction, and fork-story.md is finished.",
+      "log_sha256": "57b436f1d36da60ed439aa63b4ac974271d537e9d6298cff934f235ea6559552"
     }
   ],
   "logs": {
@@ -868,6 +876,12 @@
       "bytes": 38591281,
       "lines": 12872,
       "gzip_bytes": 7389310,
+      "url": null
+    },
+    "57b436f1d36da60ed439aa63b4ac974271d537e9d6298cff934f235ea6559552": {
+      "bytes": 58558638,
+      "lines": 19695,
+      "gzip_bytes": 11144829,
       "url": null
     },
     "5e0fb8232d52fd9d1a9c6943f54828be99d41cc1961673e32394f96d169ba89d": {

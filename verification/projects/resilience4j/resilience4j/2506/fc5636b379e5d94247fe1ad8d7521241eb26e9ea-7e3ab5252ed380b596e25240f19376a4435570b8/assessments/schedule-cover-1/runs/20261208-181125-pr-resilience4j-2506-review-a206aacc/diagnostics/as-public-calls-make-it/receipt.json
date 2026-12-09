@@ -1,0 +1,42 @@
+{
+  "schema": "schedule-cover/v1",
+  "scenario": "OnePermitOwnedOnceOnTheBulkheadsOwnScheduler",
+  "actors": 2,
+  "memoryModel": "sequential consistency",
+  "jvm": "OpenJDK 64-Bit Server VM 21.0.13",
+  "jdk": {
+    "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
+    "JAVA_VERSION": "21.0.13",
+    "IMPLEMENTOR": "Eclipse Adoptium"
+  },
+  "vmOptions": [
+    "-Xint"
+  ],
+  "timedWaits": null,
+  "sources": {
+    "ScheduleController.java": "5cda75f1438e3756fbac3447852c829e6ae5f2d05695ac505e6bd4b4fbd7082c",
+    "ScheduleMain.java": "85b5c2c17f29b21a27dbc02e8b8371b974b102a5ad3ea2186f67900b2dfe63ff"
+  },
+  "explorer": "b7184f573f074ab8116d3548de4cbae961e9966dcfe3edee6eafe6179beaa274",
+  "complete": false,
+  "refusal": {
+    "kind": "refused",
+    "class": "actors",
+    "at": "thread BulkheadPermissionTimeoutThread-thread-0",
+    "why": "a thread the scenario started that is no registered actor",
+    "run": 0,
+    "schedule": []
+  },
+  "stopped": null,
+  "runs": 1,
+  "transitions": 0,
+  "longestRun": 0,
+  "terminals": [],
+  "replays": [],
+  "ranWhole": {},
+  "records": {
+    "file": "runs.jsonl.gz",
+    "sha256": "1d598b2d6d66b963cfc9230325baba65ecfca740c47995f38190b65084a557eb"
+  },
+  "seconds": 1.4
+}

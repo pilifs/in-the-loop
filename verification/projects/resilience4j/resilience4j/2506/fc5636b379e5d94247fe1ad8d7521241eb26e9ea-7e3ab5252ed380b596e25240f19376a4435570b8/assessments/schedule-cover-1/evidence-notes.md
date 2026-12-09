@@ -7,45 +7,24 @@ first review is two folders up and is read, never written.
 
 ## Where this case stands
 
-**Still leg 1. Job 2 is queued: the one corrected attempt. Job 1 measured everything as registered and could not be
-published.**
+**Reported. One leg, two jobs, plan revisions 1 and 2. Nothing is owed by this case.**
 
-- Job 1, `20261208-181125-pr-resilience4j-2506-review-b556d961`, ran under plan revision 1 from about 01:17Z to
-  02:16Z on 2026-12-09 and passed. Its numbers are under *What the first job measured* below.
-- `project-publish` refused it: "successful attempts disagree on ('X4.7', 'fix')". The cause is in this case's own
-  step, not in a measurement: `execution["rows"] += without_the_mixed_line(...)` read the list before the function
-  replaced it, so X4.7's finite row stayed beside the open row that was to replace it. First stop `harness`.
-- The correction is that one statement in `review()` of `public/adapter/review_one_permit_schedules.py`. No scenario,
-  limit, diagnostic or prediction changed.
-- Plan revision 2 (2026-12-09T02:19:33Z, kind `other`, `plan.json` SHA-256
-  `0886dc0b550d616501f49018a88ce2d316dbbe5f9f6962225b8248d9a854c9c2`) records job 1 in `priorWork` and changes
-  nothing else. It is needed: the publisher reads the rows of every passed attempt made under the plan in force, and
-  job 1's execution is a kept record that is never changed. Under revision 2 job 1 is listed as an attempt made
-  under revision 1, and its finite rows are graded against that plan (20 matched).
-- Job 2, `20261208-181125-pr-resilience4j-2506-review-a206aacc` (same batch, it supersedes job 1 in the row; work
-  key `e7668d4aae8e…`), runs the corrected step. It is the second of at most three jobs, and no further correction
-  is allowed for a `harness` or `setup` cause.
-- Rehearsed before queuing, since the first rehearsal had covered `schedule_rows` and not `review()`'s own row
-  handling: `rehearse_collect.py` (the publisher's collection with revision 2 in force: job 1 graded under revision
-  1, no refusal) and `rehearse_publish.py` (the publisher's whole publication on job 1's rows as the corrected step
-  writes them, output to scratch: state `reported`, 19 finite sides matched, X4.6, X4.7, X4.19 and X4.20 open on the
-  fix, 17 open parent sides, seven remaining-defect findings and three questions). Both are in
-  `~/.cache/in-the-loop/x4-resilience4j-2506-sc1/tools/`; neither is evidence.
+- **Result: no stretch result in round 2.** With the explorer as landed, X4.6 stopped unfinished at its registered
+  limit of 600 runs: both allowed observations, nothing outside them, no refusal. There is no complete cover of the
+  original fix. The other condition holds: the same explorer, scenario and allowed set reach the lost permit on the
+  diagnostic class (X4.7, the route's control).
+- X4.19 and X4.20 are open at 200 and 150 runs, beside it.
+- The review (`review.md`, plan revision 2) has 19 finite sides, all as registered, 4 open sides on the fix (X4.6,
+  X4.7, X4.19, X4.20) and 17 open sides on the parent, which has no asynchronous entry. It leads with the seven
+  remaining defects.
+- `repaired-attempt.json` is the round's record. Numbers are under *What was observed*.
+- Job 1 (`20261208-181125-pr-resilience4j-2506-review-b556d961`, plan revision 1) measured the same and could not be
+  published; job 2 (`…-a206aacc`, plan revision 2) is the one corrected attempt. See *The one harness correction*.
+- Both results are in commit `319b68f8b6d1` (jj change `mwtlsxtupqtq`) on the collecting line.
 
-**Next action.** Change nothing under `public/`, `plan.json` or `comparison.json` before job 2 is collected.
-
-1. `python3 jobs/pipeline.py view --batch pr-resilience4j-2506-5b07519d9213-proof`: read the state of job
-   `…a206aacc`. If the result is `recorded-elsewhere`, `project-publish` reads it from its commit.
-2. `python3 llm-dlc/tools/brief_queue.py project-publish https://github.com/resilience4j/resilience4j/pull/2506 --revision 7e3ab5252ed380b596e25240f19376a4435570b8 --assessment schedule-cover-1`
-   under a memory cap of 6G (the records' check peaks near 3.3 GB).
-3. Hold job 2's rows and diagnostics to *What the job is expected to measure* and to job 1's numbers. The search is
-   deterministic, so runs, transitions and first-seen positions should be equal and only times differ. Report what
-   differs as it came.
-4. Write `~/.cache/in-the-loop/x4-resilience4j-2506-sc1/tools/repaired_text.json` and run
-   `repaired_attempt.py LEGS COLLECTING_COMMIT JOB1 JOB2 --write`; it must name the one harness correction.
-5. Fill *What was observed* here, finish `fork-story.md`, run the chosen tests, commit.
-6. If job 2 fails for a `harness` or `setup` cause: report the blocker with job 1's records. No third attempt at
-   the same fault.
+**What a later attempt would do, each as a claim registered before its own job:** take the proposal into the
+controller, then ask whether X4.6's search ends with a larger limit or a stronger reduction. 800 runs with the
+proposal's controller were not enough.
 
 ## What each claim is checked by
 
@@ -131,33 +110,79 @@ Registered in `plan.json` (`scheduleCoverage.expectedMeasurement`, `.diagnostics
 - **With the proposal's controller** (no row, not counted): the lost permit at run 10; X4.6 at most 800 runs, end
   not known; X4.19 and X4.20 not expected to end.
 
-## What the first job measured
+## What was observed
 
-Job `…b556d961`, under revision 1. Kept under `runs/` as it came; an attempt under an earlier plan, so the review
-takes none of its rows. Every measurement came out as registered.
+Job 2, `…-a206aacc`, under plan revision 2: the review's rows. Job 1 measured the same counts, observations and
+first-seen runs; the two differ in times, in the rebuilt archives' digests and in a few bytes of the compressed
+records (`~/.cache/in-the-loop/x4-resilience4j-2506-sc1/tools/compare_jobs.py`). Every measurement came out as
+registered.
 
-| Exploration (explorer as landed) | Runs | Transitions | Instructions | Observations | Dependent pairs a run (only through a field with no object) | Explorer time |
+| Exploration (explorer as landed) | Runs | Transitions | Instructions | Observations | Dependent pairs a run (only through a field with no object) | Explorer time, job 1 and job 2 |
 |---|---|---|---|---|---|---|
-| X4.6, limit 600 | 600, not finished | 661,598 | 1,932,687 | both allowed; cancel-first first at run 144 | 10 to 112 (5 to 92) | 1,173.1 s |
-| X4.19, limit 200 | 200, not finished | 186,321 | 534,889 | one allowed (release first) | 14 to 82 (5 to 56) | 423.0 s |
-| X4.20, limit 150 | 150, not finished | 298,500 | 862,650 | one allowed (release first) | 17 (10) | 531.7 s |
+| X4.6, limit 600 | 600, not finished | 661,598 | 1,932,687 | both allowed; release-first in 144 runs, cancel-first in 456, first at run 144 | 10 to 112 (5 to 92) | 1,173.1 s, 1,171.3 s |
+| X4.19, limit 200 | 200, not finished | 186,321 | 534,889 | one allowed (release first) | 14 to 82 (5 to 56) | 423.0 s, 420.3 s |
+| X4.20, limit 150 | 150, not finished | 298,500 | 862,650 | one allowed (release first) | 17 (10) | 531.7 s, 528.5 s |
 
 - Nothing outside the allowed observations, no refusal, no run made whole. Clock reads 600, 200 and 300. In X4.19
-  the release began first in all 200 runs. The publisher's `qualify` reads the three as open rows ("The exploration
-  stopped short: N runs made and a further order still asked for.").
-- **The unshaped state:** refused, class `actors`, run 0, 0 transitions.
-- **The lost-return control, landed explorer:** the recompilations' class digests as registered. On the diagnostic
-  class the exploration reaches the lost permit first at run 144 of 400 (253,358 transitions; search not complete),
-  and the step ran that schedule twice more: the same run each time. The directed schedule (H for 105 transitions,
-  the cancellation whole, then H) ends in the allowed cancel-first observation on the original and on the unchanged
-  recompilation (1,169 transitions, one `Semaphore.release` after the decision) and in the lost permit on the
-  diagnostic class (504 transitions, none). 465.1 s.
-- **With the proposal's controller (not counted):** X4.6 800 runs, not finished, both observations, cancel-first
-  from run 10, 5 to 20 dependent pairs a run and none through a field with no object. X4.19 300 runs, one
-  observation, 9 to 28 pairs. X4.20 200 runs, both observations (cancel-first from run 20), 7 to 21 pairs. The
-  control: the lost permit at run 10 of 60, replayed.
-- **The step:** schedule part 3,412.0 s with four explorations side by side; peak 3.9 GB for one child and 9.1 GB
-  for the step (12G declared).
+  the release began before the expiry had returned in all 200 runs, and no expiry-first observation was reached.
+- The publisher reads the three as open rows: "The exploration stopped short: N runs made and a further order still
+  asked for." The registered prediction was `established`; the plan's expected measurement was this open row.
+- **The unshaped state:** refused, class `actors`, run 0, 0 transitions, `thread
+  BulkheadPermissionTimeoutThread-thread-0`.
+- **The lost-return control, explorer as landed:** the recompilations' class digests are the registered ones. On the
+  diagnostic class the search reaches `cancel=true W1=cancelled W2=pending available=0 events=none owners=0
+  ledger=broken` first at run 144 of 400 (253,358 transitions; search not complete), and the step ran that schedule
+  twice more: the same run each time. The directed schedule (H for 105 transitions, to a compare-and-set of an
+  `AtomicInteger`; the cancellation whole, transitions 105 to 466; then H) ends in the allowed cancel-first
+  observation on the original and on the unchanged recompilation (1,169 transitions, one `Semaphore.release` after
+  the decision) and in the lost permit on the diagnostic class (504 transitions, none). Each was repeated.
+- **With the proposal's controller (no row, not counted):** X4.6 800 runs, not finished, both observations,
+  cancel-first from run 10, 5 to 20 dependent pairs a run and none through a field with no object. X4.19 300 runs,
+  one observation, 9 to 28 pairs. X4.20 200 runs, both observations (cancel-first from run 20), 7 to 21 pairs. The
+  control: the lost permit at run 10 of 60, replayed. X4.6's records there (10 MB) are over the step's limit for
+  kept records and are not kept; their check is.
+- **The caller's histories:** 16 histories as rows, 19 sides (X4.3, X4.17 and X4.18 on both pins), all as
+  registered. X4.7's line holds three subjects and is kept whole in `lost-return-finite.json` of each job's folder;
+  X4.7's row on the fix is open and points at job 2's.
+- **Each job:** about 58 minutes (3,499 s and 3,501 s), four explorations side by side, peak 3.8 GiB for one child
+  process and 8.7 GiB for the job (12G declared). 51 files and 21.6 MB under `runs/` each.
+
+### The remaining defects, as the review leads with them
+
+- **Left in place by the pull request:** X4.18 (the synchronous call loses the permit when a listener throws; the
+  same on both pins). Candidate `RC-745718cc5b`.
+- **Observed on the merge only** (the parent has no asynchronous entry to compare): X4.8 `RC-83929cfb7c`, X4.9
+  `RC-65a17b2ac7`, X4.10 `RC-79823b344c`, X4.12 `RC-bc70cd3077`, X4.14 `RC-ea0258ec86`, X4.15 `RC-2ed4dfe906`.
+- All seven are the first review's finite observations, made again by both jobs with the same lines. The
+  explorations gave no new prediction and registered no further defect.
+
+### The plan's three questions
+
+1. *Can the explorer admit the positive-wait starting state and check all registered schedules before the budget
+   expires?* Not as public calls make the state: the scheduler's worker is refused. With logical time it admits the
+   state and refuses nothing, and it does not check all schedules within the limits: three open rows.
+2. *Will it produce the dropped-return witness using the same domain and oracle?* Yes: the lost permit at run 144
+   of 400, with the same scenario and the same allowed observations, and replayed.
+3. *What isolation does the public API intend when a user's event listener throws outside the drain?* For the
+   maintainers; open, as in the first review.
+
+## The one harness correction
+
+- `project-publish` refused job 1: "successful attempts disagree on ('X4.7', 'fix')". The cause was in this case's
+  own step, not in a measurement: `execution["rows"] += without_the_mixed_line(...)` read the list before the
+  function replaced it, so X4.7's finite row stayed beside the open row that was to replace it. First stop
+  `harness`.
+- The correction is that one statement in `review()` of `public/adapter/review_one_permit_schedules.py`. No
+  scenario, limit, diagnostic or prediction changed.
+- Plan revision 2 (2026-12-09T02:19:33Z, kind `other`, `plan.json` SHA-256
+  `0886dc0b550d616501f49018a88ce2d316dbbe5f9f6962225b8248d9a854c9c2`) records job 1 in `priorWork` and changes
+  nothing else. It was needed: the publisher reads the rows of every passed attempt made under the plan in force,
+  and a kept execution is never changed. Under revision 2 job 1 is an attempt made under revision 1, and its finite
+  rows are graded against that plan (20 matched).
+- Rehearsed before the corrected job, since the first rehearsal had covered `schedule_rows` and not `review()`'s own
+  row handling: `rehearse_collect.py` and `rehearse_publish.py` in
+  `~/.cache/in-the-loop/x4-resilience4j-2506-sc1/tools/`. The second runs the publisher's whole publication on a
+  job's rows as the corrected step writes them and sends the output to scratch. Neither is evidence.
 
 ## The proposal
 
@@ -193,5 +218,6 @@ takes none of its rows. Every measurement came out as registered.
 ## Kinds of evidence, kept apart
 
 Legal model witness: none. Replay on original Java: the caller's histories and the directed schedule. Exhaustive SC
-coverage of original bytecode: asked of X4.6, X4.19 and X4.20, expected open. Java memory model: not registered.
-Induction: none.
+coverage of original bytecode: asked of X4.6, X4.19 and X4.20, and none complete (600, 200 and 150 runs). Java memory
+model: not registered. Induction: none. Finite original-JVM observations: the caller's 19 sides, not made by the
+explorer.

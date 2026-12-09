@@ -1,0 +1,465 @@
+{
+  "schema": "resilience4j-2506-schedule-diagnostics/v1",
+  "subjects": {
+    "recompiled-unchanged": {
+      "archiveSha256": "1f79278484e6a1c697979ba57ccc5763a56018ab23f10acdfb580dfbdc5578d0",
+      "classSha256": {
+        "io/github/resilience4j/bulkhead/internal/SemaphoreBulkhead$BulkheadEventProcessor.class": "4d1e64df28dc25c794d5510ba2d34f3e56b8dab6cf6ee1b98a4e3e07613cedbc",
+        "io/github/resilience4j/bulkhead/internal/SemaphoreBulkhead$BulkheadMetrics.class": "1b7e3c2dc64a329d2a1f010cc02426b432b186fbe78c3c389c787c98a9b927f7",
+        "io/github/resilience4j/bulkhead/internal/SemaphoreBulkhead$PendingPermission.class": "60f6f828356b905c81050644c32e3bc97ef156536ae9e8912727fdee6f7c0828",
+        "io/github/resilience4j/bulkhead/internal/SemaphoreBulkhead.class": "07c91052b23d33c484365bddc0ba62a63bfea4b67fe3728525289055fe8b6f23"
+      }
+    },
+    "lost-reserved-permit": {
+      "archiveSha256": "762a7ce5e807dddc4b21cfe770b5dee80d27e6cfc4f557e66972bcbaa0cc177c",
+      "classSha256": {
+        "io/github/resilience4j/bulkhead/internal/SemaphoreBulkhead$BulkheadEventProcessor.class": "0b7a8937bdafda62bedbe6e1359b420be0d31313b4e517662de9b912f69ae0ad",
+        "io/github/resilience4j/bulkhead/internal/SemaphoreBulkhead$BulkheadMetrics.class": "e76c9b09921a02cc8d410dea3d0bfcefca10da7d0669054675cca5ab180a18a9",
+        "io/github/resilience4j/bulkhead/internal/SemaphoreBulkhead$PendingPermission.class": "460526141774c556e8404eebdbea73b3c13e785285911d8f695df8536d47db8f",
+        "io/github/resilience4j/bulkhead/internal/SemaphoreBulkhead.class": "b3f910077caa2260fe54b80c8de1c9256649a7dbf6bbac4969df7e87f4d612cf"
+      }
+    }
+  },
+  "asPublicCallsMakeIt": {
+    "verdict": "open",
+    "complete": false,
+    "runs": 1,
+    "transitions": 0,
+    "instructions": 0,
+    "longestRun": 0,
+    "terminals": [],
+    "outside": [],
+    "firstStop": {
+      "kind": "refused",
+      "class": "actors",
+      "at": "thread BulkheadPermissionTimeoutThread-thread-0",
+      "why": "a thread the scenario started that is no registered actor",
+      "run": 0,
+      "schedule": []
+    },
+    "runLimit": 3,
+    "ranWhole": {},
+    "clockReads": 0,
+    "replaysInReceipt": [],
+    "recordsBytes": 319,
+    "recordsSha256": "1d598b2d6d66b963cfc9230325baba65ecfca740c47995f38190b65084a557eb",
+    "controllerSha256": "5cda75f1438e3756fbac3447852c829e6ae5f2d05695ac505e6bd4b4fbd7082c",
+    "scenarioSha256": "e4452d16a18edbc616a3e0cacd27840f32a6c3b624394f6b670211e074086509",
+    "scenarioLines": 45,
+    "explorerSeconds": 1.4,
+    "exploredSeconds": 1.9,
+    "firstRunOfEachTerminal": {},
+    "predicted": "actors: a thread the scenario started that is no registered actor (the bulkhead's own timeout scheduler's worker)",
+    "dependence": {
+      "dependentPairsARun": {
+        "least": 0,
+        "most": 0
+      },
+      "ofThemOnlyThroughAFieldWithNoObject": {
+        "least": 0,
+        "most": 0
+      },
+      "accessesARunOfFieldsWithNoObject": {}
+    },
+    "wallSeconds": 1.9
+  },
+  "lostReturnControl": {
+    "exploration": {
+      "verdict": "refuted",
+      "complete": false,
+      "runs": 400,
+      "transitions": 253358,
+      "instructions": 732805,
+      "longestRun": 813,
+      "terminals": [
+        {
+          "terminal": "cancel=false W1=granted W2=pending available=0 events=P returned=W1 W2-after=granted available-after=0 events-after=P,P returned-last=W2 final=1 | returned,returned",
+          "kind": "complete",
+          "runs": 144,
+          "first": 0
+        },
+        {
+          "terminal": "cancel=true W1=cancelled W2=pending available=0 events=none owners=0 ledger=broken | returned,returned",
+          "kind": "complete",
+          "runs": 256,
+          "first": 144
+        }
+      ],
+      "outside": [
+        "cancel=true W1=cancelled W2=pending available=0 events=none owners=0 ledger=broken | returned,returned"
+      ],
+      "firstStop": "400 runs made and a further order still asked for",
+      "runLimit": 400,
+      "ranWhole": {},
+      "clockReads": 144,
+      "replaysInReceipt": [],
+      "recordsBytes": 2712111,
+      "recordsSha256": "13a4d1f5f4d1f166a9791615f03e4c37431f73be520363bada8c777a5a14b8a2",
+      "controllerSha256": "5cda75f1438e3756fbac3447852c829e6ae5f2d05695ac505e6bd4b4fbd7082c",
+      "scenarioSha256": "cbeb34fbe5618daa531877af21a6c284c2853a591611240ffac4c7dddd73b135",
+      "scenarioLines": 248,
+      "explorerSeconds": 463.9,
+      "exploredSeconds": 464.5,
+      "firstRunOfEachTerminal": {
+        "cancel=false W1=granted W2=pending available=0 events=P returned=W1 W2-after=granted available-after=0 events-after=P,P returned-last=W2 final=1": 0,
+        "cancel=true W1=cancelled W2=pending available=0 events=none owners=0 ledger=broken": 144
+      },
+      "predicted": "refuted",
+      "dependence": {
+        "dependentPairsARun": {
+          "least": 10,
+          "most": 36
+        },
+        "ofThemOnlyThroughAFieldWithNoObject": {
+          "least": 5,
+          "most": 24
+        },
+        "accessesARunOfFieldsWithNoObject": {
+          "io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead$$Lambda.arg$1": 3,
+          "io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead$$Lambda.arg$2": 1,
+          "io.github.resilience4j.bulkhead.internal.SemaphoreBulkhead$$Lambda.arg$3": 1
+        }
+      },
+      "outsideReplayedByThisStep": [
+        {
+          "terminal": "cancel=true W1=cancelled W2=pending available=0 events=none owners=0 ledger=broken | returned,returned",
+          "foundInRun": 144,
+          "scheduleLength": 504,
+          "runTwiceMore": [
+            "cancel=true W1=cancelled W2=pending available=0 events=none owners=0 ledger=broken | returned,returned",
+            "cancel=true W1=cancelled W2=pending available=0 events=none owners=0 ledger=broken | returned,returned"
+          ],
+          "allThreeTheSameRun": true
+        }
+      ],
+      "wallSeconds": 469.7
+    },
+    "directed": {
+      "original": {
+        "schedule": "actor 0 for 105 transitions, then actor 1 while it can move, then actor 0",
+        "holderStoodAt": "java.util.concurrent.atomic.AtomicInteger.compareAndSet(II)Z:9",
+        "observation": "cancel=true W1=cancelled W2=granted available=0 events=P returned=W2 final=1 | returned,returned",
+        "repeated": true,
+        "transitions": 1169,
+        "instructions": 3405,
+        "cancellationRanBetween": [
+          105,
+          466
+        ],
+        "holderCalledSemaphoreReleaseAfterTheDecision": 1
+      },
+      "recompiled-unchanged": {
+        "schedule": "actor 0 for 105 transitions, then actor 1 while it can move, then actor 0",
+        "holderStoodAt": "java.util.concurrent.atomic.AtomicInteger.compareAndSet(II)Z:9",
+        "observation": "cancel=true W1=cancelled W2=granted available=0 events=P returned=W2 final=1 | returned,returned",
+        "repeated": true,
+        "transitions": 1169,
+        "instructions": 3405,
+        "cancellationRanBetween": [
+          105,
+          466
+        ],
+        "holderCalledSemaphoreReleaseAfterTheDecision": 1
+      },
+      "lost-reserved-permit": {
+        "schedule": "actor 0 for 105 transitions, then actor 1 while it can move, then actor 0",
+        "holderStoodAt": "java.util.concurrent.atomic.AtomicInteger.compareAndSet(II)Z:9",
+        "observation": "cancel=true W1=cancelled W2=pending available=0 events=none owners=0 ledger=broken | returned,returned",
+        "repeated": true,
+        "transitions": 504,
+        "instructions": 1436,
+        "cancellationRanBetween": [
+          105,
+          466
+        ],
+        "holderCalledSemaphoreReleaseAfterTheDecision": 0
+      }
+    },
+    "lostObservation": "cancel=true W1=cancelled W2=pending available=0 events=none owners=0 ledger=broken",
+    "explorerFoundTheLostPermit": true,
+    "directedDistinguishes": true
+  },
+  "withProposedController": {
+    "what": "The registered explorations and the lost-return control again, with the controller of this case's proposal in place of the landed one. A diagnostic: no row of the review rests on it and round 2 does not count it.",
+    "proposal": "0baea7981eae5f8df7e6112e4bfcc22deb3e4051c5cbba54a79fe8e65b061418",
+    "controllerPath": "examples/tools/targets/java/schedules/ScheduleController.java",
+    "controllerSha256": "184536af407ac41a782ee714d52df1fcabe38c9532c8022bdeca16d6de92b75e",
+    "landedControllerSha256": "5cda75f1438e3756fbac3447852c829e6ae5f2d05695ac505e6bd4b4fbd7082c",
+    "runLimits": {
+      "X4.6": 800,
+      "X4.19": 300,
+      "X4.20": 200
+    },
+    "explorations": {
+      "X4.6": {
+        "verdict": "open",
+        "complete": false,
+        "runs": 800,
+        "transitions": 955815,
+        "instructions": 2789551,
+        "longestRun": 1207,
+        "terminals": [
+          {
+            "terminal": "cancel=false W1=granted W2=pending available=0 events=P returned=W1 W2-after=granted available-after=0 events-after=P,P returned-last=W2 final=1 | returned,returned",
+            "kind": "complete",
+            "runs": 10,
+            "first": 0
+          },
+          {
+            "terminal": "cancel=true W1=cancelled W2=granted available=0 events=P returned=W2 final=1 | returned,returned",
+            "kind": "complete",
+            "runs": 790,
+            "first": 10
+          }
+        ],
+        "outside": [],
+        "firstStop": "800 runs made and a further order still asked for",
+        "runLimit": 800,
+        "ranWhole": {},
+        "clockReads": 800,
+        "replaysInReceipt": [],
+        "recordsBytes": 10001029,
+        "recordsSha256": "ed752f9c40ca51ea1aa646bbca7207d461db004b829d3c0500628e132d26157f",
+        "controllerSha256": "184536af407ac41a782ee714d52df1fcabe38c9532c8022bdeca16d6de92b75e",
+        "scenarioSha256": "cbeb34fbe5618daa531877af21a6c284c2853a591611240ffac4c7dddd73b135",
+        "scenarioLines": 248,
+        "explorerSeconds": 1715.1,
+        "exploredSeconds": 1716.3,
+        "firstRunOfEachTerminal": {
+          "cancel=false W1=granted W2=pending available=0 events=P returned=W1 W2-after=granted available-after=0 events-after=P,P returned-last=W2 final=1": 0,
+          "cancel=true W1=cancelled W2=granted available=0 events=P returned=W2 final=1": 10
+        },
+        "predicted": "open or established: not known whether 800 runs end the search",
+        "dependence": {
+          "dependentPairsARun": {
+            "least": 5,
+            "most": 20
+          },
+          "ofThemOnlyThroughAFieldWithNoObject": {
+            "least": 0,
+            "most": 0
+          },
+          "accessesARunOfFieldsWithNoObject": {}
+        },
+        "recordsKept": false,
+        "wallSeconds": 1739.5
+      },
+      "X4.19": {
+        "verdict": "open",
+        "complete": false,
+        "runs": 300,
+        "transitions": 280960,
+        "instructions": 806074,
+        "longestRun": 958,
+        "terminals": [
+          {
+            "terminal": "cancel=false W1=granted W2=pending available=0 events=P returned=W1 W2-after=granted available-after=0 events-after=P,P returned-last=W2 final=1 | returned,returned,returned",
+            "kind": "complete",
+            "runs": 300,
+            "first": 0
+          }
+        ],
+        "outside": [],
+        "firstStop": "300 runs made and a further order still asked for",
+        "runLimit": 300,
+        "ranWhole": {},
+        "clockReads": 300,
+        "replaysInReceipt": [],
+        "recordsBytes": 3035057,
+        "recordsSha256": "f55949cec88a3dc5bfc9080932e87f0d5ea7dc561dca13bf83f76c677e8aa98a",
+        "controllerSha256": "184536af407ac41a782ee714d52df1fcabe38c9532c8022bdeca16d6de92b75e",
+        "scenarioSha256": "ca7bfd4c3a95917647fc80b489b94f4e0c6f9fbc100f07c2924a0fb7c58b53f5",
+        "scenarioLines": 303,
+        "explorerSeconds": 686.8,
+        "exploredSeconds": 687.9,
+        "firstRunOfEachTerminal": {
+          "cancel=false W1=granted W2=pending available=0 events=P returned=W1 W2-after=granted available-after=0 events-after=P,P returned-last=W2 final=1": 0
+        },
+        "predicted": "open at 300 runs",
+        "dependence": {
+          "dependentPairsARun": {
+            "least": 9,
+            "most": 28
+          },
+          "ofThemOnlyThroughAFieldWithNoObject": {
+            "least": 0,
+            "most": 0
+          },
+          "accessesARunOfFieldsWithNoObject": {}
+        },
+        "expiryOrder": {
+          "cancel=false W1=granted W2=pending available=0 events=P returned=W1 W2-after=granted available-after=0 events-after=P,P returned-last=W2 final=1 | returned,returned,returned": {
+            "expiryReturnedBeforeTheReleaseBegan": 0,
+            "releaseBeganFirst": 300,
+            "notBoth": 0
+          }
+        },
+        "wallSeconds": 693.2
+      },
+      "X4.20": {
+        "verdict": "open",
+        "complete": false,
+        "runs": 200,
+        "transitions": 320056,
+        "instructions": 925643,
+        "longestRun": 1990,
+        "terminals": [
+          {
+            "terminal": "cancel=false W1=granted W2=granted callback-exit=W2-pending,1 trace=P,enter,exit,P,W2-success available=0 returned=W1-in-callback,W2 final=1 | returned,returned",
+            "kind": "complete",
+            "runs": 20,
+            "first": 0
+          },
+          {
+            "terminal": "cancel=true W1=cancelled W2=granted callback-exit=absent trace=P,W2-success available=0 returned=W2 final=1 | returned,returned",
+            "kind": "complete",
+            "runs": 180,
+            "first": 20
+          }
+        ],
+        "outside": [],
+        "firstStop": "200 runs made and a further order still asked for",
+        "runLimit": 200,
+        "ranWhole": {},
+        "clockReads": 220,
+        "replaysInReceipt": [],
+        "recordsBytes": 3081023,
+        "recordsSha256": "bd4fd52ba09003cab177e5442b4c6a4def7aa6093a97ea6fb217e1d5a60bad04",
+        "controllerSha256": "184536af407ac41a782ee714d52df1fcabe38c9532c8022bdeca16d6de92b75e",
+        "scenarioSha256": "fdad33f9c1234c0fc46f7757536657d61eb727cab41c9eed1f0c278aafbdc15f",
+        "scenarioLines": 296,
+        "explorerSeconds": 690.6,
+        "exploredSeconds": 691.8,
+        "firstRunOfEachTerminal": {
+          "cancel=false W1=granted W2=granted callback-exit=W2-pending,1 trace=P,enter,exit,P,W2-success available=0 returned=W1-in-callback,W2 final=1": 0,
+          "cancel=true W1=cancelled W2=granted callback-exit=absent trace=P,W2-success available=0 returned=W2 final=1": 20
+        },
+        "predicted": "open at 200 runs",
+        "dependence": {
+          "dependentPairsARun": {
+            "least": 7,
+            "most": 21
+          },
+          "ofThemOnlyThroughAFieldWithNoObject": {
+            "least": 0,
+            "most": 0
+          },
+          "accessesARunOfFieldsWithNoObject": {}
+        },
+        "wallSeconds": 704.0
+      }
+    },
+    "lostReturnControl": {
+      "exploration": {
+        "verdict": "refuted",
+        "complete": false,
+        "runs": 60,
+        "transitions": 34621,
+        "instructions": 99600,
+        "longestRun": 813,
+        "terminals": [
+          {
+            "terminal": "cancel=false W1=granted W2=pending available=0 events=P returned=W1 W2-after=granted available-after=0 events-after=P,P returned-last=W2 final=1 | returned,returned",
+            "kind": "complete",
+            "runs": 10,
+            "first": 0
+          },
+          {
+            "terminal": "cancel=true W1=cancelled W2=pending available=0 events=none owners=0 ledger=broken | returned,returned",
+            "kind": "complete",
+            "runs": 50,
+            "first": 10
+          }
+        ],
+        "outside": [
+          "cancel=true W1=cancelled W2=pending available=0 events=none owners=0 ledger=broken | returned,returned"
+        ],
+        "firstStop": "60 runs made and a further order still asked for",
+        "runLimit": 60,
+        "ranWhole": {},
+        "clockReads": 10,
+        "replaysInReceipt": [],
+        "recordsBytes": 367626,
+        "recordsSha256": "afac0347862a60707be331c5d2b9c35672335577540c915a61135df59f56722e",
+        "controllerSha256": "184536af407ac41a782ee714d52df1fcabe38c9532c8022bdeca16d6de92b75e",
+        "scenarioSha256": "cbeb34fbe5618daa531877af21a6c284c2853a591611240ffac4c7dddd73b135",
+        "scenarioLines": 248,
+        "explorerSeconds": 128.5,
+        "exploredSeconds": 129.5,
+        "firstRunOfEachTerminal": {
+          "cancel=false W1=granted W2=pending available=0 events=P returned=W1 W2-after=granted available-after=0 events-after=P,P returned-last=W2 final=1": 0,
+          "cancel=true W1=cancelled W2=pending available=0 events=none owners=0 ledger=broken": 10
+        },
+        "predicted": "refuted",
+        "dependence": {
+          "dependentPairsARun": {
+            "least": 5,
+            "most": 15
+          },
+          "ofThemOnlyThroughAFieldWithNoObject": {
+            "least": 0,
+            "most": 0
+          },
+          "accessesARunOfFieldsWithNoObject": {}
+        },
+        "outsideReplayedByThisStep": [
+          {
+            "terminal": "cancel=true W1=cancelled W2=pending available=0 events=none owners=0 ledger=broken | returned,returned",
+            "foundInRun": 10,
+            "scheduleLength": 504,
+            "runTwiceMore": [
+              "cancel=true W1=cancelled W2=pending available=0 events=none owners=0 ledger=broken | returned,returned",
+              "cancel=true W1=cancelled W2=pending available=0 events=none owners=0 ledger=broken | returned,returned"
+            ],
+            "allThreeTheSameRun": true
+          }
+        ],
+        "wallSeconds": 134.2
+      },
+      "directed": {
+        "original": {
+          "schedule": "actor 0 for 105 transitions, then actor 1 while it can move, then actor 0",
+          "holderStoodAt": "java.util.concurrent.atomic.AtomicInteger.compareAndSet(II)Z:9",
+          "observation": "cancel=true W1=cancelled W2=granted available=0 events=P returned=W2 final=1 | returned,returned",
+          "repeated": true,
+          "transitions": 1169,
+          "instructions": 3405,
+          "cancellationRanBetween": [
+            105,
+            466
+          ],
+          "holderCalledSemaphoreReleaseAfterTheDecision": 1
+        },
+        "recompiled-unchanged": {
+          "schedule": "actor 0 for 105 transitions, then actor 1 while it can move, then actor 0",
+          "holderStoodAt": "java.util.concurrent.atomic.AtomicInteger.compareAndSet(II)Z:9",
+          "observation": "cancel=true W1=cancelled W2=granted available=0 events=P returned=W2 final=1 | returned,returned",
+          "repeated": true,
+          "transitions": 1169,
+          "instructions": 3405,
+          "cancellationRanBetween": [
+            105,
+            466
+          ],
+          "holderCalledSemaphoreReleaseAfterTheDecision": 1
+        },
+        "lost-reserved-permit": {
+          "schedule": "actor 0 for 105 transitions, then actor 1 while it can move, then actor 0",
+          "holderStoodAt": "java.util.concurrent.atomic.AtomicInteger.compareAndSet(II)Z:9",
+          "observation": "cancel=true W1=cancelled W2=pending available=0 events=none owners=0 ledger=broken | returned,returned",
+          "repeated": true,
+          "transitions": 504,
+          "instructions": 1436,
+          "cancellationRanBetween": [
+            105,
+            466
+          ],
+          "holderCalledSemaphoreReleaseAfterTheDecision": 0
+        }
+      },
+      "lostObservation": "cancel=true W1=cancelled W2=pending available=0 events=none owners=0 ledger=broken",
+      "explorerFoundTheLostPermit": true,
+      "directedDistinguishes": true
+    }
+  }
+}
