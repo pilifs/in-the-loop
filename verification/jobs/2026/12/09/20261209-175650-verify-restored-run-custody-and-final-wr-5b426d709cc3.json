@@ -1,0 +1,44 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261209-175650-verify-restored-run-custody-and-final-wr-5b426d709cc3",
+  "title": "Verify restored run custody and final writer fault controls",
+  "description": "Restore the paused control database and retained controller inputs, identify stale process ownership, and check that a rejected checkpoint leaves stopped work and eligible local admission independent. Exercise the original review receipts along with the other final writer controls.",
+  "purpose": "verify",
+  "labels": {
+    "capability": [
+      "commit-writer:recovery"
+    ]
+  },
+  "case": "event-driven-commits",
+  "submitted": {
+    "at": "2026-12-09T17:56:50+00:00",
+    "session": "01a25247-4ff0-7c01-9817-f65cc4d00a6b",
+    "run": "single-event-driven-commits",
+    "phase": "domain"
+  },
+  "requires": [
+    "python3",
+    "git",
+    "jj",
+    "cargo"
+  ],
+  "resources": {
+    "cpus": 2.0,
+    "memory": "6G",
+    "duration": "2m",
+    "memoryLimit": "9G",
+    "timeout": "12m",
+    "disk": "6G"
+  },
+  "steps": [
+    {
+      "name": "Exercise the final writer and restoration controls",
+      "run": "python3 verification/experiments/event-driven-commits/rehearse.py --all --output verification/experiments/event-driven-commits/final-receipt.json",
+      "cwd": "."
+    }
+  ],
+  "outputs": [
+    "verification/experiments/event-driven-commits/final-receipt.json"
+  ]
+}

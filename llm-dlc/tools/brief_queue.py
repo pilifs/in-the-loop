@@ -336,6 +336,11 @@ def commit(root: Path, paths: list[str], title: str, body: str) -> None:
         return
     # Keep paths in the queue's generated messages portable across checkouts.
     title, body = recordable(root, title), recordable(root, body)
+    from writer_workspace import configured, generated_subject
+    authority = configured(root)
+    if authority and len(title) > 72:
+        verb, _, detail = title.partition(" ")
+        title = generated_subject(verb, detail)
     r = subprocess.Popen([sys.executable, str(root / "llm-dlc/tools/sync.py"), "commit", "--only", *paths, "-m", title,
                           "-m", body], cwd=root, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
     errors: list[str] = []
@@ -359,6 +364,11 @@ def commit(root: Path, paths: list[str], title: str, body: str) -> None:
     # same words.
     # sync.py's forms: `in the commit: PATH`, `... PATH (N file(s))`, and `... PATH; changed again since, ...`.
     held = {said.split(": ", 1)[1].split("; ")[0].split(" (")[0] for said in out.splitlines() if said.startswith("in the commit: ")}
+    if authority:
+        receipt = next((json.loads(line) for line in reversed(out.splitlines()) if line.startswith('{"')), {})
+        accepted = authority.receipt(receipt["submission"]) if receipt.get("submission") else None
+        if r.returncode or not accepted or accepted["descriptor"] != receipt.get("descriptor"):
+            raise Problem("the queue change has no matching canonical acceptance receipt: " + ("".join(errors) or out)[-500:])
     left = [p for p in changed(root, paths) if p not in held]
     if left:
         raise Problem(f"could not commit {', '.join(left)}: {(''.join(errors) or out).strip()[-600:]}")
@@ -777,6 +787,10 @@ def make_entry(root: Path, data: dict, source: Path, name: str | None = None, wh
              **({SETTINGS_BY: "kind"} if data.get("kinds") else {}), **({"auto": auto} if auto else {})}
     if family:
         families.assign(entry, family, method="named when it was queued", by=who(), at=now())
+    from writer_workspace import configured
+    if authority := configured(root):
+        import writer_runs
+        queue_state.update_entry(entry,approvedBrief=writer_runs.freeze_entry(authority,root,entry,source))
     placed(data["entries"], entry, where, other)
     return entry
 
@@ -1386,6 +1400,12 @@ def inline_text(text: str, brief: str, record: str = "") -> str:
 
 
 def prompt_files(root: Path, entry: dict, s: dict) -> tuple[Path, Path]:
+    from writer_workspace import configured
+    if authority := configured(root):
+        import writer_runs
+        approved=writer_runs.brief_at(authority,root,entry,entry.get("generation") or 0)
+        if approved:
+            entry={**entry,"source":str(writer_runs.brief_file(authority,approved))}
     template = root / PROMPT_TEMPLATE.format(s["prompt"])
     first = inline_text(s["first"], entry["source"]) if s.get("first") else None
     cont = inline_text(s["continue"], entry["source"]) if s.get("continue") else None
@@ -1907,6 +1927,15 @@ def step(root: Path, data: dict, entry: dict, s: dict, name: str, finished: bool
         # A setup that landed without its record: the queue has the tool write it, from the receipts (write_setup_record).
         recovered = write_setup_record(root, entry, run) if entry.get("project") else []
         out = run_tool(root, "notes", run, "--to", source)
+        if annotation:=out.get("annotation"):
+            from writer_workspace import configured
+            import writer_runs
+            authority=configured(root)
+            approved=writer_runs.brief_at(authority,root,entry,entry.get("generation") or 0)
+            annotations=list(approved.get("annotations",[]))
+            if annotation not in annotations:
+                annotations.append(annotation)
+            queue_state.update_entry(entry,approvedBrief={**approved,"annotations":annotations})
         project_files = []
         refused = None    # why the proof stage would admit no claim on what was set up, where the handoff says so
         if directory := entry.get("project"):
@@ -2619,8 +2648,14 @@ def next_context(root, wait):
 
 
 def cmd_next(root: Path, finished: bool, *, acknowledge=None, parked=None, resume_run=None, wait: float | None = None) -> dict:
-    return queue_dispatch.advance(root, finished, begin=next_context, steps=next_steps, merge_report=merged_report,
-                                  acknowledge=acknowledge, parked=parked, resume_run=resume_run, wait=wait)
+    def advance():
+        return queue_dispatch.advance(root, finished, begin=next_context, steps=next_steps, merge_report=merged_report,
+                                      acknowledge=acknowledge, parked=parked, resume_run=resume_run, wait=wait)
+    from writer_workspace import configured
+    if (finished or acknowledge) and (authority:=configured(root)):
+        import writer_runs
+        return writer_runs.finish(authority,root,finished,acknowledge,advance)
+    return advance()
 
 
 # -- a wait on the queue itself
@@ -2686,6 +2721,10 @@ def watch_look(root: Path) -> dict | None:
                     before = json.loads(mine.get("watchSaid") or "{}")
                 except ValueError:
                     before = {}
+                from writer_workspace import configured
+                if authority := configured(root):
+                    import writer_attention
+                    writer_attention.observe(authority, before, actions, observations)
                 queue_state.set_queue_fields(mine, watchSaid=said)
     flags = {}
     if fresh:
@@ -4426,6 +4465,10 @@ def cli_report(root: Path, args: argparse.Namespace):
                 doc = {}
             clients.append({**doc, "run": run} if scoped else doc)
         result = operation_events.report(queue_state.journal_rows(watcher_root(root)), clients, args.since, args.until)
+        from writer_workspace import configured
+        if not clients and (authority:=configured(root)):
+            import writer_attention
+            result=writer_attention.recalled(authority,args.since,args.until) or result
         print(json.dumps(result, indent=2))
         return
     if args.sessions or args.session or (args.url and not args.url.lower().startswith(("http:", "https:"))):

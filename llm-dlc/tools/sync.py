@@ -30,6 +30,7 @@ Identifiers:
               LLM-Trace-Log: https://terminalvalue.net/raw-traces/<session-id>/<sha256>.jsonl.gz
 
 Commands:
+  sync.py writer                submit a pinned change, look up its receipt, reconcile local effects
   sync.py hook                  Claude Code Stop/SessionEnd hook: Langfuse only, leaves the repo alone
   sync.py hook-commit           Claude Code PostToolUse hook: traces a plain `jj commit` or `git commit`
   sync.py trace [REV]           what a commit's LLM-Trace lines resolve to now: the session, its summary, and its
@@ -598,13 +599,19 @@ def transcript_of(sid: str) -> Path:
     with that id, else the transcript wherever it is on this machine (another workspace's project folder). The last is
     what lets `sync.py sync SESSION` re-render a session that ran in another workspace after a merge left its manifest
     in conflict (2026-11-27: the merge of a promotion's record with the line, on the Fable session's manifest)."""
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", sid):
+        raise ValueError("invalid transcript session identifier")
     claude = claude_project_dir() / f"{sid}.jsonl"
     if claude.exists():
         return claude
     if (agy := agy_transcript.transcript_for(sid)) is not None:
         return agy
-    elsewhere = transcript_anywhere(sid) if sid not in asked_threads() else None  # a thread only asked is no session here
-    return next((p for p in codex_transcripts() if sid_of(p) == sid), None) or elsewhere or claude
+    if sid in asked_threads():
+        return claude
+    # Resolve the requested session by filename. Only matching rollouts can need their workspace header read.
+    candidates = sorted(codex_rollout.SESSIONS.glob(f"*/*/*/rollout-*{sid}.jsonl"))
+    here = next((p for p in candidates if codex_rollout.rollout_cwd(p) == str(REPO)), None)
+    return here or transcript_anywhere(sid) or claude
 
 
 def current_here(sid: str, live: bool, transcript: Path, me: str | None) -> bool:
@@ -1209,25 +1216,28 @@ def unbound_commits() -> tuple[list[str], list[str]]:
 
 
 def sync_session(transcript: Path, redact: Redactor, status: str,
-                 cache: LocalCache | None = None) -> tuple[str, dict, list[dict], list[tuple]]:
+                 cache: LocalCache | None = None, *, prior=None, save=True, capture=None) -> tuple[str, dict, list[dict], list[tuple]]:
     """Snapshot one session's log (and subagent logs) and rewrite its manifest. Returns the session
     id, the manifest, the log's entries, and (agent, entries) of each subagent log."""
     sid = sid_of(transcript)
-    old = load_manifest(sid)
+    old = load_manifest(sid) if prior is None else prior
     # A session that ran in another workspace keeps that workspace, which its log's paths name: rendered here, it is
     # rendered as its own workspace would render it.
-    workspace = old["workspace"] if old.get("workspace") and not own_transcript(transcript) else redact.string(str(REPO))
-    data = redacted(transcript, sid, old.get("log", {}).get("sha256"), redact, sid, cache)
+    workspace = (old["workspace"] if old.get("workspace") and (prior is not None or not own_transcript(transcript))
+                 else redact.string(str(REPO)))
+    def snapshot(path, stream, known):
+        result = capture(path, sid, stream, redact) if capture else redacted(path, sid, known, redact, stream, cache)
+        return result if isinstance(result, tuple) else (result, store_log(sid, result))
+    data, log = snapshot(transcript, sid, old.get("log", {}).get("sha256"))
     entries = log_entries(data)
-    log = store_log(sid, data)
     known_subagents = {s["agent"]: s["log"]["sha256"] for s in old.get("subagents", [])}
     subagents, subagent_entries = [], []
     for sub_name, sub in agy_transcript.subagent_files(transcript, sid):
-        sub_data = redacted(sub, sid, known_subagents.get(sub_name), redact, f"{sid}/{sub_name}", cache)
+        sub_data, sub_log = snapshot(sub, f"{sid}/{sub_name}", known_subagents.get(sub_name))
         sub_entries = log_entries(sub_data)
         s = summarize(sub_entries, redact.string(str(REPO)))
         subagents.append({"agent": sub_name, "models": s["models"], "stats": s["stats"],
-                          "log": store_log(sid, sub_data)})
+                          "log": sub_log})
         subagent_entries.append((sub_name, sub_entries))
     m = {
         "schema": SCHEMA,
@@ -1250,7 +1260,8 @@ def sync_session(transcript: Path, redact: Redactor, status: str,
         # candidate) shortens the paths of edited files by it, as the workspace's own sync does.
         "workspace": workspace,
     }
-    save_manifest(sid, m)
+    if save:
+        save_manifest(sid, m)
     return sid, m, entries, subagent_entries
 
 
@@ -4824,6 +4835,10 @@ def main(argv: list[str]) -> int:
         signal.signal(sig, _terminated)
     try:
         with perf.phase(cmd or "help"):
+            if cmd == "commit":
+                from writer_workspace import configured
+                if configured(REPO):
+                    return run(cmd, argv[1:])
             if cmd not in LOCKING:
                 return run(cmd, argv[1:])
             with Operation(cmd, exclusive=LOCKING[cmd] == "exclusive"):
@@ -5018,6 +5033,9 @@ def approve_delegated(who: dict, args: list[str]):
 
 
 def run(cmd: str, args: list[str]) -> int:
+    if cmd == "writer":
+        from sync_commands.writer import run as writer_command
+        return writer_command(services(), args)
     if cmd == "_policy":
         # Standalone diagnostics can request a verdict; the machine's private policy inputs stay here.
         if args == ["findings"]:

@@ -1,0 +1,247 @@
+"""Freeze only the producer's selected paths in a sparse, private jj workspace."""
+
+from __future__ import annotations
+
+import contextlib
+import json
+from pathlib import Path
+import tempfile
+import uuid
+
+from commit_writer import LINE, WriterError, key
+from writer_workspace import jj, phase_workspace
+
+
+def selected(paths, only):
+    if only is None:
+        return paths
+    return [p for p in paths if any(q == "." or p == q or p.startswith(q + "/") for q in only)]
+
+
+def check_sizes(authority, only):
+    import checkpoint
+
+    # jj can exclude an oversized new file from a snapshot. Detect it by name and size before freezing the scope.
+    names = authority.call(
+        "--literal-pathspecs", "ls-files", "--others", "--modified", "--exclude-standard", "-z", "--", *(only or [])
+    )
+    for raw in set(filter(None, names.split(b"\0"))):
+        path = authority.root / raw.decode()
+        try:
+            size = path.lstat().st_size
+        except FileNotFoundError:
+            continue
+        if path.is_file() and size > checkpoint.MAX_BLOB:
+            raise WriterError(f"{raw.decode()}: {size} bytes exceeds the {checkpoint.MAX_BLOB}-byte admission limit")
+
+
+@contextlib.contextmanager
+def preparation(root, parents, *, full=False):
+    name = "prepare-" + uuid.uuid4().hex
+    with tempfile.TemporaryDirectory(prefix="itl-writer-") as tmp:
+        folder = Path(tmp) / "workspace"
+        args = [arg for parent in parents for arg in ("-r", parent)]
+        jj(
+            root,
+            "workspace",
+            "add",
+            "--name",
+            name,
+            "--colocate" if full else "--no-colocate",
+            "--sparse-patterns",
+            "full" if full else "empty",
+            *args,
+            str(folder),
+            snapshot=True,
+        )
+        try:
+            yield folder
+        finally:
+            jj(root, "workspace", "forget", name, snapshot=True)
+
+
+def manifests(services, authority, base, folder, message, change):
+    """Only sessions with recent activity in this workspace, plus the identified producer, can add a cut."""
+    import sync
+    from capture_store import CaptureStore, active_sources
+    from writer_checks import Evidence
+
+    me = services.state.running_session()
+    sessions = active_sources(services, authority, me)
+    if not sessions:
+        return message, []
+    checker = Evidence(authority, services)
+    redact = services.state.Redactor(at=base)
+    targets = [f"llm-dlc/traces/{sid}/manifest.json" for sid in sorted(sessions)]
+    for target in targets:
+        jj(folder, "sparse", "set", "--add", target, snapshot=True)
+    for sid, source in sorted(sessions.items()):
+        prior = checker.manifest(base, sid)
+        _, m, _, _ = sync.sync_session(source, redact, "open", prior=prior, save=False, capture=CaptureStore().snapshot)
+        cut = m["log"]["sha256"]
+        if (sid, cut) not in services.repo.session_trailers(message):
+            message = message.rstrip("\n") + ("\n" if services.repo.session_trailers(message) else "\n\n")
+            message += f"LLM-Trace: {sid} sha256:{cut}"
+        logs = m["logs"]
+        for log in [m["log"], *(agent["log"] for agent in m.get("subagents", []))]:
+            info = logs.setdefault(log["sha256"], {"url": None})
+            info.update(
+                {k: log[k] for k in ("bytes", "lines", "gzip_bytes", "cutId", "stream", "generation") if k in log}
+            )
+        text = services.state.without_home(message)
+        row = {
+            "change_id": change,
+            "commit_id": None,
+            "immutable": False,
+            "summary": services.repo.commit_summary(text),
+            "body": sync.commit_body(text),
+            "log_sha256": cut,
+        }
+        other = [sha for s, sha in services.repo.session_trailers(message) if s == sid and sha and sha != cut]
+        if other:
+            row["also_log_sha256"] = list(dict.fromkeys(other))
+        m["commits"] = [r for r in m.get("commits", []) if r.get("change_id") != change] + [row]
+        path = folder / f"llm-dlc/traces/{sid}/manifest.json"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(m, ensure_ascii=False, indent=2) + "\n")
+    services.traces.seal_transcripts(list(sessions.values()))
+    return message, targets
+
+
+def prepare(services, authority, snapshot, parents, paths, message):
+    with preparation(authority.root, parents) as folder:
+        for i in range(0, len(paths), 150):
+            names = ["root-file:" + json.dumps(p) for p in paths[i : i + 150]]
+            jj(folder, "restore", "--from", snapshot, "--into", "@", "--", *names, snapshot=True)
+        change = jj(folder, "log", "--no-graph", "-r", "@", "-T", "change_id", snapshot=True)
+        description, traced = manifests(services, authority, parents[0], folder, message, change)
+        jj(folder, "describe", "-m", description, snapshot=True)
+        candidate = jj(folder, "log", "--no-graph", "-r", "@", "-T", "commit_id", snapshot=True)
+        # Pin the completed candidate before forgetting the sparse workspace.
+        name = "refs/itl/writer/v1/prepared/" + key([candidate, change])
+        authority.call("update-ref", name, candidate)
+        return candidate, change, traced
+
+
+def update_view(root, candidate, snapshot, other_parents):
+    import run_common
+
+    destinations = [candidate, *other_parents]
+    if run_common.working_parents(root) == destinations:
+        return
+    # A producer can edit again while preparation runs. Keep that edit on disk in its original workspace.
+    current = jj(root, "log", "--no-graph", "-r", "@", "-T", "commit_id", snapshot=True)
+    if snapshot != current:
+        raise WriterError("the working copy changed during preparation. The pinned commit and later edits are retained")
+    jj(root, "rebase", "-r", "@", *(arg for dest in destinations for arg in ("-d", dest)), snapshot=True)
+
+
+def commit(services, authority, only, message, explicit=None):
+    import queue_state
+    from sync_commands.writer import submit
+    from writer_checks import Evidence
+
+    root = authority.root
+    integration = queue_state.watcher_root(root).resolve() == root.resolve()
+    phase = None if integration else phase_workspace(root)
+    if explicit and phase:
+        raise WriterError("a proof phase submits through its watcher's scoped landing")
+    if explicit and (prior := authority.receipt(explicit["submission"])):
+        print(json.dumps(prior, sort_keys=True))
+        for path in only or ():
+            if selected(prior["paths"], [path]):
+                print("in the commit: " + path)
+        return 0
+    check_sizes(authority, only)
+    snapshot, *parents = jj(
+        root,
+        "log",
+        "--no-graph",
+        "-r",
+        "@",
+        "-T",
+        'commit_id ++ " " ++ parents.map(|p| p.commit_id()).join(" ")',
+        snapshot=True,
+    ).split()
+    if not parents:
+        raise WriterError("working copy has no committed parent")
+    expected = explicit["expected"] if explicit else parents[0]
+    if integration and expected != authority.ref(LINE):
+        raise WriterError(f"stale integration parent {expected}. Current canonical tip is {authority.ref(LINE)}")
+    changed = jj(root, "diff", "--name-only", "-r", snapshot).splitlines()
+    own = selected(changed, only)
+    if only is not None and not own:
+        raise WriterError("no path named after --only has a change that a commit could take")
+    candidate, change, traced = prepare(services, authority, snapshot, parents[:1] if only else parents, own, message)
+    services.operations.note_commit_made(change, services.state.running_session())
+    submission = explicit["submission"] if explicit else "commit/" + key([snapshot, own, message])
+    if integration or explicit:
+        result = submit(services, authority, submission, expected, candidate, paths=sorted(set(own + traced)))
+        if result["state"] not in ("accepted", "satisfied"):
+            print(json.dumps(result, sort_keys=True))
+            return 1
+    else:
+        check = Evidence(authority, services)
+        attempt = authority.request(
+            submission,
+            parents[0],
+            candidate,
+            paths=sorted(set(own + traced)),
+            producer=services.state.running_session(),
+            policy=check.policy(candidate),
+            phase={"workspace": phase} if phase else None,
+        )
+        # A phase's private commit can be retained before its watcher admits the complete phase.
+        result = {"state": "prepared", "submission": submission, "attempt": attempt["attempt"], "candidate": candidate}
+    try:
+        update_view(root, candidate, snapshot, parents[1:] if only else [])
+    except WriterError as exc:
+        result["workspaceView"] = {"state": "pending", "reason": str(exc)}
+    print(f"committed {change[:12]}")
+    for path in only or ():
+        if selected(own, [path]):
+            print("in the commit: " + path)
+    print(json.dumps(result, sort_keys=True))
+    return 0
+
+
+def after_plain_commit(services, authority, transcript, parent, working):
+    """Trace the producer's exact committed tree. Later working-copy edits keep their original owner."""
+    from capture_store import register_activity
+    from sync_commands.writer import submit
+    from writer_checks import Evidence
+    import queue_state
+
+    source = parent["commit_id"]
+    if authority.ancestor(source, authority.ref(LINE)):
+        return
+    sid = services.traces.sid_of(transcript)
+    if sid != services.state.running_session():
+        raise WriterError("plain commit activity lacks a matching producer identity")
+    register_activity(authority, sid, transcript)
+    parents = authority.call("show", "-s", "--format=%P", source).decode().split()
+    if not parents:
+        raise WriterError("a plain commit needs a checked parent")
+    submission = "hook/" + key([source, sid])
+    result = authority.receipt(submission)
+    if not result:
+        paths = authority.changes(parents[0], source)
+        candidate, change, traced = prepare(services, authority, source, parents, paths, parent["description"])
+        services.operations.note_commit_made(change, sid)
+        paths = sorted(set(paths + traced))
+        if queue_state.watcher_root(authority.root) == authority.root.resolve():
+            result = submit(services, authority, submission, parents[0], candidate, paths=paths)
+            if result["state"] not in ("accepted", "satisfied"):
+                raise WriterError("plain commit awaits admission: " + submission)
+        else:
+            phase = phase_workspace(authority.root)
+            result = authority.request(
+                submission,
+                parents[0],
+                candidate,
+                paths=paths,
+                producer=sid,
+                policy=Evidence(authority, services).policy(candidate),
+                phase={"workspace": phase} if phase else None,
+            )
+    update_view(authority.root, result["candidate"], working["commit_id"], [])

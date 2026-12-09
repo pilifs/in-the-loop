@@ -1,0 +1,43 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261209-162014-rehearse-two-watcher-landings-during-a-p-498a5365cdc2",
+  "title": "Rehearse two watcher landings during a publication outage",
+  "description": "Use the normal commit, watcher landing, checkpoint and release entry points on disposable repositories. Lose a producer, execute the complete fixture test suite for the first commit, and independently read the bare main, annotated tag and served uncompressed bytes. The second commit remains on develop outside the first authorized publication.",
+  "purpose": "verify",
+  "labels": {
+    "capability": [
+      "commit-writer:outage"
+    ]
+  },
+  "case": "event-driven-commits",
+  "submitted": {
+    "at": "2026-12-09T16:20:14+00:00",
+    "session": "01a25247-4ff0-7c01-9817-f65cc4d00a6b",
+    "run": "single-event-driven-commits",
+    "phase": "domain"
+  },
+  "requires": [
+    "python3",
+    "git",
+    "jj",
+    "cargo"
+  ],
+  "resources": {
+    "cpus": 2.0,
+    "memory": "1G",
+    "duration": "1m",
+    "timeout": "5m",
+    "disk": "512M"
+  },
+  "steps": [
+    {
+      "name": "Land twice and inspect the authorized promotion",
+      "run": "python3 verification/experiments/event-driven-commits/rehearse.py --output verification/experiments/event-driven-commits/outage-receipt.json",
+      "cwd": "."
+    }
+  ],
+  "outputs": [
+    "verification/experiments/event-driven-commits/outage-receipt.json"
+  ]
+}

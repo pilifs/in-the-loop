@@ -1,0 +1,42 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261209-162021-exercise-the-stock-release-rehearsal-for-c03d7340f09c",
+  "title": "Exercise the stock release rehearsal for the writer revision",
+  "description": "Run the repository release rehearsal with a pinned base and candidate. It clones a bare stand-in for develop and main, checks local private-archive evidence, verifies its simulated promotion and records the readback. Keep its ordinary receipt and return the result and timings.",
+  "purpose": "verify",
+  "labels": {
+    "capability": [
+      "commit-writer:promotion"
+    ]
+  },
+  "case": "event-driven-commits",
+  "submitted": {
+    "at": "2026-12-09T16:20:21+00:00",
+    "session": "01a25247-4ff0-7c01-9817-f65cc4d00a6b",
+    "run": "single-event-driven-commits",
+    "phase": "domain"
+  },
+  "requires": [
+    "python3",
+    "git",
+    "jj"
+  ],
+  "resources": {
+    "cpus": 2.0,
+    "memory": "3G",
+    "duration": "6m",
+    "timeout": "25m",
+    "disk": "12G"
+  },
+  "steps": [
+    {
+      "name": "Run release rehearse and retain its checks",
+      "run": "python3 verification/experiments/event-driven-commits/rehearse.py --stock df5608fce6f3e1f713b77aaa2b7fa5dae2e1dc30 3a6fa57d96a1024b767abcd23c6a56ef99dd9427 --output verification/experiments/event-driven-commits/stock-receipt.json",
+      "cwd": "."
+    }
+  ],
+  "outputs": [
+    "verification/experiments/event-driven-commits/stock-receipt.json"
+  ]
+}

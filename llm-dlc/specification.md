@@ -575,3 +575,123 @@ Redaction and scan entries sit under a fingerprint of everything besides the con
 A cold pass, when these caches are empty or do not apply (an edit to the rules or `redactor.py`, `stamp`, `--full`, a new machine, a new session's first transcript), is split across processes, one per CPU (`LLM_TRACES_PROCESSES`; 1 keeps it in one process). Redaction and scanning work line by line, so each worker builds the same rules from the same literals and returns what one process would: a redacted line, or a line's findings, which go into the redactor's per-line memo as if it had scanned the line itself. A worker whose rules or `redactor.py` differ from what the command read when it started (an edit in between) takes no work, and the command does it itself. The workers start only for at least 4 M characters not yet done, so a commit's new lines never start them; once started, they also take texts of 250 k characters or more. They read and write no file.
 
 Within a process, the rules skip what cannot match. Each rule that has one carries a gate in `GATES`: words, one of which every match of the rule holds (compared as `re.I` compares, for a case-insensitive rule), or an assertion-free pattern that matches inside every match, or both. A gate is tested once per line, on the line's JSON strings joined by `\0`, and a rule whose gate fails is skipped on every string of that line; a rule also skips any string shorter than its shortest match. Redaction applies the rules one after another, so a gate there holds for a string only until a rule changes it; after that, every later rule runs. The results are those of the rules without gates, which `stamp --equivalent` checked on every stored line when the gates went in. That comparison runs in one process per CPU too, each loading both versions of the rules from their source text; it stamps only if the rules file still holds the text it compared.
+## Local commit writer
+
+The machine-local authority has a checked bootstrap SHA and a repository identity. Its Git refs live below
+`refs/itl/writer/v1/`, outside the refspecs for a checkpoint or promotion. The canonical ref is `line`.
+`sync.py writer init --base SHA` installs the integration workspace's selected parent at a paused barrier.
+After reviewing the import, `sync.py writer activate --version 1` enables admission. A private producer freezes
+its candidate with jj and submits it with `sync.py writer submit --submission KEY --expected OLD --rev CANDIDATE`.
+All revisions here are full Git commit IDs. An optional `--attempt ID` identifies immutable inputs explicitly.
+`--only PATH ...` declares the permitted paths. A stale response identifies both tips. Revalidate the change
+against the observed tip and submit a new attempt under the same logical key.
+
+`sync.py writer receipt KEY` reads the durable acceptance. `writer resume ATTEMPT` evaluates a recorded attempt
+again after a custody failure. Admission checks newly exposed Git objects and decisions using checkpoint policy,
+validates the changed trace bindings in the candidate tree and requires archive custody for each new digest.
+The receipt records the producer when there is an attributable commit record.
+
+A single Git ref transaction advances the line, the accepted-submission ref and the descriptor journal. A
+candidate already reachable from the expected tip gets a satisfied receipt. Every attempt pins the candidate and
+its expected parent. `writer reconcile` reconstructs events and deliveries after a saved cursor. `writer status`
+reports the current ref, cursor and each delivery. `writer retry EVENT CONSUMER` reopens one blocked or delayed
+delivery. The event index is under the common Git directory in `itl-writer-v1/`. A local archive receipt covers
+workspace loss. A verified private transfer covers loss of the archive disk.
+
+On an initialized line, ordinary commits freeze changed paths from one working-copy snapshot. A sparse private
+workspace builds the candidate and its session manifest. Its producer identity comes from the actual invocation.
+An additional activity trailer has its own cut. `sync.py commit --submission KEY --expected SHA --only PATH -m MESSAGE`
+can also submit explicitly. Worker phases use their watcher's scoped landing. Ordinary commits retain the
+per-path `in the commit` acknowledgements. A repeated submission can retrieve the same outcome after further edits.
+The watcher validates the producer's phase files at their immutable revision and records the integration checkout's
+refresh separately.
+
+`sync.py writer capture SESSION` resolves the session through the provider registry and seals each completed
+stream. A client hook on an initialized line runs this local capture as well. Incomplete JSON, UTF-8 tails and
+Codex items awaiting a response identity stay private. The full provider reader supplies normalized records.
+A cut binds the exact scanner, generation, offsets, per-record digest and predecessor, and the uncompressed
+JSONL digest and length. The restricted index identifies which source records a decision affects. Each rendition
+keeps its own immutable identity. A later append or correction can reuse unchanged redacted segments.
+
+`sync.py writer work private-transfer --limit N` claims individual admitted deliveries and assembles their
+legacy gzip files from verified segments outside the writer lock. It records completion after the ordinary
+archive verifies the requested occurrences off host. A public link still needs separate public readback.
+
+`sync.py checkpoint --rev REV --queue` and `sync.py release --rev REV --queue` acknowledge durable requests.
+On an initialized line the ordinary synchronous forms execute the deliveries of their own request. A rejected
+checkpoint leaves local admission available. An earlier request subsumed by a later remote tip records that
+observation separately from a confirmed individual transition. A promotion request retains its old main SHA,
+selected revision, full range identity and eligible trace identities. Each public delivery requires that
+authorization. `writer work public-transfer`, `writer work promotion-finalize` and `writer work checkpoint`
+can run independently. Remote success is confirmed from the served representation or the branch and tag.
+
+`sync.py writer status --command ID` lists the command and its deliveries. The same interface accepts
+`--submission`, `--event`, `--run` or `--commit`. `writer rebuild` replays only read models from their facts.
+`sync.py trace --json REV` reads that revision's committed manifests and overlays verified publication,
+withdrawal and release facts. Its public link is present once the selected representation has verified readback.
+
+### Review and run receipts
+
+The collector identifies the result by job ID, receipt digest and admitted ancestry. A relevant landing queues
+review intake. The corresponding case, registration and inputs must be present before preparation can proceed.
+The review command freezes those inputs on private storage. Its renderer checks the JSON, Markdown and sidecars
+as one generation. The writer validates the selection again at publication. An interrupted or superseded
+delivery leaves the previous complete review readable. Retrying uses the retained original job receipts.
+
+`sync.py writer serve CONSUMER` runs one class of deliveries across watcher turns. Use `--once` for a single
+iteration. `writer work CONSUMER --limit N` drains a bounded number. Separate consumers own private transfer,
+public transfer, checkpoint, promotion finalization, review intake, review publication and generated files.
+Test costs precede their dependent script inventory. The ledger retains the event, lease attempt and failure
+reason. The same `writer retry EVENT CONSUMER` addresses a single failed delivery.
+
+`writer status --consumer NAME` reports the latest observed event, the contiguous settled position and the
+first outstanding event for that consumer. A later completion cannot conceal an earlier gap. `writer reconcile
+--from DESCRIPTOR` verifies the selected position is on this writer's journal and fills missing delivery rows
+through the observed tip. A settled receipt retains its state, and the operation runs no consumer. Status and
+receipt lookup on an uninitialized host preserve the empty destination needed for a restore.
+
+On the initialized line, `single_run.py start` records a continuation command with its selected Git SHA,
+generation, retained instructions and dependency. `--queue-leg` returns its command ID. A worker rechecks
+the member, hold, budget, capacity and selected SHA before launch. An ambiguous spawn consumes its reservation
+and exposes `launch_unknown` until the same leg supplies its identity. A repeated named finish returns the
+existing receipt. A domain case still awaiting its review reports that condition.
+
+`sync.py writer polling status --queue brief-queue` shows the authority to poll. Its initial mode is
+`watcher-only`. A person can choose `armed`, `watcher-only` or `stopped` for that queue. The armed worker
+originates an ordinary dispatcher poll. A watcher-only wake records one request for attention. An older wake
+cannot act under a newer arm or stop generation. `writer select-parent --run RUN --generation GEN --rev SHA`
+records the checked parent selection. `writer replace-brief --entry ENTRY --source FILE --expected-digest SHA256`
+lets the operator replace an unstarted entry's approved instructions. The response identifies the replacement.
+
+`writer pause` fences admission and new leases. From the integration checkout, `writer backup --to NEW_DIR`
+preserves the paused refs, command database, private run inputs and accepted cuts. `writer restore --from DIR`
+verifies the bundle and files in an empty authority and leaves it paused. `writer reconcile` recovers the
+accepted Git descriptors. `writer rebuild` restores the views without executing their effects. `writer activate
+--version 1` resumes compatible workers. The backup contains private material and belongs on private storage.
+
+### Migration and rollback
+
+Use `sync.py writer shadow --rev SHA --base PREVIOUS` to compare pinned Git bindings, publication evidence,
+the legacy metrics reader and promotion membership. The shadow includes historical gaps, the operator's current
+queue generations and entries needing a source decision. It executes zero deliveries. In the integration
+workspace, `writer init --base SHA` prepares those observations, fences the former writers and rechecks the
+exact parent, queue and outstanding remote intents. This is one ref transaction. The import gives the existing
+alert keys and approved brief contents durable identities, preserves the held queue, and leaves past requests as
+observations. `writer polling status --queue brief-queue` also reports the last handled wake.
+
+To roll back an active generation, pause it, reconcile its receipts, back it up and activate a compatible
+version at that same tip. An unsupported version leaves the line paused. Restore the backup to an empty
+authority to rehearse a cold recovery. The bundle carries the ref history. The private database and input
+store carry launch reservations, pending destinations, retained proof manifests and source selections. A
+read-model rebuild is safe before activation. Keep the restricted source archive under its existing custody.
+
+The recovery boundary also carries the queue state and the named pending runs' continuation text and
+controller records. A recovered process must match its recorded boot identity, start time and logical leg.
+An unmatched previously started leg becomes `launch_unknown`. Its reservation and earlier observations stay
+in the ledger. A verified public-transfer receipt retains the time of its first successful readback on replay.
+
+A qualified correction has an immutable mapping from the named digest to the successor cut for the selected
+policy. The publisher requires a frozen promotion that covers the original, verifies the successor's public
+bytes, and records both identities. A withdrawal fences both addresses until deletion and purge readback.
+`sync.py writer site` exports the last visible site generation. `writer site --rev SHA` reads its public test
+and inventory from the annotated promotion tag and works without the proof host's database.

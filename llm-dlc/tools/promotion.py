@@ -1294,6 +1294,8 @@ def cmd_release(s: Services, args: list[str]) -> int:
         return s.operations.release_facts(args[1:])
     if args[:1] == ["rehearse"]:
         return s.operations.rehearse_release(args[1:])
+    queue_only = "--queue" in args
+    args = [a for a in args if a != "--queue"]
     args, skipped = s.operations.without_skip_tests(args)
     for i, a in enumerate(args):
         revision = i > 0 and args[i - 1] == "--rev"
@@ -1306,10 +1308,21 @@ def cmd_release(s: Services, args: list[str]) -> int:
     if len(rest) != 2 or rest[0] != "--rev":
         return usage()
     with s.repo.read_only_jj():
+        if not dry:
+            from writer_workspace import configured
+            if authority := configured(s.repo.REPO):
+                import writer_publication
+                try:
+                    return writer_publication.release(s, authority, rest[1], skipped, queue_only)
+                except (OSError, RuntimeError, ValueError) as exc:
+                    print(f"promotion: {exc}", file=sys.stderr)
+                    return 1
+        if queue_only:
+            return usage()
         return s.operations.release_revision(rest[1], dry, skipped)
 
 
-def _release(s: Services, rev: str, dry: bool, skipped: str | None) -> int:
+def _release(s: Services, rev: str, dry: bool, skipped: str | None, *, request=None, expected_base=None) -> int:
     started = time.perf_counter()
 
     def no(why: str) -> int:
@@ -1321,6 +1334,8 @@ def _release(s: Services, rev: str, dry: bool, skipped: str | None) -> int:
     try:
         target = checkpoint.resolve(s, rev)
         there = observed(s, tag_name(target["commit"]))
+        if expected_base and there["main"] != expected_base and there["tag_commit"] != target["commit"]:
+            return no("the selected remote main changed after the promotion request")
     except (ValueError, RuntimeError) as e:
         return no(str(e))
     if dry:
@@ -1334,12 +1349,16 @@ def _release(s: Services, rev: str, dry: bool, skipped: str | None) -> int:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except OSError:
             return no("another promotion is at work on this machine: ask again when it has ended")
-        return _asked(s, target, there, False, skipped, started, no)
+        if request is None and expected_base is None:
+            from writer_workspace import configured
+            if configured(s.repo.REPO):
+                return no("the writer changed before the release lock. Retry the same selected revision")
+        return _asked(s, target, there, False, skipped, started, no, request=request)
     finally:
         lock.close()
 
 
-def _asked(s: Services, target: dict, there: dict, dry: bool, skipped: str | None, started: float, no) -> int:
+def _asked(s: Services, target: dict, there: dict, dry: bool, skipped: str | None, started: float, no, *, request=None) -> int:
     head, main, develop = target["commit"], there["main"], there["develop"]
     if main is None:
         return no(f"{REMOTE} has no {MAIN}")
@@ -1421,6 +1440,9 @@ def _asked(s: Services, target: dict, there: dict, dry: bool, skipped: str | Non
     s.state.atomic_write(folder / "review.md", view)
     save(s, path, state)
     try:
+        if request is not None:
+            request(state, doc, folder)
+            return 0
         _cut(s, path, state, folder, skipped, started, doc)
     except promotion_records.Blocked as e:
         state["last_failure"] = {"at": utc(), "stage": state.get("stage"), "reason": str(e)}
@@ -1850,10 +1872,12 @@ def cmd_render(s: Services, args: list[str]) -> int:
     a rendering job, and the release it would describe is already verified. Commit what it changed like any change."""
     if args:
         return usage()
+    from writer_workspace import configured
+    authority = configured(s.repo.REPO)
     urls, manifests, touched = published_urls(s), s.traces.all_manifests(), 0
     for sid, m in manifests.items():
         on_disk = json.loads(s.traces.manifest_path(sid).read_text())
-        if on_disk != m:  # all_manifests read the URLs on record into it: now they are written down
+        if not authority and on_disk != m:
             s.traces.save_manifest(sid, m)
             touched += 1
     written = 0
@@ -1876,7 +1900,16 @@ def cmd_render(s: Services, args: list[str]) -> int:
             path.parent.mkdir(parents=True, exist_ok=True)
             s.state.atomic_write(path, text)
             written += 1
-    s.operations.cmd_sync([])
+    if authority:
+        import trace_publisher
+        redact = s.state.Redactor()
+        states = s.state.sync_cache(redact)
+        trace_publisher.refresh_metrics(s, set(), redact, states, complete=True)
+        trace_publisher.render_elsewhere(s, set(), redact, states, complete=True)
+        s.traces.write_index()
+        states.save()
+    else:
+        s.operations.cmd_sync([])
     print(f"rendered: {touched} manifest(s) took the URLs on record ({len(urls):,} log(s) are on record as public), {written} release "
           "summary file(s) written, and the summaries, the metrics, the index and the overview were rendered. Commit it like any change")
     return 0

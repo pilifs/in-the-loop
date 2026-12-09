@@ -1,0 +1,54 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261209-164432-check-segmented-capture-and-fenced-publi-0c7899789221",
+  "title": "Check segmented capture and fenced publication recovery",
+  "description": "Reopen immutable provider cuts after partial records and policy changes. Exercise a lost upload acknowledgement, an unexpected object at its content address, withdrawal during PUT and a subsumed remote checkpoint with no invented transition. Read back the ordinary bare refs and served bytes.",
+  "purpose": "test",
+  "labels": {
+    "capability": [
+      "commit-writer:publication"
+    ]
+  },
+  "case": "event-driven-commits",
+  "submitted": {
+    "at": "2026-12-09T16:44:32+00:00",
+    "session": "01a25247-4ff0-7c01-9817-f65cc4d00a6b",
+    "run": "single-event-driven-commits",
+    "phase": "domain"
+  },
+  "requires": [
+    "python3",
+    "jj",
+    "git"
+  ],
+  "resources": {
+    "cpus": 1.0,
+    "memory": "768M",
+    "duration": "45s",
+    "timeout": "4m",
+    "disk": "256M"
+  },
+  "steps": [
+    {
+      "name": "Reopen provider cuts and evaluate remote effects",
+      "run": "python3 -m unittest discover -s llm-dlc/tools -p test_writer_publication.py -v",
+      "cwd": ".",
+      "promises": {
+        "tests": {
+          "min": 3
+        }
+      }
+    },
+    {
+      "name": "Verify the five provider capture controls",
+      "run": "python3 llm-dlc/tools/test_capture_store.py -v",
+      "cwd": ".",
+      "promises": {
+        "tests": {
+          "min": 3
+        }
+      }
+    }
+  ]
+}

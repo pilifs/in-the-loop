@@ -1,0 +1,276 @@
+"""Durable receipt-to-review delivery using the project publisher's retained-input contract."""
+
+from __future__ import annotations
+
+import fcntl
+import hashlib
+import json
+from pathlib import Path
+import re
+import tempfile
+
+import artifacts
+from commit_writer import LINE, WriterError, key
+import project_pr
+import review_preparation as preparation
+import writer_effects
+import writer_outputs
+
+
+HANDLER = key(
+    [
+        hashlib.sha256((Path(__file__).parent / name).read_bytes()).hexdigest()
+        for name in ("project_review.py", "review_preparation.py", "project_observations.py", "writer_reviews.py")
+    ]
+)
+JOB = re.compile(r'"(\d{8}-\d{6}-[A-Za-z0-9._-]+)"')
+
+
+def read(path):
+    return json.loads(path.read_bytes())
+
+
+def collect_inputs(authority, revision, pair, view, root):
+    case = project_pr.folder(pair)
+    writer_outputs.materialize(authority, revision, [case], root)
+    plan_path = root / case / "plan.json"
+    if not plan_path.is_file():
+        raise WriterError(f"awaiting canonical case {case} at {revision}")
+    registered = read(root / case / "comparison.json")
+    for field in ("entry", "url", "before", "after", "assessment", "routingSha256"):
+        if pair.get(field) != registered.get(field):
+            raise WriterError("review registration changed at " + field)
+    plan = read(plan_path)
+    inputs = [plan, registered]
+    if (root / case / "handoff.json").is_file():
+        inputs.append(read(root / case / "handoff.json"))
+    selected = plan.get("verificationBatch") or {"name": pair["entry"] + "-proof", "row": "review"}
+    batch = Path("verification/batches") / (selected["name"] + ".json")
+    references = set(preparation.input_paths(inputs))
+    writer_outputs.materialize(authority, revision, [batch, *references], root)
+    referenced = set(JOB.findall(json.dumps(inputs)))
+    jobs = {row["id"] for row in view.get("jobs", []) if row["id"] in referenced}
+    if (root / batch).is_file():
+        jobs.update(row["job"] for row in read(root / batch)["rows"].get(selected["row"], {}).get("history", []))
+    jobs.update(row["id"] for row in view.get("jobs", []) if row.get("case") == pair["entry"])
+    rows = {row["id"]: row for row in view.get("jobs", []) if row["id"] in jobs}
+    for job in sorted(jobs):
+        if not re.fullmatch(r"[A-Za-z0-9._-]+", job):
+            raise WriterError("invalid registered proof job")
+        names = [Path("verification/results") / job[:4] / job[4:6] / job[6:8] / job, Path("verification/results") / job]
+        writer_outputs.materialize(authority, revision, names, root)
+        receipt = next((root / rel / "result.json" for rel in names if (root / rel / "result.json").is_file()), None)
+        prior = rows.get(job, {"id": job, "state": "queued"})
+        if receipt:
+            result = read(receipt)
+            if result.get("id") != job:
+                raise WriterError("collector receipt identifies another job")
+            claimed = (prior.get("result") or {}).get("receiptSha256")
+            if claimed and claimed != preparation.sha(receipt):
+                raise WriterError("collector receipt differs from the canonical result")
+            rows[job] = {**prior, "state": "collected", "result": {"where": "collected", "status": result["status"]}}
+            extra = [item["path"] for item in result.get("outputs", []) if Path(item["path"]) in references]
+            writer_outputs.materialize(authority, revision, extra, root)
+        elif prior.get("result"):
+            raise WriterError("awaiting canonical collection of " + job)
+    return {"jobs": list(rows.values())}
+
+
+def register(authority, pair, view):
+    revision = authority.ref(LINE)
+    aggregate = "review/" + str(project_pr.folder(pair))
+    home = authority.directory / "prepared-reviews"
+    home.mkdir(parents=True, mode=0o700, exist_ok=True)
+    selected = [
+        {k: row.get(k) for k in ("id", "state", "why", "result", "case")}
+        for row in view.get("jobs", [])
+        if row.get("case") == pair.get("entry") or row.get("id") in json.dumps(pair)
+    ]
+    address = key([revision, aggregate, selected])
+    directory = home / address
+    directory.mkdir(mode=0o700, exist_ok=True)
+    with (directory / "intake.lock").open("ab") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        frozen, source = directory / "input", directory / "source"
+        if not (frozen / "input.json").is_file():
+            source.mkdir(mode=0o700, exist_ok=True)
+            selected_view = collect_inputs(authority, revision, pair, view, source)
+            with tempfile.TemporaryDirectory(dir=directory) as tmp:
+                staged = Path(tmp) / "input"
+                preparation.freeze(source, pair, selected_view, staged)
+                staged.rename(frozen)
+                artifacts.fsync_dir(directory)
+        snap = read(frozen / "input.json")
+    basis = {
+        k: snap.get(k)
+        for k in (
+            "assessment",
+            "registration",
+            "plan",
+            "planRevision",
+            "receipts",
+            "externalInputs",
+            "batchSha256",
+            "selectedJobs",
+        )
+    }
+    basis["jobs"] = [{k: r.get(k) for k in ("id", "state", "why")} for r in snap["view"]["jobs"]]
+    basis["derivations"] = {
+        p: sha
+        for p, sha in snap["files"].items()
+        if p.startswith(("derivations/", "public/adapter/")) or p.endswith("derivation.json")
+    }
+    logical = key([aggregate, basis])
+    repo = authority.baseline()["repository"]
+    with authority.lock(), authority.ledger() as ledger:
+        if old := ledger.command(logical):
+            return old
+        current = ledger.selected(aggregate)
+        if current["command"]:
+            prior = ledger.command(current["command"])["payload"]
+            if prior["source"] != revision and not authority.ancestor(prior["source"], revision):
+                raise WriterError("a newer assessment already owns this review")
+            if prior["plan"] == snap["plan"] and set(prior["receipts"]) - set(snap["receipts"]):
+                raise WriterError("a previously collected receipt is missing from the proposed review")
+        payload = {
+            "source": revision,
+            "input": address,
+            "digest": snap["inputSha256"],
+            "plan": snap["plan"],
+            "registration": snap["registration"],
+            "receipts": sorted(snap["receipts"]),
+            "handler": HANDLER,
+        }
+        return ledger.issue(
+            repo, logical, "PrepareReview", aggregate, payload, ["review"], expected=current["generation"]
+        )
+
+
+def apply(services, authority, event):
+    with authority.ledger() as ledger:
+        cmd = ledger.command(event["command"])
+        if cmd["state"] == "completed":
+            return cmd["answer"]
+        archive = authority.directory / "prepared-reviews" / cmd["payload"]["input"]
+        publication = "review/" + cmd["id"]
+        already = authority.receipt(publication)
+        if already:
+            identity = already["evidence"]["preparedManifest"]
+            return accepted(ledger, authority, event, cmd, already, read(archive / ("manifest-" + identity + ".json")))
+        if ledger.selected(cmd["aggregate"])["command"] != cmd["id"]:
+            return {"state": "superseded", "command": cmd["id"]}
+        frozen = archive / "input"
+        snap = read(frozen / "input.json")
+        if snap["inputSha256"] != cmd["payload"]["digest"]:
+            raise WriterError("frozen review inputs differ from the authorized command")
+        case = project_pr.folder(snap["pair"])
+        before = authority.ref(LINE)
+        for name, expected in (("plan.json", snap["plan"]), ("comparison.json", snap["registration"])):
+            raw = authority.call("cat-file", "blob", f"{before}:{case}/{name}")
+            if expected and hashlib.sha256(raw).hexdigest() != expected:
+                raise WriterError(f"stale assessment {name} at {before}")
+        with tempfile.TemporaryDirectory(prefix="writer-review-") as tmp:
+            stage = Path(tmp) / "prepared"
+            if Path(snap["root"]) != (archive / "source").resolve():
+                # A restored frozen tree's source links belonged to another host. Recreate them solely
+                # from the backed-up inputs, then verify the very same registered input identity.
+                frozen = Path(tmp) / "relocated"
+                preparation.freeze(archive / "source", snap["pair"], snap["view"], frozen)
+                if read(frozen / "input.json")["inputSha256"] != snap["inputSha256"]:
+                    raise WriterError("restored proof inputs differ from the authorized review")
+            review, manifest = preparation.prepare(frozen, stage)
+            files = {}
+            for name, sha in manifest["files"].items():
+                path = stage / case / name
+                data = path.read_bytes()
+                if hashlib.sha256(data).hexdigest() != sha:
+                    raise WriterError("prepared file changed before visibility")
+                files[str(case / name)] = data
+
+            def fence(_):
+                if ledger.selected(cmd["aggregate"])["command"] != cmd["id"]:
+                    return "a newer review generation owns publication"
+
+            attestation = {**manifest, "handler": HANDLER, "case": case.as_posix()}
+            identity = key(attestation)
+            artifacts.write_durably(
+                archive / ("manifest-" + identity + ".json"),
+                json.dumps(attestation, sort_keys=True).encode(),
+                replace=False,
+            )
+            result = writer_outputs.publish(
+                authority,
+                services,
+                publication,
+                before,
+                files,
+                "Publish the prepared proof review",
+                fence=fence,
+                manifest=identity,
+            )
+            if result["evidence"]["preparedManifest"] != identity:
+                attestation = read(archive / ("manifest-" + result["evidence"]["preparedManifest"] + ".json"))
+        return accepted(ledger, authority, event, cmd, result, attestation)
+
+
+def accepted(ledger, authority, event, cmd, receipt, manifest):
+    if key(manifest) != receipt["evidence"]["preparedManifest"]:
+        raise WriterError("the prepared manifest differs from its accepted receipt")
+    for name, sha in manifest["files"].items():
+        raw = authority.call("cat-file", "blob", f"{receipt['after']}:{manifest['case']}/{name}")
+        if hashlib.sha256(raw).hexdigest() != sha:
+            raise WriterError("the published generation differs from its frozen manifest")
+    fields = {
+        "revision": receipt["after"],
+        "submission": receipt["submission"],
+        "input": manifest["inputSha256"],
+        "registration": manifest["registration"],
+        "receipts": manifest["receipts"],
+        "files": manifest["files"],
+        "handler": manifest["handler"],
+        "generation": cmd["generation"],
+    }
+    with ledger.transaction():
+        ledger.fact(event["repository"], "ViewPublished", cmd["aggregate"], cmd["id"], fields)
+        ledger.answer(cmd["id"], "completed", fields)
+    return fields
+
+
+def intake(authority, event):
+    revision = authority.ref(LINE)
+    case = event["case"]
+    if not case.startswith("verification/projects/") or ".." in Path(case).parts:
+        raise WriterError("unexpected case path in collected evidence")
+    if not authority.call("--literal-pathspecs", "ls-tree", revision, "--", case + "/comparison.json"):
+        raise WriterError("awaiting canonical case " + case)
+    pair = json.loads(authority.call("cat-file", "blob", revision + ":" + case + "/comparison.json"))
+    if project_pr.folder(pair).as_posix() != case:
+        raise WriterError("collected result and registered case disagree")
+    jobs = (
+        [
+            {
+                "id": event["job"],
+                "case": pair["entry"],
+                "state": "collected",
+                "result": {"where": "collected", "receiptSha256": event["receipt"]},
+            }
+        ]
+        if event.get("job")
+        else []
+    )
+    cmd = register(authority, pair, {"jobs": jobs})
+    return {"reviewCommand": cmd["id"], "source": cmd["payload"]["source"], "generation": cmd["generation"]}
+
+
+def publish(services, authority, pair, view):
+    cmd = register(authority, pair, view)
+    event = key([authority.baseline()["repository"], "PrepareReview", cmd["id"]])
+    with authority.ledger() as ledger:
+        ledger.retry(event, "review")
+    result = writer_effects.work(authority, "review", lambda e: apply(services, authority, e), event=event)
+    with authority.ledger() as ledger:
+        observed = ledger.command(cmd["id"])
+    if observed["state"] != "completed":
+        raise project_pr.Problem(f"review delivery {cmd['id']} is pending: {result}")
+    target = f"{observed['answer']['revision']}:{project_pr.folder(pair)}/review.json"
+    return json.loads(authority.call("cat-file", "blob", target))

@@ -233,6 +233,55 @@ No agent moves `main`, pushes a tag or promotes. `sync.py release --dry-run`, `s
 
 ## Which record answers which question
 
+The local commit writer stores its baseline, canonical Git ref, immutable attempts and accepted descriptor chain under
+`refs/itl/writer/v1/`. The Git transaction binds an admitted commit to its logical submission even if the caller
+loses the response. `sync.py writer reconcile` reads descriptors after its cursor and inserts each event, its
+deliveries and the new cursor in one SQLite transaction. The submitting workspace supplies the exact candidate and
+the trace archive holds newly bound cuts. [Writer contract](llm-dlc/specification.md#local-commit-writer)
+
+The ledger derives each consumer's contiguous settled position from its delivery receipts. Its observed position
+can be further ahead while an earlier job awaits recovery. Reconciliation from a named journal descriptor
+verifies its ancestry and fills missing rows while retaining completed receipts and their lease history.
+An uninitialized checkout can inspect its status before restoring a private backup. [Delivery ledger](llm-dlc/tools/writer_ledger.py)
+
+With a writer baseline installed, `sync.py commit` prepares the selected files beside the working copy in
+an empty sparse jj workspace. An ordinary private phase retains its candidate and its watcher admits that
+phase. The integration workspace follows the admitted SHA. The watcher can report a pending checkout refresh
+separately from an accepted submission. [Commit preparation](llm-dlc/tools/writer_commit.py) · [Watcher landing](llm-dlc/tools/writer_workspace.py)
+
+The capture store seals normalized, redacted records under the archive root. A cut names their order, source
+offsets, stream generation, policy and the uncompressed SHA-256. The private-transfer consumer assembles the
+legacy gzip, uses the existing archive uploader and reports remote verification for the bound occurrence.
+The public publisher still requires authorization of a frozen promotion range. [Capture and custody](llm-dlc/tools/capture_store.py)
+
+An initialized line records the remote command before its effect. A checkpoint keeps the selected and expected
+SHAs. A promotion freezes its original range, gives each public transfer an independent delivery, and uses the
+existing atomic main/tag and inventory gate to finish. A verified served digest and byte count identify the
+public rendition. A withdrawal fences subsequent transfers and requires deletion and CDN purge readback.
+An operator can inspect a command, its individual deliveries or the trace at one revision. [Remote effects](llm-dlc/tools/writer_publication.py)
+
+The collector binds a job to its result digest on the admitted ancestry. A result held by another head awaits
+collection. The review worker retains the registration, plan, original receipts and renderer version. It verifies
+every generated file and installs the complete review through one scoped writer transaction. Its logical submission
+recovers an acknowledgement lost after that transaction. Independent consumers render the candidate register,
+test costs, script inventory and metrics from committed inputs. [Review publication](llm-dlc/tools/writer_reviews.py) · [Generated files](llm-dlc/tools/writer_projections.py)
+
+The queue owns the approved brief, prerequisites and operator hold. The run controller owns the selected
+parent, per-leg reservation and launcher receipt. A worker with a lost spawn acknowledgement waits for evidence
+of that same leg. A clean end creates one durable wake for the ordinary dispatcher. Cross-turn polling defaults
+to watcher-only and changes mode by a person's explicit command. [Run admission](llm-dlc/tools/writer_runs.py) · [Watcher wakeups](llm-dlc/tools/writer_polls.py)
+
+The migration command prepares the historical inventory outside the writer lock. It acquires the former
+landing, collector, sync and remote-transition locks, rechecks the sole integration parent, and installs the
+baseline and a paused control ref atomically. The import records existing queue authorization and notifications
+without dispatch. An operator can activate a compatible writer against this exact boundary. The backup includes
+accepted and pending cuts, commands and verified prepared inputs. A restored instance begins paused.
+[Cutover](llm-dlc/tools/writer_migration.py) · [Backup and restore](llm-dlc/tools/writer_recovery.py)
+
+The site worker builds its release view from the annotated tag and advances its visible local selection only
+along forward ancestry. A reader can export the same evidence directly from a fresh Git clone with
+`sync.py writer site --rev SHA`. [Site generation](llm-dlc/tools/writer_projections.py)
+
 For a conditional two-frame proof, the case owns the entry assumptions, public controls and exact compiled sites. The shared frame executor owns the private store, clearing reference-array exchange and strong installing CAS. When the interval starts at the exchange, the publisher also binds its narrowed return to the actual defining loader, original interface and admitted pool classes. It checks the empty and occupied cases against every labelled successor. The project publisher requalifies the collected labelled prefixes against the model and binds the class, JDK accessors and unchanged controls before attaching `conditionalFrameTransfer` to the review. The qualified question names the implementation side. The public-entry operation, its evidence and the unknown Java schedule denominator travel with that narrower verdict. [Frame semantics](examples/tools/targets/frame_transfer.py) · [Publication and evidence checks](llm-dlc/tools/project_frame_transfer.py)
 
 For a question about every schedule of a few calls, the case owns the scenario (the initial state, one call an actor, the terminal observation), the observations its property allows and each revision's prediction, registered in its plan before any run. The shared explorer owns the execution: it steps the original classes on the pinned JVM under the debugger interface, one instruction of one actor at a time, and runs every order of the transitions that touch the same field, array, monitor or park permit. Its receipt (`schedule-cover/v1`, with one record a run) says which observations were reached and by which schedule, or the first operation the controller refused. The independent checker owns the acceptance: it rebuilds the tree of runs from the records and requires interception, footprints, determinism and the other order of every race, and from a search that stopped short it accepts one conclusion only, a refutation by a schedule that was run twice. The project publisher reads the records again with it, binds the explored archives to the ones the job's public comparison ran, and writes `schedule cover`, `schedule counterexample` or an open row; a cover is counted apart from a strict native proof. `python3 examples/tools/targets/schedule_explorer.py explore|check|witness` is the command. [Explorer](examples/tools/targets/schedule_explorer.py) · [Independent check](lib/python/schedule_cover.py) · [Publication](llm-dlc/tools/project_schedule_cover.py) · [Method and limits](lib/README.md#every-schedule-on-the-jvm)

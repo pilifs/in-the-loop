@@ -1,0 +1,265 @@
+import contextlib
+import hashlib
+import io
+import json
+from pathlib import Path
+import subprocess
+import sys
+from types import SimpleNamespace
+import unittest
+from unittest import mock
+
+from commit_writer import LINE
+import project_pr
+import project_review
+import sync
+from sync_commands.writer import submit
+from test_writer_workflows import Outage
+import writer_effects
+import writer_outputs
+import writer_projections
+import writer_reviews
+
+sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
+from cost_tier import cost  # noqa: E402
+
+
+class PublishedReviews(unittest.TestCase):
+    @cost("tool")
+    def test_receipt_before_registration_waits_and_a_late_assessment_preserves_the_newer_review(self):
+        host = Outage(self)
+        pair = {
+            "url": "https://github.com/fixture/project/pull/4",
+            "before": "a" * 40,
+            "after": "b" * 40,
+            "entry": "early-receipt",
+            "kind": "submitted",
+            "compare": "fixture",
+            "submittedHead": "b" * 40,
+            "targetTip": "a" * 40,
+            "submittedAt": "2026-12-07T00:00:00Z",
+        }
+        case = str(project_pr.folder(pair))
+        job = "20261207-000007-early"
+        path = "verification/results/2026/12/07/" + job + "/result.json"
+        receipt = {
+            "id": job,
+            "status": "passed",
+            "sourceCommit": pair["after"],
+            "finishedAt": "2026-12-07T00:01:01Z",
+            "job": {"path": "verification/jobs/early.json", "spec": {"labels": {"proof-case": [case]}}},
+            "outputs": [],
+        }
+        first = host.fixture.commit("Collect proof before case registration", {path: json.dumps(receipt)})
+        self.assertEqual(submit(sync.services(), host.authority, "early", host.base, first)["state"], "accepted")
+
+        def dispatch(consumer, handler):
+            return writer_effects.work(host.authority, consumer, lambda event: handler(host.authority, event), limit=8)
+
+        dispatch("projections", writer_projections.schedule)
+        (pending,) = dispatch("review-intake", writer_reviews.intake)
+        self.assertEqual(pending["state"], "retry")
+        self.assertIn("awaiting canonical case", pending["result"]["reason"])
+        plan = {
+            "schema": "project-review-plan/v1",
+            "url": pair["url"],
+            "summary": "The first assessment",
+            "revisions": {"parent": pair["before"], "fix": pair["after"]},
+            "claims": [
+                {
+                    "id": "Q",
+                    "role": "Control",
+                    "statement": "Observe the fixture",
+                    "basis": "Receipt",
+                    "domain": "one sample",
+                }
+            ],
+        }
+        files = {
+            case + "/plan.json": json.dumps(plan),
+            case + "/comparison.json": json.dumps(pair),
+            "verification/batches/early-receipt-proof.json": json.dumps(
+                {"rows": {"review": {"history": [{"job": job}]}}}
+            ),
+        }
+        second = host.fixture.commit("Admit case registration", files)
+        self.assertEqual(submit(sync.services(), host.authority, "case", first, second)["state"], "accepted")
+        dispatch("projections", writer_projections.schedule)
+        intake = dispatch("review-intake", writer_reviews.intake)
+        self.assertTrue(all(row["state"] == "done" for row in intake), intake)
+        with host.authority.ledger() as ledger:
+            old = ledger.command(intake[0]["result"]["reviewCommand"])
+            event = ledger.lookup(command=old["id"])[0]
+        plan["summary"] = "The next assessment"
+        next_sha = host.fixture.commit("Admit changed assessment", {case + "/plan.json": json.dumps(plan)})
+        self.assertEqual(
+            submit(sync.services(), host.authority, "new-assessment", second, next_sha)["state"], "accepted"
+        )
+        dispatch("projections", writer_projections.schedule)
+        dispatch("review-intake", writer_reviews.intake)
+        self.assertEqual(writer_reviews.apply(sync.services(), host.authority, event)["state"], "superseded")
+        finished = writer_effects.work(
+            host.authority, "review", lambda e: writer_reviews.apply(sync.services(), host.authority, e), limit=8
+        )
+        visible = [item["result"] for item in finished if item["state"] == "done" and "revision" in item["result"]]
+        self.assertEqual(len(visible), 1, finished)
+        review = json.loads(
+            subprocess.check_output(
+                ["git", "-C", str(host.root), "show", visible[0]["revision"] + ":" + case + "/review.json"]
+            )
+        )
+        self.assertEqual(
+            review["attempts"][0]["receiptSha256"], hashlib.sha256(json.dumps(receipt).encode()).hexdigest()
+        )
+        self.assertEqual(dispatch("review-intake", writer_reviews.intake), [])
+        self.assertEqual(host.authority.call("ls-tree", "-r", visible[0]["revision"], "--", "verification/jobs"), b"")
+
+    @cost("tool")
+    def test_independent_classifications_merge_and_a_stale_row_preserves_the_attempt(self):
+        import review_candidates
+        import test_review_candidates as sample
+
+        fixture = sample.Checkout()
+        fixture.setUp()
+        self.addCleanup(fixture.doCleanups)
+        fixture.publish(sample.review(sample.INTENT, sample.REGRESSED, sample.LEFT))
+        files = {str(p.relative_to(fixture.root)): p.read_bytes() for p in fixture.root.rglob("*") if p.is_file()}
+        run = Outage(self, baseline_files=files)
+        before = run.authority.ref(LINE)
+        ids = [r["id"] for r in review_candidates.candidates(fixture.root)]
+        self.assertEqual(len(ids), 2)
+        # The renderer must bind its input to the admitted revision even while another reader edits the checkout.
+        dirty = run.root / sample.CASE / "review.json"
+        dirty.write_text("{}")
+
+        def classify(ident, reason):
+            args = SimpleNamespace(
+                ids=[ident],
+                kind="left-in-place",
+                why=reason,
+                by="fixture operator",
+                evidence=None,
+                entry=None,
+                at="2026-12-09",
+            )
+            return writer_projections.classify(sync.services(), run.authority, args, expected=before)
+
+        classify(ids[0], "First independent decision")
+        classify(ids[1], "Second independent decision")
+        visible = run.authority.ref(LINE)
+        raw = subprocess.check_output(["git", "-C", str(run.root), "show", visible + ":" + review_candidates.DECISIONS])
+        self.assertEqual(set(json.loads(raw)["decisions"]), set(ids))
+        self.assertEqual(dirty.read_text(), "{}")
+        with self.assertRaisesRegex(review_candidates.Problem, "conflicting classification"):
+            classify(ids[0], "A competing decision on the old row")
+        self.assertEqual(run.authority.ref(LINE), visible)
+
+    @cost("tool")
+    def test_same_receipt_retries_on_both_sides_of_visibility(self):
+        pair = {
+            "url": "https://github.com/fixture/project/pull/1",
+            "before": "a" * 40,
+            "after": "b" * 40,
+            "entry": "sample-review",
+            "kind": "submitted",
+            "compare": "fixture comparison",
+            "submittedHead": "b" * 40,
+            "targetTip": "a" * 40,
+            "submittedAt": "2026-12-07T00:00:00Z",
+        }
+        case, job = project_pr.folder(pair).as_posix(), "20261207-000000-fixture"
+        plan = {
+            "schema": "project-review-plan/v1",
+            "url": pair["url"],
+            "summary": "One open claim",
+            "revisions": {"parent": pair["before"], "fix": pair["after"]},
+            "claims": [
+                {
+                    "id": "Q",
+                    "role": "Control",
+                    "statement": "Observe the original",
+                    "basis": "Fixture",
+                    "domain": "one sample",
+                }
+            ],
+        }
+        run = Outage(
+            self,
+            baseline_files={
+                case + "/comparison.json": json.dumps(pair),
+                case + "/plan.json": json.dumps(plan),
+                "verification/batches/sample-review-proof.json": json.dumps(
+                    {"rows": {"review": {"history": [{"job": job}]}}}
+                ),
+            },
+        )
+        prior = project_review.publish(run.root, pair, {"jobs": [{"id": job, "state": "queued", "why": None}]})
+        self.assertEqual(prior["claims"][0]["sides"]["fix"]["kind"], "open")
+        previous = run.authority.ref(LINE)
+
+        def member(sha, name):
+            return subprocess.check_output(["git", "-C", str(run.root), "show", f"{sha}:{case}/{name}"])
+
+        visible = [member(previous, name) for name in ("review.md", "review.json")]
+        name = case + "/runs/" + job + "/sample.txt"
+        payload = b"sample"
+        receipt = {
+            "id": job,
+            "status": "passed",
+            "sourceCommit": pair["after"],
+            "finishedAt": "2026-12-07T00:01:00Z",
+            "job": {"path": "verification/jobs/sample.json", "spec": {}},
+            "outputs": [{"path": name, "bytes": len(payload), "sha256": hashlib.sha256(payload).hexdigest()}],
+        }
+        directory = "verification/results/2026/12/07/" + job
+        raw = json.dumps(receipt).encode()
+        source = run.fixture.commit(
+            "Collect the original receipt", {directory + "/result.json": raw, directory + "/outputs/" + name: payload}
+        )
+        got = submit(sync.services(), run.authority, "collect", previous, source)
+        self.assertEqual(got["state"], "accepted", got)
+        with contextlib.redirect_stdout(io.StringIO()):
+            writer_effects.work(
+                run.authority, "projections", lambda e: writer_projections.schedule(run.authority, e), limit=8
+            )
+            registered = writer_effects.work(
+                run.authority, "review-intake", lambda e: writer_reviews.intake(run.authority, e), limit=8
+            )
+        self.assertEqual(registered[-1]["state"], "done", registered)
+        with mock.patch.object(project_review, "render", side_effect=RuntimeError("fixture renderer interrupted")):
+            (failure,) = writer_effects.work(
+                run.authority, "review", lambda e: writer_reviews.apply(sync.services(), run.authority, e)
+            )
+        self.assertEqual(failure["state"], "retry")
+        self.assertEqual(visible, [member(run.authority.ref(LINE), n) for n in ("review.md", "review.json")])
+        with run.authority.ledger() as ledger:
+            ledger.retry(failure["event"], "review")
+        publish = writer_outputs.publish
+
+        def lose_ack(*args, **kw):
+            publish(*args, **kw)
+            raise RuntimeError("exit after canonical visibility")
+
+        with mock.patch.object(writer_outputs, "publish", side_effect=lose_ack):
+            (lost,) = writer_effects.work(
+                run.authority, "review", lambda e: writer_reviews.apply(sync.services(), run.authority, e)
+            )
+        self.assertEqual(lost["state"], "retry", lost)
+        admitted = run.authority.ref(LINE)
+        self.assertNotEqual(admitted, source)
+        self.assertEqual(member(admitted, name.removeprefix(case + "/")), payload)
+        with run.authority.ledger() as ledger:
+            ledger.retry(lost["event"], "review")
+        (settled,) = writer_effects.work(
+            run.authority, "review", lambda e: writer_reviews.apply(sync.services(), run.authority, e)
+        )
+        self.assertEqual(settled["state"], "done", settled)
+        self.assertEqual(parent := settled["result"]["revision"], admitted)
+        report = json.loads(member(parent, "review.json"))
+        self.assertEqual(report["attempts"][0]["receiptSha256"], hashlib.sha256(raw).hexdigest())
+        self.assertEqual(run.authority.ref(LINE), admitted)
+        self.assertEqual(run.authority.call("ls-tree", "-r", admitted, "--", "verification/jobs"), b"")
+
+
+if __name__ == "__main__":
+    unittest.main()

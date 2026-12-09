@@ -11,6 +11,10 @@ import sys
 
 
 def run(services: Services, include_at: bool=False, full: bool=False) -> int:
+    from writer_workspace import configured
+    if configured(services.repo.REPO):
+        print("Public transfers on this line require a frozen promotion request. Use sync.py release --rev REV --queue.", file=sys.stderr)
+        return 1
     try:
         services.traces.real_cdn("sync.py upload")  # a rehearsal publishes through its writer alone: an upload here would write URLs into manifests
     except RuntimeError as e:

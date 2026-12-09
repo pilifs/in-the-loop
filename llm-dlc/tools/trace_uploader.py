@@ -255,6 +255,9 @@ def put_log(services: Services, key: str, path: Path, *, client) -> None:
         perf.count("r2 puts")
         client.from_file().put(services.traces.CDN_BUCKET, key, path)
         return
+    from writer_workspace import configured
+    if configured(services.repo.REPO):
+        raise RuntimeError("public transfer requires conditional object creation for this destination")
     if not services.traces.WRANGLER.exists():
         raise FileNotFoundError("wrangler is not installed and there is no R2 token; run: python3 llm-dlc/tools/sync.py init")
     # wrangler's put replaces whatever is under the name, where the S3 path only creates: the bucket is asked first,

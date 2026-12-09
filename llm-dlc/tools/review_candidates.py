@@ -675,6 +675,13 @@ def main(argv: list[str] | None = None, root: Path = REPO) -> int:
             print(json.dumps(row, indent=1, ensure_ascii=False))
             return 0
         if a.command == "classify":
+            from writer_workspace import configured
+            if not a.no_commit and (authority := configured(root)):
+                import sync
+                import writer_projections
+                rows = writer_projections.classify(sync.services(), authority, a)
+                print(json.dumps({"written": rows, "commit": authority.ref("refs/itl/writer/v1/line")}, indent=1))
+                return 0
             written = classify(root, a.ids, a.kind, a.why, a.by or who(), a.evidence, a.entry, a.at)
             said = None
             if not a.no_commit:

@@ -1,0 +1,50 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261209-174725-qualify-the-writer-cutover-correction-an-ec5336e6b147",
+  "title": "Qualify the writer cutover, correction and reader parity",
+  "description": "Exercise competing watcher landings, cold restore, late reviews and site workers, both polling modes, controlled launch ambiguity and authorized successor readback. Compare the published metrics reader and the frozen promotion membership against immutable Git inputs at the original integration SHA.",
+  "purpose": "verify",
+  "labels": {
+    "capability": [
+      "commit-writer:acceptance"
+    ]
+  },
+  "case": "event-driven-commits",
+  "submitted": {
+    "at": "2026-12-09T17:47:25+00:00",
+    "session": "01a25247-4ff0-7c01-9817-f65cc4d00a6b",
+    "run": "single-event-driven-commits",
+    "phase": "domain"
+  },
+  "requires": [
+    "python3",
+    "git",
+    "jj",
+    "cargo"
+  ],
+  "resources": {
+    "cpus": 2.0,
+    "memory": "6G",
+    "duration": "2m",
+    "memoryLimit": "9G",
+    "timeout": "12m",
+    "disk": "6G"
+  },
+  "steps": [
+    {
+      "name": "Verify isolated writer transitions and original proof reviews",
+      "run": "python3 verification/experiments/event-driven-commits/rehearse.py --all --output verification/experiments/event-driven-commits/acceptance-receipt.json",
+      "cwd": "."
+    },
+    {
+      "name": "Compare pinned metric readers and promotion membership",
+      "run": "python3 verification/experiments/event-driven-commits/rehearse.py --shadow 90ae2dab96277848ca42907f742e086f56d38a43 d3fee0b1f1af691ae63b45db3e21a099751fea9b --output verification/experiments/event-driven-commits/reader-parity.json",
+      "cwd": "."
+    }
+  ],
+  "outputs": [
+    "verification/experiments/event-driven-commits/acceptance-receipt.json",
+    "verification/experiments/event-driven-commits/reader-parity.json"
+  ]
+}

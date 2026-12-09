@@ -776,7 +776,9 @@ def usage() -> int:
     return 2
 
 
-def cmd_checkpoint(s: Services, args: list[str]) -> int:
+def cmd_checkpoint(s: Services, args: list[str], *, expected_remote=None) -> int:
+    queue_only = "--queue" in args
+    args = [a for a in args if a != "--queue"]
     for i, a in enumerate(args):
         revision = i > 0 and args[i - 1] == "--rev"  # a revset may hold a colon; a refspec is never an argument here
         if a.split("=", 1)[0] in REFUSED_ARGS or "*" in a or (":" in a and not revision and not a.startswith("--")):
@@ -785,8 +787,19 @@ def cmd_checkpoint(s: Services, args: list[str]) -> int:
             return 2
     # Every jj call of this command, the ones sync.py's own helpers make included, leaves the working copy alone.
     with s.repo.read_only_jj():
+        if expected_remote is None and "--dry-run" not in args and args != ["--bootstrap"] and len(args) == 2 and args[0] == "--rev":
+            from writer_workspace import configured
+            if authority := configured(s.repo.REPO):
+                import writer_publication
+                try:
+                    return writer_publication.request_checkpoint(s, authority, args[1], queue_only)
+                except (OSError, ValueError, RuntimeError) as exc:
+                    print(f"checkpoint: {exc}", file=sys.stderr)
+                    return 1
+        if queue_only:
+            return usage()
         if "--dry-run" in args or "--bootstrap" in args:
-            return _checkpoint(s, args)
+            return _checkpoint(s, args, expected_remote=expected_remote)
         # One checkpoint at a time on this machine, from before the remote is read: a second one of the same commit
         # used to find the first one's intent, between the remote's answer and its receipt, and write a receipt too.
         folder = s.state.STATE / "checkpoints"
@@ -806,10 +819,15 @@ def cmd_checkpoint(s: Services, args: list[str]) -> int:
                               "it is stopped or hung, and is the user's or the watcher's to end. Nothing left this machine", file=sys.stderr)
                         return 1
                     time.sleep(0.2)
-            return _checkpoint(s, args)
+            if expected_remote is None:
+                from writer_workspace import configured
+                if configured(s.repo.REPO):
+                    print("the writer changed before the checkpoint lock. Retry the same selected revision", file=sys.stderr)
+                    return 1
+            return _checkpoint(s, args, expected_remote=expected_remote)
 
 
-def _checkpoint(s: Services, args: list[str]) -> int:
+def _checkpoint(s: Services, args: list[str], *, expected_remote=None) -> int:
     dry = "--dry-run" in args
     rest = [a for a in args if a != "--dry-run"]
     started, timing = time.perf_counter(), {}
@@ -826,6 +844,9 @@ def _checkpoint(s: Services, args: list[str]) -> int:
         print(f"not checkpointed: {e}", file=sys.stderr)
         return 1
     sha = target["commit"]
+    if expected_remote and develop != expected_remote and develop != sha:
+        print(f"checkpoint request is stale. Expected {expected_remote}, observed {develop}", file=sys.stderr)
+        return 1
     try:  # before anything is concluded from this repository's commits: under a graft, which commit descends from which is not what the remote will see
         if altered := altered_view(s):
             raise RuntimeError("; ".join(altered))
@@ -989,6 +1010,15 @@ def finish_interrupted(s: Services, develop: str, dry: bool = False) -> list[str
             continue
         if not have(s, sha) or not have(s, develop) or not (sha == develop or is_ancestor(s, sha, develop)):
             continue
+        if sha != develop:
+            from writer_workspace import configured
+            if configured(s.repo.REPO):
+                if not dry:
+                    s.state.atomic_write(intent.with_suffix(".subsumed.json"), json.dumps(
+                        {"selected": sha, "observed": develop, "before": receipt.get("before"),
+                         "state": "subsumed", "individualTransition": "unconfirmed"}, sort_keys=True) + "\n")
+                    intent.unlink(missing_ok=True)
+                continue
         if dry:
             print(f"note: a checkpoint of {sha[:12]} ended before its receipt was written, and {REMOTE}/{DEVELOP} holds the commit: "
                   "the next checkpoint that is not a dry run writes the receipt")

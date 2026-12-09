@@ -187,6 +187,11 @@ The `LLM-Trace` line is the identifier: the SHA-256 of the uncompressed log at t
 
 Claude Code runs this procedure in this repo. `CLAUDE.md` points here, and the hooks and permissions in `.claude/settings.json` let it run without prompts. Other agents should follow the same steps.
 
+On a checkout with an initialized commit writer, keep using `sync.py commit`, the watcher landing, checkpoint
+and release commands. Retain the returned submission or command ID across handovers. `sync.py writer receipt KEY`
+identifies the admitted commit. `sync.py writer status --command ID` shows the remaining effects. The integration
+checkout, the private transfer and the public readback each have their own acknowledgement. [Writer contract](specification.md#local-commit-writer)
+
 A commit that carries an `In-The-Loop-Runtime` trailer was contributed from a released copy of the repository on a user's machine, where nothing was traced (runtime mode, retired on 2026-11-27: [`retired.md`](retired.md#plugin-and-runtime-mode)). No session of this repository made it, and `sync.py` never stamps one on it.
 
 Commit messages, briefs, results, setup records and review reasons may use this machine’s home path as written. Sync automatically shortens it to `~` in the published session log and in the trace manifest’s copy of a commit message.
@@ -570,14 +575,18 @@ Newest first. Each row links to the session summary. The [traces overview](trace
 
 | Role | Started | Session | Prompts | Commits | Status |
 |---|---|---|---|---|---|
-| the brief queue's watcher: runs and lands the queued briefs | 2026-11-15 17:27 UTC | [6c5c7798](traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/summary.md) | 3552 | 5150 | open |
-| the advisor: monitors the brief queue, relays the user, builds product fixes in its own workspaces | 2026-11-17 12:37 UTC | [e61d882b](traces/e61d882b-5ef7-428e-90df-ffe709ac6962/summary.md) | 785 | 4484 | ended |
+| the brief queue's watcher: runs and lands the queued briefs | 2026-11-15 17:27 UTC | [6c5c7798](traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/summary.md) | 3580 | 5175 | open |
+| the advisor: monitors the brief queue, relays the user, builds product fixes in its own workspaces | 2026-11-17 12:37 UTC | [e61d882b](traces/e61d882b-5ef7-428e-90df-ffe709ac6962/summary.md) | 785 | 4505 | open |
 
 **Every other session:**
 
 | Started | Session | Prompts | Commits | Status |
 |---|---|---|---|---|
-| 2026-12-09 14:52 UTC | [01a25b4a-eb36-7263-ab2d-034f902581c7](traces/01a25b4a-eb36-7263-ab2d-034f902581c7/summary.md) | 15 | 6 | open |
+| 2026-12-09 17:49 UTC | [01a25bec-f011-7052-908e-b5ebe272660e](traces/01a25bec-f011-7052-908e-b5ebe272660e/summary.md) | 4 | 4 | open |
+| 2026-12-09 15:53 UTC | [01a25b82-7192-77d2-a406-6c5fad6c097b](traces/01a25b82-7192-77d2-a406-6c5fad6c097b/summary.md) | 1 | 5 | ended |
+| 2026-12-09 15:44 UTC | [01a25b7a-9b9c-7ea2-b635-cbefc502002f](traces/01a25b7a-9b9c-7ea2-b635-cbefc502002f/summary.md) | 1 | 0 | ended |
+| 2026-12-09 15:43 UTC | [01a25b79-5920-7f70-b903-136ac4d46238](traces/01a25b79-5920-7f70-b903-136ac4d46238/summary.md) | 0 | 0 | ended |
+| 2026-12-09 14:52 UTC | [01a25b4a-eb36-7263-ab2d-034f902581c7](traces/01a25b4a-eb36-7263-ab2d-034f902581c7/summary.md) | 15 | 6 | ended |
 | 2026-12-09 12:56 UTC | [01a25ae0-c347-7350-a5fe-dc5abef3c299](traces/01a25ae0-c347-7350-a5fe-dc5abef3c299/summary.md) | 25 | 7 | ended |
 | 2026-12-09 10:25 UTC | [01a25a56-6d4c-79d3-b911-9fc4e5fe212b](traces/01a25a56-6d4c-79d3-b911-9fc4e5fe212b/summary.md) | 1 | 0 | ended |
 | 2026-12-09 10:24 UTC | [01a25a55-7b8e-7db0-8803-a3c395140b6e](traces/01a25a55-7b8e-7db0-8803-a3c395140b6e/summary.md) | 0 | 0 | ended |
@@ -687,7 +696,7 @@ Newest first. Each row links to the session summary. The [traces overview](trace
 | 2026-12-07 23:13 UTC | [01a252c8-8a2a-7793-b71e-8bfb67c89626](traces/01a252c8-8a2a-7793-b71e-8bfb67c89626/summary.md) | 0 | 1 | ended |
 | 2026-12-07 23:12 UTC | [01a252c8-1e1a-7303-a38d-2b6689be45ae](traces/01a252c8-1e1a-7303-a38d-2b6689be45ae/summary.md) | 0 | 1 | ended |
 | 2026-12-07 23:12 UTC | [01a252c7-f916-7d33-ac0c-9d50a13f6727](traces/01a252c7-f916-7d33-ac0c-9d50a13f6727/summary.md) | 2 | 1 | ended |
-| 2026-12-07 20:52 UTC | [01a25247-4ff0-7c01-9817-f65cc4d00a6b](traces/01a25247-4ff0-7c01-9817-f65cc4d00a6b/summary.md) | 8 | 44 | open |
+| 2026-12-07 20:52 UTC | [01a25247-4ff0-7c01-9817-f65cc4d00a6b](traces/01a25247-4ff0-7c01-9817-f65cc4d00a6b/summary.md) | 10 | 55 | open |
 | 2026-12-07 17:23 UTC | [01a25188-3441-7590-8ef5-b71aa319c407](traces/01a25188-3441-7590-8ef5-b71aa319c407/summary.md) | 0 | 17 | ended |
 | 2026-12-07 15:13 UTC | [01a25111-07b7-7660-8184-9192f1e90a03](traces/01a25111-07b7-7660-8184-9192f1e90a03/summary.md) | 0 | 0 | ended |
 | 2026-12-07 15:11 UTC | [01a2510f-7aa2-7920-b440-8c2571dc2800](traces/01a2510f-7aa2-7920-b440-8c2571dc2800/summary.md) | 0 | 0 | ended |
