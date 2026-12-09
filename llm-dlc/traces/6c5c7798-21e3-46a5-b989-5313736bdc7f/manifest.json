@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
-  "status": "ended",
+  "status": "open",
   "title": "Moonshot loop status",
   "first_prompt": "Inspect the state of the currently running moonshot loop -- share # of turns, tokens used so far, and summarize changes / issues",
   "client": {
@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-09T22:55:01.653Z",
-  "duration_seconds": 2093255,
+  "ended": "2026-12-09T23:19:46.981Z",
+  "duration_seconds": 2094740,
   "stats": {
-    "turns": 3605,
-    "api_calls": 15619,
-    "tool_calls": 13599,
+    "turns": 3607,
+    "api_calls": 15627,
+    "tool_calls": 13606,
     "tool_errors": 137,
     "compactions": 37,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 38858,
-      "output_tokens": 6289466,
-      "cache_read_input_tokens": 5005094685,
-      "cache_creation_input_tokens": 21443799
+      "input_tokens": 38876,
+      "output_tokens": 6292841,
+      "cache_read_input_tokens": 5005757691,
+      "cache_creation_input_tokens": 21525375
     }
   },
   "tools": {
-    "Bash": 13030,
+    "Bash": 13037,
     "SendMessage": 293,
     "Edit": 80,
     "ToolSearch": 43,
@@ -623,24 +623,24 @@
     {
       "index": 37,
       "started": "2026-12-09T22:55:01.672Z",
-      "ended": "2026-12-09T22:55:01.653Z",
-      "turns": 3,
-      "api_calls": 0,
+      "ended": "2026-12-09T23:19:46.981Z",
+      "turns": 5,
+      "api_calls": 8,
       "usage": {
-        "input_tokens": 0,
-        "output_tokens": 0,
-        "cache_read_input_tokens": 0,
-        "cache_creation_input_tokens": 0
+        "input_tokens": 18,
+        "output_tokens": 3375,
+        "cache_read_input_tokens": 663006,
+        "cache_creation_input_tokens": 81576
       },
-      "peak_context_tokens": 0
+      "peak_context_tokens": 95310
     }
   ],
   "log": {
-    "sha256": "8c7364b643025f24ff32d42bb5b2c4970bacf7e400c9c06cdaed1ffb1e75f19a",
-    "bytes": 245254815,
-    "lines": 143171,
-    "gzip_bytes": 38936664,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/8c7364b643025f24ff32d42bb5b2c4970bacf7e400c9c06cdaed1ffb1e75f19a.jsonl.gz"
+    "sha256": "69e250fec013ee653a12bb47fb5a27a553621ada01b138eacbaf4552378de335",
+    "bytes": 245846294,
+    "lines": 143321,
+    "gzip_bytes": 39111154,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/69e250fec013ee653a12bb47fb5a27a553621ada01b138eacbaf4552378de335.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -42667,6 +42667,22 @@
       "summary": "Merge: keep single-parent proof work in the parent session",
       "body": "Brings change sxkzpsuptqml (commit 1ef892d9c149, made in the parent-session workspace on base tqkqmztp) to the default line at the user's request (2026-12-09 ~22:55Z): with proofMode=single-parent, the parent registers cases in its own workspace and continues across cycles in the same session; both prompts carry the user's exact wording; at the stopping point the parent summarizes outcome and evidence, and for an unsuccessful proof records the first blocker and what would justify a later attempt. The watcher keeps its continue-or-stop decision; there is no new review step. Touches agent_client.py, brief_queue.py, feature-loop.sh, project_submission.py, queue.schema.json, queue_state.py, run_record.py, single_run.py and their tests.\n\nMerge: made as llm-dlc/operating-notes.md 'A landing that conflicts' describes (jj rebase -r @ -d @- -d sxkzpsuptqml, then merge_resolution.py resolve). The one conflict, session 01a252e4's trace manifest, was settled by sync.py regenerate as the union of both sides; nothing was left for judgment. Tests: the author's 1,805 changed-path tests in 95 groups passed on the change; at the user's word no further tests were run for this merge (the default run is owed at the next promotion). The running loop of event-driven-commits-hardening executes a temporary copy of feature-loop.sh from foundation-domain-streams and is not affected; proofMode=single-parent entries started from now on use the new behaviour.",
       "log_sha256": "03560fa9ea71b8ebf92f9925eb7734836e7de732ec6366836c99d5a009d34283"
+    },
+    {
+      "change_id": "ozxrynyvqxxxmlvroomsvnzkqwzqvqoo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Stage round 2 of event-driven-commits-hardening",
+      "body": "The brief event-driven-commits-hardening declared its round 2 (1 position(s), 1 membership(s), plan d33a945f59aa). It is staged: nothing of it is released until the brief's phase has landed with the declaration.",
+      "log_sha256": "69e250fec013ee653a12bb47fb5a27a553621ada01b138eacbaf4552378de335"
+    },
+    {
+      "change_id": "pwxzonnlvzsvutnykrvlmvmtxwrnolxz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the watcher’s decisions and queue log for event-driven-commits-hardening",
+      "body": "Record the watcher’s progress on the single-agent run event-driven-commits-hardening before landing its work.",
+      "log_sha256": "69e250fec013ee653a12bb47fb5a27a553621ada01b138eacbaf4552378de335"
     }
   ],
   "logs": {
@@ -49089,6 +49105,12 @@
       "gzip_bytes": 8293508,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/699ae3b3fb32259df6ca9cd2495d1b2e97d285985f475c04369969180184e3f8.jsonl.gz"
     },
+    "69e250fec013ee653a12bb47fb5a27a553621ada01b138eacbaf4552378de335": {
+      "bytes": 245846294,
+      "lines": 143321,
+      "gzip_bytes": 39111154,
+      "url": null
+    },
     "69e9d5269d63690362ec48cd337192c34c5cb14a59f5b187a9777423ae823fa3": {
       "bytes": 69837265,
       "lines": 36868,
@@ -51156,12 +51178,6 @@
       "lines": 94363,
       "gzip_bytes": 24410753,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/8c637497a6313f1c026e98ba568a1d2e6714888f11e6b55dbe036df4ec2a6195.jsonl.gz"
-    },
-    "8c7364b643025f24ff32d42bb5b2c4970bacf7e400c9c06cdaed1ffb1e75f19a": {
-      "bytes": 245254815,
-      "lines": 143171,
-      "gzip_bytes": 38936664,
-      "url": null
     },
     "8c8f83135fec5562d8a225a20436e3c9ba37b3f992a2f298798de4412ee2c9f3": {
       "bytes": 190080201,

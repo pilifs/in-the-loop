@@ -12,55 +12,146 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-09T22:57:09Z",
-  "ended": "2026-12-09T23:20:02Z",
-  "duration_seconds": 1373,
+  "ended": "2026-12-09T23:23:12Z",
+  "duration_seconds": 1563,
   "stats": {
     "turns": 2,
-    "api_calls": 28,
-    "tool_calls": 87,
-    "tool_errors": 1,
+    "api_calls": 42,
+    "tool_calls": 121,
+    "tool_errors": 4,
     "compactions": 0,
-    "peak_context_tokens": 307865,
+    "peak_context_tokens": 363100,
     "usage": {
-      "input_tokens": 312877,
-      "output_tokens": 38629,
-      "cache_read_input_tokens": 5368277,
+      "input_tokens": 380620,
+      "output_tokens": 53204,
+      "cache_read_input_tokens": 10038005,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Read": 50,
-    "Bash": 30,
+    "Read": 63,
+    "Bash": 42,
+    "Edit": 6,
     "Agent": 3,
-    "update_steps": 2,
+    "update_steps": 3,
+    "manage_task": 2,
     "AskUserQuestion": 1,
     "send_message": 1
   },
-  "files_touched": [],
+  "files_touched": [
+    "~/code/in-the-loop-low-hanging-fixes/jobs/script_inventory.py",
+    "~/code/in-the-loop-low-hanging-fixes/llm-dlc/loops/16-durable-brief-records.md",
+    "~/code/in-the-loop-low-hanging-fixes/llm-dlc/loops/proof-follow-ups-brief.md",
+    "~/code/in-the-loop-low-hanging-fixes/llm-dlc/tools/finding_numbers.py",
+    "~/code/in-the-loop-low-hanging-fixes/llm-dlc/tools/queue_settings.py",
+    "~/code/in-the-loop-low-hanging-fixes/llm-dlc/tools/test_queue_kinds.py"
+  ],
   "context_windows": [
     {
       "index": 0,
       "started": "2026-12-09T22:57:09Z",
-      "ended": "2026-12-09T23:20:02Z",
+      "ended": "2026-12-09T23:23:12Z",
       "turns": 2,
-      "api_calls": 28,
+      "api_calls": 42,
       "usage": {
-        "input_tokens": 312877,
-        "output_tokens": 38629,
-        "cache_read_input_tokens": 5368277,
+        "input_tokens": 380620,
+        "output_tokens": 53204,
+        "cache_read_input_tokens": 10038005,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 307865
+      "peak_context_tokens": 363100
     }
   ],
   "log": {
-    "sha256": "db04133d8556790411c8612f58088bd3586efd4d62e6538946faed3934ec8a97",
-    "bytes": 933923,
-    "lines": 121,
-    "gzip_bytes": 307574,
-    "path": "llm-dlc/traces/4e845798-efd9-4e2e-98ee-f174cf5c2176/logs/db04133d8556790411c8612f58088bd3586efd4d62e6538946faed3934ec8a97.jsonl.gz"
+    "sha256": "6ee24101a89e72c94fa82ae869798bab59861b027dc16f5aac72b72b5263cfe9",
+    "bytes": 1088874,
+    "lines": 170,
+    "gzip_bytes": 349620,
+    "path": "llm-dlc/traces/4e845798-efd9-4e2e-98ee-f174cf5c2176/logs/6ee24101a89e72c94fa82ae869798bab59861b027dc16f5aac72b72b5263cfe9.jsonl.gz"
   },
-  "subagents": [],
+  "subagents": [
+    {
+      "agent": "f05cc590-c8ff-46b0-9146-788a4c76815c",
+      "models": [
+        "gemini-4-neon"
+      ],
+      "stats": {
+        "turns": 0,
+        "api_calls": 16,
+        "tool_calls": 82,
+        "tool_errors": 1,
+        "compactions": 0,
+        "peak_context_tokens": 298565,
+        "usage": {
+          "input_tokens": 299372,
+          "output_tokens": 42018,
+          "cache_read_input_tokens": 2478572,
+          "cache_creation_input_tokens": 0
+        }
+      },
+      "log": {
+        "sha256": "9026fac610947ec0ad3ceefb751953d29106ce4dbea5e7340fb693b926205931",
+        "bytes": 832096,
+        "lines": 101,
+        "gzip_bytes": 256244,
+        "path": "llm-dlc/traces/4e845798-efd9-4e2e-98ee-f174cf5c2176/logs/9026fac610947ec0ad3ceefb751953d29106ce4dbea5e7340fb693b926205931.jsonl.gz"
+      }
+    },
+    {
+      "agent": "c130c022-258d-42fb-af03-3ee40eb95c73",
+      "models": [
+        "gemini-4-neon"
+      ],
+      "stats": {
+        "turns": 0,
+        "api_calls": 25,
+        "tool_calls": 64,
+        "tool_errors": 4,
+        "compactions": 0,
+        "peak_context_tokens": 319935,
+        "usage": {
+          "input_tokens": 322211,
+          "output_tokens": 41751,
+          "cache_read_input_tokens": 3944817,
+          "cache_creation_input_tokens": 0
+        }
+      },
+      "log": {
+        "sha256": "e567cc4b4bde6d087920178471b4720e509eb2c2fc5786c76f49e181311633a8",
+        "bytes": 919483,
+        "lines": 92,
+        "gzip_bytes": 261326,
+        "path": "llm-dlc/traces/4e845798-efd9-4e2e-98ee-f174cf5c2176/logs/e567cc4b4bde6d087920178471b4720e509eb2c2fc5786c76f49e181311633a8.jsonl.gz"
+      }
+    },
+    {
+      "agent": "094173f1-5bdc-4765-b9ad-71728ddfe352",
+      "models": [
+        "gemini-4-neon"
+      ],
+      "stats": {
+        "turns": 0,
+        "api_calls": 33,
+        "tool_calls": 156,
+        "tool_errors": 5,
+        "compactions": 0,
+        "peak_context_tokens": 482110,
+        "usage": {
+          "input_tokens": 482171,
+          "output_tokens": 48161,
+          "cache_read_input_tokens": 9408654,
+          "cache_creation_input_tokens": 0
+        }
+      },
+      "log": {
+        "sha256": "9b1ddbda2be9a6494d8de8470552ebb038ef94beafa2ac8658c5d76481e31acb",
+        "bytes": 1465807,
+        "lines": 191,
+        "gzip_bytes": 431656,
+        "path": "llm-dlc/traces/4e845798-efd9-4e2e-98ee-f174cf5c2176/logs/9b1ddbda2be9a6494d8de8470552ebb038ef94beafa2ac8658c5d76481e31acb.jsonl.gz"
+      }
+    }
+  ],
   "commits": [
     {
       "change_id": "ozxrynyvqxxxmlvroomsvnzkqwzqvqoo",
@@ -77,19 +168,51 @@
       "summary": "Change the settings of proof-follow-ups-brief on the brief queue",
       "body": "`brief_queue.py set proof-follow-ups-brief`: {\"proofMode\": \"single-parent\", \"prompt\": \"aspirational-product\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
       "log_sha256": "db04133d8556790411c8612f58088bd3586efd4d62e6538946faed3934ec8a97"
+    },
+    {
+      "change_id": "pwxzonnlvzsvutnykrvlmvmtxwrnolxz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the watcher’s decisions and queue log for event-driven-commits-hardening",
+      "body": "Record the watcher’s progress on the single-agent run event-driven-commits-hardening before landing its work.",
+      "log_sha256": "6ee24101a89e72c94fa82ae869798bab59861b027dc16f5aac72b72b5263cfe9"
     }
   ],
   "logs": {
+    "6ee24101a89e72c94fa82ae869798bab59861b027dc16f5aac72b72b5263cfe9": {
+      "bytes": 1088874,
+      "lines": 170,
+      "gzip_bytes": 349620,
+      "url": null
+    },
+    "9026fac610947ec0ad3ceefb751953d29106ce4dbea5e7340fb693b926205931": {
+      "bytes": 832096,
+      "lines": 101,
+      "gzip_bytes": 256244,
+      "url": null
+    },
     "99c6c73670a1a74c0e73a11724510a875eca76085d10d1f2fa3468fa0c7f95e8": {
       "bytes": 673176,
       "lines": 74,
       "gzip_bytes": 224511,
       "url": null
     },
+    "9b1ddbda2be9a6494d8de8470552ebb038ef94beafa2ac8658c5d76481e31acb": {
+      "bytes": 1465807,
+      "lines": 191,
+      "gzip_bytes": 431656,
+      "url": null
+    },
     "db04133d8556790411c8612f58088bd3586efd4d62e6538946faed3934ec8a97": {
       "bytes": 933923,
       "lines": 121,
       "gzip_bytes": 307574,
+      "url": null
+    },
+    "e567cc4b4bde6d087920178471b4720e509eb2c2fc5786c76f49e181311633a8": {
+      "bytes": 919483,
+      "lines": 92,
+      "gzip_bytes": 261326,
       "url": null
     }
   },
