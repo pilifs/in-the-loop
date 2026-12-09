@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "01a252e4-85e7-7873-b8c8-5e8a76d69744",
-  "status": "ended",
+  "status": "open",
   "title": null,
   "first_prompt": "See brief below to address a major bottleneck in our process. Let's implement now in a new workspace so we can merge soon and unblock work. Ask questions to clarify if needed.\n\n# Fixing fresh-workspac",
   "client": {
@@ -12,25 +12,25 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-12-07T23:44:58.683Z",
-  "ended": "2026-12-09T07:32:28.741Z",
-  "duration_seconds": 114450,
+  "ended": "2026-12-09T07:52:10.777Z",
+  "duration_seconds": 115632,
   "stats": {
-    "turns": 14,
-    "api_calls": 502,
-    "tool_calls": 1008,
-    "tool_errors": 29,
+    "turns": 15,
+    "api_calls": 512,
+    "tool_calls": 1044,
+    "tool_errors": 31,
     "compactions": 1,
     "peak_context_tokens": 516862,
     "usage": {
-      "input_tokens": 974940,
-      "output_tokens": 254322,
-      "cache_read_input_tokens": 140663680,
+      "input_tokens": 997887,
+      "output_tokens": 261218,
+      "cache_read_input_tokens": 144863488,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 516,
-    "exec": 469,
+    "Bash": 542,
+    "exec": 479,
     "wait": 17,
     "apply_patch": 4,
     "request_user_input_async": 2
@@ -57,24 +57,24 @@
     {
       "index": 1,
       "started": "2026-12-08T01:45:30.743Z",
-      "ended": "2026-12-09T07:32:28.741Z",
-      "turns": 12,
-      "api_calls": 206,
+      "ended": "2026-12-09T07:52:10.777Z",
+      "turns": 13,
+      "api_calls": 216,
       "usage": {
-        "input_tokens": 579170,
-        "output_tokens": 94721,
-        "cache_read_input_tokens": 47009792,
+        "input_tokens": 602117,
+        "output_tokens": 101617,
+        "cache_read_input_tokens": 51209600,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 406053
+      "peak_context_tokens": 434386
     }
   ],
   "log": {
-    "sha256": "f36adb1b6435238e57eb6d1200fad414596df36c9ffb1781b6232a09b58a08b0",
-    "bytes": 8929947,
-    "lines": 4132,
-    "gzip_bytes": 1637741,
-    "path": "llm-dlc/traces/01a252e4-85e7-7873-b8c8-5e8a76d69744/logs/f36adb1b6435238e57eb6d1200fad414596df36c9ffb1781b6232a09b58a08b0.jsonl.gz"
+    "sha256": "bc527eaa54907abfdd7fd6b14808316e6a7f15372ff8015e8f9e269c87c1c3ad",
+    "bytes": 9231704,
+    "lines": 4227,
+    "gzip_bytes": 1693634,
+    "path": "llm-dlc/traces/01a252e4-85e7-7873-b8c8-5e8a76d69744/logs/bc527eaa54907abfdd7fd6b14808316e6a7f15372ff8015e8f9e269c87c1c3ad.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -781,6 +781,22 @@
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261209-073333-check-routed-worker-views-with-host-and-1b8b053c50d2: passed: 1 passed step(s) in 7.8s, peak 139.4 MiB (estimated 1m00s, 768.0 MiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the in-the-loop-proof-storage-current-drive run, which keeps the queue while the run is under way.",
       "log_sha256": "f36adb1b6435238e57eb6d1200fad414596df36c9ffb1781b6232a09b58a08b0"
+    },
+    {
+      "change_id": "tuzmqrqnmtulorkmxyuoxmvsykooqlsw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261209-073950-restore-one-real-key-during-grace-and-af-f2cf5cf47f39: passed: 1 passed step(s) in 13.8s, peak 1.0 GiB (estimated 2m00s, 2.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the in-the-loop-proof-storage-current-drive run, which keeps the queue while the run is under way.",
+      "log_sha256": "bc527eaa54907abfdd7fd6b14808316e6a7f15372ff8015e8f9e269c87c1c3ad"
+    },
+    {
+      "change_id": "putpsxykzktyknrzwyommkpuzoszktst",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Change the settings of in-the-loop-storage-hardening on the brief queue",
+      "body": "`brief_queue.py set in-the-loop-storage-hardening`: {\"client\": \"codex\", \"model\": \"gpt-6.2-astra\", \"effort\": \"max\", \"session\": \"abaf5e8b-2258-41fb-b177-52fb6a14dcb7\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
+      "log_sha256": "bc527eaa54907abfdd7fd6b14808316e6a7f15372ff8015e8f9e269c87c1c3ad"
     }
   ],
   "logs": {
@@ -1016,6 +1032,12 @@
       "bytes": 7870269,
       "lines": 3642,
       "gzip_bytes": 1423696,
+      "url": null
+    },
+    "bc527eaa54907abfdd7fd6b14808316e6a7f15372ff8015e8f9e269c87c1c3ad": {
+      "bytes": 9231704,
+      "lines": 4227,
+      "gzip_bytes": 1693634,
       "url": null
     },
     "bd8070b0e4b2d040db542875ad9a8dcef903e9ca3b8275b8d6ec9b83a54fd463": {
