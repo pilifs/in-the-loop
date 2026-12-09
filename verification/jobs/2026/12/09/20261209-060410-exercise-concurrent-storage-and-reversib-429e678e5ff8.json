@@ -1,0 +1,35 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261209-060410-exercise-concurrent-storage-and-reversib-429e678e5ff8",
+  "title": "Exercise concurrent storage and reversible cleanup",
+  "description": "Two PRs race to publish one generation and own independent builds alongside a retry, a fork and a nightly job. Interrupt both sides of quarantine, collide with undo, expire grace and substitute the root. The receipt gives allocated blocks and holds.",
+  "purpose": "verify",
+  "labels": {
+    "capability": [
+      "storage-recycle"
+    ]
+  },
+  "submitted": {
+    "at": "2026-12-09T06:04:10+00:00",
+    "session": "01a25247-4ff0-7c01-9817-f65cc4d00a6b",
+    "run": "single-in-the-loop-proof-storage-current-drive",
+    "phase": "domain"
+  },
+  "resources": {
+    "cpus": 1.0,
+    "memory": "256M",
+    "duration": "1m",
+    "disk": "16M"
+  },
+  "steps": [
+    {
+      "name": "Exercise the registered controls",
+      "run": "python3 verification/storage/current-drive/exercise.py > verification/storage/current-drive/lifecycle.json",
+      "cwd": "."
+    }
+  ],
+  "outputs": [
+    "verification/storage/current-drive/lifecycle.json"
+  ]
+}

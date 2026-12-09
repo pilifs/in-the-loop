@@ -149,6 +149,9 @@ The [workflow replay](verification/replay/README.md) checks command behavior acr
 
 ## Who owns what
 
+The [proof storage router](jobs/storage.md) owns the volume binding, generation leases and recycle journal. The runner owns attempt eligibility and the producer owns scratch review. The [storage policy](jobs/storage-policy.json) names the writer and release condition for each class. The originals service streams replay payloads from a pinned generation through bounded encoding space, reads each object back and spools its manifest. [Replay closures](jobs/replay_storage.py)
+
+
 The shared coverage checker owns exact membership of a finite proof domain and verification of a registered actor frontier. The numbered monitor adapter supplies the bound Java instructions, original-JVM observations, and start and join semantics used to reopen a certificate. The seat and selector readers use the same membership check for their respective domains. [Bounded schedule coverage](lib/README.md#bounded-schedule-coverage)
 
 For a cyclic two-actor slot proof, the case supplies the bound instruction graph, an independent successor function and the projection of each concrete state. The library checks initialization and every reachable edge against the authenticated permission model. A visible empty exchange keeps its actor label even though the slot value stays empty. Repeating a method requires evidence that its return permits another invocation and that any successful installation can be selected for observation. [Closure check](lib/python/slot_refinement.py) · [Registered compiled mailbox](examples/650-reference-array-atomics/controls/mailbox-history.json)

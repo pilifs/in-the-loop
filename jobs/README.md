@@ -1,5 +1,7 @@
 # The jobs pipeline
 
+For registered allocations, operator lookup and reversible release, see [proof storage](storage.md).
+
 Work that should not run in an agent's session is described as a **job**, committed, and run later by a runner
 under limits: a proof, a build, a test run, a dependency resolution. This folder holds the pipeline's shared code.
 The records it reads and writes are where they have always been, under [`verification/`](../verification/README.md):

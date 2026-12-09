@@ -118,7 +118,7 @@ CREDENTIAL_FILES = {"writer": "r2-originals-writer", "ordinary": "r2-originals-r
 ORDINARY_KINDS = frozenset({
     "job-logs", "job-outputs", "job-diff", "job-result", "job-workdir", "job-run", "example-records",
     "selector-cases", "trace-log", "decisions", "checkpoint-receipt", "promotion-receipt", "promotion-inventory",
-    "promotion-gate", "canary",
+    "promotion-gate", "canary", "proof-replay-input",
     # The release inventory's records (promotion.py): commit ids, session ids, digests, URLs and counts, nothing a log holds.
     "release-facts", "release-inventory", "release-receipt",
 })
@@ -914,7 +914,7 @@ class ObjectWriter:
             self.file.close()
         info = {"digest": self.raw.hexdigest(), "encoding": self.encoding, "role": self.role,
                 "raw_bytes": self.raw_bytes, "stored_bytes": self.stored_bytes, "stored_sha256": self.stored.hexdigest()}
-        install(self.tmp, self.archive.object_path(self.access, info["digest"], self.encoding))
+        self.archive.install_object(self.tmp, self.access, info)
         return info
 
     def abort(self) -> None:
@@ -966,6 +966,9 @@ class Archive:
 
     def object_path(self, access: str, digest: str, encoding: str) -> Path:
         return self.root / "spool" / access / digest[:2] / f"{digest}.{'gz' if encoding == 'gzip' else 'raw'}"
+
+    def install_object(self, tmp: Path, access: str, info: dict) -> None:
+        install(tmp, self.object_path(access, info["digest"], info["encoding"]))
 
     # ----- capture
 
@@ -1295,6 +1298,10 @@ class Archive:
                                 "stored_sha256, state, sealed_at) VALUES (?,?,?,?,?,?,?,?,?)",
                                 (record["access"], o["digest"], o["encoding"], o["role"], o["raw_bytes"], o["stored_bytes"],
                                  o["stored_sha256"], "locally_sealed", record["captured_at"]))
+                if o.get("bulkVerifiedAt") and record["kind"] == "proof-replay-input":
+                    self.db.execute("UPDATE objects SET state='remote_verified',verified_at=?,last_error=NULL "
+                                    "WHERE access=? AND digest=? AND encoding=? AND state!='remote_verified'",
+                                    (o["bulkVerifiedAt"], record["access"], o["digest"], o["encoding"]))
                 self.db.execute("INSERT OR IGNORE INTO needs VALUES (?,?,?)", (record["id"], o["digest"], o["encoding"]))
                 # Bytes that only withdrawn occurrences needed had left the queue: this occurrence needs them sent.
                 self.db.execute("UPDATE objects SET state='locally_sealed', attempts=0, next_try=0, last_error=NULL "
@@ -2073,6 +2080,48 @@ class Archive:
 
 
 # --------------------------------------------------------------------------- reading: the catalog, fetch, analysis
+
+class PinnedInputArchive(Archive):
+    """Seal a leased replay tree using at most one large part and one small-file pack
+    in temporary encoding space. Only the manifest enters the permanent originals spool.
+    The caller retains the immutable tree through completion and verified receipt.
+    """
+
+    def headroom(self, needed: int) -> None:
+        super().headroom(min(needed, PART_MAX + PACK_MAX + SMALL_MAX) + (1 << 20))
+
+    def install_object(self, tmp: Path, access: str, info: dict) -> None:
+        if info["role"] == "manifest":
+            return super().install_object(tmp, access, info)
+        if access != "ordinary":
+            raise ManifestError("the replay input writer accepts classified ordinary inputs only")
+        digest, encoding = info["digest"], info["encoding"]
+        key = object_key(digest, encoding)
+        store = budgeted(store_for(access, "writer"))
+        # Redelivery after a crash asks the store for the exact bytes again. The ordinary
+        # uploader never sees a new bulk object in its queue without a local spool file.
+        try:
+            for attempt in range(1, 4):
+                try:
+                    store.put_if_absent(key, tmp, info["stored_sha256"], attempt=attempt)
+                    seen = read_verified(store, key, digest, encoding, info["raw_bytes"], size=info["stored_bytes"])
+                    if seen != "ok":
+                        raise Unavailable(f"bulk input {digest} readback: {seen}")
+                    break
+                except StoreError as exc:
+                    if attempt == 3:
+                        raise
+                    time.sleep(_transfers().backoff(attempt, exc.retry_after))
+            with self.transaction():
+                self.db.execute("INSERT OR IGNORE INTO objects(access,digest,encoding,role,raw_bytes,stored_bytes,stored_sha256,"
+                                "state,sealed_at,verified_at) VALUES(?,?,?,?,?,?,?,'remote_verified',?,?)",
+                                (access, digest, encoding, info["role"], info["raw_bytes"], info["stored_bytes"],
+                                 info["stored_sha256"], iso(), iso()))
+                self.event(digest, "bulk input verified", encoding)
+            info["bulkVerifiedAt"] = iso()  # private intake preserves custody after loss of the sqlite index
+        finally:
+            tmp.unlink(missing_ok=True)
+
 
 def safe_member_path(path: str) -> PurePosixPath:
     p = PurePosixPath(path)

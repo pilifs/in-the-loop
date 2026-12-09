@@ -1,0 +1,44 @@
+{
+  "schema": "itl-job-batch/v1",
+  "created": "2026-12-09T06:09:00Z",
+  "submitted": {
+    "by": "current-drive storage domain",
+    "run": "single-in-the-loop-proof-storage-current-drive",
+    "phase": "domain"
+  },
+  "template": {
+    "title": "Seal the {row} replay closure on the current drive",
+    "description": "Copy and verify the original ready bundle, pinned sources, declared reads and consumer harness. Seal the immutable generation using the originals service and require a verified off-machine receipt before writing the public input reference.",
+    "purpose": "maintenance",
+    "labels": {
+      "capability": [
+        "proof-storage-archive"
+      ]
+    },
+    "resources": {
+      "cpus": 2,
+      "memory": "2G",
+      "duration": "20m",
+      "disk": "12G",
+      "timeout": "90m"
+    },
+    "steps": [
+      {
+        "name": "Seal and verify the pinned closure",
+        "run": "python3 verification/storage/current-drive/pilot.py seal {row}"
+      }
+    ],
+    "outputs": [
+      "verification/storage/current-drive/{row}-input.json"
+    ]
+  },
+  "rows": [
+    {
+      "row": "spring"
+    },
+    {
+      "row": "vertx"
+    }
+  ],
+  "batch": "current-drive-input-pilot"
+}

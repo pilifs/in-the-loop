@@ -102,6 +102,9 @@ lifecycle = records.load("jobs_lifecycle", Path(__file__).resolve().parent / "li
 scheduling = records.load("jobs_scheduling", Path(__file__).resolve().parent / "scheduling.py")
 # A manifest's rows as ordinary jobs, and the map from rows to jobs.
 batch = records.load("jobs_batch", Path(__file__).resolve().parent / "batch.py")
+import storage
+import storage_cli
+
 assembly_capacity = records.load("assembly_capacity", Path(__file__).resolve().parent / "assembly_capacity.py")
 # Which families of the brief queue are parked: a queued job that names one waits (the queue admits one family at a time).
 family_gate = records.load("jobs_family_gate", Path(__file__).resolve().parent / "family_gate.py")
@@ -161,6 +164,9 @@ DEFAULTS = {
         "disk_recover": "96G",
         "disk_mode": "report",
         "disk_sample_seconds": 15,    # how often a running job's folders are measured, on a thread of its own
+        "data_root": "",
+        "storage_journal": "~/.local/state/in-the-loop/proof-storage",
+        "storage_purge": False,
         "state_dir": f"{HERE}/.state",
         "keep_workdirs": "failed",    # always | failed | never
         "log_max_bytes": "2M",        # longer logs are kept in full locally and as head and tail in the result
@@ -1155,7 +1161,7 @@ def disk_free(runner):
     filesystem, which is then asked once; where they are two, the smaller figure decides. None when neither can
     be asked."""
     seen, least = set(), None
-    for folder in (runner["state_dir"], runner["readiness_dir"]):
+    for folder in (runner["state_dir"], runner["readiness_dir"], *([Path(runner["data_root"]).expanduser()] if runner.get("data_root") else [])):
         device = disk.device(folder)
         if device in seen:
             continue
@@ -1899,6 +1905,15 @@ class Runner:
             roles["preparation"]["code"] = {k: code.get(k) for k in ("commit", "digest", "formatLevel")}
         attempt.save(spec=job, path=path, runnerRoles=roles)
         entry["attempt"] = attempt
+        router = storage.Router.from_runner(self.runner)
+        if router:
+            scope = storage.worker_access(batch.assembly_records.identity(job))
+            allocated = router.allocate("work", job_id, job["title"], job.get("case"), allocation=attempt.id,
+                                        reserved=job_plan.get("diskReservation", 0), access=scope)
+            lease = router.lease(attempt.id, job_id, attempt.id, scope)
+            attempt.save(storage={**allocated, "access": scope})
+            entry["storageLease"] = lease
+            (attempt.bulk / "tmp").mkdir()
         run_dir, work = attempt.run_dir, attempt.work_dir
         # What the job's folders hold, sampled on a thread of its own from here to the job's end: the peak a
         # reservation is compared with afterwards, and what admission subtracts from the reservation meanwhile.
@@ -1906,7 +1921,7 @@ class Runner:
         if self.runner["disk_mode"] != "off":
             if measured.get("freeAtStart") is None:
                 measured["freeAtStart"] = disk_free(self.runner)
-            peak = entry["diskPeak"] = disk.Peak(lambda: job_disk_folders(self.runner, job, attempt.folder),
+            peak = entry["diskPeak"] = disk.Peak(lambda: job_disk_folders(self.runner, job, attempt.folder) + ([attempt.bulk] if router else []),
                                                  self.runner["disk_sample_seconds"]).start()
         clock = time.monotonic()
         result = {
@@ -2011,6 +2026,10 @@ class Runner:
         seen = peak.stop() if peak is not None else None    # the last sample: what the folders hold at the job's end, before any release
         if not work.exists():
             pass
+        elif router:
+            # Producer review and collection decide when this export can move to recycle.
+            result["storage"] = {"allocation": attempt.id, "generation": allocated["generation"], "access": scope,
+                                 "review": "pending"}
         elif result["status"] == "passed" and keep != "always":
             attempt.release("work", "the job passed, and a passed job's work directory is not an original")
         elif keep == "never" and (not capturing or (sealed and "workdir" in sealed["occurrences"])):
@@ -2022,7 +2041,7 @@ class Runner:
             # Beside the reservation it was admitted with: what it took at its peak and at its end, and what its
             # attempt's folder still holds on this machine now that the work directory was released or kept.
             result["disk"] = {"reservationBytes": measured["reservation"], "freeAtStartBytes": measured.get("freeAtStart"),
-                              "peakBytes": seen["peakBytes"], "endBytes": seen["endBytes"], "retainedBytes": disk.used(attempt.folder),
+                              "peakBytes": seen["peakBytes"], "endBytes": seen["endBytes"], "retainedBytes": disk.used(attempt.folder, *([attempt.bulk] if router else [])),
                               "samples": seen["samples"], "sampleSeconds": seen["seconds"], "wouldDefer": bool(measured.get("wouldDefer")),
                               "covers": ["attempt"] + (["readiness-store"] if workload_name(job) == "resolution" else [])}
         if on_line:
@@ -2034,6 +2053,8 @@ class Runner:
             write_json(out / "result.json", result)
         shutil.copy2(out / "result.json", attempt.folder / "result.json")  # the attempt's own, whatever is staged next
         attempt.finished(result["status"])
+        if router:
+            router.finish(lease)
         if capturing:
             capture.sealed_result(ROOT, self.state, job, attempt.number, source, out / "result.json")
         with self.lock:
@@ -2111,7 +2132,7 @@ class Runner:
                 result["status"] = "error"
                 result["attention"].append(f"readiness {key[:12]} could not be handed over: {e.why}")
                 return False
-            view = entry["attempt"].folder / "readiness" / key[:16]
+            view = entry["attempt"].bulk / "readiness" / key[:16]
             fetched = {f["path"]: bundle / f["path"] for f in receipt["bundle"]["files"]}
             readiness.overlay(Path(operation["base"]["path"]).expanduser(), readiness.left_out(operation), fetched, view,
                               walk=(operation.get("view") or {}).get("walk") or [])
@@ -2139,7 +2160,7 @@ class Runner:
             # the tools the operation declares its task reads. Such a job's steps see nothing else under the home.
             entry.setdefault("readonly", []).extend([str(Path(operation["base"]["path"]).expanduser()), str(bundle),
                                                      *(str(Path(r["path"]).expanduser()) for r in readiness.reads_of(operation))])
-            entry["alone"] = entry["attempt"].folder
+            entry["alone"] = entry["attempt"].bulk
         if laid:
             result["readiness"] = laid
         return True
@@ -2175,6 +2196,8 @@ class Runner:
 
     def run_steps(self, job, work, run_dir, result, entry):
         env = self.step_env(job, result, work)
+        if entry.get("storageLease"):
+            env["TMPDIR"] = str(entry["attempt"].bulk / "tmp")
         env["VERIFY_SOURCE_TREE"] = git("rev-parse", result["sourceCommit"] + "^{tree}").stdout.strip()
         failed = False
         for i, spec in enumerate(job["steps"], 1):
@@ -3349,6 +3372,13 @@ def cmd_run(args):
                 decisions[job_id] = {"state": state, "why": why}
                 stuck.append(job_id)
                 continue   # it holds nobody up: the jobs after it are looked at
+            if router := storage.Router.from_runner(r):
+                try:
+                    router.verify()
+                except (OSError, storage.Held) as exc:
+                    decisions[job_id] = {"state": "waiting", "why": "proof storage: " + str(exc)}
+                    stuck.append(job_id)
+                    continue
             if drain:
                 # It would start, and admission is stopped (`drain`): held where it is, with the reason, until `admit`.
                 decisions[job_id] = {"state": "deferred", "why": drain_why(drain)}
@@ -4452,6 +4482,10 @@ def prune_workdirs(state_dir: Path, archive=None, dry_run: bool = False, unarchi
             return {}
 
     for attempt in attempts.every(state_dir):
+        if attempt.record.get("storage"):
+            if kept is not None:
+                kept.append((attempt.id, "registered storage: review and release through the storage plan"))
+            continue
         if not attempt.work_dir.is_dir():
             continue
         receipt = receipt_of(attempt.job)
@@ -5544,6 +5578,8 @@ def cmd_validate(args):
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="pipeline.py", description=__doc__.split("\n\n")[0])
     sub = parser.add_subparsers(dest="command", required=True)
+
+    storage_cli.register(sub, lambda: sys.modules[__name__])
 
     def budget(p):
         p.add_argument("--workers", type=int, help="jobs at once")

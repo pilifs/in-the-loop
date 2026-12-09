@@ -1,0 +1,46 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261209-060006-replay-transfer-10-vert-x-parent-on-lega-b8d6a737d119",
+  "title": "Replay transfer-10 Vert.x parent on legacy inputs",
+  "description": "Rebuild the parent with the same two reconstructed inputs, wrapper choice and JDKs recorded by transfer-10. The migrated parent must repeat this baseline on restored inputs.",
+  "purpose": "build",
+  "labels": {
+    "capability": [
+      "storage-transfer-control"
+    ]
+  },
+  "case": "t5-vertx-6112",
+  "submitted": {
+    "at": "2026-12-09T06:00:06+00:00",
+    "session": "01a25247-4ff0-7c01-9817-f65cc4d00a6b",
+    "run": "single-in-the-loop-proof-storage-current-drive",
+    "phase": "domain"
+  },
+  "needs": [
+    {
+      "readiness": "456cc9f17411d487f25e48dba1d2e74621beb7748b841d3a370055f93c99b615"
+    }
+  ],
+  "resources": {
+    "cpus": 2.0,
+    "memory": "4G",
+    "duration": "6m",
+    "disk": "4G"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Build the parent",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/concurrency-transfer-10/cases/t5-vertx-6112.json parent verification/storage/current-drive/vertx-baseline",
+      "cwd": "."
+    }
+  ],
+  "outputs": [
+    "verification/storage/current-drive/vertx-baseline/tests-parent.json",
+    "verification/storage/current-drive/vertx-baseline/artifacts-parent.json"
+  ],
+  "format": 4
+}

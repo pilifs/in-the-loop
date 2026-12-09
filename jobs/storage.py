@@ -1,0 +1,538 @@
+"""Machine-local binding and reversible allocation journal for proof storage."""
+from __future__ import annotations
+
+import collections
+import contextlib
+import fcntl
+import hashlib
+import itertools
+import json
+import os
+from pathlib import Path
+import re
+import secrets
+import shutil
+import sqlite3
+import stat
+import time
+from urllib.parse import urlsplit
+
+import immutable
+
+AREAS = ("projects", "inputs", "work", "scratch", "staging", "recycle")
+GRACE = 14 * 86400
+NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._+-]{0,199}\Z")
+HEX = re.compile(r"[a-f0-9]{64}\Z")
+
+
+class Held(ValueError):
+    pass
+
+
+def name(value):
+    if not isinstance(value, str) or not NAME.fullmatch(value):
+        raise Held("invalid storage name")
+    return value
+
+
+def project_id(url):
+    value = urlsplit(url if "://" in url else "https://" + url)
+    parts = value.path.strip("/").removesuffix(".git").split("/")
+    if (value.scheme != "https" or value.username or value.password or value.port or value.query
+            or value.fragment or len(parts) != 2):
+        raise Held("a project needs an HTTPS forge, owner and repository")
+    return "/".join(name(p.lower()) for p in (value.hostname or "", *parts))
+
+
+def identity(path):
+    st = path.lstat()
+    if not stat.S_ISDIR(st.st_mode):
+        raise Held("expected a directory")
+    return [st.st_dev, st.st_ino]
+
+
+def sync_dir(folder):
+    fd = os.open(folder, os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+
+
+def digest_file(path):
+    with path.open("rb") as f:
+        return hashlib.file_digest(f, "sha256").hexdigest()
+
+
+def mounts():
+    def decode(path):
+        return re.sub(r"\\([0-7]{3})", lambda m: chr(int(m[1], 8)), path)
+    return {Path(decode(line.split()[4])) for line in Path("/proc/self/mountinfo").read_text().splitlines()}
+
+
+def check_folder(path):
+    if not path.is_absolute() or path.resolve() != path:
+        raise Held("storage path contains a link or is relative")
+    if path == Path("/") or any(path.is_relative_to(x) for x in (Path("/tmp"), Path.home() / ".config")):
+        raise Held("storage needs a dedicated disk directory")
+    if any((p / ".git/HEAD").is_file() or (p / ".git").is_file() or (p / ".jj/working_copy").exists()
+           for p in (path, *path.parents)):
+        raise Held("storage is inside a checkout")
+
+
+def members(folder, *, contents=False):
+    """One filesystem, no traversal through links. Refuse a mount even if it shares st_dev."""
+    mountpoints = mounts()
+    if folder in mountpoints or folder.is_symlink():
+        raise Held("allocation is a link or mount")
+    device = folder.lstat().st_dev
+    def walk(root):
+        for path in sorted(root.iterdir()):
+            rel = str(path.relative_to(folder))
+            st = path.lstat()
+            if st.st_dev != device or path in mountpoints:
+                raise Held("nested mount")
+            row = {"path": rel, "mode": stat.S_IMODE(st.st_mode)}
+            if stat.S_ISREG(st.st_mode):
+                row.update(type="file", bytes=st.st_size)
+                if contents:
+                    row["sha256"] = digest_file(path)
+            elif stat.S_ISDIR(st.st_mode):
+                row["type"] = "dir"
+            elif stat.S_ISLNK(st.st_mode):
+                target = os.readlink(path)
+                if os.path.isabs(target) or not path.resolve().is_relative_to(folder):
+                    raise Held("link leaves the allocation")
+                row.update(type="link", target=target)
+            else:
+                raise Held("special file in allocation")
+            yield st, row
+            if row["type"] == "dir":
+                yield from walk(path)
+    yield from walk(folder)
+
+
+def measure(folder, *, contents=False):
+    counts = collections.Counter()
+    inodes = {}
+    manifest = []
+    for st, row in itertools.chain([(folder.lstat(), None)], members(folder, contents=contents)):
+        inode = (st.st_dev, st.st_ino)
+        counts[inode] += 1
+        inodes[inode] = (st.st_blocks * 512, st.st_nlink if stat.S_ISREG(st.st_mode) else 1)
+        if row is not None and contents:
+            manifest.append(row)
+    result = {"allocatedBytes": sum(n for n, _ in inodes.values()), "inodes": len(inodes),
+              "exclusiveBytes": sum(n for k, (n, links) in inodes.items() if counts[k] >= links)}
+    if contents:
+        result["digest"] = immutable.digest(immutable.encoded(manifest))
+        result["bytes"] = sum(r.get("bytes", 0) for r in manifest)
+        result["files"] = sum(r["type"] == "file" for r in manifest)
+    return result
+
+
+DDL = """
+CREATE TABLE allocations (
+ id TEXT PRIMARY KEY, generation TEXT NOT NULL UNIQUE, kind TEXT NOT NULL, owner TEXT NOT NULL,
+ purpose TEXT NOT NULL, related TEXT, access TEXT NOT NULL, rel TEXT NOT NULL, dev INTEGER, ino INTEGER,
+ state TEXT NOT NULL, disposition TEXT, digest TEXT, deadline REAL, archive TEXT, reserved INTEGER NOT NULL,
+ reserved_inodes INTEGER NOT NULL, freed INTEGER DEFAULT 0);
+CREATE TABLE leases (token TEXT PRIMARY KEY, allocation TEXT NOT NULL, generation TEXT NOT NULL,
+ holder TEXT NOT NULL, attempt TEXT);
+CREATE TABLE events (seq INTEGER PRIMARY KEY, at REAL, action TEXT, subject TEXT, detail TEXT);
+CREATE TABLE aliases (alias TEXT PRIMARY KEY, project TEXT NOT NULL);
+CREATE TABLE refs (allocation TEXT, project TEXT, pr TEXT, job TEXT, assessment TEXT, task TEXT,
+ parent TEXT, landed TEXT, UNIQUE(allocation, project, pr, job, assessment, task, parent, landed));
+CREATE TABLE blobs (access TEXT, digest TEXT, mode INTEGER, allocation TEXT, member TEXT);
+CREATE INDEX by_digest ON blobs(access,digest,mode);
+CREATE TABLE settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+"""
+
+
+class Router:
+    def __init__(self, root, journal):
+        self.root = Path(root).expanduser().absolute()
+        self.control = Path(journal).expanduser().absolute()
+        self.binding = self.control / "binding.json"
+        self.dbfile = self.control / "inventory.sqlite"
+
+    @classmethod
+    def from_runner(cls, runner):
+        return cls(runner["data_root"], runner["storage_journal"]) if runner.get("data_root") else None
+
+    @contextlib.contextmanager
+    def lock(self, initialize=False):
+        if initialize:
+            check_folder(self.root)
+            check_folder(self.control)
+            if self.root.is_relative_to(self.control) or self.control.is_relative_to(self.root):
+                raise Held("journal and volume require separate directories")
+            self.control.mkdir(mode=0o700, parents=True, exist_ok=True)
+        # A lost journal never creates its replacement at admission.
+        with (self.control / "writer.lock").open("a" if initialize else "r") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            yield
+
+    def initialize(self):
+        with self.lock(True):
+            if self.binding.exists():
+                self.verify()
+                return
+            if self.dbfile.exists():
+                raise Held("journal already exists without its binding")
+            self.root.mkdir(mode=0o700, parents=True, exist_ok=True)
+            if any(self.root.iterdir()):
+                raise Held("initial binding needs an empty root")
+            nonce = secrets.token_hex(16)
+            immutable.publish(self.root / ".volume", nonce.encode())
+            for area in AREAS:
+                (self.root / area).mkdir(mode=0o700)
+            with contextlib.closing(sqlite3.connect(self.dbfile)) as db:
+                db.executescript(DDL)
+                db.execute("INSERT INTO settings VALUES ('volume',?)", (nonce,))
+                self.event(db, "bind", nonce)
+                db.commit()
+            immutable.publish(self.binding, immutable.encoded({"volume": nonce, "identity": identity(self.root),
+                              "areas": {a: identity(self.root / a) for a in AREAS}}))
+            sync_dir(self.root)
+
+    def verify(self):
+        try:
+            binding = json.loads(self.binding.read_bytes())
+            check_folder(self.root)
+            if (identity(self.root) != binding["identity"] or (self.root / ".volume").is_symlink()
+                    or (self.root / ".volume").read_text() != binding["volume"]):
+                raise Held("configured storage volume was substituted")
+            boundaries = mounts()
+            for area in AREAS:
+                part = self.root / area
+                if identity(part) != binding["areas"][area] or part in boundaries:
+                    raise Held("configured storage area was substituted")
+            if not self.dbfile.is_file() or self.dbfile.is_symlink():
+                raise Held("storage journal unavailable; reconcile before use")
+        except (OSError, KeyError, json.JSONDecodeError) as exc:
+            raise Held("configured storage volume or journal is unavailable") from exc
+        return binding["volume"]
+
+    @contextlib.contextmanager
+    def writer(self):
+        with self.lock():
+            volume = self.verify()
+            with contextlib.closing(sqlite3.connect(self.dbfile.as_uri() + "?mode=rw", uri=True)) as db:
+                db.row_factory = sqlite3.Row
+                if db.execute("SELECT value FROM settings WHERE key='volume'").fetchone()[0] != volume:
+                    raise Held("journal belongs to a different volume")
+                self.recover(db)
+                with db:
+                    yield db
+
+    @staticmethod
+    def event(db, action, subject, detail=""):
+        db.execute("INSERT INTO events(at,action,subject,detail) VALUES(?,?,?,?)", (time.time(), action, subject, detail))
+
+    def confined(self, relative):
+        path = self.root / relative
+        if not path.is_relative_to(self.root) or path.resolve() != path:
+            raise Held("allocation path no longer belongs to this volume")
+        boundaries = mounts()
+        if any(p in boundaries for p in path.parents if p.is_relative_to(self.root) and p != self.root):
+            raise Held("allocation path crosses a mount")
+        return path
+
+    def live(self, row):
+        return self.confined(row["rel"])
+
+    def bin(self, row):
+        return self.confined("recycle/" + name(row["generation"]))
+
+    def check_inode(self, row, path):
+        if identity(path) != [row["dev"], row["ino"]] or path in mounts():
+            raise Held("allocation generation changed on disk")
+
+    @staticmethod
+    def get(db, allocation, access="ordinary"):
+        row = db.execute("SELECT * FROM allocations WHERE id=? AND access=?", (allocation, access)).fetchone()
+        if not row:
+            raise Held("no accessible allocation")
+        return row
+
+    def recover(self, db):
+        for row in db.execute("SELECT * FROM allocations WHERE state IN ('releasing','restoring','purging')").fetchall():
+            src, dst = self.live(row), self.bin(row)
+            state = row["state"]
+            if state == "purging":
+                # Purge may have unlinked only part of this generation. Its preconditions held when
+                # it became inaccessible. Recheck custody via the caller on the next purge.
+                continue
+            if state == "restoring":
+                src, dst = dst, src
+            if src.exists():
+                self.check_inode(row, src)
+                if dst.exists():
+                    raise Held("transition destination occupied; both generations held")
+                os.rename(src, dst)
+            self.check_inode(row, dst)
+            sync_dir(src.parent)
+            sync_dir(dst.parent)
+            self.event(db, state, row["id"])
+            db.execute("UPDATE allocations SET state=? WHERE id=?", ("quarantined" if state == "releasing" else "live", row["id"]))
+            db.commit()
+
+    def allocate(self, kind, owner, purpose, related=None, *, allocation=None, reserved=0, inodes=0, access="ordinary"):
+        if kind not in ("work", "scratch", "inputs", "staging") or not purpose.strip():
+            raise Held("unknown allocation kind or empty purpose")
+        owner, access = name(owner), name(access)
+        with self.writer() as db:
+            key = name(allocation or secrets.token_hex(16))
+            generation = secrets.token_hex(16)
+            relative = f"{kind}/{owner}/{key}"
+            path = self.confined(relative)
+            if db.execute("SELECT 1 FROM allocations WHERE id=?", (key,)).fetchone() or path.exists():
+                raise Held("allocation already exists")
+            path.mkdir(parents=True, mode=0o700)
+            dev, ino = identity(path)
+            db.execute("INSERT INTO allocations(id,generation,kind,owner,purpose,related,access,rel,dev,ino,state,reserved,reserved_inodes)"
+                       " VALUES(?,?,?,?,?,?,?,?,?,?,'live',?,?)",
+                       (key, generation, kind, owner, purpose, related, access, relative, dev, ino, reserved, inodes))
+            self.event(db, "allocate", key, generation)
+            sync_dir(path.parent)
+            return {"id": key, "generation": generation, "path": str(path)}
+
+    def lease(self, allocation, holder, attempt=None, access="ordinary"):
+        with self.writer() as db:
+            row = self.get(db, allocation, access)
+            if row["state"] != "live":
+                raise Held("generation is unavailable")
+            self.check_inode(row, self.live(row))
+            token = secrets.token_hex(24)
+            db.execute("INSERT INTO leases VALUES(?,?,?,?,?)", (token, allocation, row["generation"], holder, attempt))
+            self.event(db, "lease", allocation, holder)
+            return token
+
+    def finish(self, token, disposition=None):
+        with self.writer() as db:
+            lease = db.execute("SELECT * FROM leases WHERE token=?", (token,)).fetchone()
+            if not lease:
+                raise Held("stale lease")
+            if disposition:
+                db.execute("UPDATE allocations SET disposition=? WHERE id=? AND generation=?", (disposition, lease["allocation"], lease["generation"]))
+            db.execute("DELETE FROM leases WHERE token=?", (token,))
+            self.event(db, "finish", lease["allocation"], disposition or lease["holder"])
+
+    def reconcile_leases(self, lookup):
+        with self.writer() as db:
+            for lease in db.execute("SELECT * FROM leases WHERE attempt IS NOT NULL").fetchall():
+                attempt = lookup(lease["attempt"])
+                if attempt and attempt.id == lease["attempt"] and attempt.state() in ("interrupted", "finished"):
+                    db.execute("DELETE FROM leases WHERE token=?", (lease["token"],))
+                    self.event(db, "recover lease", lease["allocation"], attempt.id)
+
+    def holds(self, db, row, eligible):
+        holds = [str(r[0]) for r in db.execute("SELECT holder FROM leases WHERE allocation=?", (row["id"],))]
+        if not row["disposition"]:
+            holds.append("producer review")
+        if row["kind"] in ("work", "inputs"):
+            reason = eligible(row) if eligible else "owner eligibility unverified"
+            if reason:
+                holds.append(reason)
+        return holds
+
+    def plan(self, eligible=None, now=None, access="ordinary"):
+        now = time.time() if now is None else now
+        with self.writer() as db:
+            result = []
+            for row in db.execute("SELECT * FROM allocations WHERE access=? ORDER BY id", (access,)):
+                holds = self.holds(db, row, eligible)
+                loc = self.live(row) if row["state"] == "live" else self.bin(row)
+                size = {}
+                if row["state"] != "purged":
+                    try:
+                        self.check_inode(row, loc)
+                        size = measure(loc)
+                    except (OSError, Held) as exc:
+                        holds.append(str(exc))
+                result.append({"id": row["id"], "generation": row["generation"], "owner": row["owner"], "purpose": row["purpose"],
+                               "state": row["state"], "references": holds, "reason": row["disposition"], **size,
+                               "earliestPurge": row["deadline"] or now + GRACE, "freedBytes": row["freed"]})
+            self.event(db, "plan", access, str(len(result)))
+            return result
+
+    def release(self, allocation, generation, eligible=None, now=None, access="ordinary"):
+        with self.writer() as db:
+            row = self.get(db, allocation, access)
+            if row["state"] != "live" or row["generation"] != generation or self.holds(db, row, eligible):
+                raise Held("generation changed or a reference holds it")
+            path = self.live(row)
+            self.check_inode(row, path)
+            digest = measure(path, contents=True)["digest"]
+            deadline = (time.time() if now is None else now) + GRACE
+            self.event(db, "release intent", allocation)
+            db.execute("UPDATE allocations SET state='releasing',digest=?,deadline=? WHERE id=?", (digest, deadline, allocation))
+            db.commit()
+            self.recover(db)
+
+    def undo(self, allocation, access="ordinary"):
+        with self.writer() as db:
+            row = self.get(db, allocation, access)
+            if row["state"] != "quarantined":
+                raise Held("allocation is not quarantined")
+            path = self.bin(row)
+            self.check_inode(row, path)
+            if self.live(row).exists() or measure(path, contents=True)["digest"] != row["digest"]:
+                raise Held("restore collision or changed contents; both locations preserved")
+            self.event(db, "undo intent", allocation)
+            db.execute("UPDATE allocations SET state='restoring',deadline=NULL WHERE id=?", (allocation,))
+            db.commit()
+            self.recover(db)
+
+    def purge(self, allocation, *, enabled=False, eligible=None, now=None, access="ordinary"):
+        with self.writer() as db:
+            row = self.get(db, allocation, access)
+            if (not enabled or row["state"] not in ("quarantined", "purging")
+                    or (time.time() if now is None else now) < row["deadline"] or self.holds(db, row, eligible)):
+                raise Held("purge is disabled, within grace or held")
+            path = self.bin(row)
+            if path.exists():
+                self.check_inode(row, path)
+                measured = measure(path, contents=row["state"] != "purging")
+                if row["state"] != "purging" and measured["digest"] != row["digest"]:
+                    raise Held("quarantined contents changed")
+                self.event(db, "purge intent", allocation)
+                db.execute("UPDATE allocations SET state='purging' WHERE id=?", (allocation,))
+                db.commit()
+                shutil.rmtree(path)
+                sync_dir(path.parent)
+            else:
+                if row["state"] != "purging":
+                    raise Held("quarantined generation is missing")
+                measured = {"exclusiveBytes": 0}
+            db.execute("UPDATE allocations SET state='purged',freed=? WHERE id=?", (measured["exclusiveBytes"], allocation))
+            self.event(db, "purge", allocation)
+            return measured["exclusiveBytes"]
+
+    def canonical(self, project):
+        project = project_id(project)
+        with self.writer() as db:
+            alias = db.execute("SELECT project FROM aliases WHERE alias=?", (project,)).fetchone()
+            return alias[0] if alias else project
+
+    def mirror(self, project):
+        return self.confined("projects/" + self.canonical(project) + "/mirror.git")
+
+    def rename_project(self, old, new):
+        stable, new = self.canonical(old), project_id(new)
+        with self.writer() as db:
+            if db.execute("SELECT 1 FROM refs WHERE project=?", (new,)).fetchone() or self.confined("projects/" + new).exists():
+                raise Held("new project name belongs to another project")
+            was = db.execute("SELECT project FROM aliases WHERE alias=?", (new,)).fetchone()
+            if was and was[0] != stable:
+                raise Held("project alias already assigned")
+            db.execute("INSERT OR IGNORE INTO aliases VALUES(?,?)", (new, stable))
+            self.event(db, "project alias", stable, new)
+
+    def reference(self, allocation, *, project="", pr="", job="", assessment="", task="", parent="", landed="", access="ordinary"):
+        project = self.canonical(project) if project else ""
+        with self.writer() as db:
+            self.get(db, allocation, access)
+            db.execute("INSERT OR IGNORE INTO refs VALUES(?,?,?,?,?,?,?,?)", (allocation, project, str(pr), job, assessment, task, parent, landed))
+            self.event(db, "reference", allocation, job or project)
+
+    def explain(self, *, allocation=None, project=None, pr=None, job=None, access="ordinary"):
+        self.verify()
+        with contextlib.closing(sqlite3.connect(self.dbfile.as_uri() + "?mode=ro", uri=True)) as db:
+            db.row_factory = sqlite3.Row
+            if project:
+                project = project_id(project)
+                was = db.execute("SELECT project FROM aliases WHERE alias=?", (project,)).fetchone()
+                project = was[0] if was else project
+            filters, values = ["a.access=?"], [access]
+            for field, value in (("a.id", allocation), ("r.project", project), ("r.pr", pr)):
+                if value is not None:
+                    filters.append(field + "=?")
+                    values.append(str(value))
+            if job:
+                filters.append("(a.owner=? OR r.job=?)")
+                values.extend([job, job])
+            result = []
+            for row in db.execute("SELECT DISTINCT a.* FROM allocations a LEFT JOIN refs r ON r.allocation=a.id WHERE "
+                                  + " AND ".join(filters) + " ORDER BY a.id", values):
+                path = self.live(row) if row["state"] == "live" else self.bin(row)
+                available = False
+                if path.exists():
+                    self.check_inode(row, path)
+                    available = True
+                result.append({"key": row["id"], "generation": row["generation"], "kind": row["kind"], "owner": row["owner"],
+                               "access": row["access"], "local": row["state"] if available else "absent",
+                               "references": [dict(r) for r in db.execute("SELECT project,pr,job,assessment,task,parent,landed FROM refs WHERE allocation=?", (row["id"],))],
+                               "archiveReceipt": row["archive"], "next": "undo" if row["state"] == "quarantined" else
+                               "lease" if available else "restore" if row["archive"] else "locate producer"})
+            return result
+
+    def publish(self, stage, key, owner, *, role, access="ordinary", expected=None):
+        """Install a verified directory once. A second producer observes the first whole generation.
+        The caller owns its staging directory until this returns. Digest entries point into live
+        generations, so the index alone never holds blocks after their last allocation is purged.
+        """
+        if not HEX.fullmatch(key):
+            raise Held("input key must be a SHA-256")
+        stage = Path(stage)
+        if not stage.is_relative_to(self.root / "staging") or self.confined(str(stage.relative_to(self.root))) != stage:
+            raise Held("publication requires a private staging allocation")
+        access = name(access)
+        with self.writer() as db:
+            content = measure(stage, contents=True)
+            if expected and content["digest"] != expected:
+                raise Held("staged input differs from its manifest")
+            prior = db.execute("SELECT * FROM allocations WHERE id=?", (key,)).fetchone()
+            if prior:
+                if prior["access"] != access or prior["state"] != "live" or prior["digest"] != content["digest"]:
+                    raise Held("input key has another generation or access class")
+                self.check_inode(prior, self.live(prior))
+                return self.public_ref(prior, content)
+            relative = f"inputs/{access}/{key}"
+            dest = self.confined(relative)
+            dest.parent.mkdir(exist_ok=True)
+            if dest.exists():
+                raise Held("unregistered destination held for reconciliation")
+            entries = []
+            for _, member in members(stage, contents=True):
+                if member["type"] != "file":
+                    continue
+                rel, sha, mode = member["path"], member["sha256"], member["mode"]
+                path = stage / rel
+                for old in db.execute("SELECT a.*,b.member FROM blobs b JOIN allocations a ON a.id=b.allocation WHERE "
+                                      "b.access=? AND b.digest=? AND b.mode=? AND a.state='live'", (access, sha, mode)):
+                    candidate = self.confined(str(Path(old["rel"]) / old["member"]))
+                    if candidate.is_file() and stat.S_IMODE(candidate.stat().st_mode) == mode and digest_file(candidate) == sha:
+                        tmp = path.with_name(".link-" + secrets.token_hex(8))
+                        os.link(candidate, tmp)
+                        os.replace(tmp, path)
+                        break
+                entries.append((access, sha, mode, key, rel))
+            generation = secrets.token_hex(16)
+            dev, ino = identity(stage)
+            os.rename(stage, dest)
+            sync_dir(dest.parent)
+            db.execute("INSERT INTO allocations(id,generation,kind,owner,purpose,access,rel,dev,ino,state,digest,reserved,reserved_inodes)"
+                       " VALUES(?,?,'inputs',?,?,?,?,?,?,'live',?,0,0)", (key, generation, owner, role, access, relative, dev, ino, content["digest"]))
+            db.executemany("INSERT INTO blobs VALUES(?,?,?,?,?)", entries)
+            self.event(db, "publish", key, content["digest"])
+            return self.public_ref(self.get(db, key, access), content)
+
+    @staticmethod
+    def public_ref(row, counts):
+        return {"schema": "proof-storage-ref/v1", "key": row["id"], "role": row["purpose"], "access": row["access"],
+                "manifestDigest": row["digest"], "files": counts["files"], "bytes": counts["bytes"],
+                "archiveReceipt": row["archive"]}
+
+    def record_review(self, allocation, disposition, access="ordinary"):
+        if not disposition.strip():
+            raise Held("review requires a disposition")
+        with self.writer() as db:
+            self.get(db, allocation, access)
+            db.execute("UPDATE allocations SET disposition=? WHERE id=?", (disposition, allocation))
+            self.event(db, "review", allocation, disposition)
+
+
+def worker_access(scope):
+    return "case-" + immutable.digest(immutable.encoded(scope["case"])) if scope else "ordinary"

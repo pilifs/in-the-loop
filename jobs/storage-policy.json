@@ -1,0 +1,12 @@
+{
+  "schema": "proof-storage-policy/v1",
+  "graceDays": 14,
+  "classes": [
+    {"role":"project mirror","key":"forge/owner/repo","owner":"pin job","writers":["pin job"],"archive":"reachable objects of registered pins","release":"drained and verified replacement"},
+    {"role":"inputs","key":"access and SHA-256 of operation","owner":"resolver","writers":["resolver","restore"],"archive":"complete verified generation","release":"no local dependency or lease and verified archive"},
+    {"role":"work","key":"job/attempt","owner":"runner","writers":["attempt"],"archive":"unique outputs through collector","release":"collected, review disposition and attempt eligibility"},
+    {"role":"scratch","key":"owner/allocation","owner":"producer","writers":["producer"],"archive":"retained lesson through its project owner","release":"review disposition and no lease"},
+    {"role":"staging","key":"transfer or restore generation","owner":"storage service","writers":["storage service"],"archive":"completed input","release":"verified handoff or reviewed abandonment"},
+    {"role":"recycle","key":"allocation generation","owner":"storage service","writers":["storage service"],"archive":"inherited from allocation","release":"grace expired, purge enabled and all holds rechecked"}
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261209-060900-current-drive-input-vertx-4ecbf81c",
+  "title": "Seal the vertx replay closure on the current drive",
+  "description": "Copy and verify the original ready bundle, pinned sources, declared reads and consumer harness. Seal the immutable generation using the originals service and require a verified off-machine receipt before writing the public input reference.",
+  "purpose": "maintenance",
+  "labels": {
+    "capability": [
+      "proof-storage-archive"
+    ]
+  },
+  "case": "vertx",
+  "batch": {
+    "id": "current-drive-input-pilot",
+    "row": "vertx",
+    "work": "4ecbf81c02ca7eef85acaf4d35fe8699fdbd694e7c8d82c8bdbacf8ef8fd99c6"
+  },
+  "submitted": {
+    "by": "current-drive storage domain",
+    "run": "single-in-the-loop-proof-storage-current-drive",
+    "phase": "domain",
+    "at": "2026-12-09T06:09:00Z"
+  },
+  "resources": {
+    "cpus": 2,
+    "memory": "2G",
+    "duration": "20m",
+    "disk": "12G",
+    "timeout": "90m"
+  },
+  "steps": [
+    {
+      "name": "Seal and verify the pinned closure",
+      "run": "python3 verification/storage/current-drive/pilot.py seal vertx"
+    }
+  ],
+  "outputs": [
+    "verification/storage/current-drive/vertx-input.json"
+  ]
+}
