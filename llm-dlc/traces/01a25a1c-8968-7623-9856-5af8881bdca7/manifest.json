@@ -12,19 +12,19 @@
     "codex-auto-review"
   ],
   "started": "2026-12-09T09:22:29.359Z",
-  "ended": "2026-12-09T09:25:23.746Z",
-  "duration_seconds": 174,
+  "ended": "2026-12-09T09:36:10.584Z",
+  "duration_seconds": 821,
   "stats": {
-    "turns": 1,
-    "api_calls": 2,
+    "turns": 4,
+    "api_calls": 6,
     "tool_calls": 0,
     "tool_errors": 0,
     "compactions": 0,
-    "peak_context_tokens": 41746,
+    "peak_context_tokens": 67894,
     "usage": {
-      "input_tokens": 33444,
-      "output_tokens": 266,
-      "cache_read_input_tokens": 39040,
+      "input_tokens": 60268,
+      "output_tokens": 785,
+      "cache_read_input_tokens": 244352,
       "cache_creation_input_tokens": 0
     }
   },
@@ -34,24 +34,24 @@
     {
       "index": 0,
       "started": "2026-12-09T09:22:29.359Z",
-      "ended": "2026-12-09T09:25:23.746Z",
-      "turns": 1,
-      "api_calls": 2,
+      "ended": "2026-12-09T09:36:10.584Z",
+      "turns": 4,
+      "api_calls": 6,
       "usage": {
-        "input_tokens": 33444,
-        "output_tokens": 266,
-        "cache_read_input_tokens": 39040,
+        "input_tokens": 60268,
+        "output_tokens": 785,
+        "cache_read_input_tokens": 244352,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 41746
+      "peak_context_tokens": 67894
     }
   ],
   "log": {
-    "sha256": "3c8d23917fdcb323612e4e93b9a61fe5487b0ace9e1f6ece00c65d00317c66b7",
-    "bytes": 297593,
-    "lines": 32,
-    "gzip_bytes": 77456,
-    "path": "llm-dlc/traces/01a25a1c-8968-7623-9856-5af8881bdca7/logs/3c8d23917fdcb323612e4e93b9a61fe5487b0ace9e1f6ece00c65d00317c66b7.jsonl.gz"
+    "sha256": "0a2bf4321ec0f9f3a643f40adf9bdafcd09399d6d3bd0868b292d8535ff1af6e",
+    "bytes": 523609,
+    "lines": 77,
+    "gzip_bytes": 125319,
+    "path": "llm-dlc/traces/01a25a1c-8968-7623-9856-5af8881bdca7/logs/0a2bf4321ec0f9f3a643f40adf9bdafcd09399d6d3bd0868b292d8535ff1af6e.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -62,9 +62,23 @@
       "summary": "Register the mounted Spring storage pilot and inventory both disks (verification pending)",
       "body": "The host mount and fstab agree on ext4 UUID ec939b2e-3289-4f32-90ad-2db84899bffc. Measure the whole pilot, the OS trace and originals footprint, and validate all three landed hardening results in job 20261209-092509-inventory-both-devices-before-the-spring-8a30b6f92155. Next switch under a whole-volume writer drain, preserve the new key across rollback and compare the cold Spring caller to its original observations. Twelve affected suites passed 300 tests. Regenerating the script inventory cleared all eight tests of the remaining suite.",
       "log_sha256": "3c8d23917fdcb323612e4e93b9a61fe5487b0ace9e1f6ece00c65d00317c66b7"
+    },
+    {
+      "change_id": "pluypztsrmkvyouknnmlovquupzzqvmn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Fence both binding switches and replay the original Spring key on the mounted disk (verification pending)",
+      "body": "Job 20261209-092959-switch-the-spring-pilot-and-prove-its-wh-e27f3b44ad2e copies all six areas under the writer lock, preserves hard links across area boundaries and reopens old and new generations through rollback. Job 20261209-093303-recover-the-original-spring-t05-4-key-on-5503bf64938f restores the original archive in an empty cache and repeats the offline caller. The host mount UUID is checked before the destination can be created. All four storage regressions and eight inventory tests passed, and cost lint passed. Next exercise the two independent admission floors and prepare the system timer handover.",
+      "log_sha256": "0a2bf4321ec0f9f3a643f40adf9bdafcd09399d6d3bd0868b292d8535ff1af6e"
     }
   ],
   "logs": {
+    "0a2bf4321ec0f9f3a643f40adf9bdafcd09399d6d3bd0868b292d8535ff1af6e": {
+      "bytes": 523609,
+      "lines": 77,
+      "gzip_bytes": 125319,
+      "url": null
+    },
     "3c8d23917fdcb323612e4e93b9a61fe5487b0ace9e1f6ece00c65d00317c66b7": {
       "bytes": 297593,
       "lines": 32,

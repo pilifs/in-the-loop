@@ -170,19 +170,27 @@ CREATE TABLE settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 
 
 class Router:
-    def __init__(self, root, journal):
+    def __init__(self, root, journal, *, mount=None, filesystem_uuid=None):
         self.root = Path(root).expanduser().absolute()
         self.control = Path(journal).expanduser().absolute()
         self.binding = self.control / "binding.json"
         self.dbfile = self.control / "inventory.sqlite"
+        self.mount, self.filesystem_uuid = mount, filesystem_uuid
 
     @classmethod
     def from_runner(cls, runner):
-        return cls(runner["data_root"], runner["storage_journal"]) if runner.get("data_root") else None
+        return cls(runner["data_root"], runner["storage_journal"], mount=runner.get("storage_mount"),
+                   filesystem_uuid=runner.get("storage_uuid")) if runner.get("data_root") else None
+
+    def check_mount(self):
+        if self.mount or self.filesystem_uuid:
+            import storage_copy
+            storage_copy.require_mount(self.root, self.mount, self.filesystem_uuid)
 
     @contextlib.contextmanager
     def lock(self, initialize=False):
         if initialize:
+            self.check_mount()
             check_folder(self.root)
             check_folder(self.control)
             if self.root.is_relative_to(self.control) or self.control.is_relative_to(self.root):
@@ -219,6 +227,7 @@ class Router:
             sync_dir(self.root)
 
     def verify(self, journal=True):
+        self.check_mount()
         try:
             check_folder(self.control)
             binding = json.loads(self.binding.read_bytes())
@@ -272,31 +281,35 @@ class Router:
                 if db.total_changes or not (self.root / ".journal-copy").is_file():
                     self.backup(db)
 
-    def bind_copy(self, previous):
+    def bind_copy(self, previous, *, copy=False):
         """Verify a drained same-layout copy before updating its machine-only inode bindings."""
+        import storage_copy
         old = Router(previous, self.control)
+        self.check_mount()
         check_folder(self.root)
         with self.lock():
             binding = json.loads(self.binding.read_bytes())
-            if identity(self.root) == binding["identity"]:
+            if self.root.exists() and identity(self.root) == binding["identity"]:
                 self.verify()
                 return
             old.verify(journal=False)
             if old.root == self.root or self.root.is_relative_to(old.root) or old.root.is_relative_to(self.root):
                 raise Held("a verified copy must be independent of its source")
-            if (self.root / ".volume").is_symlink() or (self.root / ".volume").read_text() != binding["volume"]:
-                raise Held("copy lacks the original volume identity")
-            with contextlib.closing(sqlite3.connect(self.dbfile.as_uri() + "?mode=rw", uri=True)) as db:
+            with storage_copy.stopped_writers(old), contextlib.closing(sqlite3.connect(self.dbfile.as_uri() + "?mode=rw", uri=True)) as db:
                 db.row_factory = sqlite3.Row
                 if db.execute("SELECT 1 FROM leases LIMIT 1").fetchone() or db.execute(
                         "SELECT 1 FROM allocations WHERE state NOT IN ('live','quarantined','purged')").fetchone():
                     raise Held("volume has holders or an unfinished transition")
-                next_areas = {}
+                expected = storage_copy.inventory(old.root)
+                if copy:
+                    storage_copy.transfer(old.root, self.root, binding["volume"])
+                if (self.root / ".volume").is_symlink() or (self.root / ".volume").read_text() != binding["volume"]:
+                    raise Held("copy lacks the original volume identity")
+                actual = storage_copy.inventory(self.root)
                 for area in AREAS:
-                    src, dst = old.root / area, self.root / area
-                    if measure(src, contents=True)["digest"] != measure(dst, contents=True)["digest"]:
+                    if actual[area] != expected[area]:
                         raise Held(f"copied {area} differs from the bound volume")
-                    next_areas[area] = identity(dst)
+                next_areas = {area: identity(self.root / area) for area in AREAS}
                 for row in db.execute("SELECT * FROM allocations WHERE state!='purged'").fetchall():
                     path = self.live(row) if row["state"] == "live" else self.bin(row)
                     dev, ino = identity(path)
@@ -309,6 +322,7 @@ class Router:
                 os.replace(next_binding, self.binding)
                 sync_dir(self.control)
                 self.backup(db)
+                return {"volume": binding["volume"], "previous": binding["identity"], "bound": identity(self.root), "areas": actual}
 
     def backup(self, db):
         # A second failure domain for the inventory file. This contains machine-private names and leases.

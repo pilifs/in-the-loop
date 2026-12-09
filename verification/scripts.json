@@ -4095,7 +4095,8 @@
     "verification/merged-pr-links/s01-s50/maven-war/readiness_gate.py",
     "verification/storage/current-drive/exercise.py",
     "verification/storage/hardening/exercise.py",
-    "verification/storage/hardening/prepare.py"
+    "verification/storage/hardening/prepare.py",
+    "verification/storage/two-drives/migrate.py"
    ],
    "pages": [
     "ARCHITECTURE.md",
@@ -6999,7 +7000,9 @@
     "at": "31f2f4d53285a3b07e64d1a6e180cc824e500c25"
    },
    "tests": [],
-   "code": [],
+   "code": [
+    "verification/storage/two-drives/spring.py"
+   ],
    "pages": [
     "verification/storage/current-drive/replay.manifest.json",
     "verification/storage/current-drive/seal.manifest.json"
@@ -7106,10 +7109,53 @@
   {
    "script": "verification/storage/two-drives/inventory.py",
    "class": "historical-only tool",
-   "why": "committed jobs ran it, and nothing live names it: it stays where their commands find it",
+   "why": "committed jobs ran it, and only historical tools or orphan candidates call it: it stays where those commands find it",
    "owner": "storage",
    "jobs": 1,
    "lastJob": "20261209-092509-inventory-both-devices-before-the-spring-8a30b6f92155",
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [
+    "verification/storage/two-drives/migrate.py",
+    "verification/storage/two-drives/spring.py"
+   ],
+   "pages": [],
+   "pagesCount": 0,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
+   "script": "verification/storage/two-drives/migrate.py",
+   "class": "historical-only tool",
+   "why": "committed jobs ran it, and nothing live names it: it stays where their commands find it",
+   "owner": "storage",
+   "jobs": 1,
+   "lastJob": "20261209-092959-switch-the-spring-pilot-and-prove-its-wh-e27f3b44ad2e",
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [],
+   "pages": [],
+   "pagesCount": 0,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
+   "script": "verification/storage/two-drives/spring.py",
+   "class": "historical-only tool",
+   "why": "committed jobs ran it, and nothing live names it: it stays where their commands find it",
+   "owner": "storage",
+   "jobs": 1,
+   "lastJob": "20261209-093303-recover-the-original-spring-t05-4-key-on-5503bf64938f",
    "lastJobStatus": null,
    "lastWorkedAt": null,
    "replayCheck": {
@@ -7400,13 +7446,13 @@
  ],
  "totals": {
   "unit": "scripts",
-  "of": 286,
+  "of": 288,
   "byClass": {
    "shared runner code": 2,
    "compatibility entry point": 1,
    "test": 9,
    "supported campaign replay": 173,
-   "historical-only tool": 75,
+   "historical-only tool": 77,
    "orphan candidate": 26
   }
  }

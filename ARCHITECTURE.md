@@ -298,6 +298,8 @@ The test-cost writer projects the source tree, the frozen historical measurement
 | What earlier work exists on a repository? | `earlier_work.py LIST` reads the catalog examples, the records under `verification/projects/`, the setup records, the results pages and a small registry for evidence that names no repository. It proposes which cases of the list could share a fixture. The `.earlier-work.json` beside a generated brief is the lookup its author wrote from. [Earlier work lookup](llm-dlc/tools/earlier_work.py) · [Registry](verification/projects/earlier-evidence.json) |
 | What landed, and what can others reproduce? | Check the landed revision, the checkpoint or promotion, and the evidence referenced from that tree. `sync.py release show REV` prints the record of the promotion that made a commit `main`: the alpha tag on the commit, or for an earlier promotion the summary in its tree. An `LLM-Trace` links a session log. A commit with multiple trace lines leaves authorship ambiguous. [Publication records](llm-dlc/specification.md#workflow) · [Open findings](verification/findings.md) |
 
+The operator can copy a drained storage volume through `storage bind-copy --from OLD --copy`. The router takes the existing writer locks, checks the configured filesystem UUID and compares content, access and hard-link relationships across all six areas before updating the journal binding. A superseded root loses its writer authority. [Storage procedure](jobs/storage.md)
+
 ## What is not built yet
 
 | Open question | Where to check progress |

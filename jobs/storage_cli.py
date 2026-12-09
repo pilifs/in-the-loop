@@ -12,6 +12,7 @@ def register(sub, pipeline):
     commands.add_parser("init", help="bind the configured empty volume and journal")
     p = commands.add_parser("bind-copy", help="verify a drained copy against its old binding")
     p.add_argument("--from", dest="previous", required=True)
+    p.add_argument("--copy", action="store_true", help="copy missing members under the drain lock before verifying all areas")
     p = commands.add_parser("scratch", help="allocate reviewable scratch")
     p.add_argument("--owner", required=True)
     p.add_argument("--purpose", required=True)
@@ -82,7 +83,7 @@ def run(args, pipeline):
         if action == "init":
             result = router.initialize()
         elif action == "bind-copy":
-            result = router.bind_copy(args.previous)
+            result = router.bind_copy(args.previous, copy=args.copy)
         elif action == "scratch":
             result = router.allocate("scratch", args.owner, args.purpose, args.case, access=access)
         elif action == "explain":
