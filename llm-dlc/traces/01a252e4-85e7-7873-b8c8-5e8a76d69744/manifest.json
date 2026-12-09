@@ -12,25 +12,25 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-12-07T23:44:58.683Z",
-  "ended": "2026-12-09T12:41:07.636Z",
-  "duration_seconds": 132969,
+  "ended": "2026-12-09T12:41:13.265Z",
+  "duration_seconds": 132975,
   "stats": {
     "turns": 19,
-    "api_calls": 589,
-    "tool_calls": 1208,
+    "api_calls": 590,
+    "tool_calls": 1209,
     "tool_errors": 35,
     "compactions": 2,
     "peak_context_tokens": 516862,
     "usage": {
-      "input_tokens": 2036656,
-      "output_tokens": 297060,
-      "cache_read_input_tokens": 158162304,
+      "input_tokens": 2037186,
+      "output_tokens": 297162,
+      "cache_read_input_tokens": 158362624,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
     "Bash": 632,
-    "exec": 550,
+    "exec": 551,
     "wait": 18,
     "apply_patch": 6,
     "request_user_input_async": 2
@@ -72,24 +72,24 @@
     {
       "index": 2,
       "started": "2026-12-09T11:53:07.950Z",
-      "ended": "2026-12-09T12:41:07.636Z",
+      "ended": "2026-12-09T12:41:13.265Z",
       "turns": 3,
-      "api_calls": 69,
+      "api_calls": 70,
       "usage": {
-        "input_tokens": 166696,
-        "output_tokens": 27668,
-        "cache_read_input_tokens": 10647680,
+        "input_tokens": 167226,
+        "output_tokens": 27770,
+        "cache_read_input_tokens": 10848000,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 200209
+      "peak_context_tokens": 200850
     }
   ],
   "log": {
-    "sha256": "8c391e66f75e77a192dd677364d96882f03978a5b8a61171051fed12442b0ff3",
-    "bytes": 11233552,
-    "lines": 4820,
-    "gzip_bytes": 2145475,
-    "path": "llm-dlc/traces/01a252e4-85e7-7873-b8c8-5e8a76d69744/logs/8c391e66f75e77a192dd677364d96882f03978a5b8a61171051fed12442b0ff3.jsonl.gz"
+    "sha256": "4161681fc247caca6f06833c3166b76b06a9c1396335fe40ca536cafbe3c1ca7",
+    "bytes": 11235945,
+    "lines": 4824,
+    "gzip_bytes": 2145731,
+    "path": "llm-dlc/traces/01a252e4-85e7-7873-b8c8-5e8a76d69744/logs/4161681fc247caca6f06833c3166b76b06a9c1396335fe40ca536cafbe3c1ca7.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -1156,6 +1156,14 @@
       "summary": "Queue the brief proof-backlog-sweep",
       "body": "The brief ~/code/scripts/analysis/13-proof-backlog-sweep.md is copied unchanged to llm-dlc/loops/13-proof-backlog-sweep.md and put on the brief queue (llm-dlc/tools/brief_queue.py), after proof-follow-ups-brief, with its own settings {\"kind\": \"pull-requests\", \"client\": \"codex\", \"model\": \"gpt-6.2-astra\", \"effort\": \"max\", \"session\": \"abaf5e8b-2258-41fb-b177-52fb6a14dcb7\", \"proofMode\": \"single-parent\", \"setup\": \"claude-opus-5-5\", \"setupEffort\": \"high\", \"generate\": \"none\"}.",
       "log_sha256": "8c391e66f75e77a192dd677364d96882f03978a5b8a61171051fed12442b0ff3"
+    },
+    {
+      "change_id": "ytrsmzwqnvqwzqqpllxkqysmlqqxoqlr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Move apache-kafka-30-pr-project-affinity on the brief queue",
+      "body": "apache-kafka-30-pr-project-affinity (queued) is moved after proof-backlog-sweep on the brief queue (llm-dlc/tools/brief_queue.py move). Until 2026-12-04 `move` wrote this line of the queue's log and committed nothing, so the line went into whichever commit came next. Its records, its runs and the steps it has taken stay as they are.",
+      "log_sha256": "4161681fc247caca6f06833c3166b76b06a9c1396335fe40ca536cafbe3c1ca7"
     }
   ],
   "logs": {
@@ -1277,6 +1285,12 @@
       "bytes": 3847299,
       "lines": 1821,
       "gzip_bytes": 675935,
+      "url": null
+    },
+    "4161681fc247caca6f06833c3166b76b06a9c1396335fe40ca536cafbe3c1ca7": {
+      "bytes": 11235945,
+      "lines": 4824,
+      "gzip_bytes": 2145731,
       "url": null
     },
     "41dabbc730186c134c06a17afd0618c775adf5d72abe5f60a2049357200c233b": {
