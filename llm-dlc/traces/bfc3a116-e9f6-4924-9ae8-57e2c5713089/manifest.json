@@ -1,0 +1,84 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "bfc3a116-e9f6-4924-9ae8-57e2c5713089",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are the SETUP AGENT for `verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/writer03-original-revie",
+  "client": {
+    "tool": "claude-code",
+    "version": "2.1.341"
+  },
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-09T21:37:10.403Z",
+  "ended": "2026-12-09T21:39:41.236Z",
+  "duration_seconds": 151,
+  "stats": {
+    "turns": 1,
+    "api_calls": 19,
+    "tool_calls": 19,
+    "tool_errors": 0,
+    "compactions": 0,
+    "peak_context_tokens": 104099,
+    "usage": {
+      "input_tokens": 38,
+      "output_tokens": 9581,
+      "cache_read_input_tokens": 1527943,
+      "cache_creation_input_tokens": 92233
+    }
+  },
+  "tools": {
+    "Bash": 17,
+    "Read": 1,
+    "Write": 1
+  },
+  "files_touched": [
+    "llm-dlc/loops/pr-junit-framework-6261-8f9a7828dab2-brief-setup.md"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-09T21:37:10.403Z",
+      "ended": "2026-12-09T21:39:41.236Z",
+      "turns": 1,
+      "api_calls": 19,
+      "usage": {
+        "input_tokens": 38,
+        "output_tokens": 9581,
+        "cache_read_input_tokens": 1527943,
+        "cache_creation_input_tokens": 92233
+      },
+      "peak_context_tokens": 104099
+    }
+  ],
+  "log": {
+    "sha256": "3b7cc63512953f2aac38d30cc2297875d0a30b4f44302ed4151a7247d2b24be2",
+    "bytes": 957041,
+    "lines": 181,
+    "gzip_bytes": 238496,
+    "path": "llm-dlc/traces/bfc3a116-e9f6-4924-9ae8-57e2c5713089/logs/3b7cc63512953f2aac38d30cc2297875d0a30b4f44302ed4151a7247d2b24be2.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "yyxpnykmumvoqokzxznonlolrzptvktl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the setup of pr-junit-framework-6261-8f9a7828dab2-brief",
+      "body": "The writer03-original-review assessment of junit-team/junit-framework#6261 reuses the setup request its comparison names (verification/setups/concurrency-transfer-10/request.json, case t6-junit-6261, lock 079be08e…) without change: no job, operation or lock was written. Its plan's environments, revisions, routing digest and route task/module/runtime digest are identical to schedule-cover-1's, and task landed-tests is ready at tests-run by receipt 1a72b5b98efb on Temurin 25.0.5+8-LTS. Verified read-only: setup.py check found no problems; the handoff computed in memory binds the lock, receipt and pinned JDK for compile, observation and checker; the admission gate makes T6.1-T6.15 eligible with no blocked claim or role stop. The page records the routing sibling digest (19e6da96…), the decisions, and the still-open tool gap (record/judge write the shared batch folder for a reused request whose cases name no comparison); setup.py record's rewrite of the shared batch record was restored, not committed.",
+      "log_sha256": "3b7cc63512953f2aac38d30cc2297875d0a30b4f44302ed4151a7247d2b24be2"
+    }
+  ],
+  "logs": {
+    "3b7cc63512953f2aac38d30cc2297875d0a30b4f44302ed4151a7247d2b24be2": {
+      "bytes": 957041,
+      "lines": 181,
+      "gzip_bytes": 238496,
+      "url": null
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-proof-line-d882f6ea3b45f7269d"
+}
