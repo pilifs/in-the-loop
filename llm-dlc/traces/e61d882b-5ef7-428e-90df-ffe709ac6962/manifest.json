@@ -35711,56 +35711,56 @@
     },
     {
       "change_id": "uotnympwuosttzoxkmpusnnttwwxzrru",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "02d42c3e5a1c465ac3aa516816a32799fbebf73a",
+      "immutable": true,
       "summary": "Bring the record of in-the-loop-concurrency-transfer-10's forks up to da",
       "body": "The brief in-the-loop-concurrency-transfer-10 ended, and its forks with it. `llm-dlc/loops/forks/in-the-loop-concurrency-transfer-10.md` is the family's record of its past fork sessions: the facts of each are written from the queue's and the runs' records, and a case's story is taken from the file its fork wrote in the case's folder.",
       "log_sha256": "fbd3312c103efbc2c775554efc2f2479f00cf81bbf84130da0c01c116923d952"
     },
     {
       "change_id": "ynlsqzxqmztsvurxnvpnloyomzvomquq",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "d071495bc2a27c3d692cdb8884d30e051947a4ec",
+      "immutable": true,
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
       "log_sha256": "fbd3312c103efbc2c775554efc2f2479f00cf81bbf84130da0c01c116923d952"
     },
     {
       "change_id": "prtvqzwlzxpvlysskmlyuwtolpzuzvsm",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "e12bd9578a4b40d1a8dbf78495bc00c2b9fb510f",
+      "immutable": true,
       "summary": "Change the settings of in-the-loop-proof-storage-current-drive on the brief queue",
       "body": "`brief_queue.py set in-the-loop-proof-storage-current-drive`: {\"holdAfter\": \"yes\"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.",
       "log_sha256": "fbd3312c103efbc2c775554efc2f2479f00cf81bbf84130da0c01c116923d952"
     },
     {
       "change_id": "mkqvloqryusnpwvsyvlonmxppzzmkwzt",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "9f6a4fc931be44e3662472816fbc813946e8a6d3",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 0 of the 1 job(s); 1 declared or produced none. 20261209-045531-check-workspace-gzip-reuse-across-redact-cc4b90b833ab: passed: 1 passed step(s) in 1.0s, peak 61.8 MiB (estimated 5.0s, 256.0 MiB) Collected by the watcher of the in-the-loop-trace-byte-cache run, which keeps the queue while the run is under way.",
       "log_sha256": "fbd3312c103efbc2c775554efc2f2479f00cf81bbf84130da0c01c116923d952"
     },
     {
       "change_id": "ptxopxqlkrwwqompzmtvyxstpsrlrnto",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "dae9421ccf9123b709bc373a1e058f3b851bac2b",
+      "immutable": true,
       "summary": "Record the watcher’s decisions and queue log for in-the-loop-trace-byte-cache",
       "body": "Record the watcher’s progress on the single-agent run in-the-loop-trace-byte-cache before landing its work.",
       "log_sha256": "bf5ff6c3cafc50b234da61d340ddeccd64b000dcb35cc33343a0122e4642d141"
     },
     {
       "change_id": "sspyovlkpnllmqpsumusxklyzlyumvrt",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "730c855d14ab7a62b1db7e223c92e107615d0953",
+      "immutable": true,
       "summary": "Reuse verified gzip bytes across policies (verification pending)",
       "body": "Keep stable workspace file identities and their verified gzip digests in a private versioned cache. Scans and session verdicts still depend on the active redaction policy. Hash the exact outgoing encoding and hold it for the transport through the PUT.\n\nThe 26-byte A/B/A replay reproduced a compressed hash and inflation on all three passes before the fix. Workspace hashes are now 1, 0 and 0, B refuses its literal, and independent full audits agree. The affected selection passed 1,511 tests in 64 suites. Job 20261209-045531-check-workspace-gzip-reuse-across-redact-cc4b90b833ab repeats 22 unit controls on the committed tree. Next, compare its receipt with the local findings and record naturally occurring checked-commit costs.",
       "log_sha256": "bf5ff6c3cafc50b234da61d340ddeccd64b000dcb35cc33343a0122e4642d141"
     },
     {
       "change_id": "lknrtslyqmpvqnpnrypmzvuwtxnskstr",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "43dfb17ca972e1184d87a1b75e33d66982e2d60b",
+      "immutable": true,
       "summary": "Integrate the workspace gzip verification receipt",
       "body": "Merge the collector's 22-test acceptance receipt and the manifest that supplies the older binding reported by the first checked commit. The job's embedded specification matches the committed file, and only generated trace metadata differs between the job source and the stamped product revision.\n\nAll 1,511 affected tests passed again on the merged tree. Record the first observed rollout costs and use this receipt merge as the next ordinary checked commit for the warm measurement.",
       "log_sha256": "bf5ff6c3cafc50b234da61d340ddeccd64b000dcb35cc33343a0122e4642d141"
