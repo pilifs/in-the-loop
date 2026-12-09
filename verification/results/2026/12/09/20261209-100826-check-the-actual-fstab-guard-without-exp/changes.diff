@@ -1,0 +1,1043 @@
+--- /dev/null
++++ b/verification/storage/two-drives/physical-mounts.json
+@@ -0,0 +1,72 @@
++{
++  "attempt": "20261209-100826-check-the-actual-fstab-guard-without-exp.001.a61508",
++  "expectedUuid": "ec939b2e-3289-4f32-90ad-2db84899bffc",
++  "absent": {
++    "visibleMount": {
++      "mountId": 626,
++      "device": 2050,
++      "target": "/srv",
++      "uuid": "55dadd86-8dc2-4741-8c57-012233f69901"
++    },
++    "underlayDevice": 2050,
++    "entriesAdded": 0,
++    "payloadBytesAdded": 0,
++    "attempts": 0,
++    "reason": "proof storage: expected storage mount /srv/in-the-loop with UUID ec939b2e-3289-4f32-90ad-2db84899bffc",
++    "freshInitHeld": "expected storage mount /srv/in-the-loop with UUID ec939b2e-3289-4f32-90ad-2db84899bffc"
++  },
++  "replacement": {
++    "visibleMount": {
++      "mountId": 627,
++      "device": 2050,
++      "target": "/srv/in-the-loop",
++      "uuid": "55dadd86-8dc2-4741-8c57-012233f69901"
++    },
++    "underlayDevice": 2050,
++    "entriesAdded": 0,
++    "payloadBytesAdded": 0,
++    "attempts": 0,
++    "reason": "proof storage: expected storage mount /srv/in-the-loop with UUID ec939b2e-3289-4f32-90ad-2db84899bffc",
++    "freshInitHeld": "expected storage mount /srv/in-the-loop with UUID ec939b2e-3289-4f32-90ad-2db84899bffc"
++  },
++  "restored": {
++    "job": "20261209-101016-storage-fixture-a61508-physical-mount-re-45e4196e0271",
++    "attempt": "20261209-101016-storage-fixture-a61508-physical-mount-re-45e4196e0271.001.d29e29",
++    "disk": {
++      "reservationBytes": 524288,
++      "freeAtStartBytes": 234185293824,
++      "peakBytes": 143360,
++      "endBytes": 110592,
++      "retainedBytes": 110592,
++      "samples": 3,
++      "sampleSeconds": 0.2,
++      "wouldDefer": false,
++      "covers": [
++        "attempt"
++      ],
++      "devices": {
++        "2050": {
++          "peakBytes": 16384,
++          "bytes": 16384,
++          "inodes": 4
++        },
++        "2064": {
++          "peakBytes": 126976,
++          "bytes": 94208,
++          "inodes": 25
++        }
++      }
++    },
++    "observation": {
++      "case": "physical-mount-recovery",
++      "work": [
++        2064,
++        186914433
++      ],
++      "tmp": [
++        2064,
++        186914448
++      ]
++    }
++  }
++}
+--- /dev/null
++++ b/verification/storage/two-drives/device-reservations.json
+@@ -0,0 +1,965 @@
++{
++  "attempt": "20261209-100826-check-the-actual-fstab-guard-without-exp.001.a61508",
++  "mounts": {
++    "missing": {
++      "state": "waiting",
++      "why": "proof storage: configured storage volume or journal is unavailable",
++      "attempts": 0,
++      "newFiles": 0,
++      "newPayloadBytes": 0
++    },
++    "substituted": {
++      "state": "waiting",
++      "why": "proof storage: configured storage volume was substituted",
++      "attempts": 0,
++      "newFiles": 0,
++      "newPayloadBytes": 0
++    },
++    "restored": {
++      "job": "20261209-101019-storage-fixture-a61508-mounted-66ddf3d1f80d",
++      "attempt": "20261209-101019-storage-fixture-a61508-mounted-66ddf3d1f80d.001.2f5112",
++      "disk": {
++        "reservationBytes": 524288,
++        "freeAtStartBytes": 11278766080,
++        "peakBytes": 32768,
++        "endBytes": 32768,
++        "retainedBytes": 32768,
++        "samples": 3,
++        "sampleSeconds": 0.2,
++        "wouldDefer": false,
++        "covers": [
++          "attempt"
++        ],
++        "devices": {
++          "47": {
++            "peakBytes": 4096,
++            "bytes": 4096,
++            "inodes": 4
++          },
++          "27": {
++            "peakBytes": 28672,
++            "bytes": 28672,
++            "inodes": 25
++          }
++        }
++      },
++      "observation": {
++        "case": "mounted",
++        "work": [
++          27,
++          17330
++        ],
++        "tmp": [
++          27,
++          17345
++        ]
++      }
++    }
++  },
++  "controls": [
++    {
++      "role": "OS",
++      "resource": "bytes",
++      "events": [
++        {
++          "schema": "itl-disk-admission/v1",
++          "at": "2026-12-09T10:10:22+00:00",
++          "job": "20261209-101021-storage-fixture-a61508-os-bytes-4968d13a9e63",
++          "mode": "enforce",
++          "freeBytes": 11266064384,
++          "outstandingBytes": 200704,
++          "reservationBytes": 196608,
++          "floorBytes": 11270565888,
++          "recoverBytes": 11274760192,
++          "running": 1,
++          "heldSince": 1796811022.6088,
++          "decision": "deferred",
++          "pid": 2694088,
++          "devices": [
++            {
++              "role": "OS",
++              "device": 47,
++              "heldSince": 1796811022.6088,
++              "constraints": [
++                "byte floor"
++              ],
++              "availableBytes": 11266064384,
++              "availableInodes": 2753393,
++              "unusedReservedBytes": 200704,
++              "unusedReservedInodes": 60,
++              "requestedBytes": 196608,
++              "requestedInodes": 64,
++              "floorBytes": 11270565888,
++              "recoveryBytes": 11274760192,
++              "floorInodes": 2748533,
++              "recoveryInodes": 2750533,
++              "wouldDefer": true,
++              "deferred": true,
++              "reservations": [
++                {
++                  "owner": "20261209-101021-storage-fixture-a61508-anchor-355416c7c147",
++                  "device": 47,
++                  "unusedBytes": 192512,
++                  "unusedInodes": 60
++                },
++                {
++                  "device": 47,
++                  "owner": "20261209-101019-storage-fixture-a61508-mounted-66ddf3d1f80d.001.2f5112",
++                  "unusedBytes": 8192,
++                  "unusedInodes": 0
++                }
++              ]
++            },
++            {
++              "role": "data",
++              "device": 27,
++              "heldSince": null,
++              "constraints": [],
++              "availableBytes": 56396075008,
++              "availableInodes": 13768534,
++              "unusedReservedBytes": 495616,
++              "unusedReservedInodes": 101,
++              "requestedBytes": 524288,
++              "requestedInodes": 128,
++              "floorBytes": 56387751936,
++              "recoveryBytes": 56391946240,
++              "floorInodes": 13763594,
++              "recoveryInodes": 13765594,
++              "wouldDefer": false,
++              "deferred": false,
++              "reservations": [
++                {
++                  "owner": "20261209-101021-storage-fixture-a61508-anchor-355416c7c147",
++                  "device": 27,
++                  "unusedBytes": 495616,
++                  "unusedInodes": 101
++                }
++              ]
++            }
++          ]
++        },
++        {
++          "schema": "itl-disk-admission/v1",
++          "at": "2026-12-09T10:10:23+00:00",
++          "job": "20261209-101021-storage-fixture-a61508-os-bytes-4968d13a9e63",
++          "mode": "enforce",
++          "freeBytes": 11278643200,
++          "outstandingBytes": 200704,
++          "reservationBytes": 196608,
++          "floorBytes": 11270565888,
++          "recoverBytes": 11274760192,
++          "running": 1,
++          "heldSince": null,
++          "decision": "admitted-after-recovery",
++          "pid": 2694088,
++          "devices": [
++            {
++              "role": "OS",
++              "device": 47,
++              "heldSince": null,
++              "constraints": [],
++              "availableBytes": 11278643200,
++              "availableInodes": 2753394,
++              "unusedReservedBytes": 200704,
++              "unusedReservedInodes": 60,
++              "requestedBytes": 196608,
++              "requestedInodes": 64,
++              "floorBytes": 11270565888,
++              "recoveryBytes": 11274760192,
++              "floorInodes": 2748533,
++              "recoveryInodes": 2750533,
++              "wouldDefer": false,
++              "deferred": false,
++              "reservations": [
++                {
++                  "owner": "20261209-101021-storage-fixture-a61508-anchor-355416c7c147",
++                  "device": 47,
++                  "unusedBytes": 192512,
++                  "unusedInodes": 60
++                },
++                {
++                  "device": 47,
++                  "owner": "20261209-101019-storage-fixture-a61508-mounted-66ddf3d1f80d.001.2f5112",
++                  "unusedBytes": 8192,
++                  "unusedInodes": 0
++                }
++              ]
++            },
++            {
++              "role": "data",
++              "device": 27,
++              "heldSince": null,
++              "constraints": [],
++              "availableBytes": 56396075008,
++              "availableInodes": 13768534,
++              "unusedReservedBytes": 495616,
++              "unusedReservedInodes": 101,
++              "requestedBytes": 524288,
++              "requestedInodes": 128,
++              "floorBytes": 56387751936,
++              "recoveryBytes": 56391946240,
++              "floorInodes": 13763594,
++              "recoveryInodes": 13765594,
++              "wouldDefer": false,
++              "deferred": false,
++              "reservations": [
++                {
++                  "owner": "20261209-101021-storage-fixture-a61508-anchor-355416c7c147",
++                  "device": 27,
++                  "unusedBytes": 495616,
++                  "unusedInodes": 101
++                }
++              ]
++            }
++          ]
++        }
++      ],
++      "result": {
++        "job": "20261209-101021-storage-fixture-a61508-os-bytes-4968d13a9e63",
++        "attempt": "20261209-101021-storage-fixture-a61508-os-bytes-4968d13a9e63.001.827d03",
++        "disk": {
++          "reservationBytes": 524288,
++          "freeAtStartBytes": 11278643200,
++          "peakBytes": 40960,
++          "endBytes": 40960,
++          "retainedBytes": 40960,
++          "samples": 3,
++          "sampleSeconds": 0.2,
++          "wouldDefer": false,
++          "covers": [
++            "attempt"
++          ],
++          "devices": {
++            "47": {
++              "peakBytes": 4096,
++              "bytes": 4096,
++              "inodes": 4
++            },
++            "27": {
++              "peakBytes": 36864,
++              "bytes": 36864,
++              "inodes": 27
++            }
++          }
++        },
++        "observation": {
++          "case": "os-bytes",
++          "work": [
++            27,
++            17412
++          ],
++          "tmp": [
++            27,
++            17429
++          ]
++        }
++      }
++    },
++    {
++      "role": "OS",
++      "resource": "inodes",
++      "events": [
++        {
++          "schema": "itl-disk-admission/v1",
++          "at": "2026-12-09T10:10:24+00:00",
++          "job": "20261209-101024-storage-fixture-a61508-os-inodes-b9deff9fa5e9",
++          "mode": "enforce",
++          "freeBytes": 11278577664,
++          "outstandingBytes": 208896,
++          "reservationBytes": 196608,
++          "floorBytes": 11270565888,
++          "recoverBytes": 11274760192,
++          "running": 1,
++          "heldSince": 1796811024.64176,
++          "decision": "deferred",
++          "pid": 2694088,
++          "devices": [
++            {
++              "role": "OS",
++              "device": 47,
++              "heldSince": 1796811024.64176,
++              "constraints": [
++                "inode floor"
++              ],
++              "availableBytes": 11278577664,
++              "availableInodes": 2746862,
++              "unusedReservedBytes": 208896,
++              "unusedReservedInodes": 60,
++              "requestedBytes": 196608,
++              "requestedInodes": 64,
++              "floorBytes": 11270565888,
++              "recoveryBytes": 11274760192,
++              "floorInodes": 2748533,
++              "recoveryInodes": 2750533,
++              "wouldDefer": true,
++              "deferred": true,
++              "reservations": [
++                {
++                  "owner": "20261209-101021-storage-fixture-a61508-anchor-355416c7c147",
++                  "device": 47,
++                  "unusedBytes": 192512,
++                  "unusedInodes": 60
++                },
++                {
++                  "device": 47,
++                  "owner": "20261209-101019-storage-fixture-a61508-mounted-66ddf3d1f80d.001.2f5112",
++                  "unusedBytes": 8192,
++                  "unusedInodes": 0
++                },
++                {
++                  "device": 47,
++                  "owner": "20261209-101021-storage-fixture-a61508-os-bytes-4968d13a9e63.001.827d03",
++                  "unusedBytes": 8192,
++                  "unusedInodes": 0
++                }
++              ]
++            },
++            {
++              "role": "data",
++              "device": 27,
++              "heldSince": null,
++              "constraints": [],
++              "availableBytes": 56396034048,
++              "availableInodes": 13768503,
++              "unusedReservedBytes": 495616,
++              "unusedReservedInodes": 101,
++              "requestedBytes": 524288,
++              "requestedInodes": 128,
++              "floorBytes": 56387751936,
++              "recoveryBytes": 56391946240,
++              "floorInodes": 13763594,
++              "recoveryInodes": 13765594,
++              "wouldDefer": false,
++              "deferred": false,
++              "reservations": [
++                {
++                  "owner": "20261209-101021-storage-fixture-a61508-anchor-355416c7c147",
++                  "device": 27,
++                  "unusedBytes": 495616,
++                  "unusedInodes": 101
++                }
++              ]
++            }
++          ]
++        },
++        {
++          "schema": "itl-disk-admission/v1",
++          "at": "2026-12-09T10:10:25+00:00",
++          "job": "20261209-101024-storage-fixture-a61508-os-inodes-b9deff9fa5e9",
++          "mode": "enforce",
++          "freeBytes": 11278573568,
++          "outstandingBytes": 208896,
++          "reservationBytes": 196608,
++          "floorBytes": 11270565888,
++          "recoverBytes": 11274760192,
++          "running": 1,
++          "heldSince": null,
++          "decision": "admitted-after-recovery",
++          "pid": 2694088,
++          "devices": [
++            {
++              "role": "OS",
++              "device": 47,
++              "heldSince": null,
++              "constraints": [],
++              "availableBytes": 11278573568,
++              "availableInodes": 2753363,
++              "unusedReservedBytes": 208896,
++              "unusedReservedInodes": 60,
++              "requestedBytes": 196608,
++              "requestedInodes": 64,
++              "floorBytes": 11270565888,
++              "recoveryBytes": 11274760192,
++              "floorInodes": 2748533,
++              "recoveryInodes": 2750533,
++              "wouldDefer": false,
++              "deferred": false,
++              "reservations": [
++                {
++                  "owner": "20261209-101021-storage-fixture-a61508-anchor-355416c7c147",
++                  "device": 47,
++                  "unusedBytes": 192512,
++                  "unusedInodes": 60
++                },
++                {
++                  "device": 47,
++                  "owner": "20261209-101019-storage-fixture-a61508-mounted-66ddf3d1f80d.001.2f5112",
++                  "unusedBytes": 8192,
++                  "unusedInodes": 0
++                },
++                {
++                  "device": 47,
++                  "owner": "20261209-101021-storage-fixture-a61508-os-bytes-4968d13a9e63.001.827d03",
++                  "unusedBytes": 8192,
++                  "unusedInodes": 0
++                }
++              ]
++            },
++            {
++              "role": "data",
++              "device": 27,
++              "heldSince": null,
++              "constraints": [],
++              "availableBytes": 56396034048,
++              "availableInodes": 13768503,
++              "unusedReservedBytes": 495616,
++              "unusedReservedInodes": 101,
++              "requestedBytes": 524288,
++              "requestedInodes": 128,
++              "floorBytes": 56387751936,
++              "recoveryBytes": 56391946240,
++              "floorInodes": 13763594,
++              "recoveryInodes": 13765594,
++              "wouldDefer": false,
++              "deferred": false,
++              "reservations": [
++                {
++                  "owner": "20261209-101021-storage-fixture-a61508-anchor-355416c7c147",
++                  "device": 27,
++                  "unusedBytes": 495616,
++                  "unusedInodes": 101
++                }
++              ]
++            }
++          ]
++        }
++      ],
++      "result": {
++        "job": "20261209-101024-storage-fixture-a61508-os-inodes-b9deff9fa5e9",
++        "attempt": "20261209-101024-storage-fixture-a61508-os-inodes-b9deff9fa5e9.001.84daef",
++        "disk": {
++          "reservationBytes": 524288,
++          "freeAtStartBytes": 11278573568,
++          "peakBytes": 45056,
++          "endBytes": 45056,
++          "retainedBytes": 45056,
++          "samples": 3,
++          "sampleSeconds": 0.2,
++          "wouldDefer": false,
++          "covers": [
++            "attempt"
++          ],
++          "devices": {
++            "47": {
++              "peakBytes": 4096,
++              "bytes": 4096,
++              "inodes": 4
++            },
++            "27": {
++              "peakBytes": 40960,
++              "bytes": 40960,
++              "inodes": 28
++            }
++          }
++        },
++        "observation": {
++          "case": "os-inodes",
++          "work": [
++            27,
++            17464
++          ],
++          "tmp": [
++            27,
++            17482
++          ]
++        }
++      }
++    },
++    {
++      "role": "data",
++      "resource": "bytes",
++      "events": [
++        {
++          "schema": "itl-disk-admission/v1",
++          "at": "2026-12-09T10:10:26+00:00",
++          "job": "20261209-101026-storage-fixture-a61508-data-bytes-1d10a76c3117",
++          "mode": "enforce",
++          "freeBytes": 56383406080,
++          "outstandingBytes": 495616,
++          "reservationBytes": 524288,
++          "floorBytes": 56387751936,
++          "recoverBytes": 56391946240,
++          "running": 1,
++          "heldSince": 1796811026.6759405,
++          "decision": "deferred",
++          "pid": 2694088,
++          "devices": [
++            {
++              "role": "OS",
++              "device": 47,
++              "heldSince": null,
++              "constraints": [],
++              "availableBytes": 11278508032,
++              "availableInodes": 2753332,
++              "unusedReservedBytes": 217088,
++              "unusedReservedInodes": 60,
++              "requestedBytes": 196608,
++              "requestedInodes": 64,
++              "floorBytes": 11270565888,
++              "recoveryBytes": 11274760192,
++              "floorInodes": 2748533,
++              "recoveryInodes": 2750533,
++              "wouldDefer": false,
++              "deferred": false,
++              "reservations": [
++                {
++                  "owner": "20261209-101021-storage-fixture-a61508-anchor-355416c7c147",
++                  "device": 47,
++                  "unusedBytes": 192512,
++                  "unusedInodes": 60
++                },
++                {
++                  "device": 47,
++                  "owner": "20261209-101019-storage-fixture-a61508-mounted-66ddf3d1f80d.001.2f5112",
++                  "unusedBytes": 8192,
++                  "unusedInodes": 0
++                },
++                {
++                  "device": 47,
++                  "owner": "20261209-101021-storage-fixture-a61508-os-bytes-4968d13a9e63.001.827d03",
++                  "unusedBytes": 8192,
++                  "unusedInodes": 0
++                },
++                {
++                  "device": 47,
++                  "owner": "20261209-101024-storage-fixture-a61508-os-inodes-b9deff9fa5e9.001.84daef",
++                  "unusedBytes": 8192,
++                  "unusedInodes": 0
++                }
++              ]
++            },
++            {
++              "role": "data",
++              "device": 27,
++              "heldSince": 1796811026.6759405,
++              "constraints": [
++                "byte floor"
++              ],
++              "availableBytes": 56383406080,
++              "availableInodes": 13768469,
++              "unusedReservedBytes": 495616,
++              "unusedReservedInodes": 101,
++              "requestedBytes": 524288,
++              "requestedInodes": 128,
++              "floorBytes": 56387751936,
++              "recoveryBytes": 56391946240,
++              "floorInodes": 13763594,
++              "recoveryInodes": 13765594,
++              "wouldDefer": true,
++              "deferred": true,
++              "reservations": [
++                {
++                  "owner": "20261209-101021-storage-fixture-a61508-anchor-355416c7c147",
++                  "device": 27,
++                  "unusedBytes": 495616,
++                  "unusedInodes": 101
++                }
++              ]
++            }
++          ]
++        },
++        {
++          "schema": "itl-disk-admission/v1",
++          "at": "2026-12-09T10:10:27+00:00",
++          "job": "20261209-101026-storage-fixture-a61508-data-bytes-1d10a76c3117",
++          "mode": "enforce",
++          "freeBytes": 11278503936,
++          "outstandingBytes": 217088,
++          "reservationBytes": 196608,
++          "floorBytes": 11270565888,
++          "recoverBytes": 11274760192,
++          "running": 1,
++          "heldSince": null,
++          "decision": "admitted-after-recovery",
++          "pid": 2694088,
++          "devices": [
++            {
++              "role": "OS",
++              "device": 47,
++              "heldSince": null,
++              "constraints": [],
++              "availableBytes": 11278503936,
++              "availableInodes": 2753332,
++              "unusedReservedBytes": 217088,
++              "unusedReservedInodes": 60,
++              "requestedBytes": 196608,
++              "requestedInodes": 64,
++              "floorBytes": 11270565888,
++              "recoveryBytes": 11274760192,
++              "floorInodes": 2748533,
++              "recoveryInodes": 2750533,
++              "wouldDefer": false,
++              "deferred": false,
++              "reservations": [
++                {
++                  "owner": "20261209-101021-storage-fixture-a61508-anchor-355416c7c147",
++                  "device": 47,
++                  "unusedBytes": 192512,
++                  "unusedInodes": 60
++                },
++                {
++                  "device": 47,
++                  "owner": "20261209-101019-storage-fixture-a61508-mounted-66ddf3d1f80d.001.2f5112",
++                  "unusedBytes": 8192,
++                  "unusedInodes": 0
++                },
++                {
++                  "device": 47,
++                  "owner": "20261209-101021-storage-fixture-a61508-os-bytes-4968d13a9e63.001.827d03",
++                  "unusedBytes": 8192,
++                  "unusedInodes": 0
++                },
++                {
++                  "device": 47,
++                  "owner": "20261209-101024-storage-fixture-a61508-os-inodes-b9deff9fa5e9.001.84daef",
++                  "unusedBytes": 8192,
++                  "unusedInodes": 0
++                }
++              ]
++            },
++            {
++              "role": "data",
++              "device": 27,
++              "heldSince": null,
++              "constraints": [],
++              "availableBytes": 56395988992,
++              "availableInodes": 13768471,
++              "unusedReservedBytes": 495616,
++              "unusedReservedInodes": 101,
++              "requestedBytes": 524288,
++              "requestedInodes": 128,
++              "floorBytes": 56387751936,
++              "recoveryBytes": 56391946240,
++              "floorInodes": 13763594,
++              "recoveryInodes": 13765594,
++              "wouldDefer": false,
++              "deferred": false,
++              "reservations": [
++                {
++                  "owner": "20261209-101021-storage-fixture-a61508-anchor-355416c7c147",
++                  "device": 27,
++                  "unusedBytes": 495616,
++                  "unusedInodes": 101
++                }
++              ]
++            }
++          ]
++        }
++      ],
++      "result": {
++        "job": "20261209-101026-storage-fixture-a61508-data-bytes-1d10a76c3117",
++        "attempt": "20261209-101026-storage-fixture-a61508-data-bytes-1d10a76c3117.001.24426c",
++        "disk": {
++          "reservationBytes": 524288,
++          "freeAtStartBytes": 11278503936,
++          "peakBytes": 49152,
++          "endBytes": 49152,
++          "retainedBytes": 49152,
++          "samples": 3,
++          "sampleSeconds": 0.2,
++          "wouldDefer": false,
++          "covers": [
++            "attempt"
++          ],
++          "devices": {
++            "47": {
++              "peakBytes": 4096,
++              "bytes": 4096,
++              "inodes": 4
++            },
++            "27": {
++              "peakBytes": 45056,
++              "bytes": 45056,
++              "inodes": 29
++            }
++          }
++        },
++        "observation": {
++          "case": "data-bytes",
++          "work": [
++            27,
++            17519
++          ],
++          "tmp": [
++            27,
++            17538
++          ]
++        }
++      }
++    },
++    {
++      "role": "data",
++      "resource": "inodes",
++      "events": [
++        {
++          "schema": "itl-disk-admission/v1",
++          "at": "2026-12-09T10:10:28+00:00",
++          "job": "20261209-101028-storage-fixture-a61508-data-inodes-f39a97af90c8",
++          "mode": "enforce",
++          "freeBytes": 56395939840,
++          "outstandingBytes": 495616,
++          "reservationBytes": 524288,
++          "floorBytes": 56387751936,
++          "recoverBytes": 56391946240,
++          "running": 1,
++          "heldSince": 1796811028.7133775,
++          "decision": "deferred",
++          "pid": 2694088,
++          "devices": [
++            {
++              "role": "OS",
++              "device": 47,
++              "heldSince": null,
++              "constraints": [],
++              "availableBytes": 11278426112,
++              "availableInodes": 2753302,
++              "unusedReservedBytes": 225280,
++              "unusedReservedInodes": 60,
++              "requestedBytes": 196608,
++              "requestedInodes": 64,
++              "floorBytes": 11270565888,
++              "recoveryBytes": 11274760192,
++              "floorInodes": 2748533,
++              "recoveryInodes": 2750533,
++              "wouldDefer": false,
++              "deferred": false,
++              "reservations": [
++                {
++                  "owner": "20261209-101021-storage-fixture-a61508-anchor-355416c7c147",
++                  "device": 47,
++                  "unusedBytes": 192512,
++                  "unusedInodes": 60
++                },
++                {
++                  "device": 47,
++                  "owner": "20261209-101019-storage-fixture-a61508-mounted-66ddf3d1f80d.001.2f5112",
++                  "unusedBytes": 8192,
++                  "unusedInodes": 0
++                },
++                {
++                  "device": 47,
++                  "owner": "20261209-101021-storage-fixture-a61508-os-bytes-4968d13a9e63.001.827d03",
++                  "unusedBytes": 8192,
++                  "unusedInodes": 0
++                },
++                {
++                  "device": 47,
++                  "owner": "20261209-101024-storage-fixture-a61508-os-inodes-b9deff9fa5e9.001.84daef",
++                  "unusedBytes": 8192,
++                  "unusedInodes": 0
++                },
++                {
++                  "device": 47,
++                  "owner": "20261209-101026-storage-fixture-a61508-data-bytes-1d10a76c3117.001.24426c",
++                  "unusedBytes": 8192,
++                  "unusedInodes": 0
++                }
++              ]
++            },
++            {
++              "role": "data",
++              "device": 27,
++              "heldSince": 1796811028.7133775,
++              "constraints": [
++                "inode floor"
++              ],
++              "availableBytes": 56395939840,
++              "availableInodes": 13761937,
++              "unusedReservedBytes": 495616,
++              "unusedReservedInodes": 101,
++              "requestedBytes": 524288,
++              "requestedInodes": 128,
++              "floorBytes": 56387751936,
++              "recoveryBytes": 56391946240,
++              "floorInodes": 13763594,
++              "recoveryInodes": 13765594,
++              "wouldDefer": true,
++              "deferred": true,
++              "reservations": [
++                {
++                  "owner": "20261209-101021-storage-fixture-a61508-anchor-355416c7c147",
++                  "device": 27,
++                  "unusedBytes": 495616,
++                  "unusedInodes": 101
++                }
++              ]
++            }
++          ]
++        },
++        {
++          "schema": "itl-disk-admission/v1",
++          "at": "2026-12-09T10:10:29+00:00",
++          "job": "20261209-101028-storage-fixture-a61508-data-inodes-f39a97af90c8",
++          "mode": "enforce",
++          "freeBytes": 11278422016,
++          "outstandingBytes": 225280,
++          "reservationBytes": 196608,
++          "floorBytes": 11270565888,
++          "recoverBytes": 11274760192,
++          "running": 1,
++          "heldSince": null,
++          "decision": "admitted-after-recovery",
++          "pid": 2694088,
++          "devices": [
++            {
++              "role": "OS",
++              "device": 47,
++              "heldSince": null,
++              "constraints": [],
++              "availableBytes": 11278422016,
++              "availableInodes": 2753302,
++              "unusedReservedBytes": 225280,
++              "unusedReservedInodes": 60,
++              "requestedBytes": 196608,
++              "requestedInodes": 64,
++              "floorBytes": 11270565888,
++              "recoveryBytes": 11274760192,
++              "floorInodes": 2748533,
++              "recoveryInodes": 2750533,
++              "wouldDefer": false,
++              "deferred": false,
++              "reservations": [
++                {
++                  "owner": "20261209-101021-storage-fixture-a61508-anchor-355416c7c147",
++                  "device": 47,
++                  "unusedBytes": 192512,
++                  "unusedInodes": 60
++                },
++                {
++                  "device": 47,
++                  "owner": "20261209-101019-storage-fixture-a61508-mounted-66ddf3d1f80d.001.2f5112",
++                  "unusedBytes": 8192,
++                  "unusedInodes": 0
++                },
++                {
++                  "device": 47,
++                  "owner": "20261209-101021-storage-fixture-a61508-os-bytes-4968d13a9e63.001.827d03",
++                  "unusedBytes": 8192,
++                  "unusedInodes": 0
++                },
++                {
++                  "device": 47,
++                  "owner": "20261209-101024-storage-fixture-a61508-os-inodes-b9deff9fa5e9.001.84daef",
++                  "unusedBytes": 8192,
++                  "unusedInodes": 0
++                },
++                {
++                  "device": 47,
++                  "owner": "20261209-101026-storage-fixture-a61508-data-bytes-1d10a76c3117.001.24426c",
++                  "unusedBytes": 8192,
++                  "unusedInodes": 0
++                }
++              ]
++            },
++            {
++              "role": "data",
++              "device": 27,
++              "heldSince": null,
++              "constraints": [],
++              "availableBytes": 56395939840,
++              "availableInodes": 13768438,
++              "unusedReservedBytes": 495616,
++              "unusedReservedInodes": 101,
++              "requestedBytes": 524288,
++              "requestedInodes": 128,
++              "floorBytes": 56387751936,
++              "recoveryBytes": 56391946240,
++              "floorInodes": 13763594,
++              "recoveryInodes": 13765594,
++              "wouldDefer": false,
++              "deferred": false,
++              "reservations": [
++                {
++                  "owner": "20261209-101021-storage-fixture-a61508-anchor-355416c7c147",
++                  "device": 27,
++                  "unusedBytes": 495616,
++                  "unusedInodes": 101
++                }
++              ]
++            }
++          ]
++        }
++      ],
++      "result": {
++        "job": "20261209-101028-storage-fixture-a61508-data-inodes-f39a97af90c8",
++        "attempt": "20261209-101028-storage-fixture-a61508-data-inodes-f39a97af90c8.001.edace2",
++        "disk": {
++          "reservationBytes": 524288,
++          "freeAtStartBytes": 11278422016,
++          "peakBytes": 53248,
++          "endBytes": 53248,
++          "retainedBytes": 53248,
++          "samples": 3,
++          "sampleSeconds": 0.2,
++          "wouldDefer": false,
++          "covers": [
++            "attempt"
++          ],
++          "devices": {
++            "47": {
++              "peakBytes": 4096,
++              "bytes": 4096,
++              "inodes": 4
++            },
++            "27": {
++              "peakBytes": 49152,
++              "bytes": 49152,
++              "inodes": 30
++            }
++          }
++        },
++        "observation": {
++          "case": "data-inodes",
++          "work": [
++            27,
++            24074
++          ],
++          "tmp": [
++            27,
++            24094
++          ]
++        }
++      }
++    }
++  ],
++  "anchor": {
++    "job": "20261209-101021-storage-fixture-a61508-anchor-355416c7c147",
++    "attempt": "20261209-101021-storage-fixture-a61508-anchor-355416c7c147.001.bfa29a",
++    "disk": {
++      "reservationBytes": 524288,
++      "freeAtStartBytes": 11278696448,
++      "peakBytes": 36864,
++      "endBytes": 36864,
++      "retainedBytes": 36864,
++      "samples": 44,
++      "sampleSeconds": 0.2,
++      "wouldDefer": false,
++      "covers": [
++        "attempt"
++      ],
++      "devices": {
++        "47": {
++          "peakBytes": 4096,
++          "bytes": 4096,
++          "inodes": 4
++        },
++        "27": {
++          "peakBytes": 32768,
++          "bytes": 32768,
++          "inodes": 27
++        }
++      }
++    },
++    "observation": {
++      "case": "anchor",
++      "work": [
++        27,
++        17376
++      ],
++      "tmp": [
++        27,
++        17392
++      ]
++    }
++  }
++}

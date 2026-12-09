@@ -1,0 +1,324 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261209-100826-check-the-actual-fstab-guard-without-exp",
+  "title": "Check the actual fstab guard without exposing the OS fallback",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 14.4s, peak 124.0 MiB (estimated 2m00s, 2.0 GiB); 2 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/09/20261209-100826-check-the-actual-fstab-guard-without-exp.json",
+    "sha256": "1c2abdaa59ded3f8246cd9a974e71db2c8f1fce50582d26cc07238076e97feb4",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261209-100826-check-the-actual-fstab-guard-without-exp",
+      "title": "Check the actual fstab guard without exposing the OS fallback",
+      "description": "In private mount namespaces mask the production mountpoint with an empty directory on the real OS filesystem and substitute the OS device at the same path. Try the ordinary queue against the fstab-pinned fixture and recover the same job. Repeat the four pressure tests with positive outstanding byte and inode reservations on both devices.",
+      "purpose": "verify",
+      "labels": {
+        "capability": [
+          "proof-storage"
+        ]
+      },
+      "submitted": {
+        "at": "2026-12-09T10:08:26+00:00",
+        "session": "01a25247-4ff0-7c01-9817-f65cc4d00a6b",
+        "run": "single-in-the-loop-proof-storage-two-drives"
+      },
+      "needs": [
+        {
+          "job": "20261209-094747-hold-and-resume-the-ordinary-queue-for-e"
+        }
+      ],
+      "resources": {
+        "cpus": 2.0,
+        "memory": "2G",
+        "duration": "2m",
+        "timeout": "12m",
+        "disk": "4G"
+      },
+      "steps": [
+        {
+          "name": "Mount identity, actual OS underlay and outstanding reservations",
+          "run": "python3 verification/storage/two-drives/faults.py physical",
+          "cwd": "."
+        }
+      ],
+      "outputs": [
+        "verification/storage/two-drives/physical-mounts.json",
+        "verification/storage/two-drives/device-reservations.json"
+      ],
+      "supersedes": "20261209-100520-check-the-actual-fstab-guard-without-exp"
+    }
+  },
+  "sourceCommit": "4b524250ce92b10aca7fbd2160c5ffe5326dc559",
+  "runnerRoles": {
+    "source": "4b524250ce92b10aca7fbd2160c5ffe5326dc559",
+    "requiredLevel": 2,
+    "capabilities": [
+      "resources.disk"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "bb9f21ec29d86220555953a1fa05ad671d5dfe68",
+        "digest": "b9162f3a410b565663e4d2ad8bbfaa81b252dd905f7ca81db5e57b9215ca0006",
+        "formatLevel": 5
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "bb9f21ec29d86220555953a1fa05ad671d5dfe68",
+        "digest": "b9162f3a410b565663e4d2ad8bbfaa81b252dd905f7ca81db5e57b9215ca0006",
+        "formatLevel": 5
+      }
+    }
+  },
+  "startedAt": "2026-12-09T10:10:03+00:00",
+  "finishedAt": "2026-12-09T10:10:31+00:00",
+  "wallSeconds": 28.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2690377,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "b9162f3a410b565663e4d2ad8bbfaa81b252dd905f7ca81db5e57b9215ca0006",
+      "commit": "bb9f21ec29d86220555953a1fa05ad671d5dfe68",
+      "formatLevel": 5
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 3221225472,
+    "timeoutSeconds": 720.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 2147483648,
+    "durationSeconds": 120.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 130031616,
+    "wallSeconds": 14.4,
+    "cpuSeconds": 4.4,
+    "memoryOfEstimate": 0.06,
+    "durationOfEstimate": 0.12
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Mount identity, actual OS underlay and outstanding reservations",
+      "run": "python3 verification/storage/two-drives/faults.py physical",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 720.0,
+      "cancelled": false,
+      "wallSeconds": 14.429,
+      "cpuSeconds": 4.437,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 130031616,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-mount-identity-actual-os-under.log",
+        "lines": 0,
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "host",
+        "enforced": false,
+        "why": "the host's network, as the runner's machine gives it"
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/storage/two-drives/physical-mounts.json",
+      "change": "added",
+      "bytes": 2079,
+      "sha256": "025fdb44d925805a5466542f4d5908fc2e9ce05dc4a66cfe4ffe16e62f90996b",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/storage/two-drives/device-reservations.json",
+      "change": "added",
+      "bytes": 31251,
+      "sha256": "e00835d1ba010bbfd210348a3b614ca04fc402b3af0bbb87be43b33274cd8272",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-09T10:10:59+00:00",
+    "applied": [
+      "verification/storage/two-drives/physical-mounts.json",
+      "verification/storage/two-drives/device-reservations.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "d9379ab64e2edb94b9c1bc397483e45b2d2b043bf965478df8d4edf4c3658d19",
+    "disk": {
+      "resultBytes": 57344,
+      "retainedBytes": 126976
+    }
+  },
+  "attempt": {
+    "id": "20261209-100826-check-the-actual-fstab-guard-without-exp.001.a61508",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261209-100826-check-the-actual-fstab-guard-without-exp/001-a61508",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 12.8,
+  "declared": [
+    {
+      "path": "verification/storage/two-drives/physical-mounts.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261209-100826-check-the-actual-fstab-guard-without-exp.001.a61508"
+    },
+    {
+      "path": "verification/storage/two-drives/device-reservations.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261209-100826-check-the-actual-fstab-guard-without-exp.001.a61508"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 97.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 28.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 12.8,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 14.4,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 4.4,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 14.4
+    },
+    "queue": {
+      "writtenAt": null,
+      "announcedAt": "2026-12-09T10:09:35+00:00",
+      "seenAt": "2026-12-09T10:10:03+00:00",
+      "admittedAt": "2026-12-09T10:10:03+00:00",
+      "startedAt": "2026-12-09T10:10:03+00:00",
+      "runnerAtWorkWhenAnnounced": false,
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": 28.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261209T101031Z-0456294b7ee9cd4c",
+      "outputs": "20261209T101031Z-069010daf92f99fe",
+      "diff": "20261209T101031Z-0881949de9c168f8"
+    }
+  },
+  "disk": {
+    "reservationBytes": 4294967296,
+    "freeAtStartBytes": 237406224384,
+    "peakBytes": 3217432576,
+    "endBytes": 3217432576,
+    "retainedBytes": 114688,
+    "samples": 3,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}

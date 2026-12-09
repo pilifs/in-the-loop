@@ -1,0 +1,72 @@
+{
+  "attempt": "20261209-100826-check-the-actual-fstab-guard-without-exp.001.a61508",
+  "expectedUuid": "ec939b2e-3289-4f32-90ad-2db84899bffc",
+  "absent": {
+    "visibleMount": {
+      "mountId": 626,
+      "device": 2050,
+      "target": "/srv",
+      "uuid": "55dadd86-8dc2-4741-8c57-012233f69901"
+    },
+    "underlayDevice": 2050,
+    "entriesAdded": 0,
+    "payloadBytesAdded": 0,
+    "attempts": 0,
+    "reason": "proof storage: expected storage mount /srv/in-the-loop with UUID ec939b2e-3289-4f32-90ad-2db84899bffc",
+    "freshInitHeld": "expected storage mount /srv/in-the-loop with UUID ec939b2e-3289-4f32-90ad-2db84899bffc"
+  },
+  "replacement": {
+    "visibleMount": {
+      "mountId": 627,
+      "device": 2050,
+      "target": "/srv/in-the-loop",
+      "uuid": "55dadd86-8dc2-4741-8c57-012233f69901"
+    },
+    "underlayDevice": 2050,
+    "entriesAdded": 0,
+    "payloadBytesAdded": 0,
+    "attempts": 0,
+    "reason": "proof storage: expected storage mount /srv/in-the-loop with UUID ec939b2e-3289-4f32-90ad-2db84899bffc",
+    "freshInitHeld": "expected storage mount /srv/in-the-loop with UUID ec939b2e-3289-4f32-90ad-2db84899bffc"
+  },
+  "restored": {
+    "job": "20261209-101016-storage-fixture-a61508-physical-mount-re-45e4196e0271",
+    "attempt": "20261209-101016-storage-fixture-a61508-physical-mount-re-45e4196e0271.001.d29e29",
+    "disk": {
+      "reservationBytes": 524288,
+      "freeAtStartBytes": 234185293824,
+      "peakBytes": 143360,
+      "endBytes": 110592,
+      "retainedBytes": 110592,
+      "samples": 3,
+      "sampleSeconds": 0.2,
+      "wouldDefer": false,
+      "covers": [
+        "attempt"
+      ],
+      "devices": {
+        "2050": {
+          "peakBytes": 16384,
+          "bytes": 16384,
+          "inodes": 4
+        },
+        "2064": {
+          "peakBytes": 126976,
+          "bytes": 94208,
+          "inodes": 25
+        }
+      }
+    },
+    "observation": {
+      "case": "physical-mount-recovery",
+      "work": [
+        2064,
+        186914433
+      ],
+      "tmp": [
+        2064,
+        186914448
+      ]
+    }
+  }
+}
