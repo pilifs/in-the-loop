@@ -12,30 +12,31 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-12-07T23:44:58.683Z",
-  "ended": "2026-12-09T07:21:08.539Z",
-  "duration_seconds": 113770,
+  "ended": "2026-12-09T07:31:35.946Z",
+  "duration_seconds": 114397,
   "stats": {
-    "turns": 12,
-    "api_calls": 475,
-    "tool_calls": 955,
+    "turns": 14,
+    "api_calls": 500,
+    "tool_calls": 1005,
     "tool_errors": 29,
     "compactions": 1,
     "peak_context_tokens": 516862,
     "usage": {
-      "input_tokens": 954810,
-      "output_tokens": 238608,
-      "cache_read_input_tokens": 130074624,
+      "input_tokens": 973853,
+      "output_tokens": 253951,
+      "cache_read_input_tokens": 139853440,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 489,
-    "exec": 446,
-    "wait": 16,
-    "apply_patch": 2,
+    "Bash": 514,
+    "exec": 468,
+    "wait": 17,
+    "apply_patch": 4,
     "request_user_input_async": 2
   },
   "files_touched": [
+    "llm-dlc/loops/in-the-loop-run-operations-recovery-brief.md",
     "llm-dlc/loops/in-the-loop-trace-byte-cache-brief.md"
   ],
   "context_windows": [
@@ -56,24 +57,24 @@
     {
       "index": 1,
       "started": "2026-12-08T01:45:30.743Z",
-      "ended": "2026-12-09T07:21:08.539Z",
-      "turns": 10,
-      "api_calls": 179,
+      "ended": "2026-12-09T07:31:35.946Z",
+      "turns": 12,
+      "api_calls": 204,
       "usage": {
-        "input_tokens": 559040,
-        "output_tokens": 79007,
-        "cache_read_input_tokens": 36420736,
+        "input_tokens": 578083,
+        "output_tokens": 94350,
+        "cache_read_input_tokens": 46199552,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 374061
+      "peak_context_tokens": 405119
     }
   ],
   "log": {
-    "sha256": "7821a7ee1b26971f2702e5785d20f8fbce4c463345fd19de43d3273a326cc817",
-    "bytes": 8579965,
-    "lines": 3908,
-    "gzip_bytes": 1577877,
-    "path": "llm-dlc/traces/01a252e4-85e7-7873-b8c8-5e8a76d69744/logs/7821a7ee1b26971f2702e5785d20f8fbce4c463345fd19de43d3273a326cc817.jsonl.gz"
+    "sha256": "c3219a9b512b462474bdc8268c2550ff1e7bd395b74425ff062805bd26ab5d2d",
+    "bytes": 8911615,
+    "lines": 4117,
+    "gzip_bytes": 1635542,
+    "path": "llm-dlc/traces/01a252e4-85e7-7873-b8c8-5e8a76d69744/logs/c3219a9b512b462474bdc8268c2550ff1e7bd395b74425ff062805bd26ab5d2d.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -764,6 +765,14 @@
       "summary": "Record verification results for 2 job(s)",
       "body": "Outputs applied for 2 of the 2 job(s). 20261209-070737-check-cold-readiness-metadata-and-verifi-ddbf7112243e: passed: 1 passed step(s) in 8.7s, peak 135.7 MiB (estimated 1m00s, 768.0 MiB); 1 output file(s) changed Applied 1 output(s). 20261209-071634-pin-the-vert-x-pilot-through-the-normal-3e8f37da1fbb: passed: 2 passed step(s) in 0.6s, peak 61.7 MiB (estimated 1m00s, 512.0 MiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the in-the-loop-proof-storage-current-drive run, which keeps the queue while the run is under way.",
       "log_sha256": "7821a7ee1b26971f2702e5785d20f8fbce4c463345fd19de43d3273a326cc817"
+    },
+    {
+      "change_id": "wrrvqknwmwwwqsonllttuqrzkrpzostr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Specify end-to-end recovery for routine run handovers",
+      "body": "Define the operations work for consistent starting revisions, scanner fingerprints, reusable publication evidence, useful alarms and intervention counts. Use the Jackson generate handover to distinguish loss of a watcher turn during a permission-service outage from a refused landing. Exercise the poll that survives the turn, its authorization boundary, and idempotent recovery on tiny fixtures.\n\nValidated the product settings, stopping point, relative links and the historical journal reference. The changed-test selector found no executable tests for this documentation change.",
+      "log_sha256": "c3219a9b512b462474bdc8268c2550ff1e7bd395b74425ff062805bd26ab5d2d"
     }
   ],
   "logs": {
@@ -1005,6 +1014,12 @@
       "bytes": 6764659,
       "lines": 3186,
       "gzip_bytes": 1210696,
+      "url": null
+    },
+    "c3219a9b512b462474bdc8268c2550ff1e7bd395b74425ff062805bd26ab5d2d": {
+      "bytes": 8911615,
+      "lines": 4117,
+      "gzip_bytes": 1635542,
       "url": null
     },
     "c8b5b1ff1420cc2db7216e9259046124672b2578a753f66e64b88bb71044d479": {
