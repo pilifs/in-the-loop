@@ -1,0 +1,300 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261209-070737-check-cold-readiness-metadata-and-verifi-ddbf7112243e",
+  "title": "Check cold readiness metadata and verified volume relocation",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 8.7s, peak 135.7 MiB (estimated 1m00s, 768.0 MiB); 1 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/09/20261209-070737-check-cold-readiness-metadata-and-verifi-ddbf7112243e.json",
+    "sha256": "418925760708f728c8e5a43641a8edb15628321d8c5aa22cc6cb1bdce7a10f57",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261209-070737-check-cold-readiness-metadata-and-verifi-ddbf7112243e",
+      "title": "Check cold readiness metadata and verified volume relocation",
+      "description": "Repeat the concurrent current-drive acceptance exercise with the final receipt format. Restore the private readiness metadata and its bundle from the archived key with an empty inventory, compare cold and warm preparation, verify the copied volume binding and fence the old path.",
+      "purpose": "verify",
+      "labels": {
+        "capability": [
+          "storage-cold-readiness"
+        ]
+      },
+      "submitted": {
+        "at": "2026-12-09T07:07:37+00:00",
+        "session": "01a25247-4ff0-7c01-9817-f65cc4d00a6b",
+        "run": "single-in-the-loop-proof-storage-current-drive",
+        "phase": "domain"
+      },
+      "resources": {
+        "cpus": 2.0,
+        "memory": "768M",
+        "duration": "1m",
+        "disk": "256M"
+      },
+      "steps": [
+        {
+          "name": "Exercise the current storage implementation",
+          "run": "python3 verification/storage/current-drive/exercise.py > verification/storage/current-drive/final-lifecycle.json",
+          "cwd": "."
+        }
+      ],
+      "outputs": [
+        "verification/storage/current-drive/final-lifecycle.json"
+      ]
+    }
+  },
+  "sourceCommit": "3dbc64c1e384543693e668d115490ecfdbc6076e",
+  "runnerRoles": {
+    "source": "3dbc64c1e384543693e668d115490ecfdbc6076e",
+    "requiredLevel": 2,
+    "capabilities": [
+      "resources.disk"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "2cd2f90afde28f4aa121a96189712a29cb75aa13",
+        "digest": "d032c2d70fb96d263f138b84ac3ddcbd60ecd8561987d845e6b87bdbc203dac6",
+        "formatLevel": 5
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "2cd2f90afde28f4aa121a96189712a29cb75aa13",
+        "digest": "d032c2d70fb96d263f138b84ac3ddcbd60ecd8561987d845e6b87bdbc203dac6",
+        "formatLevel": 5
+      }
+    }
+  },
+  "startedAt": "2026-12-09T07:18:52+00:00",
+  "finishedAt": "2026-12-09T07:19:15+00:00",
+  "wallSeconds": 23.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3845801,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "d032c2d70fb96d263f138b84ac3ddcbd60ecd8561987d845e6b87bdbc203dac6",
+      "commit": "2cd2f90afde28f4aa121a96189712a29cb75aa13",
+      "formatLevel": 5
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 1207959552,
+    "timeoutSeconds": 300
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 805306368,
+    "durationSeconds": 60.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 142258176,
+    "wallSeconds": 8.7,
+    "cpuSeconds": 2.4,
+    "memoryOfEstimate": 0.18,
+    "durationOfEstimate": 0.14
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Exercise the current storage implementation",
+      "run": "python3 verification/storage/current-drive/exercise.py > verification/storage/current-drive/final-lifecycle.json",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 300,
+      "cancelled": false,
+      "wallSeconds": 8.664,
+      "cpuSeconds": 2.413,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 142258176,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-exercise-the-current-storage-i.log",
+        "lines": 0,
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "host",
+        "enforced": false,
+        "why": "the host's network, as the runner's machine gives it"
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/storage/current-drive/final-lifecycle.json",
+      "change": "added",
+      "bytes": 3648,
+      "sha256": "4190a5de8528b51f0b20923357528469fd161093462244d53270859dab3958ed",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-09T07:20:36+00:00",
+    "applied": [
+      "verification/storage/current-drive/final-lifecycle.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "169ee45179d6907fd572f71c296f1339a40f6a96ee8ce29a66118c5632fb7ae3",
+    "disk": {
+      "resultBytes": 24576,
+      "retainedBytes": 61440
+    }
+  },
+  "attempt": {
+    "id": "20261209-070737-check-cold-readiness-metadata-and-verifi-ddbf7112243e.001.f499b5",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261209-070737-check-cold-readiness-metadata-and-verifi-ddbf7112243e/001-f499b5",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 13.9,
+  "declared": [
+    {
+      "path": "verification/storage/current-drive/final-lifecycle.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261209-070737-check-cold-readiness-metadata-and-verifi-ddbf7112243e.001.f499b5"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 675.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 23.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 13.9,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 8.7,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 2.4,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 8.7
+    },
+    "queue": {
+      "writtenAt": null,
+      "announcedAt": "2026-12-09T07:18:08+00:00",
+      "seenAt": "2026-12-09T07:18:52+00:00",
+      "admittedAt": "2026-12-09T07:18:52+00:00",
+      "startedAt": "2026-12-09T07:18:52+00:00",
+      "runnerAtWorkWhenAnnounced": false,
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": 44.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261209T071915Z-3651795f96bdcaa3",
+      "outputs": "20261209T071915Z-3922680a65fb870b",
+      "diff": "20261209T071915Z-4130543a7829f1c5"
+    }
+  },
+  "disk": {
+    "reservationBytes": 268435456,
+    "freeAtStartBytes": 177820200960,
+    "peakBytes": 3214008320,
+    "endBytes": 3214008320,
+    "retainedBytes": 49152,
+    "samples": 3,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}

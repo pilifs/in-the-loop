@@ -1,0 +1,369 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261209-071634-pin-the-vert-x-pilot-through-the-normal-3e8f37da1fbb",
+  "title": "Pin the Vert.x pilot through the normal storage router",
+  "status": "passed",
+  "summary": "passed: 2 passed step(s) in 0.6s, peak 61.7 MiB (estimated 1m00s, 512.0 MiB); 1 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/09/20261209-071634-pin-the-vert-x-pilot-through-the-normal-3e8f37da1fbb.json",
+    "sha256": "903dd4a65693e20f68769057e1bfc0dde628a42ef2317856ff4255fe9699eef1",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261209-071634-pin-the-vert-x-pilot-through-the-normal-3e8f37da1fbb",
+      "title": "Pin the Vert.x pilot through the normal storage router",
+      "description": "The project request names the forge repository and exact revisions. The setup pin writer selects its canonical mirror on the pilot volume. Check both trees and signature coverage against the pre-migration lock in a network-isolated job.",
+      "purpose": "verify",
+      "labels": {
+        "capability": [
+          "canonical-storage-pin"
+        ]
+      },
+      "submitted": {
+        "at": "2026-12-09T07:16:34+00:00",
+        "session": "01a25247-4ff0-7c01-9817-f65cc4d00a6b",
+        "run": "single-in-the-loop-proof-storage-current-drive",
+        "phase": "domain"
+      },
+      "resources": {
+        "cpus": 1.0,
+        "memory": "512M",
+        "duration": "1m",
+        "disk": "64M"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Run the ordinary setup pin producer",
+          "run": "VERIFY_CONFIG=\"$PWD/verification/storage/current-drive/pilot.toml\" python3 jobs/setup.py pin verification/storage/current-drive/vertx-pin-request.json --run --out verification/storage/current-drive/vertx-new-pins.json",
+          "cwd": "."
+        },
+        {
+          "name": "Compare every pin with its original lock",
+          "run": "python3 verification/storage/current-drive/pilot.py check-pin vertx",
+          "cwd": "."
+        }
+      ],
+      "outputs": [
+        "verification/storage/current-drive/vertx-new-pins.json"
+      ]
+    }
+  },
+  "sourceCommit": "3dbc64c1e384543693e668d115490ecfdbc6076e",
+  "runnerRoles": {
+    "source": "3dbc64c1e384543693e668d115490ecfdbc6076e",
+    "requiredLevel": 2,
+    "capabilities": [
+      "resources.disk"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "2cd2f90afde28f4aa121a96189712a29cb75aa13",
+        "digest": "d032c2d70fb96d263f138b84ac3ddcbd60ecd8561987d845e6b87bdbc203dac6",
+        "formatLevel": 5
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "2cd2f90afde28f4aa121a96189712a29cb75aa13",
+        "digest": "d032c2d70fb96d263f138b84ac3ddcbd60ecd8561987d845e6b87bdbc203dac6",
+        "formatLevel": 5
+      }
+    }
+  },
+  "startedAt": "2026-12-09T07:18:52+00:00",
+  "finishedAt": "2026-12-09T07:19:07+00:00",
+  "wallSeconds": 15.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3845801,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "d032c2d70fb96d263f138b84ac3ddcbd60ecd8561987d845e6b87bdbc203dac6",
+      "commit": "2cd2f90afde28f4aa121a96189712a29cb75aa13",
+      "formatLevel": 5
+    }
+  },
+  "limits": {
+    "cpus": 1.0,
+    "memoryLimitBytes": 805306368,
+    "timeoutSeconds": 300
+  },
+  "estimate": {
+    "cpus": 1.0,
+    "memoryBytes": 536870912,
+    "durationSeconds": 60.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 64667648,
+    "wallSeconds": 0.6,
+    "cpuSeconds": 0.4,
+    "memoryOfEstimate": 0.12,
+    "durationOfEstimate": 0.01
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Run the ordinary setup pin producer",
+      "run": "VERIFY_CONFIG=\"$PWD/verification/storage/current-drive/pilot.toml\" python3 jobs/setup.py pin verification/storage/current-drive/vertx-pin-request.json --run --out verification/storage/current-drive/vertx-new-pins.json",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 300,
+      "cancelled": false,
+      "wallSeconds": 0.402,
+      "cpuSeconds": 0.306,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 64667648,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-run-the-ordinary-setup-pin-pro.log",
+        "lines": 1,
+        "bytes": 18,
+        "sha256": "d87e928125fa9686df83652eeb565b565485650a9c3f450a63ca6317630f9d1f",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "pinned: 3 entries"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        }
+      }
+    },
+    {
+      "index": 2,
+      "name": "Compare every pin with its original lock",
+      "run": "python3 verification/storage/current-drive/pilot.py check-pin vertx",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 300,
+      "cancelled": false,
+      "wallSeconds": 0.201,
+      "cpuSeconds": 0.108,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 29102080,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-compare-every-pin-with-its-ori.log",
+        "lines": 0,
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/storage/current-drive/vertx-new-pins.json",
+      "change": "added",
+      "bytes": 2009,
+      "sha256": "4a4f5b96028f5b2a313699cd1c15986281b5869c8ca9934ba10b97abdb22f86d",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-09T07:20:36+00:00",
+    "applied": [
+      "verification/storage/current-drive/vertx-new-pins.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "9fa315ac00145c0b1ce7581cce805c2003ef6049c651be2a89a82f836a92876e",
+    "disk": {
+      "resultBytes": 28672,
+      "retainedBytes": 69632
+    }
+  },
+  "attempt": {
+    "id": "20261209-071634-pin-the-vert-x-pilot-through-the-normal-3e8f37da1fbb.001.fa39a7",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261209-071634-pin-the-vert-x-pilot-through-the-normal-3e8f37da1fbb/001-fa39a7",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 13.8,
+  "declared": [
+    {
+      "path": "verification/storage/current-drive/vertx-new-pins.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261209-071634-pin-the-vert-x-pilot-through-the-normal-3e8f37da1fbb.001.fa39a7"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 2,
+      "preparation": 0,
+      "ran": 2,
+      "asExpected": 2,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 138.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 15.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 13.8,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 0.6,
+      "state": "measured",
+      "ran": 2,
+      "planned": 2
+    },
+    "cpuSeconds": 0.4,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 0.6
+    },
+    "queue": {
+      "writtenAt": null,
+      "announcedAt": "2026-12-09T07:18:08+00:00",
+      "seenAt": "2026-12-09T07:18:52+00:00",
+      "admittedAt": "2026-12-09T07:18:52+00:00",
+      "startedAt": "2026-12-09T07:18:52+00:00",
+      "runnerAtWorkWhenAnnounced": false,
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": 44.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261209T071907Z-22292144a7a1cf43",
+      "outputs": "20261209T071907Z-252468e822e1e635",
+      "diff": "20261209T071907Z-2754729cda3124d1"
+    }
+  },
+  "disk": {
+    "reservationBytes": 67108864,
+    "freeAtStartBytes": 177820196864,
+    "peakBytes": 3213901824,
+    "endBytes": 3213901824,
+    "retainedBytes": 57344,
+    "samples": 3,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}
