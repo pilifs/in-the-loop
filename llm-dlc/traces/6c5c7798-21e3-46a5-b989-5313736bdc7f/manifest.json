@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
-  "status": "open",
+  "status": "ended",
   "title": "Moonshot loop status",
   "first_prompt": "Inspect the state of the currently running moonshot loop -- share # of turns, tokens used so far, and summarize changes / issues",
   "client": {
@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-09T05:34:50.592Z",
-  "duration_seconds": 2030844,
+  "ended": "2026-12-09T05:56:18.117Z",
+  "duration_seconds": 2032131,
   "stats": {
-    "turns": 3458,
-    "api_calls": 15053,
-    "tool_calls": 13139,
+    "turns": 3460,
+    "api_calls": 15063,
+    "tool_calls": 13148,
     "tool_errors": 135,
     "compactions": 35,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 37438,
-      "output_tokens": 6079823,
-      "cache_read_input_tokens": 4830766102,
-      "cache_creation_input_tokens": 20741541
+      "input_tokens": 37462,
+      "output_tokens": 6083899,
+      "cache_read_input_tokens": 4834305737,
+      "cache_creation_input_tokens": 20748490
     }
   },
   "tools": {
-    "Bash": 12579,
+    "Bash": 12588,
     "SendMessage": 293,
     "Edit": 80,
     "ToolSearch": 42,
@@ -594,24 +594,24 @@
     {
       "index": 35,
       "started": "2026-12-08T16:17:58.888Z",
-      "ended": "2026-12-09T05:34:50.592Z",
-      "turns": 87,
-      "api_calls": 318,
+      "ended": "2026-12-09T05:56:18.117Z",
+      "turns": 89,
+      "api_calls": 328,
       "usage": {
-        "input_tokens": 808,
-        "output_tokens": 113392,
-        "cache_read_input_tokens": 75348191,
-        "cache_creation_input_tokens": 336927
+        "input_tokens": 832,
+        "output_tokens": 117468,
+        "cache_read_input_tokens": 78887826,
+        "cache_creation_input_tokens": 343876
       },
-      "peak_context_tokens": 350714
+      "peak_context_tokens": 357663
     }
   ],
   "log": {
-    "sha256": "abd8b325a6d504314fbe61acb9e8580d5765b3a371c7be1f0bc4d009301d713d",
-    "bytes": 235998820,
-    "lines": 137431,
-    "gzip_bytes": 37458048,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/abd8b325a6d504314fbe61acb9e8580d5765b3a371c7be1f0bc4d009301d713d.jsonl.gz"
+    "sha256": "f1cfc40a200043a6404dc5c2b8e97883906c2e022328a020ff50bdb7ea86547f",
+    "bytes": 236112061,
+    "lines": 137526,
+    "gzip_bytes": 37470190,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/f1cfc40a200043a6404dc5c2b8e97883906c2e022328a020ff50bdb7ea86547f.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -41054,6 +41054,14 @@
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
       "log_sha256": "abd8b325a6d504314fbe61acb9e8580d5765b3a371c7be1f0bc4d009301d713d"
+    },
+    {
+      "change_id": "ysonnmnrkksvvklntqqptqozsuvrwuxy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261207-205342-measure-legacy-proof-storage-before-the-96ffe0eb2b4f: passed: 1 passed step(s) in 12m20s, peak 768.0 MiB (estimated 3m00s, 512.0 MiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the in-the-loop-proof-storage-current-drive run, which keeps the queue while the run is under way.",
+      "log_sha256": "f1cfc40a200043a6404dc5c2b8e97883906c2e022328a020ff50bdb7ea86547f"
     }
   ],
   "logs": {
@@ -55190,6 +55198,12 @@
       "lines": 73888,
       "gzip_bytes": 19114553,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/f1c26c7469d0f87bed7088b967ac52377607f00d98b9a9b000a1e27d0eed1d5d.jsonl.gz"
+    },
+    "f1cfc40a200043a6404dc5c2b8e97883906c2e022328a020ff50bdb7ea86547f": {
+      "bytes": 236112061,
+      "lines": 137526,
+      "gzip_bytes": 37470190,
+      "url": null
     },
     "f1d2a1c702df6db5de49ce9667d4cd3fe223e1e68acfcd706b1c304b5af0a662": {
       "bytes": 108786569,

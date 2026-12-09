@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "e61d882b-5ef7-428e-90df-ffe709ac6962",
-  "status": "ended",
+  "status": "open",
   "title": "/run-brief invocation options",
   "first_prompt": "<command-name>/clear</command-name>\n            <command-message>clear</command-message>\n            <command-args></command-args>",
   "client": {
@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-09T05:25:39.733Z",
-  "duration_seconds": 1874876,
+  "ended": "2026-12-09T06:01:32.263Z",
+  "duration_seconds": 1877029,
   "stats": {
     "turns": 765,
-    "api_calls": 8265,
-    "tool_calls": 7230,
+    "api_calls": 8269,
+    "tool_calls": 7233,
     "tool_errors": 68,
     "compactions": 29,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 119307,
-      "output_tokens": 5548664,
-      "cache_read_input_tokens": 2709808787,
-      "cache_creation_input_tokens": 16118369
+      "input_tokens": 119317,
+      "output_tokens": 5550462,
+      "cache_read_input_tokens": 2710512800,
+      "cache_creation_input_tokens": 16122205
     }
   },
   "tools": {
-    "Bash": 6472,
+    "Bash": 6475,
     "SendMessage": 279,
     "Edit": 129,
     "Read": 97,
@@ -583,24 +583,24 @@
     {
       "index": 29,
       "started": "2026-12-09T02:59:55.840Z",
-      "ended": "2026-12-09T05:25:39.733Z",
+      "ended": "2026-12-09T06:01:32.263Z",
       "turns": 3,
-      "api_calls": 40,
+      "api_calls": 44,
       "usage": {
-        "input_tokens": 96,
-        "output_tokens": 25233,
-        "cache_read_input_tokens": 5884898,
-        "cache_creation_input_tokens": 160753
+        "input_tokens": 106,
+        "output_tokens": 27031,
+        "cache_read_input_tokens": 6588911,
+        "cache_creation_input_tokens": 164589
       },
-      "peak_context_tokens": 174487
+      "peak_context_tokens": 178323
     }
   ],
   "log": {
-    "sha256": "bf5ff6c3cafc50b234da61d340ddeccd64b000dcb35cc33343a0122e4642d141",
-    "bytes": 148933499,
-    "lines": 71968,
-    "gzip_bytes": 25552911,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/bf5ff6c3cafc50b234da61d340ddeccd64b000dcb35cc33343a0122e4642d141.jsonl.gz"
+    "sha256": "b6d3801cf8aaab6d88333c9073128fc0601ba4d7d52a881ddd4eca1a9c8563e8",
+    "bytes": 148976459,
+    "lines": 71997,
+    "gzip_bytes": 25559506,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/b6d3801cf8aaab6d88333c9073128fc0601ba4d7d52a881ddd4eca1a9c8563e8.jsonl.gz"
   },
   "subagents": [
     {
@@ -35764,6 +35764,22 @@
       "summary": "Integrate the workspace gzip verification receipt",
       "body": "Merge the collector's 22-test acceptance receipt and the manifest that supplies the older binding reported by the first checked commit. The job's embedded specification matches the committed file, and only generated trace metadata differs between the job source and the stamped product revision.\n\nAll 1,511 affected tests passed again on the merged tree. Record the first observed rollout costs and use this receipt merge as the next ordinary checked commit for the warm measurement.",
       "log_sha256": "bf5ff6c3cafc50b234da61d340ddeccd64b000dcb35cc33343a0122e4642d141"
+    },
+    {
+      "change_id": "lknpykwvkxlrqtntzwmpkorzwwvyyrso",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
+      "log_sha256": "b6d3801cf8aaab6d88333c9073128fc0601ba4d7d52a881ddd4eca1a9c8563e8"
+    },
+    {
+      "change_id": "ysonnmnrkksvvklntqqptqozsuvrwuxy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261207-205342-measure-legacy-proof-storage-before-the-96ffe0eb2b4f: passed: 1 passed step(s) in 12m20s, peak 768.0 MiB (estimated 3m00s, 512.0 MiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the in-the-loop-proof-storage-current-drive run, which keeps the queue while the run is under way.",
+      "log_sha256": "b6d3801cf8aaab6d88333c9073128fc0601ba4d7d52a881ddd4eca1a9c8563e8"
     }
   ],
   "logs": {
@@ -40534,6 +40550,12 @@
       "gzip_bytes": 17390007,
       "url": null,
       "resealed": "33932b6296ee2397f3ac71d4b2823bb4b8f19d3af8d6e6875f7d655a7b6526d5"
+    },
+    "b6d3801cf8aaab6d88333c9073128fc0601ba4d7d52a881ddd4eca1a9c8563e8": {
+      "bytes": 148976459,
+      "lines": 71997,
+      "gzip_bytes": 25559506,
+      "url": null
     },
     "b6e49b6757a70c1d274f0d3c269fb696ca595f4f8c26e7d394ee8e6ead0c0e21": {
       "bytes": 93352015,
