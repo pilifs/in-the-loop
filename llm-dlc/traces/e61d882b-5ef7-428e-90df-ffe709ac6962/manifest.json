@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-09T12:35:53.996Z",
-  "duration_seconds": 1900691,
+  "ended": "2026-12-09T12:36:27.923Z",
+  "duration_seconds": 1900724,
   "stats": {
     "turns": 780,
-    "api_calls": 8416,
-    "tool_calls": 7360,
+    "api_calls": 8421,
+    "tool_calls": 7365,
     "tool_errors": 69,
     "compactions": 30,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 119673,
-      "output_tokens": 5747837,
-      "cache_read_input_tokens": 2741489858,
-      "cache_creation_input_tokens": 16595066
+      "input_tokens": 119683,
+      "output_tokens": 5751298,
+      "cache_read_input_tokens": 2742740999,
+      "cache_creation_input_tokens": 16605689
     }
   },
   "tools": {
-    "Bash": 6582,
+    "Bash": 6587,
     "SendMessage": 279,
     "Edit": 130,
     "Read": 100,
@@ -601,24 +601,24 @@
     {
       "index": 30,
       "started": "2026-12-09T08:47:13.234Z",
-      "ended": "2026-12-09T12:35:53.996Z",
+      "ended": "2026-12-09T12:36:27.923Z",
       "turns": 11,
-      "api_calls": 90,
+      "api_calls": 95,
       "usage": {
-        "input_tokens": 212,
-        "output_tokens": 78633,
-        "cache_read_input_tokens": 14617292,
-        "cache_creation_input_tokens": 231198
+        "input_tokens": 222,
+        "output_tokens": 82094,
+        "cache_read_input_tokens": 15868433,
+        "cache_creation_input_tokens": 241821
       },
-      "peak_context_tokens": 244932
+      "peak_context_tokens": 255555
     }
   ],
   "log": {
-    "sha256": "85fadbf682e091f5a51e1e639408485192db595194ac868c8f2ab6db58e36d7a",
-    "bytes": 154422193,
-    "lines": 74855,
-    "gzip_bytes": 26693358,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/85fadbf682e091f5a51e1e639408485192db595194ac868c8f2ab6db58e36d7a.jsonl.gz"
+    "sha256": "7efcb3d9da1ea23770764d6554fd8c12d2e0fd2e93c43a6836c54648178cc6c4",
+    "bytes": 154493974,
+    "lines": 74898,
+    "gzip_bytes": 26702569,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/7efcb3d9da1ea23770764d6554fd8c12d2e0fd2e93c43a6836c54648178cc6c4.jsonl.gz"
   },
   "subagents": [
     {
@@ -36918,6 +36918,14 @@
       "summary": "Move pr-first-attempt-evidence on the brief queue",
       "body": "pr-first-attempt-evidence (queued) is moved after event-driven-commits-hardening on the brief queue (llm-dlc/tools/brief_queue.py move). Until 2026-12-04 `move` wrote this line of the queue's log and committed nothing, so the line went into whichever commit came next. Its records, its runs and the steps it has taken stay as they are.",
       "log_sha256": "85fadbf682e091f5a51e1e639408485192db595194ac868c8f2ab6db58e36d7a"
+    },
+    {
+      "change_id": "tlnzrxousowmpvrrmtxuunporoyurqvl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue the brief first-attempt-evidence-hardening",
+      "body": "The brief ~/code/scripts/analysis/05-first-attempt-evidence-hardening.md is copied unchanged to llm-dlc/loops/05-first-attempt-evidence-hardening.md and put on the brief queue (llm-dlc/tools/brief_queue.py), after pr-first-attempt-evidence, with its own settings {\"kind\": \"product\", \"client\": \"codex\", \"model\": \"gpt-6.2-astra\", \"effort\": \"max\", \"session\": \"abaf5e8b-2258-41fb-b177-52fb6a14dcb7\", \"proofMode\": \"as-briefed\", \"setup\": \"claude-opus-5-5\", \"setupEffort\": \"high\", \"generate\": \"none\"}.",
+      "log_sha256": "7efcb3d9da1ea23770764d6554fd8c12d2e0fd2e93c43a6836c54648178cc6c4"
     }
   ],
   "logs": {
@@ -40293,6 +40301,12 @@
       "lines": 5726,
       "gzip_bytes": 2867306,
       "url": "https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/7ef3d18d02e8a01941f7196ae930b2e20bbadd6368694e15964d94a6d7d38df8.jsonl.gz"
+    },
+    "7efcb3d9da1ea23770764d6554fd8c12d2e0fd2e93c43a6836c54648178cc6c4": {
+      "bytes": 154493974,
+      "lines": 74898,
+      "gzip_bytes": 26702569,
+      "url": null
     },
     "7f9934bb2a21531643f55abcb4a8b19747759ae8273d901611f696d1aa367b2d": {
       "bytes": 21392932,
