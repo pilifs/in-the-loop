@@ -1,0 +1,312 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261209-092959-switch-the-spring-pilot-and-prove-its-wh-e27f3b44ad2e",
+  "title": "Switch the Spring pilot and prove its whole-volume rollback",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 49.4s, peak 3.0 GiB (estimated 7m00s, 2.0 GiB); 1 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/09/20261209-092959-switch-the-spring-pilot-and-prove-its-wh-e27f3b44ad2e.json",
+    "sha256": "90f9922d349d1b984fa54091bd547322fe473f08847b450e130ad02a84b95f04",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261209-092959-switch-the-spring-pilot-and-prove-its-wh-e27f3b44ad2e",
+      "title": "Switch the Spring pilot and prove its whole-volume rollback",
+      "description": "Copy every bound area under the writer lock to the UUID-checked data drive. Prove the old writer is fenced, publish a disposable key, roll back and read both generations, then return the pilot to the data drive.",
+      "purpose": "verify",
+      "labels": {
+        "capability": [
+          "proof-storage"
+        ]
+      },
+      "submitted": {
+        "at": "2026-12-09T09:29:59+00:00",
+        "session": "01a25247-4ff0-7c01-9817-f65cc4d00a6b",
+        "run": "single-in-the-loop-proof-storage-two-drives"
+      },
+      "needs": [
+        {
+          "job": "20261209-092509-inventory-both-devices-before-the-spring-8a30b6f92155"
+        }
+      ],
+      "resources": {
+        "cpus": 2.0,
+        "memory": "2G",
+        "duration": "7m",
+        "timeout": "35m",
+        "disk": "8G"
+      },
+      "steps": [
+        {
+          "name": "Verified three binding changes and key lookups",
+          "run": "python3 verification/storage/two-drives/migrate.py",
+          "cwd": "."
+        }
+      ],
+      "outputs": [
+        "verification/storage/two-drives/migration.json"
+      ]
+    }
+  },
+  "sourceCommit": "f29bf4234fe5c6daa0b6a32b1294771aefc1bd49",
+  "runnerRoles": {
+    "source": "f29bf4234fe5c6daa0b6a32b1294771aefc1bd49",
+    "requiredLevel": 2,
+    "capabilities": [
+      "resources.disk"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "73119a921183ccc8f98a98bfa807af64d385b2b7",
+        "digest": "b9162f3a410b565663e4d2ad8bbfaa81b252dd905f7ca81db5e57b9215ca0006",
+        "formatLevel": 5
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "73119a921183ccc8f98a98bfa807af64d385b2b7",
+        "digest": "b9162f3a410b565663e4d2ad8bbfaa81b252dd905f7ca81db5e57b9215ca0006",
+        "formatLevel": 5
+      }
+    }
+  },
+  "startedAt": "2026-12-09T09:41:48+00:00",
+  "finishedAt": "2026-12-09T09:42:51+00:00",
+  "wallSeconds": 63.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2006497,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "b9162f3a410b565663e4d2ad8bbfaa81b252dd905f7ca81db5e57b9215ca0006",
+      "commit": "73119a921183ccc8f98a98bfa807af64d385b2b7",
+      "formatLevel": 5
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 3221225472,
+    "timeoutSeconds": 2100.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 2147483648,
+    "durationSeconds": 420.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 3221225472,
+    "wallSeconds": 49.4,
+    "cpuSeconds": 33.8,
+    "memoryOfEstimate": 1.5,
+    "durationOfEstimate": 0.12
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Verified three binding changes and key lookups",
+      "run": "python3 verification/storage/two-drives/migrate.py",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 2100.0,
+      "cancelled": false,
+      "wallSeconds": 49.439,
+      "cpuSeconds": 33.81,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 3221225472,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 12973,
+      "log": {
+        "path": "logs/1-verified-three-binding-changes.log",
+        "lines": 0,
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "host",
+        "enforced": false,
+        "why": "the host's network, as the runner's machine gives it"
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/storage/two-drives/migration.json",
+      "change": "added",
+      "bytes": 29138,
+      "sha256": "7176334596d8fcc97110c17f634e024bcbe3d2c0c10b9a9e34f24aadc347d04f",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-09T09:44:15+00:00",
+    "applied": [
+      "verification/storage/two-drives/migration.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "730677cfae08c6a26e309647ce480c8df52562aebf25ea537decc2dc954bef1d",
+    "disk": {
+      "resultBytes": 53248,
+      "retainedBytes": 118784
+    }
+  },
+  "attempt": {
+    "id": "20261209-092959-switch-the-spring-pilot-and-prove-its-wh-e27f3b44ad2e.001.37df81",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261209-092959-switch-the-spring-pilot-and-prove-its-wh-e27f3b44ad2e/001-37df81",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 13.6,
+  "declared": [
+    {
+      "path": "verification/storage/two-drives/migration.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261209-092959-switch-the-spring-pilot-and-prove-its-wh-e27f3b44ad2e.001.37df81"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 709.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 63.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 13.6,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 49.4,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 33.8,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 49.4
+    },
+    "queue": {
+      "writtenAt": null,
+      "announcedAt": "2026-12-09T09:37:00+00:00",
+      "seenAt": "2026-12-09T09:37:19+00:00",
+      "admittedAt": "2026-12-09T09:41:48+00:00",
+      "startedAt": "2026-12-09T09:41:48+00:00",
+      "runnerAtWorkWhenAnnounced": true,
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": 19.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 269.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "decisions": [
+        {
+          "state": "waiting",
+          "why": "20261209-092509-inventory-both-devices-before-the-spring-8a30b6f92155 has not finished",
+          "at": "2026-12-09T09:37:19+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261209T094251Z-920168ec358300c3",
+      "outputs": "20261209T094251Z-941125c020056be8",
+      "diff": "20261209T094251Z-960184c4374a8765"
+    }
+  },
+  "disk": {
+    "reservationBytes": 8589934592,
+    "freeAtStartBytes": 174028374016,
+    "peakBytes": 3216891904,
+    "endBytes": 3216891904,
+    "retainedBytes": 106496,
+    "samples": 6,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}

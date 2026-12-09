@@ -1,0 +1,333 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261209-093303-recover-the-original-spring-t05-4-key-on-5503bf64938f",
+  "title": "Recover the original Spring T05.4 key on the data drive",
+  "status": "failed",
+  "summary": "failed: 1 failed step(s) in 0.4s, peak 35.5 MiB (estimated 12m00s, 8.0 GiB); not fulfilled: required output verification/storage/two-drives/spring.json is not there (missing)",
+  "attention": [
+    "declared output verification/storage/two-drives/spring.json was not produced",
+    "step 1 (Cold recovery and offline paired Spring observations) exited 1, expected 0",
+    "required output verification/storage/two-drives/spring.json is not there (missing): the job is not fulfilled without it"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/09/20261209-093303-recover-the-original-spring-t05-4-key-on-5503bf64938f.json",
+    "sha256": "4041ff71ee6833646dc6fe80d26a127cd8faf9b990099fc1526239d8d30db2b7",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261209-093303-recover-the-original-spring-t05-4-key-on-5503bf64938f",
+      "title": "Recover the original Spring T05.4 key on the data drive",
+      "description": "Use a fresh job export, cold volume and empty ordinary archive cache. Mask the old volume and legacy paths during restore. Verify both historical Git trees through the remapped alternate, run the registered offline caller and compare both exact outcomes. Record transfer and per-device measurements.",
+      "purpose": "verify",
+      "labels": {
+        "capability": [
+          "proof-storage"
+        ]
+      },
+      "submitted": {
+        "at": "2026-12-09T09:33:03+00:00",
+        "session": "01a25247-4ff0-7c01-9817-f65cc4d00a6b",
+        "run": "single-in-the-loop-proof-storage-two-drives"
+      },
+      "needs": [
+        {
+          "job": "20261209-092959-switch-the-spring-pilot-and-prove-its-wh-e27f3b44ad2e"
+        }
+      ],
+      "resources": {
+        "cpus": 4.0,
+        "memory": "8G",
+        "duration": "12m",
+        "timeout": "80m",
+        "disk": "16G"
+      },
+      "steps": [
+        {
+          "name": "Cold recovery and offline paired Spring observations",
+          "run": "python3 verification/storage/two-drives/spring.py",
+          "cwd": "."
+        }
+      ],
+      "outputs": [
+        "verification/storage/two-drives/spring.json"
+      ]
+    }
+  },
+  "sourceCommit": "f29bf4234fe5c6daa0b6a32b1294771aefc1bd49",
+  "runnerRoles": {
+    "source": "f29bf4234fe5c6daa0b6a32b1294771aefc1bd49",
+    "requiredLevel": 2,
+    "capabilities": [
+      "resources.disk"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "73119a921183ccc8f98a98bfa807af64d385b2b7",
+        "digest": "b9162f3a410b565663e4d2ad8bbfaa81b252dd905f7ca81db5e57b9215ca0006",
+        "formatLevel": 5
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "73119a921183ccc8f98a98bfa807af64d385b2b7",
+        "digest": "b9162f3a410b565663e4d2ad8bbfaa81b252dd905f7ca81db5e57b9215ca0006",
+        "formatLevel": 5
+      }
+    }
+  },
+  "startedAt": "2026-12-09T09:43:01+00:00",
+  "finishedAt": "2026-12-09T09:43:17+00:00",
+  "wallSeconds": 16.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2006497,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "b9162f3a410b565663e4d2ad8bbfaa81b252dd905f7ca81db5e57b9215ca0006",
+      "commit": "73119a921183ccc8f98a98bfa807af64d385b2b7",
+      "formatLevel": 5
+    }
+  },
+  "limits": {
+    "cpus": 4.0,
+    "memoryLimitBytes": 12884901888,
+    "timeoutSeconds": 4800.0
+  },
+  "estimate": {
+    "cpus": 4.0,
+    "memoryBytes": 8589934592,
+    "durationSeconds": 720.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 37216256,
+    "wallSeconds": 0.4,
+    "cpuSeconds": 0.2,
+    "memoryOfEstimate": 0.0,
+    "durationOfEstimate": 0.0
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Cold recovery and offline paired Spring observations",
+      "run": "python3 verification/storage/two-drives/spring.py",
+      "cwd": ".",
+      "status": "failed",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 4800.0,
+      "cancelled": false,
+      "wallSeconds": 0.401,
+      "cpuSeconds": 0.175,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 37216256,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-cold-recovery-and-offline-pair.log",
+        "lines": 11,
+        "bytes": 1095,
+        "sha256": "7935744cc508a89731f4e0e27c33e3f0fa8fbc82b4ef1d74c6afb52d9e079f08",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "Traceback (most recent call last):",
+        "  File \"/home/filip/code/in-the-loop/verification/.state/attempts/20261209-093303-recover-the-original-spring-t05-4-key-on-5503bf64938f/001-8bc6bb/work/verification/storage/two-drives/spring.py\", line 119, in <module>",
+        "    main()",
+        "    ~~~~^^",
+        "  File \"/home/filip/code/in-the-loop/verification/.state/attempts/20261209-093303-recover-the-original-spring-t05-4-key-on-5503bf64938f/001-8bc6bb/work/verification/storage/two-drives/spring.py\", line 84, in main",
+        "    prior_proof.rename(base / \"historical-receipt.json\")",
+        "    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "  File \"/usr/lib/python3.14/pathlib/__init__.py\", line 1077, in rename",
+        "    os.rename(self, target)",
+        "    ~~~~~~~~~^^^^^^^^^^^^^^",
+        "OSError: [Errno 18] Invalid cross-device link: '/home/filip/code/in-the-loop/verification/.state/attempts/20261209-093303-recover-the-original-spring-t05-4-key-on-5503bf64938f/001-8bc6bb/work/verification/merged-pr-links/t01-t10/t05-effects/receipt.json' -> '/srv/in-the-loop/proof-data/scratch/sprin"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "host",
+        "enforced": false,
+        "why": "the host's network, as the runner's machine gives it"
+      }
+    }
+  ],
+  "outputs": [],
+  "collected": {
+    "at": "2026-12-09T09:44:15+00:00",
+    "applied": [],
+    "conflicts": [],
+    "kept": [],
+    "why": "not applied: the job failed",
+    "staged": "aaba21c41ae6e2c0e688dc02b2e6c3c21e817984ee81829f47604f8a0b85722b",
+    "disk": {
+      "resultBytes": 24576,
+      "retainedBytes": 3216564224
+    }
+  },
+  "attempt": {
+    "id": "20261209-093303-recover-the-original-spring-t05-4-key-on-5503bf64938f.001.8bc6bb",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261209-093303-recover-the-original-spring-t05-4-key-on-5503bf64938f/001-8bc6bb",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 14.7,
+  "declared": [
+    {
+      "path": "verification/storage/two-drives/spring.json",
+      "required": true,
+      "state": "missing",
+      "files": {},
+      "producer": "20261209-093303-recover-the-original-spring-t05-4-key-on-5503bf64938f.001.8bc6bb"
+    }
+  ],
+  "execution": {
+    "status": "failed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 0,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": {
+      "step": 1,
+      "name": "Cold recovery and offline paired Spring observations",
+      "reason": "exit",
+      "exitCode": 1
+    }
+  },
+  "fulfillment": {
+    "state": "unfulfilled",
+    "unmet": [
+      {
+        "kind": "step",
+        "step": 1,
+        "why": "exit 1, expected 0"
+      },
+      {
+        "kind": "output",
+        "path": "verification/storage/two-drives/spring.json",
+        "state": "missing",
+        "why": "required output verification/storage/two-drives/spring.json is not there (missing)"
+      }
+    ]
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 598.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 16.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 14.7,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 0.4,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 0.2,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 0.4
+    },
+    "queue": {
+      "writtenAt": null,
+      "announcedAt": "2026-12-09T09:37:00+00:00",
+      "seenAt": "2026-12-09T09:37:19+00:00",
+      "admittedAt": "2026-12-09T09:43:01+00:00",
+      "startedAt": "2026-12-09T09:43:01+00:00",
+      "runnerAtWorkWhenAnnounced": true,
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": 19.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 342.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "decisions": [
+        {
+          "state": "waiting",
+          "why": "20261209-092959-switch-the-spring-pilot-and-prove-its-wh-e27f3b44ad2e has not finished",
+          "at": "2026-12-09T09:37:19+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261209T094317Z-02197045529fe7cb",
+      "outputs": "20261209T094317Z-0459108d875db030",
+      "workdir": "20261209T094324Z-172890e16fb50fd6"
+    }
+  },
+  "workdir": "/home/filip/code/in-the-loop/verification/.state/attempts/20261209-093303-recover-the-original-spring-t05-4-key-on-5503bf64938f/001-8bc6bb/work",
+  "disk": {
+    "reservationBytes": 17179869184,
+    "freeAtStartBytes": 173985759232,
+    "peakBytes": 3216551936,
+    "endBytes": 3216551936,
+    "retainedBytes": 3216551936,
+    "samples": 3,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}

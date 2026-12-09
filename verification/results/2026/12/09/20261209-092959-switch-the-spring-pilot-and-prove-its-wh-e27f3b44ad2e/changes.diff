@@ -1,0 +1,790 @@
+--- /dev/null
++++ b/verification/storage/two-drives/migration.json
+@@ -0,0 +1,787 @@
++{
++  "beforeDevices": {
++    "os": {
++      "device": 2050,
++      "blockBytes": 4096,
++      "allocatedBlocks": 322424039,
++      "availableBytes": 170809856000,
++      "filesystemReservedBytes": 16777216,
++      "usedInodes": 32486870,
++      "availableInodes": 150753706
++    },
++    "data": {
++      "device": 2064,
++      "blockBytes": 4096,
++      "allocatedBlocks": 519,
++      "availableBytes": 3896777351168,
++      "filesystemReservedBytes": 40024477696,
++      "usedInodes": 12,
++      "availableInodes": 244195316
++    }
++  },
++  "estimatedStagingBytes": 13041977714,
++  "sourceKeys": {
++    "17a13a833de7cc036c8401871189d5c0807e524fb9d57d0d13eed80491538966": {
++      "generation": "48cd21aec64a8ec690e9946a35b95dce",
++      "digest": "206e0ad968915f7e9e6ea6e324c15482b6a77734ca01cb4cb181e99eaf0b7da5",
++      "device": 2050
++    }
++  },
++  "forward": {
++    "volume": "2d1ba4e6f928880f61ec0b9f290504e2",
++    "previous": [
++      2050,
++      11830174
++    ],
++    "bound": [
++      2064,
++      186646529
++    ],
++    "areas": {
++      "projects": {
++        "sha256": "38f1e782b7dd4695d3f3cccd51df5a7e18e37acfbe42ea213f9932f4e9b147b6",
++        "entries": 362
++      },
++      "inputs": {
++        "sha256": "995b2d6e878b0f6533791cf5e306229dfd6f06a65ec2cfdba7192e99896e67c6",
++        "entries": 13046,
++        "hardLinks": 920
++      },
++      "work": {
++        "sha256": "5e08ec57d1cef864dae6a5d6101678eca25a1e06c19d62a5733758ffb4d465dc",
++        "entries": 639
++      },
++      "scratch": {
++        "sha256": "554890b5dd16e83a7949adf3a3a992fda5be2ce80004ffe3781f57a6d91f4486",
++        "entries": 1388
++      },
++      "staging": {
++        "sha256": "581bbffa43f944712801238f30284ddd299fbf13f4886649c82cbd633f33d077",
++        "entries": 69
++      },
++      "recycle": {
++        "sha256": "403e3ac1183f9bb267d082be8d52aa1335a87ee901a08abb5da17f9b0563f15d",
++        "entries": 1
++      }
++    },
++    "supersededWrite": "configured storage volume was substituted",
++    "seconds": 25.394,
++    "writerDevice": 2064
++  },
++  "disposable": {
++    "schema": "proof-storage-ref/v1",
++    "key": "b569350b8c460292367ba31e2ccf494d9186ce6efb312471206fb8f212e9de5c",
++    "role": "rollback-control",
++    "access": "ordinary",
++    "manifestDigest": "be29b5082d5009e613ac1de2b01413146547b599e86c6c742f8b4309050b789e",
++    "files": 1,
++    "bytes": 53,
++    "archiveReceipt": null
++  },
++  "afterWrite": {
++    "17a13a833de7cc036c8401871189d5c0807e524fb9d57d0d13eed80491538966": {
++      "generation": "48cd21aec64a8ec690e9946a35b95dce",
++      "digest": "206e0ad968915f7e9e6ea6e324c15482b6a77734ca01cb4cb181e99eaf0b7da5",
++      "device": 2064
++    },
++    "b569350b8c460292367ba31e2ccf494d9186ce6efb312471206fb8f212e9de5c": {
++      "generation": "83894f1136513bba715b29647b09f044",
++      "digest": "be29b5082d5009e613ac1de2b01413146547b599e86c6c742f8b4309050b789e",
++      "device": 2064
++    }
++  },
++  "rollback": {
++    "volume": "2d1ba4e6f928880f61ec0b9f290504e2",
++    "previous": [
++      2064,
++      186646529
++    ],
++    "bound": [
++      2050,
++      11830174
++    ],
++    "areas": {
++      "projects": {
++        "sha256": "38f1e782b7dd4695d3f3cccd51df5a7e18e37acfbe42ea213f9932f4e9b147b6",
++        "entries": 362
++      },
++      "inputs": {
++        "sha256": "13317bd6792172a77b138232732d282a9523453b89e79b343a43c5ca816dbc68",
++        "entries": 13048,
++        "hardLinks": 920
++      },
++      "work": {
++        "sha256": "5e08ec57d1cef864dae6a5d6101678eca25a1e06c19d62a5733758ffb4d465dc",
++        "entries": 639
++      },
++      "scratch": {
++        "sha256": "554890b5dd16e83a7949adf3a3a992fda5be2ce80004ffe3781f57a6d91f4486",
++        "entries": 1388
++      },
++      "staging": {
++        "sha256": "40deb01a95851085360ca92cc7e19bdd18d8f32fffe57a863b59c4e1942ee6f4",
++        "entries": 70
++      },
++      "recycle": {
++        "sha256": "403e3ac1183f9bb267d082be8d52aa1335a87ee901a08abb5da17f9b0563f15d",
++        "entries": 1
++      }
++    },
++    "supersededWrite": "configured storage volume was substituted",
++    "seconds": 11.436,
++    "writerDevice": 2050
++  },
++  "reopenedOnOS": {
++    "17a13a833de7cc036c8401871189d5c0807e524fb9d57d0d13eed80491538966": {
++      "generation": "48cd21aec64a8ec690e9946a35b95dce",
++      "digest": "206e0ad968915f7e9e6ea6e324c15482b6a77734ca01cb4cb181e99eaf0b7da5",
++      "device": 2050
++    },
++    "b569350b8c460292367ba31e2ccf494d9186ce6efb312471206fb8f212e9de5c": {
++      "generation": "83894f1136513bba715b29647b09f044",
++      "digest": "be29b5082d5009e613ac1de2b01413146547b599e86c6c742f8b4309050b789e",
++      "device": 2050
++    }
++  },
++  "final": {
++    "volume": "2d1ba4e6f928880f61ec0b9f290504e2",
++    "previous": [
++      2050,
++      11830174
++    ],
++    "bound": [
++      2064,
++      186646529
++    ],
++    "areas": {
++      "projects": {
++        "sha256": "38f1e782b7dd4695d3f3cccd51df5a7e18e37acfbe42ea213f9932f4e9b147b6",
++        "entries": 362
++      },
++      "inputs": {
++        "sha256": "13317bd6792172a77b138232732d282a9523453b89e79b343a43c5ca816dbc68",
++        "entries": 13048,
++        "hardLinks": 920
++      },
++      "work": {
++        "sha256": "5e08ec57d1cef864dae6a5d6101678eca25a1e06c19d62a5733758ffb4d465dc",
++        "entries": 639
++      },
++      "scratch": {
++        "sha256": "554890b5dd16e83a7949adf3a3a992fda5be2ce80004ffe3781f57a6d91f4486",
++        "entries": 1388
++      },
++      "staging": {
++        "sha256": "40deb01a95851085360ca92cc7e19bdd18d8f32fffe57a863b59c4e1942ee6f4",
++        "entries": 70
++      },
++      "recycle": {
++        "sha256": "403e3ac1183f9bb267d082be8d52aa1335a87ee901a08abb5da17f9b0563f15d",
++        "entries": 1
++      }
++    },
++    "supersededWrite": "configured storage volume was substituted",
++    "seconds": 11.518,
++    "writerDevice": 2064
++  },
++  "reopenedOnData": {
++    "17a13a833de7cc036c8401871189d5c0807e524fb9d57d0d13eed80491538966": {
++      "generation": "48cd21aec64a8ec690e9946a35b95dce",
++      "digest": "206e0ad968915f7e9e6ea6e324c15482b6a77734ca01cb4cb181e99eaf0b7da5",
++      "device": 2064
++    },
++    "b569350b8c460292367ba31e2ccf494d9186ce6efb312471206fb8f212e9de5c": {
++      "generation": "83894f1136513bba715b29647b09f044",
++      "digest": "be29b5082d5009e613ac1de2b01413146547b599e86c6c742f8b4309050b789e",
++      "device": 2064
++    }
++  },
++  "finalSnapshot": {
++    "devices": {
++      "os": {
++        "device": 2050,
++        "blockBytes": 4096,
++        "allocatedBlocks": 322424946,
++        "availableBytes": 170806140928,
++        "filesystemReservedBytes": 16777216,
++        "usedInodes": 32487156,
++        "availableInodes": 150753420
++      },
++      "data": {
++        "device": 2064,
++        "blockBytes": 4096,
++        "allocatedBlocks": 1101848,
++        "availableBytes": 3892266307584,
++        "filesystemReservedBytes": 40024477696,
++        "usedInodes": 14603,
++        "availableInodes": 244180725
++      }
++    },
++    "areas": {
++      "projects": {
++        "allocatedBytes": 1153785856,
++        "inodes": 362
++      },
++      "inputs": {
++        "allocatedBytes": 3344969728,
++        "inodes": 12128
++      },
++      "work": {
++        "allocatedBytes": 2674688,
++        "inodes": 639
++      },
++      "scratch": {
++        "allocatedBytes": 6303744,
++        "inodes": 1388
++      },
++      "staging": {
++        "allocatedBytes": 200704,
++        "inodes": 70
++      },
++      "recycle": {
++        "allocatedBytes": 4096,
++        "inodes": 1
++      }
++    },
++    "allocations": [
++      {
++        "id": "17a13a833de7cc036c8401871189d5c0807e524fb9d57d0d13eed80491538966",
++        "generation": "48cd21aec64a8ec690e9946a35b95dce",
++        "kind": "inputs",
++        "owner": "resolver",
++        "access": "ordinary",
++        "state": "live",
++        "rel": "inputs/ordinary/17a13a833de7cc036c8401871189d5c0807e524fb9d57d0d13eed80491538966",
++        "disposition": "Spring T05.4 matched on both pins after cold restore. The original mirror remains available for rollback.",
++        "digest": "206e0ad968915f7e9e6ea6e324c15482b6a77734ca01cb4cb181e99eaf0b7da5",
++        "reserved": 0,
++        "reserved_inodes": 0
++      },
++      {
++        "id": "19a48ea5c21cbe99d18551729e92dd13",
++        "generation": "58d7ef135fa3b34464c1b2b416070302",
++        "kind": "staging",
++        "owner": "storage-hardening",
++        "access": "ordinary",
++        "state": "live",
++        "rel": "staging/storage-hardening/19a48ea5c21cbe99d18551729e92dd13",
++        "disposition": "published or verified handoff",
++        "digest": null,
++        "reserved": 0,
++        "reserved_inodes": 0
++      },
++      {
++        "id": "1a9fe4b2c078955e8a2e359227b2ac82",
++        "generation": "7e018119c99ce6ca5931a9f1d6f9c725",
++        "kind": "scratch",
++        "owner": "20261209-084341-storage-guava-first-bounded-chains-dc600d67",
++        "access": "ordinary",
++        "state": "live",
++        "rel": "scratch/20261209-084341-storage-guava-first-bounded-chains-dc600d67/1a9fe4b2c078955e8a2e359227b2ac82",
++        "disposition": null,
++        "digest": null,
++        "reserved": 0,
++        "reserved_inodes": 0
++      },
++      {
++        "id": "1fef15fea7384783af634c2800633815",
++        "generation": "29276942946b8e39afeec89aad77a775",
++        "kind": "staging",
++        "owner": "resolver",
++        "access": "ordinary",
++        "state": "purged",
++        "rel": "staging/resolver/1fef15fea7384783af634c2800633815",
++        "disposition": "published or verified handoff",
++        "digest": null,
++        "reserved": 0,
++        "reserved_inodes": 0
++      },
++      {
++        "id": "20261209-084341-storage-guava-first-bounded-chains-dc600d67.001.1784b0",
++        "generation": "6a080dcb72dfc10306896f1a1689edc7",
++        "kind": "work",
++        "owner": "20261209-084341-storage-guava-first-bounded-chains-dc600d67",
++        "access": "ordinary",
++        "state": "live",
++        "rel": "work/20261209-084341-storage-guava-first-bounded-chains-dc600d67/20261209-084341-storage-guava-first-bounded-chains-dc600d67.001.1784b0",
++        "disposition": null,
++        "digest": null,
++        "reserved": 2147483648,
++        "reserved_inodes": 0
++      },
++      {
++        "id": "20261209-084341-storage-guava-first-bounded-chains-dc600d67.002.8affd1",
++        "generation": "abfb54bb57de239de2b49939d78cd892",
++        "kind": "work",
++        "owner": "20261209-084341-storage-guava-first-bounded-chains-dc600d67",
++        "access": "ordinary",
++        "state": "live",
++        "rel": "work/20261209-084341-storage-guava-first-bounded-chains-dc600d67/20261209-084341-storage-guava-first-bounded-chains-dc600d67.002.8affd1",
++        "disposition": null,
++        "digest": null,
++        "reserved": 2147483648,
++        "reserved_inodes": 0
++      },
++      {
++        "id": "20261209-084341-storage-lang-first-5-precise-87ae39f4.001.762b50",
++        "generation": "26ae2ce2f9d88b4ae7c0198bd4459270",
++        "kind": "work",
++        "owner": "20261209-084341-storage-lang-first-5-precise-87ae39f4",
++        "access": "ordinary",
++        "state": "live",
++        "rel": "work/20261209-084341-storage-lang-first-5-precise-87ae39f4/20261209-084341-storage-lang-first-5-precise-87ae39f4.001.762b50",
++        "disposition": null,
++        "digest": null,
++        "reserved": 2147483648,
++        "reserved_inodes": 0
++      },
++      {
++        "id": "20261209-084341-storage-lang-first-5-preserved-28dfce64.001.0e230c",
++        "generation": "ca8d3765de9a0b2a2076aaf18ed0e8f9",
++        "kind": "work",
++        "owner": "20261209-084341-storage-lang-first-5-preserved-28dfce64",
++        "access": "ordinary",
++        "state": "live",
++        "rel": "work/20261209-084341-storage-lang-first-5-preserved-28dfce64/20261209-084341-storage-lang-first-5-preserved-28dfce64.001.0e230c",
++        "disposition": null,
++        "digest": null,
++        "reserved": 2147483648,
++        "reserved_inodes": 0
++      },
++      {
++        "id": "20261209-084353-storage-guava-undo-a-bounded-chains-dc600d67.001.9ee132",
++        "generation": "cbd72b5713a340e514b553cc5aba862e",
++        "kind": "work",
++        "owner": "20261209-084353-storage-guava-undo-a-bounded-chains-dc600d67",
++        "access": "ordinary",
++        "state": "live",
++        "rel": "work/20261209-084353-storage-guava-undo-a-bounded-chains-dc600d67/20261209-084353-storage-guava-undo-a-bounded-chains-dc600d67.001.9ee132",
++        "disposition": null,
++        "digest": null,
++        "reserved": 2147483648,
++        "reserved_inodes": 0
++      },
++      {
++        "id": "20261209-085740-storage-guava-first-bounded-chains-c6bc3f51.001.19eeda",
++        "generation": "fa8de1040b060d1b07784788f8867956",
++        "kind": "work",
++        "owner": "20261209-085740-storage-guava-first-bounded-chains-c6bc3f51",
++        "access": "ordinary",
++        "state": "live",
++        "rel": "work/20261209-085740-storage-guava-first-bounded-chains-c6bc3f51/20261209-085740-storage-guava-first-bounded-chains-c6bc3f51.001.19eeda",
++        "disposition": null,
++        "digest": null,
++        "reserved": 2147483648,
++        "reserved_inodes": 0
++      },
++      {
++        "id": "20261209-085740-storage-guava-first-bounded-chains-c6bc3f51.002.1947ec",
++        "generation": "2c2f5ffec01a6381b8e0896c46004540",
++        "kind": "work",
++        "owner": "20261209-085740-storage-guava-first-bounded-chains-c6bc3f51",
++        "access": "ordinary",
++        "state": "live",
++        "rel": "work/20261209-085740-storage-guava-first-bounded-chains-c6bc3f51/20261209-085740-storage-guava-first-bounded-chains-c6bc3f51.002.1947ec",
++        "disposition": null,
++        "digest": null,
++        "reserved": 2147483648,
++        "reserved_inodes": 0
++      },
++      {
++        "id": "20261209-085740-storage-lang-first-6-precise-ce1d0830.001.bd61d1",
++        "generation": "d93a0d1dbffd03a20125c484b0217710",
++        "kind": "work",
++        "owner": "20261209-085740-storage-lang-first-6-precise-ce1d0830",
++        "access": "ordinary",
++        "state": "live",
++        "rel": "work/20261209-085740-storage-lang-first-6-precise-ce1d0830/20261209-085740-storage-lang-first-6-precise-ce1d0830.001.bd61d1",
++        "disposition": null,
++        "digest": null,
++        "reserved": 2147483648,
++        "reserved_inodes": 0
++      },
++      {
++        "id": "20261209-085740-storage-lang-first-6-preserved-6c6ef8a5.001.b120de",
++        "generation": "99da3a26d7829219280c77923bdb41b5",
++        "kind": "work",
++        "owner": "20261209-085740-storage-lang-first-6-preserved-6c6ef8a5",
++        "access": "ordinary",
++        "state": "live",
++        "rel": "work/20261209-085740-storage-lang-first-6-preserved-6c6ef8a5/20261209-085740-storage-lang-first-6-preserved-6c6ef8a5.001.b120de",
++        "disposition": null,
++        "digest": null,
++        "reserved": 2147483648,
++        "reserved_inodes": 0
++      },
++      {
++        "id": "20261209-085754-storage-guava-undo-0-bounded-chains-a806f775.001.441293",
++        "generation": "14e883b847a8144c4b37ee0ec8cdb220",
++        "kind": "work",
++        "owner": "20261209-085754-storage-guava-undo-0-bounded-chains-a806f775",
++        "access": "ordinary",
++        "state": "live",
++        "rel": "work/20261209-085754-storage-guava-undo-0-bounded-chains-a806f775/20261209-085754-storage-guava-undo-0-bounded-chains-a806f775.001.441293",
++        "disposition": null,
++        "digest": null,
++        "reserved": 2147483648,
++        "reserved_inodes": 0
++      },
++      {
++        "id": "2c45aef03467d219e3f8861096e4102ee84dd99978febc03d79d3665b98f5e4a",
++        "generation": "0ad691b5ebb4b74f90da8e332e7f2356",
++        "kind": "inputs",
++        "owner": "pin-job",
++        "access": "ordinary",
++        "state": "live",
++        "rel": "inputs/ordinary/2c45aef03467d219e3f8861096e4102ee84dd99978febc03d79d3665b98f5e4a",
++        "disposition": "A fresh archive cache reproduced the tool digests, signing-key fingerprints and coverage of all 22 pinned revisions. The complete disposable restore also passed undo and purge.",
++        "digest": "1e3891b500ddda173825e7603ef2d9eecd04a8c94a7729bccc7e8f3376a0ed53",
++        "reserved": 0,
++        "reserved_inodes": 0
++      },
++      {
++        "id": "2cfab259c1264d1e1a28832a3b3ef9c3",
++        "generation": "1082b2ebeee87c739413bb342de7e055",
++        "kind": "scratch",
++        "owner": "20261209-084353-storage-guava-undo-a-bounded-chains-dc600d67",
++        "access": "ordinary",
++        "state": "live",
++        "rel": "scratch/20261209-084353-storage-guava-undo-a-bounded-chains-dc600d67/2cfab259c1264d1e1a28832a3b3ef9c3",
++        "disposition": null,
++        "digest": null,
++        "reserved": 0,
++        "reserved_inodes": 0
++      },
++      {
++        "id": "340daf3992eac24e4c211df577e4b6f7",
++        "generation": "ce9a9d2c65c1058bebac5069663f36e4",
++        "kind": "scratch",
++        "owner": "20261209-084341-storage-lang-first-5-precise-87ae39f4",
++        "access": "ordinary",
++        "state": "live",
++        "rel": "scratch/20261209-084341-storage-lang-first-5-precise-87ae39f4/340daf3992eac24e4c211df577e4b6f7",
++        "disposition": null,
++        "digest": null,
++        "reserved": 0,
++        "reserved_inodes": 0
++      },
++      {
++        "id": "5fa51ea8a0a576edf546d4579d8caa20",
++        "generation": "2f89d32d1bc19845eea1909ea0b26d70",
++        "kind": "scratch",
++        "owner": "storage-hardening",
++        "access": "ordinary",
++        "state": "live",
++        "rel": "scratch/storage-hardening/5fa51ea8a0a576edf546d4579d8caa20",
++        "disposition": null,
++        "digest": null,
++        "reserved": 0,
++        "reserved_inodes": 0
++      },
++      {
++        "id": "63428b843d9c1c5f49c1cb23622d89be",
++        "generation": "c5a74de25a970098626b3ba9ac27112e",
++        "kind": "scratch",
++        "owner": "storage-hardening",
++        "access": "ordinary",
++        "state": "live",
++        "rel": "scratch/storage-hardening/63428b843d9c1c5f49c1cb23622d89be",
++        "disposition": null,
++        "digest": null,
++        "reserved": 0,
++        "reserved_inodes": 0
++      },
++      {
++        "id": "6b6d906ff2d59943fe0ebeb378d0bfff",
++        "generation": "1c9094de7a166034bcabab6c391c7fd3",
++        "kind": "scratch",
++        "owner": "storage-hardening",
++        "access": "ordinary",
++        "state": "live",
++        "rel": "scratch/storage-hardening/6b6d906ff2d59943fe0ebeb378d0bfff",
++        "disposition": null,
++        "digest": null,
++        "reserved": 0,
++        "reserved_inodes": 0
++      },
++      {
++        "id": "6da3139aaef5bc3f033b3695194bfe65",
++        "generation": "e50a5cbaba1ce1e221d281edcbc60497",
++        "kind": "scratch",
++        "owner": "storage-hardening",
++        "access": "ordinary",
++        "state": "live",
++        "rel": "scratch/storage-hardening/6da3139aaef5bc3f033b3695194bfe65",
++        "disposition": null,
++        "digest": null,
++        "reserved": 0,
++        "reserved_inodes": 0
++      },
++      {
++        "id": "6f4cf95262b566517e5f9d792f17b386cfce72c65dbc40fd5aacb154823fcb6d",
++        "generation": "09fcb0ca93a8ec67853e6fd8b19e2b1b",
++        "kind": "inputs",
++        "owner": "resolver",
++        "access": "ordinary",
++        "state": "live",
++        "rel": "inputs/ordinary/6f4cf95262b566517e5f9d792f17b386cfce72c65dbc40fd5aacb154823fcb6d",
++        "disposition": "complete ordinary generation has verified archive custody",
++        "digest": "93765d98cde5e00739ec4d99dc385cb6c0354f2ae2836498acfadf6f45918441",
++        "reserved": 0,
++        "reserved_inodes": 0
++      },
++      {
++        "id": "73b6ac2dcbcf5fe1c8cd3d35f80bb375",
++        "generation": "29cec3ff582a831dcaad66acce478d41",
++        "kind": "staging",
++        "owner": "resolver",
++        "access": "ordinary",
++        "state": "purged",
++        "rel": "staging/resolver/73b6ac2dcbcf5fe1c8cd3d35f80bb375",
++        "disposition": "published or verified handoff",
++        "digest": null,
++        "reserved": 0,
++        "reserved_inodes": 0
++      },
++      {
++        "id": "768f7c1fc0056cf849133b035f5223500ff6227e7aca881f89d2b18a4219a4a3",
++        "generation": "2af9a7bb7db5fd50dc2ab06af359ac52",
++        "kind": "inputs",
++        "owner": "resolver",
++        "access": "ordinary",
++        "state": "live",
++        "rel": "inputs/ordinary/768f7c1fc0056cf849133b035f5223500ff6227e7aca881f89d2b18a4219a4a3",
++        "disposition": "complete ordinary generation has verified archive custody",
++        "digest": "728eb1e4b7ad080940ff95bfb1f67051961a2e73f68ae1f33d3b38b5fdcfb51f",
++        "reserved": 0,
++        "reserved_inodes": 0
++      },
++      {
++        "id": "962464624517cab68fce8b664506e4de",
++        "generation": "b8f22ffd86e373aed74c4c021e9e52d6",
++        "kind": "scratch",
++        "owner": "20261209-085740-storage-guava-first-bounded-chains-c6bc3f51",
++        "access": "ordinary",
++        "state": "live",
++        "rel": "scratch/20261209-085740-storage-guava-first-bounded-chains-c6bc3f51/962464624517cab68fce8b664506e4de",
++        "disposition": null,
++        "digest": null,
++        "reserved": 0,
++        "reserved_inodes": 0
++      },
++      {
++        "id": "a3e2b78c02a7fffc082136e0b7ed31afdcf53a11315d5b7d9a7448df79decf73",
++        "generation": "c45247e0987fee23f599f556e21ed41a",
++        "kind": "inputs",
++        "owner": "resolver",
++        "access": "ordinary",
++        "state": "live",
++        "rel": "inputs/ordinary/a3e2b78c02a7fffc082136e0b7ed31afdcf53a11315d5b7d9a7448df79decf73",
++        "disposition": "complete ordinary generation has verified archive custody",
++        "digest": "295a53fb8db8ca2d7b963b906390f7784028b1c9de666477208501b3f131ca7a",
++        "reserved": 0,
++        "reserved_inodes": 0
++      },
++      {
++        "id": "a8c817f067be99a8e9f5c03be371d2d800cbdf2a8c536bae951b64c51bd8a792",
++        "generation": "d45633bf31f871540ab99b7985a18c04",
++        "kind": "inputs",
++        "owner": "resolver",
++        "access": "ordinary",
++        "state": "live",
++        "rel": "inputs/ordinary/a8c817f067be99a8e9f5c03be371d2d800cbdf2a8c536bae951b64c51bd8a792",
++        "disposition": "complete ordinary generation has verified archive custody",
++        "digest": "9b92cd7ee945d6a2509e7f2df07c0f187159a9b164335b171c3a24919359a97e",
++        "reserved": 0,
++        "reserved_inodes": 0
++      },
++      {
++        "id": "af45a7326052b791612d42217b20fac74b9117510f758875ee9d073ff4c30f15",
++        "generation": "92bbb700efdc205daeb22184c0a35e60",
++        "kind": "inputs",
++        "owner": "resolver",
++        "access": "ordinary",
++        "state": "live",
++        "rel": "inputs/ordinary/af45a7326052b791612d42217b20fac74b9117510f758875ee9d073ff4c30f15",
++        "disposition": "disposable replay, both pins verified off machine",
++        "digest": "e05dc392b818dcaaab296abe6aa405f5180d719a53366589d562ce2e36f7d2b4",
++        "reserved": 0,
++        "reserved_inodes": 0
++      },
++      {
++        "id": "b49dfdf489479ce2a316bf6b03bc8283",
++        "generation": "19763715353bde386b4a13885c8d9476",
++        "kind": "scratch",
++        "owner": "20261209-085740-storage-lang-first-6-preserved-6c6ef8a5",
++        "access": "ordinary",
++        "state": "live",
++        "rel": "scratch/20261209-085740-storage-lang-first-6-preserved-6c6ef8a5/b49dfdf489479ce2a316bf6b03bc8283",
++        "disposition": null,
++        "digest": null,
++        "reserved": 0,
++        "reserved_inodes": 0
++      },
++      {
++        "id": "b569350b8c460292367ba31e2ccf494d9186ce6efb312471206fb8f212e9de5c",
++        "generation": "83894f1136513bba715b29647b09f044",
++        "kind": "inputs",
++        "owner": "spring-cutover",
++        "access": "ordinary",
++        "state": "live",
++        "rel": "inputs/ordinary/b569350b8c460292367ba31e2ccf494d9186ce6efb312471206fb8f212e9de5c",
++        "disposition": null,
++        "digest": "be29b5082d5009e613ac1de2b01413146547b599e86c6c742f8b4309050b789e",
++        "reserved": 0,
++        "reserved_inodes": 0
++      },
++      {
++        "id": "b830129ac01f6dd42c4972ee6d0a274d",
++        "generation": "6ed7e02c5373f490d64770d074a7bb83",
++        "kind": "scratch",
++        "owner": "20261209-085740-storage-lang-first-6-precise-ce1d0830",
++        "access": "ordinary",
++        "state": "live",
++        "rel": "scratch/20261209-085740-storage-lang-first-6-precise-ce1d0830/b830129ac01f6dd42c4972ee6d0a274d",
++        "disposition": null,
++        "digest": null,
++        "reserved": 0,
++        "reserved_inodes": 0
++      },
++      {
++        "id": "bca757777ec9a7171e06d5836527b3d1",
++        "generation": "e40231b771fefdf8e3112c0d1f44eda0",
++        "kind": "scratch",
++        "owner": "20261209-084341-storage-lang-first-5-preserved-28dfce64",
++        "access": "ordinary",
++        "state": "live",
++        "rel": "scratch/20261209-084341-storage-lang-first-5-preserved-28dfce64/bca757777ec9a7171e06d5836527b3d1",
++        "disposition": null,
++        "digest": null,
++        "reserved": 0,
++        "reserved_inodes": 0
++      },
++      {
++        "id": "c48d6ea2743099e9986d467237a710bb",
++        "generation": "4d6a97e9bb94fbcc62d265bee56b9d0b",
++        "kind": "staging",
++        "owner": "storage-hardening",
++        "access": "ordinary",
++        "state": "live",
++        "rel": "staging/storage-hardening/c48d6ea2743099e9986d467237a710bb",
++        "disposition": "published or verified handoff",
++        "digest": null,
++        "reserved": 0,
++        "reserved_inodes": 0
++      },
++      {
++        "id": "ca9424de620a22ee5383d2763cd2e4accee3e82462ea8c1920a29e2162d93224",
++        "generation": "5c080e2bda1e557c6674c0cfaefe3b3a",
++        "kind": "inputs",
++        "owner": "resolver",
++        "access": "ordinary",
++        "state": "live",
++        "rel": "inputs/ordinary/ca9424de620a22ee5383d2763cd2e4accee3e82462ea8c1920a29e2162d93224",
++        "disposition": "The restored Vert.x parent matched both pre-migration JARs by their archive bytes. The reconstruction is retained by the recorded source commits.",
++        "digest": "120f326cfaa9ebe2c8e9d07eb034be151036dba1d61525ab49348b2fb3615099",
++        "reserved": 0,
++        "reserved_inodes": 0
++      },
++      {
++        "id": "cbea17ed52268f2a517cae2ee060a498",
++        "generation": "5c10217eff0eb378cbe4c410b7de74bc",
++        "kind": "scratch",
++        "owner": "20261209-085754-storage-guava-undo-0-bounded-chains-a806f775",
++        "access": "ordinary",
++        "state": "live",
++        "rel": "scratch/20261209-085754-storage-guava-undo-0-bounded-chains-a806f775/cbea17ed52268f2a517cae2ee060a498",
++        "disposition": null,
++        "digest": null,
++        "reserved": 0,
++        "reserved_inodes": 0
++      },
++      {
++        "id": "d1eaf6540a844e7b430b66088714e856",
++        "generation": "f5655be6d95e22f0603f994a03327463",
++        "kind": "staging",
++        "owner": "storage-hardening",
++        "access": "ordinary",
++        "state": "live",
++        "rel": "staging/storage-hardening/d1eaf6540a844e7b430b66088714e856",
++        "disposition": "published or verified handoff",
++        "digest": null,
++        "reserved": 0,
++        "reserved_inodes": 0
++      },
++      {
++        "id": "e0757baa3ce831254a371a3d0bfeb2e799e41461f00fcc6adbbc0232a08b6f81",
++        "generation": "2e150fbd13502dc1d9b57258e844a0f6",
++        "kind": "inputs",
++        "owner": "resolver",
++        "access": "ordinary",
++        "state": "live",
++        "rel": "inputs/ordinary/e0757baa3ce831254a371a3d0bfeb2e799e41461f00fcc6adbbc0232a08b6f81",
++        "disposition": "complete ordinary generation has verified archive custody",
++        "digest": "3c00de71fc4d68d22addbee0a17e8b8b456100872d7e87b12255f76f7dc537f9",
++        "reserved": 0,
++        "reserved_inodes": 0
++      },
++      {
++        "id": "e67d57db069f765408859a4f038e2846",
++        "generation": "1228715f99e0a4c77f0f7be7b868d056",
++        "kind": "staging",
++        "owner": "spring-cutover",
++        "access": "ordinary",
++        "state": "purged",
++        "rel": "staging/spring-cutover/e67d57db069f765408859a4f038e2846",
++        "disposition": "published or verified handoff",
++        "digest": null,
++        "reserved": 0,
++        "reserved_inodes": 0
++      },
++      {
++        "id": "e927eff647b0fdd1c5b4e9311915e31e",
++        "generation": "7e3c86ebaf563935c858686cb5744286",
++        "kind": "staging",
++        "owner": "resolver",
++        "access": "ordinary",
++        "state": "purged",
++        "rel": "staging/resolver/e927eff647b0fdd1c5b4e9311915e31e",
++        "disposition": "published or verified handoff",
++        "digest": null,
++        "reserved": 0,
++        "reserved_inodes": 0
++      },
++      {
++        "id": "e9546eecfead8809830fcff835ab1ee6",
++        "generation": "5934754a44802e0145192f6dd5747b1b",
++        "kind": "scratch",
++        "owner": "storage-hardening",
++        "access": "ordinary",
++        "state": "live",
++        "rel": "scratch/storage-hardening/e9546eecfead8809830fcff835ab1ee6",
++        "disposition": null,
++        "digest": null,
++        "reserved": 0,
++        "reserved_inodes": 0
++      },
++      {
++        "id": "f84a9df474e83256f4fda803f7d9eef8",
++        "generation": "019a3027492fef9153f358bb929d969e",
++        "kind": "scratch",
++        "owner": "storage-hardening",
++        "access": "ordinary",
++        "state": "live",
++        "rel": "scratch/storage-hardening/f84a9df474e83256f4fda803f7d9eef8",
++        "disposition": null,
++        "digest": null,
++        "reserved": 0,
++        "reserved_inodes": 0
++      }
++    ],
++    "leases": [],
++    "unregistered": [],
++    "collectReservedBytes": 16384,
++    "releaseDays": 1
++  },
++  "attempt": "20261209-092959-switch-the-spring-pilot-and-prove-its-wh-e27f3b44ad2e.001.37df81"
++}
