@@ -1,0 +1,73 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "pr-commons-collect-701-3c0a3c64defd-proof",
+  "created": "2026-12-10T04:32:23.057076+00:00",
+  "title": "Commons Collections #701: view-removal totals and fail-fast reads on both pins",
+  "template": {},
+  "rows": [
+    {
+      "row": "review",
+      "override": {
+        "title": "Commons Collections #701: view-removal totals and fail-fast reads on both pins",
+        "description": "Check occurrence totals after iterator removal in both backed-view orders, and whether a primed reader notices each writer. Inspect the attached test classifier separately when its original archives are identified.",
+        "purpose": "test",
+        "workload": "generic",
+        "case": "pr-commons-collect-701-3c0a3c64defd",
+        "labels": {
+          "capability": [
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac"
+        ],
+        "needs": [
+          {
+            "readiness": "07b014260762a4dd60e31df3423d4a5c44e0a740905c5f5a7c23509e08c7d98e"
+          }
+        ],
+        "projectWork": {
+          "directory": "verification/projects/apache/commons-collections/701/a70ffd614602fa07d2429d76f77abcd1816d0be9-e218502f9f82237404bbce8e8ba5f81ffb467198/assessments/commission05-first",
+          "key": "c7a74b01583204f5f8cf1b2b4b6299e4734407cc1cb32b48fccc689fc0c32210",
+          "inputs": {
+            "verification/projects/apache/commons-collections/701/a70ffd614602fa07d2429d76f77abcd1816d0be9-e218502f9f82237404bbce8e8ba5f81ffb467198/assessments/commission05-first/comparison.json": "349a050be8c5c909c4501a091b5eb773335e6ed2ea8e98c0a6e8f0b2b19b88f1",
+            "verification/projects/apache/commons-collections/701/a70ffd614602fa07d2429d76f77abcd1816d0be9-e218502f9f82237404bbce8e8ba5f81ffb467198/assessments/commission05-first/plan.json": "01cd8cd6bab1e362c944eaf8bbbe08900a1b794f3318444083d45d142b764ea6",
+            "verification/projects/apache/commons-collections/701/a70ffd614602fa07d2429d76f77abcd1816d0be9-e218502f9f82237404bbce8e8ba5f81ffb467198/assessments/commission05-first/handoff.json": "6602154dccb56fae3b46b0094bcb9d2ce52f28a495a63f3fbf5b66641f8eec40",
+            "llm-dlc/tools/project_worker.py": "23cad888baed9d42b33009cc401bda4352fb91521be3beb2db2d78792f8fcc5f",
+            "llm-dlc/tools/project_evidence.py": "28ce7e4c1ab09cdf8adaea8cc15f356b649185ec20f307532f327ef4773b18fd",
+            "llm-dlc/tools/project_reuse.py": "8da3a71c381596a7deffad01c251285be8a219511f4113c2bf4c7ad2145a252e",
+            "llm-dlc/tools/case_helpers.py": "ea2b99768329fc5f654d359496d640e61b184f6beae80b8c1932ce73b0304f30",
+            "jobs/project_inputs.py": "e92910d6b7749e7665c991f99bc256b08689e5254f0e34bc6e1bd3314171cd79",
+            "examples/tools/targets/public_comparison.py": "9ef1ea367b0a205f758686e56683dadd39b5598b3ad1897e2544cc432b44a806",
+            "examples/tools/targets/java/UpgradeObservation.java": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+            "llm-dlc/tools/project_environment.py": "4aed8d286ab3fcfcbf35d9774e36d3aaeb1468d94d288c8d4f1bda2fd24342a1",
+            "llm-dlc/tools/project_routing.py": "5693ad98a61b06090de802a9201c5dff65f98799c1e8da997ce22a97a5ab71b1",
+            "verification/projects/apache/commons-collections/701/a70ffd614602fa07d2429d76f77abcd1816d0be9-e218502f9f82237404bbce8e8ba5f81ffb467198/assessments/commission05-first/public/comparison.json": "00b20ba0d5e510145a729f7328f997d1c67b995dd1984042b2d027146cd9b959",
+            "verification/projects/apache/commons-collections/701/a70ffd614602fa07d2429d76f77abcd1816d0be9-e218502f9f82237404bbce8e8ba5f81ffb467198/assessments/commission05-first/public/runtime.json": "5bc05b7ceab0161df10d18e96c0f37ae904b6f4d82c2209c4037efafce460e9a",
+            "verification/projects/apache/commons-collections/701/a70ffd614602fa07d2429d76f77abcd1816d0be9-e218502f9f82237404bbce8e8ba5f81ffb467198/assessments/commission05-first/public/caller/PublicCaller.java": "5068a284eb93cb56afdc20ef7ef40c579abbe1672d6fa8c487021fb135aea702"
+          }
+        },
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 3,
+          "memory": "6G",
+          "duration": "10m"
+        },
+        "steps": [
+          {
+            "name": "Read both view orders, direct-removal controls and the primed iterator on parent and landing",
+            "run": "python3 llm-dlc/tools/project_worker.py verification/projects/apache/commons-collections/701/a70ffd614602fa07d2429d76f77abcd1816d0be9-e218502f9f82237404bbce8e8ba5f81ffb467198/assessments/commission05-first c7a74b01583204f5f8cf1b2b4b6299e4734407cc1cb32b48fccc689fc0c32210",
+            "phase": "other"
+          }
+        ],
+        "outputs": [
+          "verification/projects/apache/commons-collections/701/a70ffd614602fa07d2429d76f77abcd1816d0be9-e218502f9f82237404bbce8e8ba5f81ffb467198/assessments/commission05-first/runs"
+        ],
+        "expected": "Both named view orders reproduce stale totals on the parent and consistent totals on the landing. The primed reader distinguishes all three writer histories at the registered owner states. Retain both sides of each observation and the attached-test-archive role decision."
+      }
+    }
+  ]
+}
