@@ -1,0 +1,235 @@
+{
+  "argv": [
+    "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/2df8df0c781fee2671f6856b75103ec688ea2106/jvmcontract",
+    "prove",
+    "PublicCaller#roundTrips(int)",
+    "--classes",
+    "/tmp/project-proof-1bqyi34a/checker-caller",
+    "--classpath",
+    "/tmp/project-proof-1bqyi34a/classpath/fix/commons-codec-1.22.1-SNAPSHOT.jar",
+    "--engine",
+    "native",
+    "--gaps",
+    "strict",
+    "--assume",
+    "u >= 0 && u <= 255",
+    "--assert",
+    "result",
+    "--timeout",
+    "60",
+    "--unwind",
+    "32",
+    "--max-array-length",
+    "96",
+    "--json"
+  ],
+  "exitCode": 1,
+  "verdicts": [
+    {
+      "wire_version": 1,
+      "verdict": "unverifiable",
+      "target": "PublicCaller#roundTrips(int)",
+      "domain": "u: int",
+      "assume": "u >= 0 && u <= 255",
+      "assert": "result",
+      "throws": [],
+      "throws_checked": [],
+      "counterexample": null,
+      "proof": null,
+      "problem": "The tool's own checker's counterexample roundTrips(u=10) does not reproduce: the method returns true in the interpreter and the property holds on it. The path to it goes past a loop the tool's own checker covers by an invariant (java.util.Arrays.fill at pc 5): the invariant says less of the loop than its iterations do, so a state past it may be one no run reaches, and nothing is proved or refuted. The first stop is that the unwinding of 1 loop was exhausted at --unwind 32: java.util.Arrays.fill (line 3287, pc 5), which goes round 71 times: --unwind 71 covers it. Run it again with --unwind 71, which follows every iteration exactly",
+      "statement": "/tmp/jvmcontract-property-10059-1796887618093290163-0/harness/PropertyHarness.java",
+      "findings": [
+        {
+          "rule_id": "unverifiable",
+          "message": "PublicCaller#roundTrips(int) cannot be verified: The tool's own checker's counterexample roundTrips(u=10) does not reproduce: the method returns true in the interpreter and the property holds on it. The path to it goes past a loop the tool's own checker covers by an invariant (java.util.Arrays.fill at pc 5): the invariant says less of the loop than its iterations do, so a state past it may be one no run reaches, and nothing is proved or refuted. The first stop is that the unwinding of 1 loop was exhausted at --unwind 32: java.util.Arrays.fill (line 3287, pc 5), which goes round 71 times: --unwind 71 covers it. Run it again with --unwind 71, which follows every iteration exactly",
+          "uri": null,
+          "line": 20
+        }
+      ],
+      "output": "✗ PublicCaller#roundTrips(int) cannot be verified: The tool's own checker's counterexample roundTrips(u=10) does not reproduce: the method returns true in the interpreter and the property holds on it. The path to it goes past a loop the tool's own checker covers by an invariant (java.util.Arrays.fill at pc 5): the invariant says less of the loop than its iterations do, so a state past it may be one no run reaches, and nothing is proved or refuted. The first stop is that the unwinding of 1 loop was exhausted at --unwind 32: java.util.Arrays.fill (line 3287, pc 5), which goes round 71 times: --unwind 71 covers it. Run it again with --unwind 71, which follows every iteration exactly\n",
+      "work": "/tmp/jvmcontract-property-10059-1796887618093290163-0",
+      "search": {
+        "engine": "native",
+        "checker": "jvmcontract's own checker (CaDiCaL)",
+        "seconds": 0.044282749,
+        "properties": 1,
+        "unwind": 32,
+        "max_array_length": 96,
+        "stage": "[0:20]",
+        "native": {
+          "paths": 30,
+          "merges": 0,
+          "solver_calls": 228,
+          "solving_seconds": 0.012774728,
+          "gates_evaluated": 11929,
+          "evaluating_seconds": 0.000244795,
+          "divisions": 0,
+          "divisions_built": 0,
+          "multiplications": 0,
+          "multiplications_built": 0,
+          "variables": 5785,
+          "clauses": 11989,
+          "seconds": 0.042010723,
+          "loading_seconds": 0.001069111,
+          "decoding_seconds": 0.000374956,
+          "encoding_seconds": 0.007446126,
+          "witness_seconds": 0.001275051,
+          "loops": [
+            "java.util.Arrays.fill at pc 5"
+          ],
+          "exhausted_unwinding": [
+            {
+              "class": "java.util.Arrays",
+              "method": "fill",
+              "pc": 5,
+              "line": 3287,
+              "unwind": 32,
+              "trips": 71,
+              "covering_unwind": 71
+            }
+          ]
+        },
+        "gap_mode": "strict",
+        "deadline_seconds": 60.0,
+        "runs": [
+          {
+            "checker": "native",
+            "purpose": "proof",
+            "stage": null,
+            "budget_seconds": 60.0,
+            "seconds": 0.042,
+            "ended": "violation",
+            "ending": "counterexample",
+            "phases": {
+              "loading": 0.001,
+              "lowering": 0.0,
+              "symbolic": 0.019,
+              "encoding": 0.007,
+              "solving": 0.013,
+              "trace": 0.001,
+              "other": 0.0
+            },
+            "formula": {
+              "variables": 5785,
+              "clauses": 11989
+            }
+          }
+        ],
+        "phases": {
+          "seconds": 0.062,
+          "setup": 0.001,
+          "harness": 0.0,
+          "gaps": 0.0,
+          "contracts": 0.0,
+          "runs": 0.042,
+          "replay": 0.005,
+          "jvm": 0.0,
+          "other": 0.013
+        }
+      },
+      "replay": {
+        "by": "interpreter",
+        "reproduced": false
+      },
+      "stated": {
+        "kind": "property",
+        "domain": {
+          "parameters": [
+            {
+              "name": "u",
+              "type": "int",
+              "kind": "primitive",
+              "null": false
+            }
+          ],
+          "shared_arrays": false,
+          "text": "u: int"
+        },
+        "assumptions": [
+          {
+            "kind": "precondition",
+            "text": "u >= 0 && u <= 255",
+            "basis": "stated"
+          },
+          {
+            "kind": "initialization",
+            "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+            "basis": "engine"
+          }
+        ],
+        "observations": {
+          "result": "the result and the parameters, against result",
+          "exceptions": "none may be thrown"
+        },
+        "bounds": {
+          "unwind": 32,
+          "max_array_length": null,
+          "complete": false
+        },
+        "models": {
+          "used": true,
+          "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
+          "classes": 40,
+          "jdk": "21.0.13"
+        },
+        "checker": {
+          "engine": "native",
+          "name": "jvmcontract's own checker (CaDiCaL)",
+          "solver": "CaDiCaL 1.9.5 (bundled)",
+          "fallback": null,
+          "sat": {
+            "solver": "CaDiCaL",
+            "version": "1.9.5",
+            "source": "bundled by the Rust crate cadical 0.1.16",
+            "configuration": [
+              "CaDiCaL's default options",
+              "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
+              "the run's deadline through CaDiCaL's terminate callback",
+              "a branch probe's budget in conflicts, counted as the clauses learned and stopped through the terminate callback"
+            ]
+          }
+        },
+        "gap_mode": "strict",
+        "confirmation": null
+      }
+    }
+  ],
+  "jvmReadbacks": [
+    {
+      "args": [
+        "1"
+      ],
+      "value": true
+    },
+    {
+      "args": [
+        "16"
+      ],
+      "value": true
+    },
+    {
+      "args": [
+        "47"
+      ],
+      "value": true
+    },
+    {
+      "args": [
+        "255"
+      ],
+      "value": true
+    }
+  ],
+  "callerClassSha256": {
+    "PublicCaller.class": "e76fc06707849a7e6d7257cbd344f41f2c3612739f651ce4dbc00e5df891cfb2",
+    "RoundTripReplay.class": "9929aa77c75d3054e1649dcca0e9570adafd1766d438291b5db63881869a424b"
+  },
+  "classpath": [
+    {
+      "file": "fix/commons-codec-1.22.1-SNAPSHOT.jar",
+      "sha256": "53aa87c18c4d3b419b031b85c734a3fd3c76ddaee34d2de7cca5669d3c9dc268"
+    }
+  ],
+  "stdout": "[\n  {\n    \"wire_version\": 1,\n    \"verdict\": \"unverifiable\",\n    \"target\": \"PublicCaller#roundTrips(int)\",\n    \"domain\": \"u: int\",\n    \"assume\": \"u >= 0 && u <= 255\",\n    \"assert\": \"result\",\n    \"throws\": [],\n    \"throws_checked\": [],\n    \"counterexample\": null,\n    \"proof\": null,\n    \"problem\": \"The tool's own checker's counterexample roundTrips(u=10) does not reproduce: the method returns true in the interpreter and the property holds on it. The path to it goes past a loop the tool's own checker covers by an invariant (java.util.Arrays.fill at pc 5): the invariant says less of the loop than its iterations do, so a state past it may be one no run reaches, and nothing is proved or refuted. The first stop is that the unwinding of 1 loop was exhausted at --unwind 32: java.util.Arrays.fill (line 3287, pc 5), which goes round 71 times: --unwind 71 covers it. Run it again with --unwind 71, which follows every iteration exactly\",\n    \"statement\": \"/tmp/jvmcontract-property-10059-1796887618093290163-0/harness/PropertyHarness.java\",\n    \"findings\": [\n      {\n        \"rule_id\": \"unverifiable\",\n        \"message\": \"PublicCaller#roundTrips(int) cannot be verified: The tool's own checker's counterexample roundTrips(u=10) does not reproduce: the method returns true in the interpreter and the property holds on it. The path to it goes past a loop the tool's own checker covers by an invariant (java.util.Arrays.fill at pc 5): the invariant says less of the loop than its iterations do, so a state past it may be one no run reaches, and nothing is proved or refuted. The first stop is that the unwinding of 1 loop was exhausted at --unwind 32: java.util.Arrays.fill (line 3287, pc 5), which goes round 71 times: --unwind 71 covers it. Run it again with --unwind 71, which follows every iteration exactly\",\n        \"uri\": null,\n        \"line\": 20\n      }\n    ],\n    \"output\": \"✗ PublicCaller#roundTrips(int) cannot be verified: The tool's own checker's counterexample roundTrips(u=10) does not reproduce: the method returns true in the interpreter and the property holds on it. The path to it goes past a loop the tool's own checker covers by an invariant (java.util.Arrays.fill at pc 5): the invariant says less of the loop than its iterations do, so a state past it may be one no run reaches, and nothing is proved or refuted. The first stop is that the unwinding of 1 loop was exhausted at --unwind 32: java.util.Arrays.fill (line 3287, pc 5), which goes round 71 times: --unwind 71 covers it. Run it again with --unwind 71, which follows every iteration exactly\\n\",\n    \"work\": \"/tmp/jvmcontract-property-10059-1796887618093290163-0\",\n    \"search\": {\n      \"engine\": \"native\",\n      \"checker\": \"jvmcontract's own checker (CaDiCaL)\",\n      \"seconds\": 0.044282749,\n      \"properties\": 1,\n      \"unwind\": 32,\n      \"max_array_length\": 96,\n      \"stage\": \"[0:20]\",\n      \"native\": {\n        \"paths\": 30,\n        \"merges\": 0,\n        \"solver_calls\": 228,\n        \"solving_seconds\": 0.012774728,\n        \"gates_evaluated\": 11929,\n        \"evaluating_seconds\": 0.000244795,\n        \"divisions\": 0,\n        \"divisions_built\": 0,\n        \"multiplications\": 0,\n        \"multiplications_built\": 0,\n        \"variables\": 5785,\n        \"clauses\": 11989,\n        \"seconds\": 0.042010723,\n        \"loading_seconds\": 0.001069111,\n        \"decoding_seconds\": 0.000374956,\n        \"encoding_seconds\": 0.007446126,\n        \"witness_seconds\": 0.001275051,\n        \"loops\": [\n          \"java.util.Arrays.fill at pc 5\"\n        ],\n        \"exhausted_unwinding\": [\n          {\n            \"class\": \"java.util.Arrays\",\n            \"method\": \"fill\",\n            \"pc\": 5,\n            \"line\": 3287,\n            \"unwind\": 32,\n            \"trips\": 71,\n            \"covering_unwind\": 71\n          }\n        ]\n      },\n      \"gap_mode\": \"strict\",\n      \"deadline_seconds\": 60.0,\n      \"runs\": [\n        {\n          \"checker\": \"native\",\n          \"purpose\": \"proof\",\n          \"stage\": null,\n          \"budget_seconds\": 60.0,\n          \"seconds\": 0.042,\n          \"ended\": \"violation\",\n          \"ending\": \"counterexample\",\n          \"phases\": {\n            \"loading\": 0.001,\n            \"lowering\": 0.0,\n            \"symbolic\": 0.019,\n            \"encoding\": 0.007,\n            \"solving\": 0.013,\n            \"trace\": 0.001,\n            \"other\": 0.0\n          },\n          \"formula\": {\n            \"variables\": 5785,\n            \"clauses\": 11989\n          }\n        }\n      ],\n      \"phases\": {\n        \"seconds\": 0.062,\n        \"setup\": 0.001,\n        \"harness\": 0.0,\n        \"gaps\": 0.0,\n        \"contracts\": 0.0,\n        \"runs\": 0.042,\n        \"replay\": 0.005,\n        \"jvm\": 0.0,\n        \"other\": 0.013\n      }\n    },\n    \"replay\": {\n      \"by\": \"interpreter\",\n      \"reproduced\": false\n    },\n    \"stated\": {\n      \"kind\": \"property\",\n      \"domain\": {\n        \"parameters\": [\n          {\n            \"name\": \"u\",\n            \"type\": \"int\",\n            \"kind\": \"primitive\",\n            \"null\": false\n          }\n        ],\n        \"shared_arrays\": false,\n        \"text\": \"u: int\"\n      },\n      \"assumptions\": [\n        {\n          \"kind\": \"precondition\",\n          \"text\": \"u >= 0 && u <= 255\",\n          \"basis\": \"stated\"\n        },\n        {\n          \"kind\": \"initialization\",\n          \"text\": \"every JDK class is initialized already, its static initializer having run and thrown nothing\",\n          \"basis\": \"engine\"\n        }\n      ],\n      \"observations\": {\n        \"result\": \"the result and the parameters, against result\",\n        \"exceptions\": \"none may be thrown\"\n      },\n      \"bounds\": {\n        \"unwind\": 32,\n        \"max_array_length\": null,\n        \"complete\": false\n      },\n      \"models\": {\n        \"used\": true,\n        \"digest\": \"sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac\",\n        \"classes\": 40,\n        \"jdk\": \"21.0.13\"\n      },\n      \"checker\": {\n        \"engine\": \"native\",\n        \"name\": \"jvmcontract's own checker (CaDiCaL)\",\n        \"solver\": \"CaDiCaL 1.9.5 (bundled)\",\n        \"fallback\": null,\n        \"sat\": {\n          \"solver\": \"CaDiCaL\",\n          \"version\": \"1.9.5\",\n          \"source\": \"bundled by the Rust crate cadical 0.1.16\",\n          \"configuration\": [\n            \"CaDiCaL's default options\",\n            \"incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions\",\n            \"the run's deadline through CaDiCaL's terminate callback\",\n            \"a branch probe's budget in conflicts, counted as the clauses learned and stopped through the terminate callback\"\n          ]\n        }\n      },\n      \"gap_mode\": \"strict\",\n      \"confirmation\": null\n    }\n  }\n]\n",
+  "stderr": ""
+}
