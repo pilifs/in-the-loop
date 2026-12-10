@@ -75,6 +75,16 @@ def run(scope, *, check_installation=False):
     command(work,env,["git","remote","add","origin",str(scope/"remote.git")])
     objects = command(host,env,["git","rev-parse","--path-format=absolute","--git-path","objects"])
     (work/".git/objects/info/alternates").write_text(objects+"\n")
+    (scope/"remote.git/objects/info/alternates").write_text(objects+"\n")
+    # Reproduce only published facts. The candidate and its synthetic local parent never seed origin.
+    published = {b:command(host,os.environ,["git","rev-parse","--verify",f"refs/remotes/origin/{b}^{{commit}}"])
+                 for b in ("main","develop")}
+    for path in ("llm-dlc/allowlist.json","llm-dlc/reviewed-findings.json"):
+        if command(host,env,["git","rev-parse",f"{published['main']}:{path}"]) != command(host,env,["git","rev-parse",f"{source}:{path}"]):
+            raise ValueError("use the promotion rehearsal's authenticated decision seed for policy changes")
+    for branch, target in published.items():
+        command(scope/"remote.git",env,["git","update-ref","refs/heads/"+branch,target])
+    command(scope/"remote.git",env,["git","symbolic-ref","HEAD","refs/heads/main"])
     (work/".git"/sync.REHEARSAL_CHECKOUT).write_text(scope.name+"\n")
     command(work,env,["jj","git","init","--colocate"])
     cases = [Path(r["plan"]["path"]).parent for r in json.loads((HERE/"reviews.json").read_bytes())]
@@ -92,7 +102,11 @@ def run(scope, *, check_installation=False):
     tree = command(work,idx,["git","write-tree"])
     baseline = command(work,env,["git","commit-tree",tree,"-p",source,"-m","Isolated first-evidence publication inputs"])
     command(work,env,["git","update-ref","refs/heads/rehearsal-inputs",baseline])
+    command(work,env,["git","fetch","--no-tags","--quiet","origin"])
     command(work,env,["jj","git","import"])
+    for alias in ('revset-aliases."trunk()"','revset-aliases."immutable_heads()"'):
+        value = command(host,os.environ,["jj","--ignore-working-copy","config","get",alias])
+        command(work,env,["jj","--ignore-working-copy","config","set","--repo",alias,value])
     # Include the publisher's actual imported repository modules. The frame qualifier imports from lib/python.
     import project_review
     imported = set()
@@ -109,17 +123,16 @@ def run(scope, *, check_installation=False):
     command(work,env,[sys.executable,"llm-dlc/tools/sync.py","writer","init","--base",baseline,"--repository",scope.name])
     command(work,env,[sys.executable,"llm-dlc/tools/sync.py","writer","activate","--version","1"])
     if check_installation:
-        check = ("import sys,json,tempfile; from pathlib import Path; sys.path.insert(0,'llm-dlc/tools'); "
-                 "import project_review,writer_reviews,review_preparation; from commit_writer import Authority; "
+        check = ("import sys,json; from pathlib import Path; sys.path.insert(0,'llm-dlc/tools'); "
+                 "import project_review; from commit_writer import Authority, LINE; "
                  "a=Authority(Path.cwd()); case=Path(sys.argv[1]); pair=json.loads((case/'comparison.json').read_bytes()); "
-                 "cmd=writer_reviews.register(a,pair,{'jobs':[]}); frozen=a.directory/'prepared-reviews'/cmd['payload']['input']/'input'; "
-                 "review,manifest=review_preparation.prepare(frozen,Path(sys.argv[2]),repository=a.root); "
-                 "assert review['primaryOutcome']=='covered' and 'review.md' in manifest['files']")
-        command(work,env,[sys.executable,"-c",check,str(cases[0]),str(scope/"check")])
-        return {"prepared":str(cases[0])}
+                 "review=project_review.publish(Path.cwd(),pair,{'jobs':[]}); "
+                 "assert review['primaryOutcome']=='covered' and a.call('cat-file','blob',f'{a.ref(LINE)}:{case}/review.md')")
+        command(work,env,[sys.executable,"-c",check,str(cases[0])])
+        return {"published":str(cases[0]),"publishedBaseline":published}
     answer = scope/"readback.json"
     command(work,env,[sys.executable,str(Path(__file__).resolve().relative_to(ROOT)),"--readback",str(answer)])
-    return json.loads(answer.read_bytes())
+    return {**json.loads(answer.read_bytes()),"publishedBaseline":published}
 
 
 if __name__ == "__main__":
