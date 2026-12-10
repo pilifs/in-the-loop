@@ -1,0 +1,56 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "pr-commons-codec-434-6273afdee9af-paired",
+  "created": "2026-12-10T06:47:39.962332+00:00",
+  "template": {},
+  "title": "Qualify same-array Base16 recovery and its controls on the original JARs",
+  "rows": [
+    {
+      "row": "same-array",
+      "override": {
+        "title": "Qualify same-array Base16 recovery and its controls on the original JARs",
+        "description": "Run the seven registered material JVM histories through the application change plan on parent and landing. Keep the independent probe, per-history receipt and its first stop. RT.5 also has a separately registered 256-key qualification in the ordinary review.",
+        "case": "pr-commons-codec-434-6273afdee9af",
+        "purpose": "verify",
+        "workload": "verification",
+        "requires": [
+          "java",
+          "javac",
+          "git",
+          "jvmcontract"
+        ],
+        "labels": {
+          "capability": [
+            "public:jvm",
+            "target:change-plan"
+          ]
+        },
+        "needs": [
+          {
+            "readiness": "6f034b839b32a8d40411d55db99f7b8ed5fbbf63b63a9dbd0d3a7535d245a6aa"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "4m",
+          "timeout": "15m"
+        },
+        "steps": [
+          {
+            "name": "Qualify wire spelling and same-array recovery on both JARs",
+            "phase": "proof",
+            "run": "python3 verification/projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1/assessments/commission05-roundtrip/paired_same_array.py"
+          }
+        ],
+        "outputs": [
+          "verification/projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1/assessments/commission05-roundtrip/runs"
+        ],
+        "expected": "A paired change-plan receipt for each material public history with the original deployment and independent control, or the first failed operation."
+      }
+    }
+  ]
+}
