@@ -39657,250 +39657,258 @@
     },
     {
       "change_id": "yzvnnutqtpmslzvztzrtmywkzqrllolr",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "5c2f8a9fe2bdcc0baacbb32b67a9333c0d261cbe",
+      "immutable": true,
       "summary": "Record the watcher’s decisions and queue log for pr-jackson-core-1847-d9781829fdf3-brief-setup",
       "body": "Record the watcher’s progress on the single-agent run pr-jackson-core-1847-d9781829fdf3-brief-setup before landing its work.",
       "log_sha256": "260bb24aec30cd6a19886c56bc668f5761aa03c862ba451c112bed75c3ee2852"
     },
     {
       "change_id": "tsrnwnmuxslxqmrxztwwwlosqkturlrm",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "1c916c4c8453aaa20bb4d45eb6913d07452c06dd",
+      "immutable": true,
       "summary": "Record the completed project phase",
       "body": "pr-jackson-core-1847-d9781829fdf3-brief-setup finished its pinned setup phase.",
       "log_sha256": "260bb24aec30cd6a19886c56bc668f5761aa03c862ba451c112bed75c3ee2852"
     },
     {
       "change_id": "tznkqoosznvxozovxxytrmxoxrkxuptk",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "aa20cceb043ecb37dae0a7287d0804989ba31b00",
+      "immutable": true,
       "summary": "Put the setup record of pr-jackson-core-1847-d9781829fdf3-brief into its brief",
       "body": "The setup run pr-jackson-core-1847-d9781829fdf3-brief-setup left a 'Setup record' section in its record (jobs/setup.py writes it, in five fixed sections), and brief_queue.py put it into verification/projects/fasterxml/jackson-core/1847/e596bb432b9ad2b3527783030ab8720f0219a75f-270c08b82c722458aae5fc6d2a47085872044e42/pr-jackson-core-1847-d9781829fdf3-brief.md and ~/code/in-the-loop/verification/projects/fasterxml/jackson-core/1847/e596bb432b9ad2b3527783030ab8720f0219a75f-270c08b82c722458aae5fc6d2a47085872044e42/pr-jackson-core-1847-d9781829fdf3-brief.md, for the domain agent. The handoff written from it is refused ('match'): the setup run is continued for it.",
       "log_sha256": "260bb24aec30cd6a19886c56bc668f5761aa03c862ba451c112bed75c3ee2852"
     },
     {
       "change_id": "nurpyysokyuwwvrllqpyxxwxsxnuxror",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "a101a4941b29b592092ed15e0b37d4c47aaa30b2",
+      "immutable": true,
       "summary": "Pin jackson-core#1847's observation and compile JDK in its plan so the setup's handoff passes",
       "body": "The first landing of this setup stopped at its handoff check (setup-stop.json, first blocker 'match'): the frozen plan's observation and compile roles named the task caller-runtime but no JDK, and the environment check needs a match and a version for every role. Plan revision 1 (phase setup, project_plan.py revise) pins both roles exactly to the JDK the setup's receipts were built and run on: 21.0.13+9-LTS, Eclipse Adoptium, tree 254e8d049c51, the input lock's tool:jdk-21.0.13-9-LTS, as #1693 and #1698 pin it. The frozen plan is kept under plan-revisions/. setup.py expand read the pins into the case (planPins) and changed no tool or task, so no job ran again. Judgment J6 records the call; setup.py record --into rewrote the setup page's record. Verified by reading the handoff again with project_evidence.handoff: it is built with no refusal and no role blocked, where before it raised KeyError 'match'.",
       "log_sha256": "260bb24aec30cd6a19886c56bc668f5761aa03c862ba451c112bed75c3ee2852"
     },
     {
       "change_id": "krwkuqpskwrlvzuvlltsqmzlqswkzqru",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "68da631cf43a72acfb14d546e663fd2a7ce3fde1",
+      "immutable": true,
       "summary": "Record the continued project phase",
       "body": "pr-jackson-core-1847-d9781829fdf3-brief-setup is continued for what its setup still owes (handoff): 'match'",
       "log_sha256": "260bb24aec30cd6a19886c56bc668f5761aa03c862ba451c112bed75c3ee2852"
     },
     {
       "change_id": "svrsppyusnswpvlrwtozqvwstxvsxoym",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "85dced677362c7171e8cec6c381fce1ba0c1320e",
+      "immutable": true,
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
       "log_sha256": "260bb24aec30cd6a19886c56bc668f5761aa03c862ba451c112bed75c3ee2852"
     },
     {
       "change_id": "xmvlloonsztmzxzluotvlsxusslxnllq",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "ff08e7067d53509bfaa4a6316621249579fc8da1",
+      "immutable": true,
       "summary": "Record the watcher’s decisions and queue log for pr-jackson-core-1775-0c856beed399-brief-setup",
       "body": "Record the watcher’s progress on the single-agent run pr-jackson-core-1775-0c856beed399-brief-setup before landing its work.",
       "log_sha256": "260bb24aec30cd6a19886c56bc668f5761aa03c862ba451c112bed75c3ee2852"
     },
     {
       "change_id": "oymvktsqmuwqswoomxvvkoomqrzovumk",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "2375ef7e756e8ecdfac5c80f216a8b84057ec1c0",
+      "immutable": true,
       "summary": "Set up jackson-core #1775: request, pin job and judgment calls (verification pending)",
       "body": "The setup request for pr-jackson-core-1775-0c856beed399 now asks for the task template with the runtime closure (landed-tests at tests-run, caller-runtime at builds under the plan's name, rebuilt-inputs) on JDK 21.0.13+9, and rebuilds the parent tools.jackson:jackson-base:3.3.0-SNAPSHOT from jackson-bom's 3.3 branch, since 3.3.0 was released after the fix. The mirror path is corrected to the bare mirror this machine holds. Pin job 20261210-104856-pr-jackson-core-1775-pin-fa341d06 is queued (batch pr-jackson-core-1775-0c856beed399-pin); six judgment calls are recorded. Checked with setup.py check and expand.",
       "log_sha256": "2e940c6be18cb0b88e16400b36583bf397aa83a9f4cfcf9d556716524b15bde7"
     },
     {
       "change_id": "vlqsympnzxrnwqxxxrplpozkytrlnymn",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "cc6f563fa10838e3f737c2f3f4f4774e98e8d5c3",
+      "immutable": true,
       "summary": "Lock jackson-core #1775's inputs and queue the rebuild of jackson-base 3.3.0-SNAPSHOT (verification pending)",
       "body": "The pin job passed: both jackson-core pins are in the bare mirror (the parent's signature missing, the fix's key not among the batch's keys), JDK 21.0.13+9, Maven 3.10.0 and the wrapper's 3.9.11, and the rebuild rule chose jackson-bom 9136ddb4 (branch 3.3, 2026-11-03, stating 3.3.0-SNAPSHOT). The input lock is pinned with 8 entries and no problems. The readiness operation cfa95d3d9eaa for rebuilt-inputs is queued (batch pr-jackson-core-1775-0c856beed399); landed-tests and caller-runtime are written once it is ready.",
       "log_sha256": "2e940c6be18cb0b88e16400b36583bf397aa83a9f4cfcf9d556716524b15bde7"
     },
     {
       "change_id": "pnnwmnktvxkzsykmqqwkxzpkyworkmrr",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "03d075fd753afb44659d18dbccf65dd9d91d84c2",
+      "immutable": true,
       "summary": "Record the interim setup of jackson-core #1775 while its parent rebuild waits",
       "body": "The setup record on llm-dlc/loops/pr-jackson-core-1775-0c856beed399-brief-setup.md now says what was asked and that nothing is ready yet: the rebuilt-inputs operation cfa95d3d9eaa waits for the watcher to admit its resolution, and landed-tests and caller-runtime are written once it has a receipt. Written by setup.py record, which exits 1 until caller-runtime is ready.",
       "log_sha256": "2e940c6be18cb0b88e16400b36583bf397aa83a9f4cfcf9d556716524b15bde7"
     },
     {
       "change_id": "orumxqkuzzsvsnxxnrpnlsktrulxqyzp",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "f8ef6890510d231d8f96e8ca7cb5a8d4e7c7f7ce",
+      "immutable": true,
       "summary": "Queue jackson-core #1775's landed-tests and caller-runtime on the rebuilt jackson-base (verification pending)",
       "body": "The rebuild of tools.jackson:jackson-base:3.3.0-SNAPSHOT from jackson-bom 3.3 at 9136ddb4 passed (rebuilt-inputs, readiness cfa95d3d9eaa). setup.py tasks then wrote the readiness operations for landed-tests (tests-run, 46cd55f561c8) and caller-runtime (builds with the runtime closure, the plan's route, compile and observation task, 16ba6fd0552a), which read the kept tree at their door. Jobs 20261210-104856-pr-jackson-core-1775-pr-1775-landed-tests-ec582311 and 20261210-104856-pr-jackson-core-1775-pr-1775-caller-runti-dd8c6241 in batch pr-jackson-core-1775-0c856beed399; the setup record is updated and still says caller-runtime is not ready.",
       "log_sha256": "2e940c6be18cb0b88e16400b36583bf397aa83a9f4cfcf9d556716524b15bde7"
     },
     {
       "change_id": "nxnysoryvsxzponurssptwkqvvquspmv",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "4d004418cb1813cd62fd4878b0f3950bd1c1ea2e",
+      "immutable": true,
       "summary": "Build jackson-core #1775's tasks from the root module alone, leaving the standalone jmh project out (verification pending)",
       "body": "Both readiness operations of the setup, landed-tests (46cd55f561c8) and caller-runtime (16ba6fd0552a), were withheld at the consumer stage: Maven at the fix stopped with 'Could not find the selected project in the reactor: jmh'. The landing added a standalone jmh/ benchmark project (its own pom.xml, JMH 1.37, Java 17) that the root pom.xml does not list as a module, and the template had selected it with -pl because the landing changed Java sources under it. The case now says jarModules: [\".\"], so the build selects the root module tools.jackson.core:jackson-core:3.3.0-SNAPSHOT alone, which holds UTF8JsonGenerator, the landed StringBulkCopy1680Test and everything the claims and the plan's caller-runtime task need. Judgment J7 records the call and that the jmh benchmark is not prepared by this setup. expand left the pinned tools unchanged, so the input lock stands; setup.py tasks wrote new operations (landed-tests cfc72031f580, caller-runtime 6b6f230d2e7f, still on the rebuilt jackson-base cfa95d3d9eaa), and their jobs 20261210-104856-pr-jackson-core-1775-pr-1775-landed-tests-4656eecf and 20261210-104856-pr-jackson-core-1775-pr-1775-caller-runti-71ea1a14 supersede the withheld ones in batch pr-jackson-core-1775-0c856beed399. setup.py record --into refreshed the setup record; it exits 1 until caller-runtime is ready.",
       "log_sha256": "2e940c6be18cb0b88e16400b36583bf397aa83a9f4cfcf9d556716524b15bde7"
     },
     {
       "change_id": "oqztlxmzlwmqytvpkqtpqwuxxnukytow",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "e51a90e1fbccc1446ffb93a3d87ba16332dc76f0",
+      "immutable": true,
       "summary": "Complete the setup of jackson-core #1775: landed-tests, rebuilt-inputs and caller-runtime ready",
       "body": "The resolutions of the corrected operations came back passed: landed-tests at tests-run by receipt cfc72031f580 (4 tests executed at the fix; the parent side build-only, as the template decides), caller-runtime at builds by receipt 6b6f230d2e7f (each side's root-module jar with its runtime closure, JDK 21.0.13+9), both on the rebuilt jackson-base/jackson-bom 3.3.0-SNAPSHOT from jackson-bom 9136ddb4 (receipt cfa95d3d9eaa), a reconstruction the record names. setup.py wait --phase tasks settled all three rows of batch pr-jackson-core-1775-0c856beed399 (jobs ...-landed-tests-4656eecf, ...-caller-runti-71ea1a14, ...-rebuilt-inpu-f19308c2, all passed), and setup.py record --into exits 0: 3 asked, 3 ready, 0 withheld, 7 judgment calls, the plan's caller-runtime (route, compile, observation) ready under its own name. Not prepared, by J5 and J7: the standalone jmh benchmark.",
       "log_sha256": "2e940c6be18cb0b88e16400b36583bf397aa83a9f4cfcf9d556716524b15bde7"
     },
     {
       "change_id": "zllulqqtmowzqqsplmuwwxnruorwouko",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "363591e2baceb468e3f89a1003bd9feb0fbb8171",
+      "immutable": true,
       "summary": "Merge the single-agent run pr-jackson-core-1775-0c856beed399-brief-se...",
       "body": "The single-agent run pr-jackson-core-1775-0c856beed399-brief-setup (session 99b904a3-c0a7-43ec-bcb4-7ea6d65f6350) worked in the workspace proof-line-27c919370d15d9358c while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "260bb24aec30cd6a19886c56bc668f5761aa03c862ba451c112bed75c3ee2852"
     },
     {
       "change_id": "ownuyzprlmlpzqulntzroswqlytzyzmw",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "d4f3035a378e31303f1409a76303590a1bfc43a4",
+      "immutable": true,
       "summary": "Record the completed project phase",
       "body": "pr-jackson-core-1775-0c856beed399-brief-setup finished its pinned setup phase.",
       "log_sha256": "260bb24aec30cd6a19886c56bc668f5761aa03c862ba451c112bed75c3ee2852"
     },
     {
       "change_id": "uzsyrlovqskunvmxxzlktuuzqxvvlspq",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "b97dead0acd7600cb0523af5d11e685e287cac3b",
+      "immutable": true,
       "summary": "Put the setup record of pr-jackson-core-1775-0c856beed399-brief into its brief",
       "body": "The setup run pr-jackson-core-1775-0c856beed399-brief-setup left a 'Setup record' section in its record (jobs/setup.py writes it, in five fixed sections), and brief_queue.py put it into verification/projects/fasterxml/jackson-core/1775/df87d1349465a6da36d6e4c8865188436e8010b3-4841eca40fcce70900cd67a87c33d103183a894c/pr-jackson-core-1775-0c856beed399-brief.md and ~/code/in-the-loop/verification/projects/fasterxml/jackson-core/1775/df87d1349465a6da36d6e4c8865188436e8010b3-4841eca40fcce70900cd67a87c33d103183a894c/pr-jackson-core-1775-0c856beed399-brief.md, for the domain agent.",
       "log_sha256": "260bb24aec30cd6a19886c56bc668f5761aa03c862ba451c112bed75c3ee2852"
     },
     {
       "change_id": "opzsyzrnszxnurvozxntptyuxvuqrvwr",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "6395054cf48f362b213824f7b2432fb8f41cc587",
+      "immutable": true,
       "summary": "Freeze the intake effort and its evidence before the phase",
       "body": "pr-jackson-core-1775-0c856beed399-brief",
       "log_sha256": "260bb24aec30cd6a19886c56bc668f5761aa03c862ba451c112bed75c3ee2852"
     },
     {
       "change_id": "zvzrsxwzqkurzusqrrpnnkvlntvumluq",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "9d0bc222c724caef15c9a26a83a40a3c9c8a79fd",
+      "immutable": true,
       "summary": "Record the admitted project phase",
       "body": "pr-jackson-core-1775-0c856beed399-brief owns the domain phase of its pinned comparison.",
       "log_sha256": "260bb24aec30cd6a19886c56bc668f5761aa03c862ba451c112bed75c3ee2852"
     },
     {
       "change_id": "qsuwzxpoytupymootysolsnrttpzopzq",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "cb157b0b073d076ef9b84f454487a5a9ccffbb45",
+      "immutable": true,
       "summary": "Record the watcher’s decisions and queue log for pr-jackson-core-1847-d9781829fdf3-brief-setup",
       "body": "Record the watcher’s progress on the single-agent run pr-jackson-core-1847-d9781829fdf3-brief-setup before landing its work.",
       "log_sha256": "260bb24aec30cd6a19886c56bc668f5761aa03c862ba451c112bed75c3ee2852"
     },
     {
       "change_id": "nmpmwsstrkxompvrkzulrvoxlvspwlvs",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "11dc8dbac5af5d49c30f486a29b705f7509ddcf2",
+      "immutable": true,
       "summary": "Merge the single-agent run pr-jackson-core-1847-d9781829fdf3-brief-se...",
       "body": "The single-agent run pr-jackson-core-1847-d9781829fdf3-brief-setup (session c798e95d-e9c7-40a8-bd28-277dfcf4a6c8) worked in the workspace proof-line-9d9783b2004cbc161f while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "260bb24aec30cd6a19886c56bc668f5761aa03c862ba451c112bed75c3ee2852"
     },
     {
       "change_id": "vrrunrrwxnrxlwrzqwzvympxokyvuyor",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "14d9549393fc997612fc986ac802ce8babdec391",
+      "immutable": true,
       "summary": "Put the setup record of pr-jackson-core-1847-d9781829fdf3-brief into its brief",
       "body": "The setup run pr-jackson-core-1847-d9781829fdf3-brief-setup left a 'Setup record' section in its record (jobs/setup.py writes it, in five fixed sections), and brief_queue.py put it into verification/projects/fasterxml/jackson-core/1847/e596bb432b9ad2b3527783030ab8720f0219a75f-270c08b82c722458aae5fc6d2a47085872044e42/pr-jackson-core-1847-d9781829fdf3-brief.md and ~/code/in-the-loop/verification/projects/fasterxml/jackson-core/1847/e596bb432b9ad2b3527783030ab8720f0219a75f-270c08b82c722458aae5fc6d2a47085872044e42/pr-jackson-core-1847-d9781829fdf3-brief.md, for the domain agent.",
       "log_sha256": "260bb24aec30cd6a19886c56bc668f5761aa03c862ba451c112bed75c3ee2852"
     },
     {
       "change_id": "klzkyzzltxxnqvolvypkmmlqpqzszsww",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "049605604b92b82b46771a7cbf237dba3009c87b",
+      "immutable": true,
       "summary": "Freeze the intake effort and its evidence before the phase",
       "body": "pr-jackson-core-1847-d9781829fdf3-brief",
       "log_sha256": "260bb24aec30cd6a19886c56bc668f5761aa03c862ba451c112bed75c3ee2852"
     },
     {
       "change_id": "tqkuvktkxllqpqtxnxvnwxxzkoywosns",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "be35370d2786aaa43d0fc42827c11760f0964a38",
+      "immutable": true,
       "summary": "Record the admitted project phase",
       "body": "pr-jackson-core-1847-d9781829fdf3-brief owns the domain phase of its pinned comparison.",
       "log_sha256": "260bb24aec30cd6a19886c56bc668f5761aa03c862ba451c112bed75c3ee2852"
     },
     {
       "change_id": "ppoluroqxxxmzwwxskznovruxnpqyzpp",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "c9dc398eb576f1bb108ff4e05e4c0a4442076db4",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261210-104856-pr-jackson-core-1775-review-55a2f924: passed: 1 passed step(s) in 1m26s, peak 831.2 MiB (estimated 10m00s, 6.0 GiB); 3 output file(s) changed Applied 3 output(s). Collected by the watcher of the pr-jackson-core-1775-0c856beed399-brief run, which keeps the queue while the run is under way.",
       "log_sha256": "260bb24aec30cd6a19886c56bc668f5761aa03c862ba451c112bed75c3ee2852"
     },
     {
       "change_id": "zrxvklzvnnnrmsopsymwnxyoxxxonqwk",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "a670ef1e2a81133f35d35bd81160941353476b5f",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261210-104930-pr-jackson-core-1847-review-dbec09b5: passed: 1 passed step(s) in 1m25s, peak 792.6 MiB (estimated 10m00s, 6.0 GiB); 3 output file(s) changed Applied 3 output(s). Collected by the watcher of the pr-jackson-core-1775-0c856beed399-brief run, which keeps the queue while the run is under way.",
       "log_sha256": "260bb24aec30cd6a19886c56bc668f5761aa03c862ba451c112bed75c3ee2852"
     },
     {
       "change_id": "tzmltosrklwqzryqnrqrtlxllxwypyzr",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "d95cd0035433efd5ec7b2b892e31100f8c0272ab",
+      "immutable": true,
       "summary": "Check Jackson’s UTF-8 copy threshold (verification pending)",
       "body": "Register seven exact root scalar observations on the parent and landed Jackson Core #1775 builds, with independent controls and receipt-derived ordered classpaths. Job 20261210-104856-pr-jackson-core-1775-review-55a2f924 measures the same caller on both pins. The seven byte oracles were checked against independently constructed UTF-8 documents. The changed-test selection passed all 182 tests.",
       "log_sha256": "260bb24aec30cd6a19886c56bc668f5761aa03c862ba451c112bed75c3ee2852"
     },
     {
       "change_id": "onzzqtmrzxwknpsxwmwylypwznwwlwnu",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "dcc0d720066d056e0ec571506d9cf2f15dc3fbc8",
+      "immutable": true,
       "summary": "Publish the exact UTF-8 scalar review for Jackson Core #1775",
       "body": "The first queued attempt established all seven finite byte predictions on both original JDK 21 deployments. Preserve the observations, independent controls, first setup stop and collector receipt. The packaged benchmark, matched throughput and general string preservation remain open. Verified all three collected output digests and all 182 tests selected for the review.",
       "log_sha256": "260bb24aec30cd6a19886c56bc668f5761aa03c862ba451c112bed75c3ee2852"
     },
     {
       "change_id": "lvsvskkysurkryrrtvounrwwuqtumzkv",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "0270e17c84ff202bc071ca95a84ed9dcf2065d22",
+      "immutable": true,
       "summary": "Merge the single-agent run pr-jackson-core-1775-0c856beed399-brief in...",
       "body": "The single-agent run pr-jackson-core-1775-0c856beed399-brief (session ded5b19d-64c1-4dd0-817b-ea03672fa3b8) worked in the workspace proof-line-27c919370d15d9358c while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "260bb24aec30cd6a19886c56bc668f5761aa03c862ba451c112bed75c3ee2852"
     },
     {
       "change_id": "nmpuyvqsxqsrwwlzulrovromznutklyr",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "a53e4e254eadf55dd2c354a95cd7bb7df36ad1aa",
+      "immutable": true,
       "summary": "Set the blocked entry pr-jackson-core-1775-0c856beed399-brief aside",
       "body": "pr-jackson-core-1775-0c856beed399-brief is blocked at domain-land: single_run.py land pr-jackson-core-1775-0c856beed399-brief: single_run.py: the merge is made but its commit reported:  the log, and a merge brings that here\nERROR change krwkuqpskwrl: points at log a3faf7298841 of c798e95d-e9c7-40a8-bd28-277dfcf4a6c8, which this tree's manifest predates: workspace proof-line-9d9783b2004cbc161f's copy of it lists the log, and a merge brings that here\n1112 session(s): 14 error(s), 10 warning(s) for a person to judge, 8399 note(s) needing no action (sync.py check lists them), archive snapshot byte verifications: 0, workspace snapshot byte verifications: 0, workspace bytes inflated for identification: 0\nthe check after commit lvsvskkysurk found errors: fix them and commit the fix. It leaves the brief queue for the dead-letter list, with its state, its records and its place, so that the queue reaches what is behind it. After each landing its blocker is asked again against the landed line.",
       "log_sha256": "260bb24aec30cd6a19886c56bc668f5761aa03c862ba451c112bed75c3ee2852"
     },
     {
       "change_id": "sllysxnnmxnzyssmskruopvmzylqnoss",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "1fd8642df9ae067718138cb3eb0aa303e26d731f",
+      "immutable": true,
       "summary": "Merge the single-agent run pr-jackson-core-1847-d9781829fdf3-brief in...",
       "body": "The single-agent run pr-jackson-core-1847-d9781829fdf3-brief (session 63106002-ee8f-4b0a-91f9-ecd41ede3d99) worked in the workspace proof-line-9d9783b2004cbc161f while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "260bb24aec30cd6a19886c56bc668f5761aa03c862ba451c112bed75c3ee2852"
     },
     {
       "change_id": "vnouloqpmsmutyzkqplrqqosnnrxtvwt",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "ffdd410926bfecf69beb38183cba882dbc1c7d12",
+      "immutable": true,
       "summary": "Record the completed project phase",
       "body": "pr-jackson-core-1847-d9781829fdf3-brief finished its pinned domain phase.",
+      "log_sha256": "260bb24aec30cd6a19886c56bc668f5761aa03c862ba451c112bed75c3ee2852"
+    },
+    {
+      "change_id": "xukulwouvlzonytkmpukvwvuyvmmlptt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Seal round 1 of in-the-loop-continuous-merged-pr-verific",
+      "body": "Every membership of round 1 of the brief in-the-loop-continuous-merged-pr-verific has a landed report or a recorded disposition (1 blocked, 2 observed, 3 refused, 2 reported). The results receipt llm-dlc/loops/rounds/in-the-loop-continuous-merged-pr-verific/1/results/0ba080beaf95663ab5343bedf10aabbd9c6f1e95b54d33f1b0bb7602ca6b59d5.json is the round's one record of them, and llm-dlc/loops/rounds/in-the-loop-continuous-merged-pr-verific/1/results/0ba080beaf95663ab5343bedf10aabbd9c6f1e95b54d33f1b0bb7602ca6b59d5.md is what the brief's next phase is given.",
       "log_sha256": "260bb24aec30cd6a19886c56bc668f5761aa03c862ba451c112bed75c3ee2852"
     }
   ],
