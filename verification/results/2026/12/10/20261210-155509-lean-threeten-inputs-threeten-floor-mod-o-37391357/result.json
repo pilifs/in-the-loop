@@ -1,0 +1,388 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261210-155509-lean-threeten-inputs-threeten-floor-mod-o-37391357",
+  "title": "threeten-floor-mod: original-helpers on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 0.2s, peak 9.1 MiB (estimated 2m00s, 1.0 GiB); 1 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/10/20261210-155509-lean-threeten-inputs-threeten-floor-mod-o-37391357.json",
+    "sha256": "945e044b64bf0ee13def096dcb915331f10e5b507f5bd5537632f3c0c8f74e14",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261210-155509-lean-threeten-inputs-threeten-floor-mod-o-37391357",
+      "title": "threeten-floor-mod: original-helpers on the prepared inputs",
+      "description": "A task of the setup lean-threeten-inputs (request verification/setups/lean-threeten-inputs/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/c558abe5f88f816240fa9f6c3fd3b9f22842f0b2203952fb083b7d0e54448dbf.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "build",
+      "labels": {
+        "setup": [
+          "lean-threeten-inputs"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level builds",
+      "case": "threeten-floor-mod",
+      "batch": {
+        "id": "lean-threeten-inputs",
+        "row": "threeten-floor-mod-original-helpers",
+        "work": "3739135705eec0e6f6a6ac983fbcb5e3e829cb43d9eaee14bab3ab0f66d72b26"
+      },
+      "submitted": {
+        "by": "Lean kernel first use",
+        "at": "2026-12-10T15:55:09+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "c558abe5f88f816240fa9f6c3fd3b9f22842f0b2203952fb083b7d0e54448dbf"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 1,
+        "memory": "1G",
+        "duration": "2m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "read-two-original-helpers",
+          "run": "mkdir -p verification/setups/lean-threeten-inputs/out/threeten-floor-mod/original-helpers && export ITL_READINESS_OUT=\"$PWD/verification/setups/lean-threeten-inputs/out/threeten-floor-mod/original-helpers\" && python3 verification/setups/lean-threeten-inputs/inspect_jars.py",
+          "phase": "build"
+        }
+      ],
+      "outputs": [
+        "verification/setups/lean-threeten-inputs/out/threeten-floor-mod/original-helpers/helpers.json"
+      ]
+    }
+  },
+  "sourceCommit": "8f3be1d554a146513439d87799fb8f6e15e4d477",
+  "runnerRoles": {
+    "source": "8f3be1d554a146513439d87799fb8f6e15e4d477",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "3ba6c060b20f920a6a179f722a79f7e840aea849",
+        "digest": "19f84e35597f7794e16098c1c302efa6f4a39f1f5f70a0f9534996b45930ae88",
+        "formatLevel": 7
+      },
+      "inputs": [
+        {
+          "key": "c558abe5f88f816240fa9f6c3fd3b9f22842f0b2203952fb083b7d0e54448dbf",
+          "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "resolvedBy": {
+            "job": "20261210-160214-resolve-c558abe5f88f-threeten-floor-mod",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "3ba6c060b20f920a6a179f722a79f7e840aea849",
+        "digest": "19f84e35597f7794e16098c1c302efa6f4a39f1f5f70a0f9534996b45930ae88",
+        "formatLevel": 7
+      }
+    }
+  },
+  "startedAt": "2026-12-10T16:07:32+00:00",
+  "finishedAt": "2026-12-10T16:08:09+00:00",
+  "wallSeconds": 37.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3734492,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "19f84e35597f7794e16098c1c302efa6f4a39f1f5f70a0f9534996b45930ae88",
+      "commit": "3ba6c060b20f920a6a179f722a79f7e840aea849",
+      "formatLevel": 7
+    }
+  },
+  "limits": {
+    "cpus": 1.0,
+    "memoryLimitBytes": 1610612736,
+    "timeoutSeconds": 480.0
+  },
+  "estimate": {
+    "cpus": 1.0,
+    "memoryBytes": 1073741824,
+    "durationSeconds": 120.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 9494528,
+    "wallSeconds": 0.2,
+    "cpuSeconds": 0.1,
+    "memoryOfEstimate": 0.01,
+    "durationOfEstimate": 0.0
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "read-two-original-helpers",
+      "run": "mkdir -p verification/setups/lean-threeten-inputs/out/threeten-floor-mod/original-helpers && export ITL_READINESS_OUT=\"$PWD/verification/setups/lean-threeten-inputs/out/threeten-floor-mod/original-helpers\" && python3 verification/setups/lean-threeten-inputs/inspect_jars.py",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 480.0,
+      "cancelled": false,
+      "wallSeconds": 0.201,
+      "cpuSeconds": 0.066,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 9494528,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-read-two-original-helpers.log",
+        "lines": 0,
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [],
+      "expectExit": [
+        0
+      ],
+      "phase": "build",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/lean-threeten-inputs/out/threeten-floor-mod/original-helpers/helpers.json",
+      "change": "added",
+      "bytes": 356,
+      "sha256": "7576eaf15ecd5448cd707626e63f9f4a6581a75ddb64c581d24c168b4987b927",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-10T16:08:45+00:00",
+    "applied": [
+      "verification/setups/lean-threeten-inputs/out/threeten-floor-mod/original-helpers/helpers.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "14032ea8cb92108f37ec0cfd5defb54fb3915961b37b50d4a5856bca007639a6",
+    "disk": {
+      "resultBytes": 28672,
+      "retainedBytes": 106496
+    }
+  },
+  "attempt": {
+    "id": "20261210-155509-lean-threeten-inputs-threeten-floor-mod-o-37391357.001.7cd42e",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261210-155509-lean-threeten-inputs-threeten-floor-mod-o-37391357/001-7cd42e",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "c558abe5f88f816240fa9f6c3fd3b9f22842f0b2203952fb083b7d0e54448dbf",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261210-155509-lean-threeten-inputs-threeten-floor-mod-o-37391357/001-7cd42e/readiness/c558abe5f88f8162",
+      "env": "ITL_READINESS_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261210-155509-lean-threeten-inputs-threeten-floor-mod-o-37391357/001-7cd42e/readiness/c558abe5f88f8162/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261210-155509-lean-threeten-inputs-threeten-floor-mod-o-37391357/001-7cd42e/readiness/c558abe5f88f8162/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261210-155509-lean-threeten-inputs-threeten-floor-mod-o-37391357/001-7cd42e/readiness/c558abe5f88f8162/itl-readiness.init.gradle"
+      },
+      "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "receiptAt": "2026-12-10T16:07:15+00:00",
+      "level": "builds",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/organic-composition-ff/artifacts/A-threetenbp-parent.jar",
+          "verified": true,
+          "sha256": "f2db710ef43a72dc7987b55f23b9397376f6fc6f090e335df721553dfc2d6ebc",
+          "files": 1,
+          "bytes": 512747
+        },
+        {
+          "path": "~/.cache/in-the-loop/organic-composition-ff/artifacts/A-threetenbp-fix.jar",
+          "verified": true,
+          "sha256": "568a09e20cecaec3c5df3e8bcaf3bd35809dc3e329992b7799956d35b535df89",
+          "files": 1,
+          "bytes": 512742
+        },
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/threetenbp.git",
+          "verified": false
+        },
+        {
+          "path": "~/.elan/toolchains/leanprover--lean4---v4.36.0",
+          "verified": true,
+          "sha256": "32d6e66dd0b21d51786e6108094efabced998c36fbadb49c74e6db218e0987f0",
+          "files": 18261,
+          "bytes": 3216410722
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261210-160214-resolve-c558abe5f88f-threeten-floor-mod",
+        "host": "claude-vm"
+      },
+      "downloadWaitSeconds": 0
+    }
+  ],
+  "preparationSeconds": 37.2,
+  "declared": [
+    {
+      "path": "verification/setups/lean-threeten-inputs/out/threeten-floor-mod/original-helpers/helpers.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261210-155509-lean-threeten-inputs-threeten-floor-mod-o-37391357.001.7cd42e"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 743.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 37.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 37.2,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 0.2,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 0.1,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "build": 0.2
+    },
+    "queue": {
+      "writtenAt": "2026-12-10T15:59:56+00:00",
+      "announcedAt": "2026-12-10T16:01:34+00:00",
+      "seenAt": "2026-12-10T16:06:32+00:00",
+      "admittedAt": "2026-12-10T16:07:32+00:00",
+      "startedAt": "2026-12-10T16:07:32+00:00",
+      "runnerAtWorkWhenAnnounced": false,
+      "writtenToAnnounced": {
+        "seconds": 98.0,
+        "state": "measured"
+      },
+      "announcedToSeen": {
+        "seconds": 298.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 60.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 456.0,
+        "state": "measured"
+      },
+      "decisions": [
+        {
+          "state": "waiting",
+          "why": "resolution job 20261210-160214-resolve-c558abe5f88f-threeten-floor-mod for readiness c558abe5f88f has not finished",
+          "at": "2026-12-10T16:06:33+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261210T160809Z-6159276aa36e2318",
+      "outputs": "20261210T160809Z-7105014a9c75a85f",
+      "diff": "20261210T160809Z-765924dbd91b8a2c"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 329263603712,
+    "peakBytes": 3282542592,
+    "endBytes": 3282542592,
+    "retainedBytes": 90112,
+    "samples": 4,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}

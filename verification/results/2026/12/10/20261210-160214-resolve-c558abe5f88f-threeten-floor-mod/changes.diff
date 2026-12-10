@@ -1,0 +1,224 @@
+--- /dev/null
++++ b/verification/readiness/receipts/c558abe5f88f816240fa9f6c3fd3b9f22842f0b2203952fb083b7d0e54448dbf.json
+@@ -0,0 +1,221 @@
++{
++  "schema": "itl-readiness-receipt/v1",
++  "key": "c558abe5f88f816240fa9f6c3fd3b9f22842f0b2203952fb083b7d0e54448dbf",
++  "operation": {
++    "base": {
++      "path": "/usr/share/base-files",
++      "why": "Each original JAR and the Lean installation are read-only inputs held to their archived digests."
++    },
++    "schema": "itl-readiness-operation/v1",
++    "title": "threeten-floor-mod: original-helpers (builds)",
++    "consumer": "threeten-floor-mod",
++    "describes": {
++      "batch": "lean-threeten-inputs",
++      "case": "threeten-floor-mod",
++      "project": "https://github.com/ThreeTen/threetenbp.git",
++      "revisions": {
++        "parent": "cc6cbd71d14e44633d3afdcd89afa096a8f1d145",
++        "fix": "f0865ac1e3f5d06822560f09bc9c59f5138fa16f"
++      },
++      "task": "original-helpers"
++    },
++    "level": "builds",
++    "repositories": [],
++    "reads": [
++      {
++        "path": "~/.cache/in-the-loop/organic-composition-ff/artifacts/A-threetenbp-parent.jar",
++        "sha256": "f2db710ef43a72dc7987b55f23b9397376f6fc6f090e335df721553dfc2d6ebc"
++      },
++      {
++        "path": "~/.cache/in-the-loop/organic-composition-ff/artifacts/A-threetenbp-fix.jar",
++        "sha256": "568a09e20cecaec3c5df3e8bcaf3bd35809dc3e329992b7799956d35b535df89"
++      },
++      "~/.cache/in-the-loop/git-mirrors/threetenbp.git",
++      {
++        "path": "~/.elan/toolchains/leanprover--lean4---v4.36.0",
++        "sha256": "32d6e66dd0b21d51786e6108094efabced998c36fbadb49c74e6db218e0987f0"
++      }
++    ],
++    "lock": {
++      "file": "verification/setups/lean-threeten-inputs/input-lock.json",
++      "entries": [
++        "revision:threetenbp@cc6cbd71d14e44633d3afdcd89afa096a8f1d145",
++        "revision:threetenbp@f0865ac1e3f5d06822560f09bc9c59f5138fa16f",
++        "tool:lean-4.36.0"
++      ]
++    },
++    "task": {
++      "steps": [
++        {
++          "name": "read-two-original-helpers",
++          "run": "python3 verification/setups/lean-threeten-inputs/inspect_jars.py"
++        }
++      ]
++    },
++    "outputs": [
++      "helpers.json"
++    ],
++    "resources": {
++      "cpus": 1,
++      "memory": "1G",
++      "duration": "2m"
++    }
++  },
++  "level": "builds",
++  "state": "ready",
++  "stage": null,
++  "outcome": "ready",
++  "why": null,
++  "bundle": {
++    "path": "/home/filip/.cache/in-the-loop/readiness/bundles/c558abe5f88f816240fa9f6c3fd3b9f22842f0b2203952fb083b7d0e54448dbf",
++    "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
++    "files": []
++  },
++  "offline": {
++    "network": {
++      "mode": "none",
++      "enforced": true,
++      "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
++      "probe": {
++        "interfaces": [
++          "lo"
++        ],
++        "connect": "OSError: Network is unreachable",
++        "lookup": "gaierror: Temporary failure in name resolution",
++        "processes": 2,
++        "sockets": []
++      },
++      "alone": {
++        "home": "empty, of this run",
++        "tmp": "empty, of this run",
++        "reads": [
++          "/usr/share/base-files",
++          "/home/filip/.cache/in-the-loop/readiness/staging/c558abe5f88f8162-8efaaf9c",
++          "/home/filip/.cache/in-the-loop/organic-composition-ff/artifacts/A-threetenbp-parent.jar",
++          "/home/filip/.cache/in-the-loop/organic-composition-ff/artifacts/A-threetenbp-fix.jar",
++          "/home/filip/.cache/in-the-loop/git-mirrors/threetenbp.git",
++          "/home/filip/.elan/toolchains/leanprover--lean4---v4.36.0"
++        ],
++        "workTree": "the task's own, as each round leaves it for the next"
++      }
++    },
++    "steps": [
++      {
++        "name": "read-two-original-helpers",
++        "run": "python3 verification/setups/lean-threeten-inputs/inspect_jars.py",
++        "exitCode": 0,
++        "seconds": 0.1,
++        "logStart": 30,
++        "logEnd": 30
++      }
++    ],
++    "round": 1,
++    "log": "/home/filip/.cache/in-the-loop/readiness/work/c558abe5f88f8162-da7cdac6/consumer-1.log",
++    "outputs": [
++      {
++        "path": "helpers.json",
++        "sha256": "7576eaf15ecd5448cd707626e63f9f4a6581a75ddb64c581d24c168b4987b927"
++      }
++    ]
++  },
++  "rounds": [
++    {
++      "n": 1,
++      "fetched": [],
++      "missing": [],
++      "result": "passed",
++      "offlineSeconds": 0.2,
++      "askedNew": 0
++    }
++  ],
++  "fetch": {
++    "files": 0,
++    "bytes": 0,
++    "seconds": 0,
++    "reused": 0,
++    "reusedBytes": 0,
++    "outside": {
++      "files": 0,
++      "bytes": 0
++    },
++    "doorAsked": {
++      "questions": 0,
++      "outside": 0
++    },
++    "unlistedMode": "warn",
++    "unlisted": [],
++    "redirects": [],
++    "downloadWaitSeconds": 0
++  },
++  "base": {
++    "path": "/usr/share/base-files",
++    "without": [],
++    "reconstructed": false,
++    "why": "Each original JAR and the Lean installation are read-only inputs held to their archived digests."
++  },
++  "reads": [
++    {
++      "path": "~/.cache/in-the-loop/organic-composition-ff/artifacts/A-threetenbp-parent.jar",
++      "verified": true,
++      "sha256": "f2db710ef43a72dc7987b55f23b9397376f6fc6f090e335df721553dfc2d6ebc",
++      "files": 1,
++      "bytes": 512747
++    },
++    {
++      "path": "~/.cache/in-the-loop/organic-composition-ff/artifacts/A-threetenbp-fix.jar",
++      "verified": true,
++      "sha256": "568a09e20cecaec3c5df3e8bcaf3bd35809dc3e329992b7799956d35b535df89",
++      "files": 1,
++      "bytes": 512742
++    },
++    {
++      "path": "~/.cache/in-the-loop/git-mirrors/threetenbp.git",
++      "verified": false
++    },
++    {
++      "path": "~/.elan/toolchains/leanprover--lean4---v4.36.0",
++      "verified": true,
++      "sha256": "32d6e66dd0b21d51786e6108094efabced998c36fbadb49c74e6db218e0987f0",
++      "files": 18261,
++      "bytes": 3216410722
++    }
++  ],
++  "resolvedBy": {
++    "job": "20261210-160214-resolve-c558abe5f88f-threeten-floor-mod",
++    "host": "claude-vm"
++  },
++  "startedAt": "2026-12-10T16:06:57+00:00",
++  "at": "2026-12-10T16:07:15+00:00",
++  "attempts": [],
++  "lock": {
++    "file": "verification/setups/lean-threeten-inputs/input-lock.json",
++    "entries": [
++      "revision:threetenbp@cc6cbd71d14e44633d3afdcd89afa096a8f1d145",
++      "revision:threetenbp@f0865ac1e3f5d06822560f09bc9c59f5138fa16f",
++      "tool:lean-4.36.0"
++    ]
++  },
++  "starts": {
++    "fetchRun": 0,
++    "offline": 1
++  },
++  "resolution": {
++    "rounds": 1,
++    "fetchRuns": 0,
++    "ceiling": 50,
++    "ceilingFrom": "the resolver's backstop",
++    "askedNew": [
++      0
++    ],
++    "stopped": "ran-through",
++    "why": "round 1 ran through with no network and asked for nothing new"
++  },
++  "disk": {
++    "peakBytes": 40960,
++    "endBytes": 40960,
++    "samples": 3,
++    "seconds": 15.0,
++    "of": "the resolution's work folder and what it staged",
++    "bundleBytes": 8192
++  }
++}
