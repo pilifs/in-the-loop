@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-10T15:08:06.374Z",
-  "duration_seconds": 2151640,
+  "ended": "2026-12-10T15:13:20.391Z",
+  "duration_seconds": 2151954,
   "stats": {
-    "turns": 3703,
-    "api_calls": 16158,
-    "tool_calls": 14072,
+    "turns": 3705,
+    "api_calls": 16172,
+    "tool_calls": 14085,
     "tool_errors": 143,
     "compactions": 38,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 40140,
-      "output_tokens": 6539547,
-      "cache_read_input_tokens": 5144631601,
-      "cache_creation_input_tokens": 22539286
+      "input_tokens": 40172,
+      "output_tokens": 6548369,
+      "cache_read_input_tokens": 5147789165,
+      "cache_creation_input_tokens": 22554419
     }
   },
   "tools": {
-    "Bash": 13481,
+    "Bash": 13494,
     "SendMessage": 295,
     "Edit": 88,
     "ToolSearch": 47,
@@ -642,24 +642,24 @@
     {
       "index": 38,
       "started": "2026-12-10T13:51:15.776Z",
-      "ended": "2026-12-10T15:08:06.374Z",
-      "turns": 10,
-      "api_calls": 80,
+      "ended": "2026-12-10T15:13:20.391Z",
+      "turns": 12,
+      "api_calls": 94,
       "usage": {
-        "input_tokens": 186,
-        "output_tokens": 54684,
-        "cache_read_input_tokens": 14341672,
-        "cache_creation_input_tokens": 205266
+        "input_tokens": 218,
+        "output_tokens": 63506,
+        "cache_read_input_tokens": 17499236,
+        "cache_creation_input_tokens": 220399
       },
-      "peak_context_tokens": 219739
+      "peak_context_tokens": 234872
     }
   ],
   "log": {
-    "sha256": "2a828b7e60f984ea4f2c5d27839d4fb67f396ed3c68df737826c90a60c225325",
-    "bytes": 255147224,
-    "lines": 148933,
-    "gzip_bytes": 40570331,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/2a828b7e60f984ea4f2c5d27839d4fb67f396ed3c68df737826c90a60c225325.jsonl.gz"
+    "sha256": "feedf7897a264d8f6db926656fcdd045f80898966b50f4b386f45c11ffa9b4d1",
+    "bytes": 255318775,
+    "lines": 149083,
+    "gzip_bytes": 40588530,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/feedf7897a264d8f6db926656fcdd045f80898966b50f4b386f45c11ffa9b4d1.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -44934,6 +44934,14 @@
       "summary": "Queue the resolution of 2 readiness request(s) (verification pending)",
       "body": "",
       "log_sha256": "2a828b7e60f984ea4f2c5d27839d4fb67f396ed3c68df737826c90a60c225325"
+    },
+    {
+      "change_id": "zuvrkuwmtrqxqsznwwvksooxsolxqtpt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue the resolution of 2 readiness request(s) (verification pending)",
+      "body": "Jobs: 20261210-151221-resolve-16ba6fd0552a-pr-1775-the-plan-s, 20261210-151221-resolve-46cd55f561c8-pr-1775-build-the-j. Each makes ready, once, what the jobs that wait for it asked for: 16ba6fd0552a for 20261210-104856-pr-jackson-core-1775-pr-1775-caller-runti-dd8c6241; 46cd55f561c8 for 20261210-104856-pr-jackson-core-1775-pr-1775-landed-tests-ec582311. Admitted by the watcher of the pr-jackson-core-1825-10df6e5d680b-brief run, which keeps the queue while the run is under way.\n\nThe first attempt at this commit failed at 15:12 UTC: two jj operations at 15:09:50 had left the default working copy's change divergent, so the commit could not put the working copy on top of itself. The watcher abandoned the stale sibling, which held only the two queue-journal entries also in the working copy and a regenerated trace manifest, and committed these files again.",
+      "log_sha256": "feedf7897a264d8f6db926656fcdd045f80898966b50f4b386f45c11ffa9b4d1"
     }
   ],
   "logs": {
@@ -60799,6 +60807,12 @@
       "lines": 99707,
       "gzip_bytes": 26057382,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/fee85631dbf3a2344beae7f0124e68d822602067915176e454d3a9cfa8b9662b.jsonl.gz"
+    },
+    "feedf7897a264d8f6db926656fcdd045f80898966b50f4b386f45c11ffa9b4d1": {
+      "bytes": 255318775,
+      "lines": 149083,
+      "gzip_bytes": 40588530,
+      "url": null
     },
     "ff05a29bf279144337ea433fed2eebfa17057087ee39322cd97bfc7f4d3a8aaa": {
       "bytes": 51241963,
