@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-10T19:57:19.730Z",
-  "duration_seconds": 2168993,
+  "ended": "2026-12-10T19:59:04.421Z",
+  "duration_seconds": 2169098,
   "stats": {
-    "turns": 3759,
-    "api_calls": 16379,
-    "tool_calls": 14250,
+    "turns": 3760,
+    "api_calls": 16382,
+    "tool_calls": 14253,
     "tool_errors": 143,
     "compactions": 38,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 40694,
-      "output_tokens": 6624361,
-      "cache_read_input_tokens": 5212309657,
-      "cache_creation_input_tokens": 22711917
+      "input_tokens": 40702,
+      "output_tokens": 6626071,
+      "cache_read_input_tokens": 5213488633,
+      "cache_creation_input_tokens": 22713825
     }
   },
   "tools": {
-    "Bash": 13657,
+    "Bash": 13660,
     "SendMessage": 295,
     "Edit": 89,
     "ToolSearch": 47,
@@ -642,24 +642,24 @@
     {
       "index": 38,
       "started": "2026-12-10T13:51:15.776Z",
-      "ended": "2026-12-10T19:57:19.730Z",
-      "turns": 66,
-      "api_calls": 301,
+      "ended": "2026-12-10T19:59:04.421Z",
+      "turns": 67,
+      "api_calls": 304,
       "usage": {
-        "input_tokens": 740,
-        "output_tokens": 139498,
-        "cache_read_input_tokens": 82019728,
-        "cache_creation_input_tokens": 377897
+        "input_tokens": 748,
+        "output_tokens": 141208,
+        "cache_read_input_tokens": 83198704,
+        "cache_creation_input_tokens": 379805
       },
-      "peak_context_tokens": 392421
+      "peak_context_tokens": 394329
     }
   ],
   "log": {
-    "sha256": "a60ecfed3e2882b28c1eedda6a07af5ebb21c28eaada37af6f6039fa12b6b70d",
-    "bytes": 257656291,
-    "lines": 151097,
-    "gzip_bytes": 40842827,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/a60ecfed3e2882b28c1eedda6a07af5ebb21c28eaada37af6f6039fa12b6b70d.jsonl.gz"
+    "sha256": "fc19512efabebff1e7839d2db90a367dab088ddc558c1da1be9e73670725e7a6",
+    "bytes": 257690956,
+    "lines": 151126,
+    "gzip_bytes": 40846723,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/fc19512efabebff1e7839d2db90a367dab088ddc558c1da1be9e73670725e7a6.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -45878,6 +45878,14 @@
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
       "log_sha256": "a60ecfed3e2882b28c1eedda6a07af5ebb21c28eaada37af6f6039fa12b6b70d"
+    },
+    {
+      "change_id": "xkolmsomuokmystotprlyplrtupuvunp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Hold merged-pr-effort-and-live-evaluation in the dead-letter list",
+      "body": "merged-pr-effort-and-live-evaluation stays in the brief queue's dead-letter list whatever the line does: Its parent's first turn (Codex Astra 6.2 max, shared product session abaf5e8b) was stopped at 2026-12-10 19:57:37 UTC by the provider's filter, 'This content was flagged for possible cybersecurity risk' (error_during_execution), 11 seconds in, three minutes after turn 08's stop in the same session. Per the user's policy (VF-061) it is neither retried nor rerouted; recorded under VF-061.. `brief_queue.py release merged-pr-effort-and-live-evaluation` ends the hold.",
+      "log_sha256": "fc19512efabebff1e7839d2db90a367dab088ddc558c1da1be9e73670725e7a6"
     }
   ],
   "logs": {
@@ -61748,6 +61756,12 @@
       "lines": 88768,
       "gzip_bytes": 22679975,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/fc14440e30abf22609439ed87d0f37dfeb5f4ee4d25d7b2b72f8971978f0d48c.jsonl.gz"
+    },
+    "fc19512efabebff1e7839d2db90a367dab088ddc558c1da1be9e73670725e7a6": {
+      "bytes": 257690956,
+      "lines": 151126,
+      "gzip_bytes": 40846723,
+      "url": null
     },
     "fc315e83cc673fd47c55127f054a5e307599099d778f428e0a6b9d0e07fd9028": {
       "bytes": 22453465,
