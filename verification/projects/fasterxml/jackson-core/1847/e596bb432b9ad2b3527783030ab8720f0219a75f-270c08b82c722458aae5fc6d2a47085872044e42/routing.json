@@ -1,0 +1,146 @@
+{
+  "schema": "project-routing/v1",
+  "url": "https://github.com/fasterxml/jackson-core/pull/1847",
+  "revisions": {
+    "parent": "e596bb432b9ad2b3527783030ab8720f0219a75f",
+    "fix": "270c08b82c722458aae5fc6d2a47085872044e42"
+  },
+  "trees": {
+    "parent": "29b8b7a418005ad706f91769ae119ca07a25a9fc",
+    "fix": "378c6c78e9120c8ec3a36371edb7e0f845a241db"
+  },
+  "changedFiles": 4,
+  "complete": true,
+  "rows": [
+    {
+      "id": "subject-4ad396ecf24c",
+      "subject": "documentation",
+      "consumer": "API readers",
+      "relation": "intent",
+      "method": "pinned-source",
+      "decision": "scope",
+      "minimumInput": "changed source blobs",
+      "rationale": [
+        "The changed release note or changelog is read as project documentation."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "release-notes/CREDITS-2.x",
+          "blob": "3ec84c3877936792c6ebcb2a6bbca45a187bc284",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "release-notes/CREDITS-2.x",
+          "blob": "9629a1fb0d674e189e8e7f263556567bfb0936a6",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "parent",
+          "path": "release-notes/VERSION-2.x",
+          "blob": "6ae0dc619f717edfce67054453e771ded1dcf7e2",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "release-notes/VERSION-2.x",
+          "blob": "49aafd2baac5cef3b85e8d276955b3c8c162e662",
+          "mode": "100644",
+          "change": "M"
+        }
+      ],
+      "question": "Which source contract or test invocation changed?"
+    },
+    {
+      "id": "subject-717b9bb83eab",
+      "subject": "shipped-runtime",
+      "consumer": "callers of the shipped API",
+      "relation": "intent",
+      "method": "original-jvm",
+      "decision": "build-proof",
+      "minimumInput": "original module, ordered dependencies and observation JVM",
+      "rationale": [
+        "The changed Java source belongs to the module's main implementation."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "src/main/java/com/fasterxml/jackson/core/filter/FilteringParserDelegate.java",
+          "blob": "9f560f8c4c96f414e36a51511b3f61c9102f3d46",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "jackson-core",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "ff302ca6206dd4e9405a5f835980d425ea0e76e0"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "src/main/java/com/fasterxml/jackson/core/filter/FilteringParserDelegate.java",
+          "blob": "aa83115ed7aa37124297517c197a88942b4a54cd",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "jackson-core",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "ff302ca6206dd4e9405a5f835980d425ea0e76e0"
+          }
+        }
+      ],
+      "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+    },
+    {
+      "id": "subject-ce32392dd550",
+      "subject": "repository-test",
+      "consumer": "upstream test authors",
+      "relation": "intent",
+      "method": "pinned-source",
+      "decision": "scope",
+      "minimumInput": "test invocation or oracle in the pinned blobs",
+      "rationale": [
+        "The changed file is an upstream test source or fixture."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "src/test/java/com/fasterxml/jackson/core/filter/BasicParserFilteringTest.java",
+          "blob": "222adc72571293048f6b5d45208d8be484299cf5",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "jackson-core",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "ff302ca6206dd4e9405a5f835980d425ea0e76e0"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "src/test/java/com/fasterxml/jackson/core/filter/BasicParserFilteringTest.java",
+          "blob": "b9a5f818f71f85e40762dd26cd81a5118d259f20",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "jackson-core",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "ff302ca6206dd4e9405a5f835980d425ea0e76e0"
+          }
+        }
+      ],
+      "question": "Which source contract or test invocation changed?"
+    }
+  ],
+  "decision": "build-proof",
+  "auditRequested": false,
+  "decidedBy": "pinned Git tree classifier",
+  "firstBlocker": null,
+  "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+}
