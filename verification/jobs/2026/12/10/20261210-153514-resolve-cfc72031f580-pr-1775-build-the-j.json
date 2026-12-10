@@ -1,0 +1,72 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261210-153514-resolve-cfc72031f580-pr-1775-build-the-j",
+  "title": "Resolve readiness cfc72031f580: pr-1775: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+  "description": "Makes the operation in verification/readiness/cfc72031f580f25e12517952b9764f3bde4a5bf7dd397041f2d793ac1bdafeff.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261210-104856-pr-jackson-core-1775-pr-1775-landed-tests-4656eecf.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "cfc72031f580f25e12517952b9764f3bde4a5bf7dd397041f2d793ac1bdafeff"
+    ],
+    "proof-line": [
+      "verification/projects/fasterxml/jackson-core/1775/df87d1349465a6da36d6e4c8865188436e8010b3-4841eca40fcce70900cd67a87c33d103183a894c"
+    ],
+    "proof-generation": [
+      "df13ab0142d548dc8adc2173c22c56a4e3318e3e2163792d821c88390a9a0d24"
+    ],
+    "proof-producer": [
+      "pr-jackson-core-1775-0c856beed399-brief-setup"
+    ],
+    "proof-family": [
+      "in-the-loop-continuous-merged-pr-verific"
+    ],
+    "proof-operation": [
+      "cfc72031f580f25e12517952b9764f3bde4a5bf7dd397041f2d793ac1bdafeff"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261210-104856-pr-jackson-core-1775-pr-1775-landed-tests-4656eecf"
+    ],
+    "paths": [
+      "verification/readiness/cfc72031f580f25e12517952b9764f3bde4a5bf7dd397041f2d793ac1bdafeff.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "pr-1775",
+  "submitted": {
+    "at": "2026-12-10T15:35:14+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the pr-jackson-core-1825-10df6e5d680b-brief run",
+    "phase": "watcher"
+  },
+  "source": {
+    "revision": "318a727b2c6763de64260bbc843f68a6345192ed"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "30m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/cfc72031f580f25e12517952b9764f3bde4a5bf7dd397041f2d793ac1bdafeff.json --receipt verification/readiness/receipts/cfc72031f580f25e12517952b9764f3bde4a5bf7dd397041f2d793ac1bdafeff.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/cfc72031f580f25e12517952b9764f3bde4a5bf7dd397041f2d793ac1bdafeff.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}
