@@ -1,0 +1,332 @@
+{
+  "schema": "itl-setup-request/v1",
+  "batch": "first-attempt-evidence-hardening",
+  "created": "2026-12-10T03:40:00+00:00",
+  "title": "05 · First-attempt evidence hardening: both pins of jsoup #2615, Commons Codec #434, Commons Collections #701 and Guava #8850 verified; Codec and Collections built with their runtime closures and landed tests run on each side; jsoup and Guava served by their original receipts",
+  "askedBy": "the setup agent of llm-dlc/loops/05-first-attempt-evidence-hardening.md (Claude Opus 5.5, effort high), following the /run-setup skill",
+  "pinNetwork": "fetch",
+  "pinResources": {
+    "cpus": 2,
+    "memory": "3G",
+    "duration": "30m"
+  },
+  "keys": "~/.cache/in-the-loop/spring-boot-pr-links-s01-s50/keys",
+  "sources": [
+    {
+      "name": "jsoup",
+      "url": "https://github.com/jhy/jsoup.git",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/jsoup.git"
+    },
+    {
+      "name": "commons-codec",
+      "url": "https://github.com/apache/commons-codec.git",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/commons-codec-full.git"
+    },
+    {
+      "name": "commons-collections",
+      "url": "https://github.com/apache/commons-collections.git",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/commons-collections.git"
+    },
+    {
+      "name": "guava",
+      "url": "https://github.com/google/guava.git",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/guava.git"
+    }
+  ],
+  "resolveFrom": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/",
+    "https://central.sonatype.com/repository/maven-snapshots/"
+  ],
+  "operation": {
+    "base": {
+      "path": "/usr/share/base-files",
+      "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first, then Maven Central, and Central's snapshot repository for a SNAPSHOT parent a pin may name), and each build tool distribution as a pinned input in the view."
+    },
+    "view": {
+      "env": "FAEH05_VIEW"
+    },
+    "describes": {
+      "platform": "linux-x86_64",
+      "start": "empty dependency caches, the S batch's mirror first"
+    }
+  },
+  "cases": [
+    {
+      "case": "codec-434",
+      "source": "commons-codec",
+      "pullRequest": "https://github.com/apache/commons-codec/pull/434",
+      "revisions": {
+        "parent": "143dd5228c02e8ea5db8414aedd9efdb4f9d19ee",
+        "fix": "f890da3cb5320745009160065ffe95aeb23b91a1"
+      },
+      "template": {
+        "task": "landed-tests",
+        "runtime": true
+      },
+      "jdk": "jdk-21.0.13-9-LTS",
+      "tools": [
+        "jdk-21.0.13-9-LTS",
+        "maven-3.10.0"
+      ],
+      "operation": {
+        "door": {
+          "tools": [
+            "maven"
+          ]
+        }
+      },
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 3600,
+          "title": "codec-434: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/first-attempt-evidence-hardening/cases/codec-434.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/first-attempt-evidence-hardening/cases/codec-434.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/**/TEST-*.xml"
+            ],
+            "min": 1
+          },
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            }
+          ],
+          "resources": {
+            "cpus": 2,
+            "memory": "4G",
+            "duration": "30m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "templateSha256": "b1168c7e0804aca58b1109c83a70250b662157fccd61d40cd9cc0785547e72f8",
+            "spec": {
+              "path": "verification/setups/first-attempt-evidence-hardening/cases/codec-434.json",
+              "sha256": "0244aa7640c9c37e26b07faf63e37551edf4a30b46cedaccba2ba5617c9c2bd1"
+            },
+            "build": "maven on JDK 21",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "runtime": "the runtime closure of each changed module is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+            "profile": {
+              "repository": "apache/commons-codec",
+              "settings": []
+            }
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/first-attempt-evidence-hardening/cases/codec-434.json fix verification/setups/first-attempt-evidence-hardening/out/codec-434/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 1,
+                    "reports": [
+                      "verification/setups/first-attempt-evidence-hardening/out/codec-434/landed-tests/reports/fix/**/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/first-attempt-evidence-hardening/cases/codec-434.json parent verification/setups/first-attempt-evidence-hardening/out/codec-434/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/first-attempt-evidence-hardening/cases/codec-434.json transplant verification/setups/first-attempt-evidence-hardening/out/codec-434/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/first-attempt-evidence-hardening/out/codec-434/landed-tests/tests-fix.json",
+              "verification/setups/first-attempt-evidence-hardening/out/codec-434/landed-tests/artifacts-fix.json",
+              "verification/setups/first-attempt-evidence-hardening/out/codec-434/landed-tests/tests-parent.json",
+              "verification/setups/first-attempt-evidence-hardening/out/codec-434/landed-tests/artifacts-parent.json",
+              "verification/setups/first-attempt-evidence-hardening/out/codec-434/landed-tests/tests-transplant.json"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "case": "collections-701",
+      "source": "commons-collections",
+      "pullRequest": "https://github.com/apache/commons-collections/pull/701",
+      "revisions": {
+        "parent": "a70ffd614602fa07d2429d76f77abcd1816d0be9",
+        "fix": "e218502f9f82237404bbce8e8ba5f81ffb467198"
+      },
+      "template": {
+        "task": "landed-tests",
+        "runtime": true
+      },
+      "jdk": "jdk-21.0.13-9-LTS",
+      "tools": [
+        "jdk-21.0.13-9-LTS",
+        "maven-3.10.0"
+      ],
+      "operation": {
+        "door": {
+          "tools": [
+            "maven"
+          ]
+        }
+      },
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 3600,
+          "title": "collections-701: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/first-attempt-evidence-hardening/cases/collections-701.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/first-attempt-evidence-hardening/cases/collections-701.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/**/TEST-*.xml"
+            ],
+            "min": 1
+          },
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            }
+          ],
+          "resources": {
+            "cpus": 2,
+            "memory": "4G",
+            "duration": "30m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "templateSha256": "b1168c7e0804aca58b1109c83a70250b662157fccd61d40cd9cc0785547e72f8",
+            "spec": {
+              "path": "verification/setups/first-attempt-evidence-hardening/cases/collections-701.json",
+              "sha256": "d70e36a82f6f642fa1ad819c9aea901653cccf4c1cb5446eebf497d5580a50ca"
+            },
+            "build": "maven on JDK 21",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "runtime": "the runtime closure of each changed module is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+            "profile": {
+              "repository": "apache/commons-collections",
+              "settings": []
+            }
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/first-attempt-evidence-hardening/cases/collections-701.json fix verification/setups/first-attempt-evidence-hardening/out/collections-701/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 1,
+                    "reports": [
+                      "verification/setups/first-attempt-evidence-hardening/out/collections-701/landed-tests/reports/fix/**/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/first-attempt-evidence-hardening/cases/collections-701.json parent verification/setups/first-attempt-evidence-hardening/out/collections-701/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/first-attempt-evidence-hardening/cases/collections-701.json transplant verification/setups/first-attempt-evidence-hardening/out/collections-701/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/first-attempt-evidence-hardening/out/collections-701/landed-tests/tests-fix.json",
+              "verification/setups/first-attempt-evidence-hardening/out/collections-701/landed-tests/artifacts-fix.json",
+              "verification/setups/first-attempt-evidence-hardening/out/collections-701/landed-tests/tests-parent.json",
+              "verification/setups/first-attempt-evidence-hardening/out/collections-701/landed-tests/artifacts-parent.json",
+              "verification/setups/first-attempt-evidence-hardening/out/collections-701/landed-tests/tests-transplant.json"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "case": "jsoup-2615",
+      "source": "jsoup",
+      "pullRequest": "https://github.com/jhy/jsoup/pull/2615",
+      "revisions": {
+        "parent": "6d8d487efc573b132df4e12b94f0f0eea1d31451",
+        "fix": "1eb02ea3948ea7bc2aaac4019f615736f266828f"
+      }
+    },
+    {
+      "case": "guava-8850",
+      "source": "guava",
+      "pullRequest": "https://github.com/google/guava/pull/8850",
+      "revisions": {
+        "parent": "1b402e477ebdc9b032cd1761882480a93d75224b",
+        "fix": "d0eedd30a2c4f3ac140aefff77444cd2a4beae1c"
+      }
+    }
+  ],
+  "tools": [
+    {
+      "id": "jdk-21.0.13-9-LTS",
+      "kind": "jdk",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem"
+    },
+    {
+      "id": "maven-3.10.0",
+      "kind": "tree",
+      "path": "~/.sdkman/candidates/maven/3.10.0"
+    }
+  ]
+}
