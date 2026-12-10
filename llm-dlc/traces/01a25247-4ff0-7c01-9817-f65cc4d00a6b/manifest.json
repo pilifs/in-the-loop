@@ -12,26 +12,26 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-12-07T20:52:15.837Z",
-  "ended": "2026-12-10T01:27:58.082Z",
-  "duration_seconds": 189342,
+  "ended": "2026-12-10T01:57:08.391Z",
+  "duration_seconds": 191093,
   "stats": {
     "turns": 16,
-    "api_calls": 2590,
-    "tool_calls": 6275,
-    "tool_errors": 199,
+    "api_calls": 2695,
+    "tool_calls": 6522,
+    "tool_errors": 204,
     "compactions": 10,
     "peak_context_tokens": 550751,
     "usage": {
-      "input_tokens": 3431179,
-      "output_tokens": 1450886,
-      "cache_read_input_tokens": 719819648,
+      "input_tokens": 3503918,
+      "output_tokens": 1512651,
+      "cache_read_input_tokens": 762554368,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 3361,
-    "exec": 2519,
-    "apply_patch": 348,
+    "Bash": 3471,
+    "exec": 2624,
+    "apply_patch": 380,
     "wait": 42,
     "send_message_to_user_async": 4,
     "sleep": 1
@@ -66,6 +66,10 @@
     "jobs/systemd/itl-proof-storage-drill.timer",
     "jobs/systemd/itl-proof-storage-report.timer",
     "jobs/systemd/itl-proof-storage@.service",
+    "jobs/test_evidence.py",
+    "jobs/test_formats.py",
+    "jobs/test_plan_tasks.py",
+    "jobs/test_setup.py",
     "jobs/test_storage.py",
     "jobs/test_view.py",
     "jobs/workloads/generic.py",
@@ -102,6 +106,7 @@
     "llm-dlc/tools/proof_line.py",
     "llm-dlc/tools/queue.schema.json",
     "llm-dlc/tools/queue_state.py",
+    "llm-dlc/tools/receipt_observers.py",
     "llm-dlc/tools/redaction_rules.py",
     "llm-dlc/tools/redactor.py",
     "llm-dlc/tools/review_candidates.py",
@@ -121,6 +126,7 @@
     "llm-dlc/tools/test_checkpoint.py",
     "llm-dlc/tools/test_commit_writer.py",
     "llm-dlc/tools/test_detections.py",
+    "llm-dlc/tools/test_first_evidence.py",
     "llm-dlc/tools/test_forked_proving.py",
     "llm-dlc/tools/test_performance.py",
     "llm-dlc/tools/test_redact_by_default.py",
@@ -163,9 +169,11 @@
     "verification/experiments/event-driven-commits-hardening/staging.py",
     "verification/experiments/event-driven-commits/rehearse.py",
     "verification/experiments/pr-first-attempt-evidence/caller_launch.py",
+    "verification/experiments/pr-first-attempt-evidence/evaluate.py",
     "verification/experiments/pr-first-attempt-evidence/jsoup_launch.py",
     "verification/experiments/pr-first-attempt-evidence/prepare_launches.py",
     "verification/experiments/pr-first-attempt-evidence/register.py",
+    "verification/experiments/pr-first-attempt-evidence/writer_replay.py",
     "verification/experiments/run-operations-recovery/baseline.py",
     "verification/experiments/run-operations-recovery/handoff.md",
     "verification/experiments/run-operations-recovery/incidents.py",
@@ -332,24 +340,24 @@
     {
       "index": 10,
       "started": "2026-12-10T00:52:35.844Z",
-      "ended": "2026-12-10T01:27:58.082Z",
+      "ended": "2026-12-10T01:57:08.391Z",
       "turns": 2,
-      "api_calls": 124,
+      "api_calls": 229,
       "usage": {
-        "input_tokens": 622491,
-        "output_tokens": 72948,
-        "cache_read_input_tokens": 28143360,
+        "input_tokens": 695230,
+        "output_tokens": 134713,
+        "cache_read_input_tokens": 70878080,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 346647
+      "peak_context_tokens": 469912
     }
   ],
   "log": {
-    "sha256": "0f3ff9be60bf29880577682046779ab26efa8c70fdb6e16cb7ec8c2077a03f28",
-    "bytes": 44944741,
-    "lines": 22050,
-    "gzip_bytes": 8825023,
-    "path": "llm-dlc/traces/01a25247-4ff0-7c01-9817-f65cc4d00a6b/logs/0f3ff9be60bf29880577682046779ab26efa8c70fdb6e16cb7ec8c2077a03f28.jsonl.gz"
+    "sha256": "ea753345514094b652b3d7f0e5f18d120d164115802438b293d1988eab5732a2",
+    "bytes": 46334175,
+    "lines": 22932,
+    "gzip_bytes": 9058311,
+    "path": "llm-dlc/traces/01a25247-4ff0-7c01-9817-f65cc4d00a6b/logs/ea753345514094b652b3d7f0e5f18d120d164115802438b293d1988eab5732a2.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -1120,6 +1128,14 @@
       "summary": "Admit three original consumer deployments (verification pending)",
       "body": "Bind the selected setup tasks, JDK, ordered archive and relevant provider identities to each original caller. Spring 37234, jsoup 2595 and Resilience4j 2510 each passed preflight. Removing the observation receipt or the required provider stopped each case before dispatch. Existing test receipts reached the requested build level. The new work measures class-load evidence missing from the historical calls.\n\nBatch first-evidence-original-callers contains 20261210-010252-first-evidence-origi-case-01-815f7a52, 20261210-010252-first-evidence-origi-case-07-afce4d43 and 20261210-010252-first-evidence-origi-case-10-0f343fd1. Next compare their public readbacks and unchanged controls with the registered historical measurements, recording the first blocker if any.",
       "log_sha256": "0f3ff9be60bf29880577682046779ab26efa8c70fdb6e16cb7ec8c2077a03f28"
+    },
+    {
+      "change_id": "rllxpzynosxxvwynxmxtxqrplomumnwk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Qualify first-attempt PR receipts in review (verification pending)",
+      "body": "The ordinary publisher now binds complete finite selector sets, checked bytecode rules and scoped consumer observations to their original registrations, classes, deployments, independent controls and collector outputs. Twelve disclosed successor reviews regenerated identically twice. Eight drivers covered 44 selector/revision observations, three for preservation-only drivers. The signed-offset and nested-search rules qualified. Removing, duplicating or swapping selectors, methods, original classes or a checker identity triggered the registered controls. The altered Guava loop kept original metadata but its rejected checker result now withholds qualification.\n\nAll four new consumer jobs passed: 20261210-010252-first-evidence-call-direct-parser-0603aa59, 20261210-010252-first-evidence-origi-case-01-815f7a52, 20261210-010252-first-evidence-origi-case-07-afce4d43 and 20261210-010252-first-evidence-origi-case-10-0f343fd1. Setup regressions cover named tests, an executed parent failure, skipped and missing cases, immutable family records, and a re-pin that preserves its prior source decision. The three writer review tests, both private preparation tests, five semantic controls, all 32 role-mapping tests and the named-report pipeline rehearsal passed.\n\nNext read job 20261210-015235-publish-the-twelve-first-evidence-review-120b09dd2620. It exercises all twelve real registrations on an isolated canonical writer and compares two deliveries with the proof inventory. Then freeze the measured product and qualifier for briefs 05 and 09. The original Jackson public diagnostic and original H2 write ordering remain open.",
+      "log_sha256": "ea753345514094b652b3d7f0e5f18d120d164115802438b293d1988eab5732a2"
     }
   ],
   "logs": {
@@ -1535,6 +1551,12 @@
       "bytes": 15386561,
       "lines": 7645,
       "gzip_bytes": 2951351,
+      "url": null
+    },
+    "ea753345514094b652b3d7f0e5f18d120d164115802438b293d1988eab5732a2": {
+      "bytes": 46334175,
+      "lines": 22932,
+      "gzip_bytes": 9058311,
       "url": null
     },
     "f3fcc3ffa255cd075a8762c4b69a796217779b4e88d6b6263a935f7e12ceb59b": {

@@ -508,6 +508,32 @@ class Fixture(unittest.TestCase):
 @cost("tool")
 class WhatThePinJobFinds(Fixture):
     @cost("tool")
+    def test_no_fetch_repin_retains_the_source_receipt_and_separate_grant_date(self):
+        from unittest.mock import patch
+        import datetime
+        import pipeline
+        import tempfile
+        url = "https://example.invalid/project/"
+        first = {"batch":"source-history","state":"blocked","pinnedAt":"2026-01-01T00:00:00Z",
+                 "unlisted":[{"folder":url,"first":url+"a.pom"}],"problems":["source withheld"],"entries":[]}
+        later = {"batch":"source-history","state":"pinned","pinnedAt":"2026-01-04T00:00:00Z","entries":[]}
+        old = json.dumps(first).encode()
+        mapping = {"rows":{"pin":{"history":[{"job":"initial"},{"job":"no-fetch"}]}}}
+        with patch.object(setup.batch,"read_map",return_value=mapping), patch.object(setup,"output_of",return_value=(old,"failed")):
+            history = setup.source_history({"batch":"source-history"},{"jobs":[]},"no-fetch",json.dumps(later).encode())
+        self.assertEqual([(r["pinJob"],r["pinsSha256"],r["originalState"]) for r in history],
+                         [("initial",setup.sha256(old),"blocked")])
+        before = setup.current_source_decisions(history,[])
+        self.assertIsNone(before[0]["currentGrant"])
+        with tempfile.TemporaryDirectory() as tmp:
+            file = Path(tmp)/"fixture-grants.json"
+            grant = pipeline.grant_source(file,url,"fixture grant",datetime.datetime(2026,1,5,tzinfo=datetime.timezone.utc))
+            after = setup.current_source_decisions(history,pipeline.fetch_grants(file))
+        self.assertEqual(after[0]["currentGrant"],grant)
+        self.assertEqual((after[0]["observedAt"],after[0]["reasons"]), (first["pinnedAt"],first["problems"]))
+        self.assertEqual({k:v for k,v in after[0].items() if k in history[0]}, history[0])
+
+    @cost("tool")
     def test_revisions_in_the_mirror_a_tree_by_its_digest_and_a_wrappers_distribution_nothing_else_pinned(self):
         # The build does not pin its wrapper's distribution and the request names no digest: the publisher's own
         # checksum beside it is what pins it, asked under the fetcher's rule (a repository on this machine here).

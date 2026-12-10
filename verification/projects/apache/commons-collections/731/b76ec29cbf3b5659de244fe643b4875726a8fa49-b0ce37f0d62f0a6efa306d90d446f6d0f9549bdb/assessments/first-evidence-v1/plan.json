@@ -1,0 +1,129 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/apache/commons-collections/pull/731",
+  "assessment": "first-evidence-v1",
+  "routingSha256": "3138138cb1e8f3e8fcec6eb892b83108238cb6235f2d4f0250b2f9830e4f7f86",
+  "revisions": {
+    "parent": "b76ec29cbf3b5659de244fe643b4875726a8fa49",
+    "fix": "b0ce37f0d62f0a6efa306d90d446f6d0f9549bdb"
+  },
+  "summary": "Check ordered bulk insertion with a null value transformer, value-hook dispatch, nested decorators, and the two regressions in the attached test JAR.",
+  "claims": [
+    {
+      "id": "matched-domain",
+      "role": "Intent",
+      "statement": "Compare the real bulk backing with independently built single-put backing and literal keys and pairs. Mode 0 expects k:[a,b], mode 1 Tk:[va,vb], mode 2 Tk:[oa,ob]. Mode 3 uses the configured empty iterable and expects false and an empty map.",
+      "subjectId": "subject-723e8c871630",
+      "domain": "Compare the real bulk backing with independently built single-put backing and literal keys and pairs. Mode 0 expects k:[a,b], mode 1 Tk:[va,vb], mode 2 Tk:[oa,ob]. Mode 3 uses the configured empty iterable and expects false and an empty map.",
+      "basis": "A caller that omits one branch or repeats an easy selector could appear to agree. Require exactly one readback for every value allowed by the compiled driver's registered guard.",
+      "falsifier": "A caller that omits one branch or repeats an easy selector could appear to agree. Require exactly one readback for every value allowed by the compiled driver's registered guard.",
+      "control": "matched-oracle"
+    },
+    {
+      "id": "matched-oracle",
+      "role": "Control",
+      "statement": "The separately registered control agrees with the original observations on both revisions.",
+      "subjectId": "subject-723e8c871630",
+      "domain": "Compare the real bulk backing with independently built single-put backing and literal keys and pairs. Mode 0 expects k:[a,b], mode 1 Tk:[va,vb], mode 2 Tk:[oa,ob]. Mode 3 uses the configured empty iterable and expects false and an empty map.",
+      "basis": "A caller that omits one branch or repeats an easy selector could appear to agree. Require exactly one readback for every value allowed by the compiled driver's registered guard.",
+      "falsifier": "A caller that omits one branch or repeats an easy selector could appear to agree. Require exactly one readback for every value allowed by the compiled driver's registered guard.",
+      "control": "matched-oracle"
+    }
+  ],
+  "questions": [],
+  "originalPlan": {
+    "path": "verification/projects/apache/commons-collections/731/b76ec29cbf3b5659de244fe643b4875726a8fa49-b0ce37f0d62f0a6efa306d90d446f6d0f9549bdb/plan.json",
+    "sha256": "797e8e10457206a84d4f6f7db2abeeca9ebc5c5316f3af668d79f3f9785b0dac"
+  },
+  "firstEvidence": {
+    "version": "first-attempt-evidence/v1",
+    "implementationSha256": "86f3983d3e469604d5cb7cd24bd8fd14a7bc67db416d23ccc4c10cf52979ec05",
+    "rules": [
+      {
+        "profile": "finite-selector/v1",
+        "claim": "matched-domain",
+        "control": "matched-oracle",
+        "scope": "Compare the real bulk backing with independently built single-put backing and literal keys and pairs. Mode 0 expects k:[a,b], mode 1 Tk:[va,vb], mode 2 Tk:[oa,ob]. Mode 3 uses the configured empty iterable and expects false and an empty map.",
+        "challenge": "A caller that omits one branch or repeats an easy selector could appear to agree. Require exactly one readback for every value allowed by the compiled driver's registered guard.",
+        "collector": {
+          "job": "20261205-020000-java-pr-proof-transf-matched-05-1ba0202b",
+          "source": "9653d449eee2f10cf2fe157543478f6091ef85a6",
+          "receiptSha256": "9138b8791dde7d8e5fc5e79680ec77aada5cea65ac9bd57acafe6e546651dd9d",
+          "commands": [
+            "python3 verification/experiments/java-pr-proof-transfer-20/execute.py verification/experiments/java-pr-proof-transfer-20/tasks/matched/05.json 4a316dba20dd8fb85ff78d6aabea3b8b48c425b8c48fd15a3137a4468db9700d"
+          ],
+          "output": "verification/experiments/java-pr-proof-transfer-20/measurements/matched/05/20261205-020000-java-pr-proof-transf-matched-05-1ba0202b/result.json",
+          "outputSha256": "54cfd7e716f9d9e10db30b7a3c9ef5ba681071dd059d7d36630d4bd98b13616b"
+        },
+        "task": {
+          "path": "verification/experiments/java-pr-proof-transfer-20/tasks/matched/05.json",
+          "sha256": "4a316dba20dd8fb85ff78d6aabea3b8b48c425b8c48fd15a3137a4468db9700d"
+        },
+        "driver": {
+          "path": "verification/experiments/java-pr-proof-transfer-20/matched/M05.java",
+          "sha256": "d346cdaa8885e7939bbdf43b63374d4a75400b9d365482006f8549968afa834b"
+        },
+        "registration": {
+          "path": "verification/experiments/java-pr-proof-transfer-20/matched/matched.json",
+          "sha256": "dbd2f9ee262c27ae92b6a20eb05070d20229db603f683e0a928785dcf750aad1"
+        },
+        "gradeRevision": "3491ea2127f8e0483d87de6f547322926d324109",
+        "grades": {
+          "path": "verification/experiments/java-pr-proof-transfer-20/engine-grades.json",
+          "sha256": "7acde487c278886e00fd6346bec979274da3d1de2925e52e3d8c5e631dde7147"
+        },
+        "field": "bulkMatchesRepeatedPut",
+        "class": "M05",
+        "guard": "mode >= 0 && mode <= 3",
+        "jdk": {
+          "id": "jdk-21.0.13-9-LTS",
+          "lockTree": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "release": "f83f6dcc966043c93cd498ac8e7ee7c310852074970d62c702e4ad2710002898"
+        },
+        "callerClasses": {
+          "M05$1.class": "a0852c29e869c8c33d2c862d6e74b32bad1fe79c28e4e089d9a0864cc62b7d0d",
+          "M05.class": "d98658e8739efca58a8fd0530b13e214d5467de1f3a7c0b8746b0af49f79c95c"
+        },
+        "deployments": {
+          "parent": "71417c89008135a626eabb396aea0010df7715f38176b63b79fa56386dd698cf",
+          "fix": "4a7c4494bd35c9373d418840ebb785fc5bdf8f733bf61242e3544717b8a96e5b"
+        },
+        "prediction": {
+          "parent": false,
+          "fix": true
+        },
+        "remaining": {
+          "symbolicInputs": [],
+          "schedules": [],
+          "environment": [
+            "Other deployments and histories outside this driver require separate evidence."
+          ]
+        },
+        "role": "Intent",
+        "revisions": {
+          "parent": "b76ec29cbf3b5659de244fe643b4875726a8fa49",
+          "fix": "b0ce37f0d62f0a6efa306d90d446f6d0f9549bdb"
+        }
+      }
+    ]
+  },
+  "limitations": [
+    "Disclosed successor assessment. Original first attempts retain their frozen scores."
+  ],
+  "environments": {
+    "compile": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "observation": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    }
+  }
+}

@@ -1,0 +1,911 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/jhy/jsoup/pull/2615",
+  "kind": "landed",
+  "summary": "Check the template fragment's form tree, document completion and diagnostics at EOF, and ownership of disjoint controls in documents and fragments.",
+  "revisions": {
+    "parent": "6d8d487efc573b132df4e12b94f0f0eea1d31451",
+    "fix": "1eb02ea3948ea7bc2aaac4019f615736f266828f"
+  },
+  "compare": "https://github.com/jhy/jsoup/compare/6d8d487efc573b132df4e12b94f0f0eea1d31451...1eb02ea3948ea7bc2aaac4019f615736f266828f",
+  "submittedHead": "a44cbf297304e8f7ffbcc7da51ea36d1d8eef13e",
+  "targetTip": "6d8d487efc573b132df4e12b94f0f0eea1d31451",
+  "previousReport": "verification/projects/jhy/jsoup/2615/6d8d487efc573b132df4e12b94f0f0eea1d31451-1eb02ea3948ea7bc2aaac4019f615736f266828f/review.md",
+  "state": "reported",
+  "claims": [
+    {
+      "id": "matched-domain",
+      "role": "Intent",
+      "statement": "The two EOF documents contain head then body under html and the expected template subtree. A fragment-context template contains both nested forms. The ordinary control form owns its one input.",
+      "subjectId": "subject-edc1f49c109d",
+      "domain": "The two EOF documents contain head then body under html and the expected template subtree. A fragment-context template contains both nested forms. The ordinary control form owns its one input.",
+      "basis": "A caller that omits one branch or repeats an easy selector could appear to agree. Require exactly one readback for every value allowed by the compiled driver's registered guard.",
+      "falsifier": "A caller that omits one branch or repeats an easy selector could appear to agree. Require exactly one readback for every value allowed by the compiled driver's registered guard.",
+      "control": "matched-oracle",
+      "sides": {
+        "parent": {
+          "kind": "finite-selector/v1",
+          "conclusion": "matched",
+          "receipt": "../../../../../../../results/2026/12/05/20261205-020000-java-pr-proof-transf-matched-08-b2a30c05/result.json",
+          "qualificationSummary": "All 4 registered selectors were observed. The property was false at 0, 1, 2.",
+          "property": false
+        },
+        "fix": {
+          "kind": "finite-selector/v1",
+          "conclusion": "matched",
+          "receipt": "../../../../../../../results/2026/12/05/20261205-020000-java-pr-proof-transf-matched-08-b2a30c05/result.json",
+          "qualificationSummary": "All 4 registered selectors were observed. The property held at each selector.",
+          "property": true
+        }
+      }
+    },
+    {
+      "id": "matched-oracle",
+      "role": "Control",
+      "statement": "The separately registered control agrees with the original observations on both revisions.",
+      "subjectId": "subject-edc1f49c109d",
+      "domain": "The two EOF documents contain head then body under html and the expected template subtree. A fragment-context template contains both nested forms. The ordinary control form owns its one input.",
+      "basis": "A caller that omits one branch or repeats an easy selector could appear to agree. Require exactly one readback for every value allowed by the compiled driver's registered guard.",
+      "falsifier": "A caller that omits one branch or repeats an easy selector could appear to agree. Require exactly one readback for every value allowed by the compiled driver's registered guard.",
+      "control": "matched-oracle",
+      "sides": {
+        "parent": {
+          "kind": "original observation control",
+          "conclusion": "matched",
+          "receipt": "../../../../../../../results/2026/12/05/20261205-020000-java-pr-proof-transf-matched-08-b2a30c05/result.json"
+        },
+        "fix": {
+          "kind": "original observation control",
+          "conclusion": "matched",
+          "receipt": "../../../../../../../results/2026/12/05/20261205-020000-java-pr-proof-transf-matched-08-b2a30c05/result.json"
+        }
+      }
+    },
+    {
+      "id": "consumer-change",
+      "role": "Intent",
+      "statement": "The direct parser completes the registered nested-template document and the closed-template control.",
+      "subjectId": "subject-edc1f49c109d",
+      "domain": "The direct parser completes the registered nested-template document and the closed-template control.",
+      "basis": "Requiring the facade rejects a valid direct parser call. The closed template must retain its documented shell.",
+      "falsifier": "Requiring the facade rejects a valid direct parser call. The closed template must retain its documented shell.",
+      "control": "consumer-control",
+      "sides": {
+        "parent": {
+          "kind": "bound-call/v1",
+          "conclusion": "matched",
+          "receipt": "runs/20261210-010252-first-evidence-call-direct-parser-0603aa59/collector.json",
+          "qualificationSummary": "html(head(template(template))) errors=1",
+          "property": true
+        },
+        "fix": {
+          "kind": "bound-call/v1",
+          "conclusion": "matched",
+          "receipt": "runs/20261210-010252-first-evidence-call-direct-parser-0603aa59/collector.json",
+          "qualificationSummary": "html(head(template(template)),body) errors=2",
+          "property": true
+        }
+      }
+    },
+    {
+      "id": "consumer-control",
+      "role": "Control",
+      "statement": "The separately registered control agrees with the original observations on both revisions.",
+      "subjectId": "subject-edc1f49c109d",
+      "domain": "The direct parser completes the registered nested-template document and the closed-template control.",
+      "basis": "Requiring the facade rejects a valid direct parser call. The closed template must retain its documented shell.",
+      "falsifier": "Requiring the facade rejects a valid direct parser call. The closed template must retain its documented shell.",
+      "control": "consumer-control",
+      "sides": {
+        "parent": {
+          "kind": "original observation control",
+          "conclusion": "matched",
+          "receipt": "runs/20261210-010252-first-evidence-call-direct-parser-0603aa59/collector.json"
+        },
+        "fix": {
+          "kind": "original observation control",
+          "conclusion": "matched",
+          "receipt": "runs/20261210-010252-first-evidence-call-direct-parser-0603aa59/collector.json"
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261205-020000-java-pr-proof-transf-matched-08-b2a30c05",
+      "state": "collected",
+      "status": "passed",
+      "sourceCommit": "9653d449eee2f10cf2fe157543478f6091ef85a6",
+      "receiptSha256": "83271a6f20393909a632d4973fcffffe73218cfceb0599a1e2fca167b5f86bf8",
+      "collector": "../../../../../../../results/2026/12/05/20261205-020000-java-pr-proof-transf-matched-08-b2a30c05/result.json",
+      "wallSeconds": 524.0,
+      "reusedObservation": true
+    },
+    {
+      "job": "20261210-010252-first-evidence-call-direct-parser-0603aa59",
+      "state": "collected",
+      "status": "passed",
+      "sourceCommit": "a3c8c4c9c87e1f6e44409c8da3d7adb1e8e173e4",
+      "receiptSha256": "96d56d48cef1814559eedb617deb33156bc1aa8e7df8d9ce40deabe70b77aea8",
+      "collector": "runs/20261210-010252-first-evidence-call-direct-parser-0603aa59/collector.json",
+      "wallSeconds": 14.0,
+      "reusedObservation": true
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/pr-jsoup-2615-cc9e90192da1/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-21.0.13-9-LTS",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/acac9f076c1a663c3f46aac3eda095c7add1f4dfb1921af7db2ee1dc6e5feb84.json",
+        "job": "20261203-224225-pr-jsoup-2615-cc9e90-pr-2615-landed-tests-02ae750c",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "matched-oracle",
+      "consumer-control"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite-selector/v1": 2,
+      "original observation control": 4,
+      "bound-call/v1": 2
+    },
+    "timeToFirstUsefulSeconds": null,
+    "maintainerQuestions": 0,
+    "openFormalSides": 0
+  },
+  "questions": [],
+  "priorWork": null,
+  "planSha256": "426d5cac92fbb0b8b408b24656d825e6a9ebe7aa0cff6761d502579880696118",
+  "assessment": "first-evidence-v1",
+  "previousAssessment": "../../review.md",
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/jhy/jsoup/pull/2615",
+    "revisions": {
+      "parent": "6d8d487efc573b132df4e12b94f0f0eea1d31451",
+      "fix": "1eb02ea3948ea7bc2aaac4019f615736f266828f"
+    },
+    "trees": {
+      "parent": "9257875490bec4aa49622fcae9b9038cc522f6d6",
+      "fix": "bf2b73f8919a9908cd8615f819499a09023f6eaf"
+    },
+    "changedFiles": 4,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-4ad396ecf24c",
+        "subject": "documentation",
+        "consumer": "API readers",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "changed source blobs",
+        "rationale": [
+          "The changed document is read as project documentation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "CHANGES.md",
+            "blob": "4f3ad1f262153420cf379b9d0e10def2cfbf4c70",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "CHANGES.md",
+            "blob": "b7aec082ae1b8f5c1c2501f9f38d270d10611956",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      },
+      {
+        "id": "subject-edc1f49c109d",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "src/main/java/org/jsoup/parser/HtmlTreeBuilder.java",
+            "blob": "da239e4a97cf7ad47093cc51b95e5e93b7d0907c",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "jsoup",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "3b66e43b70fa8361a2a76e2e4b952f8799a42fc3"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "src/main/java/org/jsoup/parser/HtmlTreeBuilder.java",
+            "blob": "042b33e8f477c41509c6d2a6999e7a1f23c40603",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "jsoup",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "3b66e43b70fa8361a2a76e2e4b952f8799a42fc3"
+            }
+          },
+          {
+            "side": "parent",
+            "path": "src/main/java/org/jsoup/parser/HtmlTreeBuilderState.java",
+            "blob": "7c003fe5084db37647c3406180f8219d9fed140f",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "jsoup",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "3b66e43b70fa8361a2a76e2e4b952f8799a42fc3"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "src/main/java/org/jsoup/parser/HtmlTreeBuilderState.java",
+            "blob": "7a8eb4bc8158b64b6ae836e86116ac80e535c944",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "jsoup",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "3b66e43b70fa8361a2a76e2e4b952f8799a42fc3"
+            }
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      },
+      {
+        "id": "subject-a9e6caae9c4f",
+        "subject": "repository-test",
+        "consumer": "upstream test authors",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "test invocation or oracle in the pinned blobs",
+        "rationale": [
+          "The changed file is an upstream test source or fixture."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "src/test/java/org/jsoup/parser/HtmlParserTest.java",
+            "blob": "ab8e72006d393bd99ae0b8920e1db9e9fde4d55e",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "jsoup",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "3b66e43b70fa8361a2a76e2e4b952f8799a42fc3"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "src/test/java/org/jsoup/parser/HtmlParserTest.java",
+            "blob": "107bc7138e384506e2e0350f24cc1113475d1956",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "jsoup",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "3b66e43b70fa8361a2a76e2e4b952f8799a42fc3"
+            }
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "matched-domain",
+      "domain": "The two EOF documents contain head then body under html and the expected template subtree. A fragment-context template contains both nested forms. The ordinary control form owns its one input.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "The two EOF documents contain head then body under html and the expected template subtree. A fragment-context template contains both nested forms. The ordinary control form owns its one input.",
+      "basis": "A caller that omits one branch or repeats an easy selector could appear to agree. Require exactly one readback for every value allowed by the compiled driver's registered guard.",
+      "falsifier": "A caller that omits one branch or repeats an easy selector could appear to agree. Require exactly one readback for every value allowed by the compiled driver's registered guard.",
+      "control": "matched-oracle",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite-selector/v1",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": false,
+        "fix": true
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "../../../../../../../results/2026/12/05/20261205-020000-java-pr-proof-transf-matched-08-b2a30c05/result.json",
+          "observed": false
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "../../../../../../../results/2026/12/05/20261205-020000-java-pr-proof-transf-matched-08-b2a30c05/result.json",
+          "observed": true
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "matched-oracle",
+      "domain": "The two EOF documents contain head then body under html and the expected template subtree. A fragment-context template contains both nested forms. The ordinary control form owns its one input.",
+      "role": "Control",
+      "population": "new",
+      "statement": "The separately registered control agrees with the original observations on both revisions.",
+      "basis": "A caller that omits one branch or repeats an easy selector could appear to agree. Require exactly one readback for every value allowed by the compiled driver's registered guard.",
+      "falsifier": "A caller that omits one branch or repeats an easy selector could appear to agree. Require exactly one readback for every value allowed by the compiled driver's registered guard.",
+      "control": "matched-oracle",
+      "subject": "shipped-runtime",
+      "evidenceClass": "original observation control",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": null,
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "../../../../../../../results/2026/12/05/20261205-020000-java-pr-proof-transf-matched-08-b2a30c05/result.json"
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "../../../../../../../results/2026/12/05/20261205-020000-java-pr-proof-transf-matched-08-b2a30c05/result.json"
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "consumer-change",
+      "domain": "The direct parser completes the registered nested-template document and the closed-template control.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "The direct parser completes the registered nested-template document and the closed-template control.",
+      "basis": "Requiring the facade rejects a valid direct parser call. The closed template must retain its documented shell.",
+      "falsifier": "Requiring the facade rejects a valid direct parser call. The closed template must retain its documented shell.",
+      "control": "consumer-control",
+      "subject": "shipped-runtime",
+      "evidenceClass": "bound-call/v1",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "html(head(template(template))) errors=1"
+        },
+        "fix": {
+          "return": "html(head(template(template)),body) errors=2"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261210-010252-first-evidence-call-direct-parser-0603aa59/collector.json",
+          "observed": {
+            "q6": {
+              "bindings": {
+                "org.jsoup.parser.Parser": {
+                  "entry": "org/jsoup/parser/Parser.class",
+                  "sha256": "db01639fae2fdc0d1b029a1bd01d5f3c4424f37afe11d23a1de62a05c67808c3",
+                  "provider": "jsoup-1.24.1-SNAPSHOT.jar"
+                },
+                "org.jsoup.parser.HtmlTreeBuilder": {
+                  "entry": "org/jsoup/parser/HtmlTreeBuilder.class",
+                  "sha256": "8a073411290fc6b342fe9381025869c558ae95c949e20def4983c601747c6cb1",
+                  "provider": "jsoup-1.24.1-SNAPSHOT.jar"
+                },
+                "PublicCaller": {
+                  "entry": "PublicCaller.class",
+                  "sha256": "5153c14bae47dbdebc289a924ee11315b27289433df1dc6c7e8999f8646b163e",
+                  "provider": "caller"
+                }
+              },
+              "outcome": {
+                "return": "html(head(template(template))) errors=1"
+              },
+              "expected": {
+                "return": "html(head(template(template))) errors=1"
+              },
+              "wrongProvider": "parent direct-parser facade control: org.jsoup.Jsoup did not load from jsoup-1.24.1-SNAPSHOT.jar."
+            },
+            "q9": {
+              "bindings": {
+                "org.jsoup.parser.Parser": {
+                  "entry": "org/jsoup/parser/Parser.class",
+                  "sha256": "db01639fae2fdc0d1b029a1bd01d5f3c4424f37afe11d23a1de62a05c67808c3",
+                  "provider": "jsoup-1.24.1-SNAPSHOT.jar"
+                },
+                "org.jsoup.parser.HtmlTreeBuilder": {
+                  "entry": "org/jsoup/parser/HtmlTreeBuilder.class",
+                  "sha256": "8a073411290fc6b342fe9381025869c558ae95c949e20def4983c601747c6cb1",
+                  "provider": "jsoup-1.24.1-SNAPSHOT.jar"
+                },
+                "PublicCaller": {
+                  "entry": "PublicCaller.class",
+                  "sha256": "5153c14bae47dbdebc289a924ee11315b27289433df1dc6c7e8999f8646b163e",
+                  "provider": "caller"
+                }
+              },
+              "outcome": {
+                "return": "html(head(template(table)),body) errors=0"
+              },
+              "expected": {
+                "return": "html(head(template(table)),body) errors=0"
+              }
+            }
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261210-010252-first-evidence-call-direct-parser-0603aa59/collector.json",
+          "observed": {
+            "q6": {
+              "bindings": {
+                "org.jsoup.parser.Parser": {
+                  "entry": "org/jsoup/parser/Parser.class",
+                  "sha256": "db01639fae2fdc0d1b029a1bd01d5f3c4424f37afe11d23a1de62a05c67808c3",
+                  "provider": "jsoup-1.24.1-SNAPSHOT.jar"
+                },
+                "org.jsoup.parser.HtmlTreeBuilder": {
+                  "entry": "org/jsoup/parser/HtmlTreeBuilder.class",
+                  "sha256": "96dce9ee99426497e21899b6770baba4bcadccee0003015a2bd47428fca75d0e",
+                  "provider": "jsoup-1.24.1-SNAPSHOT.jar"
+                },
+                "PublicCaller": {
+                  "entry": "PublicCaller.class",
+                  "sha256": "5153c14bae47dbdebc289a924ee11315b27289433df1dc6c7e8999f8646b163e",
+                  "provider": "caller"
+                }
+              },
+              "outcome": {
+                "return": "html(head(template(template)),body) errors=2"
+              },
+              "expected": {
+                "return": "html(head(template(template)),body) errors=2"
+              },
+              "wrongProvider": "fix direct-parser facade control: org.jsoup.Jsoup did not load from jsoup-1.24.1-SNAPSHOT.jar."
+            },
+            "q9": {
+              "bindings": {
+                "org.jsoup.parser.Parser": {
+                  "entry": "org/jsoup/parser/Parser.class",
+                  "sha256": "db01639fae2fdc0d1b029a1bd01d5f3c4424f37afe11d23a1de62a05c67808c3",
+                  "provider": "jsoup-1.24.1-SNAPSHOT.jar"
+                },
+                "org.jsoup.parser.HtmlTreeBuilder": {
+                  "entry": "org/jsoup/parser/HtmlTreeBuilder.class",
+                  "sha256": "96dce9ee99426497e21899b6770baba4bcadccee0003015a2bd47428fca75d0e",
+                  "provider": "jsoup-1.24.1-SNAPSHOT.jar"
+                },
+                "PublicCaller": {
+                  "entry": "PublicCaller.class",
+                  "sha256": "5153c14bae47dbdebc289a924ee11315b27289433df1dc6c7e8999f8646b163e",
+                  "provider": "caller"
+                }
+              },
+              "outcome": {
+                "return": "html(head(template(table)),body) errors=0"
+              },
+              "expected": {
+                "return": "html(head(template(table)),body) errors=0"
+              }
+            }
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "consumer-control",
+      "domain": "The direct parser completes the registered nested-template document and the closed-template control.",
+      "role": "Control",
+      "population": "new",
+      "statement": "The separately registered control agrees with the original observations on both revisions.",
+      "basis": "Requiring the facade rejects a valid direct parser call. The closed template must retain its documented shell.",
+      "falsifier": "Requiring the facade rejects a valid direct parser call. The closed template must retain its documented shell.",
+      "control": "consumer-control",
+      "subject": "shipped-runtime",
+      "evidenceClass": "original observation control",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": null,
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261210-010252-first-evidence-call-direct-parser-0603aa59/collector.json"
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261210-010252-first-evidence-call-direct-parser-0603aa59/collector.json"
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    }
+  ],
+  "primaryOutcome": "covered",
+  "evidenceClasses": {
+    "finite-selector/v1": 1,
+    "original observation control": 2,
+    "bound-call/v1": 1
+  },
+  "pairedProductProofs": 0,
+  "environmentAdmission": {
+    "eligible": [
+      "matched-domain",
+      "matched-oracle",
+      "consumer-change",
+      "consumer-control"
+    ],
+    "blocked": {},
+    "prepared": {
+      "compile": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "acac9f076c1a663c3f46aac3eda095c7add1f4dfb1921af7db2ee1dc6e5feb84",
+        "jobReceiptSha256": "f05d6a87bf79c546e582820d34ed312b34a724c61463133eefe9bdeca388247e",
+        "revisions": {
+          "parent": "6d8d487efc573b132df4e12b94f0f0eea1d31451",
+          "fix": "1eb02ea3948ea7bc2aaac4019f615736f266828f"
+        }
+      },
+      "observation": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "acac9f076c1a663c3f46aac3eda095c7add1f4dfb1921af7db2ee1dc6e5feb84",
+        "jobReceiptSha256": "f05d6a87bf79c546e582820d34ed312b34a724c61463133eefe9bdeca388247e",
+        "revisions": {
+          "parent": "6d8d487efc573b132df4e12b94f0f0eea1d31451",
+          "fix": "1eb02ea3948ea7bc2aaac4019f615736f266828f"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "limitation": "Disclosed successor assessment. Original first attempts retain their frozen scores.",
+  "firstEvidence": {
+    "version": "first-attempt-evidence/v1",
+    "implementationSha256": "86f3983d3e469604d5cb7cd24bd8fd14a7bc67db416d23ccc4c10cf52979ec05",
+    "results": [
+      {
+        "claim": "matched-domain",
+        "profile": "finite-selector/v1",
+        "scope": "The two EOF documents contain head then body under html and the expected template subtree. A fragment-context template contains both nested forms. The ordinary control form owns its one input.",
+        "remaining": {
+          "symbolicInputs": [],
+          "schedules": [],
+          "environment": [
+            "Other deployments and histories outside this driver require separate evidence."
+          ]
+        },
+        "control": "matched-oracle",
+        "challenge": "A caller that omits one branch or repeats an easy selector could appear to agree. Require exactly one readback for every value allowed by the compiled driver's registered guard.",
+        "job": "20261205-020000-java-pr-proof-transf-matched-08-b2a30c05",
+        "collector": "../../../../../../../results/2026/12/05/20261205-020000-java-pr-proof-transf-matched-08-b2a30c05/result.json",
+        "receiptSha256": "83271a6f20393909a632d4973fcffffe73218cfceb0599a1e2fca167b5f86bf8",
+        "source": "9653d449eee2f10cf2fe157543478f6091ef85a6",
+        "sides": {
+          "parent": {
+            "population": [
+              {
+                "selector": "0",
+                "property": false
+              },
+              {
+                "selector": "1",
+                "property": false
+              },
+              {
+                "selector": "2",
+                "property": false
+              },
+              {
+                "selector": "3",
+                "property": true
+              }
+            ],
+            "count": 4,
+            "status": "complete",
+            "property": false,
+            "deploymentSha256": "762f6331da08a90934104e139a2774e4e4d89601c3cedea55a0e57b217a2adfe",
+            "control": "All selector results agreed with the separately registered source oracle.",
+            "strict": {
+              "stock": {
+                "status": "open",
+                "targets": [],
+                "falseControls": [],
+                "otherFailures": [],
+                "otherControlFailures": [],
+                "replays": 4,
+                "reason": "wall-time ceiling before target and control completed"
+              },
+              "nativeHistorical": {
+                "status": "open",
+                "replays": 4,
+                "raw": "unverifiable",
+                "falseControl": "unverifiable",
+                "completeBounds": false,
+                "reason": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.util.ArrayList.<init>(I)V@jdk-25.0.5 (java.util.ArrayList.<init>(int) at org.jsoup.nodes.Element$NodeList.<init>:2174, org.jsoup.parser.ParseErrorList.<init>:16). With --gaps assume it assumes instead that java.util.ArrayList.<init>(int) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption"
+              },
+              "nativeCurrent": "open",
+              "producingRevision": "9653d449eee2f10cf2fe157543478f6091ef85a6",
+              "soundness": "produced after both fixes",
+              "reason": null
+            }
+          },
+          "fix": {
+            "population": [
+              {
+                "selector": "0",
+                "property": true
+              },
+              {
+                "selector": "1",
+                "property": true
+              },
+              {
+                "selector": "2",
+                "property": true
+              },
+              {
+                "selector": "3",
+                "property": true
+              }
+            ],
+            "count": 4,
+            "status": "complete",
+            "property": true,
+            "deploymentSha256": "1180d847e91b084ec148ad38fbcc51dfe81bdc455628128c4beffc7bca878d6b",
+            "control": "All selector results agreed with the separately registered source oracle.",
+            "strict": {
+              "stock": {
+                "status": "open",
+                "targets": [],
+                "falseControls": [],
+                "otherFailures": [],
+                "otherControlFailures": [],
+                "replays": 4,
+                "reason": "wall-time ceiling before target and control completed"
+              },
+              "nativeHistorical": {
+                "status": "open",
+                "replays": 4,
+                "raw": "unverifiable",
+                "falseControl": "unverifiable",
+                "completeBounds": false,
+                "reason": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.util.ArrayList.<init>(I)V@jdk-25.0.5 (java.util.ArrayList.<init>(int) at org.jsoup.nodes.Element$NodeList.<init>:2174, org.jsoup.parser.ParseErrorList.<init>:16). With --gaps assume it assumes instead that java.util.ArrayList.<init>(int) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption"
+              },
+              "nativeCurrent": "open",
+              "producingRevision": "9653d449eee2f10cf2fe157543478f6091ef85a6",
+              "soundness": "produced after both fixes",
+              "reason": null
+            }
+          }
+        }
+      },
+      {
+        "claim": "consumer-change",
+        "profile": "bound-call/v1",
+        "scope": "The direct parser completes the registered nested-template document and the closed-template control.",
+        "remaining": {
+          "symbolicInputs": [],
+          "schedules": [],
+          "environment": [
+            "Additional histories in the original plan require their own observations."
+          ]
+        },
+        "control": "consumer-control",
+        "challenge": "Requiring the facade rejects a valid direct parser call. The closed template must retain its documented shell.",
+        "job": "20261210-010252-first-evidence-call-direct-parser-0603aa59",
+        "collector": "runs/20261210-010252-first-evidence-call-direct-parser-0603aa59/collector.json",
+        "receiptSha256": "96d56d48cef1814559eedb617deb33156bc1aa8e7df8d9ce40deabe70b77aea8",
+        "source": "a3c8c4c9c87e1f6e44409c8da3d7adb1e8e173e4",
+        "sides": {
+          "parent": {
+            "status": "complete",
+            "property": true,
+            "control": "q9",
+            "observed": {
+              "q6": {
+                "bindings": {
+                  "org.jsoup.parser.Parser": {
+                    "entry": "org/jsoup/parser/Parser.class",
+                    "sha256": "db01639fae2fdc0d1b029a1bd01d5f3c4424f37afe11d23a1de62a05c67808c3",
+                    "provider": "jsoup-1.24.1-SNAPSHOT.jar"
+                  },
+                  "org.jsoup.parser.HtmlTreeBuilder": {
+                    "entry": "org/jsoup/parser/HtmlTreeBuilder.class",
+                    "sha256": "8a073411290fc6b342fe9381025869c558ae95c949e20def4983c601747c6cb1",
+                    "provider": "jsoup-1.24.1-SNAPSHOT.jar"
+                  },
+                  "PublicCaller": {
+                    "entry": "PublicCaller.class",
+                    "sha256": "5153c14bae47dbdebc289a924ee11315b27289433df1dc6c7e8999f8646b163e",
+                    "provider": "caller"
+                  }
+                },
+                "outcome": {
+                  "return": "html(head(template(template))) errors=1"
+                },
+                "expected": {
+                  "return": "html(head(template(template))) errors=1"
+                },
+                "wrongProvider": "parent direct-parser facade control: org.jsoup.Jsoup did not load from jsoup-1.24.1-SNAPSHOT.jar."
+              },
+              "q9": {
+                "bindings": {
+                  "org.jsoup.parser.Parser": {
+                    "entry": "org/jsoup/parser/Parser.class",
+                    "sha256": "db01639fae2fdc0d1b029a1bd01d5f3c4424f37afe11d23a1de62a05c67808c3",
+                    "provider": "jsoup-1.24.1-SNAPSHOT.jar"
+                  },
+                  "org.jsoup.parser.HtmlTreeBuilder": {
+                    "entry": "org/jsoup/parser/HtmlTreeBuilder.class",
+                    "sha256": "8a073411290fc6b342fe9381025869c558ae95c949e20def4983c601747c6cb1",
+                    "provider": "jsoup-1.24.1-SNAPSHOT.jar"
+                  },
+                  "PublicCaller": {
+                    "entry": "PublicCaller.class",
+                    "sha256": "5153c14bae47dbdebc289a924ee11315b27289433df1dc6c7e8999f8646b163e",
+                    "provider": "caller"
+                  }
+                },
+                "outcome": {
+                  "return": "html(head(template(table)),body) errors=0"
+                },
+                "expected": {
+                  "return": "html(head(template(table)),body) errors=0"
+                }
+              }
+            },
+            "registered": {
+              "return": "html(head(template(template))) errors=1"
+            },
+            "summary": "html(head(template(template))) errors=1",
+            "callerStarted": true,
+            "admitted": true
+          },
+          "fix": {
+            "status": "complete",
+            "property": true,
+            "control": "q9",
+            "observed": {
+              "q6": {
+                "bindings": {
+                  "org.jsoup.parser.Parser": {
+                    "entry": "org/jsoup/parser/Parser.class",
+                    "sha256": "db01639fae2fdc0d1b029a1bd01d5f3c4424f37afe11d23a1de62a05c67808c3",
+                    "provider": "jsoup-1.24.1-SNAPSHOT.jar"
+                  },
+                  "org.jsoup.parser.HtmlTreeBuilder": {
+                    "entry": "org/jsoup/parser/HtmlTreeBuilder.class",
+                    "sha256": "96dce9ee99426497e21899b6770baba4bcadccee0003015a2bd47428fca75d0e",
+                    "provider": "jsoup-1.24.1-SNAPSHOT.jar"
+                  },
+                  "PublicCaller": {
+                    "entry": "PublicCaller.class",
+                    "sha256": "5153c14bae47dbdebc289a924ee11315b27289433df1dc6c7e8999f8646b163e",
+                    "provider": "caller"
+                  }
+                },
+                "outcome": {
+                  "return": "html(head(template(template)),body) errors=2"
+                },
+                "expected": {
+                  "return": "html(head(template(template)),body) errors=2"
+                },
+                "wrongProvider": "fix direct-parser facade control: org.jsoup.Jsoup did not load from jsoup-1.24.1-SNAPSHOT.jar."
+              },
+              "q9": {
+                "bindings": {
+                  "org.jsoup.parser.Parser": {
+                    "entry": "org/jsoup/parser/Parser.class",
+                    "sha256": "db01639fae2fdc0d1b029a1bd01d5f3c4424f37afe11d23a1de62a05c67808c3",
+                    "provider": "jsoup-1.24.1-SNAPSHOT.jar"
+                  },
+                  "org.jsoup.parser.HtmlTreeBuilder": {
+                    "entry": "org/jsoup/parser/HtmlTreeBuilder.class",
+                    "sha256": "96dce9ee99426497e21899b6770baba4bcadccee0003015a2bd47428fca75d0e",
+                    "provider": "jsoup-1.24.1-SNAPSHOT.jar"
+                  },
+                  "PublicCaller": {
+                    "entry": "PublicCaller.class",
+                    "sha256": "5153c14bae47dbdebc289a924ee11315b27289433df1dc6c7e8999f8646b163e",
+                    "provider": "caller"
+                  }
+                },
+                "outcome": {
+                  "return": "html(head(template(table)),body) errors=0"
+                },
+                "expected": {
+                  "return": "html(head(template(table)),body) errors=0"
+                }
+              }
+            },
+            "registered": {
+              "return": "html(head(template(template)),body) errors=2"
+            },
+            "summary": "html(head(template(template)),body) errors=2",
+            "callerStarted": true,
+            "admitted": true
+          }
+        },
+        "measurement": "runs/20261210-010252-first-evidence-call-direct-parser-0603aa59/call-path.json"
+      }
+    ]
+  },
+  "findings": []
+}

@@ -174,22 +174,29 @@ def call_providers(row, deployment):
     return {name: known[name] for name in names}
 
 
+class BindingMismatch(ValueError):
+    """The public call ran but its class identity does not support a conclusion."""
+
+
 def reached_classes(loaded, prepared):
     """Bind the already executed call. Looking up extra classes would change the evidence of which path ran."""
     result = {}
     for cls, (provider, expected) in prepared.items():
         sources = loaded.get(cls, set())
         if len(sources) != 1:
-            raise ValueError(f"{cls}: expected one loaded origin for this public call, observed {len(sources)}")
+            raise BindingMismatch(f"{cls}: expected one loaded origin for this public call, observed {len(sources)}")
         source = next(iter(sources))
         entry = cls.replace(".", "/")
-        data = class_binding.read(source, entry)
+        try:
+            data = class_binding.read(source, entry)
+        except class_binding.Unbound as exc:
+            raise BindingMismatch(str(exc)) from exc
         if data is None:
-            raise ValueError(f"{cls}: missing class bytes in loaded provider {source.name}")
+            raise BindingMismatch(f"{cls}: missing class bytes in loaded provider {source.name}")
         binding = {"provider":str(source), "sha256":hashlib.sha256(data).hexdigest(),
                    "entry":entry + ".class", "selected_by":"original JVM class load"}
         if reason := class_binding.disagreement(cls, binding, str(provider.resolve()), expected):
-            raise ValueError(reason)
+            raise BindingMismatch(reason)
         result[cls] = {"entry":binding["entry"], "sha256":binding["sha256"], "provider":provider.name}
     return result
 
@@ -442,16 +449,25 @@ def replay(folder, record=False, *, authored=False):
                             shutil.copytree(folder / "fixtures", trial / "fixtures")
                         caller_path = [str(classes[side]), *([str(resources)] if resources else []), cp[side]]
                         expected = row["expected"].get(side)
-                        actual = observe(jdk, os.pathsep.join(caller_path), trial, "PublicCaller",
-                                         row["args"], providers, label=f"{folder.name} {side} {row['id']}",
-                                         service_env=service_env, open_modules=deploy.get("openModules", ()), expected=expected,
-                                         prepared=prepared, bindings=bindings)
+                        blocker = None
+                        try:
+                            actual = observe(jdk, os.pathsep.join(caller_path), trial, "PublicCaller",
+                                             row["args"], providers, label=f"{folder.name} {side} {row['id']}",
+                                             service_env=service_env, open_modules=deploy.get("openModules", ()), expected=expected,
+                                             **({"prepared":prepared,"bindings":bindings} if prepared is not None else {}))
+                        except BindingMismatch as exc:
+                            blocker = str(exc)
+                            actual = upgrade_replay.typed_outcome((trial/"observed").read_text().splitlines())
+                        if prepared is not None and not blocker:
+                            for cls,index in call_providers(row,deploy).items():
+                                bindings[cls]["classpathEntry"] = deploy["classpath"][side][index]
                         print(f"{name} {side} {row['id']} {actual}", flush=True)
                         context = exception_context((trial / "observed").read_text().splitlines(), actual) if "throws" in actual else {}
                         runs.append({"side": side, "id": row["id"], "outcome": actual,
                                      **({"classBindings":bindings} if prepared is not None else {}),
+                                     **({"bindingBlocker":blocker} if blocker else {}),
                                      **({"exceptionContext": context} if context else {}),
-                                     "prediction": "observed only" if expected is None else
+                                     "prediction": "unassessed" if blocker else "observed only" if expected is None else
                                      ("matched" if agrees(expected, actual) else "refuted")})
             record_entry = {"callerClasses": class_digests(classes["fix"]), "observations": runs}
             if per_side or kotlin:

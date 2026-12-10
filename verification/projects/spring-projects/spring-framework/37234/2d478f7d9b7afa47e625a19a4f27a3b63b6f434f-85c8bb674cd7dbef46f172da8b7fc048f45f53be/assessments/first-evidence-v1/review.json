@@ -1,0 +1,442 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/spring-projects/spring-framework/pull/37234",
+  "kind": "landed",
+  "summary": "Compare clearing and restoring a Spring JDK client read timeout at execute() and while reading the response body.",
+  "revisions": {
+    "parent": "2d478f7d9b7afa47e625a19a4f27a3b63b6f434f",
+    "fix": "85c8bb674cd7dbef46f172da8b7fc048f45f53be"
+  },
+  "compare": "https://github.com/spring-projects/spring-framework/compare/2d478f7d9b7afa47e625a19a4f27a3b63b6f434f...85c8bb674cd7dbef46f172da8b7fc048f45f53be",
+  "submittedHead": "85c8bb674cd7dbef46f172da8b7fc048f45f53be",
+  "targetTip": "2d478f7d9b7afa47e625a19a4f27a3b63b6f434f",
+  "previousReport": "verification/projects/spring-projects/spring-framework/37234/2d478f7d9b7afa47e625a19a4f27a3b63b6f434f-85c8bb674cd7dbef46f172da8b7fc048f45f53be/review.md",
+  "state": "reported",
+  "claims": [
+    {
+      "id": "consumer-change",
+      "role": "Intent",
+      "statement": "Both public zero-timeout setters allow the calibrated delayed GET to complete on the fixed revision.",
+      "subjectId": "subject-af0190bfc1b8",
+      "domain": "Both public zero-timeout setters allow the calibrated delayed GET to complete on the fixed revision.",
+      "basis": "A fixture returning immediately could hide an immediate timeout. Preserve the independent positive-timeout result.",
+      "falsifier": "A fixture returning immediately could hide an immediate timeout. Preserve the independent positive-timeout result.",
+      "control": "consumer-control",
+      "sides": {
+        "parent": {
+          "kind": "bound-call/v1",
+          "conclusion": "matched",
+          "receipt": "runs/20261210-010252-first-evidence-origi-case-01-815f7a52/collector.json",
+          "qualificationSummary": "zero_int = error=java.net.http.HttpTimeoutException · zero_duration = error=java.net.http.HttpTimeoutException",
+          "property": true
+        },
+        "fix": {
+          "kind": "bound-call/v1",
+          "conclusion": "matched",
+          "receipt": "runs/20261210-010252-first-evidence-origi-case-01-815f7a52/collector.json",
+          "qualificationSummary": "zero_int = status=200,body=ok · zero_duration = status=200,body=ok",
+          "property": true
+        }
+      }
+    },
+    {
+      "id": "consumer-control",
+      "role": "Control",
+      "statement": "The separately registered control agrees with the original observations on both revisions.",
+      "subjectId": "subject-af0190bfc1b8",
+      "domain": "Both public zero-timeout setters allow the calibrated delayed GET to complete on the fixed revision.",
+      "basis": "A fixture returning immediately could hide an immediate timeout. Preserve the independent positive-timeout result.",
+      "falsifier": "A fixture returning immediately could hide an immediate timeout. Preserve the independent positive-timeout result.",
+      "control": "consumer-control",
+      "sides": {
+        "parent": {
+          "kind": "original observation control",
+          "conclusion": "matched",
+          "receipt": "runs/20261210-010252-first-evidence-origi-case-01-815f7a52/collector.json"
+        },
+        "fix": {
+          "kind": "original observation control",
+          "conclusion": "matched",
+          "receipt": "runs/20261210-010252-first-evidence-origi-case-01-815f7a52/collector.json"
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261210-010252-first-evidence-origi-case-01-815f7a52",
+      "state": "collected",
+      "status": "passed",
+      "sourceCommit": "b42b55ec9eefacf0aeaa86190fbc8c0390e1ff0c",
+      "receiptSha256": "2738a8599154a5df2f932a2a33afdc99e3b9f73a4e12636ebdcac95e8a05fe5e",
+      "collector": "runs/20261210-010252-first-evidence-origi-case-01-815f7a52/collector.json",
+      "wallSeconds": 21.0,
+      "reusedObservation": true
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/pr-spring-framewo-37234-7a405fbcacf2/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-25.0.5-8-LTS",
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/01086f6319560ab1d4e3c3c663882d1f4c75854f7f1c9e1a84e83dc38898dc49.json",
+        "job": "20261203-223644-pr-spring-framewo-37-pr-37234-landed-test-69a2ac9b",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "consumer-control"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "bound-call/v1": 2,
+      "original observation control": 2
+    },
+    "timeToFirstUsefulSeconds": null,
+    "maintainerQuestions": 0,
+    "openFormalSides": 0
+  },
+  "questions": [],
+  "priorWork": null,
+  "planSha256": "c7d22982061a6a8b5287cdcf16615ac1637a6517ad7e0ecbe0f0855adbfce12e",
+  "assessment": "first-evidence-v1",
+  "previousAssessment": "../../review.md",
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/spring-projects/spring-framework/pull/37234",
+    "revisions": {
+      "parent": "2d478f7d9b7afa47e625a19a4f27a3b63b6f434f",
+      "fix": "85c8bb674cd7dbef46f172da8b7fc048f45f53be"
+    },
+    "trees": {
+      "parent": "c77f228f26b1001f75181ea2b8c676307fb6130e",
+      "fix": "935dddabe8d61d864d5129b287848fc5f4f76cb1"
+    },
+    "changedFiles": 2,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-af0190bfc1b8",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "spring-web/src/main/java/org/springframework/http/client/JdkClientHttpRequestFactory.java",
+            "blob": "14dec7ffa51e2d732b9b8bfff3432be778c2e4a1",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "spring-web/src/main/java/org/springframework/http/client/JdkClientHttpRequestFactory.java",
+            "blob": "b6c259792784a453b987280a508e541273aa9f0d",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      },
+      {
+        "id": "subject-c40c0dab7f39",
+        "subject": "repository-test",
+        "consumer": "upstream test authors",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "test invocation or oracle in the pinned blobs",
+        "rationale": [
+          "The changed file is an upstream test source or fixture."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "spring-web/src/test/java/org/springframework/http/client/JdkClientHttpRequestFactoryTests.java",
+            "blob": "f82ede8825587670b2783f83a32f57c53a7519ec",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "spring-web/src/test/java/org/springframework/http/client/JdkClientHttpRequestFactoryTests.java",
+            "blob": "f44246b3d8a49036193d6ef94c0b87a20662433c",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "consumer-change",
+      "domain": "Both public zero-timeout setters allow the calibrated delayed GET to complete on the fixed revision.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "Both public zero-timeout setters allow the calibrated delayed GET to complete on the fixed revision.",
+      "basis": "A fixture returning immediately could hide an immediate timeout. Preserve the independent positive-timeout result.",
+      "falsifier": "A fixture returning immediately could hide an immediate timeout. Preserve the independent positive-timeout result.",
+      "control": "consumer-control",
+      "subject": "shipped-runtime",
+      "evidenceClass": "bound-call/v1",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "zero_int": "error=java.net.http.HttpTimeoutException",
+          "zero_duration": "error=java.net.http.HttpTimeoutException"
+        },
+        "fix": {
+          "zero_int": "status=200,body=ok",
+          "zero_duration": "status=200,body=ok"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261210-010252-first-evidence-origi-case-01-815f7a52/collector.json",
+          "observed": {
+            "zero_int": "error=java.net.http.HttpTimeoutException",
+            "zero_duration": "error=java.net.http.HttpTimeoutException"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261210-010252-first-evidence-origi-case-01-815f7a52/collector.json",
+          "observed": {
+            "zero_int": "status=200,body=ok",
+            "zero_duration": "status=200,body=ok"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "consumer-control",
+      "domain": "Both public zero-timeout setters allow the calibrated delayed GET to complete on the fixed revision.",
+      "role": "Control",
+      "population": "new",
+      "statement": "The separately registered control agrees with the original observations on both revisions.",
+      "basis": "A fixture returning immediately could hide an immediate timeout. Preserve the independent positive-timeout result.",
+      "falsifier": "A fixture returning immediately could hide an immediate timeout. Preserve the independent positive-timeout result.",
+      "control": "consumer-control",
+      "subject": "shipped-runtime",
+      "evidenceClass": "original observation control",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": null,
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261210-010252-first-evidence-origi-case-01-815f7a52/collector.json"
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261210-010252-first-evidence-origi-case-01-815f7a52/collector.json"
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    }
+  ],
+  "primaryOutcome": "covered",
+  "evidenceClasses": {
+    "bound-call/v1": 1,
+    "original observation control": 1
+  },
+  "pairedProductProofs": 0,
+  "environmentAdmission": {
+    "eligible": [
+      "consumer-change",
+      "consumer-control"
+    ],
+    "blocked": {},
+    "prepared": {
+      "compile": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "resolved": {
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "receiptKey": "01086f6319560ab1d4e3c3c663882d1f4c75854f7f1c9e1a84e83dc38898dc49",
+        "jobReceiptSha256": "545c68afc0b689b4e70751deb986336c1132ce91f0b31184b5dc1d07bca6204f",
+        "revisions": {
+          "parent": "2d478f7d9b7afa47e625a19a4f27a3b63b6f434f",
+          "fix": "85c8bb674cd7dbef46f172da8b7fc048f45f53be"
+        }
+      },
+      "observation": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "resolved": {
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "receiptKey": "01086f6319560ab1d4e3c3c663882d1f4c75854f7f1c9e1a84e83dc38898dc49",
+        "jobReceiptSha256": "545c68afc0b689b4e70751deb986336c1132ce91f0b31184b5dc1d07bca6204f",
+        "revisions": {
+          "parent": "2d478f7d9b7afa47e625a19a4f27a3b63b6f434f",
+          "fix": "85c8bb674cd7dbef46f172da8b7fc048f45f53be"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "limitation": "Disclosed successor assessment. Original first attempts retain their frozen scores.",
+  "firstEvidence": {
+    "version": "first-attempt-evidence/v1",
+    "implementationSha256": "86f3983d3e469604d5cb7cd24bd8fd14a7bc67db416d23ccc4c10cf52979ec05",
+    "results": [
+      {
+        "claim": "consumer-change",
+        "profile": "bound-call/v1",
+        "scope": "Both public zero-timeout setters allow the calibrated delayed GET to complete on the fixed revision.",
+        "remaining": {
+          "symbolicInputs": [],
+          "schedules": [],
+          "environment": [
+            "Additional histories in the original plan require their own observations."
+          ]
+        },
+        "control": "consumer-control",
+        "challenge": "A fixture returning immediately could hide an immediate timeout. Preserve the independent positive-timeout result.",
+        "job": "20261210-010252-first-evidence-origi-case-01-815f7a52",
+        "collector": "runs/20261210-010252-first-evidence-origi-case-01-815f7a52/collector.json",
+        "receiptSha256": "2738a8599154a5df2f932a2a33afdc99e3b9f73a4e12636ebdcac95e8a05fe5e",
+        "source": "b42b55ec9eefacf0aeaa86190fbc8c0390e1ff0c",
+        "sides": {
+          "parent": {
+            "status": "complete",
+            "property": true,
+            "control": {
+              "control_positive": "status=200,body=ok"
+            },
+            "observed": {
+              "zero_int": "error=java.net.http.HttpTimeoutException",
+              "zero_duration": "error=java.net.http.HttpTimeoutException"
+            },
+            "registered": {
+              "zero_int": "error=java.net.http.HttpTimeoutException",
+              "zero_duration": "error=java.net.http.HttpTimeoutException"
+            },
+            "summary": "zero_int = error=java.net.http.HttpTimeoutException · zero_duration = error=java.net.http.HttpTimeoutException",
+            "callerStarted": true,
+            "admitted": true,
+            "roles": {
+              "compile": "01086f6319560ab1d4e3c3c663882d1f4c75854f7f1c9e1a84e83dc38898dc49",
+              "observation": "01086f6319560ab1d4e3c3c663882d1f4c75854f7f1c9e1a84e83dc38898dc49"
+            },
+            "bindings": {
+              "org.springframework.http.client.JdkClientHttpRequestFactory": {
+                "entry": "org/springframework/http/client/JdkClientHttpRequestFactory.class",
+                "sha256": "65fc82022b509bbe7610eec7d61b73802b6903690e1448fa5c7d7daab9aa62e7",
+                "provider": "spring-web-7.0.10-SNAPSHOT.jar"
+              },
+              "org.springframework.http.client.JdkClientHttpRequest": {
+                "entry": "org/springframework/http/client/JdkClientHttpRequest.class",
+                "sha256": "5b425bc6a522d722b0e6cb05ef89f53b5991afcc52e792702627bd3ba4430b75",
+                "provider": "spring-web-7.0.10-SNAPSHOT.jar"
+              },
+              "P01": {
+                "entry": "P01.class",
+                "sha256": "4b65d636adcbd9ba7960db2912100f641231e9ae74f77533a65cbe05648f5eb6",
+                "provider": "caller"
+              }
+            }
+          },
+          "fix": {
+            "status": "complete",
+            "property": true,
+            "control": {
+              "control_positive": "status=200,body=ok"
+            },
+            "observed": {
+              "zero_int": "status=200,body=ok",
+              "zero_duration": "status=200,body=ok"
+            },
+            "registered": {
+              "zero_int": "status=200,body=ok",
+              "zero_duration": "status=200,body=ok"
+            },
+            "summary": "zero_int = status=200,body=ok · zero_duration = status=200,body=ok",
+            "callerStarted": true,
+            "admitted": true,
+            "roles": {
+              "compile": "01086f6319560ab1d4e3c3c663882d1f4c75854f7f1c9e1a84e83dc38898dc49",
+              "observation": "01086f6319560ab1d4e3c3c663882d1f4c75854f7f1c9e1a84e83dc38898dc49"
+            },
+            "bindings": {
+              "org.springframework.http.client.JdkClientHttpRequestFactory": {
+                "entry": "org/springframework/http/client/JdkClientHttpRequestFactory.class",
+                "sha256": "e952134528ec5858ff2a2789bcf5a95323b09c2fdd9318273542329eac320e32",
+                "provider": "spring-web-7.0.10-SNAPSHOT.jar"
+              },
+              "org.springframework.http.client.JdkClientHttpRequest": {
+                "entry": "org/springframework/http/client/JdkClientHttpRequest.class",
+                "sha256": "5b425bc6a522d722b0e6cb05ef89f53b5991afcc52e792702627bd3ba4430b75",
+                "provider": "spring-web-7.0.10-SNAPSHOT.jar"
+              },
+              "P01": {
+                "entry": "P01.class",
+                "sha256": "4b65d636adcbd9ba7960db2912100f641231e9ae74f77533a65cbe05648f5eb6",
+                "provider": "caller"
+              }
+            }
+          }
+        },
+        "measurement": "runs/20261210-010252-first-evidence-origi-case-01-815f7a52/launch.json"
+      }
+    ]
+  },
+  "findings": []
+}

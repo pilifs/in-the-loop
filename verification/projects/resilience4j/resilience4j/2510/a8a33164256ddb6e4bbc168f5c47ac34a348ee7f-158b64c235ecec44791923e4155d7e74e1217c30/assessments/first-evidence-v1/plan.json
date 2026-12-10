@@ -1,0 +1,189 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/resilience4j/resilience4j/pull/2510",
+  "assessment": "first-evidence-v1",
+  "routingSha256": "610af714a300219d51aec2fc8dade472c8a7a9128fc3ce1f22eb64c9814224b6",
+  "revisions": {
+    "parent": "a8a33164256ddb6e4bbc168f5c47ac34a348ee7f",
+    "fix": "158b64c235ecec44791923e4155d7e74e1217c30"
+  },
+  "summary": "Read both Prometheus Timer outcomes in each registration order, the counts seen by an event subscriber, the effect of a colliding custom tag, and the scope of the exporter dependency added for tests.",
+  "claims": [
+    {
+      "id": "matched-domain",
+      "role": "Intent",
+      "statement": "In the real Prometheus scrape there are exactly two local count series with identical four label names, count 1 each, success failure label empty and classified failure demo. The classifier runs once and no registration fails.",
+      "subjectId": "subject-af0190bfc1b8",
+      "domain": "In the real Prometheus scrape there are exactly two local count series with identical four label names, count 1 each, success failure label empty and classified failure demo. The classifier runs once and no registration fails.",
+      "basis": "A caller that omits one branch or repeats an easy selector could appear to agree. Require exactly one readback for every value allowed by the compiled driver's registered guard.",
+      "falsifier": "A caller that omits one branch or repeats an easy selector could appear to agree. Require exactly one readback for every value allowed by the compiled driver's registered guard.",
+      "control": "matched-oracle"
+    },
+    {
+      "id": "matched-oracle",
+      "role": "Control",
+      "statement": "The separately registered control agrees with the original observations on both revisions.",
+      "subjectId": "subject-af0190bfc1b8",
+      "domain": "In the real Prometheus scrape there are exactly two local count series with identical four label names, count 1 each, success failure label empty and classified failure demo. The classifier runs once and no registration fails.",
+      "basis": "A caller that omits one branch or repeats an easy selector could appear to agree. Require exactly one readback for every value allowed by the compiled driver's registered guard.",
+      "falsifier": "A caller that omits one branch or repeats an easy selector could appear to agree. Require exactly one readback for every value allowed by the compiled driver's registered guard.",
+      "control": "matched-oracle"
+    },
+    {
+      "id": "consumer-change",
+      "role": "Intent",
+      "statement": "The public scrape exposes both outcome series in either registration order on the fixed revision.",
+      "subjectId": "subject-af0190bfc1b8",
+      "domain": "The public scrape exposes both outcome series in either registration order on the fixed revision.",
+      "basis": "Accepting the first registered series hides loss of the second. Reverse registration order and retain the single-failure control.",
+      "falsifier": "Accepting the first registered series hides loss of the second. Reverse registration order and retain the single-failure control.",
+      "control": "consumer-control"
+    },
+    {
+      "id": "consumer-control",
+      "role": "Control",
+      "statement": "The separately registered control agrees with the original observations on both revisions.",
+      "subjectId": "subject-af0190bfc1b8",
+      "domain": "The public scrape exposes both outcome series in either registration order on the fixed revision.",
+      "basis": "Accepting the first registered series hides loss of the second. Reverse registration order and retain the single-failure control.",
+      "falsifier": "Accepting the first registered series hides loss of the second. Reverse registration order and retain the single-failure control.",
+      "control": "consumer-control"
+    }
+  ],
+  "questions": [],
+  "originalPlan": {
+    "path": "verification/projects/resilience4j/resilience4j/2510/a8a33164256ddb6e4bbc168f5c47ac34a348ee7f-158b64c235ecec44791923e4155d7e74e1217c30/plan.json",
+    "sha256": "3482640c1c8b3b70cf2676ab28cc7d7982ca871abe2267806bb5c6fb72693020"
+  },
+  "firstEvidence": {
+    "version": "first-attempt-evidence/v1",
+    "implementationSha256": "86f3983d3e469604d5cb7cd24bd8fd14a7bc67db416d23ccc4c10cf52979ec05",
+    "rules": [
+      {
+        "profile": "finite-selector/v1",
+        "claim": "matched-domain",
+        "control": "matched-oracle",
+        "scope": "In the real Prometheus scrape there are exactly two local count series with identical four label names, count 1 each, success failure label empty and classified failure demo. The classifier runs once and no registration fails.",
+        "challenge": "A caller that omits one branch or repeats an easy selector could appear to agree. Require exactly one readback for every value allowed by the compiled driver's registered guard.",
+        "collector": {
+          "job": "20261205-020000-java-pr-proof-transf-matched-10-9686d17b",
+          "source": "9653d449eee2f10cf2fe157543478f6091ef85a6",
+          "receiptSha256": "10db386ca3ee0cafd9860fac70624175ebbb1e494f91d0ca4413d0e208813646",
+          "commands": [
+            "python3 verification/experiments/java-pr-proof-transfer-20/execute.py verification/experiments/java-pr-proof-transfer-20/tasks/matched/10.json 253bc4979b34b510fed6d0a4d0d8c7cf612627ddaf9783f3ed592f835f6348d5"
+          ],
+          "output": "verification/experiments/java-pr-proof-transfer-20/measurements/matched/10/20261205-020000-java-pr-proof-transf-matched-10-9686d17b/result.json",
+          "outputSha256": "564b03b4a082b32247adab53a66cf8e0f6220d4661d8e38854c79fb2646830f0"
+        },
+        "task": {
+          "path": "verification/experiments/java-pr-proof-transfer-20/tasks/matched/10.json",
+          "sha256": "253bc4979b34b510fed6d0a4d0d8c7cf612627ddaf9783f3ed592f835f6348d5"
+        },
+        "driver": {
+          "path": "verification/experiments/java-pr-proof-transfer-20/matched/M10.java",
+          "sha256": "11af6db571ef24493b87bf4e76026cfde39af613fa7dc8558e5a79181e1dc160"
+        },
+        "registration": {
+          "path": "verification/experiments/java-pr-proof-transfer-20/matched/matched.json",
+          "sha256": "dbd2f9ee262c27ae92b6a20eb05070d20229db603f683e0a928785dcf750aad1"
+        },
+        "gradeRevision": "3491ea2127f8e0483d87de6f547322926d324109",
+        "grades": {
+          "path": "verification/experiments/java-pr-proof-transfer-20/engine-grades.json",
+          "sha256": "7acde487c278886e00fd6346bec979274da3d1de2925e52e3d8c5e631dde7147"
+        },
+        "field": "bothPrometheusCountsAndLabels",
+        "class": "M10",
+        "guard": "true",
+        "jdk": {
+          "id": "jdk-21.0.13-9-LTS",
+          "lockTree": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "release": "f83f6dcc966043c93cd498ac8e7ee7c310852074970d62c702e4ad2710002898"
+        },
+        "callerClasses": {
+          "M10.class": "8e63be8a7b325ebbf67835a0e30d14b3bb109162dba34d3c341fe7da2edc047b"
+        },
+        "deployments": {
+          "parent": "838fe91124432ad6c2a176e3bb1a69907c1aac17e76ae09f6b556c4db8f933c7",
+          "fix": "4fb70f07dba4605cd8af917a5dc6cae07a2971cf2b20c5af57107be53472ef3e"
+        },
+        "prediction": {
+          "parent": false,
+          "fix": true
+        },
+        "remaining": {
+          "symbolicInputs": [],
+          "schedules": [],
+          "environment": [
+            "Other deployments and histories outside this driver require separate evidence."
+          ]
+        },
+        "role": "Intent",
+        "revisions": {
+          "parent": "a8a33164256ddb6e4bbc168f5c47ac34a348ee7f",
+          "fix": "158b64c235ecec44791923e4155d7e74e1217c30"
+        }
+      },
+      {
+        "profile": "bound-call/v1",
+        "claim": "consumer-change",
+        "control": "consumer-control",
+        "role": "Intent",
+        "scope": "The public scrape exposes both outcome series in either registration order on the fixed revision.",
+        "launch": {
+          "path": "verification/projects/resilience4j/resilience4j/2510/a8a33164256ddb6e4bbc168f5c47ac34a348ee7f-158b64c235ecec44791923e4155d7e74e1217c30/assessments/first-evidence-v1/launch.json",
+          "sha256": "ab435bba13cb62b770c30d0e69c3f00b5920c6c73f9f48d6d5e1b5a656faeb83"
+        },
+        "collector": {
+          "job": "20261210-010252-first-evidence-origi-case-10-0f343fd1",
+          "source": "b42b55ec9eefacf0aeaa86190fbc8c0390e1ff0c",
+          "receiptSha256": "a540923547456318eb2cb4c38626b2bb39ac0ab543a9475bd2a4b9d2369ecd5e",
+          "commands": [
+            "python3 verification/experiments/pr-first-attempt-evidence/caller_launch.py verification/projects/resilience4j/resilience4j/2510/a8a33164256ddb6e4bbc168f5c47ac34a348ee7f-158b64c235ecec44791923e4155d7e74e1217c30/assessments/first-evidence-v1"
+          ],
+          "output": "verification/projects/resilience4j/resilience4j/2510/a8a33164256ddb6e4bbc168f5c47ac34a348ee7f-158b64c235ecec44791923e4155d7e74e1217c30/assessments/first-evidence-v1/runs/20261210-010252-first-evidence-origi-case-10-0f343fd1/launch.json",
+          "outputSha256": "02a731e99ec4fd1e669e346da6117fcaf2c1ccb86f3bf949c35241db450d79d9"
+        },
+        "challenge": "Accepting the first registered series hides loss of the second. Reverse registration order and retain the single-failure control.",
+        "remaining": {
+          "symbolicInputs": [],
+          "schedules": [],
+          "environment": [
+            "Additional histories in the original plan require their own observations."
+          ]
+        },
+        "prediction": {
+          "parent": true,
+          "fix": true
+        },
+        "revisions": {
+          "parent": "a8a33164256ddb6e4bbc168f5c47ac34a348ee7f",
+          "fix": "158b64c235ecec44791923e4155d7e74e1217c30"
+        }
+      }
+    ]
+  },
+  "limitations": [
+    "Disclosed successor assessment. Original first attempts retain their frozen scores."
+  ],
+  "callPath": {
+    "path": "verification/projects/resilience4j/resilience4j/2510/a8a33164256ddb6e4bbc168f5c47ac34a348ee7f-158b64c235ecec44791923e4155d7e74e1217c30/assessments/first-evidence-v1/launch.json",
+    "sha256": "ab435bba13cb62b770c30d0e69c3f00b5920c6c73f9f48d6d5e1b5a656faeb83"
+  },
+  "environments": {
+    "compile": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "observation": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    }
+  }
+}

@@ -1,0 +1,775 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/resilience4j/resilience4j/pull/2510",
+  "kind": "landed",
+  "summary": "Read both Prometheus Timer outcomes in each registration order, the counts seen by an event subscriber, the effect of a colliding custom tag, and the scope of the exporter dependency added for tests.",
+  "revisions": {
+    "parent": "a8a33164256ddb6e4bbc168f5c47ac34a348ee7f",
+    "fix": "158b64c235ecec44791923e4155d7e74e1217c30"
+  },
+  "compare": "https://github.com/resilience4j/resilience4j/compare/a8a33164256ddb6e4bbc168f5c47ac34a348ee7f...158b64c235ecec44791923e4155d7e74e1217c30",
+  "submittedHead": "9c5776ecb4832b1706305d24d6de0850fbdf32a0",
+  "targetTip": "a8a33164256ddb6e4bbc168f5c47ac34a348ee7f",
+  "previousReport": "verification/projects/resilience4j/resilience4j/2510/a8a33164256ddb6e4bbc168f5c47ac34a348ee7f-158b64c235ecec44791923e4155d7e74e1217c30/review.md",
+  "state": "reported",
+  "claims": [
+    {
+      "id": "matched-domain",
+      "role": "Intent",
+      "statement": "In the real Prometheus scrape there are exactly two local count series with identical four label names, count 1 each, success failure label empty and classified failure demo. The classifier runs once and no registration fails.",
+      "subjectId": "subject-af0190bfc1b8",
+      "domain": "In the real Prometheus scrape there are exactly two local count series with identical four label names, count 1 each, success failure label empty and classified failure demo. The classifier runs once and no registration fails.",
+      "basis": "A caller that omits one branch or repeats an easy selector could appear to agree. Require exactly one readback for every value allowed by the compiled driver's registered guard.",
+      "falsifier": "A caller that omits one branch or repeats an easy selector could appear to agree. Require exactly one readback for every value allowed by the compiled driver's registered guard.",
+      "control": "matched-oracle",
+      "sides": {
+        "parent": {
+          "kind": "finite-selector/v1",
+          "conclusion": "matched",
+          "receipt": "../../../../../../../results/2026/12/05/20261205-020000-java-pr-proof-transf-matched-10-9686d17b/result.json",
+          "qualificationSummary": "All 2 registered selectors were observed. The property was false at false, true.",
+          "property": false
+        },
+        "fix": {
+          "kind": "finite-selector/v1",
+          "conclusion": "matched",
+          "receipt": "../../../../../../../results/2026/12/05/20261205-020000-java-pr-proof-transf-matched-10-9686d17b/result.json",
+          "qualificationSummary": "All 2 registered selectors were observed. The property held at each selector.",
+          "property": true
+        }
+      }
+    },
+    {
+      "id": "matched-oracle",
+      "role": "Control",
+      "statement": "The separately registered control agrees with the original observations on both revisions.",
+      "subjectId": "subject-af0190bfc1b8",
+      "domain": "In the real Prometheus scrape there are exactly two local count series with identical four label names, count 1 each, success failure label empty and classified failure demo. The classifier runs once and no registration fails.",
+      "basis": "A caller that omits one branch or repeats an easy selector could appear to agree. Require exactly one readback for every value allowed by the compiled driver's registered guard.",
+      "falsifier": "A caller that omits one branch or repeats an easy selector could appear to agree. Require exactly one readback for every value allowed by the compiled driver's registered guard.",
+      "control": "matched-oracle",
+      "sides": {
+        "parent": {
+          "kind": "original observation control",
+          "conclusion": "matched",
+          "receipt": "../../../../../../../results/2026/12/05/20261205-020000-java-pr-proof-transf-matched-10-9686d17b/result.json"
+        },
+        "fix": {
+          "kind": "original observation control",
+          "conclusion": "matched",
+          "receipt": "../../../../../../../results/2026/12/05/20261205-020000-java-pr-proof-transf-matched-10-9686d17b/result.json"
+        }
+      }
+    },
+    {
+      "id": "consumer-change",
+      "role": "Intent",
+      "statement": "The public scrape exposes both outcome series in either registration order on the fixed revision.",
+      "subjectId": "subject-af0190bfc1b8",
+      "domain": "The public scrape exposes both outcome series in either registration order on the fixed revision.",
+      "basis": "Accepting the first registered series hides loss of the second. Reverse registration order and retain the single-failure control.",
+      "falsifier": "Accepting the first registered series hides loss of the second. Reverse registration order and retain the single-failure control.",
+      "control": "consumer-control",
+      "sides": {
+        "parent": {
+          "kind": "bound-call/v1",
+          "conclusion": "matched",
+          "receipt": "runs/20261210-010252-first-evidence-origi-case-10-0f343fd1/collector.json",
+          "qualificationSummary": "success_first_counts = resilience4j_timer_calls_seconds_count{kind=\"successful\",name=\"checkout\"} 1 · failure_first_counts = resilience4j_timer_calls_seconds_count{failure=\"IllegalStateException\",kind=\"failed\",name=\"checkout\"} 1 · success_first_registration_failures = 1 · failure_first_registration_failures = 1",
+          "property": true
+        },
+        "fix": {
+          "kind": "bound-call/v1",
+          "conclusion": "matched",
+          "receipt": "runs/20261210-010252-first-evidence-origi-case-10-0f343fd1/collector.json",
+          "qualificationSummary": "success_first_counts = resilience4j_timer_calls_seconds_count{failure=\"\",kind=\"successful\",name=\"checkout\"} 1 | resilience4j_timer_calls_seconds_count{failure=\"IllegalStateException\",kind=\"failed\",name=\"checkout\"} 1 · failure_first_counts = resilience4j_timer_calls_seconds_count{failure=\"\",kind=\"successful\",name=\"checkout\"} 1 | resilience4j_timer_calls_seconds_count{failure=\"IllegalStateException\",kind=\"failed\",name=\"checkout\"} 1 · success_first_registration_failures = 0 · failure_first_registration_failures = 0",
+          "property": true
+        }
+      }
+    },
+    {
+      "id": "consumer-control",
+      "role": "Control",
+      "statement": "The separately registered control agrees with the original observations on both revisions.",
+      "subjectId": "subject-af0190bfc1b8",
+      "domain": "The public scrape exposes both outcome series in either registration order on the fixed revision.",
+      "basis": "Accepting the first registered series hides loss of the second. Reverse registration order and retain the single-failure control.",
+      "falsifier": "Accepting the first registered series hides loss of the second. Reverse registration order and retain the single-failure control.",
+      "control": "consumer-control",
+      "sides": {
+        "parent": {
+          "kind": "original observation control",
+          "conclusion": "matched",
+          "receipt": "runs/20261210-010252-first-evidence-origi-case-10-0f343fd1/collector.json"
+        },
+        "fix": {
+          "kind": "original observation control",
+          "conclusion": "matched",
+          "receipt": "runs/20261210-010252-first-evidence-origi-case-10-0f343fd1/collector.json"
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261205-020000-java-pr-proof-transf-matched-10-9686d17b",
+      "state": "collected",
+      "status": "passed",
+      "sourceCommit": "9653d449eee2f10cf2fe157543478f6091ef85a6",
+      "receiptSha256": "10db386ca3ee0cafd9860fac70624175ebbb1e494f91d0ca4413d0e208813646",
+      "collector": "../../../../../../../results/2026/12/05/20261205-020000-java-pr-proof-transf-matched-10-9686d17b/result.json",
+      "wallSeconds": 503.0,
+      "reusedObservation": true
+    },
+    {
+      "job": "20261210-010252-first-evidence-origi-case-10-0f343fd1",
+      "state": "collected",
+      "status": "passed",
+      "sourceCommit": "b42b55ec9eefacf0aeaa86190fbc8c0390e1ff0c",
+      "receiptSha256": "a540923547456318eb2cb4c38626b2bb39ac0ab543a9475bd2a4b9d2369ecd5e",
+      "collector": "runs/20261210-010252-first-evidence-origi-case-10-0f343fd1/collector.json",
+      "wallSeconds": 20.0,
+      "reusedObservation": true
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/pr-resilience4j-2510-508c5babb80c/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-21.0.13-9-LTS",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/765c7612fc3114f039dbca0d68cd3de4184574704e77983532f67c0e7ceac467.json",
+        "job": "20261203-224356-pr-resilience4j-2510-pr-2510-landed-tests-457ebe56",
+        "jobStatus": "passed"
+      },
+      {
+        "task": "micrometer-configurations",
+        "level": "builds",
+        "receipt": "verification/readiness/receipts/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87.json",
+        "job": "20261203-224356-pr-resilience4j-2510-pr-2510-micrometer-c-b9b621b8",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "matched-oracle",
+      "consumer-control"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite-selector/v1": 2,
+      "original observation control": 4,
+      "bound-call/v1": 2
+    },
+    "timeToFirstUsefulSeconds": null,
+    "maintainerQuestions": 0,
+    "openFormalSides": 0
+  },
+  "questions": [],
+  "priorWork": null,
+  "planSha256": "1110d3c9ebd0f4dd9d657de36600b10b07265278b84aeabf6940f1cbb24007a4",
+  "assessment": "first-evidence-v1",
+  "previousAssessment": "../../review.md",
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/resilience4j/resilience4j/pull/2510",
+    "revisions": {
+      "parent": "a8a33164256ddb6e4bbc168f5c47ac34a348ee7f",
+      "fix": "158b64c235ecec44791923e4155d7e74e1217c30"
+    },
+    "trees": {
+      "parent": "c71b210f2f40b978a0913b58a10caf02b928787e",
+      "fix": "aca7379108ec6dc8d3c003d31de6994468a34139"
+    },
+    "changedFiles": 7,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-c40c0dab7f39",
+        "subject": "repository-test",
+        "consumer": "upstream test authors",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "test invocation or oracle in the pinned blobs",
+        "rationale": [
+          "The changed file is an upstream test source or fixture."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "resilience4j-circuitbreaker/src/test/java/io/github/resilience4j/circuitbreaker/CircuitBreakerConfigTest.java",
+            "blob": "767dbe8c40161cf227be2084cb6f15ebaa25c0c6",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "resilience4j-circuitbreaker/src/test/java/io/github/resilience4j/circuitbreaker/CircuitBreakerConfigTest.java",
+            "blob": "ae69ec9c1b97bfbbe8024be3ee8b345dfaa3a01f",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "parent",
+            "path": "resilience4j-hedge/src/test/java/io/github/resilience4j/hedge/HedgeConfigTest.java",
+            "blob": "52cc48657a7880667efe5f26dbb7b8f354a6d4ed",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "resilience4j-hedge/src/test/java/io/github/resilience4j/hedge/HedgeConfigTest.java",
+            "blob": "675a1c5f09b78bc102d30b7aee6c077773f7b53e",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "resilience4j-micrometer/src/test/java/io/github/resilience4j/micrometer/TimerPrometheusTest.java",
+            "blob": "530f22eb7cbc7b9be39ea2d12e72036438c3376e",
+            "mode": "100644",
+            "change": "A"
+          },
+          {
+            "side": "parent",
+            "path": "resilience4j-micrometer/src/testFixtures/java/io/github/resilience4j/micrometer/TimerAssertions.java",
+            "blob": "34a8ec730293141fb2d300f3063b4b4ce4842c9e",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "resilience4j-micrometer/src/testFixtures/java/io/github/resilience4j/micrometer/TimerAssertions.java",
+            "blob": "4cd5b287f3a7271261ad2030bf3f82339f11fb54",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "parent",
+            "path": "resilience4j-timelimiter/src/test/java/io/github/resilience4j/timelimiter/TimeLimiterConfigTest.java",
+            "blob": "fa5a6736d71eedc60b07b7aad250267bf360f1d4",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "resilience4j-timelimiter/src/test/java/io/github/resilience4j/timelimiter/TimeLimiterConfigTest.java",
+            "blob": "ff0606450de13653d64cb3f85deb798b3d86db26",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      },
+      {
+        "id": "subject-f534c12bd008",
+        "subject": "ci-build",
+        "consumer": "build and CI users",
+        "relation": "intent",
+        "method": "artifact-check",
+        "decision": "build-proof",
+        "minimumInput": "resolved build configuration and packaged artifact for each changed module",
+        "rationale": [
+          "The changed input is consumed by a workflow or build system."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "resilience4j-micrometer/build.gradle",
+            "blob": "f7a6143b24757091334d37c75d70e3ad1dd61e6c",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "resilience4j-micrometer/build.gradle",
+            "blob": "295f2038ef8d5b77d47c4341584b21b4c4edbb53",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "What does the change to ci-build mean for build and CI users?"
+      },
+      {
+        "id": "subject-af0190bfc1b8",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "resilience4j-micrometer/src/main/java/io/github/resilience4j/micrometer/internal/TimerImpl.java",
+            "blob": "bfd0fbfa66b4853067f006dc1d348ce0eec16a1d",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "resilience4j-micrometer/src/main/java/io/github/resilience4j/micrometer/internal/TimerImpl.java",
+            "blob": "c8b46403486ee0e1dac20c8bf44e5d2c42e0a040",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "matched-domain",
+      "domain": "In the real Prometheus scrape there are exactly two local count series with identical four label names, count 1 each, success failure label empty and classified failure demo. The classifier runs once and no registration fails.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "In the real Prometheus scrape there are exactly two local count series with identical four label names, count 1 each, success failure label empty and classified failure demo. The classifier runs once and no registration fails.",
+      "basis": "A caller that omits one branch or repeats an easy selector could appear to agree. Require exactly one readback for every value allowed by the compiled driver's registered guard.",
+      "falsifier": "A caller that omits one branch or repeats an easy selector could appear to agree. Require exactly one readback for every value allowed by the compiled driver's registered guard.",
+      "control": "matched-oracle",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite-selector/v1",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": false,
+        "fix": true
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "../../../../../../../results/2026/12/05/20261205-020000-java-pr-proof-transf-matched-10-9686d17b/result.json",
+          "observed": false
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "../../../../../../../results/2026/12/05/20261205-020000-java-pr-proof-transf-matched-10-9686d17b/result.json",
+          "observed": true
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "matched-oracle",
+      "domain": "In the real Prometheus scrape there are exactly two local count series with identical four label names, count 1 each, success failure label empty and classified failure demo. The classifier runs once and no registration fails.",
+      "role": "Control",
+      "population": "new",
+      "statement": "The separately registered control agrees with the original observations on both revisions.",
+      "basis": "A caller that omits one branch or repeats an easy selector could appear to agree. Require exactly one readback for every value allowed by the compiled driver's registered guard.",
+      "falsifier": "A caller that omits one branch or repeats an easy selector could appear to agree. Require exactly one readback for every value allowed by the compiled driver's registered guard.",
+      "control": "matched-oracle",
+      "subject": "shipped-runtime",
+      "evidenceClass": "original observation control",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": null,
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "../../../../../../../results/2026/12/05/20261205-020000-java-pr-proof-transf-matched-10-9686d17b/result.json"
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "../../../../../../../results/2026/12/05/20261205-020000-java-pr-proof-transf-matched-10-9686d17b/result.json"
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "consumer-change",
+      "domain": "The public scrape exposes both outcome series in either registration order on the fixed revision.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "The public scrape exposes both outcome series in either registration order on the fixed revision.",
+      "basis": "Accepting the first registered series hides loss of the second. Reverse registration order and retain the single-failure control.",
+      "falsifier": "Accepting the first registered series hides loss of the second. Reverse registration order and retain the single-failure control.",
+      "control": "consumer-control",
+      "subject": "shipped-runtime",
+      "evidenceClass": "bound-call/v1",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "success_first_counts": "resilience4j_timer_calls_seconds_count{kind=\"successful\",name=\"checkout\"} 1",
+          "failure_first_counts": "resilience4j_timer_calls_seconds_count{failure=\"IllegalStateException\",kind=\"failed\",name=\"checkout\"} 1",
+          "success_first_registration_failures": "1",
+          "failure_first_registration_failures": "1"
+        },
+        "fix": {
+          "success_first_counts": "resilience4j_timer_calls_seconds_count{failure=\"\",kind=\"successful\",name=\"checkout\"} 1 | resilience4j_timer_calls_seconds_count{failure=\"IllegalStateException\",kind=\"failed\",name=\"checkout\"} 1",
+          "failure_first_counts": "resilience4j_timer_calls_seconds_count{failure=\"\",kind=\"successful\",name=\"checkout\"} 1 | resilience4j_timer_calls_seconds_count{failure=\"IllegalStateException\",kind=\"failed\",name=\"checkout\"} 1",
+          "success_first_registration_failures": "0",
+          "failure_first_registration_failures": "0"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261210-010252-first-evidence-origi-case-10-0f343fd1/collector.json",
+          "observed": {
+            "success_first_counts": "resilience4j_timer_calls_seconds_count{kind=\"successful\",name=\"checkout\"} 1",
+            "failure_first_counts": "resilience4j_timer_calls_seconds_count{failure=\"IllegalStateException\",kind=\"failed\",name=\"checkout\"} 1",
+            "success_first_registration_failures": "1",
+            "failure_first_registration_failures": "1"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261210-010252-first-evidence-origi-case-10-0f343fd1/collector.json",
+          "observed": {
+            "success_first_counts": "resilience4j_timer_calls_seconds_count{failure=\"\",kind=\"successful\",name=\"checkout\"} 1 | resilience4j_timer_calls_seconds_count{failure=\"IllegalStateException\",kind=\"failed\",name=\"checkout\"} 1",
+            "failure_first_counts": "resilience4j_timer_calls_seconds_count{failure=\"\",kind=\"successful\",name=\"checkout\"} 1 | resilience4j_timer_calls_seconds_count{failure=\"IllegalStateException\",kind=\"failed\",name=\"checkout\"} 1",
+            "success_first_registration_failures": "0",
+            "failure_first_registration_failures": "0"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "consumer-control",
+      "domain": "The public scrape exposes both outcome series in either registration order on the fixed revision.",
+      "role": "Control",
+      "population": "new",
+      "statement": "The separately registered control agrees with the original observations on both revisions.",
+      "basis": "Accepting the first registered series hides loss of the second. Reverse registration order and retain the single-failure control.",
+      "falsifier": "Accepting the first registered series hides loss of the second. Reverse registration order and retain the single-failure control.",
+      "control": "consumer-control",
+      "subject": "shipped-runtime",
+      "evidenceClass": "original observation control",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": null,
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261210-010252-first-evidence-origi-case-10-0f343fd1/collector.json"
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261210-010252-first-evidence-origi-case-10-0f343fd1/collector.json"
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    }
+  ],
+  "primaryOutcome": "covered",
+  "evidenceClasses": {
+    "finite-selector/v1": 1,
+    "original observation control": 2,
+    "bound-call/v1": 1
+  },
+  "pairedProductProofs": 0,
+  "environmentAdmission": {
+    "eligible": [
+      "matched-domain",
+      "matched-oracle",
+      "consumer-change",
+      "consumer-control"
+    ],
+    "blocked": {},
+    "prepared": {
+      "compile": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "765c7612fc3114f039dbca0d68cd3de4184574704e77983532f67c0e7ceac467",
+        "jobReceiptSha256": "576ef02f85981609710e94c48bcb855e9d43326849563ffdddedc81474befe9f",
+        "revisions": {
+          "parent": "a8a33164256ddb6e4bbc168f5c47ac34a348ee7f",
+          "fix": "158b64c235ecec44791923e4155d7e74e1217c30"
+        }
+      },
+      "observation": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "765c7612fc3114f039dbca0d68cd3de4184574704e77983532f67c0e7ceac467",
+        "jobReceiptSha256": "576ef02f85981609710e94c48bcb855e9d43326849563ffdddedc81474befe9f",
+        "revisions": {
+          "parent": "a8a33164256ddb6e4bbc168f5c47ac34a348ee7f",
+          "fix": "158b64c235ecec44791923e4155d7e74e1217c30"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "limitation": "Disclosed successor assessment. Original first attempts retain their frozen scores.",
+  "firstEvidence": {
+    "version": "first-attempt-evidence/v1",
+    "implementationSha256": "86f3983d3e469604d5cb7cd24bd8fd14a7bc67db416d23ccc4c10cf52979ec05",
+    "results": [
+      {
+        "claim": "matched-domain",
+        "profile": "finite-selector/v1",
+        "scope": "In the real Prometheus scrape there are exactly two local count series with identical four label names, count 1 each, success failure label empty and classified failure demo. The classifier runs once and no registration fails.",
+        "remaining": {
+          "symbolicInputs": [],
+          "schedules": [],
+          "environment": [
+            "Other deployments and histories outside this driver require separate evidence."
+          ]
+        },
+        "control": "matched-oracle",
+        "challenge": "A caller that omits one branch or repeats an easy selector could appear to agree. Require exactly one readback for every value allowed by the compiled driver's registered guard.",
+        "job": "20261205-020000-java-pr-proof-transf-matched-10-9686d17b",
+        "collector": "../../../../../../../results/2026/12/05/20261205-020000-java-pr-proof-transf-matched-10-9686d17b/result.json",
+        "receiptSha256": "10db386ca3ee0cafd9860fac70624175ebbb1e494f91d0ca4413d0e208813646",
+        "source": "9653d449eee2f10cf2fe157543478f6091ef85a6",
+        "sides": {
+          "parent": {
+            "population": [
+              {
+                "selector": "false",
+                "property": false
+              },
+              {
+                "selector": "true",
+                "property": false
+              }
+            ],
+            "count": 2,
+            "status": "complete",
+            "property": false,
+            "deploymentSha256": "838fe91124432ad6c2a176e3bb1a69907c1aac17e76ae09f6b556c4db8f933c7",
+            "control": "All selector results agreed with the separately registered source oracle.",
+            "strict": {
+              "stock": {
+                "status": "open",
+                "targets": [],
+                "falseControls": [],
+                "otherFailures": [],
+                "otherControlFailures": [],
+                "replays": 2,
+                "reason": "wall-time ceiling before target and control completed"
+              },
+              "nativeHistorical": {
+                "status": "open",
+                "replays": 2,
+                "raw": "unverifiable",
+                "falseControl": "unverifiable",
+                "completeBounds": false,
+                "reason": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): class-initializer:io.micrometer.core.instrument.MeterRegistry.<clinit>()V (io.micrometer.core.instrument.MeterRegistry.<clinit>() at M10.property:41). With --gaps assume it assumes instead that io.micrometer.core.instrument.MeterRegistry.<clinit>() has run already, and threw nothing, and the verdict names the assumption"
+              },
+              "nativeCurrent": "open",
+              "producingRevision": "9653d449eee2f10cf2fe157543478f6091ef85a6",
+              "soundness": "produced after both fixes",
+              "reason": null
+            }
+          },
+          "fix": {
+            "population": [
+              {
+                "selector": "false",
+                "property": true
+              },
+              {
+                "selector": "true",
+                "property": true
+              }
+            ],
+            "count": 2,
+            "status": "complete",
+            "property": true,
+            "deploymentSha256": "4fb70f07dba4605cd8af917a5dc6cae07a2971cf2b20c5af57107be53472ef3e",
+            "control": "All selector results agreed with the separately registered source oracle.",
+            "strict": {
+              "stock": {
+                "status": "open",
+                "targets": [],
+                "falseControls": [],
+                "otherFailures": [],
+                "otherControlFailures": [],
+                "replays": 2,
+                "reason": "wall-time ceiling before target and control completed"
+              },
+              "nativeHistorical": {
+                "status": "open",
+                "replays": 2,
+                "raw": "unverifiable",
+                "falseControl": "unverifiable",
+                "completeBounds": false,
+                "reason": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): class-initializer:io.micrometer.core.instrument.MeterRegistry.<clinit>()V (io.micrometer.core.instrument.MeterRegistry.<clinit>() at M10.property:41). With --gaps assume it assumes instead that io.micrometer.core.instrument.MeterRegistry.<clinit>() has run already, and threw nothing, and the verdict names the assumption"
+              },
+              "nativeCurrent": "open",
+              "producingRevision": "9653d449eee2f10cf2fe157543478f6091ef85a6",
+              "soundness": "produced after both fixes",
+              "reason": null
+            }
+          }
+        }
+      },
+      {
+        "claim": "consumer-change",
+        "profile": "bound-call/v1",
+        "scope": "The public scrape exposes both outcome series in either registration order on the fixed revision.",
+        "remaining": {
+          "symbolicInputs": [],
+          "schedules": [],
+          "environment": [
+            "Additional histories in the original plan require their own observations."
+          ]
+        },
+        "control": "consumer-control",
+        "challenge": "Accepting the first registered series hides loss of the second. Reverse registration order and retain the single-failure control.",
+        "job": "20261210-010252-first-evidence-origi-case-10-0f343fd1",
+        "collector": "runs/20261210-010252-first-evidence-origi-case-10-0f343fd1/collector.json",
+        "receiptSha256": "a540923547456318eb2cb4c38626b2bb39ac0ab543a9475bd2a4b9d2369ecd5e",
+        "source": "b42b55ec9eefacf0aeaa86190fbc8c0390e1ff0c",
+        "sides": {
+          "parent": {
+            "status": "complete",
+            "property": true,
+            "control": {
+              "control_failure_only_counts": "resilience4j_timer_calls_seconds_count{failure=\"IllegalStateException\",kind=\"failed\",name=\"checkout\"} 1",
+              "control_failure_only_registration_failures": "0"
+            },
+            "observed": {
+              "success_first_counts": "resilience4j_timer_calls_seconds_count{kind=\"successful\",name=\"checkout\"} 1",
+              "failure_first_counts": "resilience4j_timer_calls_seconds_count{failure=\"IllegalStateException\",kind=\"failed\",name=\"checkout\"} 1",
+              "success_first_registration_failures": "1",
+              "failure_first_registration_failures": "1"
+            },
+            "registered": {
+              "success_first_counts": "resilience4j_timer_calls_seconds_count{kind=\"successful\",name=\"checkout\"} 1",
+              "failure_first_counts": "resilience4j_timer_calls_seconds_count{failure=\"IllegalStateException\",kind=\"failed\",name=\"checkout\"} 1",
+              "success_first_registration_failures": "1",
+              "failure_first_registration_failures": "1"
+            },
+            "summary": "success_first_counts = resilience4j_timer_calls_seconds_count{kind=\"successful\",name=\"checkout\"} 1 · failure_first_counts = resilience4j_timer_calls_seconds_count{failure=\"IllegalStateException\",kind=\"failed\",name=\"checkout\"} 1 · success_first_registration_failures = 1 · failure_first_registration_failures = 1",
+            "callerStarted": true,
+            "admitted": true,
+            "roles": {
+              "compile": "765c7612fc3114f039dbca0d68cd3de4184574704e77983532f67c0e7ceac467",
+              "observation": "765c7612fc3114f039dbca0d68cd3de4184574704e77983532f67c0e7ceac467",
+              "exporter": "e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87"
+            },
+            "bindings": {
+              "io.github.resilience4j.micrometer.Timer": {
+                "entry": "io/github/resilience4j/micrometer/Timer.class",
+                "sha256": "d7c584481e7233517e9440a90e7f94a437494e4c2b6a4bd048416bad2c07b3a8",
+                "provider": "resilience4j-micrometer-0.1.0-SNAPSHOT.jar"
+              },
+              "io.micrometer.prometheusmetrics.PrometheusMeterRegistry": {
+                "entry": "io/micrometer/prometheusmetrics/PrometheusMeterRegistry.class",
+                "sha256": "4a105f11f53db1e6f660057555c68b3d09201ef8ebe6263034e17098197395b8",
+                "provider": "micrometer-registry-prometheus-1.16.0.jar"
+              },
+              "P10": {
+                "entry": "P10.class",
+                "sha256": "d18050b0ee7ce6967018514143130ecfe83f44377cee84219b70c4ae926d0a7a",
+                "provider": "caller"
+              }
+            }
+          },
+          "fix": {
+            "status": "complete",
+            "property": true,
+            "control": {
+              "control_failure_only_counts": "resilience4j_timer_calls_seconds_count{failure=\"IllegalStateException\",kind=\"failed\",name=\"checkout\"} 1",
+              "control_failure_only_registration_failures": "0"
+            },
+            "observed": {
+              "success_first_counts": "resilience4j_timer_calls_seconds_count{failure=\"\",kind=\"successful\",name=\"checkout\"} 1 | resilience4j_timer_calls_seconds_count{failure=\"IllegalStateException\",kind=\"failed\",name=\"checkout\"} 1",
+              "failure_first_counts": "resilience4j_timer_calls_seconds_count{failure=\"\",kind=\"successful\",name=\"checkout\"} 1 | resilience4j_timer_calls_seconds_count{failure=\"IllegalStateException\",kind=\"failed\",name=\"checkout\"} 1",
+              "success_first_registration_failures": "0",
+              "failure_first_registration_failures": "0"
+            },
+            "registered": {
+              "success_first_counts": "resilience4j_timer_calls_seconds_count{failure=\"\",kind=\"successful\",name=\"checkout\"} 1 | resilience4j_timer_calls_seconds_count{failure=\"IllegalStateException\",kind=\"failed\",name=\"checkout\"} 1",
+              "failure_first_counts": "resilience4j_timer_calls_seconds_count{failure=\"\",kind=\"successful\",name=\"checkout\"} 1 | resilience4j_timer_calls_seconds_count{failure=\"IllegalStateException\",kind=\"failed\",name=\"checkout\"} 1",
+              "success_first_registration_failures": "0",
+              "failure_first_registration_failures": "0"
+            },
+            "summary": "success_first_counts = resilience4j_timer_calls_seconds_count{failure=\"\",kind=\"successful\",name=\"checkout\"} 1 | resilience4j_timer_calls_seconds_count{failure=\"IllegalStateException\",kind=\"failed\",name=\"checkout\"} 1 · failure_first_counts = resilience4j_timer_calls_seconds_count{failure=\"\",kind=\"successful\",name=\"checkout\"} 1 | resilience4j_timer_calls_seconds_count{failure=\"IllegalStateException\",kind=\"failed\",name=\"checkout\"} 1 · success_first_registration_failures = 0 · failure_first_registration_failures = 0",
+            "callerStarted": true,
+            "admitted": true,
+            "roles": {
+              "compile": "765c7612fc3114f039dbca0d68cd3de4184574704e77983532f67c0e7ceac467",
+              "observation": "765c7612fc3114f039dbca0d68cd3de4184574704e77983532f67c0e7ceac467",
+              "exporter": "e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87"
+            },
+            "bindings": {
+              "io.github.resilience4j.micrometer.Timer": {
+                "entry": "io/github/resilience4j/micrometer/Timer.class",
+                "sha256": "d7c584481e7233517e9440a90e7f94a437494e4c2b6a4bd048416bad2c07b3a8",
+                "provider": "resilience4j-micrometer-0.1.0-SNAPSHOT.jar"
+              },
+              "io.micrometer.prometheusmetrics.PrometheusMeterRegistry": {
+                "entry": "io/micrometer/prometheusmetrics/PrometheusMeterRegistry.class",
+                "sha256": "4a105f11f53db1e6f660057555c68b3d09201ef8ebe6263034e17098197395b8",
+                "provider": "micrometer-registry-prometheus-1.16.0.jar"
+              },
+              "P10": {
+                "entry": "P10.class",
+                "sha256": "d18050b0ee7ce6967018514143130ecfe83f44377cee84219b70c4ae926d0a7a",
+                "provider": "caller"
+              }
+            }
+          }
+        },
+        "measurement": "runs/20261210-010252-first-evidence-origi-case-10-0f343fd1/launch.json"
+      }
+    ]
+  },
+  "findings": []
+}

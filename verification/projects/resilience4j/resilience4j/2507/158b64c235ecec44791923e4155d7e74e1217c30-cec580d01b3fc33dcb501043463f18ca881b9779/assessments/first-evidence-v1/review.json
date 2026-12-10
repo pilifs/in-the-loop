@@ -1,0 +1,475 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/resilience4j/resilience4j/pull/2507",
+  "kind": "landed",
+  "summary": "Check whether a derived thread-pool bulkhead config isolates its base and sibling, preserves its ordered strategy instances, and duplicates a registration when its builder is reused.",
+  "revisions": {
+    "parent": "158b64c235ecec44791923e4155d7e74e1217c30",
+    "fix": "cec580d01b3fc33dcb501043463f18ca881b9779"
+  },
+  "compare": "https://github.com/resilience4j/resilience4j/compare/158b64c235ecec44791923e4155d7e74e1217c30...cec580d01b3fc33dcb501043463f18ca881b9779",
+  "submittedHead": "da71d1df013214d9e8e1f03e940ae185c3d020f0",
+  "targetTip": "2f3d998c85f10b8ff88a3dca9f24bacf11c3a250",
+  "previousReport": "verification/projects/resilience4j/resilience4j/2507/158b64c235ecec44791923e4155d7e74e1217c30-cec580d01b3fc33dcb501043463f18ca881b9779/review.md",
+  "state": "reported",
+  "claims": [
+    {
+      "id": "matched-domain",
+      "role": "Intent",
+      "statement": "Base queue remains 3 before and after build; derived queue equals q and both config and propagator-list references differ. Pool sizes, duration, writable flag and handler are preserved.",
+      "subjectId": "subject-af0190bfc1b8",
+      "domain": "Base queue remains 3 before and after build; derived queue equals q and both config and propagator-list references differ. Pool sizes, duration, writable flag and handler are preserved.",
+      "basis": "A caller that omits one branch or repeats an easy selector could appear to agree. Require exactly one readback for every value allowed by the compiled driver's registered guard.",
+      "falsifier": "A caller that omits one branch or repeats an easy selector could appear to agree. Require exactly one readback for every value allowed by the compiled driver's registered guard.",
+      "control": "matched-oracle",
+      "sides": {
+        "parent": {
+          "kind": "finite-selector/v1",
+          "conclusion": "matched",
+          "receipt": "../../../../../../../results/2026/12/05/20261205-020000-java-pr-proof-transf-matched-09-cac25b6f/result.json",
+          "qualificationSummary": "All 2 registered selectors were observed. The property was false at 1, 5.",
+          "property": false
+        },
+        "fix": {
+          "kind": "finite-selector/v1",
+          "conclusion": "matched",
+          "receipt": "../../../../../../../results/2026/12/05/20261205-020000-java-pr-proof-transf-matched-09-cac25b6f/result.json",
+          "qualificationSummary": "All 2 registered selectors were observed. The property held at each selector.",
+          "property": true
+        }
+      }
+    },
+    {
+      "id": "matched-oracle",
+      "role": "Control",
+      "statement": "The separately registered control agrees with the original observations on both revisions.",
+      "subjectId": "subject-af0190bfc1b8",
+      "domain": "Base queue remains 3 before and after build; derived queue equals q and both config and propagator-list references differ. Pool sizes, duration, writable flag and handler are preserved.",
+      "basis": "A caller that omits one branch or repeats an easy selector could appear to agree. Require exactly one readback for every value allowed by the compiled driver's registered guard.",
+      "falsifier": "A caller that omits one branch or repeats an easy selector could appear to agree. Require exactly one readback for every value allowed by the compiled driver's registered guard.",
+      "control": "matched-oracle",
+      "sides": {
+        "parent": {
+          "kind": "original observation control",
+          "conclusion": "matched",
+          "receipt": "../../../../../../../results/2026/12/05/20261205-020000-java-pr-proof-transf-matched-09-cac25b6f/result.json"
+        },
+        "fix": {
+          "kind": "original observation control",
+          "conclusion": "matched",
+          "receipt": "../../../../../../../results/2026/12/05/20261205-020000-java-pr-proof-transf-matched-09-cac25b6f/result.json"
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261205-020000-java-pr-proof-transf-matched-09-cac25b6f",
+      "state": "collected",
+      "status": "passed",
+      "sourceCommit": "9653d449eee2f10cf2fe157543478f6091ef85a6",
+      "receiptSha256": "dac335b6e8cb7909cbb0f38ea296ef19e03f1f82d2d28ec6134cf9835b58251d",
+      "collector": "../../../../../../../results/2026/12/05/20261205-020000-java-pr-proof-transf-matched-09-cac25b6f/result.json",
+      "wallSeconds": 34.0,
+      "reusedObservation": true
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/pr-resilience4j-2507-4668470137f7/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-21.0.13-9-LTS",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/426c29e0afc406421d548c3ea09e16657475385f8fce85b4a17c9448dd5cb2ab.json",
+        "job": "20261203-224308-pr-resilience4j-2507-pr-2507-landed-tests-35530c45",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "matched-oracle"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite-selector/v1": 2,
+      "original observation control": 2
+    },
+    "timeToFirstUsefulSeconds": null,
+    "maintainerQuestions": 1,
+    "openFormalSides": 0
+  },
+  "questions": [
+    "Is repeated build() on a configured ThreadPoolBulkheadConfig.Builder supported? Its Javadoc gives no reuse guarantee."
+  ],
+  "priorWork": null,
+  "planSha256": "2227003f86d04c4edeb80d787c3b1e1eff4ee664c4d00009ae452723374c2fb8",
+  "assessment": "first-evidence-v1",
+  "previousAssessment": "../../review.md",
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/resilience4j/resilience4j/pull/2507",
+    "revisions": {
+      "parent": "158b64c235ecec44791923e4155d7e74e1217c30",
+      "fix": "cec580d01b3fc33dcb501043463f18ca881b9779"
+    },
+    "trees": {
+      "parent": "aca7379108ec6dc8d3c003d31de6994468a34139",
+      "fix": "892236fa4797ce36f9dd8ef14875d4d5a9d1766c"
+    },
+    "changedFiles": 2,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-af0190bfc1b8",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "resilience4j-bulkhead/src/main/java/io/github/resilience4j/bulkhead/ThreadPoolBulkheadConfig.java",
+            "blob": "1fc17a26d1cd09378e983281514b73e126f501be",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "resilience4j-bulkhead/src/main/java/io/github/resilience4j/bulkhead/ThreadPoolBulkheadConfig.java",
+            "blob": "b67a75d25cef1bc1cfaaa26c09e66016ca1f89cd",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      },
+      {
+        "id": "subject-c40c0dab7f39",
+        "subject": "repository-test",
+        "consumer": "upstream test authors",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "test invocation or oracle in the pinned blobs",
+        "rationale": [
+          "The changed file is an upstream test source or fixture."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "resilience4j-bulkhead/src/test/java/io/github/resilience4j/bulkhead/ThreadPoolBulkheadConfigTest.java",
+            "blob": "620ac63a93a4accc7d43d74fce01cbcc821bd851",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "resilience4j-bulkhead/src/test/java/io/github/resilience4j/bulkhead/ThreadPoolBulkheadConfigTest.java",
+            "blob": "0140d9b74c29f8ace9d669a2db3cabb513e523f0",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "matched-domain",
+      "domain": "Base queue remains 3 before and after build; derived queue equals q and both config and propagator-list references differ. Pool sizes, duration, writable flag and handler are preserved.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "Base queue remains 3 before and after build; derived queue equals q and both config and propagator-list references differ. Pool sizes, duration, writable flag and handler are preserved.",
+      "basis": "A caller that omits one branch or repeats an easy selector could appear to agree. Require exactly one readback for every value allowed by the compiled driver's registered guard.",
+      "falsifier": "A caller that omits one branch or repeats an easy selector could appear to agree. Require exactly one readback for every value allowed by the compiled driver's registered guard.",
+      "control": "matched-oracle",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite-selector/v1",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": false,
+        "fix": true
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "../../../../../../../results/2026/12/05/20261205-020000-java-pr-proof-transf-matched-09-cac25b6f/result.json",
+          "observed": false
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "../../../../../../../results/2026/12/05/20261205-020000-java-pr-proof-transf-matched-09-cac25b6f/result.json",
+          "observed": true
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "matched-oracle",
+      "domain": "Base queue remains 3 before and after build; derived queue equals q and both config and propagator-list references differ. Pool sizes, duration, writable flag and handler are preserved.",
+      "role": "Control",
+      "population": "new",
+      "statement": "The separately registered control agrees with the original observations on both revisions.",
+      "basis": "A caller that omits one branch or repeats an easy selector could appear to agree. Require exactly one readback for every value allowed by the compiled driver's registered guard.",
+      "falsifier": "A caller that omits one branch or repeats an easy selector could appear to agree. Require exactly one readback for every value allowed by the compiled driver's registered guard.",
+      "control": "matched-oracle",
+      "subject": "shipped-runtime",
+      "evidenceClass": "original observation control",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": null,
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "../../../../../../../results/2026/12/05/20261205-020000-java-pr-proof-transf-matched-09-cac25b6f/result.json"
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "../../../../../../../results/2026/12/05/20261205-020000-java-pr-proof-transf-matched-09-cac25b6f/result.json"
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    }
+  ],
+  "primaryOutcome": "covered",
+  "evidenceClasses": {
+    "finite-selector/v1": 1,
+    "original observation control": 1
+  },
+  "pairedProductProofs": 0,
+  "environmentAdmission": {
+    "eligible": [
+      "matched-domain",
+      "matched-oracle"
+    ],
+    "blocked": {},
+    "prepared": {
+      "compile": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "426c29e0afc406421d548c3ea09e16657475385f8fce85b4a17c9448dd5cb2ab",
+        "jobReceiptSha256": "eb062563ad3f79edc1f5cf00223e912dd903181313496d8f1645d270e8695014",
+        "revisions": {
+          "parent": "158b64c235ecec44791923e4155d7e74e1217c30",
+          "fix": "cec580d01b3fc33dcb501043463f18ca881b9779"
+        }
+      },
+      "observation": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "426c29e0afc406421d548c3ea09e16657475385f8fce85b4a17c9448dd5cb2ab",
+        "jobReceiptSha256": "eb062563ad3f79edc1f5cf00223e912dd903181313496d8f1645d270e8695014",
+        "revisions": {
+          "parent": "158b64c235ecec44791923e4155d7e74e1217c30",
+          "fix": "cec580d01b3fc33dcb501043463f18ca881b9779"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "limitation": "Disclosed successor assessment. Original first attempts retain their frozen scores.",
+  "firstEvidence": {
+    "version": "first-attempt-evidence/v1",
+    "implementationSha256": "86f3983d3e469604d5cb7cd24bd8fd14a7bc67db416d23ccc4c10cf52979ec05",
+    "results": [
+      {
+        "claim": "matched-domain",
+        "profile": "finite-selector/v1",
+        "scope": "Base queue remains 3 before and after build; derived queue equals q and both config and propagator-list references differ. Pool sizes, duration, writable flag and handler are preserved.",
+        "remaining": {
+          "symbolicInputs": [],
+          "schedules": [],
+          "environment": [
+            "Other deployments and histories outside this driver require separate evidence."
+          ]
+        },
+        "control": "matched-oracle",
+        "challenge": "A caller that omits one branch or repeats an easy selector could appear to agree. Require exactly one readback for every value allowed by the compiled driver's registered guard.",
+        "job": "20261205-020000-java-pr-proof-transf-matched-09-cac25b6f",
+        "collector": "../../../../../../../results/2026/12/05/20261205-020000-java-pr-proof-transf-matched-09-cac25b6f/result.json",
+        "receiptSha256": "dac335b6e8cb7909cbb0f38ea296ef19e03f1f82d2d28ec6134cf9835b58251d",
+        "source": "9653d449eee2f10cf2fe157543478f6091ef85a6",
+        "sides": {
+          "parent": {
+            "population": [
+              {
+                "selector": "1",
+                "property": false
+              },
+              {
+                "selector": "5",
+                "property": false
+              }
+            ],
+            "count": 2,
+            "status": "complete",
+            "property": false,
+            "deploymentSha256": "23befa9b261fec5a59039204d9d450d63a0be22e9856bab1d069242c5e1ca22b",
+            "control": "All selector results agreed with the separately registered source oracle.",
+            "strict": {
+              "stock": {
+                "status": "original JVM refutation",
+                "targets": [
+                  [
+                    "java::M09.check:(I)V.assertion.1",
+                    "FAILURE"
+                  ]
+                ],
+                "falseControls": [
+                  [
+                    "java::M09.falseControl:(I)V.assertion.1",
+                    "FAILURE"
+                  ]
+                ],
+                "otherFailures": [
+                  "java::M09.check:(I)V.1"
+                ],
+                "otherControlFailures": [
+                  "java::M09.falseControl:(I)V.1"
+                ],
+                "replays": 2,
+                "input": [
+                  "1"
+                ],
+                "reason": "the named assertion failed and the original JVM returned false on the same input"
+              },
+              "nativeHistorical": {
+                "status": "open",
+                "replays": 2,
+                "raw": "unverifiable",
+                "falseControl": "unverifiable",
+                "completeBounds": false,
+                "reason": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.time.Duration.ofMillis(J)Ljava/time/Duration;@jdk-25.0.5 (java.time.Duration.ofMillis(long) at M09.property:10). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
+              },
+              "nativeCurrent": "open",
+              "producingRevision": "9653d449eee2f10cf2fe157543478f6091ef85a6",
+              "soundness": "produced after both fixes",
+              "reason": null
+            }
+          },
+          "fix": {
+            "population": [
+              {
+                "selector": "1",
+                "property": true
+              },
+              {
+                "selector": "5",
+                "property": true
+              }
+            ],
+            "count": 2,
+            "status": "complete",
+            "property": true,
+            "deploymentSha256": "0e47408a838b17768aba094c1abb1c1696efacd112d93c761e2b4d90eaf423c9",
+            "control": "All selector results agreed with the separately registered source oracle.",
+            "strict": {
+              "stock": {
+                "status": "refutation rejected on original JVM",
+                "targets": [
+                  [
+                    "java::M09.check:(I)V.assertion.1",
+                    "FAILURE"
+                  ]
+                ],
+                "falseControls": [
+                  [
+                    "java::M09.falseControl:(I)V.assertion.1",
+                    "FAILURE"
+                  ]
+                ],
+                "otherFailures": [
+                  "java::M09.check:(I)V.1"
+                ],
+                "otherControlFailures": [
+                  "java::M09.falseControl:(I)V.1"
+                ],
+                "replays": 2,
+                "input": [
+                  "1"
+                ],
+                "reason": "the same original call satisfied the registered property"
+              },
+              "nativeHistorical": {
+                "status": "open",
+                "replays": 2,
+                "raw": "unverifiable",
+                "falseControl": "unverifiable",
+                "completeBounds": false,
+                "reason": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.time.Duration.ofMillis(J)Ljava/time/Duration;@jdk-25.0.5 (java.time.Duration.ofMillis(long) at M09.property:10). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
+              },
+              "nativeCurrent": "open",
+              "producingRevision": "9653d449eee2f10cf2fe157543478f6091ef85a6",
+              "soundness": "produced after both fixes",
+              "reason": null
+            }
+          }
+        }
+      }
+    ]
+  },
+  "findings": [
+    {
+      "id": "RC-01a1cc5d0e",
+      "kind": "question",
+      "shape": "question",
+      "question": "Is repeated build() on a configured ThreadPoolBulkheadConfig.Builder supported? Its Javadoc gives no reuse guarantee.",
+      "observedSha256": "6cecf46c04c4b8ff0a47435c76af2d945a38c1bc9423bd36ac82cca835f8a593"
+    }
+  ]
+}

@@ -2490,7 +2490,9 @@ class Runner:
                 # The exit code went as expected; what the step promised besides is read from its reports or its log.
                 # Reports written since the step began, and no older: an earlier step's, or ones committed with the
                 # source, are not tests this step ran.
-                tests = evidence.tests(promise, work, log, since=time.time() - (outcome.get("wallSeconds") or 0) - 2)
+                since = (dt.datetime.fromisoformat(result["startedAt"]).timestamp() if promise.get("aggregate") else
+                         time.time() - (outcome.get("wallSeconds") or 0) - (0 if "population" in promise else 2))
+                tests = evidence.tests(promise, work, log, since=since)
                 record["evidence"] = [tests]
                 if tests["unmet"]:
                     record["status"] = "failed"

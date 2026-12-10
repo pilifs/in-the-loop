@@ -157,6 +157,9 @@
                 "properties": {
                   "reader": {"enum": ["repository-test-runner"], "description": "Require the repository test runner summary lines, counted by file and executed case."},
                   "min": {"type": "integer", "minimum": 0},
+                  "population": {"type":"array","minItems":1,"uniqueItems":true,"items":{"type":"string","minLength":1}},
+                  "aggregate": {"type":"boolean","description":"Read this task's named report population produced since job start."},
+                  "changed": {"type":"array","uniqueItems":true,"items":{"type":"string","minLength":1}},
                   "reports": {"type": "array", "items": {"type": "string"}},
                   "failing": {"type": "array", "items": {"type": "string"}}
                 }

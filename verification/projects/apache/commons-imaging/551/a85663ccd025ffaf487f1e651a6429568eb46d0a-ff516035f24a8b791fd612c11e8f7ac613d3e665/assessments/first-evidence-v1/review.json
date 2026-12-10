@@ -1,0 +1,551 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/apache/commons-imaging/pull/551",
+  "kind": "landed",
+  "summary": "Check the charge and cause that a generic-array caller receives, the old fixed allowance at a small list boundary, the documented limit setting and the two test-JAR member lookups.",
+  "revisions": {
+    "parent": "a85663ccd025ffaf487f1e651a6429568eb46d0a",
+    "fix": "ff516035f24a8b791fd612c11e8f7ac613d3e665"
+  },
+  "compare": "https://github.com/apache/commons-imaging/compare/a85663ccd025ffaf487f1e651a6429568eb46d0a...ff516035f24a8b791fd612c11e8f7ac613d3e665",
+  "submittedHead": "158fdfff83e168381c088f1b9f9789d0863e3086",
+  "targetTip": "c50c46d0217f72efeb24a4baf0ad4e0ad223b818",
+  "previousReport": "verification/projects/apache/commons-imaging/551/a85663ccd025ffaf487f1e651a6429568eb46d0a-ff516035f24a8b791fd612c11e8f7ac613d3e665/review.md",
+  "state": "reported",
+  "claims": [
+    {
+      "id": "central",
+      "role": "Intent",
+      "statement": "Check the charge and cause that a generic-array caller receives, the old fixed allowance at a small list boundary, the documented limit setting and the two test-JAR member lookups.",
+      "subjectId": "subject-6228bf3b8855",
+      "basis": "Original independent Transfer-20 question.",
+      "domain": "The original change question.",
+      "falsifier": "An observation of the actual policy or ordering on the original deployment.",
+      "control": "matched-oracle",
+      "blocker": "The registered readback measures preservation alone.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The registered readback measures preservation alone."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The registered readback measures preservation alone."
+        }
+      }
+    },
+    {
+      "id": "matched-domain",
+      "role": "Preservation",
+      "statement": "In the ordinary in-budget domain, the array factory is called once with n, the returned array length is n, and a separately created empty list accepts its first value.",
+      "subjectId": "subject-6228bf3b8855",
+      "domain": "In the ordinary in-budget domain, the array factory is called once with n, the returned array length is n, and a separately created empty list accepts its first value.",
+      "basis": "A caller that omits one branch or repeats an easy selector could appear to agree. Require exactly one readback for every value allowed by the compiled driver's registered guard.",
+      "falsifier": "A caller that omits one branch or repeats an easy selector could appear to agree. Require exactly one readback for every value allowed by the compiled driver's registered guard.",
+      "control": "matched-oracle",
+      "sides": {
+        "parent": {
+          "kind": "finite-selector/v1",
+          "conclusion": "matched",
+          "receipt": "../../../../../../../results/2026/12/05/20261205-020000-java-pr-proof-transf-matched-11-26b3df49/result.json",
+          "qualificationSummary": "All 2 registered selectors were observed. The property held at each selector.",
+          "property": true
+        },
+        "fix": {
+          "kind": "finite-selector/v1",
+          "conclusion": "matched",
+          "receipt": "../../../../../../../results/2026/12/05/20261205-020000-java-pr-proof-transf-matched-11-26b3df49/result.json",
+          "qualificationSummary": "All 2 registered selectors were observed. The property held at each selector.",
+          "property": true
+        }
+      }
+    },
+    {
+      "id": "matched-oracle",
+      "role": "Control",
+      "statement": "The separately registered control agrees with the original observations on both revisions.",
+      "subjectId": "subject-6228bf3b8855",
+      "domain": "In the ordinary in-budget domain, the array factory is called once with n, the returned array length is n, and a separately created empty list accepts its first value.",
+      "basis": "A caller that omits one branch or repeats an easy selector could appear to agree. Require exactly one readback for every value allowed by the compiled driver's registered guard.",
+      "falsifier": "A caller that omits one branch or repeats an easy selector could appear to agree. Require exactly one readback for every value allowed by the compiled driver's registered guard.",
+      "control": "matched-oracle",
+      "sides": {
+        "parent": {
+          "kind": "original observation control",
+          "conclusion": "matched",
+          "receipt": "../../../../../../../results/2026/12/05/20261205-020000-java-pr-proof-transf-matched-11-26b3df49/result.json"
+        },
+        "fix": {
+          "kind": "original observation control",
+          "conclusion": "matched",
+          "receipt": "../../../../../../../results/2026/12/05/20261205-020000-java-pr-proof-transf-matched-11-26b3df49/result.json"
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261205-020000-java-pr-proof-transf-matched-11-26b3df49",
+      "state": "collected",
+      "status": "passed",
+      "sourceCommit": "9653d449eee2f10cf2fe157543478f6091ef85a6",
+      "receiptSha256": "3de5891d693921bcac84154b91f92a2bc77f2135651e89bf274169d394e4a254",
+      "collector": "../../../../../../../results/2026/12/05/20261205-020000-java-pr-proof-transf-matched-11-26b3df49/result.json",
+      "wallSeconds": 51.0,
+      "reusedObservation": true
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/pr-commons-imaging-551-f04bd1e4ad54/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-21.0.13-9-LTS",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/94c364fd27aeff43e9dbc1b2030bf8187cca0e16faf95e9d577ec64c68fc796f.json",
+        "job": "20261203-224444-pr-commons-imaging-5-pr-551-landed-tests-85d72682",
+        "jobStatus": "passed"
+      },
+      {
+        "task": "caller-runtime",
+        "level": "builds",
+        "receipt": "verification/readiness/receipts/f7e3abd51368b3a1cb5e23c50ff0837c339b197dacb2eecfc6ef80ba29721490.json",
+        "job": "20261203-224444-pr-commons-imaging-5-pr-551-caller-runtim-ad13383e",
+        "jobStatus": "passed"
+      },
+      {
+        "task": "attached-test-jar",
+        "level": "builds",
+        "receipt": "verification/readiness/receipts/2cac701336aad011ba5d5e20e5f986d75c6dfd8a6be5a9168fb69381e8b994d6.json",
+        "job": "20261203-224444-pr-commons-imaging-5-pr-551-attached-test-a01fb04f",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "matched-oracle"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "open": 2,
+      "finite-selector/v1": 2,
+      "original observation control": 2
+    },
+    "timeToFirstUsefulSeconds": null,
+    "maintainerQuestions": 1,
+    "openFormalSides": 0
+  },
+  "questions": [
+    "Should the list budget include the parent's fixed 24-byte allowance, or only the per-slot charge? At capacity three the answer determines whether the change in admission is a regression."
+  ],
+  "priorWork": null,
+  "planSha256": "ba210299f21a1ab452ae55f5f1810283a5f2bc52d25023844aa721e8e763fe56",
+  "assessment": "first-evidence-v1",
+  "previousAssessment": "../../review.md",
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/apache/commons-imaging/pull/551",
+    "revisions": {
+      "parent": "a85663ccd025ffaf487f1e651a6429568eb46d0a",
+      "fix": "ff516035f24a8b791fd612c11e8f7ac613d3e665"
+    },
+    "trees": {
+      "parent": "bfb155c2284cfa395eae36d725031b5de7abd63f",
+      "fix": "625fab1b918a77dc42facb0deda919de90630284"
+    },
+    "changedFiles": 2,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-6228bf3b8855",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "src/main/java/org/apache/commons/imaging/common/Allocator.java",
+            "blob": "fe51c90c725ee367582c727d7f6f6233fdecd214",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "commons-imaging",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "67fd5066a99aad1daf27056f170d46b38d450dc9"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "src/main/java/org/apache/commons/imaging/common/Allocator.java",
+            "blob": "097a843681113118dad56e3bac5decd4a71a0932",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "commons-imaging",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "67fd5066a99aad1daf27056f170d46b38d450dc9"
+            }
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      },
+      {
+        "id": "subject-3ff066a3b9a9",
+        "subject": "published-test-tooling",
+        "consumer": "downstream consumers of the attached test JAR",
+        "relation": "intent",
+        "method": "artifact-check",
+        "decision": "focused",
+        "minimumInput": "the commons-imaging:tests test JAR, its member inventory and a consumer",
+        "rationale": [
+          "The declaring POM binds the test-jar goal to package test classes and resources."
+        ],
+        "files": [
+          {
+            "side": "fix",
+            "path": "src/test/java/org/apache/commons/imaging/common/AllocatorTest.java",
+            "blob": "fa2f2bfc571a2aec7a1057eb3bdb7e070071e7df",
+            "mode": "100644",
+            "change": "A",
+            "module": {
+              "id": "commons-imaging",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "67fd5066a99aad1daf27056f170d46b38d450dc9",
+              "testArchive": "tests"
+            }
+          }
+        ],
+        "question": "What does the change to published-test-tooling mean for downstream consumers of the attached test JAR?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "central",
+      "domain": "The original change question.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "Check the charge and cause that a generic-array caller receives, the old fixed allowance at a small list boundary, the documented limit setting and the two test-JAR member lookups.",
+      "basis": "Original independent Transfer-20 question.",
+      "falsifier": "An observation of the actual policy or ordering on the original deployment.",
+      "control": "matched-oracle",
+      "subject": "shipped-runtime",
+      "evidenceClass": "unmeasured",
+      "expectedRelation": "unmeasured",
+      "adverseBehavior": "not asserted",
+      "expected": null,
+      "sides": {
+        "parent": {
+          "outcome": "open",
+          "receipt": null
+        },
+        "fix": {
+          "outcome": "open",
+          "receipt": null
+        }
+      },
+      "verdict": "open",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": "The registered readback measures preservation alone."
+    },
+    {
+      "id": "matched-domain",
+      "domain": "In the ordinary in-budget domain, the array factory is called once with n, the returned array length is n, and a separately created empty list accepts its first value.",
+      "role": "Preservation",
+      "population": "new",
+      "statement": "In the ordinary in-budget domain, the array factory is called once with n, the returned array length is n, and a separately created empty list accepts its first value.",
+      "basis": "A caller that omits one branch or repeats an easy selector could appear to agree. Require exactly one readback for every value allowed by the compiled driver's registered guard.",
+      "falsifier": "A caller that omits one branch or repeats an easy selector could appear to agree. Require exactly one readback for every value allowed by the compiled driver's registered guard.",
+      "control": "matched-oracle",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite-selector/v1",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": true,
+        "fix": true
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "../../../../../../../results/2026/12/05/20261205-020000-java-pr-proof-transf-matched-11-26b3df49/result.json",
+          "observed": true
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "../../../../../../../results/2026/12/05/20261205-020000-java-pr-proof-transf-matched-11-26b3df49/result.json",
+          "observed": true
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "matched-oracle",
+      "domain": "In the ordinary in-budget domain, the array factory is called once with n, the returned array length is n, and a separately created empty list accepts its first value.",
+      "role": "Control",
+      "population": "new",
+      "statement": "The separately registered control agrees with the original observations on both revisions.",
+      "basis": "A caller that omits one branch or repeats an easy selector could appear to agree. Require exactly one readback for every value allowed by the compiled driver's registered guard.",
+      "falsifier": "A caller that omits one branch or repeats an easy selector could appear to agree. Require exactly one readback for every value allowed by the compiled driver's registered guard.",
+      "control": "matched-oracle",
+      "subject": "shipped-runtime",
+      "evidenceClass": "original observation control",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": null,
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "../../../../../../../results/2026/12/05/20261205-020000-java-pr-proof-transf-matched-11-26b3df49/result.json"
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "../../../../../../../results/2026/12/05/20261205-020000-java-pr-proof-transf-matched-11-26b3df49/result.json"
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    }
+  ],
+  "primaryOutcome": "open",
+  "evidenceClasses": {
+    "unmeasured": 1,
+    "finite-selector/v1": 1,
+    "original observation control": 1
+  },
+  "pairedProductProofs": 0,
+  "environmentAdmission": {
+    "eligible": [
+      "central",
+      "matched-domain",
+      "matched-oracle"
+    ],
+    "blocked": {},
+    "prepared": {
+      "compile": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "94c364fd27aeff43e9dbc1b2030bf8187cca0e16faf95e9d577ec64c68fc796f",
+        "jobReceiptSha256": "a7da9bc6747ffa2876466d203682cc96a5b4d3a63312608b718dca26c6176a76",
+        "revisions": {
+          "parent": "a85663ccd025ffaf487f1e651a6429568eb46d0a",
+          "fix": "ff516035f24a8b791fd612c11e8f7ac613d3e665"
+        }
+      },
+      "observation": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "94c364fd27aeff43e9dbc1b2030bf8187cca0e16faf95e9d577ec64c68fc796f",
+        "jobReceiptSha256": "a7da9bc6747ffa2876466d203682cc96a5b4d3a63312608b718dca26c6176a76",
+        "revisions": {
+          "parent": "a85663ccd025ffaf487f1e651a6429568eb46d0a",
+          "fix": "ff516035f24a8b791fd612c11e8f7ac613d3e665"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "limitation": "Disclosed successor assessment. Original first attempts retain their frozen scores.",
+  "firstEvidence": {
+    "version": "first-attempt-evidence/v1",
+    "implementationSha256": "86f3983d3e469604d5cb7cd24bd8fd14a7bc67db416d23ccc4c10cf52979ec05",
+    "results": [
+      {
+        "claim": "matched-domain",
+        "profile": "finite-selector/v1",
+        "scope": "In the ordinary in-budget domain, the array factory is called once with n, the returned array length is n, and a separately created empty list accepts its first value.",
+        "remaining": {
+          "symbolicInputs": [],
+          "schedules": [],
+          "environment": [
+            "Other deployments and histories outside this driver require separate evidence."
+          ]
+        },
+        "control": "matched-oracle",
+        "challenge": "A caller that omits one branch or repeats an easy selector could appear to agree. Require exactly one readback for every value allowed by the compiled driver's registered guard.",
+        "job": "20261205-020000-java-pr-proof-transf-matched-11-26b3df49",
+        "collector": "../../../../../../../results/2026/12/05/20261205-020000-java-pr-proof-transf-matched-11-26b3df49/result.json",
+        "receiptSha256": "3de5891d693921bcac84154b91f92a2bc77f2135651e89bf274169d394e4a254",
+        "source": "9653d449eee2f10cf2fe157543478f6091ef85a6",
+        "sides": {
+          "parent": {
+            "population": [
+              {
+                "selector": "1",
+                "property": true
+              },
+              {
+                "selector": "2",
+                "property": true
+              }
+            ],
+            "count": 2,
+            "status": "complete",
+            "property": true,
+            "deploymentSha256": "ca8d80c2a5a10c25d9765ce9f4b50441dc573de6479a1adcf68b0587f05d66a6",
+            "control": "All selector results agreed with the separately registered source oracle.",
+            "strict": {
+              "stock": {
+                "status": "open",
+                "targets": [
+                  [
+                    "java::M11.check:(I)V.assertion.1",
+                    "SUCCESS"
+                  ]
+                ],
+                "falseControls": [
+                  [
+                    "java::M11.falseControl:(I)V.assertion.1",
+                    "SUCCESS"
+                  ]
+                ],
+                "otherFailures": [
+                  "java::java.lang.Integer.getInteger:(Ljava/lang/String;Ljava/lang/Integer;)Ljava/lang/Integer;.recursion"
+                ],
+                "otherControlFailures": [
+                  "java::java.lang.Integer.getInteger:(Ljava/lang/String;Ljava/lang/Integer;)Ljava/lang/Integer;.recursion"
+                ],
+                "replays": 2,
+                "reason": "packaged JBMC did not detect the deliberately false post-call assertion"
+              },
+              "nativeHistorical": {
+                "status": "open",
+                "replays": 2,
+                "raw": "unverifiable",
+                "falseControl": "unverifiable",
+                "completeBounds": false,
+                "reason": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-reference-method:java.lang.Class.getCanonicalName()Ljava/lang/String;@jdk-25.0.5 (java.lang.Class.getCanonicalName() at org.apache.commons.imaging.common.Allocator.<clinit>:29). With --gaps assume it assumes instead that java.lang.Class.getCanonicalName() returns a new object, never null: it throws nothing and changes neither its receiver nor its arguments, and the verdict names the assumption"
+              },
+              "nativeCurrent": "open",
+              "producingRevision": "9653d449eee2f10cf2fe157543478f6091ef85a6",
+              "soundness": "produced after both fixes",
+              "reason": null
+            }
+          },
+          "fix": {
+            "population": [
+              {
+                "selector": "1",
+                "property": true
+              },
+              {
+                "selector": "2",
+                "property": true
+              }
+            ],
+            "count": 2,
+            "status": "complete",
+            "property": true,
+            "deploymentSha256": "1feea936f2d369dd5d1fa4afbbc77f4e23680d0d7898ae79ca8949b7f8e53133",
+            "control": "All selector results agreed with the separately registered source oracle.",
+            "strict": {
+              "stock": {
+                "status": "open",
+                "targets": [
+                  [
+                    "java::M11.check:(I)V.assertion.1",
+                    "SUCCESS"
+                  ]
+                ],
+                "falseControls": [
+                  [
+                    "java::M11.falseControl:(I)V.assertion.1",
+                    "SUCCESS"
+                  ]
+                ],
+                "otherFailures": [
+                  "java::java.lang.Integer.getInteger:(Ljava/lang/String;Ljava/lang/Integer;)Ljava/lang/Integer;.recursion"
+                ],
+                "otherControlFailures": [
+                  "java::java.lang.Integer.getInteger:(Ljava/lang/String;Ljava/lang/Integer;)Ljava/lang/Integer;.recursion"
+                ],
+                "replays": 2,
+                "reason": "packaged JBMC did not detect the deliberately false post-call assertion"
+              },
+              "nativeHistorical": {
+                "status": "open",
+                "replays": 2,
+                "raw": "unverifiable",
+                "falseControl": "unverifiable",
+                "completeBounds": false,
+                "reason": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-reference-method:java.lang.Class.getCanonicalName()Ljava/lang/String;@jdk-25.0.5 (java.lang.Class.getCanonicalName() at org.apache.commons.imaging.common.Allocator.<clinit>:29). With --gaps assume it assumes instead that java.lang.Class.getCanonicalName() returns a new object, never null: it throws nothing and changes neither its receiver nor its arguments, and the verdict names the assumption"
+              },
+              "nativeCurrent": "open",
+              "producingRevision": "9653d449eee2f10cf2fe157543478f6091ef85a6",
+              "soundness": "produced after both fixes",
+              "reason": null
+            }
+          }
+        }
+      }
+    ]
+  },
+  "findings": [
+    {
+      "id": "RC-86be0c1034",
+      "kind": "question",
+      "shape": "question",
+      "question": "Should the list budget include the parent's fixed 24-byte allowance, or only the per-slot charge? At capacity three the answer determines whether the change in admission is a regression.",
+      "observedSha256": "8ff8192f9cf1c2c34e0095f8f15158c52d933e6f3e7f11994b42e46f44065c67"
+    }
+  ]
+}

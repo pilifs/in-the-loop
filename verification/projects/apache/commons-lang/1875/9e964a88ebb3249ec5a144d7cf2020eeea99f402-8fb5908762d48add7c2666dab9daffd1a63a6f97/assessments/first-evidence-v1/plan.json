@@ -1,0 +1,179 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/apache/commons-lang/pull/1875",
+  "assessment": "first-evidence-v1",
+  "routingSha256": "fe4a781eb159c84ac075ef592611ad890742918760bb36bb8ad983b5437990c2",
+  "revisions": {
+    "parent": "9e964a88ebb3249ec5a144d7cf2020eeea99f402",
+    "fix": "8fb5908762d48add7c2666dab9daffd1a63a6f97"
+  },
+  "summary": "For abcdefghijklmnop and width 10 every nonpositive signed int offset produces abcdefg...",
+  "claims": [
+    {
+      "id": "checked-method",
+      "role": "Intent",
+      "statement": "Abbreviation of the fixed 16-character string at width ten for every nonpositive Java int offset.",
+      "subjectId": "subject-8adc474d8f76",
+      "domain": "Abbreviation of the fixed 16-character string at width ten for every nonpositive Java int offset.",
+      "basis": "A widened subtraction that first truncates to int can match the ordinary offsets but select the wrong suffix at the lowest 17. Check the signed partition and the independent boundary calls.",
+      "falsifier": "A widened subtraction that first truncates to int can match the ordinary offsets but select the wrong suffix at the lowest 17. Check the signed partition and the independent boundary calls.",
+      "control": "rule-control"
+    },
+    {
+      "id": "rule-control",
+      "role": "Control",
+      "statement": "The separately registered control agrees with the original observations on both revisions.",
+      "subjectId": "subject-8adc474d8f76",
+      "domain": "Abbreviation of the fixed 16-character string at width ten for every nonpositive Java int offset.",
+      "basis": "A widened subtraction that first truncates to int can match the ordinary offsets but select the wrong suffix at the lowest 17. Check the signed partition and the independent boundary calls.",
+      "falsifier": "A widened subtraction that first truncates to int can match the ordinary offsets but select the wrong suffix at the lowest 17. Check the signed partition and the independent boundary calls.",
+      "control": "rule-control"
+    }
+  ],
+  "questions": [],
+  "originalPlan": {
+    "path": "verification/projects/apache/commons-lang/1875/9e964a88ebb3249ec5a144d7cf2020eeea99f402-8fb5908762d48add7c2666dab9daffd1a63a6f97/plan.json",
+    "sha256": "54c33a5035da13763e6aaf69f5d84d77cebb24e2107ed27201a8cd091d96786d"
+  },
+  "firstEvidence": {
+    "version": "first-attempt-evidence/v1",
+    "implementationSha256": "86f3983d3e469604d5cb7cd24bd8fd14a7bc67db416d23ccc4c10cf52979ec05",
+    "rules": [
+      {
+        "collector": {
+          "job": "20261205-020000-java-pr-proof-transf-assurance-13-d9fd08a4",
+          "source": "6818b93aab0ed641f606d04cc23b98d609955741",
+          "receiptSha256": "8affef9e9a370be7bcd013fec0bfdacc575a3274898c818ef1f136439da1e8ac",
+          "commands": [
+            "python3 verification/experiments/java-pr-proof-transfer-20/assurance13/run_job.py"
+          ],
+          "output": "verification/experiments/java-pr-proof-transfer-20/measurements/assurance/13/20261205-020000-java-pr-proof-transf-assurance-13-d9fd08a4/result.json",
+          "outputSha256": "22f962587284fb4c89b2c73eb037e87939bd1cb2e1212f7dc14dbb684413ba61"
+        },
+        "claim": "checked-method",
+        "control": "rule-control",
+        "role": "Intent",
+        "checker": [
+          {
+            "path": "verification/experiments/java-pr-proof-transfer-20/assurance13/assure13.py",
+            "sha256": "43df2b50106bc30b0c5d1a42b63d3f77c639b55a19a027b5d2db7796afa3df85"
+          },
+          {
+            "path": "verification/experiments/java-pr-proof-transfer-20/assurance13/class13.py",
+            "sha256": "bdeb0b6114295acb3b9732d3c07634ffe26a82faea176782aeda00df448ffbeb"
+          },
+          {
+            "path": "verification/experiments/java-pr-proof-transfer-20/assurance13/signed13.py",
+            "sha256": "699914cc8580b25cb810089aeb9e2679f9f2a80419c21ffe503514643b46cd32"
+          },
+          {
+            "path": "verification/experiments/java-pr-proof-transfer-20/assurance13/pin13.json",
+            "sha256": "0c28495341e2117dbc4a290895a5b4e8d3e5b63eea701dd8cdc5326a1592049a"
+          },
+          {
+            "path": "verification/experiments/java-pr-proof-transfer-20/assurance13/P13SignedCaller.java",
+            "sha256": "10d81328fd52d53c5ae4cad48b880de41b22a9b6d1eafc6da28dbe418b31f735"
+          }
+        ],
+        "originals": {
+          "path": "verification/experiments/java-pr-proof-transfer-20/assurance13/pin13.json",
+          "sha256": "0c28495341e2117dbc4a290895a5b4e8d3e5b63eea701dd8cdc5326a1592049a"
+        },
+        "prediction": {
+          "parent": false,
+          "fix": true
+        },
+        "evaluator": [
+          {
+            "path": "verification/experiments/java-pr-proof-transfer-20/assurance13/run_job.py",
+            "sha256": "76ff4b8ff38fe5d944bf24ed2eb874640c022e4dd3160e90248715811d756ce3"
+          }
+        ],
+        "entry": [
+          "verification/experiments/java-pr-proof-transfer-20/assurance13/run_job.py"
+        ],
+        "profile": "signed-offset/v1",
+        "scope": "Abbreviation of the fixed 16-character string at width ten for every nonpositive Java int offset.",
+        "challenge": "A widened subtraction that first truncates to int can match the ordinary offsets but select the wrong suffix at the lowest 17. Check the signed partition and the independent boundary calls.",
+        "method": "org/apache/commons/lang3/StringUtils.abbreviate(Ljava/lang/String;II)Ljava/lang/String;",
+        "guard": {
+          "lo": -2147483648,
+          "hi": 0,
+          "count": 2147483649,
+          "literal": "abcdefghijklmnop",
+          "width": 10,
+          "expected": "abcdefg..."
+        },
+        "caller": {
+          "classSha256": "698e4be24a0ef3518f8baf72fcde7b59f87d2b1c116263422ccd4b1d69c037d9",
+          "methodCodeSha256": "00d94504a564c3e057ba7c03d4efbdf84922a3456151a25d9b4256702f96a489",
+          "method": "P13SignedCaller.observe(I)Ljava/lang/String;"
+        },
+        "assumptions": [
+          "Initialized unmodified JVM classes and successful allocations",
+          "JVM signed-i32/signed-i64 arithmetic, comparisons, frames and invocation semantics",
+          "For concrete ASCII strings, String.length and charAt use UTF-16 code units, substring is half-open",
+          "Character surrogate predicates use the specified UTF-16 high and low ranges",
+          "Each new StringBuilder has a fresh identity, appends the indicated String, and toString preserves its characters"
+        ],
+        "witnessOffsets": [
+          -2147483648,
+          -2147483632,
+          -2147483631,
+          -1,
+          0
+        ],
+        "classes": {
+          "parent": "9ce9b8b202dec331f84be6c8b924adbae363ec571affb10d76885aed0b0f2e1c",
+          "fix": "8a85f3f7d591126150270e15461452f2094d7a58592c091f2ea9d2614e2640d9"
+        },
+        "methods": {
+          "parent": {
+            "org/apache/commons/lang3/StringUtils.abbreviate(Ljava/lang/String;II)Ljava/lang/String;": "f558ad3ee1f90717c82b874ebab6290fb1325f93394fad666ba62d48b0a40610",
+            "org/apache/commons/lang3/StringUtils.abbreviate(Ljava/lang/String;Ljava/lang/String;II)Ljava/lang/String;": "86d8567c0fef9fe63e194a74f93dabf07eddb4409b6bf3f86503477b5b0783b1",
+            "org/apache/commons/lang3/StringUtils.isEmpty(Ljava/lang/CharSequence;)Z": "f65fbf4d730a21144466ff6c60a664cee14a9bd258d7e3894fae39b87cde9cd5",
+            "org/apache/commons/lang3/StringUtils.splitsSurrogatePair(Ljava/lang/String;I)Z": "14544762180f5a1d6f6a5578a8776754dc6170911b325cb72128bee8ce15928c",
+            "org/apache/commons/lang3/StringUtils.abbreviate(Ljava/lang/String;Ljava/lang/String;I)Ljava/lang/String;": "6b4e06a29da8d604426577fc783402d4d6419ce4db90d53f424d19f6d0c891c3"
+          },
+          "fix": {
+            "org/apache/commons/lang3/StringUtils.abbreviate(Ljava/lang/String;II)Ljava/lang/String;": "f558ad3ee1f90717c82b874ebab6290fb1325f93394fad666ba62d48b0a40610",
+            "org/apache/commons/lang3/StringUtils.abbreviate(Ljava/lang/String;Ljava/lang/String;II)Ljava/lang/String;": "7e8b7cc6c22351e8ef49fd568d7287f0ebec5e2e041223cea099b06ee43f5832",
+            "org/apache/commons/lang3/StringUtils.isEmpty(Ljava/lang/CharSequence;)Z": "f65fbf4d730a21144466ff6c60a664cee14a9bd258d7e3894fae39b87cde9cd5",
+            "org/apache/commons/lang3/StringUtils.splitsSurrogatePair(Ljava/lang/String;I)Z": "14544762180f5a1d6f6a5578a8776754dc6170911b325cb72128bee8ce15928c",
+            "org/apache/commons/lang3/StringUtils.abbreviate(Ljava/lang/String;Ljava/lang/String;I)Ljava/lang/String;": "6b4e06a29da8d604426577fc783402d4d6419ce4db90d53f424d19f6d0c891c3"
+          }
+        },
+        "remaining": {
+          "symbolicInputs": [],
+          "schedules": [],
+          "environment": [
+            "Exact input and default marker, width ten, normal returns, value equality. Unreachable JDK formatting, exception and recursive branches carry no runtime obligation here."
+          ]
+        },
+        "revisions": {
+          "parent": "9e964a88ebb3249ec5a144d7cf2020eeea99f402",
+          "fix": "8fb5908762d48add7c2666dab9daffd1a63a6f97"
+        }
+      }
+    ]
+  },
+  "limitations": [
+    "Disclosed successor assessment. Original first attempts retain their frozen scores."
+  ],
+  "environments": {
+    "compile": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "observation": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    }
+  }
+}

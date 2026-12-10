@@ -1,0 +1,57 @@
+{
+  "schema": "project-setup-handoff/v1",
+  "url": "https://github.com/resilience4j/resilience4j/pull/2510",
+  "revisions": {
+    "parent": "a8a33164256ddb6e4bbc168f5c47ac34a348ee7f",
+    "fix": "158b64c235ecec44791923e4155d7e74e1217c30"
+  },
+  "setup": {
+    "request": "verification/setups/pr-resilience4j-2510-508c5babb80c/request.json",
+    "case": "pr-2510",
+    "record": "verification/setups/pr-resilience4j-2510-508c5babb80c/setup-record.json",
+    "created": false
+  },
+  "lock": "verification/setups/pr-resilience4j-2510-508c5babb80c/input-lock.json",
+  "lockSha256": "efc54be99b6a14c4f674407d6ea9be23cce12fbdfb44f2f9bea328ef5290c76b",
+  "jdk": {
+    "id": "tool:jdk-21.0.13-9-LTS",
+    "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+    "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+  },
+  "tasks": [
+    {
+      "task": "landed-tests",
+      "level": "tests-run",
+      "operation": "verification/readiness/765c7612fc3114f039dbca0d68cd3de4184574704e77983532f67c0e7ceac467.json",
+      "receipt": "verification/readiness/receipts/765c7612fc3114f039dbca0d68cd3de4184574704e77983532f67c0e7ceac467.json",
+      "receiptKey": "765c7612fc3114f039dbca0d68cd3de4184574704e77983532f67c0e7ceac467",
+      "job": "20261203-224356-pr-resilience4j-2510-pr-2510-landed-tests-457ebe56",
+      "jobStatus": "passed",
+      "jobReceiptSha256": "576ef02f85981609710e94c48bcb855e9d43326849563ffdddedc81474befe9f",
+      "testsExecuted": 6,
+      "outputs": [
+        {
+          "path": "verification/setups/pr-resilience4j-2510-508c5babb80c/out/pr-2510/landed-tests/artifacts-fix.json",
+          "sha256": "fa35f0dc79f96f6a5b5895fcf3b0af096782c6d745d2cff1703664bab7643f6d"
+        },
+        {
+          "path": "verification/setups/pr-resilience4j-2510-508c5babb80c/out/pr-2510/landed-tests/artifacts-parent.json",
+          "sha256": "f27100fde61bec03151bc2eac86908bda40d506cd5d557db4fe2292c9415adb2"
+        }
+      ]
+    },
+    {
+      "task": "micrometer-configurations",
+      "level": "builds",
+      "operation": "verification/readiness/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87.json",
+      "receipt": "verification/readiness/receipts/e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87.json",
+      "receiptKey": "e8fb55f917c5e80a8521e0252d07bec34e693fc09c1acb8b8f44b83b34e2ee87",
+      "job": "20261203-224356-pr-resilience4j-2510-pr-2510-micrometer-c-b9b621b8",
+      "jobStatus": "passed",
+      "jobReceiptSha256": "617e20fa3fbf6b87d29874caa02c6530318b323a555ead99a2d2325f4f6c1349",
+      "testsExecuted": null,
+      "outputs": []
+    }
+  ],
+  "inventoryByReceipt": true
+}

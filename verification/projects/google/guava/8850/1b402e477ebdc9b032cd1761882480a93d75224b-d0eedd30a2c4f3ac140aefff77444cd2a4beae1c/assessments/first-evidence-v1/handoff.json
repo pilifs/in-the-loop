@@ -1,0 +1,45 @@
+{
+  "schema": "project-setup-handoff/v1",
+  "url": "https://github.com/google/guava/pull/8850",
+  "revisions": {
+    "parent": "1b402e477ebdc9b032cd1761882480a93d75224b",
+    "fix": "d0eedd30a2c4f3ac140aefff77444cd2a4beae1c"
+  },
+  "setup": {
+    "request": "verification/setups/java-pr-proof-transfer-20/request.json",
+    "case": "p20-guava-8850",
+    "record": "verification/setups/java-pr-proof-transfer-20/setup-record.json",
+    "created": false
+  },
+  "lock": "verification/setups/java-pr-proof-transfer-20/input-lock.json",
+  "lockSha256": "0d435394314daed8f0127d9f497d433b273eb3080b21b3d4056be919dea5c342",
+  "jdk": {
+    "id": "tool:jdk-25.0.5-8-LTS",
+    "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+    "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+  },
+  "tasks": [
+    {
+      "task": "landed-tests",
+      "level": "tests-run",
+      "operation": "verification/readiness/cfe8f2b5fe3c1bb3355ce4028111819776e8ca31bfdabdd554711e384bccaaba.json",
+      "receipt": "verification/readiness/receipts/cfe8f2b5fe3c1bb3355ce4028111819776e8ca31bfdabdd554711e384bccaaba.json",
+      "receiptKey": "cfe8f2b5fe3c1bb3355ce4028111819776e8ca31bfdabdd554711e384bccaaba",
+      "job": "20261204-230517-java-pr-proof-transf-p20-guava-8850-lande-45edbf5f",
+      "jobStatus": "passed",
+      "jobReceiptSha256": "6c99f96322087fb7e15ecd749fefb6c5995eeac8ab88c6c351ab1e5c1ba3f528",
+      "testsExecuted": 814,
+      "outputs": [
+        {
+          "path": "verification/setups/java-pr-proof-transfer-20/out/p20-guava-8850/landed-tests/artifacts-fix.json",
+          "sha256": "3aec10e13cb415c369df355b6dfa852ee72b2f8b031e718ba5fb2fd06df61ad9"
+        },
+        {
+          "path": "verification/setups/java-pr-proof-transfer-20/out/p20-guava-8850/landed-tests/artifacts-parent.json",
+          "sha256": "f896510c9cd3fe28a2e0e7f937aa637a5481e58b266dcea5b08f26c46c9b4cc1"
+        }
+      ]
+    }
+  ],
+  "inventoryByReceipt": true
+}

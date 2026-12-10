@@ -138,6 +138,12 @@ def validated(plan, directory, pair):
         if not controls or any(r.get("subjectId") not in subjects or not r.get("falsifier")
                                or r.get("control") not in controls for r in rows):
             raise project_pr.Problem("bind every routed claim to a changed subject, falsifier and registered independent control")
+    if any("preparedClasses" in r or "callProviders" in r for r in rows) and (plan.get("route") or {}).get("kind") == "public-comparison":
+        base = directory.parents[len(project_pr.folder(pair).parts)-1]
+        cases = load(within(base,plan["route"]["asset"])/"comparison.json")["questions"]
+        for key in ("preparedClasses","callProviders"):
+            if {r["id"]:r[key] for r in rows if key in r} != {r["id"]:r[key] for r in cases if key in r}:
+                raise project_pr.Problem(f"the plan and public caller disagree on {key}")
     return plan
 
 
@@ -465,6 +471,7 @@ def handoff(root, pair, view, *, role_source=None, jdk_id=None):
         ready.append({"task": row["task"], "level": row["level"], "operation": row["operation"],
                       "receipt": row["receipt"], "receiptKey": row["key"], "job": job, "jobStatus": result.receipt["status"],
                       "jobReceiptSha256": digest(result.raw), "testsExecuted": row.get("testsExecuted"), "outputs": inputs,
+                      **({"testScope":row["testScope"]} if row.get("testScope") else {}),
                       # What the setup record says a review that uses this task must repeat: the build's own verification
                       # turned off, its build files edited, an input that is a reconstruction.
                       **({"conditions": row["conditions"]} if row.get("conditions") else {}),
@@ -531,6 +538,12 @@ def handoff(root, pair, view, *, role_source=None, jdk_id=None):
         gate = project_environment.admission(root,pair,plan,prepared)
         if prepared.get("roleHandoffs") or gate["blocked"]:
             prepared["roleAdmission"] = gate
+    if declaration.get("firstEvidence") and not declaration.get("route"):
+        # An archived receipt is reopened at publication. Keep the authenticating inventory references
+        # instead of copying all ZIP-member digests of the same family into every receiving comparison.
+        for task in prepared["tasks"]:
+            task["outputs"] = [{k:v for k,v in output.items() if k != "contents"} for output in task["outputs"]]
+        prepared["inventoryByReceipt"] = True
     return prepared
 
 

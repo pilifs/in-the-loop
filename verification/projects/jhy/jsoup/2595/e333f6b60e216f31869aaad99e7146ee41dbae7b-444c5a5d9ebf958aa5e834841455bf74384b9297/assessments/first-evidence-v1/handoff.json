@@ -1,0 +1,66 @@
+{
+  "schema": "project-setup-handoff/v1",
+  "url": "https://github.com/jhy/jsoup/pull/2595",
+  "revisions": {
+    "parent": "e333f6b60e216f31869aaad99e7146ee41dbae7b",
+    "fix": "444c5a5d9ebf958aa5e834841455bf74384b9297"
+  },
+  "setup": {
+    "request": "verification/setups/pr-jsoup-2595-a2efbe9387fa/request.json",
+    "case": "pr-2595",
+    "record": "verification/setups/pr-jsoup-2595-a2efbe9387fa/setup-record.json",
+    "created": false
+  },
+  "lock": "verification/setups/pr-jsoup-2595-a2efbe9387fa/input-lock.json",
+  "lockSha256": "cc9ccc6c604030ce7cfd6e20485f0260ca4743715b85cdfdface6b0f6e0a0e00",
+  "jdk": {
+    "id": "tool:jdk-21.0.13-9-LTS",
+    "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+    "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+  },
+  "tasks": [
+    {
+      "task": "landed-tests",
+      "level": "tests-run",
+      "operation": "verification/readiness/80c9f8d29d36944dc75d111d2dd459b67b043affb879a64cda7db40f93facdf4.json",
+      "receipt": "verification/readiness/receipts/80c9f8d29d36944dc75d111d2dd459b67b043affb879a64cda7db40f93facdf4.json",
+      "receiptKey": "80c9f8d29d36944dc75d111d2dd459b67b043affb879a64cda7db40f93facdf4",
+      "job": "20261203-224142-pr-jsoup-2595-a2efbe-pr-2595-landed-tests-3d83e65f",
+      "jobStatus": "passed",
+      "jobReceiptSha256": "42ea2f4822084d1145332e75f04e0139df17be34de7142e323def85539ea01c1",
+      "testsExecuted": 963,
+      "outputs": [
+        {
+          "path": "verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/landed-tests/artifacts-fix.json",
+          "sha256": "c78bd1bf1188bd33cfb6853012a5d41bd3ce8ca69579cfe9707111768324bed6"
+        },
+        {
+          "path": "verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/landed-tests/artifacts-parent.json",
+          "sha256": "eb55d14a0437c00e48eb7241513cb303284bdf4c3ffebc8a050389ca90b98606"
+        }
+      ]
+    },
+    {
+      "task": "package-compatibility",
+      "level": "builds",
+      "operation": "verification/readiness/a8fa991bf91904f56ba9442cea14fd422477a95644c4c25feab5b4aa8ac17ddf.json",
+      "receipt": "verification/readiness/receipts/a8fa991bf91904f56ba9442cea14fd422477a95644c4c25feab5b4aa8ac17ddf.json",
+      "receiptKey": "a8fa991bf91904f56ba9442cea14fd422477a95644c4c25feab5b4aa8ac17ddf",
+      "job": "20261203-224142-pr-jsoup-2595-a2efbe-pr-2595-package-comp-4cc1c062",
+      "jobStatus": "passed",
+      "jobReceiptSha256": "52041e66349ac6aa51aaa6b415634e0c704dbdd435ea238c18b22481a5d91422",
+      "testsExecuted": null,
+      "outputs": [
+        {
+          "path": "verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/package-compatibility/artifacts-fix.json",
+          "sha256": "06d628ed1811c0be138114ed4fe5c432fbeb20b3ab9988e175621e6107b54ea2"
+        },
+        {
+          "path": "verification/setups/pr-jsoup-2595-a2efbe9387fa/out/pr-2595/package-compatibility/artifacts-parent.json",
+          "sha256": "f5ea985595a3b5116af63f747852c8450684733dd3bf95eed4bd6fc360ae0e60"
+        }
+      ]
+    }
+  ],
+  "inventoryByReceipt": true
+}

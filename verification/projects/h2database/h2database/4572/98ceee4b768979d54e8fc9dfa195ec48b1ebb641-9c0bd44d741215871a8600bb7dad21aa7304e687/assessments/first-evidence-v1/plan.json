@@ -1,0 +1,155 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/h2database/h2database/pull/4572",
+  "assessment": "first-evidence-v1",
+  "routingSha256": "c1eaa767408feee0f1d5b4b0993a380124504e0be95d2bb81bd619e04266bc5c",
+  "revisions": {
+    "parent": "98ceee4b768979d54e8fc9dfa195ec48b1ebb641",
+    "fix": "9c0bd44d741215871a8600bb7dad21aa7304e687"
+  },
+  "summary": "Two committed versions reopen with the final value and an unchanged sentinel",
+  "claims": [
+    {
+      "id": "central",
+      "role": "Intent",
+      "statement": "Two committed versions reopen with the final value and an unchanged sentinel",
+      "subjectId": "subject-7d02cbcf164a",
+      "basis": "Original independent Transfer-20 question.",
+      "domain": "The original change question.",
+      "falsifier": "An observation of the actual policy or ordering on the original deployment.",
+      "control": "unchanged-sentinel",
+      "blocker": "The registered readback measures preservation alone."
+    },
+    {
+      "id": "fresh-reopen",
+      "role": "Preservation",
+      "statement": "A fresh read-only JVM reopens the store after two clean commits and reads the final value.",
+      "subjectId": "subject-7d02cbcf164a",
+      "domain": "A fresh read-only JVM reopens the store after two clean commits and reads the final value.",
+      "basis": "A force preceding the final write can produce the same clean readback. The retained independent sentinel and synthetic event permutations distinguish these questions.",
+      "falsifier": "A force preceding the final write can produce the same clean readback. The retained independent sentinel and synthetic event permutations distinguish these questions.",
+      "control": "unchanged-sentinel"
+    },
+    {
+      "id": "unchanged-sentinel",
+      "role": "Control",
+      "statement": "The separately registered control agrees with the original observations on both revisions.",
+      "subjectId": "subject-7d02cbcf164a",
+      "domain": "A fresh read-only JVM reopens the store after two clean commits and reads the final value.",
+      "basis": "A force preceding the final write can produce the same clean readback. The retained independent sentinel and synthetic event permutations distinguish these questions.",
+      "falsifier": "A force preceding the final write can produce the same clean readback. The retained independent sentinel and synthetic event permutations distinguish these questions.",
+      "control": "unchanged-sentinel"
+    }
+  ],
+  "questions": [],
+  "originalPlan": {
+    "path": "verification/projects/h2database/h2database/4572/98ceee4b768979d54e8fc9dfa195ec48b1ebb641-9c0bd44d741215871a8600bb7dad21aa7304e687/plan.json",
+    "sha256": "7f5fbca406a59ffcac2d814a8b41fcb09bebe0272f9378761f11e4e6006fc0fb"
+  },
+  "firstEvidence": {
+    "version": "first-attempt-evidence/v1",
+    "implementationSha256": "86f3983d3e469604d5cb7cd24bd8fd14a7bc67db416d23ccc4c10cf52979ec05",
+    "rules": [
+      {
+        "profile": "clean-reopen/v1",
+        "claim": "fresh-reopen",
+        "control": "unchanged-sentinel",
+        "role": "Preservation",
+        "scope": "A fresh read-only JVM reopens the store after two clean commits and reads the final value.",
+        "challenge": "A force preceding the final write can produce the same clean readback. The retained independent sentinel and synthetic event permutations distinguish these questions.",
+        "collector": {
+          "job": "20261205-020000-java-pr-proof-transf-reproduction-19-0bf7f10a",
+          "source": "9653d449eee2f10cf2fe157543478f6091ef85a6",
+          "receiptSha256": "b400dce28cd13541d9c843d01ba30063261a6daf395e0f189d89e99d6d8f96ef",
+          "commands": [
+            "python3 verification/experiments/java-pr-proof-transfer-20/execute.py verification/experiments/java-pr-proof-transfer-20/tasks/reproduction/19.json 8f03476ace938469252186edb2478fc66912df45bf7908e6bc10c8d07c2f0c0a"
+          ],
+          "output": "verification/experiments/java-pr-proof-transfer-20/measurements/reproduction/19/20261205-020000-java-pr-proof-transf-reproduction-19-0bf7f10a/result.json",
+          "outputSha256": "f3c1ae7c409ff38d66dd05aaeb6ce88d5e403423ecfacb993662fce1bc8daac4"
+        },
+        "task": {
+          "path": "verification/experiments/java-pr-proof-transfer-20/tasks/reproduction/19.json",
+          "sha256": "8f03476ace938469252186edb2478fc66912df45bf7908e6bc10c8d07c2f0c0a"
+        },
+        "driver": {
+          "path": "verification/experiments/java-pr-proof-transfer-20/reproduction/R19.java",
+          "sha256": "0d9dacbf75db774deb5005804a4a579247dce89096d137c6c5dcae71b8328e59"
+        },
+        "callerClasses": {
+          "R19$Event.class": "674435238df86794756cd537c170a36dd990a7cfd116af84dac8e0e7913ca9ab",
+          "R19.class": "97dbc59561af2dcf76325d3732fac3a0c8ec180f150e39bb7405966daf070b2d"
+        },
+        "deployments": {
+          "parent": "20fa2ac25b5234979cb5aa7b6def346597b31d5cce86b4fd1ae99e7356ef0f57",
+          "fix": "5582de05df3517cca87ea94374ccf99c2581fb7a010665a1e257ea9b9ff0f516"
+        },
+        "readback": "R19 read freshVm=true phase=two sentinel=orchard-451 temporary=absent keys=3",
+        "sentinel": "orchard-451",
+        "orderControl": "R19 synthetic permutations=6 accepted=1 rejected=5 staleSync=rejected freshSync=accepted",
+        "prediction": {
+          "parent": true,
+          "fix": true
+        },
+        "remaining": {
+          "symbolicInputs": [],
+          "schedules": [],
+          "environment": [
+            "Original write/force order and crash durability require a new original implementation observation."
+          ]
+        },
+        "revisions": {
+          "parent": "98ceee4b768979d54e8fc9dfa195ec48b1ebb641",
+          "fix": "9c0bd44d741215871a8600bb7dad21aa7304e687"
+        }
+      }
+    ]
+  },
+  "limitations": [
+    "Disclosed successor assessment. Original first attempts retain their frozen scores."
+  ],
+  "observerChallenge": {
+    "profile": "write-force-order/v1",
+    "alternatives": [
+      "write-then-force",
+      "force-then-write"
+    ],
+    "alternative": "Swapping a write and force preserves the final clean read and sentinel.",
+    "observation": "which value had been written when force occurred",
+    "independentControl": "unchanged sentinel",
+    "weak": "cleanRead",
+    "distinguishing": "forcedValue",
+    "controlField": "sentinel",
+    "expectedControl": "orchard-451",
+    "fixture": {
+      "value": "two",
+      "sentinel": "orchard-451",
+      "histories": {
+        "write-then-force": [
+          "write",
+          "force"
+        ],
+        "force-then-write": [
+          "force",
+          "write"
+        ]
+      }
+    },
+    "remainingQuestion": "Qualify ordering only after instrumenting writes and forces on the original store. Crash durability also needs a defined crash model."
+  },
+  "environments": {
+    "compile": {
+      "task": "mvstore-build",
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "observation": {
+      "task": "mvstore-build",
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    }
+  }
+}

@@ -1,0 +1,740 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/fasterxml/jackson-core/pull/1698",
+  "kind": "landed",
+  "summary": "Check short-token spelling, error-report configuration use and blocking and nonblocking parser compatibility at both Jackson Core pins.",
+  "revisions": {
+    "parent": "e7acd64cc99bd346704423dc2bfea1ab0a08ddff",
+    "fix": "211cf2c5d91abbec38067f37efc1363cd4e88ee3"
+  },
+  "compare": "https://github.com/fasterxml/jackson-core/compare/e7acd64cc99bd346704423dc2bfea1ab0a08ddff...211cf2c5d91abbec38067f37efc1363cd4e88ee3",
+  "submittedHead": "9764d1ed8a38b6ba5188b5b9e84d30dfe75c3ea1",
+  "targetTip": "e7acd64cc99bd346704423dc2bfea1ab0a08ddff",
+  "previousReport": "verification/projects/fasterxml/jackson-core/1698/e7acd64cc99bd346704423dc2bfea1ab0a08ddff-211cf2c5d91abbec38067f37efc1363cd4e88ee3/review.md",
+  "state": "reported",
+  "claims": [
+    {
+      "id": "central",
+      "role": "Intent",
+      "statement": "Check short-token spelling, error-report configuration use and blocking and nonblocking parser compatibility at both Jackson Core pins.",
+      "subjectId": "subject-717b9bb83eab",
+      "basis": "Original independent Transfer-20 question.",
+      "domain": "The original change question.",
+      "falsifier": "An observation of the actual policy or ordering on the original deployment.",
+      "control": "matched-oracle",
+      "blocker": "The registered readback measures preservation alone.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The registered readback measures preservation alone."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The registered readback measures preservation alone."
+        }
+      }
+    },
+    {
+      "id": "matched-domain",
+      "role": "Preservation",
+      "statement": "The installed factory configuration reports 8; the selected real parser returns START_ARRAY, VALUE_TRUE and END_ARRAY and is closed.",
+      "subjectId": "subject-717b9bb83eab",
+      "domain": "The installed factory configuration reports 8; the selected real parser returns START_ARRAY, VALUE_TRUE and END_ARRAY and is closed.",
+      "basis": "A caller that omits one branch or repeats an easy selector could appear to agree. Require exactly one readback for every value allowed by the compiled driver's registered guard.",
+      "falsifier": "A caller that omits one branch or repeats an easy selector could appear to agree. Require exactly one readback for every value allowed by the compiled driver's registered guard.",
+      "control": "matched-oracle",
+      "sides": {
+        "parent": {
+          "kind": "finite-selector/v1",
+          "conclusion": "matched",
+          "receipt": "../../../../../../../results/2026/12/05/20261205-020000-java-pr-proof-transf-matched-03-63e13785/result.json",
+          "qualificationSummary": "All 2 registered selectors were observed. The property held at each selector.",
+          "property": true
+        },
+        "fix": {
+          "kind": "finite-selector/v1",
+          "conclusion": "matched",
+          "receipt": "../../../../../../../results/2026/12/05/20261205-020000-java-pr-proof-transf-matched-03-63e13785/result.json",
+          "qualificationSummary": "All 2 registered selectors were observed. The property held at each selector.",
+          "property": true
+        }
+      }
+    },
+    {
+      "id": "matched-oracle",
+      "role": "Control",
+      "statement": "The separately registered control agrees with the original observations on both revisions.",
+      "subjectId": "subject-717b9bb83eab",
+      "domain": "The installed factory configuration reports 8; the selected real parser returns START_ARRAY, VALUE_TRUE and END_ARRAY and is closed.",
+      "basis": "A caller that omits one branch or repeats an easy selector could appear to agree. Require exactly one readback for every value allowed by the compiled driver's registered guard.",
+      "falsifier": "A caller that omits one branch or repeats an easy selector could appear to agree. Require exactly one readback for every value allowed by the compiled driver's registered guard.",
+      "control": "matched-oracle",
+      "sides": {
+        "parent": {
+          "kind": "original observation control",
+          "conclusion": "matched",
+          "receipt": "../../../../../../../results/2026/12/05/20261205-020000-java-pr-proof-transf-matched-03-63e13785/result.json"
+        },
+        "fix": {
+          "kind": "original observation control",
+          "conclusion": "matched",
+          "receipt": "../../../../../../../results/2026/12/05/20261205-020000-java-pr-proof-transf-matched-03-63e13785/result.json"
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261205-020000-java-pr-proof-transf-matched-03-63e13785",
+      "state": "collected",
+      "status": "passed",
+      "sourceCommit": "9653d449eee2f10cf2fe157543478f6091ef85a6",
+      "receiptSha256": "a71e12087c777eb2f7280062bd1b447135e9af21aa67628ffba5e76ffbe500b5",
+      "collector": "../../../../../../../results/2026/12/05/20261205-020000-java-pr-proof-transf-matched-03-63e13785/result.json",
+      "wallSeconds": 61.0,
+      "reusedObservation": true
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/pr-jackson-core-1698-e733eae1f0cd/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-21.0.13-9-LTS",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/dfb77acf7b3f5e153039eee99d5e4171e2b9e294e6a14c9a6e94a1c3ba2cd328.json",
+        "job": "20261203-223850-pr-jackson-core-1698-pr-1698-landed-tests-fab60574",
+        "jobStatus": "passed",
+        "conditions": [
+          {
+            "kind": "reconstructed-input",
+            "side": "both",
+            "by": [
+              "receipt 6092cf345d1c"
+            ],
+            "what": "an unreleased input is a reconstruction: jackson-bom at 51eb4657b141 (2.18.11-SNAPSHOT), rebuilt from the input's own repository at the revision chosen by the rule (the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for), and laid as the tree 6fed3c72d9e3"
+          }
+        ]
+      },
+      {
+        "task": "rebuilt-inputs",
+        "level": "builds",
+        "receipt": "verification/readiness/receipts/6092cf345d1c72921edf72bc4c1d049f3d9446e73c9456338816e88a31c6d515.json",
+        "job": "20261203-223850-pr-jackson-core-1698-pr-1698-rebuilt-inpu-7793d8a3",
+        "jobStatus": "passed"
+      },
+      {
+        "task": "caller-runtime",
+        "level": "builds",
+        "receipt": "verification/readiness/receipts/1945dec9ba36e91de8ce65d966c67ffdc2a17cbda0d777a6372b9e0d7d384582.json",
+        "job": "20261203-223850-pr-jackson-core-1698-pr-1698-caller-runti-0a7d397b",
+        "jobStatus": "passed",
+        "conditions": [
+          {
+            "kind": "reconstructed-input",
+            "side": "both",
+            "by": [
+              "receipt 6092cf345d1c"
+            ],
+            "what": "an unreleased input is a reconstruction: jackson-bom at 51eb4657b141 (2.18.11-SNAPSHOT), rebuilt from the input's own repository at the revision chosen by the rule (the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for), and laid as the tree 6fed3c72d9e3"
+          }
+        ]
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "matched-oracle"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "open": 2,
+      "finite-selector/v1": 2,
+      "original observation control": 2
+    },
+    "timeToFirstUsefulSeconds": null,
+    "maintainerQuestions": 0,
+    "openFormalSides": 0
+  },
+  "questions": [],
+  "priorWork": null,
+  "planSha256": "d4ca1ab34f0b7d0f4568cc11988faca86527751e1960a42213f2b9f21c6769af",
+  "assessment": "first-evidence-v1",
+  "previousAssessment": "../../review.md",
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/fasterxml/jackson-core/pull/1698",
+    "revisions": {
+      "parent": "e7acd64cc99bd346704423dc2bfea1ab0a08ddff",
+      "fix": "211cf2c5d91abbec38067f37efc1363cd4e88ee3"
+    },
+    "trees": {
+      "parent": "ecce2ed6fcd1ff006f7d84e4fce6b58229a62dc1",
+      "fix": "3d0dfd875ee98898f0ac9e7062f1f08c4b5515e5"
+    },
+    "changedFiles": 7,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-54c12695335f",
+        "subject": "unresolved",
+        "consumer": "unknown",
+        "relation": "intent",
+        "method": "unknown",
+        "decision": "open",
+        "minimumInput": "complete pinned source or packaging evidence",
+        "rationale": [
+          "Identify this file's consumer from the pinned packaging or a built artifact."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "release-notes/VERSION-2.x",
+            "blob": "b3e4875b4759985711ef6fa29911011e28f9cdc7",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "release-notes/VERSION-2.x",
+            "blob": "825f1d29c275e23dca17bc350690a797e9ac7c28",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "What does the change to unresolved mean for unknown?"
+      },
+      {
+        "id": "subject-717b9bb83eab",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "src/main/java/com/fasterxml/jackson/core/json/ReaderBasedJsonParser.java",
+            "blob": "27ca60fbabb9f9450edcc8fd1ea08e690a49df66",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "jackson-core",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "39900d73fa91338d40997aa79ba1c9dd087384de"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "src/main/java/com/fasterxml/jackson/core/json/ReaderBasedJsonParser.java",
+            "blob": "1521304a12e647795af66ec4d335b8ab6325ac4a",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "jackson-core",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "39900d73fa91338d40997aa79ba1c9dd087384de"
+            }
+          },
+          {
+            "side": "parent",
+            "path": "src/main/java/com/fasterxml/jackson/core/json/UTF8DataInputJsonParser.java",
+            "blob": "07c8e47365a31cb04796d3136a16323961e30991",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "jackson-core",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "39900d73fa91338d40997aa79ba1c9dd087384de"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "src/main/java/com/fasterxml/jackson/core/json/UTF8DataInputJsonParser.java",
+            "blob": "fb8b373bc48e0f81f60ed9726971522298c90a7f",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "jackson-core",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "39900d73fa91338d40997aa79ba1c9dd087384de"
+            }
+          },
+          {
+            "side": "parent",
+            "path": "src/main/java/com/fasterxml/jackson/core/json/UTF8StreamJsonParser.java",
+            "blob": "5d4e7e870b2be6ae2fd355c3412c8eebd19d3ae3",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "jackson-core",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "39900d73fa91338d40997aa79ba1c9dd087384de"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "src/main/java/com/fasterxml/jackson/core/json/UTF8StreamJsonParser.java",
+            "blob": "5c049c62a5c048d7d4bd891693581aae117ebff0",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "jackson-core",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "39900d73fa91338d40997aa79ba1c9dd087384de"
+            }
+          },
+          {
+            "side": "parent",
+            "path": "src/main/java/com/fasterxml/jackson/core/json/async/NonBlockingUtf8JsonParserBase.java",
+            "blob": "024b5fe242987225bdd0e81539cdc6d70cb2f7ad",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "jackson-core",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "39900d73fa91338d40997aa79ba1c9dd087384de"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "src/main/java/com/fasterxml/jackson/core/json/async/NonBlockingUtf8JsonParserBase.java",
+            "blob": "cf2cde4189a4daaf3f222d5737a2c774079c8245",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "jackson-core",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "39900d73fa91338d40997aa79ba1c9dd087384de"
+            }
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      },
+      {
+        "id": "subject-ce32392dd550",
+        "subject": "repository-test",
+        "consumer": "upstream test authors",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "test invocation or oracle in the pinned blobs",
+        "rationale": [
+          "The changed file is an upstream test source or fixture."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "src/test/java/com/fasterxml/jackson/core/ErrorReportConfigurationTest.java",
+            "blob": "ec60e1ee5bb80084606bf5fad91d0d0b4ff3a4fc",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "jackson-core",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "39900d73fa91338d40997aa79ba1c9dd087384de"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "src/test/java/com/fasterxml/jackson/core/ErrorReportConfigurationTest.java",
+            "blob": "6cb9333bf50456c13b7ac8b8202c464b392bdc57",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "jackson-core",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "39900d73fa91338d40997aa79ba1c9dd087384de"
+            }
+          },
+          {
+            "side": "parent",
+            "path": "src/test/java/com/fasterxml/jackson/core/read/ParserErrorHandlingTest.java",
+            "blob": "280b39df8262aa28356ed4a44d8ce0898dd1ed9e",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "jackson-core",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "39900d73fa91338d40997aa79ba1c9dd087384de"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "src/test/java/com/fasterxml/jackson/core/read/ParserErrorHandlingTest.java",
+            "blob": "3dcc3528342946180190673672b3c419f8c6c324",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "jackson-core",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "39900d73fa91338d40997aa79ba1c9dd087384de"
+            }
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": "Identify this file's consumer from the pinned packaging or a built artifact.",
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "central",
+      "domain": "The original change question.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "Check short-token spelling, error-report configuration use and blocking and nonblocking parser compatibility at both Jackson Core pins.",
+      "basis": "Original independent Transfer-20 question.",
+      "falsifier": "An observation of the actual policy or ordering on the original deployment.",
+      "control": "matched-oracle",
+      "subject": "shipped-runtime",
+      "evidenceClass": "unmeasured",
+      "expectedRelation": "unmeasured",
+      "adverseBehavior": "not asserted",
+      "expected": null,
+      "sides": {
+        "parent": {
+          "outcome": "open",
+          "receipt": null
+        },
+        "fix": {
+          "outcome": "open",
+          "receipt": null
+        }
+      },
+      "verdict": "open",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": "The registered readback measures preservation alone."
+    },
+    {
+      "id": "matched-domain",
+      "domain": "The installed factory configuration reports 8; the selected real parser returns START_ARRAY, VALUE_TRUE and END_ARRAY and is closed.",
+      "role": "Preservation",
+      "population": "new",
+      "statement": "The installed factory configuration reports 8; the selected real parser returns START_ARRAY, VALUE_TRUE and END_ARRAY and is closed.",
+      "basis": "A caller that omits one branch or repeats an easy selector could appear to agree. Require exactly one readback for every value allowed by the compiled driver's registered guard.",
+      "falsifier": "A caller that omits one branch or repeats an easy selector could appear to agree. Require exactly one readback for every value allowed by the compiled driver's registered guard.",
+      "control": "matched-oracle",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite-selector/v1",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": true,
+        "fix": true
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "../../../../../../../results/2026/12/05/20261205-020000-java-pr-proof-transf-matched-03-63e13785/result.json",
+          "observed": true
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "../../../../../../../results/2026/12/05/20261205-020000-java-pr-proof-transf-matched-03-63e13785/result.json",
+          "observed": true
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "matched-oracle",
+      "domain": "The installed factory configuration reports 8; the selected real parser returns START_ARRAY, VALUE_TRUE and END_ARRAY and is closed.",
+      "role": "Control",
+      "population": "new",
+      "statement": "The separately registered control agrees with the original observations on both revisions.",
+      "basis": "A caller that omits one branch or repeats an easy selector could appear to agree. Require exactly one readback for every value allowed by the compiled driver's registered guard.",
+      "falsifier": "A caller that omits one branch or repeats an easy selector could appear to agree. Require exactly one readback for every value allowed by the compiled driver's registered guard.",
+      "control": "matched-oracle",
+      "subject": "shipped-runtime",
+      "evidenceClass": "original observation control",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": null,
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "../../../../../../../results/2026/12/05/20261205-020000-java-pr-proof-transf-matched-03-63e13785/result.json"
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "../../../../../../../results/2026/12/05/20261205-020000-java-pr-proof-transf-matched-03-63e13785/result.json"
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    }
+  ],
+  "primaryOutcome": "open",
+  "evidenceClasses": {
+    "unmeasured": 1,
+    "finite-selector/v1": 1,
+    "original observation control": 1
+  },
+  "pairedProductProofs": 0,
+  "environmentAdmission": {
+    "eligible": [
+      "central",
+      "matched-domain",
+      "matched-oracle"
+    ],
+    "blocked": {},
+    "prepared": {
+      "compile": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "dfb77acf7b3f5e153039eee99d5e4171e2b9e294e6a14c9a6e94a1c3ba2cd328",
+        "jobReceiptSha256": "c2c6b7879108f8819ab85e923bd9aab8f3d265322fcd69983c23a3778dceec85",
+        "revisions": {
+          "parent": "e7acd64cc99bd346704423dc2bfea1ab0a08ddff",
+          "fix": "211cf2c5d91abbec38067f37efc1363cd4e88ee3"
+        }
+      },
+      "observation": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "dfb77acf7b3f5e153039eee99d5e4171e2b9e294e6a14c9a6e94a1c3ba2cd328",
+        "jobReceiptSha256": "c2c6b7879108f8819ab85e923bd9aab8f3d265322fcd69983c23a3778dceec85",
+        "revisions": {
+          "parent": "e7acd64cc99bd346704423dc2bfea1ab0a08ddff",
+          "fix": "211cf2c5d91abbec38067f37efc1363cd4e88ee3"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "limitation": "Disclosed successor assessment. Original first attempts retain their frozen scores.",
+  "firstEvidence": {
+    "version": "first-attempt-evidence/v1",
+    "implementationSha256": "86f3983d3e469604d5cb7cd24bd8fd14a7bc67db416d23ccc4c10cf52979ec05",
+    "results": [
+      {
+        "claim": "matched-domain",
+        "profile": "finite-selector/v1",
+        "scope": "The installed factory configuration reports 8; the selected real parser returns START_ARRAY, VALUE_TRUE and END_ARRAY and is closed.",
+        "remaining": {
+          "symbolicInputs": [],
+          "schedules": [],
+          "environment": [
+            "Other deployments and histories outside this driver require separate evidence."
+          ]
+        },
+        "control": "matched-oracle",
+        "challenge": "A caller that omits one branch or repeats an easy selector could appear to agree. Require exactly one readback for every value allowed by the compiled driver's registered guard.",
+        "job": "20261205-020000-java-pr-proof-transf-matched-03-63e13785",
+        "collector": "../../../../../../../results/2026/12/05/20261205-020000-java-pr-proof-transf-matched-03-63e13785/result.json",
+        "receiptSha256": "a71e12087c777eb2f7280062bd1b447135e9af21aa67628ffba5e76ffbe500b5",
+        "source": "9653d449eee2f10cf2fe157543478f6091ef85a6",
+        "sides": {
+          "parent": {
+            "population": [
+              {
+                "selector": "false",
+                "property": true
+              },
+              {
+                "selector": "true",
+                "property": true
+              }
+            ],
+            "count": 2,
+            "status": "complete",
+            "property": true,
+            "deploymentSha256": "ffa296760fbde05c7c519d7e13c1b8e9e3d991a216230e3f3c023ad66c1c2947",
+            "control": "All selector results agreed with the separately registered source oracle.",
+            "strict": {
+              "stock": {
+                "status": "open",
+                "targets": [
+                  [
+                    "java::com.fasterxml.jackson.core.M03.check:(Z)V.assertion.1",
+                    "SUCCESS"
+                  ]
+                ],
+                "falseControls": [
+                  [
+                    "java::com.fasterxml.jackson.core.M03.falseControl:(Z)V.assertion.1",
+                    "SUCCESS"
+                  ]
+                ],
+                "otherFailures": [
+                  "java::com.fasterxml.jackson.core.io.CharTypes.<clinit>:()V.unwind.1"
+                ],
+                "otherControlFailures": [
+                  "java::com.fasterxml.jackson.core.io.CharTypes.<clinit>:()V.unwind.1"
+                ],
+                "replays": 2,
+                "reason": "packaged JBMC did not detect the deliberately false post-call assertion"
+              },
+              "nativeHistorical": {
+                "status": "open",
+                "replays": 2,
+                "raw": "unverifiable",
+                "falseControl": "unverifiable",
+                "completeBounds": false,
+                "reason": "outside the fragment: arraycopy of summarized array cells"
+              },
+              "nativeCurrent": "open",
+              "producingRevision": "9653d449eee2f10cf2fe157543478f6091ef85a6",
+              "soundness": "produced after both fixes",
+              "reason": null
+            }
+          },
+          "fix": {
+            "population": [
+              {
+                "selector": "false",
+                "property": true
+              },
+              {
+                "selector": "true",
+                "property": true
+              }
+            ],
+            "count": 2,
+            "status": "complete",
+            "property": true,
+            "deploymentSha256": "39eaa3f9a89a43e1e20d183cab8f48e37cf71da77a8d24a6b53dcf74865efe69",
+            "control": "All selector results agreed with the separately registered source oracle.",
+            "strict": {
+              "stock": {
+                "status": "open",
+                "targets": [
+                  [
+                    "java::com.fasterxml.jackson.core.M03.check:(Z)V.assertion.1",
+                    "SUCCESS"
+                  ]
+                ],
+                "falseControls": [
+                  [
+                    "java::com.fasterxml.jackson.core.M03.falseControl:(Z)V.assertion.1",
+                    "SUCCESS"
+                  ]
+                ],
+                "otherFailures": [
+                  "java::com.fasterxml.jackson.core.io.CharTypes.<clinit>:()V.unwind.1"
+                ],
+                "otherControlFailures": [
+                  "java::com.fasterxml.jackson.core.io.CharTypes.<clinit>:()V.unwind.1"
+                ],
+                "replays": 2,
+                "reason": "packaged JBMC did not detect the deliberately false post-call assertion"
+              },
+              "nativeHistorical": {
+                "status": "open",
+                "replays": 2,
+                "raw": "unverifiable",
+                "falseControl": "unverifiable",
+                "completeBounds": false,
+                "reason": "outside the fragment: arraycopy of summarized array cells"
+              },
+              "nativeCurrent": "open",
+              "producingRevision": "9653d449eee2f10cf2fe157543478f6091ef85a6",
+              "soundness": "produced after both fixes",
+              "reason": null
+            }
+          }
+        }
+      }
+    ],
+    "observerChallenge": {
+      "profile": "diagnostic-limit/v1",
+      "alternatives": [
+        "honors-limit",
+        "reads-limit-only"
+      ],
+      "alternative": "An implementation can read the configured limit and retain ordinary diagnostic spelling while ignoring the display limit.",
+      "observation": "displayed length at the configured synthetic limit",
+      "independentControl": "unchanged short diagnostic",
+      "weak": "configurationRead",
+      "distinguishing": "displayedLength",
+      "controlField": "ordinaryLabel",
+      "expectedControl": "ok",
+      "fixture": {
+        "label": "ordinary sample",
+        "limit": 4,
+        "ordinary": "ok"
+      },
+      "remainingQuestion": "The retained original JVM driver parsed valid input. A receipt of the original public diagnostic would establish how that deployment applied the limit.",
+      "status": "distinguished",
+      "boundary": "synthetic observer control",
+      "observations": {
+        "honors-limit": {
+          "configurationRead": 4,
+          "displayedLength": 4,
+          "ordinaryLabel": "ok"
+        },
+        "reads-limit-only": {
+          "configurationRead": 4,
+          "displayedLength": 15,
+          "ordinaryLabel": "ok"
+        }
+      }
+    }
+  },
+  "findings": []
+}

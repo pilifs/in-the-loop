@@ -23,7 +23,7 @@ def inputs(directory, read, inventory):
     optional = [asset / n for n in ("comparison.json", "runtime.json", "target.json", "example.json")]
     folders = [asset / n for n in ("caller", "claims", "controls", "driver", "adapter", "adapters", "fixtures")]
     shared = Path("jobs/project_inputs.py")
-    present = inventory([caller, shared, *optional], folders)
+    present = {relative(p) for p in inventory([caller, shared, *optional], folders)}
     if caller in present:
         consumed.append(caller)
     consumed.extend(tools / n for n in ("project_worker.py", "project_evidence.py", "project_reuse.py", "case_helpers.py"))
@@ -33,6 +33,8 @@ def inputs(directory, read, inventory):
         consumed.extend(Path("examples/tools/targets") / n for n in ("public_comparison.py", "java/UpgradeObservation.java"))
     if plan.get("routingSha256"):
         consumed.extend(tools / n for n in ("project_environment.py", "project_routing.py"))
+    if selected := plan.get("callPath"):
+        consumed.extend((relative(selected["path"]), tools/"project_call_path.py"))
     consumed.extend(p for p in optional if p in present)
     for folder in folders:
         consumed.extend(sorted(p for p in present if p.is_relative_to(folder) and "__pycache__" not in p.parts))

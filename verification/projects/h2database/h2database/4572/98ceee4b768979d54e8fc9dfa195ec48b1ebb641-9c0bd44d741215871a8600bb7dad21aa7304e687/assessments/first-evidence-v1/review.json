@@ -1,0 +1,543 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/h2database/h2database/pull/4572",
+  "kind": "landed",
+  "summary": "Two committed versions reopen with the final value and an unchanged sentinel",
+  "revisions": {
+    "parent": "98ceee4b768979d54e8fc9dfa195ec48b1ebb641",
+    "fix": "9c0bd44d741215871a8600bb7dad21aa7304e687"
+  },
+  "compare": "https://github.com/h2database/h2database/compare/98ceee4b768979d54e8fc9dfa195ec48b1ebb641...9c0bd44d741215871a8600bb7dad21aa7304e687",
+  "submittedHead": "4304b04aff5a9d80eb20393b9c80c819d2368cdf",
+  "targetTip": "519b0d26825ea6ce546a04764d8a61fc15d37975",
+  "previousReport": "verification/projects/h2database/h2database/4572/98ceee4b768979d54e8fc9dfa195ec48b1ebb641-9c0bd44d741215871a8600bb7dad21aa7304e687/review.md",
+  "state": "reported",
+  "claims": [
+    {
+      "id": "central",
+      "role": "Intent",
+      "statement": "Two committed versions reopen with the final value and an unchanged sentinel",
+      "subjectId": "subject-7d02cbcf164a",
+      "basis": "Original independent Transfer-20 question.",
+      "domain": "The original change question.",
+      "falsifier": "An observation of the actual policy or ordering on the original deployment.",
+      "control": "unchanged-sentinel",
+      "blocker": "The registered readback measures preservation alone.",
+      "sides": {
+        "parent": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The registered readback measures preservation alone."
+        },
+        "fix": {
+          "kind": "open",
+          "conclusion": "open",
+          "blocker": "The registered readback measures preservation alone."
+        }
+      }
+    },
+    {
+      "id": "fresh-reopen",
+      "role": "Preservation",
+      "statement": "A fresh read-only JVM reopens the store after two clean commits and reads the final value.",
+      "subjectId": "subject-7d02cbcf164a",
+      "domain": "A fresh read-only JVM reopens the store after two clean commits and reads the final value.",
+      "basis": "A force preceding the final write can produce the same clean readback. The retained independent sentinel and synthetic event permutations distinguish these questions.",
+      "falsifier": "A force preceding the final write can produce the same clean readback. The retained independent sentinel and synthetic event permutations distinguish these questions.",
+      "control": "unchanged-sentinel",
+      "sides": {
+        "parent": {
+          "kind": "clean-reopen/v1",
+          "conclusion": "matched",
+          "receipt": "../../../../../../../results/2026/12/05/20261205-020000-java-pr-proof-transf-reproduction-19-0bf7f10a/result.json",
+          "qualificationSummary": "R19 read freshVm=true phase=two sentinel=orchard-451 temporary=absent keys=3",
+          "property": true
+        },
+        "fix": {
+          "kind": "clean-reopen/v1",
+          "conclusion": "matched",
+          "receipt": "../../../../../../../results/2026/12/05/20261205-020000-java-pr-proof-transf-reproduction-19-0bf7f10a/result.json",
+          "qualificationSummary": "R19 read freshVm=true phase=two sentinel=orchard-451 temporary=absent keys=3",
+          "property": true
+        }
+      }
+    },
+    {
+      "id": "unchanged-sentinel",
+      "role": "Control",
+      "statement": "The separately registered control agrees with the original observations on both revisions.",
+      "subjectId": "subject-7d02cbcf164a",
+      "domain": "A fresh read-only JVM reopens the store after two clean commits and reads the final value.",
+      "basis": "A force preceding the final write can produce the same clean readback. The retained independent sentinel and synthetic event permutations distinguish these questions.",
+      "falsifier": "A force preceding the final write can produce the same clean readback. The retained independent sentinel and synthetic event permutations distinguish these questions.",
+      "control": "unchanged-sentinel",
+      "sides": {
+        "parent": {
+          "kind": "original observation control",
+          "conclusion": "matched",
+          "receipt": "../../../../../../../results/2026/12/05/20261205-020000-java-pr-proof-transf-reproduction-19-0bf7f10a/result.json"
+        },
+        "fix": {
+          "kind": "original observation control",
+          "conclusion": "matched",
+          "receipt": "../../../../../../../results/2026/12/05/20261205-020000-java-pr-proof-transf-reproduction-19-0bf7f10a/result.json"
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261205-020000-java-pr-proof-transf-reproduction-19-0bf7f10a",
+      "state": "collected",
+      "status": "passed",
+      "sourceCommit": "9653d449eee2f10cf2fe157543478f6091ef85a6",
+      "receiptSha256": "b400dce28cd13541d9c843d01ba30063261a6daf395e0f189d89e99d6d8f96ef",
+      "collector": "../../../../../../../results/2026/12/05/20261205-020000-java-pr-proof-transf-reproduction-19-0bf7f10a/result.json",
+      "wallSeconds": 30.0,
+      "reusedObservation": true
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/java-pr-proof-transfer-20/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-21.0.13-9-LTS",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "tasks": [
+      {
+        "task": "mvstore-build",
+        "level": "builds",
+        "receipt": "verification/readiness/receipts/fc7d856978f311781245f15a74e5e9abb64f1c9bb93706dd56c8b5c29a0dab99.json",
+        "job": "20261204-230517-java-pr-proof-transf-p19-h2-4572-mvstore-47da5d3e",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "unchanged-sentinel"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "open": 2,
+      "clean-reopen/v1": 2,
+      "original observation control": 2
+    },
+    "timeToFirstUsefulSeconds": null,
+    "maintainerQuestions": 0,
+    "openFormalSides": 0
+  },
+  "questions": [],
+  "priorWork": null,
+  "planSha256": "ac4e04548890c3df78e451af4da4b3216f28f5d632a26cd71b592a6031e2278f",
+  "assessment": "first-evidence-v1",
+  "previousAssessment": "../../review.md",
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/h2database/h2database/pull/4572",
+    "revisions": {
+      "parent": "98ceee4b768979d54e8fc9dfa195ec48b1ebb641",
+      "fix": "9c0bd44d741215871a8600bb7dad21aa7304e687"
+    },
+    "trees": {
+      "parent": "c40ee157da088dd955f070ada9e7ff720de43d5a",
+      "fix": "acf5009637a04493d23f640a90da2357b186c538"
+    },
+    "changedFiles": 4,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-54c12695335f",
+        "subject": "unresolved",
+        "consumer": "unknown",
+        "relation": "intent",
+        "method": "unknown",
+        "decision": "open",
+        "minimumInput": "complete pinned source or packaging evidence",
+        "rationale": [
+          "Identify this file's consumer from the pinned packaging or a built artifact."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "h2/src/docsrc/html/changelog.html",
+            "blob": "253af95fcdaef588d81efe21117e437ea9f3de10",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "h2/src/docsrc/html/changelog.html",
+            "blob": "721474db866a7767bf53a355182c167e46c3896e",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "What does the change to unresolved mean for unknown?"
+      },
+      {
+        "id": "subject-7d02cbcf164a",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "h2/src/main/org/h2/mvstore/FileStore.java",
+            "blob": "50757dd902c1c67c7c8b9936fda5cad6a0fcdc8c",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "h2",
+              "type": "jar",
+              "path": "h2/pom.xml",
+              "blob": "8819bad375ef40255d60a0f2d90a3d8b12a3001a"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "h2/src/main/org/h2/mvstore/FileStore.java",
+            "blob": "b72e7db56e720606d45e5b9e2291289ce3d00051",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "h2",
+              "type": "jar",
+              "path": "h2/pom.xml",
+              "blob": "8819bad375ef40255d60a0f2d90a3d8b12a3001a"
+            }
+          },
+          {
+            "side": "parent",
+            "path": "h2/src/main/org/h2/mvstore/MVStore.java",
+            "blob": "0ea38d495063a7b6cab7c6562a6157c338a992b4",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "h2",
+              "type": "jar",
+              "path": "h2/pom.xml",
+              "blob": "8819bad375ef40255d60a0f2d90a3d8b12a3001a"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "h2/src/main/org/h2/mvstore/MVStore.java",
+            "blob": "8caeb7103a414b8e953fdc02d3e7f22c2657bb1b",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "h2",
+              "type": "jar",
+              "path": "h2/pom.xml",
+              "blob": "8819bad375ef40255d60a0f2d90a3d8b12a3001a"
+            }
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      },
+      {
+        "id": "subject-5c49e88c598e",
+        "subject": "repository-test",
+        "consumer": "upstream test authors",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "test invocation or oracle in the pinned blobs",
+        "rationale": [
+          "The changed file is an upstream test source or fixture."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "h2/src/test/org/h2/test/store/TestMVStore.java",
+            "blob": "f7006c49f59bb894b30c3450785a5de4c1394313",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "h2",
+              "type": "jar",
+              "path": "h2/pom.xml",
+              "blob": "8819bad375ef40255d60a0f2d90a3d8b12a3001a"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "h2/src/test/org/h2/test/store/TestMVStore.java",
+            "blob": "15df9f7a5168c309b5b0dd268e12827faa9077fa",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "h2",
+              "type": "jar",
+              "path": "h2/pom.xml",
+              "blob": "8819bad375ef40255d60a0f2d90a3d8b12a3001a"
+            }
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": "Identify this file's consumer from the pinned packaging or a built artifact.",
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "central",
+      "domain": "The original change question.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "Two committed versions reopen with the final value and an unchanged sentinel",
+      "basis": "Original independent Transfer-20 question.",
+      "falsifier": "An observation of the actual policy or ordering on the original deployment.",
+      "control": "unchanged-sentinel",
+      "subject": "shipped-runtime",
+      "evidenceClass": "unmeasured",
+      "expectedRelation": "unmeasured",
+      "adverseBehavior": "not asserted",
+      "expected": null,
+      "sides": {
+        "parent": {
+          "outcome": "open",
+          "receipt": null
+        },
+        "fix": {
+          "outcome": "open",
+          "receipt": null
+        }
+      },
+      "verdict": "open",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": "The registered readback measures preservation alone."
+    },
+    {
+      "id": "fresh-reopen",
+      "domain": "A fresh read-only JVM reopens the store after two clean commits and reads the final value.",
+      "role": "Preservation",
+      "population": "new",
+      "statement": "A fresh read-only JVM reopens the store after two clean commits and reads the final value.",
+      "basis": "A force preceding the final write can produce the same clean readback. The retained independent sentinel and synthetic event permutations distinguish these questions.",
+      "falsifier": "A force preceding the final write can produce the same clean readback. The retained independent sentinel and synthetic event permutations distinguish these questions.",
+      "control": "unchanged-sentinel",
+      "subject": "shipped-runtime",
+      "evidenceClass": "clean-reopen/v1",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": true,
+        "fix": true
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "../../../../../../../results/2026/12/05/20261205-020000-java-pr-proof-transf-reproduction-19-0bf7f10a/result.json",
+          "observed": true
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "../../../../../../../results/2026/12/05/20261205-020000-java-pr-proof-transf-reproduction-19-0bf7f10a/result.json",
+          "observed": true
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "unchanged-sentinel",
+      "domain": "A fresh read-only JVM reopens the store after two clean commits and reads the final value.",
+      "role": "Control",
+      "population": "new",
+      "statement": "The separately registered control agrees with the original observations on both revisions.",
+      "basis": "A force preceding the final write can produce the same clean readback. The retained independent sentinel and synthetic event permutations distinguish these questions.",
+      "falsifier": "A force preceding the final write can produce the same clean readback. The retained independent sentinel and synthetic event permutations distinguish these questions.",
+      "control": "unchanged-sentinel",
+      "subject": "shipped-runtime",
+      "evidenceClass": "original observation control",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": null,
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "../../../../../../../results/2026/12/05/20261205-020000-java-pr-proof-transf-reproduction-19-0bf7f10a/result.json"
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "../../../../../../../results/2026/12/05/20261205-020000-java-pr-proof-transf-reproduction-19-0bf7f10a/result.json"
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    }
+  ],
+  "primaryOutcome": "open",
+  "evidenceClasses": {
+    "unmeasured": 1,
+    "clean-reopen/v1": 1,
+    "original observation control": 1
+  },
+  "pairedProductProofs": 0,
+  "environmentAdmission": {
+    "eligible": [
+      "central",
+      "fresh-reopen",
+      "unchanged-sentinel"
+    ],
+    "blocked": {},
+    "prepared": {
+      "compile": {
+        "requested": {
+          "task": "mvstore-build",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "fc7d856978f311781245f15a74e5e9abb64f1c9bb93706dd56c8b5c29a0dab99",
+        "jobReceiptSha256": "57c23371bb61be204708597b6eb97c7a61b94816f70ecfc5a3ca2350c168b93f",
+        "revisions": {
+          "parent": "98ceee4b768979d54e8fc9dfa195ec48b1ebb641",
+          "fix": "9c0bd44d741215871a8600bb7dad21aa7304e687"
+        }
+      },
+      "observation": {
+        "requested": {
+          "task": "mvstore-build",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "fc7d856978f311781245f15a74e5e9abb64f1c9bb93706dd56c8b5c29a0dab99",
+        "jobReceiptSha256": "57c23371bb61be204708597b6eb97c7a61b94816f70ecfc5a3ca2350c168b93f",
+        "revisions": {
+          "parent": "98ceee4b768979d54e8fc9dfa195ec48b1ebb641",
+          "fix": "9c0bd44d741215871a8600bb7dad21aa7304e687"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "limitation": "Disclosed successor assessment. Original first attempts retain their frozen scores.",
+  "firstEvidence": {
+    "version": "first-attempt-evidence/v1",
+    "implementationSha256": "86f3983d3e469604d5cb7cd24bd8fd14a7bc67db416d23ccc4c10cf52979ec05",
+    "results": [
+      {
+        "claim": "fresh-reopen",
+        "profile": "clean-reopen/v1",
+        "scope": "A fresh read-only JVM reopens the store after two clean commits and reads the final value.",
+        "remaining": {
+          "symbolicInputs": [],
+          "schedules": [],
+          "environment": [
+            "Original write/force order and crash durability require a new original implementation observation."
+          ]
+        },
+        "control": "unchanged-sentinel",
+        "challenge": "A force preceding the final write can produce the same clean readback. The retained independent sentinel and synthetic event permutations distinguish these questions.",
+        "job": "20261205-020000-java-pr-proof-transf-reproduction-19-0bf7f10a",
+        "collector": "../../../../../../../results/2026/12/05/20261205-020000-java-pr-proof-transf-reproduction-19-0bf7f10a/result.json",
+        "receiptSha256": "b400dce28cd13541d9c843d01ba30063261a6daf395e0f189d89e99d6d8f96ef",
+        "source": "9653d449eee2f10cf2fe157543478f6091ef85a6",
+        "sides": {
+          "parent": {
+            "status": "complete",
+            "property": true,
+            "control": "orchard-451",
+            "summary": "R19 read freshVm=true phase=two sentinel=orchard-451 temporary=absent keys=3",
+            "syntheticOrder": "R19 synthetic permutations=6 accepted=1 rejected=5 staleSync=rejected freshSync=accepted"
+          },
+          "fix": {
+            "status": "complete",
+            "property": true,
+            "control": "orchard-451",
+            "summary": "R19 read freshVm=true phase=two sentinel=orchard-451 temporary=absent keys=3",
+            "syntheticOrder": "R19 synthetic permutations=6 accepted=1 rejected=5 staleSync=rejected freshSync=accepted"
+          }
+        }
+      }
+    ],
+    "observerChallenge": {
+      "profile": "write-force-order/v1",
+      "alternatives": [
+        "write-then-force",
+        "force-then-write"
+      ],
+      "alternative": "Swapping a write and force preserves the final clean read and sentinel.",
+      "observation": "which value had been written when force occurred",
+      "independentControl": "unchanged sentinel",
+      "weak": "cleanRead",
+      "distinguishing": "forcedValue",
+      "controlField": "sentinel",
+      "expectedControl": "orchard-451",
+      "fixture": {
+        "value": "two",
+        "sentinel": "orchard-451",
+        "histories": {
+          "write-then-force": [
+            "write",
+            "force"
+          ],
+          "force-then-write": [
+            "force",
+            "write"
+          ]
+        }
+      },
+      "remainingQuestion": "Qualify ordering only after instrumenting writes and forces on the original store. Crash durability also needs a defined crash model.",
+      "status": "distinguished",
+      "boundary": "synthetic observer control",
+      "observations": {
+        "write-then-force": {
+          "cleanRead": "two",
+          "forcedValue": "two",
+          "sentinel": "orchard-451"
+        },
+        "force-then-write": {
+          "cleanRead": "two",
+          "forcedValue": null,
+          "sentinel": "orchard-451"
+        }
+      }
+    }
+  },
+  "findings": []
+}

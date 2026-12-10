@@ -41,7 +41,7 @@ def collect_inputs(authority, revision, pair, view, root):
         if pair.get(field) != registered.get(field):
             raise WriterError("review registration changed at " + field)
     plan = read(plan_path)
-    inputs = [plan, registered]
+    inputs = [plan, registered, *preparation.qualification_inputs(root,plan)]
     if (root / case / "handoff.json").is_file():
         inputs.append(read(root / case / "handoff.json"))
     selected = plan.get("verificationBatch") or {"name": pair["entry"] + "-proof", "row": "review"}
@@ -50,6 +50,9 @@ def collect_inputs(authority, revision, pair, view, root):
     writer_outputs.materialize(authority, revision, [batch, *references], root)
     referenced = set(JOB.findall(json.dumps(inputs)))
     jobs = {row["id"] for row in view.get("jobs", []) if row["id"] in referenced}
+    for rule in plan.get("firstEvidence",{}).get("rules",[]):
+        jobs.add(rule["collector"]["job"])
+        jobs.update(r["job"] for r in rule.get("nativeRechecks",{}).values())
     if retained := plan.get("retainedAttempt"):
         jobs.add(retained["job"])
     if (root / batch).is_file():
@@ -87,11 +90,13 @@ def register(authority, pair, view):
     home = authority.directory / "prepared-reviews"
     home.mkdir(parents=True, mode=0o700, exist_ok=True)
     registration = authority.command("cat-file", "blob", f"{revision}:{case}/plan.json")
-    retained_job = (json.loads(registration.stdout).get("retainedAttempt") or {}).get("job") if not registration.returncode else None
+    plan = json.loads(registration.stdout) if not registration.returncode else {}
+    retained_job = (plan.get("retainedAttempt") or {}).get("job")
+    registered_jobs = set(JOB.findall(json.dumps(plan.get("firstEvidence",{}))))
     selected = [
         {k: row.get(k) for k in ("id", "state", "why", "result", "case")}
         for row in view.get("jobs", [])
-        if row.get("case") == pair.get("entry") or row.get("id") == retained_job or row.get("id") in json.dumps(pair)
+        if row.get("case") == pair.get("entry") or row.get("id") == retained_job or row.get("id") in registered_jobs or row.get("id") in json.dumps(pair)
     ]
     address = key([revision, aggregate, selected])
     directory = home / address
@@ -127,6 +132,9 @@ def register(authority, pair, view):
         for p, sha in snap["files"].items()
         if p.startswith(("derivations/", "public/adapter/")) or p.endswith("derivation.json")
     }
+    if plan.get("firstEvidence"):
+        from project_first_evidence import IMPLEMENTATION
+        basis["qualifierSha256"] = IMPLEMENTATION
     logical = key([aggregate, basis])
     repo = authority.baseline()["repository"]
     with authority.lock(), authority.ledger() as ledger:
@@ -185,7 +193,9 @@ def apply(services, authority, event):
                 preparation.freeze(archive / "source", snap["pair"], snap["view"], frozen)
                 if read(frozen / "input.json")["inputSha256"] != snap["inputSha256"]:
                     raise WriterError("restored proof inputs differ from the authorized review")
-            review, manifest = preparation.prepare(frozen, stage)
+            plan = read(frozen/"tree"/case/"plan.json")
+            review, manifest = (preparation.prepare(frozen, stage, repository=authority.root) if plan.get("firstEvidence")
+                                else preparation.prepare(frozen, stage))
             files = {}
             for name, sha in manifest["files"].items():
                 path = stage / case / name

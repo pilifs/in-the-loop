@@ -228,6 +228,20 @@ def problems(operation: dict) -> list[str]:
         found.append(f"level {operation.get('level')!r} is not one of {', '.join(LEVELS)}")
     if not isinstance(operation.get("task"), dict) or not operation["task"].get("steps"):
         found.append("no task steps: the task itself, as the consumer runs it offline")
+    task = operation["task"] if isinstance(operation.get("task"),dict) else {}
+    promise = task.get("tests") if isinstance(task.get("tests"),dict) else {}
+    if "byStep" in promise:
+        names = [s.get("name") for s in task.get("steps", []) if isinstance(s,dict)]
+        scopes = promise["byStep"]
+        if not isinstance(scopes, dict) or not scopes or any(names.count(n) != 1 for n in scopes):
+            found.append("name each evidence-producing test step exactly once")
+        else:
+            for name, scope in scopes.items():
+                population = scope.get("population", []) if isinstance(scope, dict) else []
+                if (not isinstance(population, list) or not population or not all(isinstance(x,str) and x for x in population)
+                        or len(set(population)) != len(population) or not scope.get("reports")
+                        or not set(scope.get("changed", [])) <= set(population)):
+                    found.append(f"{name}: register the test population, changed members and actual report directory")
     if not isinstance((operation.get("base") or {}).get("path"), str):
         found.append("no base.path: the prepared inputs the bundle is laid over")
     for pin in operation.get("pinned") or []:
@@ -1977,6 +1991,7 @@ def run_consumer(operation: dict, view: Path, out: Path, cwd: Path, log: Path, b
     with open(log, "a") as sink:
         for step in operation["task"]["steps"]:
             started = time.monotonic()
+            wall_start = time.time()
             sink.write(f"--- {step.get('name') or step['run'][:60]}\n")
             sink.flush()
             start_byte = sink.tell()
@@ -1988,7 +2003,13 @@ def run_consumer(operation: dict, view: Path, out: Path, cwd: Path, log: Path, b
                 code = 124
             steps.append({"name": step.get("name"), "run": step["run"], "exitCode": code, "seconds": round(time.monotonic() - started, 1),
                           "logStart": start_byte, "logEnd": sink.tell()})
-            if code != 0:
+            scoped = (operation["task"].get("tests") or {}).get("byStep", {}).get(step.get("name"))
+            if scoped:
+                steps[-1]["testEvidence"] = evidence.tests(scoped, out, log, since=wall_start)
+            expected = step.get("expectExit", 0)
+            if expected != 0:
+                steps[-1]["expectExit"] = expected
+            if code not in (expected if isinstance(expected, list) else [expected]):
                 ok = False
                 if not operation["task"].get("independent"):
                     break
@@ -2470,8 +2491,9 @@ def _resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[s
                     raise Withheld("outputs", "output-mismatch", "; ".join(wrong))
                 if operation["level"] == "tests-run":
                     # The level is shown, not said: a task that ran through and left no sign of a test is a build.
-                    shown = evidence.tests(operation["task"].get("tests") or {}, out, log)
-                    receipt["offline"]["evidence"] = {x: shown[x] for x in ("source", "reports", "runs", "executed", "failed", "errors", "skipped", "suites", "promised", "unmet", "why") if x in shown}
+                    promise = operation["task"].get("tests") or {}
+                    shown = evidence.scoped_tests(promise, steps) if "byStep" in promise else evidence.tests(promise, out, log)
+                    receipt["offline"]["evidence"] = {x: shown[x] for x in ("source", "reports", "runs", "executed", "failed", "errors", "skipped", "suites", "promised", "unmet", "why", "population", "steps") if x in shown}
                     if shown["unmet"]:
                         raise Withheld("level", "tests-not-shown" if shown["executed"] < shown["promised"]["min"] else "tests-not-as-declared",
                                        "the task ran through, and at the level tests-run that is not enough: " + "; ".join(shown["unmet"]))
@@ -2511,7 +2533,8 @@ def _resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[s
                         reopen = bool(again["fetched"])      # a task that asks an open door for nothing it needs is not asked twice
                     continue
             deeper = 0
-            stopped = next(s for s in steps if s["exitCode"] != 0)
+            stopped = next(s for s in steps if s["exitCode"] not in
+                           (s["expectExit"] if isinstance(s.get("expectExit"), list) else [s.get("expectExit",0)]))
             text = log.read_text(errors="replace")  # independent steps can request different missing modules in one round
             missing, named = missing_coordinates(text), missing_files(text)
             entry["missing"] = [":".join(m) for m in missing]

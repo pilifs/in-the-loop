@@ -1,0 +1,263 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/google/guava/pull/8850",
+  "assessment": "first-evidence-v1",
+  "routingSha256": "5848a7ce242907b8defd74db3875c2b7ffb6681f09bc44f51260ceceee9ce794",
+  "revisions": {
+    "parent": "1b402e477ebdc9b032cd1761882480a93d75224b",
+    "fix": "d0eedd30a2c4f3ac140aefff77444cd2a4beae1c"
+  },
+  "summary": "The earliest complete int sub-array match in the selected half-open interval is returned and both inputs are preserved",
+  "claims": [
+    {
+      "id": "checked-method",
+      "role": "Intent",
+      "statement": "Return the least i in [f,e] with i+T.length<=e and A[i+j]==T[j] for all 0<=j<T.length. Return -1 if none exists. Both input arrays unchanged.",
+      "subjectId": "subject-ea87e2cf6048",
+      "domain": "Return the least i in [f,e] with i+T.length<=e and A[i+j]==T[j] for all 0<=j<T.length. Return -1 if none exists. Both input arrays unchanged.",
+      "basis": "A scalar search or a loop omitting the last candidate passes easy examples. Check the nested descriptor, loop body and the independently observed last-candidate control.",
+      "falsifier": "A scalar search or a loop omitting the last candidate passes easy examples. Check the nested descriptor, loop body and the independently observed last-candidate control.",
+      "control": "rule-control"
+    },
+    {
+      "id": "rule-control",
+      "role": "Control",
+      "statement": "The separately registered control agrees with the original observations on both revisions.",
+      "subjectId": "subject-ea87e2cf6048",
+      "domain": "Return the least i in [f,e] with i+T.length<=e and A[i+j]==T[j] for all 0<=j<T.length. Return -1 if none exists. Both input arrays unchanged.",
+      "basis": "A scalar search or a loop omitting the last candidate passes easy examples. Check the nested descriptor, loop body and the independently observed last-candidate control.",
+      "falsifier": "A scalar search or a loop omitting the last candidate passes easy examples. Check the nested descriptor, loop body and the independently observed last-candidate control.",
+      "control": "rule-control"
+    }
+  ],
+  "questions": [],
+  "originalPlan": {
+    "path": "verification/projects/google/guava/8850/1b402e477ebdc9b032cd1761882480a93d75224b-d0eedd30a2c4f3ac140aefff77444cd2a4beae1c/plan.json",
+    "sha256": "44cd6882bfc9621a87c24cec4bd0fc3e2dfb32cec130665feab64b6667e2595c"
+  },
+  "firstEvidence": {
+    "version": "first-attempt-evidence/v1",
+    "implementationSha256": "86f3983d3e469604d5cb7cd24bd8fd14a7bc67db416d23ccc4c10cf52979ec05",
+    "rules": [
+      {
+        "collector": {
+          "job": "20261205-020000-java-pr-proof-transf-assurance-20-a1a1d738",
+          "source": "9bd17e405082e9756526b41d000cfdb9e75d6b41",
+          "receiptSha256": "747a5a2c9e3447e9527800011e9cff353a4242b3fa346c03e411be6b3056ad06",
+          "commands": [
+            "python3 verification/experiments/java-pr-proof-transfer-20/assurance_job.py 20"
+          ],
+          "output": "verification/experiments/java-pr-proof-transfer-20/measurements/assurance/20/20261205-020000-java-pr-proof-transf-assurance-20-a1a1d738/result.json",
+          "outputSha256": "19d78ca0aff0918f604565f2ffdd407451f5b7d3b02e2bbc5454ff22270d518c"
+        },
+        "claim": "checked-method",
+        "control": "rule-control",
+        "role": "Intent",
+        "checker": [
+          {
+            "path": "verification/experiments/java-pr-proof-transfer-20/assurance/assure.py",
+            "sha256": "8f1a060e9b4f4fc30d71ce43623776ccf5a2770198822f96665fe881d41b623c"
+          },
+          {
+            "path": "verification/experiments/java-pr-proof-transfer-20/assurance/rules.py",
+            "sha256": "6ed696f4f572b4a21c571e3fd63a7c4a6fba2118167be30b2e51d24f65692454"
+          },
+          {
+            "path": "verification/experiments/java-pr-proof-transfer-20/assurance/pins.json",
+            "sha256": "4c00e34cb03b2cc6db6ef28b198afa3b5ded1a32e3d755609b5f41b2cef309b1"
+          },
+          {
+            "path": "verification/experiments/java-pr-proof-transfer-20/assurance/variants.json",
+            "sha256": "f59104efe0730969c46481b4f9edff35782fa705e873a272da86c56bc51971fb"
+          }
+        ],
+        "originals": {
+          "path": "verification/experiments/java-pr-proof-transfer-20/assurance/pins.json",
+          "sha256": "4c00e34cb03b2cc6db6ef28b198afa3b5ded1a32e3d755609b5f41b2cef309b1"
+        },
+        "prediction": {
+          "parent": false,
+          "fix": true
+        },
+        "evaluator": [
+          {
+            "path": "verification/experiments/java-pr-proof-transfer-20/assurance_job.py",
+            "sha256": "4312e5f2719d726b535f5a993b90a86286cd489d35c2c8a91af59a6301c9501c"
+          },
+          {
+            "path": "verification/experiments/java-pr-proof-transfer-20/assurance/SeedObservers.java",
+            "sha256": "f4af9aa925d564ac2e1c0b0b0480ddb1da32a8659477982cea7114367a9267e3"
+          },
+          {
+            "path": "verification/experiments/java-pr-proof-transfer-20/assurance/patch_variant.py",
+            "sha256": "e93771363bd732f15ec970e5d87110c9f278c3b151ab2a3eca374d9308985aa3"
+          }
+        ],
+        "entry": [
+          "verification/experiments/java-pr-proof-transfer-20/assurance_job.py",
+          "20"
+        ],
+        "profile": "nested-search/v1",
+        "scope": "Return the least i in [f,e] with i+T.length<=e and A[i+j]==T[j] for all 0<=j<T.length. Return -1 if none exists. Both input arrays unchanged.",
+        "statement": "Return the least i in [f,e] with i+T.length<=e and A[i+j]==T[j] for all 0<=j<T.length. Return -1 if none exists. Both input arrays unchanged.",
+        "pinKey": "20",
+        "challenge": "A scalar search or a loop omitting the last candidate passes easy examples. Check the nested descriptor, loop body and the independently observed last-candidate control.",
+        "method": "com/google/common/primitives/Ints.indexOf:([I[III)I",
+        "variant": "p20-omit-last",
+        "guard": {
+          "parent": "Non-null int[] A,T, any Java int elements. A and T may be the same array. f=0, e=n=A.length for the legacy overload.",
+          "fix": "Non-null int[] A,T, any Java int elements. A and T may be the same array. 0 <= f <= e <= n=A.length."
+        },
+        "assumptions": [
+          "Single thread, no external mutation, redefinition or instrumentation. VM classes initialized and linked.",
+          "JVM int/array, control-flow and invocation semantics",
+          "javap decoding of the exact recorded class bytes",
+          "reviewed two-loop induction rule in this file"
+        ],
+        "classes": {
+          "parent": {
+            "com/google/common/base/Preconditions": {
+              "sha256": "2f49f5cf0b81f4a56a0daf1647f5a843234d18dc0ec3d3e1bf75bb64815963ab",
+              "bytes": 21209,
+              "origin": "bound-jar"
+            },
+            "com/google/common/primitives/Ints": {
+              "sha256": "f739836be35acb582874d7b52bd9f46619020b9f68e7f4181137a17d692dacb9",
+              "bytes": 9108,
+              "origin": "bound-jar"
+            },
+            "com/google/common/primitives/IntsMethodsForWeb": {
+              "sha256": "341da9c6891493c2d538280453e585c7a9ece6e0a05246f16064d03bd06ab4b6",
+              "bytes": 424,
+              "origin": "bound-jar"
+            }
+          },
+          "fix": {
+            "com/google/common/base/Preconditions": {
+              "sha256": "2f49f5cf0b81f4a56a0daf1647f5a843234d18dc0ec3d3e1bf75bb64815963ab",
+              "bytes": 21209,
+              "origin": "bound-jar"
+            },
+            "com/google/common/primitives/Ints": {
+              "sha256": "78d8eb2572b8c18520d1d28eb870cd383dfb5bdbf0e601f0a54d8eff38a63430",
+              "bytes": 9266,
+              "origin": "bound-jar"
+            }
+          }
+        },
+        "methods": {
+          "parent": [
+            {
+              "method": "com/google/common/base/Preconditions.checkNotNull:(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;",
+              "extent": "whole code and exception table",
+              "instructionCountChecked": 10,
+              "normalizedCodeSha256": "66c0dbe13f1bbeb88e1bffb7caef936901bb1332feed1915af53063e16b1ac53"
+            },
+            {
+              "method": "com/google/common/base/Preconditions.checkPositionIndexes:(III)V",
+              "extent": "whole code and exception table",
+              "instructionCountChecked": 17,
+              "normalizedCodeSha256": "5f8189d238db55faf6a5dd50b6f72aa6de405a68c7c1375fa30dac931e08b1c9"
+            },
+            {
+              "method": "com/google/common/primitives/Ints.indexOf:([I[III)I",
+              "extent": "absent from declaration table"
+            },
+            {
+              "method": "com/google/common/primitives/IntsMethodsForWeb.indexOf:([I[III)I",
+              "extent": "absent from declaration table"
+            },
+            {
+              "method": "com/google/common/primitives/Ints.indexOf:([I[I)I",
+              "extent": "whole code and exception table",
+              "instructionCountChecked": 48,
+              "normalizedCodeSha256": "164bf51f9f60df941e963f8c050b6518f7b26a1e049ebd88f2572d1e69e532ba"
+            },
+            {
+              "method": "com/google/common/base/Preconditions.checkNotNull:(Ljava/lang/Object;)Ljava/lang/Object;",
+              "extent": "whole code and exception table",
+              "instructionCountChecked": 8,
+              "normalizedCodeSha256": "cbb9cbe1d3c347f610c62658c304ab7594f9e838f605c15682dcaaebf3df0264"
+            },
+            {
+              "method": "com/google/common/primitives/Ints.indexOf:([IIII)I",
+              "extent": "whole code and exception table",
+              "instructionCountChecked": 24,
+              "normalizedCodeSha256": "ac9a8d4b1cc466664e599fb833a325d7e7d8afb62e033a841e3562747bef468a"
+            }
+          ],
+          "fix": [
+            {
+              "method": "com/google/common/base/Preconditions.checkNotNull:(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;",
+              "extent": "whole code and exception table",
+              "instructionCountChecked": 10,
+              "normalizedCodeSha256": "66c0dbe13f1bbeb88e1bffb7caef936901bb1332feed1915af53063e16b1ac53"
+            },
+            {
+              "method": "com/google/common/base/Preconditions.checkPositionIndexes:(III)V",
+              "extent": "whole code and exception table",
+              "instructionCountChecked": 17,
+              "normalizedCodeSha256": "5f8189d238db55faf6a5dd50b6f72aa6de405a68c7c1375fa30dac931e08b1c9"
+            },
+            {
+              "method": "com/google/common/primitives/Ints.indexOf:([I[I)I",
+              "extent": "whole code and exception table",
+              "instructionCountChecked": 7,
+              "normalizedCodeSha256": "acc25255519b99fbb03acb7c112c5561a7cc6708d64e1f7b4a1922bbb9dc680b"
+            },
+            {
+              "method": "com/google/common/primitives/Ints.indexOf:([I[III)I",
+              "extent": "whole code and exception table",
+              "instructionCountChecked": 52,
+              "normalizedCodeSha256": "b077cc556716fe4006475277899fc029c32ebd249329749759bf4e237408ee0f"
+            },
+            {
+              "method": "com/google/common/base/Preconditions.checkNotNull:(Ljava/lang/Object;)Ljava/lang/Object;",
+              "extent": "whole code and exception table",
+              "instructionCountChecked": 8,
+              "normalizedCodeSha256": "cbb9cbe1d3c347f610c62658c304ab7594f9e838f605c15682dcaaebf3df0264"
+            },
+            {
+              "method": "com/google/common/primitives/Ints.indexOf:([IIII)I",
+              "extent": "whole code and exception table",
+              "instructionCountChecked": 24,
+              "normalizedCodeSha256": "ac9a8d4b1cc466664e599fb833a325d7e7d8afb62e033a841e3562747bef468a"
+            }
+          ]
+        },
+        "callerSha256": "ad002848e6adf8cb9e18f363a77d963da2245527dd1670b0d812e26ab3aa8bc9",
+        "originalControlClass": "78d8eb2572b8c18520d1d28eb870cd383dfb5bdbf0e601f0a54d8eff38a63430",
+        "remaining": {
+          "symbolicInputs": [],
+          "schedules": [],
+          "environment": [
+            "Integer array ABI and guarded normal execution only. Other Guava primitive overloads and exceptional-path behavior have separate obligations."
+          ]
+        },
+        "revisions": {
+          "parent": "1b402e477ebdc9b032cd1761882480a93d75224b",
+          "fix": "d0eedd30a2c4f3ac140aefff77444cd2a4beae1c"
+        }
+      }
+    ]
+  },
+  "limitations": [
+    "Disclosed successor assessment. Original first attempts retain their frozen scores."
+  ],
+  "environments": {
+    "compile": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "25.0.5+8-LTS",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    },
+    "observation": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "25.0.5+8-LTS",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    }
+  }
+}

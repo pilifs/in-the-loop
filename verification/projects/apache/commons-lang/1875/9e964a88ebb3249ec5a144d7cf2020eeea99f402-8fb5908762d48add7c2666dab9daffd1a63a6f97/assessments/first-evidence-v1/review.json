@@ -1,0 +1,447 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/apache/commons-lang/pull/1875",
+  "kind": "landed",
+  "summary": "For abcdefghijklmnop and width 10 every nonpositive signed int offset produces abcdefg...",
+  "revisions": {
+    "parent": "9e964a88ebb3249ec5a144d7cf2020eeea99f402",
+    "fix": "8fb5908762d48add7c2666dab9daffd1a63a6f97"
+  },
+  "compare": "https://github.com/apache/commons-lang/compare/9e964a88ebb3249ec5a144d7cf2020eeea99f402...8fb5908762d48add7c2666dab9daffd1a63a6f97",
+  "submittedHead": "0ff92b7039dc5f13ff8963095214ce153dc0d51a",
+  "targetTip": "b712c8dfd594e5a53d14d0717d5301c6f137e980",
+  "previousReport": "verification/projects/apache/commons-lang/1875/9e964a88ebb3249ec5a144d7cf2020eeea99f402-8fb5908762d48add7c2666dab9daffd1a63a6f97/review.md",
+  "state": "reported",
+  "claims": [
+    {
+      "id": "checked-method",
+      "role": "Intent",
+      "statement": "Abbreviation of the fixed 16-character string at width ten for every nonpositive Java int offset.",
+      "subjectId": "subject-8adc474d8f76",
+      "domain": "Abbreviation of the fixed 16-character string at width ten for every nonpositive Java int offset.",
+      "basis": "A widened subtraction that first truncates to int can match the ordinary offsets but select the wrong suffix at the lowest 17. Check the signed partition and the independent boundary calls.",
+      "falsifier": "A widened subtraction that first truncates to int can match the ordinary offsets but select the wrong suffix at the lowest 17. Check the signed partition and the independent boundary calls.",
+      "control": "rule-control",
+      "sides": {
+        "parent": {
+          "kind": "signed-offset/v1",
+          "conclusion": "matched",
+          "receipt": "../../../../../../../results/2026/12/05/20261205-020000-java-pr-proof-transf-assurance-13-d9fd08a4/result.json",
+          "qualificationSummary": "2,147,483,649 offsets checked. 17 differ from the registered return.",
+          "property": false
+        },
+        "fix": {
+          "kind": "signed-offset/v1",
+          "conclusion": "matched",
+          "receipt": "../../../../../../../results/2026/12/05/20261205-020000-java-pr-proof-transf-assurance-13-d9fd08a4/result.json",
+          "qualificationSummary": "2,147,483,649 offsets checked. 0 differ from the registered return.",
+          "property": true
+        }
+      }
+    },
+    {
+      "id": "rule-control",
+      "role": "Control",
+      "statement": "The separately registered control agrees with the original observations on both revisions.",
+      "subjectId": "subject-8adc474d8f76",
+      "domain": "Abbreviation of the fixed 16-character string at width ten for every nonpositive Java int offset.",
+      "basis": "A widened subtraction that first truncates to int can match the ordinary offsets but select the wrong suffix at the lowest 17. Check the signed partition and the independent boundary calls.",
+      "falsifier": "A widened subtraction that first truncates to int can match the ordinary offsets but select the wrong suffix at the lowest 17. Check the signed partition and the independent boundary calls.",
+      "control": "rule-control",
+      "sides": {
+        "parent": {
+          "kind": "original observation control",
+          "conclusion": "matched",
+          "receipt": "../../../../../../../results/2026/12/05/20261205-020000-java-pr-proof-transf-assurance-13-d9fd08a4/result.json"
+        },
+        "fix": {
+          "kind": "original observation control",
+          "conclusion": "matched",
+          "receipt": "../../../../../../../results/2026/12/05/20261205-020000-java-pr-proof-transf-assurance-13-d9fd08a4/result.json"
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261205-020000-java-pr-proof-transf-assurance-13-d9fd08a4",
+      "state": "collected",
+      "status": "passed",
+      "sourceCommit": "6818b93aab0ed641f606d04cc23b98d609955741",
+      "receiptSha256": "8affef9e9a370be7bcd013fec0bfdacc575a3274898c818ef1f136439da1e8ac",
+      "collector": "../../../../../../../results/2026/12/05/20261205-020000-java-pr-proof-transf-assurance-13-d9fd08a4/result.json",
+      "wallSeconds": 46.0,
+      "reusedObservation": true
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/java-pr-proof-transfer-20/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-21.0.13-9-LTS",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/4226b6b89833eb1f8c48e1ecbbcb1d8dcd5aa1225076efbf253ca7fc52fe8e5d.json",
+        "job": "20261204-230517-java-pr-proof-transf-p13-lang-1875-landed-d8a596d6",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "rule-control"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "signed-offset/v1": 2,
+      "original observation control": 2
+    },
+    "timeToFirstUsefulSeconds": null,
+    "maintainerQuestions": 0,
+    "openFormalSides": 0
+  },
+  "questions": [],
+  "priorWork": null,
+  "planSha256": "c29af9cc4237a4d634b1f59940159d85c46e3955e2e943515c3846767dcb54da",
+  "assessment": "first-evidence-v1",
+  "previousAssessment": "../../review.md",
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/apache/commons-lang/pull/1875",
+    "revisions": {
+      "parent": "9e964a88ebb3249ec5a144d7cf2020eeea99f402",
+      "fix": "8fb5908762d48add7c2666dab9daffd1a63a6f97"
+    },
+    "trees": {
+      "parent": "e5853ff37f8c00b7c6580ec58a05bff72ed108f7",
+      "fix": "ff306cda10157e83e7f7ad0af684c02553d42fbb"
+    },
+    "changedFiles": 2,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-8adc474d8f76",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "src/main/java/org/apache/commons/lang3/StringUtils.java",
+            "blob": "ca181ac87a53b9dccd0852ed370ded5a6550a4f4",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "commons-lang3",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "875ab1c3c01b1f2401d5cbd533145b384818c63f"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "src/main/java/org/apache/commons/lang3/StringUtils.java",
+            "blob": "dba9e825660c326d7974de22ab76aa839b8c7b5b",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "commons-lang3",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "875ab1c3c01b1f2401d5cbd533145b384818c63f"
+            }
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      },
+      {
+        "id": "subject-5a78ae0d60eb",
+        "subject": "published-test-tooling",
+        "consumer": "downstream consumers of the attached test JAR",
+        "relation": "intent",
+        "method": "artifact-check",
+        "decision": "focused",
+        "minimumInput": "the commons-lang3:tests test JAR, its member inventory and a consumer",
+        "rationale": [
+          "The declaring POM binds the test-jar goal to package test classes and resources."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "src/test/java/org/apache/commons/lang3/StringUtilsAbbreviateTest.java",
+            "blob": "9b37cc808daad947b6253dfee4c887b7f5de27c7",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "commons-lang3",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "875ab1c3c01b1f2401d5cbd533145b384818c63f",
+              "testArchive": "tests"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "src/test/java/org/apache/commons/lang3/StringUtilsAbbreviateTest.java",
+            "blob": "c9a73d25746ce3000b5cccd93cab0fa155b43b0d",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "commons-lang3",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "875ab1c3c01b1f2401d5cbd533145b384818c63f",
+              "testArchive": "tests"
+            }
+          }
+        ],
+        "question": "What does the change to published-test-tooling mean for downstream consumers of the attached test JAR?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "checked-method",
+      "domain": "Abbreviation of the fixed 16-character string at width ten for every nonpositive Java int offset.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "Abbreviation of the fixed 16-character string at width ten for every nonpositive Java int offset.",
+      "basis": "A widened subtraction that first truncates to int can match the ordinary offsets but select the wrong suffix at the lowest 17. Check the signed partition and the independent boundary calls.",
+      "falsifier": "A widened subtraction that first truncates to int can match the ordinary offsets but select the wrong suffix at the lowest 17. Check the signed partition and the independent boundary calls.",
+      "control": "rule-control",
+      "subject": "shipped-runtime",
+      "evidenceClass": "signed-offset/v1",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": false,
+        "fix": true
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "../../../../../../../results/2026/12/05/20261205-020000-java-pr-proof-transf-assurance-13-d9fd08a4/result.json",
+          "observed": false
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "../../../../../../../results/2026/12/05/20261205-020000-java-pr-proof-transf-assurance-13-d9fd08a4/result.json",
+          "observed": true
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "rule-control",
+      "domain": "Abbreviation of the fixed 16-character string at width ten for every nonpositive Java int offset.",
+      "role": "Control",
+      "population": "new",
+      "statement": "The separately registered control agrees with the original observations on both revisions.",
+      "basis": "A widened subtraction that first truncates to int can match the ordinary offsets but select the wrong suffix at the lowest 17. Check the signed partition and the independent boundary calls.",
+      "falsifier": "A widened subtraction that first truncates to int can match the ordinary offsets but select the wrong suffix at the lowest 17. Check the signed partition and the independent boundary calls.",
+      "control": "rule-control",
+      "subject": "shipped-runtime",
+      "evidenceClass": "original observation control",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": null,
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "../../../../../../../results/2026/12/05/20261205-020000-java-pr-proof-transf-assurance-13-d9fd08a4/result.json"
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "../../../../../../../results/2026/12/05/20261205-020000-java-pr-proof-transf-assurance-13-d9fd08a4/result.json"
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    }
+  ],
+  "primaryOutcome": "covered",
+  "evidenceClasses": {
+    "signed-offset/v1": 1,
+    "original observation control": 1
+  },
+  "pairedProductProofs": 0,
+  "environmentAdmission": {
+    "eligible": [
+      "checked-method",
+      "rule-control"
+    ],
+    "blocked": {},
+    "prepared": {
+      "compile": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "4226b6b89833eb1f8c48e1ecbbcb1d8dcd5aa1225076efbf253ca7fc52fe8e5d",
+        "jobReceiptSha256": "9240186c8ca88a79f1665bda34d250ac1eef7443977fdce48314de881c3f6233",
+        "revisions": {
+          "parent": "9e964a88ebb3249ec5a144d7cf2020eeea99f402",
+          "fix": "8fb5908762d48add7c2666dab9daffd1a63a6f97"
+        }
+      },
+      "observation": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "4226b6b89833eb1f8c48e1ecbbcb1d8dcd5aa1225076efbf253ca7fc52fe8e5d",
+        "jobReceiptSha256": "9240186c8ca88a79f1665bda34d250ac1eef7443977fdce48314de881c3f6233",
+        "revisions": {
+          "parent": "9e964a88ebb3249ec5a144d7cf2020eeea99f402",
+          "fix": "8fb5908762d48add7c2666dab9daffd1a63a6f97"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "limitation": "Disclosed successor assessment. Original first attempts retain their frozen scores.",
+  "firstEvidence": {
+    "version": "first-attempt-evidence/v1",
+    "implementationSha256": "86f3983d3e469604d5cb7cd24bd8fd14a7bc67db416d23ccc4c10cf52979ec05",
+    "results": [
+      {
+        "claim": "checked-method",
+        "profile": "signed-offset/v1",
+        "scope": "Abbreviation of the fixed 16-character string at width ten for every nonpositive Java int offset.",
+        "remaining": {
+          "symbolicInputs": [],
+          "schedules": [],
+          "environment": [
+            "Exact input and default marker, width ten, normal returns, value equality. Unreachable JDK formatting, exception and recursive branches carry no runtime obligation here."
+          ]
+        },
+        "control": "rule-control",
+        "challenge": "A widened subtraction that first truncates to int can match the ordinary offsets but select the wrong suffix at the lowest 17. Check the signed partition and the independent boundary calls.",
+        "job": "20261205-020000-java-pr-proof-transf-assurance-13-d9fd08a4",
+        "collector": "../../../../../../../results/2026/12/05/20261205-020000-java-pr-proof-transf-assurance-13-d9fd08a4/result.json",
+        "receiptSha256": "8affef9e9a370be7bcd013fec0bfdacc575a3274898c818ef1f136439da1e8ac",
+        "source": "6818b93aab0ed641f606d04cc23b98d609955741",
+        "sides": {
+          "parent": {
+            "status": "checked",
+            "property": false,
+            "domain": {
+              "lo": -2147483648,
+              "hi": 0,
+              "count": 2147483649,
+              "literal": "abcdefghijklmnop",
+              "width": 10,
+              "expected": "abcdefg..."
+            },
+            "exceptions": 17,
+            "partition": [
+              {
+                "from": -2147483648,
+                "to": -2147483632,
+                "value": "...jklmnop",
+                "count": 17
+              },
+              {
+                "from": -2147483631,
+                "to": 0,
+                "value": "abcdefg...",
+                "count": 2147483632
+              }
+            ],
+            "control": "original JVM post-call assertion and boundary witnesses",
+            "summary": "2,147,483,649 offsets checked. 17 differ from the registered return.",
+            "method": "org/apache/commons/lang3/StringUtils.abbreviate(Ljava/lang/String;II)Ljava/lang/String;",
+            "assumptions": [
+              "Initialized unmodified JVM classes and successful allocations",
+              "JVM signed-i32/signed-i64 arithmetic, comparisons, frames and invocation semantics",
+              "For concrete ASCII strings, String.length and charAt use UTF-16 code units, substring is half-open",
+              "Character surrogate predicates use the specified UTF-16 high and low ranges",
+              "Each new StringBuilder has a fresh identity, appends the indicated String, and toString preserves its characters"
+            ],
+            "archiveSha256": "d01a7b28cb0f101378423c19fa14194859dff3f44f9dc0555d74dfc637dedabf"
+          },
+          "fix": {
+            "status": "checked",
+            "property": true,
+            "domain": {
+              "lo": -2147483648,
+              "hi": 0,
+              "count": 2147483649,
+              "literal": "abcdefghijklmnop",
+              "width": 10,
+              "expected": "abcdefg..."
+            },
+            "exceptions": 0,
+            "partition": [
+              {
+                "from": -2147483648,
+                "to": 0,
+                "value": "abcdefg...",
+                "count": 2147483649
+              }
+            ],
+            "control": "original JVM post-call assertion and boundary witnesses",
+            "summary": "2,147,483,649 offsets checked. 0 differ from the registered return.",
+            "method": "org/apache/commons/lang3/StringUtils.abbreviate(Ljava/lang/String;II)Ljava/lang/String;",
+            "assumptions": [
+              "Initialized unmodified JVM classes and successful allocations",
+              "JVM signed-i32/signed-i64 arithmetic, comparisons, frames and invocation semantics",
+              "For concrete ASCII strings, String.length and charAt use UTF-16 code units, substring is half-open",
+              "Character surrogate predicates use the specified UTF-16 high and low ranges",
+              "Each new StringBuilder has a fresh identity, appends the indicated String, and toString preserves its characters"
+            ],
+            "archiveSha256": "429eef8d332a6874270dc730aea1ba23a38f18769063b9269c3563f4554665b6"
+          }
+        }
+      }
+    ]
+  },
+  "findings": []
+}

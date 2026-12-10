@@ -1,8 +1,9 @@
 """Check the same caller, ordered original deployment and required setup roles at admission and review."""
+import json
 from pathlib import Path
 import re
 
-from project_evidence import digest, job_setup, load, within
+from project_evidence import JobOutput, digest, job_setup, load, within
 from project_pr import Problem
 
 
@@ -53,7 +54,29 @@ def first_blocker(root, pair, plan):
         path = within(root, ref["path"])
         if digest(path.read_bytes()) != ref["sha256"]:
             return "observation: the registered caller path changed"
-        preflight(root, load(path), pair)
+        registration = load(path)
+        expected = preflight(root, registration, pair)
+        if plan.get("route",{}).get("kind") in ("public-comparison","numbered-target"):
+            selected = ref.get("receipt")
+            if not selected:
+                return f"observation: obtain the cheap launch receipt for {registration['class']} on both original deployments"
+            read = JobOutput(root,selected["job"],selected.get("location"))
+            if digest(read.raw) != selected["sha256"] or read.receipt["status"] != "passed" or read.receipt.get("fulfillment",{}).get("state") != "fulfilled":
+                return "observation: the registered launch collector differs or did not fulfill its outputs"
+            result = json.loads(read.output(selected["output"]))
+            if (result.get("registrationSha256") != ref["sha256"] or result.get("admission") != expected
+                    or result.get("job") != selected["job"] or set(result.get("sides",{})) != {"parent","fix"}):
+                return "observation: the launch used another caller registration, deployment or revision"
+            for side, data in result["sides"].items():
+                if (data.get("callerClasses") != registration["callerClasses"] or data.get("deployment") != registration["deployments"][side]
+                        or data.get("revision") != expected["revisions"][side]):
+                    return f"observation {side}: the launch used different caller bytes or artifact order"
+                wanted = {c:r["sha256"] for c,r in registration["providers"][side].items()}
+                cls = registration["class"]
+                wanted[cls] = registration["callerClasses"][cls.replace(".","/")+".class"]
+                for name, sha in wanted.items():
+                    if data.get("bindings",{}).get(name,{}).get("sha256") != sha:
+                        return f"observation {side}: the launch did not bind the prepared class {name}"
     except (OSError, ValueError, KeyError, TypeError) as exc:
         return str(exc)
     return None

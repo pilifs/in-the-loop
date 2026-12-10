@@ -1,0 +1,46 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261210-015235-publish-the-twelve-first-evidence-review-120b09dd2620",
+  "title": "Publish the twelve first-evidence reviews twice through the writer",
+  "description": "Start an isolated local canonical writer on the frozen project registrations and original collector receipts. Publish each review twice through the ordinary project publisher, reopen its Markdown and JSON from Git and compare generations and proof job inventory.",
+  "purpose": "test",
+  "labels": {
+    "capability": [
+      "project:receipt-qualification",
+      "commit-writer:review"
+    ]
+  },
+  "expected": "Twelve coherent generations with stable JSON and Markdown under redelivery and zero new proof jobs.",
+  "case": "pr-first-attempt-evidence",
+  "submitted": {
+    "at": "2026-12-10T01:52:35+00:00",
+    "session": "01a25247-4ff0-7c01-9817-f65cc4d00a6b",
+    "run": "single-pr-first-attempt-evidence"
+  },
+  "requires": [
+    "jj",
+    "git",
+    "python3"
+  ],
+  "resources": {
+    "cpus": 2.0,
+    "memory": "3G",
+    "duration": "4m",
+    "disk": "4G"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Verify original evidence and repeat canonical publication",
+      "run": "python3 verification/experiments/pr-first-attempt-evidence/writer_replay.py",
+      "cwd": ".",
+      "phase": "test"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/pr-first-attempt-evidence/writer-receipt.json"
+  ]
+}

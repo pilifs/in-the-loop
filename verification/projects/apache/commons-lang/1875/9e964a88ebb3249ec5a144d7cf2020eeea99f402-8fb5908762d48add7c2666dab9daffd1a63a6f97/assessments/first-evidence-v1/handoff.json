@@ -1,0 +1,45 @@
+{
+  "schema": "project-setup-handoff/v1",
+  "url": "https://github.com/apache/commons-lang/pull/1875",
+  "revisions": {
+    "parent": "9e964a88ebb3249ec5a144d7cf2020eeea99f402",
+    "fix": "8fb5908762d48add7c2666dab9daffd1a63a6f97"
+  },
+  "setup": {
+    "request": "verification/setups/java-pr-proof-transfer-20/request.json",
+    "case": "p13-lang-1875",
+    "record": "verification/setups/java-pr-proof-transfer-20/setup-record.json",
+    "created": false
+  },
+  "lock": "verification/setups/java-pr-proof-transfer-20/input-lock.json",
+  "lockSha256": "0d435394314daed8f0127d9f497d433b273eb3080b21b3d4056be919dea5c342",
+  "jdk": {
+    "id": "tool:jdk-21.0.13-9-LTS",
+    "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+    "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+  },
+  "tasks": [
+    {
+      "task": "landed-tests",
+      "level": "tests-run",
+      "operation": "verification/readiness/4226b6b89833eb1f8c48e1ecbbcb1d8dcd5aa1225076efbf253ca7fc52fe8e5d.json",
+      "receipt": "verification/readiness/receipts/4226b6b89833eb1f8c48e1ecbbcb1d8dcd5aa1225076efbf253ca7fc52fe8e5d.json",
+      "receiptKey": "4226b6b89833eb1f8c48e1ecbbcb1d8dcd5aa1225076efbf253ca7fc52fe8e5d",
+      "job": "20261204-230517-java-pr-proof-transf-p13-lang-1875-landed-d8a596d6",
+      "jobStatus": "passed",
+      "jobReceiptSha256": "9240186c8ca88a79f1665bda34d250ac1eef7443977fdce48314de881c3f6233",
+      "testsExecuted": 30,
+      "outputs": [
+        {
+          "path": "verification/setups/java-pr-proof-transfer-20/out/p13-lang-1875/landed-tests/artifacts-fix.json",
+          "sha256": "5715c86b3345b6672dbae37a96d1e6d16fb7ae15b66e205d6337498a35db30a4"
+        },
+        {
+          "path": "verification/setups/java-pr-proof-transfer-20/out/p13-lang-1875/landed-tests/artifacts-parent.json",
+          "sha256": "e884399116c3c73ae37987f65772d947b5023e514ab29fe9d7021a5f504adb5a"
+        }
+      ]
+    }
+  ],
+  "inventoryByReceipt": true
+}

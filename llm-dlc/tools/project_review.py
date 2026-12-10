@@ -91,7 +91,7 @@ def verify_target(directory, row, plan, handoff, job):
     return result
 
 
-def finite(directory, row, plan, raw, observations):
+def finite(directory, row, plan, raw, observations, runtime=None):
     side, ident = row["side"], row["claim"]
     claim = next(c for c in plan["claims"] if c["id"] == ident)
     measured = [(name, r) for name, deployment in observations["deployments"].items() for r in deployment["observations"]
@@ -99,6 +99,26 @@ def finite(directory, row, plan, raw, observations):
     if len(measured) != 1 or measured[0][1]["outcome"] != row["outcome"] or not raw.get("classpath"):
         raise Problem("finite observation disagrees with the original JVM output or lacks its classpath")
     name, trial = measured[0]
+    if (pins := claim.get("preparedClasses")) is not None or "classBindings" in trial or trial.get("bindingBlocker"):
+        bindings = trial.get("classBindings",{})
+        expected_classes = (pins or {}).get(side,{})
+        caller = observations["deployments"][name]
+        compiled = caller.get("callerClassesBySide",{}).get(side,caller.get("callerClasses",{}))
+        reason = trial.get("bindingBlocker")
+        if not reason and (not expected_classes.get("PublicCaller") or expected_classes["PublicCaller"] != compiled.get("PublicCaller.class")
+                or {cls:info.get("sha256") for cls,info in bindings.items()} != expected_classes):
+            reason = "the executed caller or claim-relevant class differs from its prepared bytes"
+        if not reason:
+            runtime = runtime or load(directory/"runs"/raw["job"]/"runtime.json")
+            deployment = runtime["deployments"][name]
+            for cls,index in public_comparison.call_providers(claim,deployment).items():
+                entry = deployment["classpath"][side][index]
+                info = bindings.get(cls,{})
+                if info.get("provider") != Path(entry).name or info.get("classpathEntry") != entry:
+                    reason = f"{cls}: the loaded provider differs from the registered classpath entry {entry}"
+        if reason:
+            return {"claim":ident, "side":side,"kind":"open","conclusion":"open","blocker":reason,
+                    "observation":trial["outcome"],"receipt":f"runs/{raw['job']}/observations.json"}
     if "deployment" in claim and (claim["deployment"] != name or name not in raw["classpath"]):
         raise Problem("the finite observation ran on a different registered deployment")
     expected = claim.get("expected", {}).get(side)
@@ -518,7 +538,7 @@ def collect(root, pair, view):
                 previous = conclusions.get((row["claim"], row["side"]))
                 answer = qualify(root, directory, row, plan, handoff, raw, attempt, attempts, previous)
             elif row["kind"] == "finite":
-                answer = finite(directory, row, plan, raw, observations)
+                answer = finite(directory, row, plan, raw, observations, runtime=runtime)
             elif row["kind"] == "schedule-cover":
                 # every schedule of a registered scenario on the original classes, read again from its run records
                 import project_schedule_cover
@@ -572,7 +592,7 @@ def collect(root, pair, view):
             **({"setupRecord": relative(root / pair["setup"]["record"], directory)}
                if not handoff and pair.get("setup", {}).get("record") and (root / pair["setup"]["record"]).is_file() else {}),
             "setup": handoff and {"lock": handoff["lock"], "jdk": handoff["jdk"], "tasks": [
-                {k: t[k] for k in ("task", "level", "receipt", "job", "jobStatus", "conditions") if k in t} for t in handoff["tasks"]],
+                {k: t[k] for k in ("task", "level", "receipt", "job", "jobStatus", "conditions","testScope") if k in t} for t in handoff["tasks"]],
                 # The plan's tasks this setup serves under another name, as it recorded them (`jobs/setup.py map`).
                 **({"serves": handoff["serves"]} if handoff.get("serves") else {})},
             "preservation": {"controls": [c["id"] for c in claims if c["role"].lower() == "control"],
@@ -627,7 +647,8 @@ def render(review, directory=Path(".")):
     2026-12-04). What a claim covers and what stays open are as they were. A page published before then takes the
     same first lines from review_findings.with_first_lines, which changes nothing else of it."""
     if review.get("reuse"):
-        return project_assessment.render(review, directory) + "".join(f"\n{line}" for line in plan_revisions(review))
+        return project_assessment.render(review, directory) + "".join(
+            f"\n{line}" for line in [*QUALIFIERS["firstEvidence"].render(review.get("firstEvidence")), *plan_revisions(review)])
     if review.get("sourceEvidence"):
         rendered = project_routing.render_source(review)
         if stop := review.get("firstPublicationStop"):
@@ -639,6 +660,7 @@ def render(review, directory=Path(".")):
     lines += review_findings.headline(review)
     consumer_lines = QUALIFIERS["consumer"].render
     lines += consumer_lines(review.get("consumerEvidence"))
+    lines += QUALIFIERS["firstEvidence"].render(review.get("firstEvidence"))
     if review.get("previousAssessment"):
         lines += [f"[Previous assessment]({review['previousAssessment']})", ""]
     if own and not review.get("qualifiedQuestions"):
@@ -698,6 +720,8 @@ def render(review, directory=Path(".")):
             elif row.get("scheduleCover") and row["kind"] != "open":
                 import project_schedule_cover
                 lines.append(f"**{label}.** {project_schedule_cover.sentence(row)}")
+            elif row.get("qualificationSummary"):
+                lines.append(f"**{label}.** {row['qualificationSummary']}")
             elif "observation" in row:
                 qualified = next((q for q in review.get("qualifiedQuestions", []) if q["id"] == primary["id"]), {})
                 finite_verdict = qualified.get("sides", {}).get(side, {}).get("finiteVerdict")
@@ -717,7 +741,12 @@ def render(review, directory=Path(".")):
              f"[{review['kind'].capitalize()} comparison]({review['compare']}) · [Submitted PR]({review['url']}) · "
              "[Registered plan](plan.json)" + setup_link, "", "## Caller claims", ""]
     for claim in review["claims"]:
-        lines += [f"### {claim['role']} · {claim['id']}", "", claim["statement"], "", claim["domain"], "", claim["basis"], ""]
+        lines += [f"### {claim['role']} · {claim['id']}", ""]
+        details = [claim["statement"], claim["domain"], claim["basis"]]
+        if review.get("firstEvidence"):
+            details = list(dict.fromkeys(d for d in details if d != claim.get("falsifier")))
+        for detail in details:
+            lines += [detail,""]
         if claim.get("falsifier"):
             lines += [f"Falsifier — {claim['falsifier']}", ""]
         if claim.get("control"):
@@ -1020,6 +1049,8 @@ def render_candidate(root, pair, view):
     # (review_candidates.py): these are the record's own copy, for a reader of the record alone.
     attach_consumer = QUALIFIERS["consumer"].attach
     attach_consumer(root, pair, review, view)
+    if plan.get("firstEvidence"):
+        QUALIFIERS["firstEvidence"].attach(root, pair, review, view)
     if plan.get("route", {}).get("frameQuestion") and review.get("qualifiedQuestions"):
         attach_frame_transfer = QUALIFIERS["frameQuestion"].attach
         attach_frame_transfer(root, pair, review, view)
