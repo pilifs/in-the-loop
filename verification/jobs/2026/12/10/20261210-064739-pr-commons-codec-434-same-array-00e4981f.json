@@ -1,0 +1,67 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261210-064739-pr-commons-codec-434-same-array-00e4981f",
+  "title": "Qualify same-array Base16 recovery and its controls on the original JARs",
+  "description": "Run the seven registered material JVM histories through the application change plan on parent and landing. Keep the independent probe, per-history receipt and its first stop. RT.5 also has a separately registered 256-key qualification in the ordinary review.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "public:jvm",
+      "target:change-plan"
+    ],
+    "proof-line": [
+      "verification/projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1/assessments/commission05-roundtrip"
+    ],
+    "proof-generation": [
+      "2d106d642ff0730206c74018398b0329ae14f270800977189ece563cca35d67c"
+    ],
+    "proof-producer": [
+      "pr-commons-codec-434-6273afdee9af-brief"
+    ],
+    "proof-family": [
+      "first-attempt-evidence-hardening"
+    ]
+  },
+  "expected": "A paired change-plan receipt for each material public history with the original deployment and independent control, or the first failed operation.",
+  "case": "pr-commons-codec-434-6273afdee9af",
+  "batch": {
+    "id": "pr-commons-codec-434-6273afdee9af-paired",
+    "row": "same-array",
+    "work": "00e4981f93a55e48f0eac1e4de8910b2c44994847c8f728a43a284961ddef72a"
+  },
+  "submitted": {
+    "at": "2026-12-10T06:47:39.962332+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "6f034b839b32a8d40411d55db99f7b8ed5fbbf63b63a9dbd0d3a7535d245a6aa"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "git",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "4m",
+    "timeout": "15m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Qualify wire spelling and same-array recovery on both JARs",
+      "phase": "proof",
+      "run": "python3 verification/projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1/assessments/commission05-roundtrip/paired_same_array.py"
+    }
+  ],
+  "outputs": [
+    "verification/projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1/assessments/commission05-roundtrip/runs"
+  ]
+}
