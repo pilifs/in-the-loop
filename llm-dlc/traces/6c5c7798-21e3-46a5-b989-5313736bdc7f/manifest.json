@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
-  "status": "open",
+  "status": "ended",
   "title": "Moonshot loop status",
   "first_prompt": "Inspect the state of the currently running moonshot loop -- share # of turns, tokens used so far, and summarize changes / issues",
   "client": {
@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-10T03:52:46.041Z",
-  "duration_seconds": 2111119,
+  "ended": "2026-12-10T03:55:46.856Z",
+  "duration_seconds": 2111300,
   "stats": {
     "turns": 3642,
-    "api_calls": 15816,
-    "tool_calls": 13765,
+    "api_calls": 15818,
+    "tool_calls": 13767,
     "tool_errors": 140,
     "compactions": 37,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 39326,
-      "output_tokens": 6368808,
-      "cache_read_input_tokens": 5039492756,
-      "cache_creation_input_tokens": 21677299
+      "input_tokens": 39330,
+      "output_tokens": 6369599,
+      "cache_read_input_tokens": 5039988188,
+      "cache_creation_input_tokens": 21678925
     }
   },
   "tools": {
-    "Bash": 13191,
+    "Bash": 13193,
     "SendMessage": 294,
     "Edit": 80,
     "ToolSearch": 45,
@@ -623,24 +623,24 @@
     {
       "index": 37,
       "started": "2026-12-09T22:55:01.672Z",
-      "ended": "2026-12-10T03:52:46.041Z",
+      "ended": "2026-12-10T03:55:46.856Z",
       "turns": 40,
-      "api_calls": 197,
+      "api_calls": 199,
       "usage": {
-        "input_tokens": 468,
-        "output_tokens": 79342,
-        "cache_read_input_tokens": 34398071,
-        "cache_creation_input_tokens": 233500
+        "input_tokens": 472,
+        "output_tokens": 80133,
+        "cache_read_input_tokens": 34893503,
+        "cache_creation_input_tokens": 235126
       },
-      "peak_context_tokens": 247440
+      "peak_context_tokens": 249066
     }
   ],
   "log": {
-    "sha256": "9af5a5a5155eafde751fdd1a287daf6ba8bacb438e5fef025a0b0160300f4a15",
-    "bytes": 248582406,
-    "lines": 145255,
-    "gzip_bytes": 39468018,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/9af5a5a5155eafde751fdd1a287daf6ba8bacb438e5fef025a0b0160300f4a15.jsonl.gz"
+    "sha256": "f339cc38855143d36879130a080a3afdd3310008d254ef112655b76e5bd98eb1",
+    "bytes": 248674281,
+    "lines": 145279,
+    "gzip_bytes": 39483361,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/f339cc38855143d36879130a080a3afdd3310008d254ef112655b76e5bd98eb1.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -43190,112 +43190,112 @@
     },
     {
       "change_id": "oxlzluokwnsxwrpyvnppwnywlutlvour",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "f0f5af0896a18f90a6b545e0c790b4cfeb872fcd",
+      "immutable": true,
       "summary": "Record verification results for 2 job(s)",
       "body": "Outputs applied for 2 of the 2 job(s). 20261210-034000-first-attempt-eviden-pin-b0f59048: passed: 1 passed step(s) in 1.2s, peak 380.1 MiB (estimated 30m00s, 3.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261210-035500-first-attempt-eviden-originals-a8dcaca6: passed: 4 passed step(s) in 1.2s, peak 35.5 MiB (estimated 5m00s, 1.0 GiB); 6 output file(s) changed Applied 6 output(s). Collected by the watcher of the first-attempt-evidence-hardening-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "6656db6e24e5cd597e801a7a25f434e0c9dfda0b4f3c3f2f685edb057ecd9ca5"
     },
     {
       "change_id": "tsplvktnwomoxmnlmupylnsxxmptvzvn",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "2399d02fc158d05d10830047b6d95eae5e7d51c5",
+      "immutable": true,
       "summary": "Queue the resolution of 2 readiness request(s) (verification pending)",
       "body": "",
       "log_sha256": "b91a3f5ea09cc26dc7733628c5409ec76075d8b4463d6f6cd1157afa99ae7b2b"
     },
     {
       "change_id": "pqnnsmyvuuouxrnkzowkkntxmsnrwovl",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "33afd002c34438d3a80c91cd471ff020ea90167e",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261210-033219-resolve-6f034b839b32-codec-434-build-the: passed: 1 passed step(s) in 1m48s, peak 1.7 GiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the first-attempt-evidence-hardening-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "ec2fe8f5f87a8f144b4b370ada84072d6e2ea8f8075b3cf55a0d56328fc62df9"
     },
     {
       "change_id": "nmrxmzxuxkmwqxtqnvruomwtnquuvvrn",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "1ef36b3c840946cdca70f64ea439e7f7b6feb42d",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261210-034000-first-attempt-eviden-codec-434-landed-tes-e9224ab4: passed: 3 passed step(s) in 2m01s, peak 759.2 MiB (estimated 30m00s, 4.0 GiB); 5 output file(s) changed Applied 5 output(s). Collected by the watcher of the first-attempt-evidence-hardening-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "a9c6fbfa25b5fc7d00fde93bd76f494a999f55027ab85fae7c6d7f0a478c5bb8"
     },
     {
       "change_id": "swptotlpypululyysvwsqwwqmowtzrsk",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "095471654ef816b7ede856e4c9e1885d693748da",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261210-033219-resolve-07b014260762-collections-701-bui: passed: 1 passed step(s) in 5m28s, peak 2.3 GiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the first-attempt-evidence-hardening-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "0d54d31f75e57c0b6d1dfa9f39b9df61a17198aedae00b40b7d408e84e9b5114"
     },
     {
       "change_id": "ktytymyplvpxonswlkplnuzplmspkvou",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "5e7512d30419a82ae5b4744d2c8dec451b6dd911",
+      "immutable": true,
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261210-034000-first-attempt-eviden-collections-701-land-3da4d0d6: passed: 3 passed step(s) in 4m44s, peak 1.5 GiB (estimated 30m00s, 4.0 GiB); 5 output file(s) changed Applied 5 output(s). Collected by the watcher of the first-attempt-evidence-hardening-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "19fef04f368007e21c42850d2ec24061fd95c9b52383c505bd5219209e3a27e0"
     },
     {
       "change_id": "nkxqslwlzzmxsqpzzrxustvssyusrysz",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "3f6b648bb2f509f6b29f247083789257a263a5c2",
+      "immutable": true,
       "summary": "Record the watcher’s decisions and queue log for first-attempt-evidence-hardening-setup",
       "body": "Record the watcher’s progress on the single-agent run first-attempt-evidence-hardening-setup before landing its work.",
       "log_sha256": "9af5a5a5155eafde751fdd1a287daf6ba8bacb438e5fef025a0b0160300f4a15"
     },
     {
       "change_id": "zxwslyxqxplrlxpmslsswopqrzzkzstk",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "6477b526dc537076262d78c0d35b69e812c15d37",
+      "immutable": true,
       "summary": "Request the setup of 05 first-attempt evidence hardening (verification pending)",
       "body": "One setup request for brief 05's four disclosed commissioning cases, in its own batch verification/setups/first-attempt-evidence-hardening: Commons Codec #434 and Commons Collections #701 through the landed-tests task template with their runtime closures (Maven 3.10.0 on Temurin 21.0.13+9, as expand read the pins); jsoup #2615 and Guava #8850 with their pairs only, to be verified again by the pin job, since their original artifacts are the satisfied receipts acac9f076c1a and cfe8f2b5fe3c of their first setups. Pin job 20261210-034000-first-attempt-eviden-pin-b0f59048 (batch first-attempt-evidence-hardening-pin) is submitted. Verified: setup.py check reports four cases and no problems; all eight commits are in the local mirrors, each fix's first parent is the brief's parent.",
       "log_sha256": "9af5a5a5155eafde751fdd1a287daf6ba8bacb438e5fef025a0b0160300f4a15"
     },
     {
       "change_id": "mquusvrxmlxxkmpvoyvnxnunmpqvtlmr",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "ff7468e14c8b853ff08cba74acec3c8448b474cc",
+      "immutable": true,
       "summary": "Read 05's original jsoup and Guava deployments from a clean reader (verification pending)",
       "body": "Brief 05 serves jsoup #2615 and Guava #8850 from the original artifacts of their first setups (readiness receipts acac9f076c1a and cfe8f2b5fe3c), not from a new build. Job 20261210-035500-first-attempt-eviden-originals-a8dcaca6 (batch first-attempt-evidence-hardening-originals, network none, needing the two original setup jobs) reads both receipts' archives in full, writes each side's ordered caller class path from the receipts into verification/setups/first-attempt-evidence-hardening/originals/, and runs the unit test that a member reusing a family setup request leaves the family record and a sibling's outcome unchanged. Read inline before submitting: both receipts are satisfied (bundles verified against their digests), and their jars are the ones the jsoup plan and the Guava assurance pins name (364cded82bae/5099abdb8292, ca47ebf92bde/542c679bc96f).",
       "log_sha256": "9af5a5a5155eafde751fdd1a287daf6ba8bacb438e5fef025a0b0160300f4a15"
     },
     {
       "change_id": "uqwqmwkovzmkvoomvypsuzmooyyzppnx",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "27b8a47a4692b49600c1c6b2e85a4d105ad54f5a",
+      "immutable": true,
       "summary": "Make 05's Codec and Collections tasks ready, and record the setup's calls (verification pending)",
       "body": "Pin job 20261210-034000-first-attempt-eviden-pin-b0f59048 passed: the input lock of verification/setups/first-attempt-evidence-hardening holds 14 entries and no problems. Five revisions verify against GitHub's key; the Codec and Collections parents are signed by a key the batch does not hold and the Guava pair is unsigned, so those are pinned by id. The task jobs 20261210-034000-first-attempt-eviden-codec-434-landed-tes-e9224ab4 and 20261210-034000-first-attempt-eviden-collections-701-land-3da4d0d6 (operations 6f034b839b32 and 07b014260762) build both pins of each with the runtime closure and run the landed tests on each side. Six judgment calls are recorded with setup.py judge (jsoup and Guava served by their original receipts, one template task a case, no scratch namespace because the storage router is not configured here, no plan yet for the two transfer cases, signatures). llm-dlc/loops/05-first-attempt-evidence-hardening-setup.md gives the start gate, the request, the original deployments as read, and what waits for a person.",
       "log_sha256": "9af5a5a5155eafde751fdd1a287daf6ba8bacb438e5fef025a0b0160300f4a15"
     },
     {
       "change_id": "vstkupwrnoytxwqruuvnwytntoytylry",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "488391432d043cb9ccdf9afce012498db8c69c5c",
+      "immutable": true,
       "summary": "Write 05's setup record: Codec and Collections ready at tests-run, jsoup and Guava on their original receipts",
       "body": "The setup of brief 05 is complete. Commons Codec #434 is ready at tests-run by receipt 6f034b839b32 (Base16Test: 31 tests on the parent, 35 on the fix, none failed or skipped). Commons Collections #701 is ready at tests-run by receipt 07b014260762 (AbstractMultiSetTest through ten concrete subclasses: 1,088 on the parent, 1,098 on the fix, 33 skipped on each side, none failed). Both were resolved with nothing fetched from outside the machine's sources, and each side's class path comes from the receipt's runtime scope. jsoup #2615 and Guava #8850 are served by their original receipts acac9f076c1a and cfe8f2b5fe3c. Clean-reader job 20261210-035500-first-attempt-eviden-originals-a8dcaca6 passed: it read both receipts in full and ran the member-record test, 1 test OK. setup.py record wrote the five-part record into llm-dlc/loops/05-first-attempt-evidence-hardening-setup.md (2 asked, 2 ready, 0 withheld, 6 judgment calls). Nothing waits on a source or a signature. The scratch namespace for negative controls waits for the storage router's configuration (J4).",
       "log_sha256": "9af5a5a5155eafde751fdd1a287daf6ba8bacb438e5fef025a0b0160300f4a15"
     },
     {
       "change_id": "ktunyvktppxpsqsnruknorkzkprvtkzw",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "c3effde3d3a059833ac70738f13f5166fab41f55",
+      "immutable": true,
       "summary": "Merge the single-agent run first-attempt-evidence-hardening-setup int...",
       "body": "The single-agent run first-attempt-evidence-hardening-setup (session 9b07eb6a-6377-46c0-98c3-9df84c04d3c5) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "9af5a5a5155eafde751fdd1a287daf6ba8bacb438e5fef025a0b0160300f4a15"
     },
     {
       "change_id": "numuzxprkkswulzvorqooltzvspurull",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "3e5f35c5fd7ce865c8c4164bbe34101fdbd98367",
+      "immutable": true,
       "summary": "Put the setup record of first-attempt-evidence-hardening into its brief",
       "body": "The setup run first-attempt-evidence-hardening-setup left a 'Setup record' section in its record (jobs/setup.py writes it, in five fixed sections), and brief_queue.py put it into llm-dlc/loops/05-first-attempt-evidence-hardening.md and ~/code/scripts/analysis/05-first-attempt-evidence-hardening.md, for the domain agent.",
       "log_sha256": "9af5a5a5155eafde751fdd1a287daf6ba8bacb438e5fef025a0b0160300f4a15"
     },
     {
       "change_id": "qrvnzprkokzmzxkwpkzszntspyzorvzt",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "cecd399770386a967d0f600d76a8aa15bce5bf03",
+      "immutable": true,
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
       "log_sha256": "9af5a5a5155eafde751fdd1a287daf6ba8bacb438e5fef025a0b0160300f4a15"
@@ -58065,6 +58065,12 @@
       "bytes": 236576454,
       "lines": 137980,
       "gzip_bytes": 37512095,
+      "url": null
+    },
+    "f339cc38855143d36879130a080a3afdd3310008d254ef112655b76e5bd98eb1": {
+      "bytes": 248674281,
+      "lines": 145279,
+      "gzip_bytes": 39483361,
       "url": null
     },
     "f34618a13b12893e8d9b957ab76cd4ca318bed83089c5d2df834bf18c7100da7": {
