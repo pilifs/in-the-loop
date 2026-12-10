@@ -1,0 +1,30 @@
+Traceback (most recent call last):
+  File "/home/filip/code/in-the-loop/verification/.state/attempts/20261210-015235-publish-the-twelve-first-evidence-review-120b09dd2620/001-8e7059/work/verification/experiments/pr-first-attempt-evidence/writer_replay.py", line 113, in <module>
+    data = run(Path(tmp))
+  File "/home/filip/code/in-the-loop/verification/.state/attempts/20261210-015235-publish-the-twelve-first-evidence-review-120b09dd2620/001-8e7059/work/verification/experiments/pr-first-attempt-evidence/writer_replay.py", line 104, in run
+    command(work,env,[sys.executable,str(Path(__file__).resolve().relative_to(ROOT)),"--readback",str(answer)])
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/filip/code/in-the-loop/verification/.state/attempts/20261210-015235-publish-the-twelve-first-evidence-review-120b09dd2620/001-8e7059/work/verification/experiments/pr-first-attempt-evidence/writer_replay.py", line 21, in command
+    raise ValueError(f"{args[0]} {args[1]}: {result.stderr.decode(errors='replace')[-1800:]}")
+ValueError: /usr/bin/python3 verification/experiments/pr-first-attempt-evidence/writer_replay.py: Traceback (most recent call last):
+  File "/tmp/first-evidence-writer-7zvbk1b1/checkout/verification/experiments/pr-first-attempt-evidence/writer_replay.py", line 110, in <module>
+    Path(sys.argv[2]).write_text(json.dumps(readback(ROOT))+"\n")
+                                            ~~~~~~~~^^^^^^
+  File "/tmp/first-evidence-writer-7zvbk1b1/checkout/verification/experiments/pr-first-attempt-evidence/writer_replay.py", line 27, in readback
+    import project_review
+  File "/tmp/first-evidence-writer-7zvbk1b1/checkout/llm-dlc/tools/project_review.py", line 6, in <module>
+    from project_qualifiers import QUALIFIERS
+  File "/tmp/first-evidence-writer-7zvbk1b1/checkout/llm-dlc/tools/project_qualifiers.py", line 4, in <module>
+    from project_frame_transfer import QUALIFIER as FRAME
+  File "/tmp/first-evidence-writer-7zvbk1b1/checkout/llm-dlc/tools/project_frame_transfer.py", line 6, in <module>
+    from frame_qualifiers import ENTRIES
+  File "/tmp/first-evidence-writer-7zvbk1b1/checkout/llm-dlc/tools/frame_qualifiers.py", line 2, in <module>
+    from project_callback_entry import QUALIFIER as CALLBACK
+  File "/tmp/first-evidence-writer-7zvbk1b1/checkout/llm-dlc/tools/project_callback_entry.py", line 14, in <module>
+    from frame_evidence import CALLBACK_PROFILE as PROFILE, permission_graph, require, unchanged_controls
+  File "/tmp/first-evidence-writer-7zvbk1b1/checkout/llm-dlc/tools/frame_evidence.py", line 3, in <module>
+    from project_protocol import scalar_states, slot_permission
+  File "/tmp/first-evidence-writer-7zvbk1b1/checkout/llm-dlc/tools/project_protocol.py", line 15, in <module>
+    import slot_permission
+ModuleNotFoundError: No module named 'slot_permission'
+
