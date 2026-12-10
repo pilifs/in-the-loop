@@ -1,0 +1,54 @@
+{
+  "case": "codec-434",
+  "url": "https://github.com/apache/commons-codec/pull/434",
+  "revisions": {
+    "parent": "143dd5228c02e8ea5db8414aedd9efdb4f9d19ee",
+    "fix": "f890da3cb5320745009160065ffe95aeb23b91a1"
+  },
+  "setup": {
+    "case": "codec-434",
+    "request": "verification/setups/first-attempt-evidence-hardening/request.json",
+    "inputLock": "verification/setups/first-attempt-evidence-hardening/input-lock.json",
+    "inputLockSha256": "4172ab024c9fcbf9b56149cfbbe36404283393f7a52905848d7838c114368e59",
+    "record": "verification/setups/first-attempt-evidence-hardening/setup-record.json",
+    "recordSha256": "708d58a303670ebc9da53e7176056f598f2fe8511b0edf137d04be1f2b784804",
+    "task": "landed-tests",
+    "level": "tests-run",
+    "readinessKey": "6f034b839b32a8d40411d55db99f7b8ed5fbbf63b63a9dbd0d3a7535d245a6aa",
+    "receiptSha256": "3a8a63bb6b82d1df3eb0a4460510c72589f57b8ef7406d3c9d8951aff10e3909",
+    "bundle": "7cf9d6397690bd0bdf3d73b168b675da284d53cae0eb97520eccda909cdf426f",
+    "module": ".",
+    "resolutionJob": "20261210-033219-resolve-6f034b839b32-codec-434-build-the",
+    "taskJob": "20261210-034000-first-attempt-eviden-codec-434-landed-tes-e9224ab4"
+  },
+  "sandbox": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+  "sides": {
+    "parent": {
+      "jdk": "jdk-21.0.13-9-LTS",
+      "orderedClasspath": [
+        {
+          "file": "parent/commons-codec-1.22.1-SNAPSHOT.jar",
+          "sha256": "555af88c020a630f03fdeecc8935a7cf5cb680305bba65eb5452e286373377f8"
+        }
+      ],
+      "artifactInventoryOutput": {
+        "path": "verification/setups/first-attempt-evidence-hardening/out/codec-434/landed-tests/artifacts-parent.json",
+        "sha256": "c1d6a0842f7119760271d8b2bd36e56b6d72a7de812be76f009f8ebe1186f71f"
+      }
+    },
+    "fix": {
+      "jdk": "jdk-21.0.13-9-LTS",
+      "orderedClasspath": [
+        {
+          "file": "fix/commons-codec-1.22.1-SNAPSHOT.jar",
+          "sha256": "53aa87c18c4d3b419b031b85c734a3fd3c76ddaee34d2de7cca5669d3c9dc268"
+        }
+      ],
+      "artifactInventoryOutput": {
+        "path": "verification/setups/first-attempt-evidence-hardening/out/codec-434/landed-tests/artifacts-fix.json",
+        "sha256": "63130a82226c95d377d8ec6c9690bf537f80a7af3f943fbae5babd94fe94fd00"
+      }
+    }
+  },
+  "locateOriginalJars": "The offline resolution receipt names its consumer log and round. Beside that log, out-ROUND/artifacts contains the original side folders. Verify each JAR against the ordered classpath. Dependency paths are the bundle entries returned by jobs/classpath.py write."
+}

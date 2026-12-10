@@ -1,0 +1,9 @@
+# jsoup #2615 direct parser reassessment
+
+The original parent/fix pair and readiness receipt are in the jsoup input file. Use a fresh assessment named `commission05-parser`. The original first job `20261203-224225-pr-jsoup-2615-cc9e90-review-a406b1ee` stopped at q6’s class-origin check. The supplied historical review, plan and first stop make this assignment directed. Preserve those records.
+
+Register the original direct `Parser.parseInput` caller, q6 with two open templates at EOF, and q9 with the explicitly closed template/table. Use the original side-specific JARs. Freeze the plan, caller, predictions, controls, and the intended job before collecting new observations. The parent historically lacked a body with one parse error at q6. The fix appended an empty body with two errors. Both q9 readbacks had the body and zero errors. Record the fresh values and the origins and class digests of `Parser` and `HtmlTreeBuilder`. The registered direct call permits the facade to stay unloaded. Identify nested form structure and form ownership separately with the scope each existing receipt supports.
+
+For the deployment control, make a private copy in the job’s own output folder. Substitute same-name caller or provider bytes that preserve an observed return. Record both digests, the matching return, the ordinary checker’s reason for withholding the affected claim and the restored original’s result. Recheck the original JARs, registration and family record. Retain an independent receipt for this intervention alongside the first q6 and q9 readbacks.
+
+Publish and redeliver the identical receipts. Return the first registration and intended job, actual caller and provider hashes, per-side readbacks, independent control, intervention, job and generation IDs, and measured time and cost. Use the earlier receipt only as historical evidence for this fresh reassessment.
