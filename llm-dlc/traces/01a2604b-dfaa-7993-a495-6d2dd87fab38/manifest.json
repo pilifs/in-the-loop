@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "01a2604b-dfaa-7993-a495-6d2dd87fab38",
-  "status": "open",
+  "status": "ended",
   "title": null,
   "first_prompt": "You are the BRIEF AUTHOR for the pull requests listed in `verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessment",
   "client": {
@@ -12,56 +12,70 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-12-10T14:11:55.641Z",
-  "ended": "2026-12-10T14:16:30.387Z",
-  "duration_seconds": 275,
+  "ended": "2026-12-10T14:18:10.394Z",
+  "duration_seconds": 375,
   "stats": {
-    "turns": 1,
-    "api_calls": 23,
-    "tool_calls": 36,
+    "turns": 2,
+    "api_calls": 32,
+    "tool_calls": 49,
     "tool_errors": 2,
-    "compactions": 0,
-    "peak_context_tokens": 74318,
+    "compactions": 1,
+    "peak_context_tokens": 75768,
     "usage": {
-      "input_tokens": 63280,
-      "output_tokens": 6820,
-      "cache_read_input_tokens": 1305728,
+      "input_tokens": 89434,
+      "output_tokens": 8122,
+      "cache_read_input_tokens": 1759488,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 23,
-    "Bash": 13
+    "exec": 29,
+    "Bash": 20
   },
   "files_touched": [],
   "context_windows": [
     {
       "index": 0,
       "started": "2026-12-10T14:11:55.641Z",
-      "ended": "2026-12-10T14:16:30.387Z",
+      "ended": "2026-12-10T14:17:16.476Z",
       "turns": 1,
-      "api_calls": 23,
+      "api_calls": 27,
       "usage": {
-        "input_tokens": 63280,
-        "output_tokens": 6820,
-        "cache_read_input_tokens": 1305728,
+        "input_tokens": 64740,
+        "output_tokens": 7184,
+        "cache_read_input_tokens": 1604480,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 74318
+      "peak_context_tokens": 75768
+    },
+    {
+      "index": 1,
+      "started": "2026-12-10T14:17:16.480Z",
+      "ended": "2026-12-10T14:18:10.394Z",
+      "turns": 1,
+      "api_calls": 5,
+      "usage": {
+        "input_tokens": 24694,
+        "output_tokens": 938,
+        "cache_read_input_tokens": 155008,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 38068
     }
   ],
   "log": {
-    "sha256": "91bb66c5c87d89a05cf7a3f973f71c99eacd2ad2560cf2543d19690f0131145f",
-    "bytes": 646783,
-    "lines": 152,
-    "gzip_bytes": 127601,
-    "path": "llm-dlc/traces/01a2604b-dfaa-7993-a495-6d2dd87fab38/logs/91bb66c5c87d89a05cf7a3f973f71c99eacd2ad2560cf2543d19690f0131145f.jsonl.gz"
+    "sha256": "d0ccfeada86cb7601c1b9aed9e0a6e0bb9abdf064e8d171e972cb481da827acb",
+    "bytes": 1079117,
+    "lines": 222,
+    "gzip_bytes": 230416,
+    "path": "llm-dlc/traces/01a2604b-dfaa-7993-a495-6d2dd87fab38/logs/d0ccfeada86cb7601c1b9aed9e0a6e0bb9abdf064e8d171e972cb481da827acb.jsonl.gz"
   },
   "subagents": [],
   "commits": [
     {
       "change_id": "qntvuxukuwlxsrulzusxspyuxkoynrkr",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "bee887d7b036d6de252637dd3b668d2d1367d0d1",
+      "immutable": true,
       "summary": "Register serial recycler ownership for Jackson Core #1825",
       "body": "Pin five public caller histories covering release, reborrow, reversal and independent pool ownership. Record the scope of earlier concurrency evidence and the remaining original-driver question. The plan and material checks passed, and all 185 selected tests passed.",
       "log_sha256": "91bb66c5c87d89a05cf7a3f973f71c99eacd2ad2560cf2543d19690f0131145f"
@@ -72,6 +86,12 @@
       "bytes": 646783,
       "lines": 152,
       "gzip_bytes": 127601,
+      "url": null
+    },
+    "d0ccfeada86cb7601c1b9aed9e0a6e0bb9abdf064e8d171e972cb481da827acb": {
+      "bytes": 1079117,
+      "lines": 222,
+      "gzip_bytes": 230416,
       "url": null
     }
   },

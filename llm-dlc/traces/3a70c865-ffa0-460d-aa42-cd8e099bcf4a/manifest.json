@@ -1,0 +1,84 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "3a70c865-ffa0-460d-aa42-cd8e099bcf4a",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are the SETUP AGENT for `verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/intake-07-serial-lifecycle/",
+  "client": {
+    "tool": "claude-code",
+    "version": "2.1.341"
+  },
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-10T14:48:57.959Z",
+  "ended": "2026-12-10T14:50:49.597Z",
+  "duration_seconds": 112,
+  "stats": {
+    "turns": 1,
+    "api_calls": 13,
+    "tool_calls": 13,
+    "tool_errors": 0,
+    "compactions": 0,
+    "peak_context_tokens": 91546,
+    "usage": {
+      "input_tokens": 26,
+      "output_tokens": 7453,
+      "cache_read_input_tokens": 907421,
+      "cache_creation_input_tokens": 77639
+    }
+  },
+  "tools": {
+    "Bash": 11,
+    "Read": 1,
+    "Write": 1
+  },
+  "files_touched": [
+    "llm-dlc/loops/pr-jackson-core-1825-10df6e5d680b-brief-setup.md"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-10T14:48:57.959Z",
+      "ended": "2026-12-10T14:50:49.597Z",
+      "turns": 1,
+      "api_calls": 13,
+      "usage": {
+        "input_tokens": 26,
+        "output_tokens": 7453,
+        "cache_read_input_tokens": 907421,
+        "cache_creation_input_tokens": 77639
+      },
+      "peak_context_tokens": 91546
+    }
+  ],
+  "log": {
+    "sha256": "a46a826f65403431df08ffbfbd5c3af60078c31898ed04a2a3be99d4f3d7cae6",
+    "bytes": 811746,
+    "lines": 161,
+    "gzip_bytes": 204853,
+    "path": "llm-dlc/traces/3a70c865-ffa0-460d-aa42-cd8e099bcf4a/logs/a46a826f65403431df08ffbfbd5c3af60078c31898ed04a2a3be99d4f3d7cae6.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "vnpxutuxsotxoltkovoxwzrxmmupskqx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set up Jackson Core #1825 serial lifecycle (intake-07) from the existing request",
+      "body": "The setup of the intake-07-serial-lifecycle brief (S1–S5: one release and the next borrower on the concrete deque pool) reuses verification/setups/pr-jackson-core-1825-c5af6af50249/request.json, case pr-1825, and its offline receipts. The plan names one task, caller-runtime, for the route and the compile and observation roles, pinned to Temurin 21.0.13+9-LTS. It is ready at builds with the runtime closure kept (receipt df090069cb9c, naming parent JAR 81dd264f, fix JAR f24ef139 and JDK tree 254e8d04). setup.py record exits 0 with the plan complete. The template has changed since the request was filed, so expand would now add the parent wrapper's Maven 3.9.11 as a tool and would require pinning again. I restored that edit to the reused folder, which this phase may not land, and recorded the reason on the setup page. The routing file differs from the request's routingIndex in one row: the release note is now documentation/scope. That needs no task. No job was submitted.",
+      "log_sha256": "a46a826f65403431df08ffbfbd5c3af60078c31898ed04a2a3be99d4f3d7cae6"
+    }
+  ],
+  "logs": {
+    "a46a826f65403431df08ffbfbd5c3af60078c31898ed04a2a3be99d4f3d7cae6": {
+      "bytes": 811746,
+      "lines": 161,
+      "gzip_bytes": 204853,
+      "url": null
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-proof-line-6faf231b67e4bf796f"
+}
