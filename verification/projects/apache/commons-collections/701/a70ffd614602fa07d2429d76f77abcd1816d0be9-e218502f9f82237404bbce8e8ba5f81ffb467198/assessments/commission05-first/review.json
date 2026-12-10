@@ -1,0 +1,1310 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/apache/commons-collections/pull/701",
+  "kind": "landed",
+  "summary": "Check occurrence totals after iterator removal in both backed-view orders, and whether a primed reader notices each writer. Inspect the attached test classifier separately when its original archives are identified.",
+  "revisions": {
+    "parent": "a70ffd614602fa07d2429d76f77abcd1816d0be9",
+    "fix": "e218502f9f82237404bbce8e8ba5f81ffb467198"
+  },
+  "compare": "https://github.com/apache/commons-collections/compare/a70ffd614602fa07d2429d76f77abcd1816d0be9...e218502f9f82237404bbce8e8ba5f81ffb467198",
+  "submittedHead": "158e1c189f2982231c64959705b3acd7744f2e1d",
+  "targetTip": "1ecc3b70724833e0db92c730a255c9f1de05db2d",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "Q1",
+      "role": "Intent",
+      "subjectId": "subject-723e8c871630",
+      "method": "original-jvm",
+      "statement": "Removing red through the unique view, then blue through the entry view, leaves the exact surviving occurrences at both checkpoints. The parent lacks size and array consistency.",
+      "domain": "Add red × 3 then blue × 2 to HashMultiSet. Remove the named groups in red, blue order, using uniqueSet then entrySet. Read size, red count, blue count, isEmpty and the whole toArray after each removal.",
+      "basis": "The backed views remove one group. The independent occurrence ledger goes from (3,2) to (0,2) to (0,0). Size is the sum and the array enumerates each occurrence.",
+      "control": "Q3",
+      "falsifier": "Either fix snapshot differs, or the parent already has the two consistent snapshots. Other values also refute the exact side prediction.",
+      "requiresRoles": [
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "5/0/2/false/[blue, blue, null, null, null] -> 5/0/0/true/[null, null, null, null, null]"
+        },
+        "fix": {
+          "return": "2/0/2/false/[blue, blue] -> 0/0/0/true/[]"
+        }
+      },
+      "observerChallenge": {
+        "alternative": "Delete the key but forget the cached total, or charge one occurrence per removed key.",
+        "observation": "Read both complete ordered snapshots. After the first removal exactly two blue elements remain, and the final array must be empty.",
+        "independentControl": "On a fresh identically seeded multiset call remove(\"red\",3) then remove(\"blue\",2). Read the same two snapshots on each revision (Q3)."
+      },
+      "deployment": "pins",
+      "callProviders": [
+        "org.apache.commons.collections4.multiset.HashMultiSet",
+        "org.apache.commons.collections4.multiset.AbstractMapMultiSet",
+        "org.apache.commons.collections4.multiset.AbstractMapMultiSet$UniqueSetIterator",
+        "org.apache.commons.collections4.multiset.AbstractMapMultiSet$EntrySetIterator"
+      ],
+      "preparedClasses": {
+        "parent": {
+          "PublicCaller": "5e006b6c08da168e1ec8fc3d6151451052e337cbd015013abb219afeb37e6f8e",
+          "org.apache.commons.collections4.multiset.HashMultiSet": "c64d9708fbadbb47acdfa1262f123d1bddba2b4b88ed4c152a67dbfed3a0ed3f",
+          "org.apache.commons.collections4.multiset.AbstractMapMultiSet": "86d7bf8f3b02cb34dda8756cf03af3b7bde586088203a3284e60da26c49ba14d",
+          "org.apache.commons.collections4.multiset.AbstractMapMultiSet$UniqueSetIterator": "c8b820f3ae45e49c5654c5fa9b73a1b5a0611877eaf8e6715845fdf29d32dabf",
+          "org.apache.commons.collections4.multiset.AbstractMapMultiSet$EntrySetIterator": "46a839d028164abd9cd082d92e0efb054818a6937a867843c838571d117d90e0"
+        },
+        "fix": {
+          "PublicCaller": "5e006b6c08da168e1ec8fc3d6151451052e337cbd015013abb219afeb37e6f8e",
+          "org.apache.commons.collections4.multiset.HashMultiSet": "c64d9708fbadbb47acdfa1262f123d1bddba2b4b88ed4c152a67dbfed3a0ed3f",
+          "org.apache.commons.collections4.multiset.AbstractMapMultiSet": "4cec1f8ecacda05fd2ec2bd43a568be2406aceb14d1b8ebb6b352ee6d76d230b",
+          "org.apache.commons.collections4.multiset.AbstractMapMultiSet$UniqueSetIterator": "98e336f02a7d927f68349e1b084ddb15fc1068f69549db434f305f4d83e368d6",
+          "org.apache.commons.collections4.multiset.AbstractMapMultiSet$EntrySetIterator": "a51e4266f05c3364212c428761343bd34dced79bffe6a4cce99520b5b00b8aae"
+        }
+      },
+      "sides": {
+        "parent": {
+          "kind": "complete finite original JVM",
+          "conclusion": "matched",
+          "receipt": "runs/20261210-043223-pr-commons-collect-7-review-98dc3401/observations.json",
+          "qualificationSummary": "Observed all 2 selectors on the registered deployment."
+        },
+        "fix": {
+          "kind": "complete finite original JVM",
+          "conclusion": "matched",
+          "receipt": "runs/20261210-043223-pr-commons-collect-7-review-98dc3401/observations.json",
+          "qualificationSummary": "Observed all 2 selectors on the registered deployment."
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261210-043223-pr-commons-collect-7-review-98dc3401",
+        "receipt": "runs/20261210-043223-pr-commons-collect-7-review-98dc3401/change-plan/receipts/3174474bfe796423c996600410587ac082ffcd42002bc4bde99ecdc48fd81bf2.json",
+        "changePlan": "runs/20261210-043223-pr-commons-collect-7-review-98dc3401/change-plan/result.json"
+      }
+    },
+    {
+      "id": "Q2",
+      "role": "Variation",
+      "subjectId": "subject-723e8c871630",
+      "method": "original-jvm",
+      "statement": "The same accounting holds when the two view types exchange places. The parent lacks it in this order too.",
+      "domain": "Repeat Q1 changing only the view order to entrySet then uniqueSet. Keep the receiver, red then blue targets, multiplicities, and readback points fixed.",
+      "basis": "The two backed views expose the same groups with the same multiplicities.",
+      "control": "Q3",
+      "falsifier": "A correct final state with a stale intermediate total, any other fix tuple, or a parent tuple different from the registered one.",
+      "requiresRoles": [
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "5/0/2/false/[blue, blue, null, null, null] -> 5/0/0/true/[null, null, null, null, null]"
+        },
+        "fix": {
+          "return": "2/0/2/false/[blue, blue] -> 0/0/0/true/[]"
+        }
+      },
+      "observerChallenge": {
+        "alternative": "Repair only the unique-key iterator, letting its companion delete the entry without updating the total.",
+        "observation": "Removing red via entrySet must already give size 2 and [blue, blue] before uniqueSet removes blue. Read the final snapshot as well.",
+        "independentControl": "On a fresh identically seeded multiset call remove(\"red\",3) then remove(\"blue\",2). Read the same two snapshots on each revision (Q3)."
+      },
+      "deployment": "pins",
+      "callProviders": [
+        "org.apache.commons.collections4.multiset.HashMultiSet",
+        "org.apache.commons.collections4.multiset.AbstractMapMultiSet",
+        "org.apache.commons.collections4.multiset.AbstractMapMultiSet$UniqueSetIterator",
+        "org.apache.commons.collections4.multiset.AbstractMapMultiSet$EntrySetIterator"
+      ],
+      "preparedClasses": {
+        "parent": {
+          "PublicCaller": "5e006b6c08da168e1ec8fc3d6151451052e337cbd015013abb219afeb37e6f8e",
+          "org.apache.commons.collections4.multiset.HashMultiSet": "c64d9708fbadbb47acdfa1262f123d1bddba2b4b88ed4c152a67dbfed3a0ed3f",
+          "org.apache.commons.collections4.multiset.AbstractMapMultiSet": "86d7bf8f3b02cb34dda8756cf03af3b7bde586088203a3284e60da26c49ba14d",
+          "org.apache.commons.collections4.multiset.AbstractMapMultiSet$UniqueSetIterator": "c8b820f3ae45e49c5654c5fa9b73a1b5a0611877eaf8e6715845fdf29d32dabf",
+          "org.apache.commons.collections4.multiset.AbstractMapMultiSet$EntrySetIterator": "46a839d028164abd9cd082d92e0efb054818a6937a867843c838571d117d90e0"
+        },
+        "fix": {
+          "PublicCaller": "5e006b6c08da168e1ec8fc3d6151451052e337cbd015013abb219afeb37e6f8e",
+          "org.apache.commons.collections4.multiset.HashMultiSet": "c64d9708fbadbb47acdfa1262f123d1bddba2b4b88ed4c152a67dbfed3a0ed3f",
+          "org.apache.commons.collections4.multiset.AbstractMapMultiSet": "4cec1f8ecacda05fd2ec2bd43a568be2406aceb14d1b8ebb6b352ee6d76d230b",
+          "org.apache.commons.collections4.multiset.AbstractMapMultiSet$UniqueSetIterator": "98e336f02a7d927f68349e1b084ddb15fc1068f69549db434f305f4d83e368d6",
+          "org.apache.commons.collections4.multiset.AbstractMapMultiSet$EntrySetIterator": "a51e4266f05c3364212c428761343bd34dced79bffe6a4cce99520b5b00b8aae"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "Q2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "5/0/2/false/[blue, blue, null, null, null] -> 5/0/0/true/[null, null, null, null, null]"
+          },
+          "receipt": "runs/20261210-043223-pr-commons-collect-7-review-98dc3401/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "Q2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "2/0/2/false/[blue, blue] -> 0/0/0/true/[]"
+          },
+          "receipt": "runs/20261210-043223-pr-commons-collect-7-review-98dc3401/observations.json",
+          "deployment": "pins"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261210-043223-pr-commons-collect-7-review-98dc3401",
+        "receipt": "runs/20261210-043223-pr-commons-collect-7-review-98dc3401/change-plan/receipts/be71dcd18e03ab0937bb24e564e09dad6c2e5204826f2496468cfc3bc55a9011.json",
+        "changePlan": "runs/20261210-043223-pr-commons-collect-7-review-98dc3401/change-plan/result.json"
+      }
+    },
+    {
+      "id": "Q3",
+      "role": "Control",
+      "subjectId": "subject-723e8c871630",
+      "method": "original-jvm",
+      "statement": "Explicit removal through the owner gives both consistent snapshots on each revision.",
+      "domain": "Use the Q1 seed. Call remove(\"red\",3), snapshot, remove(\"blue\",2), snapshot.",
+      "basis": "The two counts were inserted by the caller. The count-removal API removes up to the requested multiplicity.",
+      "control": "Q5",
+      "falsifier": "Either revision produces a snapshot other than the predicted survivor then empty state.",
+      "requiresRoles": [
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "2/0/2/false/[blue, blue] -> 0/0/0/true/[]"
+        },
+        "fix": {
+          "return": "2/0/2/false/[blue, blue] -> 0/0/0/true/[]"
+        }
+      },
+      "observerChallenge": {
+        "alternative": "Treat a counted direct removal as a single removal or clear the other key.",
+        "observation": "Read both counts, total, emptiness and the entire array at each checkpoint.",
+        "independentControl": "Q5 primes one reader on k × 3 and removes one k through the owner. Both sides must report size and count 2 and reject the reader's next().",
+        "remainingQuestion": "Does the iterator removal path agree with the direct counted-removal history at both checkpoints?"
+      },
+      "deployment": "pins",
+      "callProviders": [
+        "org.apache.commons.collections4.multiset.HashMultiSet",
+        "org.apache.commons.collections4.multiset.AbstractMapMultiSet"
+      ],
+      "preparedClasses": {
+        "parent": {
+          "PublicCaller": "5e006b6c08da168e1ec8fc3d6151451052e337cbd015013abb219afeb37e6f8e",
+          "org.apache.commons.collections4.multiset.HashMultiSet": "c64d9708fbadbb47acdfa1262f123d1bddba2b4b88ed4c152a67dbfed3a0ed3f",
+          "org.apache.commons.collections4.multiset.AbstractMapMultiSet": "86d7bf8f3b02cb34dda8756cf03af3b7bde586088203a3284e60da26c49ba14d"
+        },
+        "fix": {
+          "PublicCaller": "5e006b6c08da168e1ec8fc3d6151451052e337cbd015013abb219afeb37e6f8e",
+          "org.apache.commons.collections4.multiset.HashMultiSet": "c64d9708fbadbb47acdfa1262f123d1bddba2b4b88ed4c152a67dbfed3a0ed3f",
+          "org.apache.commons.collections4.multiset.AbstractMapMultiSet": "4cec1f8ecacda05fd2ec2bd43a568be2406aceb14d1b8ebb6b352ee6d76d230b"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "Q3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "2/0/2/false/[blue, blue] -> 0/0/0/true/[]"
+          },
+          "receipt": "runs/20261210-043223-pr-commons-collect-7-review-98dc3401/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "Q3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "2/0/2/false/[blue, blue] -> 0/0/0/true/[]"
+          },
+          "receipt": "runs/20261210-043223-pr-commons-collect-7-review-98dc3401/observations.json",
+          "deployment": "pins"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261210-043223-pr-commons-collect-7-review-98dc3401",
+        "receipt": "runs/20261210-043223-pr-commons-collect-7-review-98dc3401/change-plan/receipts/9307e959db04186cc2ceaef43fdd6ea49cf5de39563a7537096faa70025f4591.json",
+        "changePlan": "runs/20261210-043223-pr-commons-collect-7-review-98dc3401/change-plan/result.json"
+      }
+    },
+    {
+      "id": "Q4",
+      "role": "Challenge",
+      "subjectId": "subject-723e8c871630",
+      "method": "original-jvm",
+      "statement": "A primed occurrence iterator detects entry-view removal on its next read. The parent can return a buffered copy of the deleted element.",
+      "domain": "Seed k × 3. Advance an ordinary reader once. A fresh entrySet iterator advances and removes k. Read size and getCount(k), then call reader.next().",
+      "basis": "MultiSet.iterator() documents fail-fast traversal. A second buffered occurrence distinguishes the multiset's own modification tracking from backing-map detection.",
+      "control": "Q5",
+      "falsifier": "The landed reader returns k after removal, either state differs, or the parent already rejects the primed read.",
+      "requiresRoles": [
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "k/3/0/k"
+        },
+        "fix": {
+          "return": "k/0/0/java.util.ConcurrentModificationException"
+        }
+      },
+      "observerChallenge": {
+        "alternative": "Repair size and the occurrence array but leave the saved occurrence iterator's modification version unchanged.",
+        "observation": "Read the first k, total, count, then the returned value or the exact exception type from the old reader.",
+        "independentControl": "Q5 primes one reader on k × 3 and removes one k through the owner. Both sides must report size and count 2 and reject the reader's next()."
+      },
+      "deployment": "pins",
+      "callProviders": [
+        "org.apache.commons.collections4.multiset.HashMultiSet",
+        "org.apache.commons.collections4.multiset.AbstractMapMultiSet",
+        "org.apache.commons.collections4.multiset.AbstractMapMultiSet$EntrySetIterator",
+        "org.apache.commons.collections4.multiset.AbstractMapMultiSet$MapBasedMultiSetIterator"
+      ],
+      "preparedClasses": {
+        "parent": {
+          "PublicCaller": "5e006b6c08da168e1ec8fc3d6151451052e337cbd015013abb219afeb37e6f8e",
+          "org.apache.commons.collections4.multiset.HashMultiSet": "c64d9708fbadbb47acdfa1262f123d1bddba2b4b88ed4c152a67dbfed3a0ed3f",
+          "org.apache.commons.collections4.multiset.AbstractMapMultiSet": "86d7bf8f3b02cb34dda8756cf03af3b7bde586088203a3284e60da26c49ba14d",
+          "org.apache.commons.collections4.multiset.AbstractMapMultiSet$EntrySetIterator": "46a839d028164abd9cd082d92e0efb054818a6937a867843c838571d117d90e0",
+          "org.apache.commons.collections4.multiset.AbstractMapMultiSet$MapBasedMultiSetIterator": "6f1a2052d7f07f1951e581fa4bb8baf373f47087a590fd0054ae38eb21c88110"
+        },
+        "fix": {
+          "PublicCaller": "5e006b6c08da168e1ec8fc3d6151451052e337cbd015013abb219afeb37e6f8e",
+          "org.apache.commons.collections4.multiset.HashMultiSet": "c64d9708fbadbb47acdfa1262f123d1bddba2b4b88ed4c152a67dbfed3a0ed3f",
+          "org.apache.commons.collections4.multiset.AbstractMapMultiSet": "4cec1f8ecacda05fd2ec2bd43a568be2406aceb14d1b8ebb6b352ee6d76d230b",
+          "org.apache.commons.collections4.multiset.AbstractMapMultiSet$EntrySetIterator": "a51e4266f05c3364212c428761343bd34dced79bffe6a4cce99520b5b00b8aae",
+          "org.apache.commons.collections4.multiset.AbstractMapMultiSet$MapBasedMultiSetIterator": "8cca0a7585e1322be90b9a1c23a2022eeeb738d5d103241400e73e4d0175b647"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "Q4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "k/3/0/k"
+          },
+          "receipt": "runs/20261210-043223-pr-commons-collect-7-review-98dc3401/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "Q4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "k/0/0/java.util.ConcurrentModificationException"
+          },
+          "receipt": "runs/20261210-043223-pr-commons-collect-7-review-98dc3401/observations.json",
+          "deployment": "pins"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261210-043223-pr-commons-collect-7-review-98dc3401",
+        "receipt": "runs/20261210-043223-pr-commons-collect-7-review-98dc3401/change-plan/receipts/dc5649f26f7e67b7a96514baecdf5d0d0ae496aa95305c27cff1ced0fb1a0ad5.json",
+        "changePlan": "runs/20261210-043223-pr-commons-collect-7-review-98dc3401/change-plan/result.json"
+      }
+    },
+    {
+      "id": "Q5",
+      "role": "Control",
+      "subjectId": "subject-723e8c871630",
+      "method": "original-jvm",
+      "statement": "A direct one-copy decrement invalidates a previously primed occurrence reader on both revisions.",
+      "domain": "Seed k × 3 and prime reader.next(). Call owner.remove(\"k\",1), read size and count, then reader.next().",
+      "basis": "The documented fail-fast reader and the counted-removal API jointly predict rejection with two occurrences left. The pinned testMultiSetIteratorFail also exercises owner removal.",
+      "control": "Q3",
+      "falsifier": "A returned k, a different exception, or state other than 2/2 on either side.",
+      "requiresRoles": [
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "k/2/2/java.util.ConcurrentModificationException"
+        },
+        "fix": {
+          "return": "k/2/2/java.util.ConcurrentModificationException"
+        }
+      },
+      "observerChallenge": {
+        "alternative": "Invalidate only when the backing key disappears.",
+        "observation": "Keep the key present with count 2 and read the exact exception from the pre-existing reader.",
+        "independentControl": "Q3 removes three red and two blue occurrences directly on a separate receiver and checks the exact surviving and empty snapshots on both pins.",
+        "remainingQuestion": "Does every writer that changes multiplicity invalidate an already primed, distinct reader?"
+      },
+      "deployment": "pins",
+      "callProviders": [
+        "org.apache.commons.collections4.multiset.HashMultiSet",
+        "org.apache.commons.collections4.multiset.AbstractMapMultiSet",
+        "org.apache.commons.collections4.multiset.AbstractMapMultiSet$MapBasedMultiSetIterator"
+      ],
+      "preparedClasses": {
+        "parent": {
+          "PublicCaller": "5e006b6c08da168e1ec8fc3d6151451052e337cbd015013abb219afeb37e6f8e",
+          "org.apache.commons.collections4.multiset.HashMultiSet": "c64d9708fbadbb47acdfa1262f123d1bddba2b4b88ed4c152a67dbfed3a0ed3f",
+          "org.apache.commons.collections4.multiset.AbstractMapMultiSet": "86d7bf8f3b02cb34dda8756cf03af3b7bde586088203a3284e60da26c49ba14d",
+          "org.apache.commons.collections4.multiset.AbstractMapMultiSet$MapBasedMultiSetIterator": "6f1a2052d7f07f1951e581fa4bb8baf373f47087a590fd0054ae38eb21c88110"
+        },
+        "fix": {
+          "PublicCaller": "5e006b6c08da168e1ec8fc3d6151451052e337cbd015013abb219afeb37e6f8e",
+          "org.apache.commons.collections4.multiset.HashMultiSet": "c64d9708fbadbb47acdfa1262f123d1bddba2b4b88ed4c152a67dbfed3a0ed3f",
+          "org.apache.commons.collections4.multiset.AbstractMapMultiSet": "4cec1f8ecacda05fd2ec2bd43a568be2406aceb14d1b8ebb6b352ee6d76d230b",
+          "org.apache.commons.collections4.multiset.AbstractMapMultiSet$MapBasedMultiSetIterator": "8cca0a7585e1322be90b9a1c23a2022eeeb738d5d103241400e73e4d0175b647"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "Q5",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "k/2/2/java.util.ConcurrentModificationException"
+          },
+          "receipt": "runs/20261210-043223-pr-commons-collect-7-review-98dc3401/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "Q5",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "k/2/2/java.util.ConcurrentModificationException"
+          },
+          "receipt": "runs/20261210-043223-pr-commons-collect-7-review-98dc3401/observations.json",
+          "deployment": "pins"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261210-043223-pr-commons-collect-7-review-98dc3401",
+        "receipt": "runs/20261210-043223-pr-commons-collect-7-review-98dc3401/change-plan/receipts/59b5f8f1f354c327e560ed64c6d280cde5c50a752d98f63e4cc573f5e10886e6.json",
+        "changePlan": "runs/20261210-043223-pr-commons-collect-7-review-98dc3401/change-plan/result.json"
+      }
+    },
+    {
+      "id": "Q6",
+      "role": "Remaining defect",
+      "subjectId": "subject-723e8c871630",
+      "method": "original-jvm",
+      "statement": "On both revisions a second occurrence iterator removes one of three copies of \"k\". With size() and getCount(\"k\") both 2, the primed reader.next() returns \"k\". The same read after direct remove(\"k\", 1) throws ConcurrentModificationException at the same 2/2 state (Q5).",
+      "domain": "Repeat Q5, using a separate ordinary iterator's next() and remove() as the one-copy writer. Both iterators are used on the same thread.",
+      "basis": "MultiSet.iterator() promises fail-fast traversal. The direct decrement in Q5 leaves the identical owner state. In the pinned occurrence writer, decrementing the count and total leaves the saved modification version intact.",
+      "control": "Q5",
+      "falsifier": "Either reader rejects the stale read, or the two histories do not leave the same 2/2 owner state.",
+      "requiresRoles": [
+        "observation"
+      ],
+      "expected": {
+        "parent": {
+          "return": "k/2/2/k"
+        },
+        "fix": {
+          "return": "k/2/2/k"
+        }
+      },
+      "observerChallenge": {
+        "alternative": "All supported one-copy removals update the version watched by other occurrence iterators.",
+        "observation": "Read the reader's first k, then size and count 2, then whether its next returns k or throws ConcurrentModificationException.",
+        "independentControl": "Q5 primes one reader on k × 3 and removes one k through the owner. Both sides must report size and count 2 and reject the reader's next()."
+      },
+      "deployment": "pins",
+      "callProviders": [
+        "org.apache.commons.collections4.multiset.HashMultiSet",
+        "org.apache.commons.collections4.multiset.AbstractMapMultiSet",
+        "org.apache.commons.collections4.multiset.AbstractMapMultiSet$MapBasedMultiSetIterator"
+      ],
+      "preparedClasses": {
+        "parent": {
+          "PublicCaller": "5e006b6c08da168e1ec8fc3d6151451052e337cbd015013abb219afeb37e6f8e",
+          "org.apache.commons.collections4.multiset.HashMultiSet": "c64d9708fbadbb47acdfa1262f123d1bddba2b4b88ed4c152a67dbfed3a0ed3f",
+          "org.apache.commons.collections4.multiset.AbstractMapMultiSet": "86d7bf8f3b02cb34dda8756cf03af3b7bde586088203a3284e60da26c49ba14d",
+          "org.apache.commons.collections4.multiset.AbstractMapMultiSet$MapBasedMultiSetIterator": "6f1a2052d7f07f1951e581fa4bb8baf373f47087a590fd0054ae38eb21c88110"
+        },
+        "fix": {
+          "PublicCaller": "5e006b6c08da168e1ec8fc3d6151451052e337cbd015013abb219afeb37e6f8e",
+          "org.apache.commons.collections4.multiset.HashMultiSet": "c64d9708fbadbb47acdfa1262f123d1bddba2b4b88ed4c152a67dbfed3a0ed3f",
+          "org.apache.commons.collections4.multiset.AbstractMapMultiSet": "4cec1f8ecacda05fd2ec2bd43a568be2406aceb14d1b8ebb6b352ee6d76d230b",
+          "org.apache.commons.collections4.multiset.AbstractMapMultiSet$MapBasedMultiSetIterator": "8cca0a7585e1322be90b9a1c23a2022eeeb738d5d103241400e73e4d0175b647"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "Q6",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "k/2/2/k"
+          },
+          "receipt": "runs/20261210-043223-pr-commons-collect-7-review-98dc3401/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "Q6",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "k/2/2/k"
+          },
+          "receipt": "runs/20261210-043223-pr-commons-collect-7-review-98dc3401/observations.json",
+          "deployment": "pins"
+        }
+      },
+      "paired": {
+        "status": "established",
+        "job": "20261210-043223-pr-commons-collect-7-review-98dc3401",
+        "receipt": "runs/20261210-043223-pr-commons-collect-7-review-98dc3401/change-plan/receipts/d4d1888e647f92ffe49296b401a177a5fd83200cd829e9f45e6a8bcd31a2ba46.json",
+        "changePlan": "runs/20261210-043223-pr-commons-collect-7-review-98dc3401/change-plan/result.json"
+      }
+    },
+    {
+      "id": "Q7",
+      "role": "Intent",
+      "subjectId": "subject-76beb519ebb5",
+      "method": "artifact-check",
+      "statement": "An attached test archive exposes the new view-removal regression to a downstream test inventory reader only on the landed side.",
+      "domain": "Open the original tests classifier on each pin. In its AbstractMultiSetTest.class read the declared package-private, nonstatic, zero-argument void method testMultiSetViewIteratorRemoveKeepsSizeConsistent and its Jupiter Test annotation.",
+      "basis": "The root POM binds test-jar. The source adds that annotated method to the common test superclass only on the fix.",
+      "control": "Q8",
+      "falsifier": "A missing archive or unreadable member withholds the result. Any parent declaration of the named zero-argument void method refutes absence. Missing or incorrect signature, visibility, instance status or Jupiter marker on the fix refutes the landed prediction.",
+      "requiresRoles": [
+        "observation",
+        "compile"
+      ],
+      "expected": {
+        "parent": {
+          "return": "absent"
+        },
+        "fix": {
+          "return": "annotated"
+        }
+      },
+      "observerChallenge": {
+        "alternative": "Publish the old test class under the unchanged member name, or omit the Jupiter annotation.",
+        "observation": "Require an identifiable, readable class member on both sides. Report absent only for a missing method in that member; report annotated only for a matching signature and runtime-visible marker.",
+        "independentControl": "Read the pre-existing Jupiter testMultiSetIteratorRemoveProtectsInvariants() in the very same original classifier (Q8)."
+      },
+      "blocker": "Identify the original commons-collections4-4.6.0-SNAPSHOT-tests.jar and the digest of its AbstractMultiSetTest.class member at each pin. The family landed-tests receipt stages main JARs and their runtime closure. Register the archive reader's bound inputs before measuring it.",
+      "sides": {
+        "parent": {
+          "claim": "Q7",
+          "side": "parent",
+          "kind": "open",
+          "blocker": "compile: the requested task has no passed readiness receipt: the plan names `attached-test-jar`, and the setup has no passed task of that name and records no mapping for it (its tasks: `landed-tests` at `tests-run`). Add the task, map it to one that meets the role (`jobs/setup.py map`), or revise the plan to name the task that was prepared (`project_plan.py revise`)",
+          "conclusion": "withheld at admission",
+          "admissionReceipt": "runs/20261210-043223-pr-commons-collect-7-review-98dc3401/execution.json"
+        },
+        "fix": {
+          "claim": "Q7",
+          "side": "fix",
+          "kind": "open",
+          "blocker": "compile: the requested task has no passed readiness receipt: the plan names `attached-test-jar`, and the setup has no passed task of that name and records no mapping for it (its tasks: `landed-tests` at `tests-run`). Add the task, map it to one that meets the role (`jobs/setup.py map`), or revise the plan to name the task that was prepared (`project_plan.py revise`)",
+          "conclusion": "withheld at admission",
+          "admissionReceipt": "runs/20261210-043223-pr-commons-collect-7-review-98dc3401/execution.json"
+        }
+      }
+    },
+    {
+      "id": "Q8",
+      "role": "Control",
+      "subjectId": "subject-76beb519ebb5",
+      "method": "artifact-check",
+      "statement": "The pre-existing occurrence-removal regression remains available in the attached test class on both pins.",
+      "domain": "Read testMultiSetIteratorRemoveProtectsInvariants() from the same archive member and check its declaration and Jupiter Test annotation.",
+      "basis": "Both pinned superclass sources already declare this package-private instance test.",
+      "control": "Q8",
+      "falsifier": "The original class member is readable but either declaration has the wrong signature, access, instance status or Jupiter annotation, or the two marker results were not read independently.",
+      "requiresRoles": [
+        "observation",
+        "compile"
+      ],
+      "expected": {
+        "parent": {
+          "return": "protects=annotated/fail=annotated"
+        },
+        "fix": {
+          "return": "protects=annotated/fail=annotated"
+        }
+      },
+      "observerChallenge": {
+        "alternative": "Lose the existing regression while shipping a newly compiled superclass.",
+        "observation": "Read both named declarations and their annotations. Return protects=annotated/fail=annotated only when both match, preserving an independent result for the sentinel.",
+        "independentControl": "In each original member also resolve the unchanged testMultiSetIteratorFail()V with its Jupiter annotation as a second positive sentinel.",
+        "remainingQuestion": "Does the classifier contain the new annotated regression as well, and what would an actual downstream Jupiter run execute?"
+      },
+      "blocker": "Identify the original commons-collections4-4.6.0-SNAPSHOT-tests.jar and the digest of its AbstractMultiSetTest.class member at each pin. The family landed-tests receipt stages main JARs and their runtime closure. Register the archive reader's bound inputs before measuring it.",
+      "sides": {
+        "parent": {
+          "claim": "Q8",
+          "side": "parent",
+          "kind": "open",
+          "blocker": "compile: the requested task has no passed readiness receipt: the plan names `attached-test-jar`, and the setup has no passed task of that name and records no mapping for it (its tasks: `landed-tests` at `tests-run`). Add the task, map it to one that meets the role (`jobs/setup.py map`), or revise the plan to name the task that was prepared (`project_plan.py revise`)",
+          "conclusion": "withheld at admission",
+          "admissionReceipt": "runs/20261210-043223-pr-commons-collect-7-review-98dc3401/execution.json"
+        },
+        "fix": {
+          "claim": "Q8",
+          "side": "fix",
+          "kind": "open",
+          "blocker": "compile: the requested task has no passed readiness receipt: the plan names `attached-test-jar`, and the setup has no passed task of that name and records no mapping for it (its tasks: `landed-tests` at `tests-run`). Add the task, map it to one that meets the role (`jobs/setup.py map`), or revise the plan to name the task that was prepared (`project_plan.py revise`)",
+          "conclusion": "withheld at admission",
+          "admissionReceipt": "runs/20261210-043223-pr-commons-collect-7-review-98dc3401/execution.json"
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261210-043223-pr-commons-collect-7-review-a8c4c210",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "86e79edbc386b1195efd9cf1fdc6830203717f99",
+      "finishedAt": "2026-12-10T05:24:32+00:00",
+      "receiptSha256": "364557a903cfaaa949d1b9f8a3cd2a9305aa4f02900c3eda9d60493ca41aec54",
+      "specification": "../../../../../../../jobs/2026/12/10/20261210-043223-pr-commons-collect-7-review-a8c4c210.json",
+      "wallSeconds": 167.6,
+      "evidence": "runs/20261210-043223-pr-commons-collect-7-review-a8c4c210/execution.json"
+    },
+    {
+      "job": "20261210-043223-pr-commons-collect-7-review-98dc3401",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "14955fc5b3efc472885f61de9a870e55e17e2984",
+      "finishedAt": "2026-12-10T05:33:56+00:00",
+      "receiptSha256": "3a8947ca7d20061b6235f9401579c9616e398fa0a22df7af42a4af0143d820f7",
+      "specification": "../../../../../../../jobs/2026/12/10/20261210-043223-pr-commons-collect-7-review-98dc3401.json",
+      "wallSeconds": 205.9,
+      "changePlan": "runs/20261210-043223-pr-commons-collect-7-review-98dc3401/change-plan/result.json",
+      "evidence": "runs/20261210-043223-pr-commons-collect-7-review-98dc3401/execution.json",
+      "reusedObservations": {
+        "from": "20261210-043223-pr-commons-collect-7-review-a8c4c210",
+        "measuredBy": "20261210-043223-pr-commons-collect-7-review-a8c4c210",
+        "key": "9308199c7b6bd778e611fb85c7a8da95486e94cd6cacea6f2d5d02a0593c322c",
+        "records": {
+          "observations.json": "6cbd64485dab6f2652663f296f5ac9392b482578a8ead31286e5a686aa8ab989",
+          "runtime.json": "5bc05b7ceab0161df10d18e96c0f37ae904b6f4d82c2209c4037efafce460e9a"
+        }
+      },
+      "openPairedClaims": {}
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/first-attempt-evidence-hardening/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-21.0.13-9-LTS",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/07b014260762a4dd60e31df3423d4a5c44e0a740905c5f5a7c23509e08c7d98e.json",
+        "job": "20261210-034000-first-attempt-eviden-collections-701-land-3da4d0d6",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "Q3",
+      "Q5",
+      "Q8"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 12,
+      "open": 4
+    },
+    "timeToFirstUsefulSeconds": 3128.942924,
+    "maintainerQuestions": 0,
+    "openFormalSides": 0
+  },
+  "questions": [],
+  "priorWork": "The family setup supplies the exact two product JARs and Codec order. The earlier-work lookup names no same-pair review or shared fixture. The unrelated #692 count/size fixture and #731 classifier setup provide procedural precedents only.",
+  "planRevision": {
+    "revision": 1,
+    "planSha256": "01cd8cd6bab1e362c944eaf8bbbe08900a1b794f3318444083d45d142b764ea6",
+    "frozenSha256": "39681b5bfda87c61b1aa446209a9e9e20fd7a95c4cc26192278090388f82a36e",
+    "revisions": [
+      {
+        "revision": 1,
+        "by": {
+          "phase": "domain",
+          "run": "pr-commons-collect-701-3c0a3c64defd-brief"
+        },
+        "at": "2026-12-10T05:19:11Z",
+        "what": "Bind Q1 through Q6 to the separately compiled caller and original provider class members. Register both view-order selectors with their Q3 control and state the Q6 reader call beside Q5.",
+        "why": "The generated plan fixed the predictions and histories. The two compiles and the per-pin inventory checks now identify the exact bytes on which the first job must observe them.",
+        "kinds": [
+          "check",
+          "control",
+          "prediction",
+          "question"
+        ],
+        "planSha256": "01cd8cd6bab1e362c944eaf8bbbe08900a1b794f3318444083d45d142b764ea6",
+        "registers": [
+          "*",
+          "Q1",
+          "Q2",
+          "Q3",
+          "Q4",
+          "Q5",
+          "Q6"
+        ]
+      }
+    ]
+  },
+  "planSha256": "01cd8cd6bab1e362c944eaf8bbbe08900a1b794f3318444083d45d142b764ea6",
+  "assessment": "commission05-first",
+  "firstPublicationStop": {
+    "receipt": "first-publication-stop.json",
+    "sha256": "8ec9b019ea511da147408294c4c2617ec170fa2a1bb995bdcfd889ce86517c39",
+    "reason": "20261210-034000-first-attempt-eviden-collections-701-land-3da4d0d6: recover the original output verification/setups/first-attempt-evidence-hardening/out/collections-701/landed-tests/artifacts-fix.json at its recorded digest"
+  },
+  "originalDeployment": "original-deployment.json",
+  "evidenceNotes": {
+    "path": "evidence-notes.md",
+    "sha256": "36209528a217b5a8136edb8c1046def7fb61820fdac8a34cebb7cf09e1f7d0d6"
+  },
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/apache/commons-collections/pull/701",
+    "revisions": {
+      "parent": "a70ffd614602fa07d2429d76f77abcd1816d0be9",
+      "fix": "e218502f9f82237404bbce8e8ba5f81ffb467198"
+    },
+    "trees": {
+      "parent": "9b07844763da614623f4e0c4d3a33fb382e1e57d",
+      "fix": "d56966653251cdd6f29f88d7b0e0ae404b1b6434"
+    },
+    "changedFiles": 2,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-723e8c871630",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "src/main/java/org/apache/commons/collections4/multiset/AbstractMapMultiSet.java",
+            "blob": "85eb3dbc09468739ee5d31e44ebf946542059b62",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "commons-collections4",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "69dbf6b44f155e9dfac63f39a4fdea24e7e2b8f7"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "src/main/java/org/apache/commons/collections4/multiset/AbstractMapMultiSet.java",
+            "blob": "fc1dc9907eecad934dec2cc407f44ca4d08dd726",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "commons-collections4",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "69dbf6b44f155e9dfac63f39a4fdea24e7e2b8f7"
+            }
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      },
+      {
+        "id": "subject-76beb519ebb5",
+        "subject": "published-test-tooling",
+        "consumer": "downstream consumers of the attached test JAR",
+        "relation": "intent",
+        "method": "artifact-check",
+        "decision": "focused",
+        "minimumInput": "the commons-collections4:tests test JAR, its member inventory and a consumer",
+        "rationale": [
+          "The declaring POM binds the test-jar goal to package test classes and resources."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "src/test/java/org/apache/commons/collections4/multiset/AbstractMultiSetTest.java",
+            "blob": "a4887c86744dce600571d1dae94c61a0a641c73a",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "commons-collections4",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "69dbf6b44f155e9dfac63f39a4fdea24e7e2b8f7",
+              "testArchive": "tests"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "src/test/java/org/apache/commons/collections4/multiset/AbstractMultiSetTest.java",
+            "blob": "966ae6f1ba8a5aaa0df8a1f7558cc69f4d49d0ec",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "commons-collections4",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "69dbf6b44f155e9dfac63f39a4fdea24e7e2b8f7",
+              "testArchive": "tests"
+            }
+          }
+        ],
+        "question": "What does the change to published-test-tooling mean for downstream consumers of the attached test JAR?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "Q1",
+      "domain": "Add red × 3 then blue × 2 to HashMultiSet. Remove the named groups in red, blue order, using uniqueSet then entrySet. Read size, red count, blue count, isEmpty and the whole toArray after each removal.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "Removing red through the unique view, then blue through the entry view, leaves the exact surviving occurrences at both checkpoints. The parent lacks size and array consistency.",
+      "basis": "The backed views remove one group. The independent occurrence ledger goes from (3,2) to (0,2) to (0,0). Size is the sum and the array enumerates each occurrence.",
+      "falsifier": "Either fix snapshot differs, or the parent already has the two consistent snapshots. Other values also refute the exact side prediction.",
+      "control": "Q3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "complete finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": false,
+        "fix": true
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "observed": false,
+          "receipt": "runs/20261210-043223-pr-commons-collect-7-review-98dc3401/observations.json"
+        },
+        "fix": {
+          "outcome": "matched",
+          "observed": true,
+          "receipt": "runs/20261210-043223-pr-commons-collect-7-review-98dc3401/observations.json"
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": "runs/20261210-043223-pr-commons-collect-7-review-98dc3401/change-plan/receipts/3174474bfe796423c996600410587ac082ffcd42002bc4bde99ecdc48fd81bf2.json",
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "Q2",
+      "domain": "Repeat Q1 changing only the view order to entrySet then uniqueSet. Keep the receiver, red then blue targets, multiplicities, and readback points fixed.",
+      "role": "Variation",
+      "population": "new",
+      "statement": "The same accounting holds when the two view types exchange places. The parent lacks it in this order too.",
+      "basis": "The two backed views expose the same groups with the same multiplicities.",
+      "falsifier": "A correct final state with a stale intermediate total, any other fix tuple, or a parent tuple different from the registered one.",
+      "control": "Q3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "5/0/2/false/[blue, blue, null, null, null] -> 5/0/0/true/[null, null, null, null, null]"
+        },
+        "fix": {
+          "return": "2/0/2/false/[blue, blue] -> 0/0/0/true/[]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261210-043223-pr-commons-collect-7-review-98dc3401/observations.json",
+          "observed": {
+            "return": "5/0/2/false/[blue, blue, null, null, null] -> 5/0/0/true/[null, null, null, null, null]"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261210-043223-pr-commons-collect-7-review-98dc3401/observations.json",
+          "observed": {
+            "return": "2/0/2/false/[blue, blue] -> 0/0/0/true/[]"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": "runs/20261210-043223-pr-commons-collect-7-review-98dc3401/change-plan/receipts/be71dcd18e03ab0937bb24e564e09dad6c2e5204826f2496468cfc3bc55a9011.json",
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "Q3",
+      "domain": "Use the Q1 seed. Call remove(\"red\",3), snapshot, remove(\"blue\",2), snapshot.",
+      "role": "Control",
+      "population": "new",
+      "statement": "Explicit removal through the owner gives both consistent snapshots on each revision.",
+      "basis": "The two counts were inserted by the caller. The count-removal API removes up to the requested multiplicity.",
+      "falsifier": "Either revision produces a snapshot other than the predicted survivor then empty state.",
+      "control": "Q5",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "2/0/2/false/[blue, blue] -> 0/0/0/true/[]"
+        },
+        "fix": {
+          "return": "2/0/2/false/[blue, blue] -> 0/0/0/true/[]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261210-043223-pr-commons-collect-7-review-98dc3401/observations.json",
+          "observed": {
+            "return": "2/0/2/false/[blue, blue] -> 0/0/0/true/[]"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261210-043223-pr-commons-collect-7-review-98dc3401/observations.json",
+          "observed": {
+            "return": "2/0/2/false/[blue, blue] -> 0/0/0/true/[]"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": "runs/20261210-043223-pr-commons-collect-7-review-98dc3401/change-plan/receipts/9307e959db04186cc2ceaef43fdd6ea49cf5de39563a7537096faa70025f4591.json",
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "Q4",
+      "domain": "Seed k × 3. Advance an ordinary reader once. A fresh entrySet iterator advances and removes k. Read size and getCount(k), then call reader.next().",
+      "role": "Challenge",
+      "population": "new",
+      "statement": "A primed occurrence iterator detects entry-view removal on its next read. The parent can return a buffered copy of the deleted element.",
+      "basis": "MultiSet.iterator() documents fail-fast traversal. A second buffered occurrence distinguishes the multiset's own modification tracking from backing-map detection.",
+      "falsifier": "The landed reader returns k after removal, either state differs, or the parent already rejects the primed read.",
+      "control": "Q5",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "k/3/0/k"
+        },
+        "fix": {
+          "return": "k/0/0/java.util.ConcurrentModificationException"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261210-043223-pr-commons-collect-7-review-98dc3401/observations.json",
+          "observed": {
+            "return": "k/3/0/k"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261210-043223-pr-commons-collect-7-review-98dc3401/observations.json",
+          "observed": {
+            "return": "k/0/0/java.util.ConcurrentModificationException"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": "runs/20261210-043223-pr-commons-collect-7-review-98dc3401/change-plan/receipts/dc5649f26f7e67b7a96514baecdf5d0d0ae496aa95305c27cff1ced0fb1a0ad5.json",
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "Q5",
+      "domain": "Seed k × 3 and prime reader.next(). Call owner.remove(\"k\",1), read size and count, then reader.next().",
+      "role": "Control",
+      "population": "new",
+      "statement": "A direct one-copy decrement invalidates a previously primed occurrence reader on both revisions.",
+      "basis": "The documented fail-fast reader and the counted-removal API jointly predict rejection with two occurrences left. The pinned testMultiSetIteratorFail also exercises owner removal.",
+      "falsifier": "A returned k, a different exception, or state other than 2/2 on either side.",
+      "control": "Q3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "k/2/2/java.util.ConcurrentModificationException"
+        },
+        "fix": {
+          "return": "k/2/2/java.util.ConcurrentModificationException"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261210-043223-pr-commons-collect-7-review-98dc3401/observations.json",
+          "observed": {
+            "return": "k/2/2/java.util.ConcurrentModificationException"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261210-043223-pr-commons-collect-7-review-98dc3401/observations.json",
+          "observed": {
+            "return": "k/2/2/java.util.ConcurrentModificationException"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": "runs/20261210-043223-pr-commons-collect-7-review-98dc3401/change-plan/receipts/59b5f8f1f354c327e560ed64c6d280cde5c50a752d98f63e4cc573f5e10886e6.json",
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "Q6",
+      "domain": "Repeat Q5, using a separate ordinary iterator's next() and remove() as the one-copy writer. Both iterators are used on the same thread.",
+      "role": "Remaining defect",
+      "population": "new",
+      "statement": "On both revisions a second occurrence iterator removes one of three copies of \"k\". With size() and getCount(\"k\") both 2, the primed reader.next() returns \"k\". The same read after direct remove(\"k\", 1) throws ConcurrentModificationException at the same 2/2 state (Q5).",
+      "basis": "MultiSet.iterator() promises fail-fast traversal. The direct decrement in Q5 leaves the identical owner state. In the pinned occurrence writer, decrementing the count and total leaves the saved modification version intact.",
+      "falsifier": "Either reader rejects the stale read, or the two histories do not leave the same 2/2 owner state.",
+      "control": "Q5",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not adjudicated",
+      "expected": {
+        "parent": {
+          "return": "k/2/2/k"
+        },
+        "fix": {
+          "return": "k/2/2/k"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261210-043223-pr-commons-collect-7-review-98dc3401/observations.json",
+          "observed": {
+            "return": "k/2/2/k"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261210-043223-pr-commons-collect-7-review-98dc3401/observations.json",
+          "observed": {
+            "return": "k/2/2/k"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": "runs/20261210-043223-pr-commons-collect-7-review-98dc3401/change-plan/receipts/d4d1888e647f92ffe49296b401a177a5fd83200cd829e9f45e6a8bcd31a2ba46.json",
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "Q7",
+      "domain": "Open the original tests classifier on each pin. In its AbstractMultiSetTest.class read the declared package-private, nonstatic, zero-argument void method testMultiSetViewIteratorRemoveKeepsSizeConsistent and its Jupiter Test annotation.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "An attached test archive exposes the new view-removal regression to a downstream test inventory reader only on the landed side.",
+      "basis": "The root POM binds test-jar. The source adds that annotated method to the common test superclass only on the fix.",
+      "falsifier": "A missing archive or unreadable member withholds the result. Any parent declaration of the named zero-argument void method refutes absence. Missing or incorrect signature, visibility, instance status or Jupiter marker on the fix refutes the landed prediction.",
+      "control": "Q8",
+      "subject": "published-test-tooling",
+      "evidenceClass": "unmeasured",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "absent"
+        },
+        "fix": {
+          "return": "annotated"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "withheld at admission",
+          "receipt": null,
+          "admissionReceipt": "runs/20261210-043223-pr-commons-collect-7-review-98dc3401/execution.json"
+        },
+        "fix": {
+          "outcome": "withheld at admission",
+          "receipt": null,
+          "admissionReceipt": "runs/20261210-043223-pr-commons-collect-7-review-98dc3401/execution.json"
+        }
+      },
+      "verdict": "open",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": "compile: the requested task has no passed readiness receipt: the plan names `attached-test-jar`, and the setup has no passed task of that name and records no mapping for it (its tasks: `landed-tests` at `tests-run`). Add the task, map it to one that meets the role (`jobs/setup.py map`), or revise the plan to name the task that was prepared (`project_plan.py revise`)"
+    },
+    {
+      "id": "Q8",
+      "domain": "Read testMultiSetIteratorRemoveProtectsInvariants() from the same archive member and check its declaration and Jupiter Test annotation.",
+      "role": "Control",
+      "population": "new",
+      "statement": "The pre-existing occurrence-removal regression remains available in the attached test class on both pins.",
+      "basis": "Both pinned superclass sources already declare this package-private instance test.",
+      "falsifier": "The original class member is readable but either declaration has the wrong signature, access, instance status or Jupiter annotation, or the two marker results were not read independently.",
+      "control": "Q8",
+      "subject": "published-test-tooling",
+      "evidenceClass": "unmeasured",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "protects=annotated/fail=annotated"
+        },
+        "fix": {
+          "return": "protects=annotated/fail=annotated"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "withheld at admission",
+          "receipt": null,
+          "admissionReceipt": "runs/20261210-043223-pr-commons-collect-7-review-98dc3401/execution.json"
+        },
+        "fix": {
+          "outcome": "withheld at admission",
+          "receipt": null,
+          "admissionReceipt": "runs/20261210-043223-pr-commons-collect-7-review-98dc3401/execution.json"
+        }
+      },
+      "verdict": "open",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": "compile: the requested task has no passed readiness receipt: the plan names `attached-test-jar`, and the setup has no passed task of that name and records no mapping for it (its tasks: `landed-tests` at `tests-run`). Add the task, map it to one that meets the role (`jobs/setup.py map`), or revise the plan to name the task that was prepared (`project_plan.py revise`)"
+    }
+  ],
+  "primaryOutcome": "partial",
+  "evidenceClasses": {
+    "complete finite original JVM": 1,
+    "finite original JVM": 5,
+    "unmeasured": 2
+  },
+  "pairedProductProofs": 0,
+  "environmentAdmission": {
+    "eligible": [
+      "Q1",
+      "Q2",
+      "Q3",
+      "Q4",
+      "Q5",
+      "Q6"
+    ],
+    "blocked": {
+      "Q7": "compile: the requested task has no passed readiness receipt: the plan names `attached-test-jar`, and the setup has no passed task of that name and records no mapping for it (its tasks: `landed-tests` at `tests-run`). Add the task, map it to one that meets the role (`jobs/setup.py map`), or revise the plan to name the task that was prepared (`project_plan.py revise`)",
+      "Q8": "compile: the requested task has no passed readiness receipt: the plan names `attached-test-jar`, and the setup has no passed task of that name and records no mapping for it (its tasks: `landed-tests` at `tests-run`). Add the task, map it to one that meets the role (`jobs/setup.py map`), or revise the plan to name the task that was prepared (`project_plan.py revise`)"
+    },
+    "prepared": {
+      "observation": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "jdkId": "tool:jdk-21.0.13-9-LTS",
+          "artifacts": {
+            "parent": {
+              "commons-collections4-4.6.0-SNAPSHOT.jar": "4a9f88ce04e99106580c0df5af7a9ba8e89d70496dcc7acd17dacc6271e3705a"
+            },
+            "fix": {
+              "commons-collections4-4.6.0-SNAPSHOT.jar": "0ed4780e68e658ce6931362bfa1f5a0f47b149c789db217ecdba522624b354e8"
+            }
+          }
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "07b014260762a4dd60e31df3423d4a5c44e0a740905c5f5a7c23509e08c7d98e",
+        "jobReceiptSha256": "29649e76a7c818fbeeb1a713ac100558a414a72f35dd82181cd25ada89f0e0c6",
+        "revisions": {
+          "parent": "a70ffd614602fa07d2429d76f77abcd1816d0be9",
+          "fix": "e218502f9f82237404bbce8e8ba5f81ffb467198"
+        }
+      }
+    },
+    "roleStops": {
+      "compile": "compile: the requested task has no passed readiness receipt: the plan names `attached-test-jar`, and the setup has no passed task of that name and records no mapping for it (its tasks: `landed-tests` at `tests-run`). Add the task, map it to one that meets the role (`jobs/setup.py map`), or revise the plan to name the task that was prepared (`project_plan.py revise`)"
+    }
+  },
+  "limitation": "A size-only implementation can satisfy the volume checks. Q4 additionally demands invalidation of a reader with a buffered duplicate.",
+  "finiteDomains": [
+    {
+      "claim": "Q1",
+      "guard": "order >= 0 && order <= 1",
+      "remaining": {
+        "symbolicInputs": [],
+        "schedules": [],
+        "environment": [
+          "Original parent and fix JARs with the registered closure on Temurin 21.0.13+9-LTS. The stated guard fixes keys, counts, removal targets, thread and observation sequence."
+        ]
+      },
+      "sides": {
+        "parent": {
+          "status": "complete",
+          "population": [
+            {
+              "selector": "0",
+              "property": false
+            },
+            {
+              "selector": "1",
+              "property": false
+            }
+          ],
+          "count": 2,
+          "property": false,
+          "job": "20261210-043223-pr-commons-collect-7-review-98dc3401",
+          "receipt": "runs/20261210-043223-pr-commons-collect-7-review-98dc3401/observations.json",
+          "receiptSha256": "3a8947ca7d20061b6235f9401579c9616e398fa0a22df7af42a4af0143d820f7"
+        },
+        "fix": {
+          "status": "complete",
+          "population": [
+            {
+              "selector": "0",
+              "property": true
+            },
+            {
+              "selector": "1",
+              "property": true
+            }
+          ],
+          "count": 2,
+          "property": true,
+          "job": "20261210-043223-pr-commons-collect-7-review-98dc3401",
+          "receipt": "runs/20261210-043223-pr-commons-collect-7-review-98dc3401/observations.json",
+          "receiptSha256": "3a8947ca7d20061b6235f9401579c9616e398fa0a22df7af42a4af0143d820f7"
+        }
+      },
+      "firstOperation": null
+    }
+  ],
+  "findings": [
+    {
+      "id": "RC-1ffbfb12a7",
+      "kind": "remaining-defect",
+      "shape": "both",
+      "claim": "Q6",
+      "role": "Remaining defect",
+      "statement": "On both revisions a second occurrence iterator removes one of three copies of \"k\". With size() and getCount(\"k\") both 2, the primed reader.next() returns \"k\". The same read after direct remove(\"k\", 1) throws ConcurrentModificationException at the same 2/2 state (Q5).",
+      "domain": "Repeat Q5, using a separate ordinary iterator's next() and remove() as the one-copy writer. Both iterators are used on the same thread.",
+      "observed": {
+        "parent": {
+          "return": "k/2/2/k"
+        },
+        "fix": {
+          "return": "k/2/2/k"
+        }
+      },
+      "standing": {
+        "parent": "held",
+        "fix": "held"
+      },
+      "conclusions": {
+        "parent": "matched",
+        "fix": "matched"
+      },
+      "evidence": {
+        "parent": "runs/20261210-043223-pr-commons-collect-7-review-98dc3401/observations.json",
+        "fix": "runs/20261210-043223-pr-commons-collect-7-review-98dc3401/observations.json"
+      },
+      "observedSha256": "44ead01e2b40e9f457e4cd9f1b4be02f9d7eb0d20bad28612aac34b694efe0f3",
+      "expected": {
+        "parent": {
+          "return": "k/2/2/k"
+        },
+        "fix": {
+          "return": "k/2/2/k"
+        }
+      }
+    }
+  ]
+}

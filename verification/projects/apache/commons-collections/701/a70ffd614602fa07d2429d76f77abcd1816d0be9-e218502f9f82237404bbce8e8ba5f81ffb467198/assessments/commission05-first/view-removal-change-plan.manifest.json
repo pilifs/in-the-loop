@@ -1,0 +1,57 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "pr-commons-collect-701-3c0a3c64defd-proof",
+  "created": "2026-12-10T04:32:23.057076+00:00",
+  "title": "Qualify multiset view totals and reader invalidation with the application change plan",
+  "template": {},
+  "rows": [
+    {
+      "row": "review",
+      "override": {
+        "title": "Qualify multiset view totals and reader invalidation with the application change plan",
+        "description": "Qualify Q1–Q6 on the exact #701 classpaths and separately compiled caller. Compare the verifier's method-boundary reads with the first fulfilled job's unchanged JVM controls. Retain the two original test-archive stops and any first operation the verifier leaves open.",
+        "purpose": "verify",
+        "workload": "verification",
+        "case": "pr-commons-collect-701-3c0a3c64defd",
+        "labels": {
+          "capability": [
+            "public:jvm",
+            "change-plan:upgrade"
+          ]
+        },
+        "needs": [
+          {
+            "readiness": "07b014260762a4dd60e31df3423d4a5c44e0a740905c5f5a7c23509e08c7d98e"
+          },
+          {
+            "job": "20261210-043223-pr-commons-collect-7-review-a8c4c210"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "requires": [
+          "java",
+          "javac",
+          "jvmcontract"
+        ],
+        "resources": {
+          "cpus": 3,
+          "memory": "6G",
+          "duration": "10m"
+        },
+        "steps": [
+          {
+            "name": "Qualify both view orders, the direct controls and each primed-reader outcome",
+            "phase": "proof",
+            "run": "python3 verification/projects/apache/commons-collections/701/a70ffd614602fa07d2429d76f77abcd1816d0be9-e218502f9f82237404bbce8e8ba5f81ffb467198/assessments/commission05-first/public/adapter/qualify_view_removal.py e58656fc5a2ac73bff64ed16d248a8e99c359c3030c9624995bf69f56690e0de"
+          }
+        ],
+        "outputs": [
+          "verification/projects/apache/commons-collections/701/a70ffd614602fa07d2429d76f77abcd1816d0be9-e218502f9f82237404bbce8e8ba5f81ffb467198/assessments/commission05-first/runs"
+        ],
+        "expected": "Application change-plan outcomes and their method-boundary receipts for six registered histories, linked to the independently collected first JVM job, or the first failed operation."
+      }
+    }
+  ]
+}
