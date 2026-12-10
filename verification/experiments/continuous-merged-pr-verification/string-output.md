@@ -1,0 +1,5 @@
+# Jackson Core #1775 • output preservation
+
+This is a disclosed commissioning case. Register exact output bytes before measurement on both original deployments. Use the public factory and UTF-8 generator to write one JSON string to a byte stream. Cover an empty string, ordinary ASCII, a string long enough to reach the changed copy path, an escaped quote and a multibyte character. State the actual finite inputs. Keep a short scalar written through an unchanged public operation as the independent preservation control. Identify the selected classes, side-specific setup and actual ordered artifacts on both revisions.
+
+Keep the JMH module and the generator as distinct subjects. Benchmark inputs, harness, warm-up, hardware and a measured comparison would be needed for a speed claim. An output check establishes only the bytes and public history it observes. A missing original deployment goes back to setup with its exact operation. Record the registered question, first stop, qualifying evidence, publication generation and usage in the ordinary case review.

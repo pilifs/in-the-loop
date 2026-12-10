@@ -191,6 +191,30 @@ def project_records(root: Path, key: str) -> list[dict]:
     return sorted(rows, key=lambda r: (r["number"], r["folder"]))
 
 
+def comparison_index(root: Path, key: str, revision: str) -> list[dict]:
+    """List prior comparisons and named assessments as the selected cutoff actually held them."""
+    if not re.fullmatch(r"[0-9a-f]{40}", revision):
+        raise ValueError("the earlier-work cutoff requires its full Git revision")
+    base = f"verification/projects/{key}/"
+    listing = subprocess.run(["git", "-C", str(root), "ls-tree", "-rz", revision, "--", base],
+                             capture_output=True, check=True).stdout
+    rows = {}
+    for line in listing.split(b"\0"):
+        if not line:
+            continue
+        header, path = line.decode().split("\t", 1)
+        parts = path.removeprefix(base).split("/")
+        if parts[-1] != "comparison.json" or len(parts) not in (3, 5) or not parts[0].isdigit():
+            continue
+        folder = base + "/".join(parts[:2])
+        row = rows.setdefault(folder, {"number": int(parts[0]), "folder": folder, "assessments": []})
+        if len(parts) == 3:
+            row["comparisonBlob"] = header.split()[-1]
+        elif parts[2] == "assessments":
+            row["assessments"].append(parts[3])
+    return list(rows.values())
+
+
 def setup_requests(root: Path) -> list[dict]:
     """Every setup request with its record, read once whatever the number of repositories asked about."""
     out = []

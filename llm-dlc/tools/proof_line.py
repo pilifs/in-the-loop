@@ -109,6 +109,17 @@ def charge_of(phase):
     return reported
 
 
+def intake_limit(link, ledger, reservation_cents):
+    if not link or not reservation_cents:
+        return None
+    share = [link["sha256"], link["pool"]]
+    charged = sum(charge_of(phase) for phase in ledger.get("phases", {}).values() if phase.get("intakeShare") == share)
+    if charged + reservation_cents > link["capCents"]:
+        return (f"configured model budget of the {link['pool']} intake share exhausted: {charged} of "
+                f"{link['capCents']} cents charged, next reservation {reservation_cents}")
+    return None
+
+
 def phases_of(ledger):
     """The ledger's phases by run. A ledger written before 2026-12-04 has charges alone: each is kept as it stands."""
     phases = ledger.setdefault("phases", {})
@@ -298,6 +309,11 @@ def choose(rows, policy, ledger, held=False, usage=None, in_flight=None):
         if r.get("opens") and in_flight is not None and in_flight >= in_flight_cap(policy):
             capped = True  # a case that is not open yet: nothing new while the open ones are at their cap
             continue
+        if not r.get("resume") or r.get("ownerContinue"):
+            limit = intake_limit(r.get("mergeIntake"), ledger, reservation(policy, stage))
+            if limit:
+                spent_out = limit
+                continue
         if per_batch and (not r.get("resume") or r.get("ownerContinue")):
             b_started, b_spent = usage(r)
             if (most != UNLIMITED and b_started >= most) or (cap != UNLIMITED and b_spent + reservation(policy, stage) > cap):
@@ -461,6 +477,10 @@ def snapshot(root, rows, run_state, steps, settings, now, awaited=None, phase=No
             why = "waiting for readiness " + parked["key"]
         if stands in ("waiting", "attention"):
             why = said
+        intake = (entry.get("member") or {}).get("mergeIntake")
+        if intake and not active and not why:
+            from merge_intake import live_gate
+            why = live_gate(root, intake)
         if edge == "start" and not why and awaited:
             # Not a slot it holds and not a start: the entries behind it stay eligible (choose skips a row with a reason).
             why = awaited(entry)
@@ -476,11 +496,18 @@ def snapshot(root, rows, run_state, steps, settings, now, awaited=None, phase=No
                 queue_state.mark_ready(entry, now())
             elif why != SCOPE_NOTE:
                 blocker = "handoff"
+        if intake and edge == "start" and not why:
+            from merge_intake import effort_at
+            try:
+                effort_at(root, entry, stage)
+            except (KeyError, OSError, ValueError) as exc:
+                why, blocker = f"intake {stage} effort decision withheld: {exc}", "handoff"
         work.append(dict(case=entry["project"], name=entry["name"], stage=stage, age=entry.get("readySince") or entry.get("added") or str(i),
                          active=active, why=why, run=run, state=current, due=due, blocker=blocker,
                          waiting=stands == "waiting", resume=stands in ("resume", "owner-continue"),
                          ownerContinue=stands == "owner-continue", attention=stands == "attention",
-                         unblocks=bool(entry.get("unblocks"))))
+                         unblocks=bool(entry.get("unblocks")),
+                         **({"mergeIntake": entry["member"]["mergeIntake"]} if (entry.get("member") or {}).get("mergeIntake") else {})))
     return work, boundaries
 
 
@@ -526,7 +553,7 @@ def resume_record(root, entry, key, run, action):
     return root / entry["project"] / "assembly" / entry["generation"] / (digest([run, "domain", action, key]) + ".json")
 
 
-def charge_admission(ledger, policy, run, continuation, stage=None, *, batch=None, at=None, epoch=None, family=None, turn=None):
+def charge_admission(ledger, policy, run, continuation, stage=None, *, batch=None, at=None, epoch=None, family=None, turn=None, intake=None):
     """Count one admission of a run (its start, or one continuation of a parked run) once, and reserve for it. The
     run's charge is then its reservation until its turns report (settle_spend): a run that is continued is one run
     with one record of turns, so what it cost is never counted a second time. Each admission is also a row of the
@@ -556,6 +583,8 @@ def charge_admission(ledger, policy, run, continuation, stage=None, *, batch=Non
              # The family that was active and its turn: recorded with the admission, in the one save that records it.
              **({"family": family, "turn": turn} if family else {})})
         phase = phases_of(ledger).setdefault(run, {"stage": stage, "reservedCents": 0, "admissions": 0})
+        if intake:
+            phase.setdefault("intakeShare", [intake["sha256"], intake["pool"]])
         phase.update(reservedCents=phase.get("reservedCents", 0) + (0 if leg and phase.get("reservedCents") else reservation(policy, stage)),
                      admissions=phase.get("admissions", 0) + 1, open=True)
         ledger.setdefault("charges", {})[run] = charge_of(phase)
@@ -696,6 +725,7 @@ class _Admission:
                     if intent.is_file():
                         self.api.commit(self.root, [str(intent.relative_to(self.root))], "Recover the PR owner's continuation", owner_run)
                         charge_admission(ledger, policy, owner_run, operation, "domain",
+                                         intake=(entry.get("member") or {}).get("mergeIntake"),
                                          batch=dead_letter.batch_of(self.root, self.data, entry) if policy.get("limitScope") == "batch" else None,
                                          at=self.clock(),
                                          epoch=self.epoch and self.epoch(), family=families.key_of(entry),
@@ -712,7 +742,8 @@ class _Admission:
                 if intent.is_file() and self.budget.legs(run) > json.loads(intent.read_bytes())["priorLegs"]:
                     saved = event(self.root, entry, "resume", "domain", run, operation=key)
                     self.api.commit(self.root, [saved], "Recover the resumed project phase", run)
-                    charge_admission(ledger, policy, run, key, "domain", at=self.clock(), epoch=self.epoch and self.epoch())
+                    charge_admission(ledger, policy, run, key, "domain", at=self.clock(), epoch=self.epoch and self.epoch(),
+                                     intake=(entry.get("member") or {}).get("mergeIntake"))
                     queue_state.discard_field(entry, "resumeReady", None)
                     queue_state.discard_field(entry, "parked")
 
@@ -989,6 +1020,12 @@ class _Admission:
             raise ValueError(f"{entry['name']} would start its {kind} phase on other settings than its membership "
                              f"resolved ({'; '.join(differs)}): nothing is started. `brief_queue.py rounds` shows "
                              f"the resolved settings")
+        if (entry.get("member") or {}).get("mergeIntake"):
+            from merge_intake import effort_at
+            decision_path, decision = effort_at(self.root, entry, kind)
+            immutable.publish(self.root / decision_path, immutable.encoded(decision))
+            self.api.commit(self.root, [str(decision_path)], "Freeze the intake effort and its evidence before the phase", run)
+            events = {**events, "intakeEffortReceipt": str(decision_path), "intakeEffortSha256": digest(decision)}
         with queue_state.preserve_session_history(self.data):
             out = self.api.step(self.root, self.data, entry, starts_with, row["due"], False) or {}
             if kind == "domain" and (key := proving.key_of(entry)):
@@ -1234,6 +1271,7 @@ def admit(root, data, api, budget, *, acknowledge=None, parked=None, resume=None
         if per_batch:
             batch = row.get("batch")
         charge_admission(ledger, policy, run, continuation, kind, batch=batch, at=clock(), epoch=epoch and epoch(),
+                         intake=(entry.get("member") or {}).get("mergeIntake"),
                          family=families.key_of(entry), turn=(data.get("families") or {}).get("epoch"))
         report["startedRuns"].append({"case": entry["project"], "stage": kind, "run": run, "generation": entry["generation"],
                                       **({"continued": continuation} if row.get("resume") else {})})

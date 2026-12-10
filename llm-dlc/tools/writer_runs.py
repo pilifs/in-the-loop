@@ -325,9 +325,15 @@ def blocked(authority, ledger, run, command):
 
         policy = {**proof_line.DEFAULTS, **data["assembly"]}
         spend = data.get("assemblyLedger") or {}
+        if intake := (entry.get("member") or {}).get("mergeIntake"):
+            from merge_intake import live_gate
+            if reason := live_gate(run.root, intake):
+                return reason
         starts, cents = proof_line.scope_usage(spend, policy, entry.get("batch"))
         charged = run.name in (spend.get("charges") or {})
         reserve_cost = 0 if charged else proof_line.reservation(policy, payload["phase"])
+        if reason := proof_line.intake_limit((entry.get("member") or {}).get("mergeIntake"), spend, reserve_cost):
+            return reason
         if (policy["maxSpendCents"] != proof_line.UNLIMITED and cents + reserve_cost > policy["maxSpendCents"]) or (
             policy["maxStarts"] != proof_line.UNLIMITED and starts + (0 if charged else 1) > policy["maxStarts"]
         ):

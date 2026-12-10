@@ -24,6 +24,9 @@ SUBJECTS = {
     "documentation": ("API readers", "pinned-source", "scope", "changed source blobs"),
     "repository-test": ("upstream test authors", "pinned-source", "scope", "test invocation or oracle in the pinned blobs"),
     "ci-build": ("build and CI users", "artifact-check", "focused", "pinned configuration and its reader"),
+    "workflow-reference": ("GitHub Actions runner", "pinned-source", "scope", "workflow blobs and the before and after action references"),
+    "repository-metadata": ("Git users of the checkout", "pinned-source", "scope", "changed repository metadata"),
+    "benchmark": ("JMH benchmark runner", "benchmark", "focused", "both benchmark profiles, original library and a registered measurement protocol"),
     "runtime-deployment": ("downstream JVM users of the published artifact", "artifact-check", "build-proof",
                            "the published artifacts, their ordered runtime classpath and an independent caller control"),
     "shipped-resource": ("consumers of the packaged resource", "artifact-check", "focused", "packaged resource and its reader"),
@@ -191,6 +194,8 @@ def subject(item, both_comments, packaging, component=None):
         return "unresolved", "Resolve the changed link, file mode or submodule in its deployed context."
     if item.get("text") is None:
         return "unresolved", "Inspect the complete binary or oversized blob and its packaging."
+    if name == ".gitignore" and not any(p in parts for p in ("resources", "fixtures", "test")):
+        return "repository-metadata", "Git reads this checkout's ignore patterns."
     if maven_test_input(item["path"]) and item.get("pom"):
         if not packaging or packaging.get("testArchiveUnresolved"):
             return "unresolved", "Inspect the effective Maven test packaging and the artifact member inventory for this file."
@@ -280,11 +285,110 @@ def consumer_checks(old, new):
     return checks
 
 
+def benchmark_source(item, manifest):
+    text = item.get("text") or ""
+    if not manifest or not manifest.get("text") or not re.search(r"@(?:org\.openjdk\.jmh\.annotations\.)?Benchmark\b", text):
+        return False
+    if "org.openjdk.jmh.annotations" not in text:
+        return False
+    try:
+        pom = ET.fromstring(manifest["text"])
+    except ET.ParseError:
+        return False
+    return any(d.findtext("{*}groupId") == "org.openjdk.jmh" and d.findtext("{*}artifactId") == "jmh-core"
+               for d in pom.findall("{*}dependencies/{*}dependency"))
+
+
+def workflow_references(old, new):
+    if (not old or not new or old["path"] != new["path"] or old["mode"] != new["mode"]
+            or not re.fullmatch(r"\.github/workflows/[^/]+\.ya?ml", new["path"])
+            or not old.get("text") or not new.get("text")):
+        return []
+    before, after = old["text"].splitlines(), new["text"].splitlines()
+    if len(before) != len(after):
+        return []
+    changes = []
+    uses = re.compile(r"(\s*(?:-\s+)?uses:\s*)([\w.-]+/[\w./-]+)@([\w./-]+)(?:[ \t]+#.*|[ \t]*)")
+    for index, (left, right) in enumerate(zip(before, after)):
+        if left == right:
+            continue
+        a, b = uses.fullmatch(left), uses.fullmatch(right)
+        if not a or not b or (a[1], a[2]) != (b[1], b[2]) or a[3] == b[3]:
+            return []
+        changes.append({"path": new["path"], "line": index + 1, "action": a[2], "parent": a[3], "fix": b[3]})
+    if not changes:
+        return []
+    try:
+        import yaml
+    except ImportError:
+        return []
+    def mapping(node):
+        if not isinstance(node, yaml.MappingNode):
+            return {}
+        fields = {k.value: v for k, v in node.value if isinstance(k, yaml.ScalarNode)}
+        return fields if len(fields) == len(node.value) else {}
+    try:
+        for item, side in ((old, "parent"), (new, "fix")):
+            doc = mapping(yaml.compose(item["text"], Loader=yaml.BaseLoader))
+            lines = {}
+            for job in mapping(doc.get("jobs")).values():
+                fields = mapping(job)
+                steps = fields.get("steps")
+                calls = [fields.get("uses"), *(mapping(s).get("uses") for s in (steps.value if isinstance(steps, yaml.SequenceNode) else []))]
+                for call in calls:
+                    if isinstance(call, yaml.ScalarNode):
+                        lines[call.start_mark.line + 1] = call.value
+            if any(lines.get(c["line"]) != c["action"] + "@" + c[side] for c in changes):
+                return []
+    except (yaml.YAMLError, RecursionError):
+        return []
+    return changes
+
+
+def source_observations(old, new, kind, manifest, comments):
+    if not old or not new or old["path"] != new["path"] or not old.get("text") or not new.get("text"):
+        return []
+    if kind == "documentation" and comments:
+        return [{"observation": "identical Java tokens outside comments", "path": new["path"],
+                 "scope": "source or Javadoc example; execution of a snippet needs a separate check"}]
+    if kind == "documentation" and PurePosixPath(new["path"]).name.lower().startswith("readme"):
+        tag = re.compile(r"<version>([\w.-]+)</version>")
+        if tag.sub("<version/>", old["text"]) != tag.sub("<version/>", new["text"]):
+            return []
+        changes = []
+        for a, b in zip(tag.findall(old["text"]), tag.findall(new["text"])):
+            if a != b:
+                changes.append({"observation": "Maven version in the published instructions", "path": new["path"],
+                                "parent": a, "fix": b, "control": "all text outside version values agrees"})
+        return changes
+    if kind != "repository-test" or not new["path"].endswith(".java") or "org.junit.jupiter.api.Test" not in new["text"]:
+        return []
+    a, b = old["text"].splitlines(), new["text"].splitlines()
+    methods = []
+    for op, _, _, begin, end in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes():
+        if op == "equal":
+            continue
+        if op != "insert" or end - begin != 1 or b[begin].strip() != "@Test":
+            return []
+        method = re.search(r"\bvoid\s+([A-Za-z_$][\w$]*)\s*\(", "\n".join(b[end:end+3]))
+        if not method:
+            return []
+        methods.append(method[1])
+    if not methods:
+        return []
+    return [{"observation": "JUnit Jupiter discovery annotations added", "methods": methods, "path": new["path"],
+             "control": "the method bodies and all other source lines agree",
+             "declaringPom": (manifest or {}).get("blob"),
+             "packaging": ("the declaring module has no active test archive for this source; verify inherited or external attachments"
+                           if manifest else "inspect the effective test packaging")}]
+
+
 def classify(packet, *, audit=False):
     rows = {}
     for change in packet["files"]:
         old, new = change["parent"], change["fix"]
         checks = consumer_checks(old, new)
+        workflow = workflow_references(old, new)
         comments = False
         if (old and new and old["path"] == new["path"] and old["mode"] == new["mode"]
                 and old["path"].endswith(".java") and old.get("text") != new.get("text")):
@@ -303,6 +407,10 @@ def classify(packet, *, audit=False):
             pom = pom_artifact(manifest, maven_test_input(item["path"]))
             component = packet["packaging"].get(item.get("antora"))
             kind, why = subject(item, comments, pom, component)
+            if kind == "ci-build" and workflow:
+                kind, why = "workflow-reference", "Only the versions of the named GitHub Actions changed in the pinned workflow."
+            if kind == "shipped-runtime" and benchmark_source(item, manifest):
+                kind, why = "benchmark", "The declaring module depends on JMH and this class declares a JMH benchmark."
             if kind == "ci-build" and checks:
                 kind, why = "runtime-deployment", "The pinned Maven declarations change the downstream runtime deployment."
             # Preserve both consumers when a rename crosses source sets or a module's packaging changes.
@@ -321,6 +429,10 @@ def classify(packet, *, audit=False):
                              "relation": "contract-audit" if audit and kind == "documentation" else "intent",
                              "method": method, "decision": route, "minimumInput": need, "rationale": [], "files": []}
             row = rows[key]
+            if side == "fix" and (observations := source_observations(old, new, kind, manifest, comments)):
+                row.setdefault("sourceChecks", []).extend(observations)
+            if workflow and kind == "workflow-reference" and side == "fix":
+                row.setdefault("actionReferences", []).extend(workflow)
             if kind == "runtime-deployment":
                 row["consumerChecks"] = list(dict.fromkeys(row.get("consumerChecks", []) + checks))
             path = PurePosixPath(item["path"])

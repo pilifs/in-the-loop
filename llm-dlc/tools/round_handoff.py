@@ -165,6 +165,9 @@ def delegate(q, root: Path, source: Path) -> dict:
             out = rounds.stage(data, entry, declaration, by=q.who(), at=q.now(), run=(submitter or {}).get("run"), path=path)
             if out.get("staged"):
                 queue_state.staged_mode(entry, mode)
+            if out.get("staged") or (entry.get("staged") or {}).get("planSha256") == declaration["planSha256"]:
+                # The queue lock also orders the draft. A recovered staging cannot leave its declaration absent.
+                rounds.write_declaration(caller, declaration)
         except rounds.Problem as exc:
             # A plan that is sealed and a declaration that differs from it: say exactly where, from the landed one.
             where = ""
@@ -173,7 +176,6 @@ def delegate(q, root: Path, source: Path) -> dict:
                     where = "; ".join(rounds.differs(landed_declaration(q, home, entry, round_), declaration))
             raise q.Problem(str(exc) + (f". It differs from the sealed plan in: {where}" if where else "")) from None
     if out.get("staged"):
-        rounds.write_declaration(caller, declaration)
         q.log(home, "delegate", name, round=round_, planSha256=declaration["planSha256"], declaration=path,
               positions=len(declaration["positions"]), members=len(rounds.memberships(declaration)), family=family,
               **({"run": submitter["run"]} if submitter else {}), **({"replaces": out["replaces"]} if out.get("replaces") else {}))
@@ -352,6 +354,12 @@ def _release_one(q, root: Path, name: str, round_: str, done: list[dict]) -> Non
     for member in todo:
         member = {**member, "proofMode": state.get("proofMode", "as-briefed")}
         child, refused = None, None
+        if member["operation"] == "observe" and "mergeIntake" in member:
+            import merge_intake
+            try:
+                merge_intake.reopen(root, declaration, member)
+            except (KeyError, TypeError, ValueError, OSError) as exc:
+                refused = {"why": f"withheld merge intake: {exc}"}
         if member["operation"] == "delegate":
             current = q.read(root)
             child = next((e for _, e in carriers(q, current, name, round_).get(member["slot"]) or []), None)
@@ -374,7 +382,9 @@ def _release_one(q, root: Path, name: str, round_: str, done: list[dict]) -> Non
                 except (q.Problem, q.project_pr.Problem, rounds.Problem) as exc:
                     made = {"refused": {"why": f"it could not be submitted: {exc}"}}
                 refused = made.get("refused")
-                if not refused:
+                if made.get("linked"):
+                    member["existingIntake"] = made["linked"]
+                elif not refused:
                     with q.locked(root) as fresh:
                         child = named(q, fresh, made["entry"])
                         try:
@@ -648,7 +658,9 @@ def bind(q, data: dict, child: dict, declaration: dict, member: dict, family: st
     if known and (known.get("parent"), known.get("round"), known.get("slot")) != (parent, round_, member["slot"]):
         raise families.Problem(f"{child['name']} is the member {known.get('slot')} of round {known.get('round')} of {known.get('parent')} "
                                f"already: one entry works one membership")
-    if not known and (child.get("runs") or child.get("done") or child.get("state") != "queued"):
+    source_closed = ("mergeIntake" in member and child.get("state") == "done"
+                     and not child.get("runs") and child.get("disposition") == "pinned-source")
+    if not known and not source_closed and (child.get("runs") or child.get("done") or child.get("state") != "queued"):
         raise families.Problem(f"its question is being worked already, by {child['name']} ({child.get('state')}), outside this round: a "
                                f"fresh attempt has an assessment key of its own, and a review that exists is taken with an "
                                f"`observe` member")
@@ -657,6 +669,7 @@ def bind(q, data: dict, child: dict, declaration: dict, member: dict, family: st
     queue_state.update_entry(child, member={"parent": parent, "family": family, "round": round_, "slot": member["slot"], "position": member["position"],
                        "assessment": member["assessment"], "arm": member["arm"], "attempt": member["attempt"],
                        "planSha256": declaration["planSha256"], "record": str(member_path(parent, round_, member["slot"])),
+                       **({"mergeIntake": member["mergeIntake"]} if "mergeIntake" in member else {}),
                        "settings": table, "settingsFrom": origin,
                        **({"proving": key, "label": "assisted"} if key else {}),
                        # A case of a forked family session (proving.py): which life its fork has. What it was forked
@@ -1109,6 +1122,9 @@ def budget_stop(q, root: Path, data: dict, why: str) -> list[str]:
     def refused(child: dict, stage: str) -> bool:
         """Whether the budget refuses this member's own next start. Limits by batch are each batch's: a member of
         another batch, which only waits for a slot, is not stopped for a batch that is spent."""
+        if " intake share exhausted" in why:
+            return bool(q.proof_line.intake_limit((child.get("member") or {}).get("mergeIntake"), ledger,
+                                                  q.proof_line.reservation(policy, stage)))
         if policy.get("limitScope") != "batch":
             return True   # one budget for all that is dispatched: the dispatcher's word is for every start
         started, spent = q.proof_line.scope_usage(ledger, policy, q.dead_letter.batch_of(root, data, child))

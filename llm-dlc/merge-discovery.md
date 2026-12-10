@@ -25,3 +25,30 @@ Use `export REPO_ID --start START --end END --catalog CATALOG --out NEW_DIRECTOR
 A fresh consumer runs `python3 llm-dlc/tools/merge_discovery.py --state PRIVATE_DIR restore DIRECTORY --digest SNAPSHOT_SHA256`. Repeating restore is idempotent. A divergent journal or changed file refuses restoration. Use the same private directory for subsequent commands. For dated prior-review links pass the snapshot's `catalog.json` to `status` or another export. Compare each review's recorded pair with the current pair on that row.
 
 Brief 07 consumes the manifest digest, enrollment receipt, stable merge identity, observation receipt, parent/fix comparison and consumer disposition. It can pass an eligible URL and the selected comparison to the existing manual submission route. The private ledger enqueues no deliveries. Databind in shadow, a pause or a reservation remains visible in every relevant row. Exports and shared-line records enter version control with the repository's ordinary commit writer. [Proof workflow](project-proof.md)
+## Bounded verification waves
+
+The operator can take a registered subset of a reconciled enrollment through the ordinary manual Proof Workflow. The commissioning registration names the original snapshots, source poll tapes, subsequent operator decisions and the exact questions for each selected member. An observation carries its own repository, merge identity, pin revision and evidence cutoff. A separate registration is needed for a different comparison or assessment.
+
+From the checkout root, restore the operator state and inspect the proposed wave.
+
+```sh
+wave=verification/experiments/continuous-merged-pr-verification/commissioning.json
+intake=llm-dlc/tools/merge_intake.py
+state="${XDG_STATE_HOME:-$HOME/.local/state}/in-the-loop/jackson-discovery"
+python3 "$intake" restore "$wave"
+python3 "$intake" plan "$wave"
+python3 llm-dlc/tools/merge_project.py "$wave" --output "$TMPDIR/jackson-project"
+```
+
+Restore verifies the original snapshot digests and the subsequent operator actions. A second restore preserves later polls, pauses and reservations in the same journal. Run the staging command from the active family’s domain checkout. The watcher releases the committed declaration after that phase lands.
+
+```sh
+python3 "$intake" stage "$wave" --state "$state"
+python3 llm-dlc/tools/brief_queue.py rounds --json
+```
+
+The same staging command recovers an expired lease after a lost acknowledgment. The queue rereads each selected pair from the recorded poll before release. A manual submission that already owns it keeps the work. The watcher records its publication or the owner it is waiting for. An operator pause, a prospective reservation, a changed observation or an open reconciliation prevents another launch. Phase reservations are charged against the selected catch-up, incoming, evaluation or novel-work share and the existing dispatcher budget. Actual turns settle each phase independently.
+
+Before a paid phase starts, its case records the selected invocation and the digest of the evidence available at that boundary. The setup choice is independent. A domain increase over generation requires the frozen plan and a new qualified deployment handoff. Two automatic increases exhaust the subject’s allowance. An incomplete handoff returns to setup. The phase’s start receipt links the decision, and the round’s actual execution record supplies the session, turns and usage.
+
+For a subsequent wave use an export of the latest complete interval, its SHA-256 digest and its recorded poll tape. When several polls supplied the selected observations the source accepts a `tapes` list of path and SHA-256 pairs. Place each bounded question and its independent control in the new registration. A shadow enrollment supports the project view. The operator’s decision to move that project into an execution enrollment, with qualified inputs and an allowance, belongs to the rollout that activates it. The Core commissioning wave leaves Databind in shadow.
