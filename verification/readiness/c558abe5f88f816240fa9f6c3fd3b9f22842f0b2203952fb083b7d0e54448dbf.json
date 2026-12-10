@@ -1,0 +1,60 @@
+{
+  "base": {
+    "path": "/usr/share/base-files",
+    "why": "Each original JAR and the Lean installation are read-only inputs held to their archived digests."
+  },
+  "schema": "itl-readiness-operation/v1",
+  "title": "threeten-floor-mod: original-helpers (builds)",
+  "consumer": "threeten-floor-mod",
+  "describes": {
+    "batch": "lean-threeten-inputs",
+    "case": "threeten-floor-mod",
+    "project": "https://github.com/ThreeTen/threetenbp.git",
+    "revisions": {
+      "parent": "cc6cbd71d14e44633d3afdcd89afa096a8f1d145",
+      "fix": "f0865ac1e3f5d06822560f09bc9c59f5138fa16f"
+    },
+    "task": "original-helpers"
+  },
+  "level": "builds",
+  "repositories": [],
+  "reads": [
+    {
+      "path": "~/.cache/in-the-loop/organic-composition-ff/artifacts/A-threetenbp-parent.jar",
+      "sha256": "f2db710ef43a72dc7987b55f23b9397376f6fc6f090e335df721553dfc2d6ebc"
+    },
+    {
+      "path": "~/.cache/in-the-loop/organic-composition-ff/artifacts/A-threetenbp-fix.jar",
+      "sha256": "568a09e20cecaec3c5df3e8bcaf3bd35809dc3e329992b7799956d35b535df89"
+    },
+    "~/.cache/in-the-loop/git-mirrors/threetenbp.git",
+    {
+      "path": "~/.elan/toolchains/leanprover--lean4---v4.36.0",
+      "sha256": "32d6e66dd0b21d51786e6108094efabced998c36fbadb49c74e6db218e0987f0"
+    }
+  ],
+  "lock": {
+    "file": "verification/setups/lean-threeten-inputs/input-lock.json",
+    "entries": [
+      "revision:threetenbp@cc6cbd71d14e44633d3afdcd89afa096a8f1d145",
+      "revision:threetenbp@f0865ac1e3f5d06822560f09bc9c59f5138fa16f",
+      "tool:lean-4.36.0"
+    ]
+  },
+  "task": {
+    "steps": [
+      {
+        "name": "read-two-original-helpers",
+        "run": "python3 verification/setups/lean-threeten-inputs/inspect_jars.py"
+      }
+    ]
+  },
+  "outputs": [
+    "helpers.json"
+  ],
+  "resources": {
+    "cpus": 1,
+    "memory": "1G",
+    "duration": "2m"
+  }
+}

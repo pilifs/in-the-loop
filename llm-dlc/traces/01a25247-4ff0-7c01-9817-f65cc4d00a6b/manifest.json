@@ -12,25 +12,25 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-12-07T20:52:15.837Z",
-  "ended": "2026-12-10T15:55:52.330Z",
-  "duration_seconds": 241416,
+  "ended": "2026-12-10T16:01:04.397Z",
+  "duration_seconds": 241729,
   "stats": {
     "turns": 25,
-    "api_calls": 3501,
-    "tool_calls": 8554,
-    "tool_errors": 247,
+    "api_calls": 3519,
+    "tool_calls": 8591,
+    "tool_errors": 249,
     "compactions": 17,
     "peak_context_tokens": 550751,
     "usage": {
-      "input_tokens": 4725194,
-      "output_tokens": 1985268,
-      "cache_read_input_tokens": 936086528,
+      "input_tokens": 4741236,
+      "output_tokens": 1996836,
+      "cache_read_input_tokens": 939132160,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 4636,
-    "exec": 3366,
+    "Bash": 4654,
+    "exec": 3385,
     "apply_patch": 458,
     "wait": 89,
     "send_message_to_user_async": 4,
@@ -472,24 +472,24 @@
     {
       "index": 17,
       "started": "2026-12-10T10:42:42.906Z",
-      "ended": "2026-12-10T15:55:52.330Z",
+      "ended": "2026-12-10T16:01:04.397Z",
       "turns": 1,
-      "api_calls": 19,
+      "api_calls": 37,
       "usage": {
-        "input_tokens": 125817,
-        "output_tokens": 9578,
-        "cache_read_input_tokens": 1763200,
+        "input_tokens": 141859,
+        "output_tokens": 21146,
+        "cache_read_input_tokens": 4808832,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 146472
+      "peak_context_tokens": 172889
     }
   ],
   "log": {
-    "sha256": "b78b3267c6849351536068a5d01805cc5924cc0e16a5cda5bf311428b2093800",
-    "bytes": 63355317,
-    "lines": 29880,
-    "gzip_bytes": 12592597,
-    "path": "llm-dlc/traces/01a25247-4ff0-7c01-9817-f65cc4d00a6b/logs/b78b3267c6849351536068a5d01805cc5924cc0e16a5cda5bf311428b2093800.jsonl.gz"
+    "sha256": "3255d5f947b1d00882561fa9e5d8b1c452ceb3003b81a2888ef6ee9ffe9fedb9",
+    "bytes": 63677622,
+    "lines": 30020,
+    "gzip_bytes": 12646461,
+    "path": "llm-dlc/traces/01a25247-4ff0-7c01-9817-f65cc4d00a6b/logs/3255d5f947b1d00882561fa9e5d8b1c452ceb3003b81a2888ef6ee9ffe9fedb9.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -1452,6 +1452,14 @@
       "summary": "Register the original inputs for the ThreeTen Lean replay (verification pending)",
       "body": "Both ThreeTen archives and both Codec releases passed digest readback. The existing Codec readiness covers Lean and its release JARs. The ThreeTen worker needs a separate read-only input view. Setup check and Python compilation passed. Pin job 20261210-155509-lean-threeten-inputs-pin-9fa83a38 verifies the named installation and source revisions before that view is made.",
       "log_sha256": "b78b3267c6849351536068a5d01805cc5924cc0e16a5cda5bf311428b2093800"
+    },
+    {
+      "change_id": "lyxysnyllqswotlyoxzlontuswwqvykx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bind the original ThreeTen archives to offline readiness (verification pending)",
+      "body": "Pin job 20261210-155509-lean-threeten-inputs-pin-9fa83a38 passed for both original revisions and Lean 4.36.0. The generated input lock reports four entries and zero problems. Job 20261210-155509-lean-threeten-inputs-threeten-floor-mod-o-37391357 requests the two original jar and class readbacks from the watcher.",
+      "log_sha256": "3255d5f947b1d00882561fa9e5d8b1c452ceb3003b81a2888ef6ee9ffe9fedb9"
     }
   ],
   "logs": {
@@ -1567,6 +1575,12 @@
       "bytes": 20958920,
       "lines": 11664,
       "gzip_bytes": 3930760,
+      "url": null
+    },
+    "3255d5f947b1d00882561fa9e5d8b1c452ceb3003b81a2888ef6ee9ffe9fedb9": {
+      "bytes": 63677622,
+      "lines": 30020,
+      "gzip_bytes": 12646461,
       "url": null
     },
     "34786e60abe3bdd272b32d6f55e090fe3fad1ec1caecbe60d69b9d892aa16bf6": {
