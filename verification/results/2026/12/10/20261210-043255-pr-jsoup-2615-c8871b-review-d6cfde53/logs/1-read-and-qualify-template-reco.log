@@ -1,0 +1,25 @@
+Picked up JAVA_TOOL_OPTIONS: -XX:ActiveProcessorCount=2
+Picked up JAVA_TOOL_OPTIONS: -XX:ActiveProcessorCount=2
+Picked up JAVA_TOOL_OPTIONS: -XX:ActiveProcessorCount=2
+pins parent q6 {'return': 'html(head(template(template))) errors=1'}
+pins parent q9 {'return': 'html(head(template(table)),body) errors=0'}
+pins parent q7 {'return': 'html(head(template(table))) errors=0'}
+pins parent q6-closed-sibling {'return': 'html(head(template#closed,template(template))) errors=1'}
+pins parent q1 {'return': 'form#a'}
+pins parent q2 {'return': 'form#b'}
+pins parent q3 {'return': 'form#a'}
+pins parent q10 {'return': 'table(form#o),input#c o=[c]'}
+pins parent q11 {'return': 'table(form#o),template(form#i(input#b)),input#c o=[b,c] i=[b]'}
+pins parent q12 {'return': 'table(form#o),input#c o=[c]'}
+pins fix q6 {'return': 'html(head(template(template)),body) errors=2'}
+pins fix q9 {'return': 'html(head(template(table)),body) errors=0'}
+pins fix q7 {'return': 'html(head(template(table)),body) errors=1'}
+pins fix q6-closed-sibling {'return': 'html(head(template#closed,template(template)),body) errors=2'}
+pins fix q1 {'return': 'form#a(form#b)'}
+pins fix q2 {'return': 'form#b(form#a)'}
+pins fix q3 {'return': 'form#a'}
+pins fix q10 {'return': 'table(form#o),input#c o=[c]'}
+pins fix q11 {'return': 'table(form#o),template(form#i(input#b)),input#c o=[b,c] i=[b]'}
+pins fix q12 {'return': 'table(form#o),input#c o=[c]'}
+Picked up JAVA_TOOL_OPTIONS: -XX:ActiveProcessorCount=2
+change-plan [('q6', 'established'), ('q9', 'established'), ('q7', 'established'), ('q6-closed-sibling', 'established'), ('q1', 'established'), ('q2', 'established'), ('q3', 'established'), ('q10', 'established'), ('q11', 'established'), ('q12', 'established')]
