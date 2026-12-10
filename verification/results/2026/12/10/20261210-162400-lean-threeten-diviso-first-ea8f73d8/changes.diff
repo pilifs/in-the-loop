@@ -1,0 +1,294 @@
+--- /dev/null
++++ b/verification/projects/threeten/threetenbp/releases/cc6cbd71d14e44633d3afdcd89afa096a8f1d145-f0865ac1e3f5d06822560f09bc9c59f5138fa16f/assessments/lean-threeten-divisor-control/runs/20261210-162400-lean-threeten-diviso-first-ea8f73d8/FloorMod.lean
+@@ -0,0 +1,20 @@
++import Std
++namespace ThreeTen
++
++/-- JVM lrem truncates toward zero. The first addition fits in a Java long
++    and the final remainder fits in a Java int, for every signed epoch. -/
++theorem floorMod86400 (a : Int) :
++    let r := a.tmod 86400
++    0 < r + 86400 ∧ r + 86400 < 172800 ∧
++    (r + 86400).tmod 86400 = a % 86400 ∧
++    0 ≤ a % 86400 ∧ a % 86400 < 86400 := by
++  dsimp
++  have hr : -86400 < a.tmod 86400 ∧ a.tmod 86400 < 86400 := by
++    rw [Int.tmod_eq_emod]
++    split <;> omega
++  have he := Int.tmod_add_mul_tdiv a 86400
++  rw [Int.tmod_eq_emod_of_nonneg (by omega : 0 ≤ a.tmod 86400 + 86400)]
++  omega
++
++#print axioms floorMod86400
++end ThreeTen
+--- /dev/null
++++ b/verification/projects/threeten/threetenbp/releases/cc6cbd71d14e44633d3afdcd89afa096a8f1d145-f0865ac1e3f5d06822560f09bc9c59f5138fa16f/assessments/lean-threeten-divisor-control/runs/20261210-162400-lean-threeten-diviso-first-ea8f73d8/applications.json
+@@ -0,0 +1,87 @@
++{
++  "schema": "lean-application-attempt/v1",
++  "planSha256": "7ffb1f4c527698716873ddb450f41da4259cc5795071ccf37a945c42e5513965",
++  "work": "954432cda47b0eeddf17891acc7cd320227541ed96494a17207a7dd1d4f06849",
++  "job": "20261210-162400-lean-threeten-diviso-first-ea8f73d8",
++  "attempt": "20261210-162400-lean-threeten-diviso-first-ea8f73d8.001.4441c9",
++  "modelSha256": "8b02784c2136ca48837983f0125e308f8f45aecba423bd92b085aa0d33ab77a2",
++  "sides": {
++    "parent": {
++      "schema": "lean-java-application/v1",
++      "modelId": "38a789fea9813237e4945f2838e6b9b3da4cb60cbc4418772e8eead24d61f8af",
++      "side": "parent",
++      "revision": "cc6cbd71d14e44633d3afdcd89afa096a8f1d145",
++      "claim": "application",
++      "domain": "every signed long dividend, divisor 86400, after successful class initialization",
++      "binding": {
++        "side": "parent",
++        "revision": "cc6cbd71d14e44633d3afdcd89afa096a8f1d145",
++        "algorithm": "signed-floor-mod",
++        "claim": "application",
++        "domain": "every signed long dividend, divisor 86400, after successful class initialization",
++        "required": [
++          "ThreeTen.floorMod86400"
++        ],
++        "original": "old",
++        "archiveSha256": "419e59c7b518c06f8bb37fa16ef68703fb799314b9de0adf17444a19110a6552",
++        "jarSha256": "f2db710ef43a72dc7987b55f23b9397376f6fc6f090e335df721553dfc2d6ebc",
++        "member": "org/threeten/bp/jdk8/Jdk8Methods#floorMod(JI)I",
++        "divisor": 86400
++      },
++      "correspondence": "threeten-floor-mod/v1",
++      "binderSha256": "ec4122a45f758ae390d43a13efbba0e768b1c2f2c959767f47b91e0ffe430744",
++      "status": "qualified",
++      "firstBlocker": null,
++      "evidence": {
++        "archive": "419e59c7b518c06f8bb37fa16ef68703fb799314b9de0adf17444a19110a6552",
++        "member": "org/threeten/bp/jdk8/Jdk8Methods#floorMod(JI)I",
++        "jarSha256": "f2db710ef43a72dc7987b55f23b9397376f6fc6f090e335df721553dfc2d6ebc",
++        "classSha256": "849cc80bef83b3281ff352a50e2a31553d3c014319745995a012c6f5ec5c9fee",
++        "methodSha256": "cf87a654dae84761ca58e7bff51488975546d8bc0fd43708a10eef3bd6cb4457",
++        "flags": 9,
++        "handlers": 0,
++        "divisor": 86400,
++        "domain": "every signed long dividend, divisor 86400, after successful class initialization",
++        "frame": "the bound instructions read only primitive arguments and write no heap or static field",
++        "semantics": "Euclidean remainder on mathematical integers; both machine conversions fit",
++        "original": {
++          "commit": "cc6cbd71d14e44633d3afdcd89afa096a8f1d145",
++          "jar": "f2db710ef43a72dc7987b55f23b9397376f6fc6f090e335df721553dfc2d6ebc",
++          "class": "849cc80bef83b3281ff352a50e2a31553d3c014319745995a012c6f5ec5c9fee",
++          "bytecode": "1e1c85711c85611c857188ac",
++          "flags": 9,
++          "handlers": 0
++        }
++      },
++      "applicationId": "1d318597f9cc4eabdc91dab0811bf11cee7ce37cad88283720325fc8e125d28a"
++    },
++    "fix": {
++      "schema": "lean-java-application/v1",
++      "modelId": "38a789fea9813237e4945f2838e6b9b3da4cb60cbc4418772e8eead24d61f8af",
++      "side": "fix",
++      "revision": "f0865ac1e3f5d06822560f09bc9c59f5138fa16f",
++      "claim": "changed-divisor",
++      "domain": "every signed long dividend, divisor 86401, after successful class initialization",
++      "binding": {
++        "side": "fix",
++        "revision": "f0865ac1e3f5d06822560f09bc9c59f5138fa16f",
++        "algorithm": "signed-floor-mod",
++        "claim": "changed-divisor",
++        "domain": "every signed long dividend, divisor 86401, after successful class initialization",
++        "required": [
++          "ThreeTen.floorMod86400"
++        ],
++        "original": "new",
++        "archiveSha256": "419e59c7b518c06f8bb37fa16ef68703fb799314b9de0adf17444a19110a6552",
++        "jarSha256": "568a09e20cecaec3c5df3e8bcaf3bd35809dc3e329992b7799956d35b535df89",
++        "member": "org/threeten/bp/jdk8/Jdk8Methods#floorMod(JI)I",
++        "divisor": 86401
++      },
++      "correspondence": "threeten-floor-mod/v1",
++      "binderSha256": "ec4122a45f758ae390d43a13efbba0e768b1c2f2c959767f47b91e0ffe430744",
++      "status": "open",
++      "firstBlocker": "the member call requires divisor 86400",
++      "applicationId": "3d1db4c367d250989c07b2cac1ea3b524a9ed0ff1ef3d0d567391def41156bd8"
++    }
++  }
++}
+--- /dev/null
++++ b/verification/projects/threeten/threetenbp/releases/cc6cbd71d14e44633d3afdcd89afa096a8f1d145-f0865ac1e3f5d06822560f09bc9c59f5138fa16f/assessments/lean-threeten-divisor-control/runs/20261210-162400-lean-threeten-diviso-first-ea8f73d8/compile-FloorMod.stdout
+@@ -0,0 +1 @@
++'ThreeTen.floorMod86400' depends on axioms: [propext, Classical.choice, Quot.sound]
+--- /dev/null
++++ b/verification/projects/threeten/threetenbp/releases/cc6cbd71d14e44633d3afdcd89afa096a8f1d145-f0865ac1e3f5d06822560f09bc9c59f5138fa16f/assessments/lean-threeten-divisor-control/runs/20261210-162400-lean-threeten-diviso-first-ea8f73d8/control.stdout
+@@ -0,0 +1,3 @@
++Control.lean:2:41: error: Tactic `decide` proved that the proposition
++  -1 % 86400 = 0
++is false
+--- /dev/null
++++ b/verification/projects/threeten/threetenbp/releases/cc6cbd71d14e44633d3afdcd89afa096a8f1d145-f0865ac1e3f5d06822560f09bc9c59f5138fa16f/assessments/lean-threeten-divisor-control/runs/20261210-162400-lean-threeten-diviso-first-ea8f73d8/inspect-FloorMod.stdout
+@@ -0,0 +1 @@
++ITL_THEOREM {"axioms":["propext","Classical.choice","Quot.sound"],"name":"ThreeTen.floorMod86400","statement":"matched"}
+--- /dev/null
++++ b/verification/projects/threeten/threetenbp/releases/cc6cbd71d14e44633d3afdcd89afa096a8f1d145-f0865ac1e3f5d06822560f09bc9c59f5138fa16f/assessments/lean-threeten-divisor-control/runs/20261210-162400-lean-threeten-diviso-first-ea8f73d8/model.json
+@@ -0,0 +1,158 @@
++{
++  "schema": "lean-model-attempt/v1",
++  "recipe": "threeten-floor-mod-86400/v1",
++  "run": "completed",
++  "declarations": [
++    {
++      "name": "ThreeTen.floorMod86400",
++      "module": "FloorMod",
++      "type": "∀ a : Int, let r := a.tmod 86400; 0 < r + 86400 ∧ r + 86400 < 172800 ∧ (r + 86400).tmod 86400 = a % 86400 ∧ 0 ≤ a % 86400 ∧ a % 86400 < 86400",
++      "status": "checked",
++      "dependencies": {
++        "Classical.choice": "foundational",
++        "Quot.sound": "foundational",
++        "propext": "foundational"
++      }
++    }
++  ],
++  "control": {
++    "module": "FloorMod",
++    "proposition": "((-1 : Int) % 86400) = 0",
++    "status": "false proposition rejected"
++  },
++  "logs": {
++    "inspector": {
++      "command": [
++        "<pinned-lean>",
++        "-j1",
++        "-o",
++        "Inspect.olean",
++        "Inspect.lean"
++      ],
++      "exit": 0,
++      "stdout": {
++        "file": "inspector.stdout",
++        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++      },
++      "stderr": {
++        "file": "inspector.stderr",
++        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++      }
++    },
++    "compile-FloorMod": {
++      "command": [
++        "<pinned-lean>",
++        "-j1",
++        "-o",
++        "FloorMod.olean",
++        "FloorMod.lean"
++      ],
++      "exit": 0,
++      "stdout": {
++        "file": "compile-FloorMod.stdout",
++        "sha256": "d9a14cf577bd6d98b0e538367837cfbff5f46b01eaae1d0a3e61dbd99483b851"
++      },
++      "stderr": {
++        "file": "compile-FloorMod.stderr",
++        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++      }
++    },
++    "inspect-FloorMod": {
++      "command": [
++        "<pinned-lean>",
++        "-j1",
++        "Query.lean"
++      ],
++      "exit": 0,
++      "stdout": {
++        "file": "inspect-FloorMod.stdout",
++        "sha256": "eca9c04deb588a3bdaa30a19c2fcd4793377378644719ad03fa7c6ba96fa62b2"
++      },
++      "stderr": {
++        "file": "inspect-FloorMod.stderr",
++        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++      }
++    },
++    "control": {
++      "command": [
++        "<pinned-lean>",
++        "-j1",
++        "Control.lean"
++      ],
++      "exit": 1,
++      "stdout": {
++        "file": "control.stdout",
++        "sha256": "1acd3d0bb77105bb1ab1f794476f02a7f87eb7aa4b783b48b2ad32ae7c29e506"
++      },
++      "stderr": {
++        "file": "control.stderr",
++        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++      }
++    }
++  },
++  "job": "20261210-162400-lean-threeten-diviso-first-ea8f73d8",
++  "attempt": "20261210-162400-lean-threeten-diviso-first-ea8f73d8.001.4441c9",
++  "registrationSha256": "aed152c019b402e64d23a880984f023cdc6ef8ab7d26f3181feea694f6528cd4",
++  "firstBlocker": null,
++  "inputs": {
++    "schema": "lean-model-input/v1",
++    "recipe": "threeten-floor-mod-86400/v1",
++    "algorithm": "signed-floor-mod",
++    "modules": [
++      {
++        "name": "FloorMod",
++        "sha256": "5110a3ebaad8c80f2ad967c721d6ceccf2f5afa8c286135f8ec5b88604d2eff7",
++        "imports": [],
++        "open": []
++      }
++    ],
++    "declarations": [
++      {
++        "name": "ThreeTen.floorMod86400",
++        "module": "FloorMod",
++        "type": "∀ a : Int, let r := a.tmod 86400; 0 < r + 86400 ∧ r + 86400 < 172800 ∧ (r + 86400).tmod 86400 = a % 86400 ∧ 0 ≤ a % 86400 ∧ a % 86400 < 86400"
++      }
++    ],
++    "control": {
++      "module": "FloorMod",
++      "proposition": "((-1 : Int) % 86400) = 0"
++    },
++    "parameters": {
++      "divisor": 86400
++    },
++    "options": [
++      "-j1"
++    ],
++    "tool": {
++      "id": "tool:lean-4.36.0",
++      "version": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
++      "tree": {
++        "sha256": "32d6e66dd0b21d51786e6108094efabced998c36fbadb49c74e6db218e0987f0",
++        "files": 18261,
++        "bytes": 3216410722
++      },
++      "executableSha256": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00"
++    },
++    "policy": {
++      "schema": "lean-trust-policy/v1",
++      "id": "foundational-v1",
++      "allowed": [
++        "Classical.choice",
++        "Quot.sound",
++        "propext"
++      ]
++    },
++    "validatorSha256": "7cd92ac833b90b6ccadce9c89afb856945c4b4ba80f0620be733b361c579a721",
++    "inspectorSha256": "f9d38d84d65c4ea109d070cd7c309ee04d2c1fb39e38386c6676469c7f156706"
++  },
++  "modelId": "38a789fea9813237e4945f2838e6b9b3da4cb60cbc4418772e8eead24d61f8af",
++  "reusedFrom": {
++    "case": "verification/projects/threeten/threetenbp/releases/cc6cbd71d14e44633d3afdcd89afa096a8f1d145-f0865ac1e3f5d06822560f09bc9c59f5138fa16f/assessments/lean-threeten-first-use",
++    "reviewSha256": "463b1992df689f77b1bd700860b7b031abde8647291e32af09f1b80e22f131f1",
++    "job": "20261210-160000-lean-threeten-first-first-508059c3",
++    "collectorSha256": "3261274b92e3bb139143b87cd27af5d7de647ccd4f7c870d1c798eaa771dbb18",
++    "modelReceiptSha256": "807d81c4dd2f4c4d4f8910c7f0d8abfa889d11de78de3f94dc79ea95a4cc7f61",
++    "attempt": "20261210-160000-lean-threeten-first-first-508059c3.001.8e719c"
++  },
++  "kernelExecutions": 0
++}
+--- /dev/null
++++ b/verification/projects/threeten/threetenbp/releases/cc6cbd71d14e44633d3afdcd89afa096a8f1d145-f0865ac1e3f5d06822560f09bc9c59f5138fa16f/assessments/lean-threeten-divisor-control/runs/20261210-162400-lean-threeten-diviso-first-ea8f73d8/query-FloorMod.lean
+@@ -0,0 +1,3 @@
++import Inspect
++import FloorMod
++#registered_theorem ThreeTen.floorMod86400 : (∀ a : Int, let r := a.tmod 86400; 0 < r + 86400 ∧ r + 86400 < 172800 ∧ (r + 86400).tmod 86400 = a % 86400 ∧ 0 ≤ a % 86400 ∧ a % 86400 < 86400)
