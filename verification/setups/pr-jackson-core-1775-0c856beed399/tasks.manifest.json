@@ -1,0 +1,151 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "pr-jackson-core-1775-0c856beed399",
+  "title": "Fix #1680: scan + bulk-copy fast path for longer String values in UTF8JsonGenerator",
+  "created": "2026-12-10T10:48:56.642320+00:00",
+  "submitted": {
+    "by": "Proof Workflow"
+  },
+  "template": {
+    "labels": {
+      "setup": [
+        "pr-jackson-core-1775-0c856beed399"
+      ]
+    }
+  },
+  "rows": [
+    {
+      "row": "pr-1775-landed-tests",
+      "override": {
+        "title": "pr-1775: landed-tests on the prepared inputs",
+        "case": "pr-1775",
+        "description": "A task of the setup pr-jackson-core-1775-0c856beed399 (request verification/setups/pr-jackson-core-1775-0c856beed399/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/cfc72031f580f25e12517952b9764f3bde4a5bf7dd397041f2d793ac1bdafeff.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "cfc72031f580f25e12517952b9764f3bde4a5bf7dd397041f2d793ac1bdafeff"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/pr-jackson-core-1775-0c856beed399/cases/pr-1775.json fix verification/setups/pr-jackson-core-1775-0c856beed399/out/pr-1775/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/pr-jackson-core-1775-0c856beed399/out/pr-1775/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/pr-jackson-core-1775-0c856beed399/cases/pr-1775.json parent verification/setups/pr-jackson-core-1775-0c856beed399/out/pr-1775/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/pr-jackson-core-1775-0c856beed399/cases/pr-1775.json transplant verification/setups/pr-jackson-core-1775-0c856beed399/out/pr-1775/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/pr-jackson-core-1775-0c856beed399/out/pr-1775/landed-tests/tests-fix.json",
+          "verification/setups/pr-jackson-core-1775-0c856beed399/out/pr-1775/landed-tests/artifacts-fix.json",
+          "verification/setups/pr-jackson-core-1775-0c856beed399/out/pr-1775/landed-tests/tests-parent.json",
+          "verification/setups/pr-jackson-core-1775-0c856beed399/out/pr-1775/landed-tests/artifacts-parent.json",
+          "verification/setups/pr-jackson-core-1775-0c856beed399/out/pr-1775/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "30m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "pr-1775-rebuilt-inputs",
+      "override": {
+        "title": "pr-1775: rebuilt-inputs on the prepared inputs",
+        "case": "pr-1775",
+        "description": "A task of the setup pr-jackson-core-1775-0c856beed399 (request verification/setups/pr-jackson-core-1775-0c856beed399/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/cfa95d3d9eaa2a54eecc20e9bc5341b3b298d9a1305e38006833e1165f2cfaf2.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "build",
+        "needs": [
+          {
+            "readiness": "cfa95d3d9eaa2a54eecc20e9bc5341b3b298d9a1305e38006833e1165f2cfaf2"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "rebuild",
+            "run": "REBUILT_TREE_TO=/tmp/rebuilt python3 jobs/rebuild.py verification/setups/pr-jackson-core-1775-0c856beed399/cases/pr-1775.rebuild.json verification/setups/pr-jackson-core-1775-0c856beed399/out/pr-1775/rebuilt-inputs",
+            "phase": "build"
+          }
+        ],
+        "outputs": [
+          "verification/setups/pr-jackson-core-1775-0c856beed399/out/pr-1775/rebuilt-inputs/rebuilt.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "30m"
+        },
+        "requires": [],
+        "expected": "the task runs through with no network on the prepared inputs, at the level builds"
+      }
+    },
+    {
+      "row": "pr-1775-caller-runtime",
+      "override": {
+        "title": "pr-1775: caller-runtime on the prepared inputs",
+        "case": "pr-1775",
+        "description": "A task of the setup pr-jackson-core-1775-0c856beed399 (request verification/setups/pr-jackson-core-1775-0c856beed399/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/6b6f230d2e7fc0aa0b5f7b3397a4737a4e607ba28315bbe13e1241cc3d47aaa2.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "build",
+        "needs": [
+          {
+            "readiness": "6b6f230d2e7fc0aa0b5f7b3397a4737a4e607ba28315bbe13e1241cc3d47aaa2"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "mkdir -p verification/setups/pr-jackson-core-1775-0c856beed399/out/pr-1775/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/pr-jackson-core-1775-0c856beed399/out/pr-1775/caller-runtime\" && python3 jobs/case_task.py verification/setups/pr-jackson-core-1775-0c856beed399/cases/pr-1775.json fix \"$ITL_READINESS_OUT\"",
+            "phase": "build"
+          },
+          {
+            "name": "parent",
+            "run": "mkdir -p verification/setups/pr-jackson-core-1775-0c856beed399/out/pr-1775/caller-runtime && export ITL_READINESS_OUT=\"$PWD/verification/setups/pr-jackson-core-1775-0c856beed399/out/pr-1775/caller-runtime\" && python3 jobs/case_task.py verification/setups/pr-jackson-core-1775-0c856beed399/cases/pr-1775.json parent \"$ITL_READINESS_OUT\"",
+            "phase": "build"
+          }
+        ],
+        "outputs": [
+          "verification/setups/pr-jackson-core-1775-0c856beed399/out/pr-1775/caller-runtime/tests-fix.json",
+          "verification/setups/pr-jackson-core-1775-0c856beed399/out/pr-1775/caller-runtime/artifacts-fix.json",
+          "verification/setups/pr-jackson-core-1775-0c856beed399/out/pr-1775/caller-runtime/tests-parent.json",
+          "verification/setups/pr-jackson-core-1775-0c856beed399/out/pr-1775/caller-runtime/artifacts-parent.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "30m"
+        },
+        "requires": [],
+        "expected": "the task runs through with no network on the prepared inputs, at the level builds"
+      }
+    }
+  ]
+}

@@ -39654,6 +39654,54 @@
       "summary": "Reassess delivery of the retained Lean reviews (verification pending)",
       "body": "Recovery job 20261210-171731-recover-a-pending-codec-review-and-reope explicitly supersedes the failed publication trial 20261210-161907-recover-a-pending-codec-review-and-reope-a5b695127222. It begins with both typed publications absent, records the leased and completed events and their logical effects through duplicate delivery, and checks the accepted Git bytes from a new checkout and reader home. The original trial and both original proof attempts stay addressable.\n\nIndependent application-only job 20261210-162400-lean-threeten-diviso-replica-36f3f637 applies the v2 binding writer to the collected ThreeTen theorem and its existing divisor control. The next decision is whether the recovery receipt proves one Codec review effect and zero additional proof starts, and whether the replica retains the original mathematical identity and side-specific outcomes.\n\nAll 163 affected tests in run 431e6f8dd5e34077aa379d33cd838fd7 passed without skips. Six Lean cases and three writer cases passed separately. A new reader home reopened all three reviews on frozen product 39c5affb1296. The first selection finished its tests but its input tree changed, so only the subsequent stable run counts.",
       "log_sha256": "2e940c6be18cb0b88e16400b36583bf397aa83a9f4cfcf9d556716524b15bde7"
+    },
+    {
+      "change_id": "oymvktsqmuwqswoomxvvkoomqrzovumk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set up jackson-core #1775: request, pin job and judgment calls (verification pending)",
+      "body": "The setup request for pr-jackson-core-1775-0c856beed399 now asks for the task template with the runtime closure (landed-tests at tests-run, caller-runtime at builds under the plan's name, rebuilt-inputs) on JDK 21.0.13+9, and rebuilds the parent tools.jackson:jackson-base:3.3.0-SNAPSHOT from jackson-bom's 3.3 branch, since 3.3.0 was released after the fix. The mirror path is corrected to the bare mirror this machine holds. Pin job 20261210-104856-pr-jackson-core-1775-pin-fa341d06 is queued (batch pr-jackson-core-1775-0c856beed399-pin); six judgment calls are recorded. Checked with setup.py check and expand.",
+      "log_sha256": "2e940c6be18cb0b88e16400b36583bf397aa83a9f4cfcf9d556716524b15bde7"
+    },
+    {
+      "change_id": "vlqsympnzxrnwqxxxrplpozkytrlnymn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Lock jackson-core #1775's inputs and queue the rebuild of jackson-base 3.3.0-SNAPSHOT (verification pending)",
+      "body": "The pin job passed: both jackson-core pins are in the bare mirror (the parent's signature missing, the fix's key not among the batch's keys), JDK 21.0.13+9, Maven 3.10.0 and the wrapper's 3.9.11, and the rebuild rule chose jackson-bom 9136ddb4 (branch 3.3, 2026-11-03, stating 3.3.0-SNAPSHOT). The input lock is pinned with 8 entries and no problems. The readiness operation cfa95d3d9eaa for rebuilt-inputs is queued (batch pr-jackson-core-1775-0c856beed399); landed-tests and caller-runtime are written once it is ready.",
+      "log_sha256": "2e940c6be18cb0b88e16400b36583bf397aa83a9f4cfcf9d556716524b15bde7"
+    },
+    {
+      "change_id": "pnnwmnktvxkzsykmqqwkxzpkyworkmrr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the interim setup of jackson-core #1775 while its parent rebuild waits",
+      "body": "The setup record on llm-dlc/loops/pr-jackson-core-1775-0c856beed399-brief-setup.md now says what was asked and that nothing is ready yet: the rebuilt-inputs operation cfa95d3d9eaa waits for the watcher to admit its resolution, and landed-tests and caller-runtime are written once it has a receipt. Written by setup.py record, which exits 1 until caller-runtime is ready.",
+      "log_sha256": "2e940c6be18cb0b88e16400b36583bf397aa83a9f4cfcf9d556716524b15bde7"
+    },
+    {
+      "change_id": "orumxqkuzzsvsnxxnrpnlsktrulxqyzp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue jackson-core #1775's landed-tests and caller-runtime on the rebuilt jackson-base (verification pending)",
+      "body": "The rebuild of tools.jackson:jackson-base:3.3.0-SNAPSHOT from jackson-bom 3.3 at 9136ddb4 passed (rebuilt-inputs, readiness cfa95d3d9eaa). setup.py tasks then wrote the readiness operations for landed-tests (tests-run, 46cd55f561c8) and caller-runtime (builds with the runtime closure, the plan's route, compile and observation task, 16ba6fd0552a), which read the kept tree at their door. Jobs 20261210-104856-pr-jackson-core-1775-pr-1775-landed-tests-ec582311 and 20261210-104856-pr-jackson-core-1775-pr-1775-caller-runti-dd8c6241 in batch pr-jackson-core-1775-0c856beed399; the setup record is updated and still says caller-runtime is not ready.",
+      "log_sha256": "2e940c6be18cb0b88e16400b36583bf397aa83a9f4cfcf9d556716524b15bde7"
+    },
+    {
+      "change_id": "nxnysoryvsxzponurssptwkqvvquspmv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Build jackson-core #1775's tasks from the root module alone, leaving the standalone jmh project out (verification pending)",
+      "body": "Both readiness operations of the setup, landed-tests (46cd55f561c8) and caller-runtime (16ba6fd0552a), were withheld at the consumer stage: Maven at the fix stopped with 'Could not find the selected project in the reactor: jmh'. The landing added a standalone jmh/ benchmark project (its own pom.xml, JMH 1.37, Java 17) that the root pom.xml does not list as a module, and the template had selected it with -pl because the landing changed Java sources under it. The case now says jarModules: [\".\"], so the build selects the root module tools.jackson.core:jackson-core:3.3.0-SNAPSHOT alone, which holds UTF8JsonGenerator, the landed StringBulkCopy1680Test and everything the claims and the plan's caller-runtime task need. Judgment J7 records the call and that the jmh benchmark is not prepared by this setup. expand left the pinned tools unchanged, so the input lock stands; setup.py tasks wrote new operations (landed-tests cfc72031f580, caller-runtime 6b6f230d2e7f, still on the rebuilt jackson-base cfa95d3d9eaa), and their jobs 20261210-104856-pr-jackson-core-1775-pr-1775-landed-tests-4656eecf and 20261210-104856-pr-jackson-core-1775-pr-1775-caller-runti-71ea1a14 supersede the withheld ones in batch pr-jackson-core-1775-0c856beed399. setup.py record --into refreshed the setup record; it exits 1 until caller-runtime is ready.",
+      "log_sha256": "2e940c6be18cb0b88e16400b36583bf397aa83a9f4cfcf9d556716524b15bde7"
+    },
+    {
+      "change_id": "oqztlxmzlwmqytvpkqtpqwuxxnukytow",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Complete the setup of jackson-core #1775: landed-tests, rebuilt-inputs and caller-runtime ready",
+      "body": "The resolutions of the corrected operations came back passed: landed-tests at tests-run by receipt cfc72031f580 (4 tests executed at the fix; the parent side build-only, as the template decides), caller-runtime at builds by receipt 6b6f230d2e7f (each side's root-module jar with its runtime closure, JDK 21.0.13+9), both on the rebuilt jackson-base/jackson-bom 3.3.0-SNAPSHOT from jackson-bom 9136ddb4 (receipt cfa95d3d9eaa), a reconstruction the record names. setup.py wait --phase tasks settled all three rows of batch pr-jackson-core-1775-0c856beed399 (jobs ...-landed-tests-4656eecf, ...-caller-runti-71ea1a14, ...-rebuilt-inpu-f19308c2, all passed), and setup.py record --into exits 0: 3 asked, 3 ready, 0 withheld, 7 judgment calls, the plan's caller-runtime (route, compile, observation) ready under its own name. Not prepared, by J5 and J7: the standalone jmh benchmark.",
+      "log_sha256": "2e940c6be18cb0b88e16400b36583bf397aa83a9f4cfcf9d556716524b15bde7"
     }
   ],
   "logs": {

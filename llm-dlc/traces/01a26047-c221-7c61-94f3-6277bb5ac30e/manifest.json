@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "01a26047-c221-7c61-94f3-6277bb5ac30e",
-  "status": "open",
+  "status": "ended",
   "title": null,
   "first_prompt": "You are the BRIEF AUTHOR for the pull requests listed in `verification/projects/fasterxml/jackson-core/1775/df87d1349465a6da36d6e4c8865188436e8010b3-4841eca40fcce70900cd67a87c33d103183a894c/pr-jackson",
   "client": {
@@ -12,56 +12,70 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-12-10T14:07:25.780Z",
-  "ended": "2026-12-10T14:12:30.491Z",
-  "duration_seconds": 305,
+  "ended": "2026-12-10T14:14:08.779Z",
+  "duration_seconds": 403,
   "stats": {
-    "turns": 1,
-    "api_calls": 26,
-    "tool_calls": 46,
+    "turns": 2,
+    "api_calls": 39,
+    "tool_calls": 64,
     "tool_errors": 2,
-    "compactions": 0,
-    "peak_context_tokens": 83559,
+    "compactions": 1,
+    "peak_context_tokens": 85172,
     "usage": {
-      "input_tokens": 71549,
-      "output_tokens": 7745,
-      "cache_read_input_tokens": 1741696,
+      "input_tokens": 98169,
+      "output_tokens": 9260,
+      "cache_read_input_tokens": 2461952,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 26,
-    "Bash": 20
+    "exec": 36,
+    "Bash": 28
   },
   "files_touched": [],
   "context_windows": [
     {
       "index": 0,
       "started": "2026-12-10T14:07:25.780Z",
-      "ended": "2026-12-10T14:12:30.491Z",
+      "ended": "2026-12-10T14:13:14.977Z",
       "turns": 1,
-      "api_calls": 26,
+      "api_calls": 32,
       "usage": {
-        "input_tokens": 71549,
-        "output_tokens": 7745,
-        "cache_read_input_tokens": 1741696,
+        "input_tokens": 73442,
+        "output_tokens": 8134,
+        "cache_read_input_tokens": 2245120,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 83559
+      "peak_context_tokens": 85172
+    },
+    {
+      "index": 1,
+      "started": "2026-12-10T14:13:14.981Z",
+      "ended": "2026-12-10T14:14:08.779Z",
+      "turns": 1,
+      "api_calls": 7,
+      "usage": {
+        "input_tokens": 24727,
+        "output_tokens": 1126,
+        "cache_read_input_tokens": 216832,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 37895
     }
   ],
   "log": {
-    "sha256": "1f6f1b7ac8215fccdd66d32feb55fa7e911f2dccf0edd49aefb6415a8a290783",
-    "bytes": 787801,
-    "lines": 168,
-    "gzip_bytes": 169622,
-    "path": "llm-dlc/traces/01a26047-c221-7c61-94f3-6277bb5ac30e/logs/1f6f1b7ac8215fccdd66d32feb55fa7e911f2dccf0edd49aefb6415a8a290783.jsonl.gz"
+    "sha256": "45eda7e5e6fae07b3788ff0686c2bdcd79ac9d59b3a58a7e0b1e6aff1fe81910",
+    "bytes": 1235527,
+    "lines": 255,
+    "gzip_bytes": 273805,
+    "path": "llm-dlc/traces/01a26047-c221-7c61-94f3-6277bb5ac30e/logs/45eda7e5e6fae07b3788ff0686c2bdcd79ac9d59b3a58a7e0b1e6aff1fe81910.jsonl.gz"
   },
   "subagents": [],
   "commits": [
     {
       "change_id": "okkukrzusnmmoxpxslrrluotpywmrwqm",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "19400b9c58d002cebbef03a0b8de9c2d548ffd29",
+      "immutable": true,
       "summary": "Register exact UTF-8 output predictions for Jackson Core #1775",
       "body": "Classify all seven changed paths and adapt the earlier byte-stream caller for seven finite scalar histories. The frozen plan specifies both revisions' output before execution. The plan validator, independent byte oracle, local links, case-material check and all 182 selected repository tests passed.",
       "log_sha256": "1f6f1b7ac8215fccdd66d32feb55fa7e911f2dccf0edd49aefb6415a8a290783"
@@ -72,6 +86,12 @@
       "bytes": 787801,
       "lines": 168,
       "gzip_bytes": 169622,
+      "url": null
+    },
+    "45eda7e5e6fae07b3788ff0686c2bdcd79ac9d59b3a58a7e0b1e6aff1fe81910": {
+      "bytes": 1235527,
+      "lines": 255,
+      "gzip_bytes": 273805,
       "url": null
     }
   },
