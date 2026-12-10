@@ -12,26 +12,26 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-12-07T20:52:15.837Z",
-  "ended": "2026-12-10T10:10:22.895Z",
-  "duration_seconds": 220687,
+  "ended": "2026-12-10T10:29:19.056Z",
+  "duration_seconds": 221823,
   "stats": {
     "turns": 24,
-    "api_calls": 3370,
-    "tool_calls": 8247,
-    "tool_errors": 239,
+    "api_calls": 3442,
+    "tool_calls": 8407,
+    "tool_errors": 242,
     "compactions": 16,
     "peak_context_tokens": 550751,
     "usage": {
-      "input_tokens": 4551792,
-      "output_tokens": 1920781,
-      "cache_read_input_tokens": 901390848,
+      "input_tokens": 4586302,
+      "output_tokens": 1959656,
+      "cache_read_input_tokens": 921575680,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 4478,
-    "exec": 3246,
-    "apply_patch": 438,
+    "Bash": 4547,
+    "exec": 3319,
+    "apply_patch": 456,
     "wait": 80,
     "send_message_to_user_async": 4,
     "sleep": 1
@@ -81,9 +81,11 @@
     "llm-dlc/loops/03-event-driven-commits-hardening-results.md",
     "llm-dlc/loops/05-first-attempt-evidence-hardening-results.md",
     "llm-dlc/loops/brief-generation-template.md",
+    "llm-dlc/loops/in-the-loop-continuous-merged-pr-verification-brief-results.md",
     "llm-dlc/loops/in-the-loop-proof-storage-two-drives-brief-results.md",
     "llm-dlc/loops/in-the-loop-run-operations-recovery-brief-results.md",
     "llm-dlc/loops/pr-first-attempt-evidence-brief-results.md",
+    "llm-dlc/merge-discovery.md",
     "llm-dlc/operating-notes.md",
     "llm-dlc/project-proof.md",
     "llm-dlc/specification.md",
@@ -184,6 +186,7 @@
     "verification/experiments/continuous-merged-pr-verification/commissioning.json",
     "verification/experiments/continuous-merged-pr-verification/filter-tokens.md",
     "verification/experiments/continuous-merged-pr-verification/pool-lifecycle.md",
+    "verification/experiments/continuous-merged-pr-verification/preflight.py",
     "verification/experiments/continuous-merged-pr-verification/string-output.md",
     "verification/experiments/event-driven-commits-hardening/inputs.py",
     "verification/experiments/event-driven-commits-hardening/junit-checkpoint.md",
@@ -455,24 +458,24 @@
     {
       "index": 16,
       "started": "2026-12-10T09:40:51.609Z",
-      "ended": "2026-12-10T10:10:22.895Z",
+      "ended": "2026-12-10T10:29:19.056Z",
       "turns": 2,
-      "api_calls": 89,
+      "api_calls": 161,
       "usage": {
-        "input_tokens": 182939,
-        "output_tokens": 55293,
-        "cache_read_input_tokens": 15067136,
+        "input_tokens": 217449,
+        "output_tokens": 94168,
+        "cache_read_input_tokens": 35251968,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 242115
+      "peak_context_tokens": 308213
     }
   ],
   "log": {
-    "sha256": "d99292f99d213566e414ff03d25c1d3d42cac4ad18b25c6d1400f918b2ec4197",
-    "bytes": 60907644,
-    "lines": 28771,
-    "gzip_bytes": 12045367,
-    "path": "llm-dlc/traces/01a25247-4ff0-7c01-9817-f65cc4d00a6b/logs/d99292f99d213566e414ff03d25c1d3d42cac4ad18b25c6d1400f918b2ec4197.jsonl.gz"
+    "sha256": "3b3d9e564ff597c58f8f0ef5d9c4742f1c0cd06c993ab54c2b4b3227b301e3a5",
+    "bytes": 61726154,
+    "lines": 29370,
+    "gzip_bytes": 12182776,
+    "path": "llm-dlc/traces/01a25247-4ff0-7c01-9817-f65cc4d00a6b/logs/3b3d9e564ff597c58f8f0ef5d9c4742f1c0cd06c993ab54c2b4b3227b301e3a5.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -1387,6 +1390,30 @@
       "summary": "Recover the missing December merge inventory trees (verification pending)",
       "body": "The November sites have complete local trees for all 33 Core and 63 pinned Databind comparisons. Eleven pinned December Core comparisons and eighteen pinned Databind comparisons lack at least one local Git tree. Source-preparation job 20261210-100235-merged-pr-intake-tre-pin-42f4e4a8 requests those 29 exact pairs from the two upstream repositories. It requests zero builds and zero model starts. The setup validator accepted the request and a repeated manifest submission produced the same single job.\n\nOn return, compose the input lock and reclassify from the original Git objects. The independent commissioning wave can proceed on the prepared November pairs.",
       "log_sha256": "d99292f99d213566e414ff03d25c1d3d42cac4ad18b25c6d1400f918b2ec4197"
+    },
+    {
+      "change_id": "ztmlqtwpqxwkruwlwmmnrnsnquusooxu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261210-100235-merged-pr-intake-tre-pin-42f4e4a8: passed: 1 passed step(s) in 2.0s, peak 76.7 MiB (estimated 3m00s, 1.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the in-the-loop-continuous-merged-pr-verific run, which keeps the queue while the run is under way.",
+      "log_sha256": "23c16919d722783844aa87d2d6060e874b297ac017ee9b48b2c1bd9d124d0463"
+    },
+    {
+      "change_id": "nwxsyswyoslvsknpxyylltppxrokyyyz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the revision pairs and input order of a project submission",
+      "body": "Each input position names its immutable project comparison, including duplicates and unresolved entries.",
+      "log_sha256": "23c16919d722783844aa87d2d6060e874b297ac017ee9b48b2c1bd9d124d0463"
+    },
+    {
+      "change_id": "ptykkzmsumyplynxwoyvxyutzxxyurzp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bind both Jackson inventories to the recovered Git trees",
+      "body": "Job 20261210-100235-merged-pr-intake-tre-pin-42f4e4a8 passed. Its verified pin output 312267bc671c composes a lock for 46 distinct Git revisions and the two mirrors with zero problems. The setup record confirms that no downstream build or model task was requested. The restored trees let the project view inventory every pinned December comparison. The next decision uses these source inventories and the eight registered wave positions to assess actual publications and first stops.",
+      "log_sha256": "3b3d9e564ff597c58f8f0ef5d9c4742f1c0cd06c993ab54c2b4b3227b301e3a5"
     }
   ],
   "logs": {
@@ -1462,6 +1489,12 @@
       "gzip_bytes": 6089300,
       "url": null
     },
+    "23c16919d722783844aa87d2d6060e874b297ac017ee9b48b2c1bd9d124d0463": {
+      "bytes": null,
+      "lines": null,
+      "gzip_bytes": null,
+      "url": null
+    },
     "27de37a389aa280559ac35489c4d062f11aa77342410c826d529a556a85c8365": {
       "bytes": 39291252,
       "lines": 20157,
@@ -1514,6 +1547,12 @@
       "bytes": 38990710,
       "lines": 19822,
       "gzip_bytes": 7589905,
+      "url": null
+    },
+    "3b3d9e564ff597c58f8f0ef5d9c4742f1c0cd06c993ab54c2b4b3227b301e3a5": {
+      "bytes": 61726154,
+      "lines": 29370,
+      "gzip_bytes": 12182776,
       "url": null
     },
     "3b7cf7c53c460c8a476ba1885bd19ceac83d34336bc220d46c42d9f5c6472076": {
