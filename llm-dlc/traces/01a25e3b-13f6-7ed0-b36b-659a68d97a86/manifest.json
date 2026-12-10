@@ -1,0 +1,83 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a25e3b-13f6-7ed0-b36b-659a68d97a86",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are the BRIEF AUTHOR for the pull requests listed in `verification/projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1/assessments/c",
+  "client": {
+    "tool": "codex",
+    "version": "0.174.0"
+  },
+  "models": [
+    "gpt-6.2-astra"
+  ],
+  "started": "2026-12-10T04:34:20.411Z",
+  "ended": "2026-12-10T04:47:04.179Z",
+  "duration_seconds": 764,
+  "stats": {
+    "turns": 1,
+    "api_calls": 53,
+    "tool_calls": 133,
+    "tool_errors": 7,
+    "compactions": 0,
+    "peak_context_tokens": 139576,
+    "usage": {
+      "input_tokens": 108192,
+      "output_tokens": 23926,
+      "cache_read_input_tokens": 5437824,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "Bash": 83,
+    "exec": 46,
+    "spawn_agent": 3,
+    "followup_task": 1
+  },
+  "files_touched": [],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-10T04:34:20.411Z",
+      "ended": "2026-12-10T04:47:04.179Z",
+      "turns": 1,
+      "api_calls": 53,
+      "usage": {
+        "input_tokens": 108192,
+        "output_tokens": 23926,
+        "cache_read_input_tokens": 5437824,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 139576
+    }
+  ],
+  "log": {
+    "sha256": "ba7a4a05953181e5cd822110bba5fa69f038002c327562a6c212d5d8a21efef7",
+    "bytes": 1400560,
+    "lines": 439,
+    "gzip_bytes": 316888,
+    "path": "llm-dlc/traces/01a25e3b-13f6-7ed0-b36b-659a68d97a86/logs/ba7a4a05953181e5cd822110bba5fa69f038002c327562a6c212d5d8a21efef7.jsonl.gz"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "nuuzpnysqtkprvvnuwtxxnqtwqsuwsul",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register the Commons Codec #434 Base16 verification brief",
+      "body": "Classify all three files in the landed change and register ten public caller predictions against the two prepared Commons Codec JARs. An externally supplied digit pair and its reversal check the configured inverse. A 256-pair oracle covers every byte for one binary alphabet, and a separate String observation predicts where UTF-8 conversion loses information.\n\nVerified the aggregate patch identity, original artifact and class digests, oracle totals and ordered transcripts, plan and runtime registrations, local links and earlier-work handoff. The case-material checks found nothing and the final changed-test run passed all 174 selected tests. Product observations belong to the subsequent verification phase.",
+      "log_sha256": "ba7a4a05953181e5cd822110bba5fa69f038002c327562a6c212d5d8a21efef7"
+    }
+  ],
+  "logs": {
+    "ba7a4a05953181e5cd822110bba5fa69f038002c327562a6c212d5d8a21efef7": {
+      "bytes": 1400560,
+      "lines": 439,
+      "gzip_bytes": 316888,
+      "url": null
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-proof-line-2f51930bfdb2eed9e8"
+}

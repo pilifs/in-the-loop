@@ -1,0 +1,398 @@
+{
+ "schema": "itl-earlier-work/v1",
+ "pullRequests": 1,
+ "repositories": [
+  {
+   "repository": "apache/commons-codec",
+   "cases": [
+    {
+     "case": "apache/commons-codec#434",
+     "repository": "apache/commons-codec",
+     "number": 434,
+     "url": "https://github.com/apache/commons-codec/pull/434",
+     "before": "143dd5228c02e8ea5db8414aedd9efdb4f9d19ee",
+     "after": "f890da3cb5320745009160065ffe95aeb23b91a1",
+     "pinsFrom": "given",
+     "mirror": "commons-codec-full.git",
+     "changed": {
+      "production": [
+       "src/main/java/org/apache/commons/codec/binary/Base16.java"
+      ],
+      "tests": [
+       "src/test/java/org/apache/commons/codec/binary/Base16Test.java"
+      ],
+      "other": 1
+     },
+     "notCompared": null
+    }
+   ],
+   "examples": [
+    {
+     "example": "109",
+     "folder": "examples/109-commons-codec-43a9aa66-hex-decoding-restricted-to-ascii",
+     "title": "apache/commons-codec 43a9aa66: Hex decoding restricted to ASCII, after modelling the JDK",
+     "symbol": "org.apache.commons.codec.binary.Hex#toDigit",
+     "url": "https://github.com/apache/commons-codec/commit/43a9aa663c1b10b32a7cc6bbc1eccc10bba5f9be",
+     "revisions": null,
+     "tags": [
+      "jdk-models",
+      "open-source-libraries",
+      "pull-request-review",
+      "security-boundary",
+      "solver-limits",
+      "text-encoding"
+     ],
+     "bearsOn": []
+    },
+    {
+     "example": "358",
+     "folder": "examples/358-commons-codec-partitioned-base16",
+     "title": "Half-byte retention across sliced base16 stream writes",
+     "symbol": "org.apache.commons.codec.binary.Base16OutputStream#<init>(Ljava/io/OutputStream;Z)V",
+     "url": "https://github.com/apache/commons-codec/pull/135",
+     "revisions": null,
+     "tags": [
+      "buffer-bounds",
+      "external-target",
+      "own-checker",
+      "text-encoding"
+     ],
+     "bearsOn": []
+    },
+    {
+     "example": "552",
+     "folder": "examples/552-codec-base58-alphabet",
+     "title": "The configured Base58 alphabet determines the wire bytes",
+     "symbol": "Base58.encode",
+     "url": "https://github.com/apache/commons-codec/pull/437",
+     "revisions": {
+      "parent": "ac982579962c32ee28be1e80cdb514a829e3366f",
+      "fix": "98986558dc1c0e2013b76bea92d75bde80568a00"
+     },
+     "tags": [
+      "configuration-drift",
+      "pull-request-review",
+      "text-encoding"
+     ],
+     "bearsOn": []
+    },
+    {
+     "example": "648",
+     "folder": "examples/648-codec-streaming-murmur",
+     "title": "Streaming MurmurHash3 across updates and restart",
+     "symbol": "org.apache.commons.codec.digest.MurmurHash3#hash32x86([BIII)I",
+     "url": "https://github.com/apache/commons-codec/commit/c89d2af770f05457fbefa5fb4713c888bf177fb2",
+     "revisions": null,
+     "tags": [
+      "dropped-case",
+      "external-target",
+      "numeric-code",
+      "own-checker"
+     ],
+     "bearsOn": []
+    }
+   ],
+   "projects": [
+    {
+     "pullRequest": "apache/commons-codec#434",
+     "number": 434,
+     "folder": "verification/projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1",
+     "title": "[CODEC-341] Fix Base16 custom alphabet decode table",
+     "before": "143dd5228c02e8ea5db8414aedd9efdb4f9d19ee",
+     "after": "f890da3cb5320745009160065ffe95aeb23b91a1",
+     "stoppedAt": null,
+     "review": null,
+     "hints": null,
+     "setup": null,
+     "entry": null,
+     "asset": null,
+     "runs": [],
+     "assessments": [
+      "commission05-first"
+     ],
+     "inInput": true
+    },
+    {
+     "pullRequest": "apache/commons-codec#448",
+     "number": 448,
+     "folder": "verification/projects/apache/commons-codec/448/98eead1dcb3c469210f04832cfd309be46f680be-38087c0fc5233120a60c23de5318a4fb12ba648a",
+     "title": "Compare a surname with input that cleans to the empty string",
+     "before": "98eead1dcb3c469210f04832cfd309be46f680be",
+     "after": "38087c0fc5233120a60c23de5318a4fb12ba648a",
+     "stoppedAt": null,
+     "review": "verification/projects/apache/commons-codec/448/98eead1dcb3c469210f04832cfd309be46f680be-38087c0fc5233120a60c23de5318a4fb12ba648a/review.md",
+     "hints": null,
+     "setup": {
+      "request": "verification/setups/java-pr-fast-follow/request.json",
+      "case": "commons-codec-448",
+      "record": "verification/setups/java-pr-fast-follow/setup-record.json"
+     },
+     "entry": "Construct `MatchRatingApproachEncoder` and call `isEncodeEquals` with two strings. The public `encode(String)` method independently shows whether an input supplied any phonetic characters.",
+     "asset": "verification/projects/apache/commons-codec/448/98eead1dcb3c469210f04832cfd309be46f680be-38087c0fc5233120a60c23de5318a4fb12ba648a/public",
+     "runs": [
+      "20261201-074000-java-pr-fast-follow-commons-codec-448-4a8f692f"
+     ],
+     "assessments": [],
+     "inInput": false
+    },
+    {
+     "pullRequest": "apache/commons-codec#455",
+     "number": 455,
+     "folder": "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e",
+     "title": "QuotedPrintableCodec strict mode returns null for inputs shorter than 3 bytes",
+     "before": "7ab7a26bde60a0de8ab8b67a51844247ad321fed",
+     "after": "1b087286f8b755a8c9776670d424f693b2e21e4e",
+     "stoppedAt": null,
+     "review": "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/review.md",
+     "hints": null,
+     "setup": {
+      "request": "verification/setups/verification-intake-fast-follow-10/request.json",
+      "case": "commons-codec-455",
+      "record": "verification/setups/verification-intake-fast-follow-10/setup-record.json"
+     },
+     "entry": null,
+     "asset": "verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/public",
+     "runs": [
+      "20261203-121500-verification-intake-commons-codec-455-cebaa876"
+     ],
+     "assessments": [
+      "strict-hex-1"
+     ],
+     "inInput": false
+    }
+   ],
+   "hints": [],
+   "setups": [
+    {
+     "batch": "first-attempt-evidence-hardening",
+     "request": "verification/setups/first-attempt-evidence-hardening/request.json",
+     "record": "verification/setups/first-attempt-evidence-hardening/setup-record.json",
+     "title": "05 \u00b7 First-attempt evidence hardening: both pins of jsoup #2615, Commons Codec #434, Commons Collections #701 and Guava #8850 verified; Codec and Collections built with their runtime closures and lan\u2026",
+     "cases": [
+      {
+       "case": "codec-434",
+       "pullRequest": "apache/commons-codec#434",
+       "inInput": true,
+       "revisions": {
+        "parent": "143dd5228c02e8ea5db8414aedd9efdb4f9d19ee",
+        "fix": "f890da3cb5320745009160065ffe95aeb23b91a1"
+       },
+       "ready": [
+        {
+         "task": "landed-tests",
+         "level": "tests-run",
+         "receipt": "verification/readiness/receipts/6f034b839b32a8d40411d55db99f7b8ed5fbbf63b63a9dbd0d3a7535d245a6aa.json"
+        }
+       ],
+       "withheld": [],
+       "judgments": [
+        3,
+        5
+       ]
+      }
+     ],
+     "judgments": [
+      {
+       "n": 3,
+       "what": "Commons Codec #434 and Commons Collections #701 each take one template task, landed-tests at tests-run with the runtime closure kept (runtime: true), on Maven 3.10.0 and Temurin 21.0.13+9 as expand read the pins. That one receipt keeps the inputs of a public caller (artifacts-SIDE.json and the reso\u2026",
+       "cases": [
+        "codec-434"
+       ]
+      },
+      {
+       "n": 5,
+       "what": "Codec #434 and Collections #701 have no comparison record and no plan yet, so the request names no comparison for them and expand wrote no plan task. A comparison the domain work submits names this request and its case (setup.created false, request verification/setups/first-attempt-evidence-hardeni\u2026",
+       "cases": [
+        "codec-434"
+       ]
+      }
+     ]
+    },
+    {
+     "batch": "formal-verification-opportunities",
+     "request": "verification/setups/formal-verification-opportunities/request.json",
+     "record": "verification/setups/formal-verification-opportunities/setup-record.json",
+     "title": "Setup for the formal-verification-opportunities brief: example 341 with its Commons IO repair, Commons Codec 1.14 and 1.15 with the Lean bridge, lz4-java 1.7.1 and 1.8.0 with the XXH32 specification,\u2026",
+     "cases": [
+      {
+       "case": "codec-stream",
+       "pullRequest": null,
+       "inInput": false,
+       "revisions": {
+        "1.14": "af7b94750e2178b8437d9812b28e36ac87a455f2",
+        "1.15": "c89d2af770f05457fbefa5fb4713c888bf177fb2"
+       },
+       "ready": [
+        {
+         "task": "codec-stream",
+         "level": "tests-run",
+         "receipt": "verification/readiness/receipts/aa0973f61cbb2fb0b0e051078bc5996ff88e3d256f998b6b1c13cdd6e5ec47b5.json"
+        }
+       ],
+       "withheld": [],
+       "judgments": [
+        3,
+        4,
+        9,
+        10,
+        11,
+        12
+       ]
+      }
+     ],
+     "judgments": [
+      {
+       "n": 3,
+       "what": "Fetch both Commons Codec JARs and sources through the Maven door and hold them to the digests the beyond-JBMC setup checked against Central's checksums; verify each JAR's .asc with gpgv against that setup's retained keyring (~/.cache/in-the-loop/beyond-jbmc/gnupg/pubring.kbx, read against its diges\u2026",
+       "cases": [
+        "codec-stream"
+       ]
+      },
+      {
+       "n": 4,
+       "what": "Run each release's own MurmurHash3Test (from its source pin, JUnit 4.12 for 1.14 and 4.13 for 1.15) against the released JAR, in a throwaway Maven project that also compiles the C03/C04 caller lib/benchmark/beyond-jbmc/extended/Incremental.java (sha256 f030f14c..., the digest the kernel receipt nam\u2026",
+       "cases": [
+        "codec-stream"
+       ]
+      },
+      {
+       "n": 9,
+       "what": "Pin commons-codec from this machine's full mirror ~/.cache/in-the-loop/git-mirrors/commons-codec-full.git instead of commons-codec.git",
+       "cases": [
+        "codec-stream"
+       ]
+      },
+      {
+       "n": 10,
+       "what": "The codec-stream check that the released sources JAR's MurmurHash3.java is the pinned commit's file passes when the two are byte-identical or differ only by CRLF line endings, and records which, with both raw digests and the LF-normalized digests; any other difference still fails. The task is resol\u2026",
+       "cases": [
+        "codec-stream"
+       ]
+      },
+      {
+       "n": 11,
+       "what": "Resubmitted the codec-stream task job (20261205-100000-...-9f811d30, admitted at c7663358) at 2cd84aab, the commit that holds J10's step change, as job 20261205-061531-codec-stream-codec-stream-on-the-prepare, and resolved readiness aa0973f61cbb again from it. The work is unchanged (same work ident\u2026",
+       "cases": [
+        "codec-stream"
+       ]
+      },
+      {
+       "n": 12,
+       "what": "The codec-stream task's own job (the batch row) holds each step to its own test count: side-1.14 at least 25 executed, side-1.15 at least 26, and the lean step (a Lean kernel check, no JUnit) to its required output alone, through the request's 'consumer' steps. The readiness operation keeps the tas\u2026",
+       "cases": [
+        "codec-stream"
+       ]
+      }
+     ]
+    },
+    {
+     "batch": "java-pr-fast-follow",
+     "request": "verification/setups/java-pr-fast-follow/request.json",
+     "record": "verification/setups/java-pr-fast-follow/setup-record.json",
+     "title": "Setup for the Java fast-follow brief: 50 merged pull requests across 14 repositories, both pins of each, built with their landed tests run at the fix and at the parent",
+     "cases": [
+      {
+       "case": "commons-codec-448",
+       "pullRequest": "apache/commons-codec#448",
+       "inInput": false,
+       "revisions": {
+        "fix": "38087c0fc5233120a60c23de5318a4fb12ba648a",
+        "parent": "98eead1dcb3c469210f04832cfd309be46f680be"
+       },
+       "ready": [
+        {
+         "task": "landed-tests",
+         "level": "tests-run",
+         "receipt": "verification/readiness/receipts/00d4d55792444fa96ced211b88b3b12283068fe09d92abe19ce99f62a6596793.json"
+        }
+       ],
+       "withheld": [],
+       "judgments": [
+        15
+       ]
+      }
+     ],
+     "judgments": [
+      {
+       "n": 15,
+       "what": "commons-codec's source is moved from this machine's commons-codec.git to a full mirror beside it, commons-codec-full.git, which the pin job clones (git clone --mirror) from https://github.com/apache/commons-codec.git, a source the machine allows; the revisions are pinned again by their ids, and the\u2026",
+       "cases": [
+        "commons-codec-448"
+       ]
+      }
+     ]
+    },
+    {
+     "batch": "verification-intake-fast-follow-10",
+     "request": "verification/setups/verification-intake-fast-follow-10/request.json",
+     "record": "verification/setups/verification-intake-fast-follow-10/setup-record.json",
+     "title": "Fast follow: ten merged Java PRs from nine projects, both sides of each pinned and built, the landed tests run",
+     "cases": [
+      {
+       "case": "commons-codec-455",
+       "pullRequest": "apache/commons-codec#455",
+       "inInput": false,
+       "revisions": {
+        "fix": "1b087286f8b755a8c9776670d424f693b2e21e4e",
+        "parent": "7ab7a26bde60a0de8ab8b67a51844247ad321fed"
+       },
+       "ready": [
+        {
+         "task": "landed-tests",
+         "level": "tests-run",
+         "receipt": "verification/readiness/receipts/588d6661a380b17e8386ca9694cb6fb7cb85d9748319fe26b62194a002530f9b.json"
+        }
+       ],
+       "withheld": [],
+       "judgments": [
+        7,
+        15
+       ]
+      }
+     ],
+     "judgments": [
+      {
+       "n": 7,
+       "what": "Commons Codec is pinned from this machine's full mirror ~/.cache/in-the-loop/git-mirrors/commons-codec-full.git instead of commons-codec.git",
+       "cases": [
+        "commons-codec-455"
+       ]
+      },
+      {
+       "n": 15,
+       "what": "Six cases are ready at tests-run by their receipts, and that level is what the brief's setup needs for each: commons-codec-455 (588d6661a380), tika-3473 (d297b983d0ae), junit-framework-6322 (c7aad4d7c9dc), netty-17610 (60357916f68e), gson-3157 (487076c1b3a7), logging-log4j2-4260 (5e62306436a1).",
+       "cases": [
+        "commons-codec-455"
+       ]
+      }
+     ]
+    }
+   ],
+   "profile": null,
+   "results": [
+    {
+     "page": "llm-dlc/loops/in-the-loop-run-lessons-fast-follow-brief-results.md",
+     "pullRequests": [
+      455
+     ],
+     "inInput": []
+    },
+    {
+     "page": "llm-dlc/loops/java-pr-fast-follow-brief-results.md",
+     "pullRequests": [
+      448
+     ],
+     "inInput": []
+    }
+   ],
+   "other": [],
+   "sharedFixtures": [],
+   "found": true
+  }
+ ],
+ "registry": {
+  "path": "verification/projects/earlier-evidence.json",
+  "problems": []
+ },
+ "askTheRunToRecord": "For each case, record in the results page what earlier evidence or fixture the run reused, from which path and at which revision, or that it reused none."
+}
