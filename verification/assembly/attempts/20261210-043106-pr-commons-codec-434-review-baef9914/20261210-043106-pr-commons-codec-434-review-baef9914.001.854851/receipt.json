@@ -1,0 +1,478 @@
+{
+  "$schema": "../../schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261210-043106-pr-commons-codec-434-review-baef9914",
+  "title": "Measure the configured Base16 inverse, builder and String controls on both pinned JARs",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 52.1s, peak 787.2 MiB (estimated 10m00s, 6.0 GiB); 3 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/10/20261210-043106-pr-commons-codec-434-review-baef9914.json",
+    "sha256": "f80248d33f2c8f7e845d0777e10a7da023e3fca345a7aee6f130abf9dc9b44a2",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261210-043106-pr-commons-codec-434-review-baef9914",
+      "title": "Measure the configured Base16 inverse, builder and String controls on both pinned JARs",
+      "description": "Does a fresh Base16 reader recover the byte named by an independently supplied pair of symbols in a custom 16-byte alphabet?",
+      "purpose": "test",
+      "workload": "generic",
+      "labels": {
+        "capability": [
+          "public:jvm"
+        ],
+        "proof-line": [
+          "verification/projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1/assessments/commission05-first"
+        ],
+        "proof-generation": [
+          "1c2651fa4ebb1b1eeffe98d33bc6c1d0acf0b86f1bf94a9a0df6ae34ed55c8a8"
+        ],
+        "proof-producer": [
+          "pr-commons-codec-434-99cdfaf1f632-brief"
+        ],
+        "proof-family": [
+          "first-attempt-evidence-hardening"
+        ]
+      },
+      "expected": "All ten finite histories with the caller and loaded provider bindings on each pin, including both unchanged controls and the binary-to-text readback.",
+      "case": "pr-commons-codec-434-99cdfaf1f632",
+      "batch": {
+        "id": "pr-commons-codec-434-99cdfaf1f632-proof",
+        "row": "review",
+        "work": "baef991443f5cf0dd4e381b97256f00f7f4af8ce16417564c4c475210e4c17d8"
+      },
+      "submitted": {
+        "at": "2026-12-10T04:31:06.111923+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "6f034b839b32a8d40411d55db99f7b8ed5fbbf63b63a9dbd0d3a7535d245a6aa"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac"
+      ],
+      "resources": {
+        "cpus": 3,
+        "memory": "6G",
+        "duration": "10m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Read the ten registered Base16 histories on the parent and landed JARs",
+          "run": "python3 llm-dlc/tools/project_worker.py verification/projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1/assessments/commission05-first 2afc371ce339e0c967d43995dcf10aa0eb6ddc2db68502e903399cb6fa12c2b4",
+          "phase": "other"
+        }
+      ],
+      "outputs": [
+        "verification/projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1/assessments/commission05-first/runs"
+      ],
+      "projectWork": {
+        "directory": "verification/projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1/assessments/commission05-first",
+        "key": "2afc371ce339e0c967d43995dcf10aa0eb6ddc2db68502e903399cb6fa12c2b4",
+        "inputs": {
+          "verification/projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1/assessments/commission05-first/comparison.json": "5c2a1d1bae37661817504f285d1d398345604e7ae113c4e7ed85ef7bd21a30b8",
+          "verification/projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1/assessments/commission05-first/plan.json": "2747ed802b0136a19d985f27ebe04fb52108c49cfab9f3a592cdcc09c1b3492a",
+          "verification/projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1/assessments/commission05-first/handoff.json": "8e8b3957cb4782baddcd6c121dd4086ca25024373537c133fd43efa36c3b3028",
+          "llm-dlc/tools/project_worker.py": "23cad888baed9d42b33009cc401bda4352fb91521be3beb2db2d78792f8fcc5f",
+          "llm-dlc/tools/project_evidence.py": "28ce7e4c1ab09cdf8adaea8cc15f356b649185ec20f307532f327ef4773b18fd",
+          "llm-dlc/tools/project_reuse.py": "8da3a71c381596a7deffad01c251285be8a219511f4113c2bf4c7ad2145a252e",
+          "llm-dlc/tools/case_helpers.py": "ea2b99768329fc5f654d359496d640e61b184f6beae80b8c1932ce73b0304f30",
+          "jobs/project_inputs.py": "e92910d6b7749e7665c991f99bc256b08689e5254f0e34bc6e1bd3314171cd79",
+          "examples/tools/targets/public_comparison.py": "9ef1ea367b0a205f758686e56683dadd39b5598b3ad1897e2544cc432b44a806",
+          "examples/tools/targets/java/UpgradeObservation.java": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+          "llm-dlc/tools/project_environment.py": "4aed8d286ab3fcfcbf35d9774e36d3aaeb1468d94d288c8d4f1bda2fd24342a1",
+          "llm-dlc/tools/project_routing.py": "5693ad98a61b06090de802a9201c5dff65f98799c1e8da997ce22a97a5ab71b1",
+          "verification/projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1/assessments/commission05-first/public/comparison.json": "32b6ee4c1210e2be637d199d6391bd430a2df6f05faa1d608c89aebb10ccd484",
+          "verification/projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1/assessments/commission05-first/public/runtime.json": "62280cd87be0615c93b60070ad52d4e01e7326af0277e2e60c486e4d531ba2d1",
+          "verification/projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1/assessments/commission05-first/public/caller/PublicCaller.java": "76699431004077bb4b0d2209957008bc7df6dcc6ab115f2d648743947efdaead",
+          "verification/projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1/assessments/commission05-first/public/adapter/qualify_base16.py": "81c33fdcc59ae6e3f695b1ef6956b218c8e293341a716412eb100ee21c8331cf"
+        }
+      },
+      "format": 6
+    }
+  },
+  "sourceCommit": "eff4e5f878f6ba4cfdb90d6f108e2fe460e3c4ef",
+  "runnerRoles": {
+    "source": "eff4e5f878f6ba4cfdb90d6f108e2fe460e3c4ef",
+    "requiredLevel": 6,
+    "capabilities": [
+      "projectWork"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "5d020ad4821a264a8545cffb9332988078603617",
+        "digest": "11959b2bac0e2e8311e666a1c13bbda14835764fead76908248c8c9b188eeb96",
+        "formatLevel": 7
+      },
+      "inputs": [
+        {
+          "key": "6f034b839b32a8d40411d55db99f7b8ed5fbbf63b63a9dbd0d3a7535d245a6aa",
+          "bundleDigest": "7cf9d6397690bd0bdf3d73b168b675da284d53cae0eb97520eccda909cdf426f",
+          "resolvedBy": {
+            "job": "20261210-033219-resolve-6f034b839b32-codec-434-build-the",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "5d020ad4821a264a8545cffb9332988078603617",
+        "digest": "11959b2bac0e2e8311e666a1c13bbda14835764fead76908248c8c9b188eeb96",
+        "formatLevel": 7
+      }
+    }
+  },
+  "startedAt": "2026-12-10T05:28:01+00:00",
+  "finishedAt": "2026-12-10T05:29:13+00:00",
+  "wallSeconds": 72.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 1382520,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "11959b2bac0e2e8311e666a1c13bbda14835764fead76908248c8c9b188eeb96",
+      "commit": "5d020ad4821a264a8545cffb9332988078603617",
+      "formatLevel": 7
+    }
+  },
+  "limits": {
+    "cpus": 3.0,
+    "memoryLimitBytes": 9663676416,
+    "timeoutSeconds": 2400.0
+  },
+  "estimate": {
+    "cpus": 3.0,
+    "memoryBytes": 6442450944,
+    "durationSeconds": 600.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 825421824,
+    "wallSeconds": 52.1,
+    "cpuSeconds": 61.8,
+    "memoryOfEstimate": 0.13,
+    "durationOfEstimate": 0.09
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Read the ten registered Base16 histories on the parent and landed JARs",
+      "run": "python3 llm-dlc/tools/project_worker.py verification/projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1/assessments/commission05-first 2afc371ce339e0c967d43995dcf10aa0eb6ddc2db68502e903399cb6fa12c2b4",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 2400.0,
+      "cancelled": false,
+      "wallSeconds": 52.112,
+      "cpuSeconds": 61.782,
+      "cpuThrottledSeconds": 0.629,
+      "peakMemoryBytes": 825421824,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-read-the-ten-registered-base16.log",
+        "lines": 264,
+        "bytes": 20076,
+        "sha256": "b2eaed485662086993f51d7e67852b81b2f06720e5edf2ecc821848c44ed8bc3",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] Running jdeps --generate-module-info /tmp/project-proof-k4p4bps_/build/.build-codec-434-parent-rydsgt60/tree/target/moditect --multi-release=9 /tmp/project-proof-k4p4bps_/build/.build-codec-434-parent-rydsgt60/tree/target/commons-codec-1.22.1-SNAPSHOT.jar",
+        "writing to /tmp/project-proof-k4p4bps_/build/.build-codec-434-parent-rydsgt60/tree/target/moditect/org.apache.commons.codec/versions/9/module-info.java",
+        "[INFO] Created module descriptor at /tmp/project-proof-k4p4bps_/build/.build-codec-434-parent-rydsgt60/tree/target/moditect/generated-sources/org.apache.commons.codec/module-info.java",
+        "[INFO] ",
+        "[INFO] --- site:3.22.0:attach-descriptor (attach-descriptor) @ commons-codec ---",
+        "[INFO] Skipping because packaging 'jar' is not pom.",
+        "[INFO] ",
+        "[INFO] --- dependency:3.10.0:build-classpath (default-cli) @ commons-codec ---",
+        "[INFO] No dependencies found.",
+        "[INFO] Wrote classpath file '/tmp/project-proof-k4p4bps_/build/.build-codec-434-parent-rydsgt60/tree/target/itl-runtime-classpath.txt'.",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  6.775 s",
+        "[INFO] Finished at: 2026-12-10T05:29:10Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"codec-434\", \"decisions\": {\"agentPreload\": {\"agents\": [], \"asked\": true, \"jvms\": 0}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out\", \"jdks\": {\"jdk-21.0.13-9-LTS\": {",
+        "binding control on commons-codec-1.22.1-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/apache/commons/codec/binary/Base16$1.class changed it is not bound",
+        "1 jar(s) kept; changed classes found: 3",
+        "pins parent B16.1 {'return': '16'}",
+        "pins parent B16.2 {'return': '1'}",
+        "pins parent B16.3 {'return': '2F/47'}",
+        "pins parent B16.4 {'return': '144/52/60/59b8a82437ddec57cd7c3c2632e7f3ce443af60b04c96be50c5ae68a3a9754be'}",
+        "pins parent B16.5 {'return': 'false,false,true,false'}",
+        "pins parent B16.6 {'return': 'af/IAE'}",
+        "pins parent B16.7 {'return': 'af/175'}",
+        "pins parent B16.8 {'return': 'accepted/16,accepted/16,accepted/16'}",
+        "pins parent B16.9 {'return': 'get/NullPointerException'}",
+        "pins parent B16.10 {'return': '65533,65533/65533,65533/IAE'}",
+        "pins fix B16.1 {'return': '1'}",
+        "pins fix B16.2 {'return': '16'}",
+        "pins fix B16.3 {'return': '2F/47'}",
+        "pins fix B16.4 {'return': '256/0/0/3f8ee17a28eaf6adc917f223df0517cafb7207055a979d1f04c0f96f0f00d70a'}",
+        "pins fix B16.5 {'return': 'true,true,false,false'}",
+        "pins fix B16.6 {'return': 'af/175'}",
+        "pins fix B16.7 {'return': 'af/175'}",
+        "pins fix B16.8 {'return': 'IAE/1,IAE/1,IAE/1'}",
+        "pins fix B16.9 {'return': 'FF/255'}",
+        "pins fix B16.10 {'return': '65533,65533/65533,65533/IAE'}"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1/assessments/commission05-first/runs/20261210-043106-pr-commons-codec-434-review-baef9914/execution.json",
+      "change": "added",
+      "bytes": 8942,
+      "sha256": "e02743d47a8aef87a3edfea18b0bc974d8037b5dc9aa2a708c312b0aa91bb496",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1/assessments/commission05-first/runs/20261210-043106-pr-commons-codec-434-review-baef9914/observations.json",
+      "change": "added",
+      "bytes": 32261,
+      "sha256": "6103964227dc8d16f286d59f4a6751595fc8923a481ccceec4ae069e578d38ab",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1/assessments/commission05-first/runs/20261210-043106-pr-commons-codec-434-review-baef9914/runtime.json",
+      "change": "added",
+      "bytes": 861,
+      "sha256": "62280cd87be0615c93b60070ad52d4e01e7326af0277e2e60c486e4d531ba2d1",
+      "sourceSha256": null
+    }
+  ],
+  "collected": null,
+  "attempt": {
+    "id": "20261210-043106-pr-commons-codec-434-review-baef9914.001.854851",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261210-043106-pr-commons-codec-434-review-baef9914/001-854851",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "6f034b839b32a8d40411d55db99f7b8ed5fbbf63b63a9dbd0d3a7535d245a6aa",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261210-043106-pr-commons-codec-434-review-baef9914/001-854851/readiness/6f034b839b32a8d4",
+      "env": "FAEH05_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261210-043106-pr-commons-codec-434-review-baef9914/001-854851/readiness/6f034b839b32a8d4/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261210-043106-pr-commons-codec-434-review-baef9914/001-854851/readiness/6f034b839b32a8d4/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261210-043106-pr-commons-codec-434-review-baef9914/001-854851/readiness/6f034b839b32a8d4/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml"
+      },
+      "bundleDigest": "7cf9d6397690bd0bdf3d73b168b675da284d53cae0eb97520eccda909cdf426f",
+      "receiptAt": "2026-12-10T03:35:59+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/commons-codec-full.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261210-033219-resolve-6f034b839b32-codec-434-build-the",
+        "host": "claude-vm"
+      },
+      "downloadWaitSeconds": 0,
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 18.6,
+  "declared": [
+    {
+      "path": "verification/projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1/assessments/commission05-first/runs",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 3
+      },
+      "producer": "20261210-043106-pr-commons-codec-434-review-baef9914.001.854851"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 3414.9,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 72.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 18.6,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 52.1,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 61.8,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 52.1
+    },
+    "queue": {
+      "writtenAt": null,
+      "announcedAt": "2026-12-10T05:27:32+00:00",
+      "seenAt": "2026-12-10T05:28:01+00:00",
+      "admittedAt": "2026-12-10T05:28:01+00:00",
+      "startedAt": "2026-12-10T05:28:01+00:00",
+      "runnerAtWorkWhenAnnounced": true,
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": 29.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261210T052913Z-055535ff44da0142",
+      "outputs": "20261210T052913Z-09568424719ace1d",
+      "diff": "20261210T052913Z-1313564b4aaf8ded"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 112381091840,
+    "peakBytes": 3452850176,
+    "endBytes": 3276951552,
+    "retainedBytes": 32186368,
+    "samples": 7,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}
