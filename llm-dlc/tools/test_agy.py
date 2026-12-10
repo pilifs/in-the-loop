@@ -268,6 +268,38 @@ class AgySafetyAndHooksTests(unittest.TestCase):
                               input=json.dumps(deny_cases[0]), capture_output=True, text=True, check=True)
         self.assertEqual(json.loads(r_no.stdout)["decision"], "deny")
 
+    def test_claude_and_codex_guards_align_on_person_only_rules(self):
+        claude = json.loads((ROOT / ".claude/settings.json").read_text())["permissions"]["deny"]
+        codex = (ROOT / ".codex/rules/llm-dlc.rules").read_text()
+        for entry in (
+            "Write(llm-dlc/reviewed-findings.json)",
+            "Bash(*sync.py allow rekey*)",
+            "Bash(*pipeline.py sources allow*)",
+            "Bash(*pipeline.py sources replace*)",
+            "Bash(*single_run.py message*--file*)",
+            "Bash(*sync.py push*--skip-tests*)",
+            "Bash(*sync.py release*--skip-tests*)",
+        ):
+            self.assertIn(entry, claude)
+        self.assertIn('"rekey"', codex)
+        self.assertIn('"sources"', codex)
+        self.assertIn('"jobs/pipeline.py"', codex)
+
+    @cost("tool")
+    def test_stray_root_folders_warns_only_on_unignored_stray_directories(self):
+        from sync_commands import check as check_cmd
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            subprocess.run(["git", "init", "-q", str(root)], check=True)
+            (root / ".gitignore").write_text("ignored-dir/\n")
+            for name in ("examples", "jobs", "lib", "llm-dlc", "verification", ".hidden", "ignored-dir", "runtime-stray"):
+                (root / name).mkdir()
+            warnings = check_cmd.stray_root_folders(root)
+            self.assertEqual(len(warnings), 1)
+            self.assertIn("`runtime-stray/`", warnings[0])
+            self.assertNotIn("ignored-dir", warnings[0])
+            self.assertNotIn(".hidden", warnings[0])
+
     def test_person_at_terminal_and_running_session_detect_antigravity(self):
         import pipeline as jobs_pipeline
         clean = {k: v for k, v in os.environ.items()

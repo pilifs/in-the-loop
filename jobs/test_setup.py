@@ -1275,5 +1275,38 @@ class ASetupThroughThePipeline(Fixture):
         self.assertEqual(len(json.loads(self.setup("tasks", "request.json").stdout)["tasks"]), 1)
 
 
+class ScopedSetupRecord(unittest.TestCase):
+    def test_filter_record_keeps_selected_case_and_batch_wide_lines(self):
+        doc = {
+            "schema": setup.RECORD, "batch": "batch-10", "request": "verification/setups/batch-10/request.json",
+            "folder": "verification/setups/batch-10", "askedBy": "setup",
+            "lock": {"path": "verification/setups/batch-10/input-lock.json", "state": "pinned", "entries": 4},
+            "resolveFrom": ["https://repo.maven.apache.org/maven2/"],
+            "asked": [{"case": "c1", "task": "landed-tests", "level": "tests-run"},
+                      {"case": "c2", "task": "landed-tests", "level": "tests-run"}],
+            "ready": [{"case": "c1", "task": "landed-tests", "level": "tests-run", "receipt": "r1.json", "lock": ["l1"]}],
+            "withheld": [{"case": "c2", "task": "landed-tests", "level": "tests-run", "stage": "fetch", "outcome": "failed", "why": "offline"},
+                         {"what": "batch warning", "why": "shared note"}],
+            "judgments": [{"n": 1, "case": "c1", "by": "a", "what": "keep c1", "why": "ok", "rely": "may"},
+                          {"n": 2, "case": "c2", "by": "a", "what": "skip c2", "why": "bad", "rely": "may-not"},
+                          {"n": 3, "by": "a", "what": "batch rule", "why": "all", "rely": "may"}],
+            "rely": {"may": ["c1: keep c1", "c2: keep c2", "batch rule"],
+                     "mayNot": ["c2: skip c2", "tool jdk: unsigned"]},
+            "plan": {"complete": False, "tasks": [{"case": "c1", "planTask": "t", "state": "ready"},
+                                                  {"case": "c2", "planTask": "t", "state": "missing"}]},
+        }
+        scoped = setup.filter_record(doc, {"c1"}, {"c1", "c2"})
+        self.assertEqual(scoped["scopedTo"], ["c1"])
+        self.assertEqual([r["case"] for r in scoped["asked"]], ["c1"])
+        self.assertEqual([r["case"] for r in scoped["ready"]], ["c1"])
+        self.assertEqual(scoped["withheld"], [{"what": "batch warning", "why": "shared note"}])
+        self.assertEqual([j["n"] for j in scoped["judgments"]], [1, 3])
+        self.assertEqual(scoped["rely"], {"may": ["c1: keep c1", "batch rule"], "mayNot": ["tool jdk: unsigned"]})
+        self.assertTrue(scoped["plan"]["complete"])
+        rendered = setup.render(scoped)
+        self.assertIn("scoped to `c1`", rendered)
+        self.assertNotIn("c2:", rendered)
+
+
 if __name__ == "__main__":
     unittest.main()

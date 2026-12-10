@@ -109,9 +109,10 @@ def number_of(entry: str) -> int | None:
     return int(found.group(1)) if found else None
 
 
-def citing(root: Path) -> list[str]:
+def citing(root: Path, *, include_kept: bool = True) -> list[str]:
     """The tracked files that hold a provisional id, by one search of the checkout (Git's own, over its index)."""
-    r = subprocess.run(["git", "grep", "-l", "-I", "-F", "-e", PREFIX, "--", "."], cwd=root, capture_output=True, text=True,
+    excludes = [] if include_kept else [f":!{prefix.rstrip('/')}" for prefix in KEPT]
+    r = subprocess.run(["git", "grep", "-l", "-I", "-F", "-e", PREFIX, "--", ".", *excludes], cwd=root, capture_output=True, text=True,
                        stdin=subprocess.DEVNULL)
     if r.returncode not in (0, 1) and "not a git repository" not in r.stderr:
         raise Problem(f"could not search the checkout for provisional ids: {r.stderr.strip()[-300:]}")
@@ -146,7 +147,7 @@ def survey(root: Path) -> dict:
         seen[entry] = seen.get(entry, 0) + 1
     waiting = [e for e in dict.fromkeys(ids) if e.startswith(PREFIX)]
     stale, unknown = {}, {}
-    for path in citing(root):
+    for path in citing(root, include_kept=False):
         if kept(path):
             continue
         try:
@@ -164,7 +165,8 @@ def survey(root: Path) -> dict:
             "waiting": waiting, "stale": stale, "unknown": unknown}
 
 
-def number(root: Path, dry_run: bool = False, others: set[str] | None = None, originals: dict | None = None) -> dict:
+def number(root: Path, dry_run: bool = False, others: set[str] | None = None, originals: dict | None = None,
+           *, include_left: bool = True) -> dict:
     """Give every provisional entry of the page its number, rewrite its citations (and stale citations of ids
     numbered before), and record the numbers. Returns {"numbered": {provisional: number}, "files": [paths rewritten],
     "left": {path: [ids]} for what is kept as it is and resolves by the map}. Nothing to do is not a problem.
@@ -196,7 +198,7 @@ def number(root: Path, dry_run: bool = False, others: set[str] | None = None, or
     # An id that heads a new entry though it was numbered before is rewritten nowhere: its citations cannot be told apart.
     numbers = {**{k: v for k, v in before.items() if k not in clashes}, **fresh}
     files, left, skipped, written = [], {}, [], {}
-    for path in citing(root) if numbers else []:
+    for path in citing(root, include_kept=include_left) if numbers else []:
         if path == MAP:
             continue
         try:
@@ -254,7 +256,7 @@ def at_landing(root: Path) -> dict | None:
         return None
     originals: dict = {}
     try:
-        out = number(root, others=others, originals=originals)
+        out = number(root, others=others, originals=originals, include_left=False)
     except Problem as e:
         raise run_common.Problem(f"source landed, the finding numbers are still due: {e}") from None
     paths = [*out["files"], *([MAP] if out["numbered"] else [])]

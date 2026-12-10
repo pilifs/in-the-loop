@@ -125,6 +125,24 @@ class View(unittest.TestCase):
         self.assertEqual(by_name["exec"]["status"], "ok")
         self.assertEqual(len(t["prompts"]), 1)
 
+    def test_compaction_token_usage_before_first_turn_context_inherits_sessions_model(self):
+        """A forked Codex thread's initial `thread/compact/start` writes `token_usage_record` before any
+        `turn_context`; it must inherit the first `turn_context` model rather than emit `model: None`."""
+        compact_usage = {"input_tokens": 60000, "cached_input_tokens": 13440, "cache_write_input_tokens": 0,
+                         "output_tokens": 2500, "reasoning_output_tokens": 0, "total_tokens": 62500}
+        raw = [
+            rollout()[0],
+            {"timestamp": "2026-11-15T20:59:58.000Z", "type": "token_usage_record",
+             "payload": {"response_id": "resp_compact", "usage": compact_usage}},
+            {"timestamp": "2026-11-15T20:59:59.000Z", "type": "compacted",
+             "payload": {"latest_token_usage_record": {"usage": compact_usage}}},
+            *rollout()[1:],
+        ]
+        view = codex_rollout.claude_view(raw)
+        t = metrics.read_transcript(view, None, lambda s: s)
+        self.assertEqual([c["model"] for c in t["calls"]], ["gpt-6.1-sol", "gpt-6.1-sol", "gpt-6.1-sol"])
+        self.assertNotIn(None, [c["model"] for c in t["calls"]])
+
     def test_a_model_call_starts_when_the_model_was_handed_the_turn(self):
         # A response's items are written together when it ends: the call began at the prompt, and the next one at
         # the tool call's output, so the model's share of the time is the wait for it and not a few milliseconds.

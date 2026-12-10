@@ -12,24 +12,24 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-09T22:57:09Z",
-  "ended": "2026-12-09T23:58:28Z",
-  "duration_seconds": 3679,
+  "ended": "2026-12-10T00:00:56Z",
+  "duration_seconds": 3827,
   "stats": {
     "turns": 2,
-    "api_calls": 190,
-    "tool_calls": 395,
+    "api_calls": 192,
+    "tool_calls": 396,
     "tool_errors": 22,
     "compactions": 1,
     "peak_context_tokens": 510225,
     "usage": {
-      "input_tokens": 1072691,
-      "output_tokens": 178011,
-      "cache_read_input_tokens": 49009293,
+      "input_tokens": 1079029,
+      "output_tokens": 179911,
+      "cache_read_input_tokens": 49809069,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 176,
+    "Bash": 177,
     "Read": 152,
     "Edit": 50,
     "update_steps": 7,
@@ -99,24 +99,24 @@
     {
       "index": 1,
       "started": "2026-12-09T23:36:00Z",
-      "ended": "2026-12-09T23:58:28Z",
+      "ended": "2026-12-10T00:00:56Z",
       "turns": 0,
-      "api_calls": 116,
+      "api_calls": 118,
       "usage": {
-        "input_tokens": 529599,
-        "output_tokens": 71964,
-        "cache_read_input_tokens": 25454036,
+        "input_tokens": 535937,
+        "output_tokens": 73864,
+        "cache_read_input_tokens": 26253812,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 400518
+      "peak_context_tokens": 404805
     }
   ],
   "log": {
-    "sha256": "fa67446a5abc5e4a2d71ea6572ea905f9d5dea8565f7685d48790718f237e392",
-    "bytes": 2707124,
-    "lines": 613,
-    "gzip_bytes": 757582,
-    "path": "llm-dlc/traces/4e845798-efd9-4e2e-98ee-f174cf5c2176/logs/fa67446a5abc5e4a2d71ea6572ea905f9d5dea8565f7685d48790718f237e392.jsonl.gz"
+    "sha256": "1b3b71b3882f8bf72e112c223c140b2e61a88e4316f0fb58ece70d498209b137",
+    "bytes": 2720780,
+    "lines": 617,
+    "gzip_bytes": 759987,
+    "path": "llm-dlc/traces/4e845798-efd9-4e2e-98ee-f174cf5c2176/logs/1b3b71b3882f8bf72e112c223c140b2e61a88e4316f0fb58ece70d498209b137.jsonl.gz"
   },
   "subagents": [
     {
@@ -417,6 +417,14 @@
       "summary": "Fix generated product-brief prompt resolution and align pre-flight briefs",
       "body": "Keep kind-product prompts (aspirational-product) and explicit entry prompt overrides on generated product-planning briefs in queue_settings.py while preserving workflow/project routing for PR-list and legacy generated entries. Update Turn 12 (proof-follow-ups-brief.md) to record single-parent shared-session ownership and Turn 16 (16-durable-brief-records.md) frontmatter to match the live queue settings (codex, gpt-6.2-astra, max, shared session). Verified with llm-dlc/tools/test_queue_kinds.py (21 passed).",
       "log_sha256": "fa67446a5abc5e4a2d71ea6572ea905f9d5dea8565f7685d48790718f237e392"
+    },
+    {
+      "change_id": "tvovzpzokqovkvuomqxlsuuonykzwpkm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Speed up inventory/finding scans, align client guards, and harden landing and setup records",
+      "body": "Use git grep -o/-I/-F candidate pre-filtering in jobs/script_inventory.py (inventory() cut from ~130s to ~19s with 0 diff across 300 scripts) and exclude KEPT paths in git grep for finding_numbers.py survey/at_landing (test_finding_numbers.py cut from 26s+ to 3s). Fall back to the first turn_context model for pre-prompt Codex compaction usage records in codex_rollout.py so compaction calls do not record model=None. Sync .claude/settings.json and .codex/rules/llm-dlc.rules with agy_guard.py person-only and secret guards. Add --at REV and stray top-level directory warnings (VF-125) to sync_commands/check.py, and guard landing.py against failing unrelated merge landings on pre-existing trace-input check errors (also combining stdout+stderr so jj banners do not hide ERROR lines). Add --case/--all-cases scoping to jobs/setup.py record so single-PR reuse of multi-case batch requests does not overwrite the shared batch record, and update ARCHITECTURE.md. Verified with test_script_inventory.py, test_finding_numbers.py, test_codex.py, test_agy.py, test_landing.py (43 passed), test_setup.py, test_architecture.py (6 passed), and test_performance.py -k check (15 passed).",
+      "log_sha256": "1b3b71b3882f8bf72e112c223c140b2e61a88e4316f0fb58ece70d498209b137"
     }
   ],
   "logs": {
@@ -424,6 +432,12 @@
       "bytes": null,
       "lines": null,
       "gzip_bytes": null,
+      "url": null
+    },
+    "1b3b71b3882f8bf72e112c223c140b2e61a88e4316f0fb58ece70d498209b137": {
+      "bytes": 2720780,
+      "lines": 617,
+      "gzip_bytes": 759987,
       "url": null
     },
     "2b1f565a2800e5f6cfbdfcd7cada5366b7d44473f0a9ec9e96c91d829c5582a4": {

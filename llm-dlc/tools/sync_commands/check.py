@@ -6,12 +6,42 @@ from sync_interfaces import Services
 from measure import perf
 from redactor import WORKSPACE_INFLATED, WORKSPACE_VERIFICATIONS
 import redaction_rules
+from pathlib import Path
 import json
+import subprocess
+
+ALLOWED_ROOT_DIRS = frozenset({"examples", "jobs", "lib", "llm-dlc", "verification"})
+
+
+def stray_root_folders(repo: Path) -> list[str]:
+    """Warn on unignored non-dot top-level directories outside the repository's five parts (VF-125)."""
+    if not repo.is_dir():
+        return []
+    candidates = sorted(p.name for p in repo.iterdir()
+                        if p.is_dir() and not p.name.startswith(".") and p.name not in ALLOWED_ROOT_DIRS)
+    if not candidates:
+        return []
+    ignored: set[str] = set()
+    if (repo / ".git").exists():
+        proc = subprocess.run(["git", "-C", str(repo), "check-ignore", "--stdin"],
+                              input="\n".join(f"{name}/" for name in candidates) + "\n",
+                              text=True, capture_output=True)
+        if proc.returncode in (0, 1):
+            ignored = {line.rstrip("/") for line in proc.stdout.splitlines() if line.strip()}
+    allowed = ", ".join(sorted(ALLOWED_ROOT_DIRS))
+    return [f"unexpected top-level directory `{name}/`: the repository root holds only {allowed} "
+            f"(keep job or campaign outputs under `verification/` and scratch outside the checkout; VF-125)"
+            for name in candidates if name not in ignored]
 
 
 def run(services: Services, args: list[str]=(), redact=None, notes_listed: bool=True) -> int:
-    if list(args) == ["--trace-inputs", "--json"]:
-        tip, = services.repo.jj_commits("@-", must=True)
+    if "--trace-inputs" in args and "--json" in args:
+        at = "@-"
+        if "--at" in args:
+            idx = args.index("--at")
+            if idx + 1 < len(args):
+                at = args[idx + 1]
+        tip, = services.repo.jj_commits(at, must=True)
         revision = tip["commit_id"]
         view = services.traces.session_files(revision)
         manifests = view.manifests(services.traces.with_publications)
@@ -73,6 +103,8 @@ def run(services: Services, args: list[str]=(), redact=None, notes_listed: bool=
         if (services.repo.REPO / "verification").is_dir():
             warnings += services.operations.verification_layout().heavy_receipts(services.repo.REPO)
             notes += services.operations.verification_layout().reviewed_heavy_receipts(services.repo.REPO)
+    with perf.phase("check: root layout"):
+        warnings += stray_root_folders(services.repo.REPO)
     with perf.phase("check: sources outside the list"):  # fetched with a warning, and proposed for the list (jobs/pipeline.py)
         for row in services.operations.proposed_sources():
             warnings.append(f"source {row['folder']} is outside the sources this machine allows, and its jobs fetched from it "

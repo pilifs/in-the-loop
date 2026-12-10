@@ -175,7 +175,11 @@ def claude_view(entries: list[dict]) -> list[dict]:
         if e.get("type") == "token_usage_record" and isinstance(e.get("payload"), dict):
             usage[ids[i]] = _usage(e["payload"].get("usage") or {})
     out: list[dict] = []
-    model, effort, last_response = None, None, None
+    # A forked thread's initial `thread/compact/start` writes a `token_usage_record` before the first `turn_context`:
+    # fall back to the session's first `turn_context` model so that compaction call is priced instead of `None`.
+    model = next((e["payload"].get("model") for e in entries
+                  if e.get("type") == "turn_context" and isinstance(e.get("payload"), dict) and e["payload"].get("model")), None)
+    effort, last_response = None, None
     asked = None  # when the model was last handed the turn: a prompt, a tool's output, a compaction
     for i, e in enumerate(entries):
         p = e.get("payload") if isinstance(e.get("payload"), dict) else {}
