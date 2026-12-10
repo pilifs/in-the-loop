@@ -1,0 +1,58 @@
+{
+ "name": "attached-test-jar",
+ "level": "builds",
+ "independent": true,
+ "timeout": 3600,
+ "routingSubject": "subject-76beb519ebb5",
+ "tools": [
+  "jdk-21.0.13-9-LTS",
+  "maven-3.10.0"
+ ],
+ "title": "collections-701: at each pin, package the root module with its own test tree and inventory the original commons-collections4 main JAR and -tests JAR (members, SHA-256) and the ordered test class path, on Maven 3.10.0 and JDK 21.0.13 (the plan's compile task)",
+ "steps": [
+  {
+   "name": "fix",
+   "run": "COLL701_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-collections.git\" COLL701_JDK=\"$HOME/.sdkman/candidates/java/21.0.13.0+9-tem\" COLL701_MAVEN=\"$HOME/.sdkman/candidates/maven/3.10.0\" python3 -I verification/projects/apache/commons-collections/701/a70ffd614602fa07d2429d76f77abcd1816d0be9-e218502f9f82237404bbce8e8ba5f81ffb467198/assessments/commission05-first/setup-draft/attached_test_jar.py fix \"$ITL_READINESS_OUT\""
+  },
+  {
+   "name": "parent",
+   "run": "COLL701_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-collections.git\" COLL701_JDK=\"$HOME/.sdkman/candidates/java/21.0.13.0+9-tem\" COLL701_MAVEN=\"$HOME/.sdkman/candidates/maven/3.10.0\" python3 -I verification/projects/apache/commons-collections/701/a70ffd614602fa07d2429d76f77abcd1816d0be9-e218502f9f82237404bbce8e8ba5f81ffb467198/assessments/commission05-first/setup-draft/attached_test_jar.py parent \"$ITL_READINESS_OUT\""
+  }
+ ],
+ "outputs": [
+  {
+   "path": "artifacts-fix.json",
+   "archives": true
+  },
+  {
+   "path": "effective-pom-fix.xml"
+  },
+  {
+   "path": "classpath-fix-test.txt"
+  },
+  {
+   "path": "artifacts-parent.json",
+   "archives": true
+  },
+  {
+   "path": "effective-pom-parent.xml"
+  },
+  {
+   "path": "classpath-parent-test.txt"
+  }
+ ],
+ "resources": {
+  "cpus": 2,
+  "memory": "3G",
+  "duration": "20m"
+ },
+ "describes": {
+  "step": "verification/projects/apache/commons-collections/701/a70ffd614602fa07d2429d76f77abcd1816d0be9-e218502f9f82237404bbce8e8ba5f81ffb467198/assessments/commission05-first/setup-draft/attached_test_jar.py",
+  "build": "Maven 3.10.0 on JDK 21.0.13 (Temurin), the same for both pins; the POM's own source and target",
+  "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out; each side packages its own test tree, nothing overlaid",
+  "package": "mvn -DskipTests package at the root: the POM's test-jar binding attaches the tests classifier; no test runs (the landed tests are the task landed-tests)",
+  "role": "the plan's environments.compile task `attached-test-jar` (JDK 21.0.13+9-LTS exact), routing subject subject-76beb519ebb5 (focused / artifact-check, Q7-Q8): artifacts-SIDE.json is each pin's original main JAR and tests JAR with their members, and the test class path a consumer of the tests JAR loads it with",
+  "adaptedFrom": "verification/setups/pr-commons-collect-731-1393bc51f5f3 task attached-test-jar",
+  "stepSha256": "86b393b0e30802e52ea21402161559c6546fc358053e412c9f11e2e60829ee49"
+ }
+}
