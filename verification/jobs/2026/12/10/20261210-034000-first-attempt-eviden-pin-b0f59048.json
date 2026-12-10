@@ -1,0 +1,45 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261210-034000-first-attempt-eviden-pin-b0f59048",
+  "title": "Pin the inputs of the setup first-attempt-evidence-hardening",
+  "description": "The pin job of the setup request verification/setups/first-attempt-evidence-hardening/request.json (jobs/setup.py). It checks that every revision the request names is in this machine's mirror of its repository by its commit id, verifies signatures with the keys the batch's setup retained (one that fails blocks the pin, a missing one and one whose key is not held are recorded), and pins each tool distribution and JDK by its digest. It writes what it found; the input lock is composed from that. A source has no mirror on this machine, so its step may clone one from a source the machine allows.",
+  "purpose": "resolve",
+  "labels": {
+    "setup": [
+      "first-attempt-evidence-hardening"
+    ]
+  },
+  "expected": "every input is pinned: nothing blocks (pins.json says `pinned`, and lists each entry)",
+  "case": "pin",
+  "batch": {
+    "id": "first-attempt-evidence-hardening-pin",
+    "row": "pin",
+    "work": "b0f59048a870571a3ee64e5bc3cd22a25da44fa55610a50e885fbce851482adc"
+  },
+  "submitted": {
+    "by": "the setup agent of llm-dlc/loops/05-first-attempt-evidence-hardening.md (Claude Opus 5.5, effort high), following the /run-setup skill",
+    "at": "2026-12-10T03:40:00+00:00"
+  },
+  "requires": [
+    "git"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "3G",
+    "duration": "30m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "pin",
+      "phase": "fetch",
+      "run": "python3 jobs/setup.py pin verification/setups/first-attempt-evidence-hardening/request.json --run --out verification/setups/first-attempt-evidence-hardening/pins.json --inputs 67a7f49fdf8a9331f85f49d08cce3656c923c7fef43839e40fe2cc3f5ab68967"
+    }
+  ],
+  "outputs": [
+    "verification/setups/first-attempt-evidence-hardening/pins.json"
+  ]
+}

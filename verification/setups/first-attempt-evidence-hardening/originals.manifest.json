@@ -1,0 +1,47 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "first-attempt-evidence-hardening-originals",
+  "created": "2026-12-10T03:55:00+00:00",
+  "title": "05 setup: read the original jsoup #2615 and Guava #8850 deployments from a clean reader",
+  "template": {},
+  "rows": [
+    {
+      "row": "originals",
+      "override": {
+        "title": "Read the original jsoup #2615 and Guava #8850 deployments from a clean reader, and check that a member cannot overwrite a family setup record",
+        "description": "Setup of brief 05 (first-attempt evidence hardening). Its jsoup #2615 and Guava #8850 cases are served by the original artifacts of their first setups: readiness receipt acac9f076c1a (job 20261203-224225-pr-jsoup-2615-cc9e90-pr-2615-landed-tests-02ae750c) and cfe8f2b5fe3c (job 20261204-230517-java-pr-proof-transf-p20-guava-8850-lande-45edbf5f). This job reads both receipts' archives and entry lists in full in a clean export of the commit, writes each side's ordered caller class path from the receipt's resolved runtime scope (jsoup module '.', Guava module 'guava', the JRE flavour), and runs the unit test that a member reusing a family setup request writes its own member-setup files and leaves the family's record and a sibling's outcome byte for byte. It builds, fetches and proves nothing. Expected: every list reads as its digest says; jsoup jars 364cded82bae (parent) and 5099abdb8292 (fix), Guava jars ca47ebf92bde (parent) and 542c679bc96f (fix); one test passes.",
+        "purpose": "verify",
+        "case": "first-attempt-evidence-hardening",
+        "workload": "generic",
+        "environment": {"network": "none"},
+        "needs": [
+          {"job": "20261203-224225-pr-jsoup-2615-cc9e90-pr-2615-landed-tests-02ae750c"},
+          {"job": "20261204-230517-java-pr-proof-transf-p20-guava-8850-lande-45edbf5f"}
+        ],
+        "requires": ["python3"],
+        "labels": {"capability": ["setup", "class-binding"]},
+        "steps": [
+          {"name": "jsoup #2615: read the original receipt's archives in full", "phase": "prepare",
+           "run": "set -o pipefail; mkdir -p verification/setups/first-attempt-evidence-hardening/originals && python3 jobs/readiness.py entries verification/readiness/receipts/acac9f076c1a663c3f46aac3eda095c7add1f4dfb1921af7db2ee1dc6e5feb84.json | tee verification/setups/first-attempt-evidence-hardening/originals/jsoup-2615-entries.txt"},
+          {"name": "Guava #8850: read the original receipt's archives in full", "phase": "prepare",
+           "run": "set -o pipefail; mkdir -p verification/setups/first-attempt-evidence-hardening/originals && python3 jobs/readiness.py entries verification/readiness/receipts/cfe8f2b5fe3c1bb3355ce4028111819776e8ca31bfdabdd554711e384bccaaba.json | tee verification/setups/first-attempt-evidence-hardening/originals/guava-8850-entries.txt"},
+          {"name": "Ordered caller class paths, each side, from the receipts", "phase": "prepare",
+           "run": "set -e; for s in parent fix; do python3 jobs/classpath.py write acac9f076c1a663c3f46aac3eda095c7add1f4dfb1921af7db2ee1dc6e5feb84 --module . --side $s --out verification/setups/first-attempt-evidence-hardening/originals/jsoup-2615-classpath-$s.json; python3 jobs/classpath.py write cfe8f2b5fe3c1bb3355ce4028111819776e8ca31bfdabdd554711e384bccaaba --module guava --side $s --out verification/setups/first-attempt-evidence-hardening/originals/guava-8850-classpath-$s.json; done"},
+          {"name": "A member reusing a family request cannot overwrite the family record", "phase": "test",
+           "run": "python3 -m unittest -v jobs.test_plan_tasks.ARequestALaterAssessmentReuses.test_member_with_no_original_comparison_retains_family_and_sibling_on_both_outcomes",
+           "promises": {"tests": {"min": 1}}}
+        ],
+        "resources": {"cpus": 1, "memory": "1G", "duration": "5m"},
+        "outputs": [
+          {"path": "verification/setups/first-attempt-evidence-hardening/originals/jsoup-2615-entries.txt", "required": true},
+          {"path": "verification/setups/first-attempt-evidence-hardening/originals/guava-8850-entries.txt", "required": true},
+          {"path": "verification/setups/first-attempt-evidence-hardening/originals/jsoup-2615-classpath-parent.json", "required": true},
+          {"path": "verification/setups/first-attempt-evidence-hardening/originals/jsoup-2615-classpath-fix.json", "required": true},
+          {"path": "verification/setups/first-attempt-evidence-hardening/originals/guava-8850-classpath-parent.json", "required": true},
+          {"path": "verification/setups/first-attempt-evidence-hardening/originals/guava-8850-classpath-fix.json", "required": true}
+        ],
+        "expected": "Both receipts read in full; four class paths written with no exception; one test passes."
+      }
+    }
+  ]
+}

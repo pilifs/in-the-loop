@@ -1,0 +1,71 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261210-034000-first-attempt-eviden-codec-434-landed-tes-e9224ab4",
+  "title": "codec-434: landed-tests on the prepared inputs",
+  "description": "A task of the setup first-attempt-evidence-hardening (request verification/setups/first-attempt-evidence-hardening/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/6f034b839b32a8d40411d55db99f7b8ed5fbbf63b63a9dbd0d3a7535d245a6aa.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "test",
+  "labels": {
+    "setup": [
+      "first-attempt-evidence-hardening"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+  "case": "codec-434",
+  "batch": {
+    "id": "first-attempt-evidence-hardening",
+    "row": "codec-434-landed-tests",
+    "work": "e9224ab4dea91542e44f5a908527b00aa6e90b6ac146623ccfcb1ad2d9488f6d"
+  },
+  "submitted": {
+    "by": "the setup agent of llm-dlc/loops/05-first-attempt-evidence-hardening.md (Claude Opus 5.5, effort high), following the /run-setup skill",
+    "at": "2026-12-10T03:40:00+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "6f034b839b32a8d40411d55db99f7b8ed5fbbf63b63a9dbd0d3a7535d245a6aa"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "30m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/first-attempt-evidence-hardening/cases/codec-434.json fix verification/setups/first-attempt-evidence-hardening/out/codec-434/landed-tests",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 1,
+          "reports": [
+            "verification/setups/first-attempt-evidence-hardening/out/codec-434/landed-tests/reports/fix/**/TEST-*.xml"
+          ]
+        }
+      }
+    },
+    {
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/first-attempt-evidence-hardening/cases/codec-434.json parent verification/setups/first-attempt-evidence-hardening/out/codec-434/landed-tests",
+      "phase": "test"
+    },
+    {
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/first-attempt-evidence-hardening/cases/codec-434.json transplant verification/setups/first-attempt-evidence-hardening/out/codec-434/landed-tests",
+      "phase": "test"
+    }
+  ],
+  "stopOnFailure": false,
+  "outputs": [
+    "verification/setups/first-attempt-evidence-hardening/out/codec-434/landed-tests/tests-fix.json",
+    "verification/setups/first-attempt-evidence-hardening/out/codec-434/landed-tests/artifacts-fix.json",
+    "verification/setups/first-attempt-evidence-hardening/out/codec-434/landed-tests/tests-parent.json",
+    "verification/setups/first-attempt-evidence-hardening/out/codec-434/landed-tests/artifacts-parent.json",
+    "verification/setups/first-attempt-evidence-hardening/out/codec-434/landed-tests/tests-transplant.json"
+  ]
+}
