@@ -12,20 +12,20 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.460Z",
-  "ended": "2026-12-10T15:29:00.045Z",
-  "duration_seconds": 1997477,
+  "ended": "2026-12-10T15:29:08.209Z",
+  "duration_seconds": 1997485,
   "stats": {
     "turns": 818,
-    "api_calls": 8863,
+    "api_calls": 8864,
     "tool_calls": 7729,
     "tool_errors": 71,
     "compactions": 32,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 120737,
-      "output_tokens": 6024207,
-      "cache_read_input_tokens": 2854780911,
-      "cache_creation_input_tokens": 17288206
+      "input_tokens": 120739,
+      "output_tokens": 6025036,
+      "cache_read_input_tokens": 2854947923,
+      "cache_creation_input_tokens": 17289084
     }
   },
   "tools": {
@@ -632,24 +632,24 @@
     {
       "index": 32,
       "started": "2026-12-10T13:59:38.512Z",
-      "ended": "2026-12-10T15:29:00.045Z",
+      "ended": "2026-12-10T15:29:08.209Z",
       "turns": 7,
-      "api_calls": 83,
+      "api_calls": 84,
       "usage": {
-        "input_tokens": 180,
-        "output_tokens": 47331,
-        "cache_read_input_tokens": 9820274,
-        "cache_creation_input_tokens": 152419
+        "input_tokens": 182,
+        "output_tokens": 48160,
+        "cache_read_input_tokens": 9987286,
+        "cache_creation_input_tokens": 153297
       },
-      "peak_context_tokens": 167014
+      "peak_context_tokens": 167892
     }
   ],
   "log": {
-    "sha256": "6f9a450eb92e16db4cd0e0549a562843f987e108ed4cbe1258780df771241bc2",
-    "bytes": 162898268,
-    "lines": 78949,
-    "gzip_bytes": 28232140,
-    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/6f9a450eb92e16db4cd0e0549a562843f987e108ed4cbe1258780df771241bc2.jsonl.gz"
+    "sha256": "9488e5c540da3ab9da4c86784253a24c0fb6c8a87c78b690f99b68ea9a8d432b",
+    "bytes": 162905241,
+    "lines": 78954,
+    "gzip_bytes": 28233370,
+    "path": "llm-dlc/traces/e61d882b-5ef7-428e-90df-ffe709ac6962/logs/9488e5c540da3ab9da4c86784253a24c0fb6c8a87c78b690f99b68ea9a8d432b.jsonl.gz"
   },
   "subagents": [
     {
@@ -39413,6 +39413,46 @@
       "summary": "Record the watcher’s decisions and queue log for pr-jackson-core-1847-d9781829fdf3-brief-setup",
       "body": "Record the watcher’s progress on the single-agent run pr-jackson-core-1847-d9781829fdf3-brief-setup before landing its work.",
       "log_sha256": "6f9a450eb92e16db4cd0e0549a562843f987e108ed4cbe1258780df771241bc2"
+    },
+    {
+      "change_id": "kpuksvpryrnuutormmxqnpsuzqxynyyz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set up jackson-core#1847: request, template tasks, pin job (verification pending)",
+      "body": "The setup request for pr-jackson-core-1847-d9781829fdf3 now names this machine's jackson-core mirror (the one it named did not exist), the task template landed-tests with the runtime closure, and a rebuild of the jackson-base 2.24.0-SNAPSHOT parent from jackson-bom's 2.x branch. expand wrote landed-tests (tests-run), rebuilt-inputs and caller-runtime (the plan's task name). Judgment calls J1-J4 are recorded. Pin job 20261210-104930-pr-jackson-core-1847-pin-c9c9464d is submitted (batch pr-jackson-core-1847-d9781829fdf3-pin).",
+      "log_sha256": "9488e5c540da3ab9da4c86784253a24c0fb6c8a87c78b690f99b68ea9a8d432b"
+    },
+    {
+      "change_id": "wxppzqzumxsklylwtoqrwzyxwsuxooou",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Lock jackson-core#1847's inputs and queue the jackson-base rebuild (verification pending)",
+      "body": "The pin job 20261210-104930-pr-jackson-core-1847-pin-c9c9464d passed: both jackson-core pins are in the mirror (the fix's signature key is not among the batch's keys, the parent is unsigned), and jackson-bom's 2.x branch gives a85d157e (2026-11-07) as the last commit at or before the fix that states 2.24.0-SNAPSHOT. The readiness operation 36b52fca6af3 rebuilds jackson-base/jackson-bom there; job 20261210-104930-pr-jackson-core-1847-pr-1847-rebuilt-inpu-5a35f52e. landed-tests and caller-runtime wait for it.",
+      "log_sha256": "9488e5c540da3ab9da4c86784253a24c0fb6c8a87c78b690f99b68ea9a8d432b"
+    },
+    {
+      "change_id": "lksnyyxszokovnxuwyrpnskolmqlykrl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue jackson-core#1847's landed-tests and caller-runtime tasks (verification pending)",
+      "body": "The jackson-base/jackson-bom 2.24.0-SNAPSHOT rebuild (readiness 36b52fca6af3, job 20261210-104930-pr-jackson-core-1847-pr-1847-rebuilt-inpu-5a35f52e) passed, so the tasks that read it are written: landed-tests at tests-run (readiness 303ac0ad33b5, job 20261210-104930-pr-jackson-core-1847-pr-1847-landed-tests-e6600abd) and caller-runtime at builds (readiness 78d4a7e4dadd, job 20261210-104930-pr-jackson-core-1847-pr-1847-caller-runti-fff1d3be).",
+      "log_sha256": "9488e5c540da3ab9da4c86784253a24c0fb6c8a87c78b690f99b68ea9a8d432b"
+    },
+    {
+      "change_id": "ztsyunkrzostkslkwmyumyszmwnstprw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record jackson-core#1847's setup: three tasks ready, nothing withheld",
+      "body": "The setup of pr-jackson-core-1847-d9781829fdf3 is complete. caller-runtime (readiness 78d4a7e4dadd, builds) is ready under the plan's own task name for its route and its observation and compile roles: each pin's jackson-core-2.24.0-SNAPSHOT JAR and runtime closure (the JAR alone) on JDK 21.0.13+9. landed-tests (readiness 303ac0ad33b5, tests-run) ran 95 tests, 49 at the fix and 46 at the parent. rebuilt-inputs (readiness 36b52fca6af3) rebuilt jackson-base/jackson-bom 2.24.0-SNAPSHOT from jackson-bom a85d157e, so both builds rest on a reconstructed parent POM, as the record says. setup.py record reports the plan complete; judgment calls J1-J5 are recorded, and the record is written into llm-dlc/loops/pr-jackson-core-1847-d9781829fdf3-brief-setup.md.",
+      "log_sha256": "9488e5c540da3ab9da4c86784253a24c0fb6c8a87c78b690f99b68ea9a8d432b"
+    },
+    {
+      "change_id": "utkooylrnzkqyrwpvtpyqpqkltltzprt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the single-agent run pr-jackson-core-1847-d9781829fdf3-brief-se...",
+      "body": "The single-agent run pr-jackson-core-1847-d9781829fdf3-brief-setup (session c798e95d-e9c7-40a8-bd28-277dfcf4a6c8) worked in the workspace proof-line-9d9783b2004cbc161f while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
+      "log_sha256": "9488e5c540da3ab9da4c86784253a24c0fb6c8a87c78b690f99b68ea9a8d432b"
     }
   ],
   "logs": {
@@ -43567,6 +43607,12 @@
       "bytes": 122758878,
       "lines": 59486,
       "gzip_bytes": 20869487,
+      "url": null
+    },
+    "9488e5c540da3ab9da4c86784253a24c0fb6c8a87c78b690f99b68ea9a8d432b": {
+      "bytes": 162905241,
+      "lines": 78954,
+      "gzip_bytes": 28233370,
       "url": null
     },
     "94cf83d979bdffcd2c29a951cb35a71f4ab7feb6414cdfc41a8396202917022d": {

@@ -1,0 +1,53 @@
+{
+  "schema": "llm-trace-metrics/v2",
+  "session_id": "c798e95d-e9c7-40a8-bd28-277dfcf4a6c8",
+  "source": {"log_sha256":"d5ede41c2525ff9d294f5f9a63ce97410969898b52760862ce475069161da0ab","log_lines":204,"redaction_policy":11},
+  "pricing_as_of": "2026-11-15",
+  "totals": {"prompts":1,"commands":0,"commits":1,"compactions":0,"subagents":0,"tool_errors":1,"peak_context_tokens":95343,"api_calls":20,"tool_calls":21,"input_tokens":40,"output_tokens":10778,"thinking_tokens":2295,"cache_read_tokens":1511419,"cache_write_tokens":83477,"cache_write_5m_tokens":0,"cache_write_1h_tokens":83477,"usd":1.18582,"uncached_usd":6.595304,"unpriced_calls":0},
+  "after_last_commit": {"api_calls":0,"tool_calls":0,"input_tokens":0,"output_tokens":0,"thinking_tokens":0,"cache_read_tokens":0,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":0.0,"uncached_usd":0.0,"unpriced_calls":0},
+  "time": {"elapsed_ms":121679,"agent_ms":120885,"model_ms":89557,"tool_ms":17552,"busy_ms":106405,"compaction_ms":0,"paused_ms":0},
+  "reported": null,
+  "by_model": [
+    {"model":"claude-opus-5-5","api_calls":20,"tool_calls":21,"input_tokens":40,"output_tokens":10778,"thinking_tokens":2295,"cache_read_tokens":1511419,"cache_write_tokens":83477,"cache_write_5m_tokens":0,"cache_write_1h_tokens":83477,"usd":1.18582,"uncached_usd":6.595304,"unpriced_calls":0}
+  ],
+  "by_effort": [
+    {"effort":"high","api_calls":20,"tool_calls":21,"input_tokens":40,"output_tokens":10778,"thinking_tokens":2295,"cache_read_tokens":1511419,"cache_write_tokens":83477,"cache_write_5m_tokens":0,"cache_write_1h_tokens":83477,"usd":1.18582,"uncached_usd":6.595304,"unpriced_calls":0}
+  ],
+  "by_tool": [
+    {"name":"Bash","calls":20,"errors":1,"no_result":1,"total_ms":24369,"median_ms":498,"max_ms":7547,"result_chars":86299},
+    {"name":"Write","calls":1,"errors":0,"no_result":0,"total_ms":26,"median_ms":26,"max_ms":26,"result_chars":207}
+  ],
+  "by_bash_family": [
+    {"family":"python3","calls":5,"errors":0,"no_result":0,"total_ms":3335,"median_ms":691,"max_ms":770,"result_chars":14483},
+    {"family":"cat","calls":3,"errors":0,"no_result":0,"total_ms":15005,"median_ms":6998,"max_ms":7547,"result_chars":42900},
+    {"family":"ls","calls":3,"errors":1,"no_result":0,"total_ms":861,"median_ms":192,"max_ms":485,"result_chars":3637},
+    {"family":"shell","calls":3,"errors":0,"no_result":0,"total_ms":1413,"median_ms":448,"max_ms":545,"result_chars":15777},
+    {"family":"git","calls":1,"errors":0,"no_result":0,"total_ms":498,"median_ms":498,"max_ms":498,"result_chars":1174},
+    {"family":"grep","calls":1,"errors":0,"no_result":0,"total_ms":162,"median_ms":162,"max_ms":162,"result_chars":2356},
+    {"family":"jj","calls":1,"errors":0,"no_result":0,"total_ms":1577,"median_ms":1577,"max_ms":1577,"result_chars":1618},
+    {"family":"other","calls":1,"errors":0,"no_result":1,"total_ms":0,"median_ms":null,"max_ms":null,"result_chars":0},
+    {"family":"setup","calls":1,"errors":0,"no_result":0,"total_ms":1040,"median_ms":1040,"max_ms":1040,"result_chars":1},
+    {"family":"sha256sum","calls":1,"errors":0,"no_result":0,"total_ms":478,"median_ms":478,"max_ms":478,"result_chars":4353}
+  ],
+  "by_cache_cause": [
+    {"cause":"session_start","events":1,"tokens":36508,"write_usd":0.292064,"excess_usd":0.284762,"reread_usd":0}
+  ],
+  "by_day": [
+    {"date":"2026-12-10","api_calls":20,"tool_calls":21,"input_tokens":40,"output_tokens":10778,"thinking_tokens":2295,"cache_read_tokens":1511419,"cache_write_tokens":83477,"cache_write_5m_tokens":0,"cache_write_1h_tokens":83477,"usd":1.18582,"uncached_usd":6.595304,"unpriced_calls":0}
+  ],
+  "windows": [
+    {"index":0,"started":"2026-12-10T14:48:35.570Z","ended":"2026-12-10T14:50:22.241Z","prompts":1,"peak_context_tokens":95343,"api_calls":20,"tool_calls":21,"input_tokens":40,"output_tokens":10778,"thinking_tokens":2295,"cache_read_tokens":1511419,"cache_write_tokens":83477,"cache_write_5m_tokens":0,"cache_write_1h_tokens":83477,"usd":1.18582,"uncached_usd":6.595304,"unpriced_calls":0}
+  ],
+  "compactions": [],
+  "pauses": [],
+  "commits": [
+    {"index":0,"change_id":"kpuksvpryrnuutormmxqnpsuzqxynyyz","summary":"Set up jackson-core#1847: request, template tasks, pin job (verification pending)","log_sha256":"d5ede41c2525ff9d294f5f9a63ce97410969898b52760862ce475069161da0ab","log_lines":204,"log_bytes":813292,"log_gzip_bytes":177165,"ts":"2026-12-10T14:50:22.241Z","api_calls":20,"tool_calls":21,"input_tokens":40,"output_tokens":10778,"thinking_tokens":2295,"cache_read_tokens":1511419,"cache_write_tokens":83477,"cache_write_5m_tokens":0,"cache_write_1h_tokens":83477,"usd":1.18582,"uncached_usd":6.595304,"unpriced_calls":0,"prompts":1,"agent_ms":120885,"tool_errors":1}
+  ],
+  "prompts": [
+    {"index":0,"kind":"human","ts":"2026-12-10T14:48:21.356Z","end":"2026-12-10T14:50:22.241Z","line":6,"window":0,"commit":0,"chars":10019,"text":"You are the SETUP AGENT for `verification/projects/fasterxml/jackson-core/1847/e596bb432b9ad2b3527783030ab8720f0219a75f-270c08b82c722458aae5fc6d2a47085872044e42/pr-jackson-core-1847-d9781829fdf3-brie…","api_calls":20,"tool_calls":21,"input_tokens":40,"output_tokens":10778,"thinking_tokens":2295,"cache_read_tokens":1511419,"cache_write_tokens":83477,"cache_write_5m_tokens":0,"cache_write_1h_tokens":83477,"usd":1.18582,"uncached_usd":6.595304,"unpriced_calls":0,"tool_errors":1,"models":["claude-opus-5-5"],"agent_ms":120885,"model_ms":89557,"tool_ms":17552,"busy_ms":106405,"peak_context_tokens":95343,"efforts":["high"],"by_model":[{"model":"claude-opus-5-5","api_calls":20,"usd":1.18582}]}
+  ],
+  "events": {"schema":"llm-trace-metrics-events/v1","calls":20,"tools":21,"bytes":16332,"sha256":"b201261e242aa0f538b5a7a6079ca39051ed2cccf73299eccd49476a29e1230e"},
+  "cache_events": [
+    {"seq":0,"agent":null,"start":"2026-12-10T14:48:35.570Z","window":0,"prompt":0,"cause":"session_start","also":[],"tokens":36508,"cache_read_tokens":11864,"previous_context_tokens":null,"gap_ms":null,"after_tools":[],"later_calls":0,"write_usd":0.292064,"excess_usd":0.284762,"reread_usd":0}
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "schema": "itl-rebuild/v1",
+  "case": "pr-1847",
+  "lock": "verification/setups/pr-jackson-core-1847-d9781829fdf3/input-lock.json",
+  "jdk": "jdk-21.0.13-9-LTS",
+  "jdks": [
+    {
+      "id": "jdk-21.0.13-9-LTS",
+      "feature": 21,
+      "version": "21.0.13+9-LTS",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem"
+    }
+  ],
+  "maven": "~/.sdkman/candidates/maven/3.10.0",
+  "rule": "the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for",
+  "viewEnv": "JC1847_VIEW",
+  "inputs": [
+    {
+      "source": "jackson-bom",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/jackson-bom.git",
+      "version": "2.24.0-SNAPSHOT",
+      "branch": "2.x",
+      "provides": [
+        "com.fasterxml.jackson:jackson-bom",
+        "com.fasterxml.jackson:jackson-base"
+      ]
+    }
+  ]
+}
