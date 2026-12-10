@@ -19,7 +19,8 @@ def inspect(revision):
         other, home = scope/"checkout", scope/"reader-home"
         home.mkdir()
         env = {**os.environ,"HOME":str(home),"XDG_CONFIG_HOME":str(home/"config"),
-               "XDG_STATE_HOME":str(home/"state"),"GIT_CONFIG_NOSYSTEM":"1","GIT_TERMINAL_PROMPT":"0"}
+               "XDG_STATE_HOME":str(home/"state"),"GIT_CONFIG_NOSYSTEM":"1","GIT_TERMINAL_PROMPT":"0",
+               "VERIFY_REPO":str(other), "VERIFY_RUNNER_ROOT":str(other)}
         def call(directory, args):
             return subprocess.run(args,cwd=directory,env=env,check=True,capture_output=True).stdout
         call(scope,["git","clone","--shared","--no-checkout","--quiet",str(ROOT),str(other)])
@@ -42,8 +43,11 @@ def inspect(revision):
             data = (other/path/"review.json").read_bytes()
             if json.loads(data) != report or report != json.loads(call(other,short+["--json"])):
                 raise ValueError("project lookup and receipt reader differ")
+            latest = report["attempts"][-1]
+            model = json.loads((other/path/latest["raw"]).read_bytes())
+            streams = {entry[channel]["file"] for entry in model["logs"].values() for channel in ("stdout", "stderr")}
             results[pair["assessment"]] = {"review":str(path/"review.json"),"reviewSha256":hashlib.sha256(data).hexdigest(),
-                                          "model":report["model"],"attempt":report["attempts"][0]["attempt"],
+                                          "model":report["model"],"attempt":latest["attempt"],"diagnosticFiles":len(streams),
                                           "lookup":lookup,"replay":short,"visibleBytes":len(summary),
                                           "summary":summary.decode().strip(),"metrics":report["metrics"]}
         return {"schema":"lean-second-workspace-readback/v1","revision":resolved,"at":datetime.now(timezone.utc).isoformat(),

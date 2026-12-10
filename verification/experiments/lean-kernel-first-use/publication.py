@@ -43,6 +43,20 @@ def event_for(authority, cmd):
     return key([authority.baseline()["repository"], "PrepareReview", cmd["id"]])
 
 
+def observation(authority, cmd):
+    event = event_for(authority, cmd)
+    with authority.ledger() as ledger:
+        delivery = ledger.db.execute(
+            "SELECT state, tries FROM deliveries WHERE event=? AND consumer='review'", (event,)
+        ).fetchone()
+        effects = ledger.db.execute(
+            "SELECT id FROM events WHERE kind='ViewPublished' AND json_extract(payload,'$.aggregate')=? ORDER BY seq",
+            (cmd["aggregate"],),
+        ).fetchall()
+    return {"time": now(), "command": cmd["id"], "event": event, "generation": cmd["generation"],
+            "delivery": dict(delivery), "effects": [row["id"] for row in effects]}
+
+
 def step(mode, name):
     authority = Authority(ROOT)
     pair = load(ROOT / case(name) / "comparison.json")
@@ -56,10 +70,11 @@ def step(mode, name):
             model, = (authority.directory / "proof-receipts/models").glob("*.json")
             require(digest(model.read_bytes()) == model.stem and len(load(model)["declarations"]) == 17,
                     "model not durable at the requested interruption")
-            require(authority.receipt("review/" + cmd["id"]) is None and before == authority.ref(LINE),
+            require(authority.receipt("review/" + cmd["id"]) is None and before == authority.ref(LINE)
+                    and not authority.call("ls-tree", before, "--", str(case(name) / "review.json")),
                     "application already visible at interruption")
-            record = {"time":now(),"command":cmd["id"],"event":event,"collectorAttempt":ref["attempt"],
-                      "modelReceipt":model.stem,"head":before,"pid":os.getpid(),"reviewEffect":0}
+            record = {**observation(authority, cmd), "collectorAttempt": ref["attempt"],
+                      "modelReceipt": model.stem, "head": before, "pid": os.getpid()}
             (Path(os.environ["LEAN_REPLAY_DIR"])/"interruption.json").write_text(json.dumps(record))
             os._exit(75)
         writer_outputs.publish = stop
@@ -71,19 +86,18 @@ def step(mode, name):
     with authority.ledger() as ledger:
         selected = ledger.selected("review/" + str(case(name)))
         cmd = ledger.command(selected["command"])
-        event = event_for(authority, cmd)
-        delivery = dict(ledger.db.execute("SELECT state,tries FROM deliveries WHERE event=? AND consumer='review'",(event,)).fetchone())
-        count = ledger.db.execute("SELECT COUNT(*) FROM events WHERE kind='ViewPublished' AND json_extract(payload,'$.aggregate')=?", (cmd["aggregate"],)).fetchone()[0]
     data = authority.call("cat-file","blob",head + ":" + str(case(name)/"review.json"))
-    require(json.loads(data) == report and count == 1, f"event {event}, command {cmd['id']}: Git readback equal={json.loads(data) == report}, ViewPublished count={count}")
-    return {"time":now(),"command":cmd["id"],"event":event,"collectorAttempt":ref["attempt"],
-            "revision":cmd["answer"]["revision"],"head":head,"delivery":delivery,"reviewEffects":count,
+    admitted = authority.receipt(cmd["answer"]["submission"])
+    return {**observation(authority, cmd), "collectorAttempt": ref["attempt"],
+            "revision": cmd["answer"]["revision"], "head": head, "writerAttempt": admitted["attempt"],
+            "gitReadbackMatches": json.loads(data) == report,
             "modelReceipt":report["model"]["sha256"],"reviewSha256":digest(data),"metrics":report["metrics"]}
 
 
 def verify(scope):
     refs = load(HERE / "collectors.json")
     cases = [case(CODEC),case(FLOOR)]
+    first = load(HERE / "publication-first.json")
     blobs = {}
     # Reopen the watcher’s unmodified collector bytes on its original head.
     for name in (CODEC,FLOOR):
@@ -93,7 +107,9 @@ def verify(scope):
         blobs[reader.directory/"result.json"] = reader.raw
         for path in reader.outputs:
             blobs[Path(path)] = reader.output(path)
-    work, env, published = fixture.install(scope,cases,input_blobs=blobs,extra_paths=[
+    # The worker outputs are the writer's inputs. The model and application receipts are its outputs.
+    unpublished = [p.relative_to(ROOT) for c in cases for p in (ROOT / c / "proofs").rglob("*.json")]
+    work, env, published = fixture.install(scope,cases,input_blobs=blobs,unpublished=unpublished,extra_paths=[
         HERE.relative_to(ROOT),"lib/lean", "lib/benchmark/organic-composition/threeten",
         "lib/benchmark/beyond-jbmc/extended","verification/batches"])
     env.update(LEAN_REPLAY_DIR=str(scope),VERIFY_RUNNER_ROOT=str(work),VERIFY_REPO_STORE=str(work/".jj/repo"))
@@ -107,46 +123,48 @@ def verify(scope):
         require(all(ref["attempt"] in attempts[ref["job"]] for ref in refs.values()), "host attempt census is incomplete")
         return {"trees":{p:command(["git","rev-parse",LINE+":"+p]) for p in ("verification/jobs","verification/results")},
                 "attempts":attempts}
-    progress = {"schema":"lean-review-recovery-progress/v1","job":os.environ["VERIFY_JOB_ID"],
-                "attempt":os.environ["VERIFY_ATTEMPT_ID"],"observations":{}}
+    progress = {"schema":"lean-review-recovery-progress/v2","job":os.environ["VERIFY_JOB_ID"],
+                "attempt":os.environ["VERIFY_ATTEMPT_ID"], "previousAttempt": first["attempt"],
+                "source": os.environ["VERIFY_SOURCE_COMMIT"], "observations":{}}
     def record(name, value):
         progress["observations"][name] = value
         (HERE / "writer-replay.json").write_text(json.dumps(progress,indent=2) + "\n")
         return value
     before = record("before", state())
+    for c in cases:
+        require(not command(["git", "ls-tree", "-r", LINE, "--", str(c / "proofs"), str(c / "review.json")]),
+                f"staging already contains published proof receipts for {c}")
     exit_code = subprocess.run(invoke("crash",CODEC),cwd=work,env=env,capture_output=True)
     require(exit_code.returncode == 75, "writer fault boundary: " + exit_code.stderr.decode(errors="replace")[-850:])
     stop = record("interrupted",load(scope/"interruption.json"))
+    require(not stop["effects"] and stop["delivery"] == {"state":"leased","tries":1},
+            "the interruption did not leave one pending delivery and zero review effects")
     peer = record("independentLanding",json.loads(command(invoke("deliver",FLOOR))))
-    require(peer["head"] != stop["head"], "independent ready landing did not advance")
+    require(peer["head"] != stop["head"] and peer["gitReadbackMatches"] and len(peer["effects"]) == 1
+            and peer["delivery"] == {"state":"done","tries":1}, "independent ready landing did not advance once")
     # The actual interrupted consumer left a short lease. The existing ledger reclaims it on expiry.
     time.sleep(2.1)
     settled = record("resumed",json.loads(command(invoke("deliver",CODEC))))
+    require(settled["gitReadbackMatches"] and len(settled["effects"]) == 1,
+            "resumed delivery differs from its Git review or did not publish exactly one effect")
     again = record("redelivered",json.loads(command(invoke("deliver",CODEC))))
+    after = record("after", state())
     require(stop["command"] == settled["command"] == again["command"] and stop["event"] == settled["event"] == again["event"]
             and stop["modelReceipt"] == settled["modelReceipt"] == again["modelReceipt"]
+            and again["gitReadbackMatches"] and settled["effects"] == again["effects"]
+            and settled["writerAttempt"] == again["writerAttempt"]
             and settled["head"] == again["head"] and settled["reviewSha256"] == again["reviewSha256"]
             and settled["delivery"] == again["delivery"] == {"state":"done","tries":2}
-            and before == state(), "redelivery changed evidence, job trees or logical publication")
-    reader = scope/"reader"
-    command(["git","clone","--local","--no-checkout",str(work),str(reader)])
-    command(["git","sparse-checkout","set","--cone","jobs","llm-dlc/tools","examples/tools","lib/tools","lib/python",
-             "lib/lean","verification/schema",*[str(c) for c in cases]],where=reader)
-    command(["git","checkout","--detach",settled["head"]],where=reader)
-    answers = {}
-    for name in (CODEC,FLOOR):
-        args = ["python3","jobs/lean.py","show",str(case(name))]
-        short = command(args,where=reader)
-        report = json.loads(command(args+["--json"],where=reader))
-        raw = (reader / case(name) / "review.json").read_bytes()
-        require(digest(raw) == (settled if name == CODEC else peer)["reviewSha256"] and
-                json.loads(raw) == report, "second-workspace review changed")
-        answers[name] = {"command":args,"summary":short,"reviewSha256":digest(raw),
-                         "review":str(case(name)/"review.md"),"modelReceipt":report["model"]["sha256"]}
-    return {"schema":"lean-review-recovery/v1","job":os.environ["VERIFY_JOB_ID"],"attempt":os.environ["VERIFY_ATTEMPT_ID"],
-            "code":os.environ["VERIFY_SOURCE_COMMIT"],"stagingBaseline":stop["head"],"upstreamAtStart":published,
-            "interrupted":stop,"independentLanding":peer,"resumed":settled,"redelivered":again,
-            "jobAndResultTreesBeforeAndAfter":before,"newProofJobs":0,"newProofExecutions":0,"secondWorkspace":answers}
+            and before == after, "redelivery changed evidence, job trees or logical publication")
+    reader_record = scope / "second-workspace.json"
+    command([sys.executable, str(HERE.relative_to(ROOT) / "readback.py"), settled["head"], "--record", str(reader_record)])
+    reader = record("secondWorkspace", load(reader_record))
+    for name, observed in ((CODEC, settled), (FLOOR, peer)):
+        reopened = reader["cases"][name]
+        require(reopened["reviewSha256"] == observed["reviewSha256"] and reopened["attempt"] == observed["collectorAttempt"]
+                and reopened["model"]["sha256"] == observed["modelReceipt"], "second-workspace evidence changed")
+    return {**progress, "schema":"lean-review-recovery/v2", "stagingBaseline":stop["head"],"upstreamAtStart":published,
+            "newProofJobs":0,"newProofExecutions":0}
 
 
 if __name__ == "__main__":

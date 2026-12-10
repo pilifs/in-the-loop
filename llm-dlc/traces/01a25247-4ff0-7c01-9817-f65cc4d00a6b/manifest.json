@@ -12,26 +12,26 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-12-07T20:52:15.837Z",
-  "ended": "2026-12-10T17:08:55.728Z",
-  "duration_seconds": 245800,
+  "ended": "2026-12-10T17:24:23.582Z",
+  "duration_seconds": 246728,
   "stats": {
-    "turns": 25,
-    "api_calls": 3712,
-    "tool_calls": 8958,
-    "tool_errors": 255,
-    "compactions": 17,
+    "turns": 26,
+    "api_calls": 3763,
+    "tool_calls": 9161,
+    "tool_errors": 263,
+    "compactions": 18,
     "peak_context_tokens": 550751,
     "usage": {
-      "input_tokens": 4838313,
-      "output_tokens": 2125666,
-      "cache_read_input_tokens": 994107392,
+      "input_tokens": 4951045,
+      "output_tokens": 2149037,
+      "cache_read_input_tokens": 1000805632,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 4828,
-    "exec": 3573,
-    "apply_patch": 458,
+    "Bash": 4980,
+    "exec": 3621,
+    "apply_patch": 461,
     "wait": 94,
     "send_message_to_user_async": 4,
     "sleep": 1
@@ -200,6 +200,8 @@
     "verification/experiments/first-attempt-evidence-hardening/score_round_two.py",
     "verification/experiments/first-attempt-evidence-hardening/setup_audit.py",
     "verification/experiments/first-attempt-evidence-hardening/transfer.md",
+    "verification/experiments/lean-kernel-first-use/publication.py",
+    "verification/experiments/lean-kernel-first-use/readback.py",
     "verification/experiments/merged-pr-discovery/audit.py",
     "verification/experiments/merged-pr-discovery/catalog.py",
     "verification/experiments/pr-first-attempt-evidence/caller_launch.py",
@@ -472,24 +474,38 @@
     {
       "index": 17,
       "started": "2026-12-10T10:42:42.906Z",
-      "ended": "2026-12-10T17:08:55.728Z",
+      "ended": "2026-12-10T17:13:17.027Z",
       "turns": 1,
-      "api_calls": 230,
+      "api_calls": 235,
       "usage": {
-        "input_tokens": 238936,
-        "output_tokens": 149976,
-        "cache_read_input_tokens": 59784064,
+        "input_tokens": 240315,
+        "output_tokens": 155106,
+        "cache_read_input_tokens": 61679360,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 377670
+      "peak_context_tokens": 380412
+    },
+    {
+      "index": 18,
+      "started": "2026-12-10T17:13:17.036Z",
+      "ended": "2026-12-10T17:24:23.582Z",
+      "turns": 1,
+      "api_calls": 46,
+      "usage": {
+        "input_tokens": 111353,
+        "output_tokens": 18241,
+        "cache_read_input_tokens": 4802944,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 137958
     }
   ],
   "log": {
-    "sha256": "5a67b4aa7e242c3abdbd9045f4f524e0a236b07a72c5957c1bef68839c17dbe1",
-    "bytes": 66015925,
-    "lines": 31663,
-    "gzip_bytes": 12979473,
-    "path": "llm-dlc/traces/01a25247-4ff0-7c01-9817-f65cc4d00a6b/logs/5a67b4aa7e242c3abdbd9045f4f524e0a236b07a72c5957c1bef68839c17dbe1.jsonl.gz"
+    "sha256": "898e394a979a28aa329da3dd8cd4ff2263ffffecc3e1c7f1832ea980dbd4a7ca",
+    "bytes": 67430170,
+    "lines": 32161,
+    "gzip_bytes": 13281047,
+    "path": "llm-dlc/traces/01a25247-4ff0-7c01-9817-f65cc4d00a6b/logs/898e394a979a28aa329da3dd8cd4ff2263ffffecc3e1c7f1832ea980dbd4a7ca.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -1516,6 +1532,14 @@
       "summary": "Freeze the Lean first-use handoff with duplicate publication still open",
       "body": "Candidate 39c5affb1296e88aa1619d271316de9f5f16a817 passed all 83 final affected groups, 1,576 tests with zero skips. A clean local clone and fresh reader home reopened the Codec, ThreeTen and changed-divisor reports through the normal lookup and receipt reader. All review and model digests, Git lookups and documentation links were checked.\n\nThe handoff records the original proof attempts, frozen recipe and trust policy, collector, immutable model and Java application identities, reader commands, and the first publication failure. Brief 11 awaits a later live duplicate-delivery receipt. No replacement proof was submitted.",
       "log_sha256": "5a67b4aa7e242c3abdbd9045f4f524e0a236b07a72c5957c1bef68839c17dbe1"
+    },
+    {
+      "change_id": "lmxoznuunqpysxpysnzmokmvxlxwkkov",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Reassess delivery of the retained Lean reviews (verification pending)",
+      "body": "Recovery job 20261210-171731-recover-a-pending-codec-review-and-reope explicitly supersedes the failed publication trial 20261210-161907-recover-a-pending-codec-review-and-reope-a5b695127222. It begins with both typed publications absent, records the leased and completed events and their logical effects through duplicate delivery, and checks the accepted Git bytes from a new checkout and reader home. The original trial and both original proof attempts stay addressable.\n\nIndependent application-only job 20261210-162400-lean-threeten-diviso-replica-36f3f637 applies the v2 binding writer to the collected ThreeTen theorem and its existing divisor control. The next decision is whether the recovery receipt proves one Codec review effect and zero additional proof starts, and whether the replica retains the original mathematical identity and side-specific outcomes.\n\nAll 163 affected tests in run 431e6f8dd5e34077aa379d33cd838fd7 passed without skips. Six Lean cases and three writer cases passed separately. A new reader home reopened all three reviews on frozen product 39c5affb1296. The first selection finished its tests but its input tree changed, so only the subsequent stable run counts.",
+      "log_sha256": "898e394a979a28aa329da3dd8cd4ff2263ffffecc3e1c7f1832ea980dbd4a7ca"
     }
   ],
   "logs": {
@@ -1895,6 +1919,12 @@
       "bytes": 47163516,
       "lines": 23565,
       "gzip_bytes": 9188478,
+      "url": null
+    },
+    "898e394a979a28aa329da3dd8cd4ff2263ffffecc3e1c7f1832ea980dbd4a7ca": {
+      "bytes": 67430170,
+      "lines": 32161,
+      "gzip_bytes": 13281047,
       "url": null
     },
     "94ca63fd112a675e64ae4e10dea9c047cd82513a474f2d0205dc05059573a8a7": {
