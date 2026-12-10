@@ -58,6 +58,8 @@ For a merge-intake case the dispatcher freezes a phase decision before launch. T
 
 When a merge submission publishes a source-only review before the round can assign a worker, the round follows that submission in its original family. It checks the landed review digest against the completed source handoff before reporting the member. Redelivering the same membership reopens that receipt with zero paid starts. [Round settlement](llm-dlc/tools/rounds.py)
 
+The project view joins a sealed round to the original discovery census by enrollment, observation and comparison. It checks the registered declaration, seal, committed review, phase starts and effort decisions. Each merge keeps its first round disposition alongside any review that the ordinary project writer published. The view attributes usage by execution and leaves the discovery watermark fixed as later rounds return. [Project view](llm-dlc/tools/merge_project.py) · [Sealed evidence reader](llm-dlc/tools/merge_wave_view.py)
+
 ## How a change is proven
 
 Generated project jobs carry the ordered worker key and the digest of each registered input. The runner and queue view reopen those files from the job's selected Git commit before allocating an attempt. A changed adapter, missing input or newly added caller file identifies the stale registration. The proof worker repeats the check in its exported checkout. [Project inputs](jobs/project_inputs.py)

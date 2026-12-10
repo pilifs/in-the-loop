@@ -12,26 +12,26 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-12-07T20:52:15.837Z",
-  "ended": "2026-12-10T18:30:17.263Z",
-  "duration_seconds": 250681,
+  "ended": "2026-12-10T18:39:26.323Z",
+  "duration_seconds": 251230,
   "stats": {
     "turns": 28,
-    "api_calls": 3870,
-    "tool_calls": 9479,
-    "tool_errors": 270,
+    "api_calls": 3905,
+    "tool_calls": 9569,
+    "tool_errors": 271,
     "compactions": 19,
     "peak_context_tokens": 550751,
     "usage": {
-      "input_tokens": 5158497,
-      "output_tokens": 2210463,
-      "cache_read_input_tokens": 1017481088,
+      "input_tokens": 5192299,
+      "output_tokens": 2231446,
+      "cache_read_input_tokens": 1026250624,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 5182,
-    "exec": 3726,
-    "apply_patch": 472,
+    "Bash": 5230,
+    "exec": 3761,
+    "apply_patch": 479,
     "wait": 94,
     "send_message_to_user_async": 4,
     "sleep": 1
@@ -107,6 +107,7 @@
     "llm-dlc/tools/merge_intake.py",
     "llm-dlc/tools/merge_project.py",
     "llm-dlc/tools/merge_provider.py",
+    "llm-dlc/tools/merge_wave_view.py",
     "llm-dlc/tools/operation_events.py",
     "llm-dlc/tools/project_call_path.py",
     "llm-dlc/tools/project_environment.py",
@@ -148,6 +149,7 @@
     "llm-dlc/tools/test_forked_proving.py",
     "llm-dlc/tools/test_merge_discovery.py",
     "llm-dlc/tools/test_merge_intake.py",
+    "llm-dlc/tools/test_merge_wave_view.py",
     "llm-dlc/tools/test_performance.py",
     "llm-dlc/tools/test_project_routing.py",
     "llm-dlc/tools/test_project_selector_domain.py",
@@ -228,6 +230,7 @@
     "verification/storage/two-drives/registration.md",
     "verification/storage/two-drives/service.py",
     "verification/storage/two-drives/spring.py",
+    "~/.cache/in-the-loop/agent-tmp/abaf5e8b-2258-41fb-b177-52fb6a14dcb7/commissioning_publication.py",
     "~/.cache/in-the-loop/agent-tmp/abaf5e8b-2258-41fb-b177-52fb6a14dcb7/event-writer-cursor/llm-dlc/tools/commit_writer.py",
     "~/.cache/in-the-loop/agent-tmp/abaf5e8b-2258-41fb-b177-52fb6a14dcb7/event-writer-cursor/llm-dlc/tools/sync_commands/writer.py",
     "~/.cache/in-the-loop/agent-tmp/abaf5e8b-2258-41fb-b177-52fb6a14dcb7/event-writer-cursor/llm-dlc/tools/test_commit_writer.py",
@@ -506,24 +509,24 @@
     {
       "index": 19,
       "started": "2026-12-10T17:37:29.413Z",
-      "ended": "2026-12-10T18:30:17.263Z",
+      "ended": "2026-12-10T18:39:26.323Z",
       "turns": 2,
-      "api_calls": 58,
+      "api_calls": 93,
       "usage": {
-        "input_tokens": 184726,
-        "output_tokens": 33903,
-        "cache_read_input_tokens": 8776960,
+        "input_tokens": 218528,
+        "output_tokens": 54886,
+        "cache_read_input_tokens": 17546496,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 225705
+      "peak_context_tokens": 276694
     }
   ],
   "log": {
-    "sha256": "fe35f1d7aa736463d5e35cb28a748a46378839f16876979886fe2c0c2bf84f76",
-    "bytes": 70134481,
-    "lines": 33153,
-    "gzip_bytes": 13832873,
-    "path": "llm-dlc/traces/01a25247-4ff0-7c01-9817-f65cc4d00a6b/logs/fe35f1d7aa736463d5e35cb28a748a46378839f16876979886fe2c0c2bf84f76.jsonl.gz"
+    "sha256": "2d921464dc058e3ce2f61443fac5a1474f1048f80f9328472eaaaeef08346f7b",
+    "bytes": 70665673,
+    "lines": 33440,
+    "gzip_bytes": 13924431,
+    "path": "llm-dlc/traces/01a25247-4ff0-7c01-9817-f65cc4d00a6b/logs/2d921464dc058e3ce2f61443fac5a1474f1048f80f9328472eaaaeef08346f7b.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -1582,6 +1585,14 @@
       "summary": "Settle a synchronous source review in its original queue family",
       "body": "Three Jackson Core source submissions published in the ordinary manual workflow before round 1 could assign their family. The intake now checks the completed source registration on either side of submission, follows the landed review by digest and records a reported source handoff with zero paid starts. A missing publication remains pending and a conflicting digest blocks that membership. Other submissions retain their original ownership.\n\nThe new regression covers initial delivery, duplicate delivery, delayed readback and a mismatched digest. All 86 affected groups passed, with 1,598 tests and zero skips in run 1ac26209ba0f4c15b08f7abed83091be. The three original refusals remain sealed at 0ba080beaf95. Round 2 will reassess those exact source questions with zero paid allowance.",
       "log_sha256": "fe35f1d7aa736463d5e35cb28a748a46378839f16876979886fe2c0c2bf84f76"
+    },
+    {
+      "change_id": "lwmpmtuvkvvrsrxxlulnswptwqlltmnt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Reconcile sealed watcher outcomes into the original merge census",
+      "body": "The ordinary project reader verifies the registered wave, seal, frozen census, exact Git review and per-phase start decisions. It keeps first dispositions alongside independently readable publications, binds original deployable artifacts and callers, and attributes charges by execution. Round 1 reconciles all 47 Core and 94 shadow Databind rows. The nine executions cost $56.855342, with no incoming allowance spent.\n\nAll 230 affected tests in seven groups passed with zero skips. The three new regressions cover retained evidence identity, single attribution of usage and withheld strict grades. All eight published review bytes and report links matched the census, and all 141 merge identities were unique. The three source refusals remain in the denominator. Next, test guarded publication with retained worker receipts and stage the three zero-allowance source reassessments.",
+      "log_sha256": "2d921464dc058e3ce2f61443fac5a1474f1048f80f9328472eaaaeef08346f7b"
     }
   ],
   "logs": {
@@ -1697,6 +1708,12 @@
       "bytes": 43574282,
       "lines": 21452,
       "gzip_bytes": 8564034,
+      "url": null
+    },
+    "2d921464dc058e3ce2f61443fac5a1474f1048f80f9328472eaaaeef08346f7b": {
+      "bytes": 70665673,
+      "lines": 33440,
+      "gzip_bytes": 13924431,
       "url": null
     },
     "2f9dc51908a3273d6e3533d693a55f89780f668e1490fabd612cfc6a85af5e01": {
