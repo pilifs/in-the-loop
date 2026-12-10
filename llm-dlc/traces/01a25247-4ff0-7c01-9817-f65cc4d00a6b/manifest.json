@@ -12,27 +12,27 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-12-07T20:52:15.837Z",
-  "ended": "2026-12-10T04:21:54.724Z",
-  "duration_seconds": 199779,
+  "ended": "2026-12-10T06:28:41.326Z",
+  "duration_seconds": 207385,
   "stats": {
-    "turns": 18,
-    "api_calls": 2976,
-    "tool_calls": 7243,
-    "tool_errors": 221,
-    "compactions": 12,
+    "turns": 19,
+    "api_calls": 3019,
+    "tool_calls": 7372,
+    "tool_errors": 223,
+    "compactions": 13,
     "peak_context_tokens": 550751,
     "usage": {
-      "input_tokens": 3847600,
-      "output_tokens": 1668568,
-      "cache_read_input_tokens": 832636032,
+      "input_tokens": 4003745,
+      "output_tokens": 1698037,
+      "cache_read_input_tokens": 840002176,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 3895,
-    "exec": 2881,
-    "apply_patch": 400,
-    "wait": 62,
+    "Bash": 3982,
+    "exec": 2919,
+    "apply_patch": 401,
+    "wait": 65,
     "send_message_to_user_async": 4,
     "sleep": 1
   },
@@ -175,6 +175,7 @@
     "verification/experiments/event-driven-commits/rehearse.py",
     "verification/experiments/first-attempt-evidence-hardening/jsoup.md",
     "verification/experiments/first-attempt-evidence-hardening/round_audit.py",
+    "verification/experiments/first-attempt-evidence-hardening/score_round_one.py",
     "verification/experiments/first-attempt-evidence-hardening/setup_audit.py",
     "verification/experiments/first-attempt-evidence-hardening/transfer.md",
     "verification/experiments/pr-first-attempt-evidence/caller_launch.py",
@@ -377,24 +378,38 @@
     {
       "index": 12,
       "started": "2026-12-10T02:55:52.554Z",
-      "ended": "2026-12-10T04:21:54.724Z",
+      "ended": "2026-12-10T04:26:20.571Z",
       "turns": 2,
-      "api_calls": 108,
+      "api_calls": 118,
       "usage": {
-        "input_tokens": 212545,
-        "output_tokens": 63440,
-        "cache_read_input_tokens": 21355392,
+        "input_tokens": 215513,
+        "output_tokens": 68610,
+        "cache_read_input_tokens": 24078592,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 271300
+      "peak_context_tokens": 274530
+    },
+    {
+      "index": 13,
+      "started": "2026-12-10T04:26:20.576Z",
+      "ended": "2026-12-10T06:28:41.326Z",
+      "turns": 1,
+      "api_calls": 33,
+      "usage": {
+        "input_tokens": 153177,
+        "output_tokens": 24299,
+        "cache_read_input_tokens": 4642944,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 187304
     }
   ],
   "log": {
-    "sha256": "8523cd27f2365c27e10045d1e495e36c0c8f0773b42bd288fdf2c1333cb2affb",
-    "bytes": 51452569,
-    "lines": 25353,
-    "gzip_bytes": 10069015,
-    "path": "llm-dlc/traces/01a25247-4ff0-7c01-9817-f65cc4d00a6b/logs/8523cd27f2365c27e10045d1e495e36c0c8f0773b42bd288fdf2c1333cb2affb.jsonl.gz"
+    "sha256": "628bdefdaa9a4ac9dd7f590405a7a3cf5f9864a440d734a00daaddb47b3ec912",
+    "bytes": 53300406,
+    "lines": 25722,
+    "gzip_bytes": 10476259,
+    "path": "llm-dlc/traces/01a25247-4ff0-7c01-9817-f65cc4d00a6b/logs/628bdefdaa9a4ac9dd7f590405a7a3cf5f9864a440d734a00daaddb47b3ec912.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -1199,28 +1214,36 @@
       "log_sha256": "34a346139a17e0f3a36fd62d5648a041e6388ff6e1780abdce174d91ac6e8b32"
     },
     {
-      "change_id": "wuqouktuzuzssqqsrpyoxxuzpkqmtznk",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Freeze the original inputs for the four commissioning cases",
-      "body": "The 04 qualifier landed at 4286893b15dc and the five-section setup landed at c3effde3d3a0. Four public resolver ranges agree with their Git first parents. The audit reopens six setup jobs, eight original classpaths and 40 named JUnit reports. It verifies the archived Guava rule on its original JRE bytes. The ledger records phase settings, costs and signatures at intake. Collections has two prior worked examples. The evaluator sealed the decision criteria before the transfer workers received their inputs.\n\nThe setup audit and its wrong-revision and provider controls passed. The frozen Transfer-20 audit preserved 20 positions and 52 measurements and rejected eight altered outputs. All 34 selected suites passed, with 839 tests and zero skipped, in d6359249589c43e69677f6921d6e6a19. Next stage round 1 for two independent transfers, the directed parser and one observed Guava receipt. The four cases and their first stops stay in their original denominators.",
-      "log_sha256": "f358da81edd5984899e5e68039b1e502d551e5f410903a96864f02c359ef4b33"
-    },
-    {
       "change_id": "npznrnwpvvpukotkokuwqvlvmswmqlou",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "1feab1b6be02ff4f6d9ea99d5a01a73dc7d79968",
+      "immutable": true,
       "summary": "Stage round 1 of first-attempt-evidence-hardening",
       "body": "The brief first-attempt-evidence-hardening declared its round 1 (4 position(s), 4 membership(s), plan f6592b5ce490). It is staged: nothing of it is released until the brief's phase has landed with the declaration.",
       "log_sha256": "fd3e138e52f5603a0cbce508a9b4c860068d51179de47cc2d136d25a4b0acb88"
     },
     {
+      "change_id": "wuqouktuzuzssqqsrpyoxxuzpkqmtznk",
+      "commit_id": "35423bec6425cf05dc49e3a4a5a2bf83446143bd",
+      "immutable": true,
+      "summary": "Freeze the original inputs for the four commissioning cases",
+      "body": "The 04 qualifier landed at 4286893b15dc and the five-section setup landed at c3effde3d3a0. Four public resolver ranges agree with their Git first parents. The audit reopens six setup jobs, eight original classpaths and 40 named JUnit reports. It verifies the archived Guava rule on its original JRE bytes. The ledger records phase settings, costs and signatures at intake. Collections has two prior worked examples. The evaluator sealed the decision criteria before the transfer workers received their inputs.\n\nThe setup audit and its wrong-revision and provider controls passed. The frozen Transfer-20 audit preserved 20 positions and 52 measurements and rejected eight altered outputs. All 34 selected suites passed, with 839 tests and zero skipped, in d6359249589c43e69677f6921d6e6a19. Next stage round 1 for two independent transfers, the directed parser and one observed Guava receipt. The four cases and their first stops stay in their original denominators.",
+      "log_sha256": "f358da81edd5984899e5e68039b1e502d551e5f410903a96864f02c359ef4b33"
+    },
+    {
       "change_id": "tzonnozvponmsuxwnmxzkoyvronnuzsn",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "551f6c3026d28cd3ba2caf2bb3cccf44603d3b58",
+      "immutable": true,
       "summary": "Commission the independent first-attempt evidence round",
       "body": "Round 1 of first-attempt-evidence-hardening is staged at f6592b5ce490fe645c0e829f0193f607dbfe1b3631a2a1f630dbaa358e25a2d4. Codec 434 and Collections 701 each get a fresh Codex Astra max session and a narrowed view. jsoup 2615 receives the historical parser stop under a successor assessment. Guava 8850 observes the landed first-evidence-v1 review at 16a01b90e76c and authorizes zero new proof jobs. The evaluator keeps the two earlier Collections examples and the setup transplant outcomes outside the transfer inputs.\n\nVerified all 366 view asset bindings, the original receipt identity, the three effective worker settings and both checkout boundaries. The preflight withheld a whole checkout, a prior report in a transfer, a changed pin and a substituted archive. Run 126ea94bc26f409fbc6a7c4bfbaab253 passed all 16 affected suites with 439 tests and zero skipped. Next read the sealed first registrations and exposures, then grade the three fresh pairs, the private negative controls and the zero-job publication replay. The functional and independent transfer gates await the round.",
       "log_sha256": "8523cd27f2365c27e10045d1e495e36c0c8f0773b42bd288fdf2c1333cb2affb"
+    },
+    {
+      "change_id": "ruooumzmsvwvzsqnwrpyqomxvlsrmxqu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Grade the sealed first attempts on the original Java deployments",
+      "body": "All three live callers published paired results on their pinned JARs. Neither transfer established independent question selection. Codec used a different alphabet and supplied its own decoder input. Collections exposed the stale total in both views and needs an untouched traversal and a pre-removal count. The independent score is final at 0/2. The two directed successor handoffs retain the original evidence.\n\nThe evaluator reopened five live job receipts and every admitted readback. The original jsoup q6 and q9 passed with a digest-checked caller substitution and restoration. Two bounded Guava JVM callers and the original rule agree. The qualifier refused authentic scalar evidence for the array registration. The retained Markdown omits several rule premises, so authentic and private canonical-writer publication remains open. The setup audit, four deliberately altered readbacks and all five existing receipt-qualifier tests passed.",
+      "log_sha256": "628bdefdaa9a4ac9dd7f590405a7a3cf5f9864a440d734a00daaddb47b3ec912"
     }
   ],
   "logs": {
@@ -1432,6 +1455,12 @@
       "bytes": 16160031,
       "lines": 7993,
       "gzip_bytes": 3112625,
+      "url": null
+    },
+    "628bdefdaa9a4ac9dd7f590405a7a3cf5f9864a440d734a00daaddb47b3ec912": {
+      "bytes": 53300406,
+      "lines": 25722,
+      "gzip_bytes": 10476259,
       "url": null
     },
     "63306fcaa11f0bc9b6b81f15996473e4a65abe6422a5fa096b05c705800fd82e": {
