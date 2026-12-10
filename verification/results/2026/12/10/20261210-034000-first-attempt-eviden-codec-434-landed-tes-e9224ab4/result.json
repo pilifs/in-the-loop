@@ -1,0 +1,770 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261210-034000-first-attempt-eviden-codec-434-landed-tes-e9224ab4",
+  "title": "codec-434: landed-tests on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 3 passed step(s) in 2m01s, peak 759.2 MiB (estimated 30m00s, 4.0 GiB); 5 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/10/20261210-034000-first-attempt-eviden-codec-434-landed-tes-e9224ab4.json",
+    "sha256": "83923237655824a8332b2173f79dbe32dcc62eb68240a26db72137789180e747",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261210-034000-first-attempt-eviden-codec-434-landed-tes-e9224ab4",
+      "title": "codec-434: landed-tests on the prepared inputs",
+      "description": "A task of the setup first-attempt-evidence-hardening (request verification/setups/first-attempt-evidence-hardening/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/6f034b839b32a8d40411d55db99f7b8ed5fbbf63b63a9dbd0d3a7535d245a6aa.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "test",
+      "labels": {
+        "setup": [
+          "first-attempt-evidence-hardening"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+      "case": "codec-434",
+      "batch": {
+        "id": "first-attempt-evidence-hardening",
+        "row": "codec-434-landed-tests",
+        "work": "e9224ab4dea91542e44f5a908527b00aa6e90b6ac146623ccfcb1ad2d9488f6d"
+      },
+      "submitted": {
+        "by": "the setup agent of llm-dlc/loops/05-first-attempt-evidence-hardening.md (Claude Opus 5.5, effort high), following the /run-setup skill",
+        "at": "2026-12-10T03:40:00+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "6f034b839b32a8d40411d55db99f7b8ed5fbbf63b63a9dbd0d3a7535d245a6aa"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "30m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "fix",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/first-attempt-evidence-hardening/cases/codec-434.json fix verification/setups/first-attempt-evidence-hardening/out/codec-434/landed-tests",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 1,
+              "reports": [
+                "verification/setups/first-attempt-evidence-hardening/out/codec-434/landed-tests/reports/fix/**/TEST-*.xml"
+              ]
+            }
+          }
+        },
+        {
+          "name": "parent",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/first-attempt-evidence-hardening/cases/codec-434.json parent verification/setups/first-attempt-evidence-hardening/out/codec-434/landed-tests",
+          "phase": "test"
+        },
+        {
+          "name": "transplant",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/first-attempt-evidence-hardening/cases/codec-434.json transplant verification/setups/first-attempt-evidence-hardening/out/codec-434/landed-tests",
+          "phase": "test"
+        }
+      ],
+      "stopOnFailure": false,
+      "outputs": [
+        "verification/setups/first-attempt-evidence-hardening/out/codec-434/landed-tests/tests-fix.json",
+        "verification/setups/first-attempt-evidence-hardening/out/codec-434/landed-tests/artifacts-fix.json",
+        "verification/setups/first-attempt-evidence-hardening/out/codec-434/landed-tests/tests-parent.json",
+        "verification/setups/first-attempt-evidence-hardening/out/codec-434/landed-tests/artifacts-parent.json",
+        "verification/setups/first-attempt-evidence-hardening/out/codec-434/landed-tests/tests-transplant.json"
+      ]
+    }
+  },
+  "sourceCommit": "8567c06202008a00284f1cccac5eeb975360fac0",
+  "runnerRoles": {
+    "source": "8567c06202008a00284f1cccac5eeb975360fac0",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "2399d02fc158d05d10830047b6d95eae5e7d51c5",
+        "digest": "11959b2bac0e2e8311e666a1c13bbda14835764fead76908248c8c9b188eeb96",
+        "formatLevel": 7
+      },
+      "inputs": [
+        {
+          "key": "6f034b839b32a8d40411d55db99f7b8ed5fbbf63b63a9dbd0d3a7535d245a6aa",
+          "bundleDigest": "7cf9d6397690bd0bdf3d73b168b675da284d53cae0eb97520eccda909cdf426f",
+          "resolvedBy": {
+            "job": "20261210-033219-resolve-6f034b839b32-codec-434-build-the",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "2399d02fc158d05d10830047b6d95eae5e7d51c5",
+        "digest": "11959b2bac0e2e8311e666a1c13bbda14835764fead76908248c8c9b188eeb96",
+        "formatLevel": 7
+      }
+    }
+  },
+  "startedAt": "2026-12-10T03:36:09+00:00",
+  "finishedAt": "2026-12-10T03:38:26+00:00",
+  "wallSeconds": 137.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 310116,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "11959b2bac0e2e8311e666a1c13bbda14835764fead76908248c8c9b188eeb96",
+      "commit": "2399d02fc158d05d10830047b6d95eae5e7d51c5",
+      "formatLevel": 7
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 7200.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 1800.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 796131328,
+    "wallSeconds": 121.1,
+    "cpuSeconds": 102.9,
+    "memoryOfEstimate": 0.19,
+    "durationOfEstimate": 0.07
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/first-attempt-evidence-hardening/cases/codec-434.json fix verification/setups/first-attempt-evidence-hardening/out/codec-434/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 40.524,
+      "cpuSeconds": 34.132,
+      "cpuThrottledSeconds": 2.85,
+      "peakMemoryBytes": 767856640,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-fix.log",
+        "lines": 122,
+        "bytes": 12854,
+        "sha256": "b0f64f9b24d39f872253b203e3847a48e41f1fd8824832737fdb3d8e3dc71516",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] ",
+        "[INFO] --- jar:3.5.0:jar (default-jar) @ commons-codec ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261210-034000-first-attempt-eviden-codec-434-landed-tes-e9224ab4/001-739205/work/verification/setups/first-attempt-evidence-hardening/out/codec-434/landed-tests/.build-codec-434-fix-8ksmlefg/tree/target/commons-codec-1.",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.0:test-jar (default) @ commons-codec ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261210-034000-first-attempt-eviden-codec-434-landed-tes-e9224ab4/001-739205/work/verification/setups/first-attempt-evidence-hardening/out/codec-434/landed-tests/.build-codec-434-fix-8ksmlefg/tree/target/commons-codec-1.",
+        "[INFO] ",
+        "[INFO] --- source:3.4.0:jar-no-fork (attach-sources) @ commons-codec ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- source:3.4.0:test-jar-no-fork (attach-sources) @ commons-codec ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- cyclonedx:2.9.1:makeAggregateBom (build-sbom-cyclonedx) @ commons-codec ---",
+        "[INFO] Skipping CycloneDX goal",
+        "[INFO] ",
+        "[INFO] --- spdx:1.0.3:createSPDX (build-sbom-spdx) @ commons-codec ---",
+        "[INFO] Skipping SPDX",
+        "[INFO] ",
+        "[INFO] --- moditect:1.3.0.Final:add-module-info (add-module-infos) @ commons-codec ---",
+        "[INFO] Running jdeps --generate-module-info /home/filip/code/in-the-loop/verification/.state/attempts/20261210-034000-first-attempt-eviden-codec-434-landed-tes-e9224ab4/001-739205/work/verification/setups/first-attempt-evidence-hardening/out/codec-434/landed-tests/.build-codec-434-fix-8ksmlefg/tree/",
+        "writing to /home/filip/code/in-the-loop/verification/.state/attempts/20261210-034000-first-attempt-eviden-codec-434-landed-tes-e9224ab4/001-739205/work/verification/setups/first-attempt-evidence-hardening/out/codec-434/landed-tests/.build-codec-434-fix-8ksmlefg/tree/target/moditect/org.apache.common",
+        "[INFO] Created module descriptor at /home/filip/code/in-the-loop/verification/.state/attempts/20261210-034000-first-attempt-eviden-codec-434-landed-tes-e9224ab4/001-739205/work/verification/setups/first-attempt-evidence-hardening/out/codec-434/landed-tests/.build-codec-434-fix-8ksmlefg/tree/target/m",
+        "[INFO] ",
+        "[INFO] --- site:3.22.0:attach-descriptor (attach-descriptor) @ commons-codec ---",
+        "[INFO] Skipping because packaging 'jar' is not pom.",
+        "[INFO] ",
+        "[INFO] --- dependency:3.10.0:build-classpath (default-cli) @ commons-codec ---",
+        "[INFO] No dependencies found.",
+        "[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261210-034000-first-attempt-eviden-codec-434-landed-tes-e9224ab4/001-739205/work/verification/setups/first-attempt-evidence-hardening/out/codec-434/landed-tests/.build-codec-434-fix-8ksmlefg/tree/target/itl-runt",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  38.505 s",
+        "[INFO] Finished at: 2026-12-10T03:37:04Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"codec-434\", \"decisions\": {\"agentPreload\": {\"agents\": [], \"asked\": true, \"jvms\": 0}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out\", \"jdks\": {\"jdk-21.0.13-9-LTS\": {",
+        "binding control on commons-codec-1.22.1-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/apache/commons/codec/binary/Base16$1.class changed it is not bound",
+        "1 jar(s) kept; changed classes found: 3"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      },
+      "evidence": [
+        {
+          "source": "junit-xml",
+          "reports": 1,
+          "suites": [
+            "org.apache.commons.codec.binary.Base16Test"
+          ],
+          "executed": 35,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 1
+          },
+          "unmet": []
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/first-attempt-evidence-hardening/cases/codec-434.json parent verification/setups/first-attempt-evidence-hardening/out/codec-434/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 40.482,
+      "cpuSeconds": 34.36,
+      "cpuThrottledSeconds": 3.597,
+      "peakMemoryBytes": 796131328,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-parent.log",
+        "lines": 122,
+        "bytes": 12958,
+        "sha256": "71a24279320889dba568dfc2ce8e86e89ae1475308305ac588d8897d5f50f48f",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] ",
+        "[INFO] --- jar:3.5.0:jar (default-jar) @ commons-codec ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261210-034000-first-attempt-eviden-codec-434-landed-tes-e9224ab4/001-739205/work/verification/setups/first-attempt-evidence-hardening/out/codec-434/landed-tests/.build-codec-434-parent-gjx27o29/tree/target/commons-codec",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.0:test-jar (default) @ commons-codec ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261210-034000-first-attempt-eviden-codec-434-landed-tes-e9224ab4/001-739205/work/verification/setups/first-attempt-evidence-hardening/out/codec-434/landed-tests/.build-codec-434-parent-gjx27o29/tree/target/commons-codec",
+        "[INFO] ",
+        "[INFO] --- source:3.4.0:jar-no-fork (attach-sources) @ commons-codec ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- source:3.4.0:test-jar-no-fork (attach-sources) @ commons-codec ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- cyclonedx:2.9.1:makeAggregateBom (build-sbom-cyclonedx) @ commons-codec ---",
+        "[INFO] Skipping CycloneDX goal",
+        "[INFO] ",
+        "[INFO] --- spdx:1.0.3:createSPDX (build-sbom-spdx) @ commons-codec ---",
+        "[INFO] Skipping SPDX",
+        "[INFO] ",
+        "[INFO] --- moditect:1.3.0.Final:add-module-info (add-module-infos) @ commons-codec ---",
+        "[INFO] Running jdeps --generate-module-info /home/filip/code/in-the-loop/verification/.state/attempts/20261210-034000-first-attempt-eviden-codec-434-landed-tes-e9224ab4/001-739205/work/verification/setups/first-attempt-evidence-hardening/out/codec-434/landed-tests/.build-codec-434-parent-gjx27o29/tr",
+        "writing to /home/filip/code/in-the-loop/verification/.state/attempts/20261210-034000-first-attempt-eviden-codec-434-landed-tes-e9224ab4/001-739205/work/verification/setups/first-attempt-evidence-hardening/out/codec-434/landed-tests/.build-codec-434-parent-gjx27o29/tree/target/moditect/org.apache.com",
+        "[INFO] Created module descriptor at /home/filip/code/in-the-loop/verification/.state/attempts/20261210-034000-first-attempt-eviden-codec-434-landed-tes-e9224ab4/001-739205/work/verification/setups/first-attempt-evidence-hardening/out/codec-434/landed-tests/.build-codec-434-parent-gjx27o29/tree/targe",
+        "[INFO] ",
+        "[INFO] --- site:3.22.0:attach-descriptor (attach-descriptor) @ commons-codec ---",
+        "[INFO] Skipping because packaging 'jar' is not pom.",
+        "[INFO] ",
+        "[INFO] --- dependency:3.10.0:build-classpath (default-cli) @ commons-codec ---",
+        "[INFO] No dependencies found.",
+        "[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261210-034000-first-attempt-eviden-codec-434-landed-tes-e9224ab4/001-739205/work/verification/setups/first-attempt-evidence-hardening/out/codec-434/landed-tests/.build-codec-434-parent-gjx27o29/tree/target/itl-r",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  38.588 s",
+        "[INFO] Finished at: 2026-12-10T03:37:45Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"codec-434\", \"decisions\": {\"agentPreload\": {\"agents\": [], \"asked\": true, \"jvms\": 0}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out\", \"jdks\": {\"jdk-21.0.13-9-LTS\": {",
+        "binding control on commons-codec-1.22.1-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/apache/commons/codec/binary/Base16$1.class changed it is not bound",
+        "1 jar(s) kept; changed classes found: 3"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    },
+    {
+      "index": 3,
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/first-attempt-evidence-hardening/cases/codec-434.json transplant verification/setups/first-attempt-evidence-hardening/out/codec-434/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 40.099,
+      "cpuSeconds": 34.406,
+      "cpuThrottledSeconds": 3.533,
+      "peakMemoryBytes": 730431488,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/3-transplant.log",
+        "lines": 174,
+        "bytes": 17270,
+        "sha256": "72d4633c2db10aba80f9d6481d20df12d5d07c652d6357fa7d383a7215287f92",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[ERROR] Tests run: 35, Failures: 3, Errors: 1, Skipped: 0",
+        "[INFO] ",
+        "[ERROR] There are test failures.",
+        "",
+        "See /home/filip/code/in-the-loop/verification/.state/attempts/20261210-034000-first-attempt-eviden-codec-434-landed-tes-e9224ab4/001-739205/work/verification/setups/first-attempt-evidence-hardening/out/codec-434/landed-tests/.build-codec-434-transplant-j7egf0st/tree/target/surefire-reports for the i",
+        "See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.0:jar (default-jar) @ commons-codec ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261210-034000-first-attempt-eviden-codec-434-landed-tes-e9224ab4/001-739205/work/verification/setups/first-attempt-evidence-hardening/out/codec-434/landed-tests/.build-codec-434-transplant-j7egf0st/tree/target/commons-c",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.0:test-jar (default) @ commons-codec ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261210-034000-first-attempt-eviden-codec-434-landed-tes-e9224ab4/001-739205/work/verification/setups/first-attempt-evidence-hardening/out/codec-434/landed-tests/.build-codec-434-transplant-j7egf0st/tree/target/commons-c",
+        "[INFO] ",
+        "[INFO] --- source:3.4.0:jar-no-fork (attach-sources) @ commons-codec ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- source:3.4.0:test-jar-no-fork (attach-sources) @ commons-codec ---",
+        "[INFO] Skipping source per configuration.",
+        "[INFO] ",
+        "[INFO] --- cyclonedx:2.9.1:makeAggregateBom (build-sbom-cyclonedx) @ commons-codec ---",
+        "[INFO] Skipping CycloneDX goal",
+        "[INFO] ",
+        "[INFO] --- spdx:1.0.3:createSPDX (build-sbom-spdx) @ commons-codec ---",
+        "[INFO] Skipping SPDX",
+        "[INFO] ",
+        "[INFO] --- moditect:1.3.0.Final:add-module-info (add-module-infos) @ commons-codec ---",
+        "[INFO] Running jdeps --generate-module-info /home/filip/code/in-the-loop/verification/.state/attempts/20261210-034000-first-attempt-eviden-codec-434-landed-tes-e9224ab4/001-739205/work/verification/setups/first-attempt-evidence-hardening/out/codec-434/landed-tests/.build-codec-434-transplant-j7egf0s",
+        "writing to /home/filip/code/in-the-loop/verification/.state/attempts/20261210-034000-first-attempt-eviden-codec-434-landed-tes-e9224ab4/001-739205/work/verification/setups/first-attempt-evidence-hardening/out/codec-434/landed-tests/.build-codec-434-transplant-j7egf0st/tree/target/moditect/org.apache",
+        "[INFO] Created module descriptor at /home/filip/code/in-the-loop/verification/.state/attempts/20261210-034000-first-attempt-eviden-codec-434-landed-tes-e9224ab4/001-739205/work/verification/setups/first-attempt-evidence-hardening/out/codec-434/landed-tests/.build-codec-434-transplant-j7egf0st/tree/t",
+        "[INFO] ",
+        "[INFO] --- site:3.22.0:attach-descriptor (attach-descriptor) @ commons-codec ---",
+        "[INFO] Skipping because packaging 'jar' is not pom.",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  37.811 s",
+        "[INFO] Finished at: 2026-12-10T03:38:25Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"codec-434\", \"decisions\": {\"agentPreload\": {\"agents\": [], \"asked\": true, \"jvms\": 0}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out\", \"jdks\": {\"jdk-21.0.13-9-LTS\": {"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/first-attempt-evidence-hardening/out/codec-434/landed-tests/tests-fix.json",
+      "change": "added",
+      "bytes": 666,
+      "sha256": "d250a261904b892dbcca3d238f331d459d8b57b4461236f841675061aa1375b1",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/first-attempt-evidence-hardening/out/codec-434/landed-tests/artifacts-fix.json",
+      "change": "added",
+      "bytes": 40192,
+      "sha256": "63130a82226c95d377d8ec6c9690bf537f80a7af3f943fbae5babd94fe94fd00",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/first-attempt-evidence-hardening/out/codec-434/landed-tests/tests-parent.json",
+      "change": "added",
+      "bytes": 713,
+      "sha256": "d5b9dd8dfaff55f7d954e0da13d2d87af84781daa39665b132e7be56d351dbbe",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/first-attempt-evidence-hardening/out/codec-434/landed-tests/artifacts-parent.json",
+      "change": "added",
+      "bytes": 40195,
+      "sha256": "c1d6a0842f7119760271d8b2bd36e56b6d72a7de812be76f009f8ebe1186f71f",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/first-attempt-evidence-hardening/out/codec-434/landed-tests/tests-transplant.json",
+      "change": "added",
+      "bytes": 986,
+      "sha256": "e37a6fabd96c51aa52db098b478c165fc08e1c64c405ec211ec68f24a3e53599",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-10T03:39:44+00:00",
+    "applied": [
+      "verification/setups/first-attempt-evidence-hardening/out/codec-434/landed-tests/tests-fix.json",
+      "verification/setups/first-attempt-evidence-hardening/out/codec-434/landed-tests/artifacts-fix.json",
+      "verification/setups/first-attempt-evidence-hardening/out/codec-434/landed-tests/tests-parent.json",
+      "verification/setups/first-attempt-evidence-hardening/out/codec-434/landed-tests/artifacts-parent.json",
+      "verification/setups/first-attempt-evidence-hardening/out/codec-434/landed-tests/tests-transplant.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "32f470a343ee5f2bf942821dff653960d385cd44e9b67920ffd5bd8f8c4edf37",
+    "disk": {
+      "resultBytes": 184320,
+      "retainedBytes": 32333824
+    }
+  },
+  "attempt": {
+    "id": "20261210-034000-first-attempt-eviden-codec-434-landed-tes-e9224ab4.001.739205",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261210-034000-first-attempt-eviden-codec-434-landed-tes-e9224ab4/001-739205",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "6f034b839b32a8d40411d55db99f7b8ed5fbbf63b63a9dbd0d3a7535d245a6aa",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261210-034000-first-attempt-eviden-codec-434-landed-tes-e9224ab4/001-739205/readiness/6f034b839b32a8d4",
+      "env": "FAEH05_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261210-034000-first-attempt-eviden-codec-434-landed-tes-e9224ab4/001-739205/readiness/6f034b839b32a8d4/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261210-034000-first-attempt-eviden-codec-434-landed-tes-e9224ab4/001-739205/readiness/6f034b839b32a8d4/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261210-034000-first-attempt-eviden-codec-434-landed-tes-e9224ab4/001-739205/readiness/6f034b839b32a8d4/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml"
+      },
+      "bundleDigest": "7cf9d6397690bd0bdf3d73b168b675da284d53cae0eb97520eccda909cdf426f",
+      "receiptAt": "2026-12-10T03:35:59+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/commons-codec-full.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261210-033219-resolve-6f034b839b32-codec-434-build-the",
+        "host": "claude-vm"
+      },
+      "downloadWaitSeconds": 0,
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 15.1,
+  "declared": [
+    {
+      "path": "verification/setups/first-attempt-evidence-hardening/out/codec-434/landed-tests/tests-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261210-034000-first-attempt-eviden-codec-434-landed-tes-e9224ab4.001.739205"
+    },
+    {
+      "path": "verification/setups/first-attempt-evidence-hardening/out/codec-434/landed-tests/artifacts-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261210-034000-first-attempt-eviden-codec-434-landed-tes-e9224ab4.001.739205"
+    },
+    {
+      "path": "verification/setups/first-attempt-evidence-hardening/out/codec-434/landed-tests/tests-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261210-034000-first-attempt-eviden-codec-434-landed-tes-e9224ab4.001.739205"
+    },
+    {
+      "path": "verification/setups/first-attempt-evidence-hardening/out/codec-434/landed-tests/artifacts-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261210-034000-first-attempt-eviden-codec-434-landed-tes-e9224ab4.001.739205"
+    },
+    {
+      "path": "verification/setups/first-attempt-evidence-hardening/out/codec-434/landed-tests/tests-transplant.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261210-034000-first-attempt-eviden-codec-434-landed-tes-e9224ab4.001.739205"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 3,
+      "preparation": 0,
+      "ran": 3,
+      "asExpected": 3,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": null,
+      "state": "unknown"
+    },
+    "elapsed": {
+      "seconds": 137.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 15.1,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 121.1,
+      "state": "measured",
+      "ran": 3,
+      "planned": 3
+    },
+    "cpuSeconds": 102.9,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "test": 121.1
+    },
+    "queue": {
+      "writtenAt": "2026-12-10T03:29:42+00:00",
+      "announcedAt": "2026-12-10T03:31:20+00:00",
+      "seenAt": "2026-12-10T03:33:54+00:00",
+      "admittedAt": "2026-12-10T03:36:09+00:00",
+      "startedAt": "2026-12-10T03:36:09+00:00",
+      "runnerAtWorkWhenAnnounced": false,
+      "writtenToAnnounced": {
+        "seconds": 98.0,
+        "state": "measured"
+      },
+      "announcedToSeen": {
+        "seconds": 154.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 135.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 387.0,
+        "state": "measured"
+      },
+      "decisions": [
+        {
+          "state": "waiting",
+          "why": "resolution job 20261210-033219-resolve-6f034b839b32-codec-434-build-the for readiness 6f034b839b32 has not finished",
+          "at": "2026-12-10T03:33:55+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261210T033826Z-247793736b0fd68f",
+      "outputs": "20261210T033826Z-298671333540342d",
+      "diff": "20261210T033826Z-33034514b74abe24"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 134889508864,
+    "peakBytes": 3431747584,
+    "endBytes": 3265519616,
+    "retainedBytes": 32296960,
+    "samples": 10,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}
