@@ -1,0 +1,132 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "first-attempt-evidence-hardening",
+  "title": "05 · First-attempt evidence hardening: both pins of jsoup #2615, Commons Codec #434, Commons Collections #701 and Guava #8850 verified; Codec and Collections built with their runtime closures and landed tests run on each side; jsoup and Guava served by their original receipts",
+  "created": "2026-12-10T03:40:00+00:00",
+  "submitted": {
+    "by": "the setup agent of llm-dlc/loops/05-first-attempt-evidence-hardening.md (Claude Opus 5.5, effort high), following the /run-setup skill"
+  },
+  "template": {
+    "labels": {
+      "setup": [
+        "first-attempt-evidence-hardening"
+      ]
+    }
+  },
+  "rows": [
+    {
+      "row": "codec-434-landed-tests",
+      "override": {
+        "title": "codec-434: landed-tests on the prepared inputs",
+        "case": "codec-434",
+        "description": "A task of the setup first-attempt-evidence-hardening (request verification/setups/first-attempt-evidence-hardening/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/6f034b839b32a8d40411d55db99f7b8ed5fbbf63b63a9dbd0d3a7535d245a6aa.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "6f034b839b32a8d40411d55db99f7b8ed5fbbf63b63a9dbd0d3a7535d245a6aa"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/first-attempt-evidence-hardening/cases/codec-434.json fix verification/setups/first-attempt-evidence-hardening/out/codec-434/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/first-attempt-evidence-hardening/out/codec-434/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/first-attempt-evidence-hardening/cases/codec-434.json parent verification/setups/first-attempt-evidence-hardening/out/codec-434/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/first-attempt-evidence-hardening/cases/codec-434.json transplant verification/setups/first-attempt-evidence-hardening/out/codec-434/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/first-attempt-evidence-hardening/out/codec-434/landed-tests/tests-fix.json",
+          "verification/setups/first-attempt-evidence-hardening/out/codec-434/landed-tests/artifacts-fix.json",
+          "verification/setups/first-attempt-evidence-hardening/out/codec-434/landed-tests/tests-parent.json",
+          "verification/setups/first-attempt-evidence-hardening/out/codec-434/landed-tests/artifacts-parent.json",
+          "verification/setups/first-attempt-evidence-hardening/out/codec-434/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "30m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "collections-701-landed-tests",
+      "override": {
+        "title": "collections-701: landed-tests on the prepared inputs",
+        "case": "collections-701",
+        "description": "A task of the setup first-attempt-evidence-hardening (request verification/setups/first-attempt-evidence-hardening/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/07b014260762a4dd60e31df3423d4a5c44e0a740905c5f5a7c23509e08c7d98e.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "07b014260762a4dd60e31df3423d4a5c44e0a740905c5f5a7c23509e08c7d98e"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/first-attempt-evidence-hardening/cases/collections-701.json fix verification/setups/first-attempt-evidence-hardening/out/collections-701/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/first-attempt-evidence-hardening/out/collections-701/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/first-attempt-evidence-hardening/cases/collections-701.json parent verification/setups/first-attempt-evidence-hardening/out/collections-701/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/first-attempt-evidence-hardening/cases/collections-701.json transplant verification/setups/first-attempt-evidence-hardening/out/collections-701/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/first-attempt-evidence-hardening/out/collections-701/landed-tests/tests-fix.json",
+          "verification/setups/first-attempt-evidence-hardening/out/collections-701/landed-tests/artifacts-fix.json",
+          "verification/setups/first-attempt-evidence-hardening/out/collections-701/landed-tests/tests-parent.json",
+          "verification/setups/first-attempt-evidence-hardening/out/collections-701/landed-tests/artifacts-parent.json",
+          "verification/setups/first-attempt-evidence-hardening/out/collections-701/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "4G",
+          "duration": "30m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    }
+  ]
+}

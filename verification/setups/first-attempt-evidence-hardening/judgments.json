@@ -1,0 +1,46 @@
+[
+  {
+    "by": "setup agent of 05 (Claude Opus 5.5, effort high)",
+    "what": "jsoup #2615 is not built again: both sides are served by the original artifacts of its first setup, readiness receipt acac9f076c1a663c3f46aac3eda095c7add1f4dfb1921af7db2ee1dc6e5feb84 (task landed-tests, tests-run, 582 tests executed; job 20261203-224225-pr-jsoup-2615-cc9e90-pr-2615-landed-tests-02ae750c, request verification/setups/pr-jsoup-2615-cc9e90192da1/request.json, case pr-2615). This request pins the pair again (both commits verified against key B5690EEEBB952194). The successor assessment reuses the first request through its comparison record (setup.created false), as 04's first-evidence-v1 did.",
+    "why": "The brief replays the recorded q6 first stop on 'both original JARs'. The registered plan binds jsoup-1.24.1-SNAPSHOT.jar 364cded82bae (parent) and 5099abdb8292 (fix) on Temurin 21.0.13+9-LTS; a new build would give archives that no registration names. The receipt is satisfied here (its bundle read in full against its digest), readiness.py entries reads its 4 archives and 1,382 entries as their digests say, and classpath.py write gives each side [own jar, re2j-1.8.jar 7b52c72156dd] with no exception. Job 20261210-035500-first-attempt-eviden-originals-a8dcaca6 reads the same from a clean reader.",
+    "case": "jsoup-2615",
+    "rely": "may",
+    "at": "2026-12-10T03:29:56+00:00"
+  },
+  {
+    "by": "setup agent of 05 (Claude Opus 5.5, effort high)",
+    "what": "Guava #8850 is an archive lookup, not a build: both sides are served by the JRE-flavour archives of receipt cfe8f2b5fe3c1bb3355ce4028111819776e8ca31bfdabdd554711e384bccaaba (task landed-tests, tests-run, 814 tests executed; job 20261204-230517-java-pr-proof-transf-p20-guava-8850-lande-45edbf5f, request verification/setups/java-pr-proof-transfer-20/request.json, case p20-guava-8850). The archived rule and altered bodies are the committed verification/experiments/java-pr-proof-transfer-20/assurance/ (rules.py, variants.json, pins.json position 20). The original setup job's outputs, result and logs are in the private archive as ordinary records, remote_verified (outputs 20261204T234048Z-9626161d60effc49, results 20261204T234233Z-350161d5b9ac5cf5 and 20261204T234321Z-22995084df6af29c, logs 20261204T234048Z-8959414e62a6bcf9). This request pins the pair again (both commits carry no signature).",
+    "why": "The brief asks for zero new Guava proof jobs and review-only reuse of the authentic certificate, which binds guava-999.0.0-HEAD-jre-SNAPSHOT.jar ca47ebf92bde (parent) and 542c679bc96f (fix): the assurance pins name exactly these, with 2,024 entries a side. The receipt is satisfied here, its two entry lists read in full, and each side's ordered class path is the jar then failureaccess-1.0.3, listenablefuture-9999.0-empty, jspecify-1.0.1, error_prone_annotations-2.52.0, j2objc-annotations-3.1, with no exception. Job 20261210-035500-first-attempt-eviden-originals-a8dcaca6 reads the same from a clean reader.",
+    "case": "guava-8850",
+    "rely": "may",
+    "at": "2026-12-10T03:29:57+00:00"
+  },
+  {
+    "by": "setup agent of 05 (Claude Opus 5.5, effort high)",
+    "what": "Commons Codec #434 and Commons Collections #701 each take one template task, landed-tests at tests-run with the runtime closure kept (runtime: true), on Maven 3.10.0 and Temurin 21.0.13+9 as expand read the pins. That one receipt keeps the inputs of a public caller (artifacts-SIDE.json and the resolved runtime scope, which python3 jobs/classpath.py write RECEIPT --module . --side SIDE turns into a class path) apart from the targeted upstream tests (tests-SIDE.json and the JUnit reports of each side).",
+    "why": "The brief asks for the caller's inputs and the upstream tests separately. The template records them as separate outputs of one build of each pin, so the caller runs on the same archives whose tests were counted. Codec's landed test Base16Test exists on the parent without the new methods, and its parent-side count is reported as it ran. Collections' landed test AbstractMultiSetTest is abstract and is run through its concrete subclasses. Where the parent lacks a changed test, the template's decision is in tests-parent.json, and the cross-revision public caller observes the parent.",
+    "rely": "may",
+    "at": "2026-12-10T03:30:10+00:00"
+  },
+  {
+    "by": "setup agent of 05 (Claude Opus 5.5, effort high)",
+    "what": "No private namespace for the negative controls' altered copies was allocated. python3 jobs/pipeline.py storage scratch --owner first-attempt-evidence-hardening --case negative-controls answered 'Set runner.data_root and runner.storage_journal in machine configuration': the proof storage router is not configured on this machine.",
+    "why": "The machine's configuration is the operator's, not a setup's. Until it is configured, altered copies of a deployment or receipt are made by the domain work's own jobs in their own output folders, never in verification/readiness/ or a receipt's bundle, and the originals' digests are read again afterwards (the brief's own check). The record says nothing is ready for this.",
+    "rely": "may-not",
+    "at": "2026-12-10T03:30:10+00:00"
+  },
+  {
+    "by": "setup agent of 05 (Claude Opus 5.5, effort high)",
+    "what": "Codec #434 and Collections #701 have no comparison record and no plan yet, so the request names no comparison for them and expand wrote no plan task. A comparison the domain work submits names this request and its case (setup.created false, request verification/setups/first-attempt-evidence-hardening/request.json, case codec-434 or collections-701), as Guava #8850's names java-pr-proof-transfer-20, and its plan's roles name the task landed-tests. A plan that names another task is served through setup.py map against this receipt, never by a typed serves entry.",
+    "why": "Writing a plan or registering a caller is the domain worker's first attempt, which the brief scores. Setup prepares neutral pins and ready roles and leaves the question, the caller and the expected outcomes to the workers and the evaluator.",
+    "rely": "may",
+    "at": "2026-12-10T03:30:10+00:00"
+  },
+  {
+    "by": "setup agent of 05 (Claude Opus 5.5, effort high)",
+    "what": "Signatures: jsoup's two commits and the Codec and Collections fixes verify against B5690EEEBB952194 (GitHub's web-flow key, among the batch's keys). The Codec parent 143dd5228c02 and the Collections parent a70ffd614602 are signed by 530AA5F25C25011F, which is not among the batch's keys: they are pinned by their commit ids alone. Guava's two commits carry no signature and are pinned by id. Each fix's first parent is the brief's parent (read from the commit objects in the mirrors).",
+    "why": "A key outside the batch's keys is recorded, never looked up (the skill). None of these blocks a pin; the ids are the full 40-character ids of the brief's compare links.",
+    "rely": "may",
+    "at": "2026-12-10T03:30:10+00:00"
+  }
+]
