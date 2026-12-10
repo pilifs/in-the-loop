@@ -1,0 +1,469 @@
+{
+  "assessment": "writer03-checkpoint-recovery",
+  "revisions": {
+    "parent": "12f007f531867169baefe4483b7d7e5dd15acc77",
+    "fix": "2805ce8946de27fb24add53fd842efcd9efd2940"
+  },
+  "command": [
+    "python3",
+    "llm-dlc/tools/brief_queue.py",
+    "project-publish",
+    "https://github.com/junit-team/junit-framework/pull/6261",
+    "--revision",
+    "2805ce8946de27fb24add53fd842efcd9efd2940",
+    "--assessment",
+    "writer03-checkpoint-recovery"
+  ],
+  "collector": "ordinary project-publish view",
+  "deliveries": 2,
+  "state": "reported",
+  "firstDeliveryBlocker": null,
+  "historicalRegistrationCommit": "e568ed1133eb9161a39d45a2aac6267186264858",
+  "retainedAttempt": {
+    "assessment": "schedule-cover-1",
+    "revision": 1,
+    "comparison": "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/schedule-cover-1/comparison.json",
+    "plan": "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/schedule-cover-1/plan-revisions/1.plan.json",
+    "planSha256": "9a1089e1097ec660370556acae5d79ac66ce4db752ea192c27a4d304c156fe2c",
+    "job": "20261208-181053-pr-junit-framework-6-review-e8fa692f",
+    "receiptSha256": "750b93a9578d7d368ab9fb8154ec7e088b36c024a7b8fec485875c26f46b8749"
+  },
+  "sourceCommit": "f4b726c123fcaa36498ec714fb12e3d6533206f6",
+  "executionAttempt": "20261208-181053-pr-junit-framework-6-review-e8fa692f.001.aa7bb8",
+  "collectorReceipt": "verification/results/2026/12/08/20261208-181053-pr-junit-framework-6-review-e8fa692f/result.json",
+  "successorPlanSha256": "878f77b0384b5d5f4098113fd339bc34250b615b418305afa756e1abcbdb96fd",
+  "frozenRoutingDigest": "0e243164f81d82e1b5d6bc7d55eea497d829f15911a022645f23d3844f855963",
+  "originalAssetsBySha256": {
+    "handoff.json": "9c32ae3c56d94d15165e665994168e9124a8ef000551a66589f3ad5f2797bfbe",
+    "routing.json": "aff09d420b7dcddf4e2a3a57dc01ec1737b896a0969836ba38beb3ddcba93aff",
+    "schedule-cover.json": "0677a36570504c3d4a30af9d3b7716d2196991874dcb83a6a5b00722521dfa5a",
+    "public/scenario/OwnValueRequestRejectedBeforeWaiting.java": "d4869c7274fca98102d3b340e74910892befd56b1b6c92922fe0723effc5ebca",
+    "public/scenario/SecondRequesterReceivesTheCreatedValue.java": "457f7e6078c778e495c812c6caaaa7edf3b252f895286de12aade781b9acae64",
+    "public/caller/PublicCaller.java": "ad4e9072ce433a9a70558fa29e58bf804146c5b2d62b3293cb0cd6d0b8687492",
+    "public/caller/PendingValueRequests.java": "82a846b6e11f1b2fae2b24999ef2e31b969bcde67d4ed38215fed884070be69e"
+  },
+  "setup": {
+    "case": "t6-junit-6261",
+    "lock": "verification/setups/concurrency-transfer-10/input-lock.json",
+    "lockSha256": "079be08ef99a7830188a49ccfe48578103e24d09663eaba392ce46ce48d12291",
+    "readiness": "verification/readiness/receipts/1a72b5b98efb6ae9ed827770d9b6693a2b4a57f0d5571018f35b096164268c3a.json",
+    "level": "tests-run",
+    "job": "20261206-023956-concurrency-transfer-t6-junit-6261-landed-2d1a5172",
+    "jobReceiptSha256": "5ec83609925483bd6e0bb3c12e868a6fc7990683cd625675770126d39b47e118",
+    "tests": {
+      "fix": {
+        "revision": "2805ce8946de27fb24add53fd842efcd9efd2940",
+        "tests": 79,
+        "buildExit": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "parent": {
+        "revision": "12f007f531867169baefe4483b7d7e5dd15acc77",
+        "tests": 75,
+        "buildExit": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "transplant": {
+        "revision": "12f007f531867169baefe4483b7d7e5dd15acc77",
+        "tests": 0,
+        "buildExit": 1,
+        "failures": 0,
+        "errors": 0
+      }
+    },
+    "roles": {
+      "compile": {
+        "version": "25.0.5+8-LTS",
+        "vendor": "Eclipse Adoptium",
+        "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+      },
+      "observation": {
+        "version": "25.0.5+8-LTS",
+        "vendor": "Eclipse Adoptium",
+        "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+      },
+      "checker": {
+        "version": "25.0.5+8-LTS",
+        "vendor": "Eclipse Adoptium",
+        "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+      }
+    }
+  },
+  "matchedFiniteSides": 26,
+  "openSides": 4,
+  "grades": {
+    "T6.1": {
+      "parent": "matched",
+      "fix": "matched"
+    },
+    "T6.2": {
+      "parent": "matched",
+      "fix": "matched"
+    },
+    "T6.3": {
+      "parent": "matched",
+      "fix": "matched"
+    },
+    "T6.4": {
+      "parent": "matched",
+      "fix": "matched"
+    },
+    "T6.5": {
+      "parent": "matched",
+      "fix": "matched"
+    },
+    "T6.6": {
+      "parent": "matched",
+      "fix": "matched"
+    },
+    "T6.7": {
+      "parent": "matched",
+      "fix": "matched"
+    },
+    "T6.8": {
+      "parent": "open",
+      "fix": "open"
+    },
+    "T6.9": {
+      "parent": "matched",
+      "fix": "matched"
+    },
+    "T6.10": {
+      "parent": "matched",
+      "fix": "matched"
+    },
+    "T6.11": {
+      "parent": "matched",
+      "fix": "matched"
+    },
+    "T6.12": {
+      "parent": "matched",
+      "fix": "matched"
+    },
+    "T6.13": {
+      "parent": "matched",
+      "fix": "matched"
+    },
+    "T6.14": {
+      "parent": "matched",
+      "fix": "matched"
+    },
+    "T6.15": {
+      "parent": "open",
+      "fix": "open"
+    }
+  },
+  "stockExplorerStops": {
+    "T6.8": {
+      "parent": {
+        "receipt": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/schedule-cover/T6.8/parent/receipt.json",
+        "kind": "refused",
+        "class": "jdk-summary",
+        "at": "java.lang.invoke.DirectMethodHandle$Holder.invokeSpecial(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)I:11",
+        "why": "the call to java.lang.invoke.MethodHandle.linkToSpecial(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/invoke/MemberName;)I ran no Java frame and has no registered effect",
+        "run": 0
+      },
+      "fix": {
+        "receipt": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/schedule-cover/T6.8/fix/receipt.json",
+        "kind": "refused",
+        "class": "jdk-summary",
+        "at": "java.lang.invoke.DirectMethodHandle$Holder.invokeSpecial(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)I:11",
+        "why": "the call to java.lang.invoke.MethodHandle.linkToSpecial(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/invoke/MemberName;)I ran no Java frame and has no registered effect",
+        "run": 0
+      }
+    },
+    "T6.15": {
+      "parent": {
+        "receipt": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/schedule-cover/T6.15/parent/receipt.json",
+        "kind": "refused",
+        "class": "jdk-summary",
+        "at": "java.lang.invoke.DirectMethodHandle$Holder.invokeSpecial(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)I:11",
+        "why": "the call to java.lang.invoke.MethodHandle.linkToSpecial(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/invoke/MemberName;)I ran no Java frame and has no registered effect",
+        "run": 0
+      },
+      "fix": {
+        "receipt": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/schedule-cover/T6.15/fix/receipt.json",
+        "kind": "refused",
+        "class": "jdk-summary",
+        "at": "java.lang.invoke.DirectMethodHandle$Holder.invokeSpecial(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)I:11",
+        "why": "the call to java.lang.invoke.MethodHandle.linkToSpecial(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/invoke/MemberName;)I ran no Java frame and has no registered effect",
+        "run": 0
+      }
+    }
+  },
+  "registeredCandidates": [
+    {
+      "id": "RC-fea1677984",
+      "kind": "remaining-defect",
+      "claim": "T6.7"
+    },
+    {
+      "id": "RC-7648f054ed",
+      "kind": "remaining-defect",
+      "claim": "T6.12"
+    },
+    {
+      "id": "RC-d302482aec",
+      "kind": "remaining-defect",
+      "claim": "T6.13"
+    },
+    {
+      "id": "RC-e8af21bd4d",
+      "kind": "question",
+      "question": "Is a put for the key whose value is being computed, made by that value's creator, meant to replace the pending entry before the call is rejected? On the fix put() throws the precondition violation after it has stored its value (T6.12)."
+    },
+    {
+      "id": "RC-af5280af52",
+      "kind": "question",
+      "question": "Can the frozen explorer bind the blocked parent task and the landed rejection before any inner wait?"
+    },
+    {
+      "id": "RC-5f43e39821",
+      "kind": "question",
+      "question": "Can the two-actor cover demonstrate a transient product wait on each pin as well as its allowed returns?"
+    }
+  ],
+  "byteComparison": {
+    "samePathsAndBytes": true,
+    "allCaseFilesCompared": 58,
+    "deliveredFiles": 42,
+    "pagesAndDeployment": [
+      {
+        "path": "review.json",
+        "bytes": 139580,
+        "sha256": "d750f392f6fc6d4a15169fddd7a395c103e473fecb8bcffdffd57786c17461cd"
+      },
+      {
+        "path": "review.md",
+        "bytes": 39944,
+        "sha256": "9cb67618aca55421c1c00052571dbd380c3939dbbbf8f9e4be81a180d438b397"
+      },
+      {
+        "path": "original-deployment.json",
+        "bytes": 2011,
+        "sha256": "e728c681eded07a7bd30584d655fa832818c374bc6a0c1b0c19549f6a5654822"
+      }
+    ],
+    "collectorOutputs": [
+      {
+        "path": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/execution.json",
+        "bytes": 21845,
+        "sha256": "ce661deb8b848853b01e09b9e9b0aff04b3f48687dbf581a95a59fe5979e8f57"
+      },
+      {
+        "path": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/fresh-builds.json",
+        "bytes": 5331,
+        "sha256": "ed19f3f432580011f95a2cea75848c6cf3a662e0927c84d61b3d0d3edbb25224"
+      },
+      {
+        "path": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/observations.json",
+        "bytes": 16991,
+        "sha256": "66c07d3afb65cb114a73085a2d93719e9caa2972dfb1405666aca445fcef43a7"
+      },
+      {
+        "path": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/runtime.json",
+        "bytes": 1491,
+        "sha256": "198188a46c7cd35ba9cf6c0286bec7db449c71bbd31ea37fe5aac11eaf6c2f88"
+      },
+      {
+        "path": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/schedule-cover-summary.json",
+        "bytes": 47649,
+        "sha256": "c1affd6aacd6e38332861f7f939126520d425b202aba11d78dc3ad4e7a99a586"
+      },
+      {
+        "path": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/schedule-cover/T6.15/fix/check.json",
+        "bytes": 10169,
+        "sha256": "9fee99ef9b47e92122a609e94b1ab1f1b8c6474293826822b8d3505b499cde25"
+      },
+      {
+        "path": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/schedule-cover/T6.15/fix/classpath.json",
+        "bytes": 1097,
+        "sha256": "19cef8e820ed91fb99d0029ab751e87883685d38e45a5a6ba4acb9127df78619"
+      },
+      {
+        "path": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/schedule-cover/T6.15/fix/receipt.json",
+        "bytes": 9672,
+        "sha256": "3f00e11a8f7e5db45661acb3c5a09e2e708af1d43ac520ecfa6eb0639462d181"
+      },
+      {
+        "path": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/schedule-cover/T6.15/fix/runs.jsonl.gz",
+        "bytes": 9675,
+        "sha256": "00d9b94386730cef092a1f4bd2b768cc638db6e529226bb33dd7755a2b3f9e6e"
+      },
+      {
+        "path": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/schedule-cover/T6.15/parent/check.json",
+        "bytes": 9722,
+        "sha256": "5724e9cbb77a74ac6a1b3180e61b2b7177f91cfaff686e91b8dd58e566a3e693"
+      },
+      {
+        "path": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/schedule-cover/T6.15/parent/classpath.json",
+        "bytes": 1103,
+        "sha256": "c77ffb52e846726862d008c4f0d7faf22dd09e9b3e37c89f22eb0c3fd021d37c"
+      },
+      {
+        "path": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/schedule-cover/T6.15/parent/receipt.json",
+        "bytes": 9222,
+        "sha256": "06eb766d373dfd4ab0ac4050fe0e8bcc96ae7c902fd73b9189ce2b2850cf227e"
+      },
+      {
+        "path": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/schedule-cover/T6.15/parent/runs.jsonl.gz",
+        "bytes": 9359,
+        "sha256": "f6582f325e79dcdd1bb09ca751428581e861d288308af53e459035495bbf9c41"
+      },
+      {
+        "path": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/schedule-cover/T6.8/fix/check.json",
+        "bytes": 7664,
+        "sha256": "939f3f060d5d2fbc6c786feef6842315fe83daf2f068e1156c7239f6a627e868"
+      },
+      {
+        "path": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/schedule-cover/T6.8/fix/classpath.json",
+        "bytes": 1093,
+        "sha256": "17483066e42154cd8749762655fcce71b5bb1d46f2d576807662212f60c7a367"
+      },
+      {
+        "path": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/schedule-cover/T6.8/fix/receipt.json",
+        "bytes": 6790,
+        "sha256": "11bf52d8f1682ba5fc682bd161743438eaf31cbae9118ab9cae56bf69442930d"
+      },
+      {
+        "path": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/schedule-cover/T6.8/fix/runs.jsonl.gz",
+        "bytes": 6903,
+        "sha256": "caaf2930b8f798c24ae4e0b5eec26dd4bbd99b0f30995adda1a35d2c33b5aabf"
+      },
+      {
+        "path": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/schedule-cover/T6.8/parent/check.json",
+        "bytes": 7636,
+        "sha256": "c603056c4d0abfe676a168c14ea762d334b9338b23190b168a0d97fe130f58e3"
+      },
+      {
+        "path": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/schedule-cover/T6.8/parent/classpath.json",
+        "bytes": 1099,
+        "sha256": "b4ff8352f70e341ae24fcd8fa3e499833b2a1f9de757392bc0ed2c24f64f5e1a"
+      },
+      {
+        "path": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/schedule-cover/T6.8/parent/receipt.json",
+        "bytes": 6763,
+        "sha256": "5d34842a5b9d8b42f2926726c759bf1a5240f0fea720a289b5431db930d9ac59"
+      },
+      {
+        "path": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/schedule-cover/T6.8/parent/runs.jsonl.gz",
+        "bytes": 7070,
+        "sha256": "e75c22d54d8d6e8ef4939897f7e1d8855ab3177a53bbf93bebe6bfb109007d33"
+      },
+      {
+        "path": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/with-proposed-effect.json",
+        "bytes": 12657,
+        "sha256": "2920041e6d28e611ba93cb42264fbad3bb6176b3038fc06ad26e79bcdf57edce"
+      },
+      {
+        "path": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/with-proposed-effect/T6.15/fix/check.json",
+        "bytes": 2811,
+        "sha256": "e4da963e34df2c2af48ac0461d0bcb769a7e42f1bcdb905d5c33e9268c21d468"
+      },
+      {
+        "path": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/with-proposed-effect/T6.15/fix/classpath.json",
+        "bytes": 1097,
+        "sha256": "19cef8e820ed91fb99d0029ab751e87883685d38e45a5a6ba4acb9127df78619"
+      },
+      {
+        "path": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/with-proposed-effect/T6.15/fix/receipt.json",
+        "bytes": 13492,
+        "sha256": "c0bc24f3b9b100b6f03e196c2c3d1efdb361e7174b82bb1e54470164dbe662cf"
+      },
+      {
+        "path": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/with-proposed-effect/T6.15/fix/runs.jsonl.gz",
+        "bytes": 604785,
+        "sha256": "0fc5c61db720e511c22a493410cc1737d0e77243245433bc93c4b25c3ca85ca0"
+      },
+      {
+        "path": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/with-proposed-effect/T6.15/parent/check.json",
+        "bytes": 2745,
+        "sha256": "c1336332c64957d21d560d88e5fe798cca35ea9016baa4a8d795f66b8c4d7835"
+      },
+      {
+        "path": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/with-proposed-effect/T6.15/parent/classpath.json",
+        "bytes": 1103,
+        "sha256": "c77ffb52e846726862d008c4f0d7faf22dd09e9b3e37c89f22eb0c3fd021d37c"
+      },
+      {
+        "path": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/with-proposed-effect/T6.15/parent/receipt.json",
+        "bytes": 12941,
+        "sha256": "fc8ad034de0c8dd84c74e3f8720701ac6a317a8b5924185f8ae000656c39c861"
+      },
+      {
+        "path": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/with-proposed-effect/T6.15/parent/runs.jsonl.gz",
+        "bytes": 591889,
+        "sha256": "76ba3d2ff32b64e0c1482e173afd5937a2c487c6e7b6011dc96f55cd599db896"
+      },
+      {
+        "path": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/with-proposed-effect/T6.8/fix/check.json",
+        "bytes": 1804,
+        "sha256": "a0d97ca4f7170faad36d1fa504de86d6b10d167243319c4ae45c21a2a4c748fc"
+      },
+      {
+        "path": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/with-proposed-effect/T6.8/fix/classpath.json",
+        "bytes": 1093,
+        "sha256": "17483066e42154cd8749762655fcce71b5bb1d46f2d576807662212f60c7a367"
+      },
+      {
+        "path": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/with-proposed-effect/T6.8/fix/receipt.json",
+        "bytes": 57636,
+        "sha256": "0cc1c35251821dfdd6a98108528842d858ea4b4a0345a9581bddc68f0ee93689"
+      },
+      {
+        "path": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/with-proposed-effect/T6.8/fix/runs.jsonl.gz",
+        "bytes": 44793,
+        "sha256": "c91fe1a27aa301f548fc3593d75b44d23accffcaae29dde95a97719bb4077048"
+      },
+      {
+        "path": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/with-proposed-effect/T6.8/parent/check.json",
+        "bytes": 3824,
+        "sha256": "34608749cc5dd243090901b28e17ec671f615041df0f0c69a791157bf5fbbf7f"
+      },
+      {
+        "path": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/with-proposed-effect/T6.8/parent/classpath.json",
+        "bytes": 1099,
+        "sha256": "b4ff8352f70e341ae24fcd8fa3e499833b2a1f9de757392bc0ed2c24f64f5e1a"
+      },
+      {
+        "path": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/with-proposed-effect/T6.8/parent/receipt.json",
+        "bytes": 24203,
+        "sha256": "a9204fc51986946c4c54153e488fca079b4f41c99efea61eb376c8e49e80c9a7"
+      },
+      {
+        "path": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/with-proposed-effect/T6.8/parent/runs.jsonl.gz",
+        "bytes": 18075,
+        "sha256": "b111d61b0a5f6f2d7cfcc51be7db89cb1ae67269102958552779cc7ee65c0178"
+      },
+      {
+        "path": "runs/20261208-181053-pr-junit-framework-6-review-e8fa692f/with-proposed-effect/T6.8/parent/witness.txt",
+        "bytes": 35540,
+        "sha256": "3de44d4775e1673dd0c066596d17cac538f90ec911ce8a4907259ae6a429394a"
+      }
+    ]
+  },
+  "newProofJobs": 0,
+  "disposablePublisherRegression": {
+    "schema": "writer03-checkpoint-regression/v1",
+    "job": "20261208-181053-pr-junit-framework-6-review-e8fa692f",
+    "receiptSha256": "750b93a9578d7d368ab9fb8154ec7e088b36c024a7b8fec485875c26f46b8749",
+    "originalPlanSha256": "9a1089e1097ec660370556acae5d79ac66ce4db752ea192c27a4d304c156fe2c",
+    "matched": 26,
+    "open": 4,
+    "outputs": 39,
+    "identicalRedelivery": true,
+    "reviewSha256": "ccbe1729657ba0ed4fc0c4d158ae54e00cd383a4f2af072b99bfbbf348084762",
+    "writer": {
+      "command": "65e56d74eb278b45405198d26358050f7817c3ba4bacddacd8e4a89ad9bf8d4c",
+      "revision": "af9a56e55e28c9058922593f009bff2e4a3e9a83",
+      "files": 42
+    },
+    "refused": {
+      "wrongReceipt": "the collector returned a different receipt for the retained attempt",
+      "changedScope": "bind every routed claim to a changed subject, falsifier and registered independent control",
+      "staleView": "the collector view predates a published receipt for this assessment"
+    }
+  }
+}

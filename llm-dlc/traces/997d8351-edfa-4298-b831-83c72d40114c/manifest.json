@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "997d8351-edfa-4298-b831-83c72d40114c",
-  "status": "open",
+  "status": "ended",
   "title": null,
   "first_prompt": "You are the SETUP AGENT for `verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/writer03-checkpoint-rec",
   "client": {
@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-12-09T23:48:05.681Z",
-  "ended": "2026-12-09T23:51:08.672Z",
-  "duration_seconds": 183,
+  "ended": "2026-12-09T23:53:36.914Z",
+  "duration_seconds": 331,
   "stats": {
-    "turns": 1,
-    "api_calls": 18,
-    "tool_calls": 19,
+    "turns": 5,
+    "api_calls": 21,
+    "tool_calls": 21,
     "tool_errors": 0,
-    "compactions": 0,
-    "peak_context_tokens": 103611,
+    "compactions": 1,
+    "peak_context_tokens": 105400,
     "usage": {
-      "input_tokens": 36,
-      "output_tokens": 11824,
-      "cache_read_input_tokens": 1404158,
-      "cache_creation_input_tokens": 91745
+      "input_tokens": 42,
+      "output_tokens": 15174,
+      "cache_read_input_tokens": 1571466,
+      "cache_creation_input_tokens": 139350
     }
   },
   "tools": {
-    "Bash": 16,
+    "Bash": 18,
     "Read": 2,
     "Write": 1
   },
@@ -40,24 +40,38 @@
     {
       "index": 0,
       "started": "2026-12-09T23:48:05.681Z",
-      "ended": "2026-12-09T23:51:08.672Z",
+      "ended": "2026-12-09T23:52:03.682Z",
       "turns": 1,
-      "api_calls": 18,
+      "api_calls": 19,
       "usage": {
-        "input_tokens": 36,
-        "output_tokens": 11824,
-        "cache_read_input_tokens": 1404158,
-        "cache_creation_input_tokens": 91745
+        "input_tokens": 38,
+        "output_tokens": 13129,
+        "cache_read_input_tokens": 1507767,
+        "cache_creation_input_tokens": 93534
       },
-      "peak_context_tokens": 103611
+      "peak_context_tokens": 105400
+    },
+    {
+      "index": 1,
+      "started": "2026-12-09T23:52:42.302Z",
+      "ended": "2026-12-09T23:53:36.914Z",
+      "turns": 4,
+      "api_calls": 2,
+      "usage": {
+        "input_tokens": 4,
+        "output_tokens": 2045,
+        "cache_read_input_tokens": 63699,
+        "cache_creation_input_tokens": 45816
+      },
+      "peak_context_tokens": 57682
     }
   ],
   "log": {
-    "sha256": "d79344c4411f907556f58aa9f66a2b2abcc1c6e38bca7594f4c01c86096923fd",
-    "bytes": 1005920,
-    "lines": 217,
-    "gzip_bytes": 230221,
-    "path": "llm-dlc/traces/997d8351-edfa-4298-b831-83c72d40114c/logs/d79344c4411f907556f58aa9f66a2b2abcc1c6e38bca7594f4c01c86096923fd.jsonl.gz"
+    "sha256": "80e31867fc4e11a98d2faf364db6a8683f62ce47f134892d556fc667872df04b",
+    "bytes": 1501042,
+    "lines": 317,
+    "gzip_bytes": 372498,
+    "path": "llm-dlc/traces/997d8351-edfa-4298-b831-83c72d40114c/logs/80e31867fc4e11a98d2faf364db6a8683f62ce47f134892d556fc667872df04b.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -68,9 +82,23 @@
       "summary": "Record the reused setup of the JUnit #6261 checkpoint-recovery brief",
       "body": "The setup phase of pr-junit-framework-6261-d9063c1f71f6-brief (assessment writer03-checkpoint-recovery) reuses the request its comparison names, verification/setups/concurrency-transfer-10/request.json case t6-junit-6261, with its input lock 079be08e and readiness receipt 1a72b5b98efb unchanged: no job was submitted and no request, operation or lock was written. Read-only checks: setup.py check finds no problems; the handoff computed in memory binds the lock and task landed-tests at tests-run (154 tests executed) on Eclipse Adoptium 25.0.5+8-LTS for compile, observation and checker; the environment admission gate makes T6.1-T6.15 eligible with no blocked role and no route stop. The plan's route, environments, revisions and routing digest are identical to schedule-cover-1's, and the brief's routing sibling (19e6da96) is recorded on the page since the shared request may not change. record --into wrote the Setup record section; it also rewrote the shared batch's setup-record files, which were restored uncommitted. The reuse-detection gap in jobs/setup.py for_this_assessment (a request case with no comparison field is not treated as reused) is noted for the integration writer.",
       "log_sha256": "d79344c4411f907556f58aa9f66a2b2abcc1c6e38bca7594f4c01c86096923fd"
+    },
+    {
+      "change_id": "kzwkwqzplrvqtwwqpszmpouylqtvyvro",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the admitted project phase",
+      "body": "pr-junit-framework-6261-d9063c1f71f6-brief-setup owns the setup phase of its pinned comparison.",
+      "log_sha256": "80e31867fc4e11a98d2faf364db6a8683f62ce47f134892d556fc667872df04b"
     }
   ],
   "logs": {
+    "80e31867fc4e11a98d2faf364db6a8683f62ce47f134892d556fc667872df04b": {
+      "bytes": 1501042,
+      "lines": 317,
+      "gzip_bytes": 372498,
+      "url": null
+    },
     "d79344c4411f907556f58aa9f66a2b2abcc1c6e38bca7594f4c01c86096923fd": {
       "bytes": 1005920,
       "lines": 217,
