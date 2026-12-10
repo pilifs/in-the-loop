@@ -1,0 +1,101 @@
+{
+  "schema": "project-execution/v1",
+  "url": "https://github.com/fasterxml/jackson-core/pull/1825",
+  "revisions": {
+    "parent": "a32eb36d3241d012afadad84e6dc083d2a92549f",
+    "fix": "c89e614a44f956ca870b391eadf5072185860074"
+  },
+  "job": "20261210-105006-pr-jackson-core-1825-review-acf96544",
+  "planSha256": "e0985c3a7d8eceb4c0d58cbd133eb816e8f85cccccc9f16ba0ca135f12906a89",
+  "handoffSha256": "f792874f5e1558ec947246e44bea91274ddb1c30b2aaf1c7300f85b7cd86f9ba",
+  "roleAdmission": {
+    "eligible": [
+      "s1",
+      "s2",
+      "s3",
+      "s4",
+      "s5",
+      "occupied-non-null",
+      "q6",
+      "exclusive-overlapping-ownership"
+    ],
+    "blocked": {},
+    "prepared": {
+      "compile": {
+        "requested": {
+          "task": "caller-runtime",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "jdkId": "tool:jdk-21.0.13-9-LTS",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "artifacts": {
+            "parent": {
+              "jackson-core-3.3.1-SNAPSHOT.jar": "81dd264f33911287cf6740ffa12b02116dff7374f256abb6c48578b4af4a70ee"
+            },
+            "fix": {
+              "jackson-core-3.3.1-SNAPSHOT.jar": "f24ef139a1c187614221f188ec05816909bd14dc29eae0a7c5ea2ea6980557aa"
+            }
+          }
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "df090069cb9c78ff6caca490734b3ef39b751486376cce9ac3d3f071cd2eede3",
+        "jobReceiptSha256": "8c0bd8eb71b916e86b4022795347154ef4e18f5012466257f2c15897b46288c6",
+        "revisions": {
+          "parent": "a32eb36d3241d012afadad84e6dc083d2a92549f",
+          "fix": "c89e614a44f956ca870b391eadf5072185860074"
+        }
+      },
+      "observation": {
+        "requested": {
+          "task": "caller-runtime",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "jdkId": "tool:jdk-21.0.13-9-LTS",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "artifacts": {
+            "parent": {
+              "jackson-core-3.3.1-SNAPSHOT.jar": "81dd264f33911287cf6740ffa12b02116dff7374f256abb6c48578b4af4a70ee"
+            },
+            "fix": {
+              "jackson-core-3.3.1-SNAPSHOT.jar": "f24ef139a1c187614221f188ec05816909bd14dc29eae0a7c5ea2ea6980557aa"
+            }
+          }
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "df090069cb9c78ff6caca490734b3ef39b751486376cce9ac3d3f071cd2eede3",
+        "jobReceiptSha256": "8c0bd8eb71b916e86b4022795347154ef4e18f5012466257f2c15897b46288c6",
+        "revisions": {
+          "parent": "a32eb36d3241d012afadad84e6dc083d2a92549f",
+          "fix": "c89e614a44f956ca870b391eadf5072185860074"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "rows": [
+    {
+      "claim": "exclusive-overlapping-ownership",
+      "kind": "open",
+      "side": "parent",
+      "blocker": "Q10, Q11 and the subsequent deque borrows in Q12 lack a parent schedule cover. The strict landed driver first stopped at java.lang.Thread.<init>()V.",
+      "receipt": "runs/20261210-105006-pr-jackson-core-1825-review-acf96544/full-driver-parent-scope.json"
+    },
+    {
+      "claim": "exclusive-overlapping-ownership",
+      "kind": "open",
+      "side": "fix",
+      "blocker": "The landed full-driver check stopped at java.lang.Thread.<init>()V in PoolPrefix$Other.<init>, PC 1.",
+      "receipt": "runs/20261210-105006-pr-jackson-core-1825-review-acf96544/strict-full-driver-fix.json"
+    }
+  ]
+}
