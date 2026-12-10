@@ -1,0 +1,342 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261210-022233-publish-the-twelve-first-evidence-review",
+  "title": "Publish the twelve first-evidence reviews twice through the writer",
+  "status": "failed",
+  "summary": "failed: 1 failed step(s) in 5.6s, peak 238.6 MiB (estimated 4m00s, 3.0 GiB); not fulfilled: required output verification/experiments/pr-first-attempt-evidence/writer-receipt.json is not there (missing)",
+  "attention": [
+    "declared output verification/experiments/pr-first-attempt-evidence/writer-receipt.json was not produced",
+    "step 1 (Verify original evidence and repeat canonical publication) exited 1, expected 0",
+    "required output verification/experiments/pr-first-attempt-evidence/writer-receipt.json is not there (missing): the job is not fulfilled without it"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/10/20261210-022233-publish-the-twelve-first-evidence-review.json",
+    "sha256": "8e1787c28098466f8fb7c4773dedf647528594f1b85ef5a629dc1f6b8bc7be3e",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261210-022233-publish-the-twelve-first-evidence-review",
+      "title": "Publish the twelve first-evidence reviews twice through the writer",
+      "description": "Start an isolated local canonical writer on the frozen project registrations and original collector receipts. Publish each review twice through the ordinary project publisher, reopen its Markdown and JSON from Git and compare generations and proof job inventory.",
+      "purpose": "test",
+      "labels": {
+        "capability": [
+          "project:receipt-qualification",
+          "commit-writer:review"
+        ]
+      },
+      "expected": "Twelve coherent generations with stable JSON and Markdown under redelivery and zero new proof jobs.",
+      "case": "pr-first-attempt-evidence",
+      "submitted": {
+        "at": "2026-12-10T02:22:33+00:00",
+        "session": "01a25247-4ff0-7c01-9817-f65cc4d00a6b",
+        "run": "single-pr-first-attempt-evidence"
+      },
+      "requires": [
+        "jj",
+        "git",
+        "python3"
+      ],
+      "resources": {
+        "cpus": 2.0,
+        "memory": "3G",
+        "duration": "4m",
+        "disk": "4G",
+        "notes": "The first staging image lacked lib/python before review delivery. The corrected image imports the full registry and prepared the real Spring review in the capped installation test."
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Verify original evidence and repeat canonical publication",
+          "run": "python3 verification/experiments/pr-first-attempt-evidence/writer_replay.py",
+          "cwd": ".",
+          "phase": "test"
+        }
+      ],
+      "outputs": [
+        "verification/experiments/pr-first-attempt-evidence/writer-receipt.json"
+      ],
+      "supersedes": "20261210-015235-publish-the-twelve-first-evidence-review-120b09dd2620"
+    }
+  },
+  "sourceCommit": "595a286feea82c187b9800d37aae0f0ebc45ac66",
+  "runnerRoles": {
+    "source": "595a286feea82c187b9800d37aae0f0ebc45ac66",
+    "requiredLevel": 2,
+    "capabilities": [
+      "resources.disk"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "3c4e44a096433bbb616379ed74566ba024a24b12",
+        "digest": "3365d5d1c45c4dcbc3bd0167bb30b6814f54e36d2d565761c7544580545097b8",
+        "formatLevel": 5
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "3c4e44a096433bbb616379ed74566ba024a24b12",
+        "digest": "3365d5d1c45c4dcbc3bd0167bb30b6814f54e36d2d565761c7544580545097b8",
+        "formatLevel": 5
+      }
+    }
+  },
+  "startedAt": "2026-12-10T02:24:49+00:00",
+  "finishedAt": "2026-12-10T02:25:16+00:00",
+  "wallSeconds": 27.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3322442,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "3365d5d1c45c4dcbc3bd0167bb30b6814f54e36d2d565761c7544580545097b8",
+      "commit": "3c4e44a096433bbb616379ed74566ba024a24b12",
+      "formatLevel": 5
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 4831838208,
+    "timeoutSeconds": 960.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 3221225472,
+    "durationSeconds": 240.0,
+    "notes": "The first staging image lacked lib/python before review delivery. The corrected image imports the full registry and prepared the real Spring review in the capped installation test."
+  },
+  "usage": {
+    "peakMemoryBytes": 250175488,
+    "wallSeconds": 5.6,
+    "cpuSeconds": 5.6,
+    "memoryOfEstimate": 0.08,
+    "durationOfEstimate": 0.02
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Verify original evidence and repeat canonical publication",
+      "run": "python3 verification/experiments/pr-first-attempt-evidence/writer_replay.py",
+      "cwd": ".",
+      "status": "failed",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 960.0,
+      "cancelled": false,
+      "wallSeconds": 5.61,
+      "cpuSeconds": 5.581,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 250175488,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-verify-original-evidence-and-r.log",
+        "lines": 10,
+        "bytes": 2965,
+        "sha256": "8aeb01ca50466444722d9b73eedc8265ec05655df89ce13d49117d2520ad8b1d",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "Traceback (most recent call last):",
+        "  File \"/home/filip/code/in-the-loop/verification/.state/attempts/20261210-022233-publish-the-twelve-first-evidence-review/001-014c4c/work/verification/experiments/pr-first-attempt-evidence/writer_replay.py\", line 133, in <module>",
+        "    data = run(Path(tmp))",
+        "  File \"/home/filip/code/in-the-loop/verification/.state/attempts/20261210-022233-publish-the-twelve-first-evidence-review/001-014c4c/work/verification/experiments/pr-first-attempt-evidence/writer_replay.py\", line 121, in run",
+        "    command(work,env,[sys.executable,str(Path(__file__).resolve().relative_to(ROOT)),\"--readback\",str(answer)])",
+        "    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "  File \"/home/filip/code/in-the-loop/verification/.state/attempts/20261210-022233-publish-the-twelve-first-evidence-review/001-014c4c/work/verification/experiments/pr-first-attempt-evidence/writer_replay.py\", line 21, in command",
+        "    raise ValueError(f\"{args[0]} {args[1]}: {result.stderr.decode(errors='replace')[-1800:]}\")",
+        "ValueError: /usr/bin/python3 verification/experiments/pr-first-attempt-evidence/writer_replay.py: ove`, run by a person at their terminal (or by the watcher a person delegated to, with the entry unchanged since), writes one. If a person did decide it, they run `python3 llm-dlc/tools/sync.py allow vo",
+        ""
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        }
+      }
+    }
+  ],
+  "outputs": [],
+  "collected": {
+    "at": "2026-12-10T02:25:53+00:00",
+    "applied": [],
+    "conflicts": [],
+    "kept": [],
+    "why": "not applied: the job failed",
+    "staged": "b5457cb53223d30e94fd5b8ff9d3551af91bc563d61ef3d5597e3c0bdb1e25f4",
+    "disk": {
+      "resultBytes": 24576,
+      "retainedBytes": 3237359616
+    }
+  },
+  "attempt": {
+    "id": "20261210-022233-publish-the-twelve-first-evidence-review.001.014c4c",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261210-022233-publish-the-twelve-first-evidence-review/001-014c4c",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 21.8,
+  "declared": [
+    {
+      "path": "verification/experiments/pr-first-attempt-evidence/writer-receipt.json",
+      "required": true,
+      "state": "missing",
+      "files": {},
+      "producer": "20261210-022233-publish-the-twelve-first-evidence-review.001.014c4c"
+    }
+  ],
+  "execution": {
+    "status": "failed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 0,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": {
+      "step": 1,
+      "name": "Verify original evidence and repeat canonical publication",
+      "reason": "exit",
+      "exitCode": 1
+    }
+  },
+  "fulfillment": {
+    "state": "unfulfilled",
+    "unmet": [
+      {
+        "kind": "step",
+        "step": 1,
+        "why": "exit 1, expected 0"
+      },
+      {
+        "kind": "output",
+        "path": "verification/experiments/pr-first-attempt-evidence/writer-receipt.json",
+        "state": "missing",
+        "why": "required output verification/experiments/pr-first-attempt-evidence/writer-receipt.json is not there (missing)"
+      }
+    ]
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 136.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 27.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 21.8,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 5.6,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 5.6,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "test": 5.6
+    },
+    "queue": {
+      "writtenAt": null,
+      "announcedAt": "2026-12-10T02:24:05+00:00",
+      "seenAt": "2026-12-10T02:24:48+00:00",
+      "admittedAt": "2026-12-10T02:24:49+00:00",
+      "startedAt": "2026-12-10T02:24:49+00:00",
+      "runnerAtWorkWhenAnnounced": false,
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": 43.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 1.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261210T022516Z-777960db4c271a46",
+      "outputs": "20261210T022516Z-8275582b92e33d6d",
+      "workdir": "20261210T022530Z-430632dd4811195a"
+    }
+  },
+  "workdir": "/home/filip/code/in-the-loop/verification/.state/attempts/20261210-022233-publish-the-twelve-first-evidence-review/001-014c4c/work",
+  "disk": {
+    "reservationBytes": 4294967296,
+    "freeAtStartBytes": 136568565760,
+    "peakBytes": 3237347328,
+    "endBytes": 3237347328,
+    "retainedBytes": 3237347328,
+    "samples": 4,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}

@@ -3,6 +3,36 @@
   "shard": "2026/12/10",
   "results": [
     {
+      "id": "20261210-022233-publish-the-twelve-first-evidence-review",
+      "title": "Publish the twelve first-evidence reviews twice through the writer",
+      "status": "failed",
+      "summary": "failed: 1 failed step(s) in 5.6s, peak 238.6 MiB (estimated 4m00s, 3.0 GiB); not fulfilled: required output verification/experiments/pr-first-attempt-evidence/writer-receipt.json is not there (missing)",
+      "attention": [
+        "declared output verification/experiments/pr-first-attempt-evidence/writer-receipt.json was not produced",
+        "step 1 (Verify original evidence and repeat canonical publication) exited 1, expected 0",
+        "required output verification/experiments/pr-first-attempt-evidence/writer-receipt.json is not there (missing): the job is not fulfilled without it"
+      ],
+      "capabilities": [
+        "project:receipt-qualification",
+        "commit-writer:review"
+      ],
+      "purpose": "test",
+      "case": "pr-first-attempt-evidence",
+      "links": {},
+      "sourceCommit": "595a286feea82c187b9800d37aae0f0ebc45ac66",
+      "finishedAt": "2026-12-10T02:25:16+00:00",
+      "wallSeconds": 5.6,
+      "peakMemoryBytes": 250175488,
+      "estimate": {
+        "cpus": 2.0,
+        "memoryBytes": 3221225472,
+        "durationSeconds": 240.0,
+        "notes": "The first staging image lacked lib/python before review delivery. The corrected image imports the full registry and prepared the real Spring review in the capped installation test."
+      },
+      "host": "vm-1",
+      "result": "2026/12/10/20261210-022233-publish-the-twelve-first-evidence-review/result.json"
+    },
+    {
       "id": "20261210-015235-publish-the-twelve-first-evidence-review-120b09dd2620",
       "title": "Publish the twelve first-evidence reviews twice through the writer",
       "status": "failed",
