@@ -107,10 +107,10 @@
       "case": "pr-1775",
       "task": "landed-tests",
       "level": "tests-run",
-      "key": "46cd55f561c88846e40f37a0b5553244dad9c720476a4664b35d1fdd2126cc28",
-      "operation": "verification/readiness/46cd55f561c88846e40f37a0b5553244dad9c720476a4664b35d1fdd2126cc28.json",
+      "key": "cfc72031f580f25e12517952b9764f3bde4a5bf7dd397041f2d793ac1bdafeff",
+      "operation": "verification/readiness/cfc72031f580f25e12517952b9764f3bde4a5bf7dd397041f2d793ac1bdafeff.json",
       "job": {
-        "id": "20261210-104856-pr-jackson-core-1775-pr-1775-landed-tests-ec582311",
+        "id": "20261210-104856-pr-jackson-core-1775-pr-1775-landed-tests-4656eecf",
         "state": "uncommitted",
         "status": null
       },
@@ -122,10 +122,10 @@
       "case": "pr-1775",
       "task": "caller-runtime",
       "level": "builds",
-      "key": "16ba6fd0552a2b755ff4e9eeac15cfe367aa09ab34cb77999aab968fea077dd8",
-      "operation": "verification/readiness/16ba6fd0552a2b755ff4e9eeac15cfe367aa09ab34cb77999aab968fea077dd8.json",
+      "key": "6b6f230d2e7fc0aa0b5f7b3397a4737a4e607ba28315bbe13e1241cc3d47aaa2",
+      "operation": "verification/readiness/6b6f230d2e7fc0aa0b5f7b3397a4737a4e607ba28315bbe13e1241cc3d47aaa2.json",
       "job": {
-        "id": "20261210-104856-pr-jackson-core-1775-pr-1775-caller-runti-dd8c6241",
+        "id": "20261210-104856-pr-jackson-core-1775-pr-1775-caller-runti-71ea1a14",
         "state": "uncommitted",
         "status": null
       },
@@ -189,12 +189,22 @@
       "case": "pr-1775",
       "at": "2026-12-10T14:50:03+00:00",
       "n": 6
+    },
+    {
+      "by": "setup agent (Opus 5.5), jackson-core #1775 setup",
+      "what": "Limit the landed-tests task's build to the root module jackson-core (template option jarModules: [\".\"]), leaving the landing's standalone jmh/ project out of the Maven selection.",
+      "why": "Both readiness operations 46cd55f561c8 (landed-tests) and 16ba6fd0552a (caller-runtime) were withheld at the consumer stage (maven-build): step fix exited 1 offline with '[ERROR] Could not find the selected project in the reactor: jmh'. The landing added jmh/pom.xml and jmh/src/main/java/.../StringWriteBench.java, so the template took jmh as a changed module and passed -pl .,jmh -am; but the root pom.xml at the fix declares no <modules>, and the brief itself calls jmh a standalone POM (Java 17, JMH 1.37), so it is no project of the root reactor at either pin. The claims Q1-Q7 and the plan's one task caller-runtime (route, compile, observation) need the root module tools.jackson.core:jackson-core:3.3.0-SNAPSHOT alone, which holds UTF8JsonGenerator and StringBulkCopy1680Test. Building or packaging the jmh benchmark (the brief's ci-build artifact-check and benchmark subjects, timing open) is not prepared by this setup; a domain agent that needs it asks for it mid-proof as its own task.",
+      "case": "pr-1775",
+      "rely": "may",
+      "at": "2026-12-10T15:29:05+00:00",
+      "n": 7
     }
   ],
   "rely": {
     "may": [
       "pr-1775 rebuilt-inputs: ready at `builds` by receipt `cfa95d3d9eaa`: the task ran through with no network on the base and the bundle the receipt names.",
-      "pr-1775 rebuilt-inputs: its inputs were rebuilt (jackson-bom at 9136ddb49861, committed 2026-11-03T01:03:50+00:00) and kept as the tree 7fe2a6f89048 (2 file(s)), which the case's other tasks read at their door."
+      "pr-1775 rebuilt-inputs: its inputs were rebuilt (jackson-bom at 9136ddb49861, committed 2026-11-03T01:03:50+00:00) and kept as the tree 7fe2a6f89048 (2 file(s)), which the case's other tasks read at their door.",
+      "pr-1775: Limit the landed-tests task's build to the root module jackson-core (template option jarModules: [\".\"]), leaving the landing's standalone jmh/ project out of the Maven selection. (setup agent (Opus 5.5), jackson-core #1775 setup: Both readiness operations 46cd55f561c8 (landed-tests) and 16ba6fd0552a (caller-runtime) were withheld at the consumer stage (maven-build): step fix exited 1 offline with '[ERROR] Could not find the selected project in the reactor: jmh'. The landing added jmh/pom.xml and jmh/src/main/java/.../StringWriteBench.java, so the template took jmh as a changed module and passed -pl .,jmh -am; but the root pom.xml at the fix declares no <modules>, and the brief itself calls jmh a standalone POM (Java 17, JMH 1.37), so it is no project of the root reactor at either pin. The claims Q1-Q7 and the plan's one task caller-runtime (route, compile, observation) need the root module tools.jackson.core:jackson-core:3.3.0-SNAPSHOT alone, which holds UTF8JsonGenerator and StringBulkCopy1680Test. Building or packaging the jmh benchmark (the brief's ci-build artifact-check and benchmark subjects, timing open) is not prepared by this setup; a domain agent that needs it asks for it mid-proof as its own task.)"
     ],
     "mayNot": [
       "pr-1775 landed-tests: no readiness yet (not resolved yet).",
