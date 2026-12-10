@@ -30,13 +30,13 @@ Written by `jobs/setup.py record` from `verification/setups/pr-jackson-core-1775
 
 ### What is ready, at which level, by which receipt
 
+- pr-1775: landed-tests at `tests-run`, by receipt `verification/readiness/receipts/cfc72031f580f25e12517952b9764f3bde4a5bf7dd397041f2d793ac1bdafeff.json` (1 fetch run and 1 offline run(s), 4 test(s) executed). Lock entries: `revision:jackson-core@4841eca40fcce70900cd67a87c33d103183a894c`, `revision:jackson-core@df87d1349465a6da36d6e4c8865188436e8010b3`, `tool:jdk-21.0.13-9-LTS`, `tool:maven-3.10.0`, `tool:maven-wrapper-3.9.11-0a8e45f9de5adff0`. Job `20261210-104856-pr-jackson-core-1775-pr-1775-landed-tests-4656eecf`: recorded-elsewhere.
 - pr-1775: rebuilt-inputs at `builds`, by receipt `verification/readiness/receipts/cfa95d3d9eaa2a54eecc20e9bc5341b3b298d9a1305e38006833e1165f2cfaf2.json` (1 fetch run and 1 offline run(s)). Lock entries: `revision:jackson-bom@9136ddb498610f197f4aaf0eaf61c891ad05dc8e`, `revision:jackson-core@4841eca40fcce70900cd67a87c33d103183a894c`, `revision:jackson-core@df87d1349465a6da36d6e4c8865188436e8010b3`, `tool:jdk-21.0.13-9-LTS`, `tool:maven-3.10.0`, `tool:maven-wrapper-3.9.11-0a8e45f9de5adff0`. Job `20261210-104856-pr-jackson-core-1775-pr-1775-rebuilt-inpu-f19308c2`: recorded-elsewhere.
+- pr-1775: caller-runtime at `builds`, by receipt `verification/readiness/receipts/6b6f230d2e7fc0aa0b5f7b3397a4737a4e607ba28315bbe13e1241cc3d47aaa2.json` (1 fetch run and 1 offline run(s)). Lock entries: `revision:jackson-core@4841eca40fcce70900cd67a87c33d103183a894c`, `revision:jackson-core@df87d1349465a6da36d6e4c8865188436e8010b3`, `tool:jdk-21.0.13-9-LTS`, `tool:maven-3.10.0`, `tool:maven-wrapper-3.9.11-0a8e45f9de5adff0`. Job `20261210-104856-pr-jackson-core-1775-pr-1775-caller-runti-71ea1a14`: recorded-elsewhere.
 
 ### What was withheld, and why
 
-- pr-1775: landed-tests at `tests-run`: not resolved yet
-- pr-1775: caller-runtime at `builds`: not resolved yet
-- pr-1775: caller-runtime: withheld at the plan stage (needed-by-every-claim): the plan's task `caller-runtime` (`route`, `compile`, `observation`) is asked for and not ready (not resolved yet): the proof stage admits no claim of the plan without it (it serves `compile`, `observation`, `route`), so the setup is not complete. Make it ready, map the name to a ready task that meets the role (`setup.py map`), or revise the plan (`project_plan.py revise`)
+Nothing.
 
 ### The judgment calls, and by whom
 
@@ -52,15 +52,28 @@ Written by `jobs/setup.py record` from `verification/setups/pr-jackson-core-1775
 
 **May rely on:**
 
+- pr-1775 landed-tests: ready at `tests-run` by receipt `cfc72031f580`: the task ran through with no network on the base and the bundle the receipt names, and 4 test(s) executed.
+- pr-1775 landed-tests: at the fix, the runtime closure was kept: .: 1 entries. A caller's class path is made from the receipt (`python3 jobs/classpath.py write cfc72031f580 --module MODULE`), not by hand.
+- pr-1775 landed-tests: the job's build of the fix is bound to the build its resolution proved: 1 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).
+- pr-1775 landed-tests: at the parent, the runtime closure was kept: .: 1 entries. A caller's class path is made from the receipt (`python3 jobs/classpath.py write cfc72031f580 --module MODULE`), not by hand.
+- pr-1775 landed-tests: the job's build of the parent is bound to the build its resolution proved: 1 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).
+- pr-1775 landed-tests: it starts from the build profile of fasterxml/jackson-core (package-version-template); each side's record says which of its settings applied to that tree.
 - pr-1775 rebuilt-inputs: ready at `builds` by receipt `cfa95d3d9eaa`: the task ran through with no network on the base and the bundle the receipt names.
 - pr-1775 rebuilt-inputs: its inputs were rebuilt (jackson-bom at 9136ddb49861, committed 2026-11-03T01:03:50+00:00) and kept as the tree 7fe2a6f89048 (2 file(s)), which the case's other tasks read at their door.
+- pr-1775 caller-runtime: ready at `builds` by receipt `6b6f230d2e7f`: the task ran through with no network on the base and the bundle the receipt names.
+- pr-1775 caller-runtime: at the fix, the runtime closure was kept: .: 1 entries. A caller's class path is made from the receipt (`python3 jobs/classpath.py write 6b6f230d2e7f --module MODULE`), not by hand.
+- pr-1775 caller-runtime: the job's build of the fix is bound to the build its resolution proved: 1 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).
+- pr-1775 caller-runtime: at the parent, the runtime closure was kept: .: 1 entries. A caller's class path is made from the receipt (`python3 jobs/classpath.py write 6b6f230d2e7f --module MODULE`), not by hand.
+- pr-1775 caller-runtime: the job's build of the parent is bound to the build its resolution proved: 1 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).
+- pr-1775 caller-runtime: it starts from the build profile of fasterxml/jackson-core (package-version-template); each side's record says which of its settings applied to that tree.
 - pr-1775: Limit the landed-tests task's build to the root module jackson-core (template option jarModules: ["."]), leaving the landing's standalone jmh/ project out of the Maven selection. (setup agent (Opus 5.5), jackson-core #1775 setup: Both readiness operations 46cd55f561c8 (landed-tests) and 16ba6fd0552a (caller-runtime) were withheld at the consumer stage (maven-build): step fix exited 1 offline with '[ERROR] Could not find the selected project in the reactor: jmh'. The landing added jmh/pom.xml and jmh/src/main/java/.../StringWriteBench.java, so the template took jmh as a changed module and passed -pl .,jmh -am; but the root pom.xml at the fix declares no <modules>, and the brief itself calls jmh a standalone POM (Java 17, JMH 1.37), so it is no project of the root reactor at either pin. The claims Q1-Q7 and the plan's one task caller-runtime (route, compile, observation) need the root module tools.jackson.core:jackson-core:3.3.0-SNAPSHOT alone, which holds UTF8JsonGenerator and StringBulkCopy1680Test. Building or packaging the jmh benchmark (the brief's ci-build artifact-check and benchmark subjects, timing open) is not prepared by this setup; a domain agent that needs it asks for it mid-proof as its own task.)
 
 **May not rely on:**
 
-- pr-1775 landed-tests: no readiness yet (not resolved yet).
-- pr-1775 caller-runtime: no readiness yet (not resolved yet).
-- pr-1775: the plan's task `caller-runtime` (`route`, `compile`, `observation`) is asked for and not ready (not resolved yet): the proof stage admits no claim of the plan without it (it serves `compile`, `observation`, `route`), so the setup is not complete. Make it ready, map the name to a ready task that meets the role (`setup.py map`), or revise the plan (`project_plan.py revise`).
+- pr-1775 landed-tests: its parent side is build-only, decided by the task template and not set by hand: the parent holds none of the landed test classes. No test ran at the parent; the transplant step is what runs the fix's tests on the parent's code.
+- pr-1775 landed-tests: an unreleased input is a reconstruction: jackson-bom at 9136ddb49861 (3.3.0-SNAPSHOT), rebuilt from the input's own repository at the revision chosen by the rule (the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for), and laid as the tree 7fe2a6f89048. Both sides were built against that one tree. It is not what the project published under that version: a claim that depends on the exact bytes of those inputs rests on the reconstruction, and says so.
+- pr-1775 caller-runtime: its parent side is build-only, decided by the task template and not set by hand: the parent holds none of the landed test classes. No test ran at the parent; the transplant step is what runs the fix's tests on the parent's code.
+- pr-1775 caller-runtime: an unreleased input is a reconstruction: jackson-bom at 9136ddb49861 (3.3.0-SNAPSHOT), rebuilt from the input's own repository at the revision chosen by the rule (the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for), and laid as the tree 7fe2a6f89048. Both sides were built against that one tree. It is not what the project published under that version: a claim that depends on the exact bytes of those inputs rests on the reconstruction, and says so.
 - revision `df87d1349465a6da36d6e4c8865188436e8010b3` of jackson-core is pinned by its id alone: unsigned (no signature).
 - revision `4841eca40fcce70900cd67a87c33d103183a894c` of jackson-core is pinned by its id alone: signed, key not held: not checked (key `B5690EEEBB952194`).
 - revision `9136ddb498610f197f4aaf0eaf61c891ad05dc8e` of jackson-bom is pinned by its id alone: signed, key not held: not checked (key `B5690EEEBB952194`).
