@@ -44380,6 +44380,14 @@
       "summary": "Merge the single-agent run first-attempt-evidence-hardening into the...",
       "body": "The single-agent run first-attempt-evidence-hardening (session abaf5e8b-2258-41fb-b177-52fb6a14dcb7) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "ffe7d2e8572be14a24317edb02f86ac589fbdc6283736ecbca02aedc8cf464f4"
+    },
+    {
+      "change_id": "ntonstvzrqvotlwqlsoxrvrxoyvuwuvq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bring the script inventory up to the landed scripts",
+      "body": "The landing of the workspace foundation-domain-streams left verification/scripts.md and scripts.json behind the scripts under verification/ (added verification/experiments/first-attempt-evidence-hardening/publication_replay.py, verification/experiments/first-attempt-evidence-hardening/score_round_two.py). landing.py rendered them again with `jobs/script_inventory.py --write`, as it does when a landed line has a script the inventory lacks or lacks one it lists (VF-097 item 8), so that jobs/test_script_inventory.py holds on the line without anyone running it by hand.",
+      "log_sha256": "ffe7d2e8572be14a24317edb02f86ac589fbdc6283736ecbca02aedc8cf464f4"
     }
   ],
   "logs": {
