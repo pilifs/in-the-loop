@@ -1,0 +1,9 @@
+# First registration on the prepared comparison
+
+Use your assigned upstream PR, its two pins and your case’s input receipt. Choose the public consumer question yourself. Record which sources, prior work, instructions or sessions informed that choice. The generation phase and the domain worker should each distinguish their own contribution. If a prior answer reaches you, record when it arrived and whether it influenced the plan.
+
+Before reading any new behavioral output, commit your first plan, caller source, expected change, plausible alternative implementation and independent preservation control. The evaluator holds earlier worked answers and the results of transplanting fixed tests onto parent code. Use the upstream comparison and neutral prepared inputs for your choice. Register the population and its oracle where a finite claim applies. Identify the exact intended job or its committed manifest. Preserve the first plan revision and commit even if preflight withholds the job. A correction gets its own revision, cost and disposition.
+
+Use the project’s ordinary setup handoff, plan, job admission, collection and publication. The case input lists the family request, the prepared JARs and the expected classpath on each side. Record the compiled caller and loaded provider hashes, public results and the control from the same deployment. Give each unobserved dimension its own scope and retain the checker’s actual grade. Record the first job’s ID, starts, wall time and CPU use, with unknown charges left open.
+
+Publish the paired JSON and Markdown, then request publication again with the identical collected receipts. Retain the generation, file hashes, submission and start counts for both deliveries. Return the first plan, worker exposure, job and publication receipts to the evaluator. A known missing role is a preflight disposition. A registrar can continue its case through job collection using the ordinary watcher handoff.

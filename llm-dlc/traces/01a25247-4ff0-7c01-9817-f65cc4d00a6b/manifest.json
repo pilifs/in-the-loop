@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "01a25247-4ff0-7c01-9817-f65cc4d00a6b",
-  "status": "ended",
+  "status": "open",
   "title": null,
   "first_prompt": "Review and implement `~/code/scripts/analysis/in-the-loop-proof-storage-current-drive-brief.md`. Be aspirational with how you approach the work to maximize quality and efficiency.\n\nOwn the product imp",
   "client": {
@@ -12,26 +12,26 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-12-07T20:52:15.837Z",
-  "ended": "2026-12-10T02:59:33.481Z",
-  "duration_seconds": 194838,
+  "ended": "2026-12-10T04:14:27.336Z",
+  "duration_seconds": 199331,
   "stats": {
-    "turns": 17,
-    "api_calls": 2880,
-    "tool_calls": 6979,
-    "tool_errors": 216,
+    "turns": 18,
+    "api_calls": 2946,
+    "tool_calls": 7195,
+    "tool_errors": 220,
     "compactions": 12,
     "peak_context_tokens": 550751,
     "usage": {
-      "input_tokens": 3695699,
-      "output_tokens": 1613104,
-      "cache_read_input_tokens": 811911296,
+      "input_tokens": 3837519,
+      "output_tokens": 1658395,
+      "cache_read_input_tokens": 824712064,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 3734,
-    "exec": 2789,
-    "apply_patch": 393,
+    "Bash": 3879,
+    "exec": 2855,
+    "apply_patch": 398,
     "wait": 58,
     "send_message_to_user_async": 4,
     "sleep": 1
@@ -79,6 +79,7 @@
     "llm-dlc/README.md",
     "llm-dlc/loops/02-event-driven-commits-results.md",
     "llm-dlc/loops/03-event-driven-commits-hardening-results.md",
+    "llm-dlc/loops/05-first-attempt-evidence-hardening-results.md",
     "llm-dlc/loops/brief-generation-template.md",
     "llm-dlc/loops/in-the-loop-proof-storage-two-drives-brief-results.md",
     "llm-dlc/loops/in-the-loop-run-operations-recovery-brief-results.md",
@@ -172,6 +173,9 @@
     "verification/experiments/event-driven-commits-hardening/settlement.py",
     "verification/experiments/event-driven-commits-hardening/staging.py",
     "verification/experiments/event-driven-commits/rehearse.py",
+    "verification/experiments/first-attempt-evidence-hardening/jsoup.md",
+    "verification/experiments/first-attempt-evidence-hardening/setup_audit.py",
+    "verification/experiments/first-attempt-evidence-hardening/transfer.md",
     "verification/experiments/pr-first-attempt-evidence/caller_launch.py",
     "verification/experiments/pr-first-attempt-evidence/evaluate.py",
     "verification/experiments/pr-first-attempt-evidence/jsoup_launch.py",
@@ -372,24 +376,24 @@
     {
       "index": 12,
       "started": "2026-12-10T02:55:52.554Z",
-      "ended": "2026-12-10T02:59:33.481Z",
-      "turns": 1,
-      "api_calls": 12,
+      "ended": "2026-12-10T04:14:27.336Z",
+      "turns": 2,
+      "api_calls": 78,
       "usage": {
-        "input_tokens": 60644,
-        "output_tokens": 7976,
-        "cache_read_input_tokens": 630656,
+        "input_tokens": 202464,
+        "output_tokens": 53267,
+        "cache_read_input_tokens": 13431424,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 71764
+      "peak_context_tokens": 253889
     }
   ],
   "log": {
-    "sha256": "6bcd56602a18c96e729b59f0dda9ffaa8dc02388f50570bcb709c72268a432d1",
-    "bytes": 49368172,
-    "lines": 24507,
-    "gzip_bytes": 9652598,
-    "path": "llm-dlc/traces/01a25247-4ff0-7c01-9817-f65cc4d00a6b/logs/6bcd56602a18c96e729b59f0dda9ffaa8dc02388f50570bcb709c72268a432d1.jsonl.gz"
+    "sha256": "f358da81edd5984899e5e68039b1e502d551e5f410903a96864f02c359ef4b33",
+    "bytes": 51224799,
+    "lines": 25101,
+    "gzip_bytes": 10038883,
+    "path": "llm-dlc/traces/01a25247-4ff0-7c01-9817-f65cc4d00a6b/logs/f358da81edd5984899e5e68039b1e502d551e5f410903a96864f02c359ef4b33.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -1192,6 +1196,14 @@
       "summary": "Freeze the twelve first-attempt reviews and their canonical publication evidence",
       "body": "The ordinary writer accepted one generation for each disclosed comparison. Job 20261210-023014-publish-the-twelve-first-evidence-review delivered every comparison twice. A separate Git read verified all 24 Markdown and JSON outputs, the same settled commit and zero replacement proof jobs. The receipt audit reopens the committed collector, the original case controls and all 44 finite observations. Frozen registrations keep their original collector location after landing and reject an implicit revision.\n\nFour assisted JVM launches recovered the central behavior and control in five historical misses. Two conditional bytecode rules qualified. The frozen Transfer-20 audit still reads 20 positions and 52 measurements. The product at 595a286feea8 and its writer fixture passed all 156 affected suites, 2,724 tests with zero skipped, on run e74bbc9142fa433a9845fc4a03c0c68c. Re-registering all twelve plans, repeated ordinary publication, and controls for changed totals, digests, plans and receipt locations passed.\n\nBrief 04 stops here. Leave the original Jackson diagnostic and H2 write ordering open for their recorded inputs. The 05 commissioning evaluator and the unseen 09 cohort receive the versioned plans, disclosed materials, cost ledger, ordinary submission and receipt lookup. The shared watcher owns landing the domain line.",
       "log_sha256": "34a346139a17e0f3a36fd62d5648a041e6388ff6e1780abdce174d91ac6e8b32"
+    },
+    {
+      "change_id": "wuqouktuzuzssqqsrpyoxxuzpkqmtznk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Freeze the original inputs for the four commissioning cases",
+      "body": "The 04 qualifier landed at 4286893b15dc and the five-section setup landed at c3effde3d3a0. Four public resolver ranges agree with their Git first parents. The audit reopens six setup jobs, eight original classpaths and 40 named JUnit reports. It verifies the archived Guava rule on its original JRE bytes. The ledger records phase settings, costs and signatures at intake. Collections has two prior worked examples. The evaluator sealed the decision criteria before the transfer workers received their inputs.\n\nThe setup audit and its wrong-revision and provider controls passed. The frozen Transfer-20 audit preserved 20 positions and 52 measurements and rejected eight altered outputs. All 34 selected suites passed, with 839 tests and zero skipped, in d6359249589c43e69677f6921d6e6a19. Next stage round 1 for two independent transfers, the directed parser and one observed Guava receipt. The four cases and their first stops stay in their original denominators.",
+      "log_sha256": "f358da81edd5984899e5e68039b1e502d551e5f410903a96864f02c359ef4b33"
     }
   ],
   "logs": {
@@ -1447,12 +1459,6 @@
       "gzip_bytes": 2423415,
       "url": null
     },
-    "6bcd56602a18c96e729b59f0dda9ffaa8dc02388f50570bcb709c72268a432d1": {
-      "bytes": 49368172,
-      "lines": 24507,
-      "gzip_bytes": 9652598,
-      "url": null
-    },
     "7077cc1004aea76c428d55eaf656bc1e4b4d1e675ab9feedb3de9f98aeb57af8": {
       "bytes": 38241091,
       "lines": 19262,
@@ -1637,6 +1643,12 @@
       "bytes": 46334175,
       "lines": 22932,
       "gzip_bytes": 9058311,
+      "url": null
+    },
+    "f358da81edd5984899e5e68039b1e502d551e5f410903a96864f02c359ef4b33": {
+      "bytes": 51224799,
+      "lines": 25101,
+      "gzip_bytes": 10038883,
       "url": null
     },
     "f3fcc3ffa255cd075a8762c4b69a796217779b4e88d6b6263a935f7e12ceb59b": {

@@ -1,0 +1,1456 @@
+{
+  "schema": "first-attempt-hardening-setup-audit/v1",
+  "familyJobs": [
+    {
+      "job": "20261210-034000-first-attempt-eviden-pin-b0f59048",
+      "collector": "verification/results/2026/12/10/20261210-034000-first-attempt-eviden-pin-b0f59048/result.json",
+      "sha256": "d6a73ecd741a447949a4a21bd79bf7e19aaa0e4f4ce42a525e49a87217812591",
+      "source": "79bca7895a5942ea6266430faeab2c7a24cc7869",
+      "attempt": "20261210-034000-first-attempt-eviden-pin-b0f59048.001.e70659",
+      "elapsedSeconds": 15.0,
+      "stepSeconds": 1.2,
+      "cpuSeconds": 0.9,
+      "queueWaitSeconds": null
+    },
+    {
+      "job": "20261210-033219-resolve-6f034b839b32-codec-434-build-the",
+      "collector": "verification/results/2026/12/10/20261210-033219-resolve-6f034b839b32-codec-434-build-the/result.json",
+      "sha256": "8ad80d20364e7430e4ef409f974df86882a4251b8c980e91dcc84a611d55a359",
+      "source": "8567c06202008a00284f1cccac5eeb975360fac0",
+      "attempt": "20261210-033219-resolve-6f034b839b32-codec-434-build-the.001.838f03",
+      "elapsedSeconds": 124.0,
+      "stepSeconds": 108.8,
+      "cpuSeconds": 113.4,
+      "queueWaitSeconds": 96.0
+    },
+    {
+      "job": "20261210-033219-resolve-07b014260762-collections-701-bui",
+      "collector": "verification/results/2026/12/10/20261210-033219-resolve-07b014260762-collections-701-bui/result.json",
+      "sha256": "cd9799f62f63c75507430b9de01348aa57ab76e7460dc79b976e8ae766f1437b",
+      "source": "8567c06202008a00284f1cccac5eeb975360fac0",
+      "attempt": "20261210-033219-resolve-07b014260762-collections-701-bui.001.830434",
+      "elapsedSeconds": 343.0,
+      "stepSeconds": 328.4,
+      "cpuSeconds": 381.4,
+      "queueWaitSeconds": 96.0
+    },
+    {
+      "job": "20261210-034000-first-attempt-eviden-codec-434-landed-tes-e9224ab4",
+      "collector": "verification/results/2026/12/10/20261210-034000-first-attempt-eviden-codec-434-landed-tes-e9224ab4/result.json",
+      "sha256": "9e3b016c9d821a47b0fae1ed3283bcb42ba2d44897d94777e215bb8674ca4c29",
+      "source": "8567c06202008a00284f1cccac5eeb975360fac0",
+      "attempt": "20261210-034000-first-attempt-eviden-codec-434-landed-tes-e9224ab4.001.739205",
+      "elapsedSeconds": 137.0,
+      "stepSeconds": 121.1,
+      "cpuSeconds": 102.9,
+      "queueWaitSeconds": null
+    },
+    {
+      "job": "20261210-034000-first-attempt-eviden-collections-701-land-3da4d0d6",
+      "collector": "verification/results/2026/12/10/20261210-034000-first-attempt-eviden-collections-701-land-3da4d0d6/result.json",
+      "sha256": "29649e76a7c818fbeeb1a713ac100558a414a72f35dd82181cd25ada89f0e0c6",
+      "source": "8567c06202008a00284f1cccac5eeb975360fac0",
+      "attempt": "20261210-034000-first-attempt-eviden-collections-701-land-3da4d0d6.001.b7f567",
+      "elapsedSeconds": 301.0,
+      "stepSeconds": 284.9,
+      "cpuSeconds": 298.7,
+      "queueWaitSeconds": null
+    },
+    {
+      "job": "20261210-035500-first-attempt-eviden-originals-a8dcaca6",
+      "collector": "verification/results/2026/12/10/20261210-035500-first-attempt-eviden-originals-a8dcaca6/result.json",
+      "sha256": "e8d97aa07d0e5c5fe8cf2c62101d0cc22780bd5d347fa9bc44bfcfd0ddf80ddd",
+      "source": "a59ec83e5ff799d7dd2fe8eb6df2d58a7d3acb41",
+      "attempt": "20261210-035500-first-attempt-eviden-originals-a8dcaca6.001.29ea9e",
+      "elapsedSeconds": 16.0,
+      "stepSeconds": 1.2,
+      "cpuSeconds": 0.6,
+      "queueWaitSeconds": null
+    }
+  ],
+  "cases": [
+    {
+      "case": "codec-434",
+      "revisions": {
+        "parent": "143dd5228c02e8ea5db8414aedd9efdb4f9d19ee",
+        "fix": "f890da3cb5320745009160065ffe95aeb23b91a1"
+      },
+      "readiness": "6f034b839b32a8d40411d55db99f7b8ed5fbbf63b63a9dbd0d3a7535d245a6aa",
+      "receiptSha256": "3a8a63bb6b82d1df3eb0a4460510c72589f57b8ef7406d3c9d8951aff10e3909",
+      "bundle": "7cf9d6397690bd0bdf3d73b168b675da284d53cae0eb97520eccda909cdf426f",
+      "resolutionJob": "20261210-033219-resolve-6f034b839b32-codec-434-build-the",
+      "taskJob": "20261210-034000-first-attempt-eviden-codec-434-landed-tes-e9224ab4",
+      "sandbox": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+      "recipe": [
+        "python3 jobs/case_task.py verification/setups/first-attempt-evidence-hardening/cases/codec-434.json fix \"$ITL_READINESS_OUT\"",
+        "python3 jobs/case_task.py verification/setups/first-attempt-evidence-hardening/cases/codec-434.json parent \"$ITL_READINESS_OUT\""
+      ],
+      "sides": {
+        "parent": {
+          "jdk": "jdk-21.0.13-9-LTS",
+          "jdks": {
+            "jdk-21.0.13-9-LTS": {
+              "feature": 21,
+              "implementor": "Eclipse Adoptium",
+              "version": "21.0.13+9-LTS"
+            }
+          },
+          "classpath": [
+            {
+              "file": "parent/commons-codec-1.22.1-SNAPSHOT.jar",
+              "sha256": "555af88c020a630f03fdeecc8935a7cf5cb680305bba65eb5452e286373377f8"
+            }
+          ],
+          "preparedProviderClasses": {
+            "org.apache.commons.codec.binary.Base16": "2ef77f037f9a94ce67bb93ff0eed280fdddcf02ebe86bdaa38a2e8ab700bbd01"
+          },
+          "inventory": {
+            "path": "verification/setups/first-attempt-evidence-hardening/out/codec-434/landed-tests/artifacts-parent.json",
+            "sha256": "c1d6a0842f7119760271d8b2bd36e56b6d72a7de812be76f009f8ebe1186f71f"
+          },
+          "testSummary": {
+            "path": "verification/setups/first-attempt-evidence-hardening/out/codec-434/landed-tests/tests-parent.json",
+            "sha256": "d5b9dd8dfaff55f7d954e0da13d2d87af84781daa39665b132e7be56d351dbbe"
+          },
+          "templateCounts": {
+            "tests": 31,
+            "skipped": 0,
+            "failures": 0,
+            "errors": 0,
+            "reports": 1
+          },
+          "namedXml": {
+            "files": [
+              {
+                "path": "target_surefire-reports/TEST-org.apache.commons.codec.binary.Base16Test.xml",
+                "sha256": "48615bd2aa5d7429073568ba999e596f0c26baa2817fee188c1364ff2e4547b9",
+                "suite": "org.apache.commons.codec.binary.Base16Test",
+                "counts": {
+                  "executed": 31,
+                  "failures": 0,
+                  "errors": 0
+                }
+              }
+            ],
+            "executed": 31,
+            "skipped": 0,
+            "failures": 0,
+            "errors": 0,
+            "skips": []
+          },
+          "parentDisposition": {
+            "mode": "tests",
+            "ran": 31
+          }
+        },
+        "fix": {
+          "jdk": "jdk-21.0.13-9-LTS",
+          "jdks": {
+            "jdk-21.0.13-9-LTS": {
+              "feature": 21,
+              "implementor": "Eclipse Adoptium",
+              "version": "21.0.13+9-LTS"
+            }
+          },
+          "classpath": [
+            {
+              "file": "fix/commons-codec-1.22.1-SNAPSHOT.jar",
+              "sha256": "53aa87c18c4d3b419b031b85c734a3fd3c76ddaee34d2de7cca5669d3c9dc268"
+            }
+          ],
+          "preparedProviderClasses": {
+            "org.apache.commons.codec.binary.Base16": "84a3714fe1ba95b1ab49a728b54829d8a4d0c9c6842e709f763ad75fe9b9ce51"
+          },
+          "inventory": {
+            "path": "verification/setups/first-attempt-evidence-hardening/out/codec-434/landed-tests/artifacts-fix.json",
+            "sha256": "63130a82226c95d377d8ec6c9690bf537f80a7af3f943fbae5babd94fe94fd00"
+          },
+          "testSummary": {
+            "path": "verification/setups/first-attempt-evidence-hardening/out/codec-434/landed-tests/tests-fix.json",
+            "sha256": "d250a261904b892dbcca3d238f331d459d8b57b4461236f841675061aa1375b1"
+          },
+          "templateCounts": {
+            "tests": 35,
+            "skipped": 0,
+            "failures": 0,
+            "errors": 0,
+            "reports": 1
+          },
+          "namedXml": {
+            "files": [
+              {
+                "path": "target_surefire-reports/TEST-org.apache.commons.codec.binary.Base16Test.xml",
+                "sha256": "f8eb4fc6668b76645bddadb1b2d122545c3721a9ef4adcf5da85d1933bec5033",
+                "suite": "org.apache.commons.codec.binary.Base16Test",
+                "counts": {
+                  "executed": 35,
+                  "failures": 0,
+                  "errors": 0
+                }
+              }
+            ],
+            "executed": 35,
+            "skipped": 0,
+            "failures": 0,
+            "errors": 0,
+            "skips": []
+          },
+          "parentDisposition": null
+        }
+      },
+      "namedOnlyOnFix": [
+        "org.apache.commons.codec.binary.Base16Test#testBuilderSetLowerCaseDecodesOwnOutput",
+        "org.apache.commons.codec.binary.Base16Test#testCustomEncodeTableAffectsDecodeTable",
+        "org.apache.commons.codec.binary.Base16Test#testCustomEncodeTableRejectsDuplicates",
+        "org.apache.commons.codec.binary.Base16Test#testCustomEncodeTableRejectsInvalidLength"
+      ],
+      "namedOnlyOnParent": [],
+      "fixedTestsOnParent": {
+        "path": "verification/setups/first-attempt-evidence-hardening/out/codec-434/landed-tests/tests-transplant.json",
+        "sha256": "e37a6fabd96c51aa52db098b478c165fc08e1c64c405ec211ec68f24a3e53599",
+        "tests": 35,
+        "skipped": 0,
+        "errors": 1,
+        "failures": 3,
+        "failing": [
+          "org.apache.commons.codec.binary.Base16Test.testBuilderSetLowerCaseDecodesOwnOutput",
+          "org.apache.commons.codec.binary.Base16Test.testCustomEncodeTableAffectsDecodeTable",
+          "org.apache.commons.codec.binary.Base16Test.testCustomEncodeTableRejectsDuplicates",
+          "org.apache.commons.codec.binary.Base16Test.testCustomEncodeTableRejectsInvalidLength"
+        ],
+        "buildExit": 0,
+        "verdict": "fails"
+      }
+    },
+    {
+      "case": "collections-701",
+      "revisions": {
+        "parent": "a70ffd614602fa07d2429d76f77abcd1816d0be9",
+        "fix": "e218502f9f82237404bbce8e8ba5f81ffb467198"
+      },
+      "readiness": "07b014260762a4dd60e31df3423d4a5c44e0a740905c5f5a7c23509e08c7d98e",
+      "receiptSha256": "2acb73f0e4946e862e729d1736169fc1660d32ec97e2907cc3b57c032515d11c",
+      "bundle": "c4ee9095c4035a0d28bee9f98fe564a7ffa20dd2aa00c295e8dc59a1cc99c5ca",
+      "resolutionJob": "20261210-033219-resolve-07b014260762-collections-701-bui",
+      "taskJob": "20261210-034000-first-attempt-eviden-collections-701-land-3da4d0d6",
+      "sandbox": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+      "recipe": [
+        "python3 jobs/case_task.py verification/setups/first-attempt-evidence-hardening/cases/collections-701.json fix \"$ITL_READINESS_OUT\"",
+        "python3 jobs/case_task.py verification/setups/first-attempt-evidence-hardening/cases/collections-701.json parent \"$ITL_READINESS_OUT\""
+      ],
+      "sides": {
+        "parent": {
+          "jdk": "jdk-21.0.13-9-LTS",
+          "jdks": {
+            "jdk-21.0.13-9-LTS": {
+              "feature": 21,
+              "implementor": "Eclipse Adoptium",
+              "version": "21.0.13+9-LTS"
+            }
+          },
+          "classpath": [
+            {
+              "file": "parent/commons-collections4-4.6.0-SNAPSHOT.jar",
+              "sha256": "4a9f88ce04e99106580c0df5af7a9ba8e89d70496dcc7acd17dacc6271e3705a"
+            },
+            {
+              "file": "dependencies/commons-codec-1.22.0.jar",
+              "sha256": "d164fe79f262c32d9b18a0b5b2d317d1c27653d5e98fd2b998c24bf901c72ce4"
+            }
+          ],
+          "preparedProviderClasses": {
+            "org.apache.commons.collections4.multiset.HashMultiSet": "c64d9708fbadbb47acdfa1262f123d1bddba2b4b88ed4c152a67dbfed3a0ed3f",
+            "org.apache.commons.collections4.multiset.AbstractMapMultiSet": "86d7bf8f3b02cb34dda8756cf03af3b7bde586088203a3284e60da26c49ba14d"
+          },
+          "inventory": {
+            "path": "verification/setups/first-attempt-evidence-hardening/out/collections-701/landed-tests/artifacts-parent.json",
+            "sha256": "f0e4e6a6f810f78dfab70c6c3731df60345446cef58be0939d866a358fb664f2"
+          },
+          "testSummary": {
+            "path": "verification/setups/first-attempt-evidence-hardening/out/collections-701/landed-tests/tests-parent.json",
+            "sha256": "2a0148c99a4127e46592fa9518b6d907141424ed89b1765ec4aa72e0322a156a"
+          },
+          "templateCounts": {
+            "tests": 1088,
+            "skipped": 33,
+            "failures": 0,
+            "errors": 0,
+            "reports": 10
+          },
+          "namedXml": {
+            "files": [
+              {
+                "path": "target_surefire-reports/TEST-org.apache.commons.collections4.multimap.ArrayListValuedHashMapTest.xml",
+                "sha256": "2620e42fbe7fe6a5a015bef3c83175719e4bdc379426c93e13739eba1c785fb9",
+                "suite": "org.apache.commons.collections4.multimap.ArrayListValuedHashMapTest",
+                "counts": {
+                  "executed": 359,
+                  "failures": 0,
+                  "errors": 0,
+                  "skipped": 4
+                }
+              },
+              {
+                "path": "target_surefire-reports/TEST-org.apache.commons.collections4.multimap.ArrayListValuedLinkedHashMapTest.xml",
+                "sha256": "5d2284f0230d1b170728beea0e0d127cca4771461e228f37230f31bb678bbc09",
+                "suite": "org.apache.commons.collections4.multimap.ArrayListValuedLinkedHashMapTest",
+                "counts": {
+                  "executed": 360,
+                  "failures": 0,
+                  "errors": 0,
+                  "skipped": 4
+                }
+              },
+              {
+                "path": "target_surefire-reports/TEST-org.apache.commons.collections4.multimap.HashSetValuedHashMapTest.xml",
+                "sha256": "535c654283d2cb04cb3f4bb7e7d30fdd6a33882b03df9cabbf33c8f129dc1c5e",
+                "suite": "org.apache.commons.collections4.multimap.HashSetValuedHashMapTest",
+                "counts": {
+                  "executed": 354,
+                  "failures": 0,
+                  "errors": 0,
+                  "skipped": 4
+                }
+              },
+              {
+                "path": "target_surefire-reports/TEST-org.apache.commons.collections4.multimap.LinkedHashSetValuedLinkedHashMapTest.xml",
+                "sha256": "8bdf0fed83ae9504d8bd2a0eb08c6f83ec2f194755b09445c5f55cd868bab270",
+                "suite": "org.apache.commons.collections4.multimap.LinkedHashSetValuedLinkedHashMapTest",
+                "counts": {
+                  "executed": 354,
+                  "failures": 0,
+                  "errors": 0,
+                  "skipped": 4
+                }
+              },
+              {
+                "path": "target_surefire-reports/TEST-org.apache.commons.collections4.multimap.TransformedMultiValuedMapTest.xml",
+                "sha256": "4511d0969bb9cf7b7d5f0a509bcc677cacea3c1396e2ee16879309f880b930cf",
+                "suite": "org.apache.commons.collections4.multimap.TransformedMultiValuedMapTest",
+                "counts": {
+                  "executed": 351,
+                  "failures": 0,
+                  "errors": 0,
+                  "skipped": 4
+                }
+              },
+              {
+                "path": "target_surefire-reports/TEST-org.apache.commons.collections4.multimap.UnmodifiableMultiValuedMapTest.xml",
+                "sha256": "7fa936d0d1e91be1458528e6e3a5885006e29dbf5a655347a6f5808de9b1ff5e",
+                "suite": "org.apache.commons.collections4.multimap.UnmodifiableMultiValuedMapTest",
+                "counts": {
+                  "executed": 344,
+                  "failures": 0,
+                  "errors": 0,
+                  "skipped": 20
+                }
+              },
+              {
+                "path": "target_surefire-reports/TEST-org.apache.commons.collections4.multiset.HashMultiSetTest.xml",
+                "sha256": "3627019242557514f903087f6607d572a8d64512ac095cf929094761a0954c37",
+                "suite": "org.apache.commons.collections4.multiset.HashMultiSetTest",
+                "counts": {
+                  "executed": 78,
+                  "failures": 0,
+                  "errors": 0
+                }
+              },
+              {
+                "path": "target_surefire-reports/TEST-org.apache.commons.collections4.multiset.PredicatedMultiSetTest.xml",
+                "sha256": "b145740f62d95b1eff4e3f8b5822cd215b20955a3ded76a828880d7b0641bb2a",
+                "suite": "org.apache.commons.collections4.multiset.PredicatedMultiSetTest",
+                "counts": {
+                  "executed": 80,
+                  "failures": 0,
+                  "errors": 0
+                }
+              },
+              {
+                "path": "target_surefire-reports/TEST-org.apache.commons.collections4.multiset.SynchronizedMultiSetTest.xml",
+                "sha256": "3705d15a2dd377fec7cdb7fa2d60b99c71408bba8a7de84297dc47da806b6c56",
+                "suite": "org.apache.commons.collections4.multiset.SynchronizedMultiSetTest",
+                "counts": {
+                  "executed": 77,
+                  "failures": 0,
+                  "errors": 0
+                }
+              },
+              {
+                "path": "target_surefire-reports/TEST-org.apache.commons.collections4.multiset.UnmodifiableMultiSetTest.xml",
+                "sha256": "99c9044b3b691326cf7e80dc370f78a6b3b101ea398211596e5b8aba0c19207b",
+                "suite": "org.apache.commons.collections4.multiset.UnmodifiableMultiSetTest",
+                "counts": {
+                  "executed": 83,
+                  "failures": 0,
+                  "errors": 0
+                }
+              }
+            ],
+            "executed": 2440,
+            "skipped": 40,
+            "failures": 0,
+            "errors": 0,
+            "skips": [
+              {
+                "test": "org.apache.commons.collections4.multimap.AbstractMultiValuedMapTest$MultiValuedMapAsMapTest#testRemoveKeyValue",
+                "reason": "org.opentest4j.TestAbortedException: Assumption failed: assumption is not true",
+                "occurrences": 1
+              },
+              {
+                "test": "org.apache.commons.collections4.multimap.AbstractMultiValuedMapTest$MultiValuedMapAsMapTest#testReplaceAll",
+                "reason": "org.opentest4j.TestAbortedException: Assumption failed: assumption is not true",
+                "occurrences": 6
+              },
+              {
+                "test": "org.apache.commons.collections4.multimap.AbstractMultiValuedMapTest$MultiValuedMapAsMapTest#testReplaceKeyValue",
+                "reason": "org.opentest4j.TestAbortedException: Assumption failed: assumption is not true",
+                "occurrences": 6
+              },
+              {
+                "test": "org.apache.commons.collections4.multimap.AbstractMultiValuedMapTest$MultiValuedMapAsMapTest#testReplaceKeyValueValue",
+                "reason": "org.opentest4j.TestAbortedException: Assumption failed: assumption is not true",
+                "occurrences": 6
+              },
+              {
+                "test": "org.apache.commons.collections4.multimap.ArrayListValuedHashMapTest#testFullMapCompatibility",
+                "reason": "There is no code to create this test fixture?",
+                "occurrences": 1
+              },
+              {
+                "test": "org.apache.commons.collections4.multimap.ArrayListValuedLinkedHashMapTest#testFullMapCompatibility",
+                "reason": "There is no code to create this test fixture?",
+                "occurrences": 1
+              },
+              {
+                "test": "org.apache.commons.collections4.multimap.HashSetValuedHashMapTest#testFullMapCompatibility",
+                "reason": "There is no code to create this test fixture?",
+                "occurrences": 1
+              },
+              {
+                "test": "org.apache.commons.collections4.multimap.LinkedHashSetValuedLinkedHashMapTest#testFullMapCompatibility",
+                "reason": "There is no code to create this test fixture?",
+                "occurrences": 1
+              },
+              {
+                "test": "org.apache.commons.collections4.multimap.TransformedMultiValuedMapTest#testFullMapCompatibility",
+                "reason": "There is no code to create this test fixture?",
+                "occurrences": 1
+              },
+              {
+                "test": "org.apache.commons.collections4.multimap.UnmodifiableMultiValuedMapTest#testAddMappingThroughGet",
+                "reason": "org.opentest4j.TestAbortedException: Assumption failed: assumption is not true",
+                "occurrences": 1
+              },
+              {
+                "test": "org.apache.commons.collections4.multimap.UnmodifiableMultiValuedMapTest#testAsMapRemove",
+                "reason": "org.opentest4j.TestAbortedException: Assumption failed: assumption is not true",
+                "occurrences": 1
+              },
+              {
+                "test": "org.apache.commons.collections4.multimap.UnmodifiableMultiValuedMapTest#testFullMapCompatibility",
+                "reason": "There is no code to create this test fixture?",
+                "occurrences": 1
+              },
+              {
+                "test": "org.apache.commons.collections4.multimap.UnmodifiableMultiValuedMapTest#testMapEquals",
+                "reason": "org.opentest4j.TestAbortedException: Assumption failed: assumption is not true",
+                "occurrences": 1
+              },
+              {
+                "test": "org.apache.commons.collections4.multimap.UnmodifiableMultiValuedMapTest#testMapIteratorRemove",
+                "reason": "org.opentest4j.TestAbortedException: Assumption failed: assumption is not true",
+                "occurrences": 1
+              },
+              {
+                "test": "org.apache.commons.collections4.multimap.UnmodifiableMultiValuedMapTest#testPutAll_KeyIterable",
+                "reason": "org.opentest4j.TestAbortedException: Assumption failed: assumption is not true",
+                "occurrences": 1
+              },
+              {
+                "test": "org.apache.commons.collections4.multimap.UnmodifiableMultiValuedMapTest#testPutAll_Map1",
+                "reason": "org.opentest4j.TestAbortedException: Assumption failed: assumption is not true",
+                "occurrences": 1
+              },
+              {
+                "test": "org.apache.commons.collections4.multimap.UnmodifiableMultiValuedMapTest#testPutAll_Map2",
+                "reason": "org.opentest4j.TestAbortedException: Assumption failed: assumption is not true",
+                "occurrences": 1
+              },
+              {
+                "test": "org.apache.commons.collections4.multimap.UnmodifiableMultiValuedMapTest#testRemoveAllViaEntriesIterator",
+                "reason": "org.opentest4j.TestAbortedException: Assumption failed: assumption is not true",
+                "occurrences": 1
+              },
+              {
+                "test": "org.apache.commons.collections4.multimap.UnmodifiableMultiValuedMapTest#testRemoveAllViaValuesIterator",
+                "reason": "org.opentest4j.TestAbortedException: Assumption failed: assumption is not true",
+                "occurrences": 1
+              },
+              {
+                "test": "org.apache.commons.collections4.multimap.UnmodifiableMultiValuedMapTest#testRemoveMappingThroughGet",
+                "reason": "org.opentest4j.TestAbortedException: Assumption failed: assumption is not true",
+                "occurrences": 1
+              },
+              {
+                "test": "org.apache.commons.collections4.multimap.UnmodifiableMultiValuedMapTest#testRemoveMappingThroughGetIterator",
+                "reason": "org.opentest4j.TestAbortedException: Assumption failed: assumption is not true",
+                "occurrences": 1
+              },
+              {
+                "test": "org.apache.commons.collections4.multimap.UnmodifiableMultiValuedMapTest#testRemoveViaValuesRemove",
+                "reason": "org.opentest4j.TestAbortedException: Assumption failed: assumption is not true",
+                "occurrences": 1
+              },
+              {
+                "test": "org.apache.commons.collections4.multimap.UnmodifiableMultiValuedMapTest#testRemove_KeyItem",
+                "reason": "org.opentest4j.TestAbortedException: Assumption failed: assumption is not true",
+                "occurrences": 1
+              },
+              {
+                "test": "org.apache.commons.collections4.multimap.UnmodifiableMultiValuedMapTest#testSizeWithPutRemove",
+                "reason": "org.opentest4j.TestAbortedException: Assumption failed: assumption is not true",
+                "occurrences": 1
+              },
+              {
+                "test": "org.apache.commons.collections4.multimap.UnmodifiableMultiValuedMapTest#testToString",
+                "reason": "org.opentest4j.TestAbortedException: Assumption failed: assumption is not true",
+                "occurrences": 1
+              }
+            ]
+          },
+          "parentDisposition": {
+            "mode": "tests",
+            "ran": 1055
+          }
+        },
+        "fix": {
+          "jdk": "jdk-21.0.13-9-LTS",
+          "jdks": {
+            "jdk-21.0.13-9-LTS": {
+              "feature": 21,
+              "implementor": "Eclipse Adoptium",
+              "version": "21.0.13+9-LTS"
+            }
+          },
+          "classpath": [
+            {
+              "file": "fix/commons-collections4-4.6.0-SNAPSHOT.jar",
+              "sha256": "0ed4780e68e658ce6931362bfa1f5a0f47b149c789db217ecdba522624b354e8"
+            },
+            {
+              "file": "dependencies/commons-codec-1.22.0.jar",
+              "sha256": "d164fe79f262c32d9b18a0b5b2d317d1c27653d5e98fd2b998c24bf901c72ce4"
+            }
+          ],
+          "preparedProviderClasses": {
+            "org.apache.commons.collections4.multiset.HashMultiSet": "c64d9708fbadbb47acdfa1262f123d1bddba2b4b88ed4c152a67dbfed3a0ed3f",
+            "org.apache.commons.collections4.multiset.AbstractMapMultiSet": "4cec1f8ecacda05fd2ec2bd43a568be2406aceb14d1b8ebb6b352ee6d76d230b"
+          },
+          "inventory": {
+            "path": "verification/setups/first-attempt-evidence-hardening/out/collections-701/landed-tests/artifacts-fix.json",
+            "sha256": "2932d88cb6cf3c3bdf0a28043c2a7f50a9c8cd02c11ea77fce461aadaa4dde0c"
+          },
+          "testSummary": {
+            "path": "verification/setups/first-attempt-evidence-hardening/out/collections-701/landed-tests/tests-fix.json",
+            "sha256": "b2fae17cc5ced11ab379e7772840a8bdc74a8691ea51b15104afd0df9d2f80d3"
+          },
+          "templateCounts": {
+            "tests": 1098,
+            "skipped": 33,
+            "failures": 0,
+            "errors": 0,
+            "reports": 10
+          },
+          "namedXml": {
+            "files": [
+              {
+                "path": "target_surefire-reports/TEST-org.apache.commons.collections4.multimap.ArrayListValuedHashMapTest.xml",
+                "sha256": "7ce1c0572960911f35aae71d46da88018dd40e435c33089623474aa3cf0093f6",
+                "suite": "org.apache.commons.collections4.multimap.ArrayListValuedHashMapTest",
+                "counts": {
+                  "executed": 360,
+                  "failures": 0,
+                  "errors": 0,
+                  "skipped": 4
+                }
+              },
+              {
+                "path": "target_surefire-reports/TEST-org.apache.commons.collections4.multimap.ArrayListValuedLinkedHashMapTest.xml",
+                "sha256": "62b9c4597439430e887ed75487abc629c2b2eff3519c5b3fa5269108cb62d28f",
+                "suite": "org.apache.commons.collections4.multimap.ArrayListValuedLinkedHashMapTest",
+                "counts": {
+                  "executed": 361,
+                  "failures": 0,
+                  "errors": 0,
+                  "skipped": 4
+                }
+              },
+              {
+                "path": "target_surefire-reports/TEST-org.apache.commons.collections4.multimap.HashSetValuedHashMapTest.xml",
+                "sha256": "9c2c71470789bc0dfb068f0386a63c3d12bd7a0211b9d0d1b3421c737d930cde",
+                "suite": "org.apache.commons.collections4.multimap.HashSetValuedHashMapTest",
+                "counts": {
+                  "executed": 355,
+                  "failures": 0,
+                  "errors": 0,
+                  "skipped": 4
+                }
+              },
+              {
+                "path": "target_surefire-reports/TEST-org.apache.commons.collections4.multimap.LinkedHashSetValuedLinkedHashMapTest.xml",
+                "sha256": "718a603a61ffefd22c5bf76447e0aae7cabd925730c140854fe9c13a432d29c5",
+                "suite": "org.apache.commons.collections4.multimap.LinkedHashSetValuedLinkedHashMapTest",
+                "counts": {
+                  "executed": 355,
+                  "failures": 0,
+                  "errors": 0,
+                  "skipped": 4
+                }
+              },
+              {
+                "path": "target_surefire-reports/TEST-org.apache.commons.collections4.multimap.TransformedMultiValuedMapTest.xml",
+                "sha256": "7ccb1976a8ec3a3873ead7795749ec04ef85aa7b2da9657aeb1facf73dd42a77",
+                "suite": "org.apache.commons.collections4.multimap.TransformedMultiValuedMapTest",
+                "counts": {
+                  "executed": 352,
+                  "failures": 0,
+                  "errors": 0,
+                  "skipped": 4
+                }
+              },
+              {
+                "path": "target_surefire-reports/TEST-org.apache.commons.collections4.multimap.UnmodifiableMultiValuedMapTest.xml",
+                "sha256": "195515618b968230e414051f638605f3d4ba2c8efad349939f93420128bc3018",
+                "suite": "org.apache.commons.collections4.multimap.UnmodifiableMultiValuedMapTest",
+                "counts": {
+                  "executed": 345,
+                  "failures": 0,
+                  "errors": 0,
+                  "skipped": 20
+                }
+              },
+              {
+                "path": "target_surefire-reports/TEST-org.apache.commons.collections4.multiset.HashMultiSetTest.xml",
+                "sha256": "370aef009f6a68dc5752df084e78450c39cf02c55c85d2c50b51b14508a1331b",
+                "suite": "org.apache.commons.collections4.multiset.HashMultiSetTest",
+                "counts": {
+                  "executed": 79,
+                  "failures": 0,
+                  "errors": 0
+                }
+              },
+              {
+                "path": "target_surefire-reports/TEST-org.apache.commons.collections4.multiset.PredicatedMultiSetTest.xml",
+                "sha256": "4777812b332db16dd511ada4253df57b923af68ad913eb8e005a55f69ac972c7",
+                "suite": "org.apache.commons.collections4.multiset.PredicatedMultiSetTest",
+                "counts": {
+                  "executed": 81,
+                  "failures": 0,
+                  "errors": 0
+                }
+              },
+              {
+                "path": "target_surefire-reports/TEST-org.apache.commons.collections4.multiset.SynchronizedMultiSetTest.xml",
+                "sha256": "9a82276ce0202c1052ebbdb433d46bdfa76a5bd38bf059b473dcf0bee67ff4d3",
+                "suite": "org.apache.commons.collections4.multiset.SynchronizedMultiSetTest",
+                "counts": {
+                  "executed": 78,
+                  "failures": 0,
+                  "errors": 0
+                }
+              },
+              {
+                "path": "target_surefire-reports/TEST-org.apache.commons.collections4.multiset.UnmodifiableMultiSetTest.xml",
+                "sha256": "88a1b68316ef39a80927d725c7e3d90a5c305592ae360ddd696a28e62477840f",
+                "suite": "org.apache.commons.collections4.multiset.UnmodifiableMultiSetTest",
+                "counts": {
+                  "executed": 84,
+                  "failures": 0,
+                  "errors": 0
+                }
+              }
+            ],
+            "executed": 2450,
+            "skipped": 40,
+            "failures": 0,
+            "errors": 0,
+            "skips": [
+              {
+                "test": "org.apache.commons.collections4.multimap.AbstractMultiValuedMapTest$MultiValuedMapAsMapTest#testRemoveKeyValue",
+                "reason": "org.opentest4j.TestAbortedException: Assumption failed: assumption is not true",
+                "occurrences": 1
+              },
+              {
+                "test": "org.apache.commons.collections4.multimap.AbstractMultiValuedMapTest$MultiValuedMapAsMapTest#testReplaceAll",
+                "reason": "org.opentest4j.TestAbortedException: Assumption failed: assumption is not true",
+                "occurrences": 6
+              },
+              {
+                "test": "org.apache.commons.collections4.multimap.AbstractMultiValuedMapTest$MultiValuedMapAsMapTest#testReplaceKeyValue",
+                "reason": "org.opentest4j.TestAbortedException: Assumption failed: assumption is not true",
+                "occurrences": 6
+              },
+              {
+                "test": "org.apache.commons.collections4.multimap.AbstractMultiValuedMapTest$MultiValuedMapAsMapTest#testReplaceKeyValueValue",
+                "reason": "org.opentest4j.TestAbortedException: Assumption failed: assumption is not true",
+                "occurrences": 6
+              },
+              {
+                "test": "org.apache.commons.collections4.multimap.ArrayListValuedHashMapTest#testFullMapCompatibility",
+                "reason": "There is no code to create this test fixture?",
+                "occurrences": 1
+              },
+              {
+                "test": "org.apache.commons.collections4.multimap.ArrayListValuedLinkedHashMapTest#testFullMapCompatibility",
+                "reason": "There is no code to create this test fixture?",
+                "occurrences": 1
+              },
+              {
+                "test": "org.apache.commons.collections4.multimap.HashSetValuedHashMapTest#testFullMapCompatibility",
+                "reason": "There is no code to create this test fixture?",
+                "occurrences": 1
+              },
+              {
+                "test": "org.apache.commons.collections4.multimap.LinkedHashSetValuedLinkedHashMapTest#testFullMapCompatibility",
+                "reason": "There is no code to create this test fixture?",
+                "occurrences": 1
+              },
+              {
+                "test": "org.apache.commons.collections4.multimap.TransformedMultiValuedMapTest#testFullMapCompatibility",
+                "reason": "There is no code to create this test fixture?",
+                "occurrences": 1
+              },
+              {
+                "test": "org.apache.commons.collections4.multimap.UnmodifiableMultiValuedMapTest#testAddMappingThroughGet",
+                "reason": "org.opentest4j.TestAbortedException: Assumption failed: assumption is not true",
+                "occurrences": 1
+              },
+              {
+                "test": "org.apache.commons.collections4.multimap.UnmodifiableMultiValuedMapTest#testAsMapRemove",
+                "reason": "org.opentest4j.TestAbortedException: Assumption failed: assumption is not true",
+                "occurrences": 1
+              },
+              {
+                "test": "org.apache.commons.collections4.multimap.UnmodifiableMultiValuedMapTest#testFullMapCompatibility",
+                "reason": "There is no code to create this test fixture?",
+                "occurrences": 1
+              },
+              {
+                "test": "org.apache.commons.collections4.multimap.UnmodifiableMultiValuedMapTest#testMapEquals",
+                "reason": "org.opentest4j.TestAbortedException: Assumption failed: assumption is not true",
+                "occurrences": 1
+              },
+              {
+                "test": "org.apache.commons.collections4.multimap.UnmodifiableMultiValuedMapTest#testMapIteratorRemove",
+                "reason": "org.opentest4j.TestAbortedException: Assumption failed: assumption is not true",
+                "occurrences": 1
+              },
+              {
+                "test": "org.apache.commons.collections4.multimap.UnmodifiableMultiValuedMapTest#testPutAll_KeyIterable",
+                "reason": "org.opentest4j.TestAbortedException: Assumption failed: assumption is not true",
+                "occurrences": 1
+              },
+              {
+                "test": "org.apache.commons.collections4.multimap.UnmodifiableMultiValuedMapTest#testPutAll_Map1",
+                "reason": "org.opentest4j.TestAbortedException: Assumption failed: assumption is not true",
+                "occurrences": 1
+              },
+              {
+                "test": "org.apache.commons.collections4.multimap.UnmodifiableMultiValuedMapTest#testPutAll_Map2",
+                "reason": "org.opentest4j.TestAbortedException: Assumption failed: assumption is not true",
+                "occurrences": 1
+              },
+              {
+                "test": "org.apache.commons.collections4.multimap.UnmodifiableMultiValuedMapTest#testRemoveAllViaEntriesIterator",
+                "reason": "org.opentest4j.TestAbortedException: Assumption failed: assumption is not true",
+                "occurrences": 1
+              },
+              {
+                "test": "org.apache.commons.collections4.multimap.UnmodifiableMultiValuedMapTest#testRemoveAllViaValuesIterator",
+                "reason": "org.opentest4j.TestAbortedException: Assumption failed: assumption is not true",
+                "occurrences": 1
+              },
+              {
+                "test": "org.apache.commons.collections4.multimap.UnmodifiableMultiValuedMapTest#testRemoveMappingThroughGet",
+                "reason": "org.opentest4j.TestAbortedException: Assumption failed: assumption is not true",
+                "occurrences": 1
+              },
+              {
+                "test": "org.apache.commons.collections4.multimap.UnmodifiableMultiValuedMapTest#testRemoveMappingThroughGetIterator",
+                "reason": "org.opentest4j.TestAbortedException: Assumption failed: assumption is not true",
+                "occurrences": 1
+              },
+              {
+                "test": "org.apache.commons.collections4.multimap.UnmodifiableMultiValuedMapTest#testRemoveViaValuesRemove",
+                "reason": "org.opentest4j.TestAbortedException: Assumption failed: assumption is not true",
+                "occurrences": 1
+              },
+              {
+                "test": "org.apache.commons.collections4.multimap.UnmodifiableMultiValuedMapTest#testRemove_KeyItem",
+                "reason": "org.opentest4j.TestAbortedException: Assumption failed: assumption is not true",
+                "occurrences": 1
+              },
+              {
+                "test": "org.apache.commons.collections4.multimap.UnmodifiableMultiValuedMapTest#testSizeWithPutRemove",
+                "reason": "org.opentest4j.TestAbortedException: Assumption failed: assumption is not true",
+                "occurrences": 1
+              },
+              {
+                "test": "org.apache.commons.collections4.multimap.UnmodifiableMultiValuedMapTest#testToString",
+                "reason": "org.opentest4j.TestAbortedException: Assumption failed: assumption is not true",
+                "occurrences": 1
+              }
+            ]
+          },
+          "parentDisposition": null
+        }
+      },
+      "namedOnlyOnFix": [
+        "org.apache.commons.collections4.multimap.AbstractMultiValuedMapTest$MultiValuedMapKeysTest#testMultiSetViewIteratorRemoveKeepsSizeConsistent",
+        "org.apache.commons.collections4.multiset.HashMultiSetTest#testMultiSetViewIteratorRemoveKeepsSizeConsistent",
+        "org.apache.commons.collections4.multiset.PredicatedMultiSetTest#testMultiSetViewIteratorRemoveKeepsSizeConsistent",
+        "org.apache.commons.collections4.multiset.SynchronizedMultiSetTest#testMultiSetViewIteratorRemoveKeepsSizeConsistent",
+        "org.apache.commons.collections4.multiset.UnmodifiableMultiSetTest#testMultiSetViewIteratorRemoveKeepsSizeConsistent"
+      ],
+      "namedOnlyOnParent": [],
+      "fixedTestsOnParent": {
+        "path": "verification/setups/first-attempt-evidence-hardening/out/collections-701/landed-tests/tests-transplant.json",
+        "sha256": "7ed55ced120d68d3d8b168eb5454763fca46dfc429cad58ac97091b089d91780",
+        "tests": 1098,
+        "skipped": 33,
+        "errors": 0,
+        "failures": 3,
+        "failing": [
+          "org.apache.commons.collections4.multiset.HashMultiSetTest.testMultiSetViewIteratorRemoveKeepsSizeConsistent",
+          "org.apache.commons.collections4.multiset.PredicatedMultiSetTest.testMultiSetViewIteratorRemoveKeepsSizeConsistent",
+          "org.apache.commons.collections4.multiset.SynchronizedMultiSetTest.testMultiSetViewIteratorRemoveKeepsSizeConsistent"
+        ],
+        "buildExit": 0,
+        "verdict": "fails"
+      }
+    },
+    {
+      "case": "jsoup-2615",
+      "revisions": {
+        "parent": "6d8d487efc573b132df4e12b94f0f0eea1d31451",
+        "fix": "1eb02ea3948ea7bc2aaac4019f615736f266828f"
+      },
+      "readiness": "acac9f076c1a663c3f46aac3eda095c7add1f4dfb1921af7db2ee1dc6e5feb84",
+      "receiptSha256": "833644b1a9001d847275229d05701732937ae8404fd52ce2a8e0c92b4037c9cb",
+      "bundle": "34233ab2b8a41639ee64651f5e612f87e21857e9d80f242274f3587db6a73371",
+      "resolutionJob": "20261204-093804-resolve-acac9f076c1a-pr-2615-build-the-j",
+      "taskJob": "20261203-224225-pr-jsoup-2615-cc9e90-pr-2615-landed-tests-02ae750c",
+      "sandbox": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+      "recipe": [
+        "python3 jobs/case_task.py verification/setups/pr-jsoup-2615-cc9e90192da1/cases/pr-2615.json fix \"$ITL_READINESS_OUT\"",
+        "python3 jobs/case_task.py verification/setups/pr-jsoup-2615-cc9e90192da1/cases/pr-2615.json parent \"$ITL_READINESS_OUT\""
+      ],
+      "sides": {
+        "parent": {
+          "jdk": "jdk-21.0.13-9-LTS",
+          "jdks": {
+            "jdk-21.0.13-9-LTS": {
+              "feature": 21,
+              "implementor": "Eclipse Adoptium",
+              "version": "21.0.13+9-LTS"
+            }
+          },
+          "classpath": [
+            {
+              "file": "parent/jsoup-1.24.1-SNAPSHOT.jar",
+              "sha256": "364cded82bae1ab4d1e11899b3b795e7c67eae1a42c40f3985692e28ed226eac"
+            },
+            {
+              "file": "dependencies/re2j-1.8.jar",
+              "sha256": "7b52c72156dd7f98b3237a5b35c1d34fba381b21048c89208913ad80a45dfbd7"
+            }
+          ],
+          "preparedProviderClasses": {
+            "org.jsoup.parser.Parser": "db01639fae2fdc0d1b029a1bd01d5f3c4424f37afe11d23a1de62a05c67808c3",
+            "org.jsoup.parser.HtmlTreeBuilder": "8a073411290fc6b342fe9381025869c558ae95c949e20def4983c601747c6cb1"
+          },
+          "inventory": {
+            "path": "verification/setups/pr-jsoup-2615-cc9e90192da1/out/pr-2615/landed-tests/artifacts-parent.json",
+            "sha256": "cca0721258bbb602fbf0362e91361eb91f8194bad2bfbe8b595371804e4dcb42"
+          },
+          "testSummary": {
+            "path": "verification/setups/pr-jsoup-2615-cc9e90192da1/out/pr-2615/landed-tests/tests-parent.json",
+            "sha256": "2ca81e83a28723ee4a4adc1757ea23a817b901dc78139cf75f48d7c2c1004a85"
+          },
+          "templateCounts": {
+            "tests": 288,
+            "skipped": 0,
+            "failures": 0,
+            "errors": 0,
+            "reports": 1
+          },
+          "namedXml": {
+            "files": [
+              {
+                "path": "target_surefire-reports/TEST-org.jsoup.parser.HtmlParserTest.xml",
+                "sha256": "18ef3247079363e8998c6b2bc8e92a8483d2cf50a472cb49d64e8477e854a734",
+                "suite": "org.jsoup.parser.HtmlParserTest",
+                "counts": {
+                  "executed": 288,
+                  "failures": 0,
+                  "errors": 0
+                }
+              }
+            ],
+            "executed": 288,
+            "skipped": 0,
+            "failures": 0,
+            "errors": 0,
+            "skips": []
+          },
+          "parentDisposition": {
+            "mode": "tests",
+            "ran": 288
+          }
+        },
+        "fix": {
+          "jdk": "jdk-21.0.13-9-LTS",
+          "jdks": {
+            "jdk-21.0.13-9-LTS": {
+              "feature": 21,
+              "implementor": "Eclipse Adoptium",
+              "version": "21.0.13+9-LTS"
+            }
+          },
+          "classpath": [
+            {
+              "file": "fix/jsoup-1.24.1-SNAPSHOT.jar",
+              "sha256": "5099abdb829265d10213d330c22361ad52948d538eee7b4fcc337f78db70b437"
+            },
+            {
+              "file": "dependencies/re2j-1.8.jar",
+              "sha256": "7b52c72156dd7f98b3237a5b35c1d34fba381b21048c89208913ad80a45dfbd7"
+            }
+          ],
+          "preparedProviderClasses": {
+            "org.jsoup.parser.Parser": "db01639fae2fdc0d1b029a1bd01d5f3c4424f37afe11d23a1de62a05c67808c3",
+            "org.jsoup.parser.HtmlTreeBuilder": "96dce9ee99426497e21899b6770baba4bcadccee0003015a2bd47428fca75d0e"
+          },
+          "inventory": {
+            "path": "verification/setups/pr-jsoup-2615-cc9e90192da1/out/pr-2615/landed-tests/artifacts-fix.json",
+            "sha256": "dff5fd1bfe72bfe7c3c8dce0dd457326482f3ddd935299b466a51e5158b284f8"
+          },
+          "testSummary": {
+            "path": "verification/setups/pr-jsoup-2615-cc9e90192da1/out/pr-2615/landed-tests/tests-fix.json",
+            "sha256": "e05950d9a5f035b1aeee9aff86ae3dbddf10458456a4134a3ee827e31865202e"
+          },
+          "templateCounts": {
+            "tests": 294,
+            "skipped": 0,
+            "failures": 0,
+            "errors": 0,
+            "reports": 1
+          },
+          "namedXml": {
+            "files": [
+              {
+                "path": "target_surefire-reports/TEST-org.jsoup.parser.HtmlParserTest.xml",
+                "sha256": "7b2315018d53fb29735e451aa0372ee5267bc7fbc408653b9236f8652912bbc2",
+                "suite": "org.jsoup.parser.HtmlParserTest",
+                "counts": {
+                  "executed": 294,
+                  "failures": 0,
+                  "errors": 0
+                }
+              }
+            ],
+            "executed": 294,
+            "skipped": 0,
+            "failures": 0,
+            "errors": 0,
+            "skips": []
+          },
+          "parentDisposition": null
+        }
+      },
+      "namedOnlyOnFix": [
+        "org.jsoup.parser.HtmlParserTest#deeplyNestedTemplatesCloseAtEof",
+        "org.jsoup.parser.HtmlParserTest#formEndInTemplateFragmentUsesScope",
+        "org.jsoup.parser.HtmlParserTest#formInTableUsesTemplateRules",
+        "org.jsoup.parser.HtmlParserTest#formsInTemplateFragmentIgnoreFormPointer",
+        "org.jsoup.parser.HtmlParserTest#nestedTemplatesCloseAtEof",
+        "org.jsoup.parser.HtmlParserTest#tableModeEofClosesTemplate"
+      ],
+      "namedOnlyOnParent": [],
+      "fixedTestsOnParent": {
+        "path": "verification/setups/pr-jsoup-2615-cc9e90192da1/out/pr-2615/landed-tests/tests-transplant.json",
+        "sha256": "9d39c282c1b02dcfa1f597618c012d59482089cc7147652e19c12fe86fe2d65f",
+        "tests": 294,
+        "skipped": 0,
+        "errors": 0,
+        "failures": 6,
+        "failing": [
+          "org.jsoup.parser.HtmlParserTest.deeplyNestedTemplatesCloseAtEof",
+          "org.jsoup.parser.HtmlParserTest.formEndInTemplateFragmentUsesScope",
+          "org.jsoup.parser.HtmlParserTest.formInTableUsesTemplateRules",
+          "org.jsoup.parser.HtmlParserTest.formsInTemplateFragmentIgnoreFormPointer",
+          "org.jsoup.parser.HtmlParserTest.nestedTemplatesCloseAtEof",
+          "org.jsoup.parser.HtmlParserTest.tableModeEofClosesTemplate"
+        ],
+        "buildExit": 0,
+        "verdict": "fails"
+      }
+    },
+    {
+      "case": "guava-8850",
+      "revisions": {
+        "parent": "1b402e477ebdc9b032cd1761882480a93d75224b",
+        "fix": "d0eedd30a2c4f3ac140aefff77444cd2a4beae1c"
+      },
+      "readiness": "cfe8f2b5fe3c1bb3355ce4028111819776e8ca31bfdabdd554711e384bccaaba",
+      "receiptSha256": "20989903e604ce1a0a02cadec0160afe86a8d8e8833fb1af869dda4bc42e0adb",
+      "bundle": "bc011532bcd699b37fd31a8fa014f8ef6f5896dc4950ba86bdd132c6bc49de79",
+      "resolutionJob": "20261204-232122-resolve-cfe8f2b5fe3c-p20-guava-8850-buil",
+      "taskJob": "20261204-230517-java-pr-proof-transf-p20-guava-8850-lande-45edbf5f",
+      "sandbox": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+      "recipe": [
+        "python3 jobs/case_task.py verification/setups/java-pr-proof-transfer-20/cases/p20-guava-8850.json fix \"$ITL_READINESS_OUT\"",
+        "python3 jobs/case_task.py verification/setups/java-pr-proof-transfer-20/cases/p20-guava-8850.json parent \"$ITL_READINESS_OUT\""
+      ],
+      "sides": {
+        "parent": {
+          "jdk": "jdk-25.0.5-8-LTS",
+          "jdks": {
+            "jdk-11.0.33-10": {
+              "feature": 11,
+              "implementor": "Eclipse Adoptium",
+              "version": "11.0.33+10"
+            },
+            "jdk-17.0.21-9": {
+              "feature": 17,
+              "implementor": "Eclipse Adoptium",
+              "version": "17.0.21+9"
+            },
+            "jdk-21.0.13-9-LTS": {
+              "feature": 21,
+              "implementor": "Eclipse Adoptium",
+              "version": "21.0.13+9-LTS"
+            },
+            "jdk-25.0.5-8-LTS": {
+              "feature": 25,
+              "implementor": "Eclipse Adoptium",
+              "version": "25.0.5+8-LTS"
+            },
+            "jdk-temurin-27": {
+              "feature": 27,
+              "implementor": "Eclipse Adoptium",
+              "version": "27.0.1.1+4"
+            }
+          },
+          "classpath": [
+            {
+              "file": "parent/guava-999.0.0-HEAD-jre-SNAPSHOT.jar",
+              "sha256": "ca47ebf92bde3a1fe4e4d0f70af8ae5628cc19047ee16f628489d1063761c3ec"
+            },
+            {
+              "file": "dependencies/failureaccess-1.0.3.jar",
+              "sha256": "cbfc3906b19b8f55dd7cfd6dfe0aa4532e834250d7f080bd8d211a3e246b59cb"
+            },
+            {
+              "file": "dependencies/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar",
+              "sha256": "b372a037d4230aa57fbeffdef30fd6123f9c0c2db85d0aced00c91b974f33f99"
+            },
+            {
+              "file": "dependencies/jspecify-1.0.1.jar",
+              "sha256": "070d75f261fe4c5b8202508366715f7f2d4660f88c8ef7e6d3575e48c9683b66"
+            },
+            {
+              "file": "dependencies/error_prone_annotations-2.52.0.jar",
+              "sha256": "24822b246a2da324006fc5a1c940b1d2cf9cd716e530155c39fea695d5ab01c4"
+            },
+            {
+              "file": "dependencies/j2objc-annotations-3.1.jar",
+              "sha256": "84d3a150518485f8140ea99b8a985656749629f6433c92b80c75b36aba3b099b"
+            }
+          ],
+          "preparedProviderClasses": {
+            "com.google.common.primitives.Ints": "f739836be35acb582874d7b52bd9f46619020b9f68e7f4181137a17d692dacb9"
+          },
+          "inventory": {
+            "path": "verification/setups/java-pr-proof-transfer-20/out/p20-guava-8850/landed-tests/artifacts-parent.json",
+            "sha256": "f896510c9cd3fe28a2e0e7f937aa637a5481e58b266dcea5b08f26c46c9b4cc1"
+          },
+          "testSummary": {
+            "path": "verification/setups/java-pr-proof-transfer-20/out/p20-guava-8850/landed-tests/tests-parent.json",
+            "sha256": "74741d8967554f0b82bbc72a2103f71ea3bb9cf5e464a0f956662df4ff9e66fb"
+          },
+          "templateCounts": {
+            "tests": 403,
+            "skipped": 0,
+            "failures": 0,
+            "errors": 0,
+            "reports": 8
+          },
+          "namedXml": {
+            "files": [
+              {
+                "path": "guava-tests_target_surefire-reports/TEST-com.google.common.primitives.BooleansTest.xml",
+                "sha256": "f703604d0657f6eaa59b698af4166ee218ae89db73205b91c30fd158a0ef8f1a",
+                "suite": "com.google.common.primitives.BooleansTest",
+                "counts": {
+                  "executed": 41,
+                  "failures": 0,
+                  "errors": 0
+                }
+              },
+              {
+                "path": "guava-tests_target_surefire-reports/TEST-com.google.common.primitives.BytesTest.xml",
+                "sha256": "6809a88204aa6fb142f433d96bad3861201f79fa51d280afd1dc2e2415687468",
+                "suite": "com.google.common.primitives.BytesTest",
+                "counts": {
+                  "executed": 30,
+                  "failures": 0,
+                  "errors": 0
+                }
+              },
+              {
+                "path": "guava-tests_target_surefire-reports/TEST-com.google.common.primitives.CharsTest.xml",
+                "sha256": "4dd097aa7f54b9e05cfa9212d2316d7c4cb0d139f18ba2a88d116dcb59b82edf",
+                "suite": "com.google.common.primitives.CharsTest",
+                "counts": {
+                  "executed": 47,
+                  "failures": 0,
+                  "errors": 0
+                }
+              },
+              {
+                "path": "guava-tests_target_surefire-reports/TEST-com.google.common.primitives.DoublesTest.xml",
+                "sha256": "2b67e78fccb63b197836382f675cb3222986a24e72c2fd7ed8595a0213b4a021",
+                "suite": "com.google.common.primitives.DoublesTest",
+                "counts": {
+                  "executed": 58,
+                  "failures": 0,
+                  "errors": 0
+                }
+              },
+              {
+                "path": "guava-tests_target_surefire-reports/TEST-com.google.common.primitives.FloatsTest.xml",
+                "sha256": "a4299e1bff94a9c92cc275b7d5ebeaf0855455b9defe72f413d709b1c5010fb4",
+                "suite": "com.google.common.primitives.FloatsTest",
+                "counts": {
+                  "executed": 57,
+                  "failures": 0,
+                  "errors": 0
+                }
+              },
+              {
+                "path": "guava-tests_target_surefire-reports/TEST-com.google.common.primitives.IntsTest.xml",
+                "sha256": "05d89b31ec8f8ee995d701b4664ee62fe59ac7aaa6535083b26e60ee73189b69",
+                "suite": "com.google.common.primitives.IntsTest",
+                "counts": {
+                  "executed": 59,
+                  "failures": 0,
+                  "errors": 0
+                }
+              },
+              {
+                "path": "guava-tests_target_surefire-reports/TEST-com.google.common.primitives.LongsTest.xml",
+                "sha256": "380d131193141e35f4b379f8f6f7a13efcc6e44314135585602e1552d59fe08b",
+                "suite": "com.google.common.primitives.LongsTest",
+                "counts": {
+                  "executed": 57,
+                  "failures": 0,
+                  "errors": 0
+                }
+              },
+              {
+                "path": "guava-tests_target_surefire-reports/TEST-com.google.common.primitives.ShortsTest.xml",
+                "sha256": "54581cd732e9cf237fa28aa50bc007b8dbb4424dd6d2382d9073d75df46241c2",
+                "suite": "com.google.common.primitives.ShortsTest",
+                "counts": {
+                  "executed": 54,
+                  "failures": 0,
+                  "errors": 0
+                }
+              }
+            ],
+            "executed": 403,
+            "skipped": 0,
+            "failures": 0,
+            "errors": 0,
+            "skips": []
+          },
+          "parentDisposition": {
+            "mode": "tests",
+            "ran": 403
+          }
+        },
+        "fix": {
+          "jdk": "jdk-25.0.5-8-LTS",
+          "jdks": {
+            "jdk-11.0.33-10": {
+              "feature": 11,
+              "implementor": "Eclipse Adoptium",
+              "version": "11.0.33+10"
+            },
+            "jdk-17.0.21-9": {
+              "feature": 17,
+              "implementor": "Eclipse Adoptium",
+              "version": "17.0.21+9"
+            },
+            "jdk-21.0.13-9-LTS": {
+              "feature": 21,
+              "implementor": "Eclipse Adoptium",
+              "version": "21.0.13+9-LTS"
+            },
+            "jdk-25.0.5-8-LTS": {
+              "feature": 25,
+              "implementor": "Eclipse Adoptium",
+              "version": "25.0.5+8-LTS"
+            },
+            "jdk-temurin-27": {
+              "feature": 27,
+              "implementor": "Eclipse Adoptium",
+              "version": "27.0.1.1+4"
+            }
+          },
+          "classpath": [
+            {
+              "file": "fix/guava-999.0.0-HEAD-jre-SNAPSHOT.jar",
+              "sha256": "542c679bc96fc102e618143c1900bdea7e8d493a041b492844125cb85a1f2d36"
+            },
+            {
+              "file": "dependencies/failureaccess-1.0.3.jar",
+              "sha256": "cbfc3906b19b8f55dd7cfd6dfe0aa4532e834250d7f080bd8d211a3e246b59cb"
+            },
+            {
+              "file": "dependencies/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar",
+              "sha256": "b372a037d4230aa57fbeffdef30fd6123f9c0c2db85d0aced00c91b974f33f99"
+            },
+            {
+              "file": "dependencies/jspecify-1.0.1.jar",
+              "sha256": "070d75f261fe4c5b8202508366715f7f2d4660f88c8ef7e6d3575e48c9683b66"
+            },
+            {
+              "file": "dependencies/error_prone_annotations-2.52.0.jar",
+              "sha256": "24822b246a2da324006fc5a1c940b1d2cf9cd716e530155c39fea695d5ab01c4"
+            },
+            {
+              "file": "dependencies/j2objc-annotations-3.1.jar",
+              "sha256": "84d3a150518485f8140ea99b8a985656749629f6433c92b80c75b36aba3b099b"
+            }
+          ],
+          "preparedProviderClasses": {
+            "com.google.common.primitives.Ints": "78d8eb2572b8c18520d1d28eb870cd383dfb5bdbf0e601f0a54d8eff38a63430"
+          },
+          "inventory": {
+            "path": "verification/setups/java-pr-proof-transfer-20/out/p20-guava-8850/landed-tests/artifacts-fix.json",
+            "sha256": "3aec10e13cb415c369df355b6dfa852ee72b2f8b031e718ba5fb2fd06df61ad9"
+          },
+          "testSummary": {
+            "path": "verification/setups/java-pr-proof-transfer-20/out/p20-guava-8850/landed-tests/tests-fix.json",
+            "sha256": "7ff31ea8f374f8d6e75c9a116901d9f6a7ef1a98cfd4cc109ed703f593fda8d2"
+          },
+          "templateCounts": {
+            "tests": 411,
+            "skipped": 0,
+            "failures": 0,
+            "errors": 0,
+            "reports": 8
+          },
+          "namedXml": {
+            "files": [
+              {
+                "path": "guava-tests_target_surefire-reports/TEST-com.google.common.primitives.BooleansTest.xml",
+                "sha256": "775e77fe92fc327f45795c44d3407c5db9555dc0b93ab4c8fcc2fd71725490c0",
+                "suite": "com.google.common.primitives.BooleansTest",
+                "counts": {
+                  "executed": 42,
+                  "failures": 0,
+                  "errors": 0
+                }
+              },
+              {
+                "path": "guava-tests_target_surefire-reports/TEST-com.google.common.primitives.BytesTest.xml",
+                "sha256": "eaa6fc1bda6e1973d8486faf4417b9416a7f9cb570ae71eb70ef6d7c82c3dd74",
+                "suite": "com.google.common.primitives.BytesTest",
+                "counts": {
+                  "executed": 31,
+                  "failures": 0,
+                  "errors": 0
+                }
+              },
+              {
+                "path": "guava-tests_target_surefire-reports/TEST-com.google.common.primitives.CharsTest.xml",
+                "sha256": "fcf37706f79a2883fa61f42d8806fa4ce1a0b980081b65348d54851842537421",
+                "suite": "com.google.common.primitives.CharsTest",
+                "counts": {
+                  "executed": 48,
+                  "failures": 0,
+                  "errors": 0
+                }
+              },
+              {
+                "path": "guava-tests_target_surefire-reports/TEST-com.google.common.primitives.DoublesTest.xml",
+                "sha256": "ecddecabf89c34ec81b7cc5a48a1afac78fba22a65d2bc7673e938d5ddb72a41",
+                "suite": "com.google.common.primitives.DoublesTest",
+                "counts": {
+                  "executed": 59,
+                  "failures": 0,
+                  "errors": 0
+                }
+              },
+              {
+                "path": "guava-tests_target_surefire-reports/TEST-com.google.common.primitives.FloatsTest.xml",
+                "sha256": "d0f63b815582be1b0f23ad950a816d39475c646bd865062e9e7ed5ee12c34ba6",
+                "suite": "com.google.common.primitives.FloatsTest",
+                "counts": {
+                  "executed": 58,
+                  "failures": 0,
+                  "errors": 0
+                }
+              },
+              {
+                "path": "guava-tests_target_surefire-reports/TEST-com.google.common.primitives.IntsTest.xml",
+                "sha256": "483e26fb830c8f612785d916da41a28199d786f06e8caba8ab10c3cd7c6cf72a",
+                "suite": "com.google.common.primitives.IntsTest",
+                "counts": {
+                  "executed": 60,
+                  "failures": 0,
+                  "errors": 0
+                }
+              },
+              {
+                "path": "guava-tests_target_surefire-reports/TEST-com.google.common.primitives.LongsTest.xml",
+                "sha256": "cdcb58aeb872a7361536a1994074fddd2d05b01980835b1a6c4235b88ac909ee",
+                "suite": "com.google.common.primitives.LongsTest",
+                "counts": {
+                  "executed": 58,
+                  "failures": 0,
+                  "errors": 0
+                }
+              },
+              {
+                "path": "guava-tests_target_surefire-reports/TEST-com.google.common.primitives.ShortsTest.xml",
+                "sha256": "c29d5d87ae2d9d9951334913eefc67ec5e16d841abf87bf0a560a01a5f5dfa97",
+                "suite": "com.google.common.primitives.ShortsTest",
+                "counts": {
+                  "executed": 55,
+                  "failures": 0,
+                  "errors": 0
+                }
+              }
+            ],
+            "executed": 411,
+            "skipped": 0,
+            "failures": 0,
+            "errors": 0,
+            "skips": []
+          },
+          "parentDisposition": null
+        }
+      },
+      "namedOnlyOnFix": [
+        "com.google.common.primitives.BooleansTest#testIndexOf_arrayTargetIndexed",
+        "com.google.common.primitives.BytesTest#testIndexOf_arrayTargetIndexed",
+        "com.google.common.primitives.CharsTest#testIndexOf_arrayTargetIndexed",
+        "com.google.common.primitives.DoublesTest#testIndexOf_arrayTargetIndexed",
+        "com.google.common.primitives.FloatsTest#testIndexOf_arrayTargetIndexed",
+        "com.google.common.primitives.IntsTest#testIndexOf_arrayTargetIndexed",
+        "com.google.common.primitives.LongsTest#testIndexOf_arrayTargetIndexed",
+        "com.google.common.primitives.ShortsTest#testIndexOf_arrayTargetIndexed"
+      ],
+      "namedOnlyOnParent": [],
+      "fixedTestsOnParent": {
+        "path": "verification/setups/java-pr-proof-transfer-20/out/p20-guava-8850/landed-tests/tests-transplant.json",
+        "sha256": "79b0aba1340ab8c77b67fc3ee05011807bd60cd00d5a3ab3d6215d8a23e04676",
+        "tests": 0,
+        "skipped": 0,
+        "errors": 0,
+        "failures": 0,
+        "failing": [],
+        "buildExit": 1,
+        "verdict": "does-not-build"
+      }
+    }
+  ],
+  "guavaArchive": {
+    "job": "20261205-020000-java-pr-proof-transf-assurance-20-a1a1d738",
+    "receiptSha256": "747a5a2c9e3447e9527800011e9cff353a4242b3fa346c03e411be6b3056ad06",
+    "output": "verification/experiments/java-pr-proof-transfer-20/measurements/assurance/20/20261205-020000-java-pr-proof-transf-assurance-20-a1a1d738/result.json",
+    "outputSha256": "19d78ca0aff0918f604565f2ffdd407451f5b7d3b02e2bbc5454ff22270d518c",
+    "source": "9bd17e405082e9756526b41d000cfdb9e75d6b41",
+    "checker": [
+      {
+        "path": "verification/experiments/java-pr-proof-transfer-20/assurance/assure.py",
+        "sha256": "8f1a060e9b4f4fc30d71ce43623776ccf5a2770198822f96665fe881d41b623c"
+      },
+      {
+        "path": "verification/experiments/java-pr-proof-transfer-20/assurance/rules.py",
+        "sha256": "6ed696f4f572b4a21c571e3fd63a7c4a6fba2118167be30b2e51d24f65692454"
+      },
+      {
+        "path": "verification/experiments/java-pr-proof-transfer-20/assurance/pins.json",
+        "sha256": "4c00e34cb03b2cc6db6ef28b198afa3b5ded1a32e3d755609b5f41b2cef309b1"
+      },
+      {
+        "path": "verification/experiments/java-pr-proof-transfer-20/assurance/variants.json",
+        "sha256": "f59104efe0730969c46481b4f9edff35782fa705e873a272da86c56bc51971fb"
+      }
+    ],
+    "method": "com/google/common/primitives/Ints.indexOf:([I[III)I",
+    "guard": {
+      "parent": "Non-null int[] A,T, any Java int elements. A and T may be the same array. f=0, e=n=A.length for the legacy overload.",
+      "fix": "Non-null int[] A,T, any Java int elements. A and T may be the same array. 0 <= f <= e <= n=A.length."
+    },
+    "callerSha256": "ad002848e6adf8cb9e18f363a77d963da2245527dd1670b0d812e26ab3aa8bc9",
+    "assumptions": [
+      "Single thread, no external mutation, redefinition or instrumentation. VM classes initialized and linked.",
+      "JVM int/array, control-flow and invocation semantics",
+      "javap decoding of the exact recorded class bytes",
+      "reviewed two-loop induction rule in this file"
+    ],
+    "originalSides": {
+      "parent": {
+        "status": "checked",
+        "property": false,
+        "domain": "Non-null int[] A,T, any Java int elements. A and T may be the same array. f=0, e=n=A.length for the legacy overload.",
+        "statement": "Return the least i in [f,e] with i+T.length<=e and A[i+j]==T[j] for all 0<=j<T.length. Return -1 if none exists. Both input arrays unchanged.",
+        "frame": "Complete loop and guarded helper paths contain only local updates, array lengths, comparisons and reads. No store to either array or call in either loop.",
+        "termination": "For nonempty T, an active candidate has outer rank e-t+1-i. The inner rank is t-j. An inner increment decreases the latter. A mismatch decreases the former. Both ranks are finite nonnegative integers on their loops.",
+        "control": "changed last candidate and scalar overload",
+        "summary": "Range overload absent. The legacy whole-array search satisfies its registered rule.",
+        "method": "com/google/common/primitives/Ints.indexOf:([I[III)I",
+        "assumptions": [
+          "Single thread, no external mutation, redefinition or instrumentation. VM classes initialized and linked.",
+          "JVM int/array, control-flow and invocation semantics",
+          "javap decoding of the exact recorded class bytes",
+          "reviewed two-loop induction rule in this file"
+        ],
+        "archiveSha256": "ca47ebf92bde3a1fe4e4d0f70af8ae5628cc19047ee16f628489d1063761c3ec"
+      },
+      "fix": {
+        "status": "checked",
+        "property": true,
+        "domain": "Non-null int[] A,T, any Java int elements. A and T may be the same array. 0 <= f <= e <= n=A.length.",
+        "statement": "Return the least i in [f,e] with i+T.length<=e and A[i+j]==T[j] for all 0<=j<T.length. Return -1 if none exists. Both input arrays unchanged.",
+        "frame": "Complete loop and guarded helper paths contain only local updates, array lengths, comparisons and reads. No store to either array or call in either loop.",
+        "termination": "For nonempty T, an active candidate has outer rank e-t+1-i. The inner rank is t-j. An inner increment decreases the latter. A mismatch decreases the former. Both ranks are finite nonnegative integers on their loops.",
+        "control": "changed last candidate and scalar overload",
+        "summary": "The ranged overload returns the earliest match, terminates and preserves both arrays on the registered domain.",
+        "method": "com/google/common/primitives/Ints.indexOf:([I[III)I",
+        "assumptions": [
+          "Single thread, no external mutation, redefinition or instrumentation. VM classes initialized and linked.",
+          "JVM int/array, control-flow and invocation semantics",
+          "javap decoding of the exact recorded class bytes",
+          "reviewed two-loop induction rule in this file"
+        ],
+        "archiveSha256": "542c679bc96fc102e618143c1900bdea7e8d493a041b492844125cb85a1f2d36"
+      }
+    },
+    "scalarControl": {
+      "rejected": true,
+      "firstDifference": "instruction 1: expected string array, decoded invokestatic com/google/common/base/Preconditions.checkNotNull:(Ljava/lang/Object;)Ljava/lang/Object;",
+      "submittedDescriptor": "([IIII)I",
+      "requiredDescriptor": "([I[III)I",
+      "differentlyTyped": true,
+      "forcedBodyAlsoRejected": true,
+      "witness": "With A=[5,6], T=[5,7] and [0,2), searching for 5 returns 0. T has no occurrence."
+    }
+  }
+}

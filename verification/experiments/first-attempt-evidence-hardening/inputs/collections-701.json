@@ -1,0 +1,62 @@
+{
+  "case": "collections-701",
+  "url": "https://github.com/apache/commons-collections/pull/701",
+  "revisions": {
+    "parent": "a70ffd614602fa07d2429d76f77abcd1816d0be9",
+    "fix": "e218502f9f82237404bbce8e8ba5f81ffb467198"
+  },
+  "setup": {
+    "case": "collections-701",
+    "request": "verification/setups/first-attempt-evidence-hardening/request.json",
+    "inputLock": "verification/setups/first-attempt-evidence-hardening/input-lock.json",
+    "inputLockSha256": "4172ab024c9fcbf9b56149cfbbe36404283393f7a52905848d7838c114368e59",
+    "record": "verification/setups/first-attempt-evidence-hardening/setup-record.json",
+    "recordSha256": "708d58a303670ebc9da53e7176056f598f2fe8511b0edf137d04be1f2b784804",
+    "task": "landed-tests",
+    "level": "tests-run",
+    "readinessKey": "07b014260762a4dd60e31df3423d4a5c44e0a740905c5f5a7c23509e08c7d98e",
+    "receiptSha256": "2acb73f0e4946e862e729d1736169fc1660d32ec97e2907cc3b57c032515d11c",
+    "bundle": "c4ee9095c4035a0d28bee9f98fe564a7ffa20dd2aa00c295e8dc59a1cc99c5ca",
+    "module": ".",
+    "resolutionJob": "20261210-033219-resolve-07b014260762-collections-701-bui",
+    "taskJob": "20261210-034000-first-attempt-eviden-collections-701-land-3da4d0d6"
+  },
+  "sandbox": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+  "sides": {
+    "parent": {
+      "jdk": "jdk-21.0.13-9-LTS",
+      "orderedClasspath": [
+        {
+          "file": "parent/commons-collections4-4.6.0-SNAPSHOT.jar",
+          "sha256": "4a9f88ce04e99106580c0df5af7a9ba8e89d70496dcc7acd17dacc6271e3705a"
+        },
+        {
+          "file": "dependencies/commons-codec-1.22.0.jar",
+          "sha256": "d164fe79f262c32d9b18a0b5b2d317d1c27653d5e98fd2b998c24bf901c72ce4"
+        }
+      ],
+      "artifactInventoryOutput": {
+        "path": "verification/setups/first-attempt-evidence-hardening/out/collections-701/landed-tests/artifacts-parent.json",
+        "sha256": "f0e4e6a6f810f78dfab70c6c3731df60345446cef58be0939d866a358fb664f2"
+      }
+    },
+    "fix": {
+      "jdk": "jdk-21.0.13-9-LTS",
+      "orderedClasspath": [
+        {
+          "file": "fix/commons-collections4-4.6.0-SNAPSHOT.jar",
+          "sha256": "0ed4780e68e658ce6931362bfa1f5a0f47b149c789db217ecdba522624b354e8"
+        },
+        {
+          "file": "dependencies/commons-codec-1.22.0.jar",
+          "sha256": "d164fe79f262c32d9b18a0b5b2d317d1c27653d5e98fd2b998c24bf901c72ce4"
+        }
+      ],
+      "artifactInventoryOutput": {
+        "path": "verification/setups/first-attempt-evidence-hardening/out/collections-701/landed-tests/artifacts-fix.json",
+        "sha256": "2932d88cb6cf3c3bdf0a28043c2a7f50a9c8cd02c11ea77fce461aadaa4dde0c"
+      }
+    }
+  },
+  "locateOriginalJars": "The offline resolution receipt names its consumer log and round. Beside that log, out-ROUND/artifacts contains the original side folders. Verify each JAR against the ordered classpath. Dependency paths are the bundle entries returned by jobs/classpath.py write."
+}
