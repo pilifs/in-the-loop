@@ -1,0 +1,543 @@
+{
+  "activityCuts": {
+    "queued": {
+      "asOf": "2026-12-10T10:51:37Z",
+      "paidCohort": [
+        {
+          "invocations": {},
+          "merge": "github:3037907:1775",
+          "state": "waiting for capacity",
+          "transition": "llm-dlc/loops/queue-journal/2026-12-10/20261210T105114.848049Z-88502fefbc2c.json"
+        },
+        {
+          "invocations": {},
+          "merge": "github:3037907:1825",
+          "state": "waiting for capacity",
+          "transition": "llm-dlc/loops/queue-journal/2026-12-10/20261210T105114.848100Z-074da0ecaae7.json"
+        },
+        {
+          "invocations": {},
+          "merge": "github:3037907:1847",
+          "state": "waiting for capacity",
+          "transition": "llm-dlc/loops/queue-journal/2026-12-10/20261210T105114.848094Z-27aa37a817ba.json"
+        }
+      ],
+      "revision": "65732d00c2636b3e57651ff40a81e04d7521a685",
+      "states": {
+        "assessed-only": 36,
+        "published": 8,
+        "waiting for capacity": 3
+      }
+    },
+    "running": {
+      "asOf": "2026-12-10T14:23:11Z",
+      "paidCohort": [
+        {
+          "invocations": {
+            "generate": {
+              "client": "codex",
+              "effort": "medium",
+              "model": "gpt-6.2-astra"
+            }
+          },
+          "merge": "github:3037907:1775",
+          "state": "running",
+          "transition": "llm-dlc/loops/queue-journal/2026-12-10/20261210T140827.105124Z-7fd79b24da4b.json"
+        },
+        {
+          "invocations": {
+            "generate": {
+              "client": "codex",
+              "effort": "medium",
+              "model": "gpt-6.2-astra"
+            }
+          },
+          "merge": "github:3037907:1825",
+          "state": "running",
+          "transition": "llm-dlc/loops/queue-journal/2026-12-10/20261210T141254.468850Z-98f5dc58b155.json"
+        },
+        {
+          "invocations": {
+            "generate": {
+              "client": "codex",
+              "effort": "low",
+              "model": "gpt-6.2-astra"
+            }
+          },
+          "merge": "github:3037907:1847",
+          "state": "running",
+          "transition": "llm-dlc/loops/queue-journal/2026-12-10/20261210T141042.249373Z-735422143ffc.json"
+        }
+      ],
+      "revision": "f7e528860415fb315ff6896a71e4ed45def12514",
+      "states": {
+        "assessed-only": 36,
+        "published": 8,
+        "running": 3
+      }
+    }
+  },
+  "asOf": "2026-12-10T19:00:50Z",
+  "effortPolicy": {
+    "actualToolRevisions": [
+      "8e3c515978c4701ad7cff7c556e40ec646fdec23"
+    ],
+    "launchesAndEscalation": {
+      "path": "verification/experiments/continuous-merged-pr-verification/effort-readback.json",
+      "sha256": "d1d201a0a777fbfc9f2f7f62bd6d05f7bdab2834d365c53fd6b799a2b1cb4a38"
+    },
+    "name": "merged-subject-effort/v1",
+    "preGenerationHistory": "7fe537ab83e342446af9cb63da56074c0318af4c",
+    "registrationCutoffs": [
+      "2026-12-10T10:29:03Z",
+      "2026-12-10T18:39:01Z"
+    ]
+  },
+  "family": "in-the-loop-continuous-merged-pr-verific",
+  "familyRoleControl": {
+    "domainEffortReceipt": "verification/projects/fasterxml/jackson-core/1775/df87d1349465a6da36d6e4c8865188436e8010b3-4841eca40fcce70900cd67a87c33d103183a894c/assembly/df13ab0142d548dc8adc2173c22c56a4e3318e3e2163792d821c88390a9a0d24/effort-domain.json",
+    "domainStartedAt": "2026-12-10T17:52:57Z",
+    "lock": "verification/setups/pr-jackson-core-1775-0c856beed399/input-lock.json",
+    "lockSha256": "aca495a2a3774975c4c135fa6b59d43109241a675c1f2e1a570d6f76980dfd3f",
+    "merge": 1775,
+    "missingTask": "caller-runtime",
+    "newPaidStarts": 0,
+    "plan": {
+      "path": "verification/projects/fasterxml/jackson-core/1775/df87d1349465a6da36d6e4c8865188436e8010b3-4841eca40fcce70900cd67a87c33d103183a894c/plan.json",
+      "revision": "19400b9c58d002cebbef03a0b8de9c2d548ffd29",
+      "roles": {
+        "compile": {
+          "match": "compatible",
+          "task": "caller-runtime",
+          "version": "21"
+        },
+        "observation": {
+          "match": "compatible",
+          "task": "caller-runtime",
+          "version": "21"
+        }
+      },
+      "sha256": "7585b9801efb4228eff46b8d0e86f17e06a8332de29022dffc62eac936b88879"
+    },
+    "planCommittedAt": "2026-12-10T14:35:20Z",
+    "qualifiedRoles": {
+      "compile": {
+        "jobReceiptSha256": "4216630562900d7c0085bf50047044e9941fa844a0f2b9900c2274ea5b8ce80f",
+        "receiptKey": "6b6f230d2e7fc0aa0b5f7b3397a4737a4e607ba28315bbe13e1241cc3d47aaa2",
+        "requested": {
+          "match": "compatible",
+          "task": "caller-runtime",
+          "version": "21"
+        },
+        "resolved": {
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "vendor": "Eclipse Adoptium",
+          "version": "21.0.13+9-LTS"
+        },
+        "revisions": {
+          "fix": "4841eca40fcce70900cd67a87c33d103183a894c",
+          "parent": "df87d1349465a6da36d6e4c8865188436e8010b3"
+        }
+      },
+      "observation": {
+        "jobReceiptSha256": "4216630562900d7c0085bf50047044e9941fa844a0f2b9900c2274ea5b8ce80f",
+        "receiptKey": "6b6f230d2e7fc0aa0b5f7b3397a4737a4e607ba28315bbe13e1241cc3d47aaa2",
+        "requested": {
+          "match": "compatible",
+          "task": "caller-runtime",
+          "version": "21"
+        },
+        "resolved": {
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "vendor": "Eclipse Adoptium",
+          "version": "21.0.13+9-LTS"
+        },
+        "revisions": {
+          "fix": "4841eca40fcce70900cd67a87c33d103183a894c",
+          "parent": "df87d1349465a6da36d6e4c8865188436e8010b3"
+        }
+      }
+    },
+    "scope": "Frozen plan and actual launch lock. The missing caller task is an isolated negative control.",
+    "sibling": {
+      "path": "verification/projects/fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/intake-07-serial-lifecycle/review.json",
+      "publishedAt": "2026-12-10T15:48:55Z",
+      "sha256": "9c78b8bdec9110a64d48118e5d40e64a6e9900f3aeb1251df1e75a599223a871"
+    },
+    "stops": [
+      "compile: the requested task has no passed readiness receipt: the plan names `caller-runtime`, and the setup has no passed task of that name and records no mapping for it (its tasks: `landed-tests` at `tests-run`, `rebuilt-inputs` at `builds`). Add the task, map it to one that meets the role (`jobs/setup.py map`), or revise the plan to name the task that was prepared (`project_plan.py revise`)",
+      "compile: the requested task has no passed readiness receipt: the plan names `caller-runtime`, and the setup has no passed task of that name and records no mapping for it (its tasks: `landed-tests` at `tests-run`, `rebuilt-inputs` at `builds`). Add the task, map it to one that meets the role (`jobs/setup.py map`), or revise the plan to name the task that was prepared (`project_plan.py revise`)"
+    ]
+  },
+  "freshAndResumed": {
+    "comparisons": {
+      "freshMatchesCommitted": true,
+      "resumedMatchesCommitted": true
+    },
+    "readerEnvironment": "empty home and XDG state, Git transports and lazy fetch disabled during rendering",
+    "resumedRevision": "6cd91f107295287e98aa0ddac7e36392e7695f49",
+    "revision": "6cd91f107295287e98aa0ddac7e36392e7695f49",
+    "settledCommand": [
+      "python3",
+      "llm-dlc/tools/merge_project.py",
+      "verification/experiments/continuous-merged-pr-verification/commissioning.json",
+      "--initial-view",
+      "verification/experiments/continuous-merged-pr-verification/initial-view.json",
+      "--round-result",
+      "llm-dlc/loops/rounds/in-the-loop-continuous-merged-pr-verific/1/results/0ba080beaf95663ab5343bedf10aabbd9c6f1e95b54d33f1b0bb7602ca6b59d5.json",
+      "--round-result",
+      "llm-dlc/loops/rounds/in-the-loop-continuous-merged-pr-verific/2/results/553efde6c8bebdec4411366ceab76d7f29899ff7305d6bd27584d6fc62370df3.json",
+      "--output",
+      "verification/experiments/continuous-merged-pr-verification/project-view"
+    ],
+    "source": "local Git clone of the landed history, no object alternates or jj state",
+    "unavailableOriginalCommits": [
+      "f78fec975a39cf4d78a87aedea2437c2eee9f04e",
+      "2447616a4a77847c031314d9bda2a4eac68202a3",
+      "d8c2b794fbdfe53c9bfe80120d7a06c77c021684",
+      "50bf35b70b1ca331506a7ba5d1f73de1d9e98754"
+    ],
+    "views": {
+      "json": "5d7eed1c1f872e12b520304bc3ab827808a94ef4dc1c8496c894fc523367aac0",
+      "md": "c855768bf005d99e19a0236f5616c8adf3f2d772f440d7841ac7d9a57f3dca87"
+    }
+  },
+  "guardedWriter": {
+    "attempt": "20261210-184046-reopen-pending-and-published-jackson-rev-a0366d7e00ec.001.87d355",
+    "collector": "2f61f69afde317ca47591639aad09fd84f14f888",
+    "collectorReceiptSha256": "fa8f6e8168583019a33cb98eb9acb375d8ee80b542f7f07544fd73b7e138baae",
+    "job": "20261210-184046-reopen-pending-and-published-jackson-rev-a0366d7e00ec",
+    "packet": {
+      "path": "verification/experiments/continuous-merged-pr-verification/publication-check.json",
+      "sha256": "2958458ffa5e864232d5c449e095386110004ad9d2d0f0dfdcda0f88cc6f6d37"
+    }
+  },
+  "modeRehearsal": {
+    "actions": [
+      {
+        "action": "pause-admission",
+        "after": "9c023badf87efc669a343c0ab1dc99ae211d8888bc2593903e52156715294891",
+        "aggregate": "github:3038937",
+        "at": "2026-12-10T19:37:40Z",
+        "cause": "d3c79db0dd0a643fd248c8c4cf8376eba5f9b7cededeb44ab95ee76d6fda0823",
+        "end": null,
+        "id": "e75a23379d0610aabb212de1184063617b5511625288a5bfdf0fecfa94991b62",
+        "kind": "MergeOperatorAction",
+        "reads": {
+          "poll": "3b11db4965fa631a412c233e0732f9fe25a80ae53bd698c4dd2346ea0254c41a",
+          "reconcile": "9c023badf87efc669a343c0ab1dc99ae211d8888bc2593903e52156715294891"
+        },
+        "reason": "Prepare the isolated pilot",
+        "repository": "github:3038937",
+        "schema": "itl-writer-event/v1",
+        "start": null
+      },
+      {
+        "action": "mode-execution",
+        "after": "e75a23379d0610aabb212de1184063617b5511625288a5bfdf0fecfa94991b62",
+        "aggregate": "github:3038937",
+        "at": "2026-12-10T19:37:40Z",
+        "cause": "1e0895b89a9a1324fcfe37ff436af3537306912d0439b6898e6b1777b993b1fb",
+        "end": null,
+        "id": "817d012811fc59c5636ba962b4e43934b6bc91cb63b201215850f24fcd6a4508",
+        "kind": "MergeOperatorAction",
+        "reads": {
+          "poll": "3b11db4965fa631a412c233e0732f9fe25a80ae53bd698c4dd2346ea0254c41a",
+          "reconcile": "9c023badf87efc669a343c0ab1dc99ae211d8888bc2593903e52156715294891"
+        },
+        "reason": "Isolated commissioning readback",
+        "repository": "github:3038937",
+        "schema": "itl-writer-event/v1",
+        "start": null
+      },
+      {
+        "action": "resume",
+        "after": "817d012811fc59c5636ba962b4e43934b6bc91cb63b201215850f24fcd6a4508",
+        "aggregate": "github:3038937",
+        "at": "2026-12-10T19:37:40Z",
+        "cause": "b5a34a24ed23fe7b5ed22b53dbbcfb1ff1f25ff1bddf12fef25629a7d287e6fc",
+        "end": null,
+        "id": "76c15619b2a59bbce3317a84a9342930986592d7dfcaeb6adbbc2e891bd934d3",
+        "kind": "MergeOperatorAction",
+        "reads": {
+          "poll": "3b11db4965fa631a412c233e0732f9fe25a80ae53bd698c4dd2346ea0254c41a",
+          "reconcile": "9c023badf87efc669a343c0ab1dc99ae211d8888bc2593903e52156715294891"
+        },
+        "reason": "Admit the isolated pilot",
+        "repository": "github:3038937",
+        "schema": "itl-writer-event/v1",
+        "start": null
+      },
+      {
+        "action": "reserve",
+        "after": "76c15619b2a59bbce3317a84a9342930986592d7dfcaeb6adbbc2e891bd934d3",
+        "aggregate": "github:3038937",
+        "at": "2026-12-10T19:37:40Z",
+        "cause": "487dd439b31844cbb2c6a798f2388f528e37a7db3f62c7ce780026248c28e010",
+        "end": "2026-12-01T00:00:00Z",
+        "id": "9b0e6be7d69d3920544ce6dd0e6e9df3fa277374cb6a12418273005f5200db1e",
+        "kind": "MergeOperatorAction",
+        "reads": {
+          "poll": "3b11db4965fa631a412c233e0732f9fe25a80ae53bd698c4dd2346ea0254c41a",
+          "reconcile": "9c023badf87efc669a343c0ab1dc99ae211d8888bc2593903e52156715294891"
+        },
+        "reason": "Isolated commissioning reservation",
+        "repository": "github:3038937",
+        "schema": "itl-writer-event/v1",
+        "start": "2026-11-01T00:00:00Z"
+      },
+      {
+        "action": "mode-shadow",
+        "after": "9b0e6be7d69d3920544ce6dd0e6e9df3fa277374cb6a12418273005f5200db1e",
+        "aggregate": "github:3038937",
+        "at": "2026-12-10T19:37:40Z",
+        "cause": "57f002fc61707f6e2fea81bfbc4cb7bd662c544abae9db9eb32941e3677f57a6",
+        "end": null,
+        "id": "1aa8ddc3437a014692511d96e5801e9b764cace887028c40fd8bc613d5b2f5fc",
+        "kind": "MergeOperatorAction",
+        "reads": {
+          "poll": "3b11db4965fa631a412c233e0732f9fe25a80ae53bd698c4dd2346ea0254c41a",
+          "reconcile": "9c023badf87efc669a343c0ab1dc99ae211d8888bc2593903e52156715294891"
+        },
+        "reason": "Return the isolated enrollment to shadow",
+        "repository": "github:3038937",
+        "schema": "itl-writer-event/v1",
+        "start": null
+      }
+    ],
+    "afterResume": {
+      "dispositions": {
+        "pin-blocked": 5,
+        "ready-for-assessment": 89
+      },
+      "enrollment": "423ad399daddbd1d41e31ce537161978764c10d8ecc93f222ecaa6eb3abe4ca7",
+      "frontier": "2026-12-10T09:01:50Z",
+      "gate": "resume",
+      "mode": "execution",
+      "population": 94,
+      "updateWatermark": "2026-12-10T09:03:26Z"
+    },
+    "afterReturn": {
+      "dispositions": {
+        "reserved": 66,
+        "shadow": 28
+      },
+      "enrollment": "423ad399daddbd1d41e31ce537161978764c10d8ecc93f222ecaa6eb3abe4ca7",
+      "frontier": "2026-12-10T09:01:50Z",
+      "gate": "resume",
+      "mode": "shadow",
+      "population": 94,
+      "updateWatermark": "2026-12-10T09:03:26Z"
+    },
+    "afterSwitch": {
+      "dispositions": {
+        "paused": 94
+      },
+      "enrollment": "423ad399daddbd1d41e31ce537161978764c10d8ecc93f222ecaa6eb3abe4ca7",
+      "frontier": "2026-12-10T09:01:50Z",
+      "gate": "pause-admission",
+      "mode": "execution",
+      "population": 94,
+      "updateWatermark": "2026-12-10T09:03:26Z"
+    },
+    "before": {
+      "dispositions": {
+        "shadow": 94
+      },
+      "enrollment": "423ad399daddbd1d41e31ce537161978764c10d8ecc93f222ecaa6eb3abe4ca7",
+      "frontier": "2026-12-10T09:01:50Z",
+      "gate": "resume",
+      "mode": "shadow",
+      "population": 94,
+      "updateWatermark": "2026-12-10T09:03:26Z"
+    },
+    "duplicateSameId": true,
+    "restore": {
+      "core": 60,
+      "databind": 106
+    },
+    "restoreAgain": {
+      "core": 0,
+      "databind": 0
+    },
+    "scope": "isolated newly restored private state, no dispatcher invoked"
+  },
+  "productRevision": "6cd91f107295287e98aa0ddac7e36392e7695f49",
+  "qualificationContracts": {
+    "discovery06": "8293048c68d3abd5f09cbc938f8dbd29c20f5915",
+    "preflight": {
+      "path": "verification/experiments/continuous-merged-pr-verification/preflight.json",
+      "sha256": "62c1e14f1662c780578b938ee5bde334b29c30adfb60f178eff2f7854808ab43"
+    },
+    "writerAndEvidence": {
+      "baseQualifier": "ab9ed11bfe7c2d67de6f34a49d151c1862493ed3843ca3accc8bf3f1e29dc8e8",
+      "certificateDetailsImplementation": {
+        "path": "llm-dlc/tools/certificate_details.py",
+        "sha256": "808e7266acda852d912ebaaebad05aa92b7dc9104a6b13e67f3cc59e05f86f6b"
+      },
+      "certificateDetailsProduct": "db6a02de14ca1f08dbba2919c36cb36e222c6773",
+      "certificateDetailsVersion": "checked-method-witnesses/v1",
+      "eligible": [
+        "jsoup-2615 q6/q9 on the original deployments",
+        "codec-434 finite one-byte JVM census for the ASCII mapping",
+        "guava-8850 authentic archived checked method with bounded witnesses"
+      ],
+      "finiteQualifier": {
+        "path": "llm-dlc/tools/project_selector_domain.py",
+        "sha256": "a5ed699d109697b4489f0be8e94d8064779d72099f0946e3372a080aee08e834"
+      },
+      "independentUse": "Both transfer routes need a comparable fresh, unexposed registration with its own passing preservation control.",
+      "product04": "4286893b15dc33772fdc07dffcfb28a0ca9ebf4f",
+      "writer02": "04b284e645186328c8f360ff8fee2d3ad39099b1",
+      "writer03": "75e9b60ade37470ae308a766cc6bcf273fc92a42"
+    }
+  },
+  "schema": "merged-pr-commissioning-handoff/v1",
+  "sealedRounds": [
+    {
+      "plan": "a4381cc6391f3b83cbd1a50e33bdbcd4f7cabbf70af1d5e1999f2081d1950aba",
+      "receipt": {
+        "path": "llm-dlc/loops/rounds/in-the-loop-continuous-merged-pr-verific/1/results/0ba080beaf95663ab5343bedf10aabbd9c6f1e95b54d33f1b0bb7602ca6b59d5.json",
+        "sha256": "4e580bc765876eee30e690f5808242ddc0f6c6847b5adcc970cc9649d9da39af"
+      },
+      "releaseTree": "c1a706c174d641cbc18aa48b309e48c11245ea82"
+    },
+    {
+      "plan": "2d02349e52e7f94e5a028af8bc83bcde0301148a68b5f46751ef97024af33c25",
+      "receipt": {
+        "path": "llm-dlc/loops/rounds/in-the-loop-continuous-merged-pr-verific/2/results/553efde6c8bebdec4411366ceab76d7f29899ff7305d6bd27584d6fc62370df3.json",
+        "sha256": "bc71c258d541fd66f4395ffcca1670c64af4e4a73d4f8a08baf16e7ad8780b10"
+      },
+      "releaseTree": "cba757008e87377dd2f739a344f8dd3b3dbc3a5a"
+    }
+  ],
+  "sourceReadbacks": [
+    {
+      "generation": "6d261915318a313accfed4682d7875801f0873ca9171b601149d18dd6ff48604",
+      "merge": "github:3037907:1823",
+      "originalSlot": "readme-coordinate--original",
+      "review": {
+        "commit": "2447616a4a77847c031314d9bda2a4eac68202a3",
+        "review": "verification/projects/fasterxml/jackson-core/1823/cfb64605348b568451352444d8d2dd359c6eb529-6e4e082dbede520fbc6d87353cddbe918df778ba/assessments/intake-07-source-handoff/review.json",
+        "reviewSha256": "544e4049e9982b5f68b6a19b43ce6a4ce404e976acdd083688c574365604a455"
+      },
+      "sourceOwner": "pr-jackson-core-1823-ba0715e7ac85",
+      "transition": {
+        "path": "llm-dlc/loops/queue-journal/2026-12-10/20261210T185840.702395Z-d0b43edaedea.json",
+        "sha256": "d0b43edaedea3811c430a3fbbb41f29946c42146aee6ac76297ed8c65cd992a7"
+      }
+    },
+    {
+      "generation": "7136cc704e81d52489224c32016e1d254adb46c6c365b8b19c1164eb0293962d",
+      "merge": "github:3037907:1810",
+      "originalSlot": "workflow-references--original",
+      "review": {
+        "commit": "d8c2b794fbdfe53c9bfe80120d7a06c77c021684",
+        "review": "verification/projects/fasterxml/jackson-core/1810/17030567251d2a1a8e9ff834cbc7417cbc300b0d-a758cb51934170553b465431b6932f4a3df0813e/assessments/intake-07-source-handoff/review.json",
+        "reviewSha256": "5e44a20515c443dfe698bbcbc50c39506a4d77fad4c529e45ad15b32833c7fad"
+      },
+      "sourceOwner": "pr-jackson-core-1810-510d0c52b127",
+      "transition": {
+        "path": "llm-dlc/loops/queue-journal/2026-12-10/20261210T185928.453826Z-e9a14e0135f5.json",
+        "sha256": "e9a14e0135f5c3d0c76aeb2103dfa74bfb1f9a2443ed7f14353d9b61e449e9d2"
+      }
+    },
+    {
+      "generation": "4b6c6f92925953be40ccc102004f2fc82aaefdded6c66bbb64fd28a18818f9c2",
+      "merge": "github:3037907:1807",
+      "originalSlot": "junit-discovery--original",
+      "review": {
+        "commit": "50bf35b70b1ca331506a7ba5d1f73de1d9e98754",
+        "review": "verification/projects/fasterxml/jackson-core/1807/1a69c6414766fbfbf667c56e4a6e19cf3b8e7b4d-681737f17ab15cce2c28f07d037ba35dc811f36c/assessments/intake-07-source-handoff/review.json",
+        "reviewSha256": "fc960e6b7f77391e7bbb4e80ac0d2ae0f79bc911c7e0749962d23ed9ba8309b7"
+      },
+      "sourceOwner": "pr-jackson-core-1807-ff2624946c5a",
+      "transition": {
+        "path": "llm-dlc/loops/queue-journal/2026-12-10/20261210T190002.284226Z-875f35c89c9b.json",
+        "sha256": "875f35c89c9bc54931f16197f31ac5c437ff57aa3ec98e85721885571d360613"
+      }
+    }
+  ],
+  "sources": [
+    {
+      "lastChange": "8f29f36152dc160276cbd0bdc132ff4c110e6dcf",
+      "path": "llm-dlc/tools/merge_intake.py",
+      "sha256": "6ad19b4989c83413123ca09e14fd1961557d8935323c0740320a2ebfc4bb871d"
+    },
+    {
+      "lastChange": "e5b7dd336e1adb284462fc531717daf5e6d2849c",
+      "path": "llm-dlc/tools/merge_discovery.py",
+      "sha256": "ecfdfb6f651f2f550f4b28b3557cdc842acaf5905cc976d116d70ac1b8b30182"
+    },
+    {
+      "lastChange": "e5b7dd336e1adb284462fc531717daf5e6d2849c",
+      "path": "llm-dlc/tools/merge_project.py",
+      "sha256": "5337f0f6796fd21fca2d1839e79a28de0c6594b41852ebebd9f542c98dfd6fd9"
+    },
+    {
+      "lastChange": "e5b7dd336e1adb284462fc531717daf5e6d2849c",
+      "path": "llm-dlc/tools/merge_portfolio.py",
+      "sha256": "a30b1e5700442910e0652e7f1ab088faa1670ff8457d3f5d8d324c23a898ebe0"
+    },
+    {
+      "lastChange": "6cd91f107295287e98aa0ddac7e36392e7695f49",
+      "path": "llm-dlc/tools/merge_wave_view.py",
+      "sha256": "f8bc55ec759052c03dd8c044c3352d365fe2bdd19bb16fafa3f47125e0edc935"
+    },
+    {
+      "lastChange": "d9d340b4d3a275090307860087b606c17752e713",
+      "path": "llm-dlc/tools/project_routing.py",
+      "sha256": "177c29e569a3caf4564af7af3c1034d7a3c12163f2282ea90a513f104f9e3ff6"
+    },
+    {
+      "lastChange": "d9d340b4d3a275090307860087b606c17752e713",
+      "path": "llm-dlc/tools/proof_line.py",
+      "sha256": "709eb0a93d3a7858e5fe45fa82646fefe4ba63da1f5c24efca2073c3a483c14b"
+    },
+    {
+      "lastChange": "4f7dcc5b210ce5e2c5194d8e35adcf2ede41e756",
+      "path": "llm-dlc/tools/project_environment.py",
+      "sha256": "4aed8d286ab3fcfcbf35d9774e36d3aaeb1468d94d288c8d4f1bda2fd24342a1"
+    },
+    {
+      "lastChange": "801e2f440f08573d24d54c0800e38a1cf901a365",
+      "path": "llm-dlc/tools/project_review.py",
+      "sha256": "42d9506868b805d6d6fe1fb8decb37272869d9146e718bb12a9439fae766e513"
+    },
+    {
+      "lastChange": "4e0d9e7c43a797560710c84328c7ede52ab7ec0d",
+      "path": "llm-dlc/tools/merge_provider.py",
+      "sha256": "74edd53ecd28426b30d387a882e7cf9f7040297f4924969029f236b63170c3a9"
+    },
+    {
+      "lastChange": "d0e558d09cfaade5e1753e254814ce780e710b6d",
+      "path": "jobs/profiles/fasterxml/jackson-core.json",
+      "sha256": "3ece3595c1046e1fd6e2f7fb92fee91bd241a51380e9e2935f84d73a8655c2d4"
+    },
+    {
+      "lastChange": "d0e558d09cfaade5e1753e254814ce780e710b6d",
+      "path": "jobs/profiles/fasterxml/jackson-databind.json",
+      "sha256": "ef7d4437421b47adc767562da2062692c2ea77c4a6e39db9b287ac2ccb7a87e1"
+    }
+  ],
+  "successors": {
+    "08": "Six disclosed merges across three repositories. Reuse the intake receipts and preserve the original bounds.",
+    "09": "Freeze and reserve a new prospective Core watermark, matched independent arms and audit before exposure. Own effort savings, sustained latency and the Databind decision.",
+    "12": "No named successor for the released Core #1818 caller found on the commissioned line. Keep future release confirmation separate."
+  },
+  "views": {
+    "human": {
+      "path": "verification/experiments/continuous-merged-pr-verification/project-view.md",
+      "sha256": "c855768bf005d99e19a0236f5616c8adf3f2d772f440d7841ac7d9a57f3dca87"
+    },
+    "initial": {
+      "path": "verification/experiments/continuous-merged-pr-verification/initial-view.json",
+      "sha256": "89c8df82a81f73f0b9812d104c75edca2514e68c194acaaa62f7180bf0a8dd32"
+    },
+    "machine": {
+      "path": "verification/experiments/continuous-merged-pr-verification/project-view.json",
+      "sha256": "5d7eed1c1f872e12b520304bc3ab827808a94ef4dc1c8496c894fc523367aac0"
+    }
+  },
+  "watermark": "2026-12-10T09:01:50Z"
+}

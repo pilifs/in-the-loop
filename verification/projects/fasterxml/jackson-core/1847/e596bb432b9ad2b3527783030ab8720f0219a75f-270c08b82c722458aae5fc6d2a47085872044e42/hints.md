@@ -1,0 +1,5 @@
+# Jackson Core 2.x filtering parser
+
+For a replay of #1847, bind `com.fasterxml.jackson.core.filter.FilteringParserDelegate` to the original Core JAR on each pin. The registered caller uses `INCLUDE_NON_NULL`, selects property `b` and consumes the stream through EOF. When `a` precedes `b`, the landed parser exposes the name before the integer. The reversed order and unfiltered traversal supply controls. The six histories per side include copy and public-name readbacks. Compare the caller digest, first defining archive, classpath order and observation JDK before using the low-effort replay route. [Plan](plan.json) · [Exact observations](runs/20261210-104930-pr-jackson-core-1847-review-dbec09b5/observations.json)
+
+The recorded setup used Core 2.24.0-SNAPSHOT, the reconstructed Jackson base/BOM at `a85d157eb179`, FastDoubleParser 2.0.1 and Eclipse Adoptium 21.0.13+9-LTS. The 3.1 assessment uses a different namespace and artifacts. A changed caller order, missing JDK match or new dependency requires a new qualification. [Deployments](original-deployment.json) · [Setup and class origins](evidence-notes.md)

@@ -335,7 +335,9 @@ def view(events, start, end, as_of, catalog=None):
         return hi
     frontier = through(cfg["start"], max([cfg["start"], *(w["end"] for w in coverage)]))
     actions = [e for e in events if e["kind"] == "MergeOperatorAction"]
-    mode = next((e["action"] for e in reversed(actions) if e["action"] != "reserve"), "pause-admission")
+    mode = next((e["action"] for e in reversed(actions) if e["action"] in ("pause-admission", "resume")), "pause-admission")
+    mode_action = next((e for e in reversed(actions) if e["action"] in ("mode-shadow", "mode-execution")), None)
+    effective_mode = mode_action["action"].removeprefix("mode-") if mode_action else cfg["mode"]
     selected = within(history, start, end)
     rows = []
     for n, event in selected.items():
@@ -344,7 +346,7 @@ def view(events, start, end, as_of, catalog=None):
         pair = [f["pin"]["before"], f["pin"]["after"]] if f["pin"] else None
         reviews = [{**r, "pairMatches": r["pair"] == pair} for r in refs.get("reviews", [])]
         reserved = [a["id"] for a in actions if a["action"] == "reserve" and a["start"] <= f["mergedAt"] < a["end"]]
-        disposition = ("reserved" if reserved else "shadow" if cfg["mode"] == "shadow" else
+        disposition = ("reserved" if reserved else "shadow" if effective_mode == "shadow" else
                        "paused" if mode == "pause-admission" else "pin-blocked" if not pair else
                        "awaiting-reconciliation" if not cfg["start"] <= f["mergedAt"] < frontier else "ready-for-assessment")
         rows.append({"identity": event["aggregate"], "number": n, **f, "receipt": event["id"], "supersedes": event["supersedes"],
@@ -378,7 +380,7 @@ def view(events, start, end, as_of, catalog=None):
     unresolved = [r["number"] for r in rows if not r["pin"]]
     return {"schema": "merge-discovery-roster/v1", "enrollment": cfg, "enrollmentReceipt": first["id"],
             "currentName": polls[-1]["name"] if polls else cfg["originalName"], "interval": [start, end], "asOf": as_of,
-            "admission": mode, "actions": actions, "coverage": coverage, "intervalCoverage": exact,
+            "admission": mode, **({"effectiveMode": effective_mode} if mode_action else {}), "actions": actions, "coverage": coverage, "intervalCoverage": exact,
             "lastCompleteFrontier": frontier, "updateWatermark": watermark, "nextPollAt": due(events), "lastSuccessfulRead": last_read,
             "lastSuccessfulReadAgeSeconds": age(last_read), "frontierLagSeconds": age(frontier), "updateLagSeconds": age(watermark),
             "openReads": list(pending_reads), "lastAttempt": {k: finished[-1].get(k) for k in ("id","operation","at","complete","source","reason","retryAt")} if finished else None,
@@ -393,7 +395,7 @@ def markdown(doc):
     lines = [f"# {doc['currentName']} merged pull requests", "", f"UTC interval [{interval}). As of {doc['asOf']}.",
              f"Observed {doc['population']}. Independently confirmed {coverage.get('confirmed') if coverage.get('complete') else 'unavailable'}.",
              f"Update watermark {doc['updateWatermark']}. Complete frontier {doc['lastCompleteFrontier']}.",
-             f"Admission {doc['admission']}. Update lag {doc['updateLagSeconds']} seconds. Open pins {doc['unresolvedPins']}.",
+             (f"Enrollment mode {doc['effectiveMode']}. " if "effectiveMode" in doc else "") + f"Admission {doc['admission']}. Update lag {doc['updateLagSeconds']} seconds. Open pins {doc['unresolvedPins']}.",
              f"Roster digest `{doc['rosterDigest']}`. Pin rate {doc['pinnedRate'] if doc['pinnedRate'] is not None else 'unavailable'}.",
              "", "| PR | Branch | Merge time | Comparison or first blocker | Reviews |", "| --- | --- | --- | --- | --- |"]
     for r in doc["rows"]:
@@ -494,7 +496,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--state", type=Path, default=Path(os.environ.get("XDG_STATE_HOME", Path.home()/".local/state")) / "in-the-loop/merge-discovery")
     subs = parser.add_subparsers(dest="command", required=True)
-    for name in ("enroll","poll","poll-due","reconcile","pause-admission","resume","reserve","status","export","restore"):
+    for name in ("enroll","poll","poll-due","reconcile","pause-admission","resume","set-mode","reserve","status","export","restore"):
         cmd = subs.add_parser(name)
         if name in ("enroll","poll","reconcile"):
             group = cmd.add_mutually_exclusive_group()
@@ -517,7 +519,9 @@ def main(argv=None):
         if name in ("status","export"):
             cmd.add_argument("--as-of")
             cmd.add_argument("--catalog", type=Path)
-        if name in ("pause-admission","resume","reserve"):
+        if name == "set-mode":
+            cmd.add_argument("mode", choices=("shadow", "execution"))
+        if name in ("pause-admission","resume","reserve","set-mode"):
             cmd.add_argument("--reason", required=True)
         if name == "status":
             cmd.add_argument("--format", choices=("json","md"), default="json")
@@ -550,6 +554,8 @@ def main(argv=None):
                                       end=getattr(a,"end",None), since=getattr(a,"since",None), size=getattr(a,"page_size",50))
             elif a.command == "poll-due":
                 answer = poll_due(journal)
+            elif a.command == "set-mode":
+                answer = operator(journal, a.repo, "mode-" + a.mode, utc(), a.reason)
             elif a.command in ("pause-admission","resume","reserve"):
                 answer = operator(journal, a.repo, a.command, utc(), a.reason, getattr(a,"start",None), getattr(a,"end",None))
             elif a.command == "restore":
