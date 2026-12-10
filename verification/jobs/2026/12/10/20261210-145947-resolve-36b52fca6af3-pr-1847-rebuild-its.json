@@ -1,0 +1,72 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261210-145947-resolve-36b52fca6af3-pr-1847-rebuild-its",
+  "title": "Resolve readiness 36b52fca6af3: pr-1847: rebuild its unreleased inputs (jackson-bom) from their own repositories",
+  "description": "Makes the operation in verification/readiness/36b52fca6af3f70f6041770b8b0abdfb28f0eaf5f0afb11e95c03470e26209e2.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261210-104930-pr-jackson-core-1847-pr-1847-rebuilt-inpu-5a35f52e.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "36b52fca6af3f70f6041770b8b0abdfb28f0eaf5f0afb11e95c03470e26209e2"
+    ],
+    "proof-line": [
+      "verification/projects/fasterxml/jackson-core/1847/e596bb432b9ad2b3527783030ab8720f0219a75f-270c08b82c722458aae5fc6d2a47085872044e42"
+    ],
+    "proof-generation": [
+      "5f988146e1cfcd39dc1faf2be49134053a3cf23a671d2d0cd0ecf3a5564e25ba"
+    ],
+    "proof-producer": [
+      "pr-jackson-core-1847-d9781829fdf3-brief-setup"
+    ],
+    "proof-family": [
+      "in-the-loop-continuous-merged-pr-verific"
+    ],
+    "proof-operation": [
+      "36b52fca6af3f70f6041770b8b0abdfb28f0eaf5f0afb11e95c03470e26209e2"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261210-104930-pr-jackson-core-1847-pr-1847-rebuilt-inpu-5a35f52e"
+    ],
+    "paths": [
+      "verification/readiness/36b52fca6af3f70f6041770b8b0abdfb28f0eaf5f0afb11e95c03470e26209e2.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "pr-1847",
+  "submitted": {
+    "at": "2026-12-10T14:59:47+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the pr-jackson-core-1825-10df6e5d680b-brief run",
+    "phase": "watcher"
+  },
+  "source": {
+    "revision": "e9d56b3d4ad58229b2a0f0e7a92376f5bad2b2aa"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "30m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/36b52fca6af3f70f6041770b8b0abdfb28f0eaf5f0afb11e95c03470e26209e2.json --receipt verification/readiness/receipts/36b52fca6af3f70f6041770b8b0abdfb28f0eaf5f0afb11e95c03470e26209e2.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/36b52fca6af3f70f6041770b8b0abdfb28f0eaf5f0afb11e95c03470e26209e2.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}
