@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 import subprocess
 import sys
+import tempfile
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
@@ -10,6 +11,7 @@ sys.path[:0] = [str(ROOT/"lib/python"),str(ROOT/"llm-dlc/tools")]
 from lean_application import FVO, FLOOR, application_key, archive
 from project_evidence import JobOutput, digest, load
 import project_lean
+import review_preparation
 
 BASE = "93e4c740768c5879fa9cc39fe753a4a4b22552ea"
 CODEC, FLOOR_FIRST, DIVISOR = "lean-codec-first-use","lean-threeten-first-use","lean-threeten-divisor-control"
@@ -22,9 +24,71 @@ def case(name):
 
 def read_collector(ref):
     result = JobOutput(ROOT,ref["job"],{"where":"other-head","commit":ref["commit"]})
-    if digest(result.raw) != ref["receiptSha256"] or result.receipt["attempt"]["id"] != ref["attempt"]:
+    if (digest(result.raw) != ref["receiptSha256"] or result.receipt["attempt"]["id"] != ref["attempt"]
+            or result.receipt["sourceCommit"] != ref["source"]):
         raise ValueError("original collector identity changed")
     return result
+
+
+def binding_replay(ref, directory, previous):
+    reader = read_collector(ref)
+    model, applications, data = project_lean.validate_attempt(
+        ROOT, load(directory / "comparison.json"), load(directory / "plan.json"), reader
+    )
+    receipt = digest(project_lean.immutable.encoded(model))
+    raw = json.loads(data["model.json"])
+    if receipt != previous["model"]["sha256"] or raw["kernelExecutions"] != 0:
+        raise ValueError("the binding replay did not reuse the established mathematical receipt")
+    sides = {}
+    for name, application in applications["sides"].items():
+        original = load(directory / previous["sides"][name]["path"])
+        # This migration changes the binder and its identity format. Every deployment fact and judgment must agree.
+        migrated = {"schema", "applicationId", "binderSha256"}
+        old_facts = {k:v for k,v in original.items() if k not in migrated}
+        new_facts = {k:v for k,v in application.items() if k not in migrated}
+        if (original["schema"] != "lean-java-application/v1" or application["schema"] != "lean-java-application/v2"
+                or old_facts != new_facts):
+            raise ValueError(f"{name}: the v2 replay changed the registered binding or its conclusion")
+        sides[name] = {key:application[key] for key in ("schema", "applicationId", "revision", "status", "firstBlocker")}
+    path = (directory.relative_to(ROOT) / "runs" / ref["job"] / "applications.json").as_posix()
+    return {"collector":ref, "previousAttempt":previous["attempts"][-1]["attempt"], "modelReceiptSha256":receipt,
+            "kernelExecutions":raw["kernelExecutions"], "binderSha256":applications["sides"]["parent"]["binderSha256"],
+            "packet":{"path":path, "sha256":digest(data["applications.json"])}, "sides":sides}
+
+
+def publication_replay(ref, originals):
+    reader = read_collector(ref)
+    path = HERE / "writer-replay.json"
+    raw = reader.output(str(path.relative_to(ROOT)))
+    trial = json.loads(raw)
+    first = load(HERE / "publication-first.json")
+    if (raw != path.read_bytes() or reader.receipt["job"]["spec"]["supersedes"] != first["job"]
+            or trial["previousAttempt"] != first["attempt"] or trial["attempt"] != ref["attempt"]
+            or trial["source"] != ref["source"] or reader.receipt["status"] != "passed"
+            or reader.receipt["fulfillment"]["state"] != "fulfilled"
+            or not all(step["network"]["enforced"] for step in reader.receipt["steps"])):
+        raise ValueError("publication recovery is not bound to the original failure and collected output")
+    compared = {}
+    for name in (CODEC, FLOOR_FIRST):
+        directory = case(name)
+        pair = load(directory / "comparison.json")
+        original = originals[name]
+        view = {"jobs":[{"id":original["job"], "case":pair["entry"], "state":"collected",
+                         "result":{"where":"other-head", "commit":original["commit"], "receiptSha256":original["receiptSha256"]}}]}
+        with tempfile.TemporaryDirectory(prefix="lean-first-use-compare-") as temporary:
+            work = Path(temporary)
+            frozen = review_preparation.freeze(ROOT, pair, view, work / "input")
+            rendered, _ = review_preparation.prepare(frozen, work / "stage", repository=ROOT)
+            staged = (work / "stage" / directory.relative_to(ROOT) / "review.json").read_bytes()
+        historical = (directory / "review.json").read_bytes()
+        observed = trial["observations"]["secondWorkspace"]["cases"][name]
+        if (rendered != json.loads(historical) or digest(staged) != observed["reviewSha256"]
+                or observed["attempt"] != original["attempt"]):
+            raise ValueError(f"{name}: staged review differs from the frozen first use")
+        compared[name] = {"originalSha256":digest(historical), "stagingSha256":digest(staged),
+                          "canonicalJsonSha256":digest(project_lean.immutable.encoded(rendered)),
+                          "diagnosticFiles":observed["diagnosticFiles"], "equalJson":True}
+    return {"collector":ref, "originalAttempt":first["attempt"], "evidenceSha256":digest(raw), "reviews":compared}
 
 
 def cards():
@@ -64,6 +128,7 @@ def cards():
 
 def run():
     refs = load(HERE/"collectors.json")
+    handoff = load(HERE/"hardening-handoff.json")
     codec = case(CODEC)
     codec_plan = load(codec/"plan.json")
     reg = codec_plan["route"]["lean"]
@@ -117,7 +182,9 @@ def run():
             "matchedFinalArchivedStdoutAndSource":True,"declarations":rows},
             "threeTen":{"positive":baseline["metrics"],"changedDivisor":changed["metrics"],
                         "model":changed["model"],"sameParentApplication":changed["sides"]["parent"]["applicationId"],
-                        "firstBlocker":changed["sides"]["fix"]["firstBlocker"],"attempt":changed["attempts"][0]},
+                        "firstBlocker":changed["sides"]["fix"]["firstBlocker"],"attempt":changed["attempts"][0],
+                        "version2Replay":binding_replay(handoff["applicationReplay"]["collector"],case(DIVISOR),changed)},
+            "publicationReplay":publication_replay(handoff["publication"]["recovery"]["collector"],refs),
             "privateControls":summary,"context":cards()}
 
 
