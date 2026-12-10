@@ -26,6 +26,26 @@ def files(directory):
             if p.is_file() and not p.is_symlink() and "__pycache__" not in p.parts}
 
 
+def referenced_jobs(blob):
+    """An observed attempt belongs to the named job. It is never another submission."""
+    result = set()
+    def visit(value):
+        if isinstance(value, dict):
+            owner = value.get("job")
+            for field, item in value.items():
+                if (field == "attempt" and isinstance(owner, str) and isinstance(item, str)
+                        and re.fullmatch(re.escape(owner) + r"\.[0-9]{3,}\.[0-9a-f]{6}", item)):
+                    continue
+                visit(item)
+        elif isinstance(value, list):
+            for item in value:
+                visit(item)
+        elif isinstance(value, str) and re.fullmatch(r"\d{8}-\d{6}-[a-zA-Z0-9._-]+", value):
+            result.add(value)
+    visit(json.loads(blob))
+    return result
+
+
 def input_paths(doc):
     if isinstance(doc, dict):
         for value in doc.values():
@@ -189,7 +209,7 @@ def _freeze(root, pair, view, dest):
     references = {}
     for file in (case / "plan.json", case / "handoff.json", case / "review.json"):
         if file.exists():
-            ids.update(re.findall(r'"(\d{8}-\d{6}-[a-zA-Z0-9._-]+)"', file.read_text()))
+            ids.update(referenced_jobs(file.read_bytes()))
     docs = [pair, plan, *qualification_inputs(root,plan)]
     if (case / "handoff.json").is_file():
         docs.append(load(case / "handoff.json"))
@@ -200,7 +220,7 @@ def _freeze(root, pair, view, dest):
             target = localize(root, tree, path)
             references[str(path)] = sha(target)
             if path.name in ("review.json", "plan.json", "handoff.json", "comparison.json"):
-                ids.update(re.findall(r'"(\d{8}-\d{6}-[a-zA-Z0-9._-]+)"', target.read_text()))
+                ids.update(referenced_jobs(target.read_bytes()))
     rows = []
     receipts = {}
     for item in view.get("jobs", []):

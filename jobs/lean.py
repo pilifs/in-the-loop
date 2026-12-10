@@ -37,9 +37,11 @@ def plan_at(path):
 
 
 def work_digest(path):
-    return kernel.key([kernel.sha(path), *[kernel.sha(ROOT / p) for p in
-        ("jobs/lean.py", "lib/python/lean_kernel.py", "lib/python/lean_application.py", "lib/lean/Inspect.lean",
-         "lib/lean/toolchain.json", "lib/lean/foundational-v1.json")]])
+    files = ["jobs/lean.py","lib/python/lean_kernel.py","lib/python/lean_application.py","lib/lean/Inspect.lean",
+             "lib/lean/toolchain.json","lib/lean/foundational-v1.json"]
+    if kernel.load(path)["route"]["lean"].get("reuseModel"):
+        files.extend(["lib/python/lean_reuse.py","llm-dlc/tools/project_lean.py"])
+    return kernel.key([kernel.sha(path), *[kernel.sha(ROOT / p) for p in files]])
 
 
 def manifest(path, replica=False):
@@ -70,12 +72,16 @@ def worker(path, expected, row):
     dest = path.parent / "runs" / job
     if dest.exists():
         raise ValueError("use a fresh attempt directory for proof work")
-    model = kernel.check(recipe, dest)
+    if reg.get("reuseModel"):
+        from lean_reuse import retain
+        model = retain(ROOT, recipe, reg["reuseModel"], dest)
+    else:
+        model = kernel.check(recipe, dest)
     sides = {name: apply(ROOT, recipe, model, s) for name, s in reg["sides"].items()}
     out = {"schema": "lean-application-attempt/v1", "planSha256": kernel.sha(path), "work": expected,
            "job": os.environ.get("VERIFY_JOB_ID"), "attempt": os.environ.get("VERIFY_ATTEMPT_ID"),
            "modelSha256": kernel.sha(dest / "model.json"), "sides": sides}
-    if recipe.get("application") == "threeten-floor-mod/v1":
+    if recipe.get("application") == "threeten-floor-mod/v1" and reg["sides"]["fix"].get("divisor") == 86400:
         out["changedBinding"] = apply(ROOT, recipe, model, {**reg["sides"]["fix"], "divisor": 86401})
     (dest / "applications.json").write_text(json.dumps(out, indent=2, ensure_ascii=False) + "\n")
     return {"run": model["run"], "checked": sum(r["status"] == "checked" for r in model["declarations"]),

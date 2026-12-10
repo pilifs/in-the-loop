@@ -75,7 +75,7 @@ def step(mode, name):
         delivery = dict(ledger.db.execute("SELECT state,tries FROM deliveries WHERE event=? AND consumer='review'",(event,)).fetchone())
         count = ledger.db.execute("SELECT COUNT(*) FROM events WHERE kind='ViewPublished' AND json_extract(payload,'$.aggregate')=?", (cmd["aggregate"],)).fetchone()[0]
     data = authority.call("cat-file","blob",head + ":" + str(case(name)/"review.json"))
-    require(json.loads(data) == report and count == 1, "canonical readback or logical effect count differs")
+    require(json.loads(data) == report and count == 1, f"event {event}, command {cmd['id']}: Git readback equal={json.loads(data) == report}, ViewPublished count={count}")
     return {"time":now(),"command":cmd["id"],"event":event,"collectorAttempt":ref["attempt"],
             "revision":cmd["answer"]["revision"],"head":head,"delivery":delivery,"reviewEffects":count,
             "modelReceipt":report["model"]["sha256"],"reviewSha256":digest(data),"metrics":report["metrics"]}
@@ -107,16 +107,22 @@ def verify(scope):
         require(all(ref["attempt"] in attempts[ref["job"]] for ref in refs.values()), "host attempt census is incomplete")
         return {"trees":{p:command(["git","rev-parse",LINE+":"+p]) for p in ("verification/jobs","verification/results")},
                 "attempts":attempts}
-    before = state()
+    progress = {"schema":"lean-review-recovery-progress/v1","job":os.environ["VERIFY_JOB_ID"],
+                "attempt":os.environ["VERIFY_ATTEMPT_ID"],"observations":{}}
+    def record(name, value):
+        progress["observations"][name] = value
+        (HERE / "writer-replay.json").write_text(json.dumps(progress,indent=2) + "\n")
+        return value
+    before = record("before", state())
     exit_code = subprocess.run(invoke("crash",CODEC),cwd=work,env=env,capture_output=True)
     require(exit_code.returncode == 75, "writer fault boundary: " + exit_code.stderr.decode(errors="replace")[-850:])
-    stop = load(scope/"interruption.json")
-    peer = json.loads(command(invoke("deliver",FLOOR)))
+    stop = record("interrupted",load(scope/"interruption.json"))
+    peer = record("independentLanding",json.loads(command(invoke("deliver",FLOOR))))
     require(peer["head"] != stop["head"], "independent ready landing did not advance")
     # The actual interrupted consumer left a short lease. The existing ledger reclaims it on expiry.
     time.sleep(2.1)
-    settled = json.loads(command(invoke("deliver",CODEC)))
-    again = json.loads(command(invoke("deliver",CODEC)))
+    settled = record("resumed",json.loads(command(invoke("deliver",CODEC))))
+    again = record("redelivered",json.loads(command(invoke("deliver",CODEC))))
     require(stop["command"] == settled["command"] == again["command"] and stop["event"] == settled["event"] == again["event"]
             and stop["modelReceipt"] == settled["modelReceipt"] == again["modelReceipt"]
             and settled["head"] == again["head"] and settled["reviewSha256"] == again["reviewSha256"]

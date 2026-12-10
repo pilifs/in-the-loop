@@ -51,15 +51,32 @@ def validate_attempt(root, pair, plan, reader):
     tool, = [e for e in json.loads(locked)["entries"] if e["id"] == pin["id"]]
     policy = json.loads(original("lib/lean/foundational-v1.json"))
     model, both = obj("model.json"), obj("applications.json")
-    expected_work = kernel.key([digest(original(str(case / "plan.json"))), *[digest(original(p)) for p in
-        ("jobs/lean.py", "lib/python/lean_kernel.py", "lib/python/lean_application.py", "lib/lean/Inspect.lean",
-         "lib/lean/toolchain.json", "lib/lean/foundational-v1.json")]])
+    work_files = ["jobs/lean.py","lib/python/lean_kernel.py","lib/python/lean_application.py","lib/lean/Inspect.lean",
+                  "lib/lean/toolchain.json","lib/lean/foundational-v1.json"]
+    if reg.get("reuseModel"):
+        work_files.extend(["lib/python/lean_reuse.py","llm-dlc/tools/project_lean.py"])
+    expected_work = kernel.key([digest(original(str(case/"plan.json"))), *[digest(original(p)) for p in work_files]])
     require(model["job"] == both["job"] == job and model["attempt"] == both["attempt"] == attempt
             and both["planSha256"] == digest(original(str(case / "plan.json")))
             and both["work"] == expected_work and both["modelSha256"] == digest(take("model.json"))
             and model["registrationSha256"] == kernel.key(recipe), "collected attempt identity differs")
     require(model["recipe"] == recipe["id"] == reg["recipeId"] and set(both["sides"]) == set(reg["sides"]),
             "missing model or Java deployment")
+    if "reuseModel" in reg:
+        prior = reg["reuseModel"]
+        previous = json.loads(original(str(Path(prior["case"])/"review.json")))
+        require(digest(original(str(Path(prior["case"])/"review.json"))) == prior["reviewSha256"], "prior review changed")
+        match, = [v for v in previous["attempts"] if v["job"] == prior["job"] and v["collectorSha256"] == prior["collectorSha256"]]
+        ref = match["receipts"]["model"]
+        prior_bytes = original(str(Path(prior["case"])/ref["path"]))
+        require(ref["sha256"] == digest(prior_bytes) == prior["modelReceiptSha256"]
+                and model["reusedFrom"] == {**prior,"attempt":match["attempt"]} and model["kernelExecutions"] == 0
+                and model["modelId"] == json.loads(prior_bytes)["modelId"]
+                and model["declarations"] == json.loads(prior_bytes)["declarations"], "retained model differs from its original collection")
+    for module in recipe["modules"]:
+        query = "query-" + module["name"] + ".lean"
+        if prefix + query in reader.outputs:
+            take(query)
     for log in model["logs"].values():
         for stream in ("stdout", "stderr"):
             ref = log[stream]
@@ -130,6 +147,13 @@ def source_blob(root, revision, path):
     return original_bytes(root, revision, p)
 
 
+def retain_collector(directory, reader, data):
+    """Keep the actual collector beside the handoff for an offline reader or a later binding."""
+    immutable.publish(directory / "collector.json", reader.raw)
+    for name, raw in data.items():
+        immutable.publish(directory / name, raw)
+
+
 def prepare(root, pair, plan, view):
     case = folder(pair)
     directory = root / case
@@ -166,8 +190,7 @@ def prepare(root, pair, plan, view):
         model, both, data = validate_attempt(root, pair, plan, reader)
         # Freeze the exact collected bytes, even when collection landed on a sibling head.
         run = Path("runs") / job
-        for name, raw in data.items():
-            immutable.publish(directory / run / name, raw)
+        retain_collector(directory / run, reader, data)
         documents = [("model",model), *both["sides"].items()]
         refs = {}
         for name, doc in documents:
@@ -177,6 +200,8 @@ def prepare(root, pair, plan, view):
             immutable.publish(directory / dest, raw)
             refs[name] = {"path":str(dest),"sha256":ident}
         entry.update(run=model["run"], firstBlocker=model["firstBlocker"], receipts=refs, raw=str(run/"model.json"))
+        if reg.get("reuseModel"):
+            entry.update(reusedModel=reg["reuseModel"], kernelExecutions=0)
         review["attempts"].append(entry)
         review.update(run=model["run"], model={**refs["model"],"id":model["modelId"]},
                       declarations=model["declarations"], control=model["control"],
@@ -189,12 +214,14 @@ def prepare(root, pair, plan, view):
                          "qualifiedSides":sum(s["status"] == "qualified" for s in review.get("sides",{}).values())}
     review["firstBlocker"] = next((s["firstBlocker"] for s in review.get("sides",{}).values() if s["firstBlocker"]),
                                   next((a["firstBlocker"] for a in review["attempts"] if a.get("firstBlocker")),None))
-    claim, = plan["claims"]
-    review["claims"] = [{**claim, "sides":review.get("sides",{})}]
-    review["qualifiedQuestions"] = [{"id":claim["id"], "role":claim["role"], "statement":claim["statement"],
-                                     "domain":claim["domain"], "sides":review.get("sides",{}),
-                                     "verdict":"established" if review["metrics"]["qualifiedSides"] == 2 else "open",
-                                     "firstOperation":review["firstBlocker"]}]
+    review["claims"], review["qualifiedQuestions"] = [], []
+    for claim in plan["claims"]:
+        sides = {name:s for name,s in review.get("sides",{}).items() if reg["sides"][name]["claim"] == claim["id"]}
+        review["claims"].append({**claim, "sides":sides})
+        verdict = "established" if sides and all(s["status"] == "qualified" for s in sides.values()) else "open"
+        review["qualifiedQuestions"].append({"id":claim["id"],"role":claim["role"],"statement":claim["statement"],
+                                             "domain":claim["domain"],"sides":sides,"verdict":verdict,
+                                             "firstOperation":next((s["firstBlocker"] for s in sides.values() if s["firstBlocker"]),None)})
     review["primaryOutcome"] = "covered" if review["metrics"]["qualifiedSides"] == 2 else "open"
     review["findings"] = []
     return review
@@ -246,6 +273,12 @@ def reopen(root, path):
         if "raw" in a:
             raw = kernel.inside(directory,a["raw"])
             model = load(raw)
+            collected = load(kernel.checked(raw.parent / "collector.json", a["collectorSha256"]))
+            require(collected["id"] == a["job"] and collected["attempt"]["id"] == a["attempt"], "wrong collected attempt")
+            for item in collected["outputs"]:
+                p = Path(item["path"])
+                if p.parent == folder(pair) / "runs" / a["job"]:
+                    kernel.checked(kernel.inside(raw.parent,p.name),item["sha256"])
             require(model["job"] == a["job"] and model["attempt"] == a["attempt"]
                     and model["declarations"] == documents["model"]["declarations"]
                     and model["control"] == documents["model"]["control"]

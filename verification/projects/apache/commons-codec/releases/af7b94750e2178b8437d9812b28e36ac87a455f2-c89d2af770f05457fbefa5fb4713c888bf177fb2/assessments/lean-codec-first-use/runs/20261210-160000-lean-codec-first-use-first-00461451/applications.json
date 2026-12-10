@@ -1,0 +1,312 @@
+{
+  "schema": "lean-application-attempt/v1",
+  "planSha256": "10348370fe0c587af4fce265a540627305f3068ae9143ded74688cdffc0a3539",
+  "work": "226c15cdb4fd9e4670073b7d38c2c9b214916f558c9928192efd76f390bdd8a2",
+  "job": "20261210-160000-lean-codec-first-use-first-00461451",
+  "attempt": "20261210-160000-lean-codec-first-use-first-00461451.001.8ee342",
+  "modelSha256": "facce93ae5d03884e9baa264645400b063b77e508ad04a9a482b434db84eaf9d",
+  "sides": {
+    "parent": {
+      "schema": "lean-java-application/v1",
+      "modelId": "4b97ac4c58e19840d27dc94b19d3a846d450be88c2ef29ee95a36cd4e25e0044",
+      "side": "parent",
+      "revision": "af7b94750e2178b8437d9812b28e36ac87a455f2",
+      "claim": "application",
+      "domain": "For every non-null byte array of length at most eight, valid offset and length, every admitted split and int seed, two updates agree with one-shot on both end calls and preserve the whole input. Invalid slice or split returns true as in the caller.",
+      "binding": {
+        "side": "parent",
+        "revision": "af7b94750e2178b8437d9812b28e36ac87a455f2",
+        "algorithm": "murmur3-x86-32",
+        "claim": "application",
+        "domain": "For every non-null byte array of length at most eight, valid offset and length, every admitted split and int seed, two updates agree with one-shot on both end calls and preserve the whole input. Invalid slice or split returns true as in the caller.",
+        "required": [
+          "StreamHash.fold_blocks",
+          "StreamHash.all_partitions",
+          "StreamHash.arbitrary_stream",
+          "StreamHash.reset_stream",
+          "StreamHash.empty_negative_byte",
+          "ReleasedStream.rot13",
+          "ReleasedStream.rot15",
+          "ReleasedStream.pack1",
+          "ReleasedStream.pack2",
+          "ReleasedStream.pack3",
+          "ReleasedStream.pack4",
+          "ReleasedStream.keyed",
+          "ReleasedStream.mixed",
+          "ReleasedStream.end0",
+          "ReleasedStream.end1",
+          "ReleasedStream.end2",
+          "ReleasedStream.end3"
+        ],
+        "release": "1.14",
+        "member": "org.apache.commons.codec.digest.MurmurHash3#hash32x86([BIII)I",
+        "caller": "Incremental#chunks([BIIII)Z",
+        "guard": "a != null && a.length <= 8",
+        "bounds": {
+          "unwind": 16,
+          "maxArrayLength": 8
+        },
+        "jarSha256": "a128e4f93fabe5381ded64cf2873019e06030b718eb43ceeae0b0e5d17ad33e9",
+        "callerLockSha256": "093dca91d5c569086ab0a27308f07502c3f02071f8bd7c4c00a07583fbbc7d56",
+        "registrationSha256": "8e7f7bff6b02a3dfb1657ea8dff474e1331a826d7338c07a4aa6fa77f8c7dd3a",
+        "transition": {
+          "job": "20261205-071653-formal-stream-clean-transition-chunks-1-1edcf35c",
+          "receiptSha256": "074204855d6445c2b3e8c1ae859d92e9f97301b78a82af875c9e3bf7410adf8d",
+          "archiveSha256": "892e835ca7c29c47a053eba77e994b789577fc81c1a5b867ed495ba1b36c9ee7"
+        },
+        "jvm": {
+          "job": "20261205-070639-formal-stream-setup-jvm-chunks-1-14-2716370e",
+          "receiptSha256": "ecf882e195bf97a2ff9d6a4746e3fbbc84f0d15118e9edfc71d5fd8c9f634e8f",
+          "archiveSha256": "a161373fccb9d5c625073023f9ddf47f860c191d1de5fc9337cb8f8e3bbf000a"
+        }
+      },
+      "correspondence": "codec-transitions/v1",
+      "binderSha256": "ec4122a45f758ae390d43a13efbba0e768b1c2f2c959767f47b91e0ffe430744",
+      "status": "open",
+      "firstBlocker": "ReleasedStream.rot13: additional dependency (ReleasedStream.rot13._native.bv_decide.ax_1_5)",
+      "evidence": {
+        "release": "1.14",
+        "jarSha256": "a128e4f93fabe5381ded64cf2873019e06030b718eb43ceeae0b0e5d17ad33e9",
+        "domain": "For every non-null byte array of length at most eight, valid offset and length, every admitted split and int seed, two updates agree with one-shot on both end calls and preserve the whole input. Invalid slice or split returns true as in the caller.",
+        "member": "org.apache.commons.codec.digest.MurmurHash3#hash32x86([BIII)I",
+        "caller": "Incremental#chunks([BIIII)Z",
+        "callerSourceSha256": "f030f14c701d8063611ae880146a20f2eed674661cb7950acd31693b55f7aaed",
+        "classes": {
+          "org/apache/commons/codec/digest/MurmurHash3$IncrementalHash32x86": "e25d3855703ee496ff7e2d1a26399bdccc2854a2ff6542085611ca5553ff37dc",
+          "org/apache/commons/codec/digest/MurmurHash3": "69a0315c33c1e7d02f82f56fb878b3b5473e927e77d03ee3010c3858a67e1813",
+          "Incremental": "2b190de09b6037ba0b62e94d757a8741eccac4d1b6eecc927d5cc1bb166d0706",
+          "java/lang/Integer": "44bc6d0e77a7f4965c2fa6bcecc9af63b841ef94eace398fcbc1f954c3835179",
+          "java/lang/Object": "10cc90d16479279e1d6ee258fdaea4c5640ac6125acb5a7100a7b0a20237a9f2"
+        },
+        "methods": {
+          "org/apache/commons/codec/digest/MurmurHash3$IncrementalHash32x86.start(I)V": "5df48f59694a9cf5225865d5c8b216f0759b5e234849094a0104e08239e05f75",
+          "org/apache/commons/codec/digest/MurmurHash3$IncrementalHash32x86.add([BII)V": "16c7e5936dfe8d16d37bd247599926f96d5badd2af281d3219d2be8eaf654d61",
+          "org/apache/commons/codec/digest/MurmurHash3$IncrementalHash32x86.end()I": "9b75d27a0ee735ab90a6ac33c814c67627cd30ee0a0bf3b6490c1c403b2a6102",
+          "org/apache/commons/codec/digest/MurmurHash3$IncrementalHash32x86.finalise(II[BI)I": "fde83c69f03e9f8360de384ea8ab447f6c73cfa5f6862e8ec263e073c344e06d",
+          "org/apache/commons/codec/digest/MurmurHash3.access$200(I)I": "e6a951a7c5350af142bae4d63b6eca87cdec46318dbad50f830ebc7e1989132a",
+          "org/apache/commons/codec/digest/MurmurHash3.fmix32(I)I": "eb24b2a7bfdbc8b07838048c174f298392987c13d0a292531f7b6be3143a68a7",
+          "java/lang/Integer.rotateLeft(II)I": "e05c6db93724a7aee50237bb4c6faed5fb1945b7ab019f4b194d969cd38d5d8b",
+          "org/apache/commons/codec/digest/MurmurHash3.access$100([BI)I": "6a71a0e576b0b62e0a29fe9cb3cebae24444f865fd90ffd38f535443ff53d31e",
+          "org/apache/commons/codec/digest/MurmurHash3.getLittleEndianInt([BI)I": "9e8f12a76dbf2c30388b9401ca1008b30d935cb047a87450c278429c4c894cff",
+          "org/apache/commons/codec/digest/MurmurHash3.access$000(II)I": "2f98d619ebfd3a9b7ddcd81f0fcab370b5ff3138c7da5485d42e83abf291ffcd",
+          "org/apache/commons/codec/digest/MurmurHash3.mix32(II)I": "1b3664713da5e8842c1b514225604432ee7e9528e78722f0ddf092422c9b1c0e",
+          "org/apache/commons/codec/digest/MurmurHash3$IncrementalHash32x86.orBytes(BBBB)I": "65f3bb1714cc12b817cf819eb3d08f1bf3161c3cd67ebfc3a3a2c9517d9523c6",
+          "org/apache/commons/codec/digest/MurmurHash3.hash32x86([BIII)I": "5ee7886c5fb4e9c69a0f0d6454ddb08973466a922b5c27421a7e1b37cd34718f",
+          "Incremental.chunks([BIIII)Z": "6a82095db29f5470b1333a35d1f9c7460eacaa17b70b985b28b7c62aefda1cf0",
+          "Incremental.valid([BII)Z": "dd96435ce862fa2fdde230608d7b4b11ba1a4e9cbcff2d629c7bfe7cbd19b7ec",
+          "org/apache/commons/codec/digest/MurmurHash3$IncrementalHash32x86.<init>()V": "1d261f07ac2991c26c651cb08c79e24f0a49b00119ec5027423cfdf5fcabd636",
+          "java/lang/Object.<init>()V": "149488d869cbef080602a371ab0d39d97af103fb726aaeb02ccd36c06f494e5d"
+        },
+        "classpath": [
+          {
+            "path": "driver.jar",
+            "sha256": "1e0276f0f88e3d64d5e7af8de0ddb851da212cb95d264aaad94c97a620143ab3",
+            "role": "driver"
+          },
+          {
+            "path": "adapter-v1-14.jar",
+            "sha256": "dc9677837988ebd01e75c53156775d903c87d76ab23e94f0639d83e8b9145c1b",
+            "role": "adapter"
+          },
+          {
+            "path": "lib/commons-codec/commons-codec-1.14.jar",
+            "sha256": "a128e4f93fabe5381ded64cf2873019e06030b718eb43ceeae0b0e5d17ad33e9",
+            "role": "original"
+          }
+        ],
+        "jdkModulesSha256": "a5fd7c311fbd96adcbd43757dbb94461e14df353b6ae9f5c029c45805a39782c",
+        "guard": "a != null && a.length <= 8",
+        "bounds": {
+          "unwind": 16,
+          "maxArrayLength": 8
+        },
+        "assumptions": [
+          "JVM verified class files, exact allocated receiver, successful JDK class initialization",
+          "JVM byte array allocation, clone and System.arraycopy with checked bounds and disjoint receiver frame",
+          "32-bit bit-vector arithmetic, the pinned Z3 solver, and the retained Lean model laws"
+        ],
+        "formulaSha256": "69b18e27e44d0b9090cabddab15e7e8d70a348598332b0d5b6c8f00d24d295b5",
+        "symbolicEqualities": 110,
+        "counts": {
+          "restart": 4,
+          "zeroLength": 36,
+          "buffer": 44,
+          "crossing": 85,
+          "directBlock": 34,
+          "tail": 135,
+          "end": 180,
+          "oneShot": 45,
+          "public": 495
+        },
+        "originalJvm": {
+          "histories": 990,
+          "failures": 0,
+          "controls": []
+        },
+        "setupReceipt": "c1d614e7833bc204ab7dc00c11aca7c47fc0b32454637e9813d729f3a59ba1eb",
+        "transition": {
+          "job": "20261205-071653-formal-stream-clean-transition-chunks-1-1edcf35c",
+          "receiptSha256": "074204855d6445c2b3e8c1ae859d92e9f97301b78a82af875c9e3bf7410adf8d",
+          "archiveSha256": "892e835ca7c29c47a053eba77e994b789577fc81c1a5b867ed495ba1b36c9ee7"
+        },
+        "jvm": {
+          "job": "20261205-070639-formal-stream-setup-jvm-chunks-1-14-2716370e",
+          "receiptSha256": "ecf882e195bf97a2ff9d6a4746e3fbbc84f0d15118e9edfc71d5fd8c9f634e8f",
+          "archiveSha256": "a161373fccb9d5c625073023f9ddf47f860c191d1de5fc9337cb8f8e3bbf000a"
+        }
+      },
+      "applicationId": "8c8844d41d23199421d722154cd5ab9085cf0a7279a601fa1d8e54cc3fb89dfd"
+    },
+    "fix": {
+      "schema": "lean-java-application/v1",
+      "modelId": "4b97ac4c58e19840d27dc94b19d3a846d450be88c2ef29ee95a36cd4e25e0044",
+      "side": "fix",
+      "revision": "c89d2af770f05457fbefa5fb4713c888bf177fb2",
+      "claim": "application",
+      "domain": "For every non-null byte array of length at most eight, valid offset and length, every admitted split and int seed, two updates agree with one-shot on both end calls and preserve the whole input. Invalid slice or split returns true as in the caller.",
+      "binding": {
+        "side": "fix",
+        "revision": "c89d2af770f05457fbefa5fb4713c888bf177fb2",
+        "algorithm": "murmur3-x86-32",
+        "claim": "application",
+        "domain": "For every non-null byte array of length at most eight, valid offset and length, every admitted split and int seed, two updates agree with one-shot on both end calls and preserve the whole input. Invalid slice or split returns true as in the caller.",
+        "required": [
+          "StreamHash.fold_blocks",
+          "StreamHash.all_partitions",
+          "StreamHash.arbitrary_stream",
+          "StreamHash.reset_stream",
+          "StreamHash.empty_negative_byte",
+          "ReleasedStream.rot13",
+          "ReleasedStream.rot15",
+          "ReleasedStream.pack1",
+          "ReleasedStream.pack2",
+          "ReleasedStream.pack3",
+          "ReleasedStream.pack4",
+          "ReleasedStream.keyed",
+          "ReleasedStream.mixed",
+          "ReleasedStream.end0",
+          "ReleasedStream.end1",
+          "ReleasedStream.end2",
+          "ReleasedStream.end3"
+        ],
+        "release": "1.15",
+        "member": "org.apache.commons.codec.digest.MurmurHash3#hash32x86([BIII)I",
+        "caller": "Incremental#chunks([BIIII)Z",
+        "guard": "a != null && a.length <= 8",
+        "bounds": {
+          "unwind": 16,
+          "maxArrayLength": 8
+        },
+        "jarSha256": "b3e9f6d63a790109bf0d056611fbed1cf69055826defeb9894a71369d246ed63",
+        "callerLockSha256": "093dca91d5c569086ab0a27308f07502c3f02071f8bd7c4c00a07583fbbc7d56",
+        "registrationSha256": "8e7f7bff6b02a3dfb1657ea8dff474e1331a826d7338c07a4aa6fa77f8c7dd3a",
+        "transition": {
+          "job": "20261205-071653-formal-stream-clean-transition-chunks-1-f65a3d9f",
+          "receiptSha256": "aeb5b47502a861468de35b8ef219d95f08c0673c43a236d54eb4e5fd4c6c1dc8",
+          "archiveSha256": "acfe283b0267cbeb61404ce5258f5484addf3efc2df4299c3fac4ca647182647"
+        },
+        "jvm": {
+          "job": "20261205-070639-formal-stream-setup-jvm-chunks-1-15-280bcc56",
+          "receiptSha256": "933346a0d77100b3d0ee7ffd761cf167b0a46ef2c399828e58848c28bb75f965",
+          "archiveSha256": "5f0e9397979a3f04b103c29c0a5373b48b901a247c230433836e0dfa854ba46a"
+        }
+      },
+      "correspondence": "codec-transitions/v1",
+      "binderSha256": "ec4122a45f758ae390d43a13efbba0e768b1c2f2c959767f47b91e0ffe430744",
+      "status": "open",
+      "firstBlocker": "ReleasedStream.rot13: additional dependency (ReleasedStream.rot13._native.bv_decide.ax_1_5)",
+      "evidence": {
+        "release": "1.15",
+        "jarSha256": "b3e9f6d63a790109bf0d056611fbed1cf69055826defeb9894a71369d246ed63",
+        "domain": "For every non-null byte array of length at most eight, valid offset and length, every admitted split and int seed, two updates agree with one-shot on both end calls and preserve the whole input. Invalid slice or split returns true as in the caller.",
+        "member": "org.apache.commons.codec.digest.MurmurHash3#hash32x86([BIII)I",
+        "caller": "Incremental#chunks([BIIII)Z",
+        "callerSourceSha256": "f030f14c701d8063611ae880146a20f2eed674661cb7950acd31693b55f7aaed",
+        "classes": {
+          "org/apache/commons/codec/digest/MurmurHash3$IncrementalHash32x86": "e25d3855703ee496ff7e2d1a26399bdccc2854a2ff6542085611ca5553ff37dc",
+          "org/apache/commons/codec/digest/MurmurHash3": "0178269ac4dbbb80fffd0e92caa5dd1d07d3dab8b3f9459414c6b1d326730a70",
+          "Incremental": "2b190de09b6037ba0b62e94d757a8741eccac4d1b6eecc927d5cc1bb166d0706",
+          "java/lang/Integer": "44bc6d0e77a7f4965c2fa6bcecc9af63b841ef94eace398fcbc1f954c3835179",
+          "java/lang/Object": "10cc90d16479279e1d6ee258fdaea4c5640ac6125acb5a7100a7b0a20237a9f2"
+        },
+        "methods": {
+          "org/apache/commons/codec/digest/MurmurHash3$IncrementalHash32x86.start(I)V": "5df48f59694a9cf5225865d5c8b216f0759b5e234849094a0104e08239e05f75",
+          "org/apache/commons/codec/digest/MurmurHash3$IncrementalHash32x86.add([BII)V": "16c7e5936dfe8d16d37bd247599926f96d5badd2af281d3219d2be8eaf654d61",
+          "org/apache/commons/codec/digest/MurmurHash3$IncrementalHash32x86.end()I": "9b75d27a0ee735ab90a6ac33c814c67627cd30ee0a0bf3b6490c1c403b2a6102",
+          "org/apache/commons/codec/digest/MurmurHash3$IncrementalHash32x86.finalise(II[BI)I": "fde83c69f03e9f8360de384ea8ab447f6c73cfa5f6862e8ec263e073c344e06d",
+          "org/apache/commons/codec/digest/MurmurHash3.access$200(I)I": "e6a951a7c5350af142bae4d63b6eca87cdec46318dbad50f830ebc7e1989132a",
+          "org/apache/commons/codec/digest/MurmurHash3.fmix32(I)I": "eb24b2a7bfdbc8b07838048c174f298392987c13d0a292531f7b6be3143a68a7",
+          "java/lang/Integer.rotateLeft(II)I": "e05c6db93724a7aee50237bb4c6faed5fb1945b7ab019f4b194d969cd38d5d8b",
+          "org/apache/commons/codec/digest/MurmurHash3.access$100([BI)I": "6a71a0e576b0b62e0a29fe9cb3cebae24444f865fd90ffd38f535443ff53d31e",
+          "org/apache/commons/codec/digest/MurmurHash3.getLittleEndianInt([BI)I": "9e8f12a76dbf2c30388b9401ca1008b30d935cb047a87450c278429c4c894cff",
+          "org/apache/commons/codec/digest/MurmurHash3.access$000(II)I": "2f98d619ebfd3a9b7ddcd81f0fcab370b5ff3138c7da5485d42e83abf291ffcd",
+          "org/apache/commons/codec/digest/MurmurHash3.mix32(II)I": "1b3664713da5e8842c1b514225604432ee7e9528e78722f0ddf092422c9b1c0e",
+          "org/apache/commons/codec/digest/MurmurHash3$IncrementalHash32x86.orBytes(BBBB)I": "65f3bb1714cc12b817cf819eb3d08f1bf3161c3cd67ebfc3a3a2c9517d9523c6",
+          "org/apache/commons/codec/digest/MurmurHash3.hash32x86([BIII)I": "5ee7886c5fb4e9c69a0f0d6454ddb08973466a922b5c27421a7e1b37cd34718f",
+          "Incremental.chunks([BIIII)Z": "6a82095db29f5470b1333a35d1f9c7460eacaa17b70b985b28b7c62aefda1cf0",
+          "Incremental.valid([BII)Z": "dd96435ce862fa2fdde230608d7b4b11ba1a4e9cbcff2d629c7bfe7cbd19b7ec",
+          "org/apache/commons/codec/digest/MurmurHash3$IncrementalHash32x86.<init>()V": "1d261f07ac2991c26c651cb08c79e24f0a49b00119ec5027423cfdf5fcabd636",
+          "java/lang/Object.<init>()V": "149488d869cbef080602a371ab0d39d97af103fb726aaeb02ccd36c06f494e5d"
+        },
+        "classpath": [
+          {
+            "path": "driver.jar",
+            "sha256": "1e0276f0f88e3d64d5e7af8de0ddb851da212cb95d264aaad94c97a620143ab3",
+            "role": "driver"
+          },
+          {
+            "path": "adapter-v1-15.jar",
+            "sha256": "dc9677837988ebd01e75c53156775d903c87d76ab23e94f0639d83e8b9145c1b",
+            "role": "adapter"
+          },
+          {
+            "path": "lib/commons-codec/commons-codec-1.15.jar",
+            "sha256": "b3e9f6d63a790109bf0d056611fbed1cf69055826defeb9894a71369d246ed63",
+            "role": "original"
+          }
+        ],
+        "jdkModulesSha256": "a5fd7c311fbd96adcbd43757dbb94461e14df353b6ae9f5c029c45805a39782c",
+        "guard": "a != null && a.length <= 8",
+        "bounds": {
+          "unwind": 16,
+          "maxArrayLength": 8
+        },
+        "assumptions": [
+          "JVM verified class files, exact allocated receiver, successful JDK class initialization",
+          "JVM byte array allocation, clone and System.arraycopy with checked bounds and disjoint receiver frame",
+          "32-bit bit-vector arithmetic, the pinned Z3 solver, and the retained Lean model laws"
+        ],
+        "formulaSha256": "69b18e27e44d0b9090cabddab15e7e8d70a348598332b0d5b6c8f00d24d295b5",
+        "symbolicEqualities": 110,
+        "counts": {
+          "restart": 4,
+          "zeroLength": 36,
+          "buffer": 44,
+          "crossing": 85,
+          "directBlock": 34,
+          "tail": 135,
+          "end": 180,
+          "oneShot": 45,
+          "public": 495
+        },
+        "originalJvm": {
+          "histories": 990,
+          "failures": 0,
+          "controls": []
+        },
+        "setupReceipt": "c1d614e7833bc204ab7dc00c11aca7c47fc0b32454637e9813d729f3a59ba1eb",
+        "transition": {
+          "job": "20261205-071653-formal-stream-clean-transition-chunks-1-f65a3d9f",
+          "receiptSha256": "aeb5b47502a861468de35b8ef219d95f08c0673c43a236d54eb4e5fd4c6c1dc8",
+          "archiveSha256": "acfe283b0267cbeb61404ce5258f5484addf3efc2df4299c3fac4ca647182647"
+        },
+        "jvm": {
+          "job": "20261205-070639-formal-stream-setup-jvm-chunks-1-15-280bcc56",
+          "receiptSha256": "933346a0d77100b3d0ee7ffd761cf167b0a46ef2c399828e58848c28bb75f965",
+          "archiveSha256": "5f0e9397979a3f04b103c29c0a5373b48b901a247c230433836e0dfa854ba46a"
+        }
+      },
+      "applicationId": "cc9ee42edac31dcd884729ed388c5a4edb88d3c91e9921f23683a171e4a07abb"
+    }
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "schema": "lean-publication-first-attempt/v1",
+  "job": "20261210-161907-recover-a-pending-codec-review-and-reope-a5b695127222",
+  "attempt": "20261210-161907-recover-a-pending-codec-review-and-reope-a5b695127222.001.1ebc79",
+  "status": "failed",
+  "collectorCommit": "95b2732d7c5b86724856a32661a70f85701e0298",
+  "collectorSha256": "8650b877723aca4d2ac38f65384f1ebd7f9fcfea838c0205d4672b390a1749de",
+  "source": "5d4643f2258fda94c8ad90eb574a04a16d7730cc",
+  "startedAt": "2026-12-10T16:21:07+00:00",
+  "finishedAt": "2026-12-10T16:21:39+00:00",
+  "log": "verification/results/2026/12/10/20261210-161907-recover-a-pending-codec-review-and-reope-a5b695127222/logs/1-python3-verification-experimen.log",
+  "logSha256": "2eb57e171ede6d4b17993be98ae8ffa6cf9e9080b81594f61ce1f531607fbe7c",
+  "firstBlocker": "Final duplicate Codec delivery failed the combined canonical Git readback and one ViewPublished effect assertion.",
+  "passedBeforeStop": [
+    "writer child exited at the durable validated-model boundary",
+    "independent ThreeTen publication returned one logical effect and advanced the staging head",
+    "resumed Codec delivery returned one logical effect and a matching canonical Git review"
+  ],
+  "unexercised": [
+    "stable event and effect on final duplicate",
+    "second checkout inside the interrupted trial"
+  ],
+  "unavailable": "The failed job kept its collector and diagnostic log. Per-boundary command IDs, timestamps and counts were in disposable staging and were not emitted as a result.",
+  "readbackOfRegistration": {
+    "job": "20261210-160000-lean-codec-first-use-first-00461451",
+    "extraSelectedByOldReader": [
+      "20261210-160000-lean-codec-first-use-first-00461451.001.8ee342"
+    ],
+    "newReaderSelects": [
+      "20261210-160000-lean-codec-first-use-first-00461451"
+    ]
+  },
+  "retryWhen": "The job-reference reader distinguishes an attempt from another job and the publication harness persists progress at each boundary. A later explicitly identified recovery attempt must show one selection and read the final Git review."
+}

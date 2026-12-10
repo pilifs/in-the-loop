@@ -1,0 +1,51 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261210-162400-lean-threeten-diviso-first-ea8f73d8",
+  "title": "Reapply the validated ThreeTen mathematics to a changed fix-side divisor",
+  "description": "every signed long dividend, divisor 86400, after successful class initialization Validate each named proposition, its dependencies, the negative control and both original Java bindings.",
+  "purpose": "verify",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "source:provenance"
+    ],
+    "proof-case": [
+      "verification/projects/threeten/threetenbp/releases/cc6cbd71d14e44633d3afdcd89afa096a8f1d145-f0865ac1e3f5d06822560f09bc9c59f5138fa16f/assessments/lean-threeten-divisor-control"
+    ]
+  },
+  "case": "lean-threeten-divisor-control",
+  "batch": {
+    "id": "lean-threeten-divisor-control",
+    "row": "first",
+    "work": "ea8f73d88186cba7c2b3b5bc4ffcec7e11304598933767db88e5c069e037c8c3"
+  },
+  "submitted": {
+    "at": "2026-12-10T16:24:00Z"
+  },
+  "needs": [
+    {
+      "readiness": "c558abe5f88f816240fa9f6c3fd3b9f22842f0b2203952fb083b7d0e54448dbf"
+    }
+  ],
+  "resources": {
+    "cpus": 1,
+    "memory": "2G",
+    "memoryLimit": "4G",
+    "duration": "3m",
+    "timeout": "10m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Check the registered model and original deployments",
+      "phase": "proof",
+      "run": "python3 jobs/lean.py worker verification/projects/threeten/threetenbp/releases/cc6cbd71d14e44633d3afdcd89afa096a8f1d145-f0865ac1e3f5d06822560f09bc9c59f5138fa16f/assessments/lean-threeten-divisor-control/plan.json 954432cda47b0eeddf17891acc7cd320227541ed96494a17207a7dd1d4f06849 first"
+    }
+  ],
+  "outputs": [
+    "verification/projects/threeten/threetenbp/releases/cc6cbd71d14e44633d3afdcd89afa096a8f1d145-f0865ac1e3f5d06822560f09bc9c59f5138fa16f/assessments/lean-threeten-divisor-control/runs"
+  ]
+}
