@@ -1,0 +1,345 @@
+{
+  "$schema": "../../schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261210-064739-pr-commons-codec-434-selector-coverage-327be059",
+  "title": "Qualify the complete Base16 population and three incomplete populations",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 0.8s, peak 52.7 MiB (estimated 1m00s, 512.0 MiB); 4 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/10/20261210-064739-pr-commons-codec-434-selector-coverage-327be059.json",
+    "sha256": "f9bf936779a4f77f1c3d0bc6cf1d4f6e40aca8d6083ba9e3764cd1298842d8c7",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261210-064739-pr-commons-codec-434-selector-coverage-327be059",
+      "title": "Qualify the complete Base16 population and three incomplete populations",
+      "description": "Reopen the ordinary source-bound selector qualification with its exact collector on both revisions. Exercise empty selectors with controls retained, a missing landing, and a duplicate landing key at 256 rows. Measure outer integrity refusals and the population rule independently in private job copies. Reconcile the two keyed transcripts with all 512 selector observations and recheck the original class, setup and collector hashes.",
+      "purpose": "verify",
+      "workload": "generic",
+      "labels": {
+        "capability": [
+          "public:jvm",
+          "finite-domain:qualification"
+        ],
+        "proof-line": [
+          "verification/projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1/assessments/commission05-roundtrip"
+        ],
+        "proof-generation": [
+          "2d106d642ff0730206c74018398b0329ae14f270800977189ece563cca35d67c"
+        ],
+        "proof-producer": [
+          "pr-commons-codec-434-6273afdee9af-brief"
+        ],
+        "proof-family": [
+          "first-attempt-evidence-hardening"
+        ]
+      },
+      "expected": "Two exact original transcripts, eight per-side population grades and four aggregate grades, first refusal for every altered population and equal original hashes before and after.",
+      "case": "pr-commons-codec-434-6273afdee9af",
+      "batch": {
+        "id": "pr-commons-codec-434-6273afdee9af-coverage",
+        "row": "selector-coverage",
+        "work": "327be059cc71bc1ac235d997d54069add38dc7d8055ef3b33d8a1ac09dc78394"
+      },
+      "submitted": {
+        "at": "2026-12-10T06:47:39.962332+00:00"
+      },
+      "needs": [
+        {
+          "job": "20261210-064739-pr-commons-codec-434-review-61cef2c9"
+        }
+      ],
+      "requires": [
+        "python3",
+        "git"
+      ],
+      "resources": {
+        "cpus": 1,
+        "memory": "512M",
+        "duration": "1m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Grade same-array recovery on the fixed guard and challenge its coverage",
+          "phase": "other",
+          "run": "python3 verification/projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1/assessments/commission05-roundtrip/qualify_same_array_population.py"
+        }
+      ],
+      "outputs": [
+        "verification/projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1/assessments/commission05-roundtrip/runs"
+      ]
+    }
+  },
+  "sourceCommit": "72417d7f89ecb3635533b1117b26fbe3a4e74d48",
+  "runnerRoles": {
+    "source": "72417d7f89ecb3635533b1117b26fbe3a4e74d48",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "2a5128de618f6cf13ff15bea48a085604a9a3bc0",
+        "digest": "11959b2bac0e2e8311e666a1c13bbda14835764fead76908248c8c9b188eeb96",
+        "formatLevel": 7
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "2a5128de618f6cf13ff15bea48a085604a9a3bc0",
+        "digest": "11959b2bac0e2e8311e666a1c13bbda14835764fead76908248c8c9b188eeb96",
+        "formatLevel": 7
+      }
+    }
+  },
+  "startedAt": "2026-12-10T07:35:54+00:00",
+  "finishedAt": "2026-12-10T07:36:08+00:00",
+  "wallSeconds": 14.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2640695,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "11959b2bac0e2e8311e666a1c13bbda14835764fead76908248c8c9b188eeb96",
+      "commit": "2a5128de618f6cf13ff15bea48a085604a9a3bc0",
+      "formatLevel": 7
+    }
+  },
+  "limits": {
+    "cpus": 1.0,
+    "memoryLimitBytes": 805306368,
+    "timeoutSeconds": 300
+  },
+  "estimate": {
+    "cpus": 1.0,
+    "memoryBytes": 536870912,
+    "durationSeconds": 60.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 55218176,
+    "wallSeconds": 0.8,
+    "cpuSeconds": 0.7,
+    "memoryOfEstimate": 0.1,
+    "durationOfEstimate": 0.01
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Grade same-array recovery on the fixed guard and challenge its coverage",
+      "run": "python3 verification/projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1/assessments/commission05-roundtrip/qualify_same_array_population.py",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 300,
+      "cancelled": false,
+      "wallSeconds": 0.802,
+      "cpuSeconds": 0.651,
+      "cpuThrottledSeconds": 0.013,
+      "peakMemoryBytes": 55218176,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-grade-same-array-recovery-on-t.log",
+        "lines": 0,
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1/assessments/commission05-roundtrip/runs/20261210-064739-pr-commons-codec-434-selector-coverage-327be059/fix-same-array.tsv",
+      "change": "added",
+      "bytes": 2596,
+      "sha256": "237c5b7db6140a5af5680dcb951b4367b7321f8e369090bc043299d61fea3c79",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1/assessments/commission05-roundtrip/runs/20261210-064739-pr-commons-codec-434-selector-coverage-327be059/parent-same-array.tsv",
+      "change": "added",
+      "bytes": 2596,
+      "sha256": "48dc063c6d12230bfc66c23c91ab9a7b43a6021b74e3e2c22d49f2806edd9993",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1/assessments/commission05-roundtrip/runs/20261210-064739-pr-commons-codec-434-selector-coverage-327be059/same-array-readbacks.json",
+      "change": "added",
+      "bytes": 1428,
+      "sha256": "326b49ab1bbdae5ca979eed8a125d80dff3420f5ae6f549cfb6470d49bbfb0fe",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1/assessments/commission05-roundtrip/runs/20261210-064739-pr-commons-codec-434-selector-coverage-327be059/selector-coverage.json",
+      "change": "added",
+      "bytes": 26107,
+      "sha256": "6e7c4f7d7f1e7c3f8f58ec3b2682a24683dc8f57517b67a833af1d358ae54d61",
+      "sourceSha256": null
+    }
+  ],
+  "collected": null,
+  "attempt": {
+    "id": "20261210-064739-pr-commons-codec-434-selector-coverage-327be059.001.fa561c",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261210-064739-pr-commons-codec-434-selector-coverage-327be059/001-fa561c",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 13.4,
+  "declared": [
+    {
+      "path": "verification/projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1/assessments/commission05-roundtrip/runs",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 4,
+        "unchanged": 15
+      },
+      "producer": "20261210-064739-pr-commons-codec-434-selector-coverage-327be059.001.fa561c"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 2894.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 14.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 13.4,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 0.8,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 0.7,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 0.8
+    },
+    "queue": {
+      "writtenAt": null,
+      "announcedAt": "2026-12-10T07:34:54+00:00",
+      "seenAt": "2026-12-10T07:35:54+00:00",
+      "admittedAt": "2026-12-10T07:35:54+00:00",
+      "startedAt": "2026-12-10T07:35:54+00:00",
+      "runnerAtWorkWhenAnnounced": false,
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": 60.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261210T073608Z-89573676977e936a",
+      "outputs": "20261210T073608Z-9150104902d0d4f5",
+      "diff": "20261210T073608Z-9464295fa8b12c36"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 54333100032,
+    "peakBytes": 3255824384,
+    "endBytes": 3255824384,
+    "retainedBytes": 151552,
+    "samples": 3,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}
