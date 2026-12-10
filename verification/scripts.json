@@ -2335,8 +2335,8 @@
   },
   {
    "script": "verification/experiments/java-pr-fast-follow/audit.py",
-   "class": "orphan candidate",
-   "why": "no caller of any kind was found",
+   "class": "supported campaign replay",
+   "why": "other code or a live page names it",
    "owner": "experiments",
    "jobs": 0,
    "lastJob": null,
@@ -2348,8 +2348,11 @@
    },
    "tests": [],
    "code": [],
-   "pages": [],
-   "pagesCount": 0,
+   "pages": [
+    "verification/experiments/merged-pr-discovery/core/catalog.json",
+    "verification/experiments/merged-pr-discovery/core/roster.json"
+   ],
+   "pagesCount": 2,
    "records": [],
    "recordsCount": 0
   },
@@ -2516,9 +2519,11 @@
    "tests": [],
    "code": [],
    "pages": [
-    "verification/experiments/java-pr-project-depth/validation.json"
+    "verification/experiments/java-pr-project-depth/validation.json",
+    "verification/experiments/merged-pr-discovery/core/catalog.json",
+    "verification/experiments/merged-pr-discovery/core/roster.json"
    ],
-   "pagesCount": 1,
+   "pagesCount": 3,
    "records": [],
    "recordsCount": 0
   },
@@ -3193,6 +3198,74 @@
    "recordsCount": 0
   },
   {
+   "script": "verification/experiments/merged-pr-discovery/audit.py",
+   "class": "historical-only tool",
+   "why": "a run's record names it, and no job, test, code or live page does: it stays for that record's reader",
+   "owner": "experiments",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [],
+   "pages": [],
+   "pagesCount": 0,
+   "records": [
+    "llm-dlc/loops/06-merged-pr-discovery-results.md"
+   ],
+   "recordsCount": 1
+  },
+  {
+   "script": "verification/experiments/merged-pr-discovery/catalog.py",
+   "class": "historical-only tool",
+   "why": "a run's record names it, and only historical tools or orphan candidates call it: it stays for that record's reader",
+   "owner": "experiments",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [
+    "verification/experiments/merged-pr-discovery/audit.py"
+   ],
+   "pages": [],
+   "pagesCount": 0,
+   "records": [
+    "llm-dlc/loops/06-merged-pr-discovery-results.md"
+   ],
+   "recordsCount": 1
+  },
+  {
+   "script": "verification/experiments/merged-pr-discovery/controls.py",
+   "class": "historical-only tool",
+   "why": "nothing but historical tools call it: it stays with them",
+   "owner": "experiments",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [
+    "verification/experiments/merged-pr-discovery/audit.py"
+   ],
+   "pages": [],
+   "pagesCount": 0,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
    "script": "verification/experiments/pr-consumer-evidence/account.py",
    "class": "historical-only tool",
    "why": "a run's record names it, and only historical tools or orphan candidates call it: it stays for that record's reader",
@@ -3839,8 +3912,8 @@
   },
   {
    "script": "verification/experiments/review-defect-register/replay.py",
-   "class": "historical-only tool",
-   "why": "a run's record names it, and no job, test, code or live page does: it stays for that record's reader",
+   "class": "supported campaign replay",
+   "why": "other code or a live page names it",
    "owner": "experiments",
    "jobs": 0,
    "lastJob": null,
@@ -3852,8 +3925,11 @@
    },
    "tests": [],
    "code": [],
-   "pages": [],
-   "pagesCount": 0,
+   "pages": [
+    "verification/experiments/merged-pr-discovery/core/catalog.json",
+    "verification/experiments/merged-pr-discovery/core/roster.json"
+   ],
+   "pagesCount": 2,
    "records": [
     "llm-dlc/loops/in-the-loop-review-defect-register-brief-results.md",
     "verification/findings.md"
@@ -3878,9 +3954,11 @@
     "verification/experiments/run-operations-recovery/rehearse.py"
    ],
    "pages": [
+    "verification/experiments/merged-pr-discovery/core/catalog.json",
+    "verification/experiments/merged-pr-discovery/core/roster.json",
     "verification/experiments/run-operations-recovery/handoff.md"
    ],
-   "pagesCount": 1,
+   "pagesCount": 3,
    "records": [
     "llm-dlc/loops/in-the-loop-run-operations-recovery-brief-results.md"
    ],
@@ -4353,7 +4431,7 @@
     "examples/642-boot-manifest-sbom-bytes/recorded-comparison.json",
     "examples/643-boot-nio-directory-dispatch/recorded-comparison.json"
    ],
-   "pagesCount": 12,
+   "pagesCount": 14,
    "records": [
     "llm-dlc/loops/in-the-loop-blind-caller-and-pr-verification-brief-setup.md",
     "llm-dlc/loops/in-the-loop-blind-caller-and-pr-verification-brief.md",
@@ -9010,14 +9088,14 @@
  ],
  "totals": {
   "unit": "scripts",
-  "of": 330,
+  "of": 333,
   "byClass": {
    "shared runner code": 2,
    "compatibility entry point": 1,
    "test": 9,
-   "supported campaign replay": 211,
-   "historical-only tool": 80,
-   "orphan candidate": 27
+   "supported campaign replay": 213,
+   "historical-only tool": 82,
+   "orphan candidate": 26
   }
  }
 }

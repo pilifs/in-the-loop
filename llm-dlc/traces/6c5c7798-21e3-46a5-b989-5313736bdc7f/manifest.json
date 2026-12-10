@@ -44428,6 +44428,14 @@
       "summary": "Merge the single-agent run merged-pr-discovery into the line",
       "body": "The single-agent run merged-pr-discovery (session abaf5e8b-2258-41fb-b177-52fb6a14dcb7) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "160e47b4f52d4d56e9407d3d95d4c82c7152b2f0df0b02a4fe475af37ad1e495"
+    },
+    {
+      "change_id": "xvqxlvozunqzlzkksnkptsznknkpwwrw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bring the script inventory up to the landed scripts",
+      "body": "The landing of the workspace foundation-domain-streams left verification/scripts.md and scripts.json behind the scripts under verification/ (added verification/experiments/merged-pr-discovery/audit.py, verification/experiments/merged-pr-discovery/catalog.py, verification/experiments/merged-pr-discovery/controls.py). landing.py rendered them again with `jobs/script_inventory.py --write`, as it does when a landed line has a script the inventory lacks or lacks one it lists (VF-097 item 8), so that jobs/test_script_inventory.py holds on the line without anyone running it by hand.",
+      "log_sha256": "160e47b4f52d4d56e9407d3d95d4c82c7152b2f0df0b02a4fe475af37ad1e495"
     }
   ],
   "logs": {
