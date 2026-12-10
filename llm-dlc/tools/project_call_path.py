@@ -57,6 +57,22 @@ def first_blocker(root, pair, plan):
         registration = load(path)
         expected = preflight(root, registration, pair)
         if plan.get("route",{}).get("kind") in ("public-comparison","numbered-target"):
+            actor = within(root,registration["task"]["path"])
+            if digest(actor.read_bytes()) != registration["task"]["sha256"]:
+                return "observation: the original launch task changed"
+            source = load(actor).get("sourceSha256")
+            candidate = within(root,plan["route"]["asset"])/"caller"
+            if source not in {digest(p.read_bytes()) for p in candidate.rglob("*") if p.suffix in (".java",".kt") and p.is_file()}:
+                return f"observation: the executable route uses a different caller than {registration['class']}"
+            if plan["route"]["kind"] == "public-comparison":
+                from project_evidence import pinned_runtime
+                runtime = pinned_runtime(root,plan) or {}
+                selected_runtime = runtime.get("deployments",{}).get(ref.get("deployment","pins"),{})
+                for side,order in registration["deployments"].items():
+                    paths = selected_runtime.get("classpath",{}).get(side)
+                    if not isinstance(paths,list) or [(Path(p).name,runtime["sha256"].get(p)) for p in paths] != [
+                            (r["file"],r["sha256"]) for r in order]:
+                        return f"observation {side}: the queued deployment differs from the cheap launch"
             selected = ref.get("receipt")
             if not selected:
                 return f"observation: obtain the cheap launch receipt for {registration['class']} on both original deployments"

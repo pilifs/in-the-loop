@@ -19,7 +19,7 @@ VERSION = "first-attempt-evidence/v1"
 TOOLS = Path(__file__).resolve().parent
 IMPLEMENTATION = digest(json.dumps([(name,digest((TOOLS/name).read_bytes())) for name in (
     "project_first_evidence.py","receipt_observers.py","project_call_path.py","project_review.py","review_preparation.py",
-    "assessment_evidence.py","project_evidence.py")]).encode())
+    "assessment_evidence.py","project_evidence.py","project_selector_domain.py")]).encode())
 DISPATCH_FIX = "20db45cd35517bfd9c10ee5ec95b46ba1101e490"
 INITIALIZER_FIX = "45faa5d32e1a687712a4b96010fe7d63030fc813"
 

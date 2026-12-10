@@ -132,7 +132,7 @@ def register(authority, pair, view):
         for p, sha in snap["files"].items()
         if p.startswith(("derivations/", "public/adapter/")) or p.endswith("derivation.json")
     }
-    if plan.get("firstEvidence"):
+    if plan.get("firstEvidence") or plan.get("finiteDomains"):
         from project_first_evidence import IMPLEMENTATION
         basis["qualifierSha256"] = IMPLEMENTATION
     logical = key([aggregate, basis])
@@ -194,7 +194,7 @@ def apply(services, authority, event):
                 if read(frozen / "input.json")["inputSha256"] != snap["inputSha256"]:
                     raise WriterError("restored proof inputs differ from the authorized review")
             plan = read(frozen/"tree"/case/"plan.json")
-            review, manifest = (preparation.prepare(frozen, stage, repository=authority.root) if plan.get("firstEvidence")
+            review, manifest = (preparation.prepare(frozen, stage, repository=authority.root) if plan.get("firstEvidence") or plan.get("finiteDomains")
                                 else preparation.prepare(frozen, stage))
             files = {}
             for name, sha in manifest["files"].items():

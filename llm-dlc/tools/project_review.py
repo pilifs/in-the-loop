@@ -661,6 +661,7 @@ def render(review, directory=Path(".")):
     consumer_lines = QUALIFIERS["consumer"].render
     lines += consumer_lines(review.get("consumerEvidence"))
     lines += QUALIFIERS["firstEvidence"].render(review.get("firstEvidence"))
+    lines += QUALIFIERS["finiteDomains"].render(review.get("finiteDomains"))
     if review.get("previousAssessment"):
         lines += [f"[Previous assessment]({review['previousAssessment']})", ""]
     if own and not review.get("qualifiedQuestions"):
@@ -749,6 +750,12 @@ def render(review, directory=Path(".")):
             lines += [detail,""]
         if claim.get("falsifier"):
             lines += [f"Falsifier — {claim['falsifier']}", ""]
+        if challenge := claim.get("observerChallenge"):
+            lines += [f"Alternative implementation — {challenge['alternative']}", "",
+                      f"Distinguishing public observation — {challenge['observation']}", "",
+                      f"Independent control — {challenge['independentControl']}", ""]
+            if challenge.get("remainingQuestion"):
+                lines += [f"Remaining central question — {challenge['remainingQuestion']}", ""]
         if claim.get("control"):
             lines += [f"Independent control — {claim['control']}", ""]
         if paired := claim.get("paired"):
@@ -1051,6 +1058,8 @@ def render_candidate(root, pair, view):
     attach_consumer(root, pair, review, view)
     if plan.get("firstEvidence"):
         QUALIFIERS["firstEvidence"].attach(root, pair, review, view)
+    if plan.get("finiteDomains"):
+        QUALIFIERS["finiteDomains"].attach(root,pair,review,view)
     if plan.get("route", {}).get("frameQuestion") and review.get("qualifiedQuestions"):
         attach_frame_transfer = QUALIFIERS["frameQuestion"].attach
         attach_frame_transfer(root, pair, review, view)

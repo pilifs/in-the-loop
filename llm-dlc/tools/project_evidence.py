@@ -126,6 +126,15 @@ def validated(plan, directory, pair):
                 for k in ("id", "statement", "role", "basis", "domain")) for r in rows) or
             len({r["id"] for r in rows}) != len(rows)):
         raise project_pr.Problem("register each material claim once with a statement, role, domain and independent basis")
+    for row in rows:
+        if "observerChallenge" in row:
+            challenge = row["observerChallenge"]
+            if not isinstance(challenge,dict) or any(not isinstance(challenge.get(key),str) or not challenge[key].strip()
+                    for key in ("alternative","observation","independentControl")):
+                raise project_pr.Problem(f"{row['id']}: register the plausible alternative, distinguishing readback and independent control")
+    if plan.get("finiteDomains"):
+        from project_selector_domain import validate
+        validate(plan)
     if routing and not plan.get("reuse"):
         route = plan.get("route") or {}
         environments = plan.get("environments",{})

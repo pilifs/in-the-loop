@@ -132,6 +132,8 @@ def fresh(n, view):
     binding = {"job":job,"source":read.receipt["sourceCommit"],"receiptSha256":digest(read.raw),
                "commands":[s["run"] for s in read.receipt["job"]["spec"]["steps"]],"output":str(path),
                "outputSha256":read.outputs[str(path)]["sha256"]}
+    if found["result"].get("where") == "other-head":
+        binding["collectionCommit"] = found["result"]["commit"]
     scopes = {1:"Both public zero-timeout setters allow the calibrated delayed GET to complete on the fixed revision.",
               7:"The original HTML caller distinguishes the two registered non-ASCII DOM names on the fixed revision.",
               8:"The direct parser completes the registered nested-template document and the closed-template control.",
@@ -174,6 +176,10 @@ def plan_for(n, rules):
         plan["observerChallenge"] = extra
     if (directory/"launch.json").is_file():
         plan["callPath"] = pin(directory/"launch.json")
+        selected = next((r["collector"] for r in rules if r["profile"]=="bound-call/v1"),None)
+        if selected:
+            plan["callPath"]["receipt"] = {"job":selected["job"],"sha256":selected["receiptSha256"],"output":selected["output"],
+                **({"location":{"where":"other-head","commit":selected["collectionCommit"]}} if selected.get("collectionCommit") else {})}
     ready = load(ROOT/pair["setup"]["record"])["ready"]
     task = next(r for r in ready if r["case"] == pair["setup"]["case"] and r["task"] == ("mvstore-build" if n==19 else "landed-tests"))
     prepared = load(ROOT/task["operation"])

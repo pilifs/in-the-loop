@@ -57,7 +57,7 @@ def readback(root):
             "baseline":initial,"settled":settled,"afterReplay":final,"newProofJobs":0,"deliveries":2,"cases":list(rows.values())}
 
 
-def run(scope):
+def run(scope, *, check_installation=False):
     host = Path(os.environ["VERIFY_RUNNER_ROOT"])
     source = os.environ["VERIFY_SOURCE_COMMIT"]
     work = scope/"checkout"
@@ -93,13 +93,30 @@ def run(scope):
     baseline = command(work,env,["git","commit-tree",tree,"-p",source,"-m","Isolated first-evidence publication inputs"])
     command(work,env,["git","update-ref","refs/heads/rehearsal-inputs",baseline])
     command(work,env,["jj","git","import"])
-    populated = ["llm-dlc/tools","jobs","examples/tools","lib/tools","verification/layout.py","verification/schema",
+    # Include the publisher's actual imported repository modules. The frame qualifier imports from lib/python.
+    import project_review
+    imported = set()
+    for module in list(sys.modules.values()):
+        filename = getattr(module,"__file__",None)
+        if filename and (path := Path(filename).resolve()).is_relative_to(ROOT) and path.suffix == ".py":
+            imported.add(str(path.relative_to(ROOT)))
+    populated = ["llm-dlc/tools","jobs","examples/tools","lib/tools","lib/python","verification/layout.py","verification/schema",
                  "verification/pipeline.py","verification/capture.py",*(str(p.relative_to(ROOT)) for p in (ROOT/"llm-dlc").glob("*.json")),
                  "verification/experiments/pr-first-attempt-evidence",*(str(p) for p in cases)]
+    populated.extend(sorted(p for p in imported if not any(Path(p).is_relative_to(folder) for folder in populated)))
     command(work,env,["jj","sparse","set","--clear",*(arg for p in populated for arg in ("--add",p))])
     command(work,env,["jj","new","-r",baseline])
     command(work,env,[sys.executable,"llm-dlc/tools/sync.py","writer","init","--base",baseline,"--repository",scope.name])
     command(work,env,[sys.executable,"llm-dlc/tools/sync.py","writer","activate","--version","1"])
+    if check_installation:
+        check = ("import sys,json,tempfile; from pathlib import Path; sys.path.insert(0,'llm-dlc/tools'); "
+                 "import project_review,writer_reviews,review_preparation; from commit_writer import Authority; "
+                 "a=Authority(Path.cwd()); case=Path(sys.argv[1]); pair=json.loads((case/'comparison.json').read_bytes()); "
+                 "cmd=writer_reviews.register(a,pair,{'jobs':[]}); frozen=a.directory/'prepared-reviews'/cmd['payload']['input']/'input'; "
+                 "review,manifest=review_preparation.prepare(frozen,Path(sys.argv[2]),repository=a.root); "
+                 "assert review['primaryOutcome']=='covered' and 'review.md' in manifest['files']")
+        command(work,env,[sys.executable,"-c",check,str(cases[0]),str(scope/"check")])
+        return {"prepared":str(cases[0])}
     answer = scope/"readback.json"
     command(work,env,[sys.executable,str(Path(__file__).resolve().relative_to(ROOT)),"--readback",str(answer)])
     return json.loads(answer.read_bytes())
@@ -108,6 +125,9 @@ def run(scope):
 if __name__ == "__main__":
     if "--readback" in sys.argv:
         Path(sys.argv[2]).write_text(json.dumps(readback(ROOT))+"\n")
+    elif "--check-installation" in sys.argv:
+        with tempfile.TemporaryDirectory(prefix="first-evidence-import-") as tmp:
+            print(json.dumps(run(Path(tmp),check_installation=True)))
     else:
         with tempfile.TemporaryDirectory(prefix="first-evidence-writer-") as tmp:
             data = run(Path(tmp))
