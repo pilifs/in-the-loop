@@ -91,7 +91,7 @@ def file_changes(files):
     return changes
 
 
-def comparison(url, get=github):
+def comparison(url, get=github, *, changes=file_changes):
     url = canonical(url)
     owner, repo, number = identity(url)
     repository = f"{owner}/{repo}"
@@ -126,14 +126,14 @@ def comparison(url, get=github):
                 files.extend(get(f"{resource}/files?per_page=100&page={page}"))
             if len(files) != size:
                 raise Problem("missing files from the submitted PR aggregate")
-            expected = file_changes(files)
+            expected = changes(files)
 
             def covers(start):
                 result = get(f"{repository}/compare/{start}...{after}")
                 candidates = result.get("files", [])
                 names = {(f["filename"], f["status"], f.get("previous_filename", "")) for f in candidates}
                 return (result.get("merge_base_commit", {}).get("sha") == start and names == expected.keys()
-                        and file_changes(candidates) == expected)
+                        and changes(candidates) == expected)
 
             direct = covers(before)
             start = before
