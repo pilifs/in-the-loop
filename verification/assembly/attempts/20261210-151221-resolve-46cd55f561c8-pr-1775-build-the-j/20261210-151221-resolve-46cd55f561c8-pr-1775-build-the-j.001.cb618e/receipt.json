@@ -1,0 +1,386 @@
+{
+  "$schema": "../../schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261210-151221-resolve-46cd55f561c8-pr-1775-build-the-j",
+  "title": "Resolve readiness 46cd55f561c8: pr-1775: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+  "status": "failed",
+  "summary": "failed: 1 failed step(s) in 57.6s, peak 537.2 MiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed",
+  "attention": [
+    "step 1 (resolve) exited 1, expected 0"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/10/20261210-151221-resolve-46cd55f561c8-pr-1775-build-the-j.json",
+    "sha256": "581ea4a415edb3da922a70995276cc5cb4facee31d4b2fb5df58cd6e72a7a9b0",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261210-151221-resolve-46cd55f561c8-pr-1775-build-the-j",
+      "title": "Resolve readiness 46cd55f561c8: pr-1775: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+      "description": "Makes the operation in verification/readiness/46cd55f561c88846e40f37a0b5553244dad9c720476a4664b35d1fdd2126cc28.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261210-104856-pr-jackson-core-1775-pr-1775-landed-tests-ec582311.",
+      "purpose": "resolve",
+      "workload": "resolution",
+      "labels": {
+        "readiness": [
+          "46cd55f561c88846e40f37a0b5553244dad9c720476a4664b35d1fdd2126cc28"
+        ],
+        "proof-line": [
+          "verification/projects/fasterxml/jackson-core/1775/df87d1349465a6da36d6e4c8865188436e8010b3-4841eca40fcce70900cd67a87c33d103183a894c"
+        ],
+        "proof-generation": [
+          "df13ab0142d548dc8adc2173c22c56a4e3318e3e2163792d821c88390a9a0d24"
+        ],
+        "proof-producer": [
+          "pr-jackson-core-1775-0c856beed399-brief-setup"
+        ],
+        "proof-family": [
+          "in-the-loop-continuous-merged-pr-verific"
+        ],
+        "proof-operation": [
+          "46cd55f561c88846e40f37a0b5553244dad9c720476a4664b35d1fdd2126cc28"
+        ]
+      },
+      "links": {
+        "jobs": [
+          "20261210-104856-pr-jackson-core-1775-pr-1775-landed-tests-ec582311"
+        ],
+        "paths": [
+          "verification/readiness/46cd55f561c88846e40f37a0b5553244dad9c720476a4664b35d1fdd2126cc28.json"
+        ]
+      },
+      "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+      "case": "pr-1775",
+      "submitted": {
+        "at": "2026-12-10T15:12:21+00:00",
+        "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+        "by": "the watcher of the pr-jackson-core-1825-10df6e5d680b-brief run",
+        "phase": "watcher"
+      },
+      "source": {
+        "revision": "b68470cbf56b7351b177f6663db8a32f034d3c89"
+      },
+      "priority": 10,
+      "requires": [],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "30m"
+      },
+      "environment": {
+        "network": "fetch"
+      },
+      "steps": [
+        {
+          "name": "resolve",
+          "phase": "resolve",
+          "run": "python3 jobs/readiness.py resolve verification/readiness/46cd55f561c88846e40f37a0b5553244dad9c720476a4664b35d1fdd2126cc28.json --receipt verification/readiness/receipts/46cd55f561c88846e40f37a0b5553244dad9c720476a4664b35d1fdd2126cc28.json"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "verification/readiness/receipts/46cd55f561c88846e40f37a0b5553244dad9c720476a4664b35d1fdd2126cc28.json",
+          "required": false,
+          "consumer": "the record of the resolution"
+        }
+      ]
+    }
+  },
+  "sourceCommit": "b68470cbf56b7351b177f6663db8a32f034d3c89",
+  "runnerRoles": {
+    "source": "b68470cbf56b7351b177f6663db8a32f034d3c89",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "b49985c0d373b5302a5fcac5c534048ceb9d7650",
+        "digest": "19f84e35597f7794e16098c1c302efa6f4a39f1f5f70a0f9534996b45930ae88",
+        "formatLevel": 7
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "b49985c0d373b5302a5fcac5c534048ceb9d7650",
+        "digest": "19f84e35597f7794e16098c1c302efa6f4a39f1f5f70a0f9534996b45930ae88",
+        "formatLevel": 7
+      }
+    }
+  },
+  "startedAt": "2026-12-10T15:16:29+00:00",
+  "finishedAt": "2026-12-10T15:17:49+00:00",
+  "wallSeconds": 80.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3249144,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "19f84e35597f7794e16098c1c302efa6f4a39f1f5f70a0f9534996b45930ae88",
+      "commit": "b49985c0d373b5302a5fcac5c534048ceb9d7650",
+      "formatLevel": 7
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 7200.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 1800.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 563277824,
+    "wallSeconds": 57.6,
+    "cpuSeconds": 29.1,
+    "memoryOfEstimate": 0.13,
+    "durationOfEstimate": 0.03
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/46cd55f561c88846e40f37a0b5553244dad9c720476a4664b35d1fdd2126cc28.json --receipt verification/readiness/receipts/46cd55f561c88846e40f37a0b5553244dad9c720476a4664b35d1fdd2126cc28.json",
+      "cwd": ".",
+      "status": "failed",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 57.57,
+      "cpuSeconds": 29.111,
+      "cpuThrottledSeconds": 1.756,
+      "peakMemoryBytes": 563277824,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-resolve.log",
+        "lines": 1,
+        "bytes": 274,
+        "sha256": "68ffc86b84e5e0d07f149c23fcd20afea74b5d6e82de68e3bd8429c147f037e6",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "readiness 46cd55f561c8: failed after 1 fetch run(s) and 1 round(s), 347 file(s) fetched; withheld at the consumer stage (maven-build); withheld at the consumer stage (maven-build): step fix exited 1 offline: [ERROR] Could not find the selected project in the reactor: jmh @"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "resolve",
+      "network": {
+        "mode": "fetch",
+        "enforced": false
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/46cd55f561c88846e40f37a0b5553244dad9c720476a4664b35d1fdd2126cc28.json",
+      "change": "added",
+      "bytes": 208005,
+      "sha256": "0c63584898481c46269c193c464e2884a487b87deb4671d40aaac2b5a1065265",
+      "sourceSha256": null
+    }
+  ],
+  "collected": null,
+  "attempt": {
+    "id": "20261210-151221-resolve-46cd55f561c8-pr-1775-build-the-j.001.cb618e",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261210-151221-resolve-46cd55f561c8-pr-1775-build-the-j/001-cb618e",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 22.2,
+  "declared": [
+    {
+      "path": "verification/readiness/receipts/46cd55f561c88846e40f37a0b5553244dad9c720476a4664b35d1fdd2126cc28.json",
+      "required": false,
+      "consumer": "the record of the resolution",
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261210-151221-resolve-46cd55f561c8-pr-1775-build-the-j.001.cb618e"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "failed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 0,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": {
+      "step": 1,
+      "name": "resolve",
+      "reason": "exit",
+      "exitCode": 1
+    }
+  },
+  "fulfillment": {
+    "state": "unfulfilled",
+    "unmet": [
+      {
+        "kind": "step",
+        "step": 1,
+        "why": "exit 1, expected 0"
+      }
+    ]
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 248.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 80.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 22.2,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 57.6,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 29.1,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "resolve": 57.6
+    },
+    "queue": {
+      "writtenAt": "2026-12-10T15:12:21+00:00",
+      "announcedAt": "2026-12-10T15:14:02+00:00",
+      "seenAt": "2026-12-10T15:14:12+00:00",
+      "admittedAt": "2026-12-10T15:16:29+00:00",
+      "startedAt": "2026-12-10T15:16:29+00:00",
+      "runnerAtWorkWhenAnnounced": true,
+      "writtenToAnnounced": {
+        "seconds": 101.0,
+        "state": "measured"
+      },
+      "announcedToSeen": {
+        "seconds": 10.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 137.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 248.0,
+        "state": "measured"
+      },
+      "decisions": [
+        {
+          "state": "deferred",
+          "why": "waiting for shared downloads capacity",
+          "at": "2026-12-10T15:14:12+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "conclusion": {
+    "verdict": "withheld",
+    "scope": "the operation as its file describes it, on this runner, with the base as the receipt records it",
+    "warnings": [],
+    "readiness": [
+      {
+        "key": "46cd55f561c88846e40f37a0b5553244dad9c720476a4664b35d1fdd2126cc28",
+        "verdict": "withheld",
+        "stage": "consumer",
+        "outcome": "maven-build",
+        "why": "step fix exited 1 offline: [ERROR] Could not find the selected project in the reactor: jmh @",
+        "level": "tests-run",
+        "rounds": 1,
+        "fetch": {
+          "files": 347,
+          "bytes": 36681108,
+          "seconds": 0.193,
+          "reused": 347,
+          "reusedBytes": 36681108,
+          "outside": {
+            "files": 0,
+            "bytes": 0
+          },
+          "doorAsked": {
+            "questions": 614,
+            "outside": 268
+          },
+          "unlistedMode": "warn",
+          "unlisted": [],
+          "redirects": [],
+          "downloadWaitSeconds": 0
+        },
+        "reused": false,
+        "bundleDigest": null,
+        "downloadWaitSeconds": 0,
+        "warnings": []
+      }
+    ]
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261210T151749Z-7437860fb231a26c",
+      "outputs": "20261210T151749Z-803923172c766248",
+      "diff": "20261210T151749Z-858684a10a0fee7e",
+      "workdir": "20261210T151850Z-82698680f1631ca6"
+    }
+  },
+  "workdir": "/home/filip/code/in-the-loop/verification/.state/attempts/20261210-151221-resolve-46cd55f561c8-pr-1775-build-the-j/001-cb618e/work",
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 331340898304,
+    "peakBytes": 3357708288,
+    "endBytes": 3282788352,
+    "retainedBytes": 3262009344,
+    "samples": 7,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt",
+      "readiness-store"
+    ]
+  }
+}
