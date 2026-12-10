@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-10T08:07:07.562Z",
-  "duration_seconds": 2126381,
+  "ended": "2026-12-10T08:08:16.960Z",
+  "duration_seconds": 2126450,
   "stats": {
     "turns": 3676,
-    "api_calls": 15992,
-    "tool_calls": 13923,
+    "api_calls": 15994,
+    "tool_calls": 13925,
     "tool_errors": 141,
     "compactions": 37,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 39746,
-      "output_tokens": 6438818,
-      "cache_read_input_tokens": 5094669864,
-      "cache_creation_input_tokens": 21815883
+      "input_tokens": 39750,
+      "output_tokens": 6439690,
+      "cache_read_input_tokens": 5095443022,
+      "cache_creation_input_tokens": 21817371
     }
   },
   "tools": {
-    "Bash": 13345,
+    "Bash": 13347,
     "SendMessage": 294,
     "Edit": 83,
     "ToolSearch": 45,
@@ -624,24 +624,24 @@
     {
       "index": 37,
       "started": "2026-12-09T22:55:01.672Z",
-      "ended": "2026-12-10T08:07:07.562Z",
+      "ended": "2026-12-10T08:08:16.960Z",
       "turns": 74,
-      "api_calls": 373,
+      "api_calls": 375,
       "usage": {
-        "input_tokens": 888,
-        "output_tokens": 149352,
-        "cache_read_input_tokens": 89575179,
-        "cache_creation_input_tokens": 372084
+        "input_tokens": 892,
+        "output_tokens": 150224,
+        "cache_read_input_tokens": 90348337,
+        "cache_creation_input_tokens": 373572
       },
-      "peak_context_tokens": 386024
+      "peak_context_tokens": 387512
     }
   ],
   "log": {
-    "sha256": "a010487f8e7e376eef0870c67ab261be6e73c312f36466bc14b65d328702ab0a",
-    "bytes": 250930507,
-    "lines": 147051,
-    "gzip_bytes": 39755523,
-    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/a010487f8e7e376eef0870c67ab261be6e73c312f36466bc14b65d328702ab0a.jsonl.gz"
+    "sha256": "7e4394787ea01d6a1f32dfb516f796d640d9f07ec7b526ff89557941465eae1d",
+    "bytes": 250969588,
+    "lines": 147073,
+    "gzip_bytes": 39761190,
+    "path": "llm-dlc/traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/logs/7e4394787ea01d6a1f32dfb516f796d640d9f07ec7b526ff89557941465eae1d.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -44228,6 +44228,14 @@
       "summary": "Admit a case's batches named for its entry at its landing",
       "body": "A Proof Workflow phase is told it may land \"the batches named for this entry or its setup, under verification/batches/\" (jobs/assembly_records.py, PHASE_RULES), but the rule admitted only the two names the tools give, ENTRY and ENTRY-proof (and the setup's). On 2026-12-10 the round-2 case of first-attempt-evidence-hardening for Commons Codec #434 (entry pr-commons-codec-434-6273afdee9af) named its batches by purpose (ENTRY-coverage, ENTRY-paired, beside ENTRY-proof), all three passed, and its landing was refused with \"cannot land verification/batches/history/pr-commons-codec-434-6273afdee9af-coverage/... directly; keep the source patch and base in .../proposals/\", setting the round member aside. The prompt and the rule disagreed; the rule now matches the prompt.\n\n_entry_batch admits a batch manifest verification/batches/ENTRY-NAME.json and its history under verification/batches/history/ENTRY-NAME/, for a non-empty NAME. An entry's name ends in its own digest, so no other entry's batch shares the prefix; a name that only begins like the entry's (ENTRYx-..., ENTRY9) and an empty suffix stay refused, as does everything outside verification/batches/. Every other phase-output rule is unchanged.\n\nTests: llm-dlc/tools/test_phase_outputs.py gains test_a_batch_the_case_named_for_its_entry_lands_and_another_entrys_is_refused (11/11 in the file); test_costs.py run --changed: 111 of 111 files, 2,189 tests, 0 skipped. lib/tests/costs.json rendered again by test_costs.py estimate; lint agrees.",
       "log_sha256": "a010487f8e7e376eef0870c67ab261be6e73c312f36466bc14b65d328702ab0a"
+    },
+    {
+      "change_id": "nvwpuvsnvspsukppzptpnnyyrsturpxp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Release pr-commons-codec-434-6273afdee9af-brief from its hold in the dead-letter list",
+      "body": "`brief_queue.py release pr-commons-codec-434-6273afdee9af-brief`: it returns to the brief queue at its place, at the line's ac8ffdb938d8.",
+      "log_sha256": "7e4394787ea01d6a1f32dfb516f796d640d9f07ec7b526ff89557941465eae1d"
     }
   ],
   "logs": {
@@ -51976,6 +51984,12 @@
       "lines": 54810,
       "gzip_bytes": 15410536,
       "url": "https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/7df93f602db55fa5dbd95801835070527bc02eecc3cd370ab196ef65acccd0f7.jsonl.gz"
+    },
+    "7e4394787ea01d6a1f32dfb516f796d640d9f07ec7b526ff89557941465eae1d": {
+      "bytes": 250969588,
+      "lines": 147073,
+      "gzip_bytes": 39761190,
+      "url": null
     },
     "7e4e78814d7446f54b13196dc0711054c55c77cd0802a9716d950b94f00a6c92": {
       "bytes": 103542250,
