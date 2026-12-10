@@ -436,7 +436,10 @@ def attach(root, pair, review, view):
     if not bindings:
         return
     require(bindings["version"] == VERSION, "unknown first-evidence qualifier version")
-    require(bindings.get("implementationSha256",IMPLEMENTATION) == IMPLEMENTATION,"the plan pins another qualifier implementation")
+    version = bindings.get("implementationSha256", IMPLEMENTATION)
+    if version != IMPLEMENTATION:
+        from pinned_first_evidence import replay
+        return replay(version, root, pair, plan, review, view)
     results = []
     questions = {q["id"]: q for q in review["qualifiedQuestions"]}
     claims = {c["id"]: c for c in review["claims"]}

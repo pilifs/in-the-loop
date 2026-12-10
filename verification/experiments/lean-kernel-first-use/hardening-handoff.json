@@ -1,0 +1,294 @@
+{
+  "schema": "lean-kernel-hardening-handoff/v1",
+  "status": "ready for five-case hardening",
+  "candidate": "39c5affb1296e88aa1619d271316de9f5f16a817",
+  "firstUseSource": "7293f88fffdb88d8a6bf021e69d950fdce7e8f85",
+  "startingDevelop": "93e4c740768c5879fa9cc39fe753a4a4b22552ea",
+  "landedContracts": {
+    "commitPublication": "0bfb8dd99e270734da57e5838a8a3dd6ab321487",
+    "firstAttemptEvidence": "84cba5a192a3046d7d5730283e5648f71a2eb0f9"
+  },
+  "tool": {
+    "id": "tool:lean-4.36.0",
+    "version": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+    "executableSha256": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+    "lock": "verification/setups/formal-verification-opportunities/input-lock.json",
+    "lockSha256": "a2ae728d5cf0cb72a02676967b856a707ce48ba141c7a61c71d89756314da6ee"
+  },
+  "recipe": {
+    "id": "murmur3-x86-32-chunks/v1",
+    "path": "lib/benchmark/beyond-jbmc/extended/murmur-stream.lean-recipe.json",
+    "sha256": "ed8b4839f03f25e29690c3316ae64b133668698c92aaaf36029e3dbdcd3f667d"
+  },
+  "policy": {
+    "id": "foundational-v1",
+    "path": "lib/lean/foundational-v1.json",
+    "sha256": "1f90f4d442ccf2e4450f6b10d07eec296995b7139c8765d9bec8ae968738521f"
+  },
+  "firstUse": {
+    "job": "20261210-160000-lean-codec-first-use-first-00461451",
+    "attempt": "20261210-160000-lean-codec-first-use-first-00461451.001.8ee342",
+    "commit": "7d84ee5159507907a47ee755204a6ed0495cfecb",
+    "receiptSha256": "d79782cee3aa9118760e2ab7727eaa0dd39c37979cdddca3fae1ffaa35e98951",
+    "source": "7293f88fffdb88d8a6bf021e69d950fdce7e8f85"
+  },
+  "cases": {
+    "lean-codec-first-use": {
+      "review": "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-first-use/review.json",
+      "reviewSha256": "256549a2af0f5be5bd0cc4d4d7736129149c78ef6a1685de835bb5d0292db0aa",
+      "attempt": "20261210-160000-lean-codec-first-use-first-00461451.001.8ee342",
+      "modelReceipt": "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-first-use/proofs/models/85063f73e2e7fc3733193884ebad8519bc50f0ea6f9eb71aec4f3756462d0aa2.json",
+      "modelReceiptSha256": "85063f73e2e7fc3733193884ebad8519bc50f0ea6f9eb71aec4f3756462d0aa2",
+      "modelId": "4b97ac4c58e19840d27dc94b19d3a846d450be88c2ef29ee95a36cd4e25e0044",
+      "replay": [
+        "python3",
+        "jobs/lean.py",
+        "show",
+        "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-first-use"
+      ],
+      "sideApplications": {
+        "parent": {
+          "revision": "af7b94750e2178b8437d9812b28e36ac87a455f2",
+          "status": "open",
+          "firstBlocker": "ReleasedStream.rot13: additional dependency (ReleasedStream.rot13._native.bv_decide.ax_1_5)",
+          "applicationId": "8c8844d41d23199421d722154cd5ab9085cf0a7279a601fa1d8e54cc3fb89dfd",
+          "sha256": "1ed42443f981b5471a95c31620e85de7dbba23d28e97e681779efce916d99d75"
+        },
+        "fix": {
+          "revision": "c89d2af770f05457fbefa5fb4713c888bf177fb2",
+          "status": "open",
+          "firstBlocker": "ReleasedStream.rot13: additional dependency (ReleasedStream.rot13._native.bv_decide.ax_1_5)",
+          "applicationId": "cc9ee42edac31dcd884729ed388c5a4edb88d3c91e9921f23683a171e4a07abb",
+          "sha256": "a012d8b2ac2f860aa02e3d2480f2ae51c703733babfbe3117efb79ee7e1fe209"
+        }
+      },
+      "gitLookup": "39c5affb1296e88aa1619d271316de9f5f16a817:verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-first-use/review.md",
+      "permalink": "https://github.com/pilifs/in-the-loop/blob/39c5affb1296e88aa1619d271316de9f5f16a817/verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-first-use/review.md"
+    },
+    "lean-threeten-divisor-control": {
+      "review": "verification/projects/threeten/threetenbp/releases/cc6cbd71d14e44633d3afdcd89afa096a8f1d145-f0865ac1e3f5d06822560f09bc9c59f5138fa16f/assessments/lean-threeten-divisor-control/review.json",
+      "reviewSha256": "a9e3db7c59e88a1cb7ededdeddae1be9dd05ff1b4db7acff2d6eb48286c7dbf4",
+      "attempt": "20261210-162400-lean-threeten-diviso-first-ea8f73d8.001.4441c9",
+      "modelReceipt": "verification/projects/threeten/threetenbp/releases/cc6cbd71d14e44633d3afdcd89afa096a8f1d145-f0865ac1e3f5d06822560f09bc9c59f5138fa16f/assessments/lean-threeten-divisor-control/proofs/models/807d81c4dd2f4c4d4f8910c7f0d8abfa889d11de78de3f94dc79ea95a4cc7f61.json",
+      "modelReceiptSha256": "807d81c4dd2f4c4d4f8910c7f0d8abfa889d11de78de3f94dc79ea95a4cc7f61",
+      "modelId": "38a789fea9813237e4945f2838e6b9b3da4cb60cbc4418772e8eead24d61f8af",
+      "replay": [
+        "python3",
+        "jobs/lean.py",
+        "show",
+        "verification/projects/threeten/threetenbp/releases/cc6cbd71d14e44633d3afdcd89afa096a8f1d145-f0865ac1e3f5d06822560f09bc9c59f5138fa16f/assessments/lean-threeten-divisor-control"
+      ],
+      "sideApplications": {
+        "parent": {
+          "revision": "cc6cbd71d14e44633d3afdcd89afa096a8f1d145",
+          "status": "qualified",
+          "firstBlocker": null,
+          "applicationId": "1d318597f9cc4eabdc91dab0811bf11cee7ce37cad88283720325fc8e125d28a",
+          "sha256": "68a155f641f046bd707782072c68852f501f031a6bbe5bf5c4ae2f469ff0dc2a"
+        },
+        "fix": {
+          "revision": "f0865ac1e3f5d06822560f09bc9c59f5138fa16f",
+          "status": "open",
+          "firstBlocker": "the member call requires divisor 86400",
+          "applicationId": "3d1db4c367d250989c07b2cac1ea3b524a9ed0ff1ef3d0d567391def41156bd8",
+          "sha256": "fa32744d6d20e0d3f5b140e43711c24b4401d9087aca65c19ba98c7df2a30983"
+        }
+      },
+      "gitLookup": "39c5affb1296e88aa1619d271316de9f5f16a817:verification/projects/threeten/threetenbp/releases/cc6cbd71d14e44633d3afdcd89afa096a8f1d145-f0865ac1e3f5d06822560f09bc9c59f5138fa16f/assessments/lean-threeten-divisor-control/review.md",
+      "permalink": "https://github.com/pilifs/in-the-loop/blob/39c5affb1296e88aa1619d271316de9f5f16a817/verification/projects/threeten/threetenbp/releases/cc6cbd71d14e44633d3afdcd89afa096a8f1d145-f0865ac1e3f5d06822560f09bc9c59f5138fa16f/assessments/lean-threeten-divisor-control/review.md"
+    },
+    "lean-threeten-first-use": {
+      "review": "verification/projects/threeten/threetenbp/releases/cc6cbd71d14e44633d3afdcd89afa096a8f1d145-f0865ac1e3f5d06822560f09bc9c59f5138fa16f/assessments/lean-threeten-first-use/review.json",
+      "reviewSha256": "463b1992df689f77b1bd700860b7b031abde8647291e32af09f1b80e22f131f1",
+      "attempt": "20261210-160000-lean-threeten-first-first-508059c3.001.8e719c",
+      "modelReceipt": "verification/projects/threeten/threetenbp/releases/cc6cbd71d14e44633d3afdcd89afa096a8f1d145-f0865ac1e3f5d06822560f09bc9c59f5138fa16f/assessments/lean-threeten-first-use/proofs/models/807d81c4dd2f4c4d4f8910c7f0d8abfa889d11de78de3f94dc79ea95a4cc7f61.json",
+      "modelReceiptSha256": "807d81c4dd2f4c4d4f8910c7f0d8abfa889d11de78de3f94dc79ea95a4cc7f61",
+      "modelId": "38a789fea9813237e4945f2838e6b9b3da4cb60cbc4418772e8eead24d61f8af",
+      "replay": [
+        "python3",
+        "jobs/lean.py",
+        "show",
+        "verification/projects/threeten/threetenbp/releases/cc6cbd71d14e44633d3afdcd89afa096a8f1d145-f0865ac1e3f5d06822560f09bc9c59f5138fa16f/assessments/lean-threeten-first-use"
+      ],
+      "sideApplications": {
+        "parent": {
+          "revision": "cc6cbd71d14e44633d3afdcd89afa096a8f1d145",
+          "status": "qualified",
+          "firstBlocker": null,
+          "applicationId": "1d318597f9cc4eabdc91dab0811bf11cee7ce37cad88283720325fc8e125d28a",
+          "sha256": "68a155f641f046bd707782072c68852f501f031a6bbe5bf5c4ae2f469ff0dc2a"
+        },
+        "fix": {
+          "revision": "f0865ac1e3f5d06822560f09bc9c59f5138fa16f",
+          "status": "qualified",
+          "firstBlocker": null,
+          "applicationId": "94c11662d5872c8057e8e351c9dad74df87a21cdb007e14fdfc7494f26923f11",
+          "sha256": "f2d36e4b5ce05fb56f81822efcd1a97ed43f252517e12b7430081e0ab0ab6898"
+        }
+      },
+      "gitLookup": "39c5affb1296e88aa1619d271316de9f5f16a817:verification/projects/threeten/threetenbp/releases/cc6cbd71d14e44633d3afdcd89afa096a8f1d145-f0865ac1e3f5d06822560f09bc9c59f5138fa16f/assessments/lean-threeten-first-use/review.md",
+      "permalink": "https://github.com/pilifs/in-the-loop/blob/39c5affb1296e88aa1619d271316de9f5f16a817/verification/projects/threeten/threetenbp/releases/cc6cbd71d14e44633d3afdcd89afa096a8f1d145-f0865ac1e3f5d06822560f09bc9c59f5138fa16f/assessments/lean-threeten-first-use/review.md"
+    }
+  },
+  "secondWorkspace": "verification/experiments/lean-kernel-first-use/frozen-readback.json",
+  "openPremises": [
+    "Discharge the registered native Boolean evaluations before upgrading the Codec Java applications under foundational-v1.",
+    "Reassess the changed ThreeTen divisor only with mathematics and original-member evidence for that divisor."
+  ],
+  "publication": {
+    "scope": "Normal host watcher and collector, with interruption and redelivery on a private canonical staging line.",
+    "status": "passed",
+    "firstStatus": "failed",
+    "firstAttempt": "20261210-161907-recover-a-pending-codec-review-and-reope-a5b695127222.001.1ebc79",
+    "collector": "95b2732d7c5b86724856a32661a70f85701e0298",
+    "firstBlocker": "Final duplicate Codec delivery failed the combined canonical Git readback and one ViewPublished effect assertion.",
+    "retryWhen": "The job-reference reader distinguishes an attempt from another job and the publication harness persists progress at each boundary. A later explicitly identified recovery attempt must show one selection and read the final Git review.",
+    "evidence": "verification/experiments/lean-kernel-first-use/publication-first.json",
+    "recovery": {
+      "collector": {
+        "job": "20261210-171731-recover-a-pending-codec-review-and-reope",
+        "attempt": "20261210-171731-recover-a-pending-codec-review-and-reope.001.45bb1a",
+        "commit": "670d7059e41f1ad7f90ccef0dd03ec226e728214",
+        "receiptSha256": "b85c5622d78830e5183fec805f390f0020271ec85ddc5b0d933a7ca563cf042b",
+        "source": "d6b368d4cd4f70513f268198bf99f16aae2ba15a"
+      },
+      "evidence": "verification/experiments/lean-kernel-first-use/writer-replay.json",
+      "evidenceSha256": "4e95e0fd636f83aa0efdaff7184cc49d13c757da93c610c7e75751f9be08ac5a",
+      "event": "868bc39f288969c86365c5d85ca97e43cb8d5044e5760a912ac934aaa230099d",
+      "reviewEffect": "4e6a47cb76c453cf32306be672ec7a1cbd5c78f41a3b4de2bd83ce440b74aa7f",
+      "writerAttempt": "afd6fd5dc2ad19c5c1be5d7c54d61c5afa0829305d82d8d910bee6f0e3b50774",
+      "stagingRevision": "e15740b8c070e368d184510679800e1c2957a6f4",
+      "newProofExecutions": 0,
+      "freshReaderCases": 3
+    },
+    "permalinkAvailability": "The Git objects were checked locally. External availability follows the watcher checkpoint."
+  },
+  "evidenceVersions": "First-use reviews preserve the v1 Java application envelopes. A separate application-only ThreeTen worker emitted v2 records on both original JARs and the registered divisor control.",
+  "checks": {
+    "fullAffected": {
+      "candidate": "719b3c31e1cf39f63cd8743cc5e742a4e60fbe48",
+      "run": "af2a3b47a472465aade894779c5b9821",
+      "groups": 105,
+      "targets": 163,
+      "executed": 2769,
+      "skipped": 19,
+      "outcome": "clean-pass"
+    },
+    "interruptedSuccessor": {
+      "candidate": "0d72faf56b8a97b325c0b489a39992a1cb61d714",
+      "run": "aec292432b4f45eab2d616b38b20b446",
+      "groups": 83,
+      "targets": 83,
+      "executed": 1575,
+      "skipped": 0,
+      "outcome": "clean-pass"
+    },
+    "catalog": {
+      "candidate": "39c5affb1296e88aa1619d271316de9f5f16a817",
+      "run": "df4bff79563a49b992ce55c5b7276b3b",
+      "groups": 83,
+      "targets": 83,
+      "executed": 1576,
+      "skipped": 0,
+      "outcome": "clean-pass"
+    },
+    "recoveryHarness": {
+      "source": "d6b368d4cd4f70513f268198bf99f16aae2ba15a",
+      "run": "431e6f8dd5e34077aa379d33cd838fd7",
+      "groups": 3,
+      "executed": 163,
+      "skipped": 0,
+      "outcome": "clean-pass"
+    }
+  },
+  "controls": {
+    "registeredModelIdentities": 7,
+    "attemptReceipts": 8,
+    "originalMatchesThreeTen": true,
+    "inputDrift": "The changed-import control presented different bytes under the same registered input digest. The attempt reported missing inputs and published no checked theorem.",
+    "receipt": "verification/experiments/lean-kernel-first-use/evaluation.json"
+  },
+  "publicationWarnings": {
+    "errors": 0,
+    "historicalUnpricedCalls": {
+      "count": 5,
+      "sessions": [
+        "01a24c7a-40a7-7dc2-9c9c-94e8faaadf53",
+        "01a24ee6-d06d-73b1-a6c8-cbcb30dff645",
+        "01a24f90-f125-7842-a25c-5b201dca56c9",
+        "01a25010-8dd7-72d3-9ed0-747c9eed06f6",
+        "01a250a5-e45d-7461-9e68-12a4f8dfe23b"
+      ]
+    },
+    "pendingSourceDecisions": {
+      "https://ajax.googleapis.com/ajax/": 3,
+      "https://services.gradle.org/distributions-snapshots/": 5
+    }
+  },
+  "planner": {
+    "murmur3-x86-32": {
+      "command": [
+        "python3",
+        "jobs/lean.py",
+        "find",
+        "--algorithm",
+        "murmur3-x86-32"
+      ],
+      "recipes": [
+        "murmur3-x86-32-chunks/v1"
+      ],
+      "next": "select a registered recipe"
+    },
+    "xxh32": {
+      "command": [
+        "python3",
+        "jobs/lean.py",
+        "find",
+        "--algorithm",
+        "xxh32"
+      ],
+      "recipes": [],
+      "next": "continue on the caller's existing proof route"
+    },
+    "signed-floor-mod": {
+      "command": [
+        "python3",
+        "jobs/lean.py",
+        "find",
+        "--algorithm",
+        "signed-floor-mod"
+      ],
+      "recipes": [
+        "threeten-floor-mod-86400/v1"
+      ],
+      "next": "select a registered recipe"
+    }
+  },
+  "secondWorkspaceSha256": "47e0cff67502738914b22fae14f3c1445c72cc1ee8b476582ef32b07d4e44759",
+  "applicationReplay": {
+    "collector": {
+      "job": "20261210-162400-lean-threeten-diviso-replica-36f3f637",
+      "attempt": "20261210-162400-lean-threeten-diviso-replica-36f3f637.001.ccf0c3",
+      "commit": "670d7059e41f1ad7f90ccef0dd03ec226e728214",
+      "receiptSha256": "ffd73dd82b1114202e3cce149c99fdfc9eb6fb845609a112eacfa0fef9db6397",
+      "source": "d6b368d4cd4f70513f268198bf99f16aae2ba15a"
+    },
+    "assessment": "lean-threeten-divisor-control",
+    "packet": "verification/projects/threeten/threetenbp/releases/cc6cbd71d14e44633d3afdcd89afa096a8f1d145-f0865ac1e3f5d06822560f09bc9c59f5138fa16f/assessments/lean-threeten-divisor-control/runs/20261210-162400-lean-threeten-diviso-replica-36f3f637/applications.json",
+    "sha256": "72a8c22bdb4a2c65616992f769b6e7a19ce887f53807b420c2d12984b8f60b0d",
+    "schema": "lean-java-application/v2",
+    "evaluation": "verification/experiments/lean-kernel-first-use/evaluation.json",
+    "gitLookup": "670d7059e41f1ad7f90ccef0dd03ec226e728214:verification/projects/threeten/threetenbp/releases/cc6cbd71d14e44633d3afdcd89afa096a8f1d145-f0865ac1e3f5d06822560f09bc9c59f5138fa16f/assessments/lean-threeten-divisor-control/runs/20261210-162400-lean-threeten-diviso-replica-36f3f637/applications.json",
+    "permalink": "https://github.com/pilifs/in-the-loop/blob/670d7059e41f1ad7f90ccef0dd03ec226e728214/verification/projects/threeten/threetenbp/releases/cc6cbd71d14e44633d3afdcd89afa096a8f1d145-f0865ac1e3f5d06822560f09bc9c59f5138fa16f/assessments/lean-threeten-divisor-control/runs/20261210-162400-lean-threeten-diviso-replica-36f3f637/applications.json"
+  },
+  "integration": {
+    "observedDevelop": "93e4c740768c5879fa9cc39fe753a4a4b22552ea",
+    "stateAtHandoff": "awaiting watcher landing to develop",
+    "nextBrief": "llm-dlc/loops/in-the-loop-lean-live-hardening-5-brief.md",
+    "productTreesMatchedAtRecovery": [
+      "jobs",
+      "lib",
+      "llm-dlc/tools"
+    ]
+  }
+}

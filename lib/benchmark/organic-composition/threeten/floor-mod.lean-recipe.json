@@ -1,0 +1,35 @@
+{
+  "schema": "lean-kernel-recipe/v1",
+  "tool": "tool:lean-4.36.0",
+  "policy": "foundational-v1",
+  "id": "threeten-floor-mod-86400/v1",
+  "algorithm": "signed-floor-mod",
+  "property": "Euclidean seconds of day for a signed long dividend after successful initialization",
+  "parameters": {
+    "divisor": 86400
+  },
+  "application": "threeten-floor-mod/v1",
+  "prerequisites": [
+    "original Jdk8Methods.floorMod(JI)I and registered divisor"
+  ],
+  "modules": [
+    {
+      "name": "FloorMod",
+      "source": "lib/benchmark/organic-composition/threeten/FloorMod.lean",
+      "sha256": "5110a3ebaad8c80f2ad967c721d6ceccf2f5afa8c286135f8ec5b88604d2eff7",
+      "imports": [],
+      "open": []
+    }
+  ],
+  "declarations": [
+    {
+      "name": "ThreeTen.floorMod86400",
+      "module": "FloorMod",
+      "type": "∀ a : Int, let r := a.tmod 86400; 0 < r + 86400 ∧ r + 86400 < 172800 ∧ (r + 86400).tmod 86400 = a % 86400 ∧ 0 ≤ a % 86400 ∧ a % 86400 < 86400"
+    }
+  ],
+  "control": {
+    "module": "FloorMod",
+    "proposition": "((-1 : Int) % 86400) = 0"
+  }
+}

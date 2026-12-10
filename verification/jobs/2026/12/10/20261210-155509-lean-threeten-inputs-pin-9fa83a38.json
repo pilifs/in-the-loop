@@ -1,0 +1,45 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261210-155509-lean-threeten-inputs-pin-9fa83a38",
+  "title": "Pin the inputs of the setup lean-threeten-inputs",
+  "description": "The pin job of the setup request verification/setups/lean-threeten-inputs/request.json (jobs/setup.py). It checks that every revision the request names is in this machine's mirror of its repository by its commit id, verifies signatures with the keys the batch's setup retained (one that fails blocks the pin, a missing one and one whose key is not held are recorded), and pins each tool distribution and JDK by its digest. It writes what it found; the input lock is composed from that. It reads what this machine holds and has no network.",
+  "purpose": "resolve",
+  "labels": {
+    "setup": [
+      "lean-threeten-inputs"
+    ]
+  },
+  "expected": "every input is pinned: nothing blocks (pins.json says `pinned`, and lists each entry)",
+  "case": "pin",
+  "batch": {
+    "id": "lean-threeten-inputs-pin",
+    "row": "pin",
+    "work": "9fa83a3843440f922aec63f5b0def61f823469b2f498d9437989c2e7b8b9aa72"
+  },
+  "submitted": {
+    "by": "Lean kernel first use",
+    "at": "2026-12-10T15:55:09+00:00"
+  },
+  "requires": [
+    "git"
+  ],
+  "resources": {
+    "cpus": 1,
+    "memory": "1G",
+    "duration": "5m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "pin",
+      "phase": "prepare",
+      "run": "python3 jobs/setup.py pin verification/setups/lean-threeten-inputs/request.json --run --out verification/setups/lean-threeten-inputs/pins.json --inputs 86d97c2fb703f6411812973c8c202e85a3883b5b164c504c4ddfe782bf7848e8"
+    }
+  ],
+  "outputs": [
+    "verification/setups/lean-threeten-inputs/pins.json"
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "lean-codec-first-use",
+  "title": "MurmurHash3 stream partitions on two original Java revisions",
+  "created": "2026-12-10T16:00:00Z",
+  "template": {},
+  "rows": [
+    {
+      "row": "first",
+      "override": {
+        "title": "MurmurHash3 stream partitions on two original Java revisions",
+        "description": "For every non-null byte array of length at most eight, valid offset and length, every admitted split and int seed, two updates agree with one-shot on both end calls and preserve the whole input. Invalid slice or split returns true as in the caller. Validate each named proposition, its dependencies, the negative control and both original Java bindings.",
+        "purpose": "verify",
+        "workload": "generic",
+        "case": "lean-codec-first-use",
+        "environment": {
+          "network": "none"
+        },
+        "needs": [
+          {
+            "readiness": "aa0973f61cbb2fb0b0e051078bc5996ff88e3d256f998b6b1c13cdd6e5ec47b5"
+          }
+        ],
+        "labels": {
+          "capability": [
+            "source:provenance"
+          ],
+          "proof-case": [
+            "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-first-use"
+          ]
+        },
+        "resources": {
+          "cpus": 1,
+          "memory": "2G",
+          "memoryLimit": "4G",
+          "duration": "3m",
+          "timeout": "10m"
+        },
+        "steps": [
+          {
+            "name": "Check the registered model and original deployments",
+            "phase": "proof",
+            "run": "python3 jobs/lean.py worker verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-first-use/plan.json 226c15cdb4fd9e4670073b7d38c2c9b214916f558c9928192efd76f390bdd8a2 first"
+          }
+        ],
+        "outputs": [
+          "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-first-use/runs"
+        ]
+      }
+    }
+  ]
+}

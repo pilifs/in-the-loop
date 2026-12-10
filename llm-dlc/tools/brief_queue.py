@@ -3857,7 +3857,7 @@ def cli_project_inputs(root: Path, args: argparse.Namespace):
         directory = root / project_pr.folder(pair)
         if (directory / "plan.json").is_file():
             plan = project_evidence.registered_plan(directory, pair)
-            if plan.get("route") and plan["route"]["kind"] != "pinned-source":
+            if plan.get("route") and plan["route"]["kind"] not in ("pinned-source", "lean-kernel"):
                 setup = verified if args.command == "project-setup" else project_evidence.load(directory / "handoff.json")
                 bound = project_evidence.ordered_inputs(root, pair, plan, setup)
                 project_evidence.write(directory / "original-deployment.json", bound)
@@ -3886,7 +3886,7 @@ def cli_session_report(root: Path, args: argparse.Namespace):
 
 
 def cli_project_report(root: Path, args: argparse.Namespace):
-    if not project_pr.history(root, args.url):
+    if not project_pr.RELEASE_URL.fullmatch(args.url) and not project_pr.history(root, args.url):
         root = watcher_root(root)
     row = project_status(root, args.url, args.revision, live=args.command == "status", assessment=args.assessment)
     path = root / row["report"]

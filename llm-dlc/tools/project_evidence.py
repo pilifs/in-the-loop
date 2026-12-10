@@ -426,6 +426,24 @@ def handoff(root, pair, view, *, role_source=None, jdk_id=None):
     import project_environment
 
     directory = root / project_pr.folder(pair)
+    plan_path = directory / "plan.json"
+    if not role_source and plan_path.is_file() and load(plan_path).get("route", {}).get("kind") == "lean-kernel":
+        import lean
+        plan, reg, _ = lean.plan_at(plan_path.resolve())
+        key = reg["readiness"]
+        operation = load(within(root, "verification/readiness/" + key + ".json"))
+        if job_setup.readiness.key(operation) != key:
+            raise project_pr.Problem("the Lean input operation differs from its registered identity")
+        revisions = operation["describes"]["revisions"]
+        if any(revisions.get(side.get("release", name)) != side["revision"] for name,side in reg["sides"].items()):
+            raise project_pr.Problem("the Lean readiness operation belongs to another release pair")
+        entry = next((r for r in view.get("readiness",[]) if r.get("key") == key),None)
+        ready = job_setup.receipt_of(key,entry,view)
+        if not ready or ready.get("state") != "ready" or job_setup.shows_ready(ready,key,operation["level"]):
+            raise project_pr.Problem("restore or resolve the registered Lean readiness operation " + key)
+        return {"schema":"project-lean-setup/v1","url":pair["url"],"revisions":plan["revisions"],"key":key,
+                "level":ready["level"],"bundleSha256":ready["bundle"]["digest"],
+                "inputs":operation["lock"],"resolvedBy":ready["resolvedBy"]}
     routing = project_routing.checked(directory, pair)
     if routing and routing["decision"] == "scope":
         registered_plan(directory, pair)
@@ -592,6 +610,9 @@ def work_key(root, directory, *, record=None):
 def job_manifest(root, pair):
     directory = project_pr.folder(pair)
     plan = registered_plan(root / directory, pair)
+    if plan.get("route", {}).get("kind") == "lean-kernel":
+        import lean
+        return lean.manifest((root / directory / "plan.json").resolve())
     ready = load(root / directory / "handoff.json")
     routing = project_routing.checked(root / directory, pair)
     if routing and routing["decision"] in ("scope", "open"):

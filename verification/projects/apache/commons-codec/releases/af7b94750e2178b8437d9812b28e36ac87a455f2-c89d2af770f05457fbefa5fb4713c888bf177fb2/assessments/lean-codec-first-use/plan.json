@@ -1,0 +1,153 @@
+{
+  "schema": "project-review-plan/v1",
+  "summary": "MurmurHash3 stream partitions on two original Java revisions",
+  "assessment": "lean-codec-first-use",
+  "entry": "lean-codec-first-use",
+  "url": "https://github.com/apache/commons-codec/compare/af7b94750e2178b8437d9812b28e36ac87a455f2...c89d2af770f05457fbefa5fb4713c888bf177fb2",
+  "revisions": {
+    "parent": "af7b94750e2178b8437d9812b28e36ac87a455f2",
+    "fix": "c89d2af770f05457fbefa5fb4713c888bf177fb2"
+  },
+  "verificationBatch": {
+    "name": "lean-codec-first-use",
+    "row": "first"
+  },
+  "claims": [
+    {
+      "id": "application",
+      "role": "Preservation",
+      "statement": "For every non-null byte array of length at most eight, valid offset and length, every admitted split and int seed, two updates agree with one-shot on both end calls and preserve the whole input. Invalid slice or split returns true as in the caller.",
+      "basis": "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/stream-partitions/review.json",
+      "domain": "For every non-null byte array of length at most eight, valid offset and length, every admitted split and int seed, two updates agree with one-shot on both end calls and preserve the whole input. Invalid slice or split returns true as in the caller.",
+      "falsifier": "StreamHash.oneShot [0xff] 0 = 0x79a8e694"
+    }
+  ],
+  "route": {
+    "kind": "lean-kernel",
+    "lean": {
+      "recipe": "lib/benchmark/beyond-jbmc/extended/murmur-stream.lean-recipe.json",
+      "recipeId": "murmur3-x86-32-chunks/v1",
+      "recipeSha256": "ed8b4839f03f25e29690c3316ae64b133668698c92aaaf36029e3dbdcd3f667d",
+      "algorithm": "murmur3-x86-32",
+      "readiness": "aa0973f61cbb2fb0b0e051078bc5996ff88e3d256f998b6b1c13cdd6e5ec47b5",
+      "registeredAt": "2026-12-10T16:00:00Z",
+      "sides": {
+        "parent": {
+          "side": "parent",
+          "revision": "af7b94750e2178b8437d9812b28e36ac87a455f2",
+          "algorithm": "murmur3-x86-32",
+          "claim": "application",
+          "domain": "For every non-null byte array of length at most eight, valid offset and length, every admitted split and int seed, two updates agree with one-shot on both end calls and preserve the whole input. Invalid slice or split returns true as in the caller.",
+          "required": [
+            "StreamHash.fold_blocks",
+            "StreamHash.all_partitions",
+            "StreamHash.arbitrary_stream",
+            "StreamHash.reset_stream",
+            "StreamHash.empty_negative_byte",
+            "ReleasedStream.rot13",
+            "ReleasedStream.rot15",
+            "ReleasedStream.pack1",
+            "ReleasedStream.pack2",
+            "ReleasedStream.pack3",
+            "ReleasedStream.pack4",
+            "ReleasedStream.keyed",
+            "ReleasedStream.mixed",
+            "ReleasedStream.end0",
+            "ReleasedStream.end1",
+            "ReleasedStream.end2",
+            "ReleasedStream.end3"
+          ],
+          "release": "1.14",
+          "member": "org.apache.commons.codec.digest.MurmurHash3#hash32x86([BIII)I",
+          "caller": "Incremental#chunks([BIIII)Z",
+          "guard": "a != null && a.length <= 8",
+          "bounds": {
+            "unwind": 16,
+            "maxArrayLength": 8
+          },
+          "jarSha256": "a128e4f93fabe5381ded64cf2873019e06030b718eb43ceeae0b0e5d17ad33e9",
+          "callerLockSha256": "093dca91d5c569086ab0a27308f07502c3f02071f8bd7c4c00a07583fbbc7d56",
+          "registrationSha256": "8e7f7bff6b02a3dfb1657ea8dff474e1331a826d7338c07a4aa6fa77f8c7dd3a",
+          "transition": {
+            "job": "20261205-071653-formal-stream-clean-transition-chunks-1-1edcf35c",
+            "receiptSha256": "074204855d6445c2b3e8c1ae859d92e9f97301b78a82af875c9e3bf7410adf8d",
+            "archiveSha256": "892e835ca7c29c47a053eba77e994b789577fc81c1a5b867ed495ba1b36c9ee7"
+          },
+          "jvm": {
+            "job": "20261205-070639-formal-stream-setup-jvm-chunks-1-14-2716370e",
+            "receiptSha256": "ecf882e195bf97a2ff9d6a4746e3fbbc84f0d15118e9edfc71d5fd8c9f634e8f",
+            "archiveSha256": "a161373fccb9d5c625073023f9ddf47f860c191d1de5fc9337cb8f8e3bbf000a"
+          }
+        },
+        "fix": {
+          "side": "fix",
+          "revision": "c89d2af770f05457fbefa5fb4713c888bf177fb2",
+          "algorithm": "murmur3-x86-32",
+          "claim": "application",
+          "domain": "For every non-null byte array of length at most eight, valid offset and length, every admitted split and int seed, two updates agree with one-shot on both end calls and preserve the whole input. Invalid slice or split returns true as in the caller.",
+          "required": [
+            "StreamHash.fold_blocks",
+            "StreamHash.all_partitions",
+            "StreamHash.arbitrary_stream",
+            "StreamHash.reset_stream",
+            "StreamHash.empty_negative_byte",
+            "ReleasedStream.rot13",
+            "ReleasedStream.rot15",
+            "ReleasedStream.pack1",
+            "ReleasedStream.pack2",
+            "ReleasedStream.pack3",
+            "ReleasedStream.pack4",
+            "ReleasedStream.keyed",
+            "ReleasedStream.mixed",
+            "ReleasedStream.end0",
+            "ReleasedStream.end1",
+            "ReleasedStream.end2",
+            "ReleasedStream.end3"
+          ],
+          "release": "1.15",
+          "member": "org.apache.commons.codec.digest.MurmurHash3#hash32x86([BIII)I",
+          "caller": "Incremental#chunks([BIIII)Z",
+          "guard": "a != null && a.length <= 8",
+          "bounds": {
+            "unwind": 16,
+            "maxArrayLength": 8
+          },
+          "jarSha256": "b3e9f6d63a790109bf0d056611fbed1cf69055826defeb9894a71369d246ed63",
+          "callerLockSha256": "093dca91d5c569086ab0a27308f07502c3f02071f8bd7c4c00a07583fbbc7d56",
+          "registrationSha256": "8e7f7bff6b02a3dfb1657ea8dff474e1331a826d7338c07a4aa6fa77f8c7dd3a",
+          "transition": {
+            "job": "20261205-071653-formal-stream-clean-transition-chunks-1-f65a3d9f",
+            "receiptSha256": "aeb5b47502a861468de35b8ef219d95f08c0673c43a236d54eb4e5fd4c6c1dc8",
+            "archiveSha256": "acfe283b0267cbeb61404ce5258f5484addf3efc2df4299c3fac4ca647182647"
+          },
+          "jvm": {
+            "job": "20261205-070639-formal-stream-setup-jvm-chunks-1-15-280bcc56",
+            "receiptSha256": "933346a0d77100b3d0ee7ffd761cf167b0a46ef2c399828e58848c28bb75f965",
+            "archiveSha256": "5f0e9397979a3f04b103c29c0a5373b48b901a247c230433836e0dfa854ba46a"
+          }
+        }
+      },
+      "previous": {
+        "path": "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/stream-partitions/review.json",
+        "sha256": "c4b10abfe048fe6326a1b58fcf2536643c203627510499faa2f1890622cfa1f5"
+      },
+      "archiveProgression": [
+        {
+          "job": "20261205-071653-formal-stream-clean-kernel-chunks-1-15-5565e9fd",
+          "receiptSha256": "8f5974f96b4236d1592b498432f6eb232af83f520de6c0503640cf355a9e12fd",
+          "archiveSha256": "841d32c3acc07f7c1db89e587a4e2e7299919241ab88dc663ca0dc72101ef184"
+        },
+        {
+          "job": "20261205-074448-formal-stream-kernel-kernel-chunks-1-15-22aca63e",
+          "receiptSha256": "4503f317ce1cadbce51ca8dee027352a33499697f3b0a9d0481e581746662812",
+          "archiveSha256": "65595e45a395c77e932f022a8eee7b205e2b5d98fa9cd3b546af31d512156271"
+        },
+        {
+          "job": "20261205-081430-formal-stream-kernel-kernel-chunks-1-15-af3f598a",
+          "receiptSha256": "26c5e9e876e95a073f7fcd21da1a4c0eb0e95c903b61ae563803417092af44dc",
+          "archiveSha256": "ec7e966462e7ef8f6de60e31e737b675e186d9b9071959ce5e3b3fd323310b13"
+        }
+      ]
+    }
+  }
+}

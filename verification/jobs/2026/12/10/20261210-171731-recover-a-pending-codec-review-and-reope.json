@@ -1,0 +1,42 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261210-171731-recover-a-pending-codec-review-and-reope",
+  "title": "Recover a pending Codec review and reopen its evidence from a second checkout",
+  "description": "Use the real watcher collector and original release registrations in an isolated canonical writer on the proof host. Exit after the validated model is durable, publish the separate ThreeTen assessment while Codec waits, redeliver Codec twice, and verify its receipts and diagnostic logs from a fresh Git worktree.",
+  "purpose": "test",
+  "case": "lean-kernel-publication",
+  "submitted": {
+    "at": "2026-12-10T17:17:31+00:00",
+    "session": "01a25247-4ff0-7c01-9817-f65cc4d00a6b",
+    "run": "single-in-the-loop-lean-kernel-check"
+  },
+  "requires": [
+    "git",
+    "jj",
+    "python3"
+  ],
+  "resources": {
+    "cpus": 2.0,
+    "memory": "1G",
+    "duration": "2m",
+    "memoryLimit": "2G",
+    "timeout": "8m",
+    "disk": "650M"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "python3 verification/experiments/lean-kernel-first-use/publi",
+      "run": "python3 verification/experiments/lean-kernel-first-use/publication.py",
+      "cwd": ".",
+      "phase": "test"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/lean-kernel-first-use/writer-replay.json"
+  ],
+  "supersedes": "20261210-161907-recover-a-pending-codec-review-and-reope-a5b695127222"
+}

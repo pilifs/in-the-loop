@@ -324,3 +324,7 @@ A generation author can submit `--reassess KEY --correction FILE`. A `project-ro
 the URL, revisions, superseded routing digest, author and reason. Each amended row names its original ID, new
 subject and primary question, and a `basis` with a pinned side, path and blob. The assessment retains both
 decisions. A proposed downgrade from executable work to source-only scope first needs an artifact check.
+
+### Select a registered Lean theorem
+
+For an algebraic subproblem search `python3 jobs/lean.py find --algorithm ALGORITHM --property TEXT`, then select the exact declaration, proposition and domain in the recipe. Two original Java bindings may share a model. Their deployment evidence and qualification remain separate. [Commands, controls and trust profiles](../jobs/lean.md)

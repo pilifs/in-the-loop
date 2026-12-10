@@ -57,7 +57,7 @@ def readback(root):
             "baseline":initial,"settled":settled,"afterReplay":final,"newProofJobs":0,"deliveries":2,"cases":list(rows.values())}
 
 
-def install(scope, cases, *, input_blobs=None, extra_paths=()):
+def install(scope, cases, *, input_blobs=None, extra_paths=(), unpublished=()):
     """Install the source revision and selected registrations in a private canonical writer."""
     host = Path(os.environ["VERIFY_RUNNER_ROOT"])
     source = os.environ["VERIFY_SOURCE_COMMIT"]
@@ -90,7 +90,7 @@ def install(scope, cases, *, input_blobs=None, extra_paths=()):
     command(work,env,["jj","git","init","--colocate"])
     idx = {**env,"GIT_INDEX_FILE":str(scope/"baseline.index")}
     command(work,idx,["git","read-tree",source])
-    changes = []
+    changes = [f"0 {'0'*40}\t{path}" for path in unpublished]
     for case in cases:
         changes.extend(f"0 {'0'*40}\t{case}/{name}" for name in ("review.json","review.md"))
         # Other-head collectors are canonical inputs of this isolated line. Import their exact retained bytes.

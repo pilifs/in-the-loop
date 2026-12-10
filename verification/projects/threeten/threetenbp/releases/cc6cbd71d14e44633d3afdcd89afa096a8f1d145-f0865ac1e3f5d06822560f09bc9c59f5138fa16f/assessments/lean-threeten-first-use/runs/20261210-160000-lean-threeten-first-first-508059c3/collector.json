@@ -1,0 +1,482 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261210-160000-lean-threeten-first-first-508059c3",
+  "title": "Signed-long seconds of day on two original Java revisions",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 6.1s, peak 195.1 MiB (estimated 3m00s, 2.0 GiB); 12 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/10/20261210-160000-lean-threeten-first-first-508059c3.json",
+    "sha256": "77c6e1ef3688108b4348d2e982cdf44eb699bf3336ae935e5fbe25f1d6daf0b0",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261210-160000-lean-threeten-first-first-508059c3",
+      "title": "Signed-long seconds of day on two original Java revisions",
+      "description": "every signed long dividend, divisor 86400, after successful class initialization Validate each named proposition, its dependencies, the negative control and both original Java bindings.",
+      "purpose": "verify",
+      "workload": "generic",
+      "labels": {
+        "capability": [
+          "source:provenance"
+        ],
+        "proof-case": [
+          "verification/projects/threeten/threetenbp/releases/cc6cbd71d14e44633d3afdcd89afa096a8f1d145-f0865ac1e3f5d06822560f09bc9c59f5138fa16f/assessments/lean-threeten-first-use"
+        ]
+      },
+      "case": "lean-threeten-first-use",
+      "batch": {
+        "id": "lean-threeten-first-use",
+        "row": "first",
+        "work": "508059c36ffacf77db7734ca20a945e5a933829bf29a9dc3f767b6912bae36e2"
+      },
+      "submitted": {
+        "at": "2026-12-10T16:00:00Z"
+      },
+      "needs": [
+        {
+          "readiness": "c558abe5f88f816240fa9f6c3fd3b9f22842f0b2203952fb083b7d0e54448dbf"
+        }
+      ],
+      "resources": {
+        "cpus": 1,
+        "memory": "2G",
+        "memoryLimit": "4G",
+        "duration": "3m",
+        "timeout": "10m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Check the registered model and original deployments",
+          "phase": "proof",
+          "run": "python3 jobs/lean.py worker verification/projects/threeten/threetenbp/releases/cc6cbd71d14e44633d3afdcd89afa096a8f1d145-f0865ac1e3f5d06822560f09bc9c59f5138fa16f/assessments/lean-threeten-first-use/plan.json 6d2b6f9168d4053835c7a3dbfbaf3c0e82ca1627a9cf783631c0c89ba5f7b07a first"
+        }
+      ],
+      "outputs": [
+        "verification/projects/threeten/threetenbp/releases/cc6cbd71d14e44633d3afdcd89afa096a8f1d145-f0865ac1e3f5d06822560f09bc9c59f5138fa16f/assessments/lean-threeten-first-use/runs"
+      ]
+    }
+  },
+  "sourceCommit": "7293f88fffdb88d8a6bf021e69d950fdce7e8f85",
+  "runnerRoles": {
+    "source": "7293f88fffdb88d8a6bf021e69d950fdce7e8f85",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "369ced618af271112951fa1b67b2bdedd02502aa",
+        "digest": "19f84e35597f7794e16098c1c302efa6f4a39f1f5f70a0f9534996b45930ae88",
+        "formatLevel": 7
+      },
+      "inputs": [
+        {
+          "key": "c558abe5f88f816240fa9f6c3fd3b9f22842f0b2203952fb083b7d0e54448dbf",
+          "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "resolvedBy": {
+            "job": "20261210-160214-resolve-c558abe5f88f-threeten-floor-mod",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "369ced618af271112951fa1b67b2bdedd02502aa",
+        "digest": "19f84e35597f7794e16098c1c302efa6f4a39f1f5f70a0f9534996b45930ae88",
+        "formatLevel": 7
+      }
+    }
+  },
+  "startedAt": "2026-12-10T16:10:31+00:00",
+  "finishedAt": "2026-12-10T16:11:38+00:00",
+  "wallSeconds": 67.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3886833,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "19f84e35597f7794e16098c1c302efa6f4a39f1f5f70a0f9534996b45930ae88",
+      "commit": "369ced618af271112951fa1b67b2bdedd02502aa",
+      "formatLevel": 7
+    }
+  },
+  "limits": {
+    "cpus": 1.0,
+    "memoryLimitBytes": 4294967296,
+    "timeoutSeconds": 600.0
+  },
+  "estimate": {
+    "cpus": 1.0,
+    "memoryBytes": 2147483648,
+    "durationSeconds": 180.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 204611584,
+    "wallSeconds": 6.1,
+    "cpuSeconds": 5.5,
+    "memoryOfEstimate": 0.1,
+    "durationOfEstimate": 0.03
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Check the registered model and original deployments",
+      "run": "python3 jobs/lean.py worker verification/projects/threeten/threetenbp/releases/cc6cbd71d14e44633d3afdcd89afa096a8f1d145-f0865ac1e3f5d06822560f09bc9c59f5138fa16f/assessments/lean-threeten-first-use/plan.json 6d2b6f9168d4053835c7a3dbfbaf3c0e82ca1627a9cf783631c0c89ba5f7b07a first",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 600.0,
+      "cancelled": false,
+      "wallSeconds": 6.126,
+      "cpuSeconds": 5.525,
+      "cpuThrottledSeconds": 0.008,
+      "peakMemoryBytes": 204611584,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-check-the-registered-model-and.log",
+        "lines": 9,
+        "bytes": 130,
+        "sha256": "6e77493b3b71f88133506dfc298ce897f3d07c1fdad54035e9de8c9845884084",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "{",
+        "  \"run\": \"completed\",",
+        "  \"checked\": 1,",
+        "  \"declarations\": 1,",
+        "  \"sides\": {",
+        "    \"parent\": \"qualified\",",
+        "    \"fix\": \"qualified\"",
+        "  }",
+        "}"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "proof",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/threeten/threetenbp/releases/cc6cbd71d14e44633d3afdcd89afa096a8f1d145-f0865ac1e3f5d06822560f09bc9c59f5138fa16f/assessments/lean-threeten-first-use/runs/20261210-160000-lean-threeten-first-first-508059c3/FloorMod.lean",
+      "change": "added",
+      "bytes": 663,
+      "sha256": "5110a3ebaad8c80f2ad967c721d6ceccf2f5afa8c286135f8ec5b88604d2eff7",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/threeten/threetenbp/releases/cc6cbd71d14e44633d3afdcd89afa096a8f1d145-f0865ac1e3f5d06822560f09bc9c59f5138fa16f/assessments/lean-threeten-first-use/runs/20261210-160000-lean-threeten-first-first-508059c3/applications.json",
+      "change": "added",
+      "bytes": 6764,
+      "sha256": "fe5b67e103c98fb39971ac9213976f09195caaf9db6dfc79312d1fc9786f29b9",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/threeten/threetenbp/releases/cc6cbd71d14e44633d3afdcd89afa096a8f1d145-f0865ac1e3f5d06822560f09bc9c59f5138fa16f/assessments/lean-threeten-first-use/runs/20261210-160000-lean-threeten-first-first-508059c3/compile-FloorMod.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/threeten/threetenbp/releases/cc6cbd71d14e44633d3afdcd89afa096a8f1d145-f0865ac1e3f5d06822560f09bc9c59f5138fa16f/assessments/lean-threeten-first-use/runs/20261210-160000-lean-threeten-first-first-508059c3/compile-FloorMod.stdout",
+      "change": "added",
+      "bytes": 84,
+      "sha256": "d9a14cf577bd6d98b0e538367837cfbff5f46b01eaae1d0a3e61dbd99483b851",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/threeten/threetenbp/releases/cc6cbd71d14e44633d3afdcd89afa096a8f1d145-f0865ac1e3f5d06822560f09bc9c59f5138fa16f/assessments/lean-threeten-first-use/runs/20261210-160000-lean-threeten-first-first-508059c3/control.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/threeten/threetenbp/releases/cc6cbd71d14e44633d3afdcd89afa096a8f1d145-f0865ac1e3f5d06822560f09bc9c59f5138fa16f/assessments/lean-threeten-first-use/runs/20261210-160000-lean-threeten-first-first-508059c3/control.stdout",
+      "change": "added",
+      "bytes": 96,
+      "sha256": "1acd3d0bb77105bb1ab1f794476f02a7f87eb7aa4b783b48b2ad32ae7c29e506",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/threeten/threetenbp/releases/cc6cbd71d14e44633d3afdcd89afa096a8f1d145-f0865ac1e3f5d06822560f09bc9c59f5138fa16f/assessments/lean-threeten-first-use/runs/20261210-160000-lean-threeten-first-first-508059c3/inspect-FloorMod.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/threeten/threetenbp/releases/cc6cbd71d14e44633d3afdcd89afa096a8f1d145-f0865ac1e3f5d06822560f09bc9c59f5138fa16f/assessments/lean-threeten-first-use/runs/20261210-160000-lean-threeten-first-first-508059c3/inspect-FloorMod.stdout",
+      "change": "added",
+      "bytes": 121,
+      "sha256": "eca9c04deb588a3bdaa30a19c2fcd4793377378644719ad03fa7c6ba96fa62b2",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/threeten/threetenbp/releases/cc6cbd71d14e44633d3afdcd89afa096a8f1d145-f0865ac1e3f5d06822560f09bc9c59f5138fa16f/assessments/lean-threeten-first-use/runs/20261210-160000-lean-threeten-first-first-508059c3/inspector.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/threeten/threetenbp/releases/cc6cbd71d14e44633d3afdcd89afa096a8f1d145-f0865ac1e3f5d06822560f09bc9c59f5138fa16f/assessments/lean-threeten-first-use/runs/20261210-160000-lean-threeten-first-first-508059c3/inspector.stdout",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/threeten/threetenbp/releases/cc6cbd71d14e44633d3afdcd89afa096a8f1d145-f0865ac1e3f5d06822560f09bc9c59f5138fa16f/assessments/lean-threeten-first-use/runs/20261210-160000-lean-threeten-first-first-508059c3/model.json",
+      "change": "added",
+      "bytes": 4490,
+      "sha256": "9e66d79887eaac8116e37827c5e88ec505f755cd87edbebed746580ab2466212",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/threeten/threetenbp/releases/cc6cbd71d14e44633d3afdcd89afa096a8f1d145-f0865ac1e3f5d06822560f09bc9c59f5138fa16f/assessments/lean-threeten-first-use/runs/20261210-160000-lean-threeten-first-first-508059c3/query-FloorMod.lean",
+      "change": "added",
+      "bytes": 232,
+      "sha256": "e52e57df9cd612b72b937238d498d867c8748075a9be2d3513b9e180b4e90b85",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-10T16:14:10+00:00",
+    "applied": [
+      "verification/projects/threeten/threetenbp/releases/cc6cbd71d14e44633d3afdcd89afa096a8f1d145-f0865ac1e3f5d06822560f09bc9c59f5138fa16f/assessments/lean-threeten-first-use/runs/20261210-160000-lean-threeten-first-first-508059c3/FloorMod.lean",
+      "verification/projects/threeten/threetenbp/releases/cc6cbd71d14e44633d3afdcd89afa096a8f1d145-f0865ac1e3f5d06822560f09bc9c59f5138fa16f/assessments/lean-threeten-first-use/runs/20261210-160000-lean-threeten-first-first-508059c3/applications.json",
+      "verification/projects/threeten/threetenbp/releases/cc6cbd71d14e44633d3afdcd89afa096a8f1d145-f0865ac1e3f5d06822560f09bc9c59f5138fa16f/assessments/lean-threeten-first-use/runs/20261210-160000-lean-threeten-first-first-508059c3/compile-FloorMod.stderr",
+      "verification/projects/threeten/threetenbp/releases/cc6cbd71d14e44633d3afdcd89afa096a8f1d145-f0865ac1e3f5d06822560f09bc9c59f5138fa16f/assessments/lean-threeten-first-use/runs/20261210-160000-lean-threeten-first-first-508059c3/compile-FloorMod.stdout",
+      "verification/projects/threeten/threetenbp/releases/cc6cbd71d14e44633d3afdcd89afa096a8f1d145-f0865ac1e3f5d06822560f09bc9c59f5138fa16f/assessments/lean-threeten-first-use/runs/20261210-160000-lean-threeten-first-first-508059c3/control.stderr",
+      "verification/projects/threeten/threetenbp/releases/cc6cbd71d14e44633d3afdcd89afa096a8f1d145-f0865ac1e3f5d06822560f09bc9c59f5138fa16f/assessments/lean-threeten-first-use/runs/20261210-160000-lean-threeten-first-first-508059c3/control.stdout",
+      "verification/projects/threeten/threetenbp/releases/cc6cbd71d14e44633d3afdcd89afa096a8f1d145-f0865ac1e3f5d06822560f09bc9c59f5138fa16f/assessments/lean-threeten-first-use/runs/20261210-160000-lean-threeten-first-first-508059c3/inspect-FloorMod.stderr",
+      "verification/projects/threeten/threetenbp/releases/cc6cbd71d14e44633d3afdcd89afa096a8f1d145-f0865ac1e3f5d06822560f09bc9c59f5138fa16f/assessments/lean-threeten-first-use/runs/20261210-160000-lean-threeten-first-first-508059c3/inspect-FloorMod.stdout",
+      "verification/projects/threeten/threetenbp/releases/cc6cbd71d14e44633d3afdcd89afa096a8f1d145-f0865ac1e3f5d06822560f09bc9c59f5138fa16f/assessments/lean-threeten-first-use/runs/20261210-160000-lean-threeten-first-first-508059c3/inspector.stderr",
+      "verification/projects/threeten/threetenbp/releases/cc6cbd71d14e44633d3afdcd89afa096a8f1d145-f0865ac1e3f5d06822560f09bc9c59f5138fa16f/assessments/lean-threeten-first-use/runs/20261210-160000-lean-threeten-first-first-508059c3/inspector.stdout",
+      "verification/projects/threeten/threetenbp/releases/cc6cbd71d14e44633d3afdcd89afa096a8f1d145-f0865ac1e3f5d06822560f09bc9c59f5138fa16f/assessments/lean-threeten-first-use/runs/20261210-160000-lean-threeten-first-first-508059c3/model.json",
+      "verification/projects/threeten/threetenbp/releases/cc6cbd71d14e44633d3afdcd89afa096a8f1d145-f0865ac1e3f5d06822560f09bc9c59f5138fa16f/assessments/lean-threeten-first-use/runs/20261210-160000-lean-threeten-first-first-508059c3/query-FloorMod.lean"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "d80ff18a854233340faaa31158291fd3cfa4f3ad8a63fb4962e08bc662ba0630",
+    "disk": {
+      "resultBytes": 53248,
+      "retainedBytes": 176128
+    }
+  },
+  "attempt": {
+    "id": "20261210-160000-lean-threeten-first-first-508059c3.001.8e719c",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261210-160000-lean-threeten-first-first-508059c3/001-8e719c",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "c558abe5f88f816240fa9f6c3fd3b9f22842f0b2203952fb083b7d0e54448dbf",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261210-160000-lean-threeten-first-first-508059c3/001-8e719c/readiness/c558abe5f88f8162",
+      "env": "ITL_READINESS_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261210-160000-lean-threeten-first-first-508059c3/001-8e719c/readiness/c558abe5f88f8162/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261210-160000-lean-threeten-first-first-508059c3/001-8e719c/readiness/c558abe5f88f8162/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261210-160000-lean-threeten-first-first-508059c3/001-8e719c/readiness/c558abe5f88f8162/itl-readiness.init.gradle"
+      },
+      "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "receiptAt": "2026-12-10T16:07:15+00:00",
+      "level": "builds",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/organic-composition-ff/artifacts/A-threetenbp-parent.jar",
+          "verified": true,
+          "sha256": "f2db710ef43a72dc7987b55f23b9397376f6fc6f090e335df721553dfc2d6ebc",
+          "files": 1,
+          "bytes": 512747
+        },
+        {
+          "path": "~/.cache/in-the-loop/organic-composition-ff/artifacts/A-threetenbp-fix.jar",
+          "verified": true,
+          "sha256": "568a09e20cecaec3c5df3e8bcaf3bd35809dc3e329992b7799956d35b535df89",
+          "files": 1,
+          "bytes": 512742
+        },
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/threetenbp.git",
+          "verified": false
+        },
+        {
+          "path": "~/.elan/toolchains/leanprover--lean4---v4.36.0",
+          "verified": true,
+          "sha256": "32d6e66dd0b21d51786e6108094efabced998c36fbadb49c74e6db218e0987f0",
+          "files": 18261,
+          "bytes": 3216410722
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261210-160214-resolve-c558abe5f88f-threeten-floor-mod",
+        "host": "claude-vm"
+      },
+      "downloadWaitSeconds": 0
+    }
+  ],
+  "preparationSeconds": 60.4,
+  "declared": [
+    {
+      "path": "verification/projects/threeten/threetenbp/releases/cc6cbd71d14e44633d3afdcd89afa096a8f1d145-f0865ac1e3f5d06822560f09bc9c59f5138fa16f/assessments/lean-threeten-first-use/runs",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 12
+      },
+      "producer": "20261210-160000-lean-threeten-first-first-508059c3.001.8e719c"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 631.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 67.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 60.4,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 6.1,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 5.5,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "proof": 6.1
+    },
+    "queue": {
+      "writtenAt": null,
+      "announcedAt": "2026-12-10T16:08:33+00:00",
+      "seenAt": "2026-12-10T16:10:31+00:00",
+      "admittedAt": "2026-12-10T16:10:31+00:00",
+      "startedAt": "2026-12-10T16:10:31+00:00",
+      "runnerAtWorkWhenAnnounced": true,
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": 118.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261210T161138Z-782395ad307e967b",
+      "outputs": "20261210T161138Z-903405795b805808",
+      "diff": "20261210T161138Z-9863486ab368b8be"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 329103872000,
+    "peakBytes": 3284336640,
+    "endBytes": 3284336640,
+    "retainedBytes": 155648,
+    "samples": 4,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}

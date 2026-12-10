@@ -1,0 +1,72 @@
+{
+  "schema": "itl-setup-request/v1",
+  "batch": "lean-threeten-inputs",
+  "created": "2026-12-10T15:55:09+00:00",
+  "askedBy": "Lean kernel first use",
+  "title": "Expose the two original ThreeTen helpers and the pinned Lean tree to an offline worker",
+  "keys": "~/.cache/in-the-loop/organic-composition-ff/keys",
+  "sources": [
+    {
+      "name": "threetenbp",
+      "url": "https://github.com/ThreeTen/threetenbp.git",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/threetenbp.git"
+    }
+  ],
+  "resolveFrom": [],
+  "tools": [
+    {
+      "id": "lean-4.36.0",
+      "kind": "tree",
+      "path": "~/.elan/toolchains/leanprover--lean4---v4.36.0"
+    }
+  ],
+  "operation": {
+    "base": {
+      "path": "/usr/share/base-files",
+      "why": "Each original JAR and the Lean installation are read-only inputs held to their archived digests."
+    },
+    "reads": [
+      {
+        "path": "~/.cache/in-the-loop/organic-composition-ff/artifacts/A-threetenbp-parent.jar",
+        "sha256": "f2db710ef43a72dc7987b55f23b9397376f6fc6f090e335df721553dfc2d6ebc"
+      },
+      {
+        "path": "~/.cache/in-the-loop/organic-composition-ff/artifacts/A-threetenbp-fix.jar",
+        "sha256": "568a09e20cecaec3c5df3e8bcaf3bd35809dc3e329992b7799956d35b535df89"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "case": "threeten-floor-mod",
+      "source": "threetenbp",
+      "revisions": {
+        "parent": "cc6cbd71d14e44633d3afdcd89afa096a8f1d145",
+        "fix": "f0865ac1e3f5d06822560f09bc9c59f5138fa16f"
+      },
+      "tools": [
+        "lean-4.36.0"
+      ],
+      "tasks": [
+        {
+          "name": "original-helpers",
+          "level": "builds",
+          "steps": [
+            {
+              "name": "read-two-original-helpers",
+              "run": "python3 verification/setups/lean-threeten-inputs/inspect_jars.py"
+            }
+          ],
+          "outputs": [
+            "helpers.json"
+          ],
+          "resources": {
+            "cpus": 1,
+            "memory": "1G",
+            "duration": "2m"
+          }
+        }
+      ]
+    }
+  ]
+}

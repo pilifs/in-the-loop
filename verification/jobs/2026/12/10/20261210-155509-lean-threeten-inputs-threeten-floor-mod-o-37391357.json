@@ -1,0 +1,48 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261210-155509-lean-threeten-inputs-threeten-floor-mod-o-37391357",
+  "title": "threeten-floor-mod: original-helpers on the prepared inputs",
+  "description": "A task of the setup lean-threeten-inputs (request verification/setups/lean-threeten-inputs/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/c558abe5f88f816240fa9f6c3fd3b9f22842f0b2203952fb083b7d0e54448dbf.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "build",
+  "labels": {
+    "setup": [
+      "lean-threeten-inputs"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level builds",
+  "case": "threeten-floor-mod",
+  "batch": {
+    "id": "lean-threeten-inputs",
+    "row": "threeten-floor-mod-original-helpers",
+    "work": "3739135705eec0e6f6a6ac983fbcb5e3e829cb43d9eaee14bab3ab0f66d72b26"
+  },
+  "submitted": {
+    "by": "Lean kernel first use",
+    "at": "2026-12-10T15:55:09+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "c558abe5f88f816240fa9f6c3fd3b9f22842f0b2203952fb083b7d0e54448dbf"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 1,
+    "memory": "1G",
+    "duration": "2m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "read-two-original-helpers",
+      "run": "mkdir -p verification/setups/lean-threeten-inputs/out/threeten-floor-mod/original-helpers && export ITL_READINESS_OUT=\"$PWD/verification/setups/lean-threeten-inputs/out/threeten-floor-mod/original-helpers\" && python3 verification/setups/lean-threeten-inputs/inspect_jars.py",
+      "phase": "build"
+    }
+  ],
+  "outputs": [
+    "verification/setups/lean-threeten-inputs/out/threeten-floor-mod/original-helpers/helpers.json"
+  ]
+}
