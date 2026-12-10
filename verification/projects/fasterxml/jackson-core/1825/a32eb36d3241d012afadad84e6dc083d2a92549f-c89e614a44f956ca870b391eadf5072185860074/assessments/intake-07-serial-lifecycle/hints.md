@@ -1,0 +1,5 @@
+# Jackson Core 3.3 recycler reborrow
+
+For the serial lifecycle in #1825, use a fresh pool on each execution, read its count after each borrow and release, and check object identity on reborrow. A separate pool supplies the independent control. The seven finite histories used the case's own two Core 3.3.1-SNAPSHOT JARs, the same reconstructed BOM and the pinned observation JDK. The two measured job outputs agree on these histories. [Plan](plan.json) · [Original deployments](original-deployment.json) · [Caller readbacks and class origins](evidence-notes.md)
+
+A competing-owner claim needs the actor creation and interleaving through both returns and the post-race pool reads. The retained strict driver stopped at `java.lang.Thread.<init>()V` in `PoolPrefix$Other.<init>` with unwind 32 and maximum array length 96. Register a driver and checker that cover that operation before trying that obligation again. The earlier conditional and schedule witnesses retain their own stated bounds. [Strict stop and prior assessments](evidence-notes.md)
