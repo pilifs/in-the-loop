@@ -465,14 +465,6 @@
       "log_sha256": "da151a51847a8f104aadac17e278260c78342ffd441b7ba12f51a2966a14ee12"
     },
     {
-      "change_id": "komyzvkyvpzmstynyylvlwkyvzwplwyr",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Allow configured external Cargo build dirs in Codex/Agy sandboxes and pipeline builds",
-      "body": "Parse external [build].build-dir / target-dir roots from $CARGO_HOME/config.toml and env (stripping Cargo template suffixes such as {workspace-path-hash}) so Codex (writable_roots) and Antigravity (write_file) sandboxes permit Cargo writes when build artifacts live on a second volume. Route jobs/workloads/verification.py build_jvmcontract through a single shared <root>/pipeline CARGO_BUILD_BUILD_DIR when an external build-dir is configured, avoiding orphaned per-attempt hashes while keeping final binaries in runner.state/cargo-target. Verified with test_costs.py run --changed (82/82 Python suites, 1,572 tests passed, 0 skipped) and test_costs.py lint (0 problems).",
-      "log_sha256": "03f363dc666bc6994a88d8b4aa42a3ef83743ab49ec68b54f683717e3fdd36f5"
-    },
-    {
       "change_id": "msrkswuqtxxvuwopmnxszxllpvnzyymz",
       "commit_id": "237442ec84c389778f30bae757c9b8b2e18798db",
       "immutable": true,
@@ -503,13 +495,21 @@
       "summary": "Grant writable agent sandboxes access to the shared proof drive",
       "body": "Grant Codex automatic turns, including resumes, and writable Antigravity turns access to /srv/in-the-loop. Keep read-only modes and existing grants intact. Changed tests and actual offline Cargo tests with disposable drive build directories verified the launcher settings and host Codex configuration.",
       "log_sha256": "9eb97f2d59e9489da95325749a0ab01a6cd35609fbb7b2528c6ec6e82de436e4"
+    },
+    {
+      "change_id": "komyzvkyvpzmstynyylvlwkyvzwplwyr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Allow configured external Cargo build dirs in Codex/Agy sandboxes and pipeline builds",
+      "body": "Parse external [build].build-dir / target-dir roots from $CARGO_HOME/config.toml and env (stripping Cargo template suffixes such as {workspace-path-hash}) so Codex (writable_roots) and Antigravity (write_file) sandboxes permit Cargo writes when build artifacts live on a second volume. Route jobs/workloads/verification.py build_jvmcontract through a single shared <root>/pipeline CARGO_BUILD_BUILD_DIR when an external build-dir is configured, avoiding orphaned per-attempt hashes while keeping final binaries in runner.state/cargo-target. Verified with test_costs.py run --changed (82/82 Python suites, 1,572 tests passed, 0 skipped) and test_costs.py lint (0 problems).",
+      "log_sha256": "03f363dc666bc6994a88d8b4aa42a3ef83743ab49ec68b54f683717e3fdd36f5"
     }
   ],
   "logs": {
     "03f363dc666bc6994a88d8b4aa42a3ef83743ab49ec68b54f683717e3fdd36f5": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 3673621,
+      "lines": 944,
+      "gzip_bytes": 1022156,
       "url": null
     },
     "1a6fbdad137c1de77d9bce5136cc427dee546932d765a6f5e578d0173105f99f": {

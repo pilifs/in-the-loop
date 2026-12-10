@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
-  "status": "open",
+  "status": "ended",
   "title": null,
   "first_prompt": "I'd like you to do some (read-only!) investigation work on my project here so we can better understand a data loss issue that happened. Here's a note from another agent:\n\nThe VF-080 recovery you asked",
   "client": {
@@ -6972,6 +6972,14 @@
       "immutable": false,
       "summary": "Land main:4's grant of the shared proof drive to writable Codex and Antigravity turns",
       "body": "Merges xqxmkvvywrmp (382c3e2957b9) from the agent-drive-write workspace: writable Codex turns (fresh and resumed) and writable Antigravity turns now name /srv/in-the-loop among their writable roots, read-only roles still get none, and ARCHITECTURE.md and the operating notes say so. It goes first in the rollout the Codex session gave: the launchers grant the drive before the global Cargo build directory is switched on.\n\nThe one conflict, a generated trace manifest, was settled by merge_resolution.py (regenerated as the union of both sides). The tests the merge reaches passed: 85 of 85 changed-path targets, 1,599 tests, no skips.",
+      "log_sha256": "9a018885fbac468c980f0b430abd76dd85a19442043a1bd394cfe8a37bfe95f2"
+    },
+    {
+      "change_id": "komyzvkyvpzmstynyylvlwkyvzwplwyr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Allow configured external Cargo build dirs in Codex/Agy sandboxes and pipeline builds",
+      "body": "Parse external [build].build-dir / target-dir roots from $CARGO_HOME/config.toml and env (stripping Cargo template suffixes such as {workspace-path-hash}) so Codex (writable_roots) and Antigravity (write_file) sandboxes permit Cargo writes when build artifacts live on a second volume. Route jobs/workloads/verification.py build_jvmcontract through a single shared <root>/pipeline CARGO_BUILD_BUILD_DIR when an external build-dir is configured, avoiding orphaned per-attempt hashes while keeping final binaries in runner.state/cargo-target. Verified with test_costs.py run --changed (82/82 Python suites, 1,572 tests passed, 0 skipped) and test_costs.py lint (0 problems).",
       "log_sha256": "9a018885fbac468c980f0b430abd76dd85a19442043a1bd394cfe8a37bfe95f2"
     }
   ],

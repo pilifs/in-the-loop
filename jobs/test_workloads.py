@@ -109,6 +109,23 @@ class WhatACheckerSaid(unittest.TestCase):
         # A job stopped at a limit gave no verdict, whatever its log held before it was stopped.
         self.assertEqual(self.conclude("timeout", ({"jbmc:proved": 1}, []))["verdict"], "none")
 
+    def test_pipeline_build_dir_uses_shared_subdir_when_external_build_dir_configured(self):
+        verification = pipeline.workload("verification")
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            cargo_home, build_root, default = base / "cargo-home", base / "cargo-targets", base / "state/cargo-target"
+            cargo_home.mkdir()
+            build_root.mkdir()
+            env = {k: v for k, v in os.environ.items() if k != "CARGO_BUILD_BUILD_DIR"}
+            env["CARGO_HOME"] = str(cargo_home)
+            with mock.patch.dict(os.environ, env, clear=True):
+                self.assertEqual(verification._pipeline_build_dir(default), default)
+                (cargo_home / "config.toml").write_text(
+                    f'[build]\nbuild-dir = "{build_root}/{{workspace-path-hash}}"\n',
+                    encoding="utf-8",
+                )
+                self.assertEqual(verification._pipeline_build_dir(default), build_root.resolve() / "pipeline")
+
 
 if __name__ == "__main__":
     unittest.main()

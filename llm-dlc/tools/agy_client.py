@@ -121,7 +121,8 @@ def guard_problem(root: Path) -> str | None:
     return None
 
 
-def agy_settings(cwd: Path, session: str | None, sandbox: str, *, root_of, trace_state: Path, tmp_of) -> dict:
+def agy_settings(cwd: Path, session: str | None, sandbox: str, *, root_of, trace_state: Path, tmp_of,
+                 extra_write_dirs: list[Path] | tuple[Path, ...] = ()) -> dict:
     """Session-only `--settings` JSON for `agy -p`: mounts local toolchains read-only, jj/trace state read-write,
     and denies sensitive credential files and person-only llm-dlc commands."""
     root = root_of(cwd)
@@ -134,10 +135,11 @@ def agy_settings(cwd: Path, session: str | None, sandbox: str, *, root_of, trace
         if tool_dir.exists():
             allow.append(f"read_file({tool_dir})")
     if sandbox != "read-only":
-        write_dirs = [home / ".config" / "jj", trace_state, Path("/srv/in-the-loop"), *_jj_backing_dirs(root)]
+        write_dirs = [home / ".config" / "jj", trace_state, Path("/srv/in-the-loop"), *_jj_backing_dirs(root),
+                      *extra_write_dirs]
         if session:
             write_dirs.append(tmp_of(session))
-        for d in write_dirs:
+        for d in dict.fromkeys(write_dirs):
             allow.append(f"write_file({d})")
         # Let sync.py (commit/check/sync/allow propose) and jobs/pipeline.py (submit/status/wait) run outside the
         # terminal sandbox so sync.py sees the host's full Redactor() literals (redact.txt, ~/.gitconfig) and stays
@@ -175,7 +177,8 @@ def agy_settings(cwd: Path, session: str | None, sandbox: str, *, root_of, trace
 
 
 def agy_argv(model: str, effort: str, conv_id: str | None, cwd: Path, session: str | None, sandbox: str,
-             prompt: str, *, root_of, trace_state: Path, tmp_of) -> list[str]:
+             prompt: str, *, root_of, trace_state: Path, tmp_of,
+             extra_write_dirs: list[Path] | tuple[Path, ...] = ()) -> list[str]:
     mode = "plan" if sandbox == "read-only" else "accept-edits"
     root = root_of(cwd)
     argv = [
@@ -191,7 +194,8 @@ def agy_argv(model: str, effort: str, conv_id: str | None, cwd: Path, session: s
         argv.append("--dangerously-skip-permissions")
     else:
         argv.append("--sandbox")
-    settings = agy_settings(cwd, session, sandbox, root_of=root_of, trace_state=trace_state, tmp_of=tmp_of)
+    settings = agy_settings(cwd, session, sandbox, root_of=root_of, trace_state=trace_state, tmp_of=tmp_of,
+                            extra_write_dirs=extra_write_dirs)
     argv += ["--settings", json.dumps(settings, separators=(",", ":"))]
     if conv_id:
         argv += ["--conversation", conv_id]
@@ -383,7 +387,8 @@ def cmd_run_agy(ac, session: str, model: str, effort: str, cwd: Path, sandbox: s
     if compact_at:
         env["AGY_CLI_AUTO_COMPACT_OVERRIDE"] = str(compact_at)
     argv = agy_argv(model, effort, (before or {}).get("thread"), cwd, session, sandbox, prompt,
-                    root_of=ac.root_of, trace_state=ac.TRACE_STATE, tmp_of=ac.tmp_of)
+                    root_of=ac.root_of, trace_state=ac.TRACE_STATE, tmp_of=ac.tmp_of,
+                    extra_write_dirs=ac.cargo_writable_dirs())
     given = {"prompt": {"sha256": hashlib.sha256(prompt.encode()).hexdigest(), "chars": len(prompt)},
              "client": "agy", "model": model, "effort": effort,
              **({"compactAt": compact_at} if compact_at else {}),

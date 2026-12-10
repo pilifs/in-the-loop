@@ -425,6 +425,22 @@ class AgyAgentClientTests(unittest.TestCase):
             agent_client.plan("agy", "gemini-4-neon", "ultra")
         out = agent_client.instructions_agy(ROOT)
         self.assertEqual(out["problems"], [], f"Unexpected agy instructions problems: {out['problems']}")
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            cargo_home, build_root = base / "cargo-home", base / "cargo-targets"
+            cargo_home.mkdir()
+            build_root.mkdir()
+            (cargo_home / "config.toml").write_text(
+                f'[build]\nbuild-dir = "{build_root}/{{workspace-path-hash}}"\n',
+                encoding="utf-8",
+            )
+            env = {k: v for k, v in os.environ.items() if k not in ("CARGO_BUILD_BUILD_DIR", "CARGO_TARGET_DIR")}
+            env["CARGO_HOME"] = str(cargo_home)
+            with mock.patch.dict(os.environ, env, clear=True):
+                auto_allow = agent_client.agy_settings(ROOT, self.session, "auto")["permissions"]["allow"]
+                self.assertIn(f"write_file({build_root.resolve()})", auto_allow)
+                ro_allow = agent_client.agy_settings(ROOT, self.session, "read-only")["permissions"]["allow"]
+                self.assertNotIn(f"write_file({build_root.resolve()})", ro_allow)
 
     @cost("tool")
     def test_run_resume_compact_fork_and_env_isolation(self):

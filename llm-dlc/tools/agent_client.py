@@ -76,6 +76,7 @@ import signal
 import subprocess
 import sys
 import time
+import tomllib
 from pathlib import Path
 
 try:
@@ -426,6 +427,56 @@ def tokens(value: str | int | None) -> int | None:
     return n
 
 
+def _cargo_dir_root(raw: str, cargo_home: Path) -> Path | None:
+    """Resolve a Cargo build-dir/target-dir setting (possibly templated with `{workspace-path-hash}` or
+    `{cargo-cache-home}`) to its existing absolute root directory outside the workspace, or None."""
+    text = str(raw).strip()
+    if not text:
+        return None
+    if text.startswith("{cargo-cache-home}"):
+        text = str(cargo_home) + text[len("{cargo-cache-home}"):]
+    if "{" in text:
+        before = text.split("{", 1)[0]
+        text = before.rstrip("/") if before.endswith("/") else str(Path(before).parent)
+    text = text.rstrip("/")
+    if not text:
+        return None
+    path = Path(text).expanduser()
+    if not path.is_absolute():
+        return None
+    resolved = path.resolve()
+    if resolved in (Path("/"), Path.home().resolve()) or not resolved.is_dir():
+        return None
+    return resolved
+
+
+def cargo_writable_dirs() -> list[Path]:
+    """External Cargo build/target root directories configured via env or $CARGO_HOME/config.toml so sandboxed
+    workers (Codex and Antigravity) can write build artifacts when they live outside the workspace."""
+    cargo_home = Path(os.environ.get("CARGO_HOME") or Path.home() / ".cargo").expanduser()
+    raws: list[str] = []
+    for var in ("CARGO_BUILD_BUILD_DIR", "CARGO_TARGET_DIR"):
+        if val := os.environ.get(var):
+            raws.append(val)
+    for name in ("config.toml", "config"):
+        cfg = cargo_home / name
+        if cfg.is_file():
+            try:
+                build = tomllib.loads(cfg.read_text(encoding="utf-8")).get("build")
+            except (OSError, tomllib.TOMLDecodeError, AttributeError):
+                build = None
+            if isinstance(build, dict):
+                for key in ("build-dir", "target-dir"):
+                    if isinstance(build.get(key), str):
+                        raws.append(build[key])
+            break
+    seen: dict[Path, None] = {}
+    for raw in raws:
+        if root := _cargo_dir_root(raw, cargo_home):
+            seen[root] = None
+    return list(seen)
+
+
 def codex_argv(model: str, effort: str, last: Path, thread: str | None, cwd: Path, sandbox: str, prompt: str,
                compact_at: int | None = None, *, no_subagents: bool = False) -> list[str]:
     argv = [os.environ.get("AGENT_CLIENT_CODEX") or "codex", "exec", *(["resume"] if thread else []), "--json",
@@ -455,9 +506,10 @@ def codex_argv(model: str, effort: str, last: Path, thread: str | None, cwd: Pat
     # the automatic reviewer refused it (2026-11-20). With it, adopt-logs runs in the sandbox (probed with `codex
     # sandbox`, CLI 0.170); a commit still asks, since it writes the repository's store.
     if sandbox == "auto":
+        writable = list(dict.fromkeys([str(TRACE_STATE), "/srv/in-the-loop", *(str(d) for d in cargo_writable_dirs())]))
         for setting in ('sandbox_mode="workspace-write"', 'approval_policy="on-request"', 'approvals_reviewer="auto_review"',
                         "sandbox_workspace_write.network_access=true",
-                        f"sandbox_workspace_write.writable_roots={json.dumps([str(TRACE_STATE), "/srv/in-the-loop"])}"):
+                        f"sandbox_workspace_write.writable_roots={json.dumps(writable)}"):
             argv += ["-c", setting]
     else:
         argv += ["-c", f'sandbox_mode="{sandbox}"']
@@ -1191,11 +1243,13 @@ def agy_model_slug(model: str | None, effort: str | None) -> str | None:
 
 
 def agy_settings(cwd: Path, session: str | None, sandbox: str) -> dict:
-    return _need_agy_client().agy_settings(cwd, session, sandbox, root_of=root_of, trace_state=TRACE_STATE, tmp_of=tmp_of)
+    return _need_agy_client().agy_settings(cwd, session, sandbox, root_of=root_of, trace_state=TRACE_STATE, tmp_of=tmp_of,
+                                           extra_write_dirs=cargo_writable_dirs())
 
 
 def agy_argv(model: str, effort: str, conv_id: str | None, cwd: Path, session: str | None, sandbox: str, prompt: str) -> list[str]:
-    return _need_agy_client().agy_argv(model, effort, conv_id, cwd, session, sandbox, prompt, root_of=root_of, trace_state=TRACE_STATE, tmp_of=tmp_of)
+    return _need_agy_client().agy_argv(model, effort, conv_id, cwd, session, sandbox, prompt, root_of=root_of,
+                                       trace_state=TRACE_STATE, tmp_of=tmp_of, extra_write_dirs=cargo_writable_dirs())
 
 
 def instructions_agy(cwd: Path) -> dict:
