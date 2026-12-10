@@ -1,0 +1,158 @@
+{
+  "schema": "project-routing/v1",
+  "url": "https://github.com/h2database/h2database/pull/4572",
+  "revisions": {
+    "parent": "98ceee4b768979d54e8fc9dfa195ec48b1ebb641",
+    "fix": "9c0bd44d741215871a8600bb7dad21aa7304e687"
+  },
+  "trees": {
+    "parent": "c40ee157da088dd955f070ada9e7ff720de43d5a",
+    "fix": "acf5009637a04493d23f640a90da2357b186c538"
+  },
+  "changedFiles": 4,
+  "complete": true,
+  "rows": [
+    {
+      "id": "subject-54c12695335f",
+      "subject": "unresolved",
+      "consumer": "unknown",
+      "relation": "intent",
+      "method": "unknown",
+      "decision": "open",
+      "minimumInput": "complete pinned source or packaging evidence",
+      "rationale": [
+        "Identify this file's consumer from the pinned packaging or a built artifact."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "h2/src/docsrc/html/changelog.html",
+          "blob": "253af95fcdaef588d81efe21117e437ea9f3de10",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "h2/src/docsrc/html/changelog.html",
+          "blob": "721474db866a7767bf53a355182c167e46c3896e",
+          "mode": "100644",
+          "change": "M"
+        }
+      ],
+      "question": "What does the change to unresolved mean for unknown?"
+    },
+    {
+      "id": "subject-7d02cbcf164a",
+      "subject": "shipped-runtime",
+      "consumer": "callers of the shipped API",
+      "relation": "intent",
+      "method": "original-jvm",
+      "decision": "build-proof",
+      "minimumInput": "original module, ordered dependencies and observation JVM",
+      "rationale": [
+        "The changed Java source belongs to the module's main implementation."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "h2/src/main/org/h2/mvstore/FileStore.java",
+          "blob": "50757dd902c1c67c7c8b9936fda5cad6a0fcdc8c",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "h2",
+            "type": "jar",
+            "path": "h2/pom.xml",
+            "blob": "8819bad375ef40255d60a0f2d90a3d8b12a3001a"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "h2/src/main/org/h2/mvstore/FileStore.java",
+          "blob": "b72e7db56e720606d45e5b9e2291289ce3d00051",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "h2",
+            "type": "jar",
+            "path": "h2/pom.xml",
+            "blob": "8819bad375ef40255d60a0f2d90a3d8b12a3001a"
+          }
+        },
+        {
+          "side": "parent",
+          "path": "h2/src/main/org/h2/mvstore/MVStore.java",
+          "blob": "0ea38d495063a7b6cab7c6562a6157c338a992b4",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "h2",
+            "type": "jar",
+            "path": "h2/pom.xml",
+            "blob": "8819bad375ef40255d60a0f2d90a3d8b12a3001a"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "h2/src/main/org/h2/mvstore/MVStore.java",
+          "blob": "8caeb7103a414b8e953fdc02d3e7f22c2657bb1b",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "h2",
+            "type": "jar",
+            "path": "h2/pom.xml",
+            "blob": "8819bad375ef40255d60a0f2d90a3d8b12a3001a"
+          }
+        }
+      ],
+      "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+    },
+    {
+      "id": "subject-5c49e88c598e",
+      "subject": "repository-test",
+      "consumer": "upstream test authors",
+      "relation": "intent",
+      "method": "pinned-source",
+      "decision": "scope",
+      "minimumInput": "test invocation or oracle in the pinned blobs",
+      "rationale": [
+        "The changed file is an upstream test source or fixture."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "h2/src/test/org/h2/test/store/TestMVStore.java",
+          "blob": "f7006c49f59bb894b30c3450785a5de4c1394313",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "h2",
+            "type": "jar",
+            "path": "h2/pom.xml",
+            "blob": "8819bad375ef40255d60a0f2d90a3d8b12a3001a"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "h2/src/test/org/h2/test/store/TestMVStore.java",
+          "blob": "15df9f7a5168c309b5b0dd268e12827faa9077fa",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "h2",
+            "type": "jar",
+            "path": "h2/pom.xml",
+            "blob": "8819bad375ef40255d60a0f2d90a3d8b12a3001a"
+          }
+        }
+      ],
+      "question": "Which source contract or test invocation changed?"
+    }
+  ],
+  "decision": "build-proof",
+  "auditRequested": false,
+  "decidedBy": "pinned Git tree classifier",
+  "firstBlocker": "Identify this file's consumer from the pinned packaging or a built artifact.",
+  "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+}

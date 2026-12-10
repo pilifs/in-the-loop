@@ -12,26 +12,26 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-12-07T20:52:15.837Z",
-  "ended": "2026-12-10T00:49:07.454Z",
-  "duration_seconds": 187012,
+  "ended": "2026-12-10T01:08:31.601Z",
+  "duration_seconds": 188176,
   "stats": {
-    "turns": 14,
-    "api_calls": 2461,
-    "tool_calls": 5887,
-    "tool_errors": 190,
-    "compactions": 9,
+    "turns": 16,
+    "api_calls": 2516,
+    "tool_calls": 6101,
+    "tool_errors": 194,
+    "compactions": 10,
     "peak_context_tokens": 550751,
     "usage": {
-      "input_tokens": 2806508,
-      "output_tokens": 1371190,
-      "cache_read_input_tokens": 690519552,
+      "input_tokens": 3347314,
+      "output_tokens": 1406066,
+      "cache_read_input_tokens": 698028032,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 3122,
-    "exec": 2392,
-    "apply_patch": 326,
+    "Bash": 3279,
+    "exec": 2445,
+    "apply_patch": 330,
     "wait": 42,
     "send_message_to_user_async": 4,
     "sleep": 1
@@ -39,11 +39,15 @@
   "files_touched": [
     "ARCHITECTURE.md",
     "jobs/README.md",
+    "jobs/batch.py",
     "jobs/disk.py",
     "jobs/job_attention.py",
     "jobs/pipeline.py",
+    "jobs/project_inputs.py",
     "jobs/replay_storage.py",
     "jobs/sandbox.py",
+    "jobs/schema/job-format.json",
+    "jobs/schema/job.schema.json",
     "jobs/storage.md",
     "jobs/storage.py",
     "jobs/storage_capacity.py",
@@ -299,24 +303,38 @@
     {
       "index": 9,
       "started": "2026-12-09T23:18:44.237Z",
-      "ended": "2026-12-10T00:49:07.454Z",
+      "ended": "2026-12-10T00:52:35.838Z",
       "turns": 1,
-      "api_calls": 75,
+      "api_calls": 80,
       "usage": {
-        "input_tokens": 159421,
-        "output_tokens": 40182,
-        "cache_read_input_tokens": 10324352,
+        "input_tokens": 161601,
+        "output_tokens": 46930,
+        "cache_read_input_tokens": 11481088,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 190798
+      "peak_context_tokens": 194717
+    },
+    {
+      "index": 10,
+      "started": "2026-12-10T00:52:35.844Z",
+      "ended": "2026-12-10T01:08:31.601Z",
+      "turns": 2,
+      "api_calls": 50,
+      "usage": {
+        "input_tokens": 538626,
+        "output_tokens": 28128,
+        "cache_read_input_tokens": 6351744,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 225269
     }
   ],
   "log": {
-    "sha256": "a1696c3ac660846be1e08c235d282b33a5319acf843c60f7d93ed242b2dfccc8",
-    "bytes": 41152036,
-    "lines": 20903,
-    "gzip_bytes": 7995289,
-    "path": "llm-dlc/traces/01a25247-4ff0-7c01-9817-f65cc4d00a6b/logs/a1696c3ac660846be1e08c235d282b33a5319acf843c60f7d93ed242b2dfccc8.jsonl.gz"
+    "sha256": "2bbf65e357d0724804ef9a63d5a606678ecba39c38f6093259bc6532d2947ee3",
+    "bytes": 43574282,
+    "lines": 21452,
+    "gzip_bytes": 8564034,
+    "path": "llm-dlc/traces/01a25247-4ff0-7c01-9817-f65cc4d00a6b/logs/2bbf65e357d0724804ef9a63d5a606678ecba39c38f6093259bc6532d2947ee3.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -1034,27 +1052,35 @@
     },
     {
       "change_id": "xwnzvvqqnmsvzqnywmtomknnpxwwtxus",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "1e0289433192c4ccac20e27cc00f4a160620cb7d",
+      "immutable": true,
       "summary": "Seal round 2 of event-driven-commits-hardening",
       "body": "Every membership of round 2 of the brief event-driven-commits-hardening has a landed report or a recorded disposition (1 reported). The results receipt llm-dlc/loops/rounds/event-driven-commits-hardening/2/results/0692bcde6264098f768934b311f6c54c6ffffc8ffb08714c0e867e20170c90cd.json is the round's one record of them, and llm-dlc/loops/rounds/event-driven-commits-hardening/2/results/0692bcde6264098f768934b311f6c54c6ffffc8ffb08714c0e867e20170c90cd.md is what the brief's next phase is given.",
       "log_sha256": "07e9f657decd66184b6fabd1fa9cd2579d760c62e8925397606bae44d194654d"
     },
     {
       "change_id": "oxnzmpprpmywktslqztszlwvwuxxtxzr",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "f6cfd27301a653a928f3e300604115e32971cbf3",
+      "immutable": true,
       "summary": "Verify the independent JUnit checkpoint and select its covered repair",
       "body": "Round 2 sealed the fresh JUnit reassessment at 0692bcde6264. Its landed review preserves the revision-1 registration, all 39 outputs of job 20261208-181053-pr-junit-framework-6-review-e8fa692f, 26 finite grades and four open schedule grades. Both deliveries used the original receipt. No replacement proof job was submitted.\n\nThe reassessment reader recomputed the seal, read the landed Git blobs, compared the original claims and checked the staged checkpoint and gate against the actual test record. Repair 69c20ef2511f changed only the two script inventories. Its independent full default run acdd7d5e48234ee88291f638a165d03b executed 3,895 tests across 248 suites and skipped 25 tests. The release gate accepted the exact tree without an override. Changed-test selection found no applicable suite for the experiment reader.\n\nSelected this repair under local staging order b26876ee3b2d9b60d10617370a48bad816a26a6c36d6a9560e453ea14aaa1f36. The original B order stays held. The remaining decision compares both tagged inventories, both case receipts and the fresh reader after redelivery.",
       "log_sha256": "07e9f657decd66184b6fabd1fa9cd2579d760c62e8925397606bae44d194654d"
     },
     {
       "change_id": "nrnqlvsxsvptspsonunoysymlyssrqwx",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "0bfb8dd99e270734da57e5838a8a3dd6ab321487",
+      "immutable": true,
       "summary": "Verify both staged releases and replay the two real case receipts",
       "body": "The private staging remote advanced main from Pulsar A to the inventory-corrected JUnit revision 69c20ef2511f and created annotated tag 7c68e2f02553. A’s tag still targets A. JUnit’s original B remains untagged with its first failed gate intact. The repair’s separate order b26876ee3b2d reused B’s served bytes and settled the additional checkpoint original. Fresh readers verified each range against remote Git, both public cuts by digest and length, and all four originals in the repair’s archived inventory.\n\nTwo live redeliveries returned the original case receipts. Rebuilding 45 events with external actions disabled recovered six identical views. Both runs preserved reader hashes, ref targets, transfer attempts and job counts. The first 30-event interval remains independently replayable. The new full-suite receipt belongs to the inventory revision. The two JUnit schedule claims remain open on each pin.\n\nVerified the independent queue seal and all 39 outputs of original job 20261208-181053-pr-junit-framework-6-review-e8fa692f. One fresh Pulsar job, 20261209-193857-pr-pulsar-25988-a5e9-review-e0ea77e9, served both historical pins. All 11 targeted publication, recovery and review tests passed, and the cold restore after settlement returned 1,342,140 verified bytes with the Pulsar producer absent. Both original PR positions and the named repair are scored. Briefs 04 and 07 can use these local rehearsal results. The stopping point is reached.",
       "log_sha256": "a1696c3ac660846be1e08c235d282b33a5319acf843c60f7d93ed242b2dfccc8"
+    },
+    {
+      "change_id": "zzywkuqkuuokqtyusvuprypwrlxonuus",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register twelve disclosed PRs for first-attempt evidence",
+      "body": "The parent owns twelve named first-evidence-v1 comparisons on the original Transfer-20 pins. The ordinary proof intake returned submission f6f712047cb4. The fixed study audit reopened all 20 positions, 52 measurements and 307 links and rejected eight changed outputs. The next decision is which registered calls can reuse a matching deployment and which need one fresh observation.",
+      "log_sha256": "2bbf65e357d0724804ef9a63d5a606678ecba39c38f6093259bc6532d2947ee3"
     }
   ],
   "logs": {
@@ -1128,6 +1154,12 @@
       "bytes": 28935660,
       "lines": 14842,
       "gzip_bytes": 5625392,
+      "url": null
+    },
+    "2bbf65e357d0724804ef9a63d5a606678ecba39c38f6093259bc6532d2947ee3": {
+      "bytes": 43574282,
+      "lines": 21452,
+      "gzip_bytes": 8564034,
       "url": null
     },
     "2f9dc51908a3273d6e3533d693a55f89780f668e1490fabd612cfc6a85af5e01": {

@@ -1,0 +1,210 @@
+{
+  "schema": "project-routing/v1",
+  "url": "https://github.com/fasterxml/jackson-core/pull/1693",
+  "revisions": {
+    "parent": "0bbc66d7d41a0f92f59316b4367fce3b94dca398",
+    "fix": "67f2d5fea86c02ef951f1513e29c1c579419de46"
+  },
+  "trees": {
+    "parent": "1e2d724a50e0c0affe041c626accb14daaf6c4c5",
+    "fix": "7646d1c7a09ac2cef515a17b8a14d4b1cf226d2e"
+  },
+  "changedFiles": 7,
+  "complete": true,
+  "rows": [
+    {
+      "id": "subject-54c12695335f",
+      "subject": "unresolved",
+      "consumer": "unknown",
+      "relation": "intent",
+      "method": "unknown",
+      "decision": "open",
+      "minimumInput": "complete pinned source or packaging evidence",
+      "rationale": [
+        "Identify this file's consumer from the pinned packaging or a built artifact."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "release-notes/VERSION",
+          "blob": "03b40cdac98ba7b262375cb3d8c234087e84f08f",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "release-notes/VERSION",
+          "blob": "e8697060e3846fe411855becf85fc27e2c754a22",
+          "mode": "100644",
+          "change": "M"
+        }
+      ],
+      "question": "What does the change to unresolved mean for unknown?"
+    },
+    {
+      "id": "subject-717b9bb83eab",
+      "subject": "shipped-runtime",
+      "consumer": "callers of the shipped API",
+      "relation": "intent",
+      "method": "original-jvm",
+      "decision": "build-proof",
+      "minimumInput": "original module, ordered dependencies and observation JVM",
+      "rationale": [
+        "The changed Java source belongs to the module's main implementation."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "src/main/java/tools/jackson/core/base/BinaryTSFactory.java",
+          "blob": "b816d540684b6de37ecc6f2d6076f805d11149a3",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "jackson-core",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "2c01fd6526ee659737a5bcc38f0b2fc417cc2dc2"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "src/main/java/tools/jackson/core/base/BinaryTSFactory.java",
+          "blob": "1557a44111aa98eaf536a96d859a1fd4ca7b6302",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "jackson-core",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "2c01fd6526ee659737a5bcc38f0b2fc417cc2dc2"
+          }
+        },
+        {
+          "side": "parent",
+          "path": "src/main/java/tools/jackson/core/base/DecorableTSFactory.java",
+          "blob": "7c18e1206687610fdef200378f5f69a1eacd7b01",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "jackson-core",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "2c01fd6526ee659737a5bcc38f0b2fc417cc2dc2"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "src/main/java/tools/jackson/core/base/DecorableTSFactory.java",
+          "blob": "00be78847233c77ccaab166d5379d2f92a83647f",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "jackson-core",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "2c01fd6526ee659737a5bcc38f0b2fc417cc2dc2"
+          }
+        },
+        {
+          "side": "parent",
+          "path": "src/main/java/tools/jackson/core/base/TextualTSFactory.java",
+          "blob": "985ecfca90224a68db55d3d82a6eb76740364088",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "jackson-core",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "2c01fd6526ee659737a5bcc38f0b2fc417cc2dc2"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "src/main/java/tools/jackson/core/base/TextualTSFactory.java",
+          "blob": "3e6d66d51984295ba275d48e108d26839368d58b",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "jackson-core",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "2c01fd6526ee659737a5bcc38f0b2fc417cc2dc2"
+          }
+        },
+        {
+          "side": "parent",
+          "path": "src/main/java/tools/jackson/core/json/JsonFactory.java",
+          "blob": "2914d3471c785919a2ffb4f6e104217e1f9515c9",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "jackson-core",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "2c01fd6526ee659737a5bcc38f0b2fc417cc2dc2"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "src/main/java/tools/jackson/core/json/JsonFactory.java",
+          "blob": "34da3f4015965a86b7405fe7e9ec6f300bdc1947",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "jackson-core",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "2c01fd6526ee659737a5bcc38f0b2fc417cc2dc2"
+          }
+        }
+      ],
+      "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+    },
+    {
+      "id": "subject-ce32392dd550",
+      "subject": "repository-test",
+      "consumer": "upstream test authors",
+      "relation": "intent",
+      "method": "pinned-source",
+      "decision": "scope",
+      "minimumInput": "test invocation or oracle in the pinned blobs",
+      "rationale": [
+        "The changed file is an upstream test source or fixture."
+      ],
+      "files": [
+        {
+          "side": "fix",
+          "path": "src/test/java/tools/jackson/core/unittest/base/FailedParserConstructionCloseTest.java",
+          "blob": "dffd563b5006f5ed1d0d624be86b177f93602120",
+          "mode": "100644",
+          "change": "A",
+          "module": {
+            "id": "jackson-core",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "2c01fd6526ee659737a5bcc38f0b2fc417cc2dc2"
+          }
+        },
+        {
+          "side": "parent",
+          "path": "src/test/java/tools/jackson/core/unittest/json/InputStreamInitTest.java",
+          "blob": "ecd3afc512feef84c2cd6c2ed38b8e36fd9f33a6",
+          "mode": "100644",
+          "change": "D",
+          "module": {
+            "id": "jackson-core",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "2c01fd6526ee659737a5bcc38f0b2fc417cc2dc2"
+          }
+        }
+      ],
+      "question": "Which source contract or test invocation changed?"
+    }
+  ],
+  "decision": "build-proof",
+  "auditRequested": false,
+  "decidedBy": "pinned Git tree classifier",
+  "firstBlocker": "Identify this file's consumer from the pinned packaging or a built artifact.",
+  "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+}
