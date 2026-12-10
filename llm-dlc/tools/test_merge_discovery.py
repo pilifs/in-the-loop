@@ -37,6 +37,34 @@ def search(rows,total=None,incomplete=False):
 
 
 class MergeDiscovery(unittest.TestCase):
+    def test_shadow_switch_keeps_the_enrollment_cursor_pause_and_reserved_interval(self):
+        journal = collector.Journal(Path(":memory:"), True)
+        self.addCleanup(journal.close)
+        p = packet()
+        original = collector.enroll(journal, p, "acme/widget", START, "shadow", 900, 60)
+        journal.fact(4, "MergeObserved", "github:4:2", "pr2", number=2, supersedes=None, at=AT,
+                     source=[], facts={"locator": "https://github.com/acme/widget/pull/2", "mergedAt": START,
+                                       "baseBranch": "2.x", "pin": {"before": "a" * 40, "after": "b" * 40}})
+        put(p, "/repositories/4/pulls?state=closed&sort=updated&direction=desc&per_page=50&page=1", {"rows": [], "next": None})
+        poll = collector.run_read(journal, p, 4, "poll")
+        put(p, search_key(START, END), search([{"number": 2, "url": "https://github.com/acme/widget/pull/2", "merged": START}]))
+        self.assertTrue(collector.run_read(journal, p, 4, "reconcile", start=START, end=END)["complete"])
+        def view(at):
+            return collector.view(journal.events(4), START, END, at)
+        later = "2026-12-01T00:01:00Z"
+        first = collector.operator(journal, 4, "mode-execution", later, "Qualified pilot")
+        self.assertEqual(collector.operator(journal, 4, "mode-execution", later, "Qualified pilot"), first)
+        self.assertEqual(view(AT)["rows"][0]["consumerDisposition"], "shadow")
+        self.assertEqual(view(later)["rows"][0]["consumerDisposition"], "paused")
+        collector.operator(journal, 4, "resume", later, "Admit the bounded registration")
+        active = view(later)
+        self.assertEqual((active["enrollmentReceipt"], active["enrollment"]["mode"], active["updateWatermark"]),
+                         (original["id"], "shadow", poll["watermark"]))
+        self.assertEqual(active["rows"][0]["consumerDisposition"], "ready-for-assessment")
+        collector.operator(journal, 4, "reserve", later, "Reserved for independent evaluation", START, END)
+        collector.operator(journal, 4, "mode-shadow", later, "End pilot")
+        self.assertEqual((view(later)["effectiveMode"], view(later)["rows"][0]["consumerDisposition"]), ("shadow", "reserved"))
+
     def test_a_cap_splits_the_half_open_interval_and_truncation_cannot_confirm_zero(self):
         p=packet()
         middle="2026-11-01T00:00:01Z"

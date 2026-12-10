@@ -65,4 +65,31 @@ python3 llm-dlc/tools/merge_project.py "$campaign/commissioning.json" \
 
 For another round at that census frontier, append its own `--round-result` in seal order. Each PR keeps one row. The history lists the sealed disposition, the evidence available on the pinned project line, and the invocation and charge for each phase. A synchronous source handoff cites its own review and consumes zero paid starts. For a source round whose release commits were rewritten, the reader verifies each original digest, owner and empty run history at the landed seal. It records the sealed and landed revisions and when the queue confirmed publication. Execution rounds require the original collector history. A full Git checkout of the landed line can render these two rounds offline.
 
-For a subsequent wave use an export of the latest complete interval, its SHA-256 digest and its recorded poll tape. When several polls supplied the selected observations the source accepts a `tapes` list of path and SHA-256 pairs. Place each bounded question and its independent control in the new registration. A shadow enrollment supports the project view. The operator’s decision to move that project into an execution enrollment, with qualified inputs and an allowance, belongs to the rollout that activates it. The Core commissioning wave leaves Databind in shadow.
+For a subsequent wave use an export of the latest complete interval, its SHA-256 digest and its recorded poll tape. When several polls supplied the selected observations the source accepts a `tapes` list of path and SHA-256 pairs. Place each bounded question and its independent control in the new registration. A named reassessment keeps its earlier slot under `of`, the original evidence and cost, and the new receipt or capability that justifies another attempt.
+
+## Inspect an active wave
+
+Use the same frozen first assessment with `--active-wave FILE` while a round is outstanding. Add any earlier sealed receipts with `--round-result`. The default cut is the checkout's Git HEAD. A full revision selects the queue entries, committed transitions and evidence then present. A row with an active phase shows its actual launch receipt when it has landed. Its unsettled cost is unknown. This command replays the real generation cut for the commissioned Core cases.
+
+```sh
+campaign=verification/experiments/continuous-merged-pr-verification
+python3 llm-dlc/tools/merge_project.py "$campaign/commissioning.json" \
+  --initial-view "$campaign/initial-view.json" --active-wave "$campaign/commissioning.json" \
+  --watcher-revision f7e528860415fb315ff6896a71e4ed45def12514 --output "$TMPDIR/active-project"
+```
+
+The earlier cut `65732d00c2636b3e57651ff40a81e04d7521a685` shows the same cases waiting for capacity. For a currently active run, `brief_queue.py rounds PARENT --json` reports live queue problems and `python3 jobs/pipeline.py status JOB` reports the runner's first stop. After settlement, supply the returned receipt to the project reader. The history, delay distributions and dated backlog share the original merge identities. The machine view lists the observed sample and unpriced routes in every shadow cost projection.
+
+## Change an enrollment's mode
+
+Keep the commissioned Databind enrollment in shadow until the rollout decision in Brief 09. Once the operator has approved the scope, allocations and reserved evaluation interval, the existing enrollment can change mode. Use the same state directory for every command.
+
+```sh
+state="${XDG_STATE_HOME:-$HOME/.local/state}/in-the-loop/jackson-discovery"
+python3 llm-dlc/tools/merge_discovery.py --state "$state" pause-admission 3038937 --reason "Prepare the approved rollout"
+python3 llm-dlc/tools/merge_discovery.py --state "$state" set-mode 3038937 execution --reason "Record the approved rollout decision"
+python3 llm-dlc/tools/merge_discovery.py --state "$state" status 3038937 --format md
+python3 llm-dlc/tools/merge_discovery.py --state "$state" resume 3038937 --reason "Release the approved bounded registrations"
+```
+
+Export the new operator receipts, reconcile through the intended frontier and stage the funded registrations. `set-mode 3038937 shadow --reason TEXT` restores shadow disposition. Both directions retain the enrollment receipt, pause, cadence, cursors, past reviews and prospective reservations. The mode change itself starts zero jobs.

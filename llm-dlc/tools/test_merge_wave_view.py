@@ -3,6 +3,7 @@ from pathlib import Path
 import unittest
 from unittest.mock import patch
 
+import merge_portfolio
 import merge_wave_view as view
 
 
@@ -81,6 +82,27 @@ class WaveView(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "does not match"):
             view.publication(Path("."), "cut", m, outcome, case, origin)
 
+    def test_shadow_estimate_prices_the_last_comparable_operation_and_keeps_unmatched_cost_unknown(self):
+        def row(identity, disposition, method, total=0):
+            return {"identity": identity, "disposition": disposition, "assessment": {"complete": True}, "imports": [],
+                    "subjects": [{"method": method, "disposition": "scope" if method == "pinned-source" else "focused"}],
+                    "cost": {"settledUsd": total}}
+        paid = row("core-call", "ready-for-assessment", "original-jvm", total=100)
+        paid["waveHistory"] = [{"state": "reported", "operation": "delegate", "publication": {"callerReadbacks": ["x"]},
+                                "phases": [{"run": "one", "usage": {"actualUsd": 8}}]}]
+        source = row("core-source", "ready-for-assessment", "pinned-source")
+        source["waveHistory"] = [{"state": "reported", "operation": "delegate", "publication": {"sourceOwner": {"newStarts": 0}}, "phases": []}]
+        shadow = {"rows": [row("s1", "shadow", "original-jvm"), row("s2", "shadow", "pinned-source"),
+                           row("s3", "shadow", "controlled-schedule")]}
+        repos = {"core": {"rows": [paid, source]}, "other": shadow}
+        merge_portfolio.shadow_costs(repos)
+        estimate = shadow["shadowEstimate"]
+        self.assertEqual((estimate["rows"], estimate["pricedRows"], estimate["conditionalSubtotalUsd"], estimate["actualUsd"]), (3, 2, 8, 0))
+        self.assertIsNone(estimate["routes"]["controlled-schedule"]["conditionalUsd"])
+        paid["waveHistory"][0]["phases"][0]["usage"]["unknownTurns"] = 1
+        merge_portfolio.shadow_costs(repos)
+        self.assertEqual(shadow["shadowEstimate"]["pricedRows"], 1)
+
     def test_population_yield_keeps_imported_strict_grades_withheld_and_counts_a_reassessment_once(self):
         imported = {"state": "imported", "claims": [{"sides": {"parent": "open", "fix": "formal proof"}}]}
         checked = {"publication": {"claims": [{"id": "q", "sides": dict.fromkeys(("parent", "fix"), "finite original JVM")}]}}
@@ -92,6 +114,9 @@ class WaveView(unittest.TestCase):
         self.assertEqual(counts["claims"]["finiteOnly"], 1)
         self.assertEqual(counts["sides"]["fix"]["withheld pending recheck"], 1)
         self.assertEqual(view.yield_counts(repo, include_imports=False)["claims"]["open"], 0)
+        checked["publication"]["claims"][0]["sides"].pop("fix")
+        counts = view.yield_counts(repo, include_imports=False)["claims"]
+        self.assertEqual((counts["open"], counts["finiteOnly"]), (1, 0))
 
     def test_cost_counts_shared_executions_once_and_keeps_unknown_turns_separate(self):
         one = {"run": "first", "actualUsd": 1.25, "turns": 2, "unknownTurns": 1}
