@@ -7,6 +7,7 @@ import hashlib
 import json
 from pathlib import Path
 import sqlite3
+import subprocess
 import sys
 import tempfile
 
@@ -18,6 +19,96 @@ SCOPE = Path.home() / ".cache/in-the-loop/rehearsals/writer03-two-pr-02"
 
 def digest(data):
     return hashlib.sha256(data).hexdigest()
+
+
+def reassessment(scope):
+    """Follow the sealed queue report to the original job, staged Git tree and actual covering gate."""
+    import rounds
+
+    table = json.loads(Path(__file__).with_name("case-receipts.json").read_bytes())
+    declaration_path = staging.ROOT / table["reassessment"]["declaration"]
+    declaration = rounds.normalized(json.loads(declaration_path.read_bytes()))
+    receipt_path, = (declaration_path.parent / "results").glob("*.json")
+    receipt = json.loads(receipt_path.read_bytes())
+    member, = receipt["members"]
+    outcome = member["outcome"]
+    seal = rounds.seal_of(declaration, {member["slot"]: outcome})
+    if (seal != receipt_path.stem or seal != receipt["sealSha256"]
+            or declaration["planSha256"] != receipt["planSha256"] or outcome["state"] != "reported"
+            or member["attempt"] != "reassessment" or member["requested"]["session"] != "fresh"):
+        raise ValueError("the independent reassessment has no matching sealed report")
+    evidence = outcome["evidence"]
+    case = Path(member["case"])
+
+    def blob(revision, path, repository=staging.ROOT):
+        return subprocess.check_output(["git", "cat-file", "blob", f"{revision}:{path}"], cwd=repository)
+
+    def landed(path):
+        return blob(evidence["commit"], path)
+
+    review_raw = landed(evidence["review"])
+    review = json.loads(review_raw)
+    delivery = json.loads(landed(case / "first-receipt-delivery.json"))
+    repair = json.loads(landed(case / "staging-inventory-repair.json"))
+    retained = delivery["retainedAttempt"]
+    first = case.parent / retained["assessment"]
+    old = json.loads(landed(first / "review-under-revision-1.json"))
+    raw = landed(delivery["collectorReceipt"])
+    collector = json.loads(raw)
+    attempt, = review["attempts"]
+    if (digest(review_raw) != evidence["reviewSha256"] or review["state"] != "reported"
+            or digest(raw) != retained["receiptSha256"] or digest(raw) != attempt["receiptSha256"]
+            or (collector["id"], collector["status"]) != (attempt["job"], "passed")
+            or (retained["job"], retained["revision"]) != (attempt["job"], 1)
+            or digest(landed(retained["plan"])) != retained["planSha256"]
+            or any(old[key] != review[key] for key in ("claims", "revisions", "routing", "questions", "preservation"))
+            or delivery["deliveries"] != 2 or delivery["newProofJobs"] != 0):
+        raise ValueError("the independent report changed its historical attempt, registration or grades")
+    files = delivery["byteComparison"]
+    expected = {str(Path(row["path"]).relative_to(first)): (row["bytes"], row["sha256"]) for row in collector["outputs"]}
+    if (not files["samePathsAndBytes"] or len(expected) != 39 or
+            {r["path"]: (r["bytes"], r["sha256"]) for r in files["collectorOutputs"]} != expected):
+        raise ValueError("the delivered manifest differs from the original collector")
+    for row in [*files["collectorOutputs"], *files["pagesAndDeployment"]]:
+        data = landed(case / row["path"])
+        if (len(data), digest(data)) != (row["bytes"], row["sha256"]):
+            raise ValueError("sealed report member differs at " + row["path"])
+
+    checkout = staging.check_remote(scope)
+    remote = scope / "remote.git"
+    git = lambda *args: staging.output(["git", "--git-dir", str(remote), *args], checkout)
+    base, target = repair["base"], repair["repair"]
+    tree = git("rev-parse", target + "^{tree}")
+    paths = git("diff", "--name-only", base, target).splitlines()
+    if (repair["stagingLine"] != scope.name or git("show", "-s", "--format=%P", target) != base
+            or tree != repair["repairTree"] or paths != ["verification/scripts.json", "verification/scripts.md"]
+            or any(digest(blob(target, p, remote)) != repair["inventoryReceipt"]["result"]["files"][p] for p in paths)):
+        raise ValueError("the staged repair differs from the inventory-only revision returned by the watcher")
+    case_tree = repair["recoveredReview"]["case"]
+    if git("rev-parse", target + ":" + case_tree) != git("rev-parse", base + ":" + case_tree):
+        raise ValueError("the inventory projection changed the original staged assessment")
+    observed = {}
+    for name in ("checkpoint", "defaultSuite", "gate"):
+        entry = repair[name]
+        raw = (scope / entry["scopeRelativeReceipt"]).read_bytes()
+        if digest(raw) != entry["sha256"]:
+            raise ValueError("the staging receipt differs from the landed reassessment: " + name)
+        observed[name] = json.loads(raw)
+    check, run, gate = (observed[k] for k in ("checkpoint", "defaultSuite", "gate"))
+    if ((check["before"], check["after"]) != (base, target)
+            or gate["commit"] != target or gate["tree"] != tree or not gate["passed"] or gate["skipped"]
+            or gate["covering_run"]["run"] != run["id"] or not run["treeVerified"]
+            or (run["tree"], run["endTree"], run["scope"], run["result"]) != (tree, tree, "full-default", "clean-pass")):
+        raise ValueError("the checkpoint and full covering gate do not select the repair tree")
+    grades = Counter(s["conclusion"] for c in review["claims"] for s in c["sides"].values())
+    return {"seal": seal, "slot": member["slot"], "session": outcome["effective"]["runs"]["domain"]["session"],
+            "reportCommit": evidence["commit"], "reviewSha256": digest(review_raw), "job": collector["id"],
+            "receiptSha256": retained["receiptSha256"], "outputs": len(expected), "bytes": sum(n for n, _ in expected.values()),
+            "grades": dict(grades), "newProofJobs": delivery["newProofJobs"], "deliveries": delivery["deliveries"],
+            "stagingRecord": str(case / "staging-inventory-repair.json"), "base": base, "repair": target, "tree": tree,
+            "caseTree": git("rev-parse", target + ":" + case_tree), "changedPaths": paths, "run": run["id"],
+            "suites": len(run["suites"]), "executed": sum(s["executed"] for s in run["suites"]),
+            "skipped": sum(s["skipped"] for s in run["suites"]), "gateSha256": repair["gate"]["sha256"]}
 
 
 def original_custody(inventory):
@@ -245,7 +336,7 @@ def replay(scope):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    operations = {"readback": releases, "replay": replay, "replay-sealed": replay_sealed}
+    operations = {"readback": releases, "replay": replay, "replay-sealed": replay_sealed, "reassessment": reassessment}
     parser.add_argument("operation", choices=operations)
     args = parser.parse_args()
     print(json.dumps(operations[args.operation](SCOPE), indent=2, sort_keys=True))

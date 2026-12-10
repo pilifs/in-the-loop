@@ -1,7 +1,7 @@
 {
   "schema": "itl-event-writer-hardening-cases/v1",
   "asOf": "2026-12-09T22:58:27.222311+00:00",
-  "phase": "phase 1 complete, awaiting round 2",
+  "phase": "phase 2, independent reassessment accepted",
   "inputs": {
     "path": "verification/experiments/event-driven-commits-hardening/entry-evidence.json",
     "sha256": "bf6f1b9edc181006e7b6841360fd882ae8e7765accbee1b7b0fc79ca523393b4"
@@ -1120,7 +1120,7 @@
       }
     }
   ],
-  "nextDecision": "Round 2 must independently verify the JUnit queue checkpoint from the first historical receipt and prepare an inventory-corrected descendant of B with its own covering receipt. On return, independently read that receipt before selecting the repair revision for its own local staging release. Keep the first B tag absent.",
+  "nextDecision": "Read the tagged inventory of the separately authorized repair from an empty cache, redeliver both original submissions after settlement, and compare a fresh reader and the original B finalizer.",
   "interval": {
     "evidence": {
       "path": "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/writer03-original-review/staging/interval.json",
@@ -1343,7 +1343,7 @@
   },
   "reassessment": {
     "round": "2",
-    "disposition": "staged",
+    "disposition": "reported",
     "at": "2026-12-09T23:07:20Z",
     "planSha256": "d33a945f59aa432c64a8b34dda27ba1b4afefe845e9ca957024233544bc82a16",
     "declaration": "llm-dlc/loops/rounds/event-driven-commits-hardening/2/declaration.json",
@@ -1364,6 +1364,99 @@
       "executed": 1758,
       "skipped": 0,
       "outcome": "clean-pass"
+    },
+    "receipt": "llm-dlc/loops/rounds/event-driven-commits-hardening/2/results/0692bcde6264098f768934b311f6c54c6ffffc8ffb08714c0e867e20170c90cd.json",
+    "seal": "0692bcde6264098f768934b311f6c54c6ffffc8ffb08714c0e867e20170c90cd",
+    "sealedAt": "2026-12-10T00:30:27Z",
+    "costs": {
+      "actualUsd": 14.119515,
+      "estimatedUsd": 0.0,
+      "executions": 3,
+      "referenced": 0,
+      "reservedUsd": 0.0,
+      "starts": 3,
+      "turns": 9,
+      "unknownTurns": 0,
+      "unpricedExecutions": 0
+    },
+    "effective": {
+      "checkout": "whole",
+      "checkoutWhy": "its view does not narrow: a view hides nothing unless it asks to (`narrow: true`)",
+      "generation": "238b6770ff1cb48c047db1685bae50dee7cbf5cbf1caa6bff9fbaddf46c45eb6",
+      "landed": {
+        "pr-junit-framework-6261-d9063c1f71f6-brief": "puwmmqlu Merge the single-agent run pr-junit-framework-6261-d9063c1f71f6-brief...",
+        "pr-junit-framework-6261-d9063c1f71f6-brief-setup": "lwtymrun Merge the single-agent run pr-junit-framework-6261-d9063c1f71f6-brief..."
+      },
+      "mode": "assisted-assets",
+      "requestedMode": "assisted-assets",
+      "runs": {
+        "domain": {
+          "client": "codex",
+          "legs": 1,
+          "model": "gpt-6.2-astra",
+          "run": "pr-junit-framework-6261-d9063c1f71f6-brief",
+          "session": "64302893-dfa2-443e-899d-631423e00961"
+        },
+        "generate": {
+          "client": "codex",
+          "legs": 1,
+          "model": "gpt-6.2-astra",
+          "run": "pr-junit-framework-6261-d9063c1f71f6-generate",
+          "session": "364efaed-79d2-4c53-9c70-934e3eaf9d34"
+        },
+        "setup": {
+          "client": "claude",
+          "legs": 1,
+          "model": "claude-opus-5-5",
+          "run": "pr-junit-framework-6261-d9063c1f71f6-brief-setup",
+          "session": "997d8351-edfa-4298-b831-83c72d40114c"
+        }
+      },
+      "toolRevision": "5bf16c1fac133c948f9c00dbdbf03682bd0bc11f",
+      "viewSha256": "c5b3945c8328778c228ff52286bf8f7ce9d06e670abc79ed6e2fe93f4c8f9c19"
+    },
+    "entry": "pr-junit-framework-6261-d9063c1f71f6",
+    "reader": {
+      "seal": "0692bcde6264098f768934b311f6c54c6ffffc8ffb08714c0e867e20170c90cd",
+      "slot": "junit--writer03-checkpoint-recovery",
+      "session": "64302893-dfa2-443e-899d-631423e00961",
+      "reportCommit": "3684229d6866ad02e189935bf6f0cb1a13a6e7e8",
+      "reviewSha256": "d750f392f6fc6d4a15169fddd7a395c103e473fecb8bcffdffd57786c17461cd",
+      "job": "20261208-181053-pr-junit-framework-6-review-e8fa692f",
+      "receiptSha256": "750b93a9578d7d368ab9fb8154ec7e088b36c024a7b8fec485875c26f46b8749",
+      "outputs": 39,
+      "bytes": 1629931,
+      "grades": {
+        "matched": 26,
+        "open": 4
+      },
+      "newProofJobs": 0,
+      "deliveries": 2,
+      "stagingRecord": "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/writer03-checkpoint-recovery/staging-inventory-repair.json",
+      "base": "f48f2e0caab94aa0a6d303f9d46f24860f9c35dd",
+      "repair": "69c20ef2511f996eeb0f36d57e11fb77236d6eb1",
+      "tree": "b1dcb1cb03da39917afcf300ab30a535d4a18150",
+      "caseTree": "7023b0877599ae562578157ca5dccb31f5491f06",
+      "changedPaths": [
+        "verification/scripts.json",
+        "verification/scripts.md"
+      ],
+      "run": "acdd7d5e48234ee88291f638a165d03b",
+      "suites": 248,
+      "executed": 3895,
+      "skipped": 25,
+      "gateSha256": "fa5f89be9ef41605423d8c39b0661ae41ca148f2664a13e6ba1cb25424bfa8a4"
+    },
+    "stagingRequest": {
+      "selected": "69c20ef2511f996eeb0f36d57e11fb77236d6eb1",
+      "base": "9c8a67a403b44417da936e3c3db93d6ce9787933",
+      "tree": "b1dcb1cb03da39917afcf300ab30a535d4a18150",
+      "order": "b26876ee3b2d9b60d10617370a48bad816a26a6c36d6a9560e453ea14aaa1f36",
+      "finalizer": "1061f6bd9b7a1f424e02584ff72e88add340122871a7b98b4203f59143cb91d3",
+      "queuedAt": "2026-12-10T00:34:11.244400+00:00",
+      "newTransfersRequested": 0,
+      "pendingOriginalAtRequest": "20261210T000536Z-2068500d172d1d81",
+      "pendingOriginalKind": "checkpoint-receipt"
     }
   }
 }

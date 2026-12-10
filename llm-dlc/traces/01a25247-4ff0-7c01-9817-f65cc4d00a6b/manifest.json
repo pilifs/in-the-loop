@@ -12,27 +12,27 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-12-07T20:52:15.837Z",
-  "ended": "2026-12-09T23:14:48.531Z",
-  "duration_seconds": 181353,
+  "ended": "2026-12-10T00:36:30.888Z",
+  "duration_seconds": 186255,
   "stats": {
-    "turns": 13,
-    "api_calls": 2382,
-    "tool_calls": 5611,
-    "tool_errors": 180,
-    "compactions": 8,
+    "turns": 14,
+    "api_calls": 2415,
+    "tool_calls": 5751,
+    "tool_errors": 185,
+    "compactions": 9,
     "peak_context_tokens": 550751,
     "usage": {
-      "input_tokens": 2645483,
-      "output_tokens": 1324155,
-      "cache_read_input_tokens": 678643712,
+      "input_tokens": 2775647,
+      "output_tokens": 1341608,
+      "cache_read_input_tokens": 683012096,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 2927,
-    "exec": 2317,
-    "apply_patch": 321,
-    "wait": 41,
+    "Bash": 3036,
+    "exec": 2346,
+    "apply_patch": 322,
+    "wait": 42,
     "send_message_to_user_async": 4,
     "sleep": 1
   },
@@ -285,24 +285,38 @@
     {
       "index": 8,
       "started": "2026-12-09T19:35:22.761Z",
-      "ended": "2026-12-09T23:14:48.531Z",
+      "ended": "2026-12-09T23:18:44.231Z",
       "turns": 1,
-      "api_calls": 232,
+      "api_calls": 236,
       "usage": {
-        "input_tokens": 300077,
-        "output_tokens": 98475,
-        "cache_read_input_tokens": 64099584,
+        "input_tokens": 301681,
+        "output_tokens": 105328,
+        "cache_read_input_tokens": 65651072,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 386740
+      "peak_context_tokens": 389172
+    },
+    {
+      "index": 9,
+      "started": "2026-12-09T23:18:44.237Z",
+      "ended": "2026-12-10T00:36:30.888Z",
+      "turns": 1,
+      "api_calls": 29,
+      "usage": {
+        "input_tokens": 128560,
+        "output_tokens": 10600,
+        "cache_read_input_tokens": 2816896,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 135288
     }
   ],
   "log": {
-    "sha256": "27de37a389aa280559ac35489c4d062f11aa77342410c826d529a556a85c8365",
-    "bytes": 39291252,
-    "lines": 20157,
-    "gzip_bytes": 7629861,
-    "path": "llm-dlc/traces/01a25247-4ff0-7c01-9817-f65cc4d00a6b/logs/27de37a389aa280559ac35489c4d062f11aa77342410c826d529a556a85c8365.jsonl.gz"
+    "sha256": "07e9f657decd66184b6fabd1fa9cd2579d760c62e8925397606bae44d194654d",
+    "bytes": 40570278,
+    "lines": 20479,
+    "gzip_bytes": 7912547,
+    "path": "llm-dlc/traces/01a25247-4ff0-7c01-9817-f65cc4d00a6b/logs/07e9f657decd66184b6fabd1fa9cd2579d760c62e8925397606bae44d194654d.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -971,52 +985,68 @@
       "log_sha256": "3ec68a691d6e876b9b5c3ca020213fb2f6f7e2552f0cea9cff76dc060891c254"
     },
     {
+      "change_id": "ozxrynyvqxxxmlvroomsvnzkqwzqvqoo",
+      "commit_id": "eee3bcb32c4aedaf61f263c54c6314c9e6a36f6c",
+      "immutable": true,
+      "summary": "Stage round 2 of event-driven-commits-hardening",
+      "body": "The brief event-driven-commits-hardening declared its round 2 (1 position(s), 1 membership(s), plan d33a945f59aa). It is staged: nothing of it is released until the brief's phase has landed with the declaration.",
+      "log_sha256": "5d1947ed040035df9c793b8f4386ed0fba4bde8478e53ceb1ec54258b761d031"
+    },
+    {
       "change_id": "mqtzoktrmznpyzyzvzzuzouupzryukku",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "0e94923bd6fde5d8451c8d3f907c04e19a50fcaa",
+      "immutable": true,
       "summary": "Recover the Pulsar cut after JUnit advances the staging line",
       "body": "The two real producers landed once each. Pulsar job 20261209-193857-pr-pulsar-25988-a5e9-review-e0ea77e9 reproduced all eight histories on both pins. JUnit restored original job 20261208-181053-pr-junit-framework-6-review-e8fa692f with 39 verified outputs, 26 finite grades and four open grades. Round 1 seal b4db47557f51 preserves the separate JUnit queue checkpoint blocker.\n\nResending Pulsar after B returned its original receipt. Empty ordinary archive caches restored the same 1,342,140 bytes before and after removal of its registered staging worktree. Independent Git and served-byte readers verified the tag at A, develop at B and B unavailable under A’s order. The final A inventory accounted for all three originals. The changed-path selector had no further tests. Next are B’s covering gate and separate authorization, delivery replay, and a JUnit checkpoint reassessment with no new proof job.",
       "log_sha256": "3ec68a691d6e876b9b5c3ca020213fb2f6f7e2552f0cea9cff76dc060891c254"
     },
     {
       "change_id": "qpkmkzxwlwolwzwnuntprqszvpwrznvm",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "0fdbd01006d4df7c03483cf2a550a82754556d88",
+      "immutable": true,
       "summary": "Attribute test writes to the session under the monitored directory",
       "body": "The independent covering run dca02aa063a14ff38765451ebf348049 on JUnit staging B reported the enclosing checkout UUID instead of the session whose manifest the test wrote. Snapshot each path relative to its monitored root before identifying or excluding its session. All five guard tests passed, including a checkout under another session UUID and the private mount-namespace control.\n\nThat same frozen tree also omitted two case scripts from its committed inventory. Keep its failed test evidence and original staging request 99b639eea411dc7904c3f78808399835615ab226bd2f6d737cc4c837ab81ff26. Its authorized delivery verified 1,419,496 bytes independently of that covering gate.",
       "log_sha256": "7077cc1004aea76c428d55eaf656bc1e4b4d1e675ab9feedb3de9f98aeb57af8"
     },
     {
       "change_id": "ornvlwuvnspmoqssmrlzqqzmuwrpkzns",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "fac92a6af64ba510f379b29aee16e53d55df9bd9",
+      "immutable": true,
       "summary": "Publish a recovered assessment from its original collector receipt",
       "body": "The JUnit queue checkpoint could not verify a historical job registered under a different assessment. A successor can now select one original public comparison attempt, exact numbered plan and receipt digest. Both publishers verify its original owner, unchanged claims and controls, execution handoff, and each output before installing the review. The writer accepts a canonical historical receipt without a new job notification.\n\nThe actual JUnit revision-1 receipt 20261208-181053-pr-junit-framework-6-review-e8fa692f reproduced 26 matched finite results, all four open schedule grades and 39 outputs. The disposable writer admitted 42 files. Redelivery preserved the review. Wrong receipts, altered controls and stale evidence were refused. Stable run ff23010f2ec248d09364e9b93ed4a732 passed 1,757 tests across 92 suites with zero skips. The separate JUnit reassessment will decide the real queue checkpoint.",
       "log_sha256": "39109f76e0bf4d237512ff198eacb2e3878c18e398a82954ffe852d499d2ea92"
     },
     {
       "change_id": "rnvwttumlznltovrzvwxwuxuvropkxuq",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "08427833f2e8be6ab958374b87c89571c53583af",
+      "immutable": true,
       "summary": "Record both staged deliveries and the held JUnit release",
       "body": "Both PRs landed once and both content addresses were served under their own orders. Pulsar tagged its exact original target while develop contained JUnit. JUnit request 99b639eea411dc7904c3f78808399835615ab226bd2f6d737cc4c837ab81ff26 held main at A because its frozen inventory omitted the two new scripts. A separate checkout reproduced the failure. Regenerating the two index files passed all eight inventory checks. The restricted transcript, checkpoint receipt and cut for each case reached verified private custody.\n\nTwo live replays preserved both landing receipts, the release hold, all refs and physical work counts. An empty reader recreated all five views from thirty events without issuing deliveries. The JUnit reader rechecked 39 outputs, 23 historical references and all grades after replay. Stable changed-path tests passed 1,757 of 1,757. The next decision is an independent reassessment of JUnit, with zero fresh proof jobs, using original job 20261208-181053-pr-junit-framework-6-review-e8fa692f. Pulsar job 20261209-193857-pr-pulsar-25988-a5e9-review-e0ea77e9 and both first outcomes remain frozen.",
       "log_sha256": "fb3fd2207cd2f9f44eee8e4681e4dbebcb0166565a7d57ba86f7338730298dd5"
     },
     {
-      "change_id": "ozxrynyvqxxxmlvroomsvnzkqwzqvqoo",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Stage round 2 of event-driven-commits-hardening",
-      "body": "The brief event-driven-commits-hardening declared its round 2 (1 position(s), 1 membership(s), plan d33a945f59aa). It is staged: nothing of it is released until the brief's phase has landed with the declaration.",
-      "log_sha256": "5d1947ed040035df9c793b8f4386ed0fba4bde8478e53ceb1ec54258b761d031"
-    },
-    {
       "change_id": "lmopkxmrxxtsuozlmnsvmlyttxszzkzm",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "66490bb50a60a27f793646c07cc6836c0c3e24a2",
+      "immutable": true,
       "summary": "Stage the independent JUnit checkpoint and covering-gate repair",
       "body": "Round 2 plan d33a945f59aa432c64a8b34dda27ba1b4afefe845e9ca957024233544bc82a16 declares one fresh, assisted JUnit reassessment of round 1 slot junit--writer03-original-review. It must requalify original job 20261208-181053-pr-junit-framework-6-review-e8fa692f at the real queue checkpoint and prepare a separately covered inventory repair. It has zero new proof jobs. The first B request stays held and Pulsar job 20261209-193857-pr-pulsar-25988-a5e9-review-e0ea77e9 stays the only fresh upstream execution.\n\nMerge the actual watcher journal that staged the round and carries the missing trace binding of two older changes. The standard regenerator combined the one conflicted session manifest. The original round seal, all five committed assets, both producer receipts and 12 report links were independently verified. On the combined tree run 65ad4fb5f5f846798170c63ae9d7d56c passed 1,758 tests in 92 suites with zero skips. The phase now waits for the watcher to release round 2.",
       "log_sha256": "27de37a389aa280559ac35489c4d062f11aa77342410c826d529a556a85c8365"
+    },
+    {
+      "change_id": "xwnzvvqqnmsvzqnywmtomknnpxwwtxus",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Seal round 2 of event-driven-commits-hardening",
+      "body": "Every membership of round 2 of the brief event-driven-commits-hardening has a landed report or a recorded disposition (1 reported). The results receipt llm-dlc/loops/rounds/event-driven-commits-hardening/2/results/0692bcde6264098f768934b311f6c54c6ffffc8ffb08714c0e867e20170c90cd.json is the round's one record of them, and llm-dlc/loops/rounds/event-driven-commits-hardening/2/results/0692bcde6264098f768934b311f6c54c6ffffc8ffb08714c0e867e20170c90cd.md is what the brief's next phase is given.",
+      "log_sha256": "07e9f657decd66184b6fabd1fa9cd2579d760c62e8925397606bae44d194654d"
+    },
+    {
+      "change_id": "oxnzmpprpmywktslqztszlwvwuxxtxzr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Verify the independent JUnit checkpoint and select its covered repair",
+      "body": "Round 2 sealed the fresh JUnit reassessment at 0692bcde6264. Its landed review preserves the revision-1 registration, all 39 outputs of job 20261208-181053-pr-junit-framework-6-review-e8fa692f, 26 finite grades and four open schedule grades. Both deliveries used the original receipt. No replacement proof job was submitted.\n\nThe reassessment reader recomputed the seal, read the landed Git blobs, compared the original claims and checked the staged checkpoint and gate against the actual test record. Repair 69c20ef2511f changed only the two script inventories. Its independent full default run acdd7d5e48234ee88291f638a165d03b executed 3,895 tests across 248 suites and skipped 25 tests. The release gate accepted the exact tree without an override. Changed-test selection found no applicable suite for the experiment reader.\n\nSelected this repair under local staging order b26876ee3b2d9b60d10617370a48bad816a26a6c36d6a9560e453ea14aaa1f36. The original B order stays held. The remaining decision compares both tagged inventories, both case receipts and the fresh reader after redelivery.",
+      "log_sha256": "07e9f657decd66184b6fabd1fa9cd2579d760c62e8925397606bae44d194654d"
     }
   ],
   "logs": {
@@ -1036,6 +1066,12 @@
       "bytes": 12432184,
       "lines": 6157,
       "gzip_bytes": 2350452,
+      "url": null
+    },
+    "07e9f657decd66184b6fabd1fa9cd2579d760c62e8925397606bae44d194654d": {
+      "bytes": 40570278,
+      "lines": 20479,
+      "gzip_bytes": 7912547,
       "url": null
     },
     "10d59629163d4a03cae5517bf8fc2b9a2a4fa352d94e0dc6b11f847ec5efa1ee": {
