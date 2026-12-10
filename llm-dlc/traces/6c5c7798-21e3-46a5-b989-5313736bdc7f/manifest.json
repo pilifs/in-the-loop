@@ -43803,6 +43803,14 @@
       "summary": "Bring the script inventory up to the landed scripts",
       "body": "The landing of the workspace proof-line-0365f043e72ab47fd1 left verification/scripts.md and scripts.json behind the scripts under verification/ (added verification/projects/apache/commons-collections/701/a70ffd614602fa07d2429d76f77abcd1816d0be9-e218502f9f82237404bbce8e8ba5f81ffb467198/assessments/commission05-first/public/adapter/qualify_view_removal.py). landing.py rendered them again with `jobs/script_inventory.py --write`, as it does when a landed line has a script the inventory lacks or lacks one it lists (VF-097 item 8), so that jobs/test_script_inventory.py holds on the line without anyone running it by hand.",
       "log_sha256": "a4943e8a71f0ef6dc6999ece4a769383ccedd8fd2c97f7b739a6513f886c282a"
+    },
+    {
+      "change_id": "mlnrtyrmmxprvklqtmwzyxwwsvtyvkst",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set the blocked entry pr-commons-collect-701-3c0a3c64defd-brief aside",
+      "body": "pr-commons-collect-701-3c0a3c64defd-brief is blocked at domain-land: single_run.py land pr-commons-collect-701-3c0a3c64defd-brief: single_run.py: source landed, the script inventory is still due: it is rendered, and recording it needs attention: the check after commit usklnryyyulu found errors: fix them and commit the fix. It leaves the brief queue for the dead-letter list, with its state, its records and its place, so that the queue reaches what is behind it. After each landing its blocker is asked again against the landed line.",
+      "log_sha256": "a4943e8a71f0ef6dc6999ece4a769383ccedd8fd2c97f7b739a6513f886c282a"
     }
   ],
   "logs": {
