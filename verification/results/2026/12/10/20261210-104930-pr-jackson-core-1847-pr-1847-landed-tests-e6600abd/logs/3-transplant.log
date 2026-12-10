@@ -1,0 +1,163 @@
+transplanted src/test/java/com/fasterxml/jackson/core/filter/BasicParserFilteringTest.java
+case=pr-1847 step=transplant revision=e596bb432b9ad2b3527783030ab8720f0219a75f tool=maven door=http://127.0.0.1:18480/ phase=offline
+jdks: jdk-21.0.13-9-LTS=21.0.13+9-LTS; the build runs on jdk-21.0.13-9-LTS
+main modules: .; landed test classes at this pin: com.fasterxml.jackson.core.filter.BasicParserFilteringTest
+profile setting package-version-template: applied
+build: /home/filip/code/in-the-loop/verification/.state/attempts/20261210-104930-pr-jackson-core-1847-pr-1847-landed-tests-e6600abd/001-5c1763/work/verification/setups/pr-jackson-core-1847-d9781829fdf3/out/pr-1847/landed-tests/.build-pr-1847-transplant-r98qjy86/maven-wrapper-3.9.11-0a8e45f9de5adff0/apache-maven-3.9.11/bin/mvn -B -e --no-transfer-progress -Dmaven.test.failure.ignore=true --global-toolchains /home/filip/code/in-the-loop/verification/.state/attempts/20261210-104930-pr-jackson-core-1847-pr-1847-landed-tests-e6600abd/001-5c1763/work/verification/setups/pr-jackson-core-1847-d9781829fdf3/out/pr-1847/landed-tests/.build-pr-1847-transplant-r98qjy86/toolchains.xml --toolchains /home/filip/code/in-the-loop/verification/.state/attempts/20261210-104930-pr-jackson-core-1847-pr-1847-landed-tests-e6600abd/001-5c1763/work/verification/setups/pr-jackson-core-1847-d9781829fdf3/out/pr-1847/landed-tests/.build-pr-1847-transplant-r98qjy86/toolchains.xml -Drat.skip=true -Dcheckstyle.skip=true -Dspotbugs.skip=true -Dpmd.skip=true -Dcpd.skip=true -Djapicmp.skip=true -Dmaven.javadoc.skip=true -Djacoco.skip=true -Danimal.sniffer.skip=true -Dcyclonedx.skip=true -Dspdx.skip=true -Denforcer.skip=true -Dspotless.check.skip=true -Dspotless.apply.skip=true -Drevapi.skip=true -Dlicense.skip=true -Dforbiddenapis.skip=true -Dbnd.baseline.skip=true -Dgpg.skip=true -Dmaven.source.skip=true -Dsortpom.skip=true -Dimpsort.skip=true -Dtest=com.fasterxml.jackson.core.filter.BasicParserFilteringTest,com.fasterxml.jackson.core.filter.BasicParserFilteringTest$* -Dsurefire.failIfNoSpecifiedTests=false package
+NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/home/filip/code/in-the-loop/verification/.state/attempts/20261210-104930-pr-jackson-core-1847-pr-1847-landed-tests-e6600abd/001-5c1763/work/verification/setups/pr-jackson-core-1847-d9781829fdf3/out/pr-1847/landed-tests/.build-pr-1847-transplant-r98qjy86/itl-preload/itl-preload.jar=/home/filip/code/in-the-loop/verification/.state/attempts/20261210-104930-pr-jackson-core-1847-pr-1847-landed-tests-e6600abd/001-5c1763/work/verification/setups/pr-jackson-core-1847-d9781829fdf3/out/pr-1847/landed-tests/.build-pr-1847-transplant-r98qjy86/preload.log
+[INFO] Error stacktraces are turned on.
+[INFO] Scanning for projects...
+[INFO] Inspecting build with total of 1 modules
+[INFO] Installing Central Publishing features
+[INFO] 
+[INFO] --------------< com.fasterxml.jackson.core:jackson-core >---------------
+[INFO] Building Jackson-core 2.24.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- build-helper:3.6.2:regex-property (regex-property) @ jackson-core ---
+[INFO] 
+[INFO] --- enforcer:3.7.0:enforce (enforce-java) @ jackson-core ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- enforcer:3.7.0:enforce (enforce-properties) @ jackson-core ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- jacoco:0.8.16:prepare-agent (default) @ jackson-core ---
+[INFO] Skipping JaCoCo execution because property jacoco.skip is set.
+[INFO] argLine set to empty
+[INFO] 
+[INFO] --- replacer:1.5.3:replace (process-packageVersion) @ jackson-core ---
+[INFO] Replacement run on 1 file.
+[INFO] 
+[INFO] --- build-helper:3.6.2:add-source (add-generated-sources) @ jackson-core ---
+[INFO] Source directory: /home/filip/code/in-the-loop/verification/.state/attempts/20261210-104930-pr-jackson-core-1847-pr-1847-landed-tests-e6600abd/001-5c1763/work/verification/setups/pr-jackson-core-1847-d9781829fdf3/out/pr-1847/landed-tests/.build-pr-1847-transplant-r98qjy86/tree/target/generated-sources added.
+[INFO] 
+[INFO] --- build-helper:3.6.2:add-resource (add-resource) @ jackson-core ---
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ jackson-core ---
+[INFO] Copying 6 resources from src/main/resources to target/classes
+[INFO] Copying 1 resource from . to target/classes/META-INF
+[INFO] 
+[INFO] --- compiler:3.16.0:compile (default-compile) @ jackson-core ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 136 source files with javac [debug:lines,source,vars deprecation target 1.8] to target/classes
+[WARNING] bootstrap class path not set in conjunction with -source 8
+[WARNING] source value 8 is obsolete and will be removed in a future release
+[WARNING] target value 8 is obsolete and will be removed in a future release
+[WARNING] To suppress warnings about obsolete options, use -Xlint:-options.
+[INFO] 
+[INFO] --- bundle:5.1.9:manifest (bundle-manifest) @ jackson-core ---
+[INFO] No MANIFEST.MF file found, generating manifest.
+[INFO] Writing manifest: /home/filip/code/in-the-loop/verification/.state/attempts/20261210-104930-pr-jackson-core-1847-pr-1847-landed-tests-e6600abd/001-5c1763/work/verification/setups/pr-jackson-core-1847-d9781829fdf3/out/pr-1847/landed-tests/.build-pr-1847-transplant-r98qjy86/tree/target/classes/META-INF/MANIFEST.MF
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ jackson-core ---
+[INFO] Copying 6 resources from src/test/resources to target/test-classes
+[INFO] 
+[INFO] --- compiler:3.16.0:testCompile (default-testCompile) @ jackson-core ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 276 source files with javac [debug:lines,source,vars deprecation target 1.8] to target/test-classes
+[WARNING] bootstrap class path not set in conjunction with -source 8
+[WARNING] source value 8 is obsolete and will be removed in a future release
+[WARNING] target value 8 is obsolete and will be removed in a future release
+[WARNING] To suppress warnings about obsolete options, use -Xlint:-options.
+[INFO] 
+[INFO] --- surefire:3.6.1:test (default-test) @ jackson-core ---
+[INFO] Surefire report directory: /home/filip/code/in-the-loop/verification/.state/attempts/20261210-104930-pr-jackson-core-1847-pr-1847-landed-tests-e6600abd/001-5c1763/work/verification/setups/pr-jackson-core-1847-d9781829fdf3/out/pr-1847/landed-tests/.build-pr-1847-transplant-r98qjy86/tree/target/surefire-reports
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] parallel='none', perCoreThreadCount=true, threadCount=0, useUnlimitedThreads=false, threadCountSuites=0, threadCountClasses=0, threadCountMethods=0, parallelOptimized=true, enableOutErrElements=true, enablePropertiesElement=true
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/home/filip/code/in-the-loop/verification/.state/attempts/20261210-104930-pr-jackson-core-1847-pr-1847-landed-tests-e6600abd/001-5c1763/work/verification/setups/pr-jackson-core-1847-d9781829fdf3/out/pr-1847/landed-tests/.build-pr-1847-transplant-r98qjy86/itl-preload/itl-preload.jar=/home/filip/code/in-the-loop/verification/.state/attempts/20261210-104930-pr-jackson-core-1847-pr-1847-landed-tests-e6600abd/001-5c1763/work/verification/setups/pr-jackson-core-1847-d9781829fdf3/out/pr-1847/landed-tests/.build-pr-1847-transplant-r98qjy86/preload.log
+[INFO] Running com.fasterxml.jackson.core.filter.BasicParserFilteringTest
+[ERROR] Tests run: 49, Failures: 3, Errors: 0, Skipped: 0, Time elapsed: 0.130 s <<< FAILURE! -- in com.fasterxml.jackson.core.filter.BasicParserFilteringTest
+[ERROR] com.fasterxml.jackson.core.filter.BasicParserFilteringTest.includeNonNullNameAfterExcludedPropertyTokens -- Time elapsed: 0.005 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: Expected token FIELD_NAME, current token VALUE_NUMBER_INT
+	at org.junit.jupiter.api.AssertionUtils.fail(AssertionUtils.java:38)
+	at org.junit.jupiter.api.Assertions.fail(Assertions.java:138)
+	at com.fasterxml.jackson.core.JUnit5TestBase.assertToken(JUnit5TestBase.java:286)
+	at com.fasterxml.jackson.core.filter.BasicParserFilteringTest.includeNonNullNameAfterExcludedPropertyTokens(BasicParserFilteringTest.java:526)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[ERROR] com.fasterxml.jackson.core.filter.BasicParserFilteringTest.includeNonNullNameAfterExcludedObjectProperty -- Time elapsed: 0.002 s <<< FAILURE!
+java.lang.AssertionError: Unexpected problem during `readAndWrite`. Output so far: '{'; problem: Can not write a string, expecting field name (context: Object)
+	at com.fasterxml.jackson.core.JUnit5TestBase.readAndWrite(JUnit5TestBase.java:269)
+	at com.fasterxml.jackson.core.filter.BasicParserFilteringTest.includeNonNullNameAfterExcludedObjectProperty(BasicParserFilteringTest.java:547)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+Caused by: com.fasterxml.jackson.core.JsonGenerationException: Can not write a string, expecting field name (context: Object)
+	at com.fasterxml.jackson.core.JsonGenerator._constructWriteException(JsonGenerator.java:3055)
+	at com.fasterxml.jackson.core.JsonGenerator._reportError(JsonGenerator.java:3039)
+	at com.fasterxml.jackson.core.json.JsonGeneratorImpl._reportCantWriteValueExpectName(JsonGeneratorImpl.java:292)
+	at com.fasterxml.jackson.core.json.WriterBasedJsonGenerator._verifyValueWrite(WriterBasedJsonGenerator.java:971)
+	at com.fasterxml.jackson.core.json.WriterBasedJsonGenerator.writeString(WriterBasedJsonGenerator.java:482)
+	at com.fasterxml.jackson.core.JsonGenerator._copyCurrentStringValue(JsonGenerator.java:2967)
+	at com.fasterxml.jackson.core.JsonGenerator.copyCurrentEvent(JsonGenerator.java:2555)
+	at com.fasterxml.jackson.core.JUnit5TestBase.readAndWrite(JUnit5TestBase.java:263)
+	... 4 more
+
+[ERROR] com.fasterxml.jackson.core.filter.BasicParserFilteringTest.includeNonNullNameAfterExcludedProperty -- Time elapsed: 0.001 s <<< FAILURE!
+java.lang.AssertionError: Unexpected problem during `readAndWrite`. Output so far: '{'; problem: Can not write a number, expecting field name (context: Object)
+	at com.fasterxml.jackson.core.JUnit5TestBase.readAndWrite(JUnit5TestBase.java:269)
+	at com.fasterxml.jackson.core.filter.BasicParserFilteringTest.includeNonNullNameAfterExcludedProperty(BasicParserFilteringTest.java:512)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+Caused by: com.fasterxml.jackson.core.JsonGenerationException: Can not write a number, expecting field name (context: Object)
+	at com.fasterxml.jackson.core.JsonGenerator._constructWriteException(JsonGenerator.java:3055)
+	at com.fasterxml.jackson.core.JsonGenerator._reportError(JsonGenerator.java:3039)
+	at com.fasterxml.jackson.core.json.JsonGeneratorImpl._reportCantWriteValueExpectName(JsonGeneratorImpl.java:292)
+	at com.fasterxml.jackson.core.json.WriterBasedJsonGenerator._verifyValueWrite(WriterBasedJsonGenerator.java:971)
+	at com.fasterxml.jackson.core.json.WriterBasedJsonGenerator.writeNumber(WriterBasedJsonGenerator.java:758)
+	at com.fasterxml.jackson.core.JsonGenerator._copyCurrentIntValue(JsonGenerator.java:2946)
+	at com.fasterxml.jackson.core.JsonGenerator.copyCurrentEvent(JsonGenerator.java:2558)
+	at com.fasterxml.jackson.core.JUnit5TestBase.readAndWrite(JUnit5TestBase.java:263)
+	... 4 more
+
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Failures: 
+[ERROR]   BasicParserFilteringTest.includeNonNullNameAfterExcludedObjectProperty:547->JUnit5TestBase.readAndWrite:269 Unexpected problem during `readAndWrite`. Output so far: '{'; problem: Can not write a string, expecting field name (context: Object)
+[ERROR]   BasicParserFilteringTest.includeNonNullNameAfterExcludedProperty:512->JUnit5TestBase.readAndWrite:269 Unexpected problem during `readAndWrite`. Output so far: '{'; problem: Can not write a number, expecting field name (context: Object)
+[ERROR]   BasicParserFilteringTest.includeNonNullNameAfterExcludedPropertyTokens:526->JUnit5TestBase.assertToken:286 Expected token FIELD_NAME, current token VALUE_NUMBER_INT
+[INFO] 
+[ERROR] Tests run: 49, Failures: 3, Errors: 0, Skipped: 0
+[INFO] 
+[ERROR] There are test failures.
+
+See /home/filip/code/in-the-loop/verification/.state/attempts/20261210-104930-pr-jackson-core-1847-pr-1847-landed-tests-e6600abd/001-5c1763/work/verification/setups/pr-jackson-core-1847-d9781829fdf3/out/pr-1847/landed-tests/.build-pr-1847-transplant-r98qjy86/tree/target/surefire-reports for the individual test results.
+See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[INFO] 
+[INFO] --- jar:3.5.1:jar (default-jar) @ jackson-core ---
+[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261210-104930-pr-jackson-core-1847-pr-1847-landed-tests-e6600abd/001-5c1763/work/verification/setups/pr-jackson-core-1847-d9781829fdf3/out/pr-1847/landed-tests/.build-pr-1847-transplant-r98qjy86/tree/target/jackson-core-2.24.0-SNAPSHOT.jar
+[INFO] 
+[INFO] --- cyclonedx:2.9.3:makeBom (default) @ jackson-core ---
+[INFO] Skipping CycloneDX goal
+[INFO] 
+[INFO] --- moditect:1.3.0.Final:add-module-info (add-module-infos) @ jackson-core ---
+[INFO] 
+[INFO] --- shade:3.6.2:shade (shade-jackson-core) @ jackson-core ---
+[INFO] Minimizing jar com.fasterxml.jackson.core:jackson-core:jar:2.24.0-SNAPSHOT
+[WARNING] Removing module-info from jackson-core-2.24.0-SNAPSHOT.jar
+[INFO] Dependency-reduced POM written at: /home/filip/code/in-the-loop/verification/.state/attempts/20261210-104930-pr-jackson-core-1847-pr-1847-landed-tests-e6600abd/001-5c1763/work/verification/setups/pr-jackson-core-1847-d9781829fdf3/out/pr-1847/landed-tests/.build-pr-1847-transplant-r98qjy86/tree/dependency-reduced-pom.xml
+[INFO] Minimized 283 -> 231 (81%)
+[INFO] Replacing original artifact with shaded artifact.
+[INFO] 
+[INFO] --- gradle-module-metadata:1.2:gmm (default) @ jackson-core ---
+[INFO] 
+[INFO] --- site:4.0.0-M16:attach-descriptor (attach-descriptor) @ jackson-core ---
+[INFO] Skipping because packaging 'jar' is not pom.
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  01:08 min
+[INFO] Finished at: 2026-12-10T15:20:49Z
+[INFO] ------------------------------------------------------------------------
+build-exit=0
+{"buildExit": 0, "case": "pr-1847", "decisions": {"agentPreload": {"agents": [], "asked": true, "jvms": 0}, "buildOn": "jdk-21.0.13-9-LTS", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "jdks": {"jdk-21.0.13-9-LTS": {"feature": 21, "implementor": "Eclipse Adoptium", "version": "21.0.13+9-LTS"}}, "profile": [{"applied": true, "id": "package-version-template"}]}, "errors": 0, "failing": ["com.fasterxml.jackson.core.filter.BasicParserFilteringTest.includeNonNullNameAfterExcludedObjectProperty", "com.fasterxml.jackson.core.filter.BasicParserFilteringTest.includeNonNullNameAfterExcludedProperty", "com.fasterxml.jackson.core.filter.BasicParserFilteringTest.includeNonNullNameAfterExcludedPropertyTokens"], "failures": 3, "landedClasses": ["com.fasterxml.jackson.core.filter.BasicParserFilteringTest"], "reports": 1, "revision": "e596bb432b9ad2b3527783030ab8720f0219a75f", "skipped": 0, "step": "transplant", "tests": 49, "verdict": "fails"}

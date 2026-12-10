@@ -1,0 +1,778 @@
+{
+  "$schema": "../../schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261210-104930-pr-jackson-core-1847-pr-1847-landed-tests-e6600abd",
+  "title": "pr-1847: landed-tests on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 3 passed step(s) in 3m48s, peak 859.7 MiB (estimated 30m00s, 4.0 GiB); 5 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/10/20261210-104930-pr-jackson-core-1847-pr-1847-landed-tests-e6600abd.json",
+    "sha256": "782ad35b6c6ba0becd49d6fa2ae6da06fc5e34d341e904ae73292217dd49885e",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261210-104930-pr-jackson-core-1847-pr-1847-landed-tests-e6600abd",
+      "title": "pr-1847: landed-tests on the prepared inputs",
+      "description": "A task of the setup pr-jackson-core-1847-d9781829fdf3 (request verification/setups/pr-jackson-core-1847-d9781829fdf3/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/303ac0ad33b581ce6581441191e293a7cf399655dce6dc1156e7dd40d8486ca5.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "test",
+      "labels": {
+        "setup": [
+          "pr-jackson-core-1847-d9781829fdf3"
+        ],
+        "proof-line": [
+          "verification/projects/fasterxml/jackson-core/1847/e596bb432b9ad2b3527783030ab8720f0219a75f-270c08b82c722458aae5fc6d2a47085872044e42"
+        ],
+        "proof-generation": [
+          "5f988146e1cfcd39dc1faf2be49134053a3cf23a671d2d0cd0ecf3a5564e25ba"
+        ],
+        "proof-producer": [
+          "pr-jackson-core-1847-d9781829fdf3-brief-setup"
+        ],
+        "proof-setup": [
+          "verification/setups/pr-jackson-core-1847-d9781829fdf3"
+        ],
+        "proof-family": [
+          "in-the-loop-continuous-merged-pr-verific"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+      "case": "pr-1847",
+      "batch": {
+        "id": "pr-jackson-core-1847-d9781829fdf3",
+        "row": "pr-1847-landed-tests",
+        "work": "e6600abdd2278bb96e7b9445a095a74e3d92fe8111b6f751e81c27b92edcf178"
+      },
+      "submitted": {
+        "by": "Proof Workflow",
+        "at": "2026-12-10T10:49:30.897665+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "303ac0ad33b581ce6581441191e293a7cf399655dce6dc1156e7dd40d8486ca5"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "30m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "fix",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/pr-jackson-core-1847-d9781829fdf3/cases/pr-1847.json fix verification/setups/pr-jackson-core-1847-d9781829fdf3/out/pr-1847/landed-tests",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 1,
+              "reports": [
+                "verification/setups/pr-jackson-core-1847-d9781829fdf3/out/pr-1847/landed-tests/reports/fix/**/TEST-*.xml"
+              ]
+            }
+          }
+        },
+        {
+          "name": "parent",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/pr-jackson-core-1847-d9781829fdf3/cases/pr-1847.json parent verification/setups/pr-jackson-core-1847-d9781829fdf3/out/pr-1847/landed-tests",
+          "phase": "test"
+        },
+        {
+          "name": "transplant",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/pr-jackson-core-1847-d9781829fdf3/cases/pr-1847.json transplant verification/setups/pr-jackson-core-1847-d9781829fdf3/out/pr-1847/landed-tests",
+          "phase": "test"
+        }
+      ],
+      "stopOnFailure": false,
+      "outputs": [
+        "verification/setups/pr-jackson-core-1847-d9781829fdf3/out/pr-1847/landed-tests/tests-fix.json",
+        "verification/setups/pr-jackson-core-1847-d9781829fdf3/out/pr-1847/landed-tests/artifacts-fix.json",
+        "verification/setups/pr-jackson-core-1847-d9781829fdf3/out/pr-1847/landed-tests/tests-parent.json",
+        "verification/setups/pr-jackson-core-1847-d9781829fdf3/out/pr-1847/landed-tests/artifacts-parent.json",
+        "verification/setups/pr-jackson-core-1847-d9781829fdf3/out/pr-1847/landed-tests/tests-transplant.json"
+      ],
+      "format": 4
+    }
+  },
+  "sourceCommit": "d4ac60dbb79831663cc5f0e1ecca53d79a467c30",
+  "runnerRoles": {
+    "source": "d4ac60dbb79831663cc5f0e1ecca53d79a467c30",
+    "requiredLevel": 4,
+    "capabilities": [
+      "door.held.read"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "b49985c0d373b5302a5fcac5c534048ceb9d7650",
+        "digest": "19f84e35597f7794e16098c1c302efa6f4a39f1f5f70a0f9534996b45930ae88",
+        "formatLevel": 7
+      },
+      "inputs": [
+        {
+          "key": "303ac0ad33b581ce6581441191e293a7cf399655dce6dc1156e7dd40d8486ca5",
+          "bundleDigest": "ce128fdfc2b91a1b96c1665f1e21336a2b9206237f4a51154c993c355dd1ca44",
+          "resolvedBy": {
+            "job": "20261210-150929-resolve-303ac0ad33b5-pr-1847-build-the-j",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "b49985c0d373b5302a5fcac5c534048ceb9d7650",
+        "digest": "19f84e35597f7794e16098c1c302efa6f4a39f1f5f70a0f9534996b45930ae88",
+        "formatLevel": 7
+      }
+    }
+  },
+  "startedAt": "2026-12-10T15:16:31+00:00",
+  "finishedAt": "2026-12-10T15:20:50+00:00",
+  "wallSeconds": 259.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3249144,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "19f84e35597f7794e16098c1c302efa6f4a39f1f5f70a0f9534996b45930ae88",
+      "commit": "b49985c0d373b5302a5fcac5c534048ceb9d7650",
+      "formatLevel": 7
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 7200.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 1800.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 901476352,
+    "wallSeconds": 228.3,
+    "cpuSeconds": 108.7,
+    "memoryOfEstimate": 0.21,
+    "durationOfEstimate": 0.13
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/pr-jackson-core-1847-d9781829fdf3/cases/pr-1847.json fix verification/setups/pr-jackson-core-1847-d9781829fdf3/out/pr-1847/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 78.315,
+      "cpuSeconds": 36.622,
+      "cpuThrottledSeconds": 3.382,
+      "peakMemoryBytes": 901476352,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-fix.log",
+        "lines": 112,
+        "bytes": 10962,
+        "sha256": "dbebfd70c0f9a9f0b01b1dd2f3414c49a6c038ca45fa89f6a60ddd4fa4d78448",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] Running com.fasterxml.jackson.core.filter.BasicParserFilteringTest",
+        "[INFO] Tests run: 49, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.153 s -- in com.fasterxml.jackson.core.filter.BasicParserFilteringTest",
+        "[INFO] ",
+        "[INFO] Results:",
+        "[INFO] ",
+        "[INFO] Tests run: 49, Failures: 0, Errors: 0, Skipped: 0",
+        "[INFO] ",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.1:jar (default-jar) @ jackson-core ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261210-104930-pr-jackson-core-1847-pr-1847-landed-tests-e6600abd/001-5c1763/work/verification/setups/pr-jackson-core-1847-d9781829fdf3/out/pr-1847/landed-tests/.build-pr-1847-fix-90yhe07i/tree/target/jackson-core-2.24.0",
+        "[INFO] ",
+        "[INFO] --- cyclonedx:2.9.3:makeBom (default) @ jackson-core ---",
+        "[INFO] Skipping CycloneDX goal",
+        "[INFO] ",
+        "[INFO] --- moditect:1.3.0.Final:add-module-info (add-module-infos) @ jackson-core ---",
+        "[INFO] ",
+        "[INFO] --- shade:3.6.2:shade (shade-jackson-core) @ jackson-core ---",
+        "[INFO] Minimizing jar com.fasterxml.jackson.core:jackson-core:jar:2.24.0-SNAPSHOT",
+        "[WARNING] Removing module-info from jackson-core-2.24.0-SNAPSHOT.jar",
+        "[INFO] Dependency-reduced POM written at: /home/filip/code/in-the-loop/verification/.state/attempts/20261210-104930-pr-jackson-core-1847-pr-1847-landed-tests-e6600abd/001-5c1763/work/verification/setups/pr-jackson-core-1847-d9781829fdf3/out/pr-1847/landed-tests/.build-pr-1847-fix-90yhe07i/tree/depen",
+        "[INFO] Minimized 283 -> 231 (81%)",
+        "[INFO] Replacing original artifact with shaded artifact.",
+        "[INFO] ",
+        "[INFO] --- gradle-module-metadata:1.2:gmm (default) @ jackson-core ---",
+        "[INFO] ",
+        "[INFO] --- site:4.0.0-M16:attach-descriptor (attach-descriptor) @ jackson-core ---",
+        "[INFO] Skipping because packaging 'jar' is not pom.",
+        "[INFO] ",
+        "[INFO] --- dependency:3.11.0:build-classpath (default-cli) @ jackson-core ---",
+        "[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261210-104930-pr-jackson-core-1847-pr-1847-landed-tests-e6600abd/001-5c1763/work/verification/setups/pr-jackson-core-1847-d9781829fdf3/out/pr-1847/landed-tests/.build-pr-1847-fix-90yhe07i/tree/target/itl-runtime",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  01:16 min",
+        "[INFO] Finished at: 2026-12-10T15:18:12Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"pr-1847\", \"decisions\": {\"agentPreload\": {\"agents\": [], \"asked\": true, \"jvms\": 0}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out\", \"jdks\": {\"jdk-21.0.13-9-LTS\": {\"f",
+        "binding control on jackson-core-2.24.0-SNAPSHOT.jar: packed again it is bound at the level of its entries; with com/fasterxml/jackson/core/filter/FilteringParserDelegate.class changed it is not bound",
+        "1 jar(s) kept; changed classes found: 1"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      },
+      "evidence": [
+        {
+          "source": "junit-xml",
+          "reports": 1,
+          "suites": [
+            "com.fasterxml.jackson.core.filter.BasicParserFilteringTest"
+          ],
+          "executed": 49,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 1
+          },
+          "unmet": []
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/pr-jackson-core-1847-d9781829fdf3/cases/pr-1847.json parent verification/setups/pr-jackson-core-1847-d9781829fdf3/out/pr-1847/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 80.069,
+      "cpuSeconds": 36.691,
+      "cpuThrottledSeconds": 4.092,
+      "peakMemoryBytes": 747859968,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-parent.log",
+        "lines": 112,
+        "bytes": 11051,
+        "sha256": "b984ad1902c892c6a98474c68146532f5113e9ab962c107b2e156551aad49dde",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] Running com.fasterxml.jackson.core.filter.BasicParserFilteringTest",
+        "[INFO] Tests run: 46, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.183 s -- in com.fasterxml.jackson.core.filter.BasicParserFilteringTest",
+        "[INFO] ",
+        "[INFO] Results:",
+        "[INFO] ",
+        "[INFO] Tests run: 46, Failures: 0, Errors: 0, Skipped: 0",
+        "[INFO] ",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.1:jar (default-jar) @ jackson-core ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261210-104930-pr-jackson-core-1847-pr-1847-landed-tests-e6600abd/001-5c1763/work/verification/setups/pr-jackson-core-1847-d9781829fdf3/out/pr-1847/landed-tests/.build-pr-1847-parent-kfl62t9w/tree/target/jackson-core-2.2",
+        "[INFO] ",
+        "[INFO] --- cyclonedx:2.9.3:makeBom (default) @ jackson-core ---",
+        "[INFO] Skipping CycloneDX goal",
+        "[INFO] ",
+        "[INFO] --- moditect:1.3.0.Final:add-module-info (add-module-infos) @ jackson-core ---",
+        "[INFO] ",
+        "[INFO] --- shade:3.6.2:shade (shade-jackson-core) @ jackson-core ---",
+        "[INFO] Minimizing jar com.fasterxml.jackson.core:jackson-core:jar:2.24.0-SNAPSHOT",
+        "[WARNING] Removing module-info from jackson-core-2.24.0-SNAPSHOT.jar",
+        "[INFO] Dependency-reduced POM written at: /home/filip/code/in-the-loop/verification/.state/attempts/20261210-104930-pr-jackson-core-1847-pr-1847-landed-tests-e6600abd/001-5c1763/work/verification/setups/pr-jackson-core-1847-d9781829fdf3/out/pr-1847/landed-tests/.build-pr-1847-parent-kfl62t9w/tree/de",
+        "[INFO] Minimized 283 -> 231 (81%)",
+        "[INFO] Replacing original artifact with shaded artifact.",
+        "[INFO] ",
+        "[INFO] --- gradle-module-metadata:1.2:gmm (default) @ jackson-core ---",
+        "[INFO] ",
+        "[INFO] --- site:4.0.0-M16:attach-descriptor (attach-descriptor) @ jackson-core ---",
+        "[INFO] Skipping because packaging 'jar' is not pom.",
+        "[INFO] ",
+        "[INFO] --- dependency:3.11.0:build-classpath (default-cli) @ jackson-core ---",
+        "[INFO] Wrote classpath file '/home/filip/code/in-the-loop/verification/.state/attempts/20261210-104930-pr-jackson-core-1847-pr-1847-landed-tests-e6600abd/001-5c1763/work/verification/setups/pr-jackson-core-1847-d9781829fdf3/out/pr-1847/landed-tests/.build-pr-1847-parent-kfl62t9w/tree/target/itl-runt",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  01:17 min",
+        "[INFO] Finished at: 2026-12-10T15:19:38Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"pr-1847\", \"decisions\": {\"agentPreload\": {\"agents\": [], \"asked\": true, \"jvms\": 0}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out\", \"jdks\": {\"jdk-21.0.13-9-LTS\": {\"f",
+        "binding control on jackson-core-2.24.0-SNAPSHOT.jar: packed again it is bound at the level of its entries; with com/fasterxml/jackson/core/filter/FilteringParserDelegate.class changed it is not bound",
+        "1 jar(s) kept; changed classes found: 1"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    },
+    {
+      "index": 3,
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/pr-jackson-core-1847-d9781829fdf3/cases/pr-1847.json transplant verification/setups/pr-jackson-core-1847-d9781829fdf3/out/pr-1847/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 69.902,
+      "cpuSeconds": 35.362,
+      "cpuThrottledSeconds": 3.48,
+      "peakMemoryBytes": 705462272,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/3-transplant.log",
+        "lines": 163,
+        "bytes": 15957,
+        "sha256": "008eeb6440e454fbc78ed10b22ea517cb6bb27021e70437b23975c44310e7538",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] ",
+        "[ERROR] Failures: ",
+        "[ERROR]   BasicParserFilteringTest.includeNonNullNameAfterExcludedObjectProperty:547->JUnit5TestBase.readAndWrite:269 Unexpected problem during `readAndWrite`. Output so far: '{'; problem: Can not write a string, expecting field name (context: Object)",
+        "[ERROR]   BasicParserFilteringTest.includeNonNullNameAfterExcludedProperty:512->JUnit5TestBase.readAndWrite:269 Unexpected problem during `readAndWrite`. Output so far: '{'; problem: Can not write a number, expecting field name (context: Object)",
+        "[ERROR]   BasicParserFilteringTest.includeNonNullNameAfterExcludedPropertyTokens:526->JUnit5TestBase.assertToken:286 Expected token FIELD_NAME, current token VALUE_NUMBER_INT",
+        "[INFO] ",
+        "[ERROR] Tests run: 49, Failures: 3, Errors: 0, Skipped: 0",
+        "[INFO] ",
+        "[ERROR] There are test failures.",
+        "",
+        "See /home/filip/code/in-the-loop/verification/.state/attempts/20261210-104930-pr-jackson-core-1847-pr-1847-landed-tests-e6600abd/001-5c1763/work/verification/setups/pr-jackson-core-1847-d9781829fdf3/out/pr-1847/landed-tests/.build-pr-1847-transplant-r98qjy86/tree/target/surefire-reports for the indi",
+        "See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.",
+        "[INFO] ",
+        "[INFO] --- jar:3.5.1:jar (default-jar) @ jackson-core ---",
+        "[INFO] Building jar: /home/filip/code/in-the-loop/verification/.state/attempts/20261210-104930-pr-jackson-core-1847-pr-1847-landed-tests-e6600abd/001-5c1763/work/verification/setups/pr-jackson-core-1847-d9781829fdf3/out/pr-1847/landed-tests/.build-pr-1847-transplant-r98qjy86/tree/target/jackson-core",
+        "[INFO] ",
+        "[INFO] --- cyclonedx:2.9.3:makeBom (default) @ jackson-core ---",
+        "[INFO] Skipping CycloneDX goal",
+        "[INFO] ",
+        "[INFO] --- moditect:1.3.0.Final:add-module-info (add-module-infos) @ jackson-core ---",
+        "[INFO] ",
+        "[INFO] --- shade:3.6.2:shade (shade-jackson-core) @ jackson-core ---",
+        "[INFO] Minimizing jar com.fasterxml.jackson.core:jackson-core:jar:2.24.0-SNAPSHOT",
+        "[WARNING] Removing module-info from jackson-core-2.24.0-SNAPSHOT.jar",
+        "[INFO] Dependency-reduced POM written at: /home/filip/code/in-the-loop/verification/.state/attempts/20261210-104930-pr-jackson-core-1847-pr-1847-landed-tests-e6600abd/001-5c1763/work/verification/setups/pr-jackson-core-1847-d9781829fdf3/out/pr-1847/landed-tests/.build-pr-1847-transplant-r98qjy86/tre",
+        "[INFO] Minimized 283 -> 231 (81%)",
+        "[INFO] Replacing original artifact with shaded artifact.",
+        "[INFO] ",
+        "[INFO] --- gradle-module-metadata:1.2:gmm (default) @ jackson-core ---",
+        "[INFO] ",
+        "[INFO] --- site:4.0.0-M16:attach-descriptor (attach-descriptor) @ jackson-core ---",
+        "[INFO] Skipping because packaging 'jar' is not pom.",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  01:08 min",
+        "[INFO] Finished at: 2026-12-10T15:20:49Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"pr-1847\", \"decisions\": {\"agentPreload\": {\"agents\": [], \"asked\": true, \"jvms\": 0}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out\", \"jdks\": {\"jdk-21.0.13-9-LTS\": {\"f"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/pr-jackson-core-1847-d9781829fdf3/out/pr-1847/landed-tests/tests-fix.json",
+      "change": "added",
+      "bytes": 731,
+      "sha256": "9888f455855abd4dc5b64b6a1ae85cb9dd777af812586a98ae84a7026a126ca6",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/pr-jackson-core-1847-d9781829fdf3/out/pr-1847/landed-tests/artifacts-fix.json",
+      "change": "added",
+      "bytes": 39592,
+      "sha256": "f34fbb618851fdb3c8c20c6b593d703542268fd7d21e9e3c105e48c851aef66f",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/pr-jackson-core-1847-d9781829fdf3/out/pr-1847/landed-tests/tests-parent.json",
+      "change": "added",
+      "bytes": 778,
+      "sha256": "fa5b17de82b2e7158c551223c8948ca2f6bb98c3f546637ae95b1ca7dc91112d",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/pr-jackson-core-1847-d9781829fdf3/out/pr-1847/landed-tests/artifacts-parent.json",
+      "change": "added",
+      "bytes": 39595,
+      "sha256": "6c5615eedff5b5715d06f247a0e637d6da777dd47681f003f4eb10d4e2568b63",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/pr-jackson-core-1847-d9781829fdf3/out/pr-1847/landed-tests/tests-transplant.json",
+      "change": "added",
+      "bytes": 1024,
+      "sha256": "339459719c5e7dacd1ab0b2498af3d78defaf00908fab310a389ccbe780d2200",
+      "sourceSha256": null
+    }
+  ],
+  "collected": null,
+  "attempt": {
+    "id": "20261210-104930-pr-jackson-core-1847-pr-1847-landed-tests-e6600abd.001.5c1763",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261210-104930-pr-jackson-core-1847-pr-1847-landed-tests-e6600abd/001-5c1763",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "303ac0ad33b581ce6581441191e293a7cf399655dce6dc1156e7dd40d8486ca5",
+      "view": "/home/filip/code/in-the-loop/verification/.state/attempts/20261210-104930-pr-jackson-core-1847-pr-1847-landed-tests-e6600abd/001-5c1763/readiness/303ac0ad33b581ce",
+      "env": "JC1847_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261210-104930-pr-jackson-core-1847-pr-1847-landed-tests-e6600abd/001-5c1763/readiness/303ac0ad33b581ce/m2",
+        "ITL_READINESS_FETCHED_M2": "/home/filip/code/in-the-loop/verification/.state/attempts/20261210-104930-pr-jackson-core-1847-pr-1847-landed-tests-e6600abd/001-5c1763/readiness/303ac0ad33b581ce/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/home/filip/code/in-the-loop/verification/.state/attempts/20261210-104930-pr-jackson-core-1847-pr-1847-landed-tests-e6600abd/001-5c1763/readiness/303ac0ad33b581ce/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml"
+      },
+      "bundleDigest": "ce128fdfc2b91a1b96c1665f1e21336a2b9206237f4a51154c993c355dd1ca44",
+      "receiptAt": "2026-12-10T15:15:26+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/jackson-core.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        },
+        {
+          "path": "/home/filip/.cache/in-the-loop/readiness/produced/8039c2b0acaa9cf8983273ae26907750addb082fc9b4c6b77a7b70353804e515",
+          "verified": true,
+          "sha256": "8039c2b0acaa9cf8983273ae26907750addb082fc9b4c6b77a7b70353804e515",
+          "files": 2,
+          "bytes": 33617
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261210-150929-resolve-303ac0ad33b5-pr-1847-build-the-j",
+        "host": "claude-vm"
+      },
+      "downloadWaitSeconds": 0,
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 22.2,
+  "declared": [
+    {
+      "path": "verification/setups/pr-jackson-core-1847-d9781829fdf3/out/pr-1847/landed-tests/tests-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261210-104930-pr-jackson-core-1847-pr-1847-landed-tests-e6600abd.001.5c1763"
+    },
+    {
+      "path": "verification/setups/pr-jackson-core-1847-d9781829fdf3/out/pr-1847/landed-tests/artifacts-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261210-104930-pr-jackson-core-1847-pr-1847-landed-tests-e6600abd.001.5c1763"
+    },
+    {
+      "path": "verification/setups/pr-jackson-core-1847-d9781829fdf3/out/pr-1847/landed-tests/tests-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261210-104930-pr-jackson-core-1847-pr-1847-landed-tests-e6600abd.001.5c1763"
+    },
+    {
+      "path": "verification/setups/pr-jackson-core-1847-d9781829fdf3/out/pr-1847/landed-tests/artifacts-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261210-104930-pr-jackson-core-1847-pr-1847-landed-tests-e6600abd.001.5c1763"
+    },
+    {
+      "path": "verification/setups/pr-jackson-core-1847-d9781829fdf3/out/pr-1847/landed-tests/tests-transplant.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261210-104930-pr-jackson-core-1847-pr-1847-landed-tests-e6600abd.001.5c1763"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 3,
+      "preparation": 0,
+      "ran": 3,
+      "asExpected": 3,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 16020.1,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 259.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 22.2,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 228.3,
+      "state": "measured",
+      "ran": 3,
+      "planned": 3
+    },
+    "cpuSeconds": 108.7,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "test": 228.3
+    },
+    "queue": {
+      "writtenAt": "2026-12-10T15:05:38+00:00",
+      "announcedAt": "2026-12-10T15:07:31+00:00",
+      "seenAt": "2026-12-10T15:11:57+00:00",
+      "admittedAt": "2026-12-10T15:16:31+00:00",
+      "startedAt": "2026-12-10T15:16:31+00:00",
+      "runnerAtWorkWhenAnnounced": false,
+      "writtenToAnnounced": {
+        "seconds": 113.0,
+        "state": "measured"
+      },
+      "announcedToSeen": {
+        "seconds": 266.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 274.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 653.0,
+        "state": "measured"
+      },
+      "decisions": [
+        {
+          "state": "waiting",
+          "why": "resolution job 20261210-150929-resolve-303ac0ad33b5-pr-1847-build-the-j for readiness 303ac0ad33b5 has not finished",
+          "at": "2026-12-10T15:11:57+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261210T152050Z-2333694222495a71",
+      "outputs": "20261210T152050Z-2763128fb573fd46",
+      "diff": "20261210T152050Z-3143807e338c1ebd"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 331340578816,
+    "peakBytes": 3424636928,
+    "endBytes": 3287793664,
+    "retainedBytes": 26513408,
+    "samples": 12,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ]
+  }
+}
