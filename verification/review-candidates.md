@@ -6,7 +6,7 @@ A candidate is something a review found beyond the pull request's own question: 
 
 To record what a candidate is: `python3 llm-dlc/tools/review_candidates.py classify ID --as KIND --why TEXT [--evidence LINK] [--entry N]`, where KIND is one of `regression` (a regression introduced by the change), `left-in-place` (a defect the pull request left in place), `artefact` (a harness or fixture artefact), `intended` (intended behaviour), `question` (a question for the maintainers), and `--entry N` names the entry of VF-065 that holds it. An entry of VF-065 that cites a candidate's id is recognised without the command.
 
-**118 candidates** from 66 reviews of 60 pull requests: 33 regression candidate(s) on a merged revision, 66 more to classify, 4 classified, 9 in the register, 6 registered prediction(s) that nothing observed.
+**121 candidates** from 68 reviews of 62 pull requests: 33 regression candidate(s) on a merged revision, 69 more to classify, 4 classified, 9 in the register, 6 registered prediction(s) that nothing observed.
 
 ## Regression candidates on a merged revision
 
@@ -151,12 +151,20 @@ The merge changed each of these. One classified a regression is ready to be conf
 
 Nobody has decided what these are.
 
-### The same on both revisions (43)
+### The same on both revisions (45)
 
+- <a id="rc-c7fd1b8a57"></a>**`RC-c7fd1b8a57`** · [apache/commons-codec #434](https://github.com/apache/commons-codec/pull/434) · `B16.10` (Remaining defect) · registered as a defect; the same on both revisions
+  Distinct one-byte values lack a lossless String representation through this codec on both revisions for the binary symbols in T.
+  Parent `143dd5228c02` returned `65533,65533/65533,65533/IAE`. Merge `f890da3cb532` returned `65533,65533/65533,65533/IAE`.
+  [Review](projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1/assessments/commission05-first/review.md#remaining-defect--b1610) · [Evidence](projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1/assessments/commission05-first/runs/20261210-043106-pr-commons-codec-434-review-15b9b88e/observations.json)
 - <a id="rc-1672a1ddd2"></a>**`RC-1672a1ddd2`** · [apache/commons-codec #448](https://github.com/apache/commons-codec/pull/448) · `q5` (Remaining defect) · registered as a defect; the same on both revisions
   Both revisions are predicted to return `true` with an empty encoding. This leaves a discrepancy if the domain requires every name cleaned to empty to be unmatchable.
   Parent `98eead1dcb3c` returned `true||`. Merge `38087c0fc523` returned `true||`.
   [Review](projects/apache/commons-codec/448/98eead1dcb3c469210f04832cfd309be46f680be-38087c0fc5233120a60c23de5318a4fb12ba648a/review.md#remaining-defect--q5) · [Evidence](projects/apache/commons-codec/448/98eead1dcb3c469210f04832cfd309be46f680be-38087c0fc5233120a60c23de5318a4fb12ba648a/runs/20261201-074000-java-pr-fast-follow-commons-codec-448-4a8f692f/observations.json)
+- <a id="rc-1ffbfb12a7"></a>**`RC-1ffbfb12a7`** · [apache/commons-collections #701](https://github.com/apache/commons-collections/pull/701) · `Q6` (Remaining defect) · registered as a defect; the same on both revisions
+  On both revisions a second occurrence iterator removes one of three copies of "k". With size() and getCount("k") both 2, the primed reader.next() returns "k". The same read after direct remove("k", 1) throws ConcurrentModificationException at the same 2/2 state (Q5).
+  Parent `a70ffd614602` returned `k/2/2/k`. Merge `e218502f9f82` returned `k/2/2/k`.
+  [Review](projects/apache/commons-collections/701/a70ffd614602fa07d2429d76f77abcd1816d0be9-e218502f9f82237404bbce8e8ba5f81ffb467198/assessments/commission05-first/review.md#remaining-defect--q6) · [Evidence](projects/apache/commons-collections/701/a70ffd614602fa07d2429d76f77abcd1816d0be9-e218502f9f82237404bbce8e8ba5f81ffb467198/assessments/commission05-first/runs/20261210-043223-pr-commons-collect-7-review-98dc3401/observations.json)
 - <a id="rc-35a410f2eb"></a>**`RC-35a410f2eb`** · [apache/commons-collections #702](https://github.com/apache/commons-collections/pull/702) · `q5` (Remaining defect) · registered as a defect; the same on both revisions
   Predict both revisions return null and size one yet enumerate [a,b], leaving the same stale key through a different Map operation.
   Parent `4db4327796f9` returned `null,null,1,[a, b]`. Merge `751a9868cb99` returned `null,null,1,[a, b]`.
@@ -270,13 +278,13 @@ Nobody has decided what these are.
   Parent `9d7e29c251d8` returned `IllegalArgumentException|[b=4, b=3]`. Merge `616f95b51edc` returned `IllegalArgumentException|[b=4, b=3]`.
   [Review](projects/google/guava/8882/9d7e29c251d8ad9ae0401a5b21f795409661c99c-616f95b51edc6814c33d2d9e465049bd605f9327/assessments/routing-1/review.md) · [Evidence](projects/google/guava/8882/9d7e29c251d8ad9ae0401a5b21f795409661c99c-616f95b51edc6814c33d2d9e465049bd605f9327/runs/20261201-180000-java-pr-intake-2026-guava-8882-6c823b05/observations.json)
 - <a id="rc-1a00a83e10"></a>**`RC-1a00a83e10`** · [jhy/jsoup #2615](https://github.com/jhy/jsoup/pull/2615) · `q11` (Remaining defect) · registered as a defect; the same on both revisions
-  Both pins return table(form#o),template(form#i(input#b)),input#c o=[b,c] i=[b].
+  Both revisions lack exclusive ownership of the template’s input. Outer o returns b then c, and inner i returns b. The intended outer list is [c], and the intended inner list is [b].
   Parent `6d8d487efc57` returned `table(form#o),template(form#i(input#b)),input#c o=[b,c] i=[b]`. Merge `1eb02ea3948e` returned `table(form#o),template(form#i(input#b)),input#c o=[b,c] i=[b]`.
-  [Review](projects/jhy/jsoup/2615/6d8d487efc573b132df4e12b94f0f0eea1d31451-1eb02ea3948ea7bc2aaac4019f615736f266828f/review.md#remaining-defect--q11) · [Evidence](projects/jhy/jsoup/2615/6d8d487efc573b132df4e12b94f0f0eea1d31451-1eb02ea3948ea7bc2aaac4019f615736f266828f/runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/observations.json) · not in the [newest review](projects/jhy/jsoup/2615/6d8d487efc573b132df4e12b94f0f0eea1d31451-1eb02ea3948ea7bc2aaac4019f615736f266828f/assessments/first-evidence-v1/review.md) of this pair of revisions
+  [Review](projects/jhy/jsoup/2615/6d8d487efc573b132df4e12b94f0f0eea1d31451-1eb02ea3948ea7bc2aaac4019f615736f266828f/assessments/commission05-parser/review.md#remaining-defect--q11) · [Evidence](projects/jhy/jsoup/2615/6d8d487efc573b132df4e12b94f0f0eea1d31451-1eb02ea3948ea7bc2aaac4019f615736f266828f/assessments/commission05-parser/runs/20261210-043255-pr-jsoup-2615-c8871b-review-d6cfde53/observations.json)
 - <a id="rc-3a5c419d75"></a>**`RC-3a5c419d75`** · [jhy/jsoup #2615](https://github.com/jhy/jsoup/pull/2615) · `q12` (Remaining defect) · registered as a defect; the same on both revisions
-  Both pins return table(form#o),input#c o=[c].
+  Both revisions lack fragment isolation for disjoint c. In a div fragment o returns [c] although this form has no descendants and its conforming list is empty.
   Parent `6d8d487efc57` returned `table(form#o),input#c o=[c]`. Merge `1eb02ea3948e` returned `table(form#o),input#c o=[c]`.
-  [Review](projects/jhy/jsoup/2615/6d8d487efc573b132df4e12b94f0f0eea1d31451-1eb02ea3948ea7bc2aaac4019f615736f266828f/review.md#remaining-defect--q12) · [Evidence](projects/jhy/jsoup/2615/6d8d487efc573b132df4e12b94f0f0eea1d31451-1eb02ea3948ea7bc2aaac4019f615736f266828f/runs/20261203-224225-pr-jsoup-2615-cc9e90-review-15b17a80/observations.json) · not in the [newest review](projects/jhy/jsoup/2615/6d8d487efc573b132df4e12b94f0f0eea1d31451-1eb02ea3948ea7bc2aaac4019f615736f266828f/assessments/first-evidence-v1/review.md) of this pair of revisions
+  [Review](projects/jhy/jsoup/2615/6d8d487efc573b132df4e12b94f0f0eea1d31451-1eb02ea3948ea7bc2aaac4019f615736f266828f/assessments/commission05-parser/review.md#remaining-defect--q12) · [Evidence](projects/jhy/jsoup/2615/6d8d487efc573b132df4e12b94f0f0eea1d31451-1eb02ea3948ea7bc2aaac4019f615736f266828f/assessments/commission05-parser/runs/20261210-043255-pr-jsoup-2615-c8871b-review-d6cfde53/observations.json)
 - <a id="rc-ed77014c15"></a>**`RC-ed77014c15`** · [jhy/jsoup #2616](https://github.com/jhy/jsoup/pull/2616) · `q5` (Remaining defect) · registered as a defect; the same on both revisions
   Predict both pins serialize one LF and reparse to A. The merge succeeds for the single-node control but loses the leading LF with the empty first node.
   Parent `1eb02ea3948e` returned `2,1,[65]`. Merge `fcdb20f8f059` returned `2,1,[65]`.
@@ -367,8 +375,11 @@ Nobody has decided what these are.
   Parent `340b50c30ef3` violated the property at `3`, `4`, `6`, `7`, `8`. Submitted revision `b263d66d990f` violated the property at `6`, `7`, `8`.
   [Review](projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/review.md#formal-obligation--all-padding) · [Evidence](projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/runs/20261130-001320-pr-commons-cli-443-4-review-fa3238f9/native-fix.json) · [Evidence](projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/runs/20261130-001320-pr-commons-cli-443-4-review-fa3238f9/native-parent.json)
 
-### Questions for the maintainers (15)
+### Questions for the maintainers (16)
 
+- <a id="rc-025dfb9d52"></a>**`RC-025dfb9d52`** · [apache/commons-codec #434](https://github.com/apache/commons-codec/pull/434) · a question for the maintainers
+  Should the String API state that a custom table with non-UTF-8 wire symbols can lose information even when the byte API is invertible?
+  [Review](projects/apache/commons-codec/434/143dd5228c02e8ea5db8414aedd9efdb4f9d19ee-f890da3cb5320745009160065ffe95aeb23b91a1/assessments/commission05-first/review.md)
 - <a id="rc-86be0c1034"></a>**`RC-86be0c1034`** · [apache/commons-imaging #551](https://github.com/apache/commons-imaging/pull/551) · a question for the maintainers
   Should the list budget include the parent's fixed 24-byte allowance, or only the per-slot charge? At capacity three the answer determines whether the change in admission is a regression.
   [Review](projects/apache/commons-imaging/551/a85663ccd025ffaf487f1e651a6429568eb46d0a-ff516035f24a8b791fd612c11e8f7ac613d3e665/assessments/first-evidence-v1/review.md)
