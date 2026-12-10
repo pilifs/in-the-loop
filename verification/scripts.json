@@ -1920,14 +1920,13 @@
    "pages": [],
    "pagesCount": 0,
    "records": [
-    "llm-dlc/loops/05-first-attempt-evidence-hardening-results.md",
     "llm-dlc/loops/rounds/first-attempt-evidence-hardening/1/declaration.json",
     "llm-dlc/loops/rounds/first-attempt-evidence-hardening/1/members/guava-8850--first-evidence-v1.json"
    ],
-   "recordsCount": 3
+   "recordsCount": 2
   },
   {
-   "script": "verification/experiments/first-attempt-evidence-hardening/setup_audit.py",
+   "script": "verification/experiments/first-attempt-evidence-hardening/score_round_one.py",
    "class": "historical-only tool",
    "why": "a run's record names it, and no job, test, code or live page does: it stays for that record's reader",
    "owner": "experiments",
@@ -1941,6 +1940,30 @@
    },
    "tests": [],
    "code": [],
+   "pages": [],
+   "pagesCount": 0,
+   "records": [
+    "llm-dlc/loops/05-first-attempt-evidence-hardening-results.md"
+   ],
+   "recordsCount": 1
+  },
+  {
+   "script": "verification/experiments/first-attempt-evidence-hardening/setup_audit.py",
+   "class": "historical-only tool",
+   "why": "a run's record names it, and only historical tools or orphan candidates call it: it stays for that record's reader",
+   "owner": "experiments",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [
+    "verification/experiments/first-attempt-evidence-hardening/score_round_one.py"
+   ],
    "pages": [],
    "pagesCount": 0,
    "records": [
@@ -2783,10 +2806,11 @@
     "verification/experiments/pr-first-attempt-evidence/register.py"
    ],
    "pages": [
+    "verification/experiments/first-attempt-evidence-hardening/round-one.json",
     "verification/experiments/java-pr-proof-transfer-20/assurance.manifest.json",
     "verification/projects/google/guava/8850/1b402e477ebdc9b032cd1761882480a93d75224b-d0eedd30a2c4f3ac140aefff77444cd2a4beae1c/assessments/first-evidence-v1/plan.json"
    ],
-   "pagesCount": 2,
+   "pagesCount": 3,
    "records": [],
    "recordsCount": 0
   },
@@ -8882,13 +8906,13 @@
  ],
  "totals": {
   "unit": "scripts",
-  "of": 325,
+  "of": 326,
   "byClass": {
    "shared runner code": 2,
    "compatibility entry point": 1,
    "test": 9,
    "supported campaign replay": 208,
-   "historical-only tool": 78,
+   "historical-only tool": 79,
    "orphan candidate": 27
   }
  }
