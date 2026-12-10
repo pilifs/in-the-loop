@@ -88,6 +88,13 @@ def scoped(runtime, task, jars, result=None):
     return runtime
 
 
+def held_trees(task):
+    """The Maven-layout trees the task's operation holds at its door: rebuilt inputs, which no bundle has."""
+    path = ROOT / str(task.get("operation"))
+    operation = load(path) if path.is_file() else {}
+    return [Path(row["read"]).expanduser() for row in (operation.get("door") or {}).get("held") or [] if row.get("read")]
+
+
 def rebuilt(handoff, task, work, fresh=False):
     if not os.environ.get("ITL_READINESS_VIEW"):
         from readiness import check_reads
@@ -241,6 +248,12 @@ def run_public(plan, handoff, task, asset, out, work, result):
                     retained = kept / side / "runtime" / path.name
                     source = retained if retained.is_file() and digest(retained.read_bytes()) == expected else next(
                         (p for p in m2.rglob(path.name) if digest(p.read_bytes()) == expected), None)
+                    if not source:
+                        # A rebuilt input is no file of the bundle: the receipt's scope records it with no place there
+                        # ("bundle": null), and the build read it at its door from a tree the operation holds and lists
+                        # under `reads` with its digest. The entry is still taken by its registered digest alone.
+                        source = next((p for tree in held_trees(task) for p in sorted(tree.rglob(path.name))
+                                       if p.is_file() and digest(p.read_bytes()) == expected), None)
                     if not source:
                         raise Problem(f"prepare the runtime dependency {path.name} at its registered digest")
                 if digest(source.read_bytes()) != expected:

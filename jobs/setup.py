@@ -2897,6 +2897,35 @@ def record(request: dict, request_path: str, lock: dict | None, view: dict, judg
             **({"unprofiled": flagged} if flagged else {})})
 
 
+def filter_record(document: dict, cases: set[str], all_cases: set[str]) -> dict:
+    """Restrict a batch setup record to selected CASES, keeping batch-wide judgments, lock metadata and non-case rely lines."""
+    others = tuple(f"{c}: " for c in sorted(all_cases - cases))
+    keep_line = lambda line: not any(line.startswith(prefix) for prefix in others)  # noqa: E731
+    out = {**document,
+           "scopedTo": sorted(cases),
+           "asked": [r for r in document["asked"] if r.get("case") in cases],
+           "ready": [r for r in document["ready"] if r.get("case") in cases],
+           "withheld": [r for r in document["withheld"] if not r.get("case") or r.get("case") in cases],
+           "judgments": [c for c in document["judgments"] if not c.get("case") or c.get("case") in cases],
+           "rely": {"may": [line for line in document["rely"]["may"] if keep_line(line)],
+                    "mayNot": [line for line in document["rely"]["mayNot"] if keep_line(line)]}}
+    if document.get("plan"):
+        tasks = [r for r in document["plan"].get("tasks") or [] if r.get("case") in cases]
+        runtime = [r for r in document["plan"].get("runtime") or [] if r.get("case") in cases]
+        if tasks or runtime:
+            out["plan"] = {"complete": not incomplete(tasks) and not runtime, "tasks": tasks,
+                           **({"runtime": runtime} if runtime else {})}
+        else:
+            out.pop("plan", None)
+    if document.get("unprofiled"):
+        unp = [r for r in document["unprofiled"] if r.get("case") in cases]
+        if unp:
+            out["unprofiled"] = unp
+        else:
+            out.pop("unprofiled", None)
+    return out
+
+
 def render(document: dict) -> str:
     """The record as a page's section: `## Setup record` and its five headings, each with something under it."""
     def lines(rows: list[str]) -> str:
@@ -2934,7 +2963,8 @@ def render(document: dict) -> str:
             "the same commit as this record: the next setup of the project starts from the profile, not from this case." for r in document.get("unprofiled") or []]
     judged = lines(calls) + ("\n\n**Not yet in a build profile:**\n\n" + lines(owed) if owed else "")
     bodies = {"asked": lines(asked), "ready": lines(ready), "withheld": lines(withheld), "judgments": judged, "rely": rely}
-    return HEADING + "\n\n" + f"Written by `jobs/setup.py record` from `{document['request']}`, its input lock and its receipts: write it again rather than edit it.\n\n" + \
+    scoped = f" (scoped to {', '.join(f'`{c}`' for c in document['scopedTo'])})" if document.get("scopedTo") else ""
+    return HEADING + "\n\n" + f"Written by `jobs/setup.py record` from `{document['request']}`, its input lock and its receipts{scoped}: write it again rather than edit it.\n\n" + \
         "\n\n".join(f"### {title}\n\n{bodies[name]}" for name, title in SECTIONS) + "\n"
 
 
@@ -3503,38 +3533,50 @@ def cmd_record(args) -> int:
             pass
     document = record(request, rel(args.request), lock, view, read_judgments(request), unpinned)
     folder = ROOT / folder_of(request)
-    section = render(document)
     # A request read for a later assessment (`for_this_assessment`): the record in the request's folder is its own
     # setup's, written for the plan that setup answered to, and outside what a later assessment's phase may land.
     # It is left as it is. What this assessment's plan is owed is in the page it asked for, and in what is printed.
     later = reused(request, args.request)
+    all_cases = {c["case"] for c in request.get("cases") or [] if isinstance(c, dict) and c.get("case")}
+    requested_cases = set(getattr(args, "case", None) or ())
+    if requested_cases:
+        if unknown := sorted(requested_cases - all_cases):
+            raise Problem(f"no case {', '.join(unknown)} in {rel(args.request)}")
+        scoped_cases = requested_cases
+    elif later and not getattr(args, "all_cases", False) and len(all_cases) > len(later):
+        scoped_cases = set(later)
+    else:
+        scoped_cases = None
+    view_doc = filter_record(document, scoped_cases, all_cases) if scoped_cases else document
+    section = render(view_doc)
     wrote = []
-    if not later:
+    if not later and not requested_cases:
         write_json(folder / "setup-record.json", document)
-        (folder / "setup-record.md").write_text(f"# Setup record of {request['batch']}\n\n{section}")
+        (folder / "setup-record.md").write_text(f"# Setup record of {request['batch']}\n\n{render(document)}")
         wrote = [rel(folder / "setup-record.json"), rel(folder / "setup-record.md")]
     if args.into:
         page = Path(args.into)
         page.write_text(into_page(page.read_text() if page.is_file() else f"# Setup of {request['batch']}\n", section))
         wrote.append(rel(page))
-    print(json.dumps({"record": wrote, "asked": len(document["asked"]), "ready": len(document["ready"]), "withheld": len(document["withheld"]),
-                      "judgments": len(document["judgments"]),
+    print(json.dumps({"record": wrote, "asked": len(view_doc["asked"]), "ready": len(view_doc["ready"]), "withheld": len(view_doc["withheld"]),
+                      "judgments": len(view_doc["judgments"]),
+                      **({"scopedTo": view_doc["scopedTo"]} if view_doc.get("scopedTo") else {}),
                       **({"readFor": {case: {"comparison": was["for"], "requestNames": was["filed"]} for case, was in later.items()},
                           "leftAsFiled": [rel(folder / "setup-record.json"), rel(folder / "setup-record.md")]} if later else {}),
-                      **({"plan": {"complete": document["plan"]["complete"],
-                                   "tasks": [{k: r[k] for k in ("case", "planTask", "roles", "state", "task") if k in r} for r in document["plan"]["tasks"]],
-                                   **({"runtime": [{k: r[k] for k in ("case", "role", "task", "needs")} for r in document["plan"]["runtime"]]}
-                                      if document["plan"].get("runtime") else {})}}
-                         if document.get("plan") else {}),
+                      **({"plan": {"complete": view_doc["plan"]["complete"],
+                                   "tasks": [{k: r[k] for k in ("case", "planTask", "roles", "state", "task") if k in r} for r in view_doc["plan"]["tasks"]],
+                                   **({"runtime": [{k: r[k] for k in ("case", "role", "task", "needs")} for r in view_doc["plan"]["runtime"]]}
+                                      if view_doc["plan"].get("runtime") else {})}}
+                         if view_doc.get("plan") else {}),
                       # What readied a task and no build profile holds: flagged here and in the record until it is there.
-                      **({"unprofiled": [{k: r[k] for k in ("case", "kind", "profile", "lacking")} for r in document["unprofiled"]]} if document.get("unprofiled") else {})},
+                      **({"unprofiled": [{k: r[k] for k in ("case", "kind", "profile", "lacking")} for r in view_doc["unprofiled"]]} if view_doc.get("unprofiled") else {})},
                      indent=1))
-    for row in document.get("unprofiled") or []:
+    for row in view_doc.get("unprofiled") or []:
         print(f"warn  {row['case']}: {'; '.join(row['lacking'])} is in no build profile: put it into {row['profile']} with its reason, revisions and judgment",
               file=sys.stderr)
     # A task the plan names that is neither ready nor mapped: the record is written, says so under what was withheld,
     # and the command fails, so that the setup does not end as complete (its landing would be refused the same way).
-    left = [*incomplete((document.get("plan") or {}).get("tasks") or []), *((document.get("plan") or {}).get("runtime") or [])]
+    left = [*incomplete((view_doc.get("plan") or {}).get("tasks") or []), *((view_doc.get("plan") or {}).get("runtime") or [])]
     for row in left:
         print(f"ERROR {row['case']}: the setup is not complete: {row['why']}", file=sys.stderr)
     return 1 if left else 0
@@ -3591,6 +3633,8 @@ def main(argv=None) -> int:
                            "the earlier one stays in the record, marked withdrawn, and is no longer relied on")
         if name == "record":
             p.add_argument("--into", help="a page whose `## Setup record` section is written (or replaced) as well")
+            p.add_argument("--case", action="append", help="repeatable: scope the rendered record to the named case(s) without overwriting the batch record")
+            p.add_argument("--all-cases", action="store_true", help="keep every case of a reused batch request instead of scoping to the reused case(s)")
     args = parser.parse_args(argv)
     try:
         return args.func(args)

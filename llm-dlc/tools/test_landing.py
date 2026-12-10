@@ -28,11 +28,19 @@ from cost_tier import cost  # noqa: E402
 FAKE_SYNC = textwrap.dedent('''\
     import os, subprocess, sys
     from pathlib import Path
-    if sys.argv[1:] == ["check", "--trace-inputs", "--json"]:
+    if len(sys.argv) >= 4 and sys.argv[1:4] == ["check", "--trace-inputs", "--json"]:
         open(os.environ["STATUSES"] + "/adopted", "a").write(os.getcwd() + "\\n")
         if os.environ.get("STANDIN_ADOPTION") == "crash":
             sys.exit("Traceback: the made-up adoption fell over")
+        at = sys.argv[5] if len(sys.argv) >= 6 and sys.argv[4] == "--at" else "@-"
         missing = os.environ.get("STANDIN_ADOPTION") == "missing"
+        if os.environ.get("STANDIN_ADOPTION") == "preexisting":
+            print('{"counts": {"sessions": 1}, "warnings": [], "problems": ["s: log pre-existing missing"]}')
+            sys.exit(1)
+        if os.environ.get("STANDIN_ADOPTION") == "new-on-merge":
+            probs = '["s: log pre-existing missing"]' if at != "@-" else '["s: log pre-existing missing", "s2: log introduced by merge"]'
+            print('{"counts": {"sessions": 1}, "warnings": [], "problems": %s}' % probs)
+            sys.exit(1)
         print('{"counts": {"sessions": 1}, "warnings": [], "problems": %s}'
               % ('["s: log %s has no verified copy"]' % ("cd" * 32) if missing else "[]"))
         sys.exit(1 if missing else 0)
@@ -55,6 +63,15 @@ FAKE_SYNC = textwrap.dedent('''\
         if os.environ.get("STANDIN_COMMIT") == "reports" and not paths:  # the commit stands, and the check after it failed
             subprocess.run(["jj", "commit", "-m", message])
             sys.exit("the made-up check found an error")
+        if os.environ.get("STANDIN_COMMIT") == "reports-preexisting" and not paths:
+            subprocess.run(["jj", "commit", "-m", message])
+            print("ERROR s: log pre-existing missing")
+            sys.exit(1)
+        if os.environ.get("STANDIN_COMMIT") == "reports-new" and not paths:
+            subprocess.run(["jj", "commit", "-m", message])
+            print("ERROR s: log pre-existing missing")
+            print("ERROR s2: log introduced by merge")
+            sys.exit(1)
         sys.exit(subprocess.run(["jj", "commit", "-m", message, *paths]).returncode)
 ''')
 MESSAGE = ("Merge the run made-up into the line", "Its agent worked in a workspace of its own while this line moved on.")
@@ -365,6 +382,24 @@ class Landing(Fixture):
         self.assertRegex(str(raised.exception), r"(?s)the merge is made but its commit reported: .*the made-up check found an error")
         self.assertIn(MESSAGE[0], self.head("description"))
         self.assertEqual((self.uncommitted(), self.in_a_commit("theirs.txt")), (["theirs.txt"], ""))
+
+    @cost("tool")
+    def test_a_preexisting_trace_error_on_ours_does_not_fail_an_unrelated_merge_landing(self):
+        self.work()
+        self.write("lib.txt", "two\n", message="the line moves")
+        with mock.patch.dict(os.environ, {"STANDIN_COMMIT": "reports-preexisting", "STANDIN_ADOPTION": "preexisting"}):
+            out = landing.land(self.run, "ws", MESSAGE)
+        self.assertIn("merged", out["landed"])
+        self.assertEqual(out["preExistingCheckErrors"], ["s: log pre-existing missing"])
+
+    @cost("tool")
+    def test_a_new_trace_error_introduced_by_the_merge_still_fails_the_landing(self):
+        self.work()
+        self.write("lib.txt", "two\n", message="the line moves")
+        with mock.patch.dict(os.environ, {"STANDIN_COMMIT": "reports-new", "STANDIN_ADOPTION": "new-on-merge"}):
+            with self.assertRaises(run_common.Problem) as raised:
+                landing.land(self.run, "ws", MESSAGE)
+        self.assertIn("log introduced by merge", str(raised.exception))
 
     @cost("tool")
     def test_a_merge_taken_back_leaves_on_disk_what_another_session_had_and_what_it_wrote_meanwhile(self):

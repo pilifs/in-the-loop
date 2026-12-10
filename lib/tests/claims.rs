@@ -1757,3 +1757,37 @@ fn byte_decimals_keep_the_signed_magnitude_and_scale_of_the_selected_window() {
     let wrong = run(&options(classes, "claims.DecimalBytes#wrongSign", 4, "signed-decimal"));
     assert_eq!(wrong.verdict, Verdict::Violation, "{}", wrong.output);
 }
+
+#[test]
+fn array_list_subclasses_canonical_names_and_duration_execute_their_selected_jdk_behavior() {
+    jvmcontract::tool_tier!();
+    use jvmcontract::interp::{Machine, Value};
+    let Some(classes) = classes() else { return };
+    let java = Command::new("java").arg("-cp").arg(classes).arg("claims.QuickWins").output().unwrap();
+    assert!(java.status.success(), "{}", String::from_utf8_lossy(&java.stderr));
+    let cp = jvmcontract::witness::classpath([classes]).unwrap();
+    let mut machine = Machine::new(&cp);
+    for flag in [0, 1] {
+        assert_eq!(machine.call_static("claims/QuickWins", "arrayListSubclass", "(Z)Z", vec![Value::Int(flag)]).unwrap(), Some(Value::Int(1)));
+    }
+    assert_eq!(machine.call_static("claims/QuickWins", "arrayListSubclassNegativeCapacity", "()Z", vec![]).unwrap(), Some(Value::Int(1)));
+    assert_eq!(machine.call_static("claims/QuickWins", "canonicalTopLevel", "()Z", vec![]).unwrap(), Some(Value::Int(1)));
+    assert_eq!(machine.call_static("claims/QuickWins", "durationConcrete", "()Z", vec![]).unwrap(), Some(Value::Int(1)));
+    for ms in [-500, 0, 1200] {
+        assert_eq!(machine.call_static("claims/QuickWins", "durationMillis", "(I)Z", vec![Value::Int(ms)]).unwrap(), Some(Value::Int(1)));
+    }
+    proved(classes, "claims.QuickWins#arrayListSubclass", 4);
+    proved(classes, "claims.QuickWins#arrayListSubclassNegativeCapacity", 4);
+    proved(classes, "claims.QuickWins#canonicalTopLevel", 4);
+    proved(classes, "claims.QuickWins#durationConcrete", 4);
+    proved(classes, "claims.QuickWins#durationMillis", 4);
+    for (method, label) in [("canonicalNested", "nested-canonical"), ("canonicalArray", "array-canonical")] {
+        let gap = run(&options(classes, &format!("claims.QuickWins#{method}"), 4, label));
+        assert_eq!(gap.verdict, Verdict::Unverifiable, "{}", gap.output);
+        assert!(gap.output.contains("getCanonicalName"), "{}", gap.output);
+    }
+    let wrong_list = run(&options(classes, "claims.QuickWins#wrongSubclassList", 4, "wrong-subclass-list"));
+    assert_eq!(wrong_list.verdict, Verdict::Violation, "{}", wrong_list.output);
+    let wrong_duration = run(&options(classes, "claims.QuickWins#wrongDuration", 4, "wrong-duration"));
+    assert_eq!(wrong_duration.verdict, Verdict::Violation, "{}", wrong_duration.output);
+}

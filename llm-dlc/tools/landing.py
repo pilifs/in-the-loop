@@ -128,13 +128,15 @@ def sync_lock(root: Path):
         os.close(fd)
 
 
-def check_logs(root: Path) -> dict | None:
+def check_logs(root: Path, rev: str = "@-") -> dict | None:
     """Check the integrated manifests and reachable trailers using host custody."""
     sync = root / "llm-dlc/tools/sync.py"
     if not sync.exists():
         return None
-    r = subprocess.run([sys.executable, str(sync), "check", "--trace-inputs", "--json"], cwd=root,
-                       capture_output=True, text=True, stdin=subprocess.DEVNULL)
+    cmd = [sys.executable, str(sync), "check", "--trace-inputs", "--json"]
+    if rev != "@-":
+        cmd += ["--at", rev]
+    r = subprocess.run(cmd, cwd=root, capture_output=True, text=True, stdin=subprocess.DEVNULL)
     try:
         report = json.loads(r.stdout)
         if not isinstance(report["problems"], list) or (r.returncode and not report["problems"]):
@@ -612,7 +614,7 @@ def _land(run: Run, workspace: str, message: tuple[str, str] | None, at_work: bo
     with timing.stage("commits", "merge"):
         r = subprocess.run([sys.executable, str(sync), "commit", "-m", message[0], "-m", message[1], *said],
                            cwd=root, capture_output=True, text=True, stdin=subprocess.DEVNULL)
-        reported = None if r.returncode == 0 else (r.stderr or r.stdout).strip()[-600:]
+        reported = None if r.returncode == 0 else "\n".join(s for s in (r.stdout.strip(), r.stderr.strip()) if s)[-600:]
         # sync.py's commit stands when only its check failed afterwards. Then the merge is a commit, with whatever
         # another session had in the working copy inside it, and that goes back to being uncommitted all the same.
         if reported and not jj(root, "log", "--no-graph", "-r", f"{merge} & ~@", "-T", "change_id", snapshot=False).stdout.strip():
@@ -637,12 +639,27 @@ def _land(run: Run, workspace: str, message: tuple[str, str] | None, at_work: bo
             moved = jj(root, "squash", "--from", merge, "--into", "@", "--keep-emptied", "-u", "--", *foreign)
             if moved.returncode:
                 raise Problem(f"the integration writer could not return another session's files: {moved.stderr.strip()}")
+    pre_existing = None
     if reported:
-        raise Problem(f"the merge is made but its commit reported: {reported}")
+        # A pre-existing trace-input error on `ours` must not dead-letter subsequent unrelated landings whose merges
+        # already committed without adding any new error (Dec 8 cascading landing failure).
+        try:
+            before_logs, after_logs = check_logs(root, rev=ours), check_logs(root, rev="@-")
+        except Problem:
+            before_logs, after_logs = None, None
+        error_lines = [line.split(" ", 1)[1].strip() for line in (r.stdout + "\n" + r.stderr).splitlines()
+                       if line.startswith("ERROR ")]
+        if (before_logs and after_logs and before_logs["problems"] and after_logs["problems"]
+                and set(after_logs["problems"]) <= set(before_logs["problems"])
+                and error_lines and set(error_lines) <= set(before_logs["problems"])):
+            pre_existing = sorted(set(after_logs["problems"]))
+        else:
+            raise Problem(f"the merge is made but its commit reported: {reported}")
     return {"landed": "merged: the line had moved since the workspace was made", "commit": head_change(root),
             **({"submissionReviews": sorted(taken)} if taken else {}), **({"settledByRule": settled} if settled else {}),
             **({"leftUncommitted": foreign} if foreign else {}), **({"leftInMerge": kept} if kept else {}),
-            **({"dropped": dropped} if dropped else {})}
+            **({"dropped": dropped} if dropped else {}),
+            **({"preExistingCheckErrors": pre_existing} if pre_existing else {})}
 
 
 def taken_back(root: Path, merge: str, line: str, taken: dict) -> None:

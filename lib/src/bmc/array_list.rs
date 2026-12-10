@@ -58,23 +58,44 @@ impl Engine<'_> {
         }
         let iterator = matches!(class, ITERATOR | LIST_ITERATOR);
         let view = class == SUBLIST;
-        if class != LIST && !iterator && !view && class != VIEW_ITERATOR { return None; }
+        let subclass = !path.objects[o].assumed && self.cp.is_application(class) && self.cp.is_subtype(class, LIST);
+        if class != LIST && !subclass && !iterator && !view && class != VIEW_ITERATOR { return None; }
         let (name, descriptor) = (member.name.as_str(), member.descriptor.as_str());
         let super_ctor = special && class == LIST_ITERATOR && member.owner == ITERATOR && name == "<init>";
-        if special && member.owner != class && !super_ctor { return None; }
-        let declaring = if special { member.owner.as_str() } else { class };
-        let (cf, method) = self.cp.library_image_method(declaring, name, descriptor).or_else(|| {
-            let (cf, m) = self.cp.find_method(class, name, descriptor)?;
-            let inherited = (view && cf.name == "java/util/AbstractList") || (class == LIST_ITERATOR && cf.name == ITERATOR);
-            if !inherited || name == "<init>" { return None; }
-            self.cp.library_image_method(&cf.name, &m.name, &m.descriptor)
-        })?;
+        let (cf, method) = if subclass {
+            let private_list = member.owner == LIST
+                && self.cp.library_image_method(LIST, name, descriptor).is_some_and(|(_, m)| m.is_private());
+            if private_list {
+                self.cp.library_image_method(LIST, name, descriptor)?
+            } else {
+                let lookup = if special { member.owner.as_str() } else { class };
+                let (found, m) = self.cp.find_method(lookup, name, descriptor)?;
+                if found.name != LIST && !(found.name == "java/util/AbstractList" && name != "<init>") {
+                    return None;
+                }
+                if name == "<init>" && (!special || member.owner != LIST) {
+                    return None;
+                }
+                self.cp.library_image_method(&found.name, &m.name, &m.descriptor)?
+            }
+        } else {
+            if special && member.owner != class && !super_ctor { return None; }
+            let declaring = if special { member.owner.as_str() } else { class };
+            self.cp.library_image_method(declaring, name, descriptor).or_else(|| {
+                let (cf, m) = self.cp.find_method(class, name, descriptor)?;
+                let inherited = (view && cf.name == "java/util/AbstractList") || (class == LIST_ITERATOR && cf.name == ITERATOR);
+                if !inherited || name == "<init>" { return None; }
+                self.cp.library_image_method(&cf.name, &m.name, &m.descriptor)
+            })?
+        };
         if name == "<init>" {
             if !special { return None; }
-            if class != LIST {
+            if class != LIST && !subclass {
                 let Some(Val::R(Some(backing))) = args.first() else { return None };
                 let b = &path.objects[*backing];
-                if !((b.class == LIST && b.fields.contains_key("elementData")) || (b.class == SUBLIST && b.fields.contains_key("root"))) {
+                let list_backing = (b.class == LIST || (!b.assumed && self.cp.is_application(&b.class) && self.cp.is_subtype(&b.class, LIST)))
+                    && b.fields.contains_key(&self.cp.field_key(&b.class, LIST, "elementData"));
+                if !(list_backing || (b.class == SUBLIST && b.fields.contains_key("root"))) {
                     return None;
                 }
             }
@@ -87,8 +108,15 @@ impl Engine<'_> {
                     Err(stop) => return Some(Err(stop)),
                 }
             }
-        } else if !path.objects[o].fields.contains_key(if view { "root" } else if class == LIST { "elementData" } else { "this$0" }) {
-            return None;
+        } else {
+            let initialized = if view {
+                path.objects[o].fields.contains_key("root")
+            } else if class == LIST || subclass {
+                path.objects[o].fields.contains_key(&self.cp.field_key(class, LIST, "elementData"))
+            } else {
+                path.objects[o].fields.contains_key("this$0")
+            };
+            if !initialized { return None; }
         }
         let mut full = vec![Val::R(Some(o))];
         full.extend_from_slice(args);

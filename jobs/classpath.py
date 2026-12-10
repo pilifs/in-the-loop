@@ -196,7 +196,7 @@ def written(receipt: dict, module, sides=SIDES, without=(), replace=(), extra=()
             "exceptions": exceptions, "sides": out, "classpath": names, "sha256": digests}
 
 
-def laid(document: dict, jars: Path, m2: Path, to: Path, view: Path | None = None) -> dict:
+def laid(document: dict, jars: Path, m2: Path, to: Path, view: Path | None = None, held: list[Path] | tuple[Path, ...] = ()) -> dict:
     """Each entry copied to `to` under its name and held to the document. Returns what each was bound by, and the
     class path of each side."""
     bound, paths = {}, {}
@@ -222,6 +222,9 @@ def laid(document: dict, jars: Path, m2: Path, to: Path, view: Path | None = Non
                 source = next((p for p in at if p.is_file() and hashlib.sha256(p.read_bytes()).hexdigest() == row["sha256"]), None)
                 if source is None:       # in the view under another place (a classifier's folder, a base's own layout): by its name and digest
                     source = next((p for p in sorted(m2.rglob(Path(row["file"]).name)) if hashlib.sha256(p.read_bytes()).hexdigest() == row["sha256"]), None)
+                if source is None and held:  # a rebuilt input is held at the door outside the bundle ("bundle": null)
+                    source = next((p for tree in held for p in sorted(Path(tree).expanduser().rglob(Path(row["file"]).name))
+                                   if p.is_file() and hashlib.sha256(p.read_bytes()).hexdigest() == row["sha256"]), None)
                 if source is None:
                     raise Problem(f"the view holds no {Path(row['file']).name} with the digest the receipt records ({row['sha256'][:12]})")
             target.parent.mkdir(parents=True, exist_ok=True)
@@ -266,6 +269,7 @@ def main(argv=None) -> int:
     lay.add_argument("--jars", required=True)
     lay.add_argument("--m2", required=True)
     lay.add_argument("--view")
+    lay.add_argument("--held", action="append", default=[], help="repeatable: Maven-layout tree of rebuilt inputs held at the door")
     lay.add_argument("--to", required=True)
     lay.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
@@ -295,7 +299,8 @@ def main(argv=None) -> int:
         document = json.loads(Path(args.document).read_text())
         if document.get("schema") != SCHEMA:
             raise Problem(f"{args.document} is not a class path document ({SCHEMA})")
-        said = laid(document, Path(args.jars), Path(args.m2), Path(args.to), Path(args.view) if args.view else None)
+        said = laid(document, Path(args.jars), Path(args.m2), Path(args.to), Path(args.view) if args.view else None,
+                    [Path(p) for p in args.held])
         if args.json:
             print(json.dumps(said, indent=1, sort_keys=True))
         else:

@@ -15,6 +15,10 @@
 //! - `Class.getName()` of a class literal: the class's binary name, the interned String (the JVM interns it).
 //!   `Class.getTypeName()` of the literal of a class that is no array: the same String, as the JDK's returns
 //!   `getName()` for such a class (an array's is its element type's name and `[]`, the JDK call it was).
+//!   `Class.getCanonicalName()` of the literal of a top-level class (loaded from the class path or JDK, not an
+//!   array, with no `EnclosingMethod` and no self entry in `InnerClasses`): the same interned String, as the
+//!   JDK's `getCanonicalName0()` returns `getName()` there (arrays, nested, local and anonymous classes stay
+//!   the JDK call they were).
 //!   `Class.isArray()` of a class literal: whether it names an array class (a name that starts with `[`). Spring's
 //!   `ObjectUtils.isArray` asks it of the class of every value a binding error records.
 //! - `java.lang.reflect.Proxy.isProxyClass(Class)` of a class literal: false. The engine makes the literal of a
@@ -274,7 +278,7 @@ pub fn models_instance(owner: &str, name: &str, descriptor: &str) -> bool {
     if matches!((owner, name, descriptor), ("java/lang/Integer" | "java/lang/Number", "intValue", "()I")) { return true; }
     matches!(
         (owner, name, descriptor),
-        (BOOLEAN, "booleanValue", "()Z") | (BOOLEAN, "equals", "(Ljava/lang/Object;)Z") | (CLASS, "getName" | "getTypeName", "()Ljava/lang/String;")
+        (BOOLEAN, "booleanValue", "()Z") | (BOOLEAN, "equals", "(Ljava/lang/Object;)Z") | (CLASS, "getName" | "getTypeName" | "getCanonicalName", "()Ljava/lang/String;")
             | (CLASS, "isArray" | "isPrimitive", "()Z")
             | (CLASS, "getSuperclass" | "getComponentType", "()Ljava/lang/Class;")
             | (CLASS, "getClassLoader", "()Ljava/lang/ClassLoader;")
@@ -723,7 +727,7 @@ impl Engine<'_> {
         s.cells.get(..length)?.iter().map(|c| self.b.constant_value(c).map(|u| u as u16)).collect()
     }
 
-    /// `Class.getName()`, `Class.getTypeName()`, `Class.isArray()`, `Class.getSuperclass()` and `Class.getClassLoader()`
+    /// `Class.getName()`, `Class.getTypeName()`, `Class.getCanonicalName()`, `Class.isArray()`, `Class.getSuperclass()` and `Class.getClassLoader()`
     /// on the object `o`, and `getClass()` on it: see the module's
     /// notes. `None` where the call stays the JDK's.
     pub(super) fn class_method(&mut self, path: &mut Path, o: usize, owner: &str, name: &str, descriptor: &str) -> Option<Step> {
@@ -850,9 +854,20 @@ impl Engine<'_> {
             return Some(Ok(None));
         }
         let value = match name {
-            "getName" | "getTypeName" => {
+            "getName" | "getTypeName" | "getCanonicalName" => {
                 if name == "getTypeName" && class.starts_with('[') {
                     return None;
+                }
+                if name == "getCanonicalName" {
+                    if class.starts_with('[') {
+                        return None;
+                    }
+                    let loaded = self.cp.load(&class).ok()??;
+                    if loaded.class.attribute("EnclosingMethod").is_some()
+                        || loaded.class.inner_classes().ok()?.iter().any(|i| i.inner == loaded.class.name)
+                    {
+                        return None;
+                    }
                 }
                 // A copy of a class of the previous version of a pair has that class's own name.
                 let units: Vec<u16> = crate::relocate::binary_name(&class, self.cp.previous.as_deref().or(self.previous.as_deref())).encode_utf16().collect();

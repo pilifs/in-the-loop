@@ -3269,5 +3269,38 @@ class CompareRunnerTest(unittest.TestCase):
         self.assertEqual((result["execution"]["status"], result["verdict"]), ("invalid-output", None))
 
 
+class RenderIndexOrderTest(unittest.TestCase):
+    def test_render_index_lists_all_examples_and_tags_newest_first(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "tags.json").write_text(json.dumps({
+                "domain": {"payments": "Money"},
+                "defect": {},
+                "technique": {},
+            }))
+            (root / "README.md").write_text(
+                "<!-- examples:begin --><!-- examples:end -->\n<!-- tags:begin --><!-- tags:end -->\n"
+            )
+            folders = []
+            for num, slug in (("001", "first"), ("002", "second")):
+                folder = root / f"{num}-{slug}"
+                folder.mkdir()
+                (folder / "example.json").write_text(json.dumps({
+                    "id": num, "title": f"Title {num}", "summary": f"Summary {num}", "origin": "real-world",
+                    "subject": {"system": "Demo", "symbol": "a.B#c"},
+                    "approach": {"id": "B9"}, "tags": ["payments"], "categories": ["functional"],
+                    "severity": "medium", "change": {"kind": "bug-fix"}, "verdictLabel": "Verified",
+                }))
+                folders.append(folder)
+            with mock.patch.object(build, "EXAMPLES", root), mock.patch.object(build, "validate"):
+                build.render_index(folders)
+            rendered = (root / "README.md").read_text()
+            table_block, tag_block = rendered.split("<!-- examples:end -->")
+            self.assertLess(table_block.index("| 002 |"), table_block.index("| 001 |"))
+            self.assertLess(tag_block.index("[002](002-second/README.md)"), tag_block.index("[001](001-first/README.md)"))
+            index = json.loads((root / "index.json").read_text())["examples"]
+            self.assertEqual([e["id"] for e in index], ["001", "002"])
+
+
 if __name__ == "__main__":
     unittest.main()

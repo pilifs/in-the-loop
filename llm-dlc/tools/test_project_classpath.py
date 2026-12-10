@@ -87,6 +87,14 @@ class ACallersRuntime(unittest.TestCase):
         with self.assertRaisesRegex(project_worker.Problem, "an exception says why"):
             project_worker.scoped({"sha256": {}, "deployments": {"pins": {"classpath": {"receipt": {"module": "jcache", "without": [[":caffeine", ""]]}}}}}, self.task, self.jars)
 
+    def test_held_trees_reads_rebuilt_input_roots_from_the_task_operation(self):
+        op = self.root / "verification/readiness/op.json"
+        op.parent.mkdir(parents=True, exist_ok=True)
+        tree = self.root / "held-rebuilt"
+        op.write_text(json.dumps({"door": {"held": [{"read": str(tree)}]}}))
+        self.assertEqual(project_worker.held_trees({"operation": "verification/readiness/op.json"}), [tree])
+        self.assertEqual(project_worker.held_trees({"operation": "verification/readiness/missing.json"}), [])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -36,7 +36,7 @@ def atomic_text(path, content):
 
 def public_reason(reason):
     """Runner diagnostics may include ephemeral signed query strings on repository redirects."""
-    return re.sub(r"(https?://[^?\s]+)\?\S+", r"\1", reason)[:900]
+    return re.sub(r"(https?://[^?\s]+)\?\S+", r"\1", reason or "")[:900]
 
 
 def identity(url):

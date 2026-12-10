@@ -34,6 +34,20 @@ DOC = change("src/main/java/C.java", "/** Once. */ class C {}", "/** Advance. */
 
 
 class Routes(unittest.TestCase):
+    def test_public_reason_accepts_none_and_strips_signed_queries(self):
+        self.assertEqual(project_pr.public_reason(None), "")
+        self.assertEqual(project_pr.public_reason("fetched https://example.com/a.jar?sig=secret ok"),
+                         "fetched https://example.com/a.jar ok")
+
+    def test_release_notes_and_changelogs_classify_as_documentation_unless_executable(self):
+        for path in ("release-notes/VERSION", "release-notes/VERSION-2.x", "release-notes/CREDITS",
+                     "src/changes/changes.xml", "src/changelog/.2.x.x/fix.xml", "h2/src/docsrc/html/changelog.html"):
+            row, = routing.classify(packet(change(path, "old", "new")))["rows"]
+            self.assertEqual(row["subject"], "documentation", path)
+        exe = change("release-notes/VERSION", "#!/bin/sh\necho old", "#!/bin/sh\necho new")
+        row, = routing.classify(packet(exe))["rows"]
+        self.assertEqual(row["subject"], "unresolved")
+
     def test_packaging_change_selects_the_downstream_consumer(self):
         dependency = "<dependency><groupId>a</groupId><artifactId>b</artifactId><version>1</version>{}</dependency>"
         def pom(scope):

@@ -355,38 +355,6 @@
       "log_sha256": "a2d15eeb1143950c11403b0f591602bd32e3d2872fbfd29c7e26caab4078c4a8"
     },
     {
-      "change_id": "nsqqyqqovuttptqupvvppmnprnpwslls",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Fix generated product-brief prompt resolution and align pre-flight briefs",
-      "body": "Keep kind-product prompts (aspirational-product) and explicit entry prompt overrides on generated product-planning briefs in queue_settings.py while preserving workflow/project routing for PR-list and legacy generated entries. Update Turn 12 (proof-follow-ups-brief.md) to record single-parent shared-session ownership and Turn 16 (16-durable-brief-records.md) frontmatter to match the live queue settings (codex, gpt-6.2-astra, max, shared session). Verified with llm-dlc/tools/test_queue_kinds.py (21 passed).",
-      "log_sha256": "fa67446a5abc5e4a2d71ea6572ea905f9d5dea8565f7685d48790718f237e392"
-    },
-    {
-      "change_id": "tvovzpzokqovkvuomqxlsuuonykzwpkm",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Speed up inventory/finding scans, align client guards, and harden landing and setup records",
-      "body": "Use git grep -o/-I/-F candidate pre-filtering in jobs/script_inventory.py (inventory() cut from ~130s to ~19s with 0 diff across 300 scripts) and exclude KEPT paths in git grep for finding_numbers.py survey/at_landing (test_finding_numbers.py cut from 26s+ to 3s). Fall back to the first turn_context model for pre-prompt Codex compaction usage records in codex_rollout.py so compaction calls do not record model=None. Sync .claude/settings.json and .codex/rules/llm-dlc.rules with agy_guard.py person-only and secret guards. Add --at REV and stray top-level directory warnings (VF-125) to sync_commands/check.py, and guard landing.py against failing unrelated merge landings on pre-existing trace-input check errors (also combining stdout+stderr so jj banners do not hide ERROR lines). Add --case/--all-cases scoping to jobs/setup.py record so single-PR reuse of multi-case batch requests does not overwrite the shared batch record, and update ARCHITECTURE.md. Verified with test_script_inventory.py, test_finding_numbers.py, test_codex.py, test_agy.py, test_landing.py (43 passed), test_setup.py, test_architecture.py (6 passed), and test_performance.py -k check (15 passed).",
-      "log_sha256": "1b3b71b3882f8bf72e112c223c140b2e61a88e4316f0fb58ece70d498209b137"
-    },
-    {
-      "change_id": "ymkozuknmlmokomslukpqotvrwvnvutu",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Add project worker held-tree fallback, routing/profile fixes, and native checker BMC quick wins",
-      "body": "Fix VF-111 in project_pr.public_reason() so reason=None formats cleanly for queued jobs. Apply the Vert.x held-tree proposal in jobs/classpath.py (lay --held) and project_worker.py (held_trees) so rebuilt inputs with bundle=null resolve from operation.door.held by digest. Classify non-executable release-notes, changes.xml, and changelog files as documentation in project_routing.py. Add the Resilience4j Gradle/JDK 21 build profile (jobs/profiles/resilience4j/resilience4j.json). In the native checker and concrete replay interpreter, support non-assumed application subclasses of ArrayList (super constructors, super/inherited methods, private helpers, field hiding, iterators, and add(int, Object)), top-level non-array Class.getCanonicalName() (matching JDK getCanonicalName0 interning), and java.time.Duration via state_image_class. Verified with test_project_routing.py (23 passed), test_project_classpath.py (3 passed), jobs/test_classpath.py (8 passed), cargo test --lib bmc/classpath/interp (51 passed), and cargo test --test claims (5 targeted tests passed including QuickWins on real JVM, concrete interpreter, symbolic BMC, and refuted false siblings).",
-      "log_sha256": "9441b4738967344d7230bd47782ad7f9371628b7b211ba2a1aeddd165e8ec88e"
-    },
-    {
-      "change_id": "llsutprkurmvtolknvnvmuwsvrxwvrwv",
-      "commit_id": null,
-      "immutable": false,
-      "summary": "Close VF-125 and VF-111, list examples newest-first, and clean verification/findings.md",
-      "body": "Move historical 2026-11-14 root job-output folders (runtime-calibration/, runtime-mutant/, runtime-upstream/) to verification/example-targets-runtime/{calibration,mutant,upstream}, update the two relative paths in mutant/attempt/slice.json, and document the move in verification/README.md and runtime_simplematch/README.md. Update examples/tools/build.py to render examples/README.md (All examples and Examples by tag) newest-first (descending example number) and re-render with --index-only, keeping index.json ascending. Reorganize verification/findings.md by moving 11 already-decided/closed/verified entries plus newly closed VF-125 and VF-111 from Open to Decided and closed (total 129 VF entries unchanged). Register all 13 new tests in lib/tests/costs.json. Verified with examples/tools/test_build.py (197 passed), examples/tools/targets/test_workflow.py (65 passed), finding_numbers.py check (0 errors), and lib/tools/test_costs.py lint (0 problems).",
-      "log_sha256": "da151a51847a8f104aadac17e278260c78342ffd441b7ba12f51a2966a14ee12"
-    },
-    {
       "change_id": "kzwkwqzplrvqtwwqpszmpouylqtvyvro",
       "commit_id": "53214956e153a56fa79facfb8bd16a8855efcd5a",
       "immutable": true,
@@ -441,6 +409,38 @@
       "summary": "Record the admitted project phase",
       "body": "pr-junit-framework-6261-d9063c1f71f6-brief owns the domain phase of its pinned comparison.",
       "log_sha256": "fa67446a5abc5e4a2d71ea6572ea905f9d5dea8565f7685d48790718f237e392"
+    },
+    {
+      "change_id": "nsqqyqqovuttptqupvvppmnprnpwslls",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Fix generated product-brief prompt resolution and align pre-flight briefs",
+      "body": "Keep kind-product prompts (aspirational-product) and explicit entry prompt overrides on generated product-planning briefs in queue_settings.py while preserving workflow/project routing for PR-list and legacy generated entries. Update Turn 12 (proof-follow-ups-brief.md) to record single-parent shared-session ownership and Turn 16 (16-durable-brief-records.md) frontmatter to match the live queue settings (codex, gpt-6.2-astra, max, shared session). Verified with llm-dlc/tools/test_queue_kinds.py (21 passed).",
+      "log_sha256": "fa67446a5abc5e4a2d71ea6572ea905f9d5dea8565f7685d48790718f237e392"
+    },
+    {
+      "change_id": "tvovzpzokqovkvuomqxlsuuonykzwpkm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Speed up inventory/finding scans, align client guards, and harden landing and setup records",
+      "body": "Use git grep -o/-I/-F candidate pre-filtering in jobs/script_inventory.py (inventory() cut from ~130s to ~19s with 0 diff across 300 scripts) and exclude KEPT paths in git grep for finding_numbers.py survey/at_landing (test_finding_numbers.py cut from 26s+ to 3s). Fall back to the first turn_context model for pre-prompt Codex compaction usage records in codex_rollout.py so compaction calls do not record model=None. Sync .claude/settings.json and .codex/rules/llm-dlc.rules with agy_guard.py person-only and secret guards. Add --at REV and stray top-level directory warnings (VF-125) to sync_commands/check.py, and guard landing.py against failing unrelated merge landings on pre-existing trace-input check errors (also combining stdout+stderr so jj banners do not hide ERROR lines). Add --case/--all-cases scoping to jobs/setup.py record so single-PR reuse of multi-case batch requests does not overwrite the shared batch record, and update ARCHITECTURE.md. Verified with test_script_inventory.py, test_finding_numbers.py, test_codex.py, test_agy.py, test_landing.py (43 passed), test_setup.py, test_architecture.py (6 passed), and test_performance.py -k check (15 passed).",
+      "log_sha256": "1b3b71b3882f8bf72e112c223c140b2e61a88e4316f0fb58ece70d498209b137"
+    },
+    {
+      "change_id": "ymkozuknmlmokomslukpqotvrwvnvutu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Add project worker held-tree fallback, routing/profile fixes, and native checker BMC quick wins",
+      "body": "Fix VF-111 in project_pr.public_reason() so reason=None formats cleanly for queued jobs. Apply the Vert.x held-tree proposal in jobs/classpath.py (lay --held) and project_worker.py (held_trees) so rebuilt inputs with bundle=null resolve from operation.door.held by digest. Classify non-executable release-notes, changes.xml, and changelog files as documentation in project_routing.py. Add the Resilience4j Gradle/JDK 21 build profile (jobs/profiles/resilience4j/resilience4j.json). In the native checker and concrete replay interpreter, support non-assumed application subclasses of ArrayList (super constructors, super/inherited methods, private helpers, field hiding, iterators, and add(int, Object)), top-level non-array Class.getCanonicalName() (matching JDK getCanonicalName0 interning), and java.time.Duration via state_image_class. Verified with test_project_routing.py (23 passed), test_project_classpath.py (3 passed), jobs/test_classpath.py (8 passed), cargo test --lib bmc/classpath/interp (51 passed), and cargo test --test claims (5 targeted tests passed including QuickWins on real JVM, concrete interpreter, symbolic BMC, and refuted false siblings).",
+      "log_sha256": "9441b4738967344d7230bd47782ad7f9371628b7b211ba2a1aeddd165e8ec88e"
+    },
+    {
+      "change_id": "llsutprkurmvtolknvnvmuwsvrxwvrwv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Close VF-125 and VF-111, list examples newest-first, and clean verification/findings.md",
+      "body": "Move historical 2026-11-14 root job-output folders (runtime-calibration/, runtime-mutant/, runtime-upstream/) to verification/example-targets-runtime/{calibration,mutant,upstream}, update the two relative paths in mutant/attempt/slice.json, and document the move in verification/README.md and runtime_simplematch/README.md. Update examples/tools/build.py to render examples/README.md (All examples and Examples by tag) newest-first (descending example number) and re-render with --index-only, keeping index.json ascending. Reorganize verification/findings.md by moving 11 already-decided/closed/verified entries plus newly closed VF-125 and VF-111 from Open to Decided and closed (total 129 VF entries unchanged). Register all 13 new tests in lib/tests/costs.json. Verified with examples/tools/test_build.py (197 passed), examples/tools/targets/test_workflow.py (65 passed), finding_numbers.py check (0 errors), and lib/tools/test_costs.py lint (0 problems).",
+      "log_sha256": "da151a51847a8f104aadac17e278260c78342ffd441b7ba12f51a2966a14ee12"
     }
   ],
   "logs": {
@@ -451,9 +451,9 @@
       "url": null
     },
     "1b3b71b3882f8bf72e112c223c140b2e61a88e4316f0fb58ece70d498209b137": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 2720780,
+      "lines": 617,
+      "gzip_bytes": 759987,
       "url": null
     },
     "2b1f565a2800e5f6cfbdfcd7cada5366b7d44473f0a9ec9e96c91d829c5582a4": {
@@ -505,9 +505,9 @@
       "url": null
     },
     "9441b4738967344d7230bd47782ad7f9371628b7b211ba2a1aeddd165e8ec88e": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 2735744,
+      "lines": 621,
+      "gzip_bytes": 761142,
       "url": null
     },
     "99c6c73670a1a74c0e73a11724510a875eca76085d10d1f2fa3468fa0c7f95e8": {
@@ -565,9 +565,9 @@
       "url": null
     },
     "da151a51847a8f104aadac17e278260c78342ffd441b7ba12f51a2966a14ee12": {
-      "bytes": null,
-      "lines": null,
-      "gzip_bytes": null,
+      "bytes": 2751612,
+      "lines": 625,
+      "gzip_bytes": 762180,
       "url": null
     },
     "db04133d8556790411c8612f58088bd3586efd4d62e6538946faed3934ec8a97": {

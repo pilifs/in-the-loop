@@ -105,6 +105,32 @@ def job_callers(root: Path, names: list[str]) -> dict[str, list[dict]]:
     return found
 
 
+def _page_candidates(root: Path, bases: dict[str, list[str]]) -> dict[str, set[str]] | None:
+    """Use git grep over tracked page/record files to find which script basenames appear in each file,
+    avoiding Python's multi-hundred-branch regex scan over hundreds of MB of data JSON."""
+    if not bases or not (root / ".git").exists():
+        return None
+    cmd = ["git", "grep", "-o", "-I", "-F"]
+    for base in sorted(bases):
+        cmd += ["-e", base]
+    cmd += ["--", "*.md", "*.json", "*.toml", "*.yml", "*.yaml",
+            *(f":!{prefix.rstrip('/')}" for prefix in (*RECORDS, "llm-dlc/traces/")),
+            ":!verification/scripts.md", ":!verification/scripts.json"]
+    try:
+        r = subprocess.run(cmd, cwd=root, capture_output=True, text=True, stdin=subprocess.DEVNULL)
+    except OSError:
+        return None
+    if r.returncode not in (0, 1):
+        return None
+    found: dict[str, set[str]] = {}
+    if r.returncode == 0:
+        for line in r.stdout.splitlines():
+            path, sep, base = line.partition(":")
+            if sep:
+                found.setdefault(path, set()).add(base)
+    return found
+
+
 def text_callers(root: Path, files: list[str], names: list[str]) -> dict[str, dict[str, list[str]]]:
     """For each script, the tests, the other code, the live pages and the run records that name it."""
     found = {name: {"tests": [], "code": [], "pages": [], "records": []} for name in names}
@@ -117,6 +143,7 @@ def text_callers(root: Path, files: list[str], names: list[str]) -> dict[str, di
     for name in names:
         bases.setdefault(Path(name).name, []).append(name)
     any_base = re.compile("|".join(sorted(map(re.escape, bases), key=len, reverse=True)))
+    page_hits = _page_candidates(root, bases) if len(files) > 200 else None
     for entry in files:
         path = entry.partition("\0")[0]
         if path.startswith(RECORDS) or path.startswith("llm-dlc/traces/") or path in ("verification/scripts.md", "verification/scripts.json"):
@@ -125,6 +152,11 @@ def text_callers(root: Path, files: list[str], names: list[str]) -> dict[str, di
             "code" if path.endswith((".py", ".sh")) else "pages" if path.endswith((".md", ".json", ".toml", ".yml", ".yaml")) else None
         if kind is None:
             continue
+        matched_bases = None
+        if kind == "pages" and page_hits is not None:
+            matched_bases = page_hits.get(path)
+            if not matched_bases:
+                continue
         if kind == "pages" and path.startswith(RUN_RECORDS):
             kind = "records"
         try:
@@ -136,7 +168,8 @@ def text_callers(root: Path, files: list[str], names: list[str]) -> dict[str, di
         imported = set(importing.findall(text)) if program else set()
         lines = None
         # Only the scripts whose file name is in the text, or whose module is imported, can be called from here.
-        candidates = {n for base in set(any_base.findall(text)) for n in bases[base]} | {n for stem in imported for n in stems.get(stem, [])}
+        hit_bases = matched_bases if matched_bases is not None else set(any_base.findall(text))
+        candidates = {n for base in hit_bases for n in bases[base]} | {n for stem in imported for n in stems.get(stem, [])}
         for name in sorted(candidates):
             if name == path:
                 continue

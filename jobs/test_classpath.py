@@ -205,6 +205,25 @@ class FromAReceipt(unittest.TestCase):
         rows, wrong = readiness.check_outputs({"outputs": [{"path": "artifacts-fix.json", "archives": True}, {"path": "artifacts-parent.json", "archives": True}]}, out, self.dir)
         self.assertEqual((wrong, rows[0]["runtime"], "runtime" in rows[1], rows[0]["archives"][0]["name"]), ([], scope, False, "jcache-3.3.0-SNAPSHOT.jar"))
 
+    def test_laid_resolves_rebuilt_inputs_from_held_door_trees_by_digest(self):
+        payload = b"rebuilt-snapshot-bytes"
+        sha = hashlib.sha256(payload).hexdigest()
+        held_dir = self.dir / "held/io/vertx/vertx-core/5.1.0-SNAPSHOT"
+        held_dir.mkdir(parents=True)
+        (held_dir / "vertx-core-5.1.0-SNAPSHOT.jar").write_bytes(payload)
+        jars, m2, dest = self.dir / "jars", self.dir / "empty-m2", self.dir / "laid"
+        jars.mkdir(); m2.mkdir()
+        doc = {"schema": classpath.SCHEMA, "receipt": "r" * 64, "module": "mod", "exceptions": [],
+               "sides": {"fix": [{"kind": "dependency", "file": "deps/vertx-core-5.1.0-SNAPSHOT.jar",
+                                  "bundle": None, "sha256": sha}]},
+               "classpath": {"fix": ["deps/vertx-core-5.1.0-SNAPSHOT.jar"]},
+               "sha256": {"deps/vertx-core-5.1.0-SNAPSHOT.jar": sha}}
+        with self.assertRaisesRegex(classpath.Problem, "the view holds no vertx-core-5.1.0-SNAPSHOT.jar"):
+            classpath.laid(doc, jars, m2, dest)
+        laid = classpath.laid(doc, jars, m2, dest, held=[self.dir / "held"])
+        self.assertEqual(laid["bound"]["fix"][0]["sha256"], sha)
+        self.assertEqual((dest / "deps/vertx-core-5.1.0-SNAPSHOT.jar").read_bytes(), payload)
+
 
 if __name__ == "__main__":
     unittest.main()

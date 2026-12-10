@@ -425,6 +425,16 @@ impl<'a> Machine<'a> {
                 return Ok(array);
             }
         }
+        if class == "java/util/ArrayList" && matches!(name, "EMPTY_ELEMENTDATA" | "DEFAULTCAPACITY_EMPTY_ELEMENTDATA") && !self.cp.runs_model(class) {
+            if let Some(value) = self.statics.get(class).and_then(|fields| fields.get(name)) {
+                return Ok(*value);
+            }
+            self.clinit_depth += 1;
+            let value = self.new_array_of(Type::object("java/lang/Object"), Vec::new());
+            self.clinit_depth -= 1;
+            self.statics.entry(class.into()).or_default().insert(name.into(), value);
+            return Ok(value);
+        }
         if class == "java/util/Collections" && name == "EMPTY_SET" && self.cp.collections_empty_singleton("emptySet") {
             if let Some(v) = self.statics.get(class).and_then(|s| s.get(name)) { return Ok(*v); }
             let v = self.new_instance("java/util/Collections$EmptySet")?;
@@ -541,7 +551,11 @@ impl<'a> Machine<'a> {
         let mut current = Some(class.to_string());
         while let Some(c) = current {
             let mut layout = self.cp.bytecode(&c).map_err(|e| Fault::Unsupported(e.to_string()))?;
-            if layout.is_none() && (ClassPath::big_number(class) || matches!(class, crate::models::CONCURRENT_MAP | "java/util/Properties" | "java/util/ArrayDeque" | "java/util/ArrayDeque$DeqIterator")) {
+            if layout.is_none() && (ClassPath::big_number(class)
+                || matches!(class, crate::models::CONCURRENT_MAP | "java/util/Properties" | "java/util/ArrayDeque" | "java/util/ArrayDeque$DeqIterator")
+                || (!self.cp.runs_model("java/util/ArrayList")
+                    && matches!(c.as_str(), "java/util/ArrayList" | "java/util/AbstractList" | "java/util/AbstractCollection"
+                        | "java/util/ArrayList$Itr" | "java/util/ArrayList$ListItr" | "java/util/ArrayList$SubList" | "java/util/ArrayList$SubList$1"))) {
                 layout = self.cp.load(&c).map_err(|e| Fault::Unsupported(e.to_string()))?
                     .filter(|l| l.origin == crate::classpath::Origin::Jdk).map(|l| l.class);
             }
@@ -738,7 +752,10 @@ impl<'a> Machine<'a> {
         if (owner, name, descriptor) == ("java/util/Collections", "emptyList", "()Ljava/util/List;") && self.cp.collections_empty_singleton("emptyList") {
             return self.get_static(owner, "EMPTY_LIST").map(Some);
         }
-        if self.cp.collection_static(owner, name, descriptor) {
+        if self.cp.collection_static(owner, name, descriptor)
+            || matches!((owner, name, descriptor),
+                ("java/util/ArrayList", "elementAt", "([Ljava/lang/Object;I)Ljava/lang/Object;")
+                | ("java/util/AbstractList", "subListRangeCheck", "(III)V")) {
             if let Some((class, method)) = self.cp.library_image_method(owner, name, descriptor) {
                 return self.invoke(&class, &method, args);
             }
@@ -768,7 +785,7 @@ impl<'a> Machine<'a> {
         self.check_initialization()?;
         let Some(r) = receiver.as_ref() else { return Err(self.npe()) };
         let class = self.class_of(r);
-        if let Some((cf, method)) = self.jdk_receiver_method(&class, owner, name, descriptor, false) {
+        if let Some((cf, method)) = self.jdk_receiver_method(r, &class, owner, name, descriptor, false) {
             let mut full = vec![receiver];
             full.extend(args);
             return self.invoke(&cf, &method, full);
@@ -1343,7 +1360,7 @@ impl<'a> Machine<'a> {
         Ok(self.new_array_of((**element).clone(), data))
     }
 
-    fn jdk_receiver_method(&self, class: &str, owner: &str, name: &str, descriptor: &str, special: bool) -> Option<(Rc<ClassFile>, Method)> {
+    fn jdk_receiver_method(&self, r: Ref, class: &str, owner: &str, name: &str, descriptor: &str, special: bool) -> Option<(Rc<ClassFile>, Method)> {
         if ClassPath::big_number(class) {
             self.cp.numeric_image_method(if special { owner } else { class }, name, descriptor).filter(|(_, m)| !m.is_static())
         } else if class == crate::models::CONCURRENT_MAP && (!special || class == owner) {
@@ -1352,6 +1369,35 @@ impl<'a> Machine<'a> {
             self.cp.properties_method(class, owner, name, descriptor, special)
         } else if matches!(class, "java/util/ArrayDeque" | "java/util/ArrayDeque$DeqIterator") {
             self.cp.fresh_state_method(class, owner, name, descriptor, special)
+        } else if !self.cp.runs_model("java/util/ArrayList") && matches!(self.heap.get(r), Object::Instance { .. })
+            && (self.cp.is_application(class) && self.cp.is_subtype(class, "java/util/ArrayList")
+                || matches!(class, "java/util/ArrayList$Itr" | "java/util/ArrayList$ListItr" | "java/util/ArrayList$SubList" | "java/util/ArrayList$SubList$1")) {
+            const LIST: &str = "java/util/ArrayList";
+            if self.cp.is_application(class) {
+                if owner == LIST && self.cp.library_image_method(LIST, name, descriptor).is_some_and(|(_, m)| m.is_private()) {
+                    return self.cp.library_image_method(LIST, name, descriptor);
+                }
+                let lookup = if special { owner } else { class };
+                let (found, m) = self.cp.find_method(lookup, name, descriptor)?;
+                if found.name != LIST && !(found.name == "java/util/AbstractList" && name != "<init>") {
+                    return None;
+                }
+                if name == "<init>" && (!special || owner != LIST) {
+                    return None;
+                }
+                self.cp.library_image_method(&found.name, &m.name, &m.descriptor)
+            } else {
+                let super_ctor = special && class == "java/util/ArrayList$ListItr" && owner == "java/util/ArrayList$Itr" && name == "<init>";
+                if special && owner != class && !super_ctor { return None; }
+                let declaring = if special { owner } else { class };
+                self.cp.library_image_method(declaring, name, descriptor).or_else(|| {
+                    let (cf, m) = self.cp.find_method(class, name, descriptor)?;
+                    let inherited = (class == "java/util/ArrayList$SubList" && cf.name == "java/util/AbstractList")
+                        || (class == "java/util/ArrayList$ListItr" && cf.name == "java/util/ArrayList$Itr");
+                    if !inherited || name == "<init>" { return None; }
+                    self.cp.library_image_method(&cf.name, &m.name, &m.descriptor)
+                })
+            }
         } else {
             self.cp.linked_queue_method(class, owner, name, descriptor, special)
         }
@@ -1360,7 +1406,7 @@ impl<'a> Machine<'a> {
     /// `invokespecial`: constructors, private methods and `super.` calls go to the named class, not the receiver's.
     fn call_special(&mut self, receiver: Value, owner: &str, name: &str, descriptor: &str, args: Vec<Value>) -> Exec<Option<Value>> {
         let Some(r) = receiver.as_ref() else { return Err(self.npe()) };
-        if let Some((cf, method)) = self.jdk_receiver_method(&self.class_of(r), owner, name, descriptor, true) {
+        if let Some((cf, method)) = self.jdk_receiver_method(r, &self.class_of(r), owner, name, descriptor, true) {
             let mut full = vec![receiver];
             full.extend(args);
             return self.invoke(&cf, &method, full);
