@@ -1,0 +1,54 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261210-010252-first-evidence-origi-case-10-0f343fd1",
+  "title": "Bind the first-attempt caller and control for resilience4j #2510",
+  "description": "Reopen the exact setup roles, JDK and original archives. Run the frozen consumer and independent control and record which bytes actually supplied each required class.",
+  "purpose": "test",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "public:jvm",
+      "class-binding"
+    ]
+  },
+  "case": "pr-resilience4j-2510-a0c553a2fd0b",
+  "batch": {
+    "id": "first-evidence-original-callers",
+    "row": "case-10",
+    "work": "0f343fd13b0cf95002719264da9b96264c5812bedf5cc9e11537307c379ff31c"
+  },
+  "submitted": {
+    "at": "2026-12-10T01:02:52.011395+00:00"
+  },
+  "needs": [
+    {
+      "job": "20261203-224356-pr-resilience4j-2510-pr-2510-landed-tests-457ebe56"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "1G",
+    "duration": "2m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Read both registered original calls and their controls",
+      "phase": "test",
+      "run": "python3 verification/experiments/pr-first-attempt-evidence/caller_launch.py verification/projects/resilience4j/resilience4j/2510/a8a33164256ddb6e4bbc168f5c47ac34a348ee7f-158b64c235ecec44791923e4155d7e74e1217c30/assessments/first-evidence-v1"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/resilience4j/resilience4j/2510/a8a33164256ddb6e4bbc168f5c47ac34a348ee7f-158b64c235ecec44791923e4155d7e74e1217c30/assessments/first-evidence-v1/runs",
+      "required": true
+    }
+  ]
+}

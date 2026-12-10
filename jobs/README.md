@@ -561,6 +561,16 @@ by [`readiness_gate.py`](../verification/merged-pr-links/s01-s50/maven-war/readi
 
 ## Setup as a tool
 
+| Setup capability | Evidence and boundary |
+| --- | --- |
+| Gradle Ivy repositories | The door routes a declared Ivy repository using its own artifact patterns and checks a staged file against its checksum or registered pin. An undeclared repository yields `unnamed-repository`. [Routing and vouching tests](test_door_vouching.py) |
+| Maven Central | The S48 resolution made 523 requests and obtained 240 files. The offline consumer passed on that bundle. [S48 resolution and consumer](../llm-dlc/loops/in-the-loop-door-online-follow-up-results.md) |
+| Repositories requiring a different host, credentials or an unavailable snapshot | Each case needs its own verified resolution and consumer receipt. S16 stopped at the redirect to an unapproved storage host. [Recorded stop](../llm-dlc/loops/in-the-loop-door-online-follow-up-results.md) |
+
+A multi-step test task can name its evidence-producing steps in `tests.byStep`. Each entry names its report globs under the task output directory, its nonempty `population` of fully qualified test names, and any `changed` members. Preparation can run zero tests. Use `expectExit` and `failing` to retain an expected parent assertion and the fixed side's pass. A task that combines reports can declare `tests.aggregate: true` and the same named population. The review keeps skipped test names and reasons.
+
+A member reusing a family request writes `member-setup.json` and `member-setup.md` beside its own comparison. The family lock retains the earlier pin job and source proposal when a re-pin reads the mirror locally. The setup record shows any later human grant and its date separately.
+
 `python3 jobs/setup.py wait REQUEST --phase pin|tasks` waits for this setup's batch in its current cycle (180 seconds by default, adjustable with `--timeout`). It follows resubmissions. The pin check reads the output and its receipt where they were staged or committed. Run `lock` after a successful pin or `record` after the tasks settle. The report lists each row and its reason. A timeout passes the batch to the watcher, whose `single_run.py jobs` can finish when these rows are done or blocked.
 
 A resolution job uses the requesting consumer's immutable source revision when that revision contains

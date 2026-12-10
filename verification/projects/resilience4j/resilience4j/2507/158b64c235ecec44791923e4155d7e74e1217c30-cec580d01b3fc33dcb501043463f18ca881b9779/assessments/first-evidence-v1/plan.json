@@ -1,0 +1,130 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/resilience4j/resilience4j/pull/2507",
+  "assessment": "first-evidence-v1",
+  "routingSha256": "23163bdf01e72d64134dee8cd6e251c5881aebc7a8e96a0f04226ce1e39aa364",
+  "revisions": {
+    "parent": "158b64c235ecec44791923e4155d7e74e1217c30",
+    "fix": "cec580d01b3fc33dcb501043463f18ca881b9779"
+  },
+  "summary": "Check whether a derived thread-pool bulkhead config isolates its base and sibling, preserves its ordered strategy instances, and duplicates a registration when its builder is reused.",
+  "claims": [
+    {
+      "id": "matched-domain",
+      "role": "Intent",
+      "statement": "Base queue remains 3 before and after build; derived queue equals q and both config and propagator-list references differ. Pool sizes, duration, writable flag and handler are preserved.",
+      "subjectId": "subject-af0190bfc1b8",
+      "domain": "Base queue remains 3 before and after build; derived queue equals q and both config and propagator-list references differ. Pool sizes, duration, writable flag and handler are preserved.",
+      "basis": "A caller that omits one branch or repeats an easy selector could appear to agree. Require exactly one readback for every value allowed by the compiled driver's registered guard.",
+      "falsifier": "A caller that omits one branch or repeats an easy selector could appear to agree. Require exactly one readback for every value allowed by the compiled driver's registered guard.",
+      "control": "matched-oracle"
+    },
+    {
+      "id": "matched-oracle",
+      "role": "Control",
+      "statement": "The separately registered control agrees with the original observations on both revisions.",
+      "subjectId": "subject-af0190bfc1b8",
+      "domain": "Base queue remains 3 before and after build; derived queue equals q and both config and propagator-list references differ. Pool sizes, duration, writable flag and handler are preserved.",
+      "basis": "A caller that omits one branch or repeats an easy selector could appear to agree. Require exactly one readback for every value allowed by the compiled driver's registered guard.",
+      "falsifier": "A caller that omits one branch or repeats an easy selector could appear to agree. Require exactly one readback for every value allowed by the compiled driver's registered guard.",
+      "control": "matched-oracle"
+    }
+  ],
+  "questions": [
+    "Is repeated build() on a configured ThreadPoolBulkheadConfig.Builder supported? Its Javadoc gives no reuse guarantee."
+  ],
+  "originalPlan": {
+    "path": "verification/projects/resilience4j/resilience4j/2507/158b64c235ecec44791923e4155d7e74e1217c30-cec580d01b3fc33dcb501043463f18ca881b9779/plan.json",
+    "sha256": "0841bd6c5328be56eb04d7698b640fe92f6001ddbfc0301ee2f8e38165b82b9e"
+  },
+  "firstEvidence": {
+    "version": "first-attempt-evidence/v1",
+    "implementationSha256": "ab9ed11bfe7c2d67de6f34a49d151c1862493ed3843ca3accc8bf3f1e29dc8e8",
+    "rules": [
+      {
+        "profile": "finite-selector/v1",
+        "claim": "matched-domain",
+        "control": "matched-oracle",
+        "scope": "Base queue remains 3 before and after build; derived queue equals q and both config and propagator-list references differ. Pool sizes, duration, writable flag and handler are preserved.",
+        "challenge": "A caller that omits one branch or repeats an easy selector could appear to agree. Require exactly one readback for every value allowed by the compiled driver's registered guard.",
+        "collector": {
+          "job": "20261205-020000-java-pr-proof-transf-matched-09-cac25b6f",
+          "source": "9653d449eee2f10cf2fe157543478f6091ef85a6",
+          "receiptSha256": "dac335b6e8cb7909cbb0f38ea296ef19e03f1f82d2d28ec6134cf9835b58251d",
+          "commands": [
+            "python3 verification/experiments/java-pr-proof-transfer-20/execute.py verification/experiments/java-pr-proof-transfer-20/tasks/matched/09.json 9e31dc334f0e3709ec7134fe83ff4e1e5bb4048297a49b1298f5fa39128062fa"
+          ],
+          "output": "verification/experiments/java-pr-proof-transfer-20/measurements/matched/09/20261205-020000-java-pr-proof-transf-matched-09-cac25b6f/result.json",
+          "outputSha256": "23112e9edfd5caf99366c4e16a18c43395ad33ca155710c54d9196cb957a5211"
+        },
+        "task": {
+          "path": "verification/experiments/java-pr-proof-transfer-20/tasks/matched/09.json",
+          "sha256": "9e31dc334f0e3709ec7134fe83ff4e1e5bb4048297a49b1298f5fa39128062fa"
+        },
+        "driver": {
+          "path": "verification/experiments/java-pr-proof-transfer-20/matched/M09.java",
+          "sha256": "dcf60f5a27e46f909e399ba4a5a96a39806c526e32eda523d355ccc4f1f9363e"
+        },
+        "registration": {
+          "path": "verification/experiments/java-pr-proof-transfer-20/matched/matched.json",
+          "sha256": "dbd2f9ee262c27ae92b6a20eb05070d20229db603f683e0a928785dcf750aad1"
+        },
+        "gradeRevision": "3491ea2127f8e0483d87de6f547322926d324109",
+        "grades": {
+          "path": "verification/experiments/java-pr-proof-transfer-20/engine-grades.json",
+          "sha256": "7acde487c278886e00fd6346bec979274da3d1de2925e52e3d8c5e631dde7147"
+        },
+        "field": "independentCopy",
+        "class": "M09",
+        "guard": "q == 1 || q == 5",
+        "jdk": {
+          "id": "jdk-21.0.13-9-LTS",
+          "lockTree": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "release": "f83f6dcc966043c93cd498ac8e7ee7c310852074970d62c702e4ad2710002898"
+        },
+        "callerClasses": {
+          "M09.class": "ab772a4b266751c7a6a24d375679cadeb571126223b583ac0978c529c99b75f9"
+        },
+        "deployments": {
+          "parent": "23befa9b261fec5a59039204d9d450d63a0be22e9856bab1d069242c5e1ca22b",
+          "fix": "0e47408a838b17768aba094c1abb1c1696efacd112d93c761e2b4d90eaf423c9"
+        },
+        "prediction": {
+          "parent": false,
+          "fix": true
+        },
+        "remaining": {
+          "symbolicInputs": [],
+          "schedules": [],
+          "environment": [
+            "Other deployments and histories outside this driver require separate evidence."
+          ]
+        },
+        "role": "Intent",
+        "revisions": {
+          "parent": "158b64c235ecec44791923e4155d7e74e1217c30",
+          "fix": "cec580d01b3fc33dcb501043463f18ca881b9779"
+        }
+      }
+    ]
+  },
+  "limitations": [
+    "Disclosed successor assessment. Original first attempts retain their frozen scores."
+  ],
+  "environments": {
+    "compile": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "observation": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    }
+  }
+}

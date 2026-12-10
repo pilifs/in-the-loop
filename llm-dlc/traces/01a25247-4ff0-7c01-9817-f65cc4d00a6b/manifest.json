@@ -12,38 +12,47 @@
     "gpt-6.2-astra"
   ],
   "started": "2026-12-07T20:52:15.837Z",
-  "ended": "2026-12-10T00:49:07.454Z",
-  "duration_seconds": 187012,
+  "ended": "2026-12-10T02:51:18.041Z",
+  "duration_seconds": 194342,
   "stats": {
-    "turns": 14,
-    "api_calls": 2461,
-    "tool_calls": 5887,
-    "tool_errors": 190,
-    "compactions": 9,
+    "turns": 16,
+    "api_calls": 2848,
+    "tool_calls": 6906,
+    "tool_errors": 214,
+    "compactions": 11,
     "peak_context_tokens": 550751,
     "usage": {
-      "input_tokens": 2806508,
-      "output_tokens": 1371190,
-      "cache_read_input_tokens": 690519552,
+      "input_tokens": 3630037,
+      "output_tokens": 1598887,
+      "cache_read_input_tokens": 808723328,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 3122,
-    "exec": 2392,
-    "apply_patch": 326,
-    "wait": 42,
+    "Bash": 3690,
+    "exec": 2767,
+    "apply_patch": 393,
+    "wait": 51,
     "send_message_to_user_async": 4,
     "sleep": 1
   },
   "files_touched": [
     "ARCHITECTURE.md",
+    "examples/tools/targets/public_comparison.py",
+    "examples/tools/targets/test_upgrade_review.py",
     "jobs/README.md",
+    "jobs/batch.py",
     "jobs/disk.py",
+    "jobs/evidence.py",
     "jobs/job_attention.py",
     "jobs/pipeline.py",
+    "jobs/project_inputs.py",
+    "jobs/readiness.py",
     "jobs/replay_storage.py",
     "jobs/sandbox.py",
+    "jobs/schema/job-format.json",
+    "jobs/schema/job.schema.json",
+    "jobs/setup.py",
     "jobs/storage.md",
     "jobs/storage.py",
     "jobs/storage_capacity.py",
@@ -57,6 +66,10 @@
     "jobs/systemd/itl-proof-storage-drill.timer",
     "jobs/systemd/itl-proof-storage-report.timer",
     "jobs/systemd/itl-proof-storage@.service",
+    "jobs/test_evidence.py",
+    "jobs/test_formats.py",
+    "jobs/test_plan_tasks.py",
+    "jobs/test_setup.py",
     "jobs/test_storage.py",
     "jobs/test_view.py",
     "jobs/workloads/generic.py",
@@ -66,13 +79,16 @@
     "llm-dlc/README.md",
     "llm-dlc/loops/02-event-driven-commits-results.md",
     "llm-dlc/loops/03-event-driven-commits-hardening-results.md",
+    "llm-dlc/loops/brief-generation-template.md",
     "llm-dlc/loops/in-the-loop-proof-storage-two-drives-brief-results.md",
     "llm-dlc/loops/in-the-loop-run-operations-recovery-brief-results.md",
+    "llm-dlc/loops/pr-first-attempt-evidence-brief-results.md",
     "llm-dlc/operating-notes.md",
     "llm-dlc/project-proof.md",
     "llm-dlc/specification.md",
     "llm-dlc/tools/agy_client.py",
     "llm-dlc/tools/agy_guard.py",
+    "llm-dlc/tools/assessment_evidence.py",
     "llm-dlc/tools/brief_queue.py",
     "llm-dlc/tools/cache_files.py",
     "llm-dlc/tools/capture_store.py",
@@ -82,12 +98,18 @@
     "llm-dlc/tools/git_objects.py",
     "llm-dlc/tools/landing.py",
     "llm-dlc/tools/operation_events.py",
+    "llm-dlc/tools/project_call_path.py",
+    "llm-dlc/tools/project_environment.py",
     "llm-dlc/tools/project_evidence.py",
+    "llm-dlc/tools/project_first_evidence.py",
+    "llm-dlc/tools/project_qualifiers.py",
     "llm-dlc/tools/project_review.py",
+    "llm-dlc/tools/project_selector_domain.py",
     "llm-dlc/tools/promotion.py",
     "llm-dlc/tools/proof_line.py",
     "llm-dlc/tools/queue.schema.json",
     "llm-dlc/tools/queue_state.py",
+    "llm-dlc/tools/receipt_observers.py",
     "llm-dlc/tools/redaction_rules.py",
     "llm-dlc/tools/redactor.py",
     "llm-dlc/tools/review_candidates.py",
@@ -107,8 +129,10 @@
     "llm-dlc/tools/test_checkpoint.py",
     "llm-dlc/tools/test_commit_writer.py",
     "llm-dlc/tools/test_detections.py",
+    "llm-dlc/tools/test_first_evidence.py",
     "llm-dlc/tools/test_forked_proving.py",
     "llm-dlc/tools/test_performance.py",
+    "llm-dlc/tools/test_project_selector_domain.py",
     "llm-dlc/tools/test_redact_by_default.py",
     "llm-dlc/tools/test_rehearsal.py",
     "llm-dlc/tools/test_review.py",
@@ -148,6 +172,12 @@
     "verification/experiments/event-driven-commits-hardening/settlement.py",
     "verification/experiments/event-driven-commits-hardening/staging.py",
     "verification/experiments/event-driven-commits/rehearse.py",
+    "verification/experiments/pr-first-attempt-evidence/caller_launch.py",
+    "verification/experiments/pr-first-attempt-evidence/evaluate.py",
+    "verification/experiments/pr-first-attempt-evidence/jsoup_launch.py",
+    "verification/experiments/pr-first-attempt-evidence/prepare_launches.py",
+    "verification/experiments/pr-first-attempt-evidence/register.py",
+    "verification/experiments/pr-first-attempt-evidence/writer_replay.py",
     "verification/experiments/run-operations-recovery/baseline.py",
     "verification/experiments/run-operations-recovery/handoff.md",
     "verification/experiments/run-operations-recovery/incidents.py",
@@ -155,6 +185,7 @@
     "verification/experiments/run-operations-recovery/reviews.py",
     "verification/experiments/run-operations-recovery/search.py",
     "verification/jobs/2026/12/09/20261209-095332-account-for-the-mounted-spring-project-a-c22db379ea41.json",
+    "verification/schema/job.schema.json",
     "verification/storage/two-drives/faults.py",
     "verification/storage/two-drives/inventory.py",
     "verification/storage/two-drives/migrate.py",
@@ -299,24 +330,52 @@
     {
       "index": 9,
       "started": "2026-12-09T23:18:44.237Z",
-      "ended": "2026-12-10T00:49:07.454Z",
+      "ended": "2026-12-10T00:52:35.838Z",
       "turns": 1,
-      "api_calls": 75,
+      "api_calls": 80,
       "usage": {
-        "input_tokens": 159421,
-        "output_tokens": 40182,
-        "cache_read_input_tokens": 10324352,
+        "input_tokens": 161601,
+        "output_tokens": 46930,
+        "cache_read_input_tokens": 11481088,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 190798
+      "peak_context_tokens": 194717
+    },
+    {
+      "index": 10,
+      "started": "2026-12-10T00:52:35.844Z",
+      "ended": "2026-12-10T02:37:08.090Z",
+      "turns": 2,
+      "api_calls": 304,
+      "usage": {
+        "input_tokens": 727564,
+        "output_tokens": 194602,
+        "cache_read_input_tokens": 109265920,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 549970
+    },
+    {
+      "index": 11,
+      "started": "2026-12-10T02:37:08.096Z",
+      "ended": "2026-12-10T02:51:18.041Z",
+      "turns": 0,
+      "api_calls": 78,
+      "usage": {
+        "input_tokens": 93785,
+        "output_tokens": 26347,
+        "cache_read_input_tokens": 7781120,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 124938
     }
   ],
   "log": {
-    "sha256": "a1696c3ac660846be1e08c235d282b33a5319acf843c60f7d93ed242b2dfccc8",
-    "bytes": 41152036,
-    "lines": 20903,
-    "gzip_bytes": 7995289,
-    "path": "llm-dlc/traces/01a25247-4ff0-7c01-9817-f65cc4d00a6b/logs/a1696c3ac660846be1e08c235d282b33a5319acf843c60f7d93ed242b2dfccc8.jsonl.gz"
+    "sha256": "34a346139a17e0f3a36fd62d5648a041e6388ff6e1780abdce174d91ac6e8b32",
+    "bytes": 48548859,
+    "lines": 24235,
+    "gzip_bytes": 9475862,
+    "path": "llm-dlc/traces/01a25247-4ff0-7c01-9817-f65cc4d00a6b/logs/34a346139a17e0f3a36fd62d5648a041e6388ff6e1780abdce174d91ac6e8b32.jsonl.gz"
   },
   "subagents": [],
   "commits": [
@@ -1034,27 +1093,91 @@
     },
     {
       "change_id": "xwnzvvqqnmsvzqnywmtomknnpxwwtxus",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "1e0289433192c4ccac20e27cc00f4a160620cb7d",
+      "immutable": true,
       "summary": "Seal round 2 of event-driven-commits-hardening",
       "body": "Every membership of round 2 of the brief event-driven-commits-hardening has a landed report or a recorded disposition (1 reported). The results receipt llm-dlc/loops/rounds/event-driven-commits-hardening/2/results/0692bcde6264098f768934b311f6c54c6ffffc8ffb08714c0e867e20170c90cd.json is the round's one record of them, and llm-dlc/loops/rounds/event-driven-commits-hardening/2/results/0692bcde6264098f768934b311f6c54c6ffffc8ffb08714c0e867e20170c90cd.md is what the brief's next phase is given.",
       "log_sha256": "07e9f657decd66184b6fabd1fa9cd2579d760c62e8925397606bae44d194654d"
     },
     {
       "change_id": "oxnzmpprpmywktslqztszlwvwuxxtxzr",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "f6cfd27301a653a928f3e300604115e32971cbf3",
+      "immutable": true,
       "summary": "Verify the independent JUnit checkpoint and select its covered repair",
       "body": "Round 2 sealed the fresh JUnit reassessment at 0692bcde6264. Its landed review preserves the revision-1 registration, all 39 outputs of job 20261208-181053-pr-junit-framework-6-review-e8fa692f, 26 finite grades and four open schedule grades. Both deliveries used the original receipt. No replacement proof job was submitted.\n\nThe reassessment reader recomputed the seal, read the landed Git blobs, compared the original claims and checked the staged checkpoint and gate against the actual test record. Repair 69c20ef2511f changed only the two script inventories. Its independent full default run acdd7d5e48234ee88291f638a165d03b executed 3,895 tests across 248 suites and skipped 25 tests. The release gate accepted the exact tree without an override. Changed-test selection found no applicable suite for the experiment reader.\n\nSelected this repair under local staging order b26876ee3b2d9b60d10617370a48bad816a26a6c36d6a9560e453ea14aaa1f36. The original B order stays held. The remaining decision compares both tagged inventories, both case receipts and the fresh reader after redelivery.",
       "log_sha256": "07e9f657decd66184b6fabd1fa9cd2579d760c62e8925397606bae44d194654d"
     },
     {
       "change_id": "nrnqlvsxsvptspsonunoysymlyssrqwx",
-      "commit_id": null,
-      "immutable": false,
+      "commit_id": "0bfb8dd99e270734da57e5838a8a3dd6ab321487",
+      "immutable": true,
       "summary": "Verify both staged releases and replay the two real case receipts",
       "body": "The private staging remote advanced main from Pulsar A to the inventory-corrected JUnit revision 69c20ef2511f and created annotated tag 7c68e2f02553. A’s tag still targets A. JUnit’s original B remains untagged with its first failed gate intact. The repair’s separate order b26876ee3b2d reused B’s served bytes and settled the additional checkpoint original. Fresh readers verified each range against remote Git, both public cuts by digest and length, and all four originals in the repair’s archived inventory.\n\nTwo live redeliveries returned the original case receipts. Rebuilding 45 events with external actions disabled recovered six identical views. Both runs preserved reader hashes, ref targets, transfer attempts and job counts. The first 30-event interval remains independently replayable. The new full-suite receipt belongs to the inventory revision. The two JUnit schedule claims remain open on each pin.\n\nVerified the independent queue seal and all 39 outputs of original job 20261208-181053-pr-junit-framework-6-review-e8fa692f. One fresh Pulsar job, 20261209-193857-pr-pulsar-25988-a5e9-review-e0ea77e9, served both historical pins. All 11 targeted publication, recovery and review tests passed, and the cold restore after settlement returned 1,342,140 verified bytes with the Pulsar producer absent. Both original PR positions and the named repair are scored. Briefs 04 and 07 can use these local rehearsal results. The stopping point is reached.",
       "log_sha256": "a1696c3ac660846be1e08c235d282b33a5319acf843c60f7d93ed242b2dfccc8"
+    },
+    {
+      "change_id": "zzywkuqkuuokqtyusvuprypwrlxonuus",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register twelve disclosed PRs for first-attempt evidence",
+      "body": "The parent owns twelve named first-evidence-v1 comparisons on the original Transfer-20 pins. The ordinary proof intake returned submission f6f712047cb4. The fixed study audit reopened all 20 positions, 52 measurements and 307 links and rejected eight changed outputs. The next decision is which registered calls can reuse a matching deployment and which need one fresh observation.",
+      "log_sha256": "2bbf65e357d0724804ef9a63d5a606678ecba39c38f6093259bc6532d2947ee3"
+    },
+    {
+      "change_id": "uwotkpuvtmrxyqtsqnqlwxuxvzoruvks",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bind each public call to its loaded classes (verification pending)",
+      "body": "The ordinary JVM observer checks the classes reached by each registered call against prepared providers, class bytes and the separately compiled caller. Two targeted tests passed, including a different provider ahead in the classpath and a different same-name caller that both return the expected value.\n\nJob 20261210-010252-first-evidence-call-direct-parser-0603aa59 checks the original jsoup 2615 direct-parser and clean-close histories, with the original facade mistake as a negative control on each revision. The next decision compares that receipt with the archived selector census and independent controls.",
+      "log_sha256": "16b2588be0166b37d5d3a1ba4be2c55b6a085236f6420265e6a9dc4be8fa650f"
+    },
+    {
+      "change_id": "qtsvxyvsrvrtqnuqzlqkrlnlmvvyxqtp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check registered project inputs before allocating a job attempt",
+      "body": "The generated job records each consumed input and its existing ordered worker key. Runner admission and the queue view authenticate the frozen Git tree and identify a changed adapter or missing file. The worker independently checks its exported checkout. The real runner on a disposable repository admitted the unchanged registration once across two deliveries and allocated zero attempts for both altered registrations.\n\nThe selected regression run passed 111 of 114 suites initially. The format compatibility assertion and two fixtures that replace the worker key exposed integration errors. Both format and runner regressions, all 11 case-helper tests and all 15 routing tests passed after correction. The next check is to qualify the eight archived selector registrations through the ordinary review.",
+      "log_sha256": "9ddacd3a7a51b5a415fd229c02e19123ddc7d9e60401f1d64dc5d697e66d8e46"
+    },
+    {
+      "change_id": "kspwmxwqxsvxyxovpqykpqzzunuqnltx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Admit three original consumer deployments (verification pending)",
+      "body": "Bind the selected setup tasks, JDK, ordered archive and relevant provider identities to each original caller. Spring 37234, jsoup 2595 and Resilience4j 2510 each passed preflight. Removing the observation receipt or the required provider stopped each case before dispatch. Existing test receipts reached the requested build level. The new work measures class-load evidence missing from the historical calls.\n\nBatch first-evidence-original-callers contains 20261210-010252-first-evidence-origi-case-01-815f7a52, 20261210-010252-first-evidence-origi-case-07-afce4d43 and 20261210-010252-first-evidence-origi-case-10-0f343fd1. Next compare their public readbacks and unchanged controls with the registered historical measurements, recording the first blocker if any.",
+      "log_sha256": "0f3ff9be60bf29880577682046779ab26efa8c70fdb6e16cb7ec8c2077a03f28"
+    },
+    {
+      "change_id": "rllxpzynosxxvwynxmxtxqrplomumnwk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Qualify first-attempt PR receipts in review (verification pending)",
+      "body": "The ordinary publisher now binds complete finite selector sets, checked bytecode rules and scoped consumer observations to their original registrations, classes, deployments, independent controls and collector outputs. Twelve disclosed successor reviews regenerated identically twice. Eight drivers covered 44 selector/revision observations, three for preservation-only drivers. The signed-offset and nested-search rules qualified. Removing, duplicating or swapping selectors, methods, original classes or a checker identity triggered the registered controls. The altered Guava loop kept original metadata but its rejected checker result now withholds qualification.\n\nAll four new consumer jobs passed: 20261210-010252-first-evidence-call-direct-parser-0603aa59, 20261210-010252-first-evidence-origi-case-01-815f7a52, 20261210-010252-first-evidence-origi-case-07-afce4d43 and 20261210-010252-first-evidence-origi-case-10-0f343fd1. Setup regressions cover named tests, an executed parent failure, skipped and missing cases, immutable family records, and a re-pin that preserves its prior source decision. The three writer review tests, both private preparation tests, five semantic controls, all 32 role-mapping tests and the named-report pipeline rehearsal passed.\n\nNext read job 20261210-015235-publish-the-twelve-first-evidence-review-120b09dd2620. It exercises all twelve real registrations on an isolated canonical writer and compares two deliveries with the proof inventory. Then freeze the measured product and qualifier for briefs 05 and 09. The original Jackson public diagnostic and original H2 write ordering remain open.",
+      "log_sha256": "ea753345514094b652b3d7f0e5f18d120d164115802438b293d1988eab5732a2"
+    },
+    {
+      "change_id": "xvytztmqtpktxpxltzkpmrtymnnxlmnq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Qualify new public selector domains (verification pending)",
+      "body": "The ordinary plan, job and publisher now accept a finite selector guard for a new public comparison. The publisher binds each selector to the actual argument, original deployment, separately compiled caller and unchanged control. It preserves the strict checker grade and remaining schedules separately. Generation guidance registers the plausible wrong implementation, discriminator, control and remaining question. All twelve disclosed cases were republished twice on the same qualifier. The new regular-job regression rejected missing, duplicate and substituted observations and kept a complete schedule-dependent sample open.\n\nThe earlier implementation passed all 155 affected suites, executing 2,723 tests. The first isolated writer test 20261210-015235-publish-the-twelve-first-evidence-review-120b09dd2620 failed during staging import, before any review. The corrected sparse installer follows the actual renderer imports and its 45-second, 900 MiB installation control prepared the real Spring review on the earlier frozen source. Five receipt-control tests, both private preparation tests, the new regular-job test and the original study audit passed.\n\nNext read the separately recorded corrected writer test 20261210-022233-publish-the-twelve-first-evidence-review. Compare both deliveries and all twelve public Markdown and JSON digests to the registered results, then record the final quality, costs and disclosed materials for the independent 05 and 09 evaluations. No unresolved upstream proof was restarted.",
+      "log_sha256": "b40c8e5be7dbc5b0fdb537e697a3117e30fd1c2f04216e7e639a4b6ce72ded5f"
+    },
+    {
+      "change_id": "ymzotlnllptszktkmqrxxunukskwvuut",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Mirror published facts in the review rehearsal (verification pending)",
+      "body": "The second staging test stopped at the writer’s human-decision check. Its empty stand-in origin did not contain the already published baseline. The rehearsal now reads the actual main and develop refs, checks that both candidate policy files have the exact bytes on published main, and imports the real publication revsets into its isolated checkout. A 900 MiB smoke run published the complete Spring review and read it back through Git. The decision guard stayed active.\n\nBoth first test receipts and their conditions for another test are retained. Next read corrected delivery test 20261210-023014-publish-the-twelve-first-evidence-review on the unchanged product freeze 595a286feea8. It must publish and redeliver all twelve comparisons with no additional proof jobs. The four original-JVM jobs and their grades are unchanged.",
+      "log_sha256": "86ef2aacdbb04909b5d60b5104288a064b8ca27bed76d4e19d899b34f267e9ed"
+    },
+    {
+      "change_id": "zmsmwkvwnnpswlynvsorolyotmvpswpr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Freeze the twelve first-attempt reviews and their canonical publication evidence",
+      "body": "The ordinary writer accepted one generation for each disclosed comparison. Job 20261210-023014-publish-the-twelve-first-evidence-review delivered every comparison twice. A separate Git read verified all 24 Markdown and JSON outputs, the same settled commit and zero replacement proof jobs. The receipt audit reopens the committed collector, the original case controls and all 44 finite observations. Frozen registrations keep their original collector location after landing and reject an implicit revision.\n\nFour assisted JVM launches recovered the central behavior and control in five historical misses. Two conditional bytecode rules qualified. The frozen Transfer-20 audit still reads 20 positions and 52 measurements. The product at 595a286feea8 and its writer fixture passed all 156 affected suites, 2,724 tests with zero skipped, on run e74bbc9142fa433a9845fc4a03c0c68c. Re-registering all twelve plans, repeated ordinary publication, and controls for changed totals, digests, plans and receipt locations passed.\n\nBrief 04 stops here. Leave the original Jackson diagnostic and H2 write ordering open for their recorded inputs. The 05 commissioning evaluator and the unseen 09 cohort receive the versioned plans, disclosed materials, cost ledger, ordinary submission and receipt lookup. The shared watcher owns landing the domain line.",
+      "log_sha256": "34a346139a17e0f3a36fd62d5648a041e6388ff6e1780abdce174d91ac6e8b32"
     }
   ],
   "logs": {
@@ -1082,6 +1205,12 @@
       "gzip_bytes": 7912547,
       "url": null
     },
+    "0f3ff9be60bf29880577682046779ab26efa8c70fdb6e16cb7ec8c2077a03f28": {
+      "bytes": 44944741,
+      "lines": 22050,
+      "gzip_bytes": 8825023,
+      "url": null
+    },
     "10d59629163d4a03cae5517bf8fc2b9a2a4fa352d94e0dc6b11f847ec5efa1ee": {
       "bytes": 31407670,
       "lines": 16412,
@@ -1098,6 +1227,12 @@
       "bytes": 24851550,
       "lines": 13070,
       "gzip_bytes": 4774203,
+      "url": null
+    },
+    "16b2588be0166b37d5d3a1ba4be2c55b6a085236f6420265e6a9dc4be8fa650f": {
+      "bytes": 44289437,
+      "lines": 21739,
+      "gzip_bytes": 8702010,
       "url": null
     },
     "1c0cf8e36376e3e8a1b9974ed9c87aa8e167407fd8768f390684e78707ea2fcd": {
@@ -1130,6 +1265,12 @@
       "gzip_bytes": 5625392,
       "url": null
     },
+    "2bbf65e357d0724804ef9a63d5a606678ecba39c38f6093259bc6532d2947ee3": {
+      "bytes": 43574282,
+      "lines": 21452,
+      "gzip_bytes": 8564034,
+      "url": null
+    },
     "2f9dc51908a3273d6e3533d693a55f89780f668e1490fabd612cfc6a85af5e01": {
       "bytes": 22883289,
       "lines": 12130,
@@ -1146,6 +1287,12 @@
       "bytes": 30504635,
       "lines": 15695,
       "gzip_bytes": 5909977,
+      "url": null
+    },
+    "34a346139a17e0f3a36fd62d5648a041e6388ff6e1780abdce174d91ac6e8b32": {
+      "bytes": 48548859,
+      "lines": 24235,
+      "gzip_bytes": 9475862,
       "url": null
     },
     "39109f76e0bf4d237512ff198eacb2e3878c18e398a82954ffe852d499d2ea92": {
@@ -1310,6 +1457,12 @@
       "gzip_bytes": 2309147,
       "url": null
     },
+    "86ef2aacdbb04909b5d60b5104288a064b8ca27bed76d4e19d899b34f267e9ed": {
+      "bytes": 47163516,
+      "lines": 23565,
+      "gzip_bytes": 9188478,
+      "url": null
+    },
     "94ca63fd112a675e64ae4e10dea9c047cd82513a474f2d0205dc05059573a8a7": {
       "bytes": 11992612,
       "lines": 5795,
@@ -1332,6 +1485,12 @@
       "bytes": 26127800,
       "lines": 13745,
       "gzip_bytes": 5017313,
+      "url": null
+    },
+    "9ddacd3a7a51b5a415fd229c02e19123ddc7d9e60401f1d64dc5d697e66d8e46": {
+      "bytes": 44482323,
+      "lines": 21829,
+      "gzip_bytes": 8737432,
       "url": null
     },
     "9e4d4631ab631b57be61d27b831a332e3479d3a1f518de021a1bd188e5023d7e": {
@@ -1368,6 +1527,12 @@
       "bytes": 20538055,
       "lines": 11209,
       "gzip_bytes": 3872049,
+      "url": null
+    },
+    "b40c8e5be7dbc5b0fdb537e697a3117e30fd1c2f04216e7e639a4b6ce72ded5f": {
+      "bytes": 46991866,
+      "lines": 23418,
+      "gzip_bytes": 9162906,
       "url": null
     },
     "b76903b66616172e0c416ee8ba47011538715a2085722804655ed977028af006": {
@@ -1446,6 +1611,12 @@
       "bytes": 15386561,
       "lines": 7645,
       "gzip_bytes": 2951351,
+      "url": null
+    },
+    "ea753345514094b652b3d7f0e5f18d120d164115802438b293d1988eab5732a2": {
+      "bytes": 46334175,
+      "lines": 22932,
+      "gzip_bytes": 9058311,
       "url": null
     },
     "f3fcc3ffa255cd075a8762c4b69a796217779b4e88d6b6263a935f7e12ceb59b": {

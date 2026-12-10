@@ -22,6 +22,14 @@ Once the plan selects a caller, `original-deployment.json` combines those invent
 
 Setup artifact manifests can include a `members` map of ZIP names to SHA-256s of their uncompressed bytes. On a whole-JAR mismatch the worker compares the executed archive with that inventory. The review names added, removed and changed members, or reports identical contents. Earlier receipts with only selected class hashes retain their limited coverage. The full archive digests still identify both builds.
 
+## Finite domains and observer controls
+
+Register `observerChallenge` on the claim before submitting its job. State the plausible alternative, the public observation that distinguishes it and an independent control. A scoped preservation claim also names the stronger question still open. Both review formats retain this registration.
+
+For a new public-comparison caller, a plan's `finiteDomains` contains `project-finite-domain/v1` records. Each names an aggregate `claim`, a separate unchanged `control` history, a `deployment`, its `runtimeSha256` and the exact `callerClasses` per side. Register the `parameter` (name and type), `guard`, `selectorArgument` and `histories` (one `question` and typed `selector` per value). Give the ordinary public `trueOutcome` and `falseOutcome`, boolean `prediction` per side, `deterministic`, and `remaining` lists for `symbolicInputs`, `schedules` and `environment`. An optional `strictClaim` retains its own grade. The publisher reads the regular project job's registered arguments, both deployments, control and collected observations. Each selector must occur exactly once. The complete finite answer applies to that guard on the pinned JVM.
+
+For an existing receipt, the `firstEvidence` binding selects the collector job, output digest, original source and versioned rule. The four first-stop replays and the checked-method examples give the full registrations and lookup commands. [First-attempt evidence results](loops/pr-first-attempt-evidence-brief-results.md)
+
 ## A brief that delegates rounds
 
 With `proofMode=single-parent` (the product default), the domain session implements the change and proves its PR examples in the same run. Use the prepared comparison and setup receipts, register claims and controls before measurement, submit jobs, and publish the requested evidence. The session can work on another obligation while those jobs run and return to the first after compaction. Request missing preparation through the setup procedure. Brief writing and setup keep their own handoffs.

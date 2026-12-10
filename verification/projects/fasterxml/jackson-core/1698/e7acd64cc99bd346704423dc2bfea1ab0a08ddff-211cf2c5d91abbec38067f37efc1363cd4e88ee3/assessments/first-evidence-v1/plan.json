@@ -1,0 +1,159 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/fasterxml/jackson-core/pull/1698",
+  "assessment": "first-evidence-v1",
+  "routingSha256": "cff6a7dcbb6fe704a032c007c4f6259f919e1d6360f0f33dd1fca6f5353b62ab",
+  "revisions": {
+    "parent": "e7acd64cc99bd346704423dc2bfea1ab0a08ddff",
+    "fix": "211cf2c5d91abbec38067f37efc1363cd4e88ee3"
+  },
+  "summary": "Check short-token spelling, error-report configuration use and blocking and nonblocking parser compatibility at both Jackson Core pins.",
+  "claims": [
+    {
+      "id": "central",
+      "role": "Intent",
+      "statement": "Check short-token spelling, error-report configuration use and blocking and nonblocking parser compatibility at both Jackson Core pins.",
+      "subjectId": "subject-717b9bb83eab",
+      "basis": "Original independent Transfer-20 question.",
+      "domain": "The original change question.",
+      "falsifier": "An observation of the actual policy or ordering on the original deployment.",
+      "control": "matched-oracle",
+      "blocker": "The registered readback measures preservation alone."
+    },
+    {
+      "id": "matched-domain",
+      "role": "Preservation",
+      "statement": "The installed factory configuration reports 8; the selected real parser returns START_ARRAY, VALUE_TRUE and END_ARRAY and is closed.",
+      "subjectId": "subject-717b9bb83eab",
+      "domain": "The installed factory configuration reports 8; the selected real parser returns START_ARRAY, VALUE_TRUE and END_ARRAY and is closed.",
+      "basis": "A caller that omits one branch or repeats an easy selector could appear to agree. Require exactly one readback for every value allowed by the compiled driver's registered guard.",
+      "falsifier": "A caller that omits one branch or repeats an easy selector could appear to agree. Require exactly one readback for every value allowed by the compiled driver's registered guard.",
+      "control": "matched-oracle"
+    },
+    {
+      "id": "matched-oracle",
+      "role": "Control",
+      "statement": "The separately registered control agrees with the original observations on both revisions.",
+      "subjectId": "subject-717b9bb83eab",
+      "domain": "The installed factory configuration reports 8; the selected real parser returns START_ARRAY, VALUE_TRUE and END_ARRAY and is closed.",
+      "basis": "A caller that omits one branch or repeats an easy selector could appear to agree. Require exactly one readback for every value allowed by the compiled driver's registered guard.",
+      "falsifier": "A caller that omits one branch or repeats an easy selector could appear to agree. Require exactly one readback for every value allowed by the compiled driver's registered guard.",
+      "control": "matched-oracle"
+    }
+  ],
+  "questions": [],
+  "originalPlan": {
+    "path": "verification/projects/fasterxml/jackson-core/1698/e7acd64cc99bd346704423dc2bfea1ab0a08ddff-211cf2c5d91abbec38067f37efc1363cd4e88ee3/plan.json",
+    "sha256": "773557d18e82ce0f6347c57362773b58d627bb67a146a9de6e1553ea11048105"
+  },
+  "firstEvidence": {
+    "version": "first-attempt-evidence/v1",
+    "implementationSha256": "ab9ed11bfe7c2d67de6f34a49d151c1862493ed3843ca3accc8bf3f1e29dc8e8",
+    "rules": [
+      {
+        "profile": "finite-selector/v1",
+        "claim": "matched-domain",
+        "control": "matched-oracle",
+        "scope": "The installed factory configuration reports 8; the selected real parser returns START_ARRAY, VALUE_TRUE and END_ARRAY and is closed.",
+        "challenge": "A caller that omits one branch or repeats an easy selector could appear to agree. Require exactly one readback for every value allowed by the compiled driver's registered guard.",
+        "collector": {
+          "job": "20261205-020000-java-pr-proof-transf-matched-03-63e13785",
+          "source": "9653d449eee2f10cf2fe157543478f6091ef85a6",
+          "receiptSha256": "a71e12087c777eb2f7280062bd1b447135e9af21aa67628ffba5e76ffbe500b5",
+          "commands": [
+            "python3 verification/experiments/java-pr-proof-transfer-20/execute.py verification/experiments/java-pr-proof-transfer-20/tasks/matched/03.json df2bdd2a5e8893ae5382b7abfaa29713a5023484a2757eaf582b2f811667a2a4"
+          ],
+          "output": "verification/experiments/java-pr-proof-transfer-20/measurements/matched/03/20261205-020000-java-pr-proof-transf-matched-03-63e13785/result.json",
+          "outputSha256": "5bbec1ca0b839f72bae3096b0d3cd9e5f27d9b73bfd5c6594efa883336a58dab"
+        },
+        "task": {
+          "path": "verification/experiments/java-pr-proof-transfer-20/tasks/matched/03.json",
+          "sha256": "df2bdd2a5e8893ae5382b7abfaa29713a5023484a2757eaf582b2f811667a2a4"
+        },
+        "driver": {
+          "path": "verification/experiments/java-pr-proof-transfer-20/matched/M03.java",
+          "sha256": "b39f66bdfafa3486dc3b624c0cbb3075b089ea58cbfb69622465651c7ace98f0"
+        },
+        "registration": {
+          "path": "verification/experiments/java-pr-proof-transfer-20/matched/matched.json",
+          "sha256": "dbd2f9ee262c27ae92b6a20eb05070d20229db603f683e0a928785dcf750aad1"
+        },
+        "gradeRevision": "3491ea2127f8e0483d87de6f547322926d324109",
+        "grades": {
+          "path": "verification/experiments/java-pr-proof-transfer-20/engine-grades.json",
+          "sha256": "7acde487c278886e00fd6346bec979274da3d1de2925e52e3d8c5e631dde7147"
+        },
+        "field": "validTokensLimitAndClose",
+        "class": "com.fasterxml.jackson.core.M03",
+        "guard": "true",
+        "jdk": {
+          "id": "jdk-21.0.13-9-LTS",
+          "lockTree": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "release": "f83f6dcc966043c93cd498ac8e7ee7c310852074970d62c702e4ad2710002898"
+        },
+        "callerClasses": {
+          "com/fasterxml/jackson/core/M03.class": "028542c974a3a48b29f2f39f81004ac155d0bf71cb15a0521f40ea070aa81e5e"
+        },
+        "deployments": {
+          "parent": "ffa296760fbde05c7c519d7e13c1b8e9e3d991a216230e3f3c023ad66c1c2947",
+          "fix": "39eaa3f9a89a43e1e20d183cab8f48e37cf71da77a8d24a6b53dcf74865efe69"
+        },
+        "prediction": {
+          "parent": true,
+          "fix": true
+        },
+        "remaining": {
+          "symbolicInputs": [],
+          "schedules": [],
+          "environment": [
+            "Other deployments and histories outside this driver require separate evidence."
+          ]
+        },
+        "role": "Preservation",
+        "revisions": {
+          "parent": "e7acd64cc99bd346704423dc2bfea1ab0a08ddff",
+          "fix": "211cf2c5d91abbec38067f37efc1363cd4e88ee3"
+        }
+      }
+    ]
+  },
+  "limitations": [
+    "Disclosed successor assessment. Original first attempts retain their frozen scores."
+  ],
+  "observerChallenge": {
+    "profile": "diagnostic-limit/v1",
+    "alternatives": [
+      "honors-limit",
+      "reads-limit-only"
+    ],
+    "alternative": "An implementation can read the configured limit and retain ordinary diagnostic spelling while ignoring the display limit.",
+    "observation": "displayed length at the configured synthetic limit",
+    "independentControl": "unchanged short diagnostic",
+    "weak": "configurationRead",
+    "distinguishing": "displayedLength",
+    "controlField": "ordinaryLabel",
+    "expectedControl": "ok",
+    "fixture": {
+      "label": "ordinary sample",
+      "limit": 4,
+      "ordinary": "ok"
+    },
+    "remainingQuestion": "The retained original JVM driver parsed valid input. A receipt of the original public diagnostic would establish how that deployment applied the limit."
+  },
+  "environments": {
+    "compile": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "observation": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    }
+  }
+}

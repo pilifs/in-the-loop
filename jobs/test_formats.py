@@ -73,6 +73,56 @@ class SecondFormat(unittest.TestCase):
 
 
 class AJobThatIsNotVerification(SecondFormat):
+    def test_named_parent_and_fix_reports_survive_a_zero_test_preparation(self):
+        script = self.repo.dir / "example-test.py"
+        script.write_text("""import pathlib, sys, unittest
+from xml.etree import ElementTree as xml
+side, dest = sys.argv[1:]
+class Change(unittest.TestCase):
+    def test_value(self):
+        if side == 'skip':
+            self.skipTest('optional fixture absent')
+        self.assertEqual(side, 'fix')
+result = unittest.TestResult()
+Change('test_value').run(result)
+suite = xml.Element('testsuite', name='Change')
+case = xml.SubElement(suite,'testcase',classname='Change',name='test_value')
+if result.failures: xml.SubElement(case,'failure')
+if result.skipped: xml.SubElement(case,'skipped',message=result.skipped[0][1])
+target = pathlib.Path(dest)
+target.parent.mkdir(parents=True,exist_ok=True)
+xml.ElementTree(suite).write(target)
+sys.exit(0 if result.wasSuccessful() else 1)
+""")
+        test = "Change.test_value"
+        ids = {}
+        for fixture in ("both", "missing", "skipped"):
+            ident = self.repo.submit2("Named test "+fixture,"test","--run","true")
+            job = self.repo.job(ident)
+            job["steps"] = [{"name":"prepare","run":"true","phase":"build"}]
+            for side in ("parent","fix"):
+                mode = "skip" if fixture=="skipped" and side=="fix" else side
+                report = f"actual/{side}/results.xml"
+                population = ["Change.absent"] if fixture=="missing" and side=="fix" else [test]
+                promise = {"population":population,"changed":population,"reports":[report],
+                           **({"failing":[test]} if side=="parent" else {})}
+                job["steps"].append({"name":side,"run":f"python3 example-test.py {mode} {report}","phase":"test",
+                                     "promises":{"tests":promise},"expectExit":1 if side=="parent" else 0})
+            self.repo.job_path(ident).write_text(json.dumps(job))
+            ids[fixture] = ident
+        self.repo.commit("Registered evidence steps")
+        self.repo.pipeline("run","--rev","HEAD")
+        for fixture,ident in ids.items():
+            result = self.repo.result(ident,collected=False)
+            prep,parent,fix = result["steps"]
+            self.assertEqual(prep["status"],"passed")
+            self.assertEqual((parent["status"],parent["evidence"][0]["failed"]),("passed",1))
+            self.assertEqual(fix["status"],"passed" if fixture=="both" else "failed")
+            if fixture=="skipped":
+                self.assertIn("optional fixture absent",str(fix["unmet"]))
+            if fixture=="missing":
+                self.assertIn("Change.absent",str(fix["unmet"]))
+
     def test_a_non_java_job_is_submitted_scheduled_kept_reported_and_retried_where_no_checker_is_installed(self):
         bare = self.bare_path()
         (self.repo.dir / "README.md").write_text("what the artifact is made from\n")

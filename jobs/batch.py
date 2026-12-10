@@ -54,7 +54,7 @@ VIEW_SCHEMA = "itl-job-batch-view/v1"
 FOLDER = "verification/batches"
 NAME = re.compile(r"^[a-z0-9][a-z0-9-]{0,60}$")
 # What a row asks to be done: a change to any of these is other work. Everything else describes or estimates it.
-WORK_KEYS = ("purpose", "workload", "steps", "environment", "outputs", "requires", "needs", "source", "stopOnFailure", "case")
+WORK_KEYS = ("purpose", "workload", "steps", "environment", "outputs", "requires", "needs", "source", "stopOnFailure", "case", "projectWork")
 # A row in one of these states is not going to change by waiting: it has a result, or it will not start as things are.
 # Finished where this working copy cannot read it yet: its result is staged in another workspace, whose collect brings it.
 STAGED_ELSEWHERE = "staged-elsewhere"

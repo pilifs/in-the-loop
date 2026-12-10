@@ -8,9 +8,10 @@ from project_evidence import digest
 
 
 def original_bytes(root, revision, path):
+    from review_preparation import git_root
     if not re.fullmatch("[a-f0-9]{40}", revision):
         raise project_pr.Problem("evidence reuse needs the full immutable repository commit")
-    source = subprocess.run(["git", "-C", str(root), "cat-file", "blob", revision + ":" + path.as_posix()],
+    source = subprocess.run(["git", "-C", str(git_root(root)), "cat-file", "blob", revision + ":" + path.as_posix()],
                             capture_output=True)
     if source.returncode:
         raise project_pr.Problem(f"prior evidence is unavailable at {revision[:12]} in {path}")

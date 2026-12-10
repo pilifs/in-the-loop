@@ -96,6 +96,15 @@
         }
       }
     },
+    "projectWork": {
+      "description": "The frozen project files and ordered work key checked before a generated project job may start.",
+      "type": "object", "required": ["directory", "key", "inputs"], "additionalProperties": false,
+      "properties": {
+        "directory": {"type": "string", "minLength": 1},
+        "key": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "inputs": {"type": "object", "minProperties": 1, "additionalProperties": {"type": "string", "pattern": "^[0-9a-f]{64}$"}}
+      }
+    },
     "stopOnFailure": {"description": "Skip the later steps once one does not pass. Default true.", "type": "boolean"},
     "outputs": {
       "description": "Files or directories, relative to the repo root, that the job writes and that should come back into the repo: an example's result.json and README.md, say. Only files that differ from the job's commit are kept.",

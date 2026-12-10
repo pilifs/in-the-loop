@@ -48,7 +48,7 @@ def _count(text: str, word: str) -> int:
     return int(m[1]) if m else 0
 
 
-def from_reports(root: Path, patterns: list[str], since: float | None = None) -> dict | None:
+def from_reports(root: Path, patterns: list[str], since: float | None = None, population=None) -> dict | None:
     """The tests that JUnit XML reports record, or None when no file matches. A report that cannot be read is
     counted as one, and named: a damaged report is not evidence of nothing. With `since`, only reports written
     from that time on: what was there before the step began is not what it ran."""
@@ -60,19 +60,28 @@ def from_reports(root: Path, patterns: list[str], since: float | None = None) ->
     record = {"source": "junit-xml", "reports": len(files), "suites": [], "executed": 0, "failed": 0, "errors": 0,
               "skipped": 0, "failing": [], "erroring": [], "unreadable": []}
     for name in files:
+        if population is not None and not Path(name).resolve().is_relative_to(Path(root).resolve()):
+            record["unreadable"].append(f"{Path(name).name}: report outside the named task's directory")
+            continue
         try:
             top = ET.parse(name).getroot()
         except (ET.ParseError, OSError) as e:
             record["unreadable"].append(f"{Path(name).name}: {e}")
             continue
-        for suite in ([top] if top.tag == "testsuite" else top.iter("testsuite")):
-            cases = list(suite.iter("testcase"))
+        for suite in top.iter("testsuite"):
+            cases = list(suite.findall("testcase"))
             skipped = sum(1 for c in cases if c.find("skipped") is not None)
             record["suites"].append(suite.get("name") or Path(name).stem)
             record["executed"] += len(cases) - skipped
             record["skipped"] += skipped
             for case in cases:
                 label = f"{case.get('classname')}.{case.get('name')}" if case.get("classname") else str(case.get("name"))
+                if population is not None and label in population:
+                    outcome = next((s for s in ("skipped", "failure", "error") if case.find(s) is not None), "passed")
+                    entry = {"test":label, "outcome":outcome, "report":str(Path(name).relative_to(root))}
+                    if outcome == "skipped":
+                        entry["reason"] = case.find("skipped").get("message") or case.findtext("skipped") or "no reason reported"
+                    record.setdefault("population", []).append(entry)
                 if case.find("failure") is not None:
                     record["failed"] += 1
                     record["failing"].append(label)
@@ -229,8 +238,9 @@ def tests(promise: dict, work: Path, log: Path, since: float | None = None) -> d
     """The record of a step that promised tests: what executed, by the best source there is, or that nothing says
     any did (`source: none`, executed 0), which is a fact of its own and not a count of zero from a report."""
     specific = promise.get("reader") == "repository-test-runner"
-    record = from_reports(work, promise["reports"], since) if promise.get("reports") and not specific else None
-    if record is None:
+    named = promise.get("population")
+    record = from_reports(work, promise["reports"], since, named) if promise.get("reports") and not specific else None
+    if record is None and named is None:
         record = from_log(log, repository_only=specific)
     if record is None:
         looked = (f"no file matches {', '.join(promise['reports'])}, and " if promise.get("reports") else "") + \
@@ -241,6 +251,8 @@ def tests(promise: dict, work: Path, log: Path, since: float | None = None) -> d
                   "failing": [], "erroring": [], "unreadable": []}
     record["type"] = "tests"
     record["promised"] = {"min": promise.get("min", 1), **({"failing": sorted(promise["failing"])} if promise.get("failing") else {})}
+    if named is not None:
+        record["promised"].update(population=named, changed=promise.get("changed", []), reports=promise.get("reports", []))
     if specific:
         record["promised"]["reader"] = promise["reader"]
     record["unmet"] = kept(promise, record)
@@ -250,6 +262,17 @@ def tests(promise: dict, work: Path, log: Path, since: float | None = None) -> d
 def kept(promise: dict, record: dict) -> list[str]:
     """What of the promise the evidence does not show, in words; empty when it is kept."""
     unmet = []
+    if "population" in promise:
+        named = promise["population"]
+        rows = record.get("population", [])
+        if not named or len(set(named)) != len(named) or not set(promise.get("changed", [])) <= set(named):
+            unmet.append("declare a nonempty unique expected test population including the changed tests")
+        for test in named:
+            matches = [r for r in rows if r["test"] == test]
+            if len(matches) != 1:
+                unmet.append(f"{test}: expected one named observation, found {len(matches)}")
+            elif matches[0]["outcome"] == "skipped":
+                unmet.append(f"{test}: skipped ({matches[0]['reason']})")
     least = promise.get("min", 1)
     if record["executed"] < least:
         unmet.append(f"{record['executed']} test(s) executed, and the step promised at least {least}"
@@ -274,3 +297,17 @@ def kept(promise: dict, record: dict) -> list[str]:
     elif record["failed"] or record["errors"]:
         unmet.append(f"{record['failed']} test(s) failed and {record['errors']} ended in an error")
     return unmet
+
+
+def scoped_tests(promise, steps):
+    """Keep each step's actual outcomes, including a parent's expected assertion failure."""
+    expected = promise["byStep"]
+    observed = {row["name"]:row["testEvidence"] for row in steps if "testEvidence" in row}
+    result = {"source":"named steps", "steps":observed, "promised":{"min":promise["min"]},
+              "unmet":[f"{name}: missing named test step" for name in expected if name not in observed]}
+    for key in ("executed", "failed", "errors", "skipped", "reports"):
+        result[key] = sum(r.get(key,0) for r in observed.values())
+    result["unmet"].extend(f"{name}: {why}" for name,r in observed.items() for why in r["unmet"])
+    if result["executed"] < promise["min"]:
+        result["unmet"].append("the named steps did not execute the minimum test population")
+    return result

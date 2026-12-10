@@ -1,0 +1,199 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/jhy/jsoup/pull/2595",
+  "assessment": "first-evidence-v1",
+  "routingSha256": "535d7bfa930c4ad9abc894278c2304583f827e9e03961aef84bea341874f5413",
+  "revisions": {
+    "parent": "e333f6b60e216f31869aaad99e7146ee41dbae7b",
+    "fix": "444c5a5d9ebf958aa5e834841455bf74384b9297"
+  },
+  "summary": "Check HTML attribute identity and first-wins ordering, control-character readback, Unicode selector behavior, XML name settings, namespace selection and the japicmp comparison used by the build.",
+  "claims": [
+    {
+      "id": "matched-domain",
+      "role": "Intent",
+      "statement": "The mixed tag is x-Ä with the two distinguishable attributes and text ok, and the ASCII control has its expected folded spelling and value. Under htmlDefault and preserveCase, public normalizeTag trims spaces and retains the final U+000B.",
+      "subjectId": "subject-edc1f49c109d",
+      "domain": "The mixed tag is x-Ä with the two distinguishable attributes and text ok, and the ASCII control has its expected folded spelling and value. Under htmlDefault and preserveCase, public normalizeTag trims spaces and retains the final U+000B.",
+      "basis": "A caller that omits one branch or repeats an easy selector could appear to agree. Require exactly one readback for every value allowed by the compiled driver's registered guard.",
+      "falsifier": "A caller that omits one branch or repeats an easy selector could appear to agree. Require exactly one readback for every value allowed by the compiled driver's registered guard.",
+      "control": "matched-oracle"
+    },
+    {
+      "id": "matched-oracle",
+      "role": "Control",
+      "statement": "The separately registered control agrees with the original observations on both revisions.",
+      "subjectId": "subject-edc1f49c109d",
+      "domain": "The mixed tag is x-Ä with the two distinguishable attributes and text ok, and the ASCII control has its expected folded spelling and value. Under htmlDefault and preserveCase, public normalizeTag trims spaces and retains the final U+000B.",
+      "basis": "A caller that omits one branch or repeats an easy selector could appear to agree. Require exactly one readback for every value allowed by the compiled driver's registered guard.",
+      "falsifier": "A caller that omits one branch or repeats an easy selector could appear to agree. Require exactly one readback for every value allowed by the compiled driver's registered guard.",
+      "control": "matched-oracle"
+    },
+    {
+      "id": "consumer-change",
+      "role": "Intent",
+      "statement": "The original HTML caller distinguishes the two registered non-ASCII DOM names on the fixed revision.",
+      "subjectId": "subject-edc1f49c109d",
+      "domain": "The original HTML caller distinguishes the two registered non-ASCII DOM names on the fixed revision.",
+      "basis": "An ASCII-only observer can miss a non-ASCII identity change. The independent ASCII DOM lookup must still agree.",
+      "falsifier": "An ASCII-only observer can miss a non-ASCII identity change. The independent ASCII DOM lookup must still agree.",
+      "control": "consumer-control"
+    },
+    {
+      "id": "consumer-control",
+      "role": "Control",
+      "statement": "The separately registered control agrees with the original observations on both revisions.",
+      "subjectId": "subject-edc1f49c109d",
+      "domain": "The original HTML caller distinguishes the two registered non-ASCII DOM names on the fixed revision.",
+      "basis": "An ASCII-only observer can miss a non-ASCII identity change. The independent ASCII DOM lookup must still agree.",
+      "falsifier": "An ASCII-only observer can miss a non-ASCII identity change. The independent ASCII DOM lookup must still agree.",
+      "control": "consumer-control"
+    }
+  ],
+  "questions": [],
+  "originalPlan": {
+    "path": "verification/projects/jhy/jsoup/2595/e333f6b60e216f31869aaad99e7146ee41dbae7b-444c5a5d9ebf958aa5e834841455bf74384b9297/plan.json",
+    "sha256": "56e8388646b100e47e3bd15faa4c6b980e753ea00622b5d40d7788f53deaedc6"
+  },
+  "firstEvidence": {
+    "version": "first-attempt-evidence/v1",
+    "implementationSha256": "ab9ed11bfe7c2d67de6f34a49d151c1862493ed3843ca3accc8bf3f1e29dc8e8",
+    "rules": [
+      {
+        "profile": "finite-selector/v1",
+        "claim": "matched-domain",
+        "control": "matched-oracle",
+        "scope": "The mixed tag is x-Ä with the two distinguishable attributes and text ok, and the ASCII control has its expected folded spelling and value. Under htmlDefault and preserveCase, public normalizeTag trims spaces and retains the final U+000B.",
+        "challenge": "A caller that omits one branch or repeats an easy selector could appear to agree. Require exactly one readback for every value allowed by the compiled driver's registered guard.",
+        "collector": {
+          "job": "20261205-020000-java-pr-proof-transf-matched-07-d1367456",
+          "source": "9653d449eee2f10cf2fe157543478f6091ef85a6",
+          "receiptSha256": "1fb3a4253ca490adcdd14346a49c17b164f115f9acf1348ead7bc8389ce32ad2",
+          "commands": [
+            "python3 verification/experiments/java-pr-proof-transfer-20/execute.py verification/experiments/java-pr-proof-transfer-20/tasks/matched/07.json 1267f68b602a0645b6f906a75d2027c1c059ef88ca48ad170633cb5d6b2cf194"
+          ],
+          "output": "verification/experiments/java-pr-proof-transfer-20/measurements/matched/07/20261205-020000-java-pr-proof-transf-matched-07-d1367456/result.json",
+          "outputSha256": "a4c2f33de4a40bc605dfc555e8cafbdbb24da9877c52b013ef9a4757c379ada2"
+        },
+        "task": {
+          "path": "verification/experiments/java-pr-proof-transfer-20/tasks/matched/07.json",
+          "sha256": "1267f68b602a0645b6f906a75d2027c1c059ef88ca48ad170633cb5d6b2cf194"
+        },
+        "driver": {
+          "path": "verification/experiments/java-pr-proof-transfer-20/matched/M07.java",
+          "sha256": "b7a052850534284f100b0ecea0f405afb0e3285fd0e2badd4a01f3b64d596e7a"
+        },
+        "registration": {
+          "path": "verification/experiments/java-pr-proof-transfer-20/matched/matched.json",
+          "sha256": "dbd2f9ee262c27ae92b6a20eb05070d20229db603f683e0a928785dcf750aad1"
+        },
+        "gradeRevision": "3491ea2127f8e0483d87de6f547322926d324109",
+        "grades": {
+          "path": "verification/experiments/java-pr-proof-transfer-20/engine-grades.json",
+          "sha256": "7acde487c278886e00fd6346bec979274da3d1de2925e52e3d8c5e631dde7147"
+        },
+        "field": "nameAndValuesMatch",
+        "class": "M07",
+        "guard": "scenario >= 0 && scenario <= 3",
+        "jdk": {
+          "id": "jdk-21.0.13-9-LTS",
+          "lockTree": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "release": "f83f6dcc966043c93cd498ac8e7ee7c310852074970d62c702e4ad2710002898"
+        },
+        "callerClasses": {
+          "M07.class": "1bc0fddc24f18cb50edc61eaf143db6e0438b8d2510f3beb745c4573b1822683"
+        },
+        "deployments": {
+          "parent": "28ca403570674f2e501d2508339d5616522a0ef6fe8e54dfe6b99ff4138ff16c",
+          "fix": "40a83eb06420c1dff2f1d14e60527f39ea60e7938cb894ef939e900f49bc6f32"
+        },
+        "prediction": {
+          "parent": false,
+          "fix": true
+        },
+        "remaining": {
+          "symbolicInputs": [],
+          "schedules": [],
+          "environment": [
+            "Other deployments and histories outside this driver require separate evidence."
+          ]
+        },
+        "role": "Intent",
+        "revisions": {
+          "parent": "e333f6b60e216f31869aaad99e7146ee41dbae7b",
+          "fix": "444c5a5d9ebf958aa5e834841455bf74384b9297"
+        }
+      },
+      {
+        "profile": "bound-call/v1",
+        "claim": "consumer-change",
+        "control": "consumer-control",
+        "role": "Intent",
+        "scope": "The original HTML caller distinguishes the two registered non-ASCII DOM names on the fixed revision.",
+        "launch": {
+          "path": "verification/projects/jhy/jsoup/2595/e333f6b60e216f31869aaad99e7146ee41dbae7b-444c5a5d9ebf958aa5e834841455bf74384b9297/assessments/first-evidence-v1/launch.json",
+          "sha256": "15f1fed8638f3af1e30223d92d07733010c4dacfc954cb9141cfe903959962b6"
+        },
+        "collector": {
+          "job": "20261210-010252-first-evidence-origi-case-07-afce4d43",
+          "source": "b42b55ec9eefacf0aeaa86190fbc8c0390e1ff0c",
+          "receiptSha256": "b46ea9512fa7add53d06f54a3e05060f16dd77ce12f867d35d1fa7332d83037b",
+          "commands": [
+            "python3 verification/experiments/pr-first-attempt-evidence/caller_launch.py verification/projects/jhy/jsoup/2595/e333f6b60e216f31869aaad99e7146ee41dbae7b-444c5a5d9ebf958aa5e834841455bf74384b9297/assessments/first-evidence-v1"
+          ],
+          "output": "verification/projects/jhy/jsoup/2595/e333f6b60e216f31869aaad99e7146ee41dbae7b-444c5a5d9ebf958aa5e834841455bf74384b9297/assessments/first-evidence-v1/runs/20261210-010252-first-evidence-origi-case-07-afce4d43/launch.json",
+          "outputSha256": "72f4e40fca27154729a3a70f46574595080b381265140d0d5a2e4e12c28c9dba",
+          "collectionCommit": "01b200751fff56597e39f7ef9081b34af4c0bd91"
+        },
+        "challenge": "An ASCII-only observer can miss a non-ASCII identity change. The independent ASCII DOM lookup must still agree.",
+        "remaining": {
+          "symbolicInputs": [],
+          "schedules": [],
+          "environment": [
+            "Additional histories in the original plan require their own observations."
+          ]
+        },
+        "prediction": {
+          "parent": true,
+          "fix": true
+        },
+        "revisions": {
+          "parent": "e333f6b60e216f31869aaad99e7146ee41dbae7b",
+          "fix": "444c5a5d9ebf958aa5e834841455bf74384b9297"
+        }
+      }
+    ]
+  },
+  "limitations": [
+    "Disclosed successor assessment. Original first attempts retain their frozen scores."
+  ],
+  "callPath": {
+    "path": "verification/projects/jhy/jsoup/2595/e333f6b60e216f31869aaad99e7146ee41dbae7b-444c5a5d9ebf958aa5e834841455bf74384b9297/assessments/first-evidence-v1/launch.json",
+    "sha256": "15f1fed8638f3af1e30223d92d07733010c4dacfc954cb9141cfe903959962b6",
+    "receipt": {
+      "job": "20261210-010252-first-evidence-origi-case-07-afce4d43",
+      "sha256": "b46ea9512fa7add53d06f54a3e05060f16dd77ce12f867d35d1fa7332d83037b",
+      "output": "verification/projects/jhy/jsoup/2595/e333f6b60e216f31869aaad99e7146ee41dbae7b-444c5a5d9ebf958aa5e834841455bf74384b9297/assessments/first-evidence-v1/runs/20261210-010252-first-evidence-origi-case-07-afce4d43/launch.json",
+      "location": {
+        "where": "other-head",
+        "commit": "01b200751fff56597e39f7ef9081b34af4c0bd91"
+      }
+    }
+  },
+  "environments": {
+    "compile": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "observation": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    }
+  }
+}

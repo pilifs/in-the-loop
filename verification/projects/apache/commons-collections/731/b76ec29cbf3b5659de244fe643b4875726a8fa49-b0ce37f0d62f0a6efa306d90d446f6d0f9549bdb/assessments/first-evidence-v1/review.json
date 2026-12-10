@@ -1,0 +1,489 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/apache/commons-collections/pull/731",
+  "kind": "landed",
+  "summary": "Check ordered bulk insertion with a null value transformer, value-hook dispatch, nested decorators, and the two regressions in the attached test JAR.",
+  "revisions": {
+    "parent": "b76ec29cbf3b5659de244fe643b4875726a8fa49",
+    "fix": "b0ce37f0d62f0a6efa306d90d446f6d0f9549bdb"
+  },
+  "compare": "https://github.com/apache/commons-collections/compare/b76ec29cbf3b5659de244fe643b4875726a8fa49...b0ce37f0d62f0a6efa306d90d446f6d0f9549bdb",
+  "submittedHead": "e8c9cbbd615479ac4a658d4da8ec1fbdfcaff912",
+  "targetTip": "0cefc82901018ed6c3b0b4276c41a2f5cc49ab5e",
+  "previousReport": "verification/projects/apache/commons-collections/731/b76ec29cbf3b5659de244fe643b4875726a8fa49-b0ce37f0d62f0a6efa306d90d446f6d0f9549bdb/review.md",
+  "state": "reported",
+  "claims": [
+    {
+      "id": "matched-domain",
+      "role": "Intent",
+      "statement": "Compare the real bulk backing with independently built single-put backing and literal keys and pairs. Mode 0 expects k:[a,b], mode 1 Tk:[va,vb], mode 2 Tk:[oa,ob]. Mode 3 uses the configured empty iterable and expects false and an empty map.",
+      "subjectId": "subject-723e8c871630",
+      "domain": "Compare the real bulk backing with independently built single-put backing and literal keys and pairs. Mode 0 expects k:[a,b], mode 1 Tk:[va,vb], mode 2 Tk:[oa,ob]. Mode 3 uses the configured empty iterable and expects false and an empty map.",
+      "basis": "A caller that omits one branch or repeats an easy selector could appear to agree. Require exactly one readback for every value allowed by the compiled driver's registered guard.",
+      "falsifier": "A caller that omits one branch or repeats an easy selector could appear to agree. Require exactly one readback for every value allowed by the compiled driver's registered guard.",
+      "control": "matched-oracle",
+      "sides": {
+        "parent": {
+          "kind": "finite-selector/v1",
+          "conclusion": "matched",
+          "receipt": "../../../../../../../results/2026/12/05/20261205-020000-java-pr-proof-transf-matched-05-1ba0202b/result.json",
+          "qualificationSummary": "All 4 registered selectors were observed. The property was false at 0, 2.",
+          "property": false
+        },
+        "fix": {
+          "kind": "finite-selector/v1",
+          "conclusion": "matched",
+          "receipt": "../../../../../../../results/2026/12/05/20261205-020000-java-pr-proof-transf-matched-05-1ba0202b/result.json",
+          "qualificationSummary": "All 4 registered selectors were observed. The property held at each selector.",
+          "property": true
+        }
+      }
+    },
+    {
+      "id": "matched-oracle",
+      "role": "Control",
+      "statement": "The separately registered control agrees with the original observations on both revisions.",
+      "subjectId": "subject-723e8c871630",
+      "domain": "Compare the real bulk backing with independently built single-put backing and literal keys and pairs. Mode 0 expects k:[a,b], mode 1 Tk:[va,vb], mode 2 Tk:[oa,ob]. Mode 3 uses the configured empty iterable and expects false and an empty map.",
+      "basis": "A caller that omits one branch or repeats an easy selector could appear to agree. Require exactly one readback for every value allowed by the compiled driver's registered guard.",
+      "falsifier": "A caller that omits one branch or repeats an easy selector could appear to agree. Require exactly one readback for every value allowed by the compiled driver's registered guard.",
+      "control": "matched-oracle",
+      "sides": {
+        "parent": {
+          "kind": "original observation control",
+          "conclusion": "matched",
+          "receipt": "../../../../../../../results/2026/12/05/20261205-020000-java-pr-proof-transf-matched-05-1ba0202b/result.json"
+        },
+        "fix": {
+          "kind": "original observation control",
+          "conclusion": "matched",
+          "receipt": "../../../../../../../results/2026/12/05/20261205-020000-java-pr-proof-transf-matched-05-1ba0202b/result.json"
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261205-020000-java-pr-proof-transf-matched-05-1ba0202b",
+      "state": "collected",
+      "status": "passed",
+      "sourceCommit": "9653d449eee2f10cf2fe157543478f6091ef85a6",
+      "receiptSha256": "9138b8791dde7d8e5fc5e79680ec77aada5cea65ac9bd57acafe6e546651dd9d",
+      "collector": "../../../../../../../results/2026/12/05/20261205-020000-java-pr-proof-transf-matched-05-1ba0202b/result.json",
+      "wallSeconds": 524.0,
+      "reusedObservation": true
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/pr-commons-collect-731-1393bc51f5f3/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-21.0.13-9-LTS",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/e03e03dc5a524a525a222b8846134a7742041903b7649d8c9f639ed52a96df47.json",
+        "job": "20261203-224012-pr-commons-collect-7-pr-731-landed-tests-8e6fb247",
+        "jobStatus": "passed"
+      },
+      {
+        "task": "caller-runtime",
+        "level": "builds",
+        "receipt": "verification/readiness/receipts/083778389cdb677ebaac9570c404e02eba31a095ea8e87834fb6f81e7607a8de.json",
+        "job": "20261203-224012-pr-commons-collect-7-pr-731-caller-runtim-9f785098",
+        "jobStatus": "passed"
+      },
+      {
+        "task": "attached-test-jar",
+        "level": "builds",
+        "receipt": "verification/readiness/receipts/245177b3fa44f1b0165797a47dce3f46cc164b33462be47f308bbf521f9bcdc4.json",
+        "job": "20261203-224012-pr-commons-collect-7-pr-731-attached-test-6e268262",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "matched-oracle"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite-selector/v1": 2,
+      "original observation control": 2
+    },
+    "timeToFirstUsefulSeconds": null,
+    "maintainerQuestions": 0,
+    "openFormalSides": 0
+  },
+  "questions": [],
+  "priorWork": null,
+  "planSha256": "4143d86ee8b7107e8cd1f533ddfccbd7b764143ee53f1291c27268c7f04a4f65",
+  "assessment": "first-evidence-v1",
+  "previousAssessment": "../../review.md",
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/apache/commons-collections/pull/731",
+    "revisions": {
+      "parent": "b76ec29cbf3b5659de244fe643b4875726a8fa49",
+      "fix": "b0ce37f0d62f0a6efa306d90d446f6d0f9549bdb"
+    },
+    "trees": {
+      "parent": "b8445f43ba1850946f0595e7caf3f5b987eed06c",
+      "fix": "29631eebd587fdffa3846146693ef6898ef682b5"
+    },
+    "changedFiles": 2,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-723e8c871630",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "src/main/java/org/apache/commons/collections4/multimap/TransformedMultiValuedMap.java",
+            "blob": "fc37a632aa2e149e346a6b7c908fdd21955be5c3",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "commons-collections4",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "a4e083138b1b14d1dab732f4cc1f4654dc7b0202"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "src/main/java/org/apache/commons/collections4/multimap/TransformedMultiValuedMap.java",
+            "blob": "f23558692184a60ab3cb5b8c7b621a7487e78d80",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "commons-collections4",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "a4e083138b1b14d1dab732f4cc1f4654dc7b0202"
+            }
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      },
+      {
+        "id": "subject-76beb519ebb5",
+        "subject": "published-test-tooling",
+        "consumer": "downstream consumers of the attached test JAR",
+        "relation": "intent",
+        "method": "artifact-check",
+        "decision": "focused",
+        "minimumInput": "the commons-collections4:tests test JAR, its member inventory and a consumer",
+        "rationale": [
+          "The declaring POM binds the test-jar goal to package test classes and resources."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "src/test/java/org/apache/commons/collections4/multimap/TransformedMultiValuedMapTest.java",
+            "blob": "d83b47108a2232cecbaaf5a07c5a280c8ed791e1",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "commons-collections4",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "a4e083138b1b14d1dab732f4cc1f4654dc7b0202",
+              "testArchive": "tests"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "src/test/java/org/apache/commons/collections4/multimap/TransformedMultiValuedMapTest.java",
+            "blob": "1935f6afc710f9b96fdb5375b48e561c35edcf54",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "commons-collections4",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "a4e083138b1b14d1dab732f4cc1f4654dc7b0202",
+              "testArchive": "tests"
+            }
+          }
+        ],
+        "question": "What does the change to published-test-tooling mean for downstream consumers of the attached test JAR?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "matched-domain",
+      "domain": "Compare the real bulk backing with independently built single-put backing and literal keys and pairs. Mode 0 expects k:[a,b], mode 1 Tk:[va,vb], mode 2 Tk:[oa,ob]. Mode 3 uses the configured empty iterable and expects false and an empty map.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "Compare the real bulk backing with independently built single-put backing and literal keys and pairs. Mode 0 expects k:[a,b], mode 1 Tk:[va,vb], mode 2 Tk:[oa,ob]. Mode 3 uses the configured empty iterable and expects false and an empty map.",
+      "basis": "A caller that omits one branch or repeats an easy selector could appear to agree. Require exactly one readback for every value allowed by the compiled driver's registered guard.",
+      "falsifier": "A caller that omits one branch or repeats an easy selector could appear to agree. Require exactly one readback for every value allowed by the compiled driver's registered guard.",
+      "control": "matched-oracle",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite-selector/v1",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": false,
+        "fix": true
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "../../../../../../../results/2026/12/05/20261205-020000-java-pr-proof-transf-matched-05-1ba0202b/result.json",
+          "observed": false
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "../../../../../../../results/2026/12/05/20261205-020000-java-pr-proof-transf-matched-05-1ba0202b/result.json",
+          "observed": true
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "matched-oracle",
+      "domain": "Compare the real bulk backing with independently built single-put backing and literal keys and pairs. Mode 0 expects k:[a,b], mode 1 Tk:[va,vb], mode 2 Tk:[oa,ob]. Mode 3 uses the configured empty iterable and expects false and an empty map.",
+      "role": "Control",
+      "population": "new",
+      "statement": "The separately registered control agrees with the original observations on both revisions.",
+      "basis": "A caller that omits one branch or repeats an easy selector could appear to agree. Require exactly one readback for every value allowed by the compiled driver's registered guard.",
+      "falsifier": "A caller that omits one branch or repeats an easy selector could appear to agree. Require exactly one readback for every value allowed by the compiled driver's registered guard.",
+      "control": "matched-oracle",
+      "subject": "shipped-runtime",
+      "evidenceClass": "original observation control",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": null,
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "../../../../../../../results/2026/12/05/20261205-020000-java-pr-proof-transf-matched-05-1ba0202b/result.json"
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "../../../../../../../results/2026/12/05/20261205-020000-java-pr-proof-transf-matched-05-1ba0202b/result.json"
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    }
+  ],
+  "primaryOutcome": "covered",
+  "evidenceClasses": {
+    "finite-selector/v1": 1,
+    "original observation control": 1
+  },
+  "pairedProductProofs": 0,
+  "environmentAdmission": {
+    "eligible": [
+      "matched-domain",
+      "matched-oracle"
+    ],
+    "blocked": {},
+    "prepared": {
+      "compile": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "e03e03dc5a524a525a222b8846134a7742041903b7649d8c9f639ed52a96df47",
+        "jobReceiptSha256": "b2a8f394fdd3c414a1528226f8248656775ca12c3f176796464dbf207b47c91e",
+        "revisions": {
+          "parent": "b76ec29cbf3b5659de244fe643b4875726a8fa49",
+          "fix": "b0ce37f0d62f0a6efa306d90d446f6d0f9549bdb"
+        }
+      },
+      "observation": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "e03e03dc5a524a525a222b8846134a7742041903b7649d8c9f639ed52a96df47",
+        "jobReceiptSha256": "b2a8f394fdd3c414a1528226f8248656775ca12c3f176796464dbf207b47c91e",
+        "revisions": {
+          "parent": "b76ec29cbf3b5659de244fe643b4875726a8fa49",
+          "fix": "b0ce37f0d62f0a6efa306d90d446f6d0f9549bdb"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "limitation": "Disclosed successor assessment. Original first attempts retain their frozen scores.",
+  "firstEvidence": {
+    "version": "first-attempt-evidence/v1",
+    "implementationSha256": "ab9ed11bfe7c2d67de6f34a49d151c1862493ed3843ca3accc8bf3f1e29dc8e8",
+    "results": [
+      {
+        "claim": "matched-domain",
+        "profile": "finite-selector/v1",
+        "scope": "Compare the real bulk backing with independently built single-put backing and literal keys and pairs. Mode 0 expects k:[a,b], mode 1 Tk:[va,vb], mode 2 Tk:[oa,ob]. Mode 3 uses the configured empty iterable and expects false and an empty map.",
+        "remaining": {
+          "symbolicInputs": [],
+          "schedules": [],
+          "environment": [
+            "Other deployments and histories outside this driver require separate evidence."
+          ]
+        },
+        "control": "matched-oracle",
+        "challenge": "A caller that omits one branch or repeats an easy selector could appear to agree. Require exactly one readback for every value allowed by the compiled driver's registered guard.",
+        "job": "20261205-020000-java-pr-proof-transf-matched-05-1ba0202b",
+        "collector": "../../../../../../../results/2026/12/05/20261205-020000-java-pr-proof-transf-matched-05-1ba0202b/result.json",
+        "receiptSha256": "9138b8791dde7d8e5fc5e79680ec77aada5cea65ac9bd57acafe6e546651dd9d",
+        "source": "9653d449eee2f10cf2fe157543478f6091ef85a6",
+        "sides": {
+          "parent": {
+            "population": [
+              {
+                "selector": "0",
+                "property": false
+              },
+              {
+                "selector": "1",
+                "property": true
+              },
+              {
+                "selector": "2",
+                "property": false
+              },
+              {
+                "selector": "3",
+                "property": true
+              }
+            ],
+            "count": 4,
+            "status": "complete",
+            "property": false,
+            "deploymentSha256": "71417c89008135a626eabb396aea0010df7715f38176b63b79fa56386dd698cf",
+            "control": "All selector results agreed with the separately registered source oracle.",
+            "strict": {
+              "stock": {
+                "status": "open",
+                "targets": [],
+                "falseControls": [],
+                "otherFailures": [],
+                "otherControlFailures": [],
+                "replays": 4,
+                "reason": "wall-time ceiling before target and control completed"
+              },
+              "nativeHistorical": {
+                "status": "original JVM refutation",
+                "replays": 4,
+                "raw": "violation",
+                "falseControl": "violation",
+                "completeBounds": false,
+                "input": [
+                  "0"
+                ]
+              },
+              "nativeCurrent": "original JVM refutation",
+              "producingRevision": "9653d449eee2f10cf2fe157543478f6091ef85a6",
+              "soundness": "produced after both fixes",
+              "reason": null
+            }
+          },
+          "fix": {
+            "population": [
+              {
+                "selector": "0",
+                "property": true
+              },
+              {
+                "selector": "1",
+                "property": true
+              },
+              {
+                "selector": "2",
+                "property": true
+              },
+              {
+                "selector": "3",
+                "property": true
+              }
+            ],
+            "count": 4,
+            "status": "complete",
+            "property": true,
+            "deploymentSha256": "4a7c4494bd35c9373d418840ebb785fc5bdf8f733bf61242e3544717b8a96e5b",
+            "control": "All selector results agreed with the separately registered source oracle.",
+            "strict": {
+              "stock": {
+                "status": "open",
+                "targets": [],
+                "falseControls": [],
+                "otherFailures": [],
+                "otherControlFailures": [],
+                "replays": 4,
+                "reason": "wall-time ceiling before target and control completed"
+              },
+              "nativeHistorical": {
+                "status": "open",
+                "replays": 4,
+                "raw": "unverifiable",
+                "falseControl": "violation",
+                "completeBounds": false,
+                "reason": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-reference-method:java.util.Map.keySet()Ljava/util/Set;@jdk-25.0.5 (java.util.Map.keySet() at org.apache.commons.collections4.multimap.AbstractMultiValuedMap.keySet:747). With --gaps assume it assumes instead that java.util.Map.keySet() returns a new object, never null: it throws nothing and changes neither its receiver nor its arguments, and the verdict names the assumption"
+              },
+              "nativeCurrent": "open",
+              "producingRevision": "9653d449eee2f10cf2fe157543478f6091ef85a6",
+              "soundness": "produced after both fixes",
+              "reason": null
+            }
+          }
+        }
+      }
+    ]
+  },
+  "findings": []
+}

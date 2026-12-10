@@ -1,0 +1,87 @@
+{
+  "schema": "project-setup-handoff/v1",
+  "url": "https://github.com/apache/commons-imaging/pull/551",
+  "revisions": {
+    "parent": "a85663ccd025ffaf487f1e651a6429568eb46d0a",
+    "fix": "ff516035f24a8b791fd612c11e8f7ac613d3e665"
+  },
+  "setup": {
+    "request": "verification/setups/pr-commons-imaging-551-f04bd1e4ad54/request.json",
+    "case": "pr-551",
+    "record": "verification/setups/pr-commons-imaging-551-f04bd1e4ad54/setup-record.json",
+    "created": false
+  },
+  "lock": "verification/setups/pr-commons-imaging-551-f04bd1e4ad54/input-lock.json",
+  "lockSha256": "ff4f9f10ca3a8fcddeabee059438aa7ee58a6df1c4d21890ff01a422d77aba68",
+  "jdk": {
+    "id": "tool:jdk-21.0.13-9-LTS",
+    "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+    "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+  },
+  "tasks": [
+    {
+      "task": "landed-tests",
+      "level": "tests-run",
+      "operation": "verification/readiness/94c364fd27aeff43e9dbc1b2030bf8187cca0e16faf95e9d577ec64c68fc796f.json",
+      "receipt": "verification/readiness/receipts/94c364fd27aeff43e9dbc1b2030bf8187cca0e16faf95e9d577ec64c68fc796f.json",
+      "receiptKey": "94c364fd27aeff43e9dbc1b2030bf8187cca0e16faf95e9d577ec64c68fc796f",
+      "job": "20261203-224444-pr-commons-imaging-5-pr-551-landed-tests-85d72682",
+      "jobStatus": "passed",
+      "jobReceiptSha256": "a7da9bc6747ffa2876466d203682cc96a5b4d3a63312608b718dca26c6176a76",
+      "testsExecuted": 2,
+      "outputs": [
+        {
+          "path": "verification/setups/pr-commons-imaging-551-f04bd1e4ad54/out/pr-551/landed-tests/artifacts-fix.json",
+          "sha256": "4b818d48c12e250305fab73a6aaeed152f9f222cc5f36d359016df0cdd2def93"
+        },
+        {
+          "path": "verification/setups/pr-commons-imaging-551-f04bd1e4ad54/out/pr-551/landed-tests/artifacts-parent.json",
+          "sha256": "165974b0803a64ff9dcda9167c588f6eaf03cf516d56e74199d1758e68aa680b"
+        }
+      ]
+    },
+    {
+      "task": "caller-runtime",
+      "level": "builds",
+      "operation": "verification/readiness/f7e3abd51368b3a1cb5e23c50ff0837c339b197dacb2eecfc6ef80ba29721490.json",
+      "receipt": "verification/readiness/receipts/f7e3abd51368b3a1cb5e23c50ff0837c339b197dacb2eecfc6ef80ba29721490.json",
+      "receiptKey": "f7e3abd51368b3a1cb5e23c50ff0837c339b197dacb2eecfc6ef80ba29721490",
+      "job": "20261203-224444-pr-commons-imaging-5-pr-551-caller-runtim-ad13383e",
+      "jobStatus": "passed",
+      "jobReceiptSha256": "35ef4d45a346d4861b527f43523ffc23c559c0356798e36e91dc13815efbd487",
+      "testsExecuted": null,
+      "outputs": [
+        {
+          "path": "verification/setups/pr-commons-imaging-551-f04bd1e4ad54/out/pr-551/caller-runtime/artifacts-fix.json",
+          "sha256": "4b818d48c12e250305fab73a6aaeed152f9f222cc5f36d359016df0cdd2def93"
+        },
+        {
+          "path": "verification/setups/pr-commons-imaging-551-f04bd1e4ad54/out/pr-551/caller-runtime/artifacts-parent.json",
+          "sha256": "165974b0803a64ff9dcda9167c588f6eaf03cf516d56e74199d1758e68aa680b"
+        }
+      ]
+    },
+    {
+      "task": "attached-test-jar",
+      "level": "builds",
+      "operation": "verification/readiness/2cac701336aad011ba5d5e20e5f986d75c6dfd8a6be5a9168fb69381e8b994d6.json",
+      "receipt": "verification/readiness/receipts/2cac701336aad011ba5d5e20e5f986d75c6dfd8a6be5a9168fb69381e8b994d6.json",
+      "receiptKey": "2cac701336aad011ba5d5e20e5f986d75c6dfd8a6be5a9168fb69381e8b994d6",
+      "job": "20261203-224444-pr-commons-imaging-5-pr-551-attached-test-a01fb04f",
+      "jobStatus": "passed",
+      "jobReceiptSha256": "8ba508123235e00d0916d52e0d58bc4a4b50471942993bf12b1d7622015397d7",
+      "testsExecuted": null,
+      "outputs": [
+        {
+          "path": "verification/setups/pr-commons-imaging-551-f04bd1e4ad54/out/pr-551/attached-test-jar/artifacts-fix.json",
+          "sha256": "31e46069410fc70ed1a43d7f1b675d5f68daff8030c1246b395da6cb5af4d524"
+        },
+        {
+          "path": "verification/setups/pr-commons-imaging-551-f04bd1e4ad54/out/pr-551/attached-test-jar/artifacts-parent.json",
+          "sha256": "79576c4ce0f40a152a3b08a33aa32cdc61a6a3ef5fe32bb09be27660c7813dab"
+        }
+      ]
+    }
+  ],
+  "inventoryByReceipt": true
+}

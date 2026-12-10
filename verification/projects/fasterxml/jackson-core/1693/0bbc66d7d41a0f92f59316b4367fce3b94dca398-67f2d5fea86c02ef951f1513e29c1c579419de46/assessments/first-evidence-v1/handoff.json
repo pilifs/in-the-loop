@@ -1,0 +1,98 @@
+{
+  "schema": "project-setup-handoff/v1",
+  "url": "https://github.com/fasterxml/jackson-core/pull/1693",
+  "revisions": {
+    "parent": "0bbc66d7d41a0f92f59316b4367fce3b94dca398",
+    "fix": "67f2d5fea86c02ef951f1513e29c1c579419de46"
+  },
+  "setup": {
+    "request": "verification/setups/pr-jackson-core-1693-3242c3e4a84d/request.json",
+    "case": "pr-1693",
+    "record": "verification/setups/pr-jackson-core-1693-3242c3e4a84d/setup-record.json",
+    "created": false
+  },
+  "lock": "verification/setups/pr-jackson-core-1693-3242c3e4a84d/input-lock.json",
+  "lockSha256": "6e6a540af879d88e1704c1691e8c140c37faa9d4507372a4d8aeb351fd7371bc",
+  "jdk": {
+    "id": "tool:jdk-21.0.13-9-LTS",
+    "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+    "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+  },
+  "tasks": [
+    {
+      "task": "landed-tests",
+      "level": "tests-run",
+      "operation": "verification/readiness/ce697eca8d954eba0fd390b84094849d19849caeb0ce3539302d57f53d97838b.json",
+      "receipt": "verification/readiness/receipts/ce697eca8d954eba0fd390b84094849d19849caeb0ce3539302d57f53d97838b.json",
+      "receiptKey": "ce697eca8d954eba0fd390b84094849d19849caeb0ce3539302d57f53d97838b",
+      "job": "20261203-223929-pr-jackson-core-1693-pr-1693-landed-tests-2e0576f6",
+      "jobStatus": "passed",
+      "jobReceiptSha256": "dde11633bc8504c1a695db1f296f00da84ab0972733d5d3340c4cffd5dd8556d",
+      "testsExecuted": 12,
+      "outputs": [
+        {
+          "path": "verification/setups/pr-jackson-core-1693-3242c3e4a84d/out/pr-1693/landed-tests/artifacts-fix.json",
+          "sha256": "21c62fcfe73a968dcf5b759db2e499c71f225706399776f87ceac1f1946acdf8"
+        },
+        {
+          "path": "verification/setups/pr-jackson-core-1693-3242c3e4a84d/out/pr-1693/landed-tests/artifacts-parent.json",
+          "sha256": "43f9c5a891a990b2654991aad14472305c2c289388c8adfc3445589e66dc9a0f"
+        }
+      ],
+      "conditions": [
+        {
+          "kind": "reconstructed-input",
+          "side": "both",
+          "by": [
+            "receipt dc1073f2d691"
+          ],
+          "what": "an unreleased input is a reconstruction: jackson-bom at 113f6a1c10d6 (3.1.7-SNAPSHOT), rebuilt from the input's own repository at the revision chosen by the rule (the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for), and laid as the tree cf06300ed5de"
+        }
+      ]
+    },
+    {
+      "task": "rebuilt-inputs",
+      "level": "builds",
+      "operation": "verification/readiness/dc1073f2d6916d98869fa3ea0278bc99850dce42030dabd33bdc7154610d7a93.json",
+      "receipt": "verification/readiness/receipts/dc1073f2d6916d98869fa3ea0278bc99850dce42030dabd33bdc7154610d7a93.json",
+      "receiptKey": "dc1073f2d6916d98869fa3ea0278bc99850dce42030dabd33bdc7154610d7a93",
+      "job": "20261203-223929-pr-jackson-core-1693-pr-1693-rebuilt-inpu-fdf6992b",
+      "jobStatus": "passed",
+      "jobReceiptSha256": "dee5c6ea128990a1aa1374243cb1cae78000c48bcdc1c6e4ae273b2f5e8c7954",
+      "testsExecuted": null,
+      "outputs": []
+    },
+    {
+      "task": "caller-runtime",
+      "level": "builds",
+      "operation": "verification/readiness/ff3dd36589f0ca84bc437c4df206f69976536c8fc62f538f3eb99c44ec752823.json",
+      "receipt": "verification/readiness/receipts/ff3dd36589f0ca84bc437c4df206f69976536c8fc62f538f3eb99c44ec752823.json",
+      "receiptKey": "ff3dd36589f0ca84bc437c4df206f69976536c8fc62f538f3eb99c44ec752823",
+      "job": "20261203-223929-pr-jackson-core-1693-pr-1693-caller-runti-c43c5842",
+      "jobStatus": "passed",
+      "jobReceiptSha256": "f6eb6294a315894ffc104858f4ba7fff3d7e22407b6dd7f6ff6d3a0b19fd1979",
+      "testsExecuted": null,
+      "outputs": [
+        {
+          "path": "verification/setups/pr-jackson-core-1693-3242c3e4a84d/out/pr-1693/caller-runtime/artifacts-fix.json",
+          "sha256": "21c62fcfe73a968dcf5b759db2e499c71f225706399776f87ceac1f1946acdf8"
+        },
+        {
+          "path": "verification/setups/pr-jackson-core-1693-3242c3e4a84d/out/pr-1693/caller-runtime/artifacts-parent.json",
+          "sha256": "43f9c5a891a990b2654991aad14472305c2c289388c8adfc3445589e66dc9a0f"
+        }
+      ],
+      "conditions": [
+        {
+          "kind": "reconstructed-input",
+          "side": "both",
+          "by": [
+            "receipt dc1073f2d691"
+          ],
+          "what": "an unreleased input is a reconstruction: jackson-bom at 113f6a1c10d6 (3.1.7-SNAPSHOT), rebuilt from the input's own repository at the revision chosen by the rule (the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for), and laid as the tree cf06300ed5de"
+        }
+      ]
+    }
+  ],
+  "inventoryByReceipt": true
+}

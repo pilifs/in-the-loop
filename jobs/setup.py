@@ -245,8 +245,9 @@ def for_this_assessment(request, path):
         return request
     cases, read_as = [], {}
     for case in request["cases"]:
-        if isinstance(case, dict) and case.get("case") == named.get("case") and isinstance(case.get("comparison"), str) and case["comparison"] != own:
-            read_as[case["case"]] = {"filed": case["comparison"], "for": own}
+        if (isinstance(case, dict) and case.get("case") == named.get("case") and case.get("comparison") != own
+                and (case.get("comparison") or named.get("created") is False)):
+            read_as[case["case"]] = {"filed": case.get("comparison"), "for": own}
             case = {**case, "comparison": own}
         cases.append(case)
     if not read_as:
@@ -274,8 +275,16 @@ def as_filed(request: dict, path) -> dict:
     was = reused(request, path)
     if not was:
         return request
-    return {**request, "cases": [{**case, "comparison": was[case["case"]]["filed"]} if isinstance(case, dict) and case.get("case") in was else case
-                                 for case in request["cases"]]}
+    cases = []
+    for case in request["cases"]:
+        if isinstance(case, dict) and case.get("case") in was:
+            case = dict(case)
+            if filed := was[case["case"]]["filed"]:
+                case["comparison"] = filed
+            else:
+                case.pop("comparison", None)
+        cases.append(case)
+    return {**request, "cases":cases}
 
 
 def problems(request) -> list[str]:
@@ -360,7 +369,7 @@ def problems(request) -> list[str]:
             if "/pull/" in link and re.match(r"https?://", url) and link.split("/pull/")[0].rstrip("/").lower() != ours:
                 found.append(f"case {name}: its pull request is {link}, and its source is {url}: another repository's")
         revisions = case.get("revisions")
-        if comparison := case.get("comparison"):
+        if (comparison := case.get("comparison")) and (not (members := reused(request)) or name in members):
             if not isinstance(comparison, str) or not inside(comparison) or not comparison.startswith("verification/projects/"):
                 found.append(f"case {name}: comparison must name a project comparison in this checkout")
             else:
@@ -1142,6 +1151,7 @@ def pin(request: dict, scratch: Path, allow=None, local=None) -> dict:
             unlisted.append({"folder": row["folder"], "first": row["first"]})
             warnings.append(readiness.unlisted_warning([row]).replace("this resolution", "this pin job"))
     return {"schema": PINS, "batch": request["batch"], "state": "blocked" if found else "pinned", "pinnedAt": now(),
+            "sourceHistoryVersion":1,
             **({"job": os.environ["VERIFY_JOB_ID"]} if os.environ.get("VERIFY_JOB_ID") else {}),
             "inputs": inputs_digest(request), "keys": request.get("keys"), "entries": entries, "problems": found,
             **({"unlisted": unlisted, "warnings": warnings} if unlisted else {}),
@@ -1628,6 +1638,42 @@ def cmd_wait(args) -> int:
     return code
 
 
+def source_history(request, view, current, current_raw):
+    """Original, collector-backed source decisions in the pin row's history. This grants no access."""
+    mapping = batch.read_map(ROOT, request["batch"]+"-pin") or {}
+    events = mapping.get("rows", {}).get("pin", {}).get("history", [])
+    ids = list(dict.fromkeys([*(event["job"] for event in events), current]))
+    known = {row["id"]:row for row in view["jobs"]}
+    history = []
+    for job in ids:
+        raw = current_raw if job == current else output_of(known.get(job) or {"id":job}, f"{folder_of(request)}/pins.json")[0]
+        if not raw:
+            continue  # an attempt may have ended before producing pins
+        pins = json.loads(raw)
+        if pins.get("batch") != request["batch"]:
+            continue
+        observations = {row["folder"]:row["first"] for row in pins.get("unlisted", [])}
+        for entry in pins.get("entries", []):
+            if entry.get("unlisted"):
+                seen = entry["unlisted"]
+                observations[seen["folder"]] = seen["first"]
+            elif entry.get("asked") and pins.get("state") == "blocked" and str(entry["asked"]).startswith("https://"):
+                observations[readiness.folder_of(entry["asked"])] = readiness.shown(entry["asked"])
+        for source, first in observations.items():
+            history.append({"folder":source,"first":first,"pinJob":job,"pinsSha256":sha256(raw),
+                            "observedAt":pins.get("pinnedAt"),"originalState":pins["state"],
+                            "reasons":pins.get("problems", []) or pins.get("warnings", [])})
+    return history
+
+
+def current_source_decisions(history, grants):
+    decisions = []
+    for item in history:
+        grant = next((g for g in grants if readiness.under_source(item["first"],g["url"])), None)
+        decisions.append({**item,"currentGrant":grant,"status":"explicitly allowed" if grant else "no recorded human grant"})
+    return decisions
+
+
 def compose_lock(request: dict, request_path: str, view: dict) -> dict:
     """The input lock: what the pin job wrote, and the released inputs of the jobs that matched one. A pure function
     of those outputs, so that any workspace composes the same file."""
@@ -1645,6 +1691,7 @@ def compose_lock(request: dict, request_path: str, view: dict) -> dict:
              f"pin again (`setup.py pin {request_path}`, then submit its manifest, which writes another job)")
     if pins.get("inputs") != asked:
         raise Problem(again)
+    history = source_history(request,view,rows["pin"]["id"],raw) if pins.get("sourceHistoryVersion") else []
     entries, problems_, sources = list(pins["entries"]), list(pins.get("problems") or []), [{"row": "pin", "job": rows["pin"]["id"], "status": status, "sha256": sha256(raw)}]
     for row, job in sorted(rows.items()):
         if not row.startswith("released-"):
@@ -1667,7 +1714,8 @@ def compose_lock(request: dict, request_path: str, view: dict) -> dict:
         sources.append(said)
     return {"schema": LOCK, "batch": request["batch"], "state": "blocked" if problems_ else pins["state"],
             "request": {"path": request_path, "inputs": asked},
-            "pinnedAt": pins.get("pinnedAt"), "from": sources, "keys": pins.get("keys"), "entries": entries, "problems": problems_}
+            "pinnedAt": pins.get("pinnedAt"), "from": sources, "keys": pins.get("keys"), "entries": entries, "problems": problems_,
+            **({"sourceHistory":history} if history else {})}
 
 
 def lock_problems(lock) -> list[str]:
@@ -1981,9 +2029,28 @@ def tasks_manifest(request: dict, request_path: str, plan: list[dict]) -> dict:
         task, operation = item["spec"], item["operation"]
         out = f"{folder}/out/{item['case']}/{item['task']}"
         consumer = task.get("consumer") or {}
-        promise = {"promises": {"tests": task["tests"]}} if item["level"] == "tests-run" and task.get("tests") else {}
-        steps = consumer.get("steps") or [{"name": s.get("name") or f"step-{n}", "run": f'mkdir -p {out} && export ITL_READINESS_OUT="$PWD/{out}" && {s["run"]}',
-                                           "phase": "test" if promise else "build", **promise} for n, s in enumerate(task["steps"], 1)]
+        tests = task.get("tests") if item["level"] == "tests-run" else None
+        steps = []
+        for n, s in enumerate(task["steps"], 1):
+            name = s.get("name") or f"step-{n}"
+            scoped = (tests or {}).get("byStep")
+            # Older multi-step tasks promised one task total. Their last step sees the collected reports.
+            promise = scoped.get(name) if scoped is not None else tests
+            if tests and tests.get("aggregate") and n != len(task["steps"]):
+                promise = None
+            if promise and (scoped is not None or tests.get("aggregate")):
+                promise = dict(promise)
+                promise["reports"] = [f"{out}/{pattern}" for pattern in promise["reports"]]
+            steps.append({"name":name, "run":f'mkdir -p {out} && export ITL_READINESS_OUT="$PWD/{out}" && {s["run"]}',
+                          "phase":"test" if promise else "build", **({"promises":{"tests":promise}} if promise else {}),
+                          **({"expectExit":s["expectExit"]} if "expectExit" in s else {})})
+        if consumer.get("steps"):
+            steps = consumer["steps"]
+            if tests and "byStep" in tests:
+                for name, required in tests["byStep"].items():
+                    named = [s for s in steps if s.get("name") == name]
+                    if len(named) != 1 or not named[0].get("promises", {}).get("tests", {}).get("population") == required["population"]:
+                        raise Problem(f"{name}: the consumer must run the registered test population")
         rows.append({"row": item["row"], "override": {
             "title": f"{item['case']}: {item['task']} on the prepared inputs", "case": item["case"],
             "description": f"A task of the setup {request['batch']} (request {request_path}), run on what was set up for it: it needs the readiness "
@@ -2696,6 +2763,10 @@ def record(request: dict, request_path: str, lock: dict | None, view: dict, judg
     """The setup record: the five sections, from the request, the lock, the queue's view and the receipts.
     `unpinned`: why there is no lock to read, where the one on file cannot be used."""
     folder = folder_of(request)
+    if members := reused(request, ROOT / request_path):
+        # The family lock has already been reconstituted from its complete original request.
+        # Only this member's task and role receipts answer its assessment.
+        request = {**request, "cases":[case for case in request["cases"] if case["case"] in members]}
     asked, ready, withheld, may, may_not, accounted, unmet = [], [], [], [], [], [], []
     routes = routed_tasks(request)
     for case in request["cases"]:
@@ -2727,9 +2798,11 @@ def record(request: dict, request_path: str, lock: dict | None, view: dict, judg
                 may_not.append(f"{item['case']} {item['task']}: no readiness at `{item['level']}`: the receipt on file does not show one ({unshown}).")
             elif receipt and receipt.get("state") == "ready":
                 # At the level tests-run, what the offline run that made it ready showed: the tests its reports or its log count.
-                tests = ((receipt.get("offline") or {}).get("evidence") or {}).get("executed")
+                test_evidence = (receipt.get("offline") or {}).get("evidence") or {}
+                tests = test_evidence.get("executed")
                 ready.append({**where, "receipt": f"{readiness.FOLDER}/receipts/{item['key']}.json", "starts": receipt.get("starts") or {"offline": len(receipt.get("rounds") or [])},
                               "fetch": receipt.get("fetch"), **({"testsExecuted": tests} if tests is not None else {}),
+                              **({"testScope":test_evidence} if "steps" in test_evidence or "population" in test_evidence else {}),
                               "lock": (receipt.get("lock") or item["operation"]["lock"])["entries"], "bundle": (receipt.get("bundle") or {}).get("digest"),
                               # Where the task's steps put the archives they keep, when it is not the side's folder itself (VF-110).
                               **({"staged": item["spec"]["staged"]} if item["spec"].get("staged") else {}),
@@ -2886,10 +2959,15 @@ def record(request: dict, request_path: str, lock: dict | None, view: dict, judg
     # The record is committed and copied into the brief: it names what is under the user's home with `~` (a local
     # mirror in `resolveFrom`, a receipt's reason that quotes one, a kept tree). The request and the receipts, which
     # the tools read to find those files, are not touched.
+    source_decisions = []
+    if (lock or {}).get("sourceHistory"):
+        import pipeline as runner
+        source_decisions = current_source_decisions(lock["sourceHistory"],runner.fetch_grants())
     return portable({
             "schema": RECORD, "batch": request["batch"], "request": request_path, "folder": folder, "askedBy": one_line(request.get("askedBy") or "") or None,
             "lock": {"path": f"{folder}/input-lock.json", "state": (lock or {}).get("state"), "entries": len((lock or {}).get("entries") or [])},
             "resolveFrom": request.get("resolveFrom") or [],
+            **({"sourceDecisions":source_decisions} if source_decisions else {}),
             "asked": asked, "ready": ready, "withheld": withheld, "judgments": judgments, "rely": {"may": may, "mayNot": may_not},
             # The plan's tasks, each with how the setup accounts for it; `complete` is False while one is neither ready nor mapped.
             # `runtime`: the roles whose pinned JDK the setup has not prepared (runtime_stops); `complete` is False with one.
@@ -2936,6 +3014,11 @@ def render(document: dict) -> str:
              + (f", {r['pullRequest']}" if r.get("pullRequest") else "") + (f". Asked by {r['askedBy']}" if r.get("askedBy") else "")
              + (f", for want of: {r['missing']}" if r.get("missing") else "") for r in document["asked"]]
     asked.append("Resolved from, in order: " + (", ".join(f"`{u}`" for u in document["resolveFrom"]) or "nothing: the base alone") + ".")
+    for decision in document.get("sourceDecisions", []):
+        grant = decision.get("currentGrant") or {}
+        asked.append(f"Source `{decision['folder']}` was recorded by pin `{decision['pinJob']}` on {decision['observedAt']} "
+                     f"({decision['originalState']}). Current decision: {decision['status']}."
+                     + (f" Granted {grant['at']} by {grant['by']}." if grant else ""))
     asked.append(f"The request is `{document['request']}`" + (f", asked by {document['askedBy']}" if document.get("askedBy") else "") +
                  f"; the input lock is `{document['lock']['path']}` ({document['lock']['state'] or 'not composed'}, {document['lock']['entries']} entries).")
     ready = []
@@ -3550,15 +3633,26 @@ def cmd_record(args) -> int:
     view_doc = filter_record(document, scoped_cases, all_cases) if scoped_cases else document
     section = render(view_doc)
     wrote = []
+    member_files = []
+    if later:
+        member = (ROOT / next(iter(later.values()))["for"]).parent
+        write_json(member / "member-setup.json", document)
+        (member / "member-setup.md").write_text(f"# Setup for {next(iter(later))}\n\n{section}")
+        member_files = [rel(member / "member-setup.json"), rel(member / "member-setup.md")]
+        if not args.into:
+            wrote.extend(member_files)
     if not later and not requested_cases:
         write_json(folder / "setup-record.json", document)
         (folder / "setup-record.md").write_text(f"# Setup record of {request['batch']}\n\n{render(document)}")
         wrote = [rel(folder / "setup-record.json"), rel(folder / "setup-record.md")]
     if args.into:
         page = Path(args.into)
+        if later and page.resolve() in {(folder/"setup-record.md").resolve(), (folder/"setup-record.json").resolve()}:
+            raise Problem("the shared setup record belongs to its family; select the member's page")
         page.write_text(into_page(page.read_text() if page.is_file() else f"# Setup of {request['batch']}\n", section))
         wrote.append(rel(page))
-    print(json.dumps({"record": wrote, "asked": len(view_doc["asked"]), "ready": len(view_doc["ready"]), "withheld": len(view_doc["withheld"]),
+    print(json.dumps({"record": wrote, **({"memberRecord":member_files} if member_files else {}),
+                      "asked": len(view_doc["asked"]), "ready": len(view_doc["ready"]), "withheld": len(view_doc["withheld"]),
                       "judgments": len(view_doc["judgments"]),
                       **({"scopedTo": view_doc["scopedTo"]} if view_doc.get("scopedTo") else {}),
                       **({"readFor": {case: {"comparison": was["for"], "requestNames": was["filed"]} for case, was in later.items()},

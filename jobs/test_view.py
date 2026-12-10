@@ -97,6 +97,48 @@ class AJobsSubmissionTime(View):
 
 
 class EveryJobHasOneStateAndItsReason(View):
+    def test_project_job_checks_its_frozen_inputs_before_starting(self):
+        import project_inputs
+        repo = self.repo()
+        case = Path("verification/projects/fixture")
+        adapter = case / "adapters/observer.py"
+        root = repo.dir
+        (root / adapter).parent.mkdir(parents=True)
+        (root / adapter).write_text("value = 1\n")
+        for name in ("comparison.json", "handoff.json"):
+            (root / case / name).write_text("{}")
+        (root / case / "plan.json").write_text(json.dumps({"route": {"kind": "public-comparison", "asset": str(case)}}))
+        tools = root / "llm-dlc/tools"
+        tools.mkdir(parents=True, exist_ok=True)
+        for name in ("project_worker.py", "project_evidence.py", "project_reuse.py", "case_helpers.py"):
+            (tools / name).write_text("print('worker started')\n")
+        rows = project_inputs.checkout(root, root / case)
+        key = project_inputs.work_key(rows)
+        for title, change in (("Unchanged registration", "unchanged"), ("Changed adapter", "changed"),
+                              ("Missing registered adapter", "missing")):
+            if change == "changed":
+                (root / adapter).write_text("value = 2\n")
+            if change == "missing":
+                (root / adapter).unlink()
+            ident = repo.submit2(title, "test", "--run", f"python3 llm-dlc/tools/project_worker.py {case} {key}")
+            path = repo.job_path(ident)
+            job = repo.job(ident)
+            job["projectWork"] = {"directory": str(case), "key": key, "inputs": dict(rows)}
+            job["format"] = 6
+            path.write_text(json.dumps(job))
+            repo.commit(title)
+        view, _ = self.view(repo)
+        states = {j["title"]: (j["state"], j["why"]) for j in view["jobs"]}
+        self.assertEqual(states["Unchanged registration"], ("queued", None))
+        for title, reason in (("Changed adapter", "changed"), ("Missing registered adapter", "missing")):
+            self.assertEqual(states[title][0], "invalid")
+            self.assertIn(f"{reason} registered project input: {adapter}", states[title][1])
+        repo.pipeline("run", "--rev", "HEAD")
+        repo.pipeline("run", "--rev", "HEAD")
+        view, _ = self.view(repo)
+        self.assertEqual({j["title"]: len(j["attempts"]) for j in view["jobs"]},
+                         {"Unchanged registration": 1, "Changed adapter": 0, "Missing registered adapter": 0})
+
     def test_from_a_file_nobody_committed_to_a_collected_result(self):
         repo = self.repo()
         passes = repo.submit2("Passes", "build", "--case", "C1", "--run", "true")

@@ -1,0 +1,54 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261210-010252-first-evidence-origi-case-01-815f7a52",
+  "title": "Bind the first-attempt caller and control for spring-framework #37234",
+  "description": "Reopen the exact setup roles, JDK and original archives. Run the frozen consumer and independent control and record which bytes actually supplied each required class.",
+  "purpose": "test",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "public:jvm",
+      "class-binding"
+    ]
+  },
+  "case": "pr-spring-framewo-37234-7fc7215ea7c6",
+  "batch": {
+    "id": "first-evidence-original-callers",
+    "row": "case-01",
+    "work": "815f7a52d88f79cf1b537fb505c0c9788331d8ba0679589678535205524bcd6b"
+  },
+  "submitted": {
+    "at": "2026-12-10T01:02:52.011395+00:00"
+  },
+  "needs": [
+    {
+      "job": "20261203-223644-pr-spring-framewo-37-pr-37234-landed-test-69a2ac9b"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "1G",
+    "duration": "2m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Read both registered original calls and their controls",
+      "phase": "test",
+      "run": "python3 verification/experiments/pr-first-attempt-evidence/caller_launch.py verification/projects/spring-projects/spring-framework/37234/2d478f7d9b7afa47e625a19a4f27a3b63b6f434f-85c8bb674cd7dbef46f172da8b7fc048f45f53be/assessments/first-evidence-v1"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/spring-projects/spring-framework/37234/2d478f7d9b7afa47e625a19a4f27a3b63b6f434f-85c8bb674cd7dbef46f172da8b7fc048f45f53be/assessments/first-evidence-v1/runs",
+      "required": true
+    }
+  ]
+}

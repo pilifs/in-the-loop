@@ -688,6 +688,31 @@ class ARequestALaterAssessmentReuses(MadeUp):
         marker.parent.mkdir(parents=True, exist_ok=True)
         marker.write_text(json.dumps({"case": case, "generation": "g" * 64, "producer": "pr-made-up-brief-setup"}))
 
+    def test_member_with_no_original_comparison_retains_family_and_sibling_on_both_outcomes(self):
+        document = json.loads(self.request.read_text())
+        document["cases"][0].pop("comparison")
+        sibling = {**document["cases"][0], "case":"pr-sibling", "comparison":CASE + "/sibling/comparison.json"}
+        document["cases"].append(sibling)
+        self.write(document)
+        self.as_worker()
+        family = [self.request.parent / n for n in ("setup-record.json","setup-record.md")]
+        sibling_outcome = self.request.parent / "sibling-review.json"
+        for path, content in zip([*family,sibling_outcome], ['{"owner":"family"}','Family evidence','{"outcome":"ready"}']):
+            path.write_text(content)
+        originals = {p:setup.sha256(p.read_bytes()) for p in [self.request,*family,sibling_outcome]}
+        valid = {KEYS["landed-tests"]:receipt(KEYS["landed-tests"],"tests-run",tests=12,runtime=True)}
+        for role, expected in (("landed-tests",0),("missing-observer",1)):
+            (self.root/SECOND/"plan.json").write_text(json.dumps(plan(role)))
+            projected = self.record(valid)
+            self.assertTrue(all(r["case"] == "pr-7" for r in projected["asked"]))
+            with unittest.mock.patch.object(setup,"queue_view",return_value={}), unittest.mock.patch.object(setup,"record",return_value=projected):
+                code, _, _ = self.run_command(setup.cmd_record,into=None)
+            self.assertEqual(code,expected)
+            member = json.loads((self.root/SECOND/"member-setup.json").read_text())
+            self.assertEqual(member["plan"]["complete"],expected==0)
+            self.assertEqual({p:setup.sha256(p.read_bytes()) for p in originals},originals)
+            self.assertTrue((self.root/SECOND/"member-setup.md").is_file())
+
     def test_a_request_is_read_for_the_assessment_whose_worker_runs_the_command(self):
         self.assertRaisesRegex(setup.Problem, "missing or invalid immutable comparison", setup.load, self.request)
         self.as_worker()

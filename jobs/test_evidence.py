@@ -24,6 +24,32 @@ SUITE = """<?xml version="1.0"?>
 
 
 class WhichTestsExecuted(unittest.TestCase):
+    def test_only_the_named_steps_population_can_supply_an_observation(self):
+        name = "fixture.Changed.behavior"
+        promise = {"min":1,"population":[name],"changed":[name],"reports":["reports/**/*.xml"]}
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            report = root/"reports/TEST-changed.xml"
+            report.parent.mkdir()
+            log = root/"log"
+            log.write_text("Tests run: 100, Failures: 0, Errors: 0, Skipped: 0\n")
+            def read(label, child, expected=None):
+                report.write_text(f'<testsuite><testcase classname="fixture.Changed" name="{label}">{child}</testcase></testsuite>')
+                return evidence.tests(expected or promise, root, log)
+            parent = read("behavior", "<failure/>", {**promise,"failing":[name]})
+            fix = read("behavior", "")
+            self.assertEqual((parent["failed"],fix["failed"],parent["unmet"],fix["unmet"]), (1,0,[],[]))
+            missing = read("unrelated", "")
+            self.assertIn("found 0", missing["unmet"][0])
+            skipped = read("behavior", '<skipped message="requires an optional engine"/>')
+            self.assertIn("requires an optional engine",str(skipped["unmet"]))
+            report.unlink()
+            self.assertTrue(evidence.tests(promise,root,log)["unmet"])
+            result = evidence.scoped_tests({"min":2,"byStep":{"parent":promise,"fix":promise}},
+                [{"name":"prepare"},{"name":"parent","testEvidence":parent},{"name":"fix","testEvidence":fix}])
+            self.assertEqual((result["executed"],result["failed"],result["unmet"]), (2,1,[]))
+            self.assertTrue(evidence.scoped_tests({"min":1,"byStep":{"fix":promise}},[{"name":"prepare"}])["unmet"])
+
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)

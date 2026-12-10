@@ -16,6 +16,7 @@ import project_routing
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "jobs"))
 import setup as job_setup
+import project_inputs
 
 
 def digest(data):
@@ -125,6 +126,15 @@ def validated(plan, directory, pair):
                 for k in ("id", "statement", "role", "basis", "domain")) for r in rows) or
             len({r["id"] for r in rows}) != len(rows)):
         raise project_pr.Problem("register each material claim once with a statement, role, domain and independent basis")
+    for row in rows:
+        if "observerChallenge" in row:
+            challenge = row["observerChallenge"]
+            if not isinstance(challenge,dict) or any(not isinstance(challenge.get(key),str) or not challenge[key].strip()
+                    for key in ("alternative","observation","independentControl")):
+                raise project_pr.Problem(f"{row['id']}: register the plausible alternative, distinguishing readback and independent control")
+    if plan.get("finiteDomains"):
+        from project_selector_domain import validate
+        validate(plan)
     if routing and not plan.get("reuse"):
         route = plan.get("route") or {}
         environments = plan.get("environments",{})
@@ -137,6 +147,12 @@ def validated(plan, directory, pair):
         if not controls or any(r.get("subjectId") not in subjects or not r.get("falsifier")
                                or r.get("control") not in controls for r in rows):
             raise project_pr.Problem("bind every routed claim to a changed subject, falsifier and registered independent control")
+    if any("preparedClasses" in r or "callProviders" in r for r in rows) and (plan.get("route") or {}).get("kind") == "public-comparison":
+        base = directory.parents[len(project_pr.folder(pair).parts)-1]
+        cases = load(within(base,plan["route"]["asset"])/"comparison.json")["questions"]
+        for key in ("preparedClasses","callProviders"):
+            if {r["id"]:r[key] for r in rows if key in r} != {r["id"]:r[key] for r in cases if key in r}:
+                raise project_pr.Problem(f"the plan and public caller disagree on {key}")
     return plan
 
 
@@ -464,6 +480,7 @@ def handoff(root, pair, view, *, role_source=None, jdk_id=None):
         ready.append({"task": row["task"], "level": row["level"], "operation": row["operation"],
                       "receipt": row["receipt"], "receiptKey": row["key"], "job": job, "jobStatus": result.receipt["status"],
                       "jobReceiptSha256": digest(result.raw), "testsExecuted": row.get("testsExecuted"), "outputs": inputs,
+                      **({"testScope":row["testScope"]} if row.get("testScope") else {}),
                       # What the setup record says a review that uses this task must repeat: the build's own verification
                       # turned off, its build files edited, an input that is a reconstruction.
                       **({"conditions": row["conditions"]} if row.get("conditions") else {}),
@@ -530,6 +547,12 @@ def handoff(root, pair, view, *, role_source=None, jdk_id=None):
         gate = project_environment.admission(root,pair,plan,prepared)
         if prepared.get("roleHandoffs") or gate["blocked"]:
             prepared["roleAdmission"] = gate
+    if declaration.get("firstEvidence") and not declaration.get("route"):
+        # An archived receipt is reopened at publication. Keep the authenticating inventory references
+        # instead of copying all ZIP-member digests of the same family into every receiving comparison.
+        for task in prepared["tasks"]:
+            task["outputs"] = [{k:v for k,v in output.items() if k != "contents"} for output in task["outputs"]]
+        prepared["inventoryByReceipt"] = True
     return prepared
 
 
@@ -559,24 +582,11 @@ def write_handoff(root, pair, view):
     return str(destination.relative_to(root))
 
 
-def work_key(root, directory):
-    plan = load(directory / "plan.json")
-    asset = (root / plan["route"]["asset"]).resolve()
-    if not asset.is_relative_to(root):
-        raise project_pr.Problem("project assets must be inside this checkout")
-    inputs = [directory / name for name in ("comparison.json", "plan.json", "handoff.json")]
-    if (directory / "caller-target.json").is_file():
-        inputs.append(directory / "caller-target.json")
-    inputs += [root / "llm-dlc/tools" / name for name in ("project_worker.py", "project_evidence.py", "project_reuse.py", "case_helpers.py")]
-    if plan["route"]["kind"] == "public-comparison" and any("deployment" in q for q in plan.get("claims", [])):
-        inputs += [root / "examples/tools/targets" / name for name in ("public_comparison.py", "java/UpgradeObservation.java")]
-    if plan.get("routingSha256"):
-        inputs += [root/"llm-dlc/tools"/name for name in ("project_environment.py","project_routing.py")]
-    inputs += [asset / name for name in ("comparison.json", "runtime.json", "target.json", "example.json") if (asset / name).exists()]
-    for name in ("caller", "claims", "controls", "driver", "adapter", "adapters", "fixtures"):
-        inputs += sorted(p for p in (asset / name).rglob("*") if p.is_file() and "__pycache__" not in p.parts)
-    return digest(json.dumps([(str(p.relative_to(root)), digest(within(root, p.relative_to(root)).read_bytes()))
-                              for p in inputs]).encode())
+def work_key(root, directory, *, record=None):
+    inputs = project_inputs.checkout(root, directory)
+    if record is not None:
+        record.update(inputs)
+    return project_inputs.work_key(inputs)
 
 
 def job_manifest(root, pair):
@@ -612,11 +622,14 @@ def job_manifest(root, pair):
     # Every other fresh checkout can rebuild from its dependency bundle in an empty job home.
     needs = ([{"job": task["job"]}] if plan["route"].get("sourceOnly") else
              [{"readiness": task["receiptKey"]}])
-    command = f"python3 llm-dlc/tools/project_worker.py {directory} {work_key(root, root / directory)}"
+    inputs = {}
+    key = work_key(root, root / directory, record=inputs)
+    command = f"python3 llm-dlc/tools/project_worker.py {directory} {key}"
     spec = {"title": f"Review {pair['url']} on the pinned {pair['kind']} change", "description": plan["summary"],
             "purpose": "verify" if checker else "test", "workload": "verification" if checker else "generic",
             "case": pair["entry"], "labels": {"capability": ["jvmcontract:prove", "target:replay"] if formal else ["public:jvm"]},
             "requires": ["java", "javac", "jvmcontract"] if checker else ["java", "javac"], "needs": needs,
+            "projectWork": {"directory": str(directory), "key": key, "inputs": inputs},
             "environment": {"network": "none"}, "resources": {"cpus": 3, "memory": "6G", "duration": "10m"},
             "steps": [{"name": "Check registered project claims", "run": command, "phase": "proof" if formal else "other"}],
             "outputs": [str(directory / "runs")],

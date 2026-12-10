@@ -1,0 +1,87 @@
+{
+  "schema": "project-setup-handoff/v1",
+  "url": "https://github.com/apache/commons-collections/pull/731",
+  "revisions": {
+    "parent": "b76ec29cbf3b5659de244fe643b4875726a8fa49",
+    "fix": "b0ce37f0d62f0a6efa306d90d446f6d0f9549bdb"
+  },
+  "setup": {
+    "request": "verification/setups/pr-commons-collect-731-1393bc51f5f3/request.json",
+    "case": "pr-731",
+    "record": "verification/setups/pr-commons-collect-731-1393bc51f5f3/setup-record.json",
+    "created": false
+  },
+  "lock": "verification/setups/pr-commons-collect-731-1393bc51f5f3/input-lock.json",
+  "lockSha256": "aac4b9fd35d141b8582fc03cf8413c1d95ea3aab9eb0dac56202209a5ed5888b",
+  "jdk": {
+    "id": "tool:jdk-21.0.13-9-LTS",
+    "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+    "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+  },
+  "tasks": [
+    {
+      "task": "landed-tests",
+      "level": "tests-run",
+      "operation": "verification/readiness/e03e03dc5a524a525a222b8846134a7742041903b7649d8c9f639ed52a96df47.json",
+      "receipt": "verification/readiness/receipts/e03e03dc5a524a525a222b8846134a7742041903b7649d8c9f639ed52a96df47.json",
+      "receiptKey": "e03e03dc5a524a525a222b8846134a7742041903b7649d8c9f639ed52a96df47",
+      "job": "20261203-224012-pr-commons-collect-7-pr-731-landed-tests-8e6fb247",
+      "jobStatus": "passed",
+      "jobReceiptSha256": "b2a8f394fdd3c414a1528226f8248656775ca12c3f176796464dbf207b47c91e",
+      "testsExecuted": 712,
+      "outputs": [
+        {
+          "path": "verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/landed-tests/artifacts-fix.json",
+          "sha256": "364c4ea2216a567a5e4ec3e7f3d15874a97f9a74c9c65ef5d476209a03b3d9b0"
+        },
+        {
+          "path": "verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/landed-tests/artifacts-parent.json",
+          "sha256": "d303b7cac35b503351e940e45b4698dfd5cbd8d4cec6fbcf5204d507379b8efb"
+        }
+      ]
+    },
+    {
+      "task": "caller-runtime",
+      "level": "builds",
+      "operation": "verification/readiness/083778389cdb677ebaac9570c404e02eba31a095ea8e87834fb6f81e7607a8de.json",
+      "receipt": "verification/readiness/receipts/083778389cdb677ebaac9570c404e02eba31a095ea8e87834fb6f81e7607a8de.json",
+      "receiptKey": "083778389cdb677ebaac9570c404e02eba31a095ea8e87834fb6f81e7607a8de",
+      "job": "20261203-224012-pr-commons-collect-7-pr-731-caller-runtim-9f785098",
+      "jobStatus": "passed",
+      "jobReceiptSha256": "8668b9486b81970fb16e353d5373f5f4abda9bb8b333a0d08705d353f2258e9f",
+      "testsExecuted": null,
+      "outputs": [
+        {
+          "path": "verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/caller-runtime/artifacts-fix.json",
+          "sha256": "364c4ea2216a567a5e4ec3e7f3d15874a97f9a74c9c65ef5d476209a03b3d9b0"
+        },
+        {
+          "path": "verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/caller-runtime/artifacts-parent.json",
+          "sha256": "d303b7cac35b503351e940e45b4698dfd5cbd8d4cec6fbcf5204d507379b8efb"
+        }
+      ]
+    },
+    {
+      "task": "attached-test-jar",
+      "level": "builds",
+      "operation": "verification/readiness/245177b3fa44f1b0165797a47dce3f46cc164b33462be47f308bbf521f9bcdc4.json",
+      "receipt": "verification/readiness/receipts/245177b3fa44f1b0165797a47dce3f46cc164b33462be47f308bbf521f9bcdc4.json",
+      "receiptKey": "245177b3fa44f1b0165797a47dce3f46cc164b33462be47f308bbf521f9bcdc4",
+      "job": "20261203-224012-pr-commons-collect-7-pr-731-attached-test-6e268262",
+      "jobStatus": "passed",
+      "jobReceiptSha256": "ad09c0dfa36237d4d17e8615e8ba9d8c407d708139e70bc74c438fb44e5520c4",
+      "testsExecuted": null,
+      "outputs": [
+        {
+          "path": "verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/attached-test-jar/artifacts-fix.json",
+          "sha256": "316ea609d8a52f33efc192f62847789145eef6275919675ff0d3af3a5186cb08"
+        },
+        {
+          "path": "verification/setups/pr-commons-collect-731-1393bc51f5f3/out/pr-731/attached-test-jar/artifacts-parent.json",
+          "sha256": "6f53ba58b18a5934cf461aa19c73501a4ecb9db36886b5478f8e7d9de03cb996"
+        }
+      ]
+    }
+  ],
+  "inventoryByReceipt": true
+}

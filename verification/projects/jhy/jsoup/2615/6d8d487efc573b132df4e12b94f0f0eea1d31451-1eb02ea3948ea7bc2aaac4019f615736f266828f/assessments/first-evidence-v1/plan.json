@@ -1,0 +1,186 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/jhy/jsoup/pull/2615",
+  "assessment": "first-evidence-v1",
+  "routingSha256": "91972ea7ce3d89d787f0b697b879355f79cda57c3f38f60b5dbbabdcdee143bf",
+  "revisions": {
+    "parent": "6d8d487efc573b132df4e12b94f0f0eea1d31451",
+    "fix": "1eb02ea3948ea7bc2aaac4019f615736f266828f"
+  },
+  "summary": "Check the template fragment's form tree, document completion and diagnostics at EOF, and ownership of disjoint controls in documents and fragments.",
+  "claims": [
+    {
+      "id": "matched-domain",
+      "role": "Intent",
+      "statement": "The two EOF documents contain head then body under html and the expected template subtree. A fragment-context template contains both nested forms. The ordinary control form owns its one input.",
+      "subjectId": "subject-edc1f49c109d",
+      "domain": "The two EOF documents contain head then body under html and the expected template subtree. A fragment-context template contains both nested forms. The ordinary control form owns its one input.",
+      "basis": "A caller that omits one branch or repeats an easy selector could appear to agree. Require exactly one readback for every value allowed by the compiled driver's registered guard.",
+      "falsifier": "A caller that omits one branch or repeats an easy selector could appear to agree. Require exactly one readback for every value allowed by the compiled driver's registered guard.",
+      "control": "matched-oracle"
+    },
+    {
+      "id": "matched-oracle",
+      "role": "Control",
+      "statement": "The separately registered control agrees with the original observations on both revisions.",
+      "subjectId": "subject-edc1f49c109d",
+      "domain": "The two EOF documents contain head then body under html and the expected template subtree. A fragment-context template contains both nested forms. The ordinary control form owns its one input.",
+      "basis": "A caller that omits one branch or repeats an easy selector could appear to agree. Require exactly one readback for every value allowed by the compiled driver's registered guard.",
+      "falsifier": "A caller that omits one branch or repeats an easy selector could appear to agree. Require exactly one readback for every value allowed by the compiled driver's registered guard.",
+      "control": "matched-oracle"
+    },
+    {
+      "id": "consumer-change",
+      "role": "Intent",
+      "statement": "The direct parser completes the registered nested-template document and the closed-template control.",
+      "subjectId": "subject-edc1f49c109d",
+      "domain": "The direct parser completes the registered nested-template document and the closed-template control.",
+      "basis": "Requiring the facade rejects a valid direct parser call. The closed template must retain its documented shell.",
+      "falsifier": "Requiring the facade rejects a valid direct parser call. The closed template must retain its documented shell.",
+      "control": "consumer-control"
+    },
+    {
+      "id": "consumer-control",
+      "role": "Control",
+      "statement": "The separately registered control agrees with the original observations on both revisions.",
+      "subjectId": "subject-edc1f49c109d",
+      "domain": "The direct parser completes the registered nested-template document and the closed-template control.",
+      "basis": "Requiring the facade rejects a valid direct parser call. The closed template must retain its documented shell.",
+      "falsifier": "Requiring the facade rejects a valid direct parser call. The closed template must retain its documented shell.",
+      "control": "consumer-control"
+    }
+  ],
+  "questions": [],
+  "originalPlan": {
+    "path": "verification/projects/jhy/jsoup/2615/6d8d487efc573b132df4e12b94f0f0eea1d31451-1eb02ea3948ea7bc2aaac4019f615736f266828f/plan.json",
+    "sha256": "42e1a9c3480a11297d50844afdb4a41333d451b13ce0b14d7d6acd1f22c988aa"
+  },
+  "firstEvidence": {
+    "version": "first-attempt-evidence/v1",
+    "implementationSha256": "ab9ed11bfe7c2d67de6f34a49d151c1862493ed3843ca3accc8bf3f1e29dc8e8",
+    "rules": [
+      {
+        "profile": "finite-selector/v1",
+        "claim": "matched-domain",
+        "control": "matched-oracle",
+        "scope": "The two EOF documents contain head then body under html and the expected template subtree. A fragment-context template contains both nested forms. The ordinary control form owns its one input.",
+        "challenge": "A caller that omits one branch or repeats an easy selector could appear to agree. Require exactly one readback for every value allowed by the compiled driver's registered guard.",
+        "collector": {
+          "job": "20261205-020000-java-pr-proof-transf-matched-08-b2a30c05",
+          "source": "9653d449eee2f10cf2fe157543478f6091ef85a6",
+          "receiptSha256": "83271a6f20393909a632d4973fcffffe73218cfceb0599a1e2fca167b5f86bf8",
+          "commands": [
+            "python3 verification/experiments/java-pr-proof-transfer-20/execute.py verification/experiments/java-pr-proof-transfer-20/tasks/matched/08.json 34a7c43cd125c0f7851b3f6ba46d3c023f868464c9e49f51dbf98b3137fa14a9"
+          ],
+          "output": "verification/experiments/java-pr-proof-transfer-20/measurements/matched/08/20261205-020000-java-pr-proof-transf-matched-08-b2a30c05/result.json",
+          "outputSha256": "28c4f40b90b4714675e88883fd368e56b2a863a8fb5a1c651a633ac27dcbfeaa"
+        },
+        "task": {
+          "path": "verification/experiments/java-pr-proof-transfer-20/tasks/matched/08.json",
+          "sha256": "34a7c43cd125c0f7851b3f6ba46d3c023f868464c9e49f51dbf98b3137fa14a9"
+        },
+        "driver": {
+          "path": "verification/experiments/java-pr-proof-transfer-20/matched/M08.java",
+          "sha256": "6ed2e172f04186a2c9ac4b5c58bea413846ece45e723b5d2bb2e1033706b80fd"
+        },
+        "registration": {
+          "path": "verification/experiments/java-pr-proof-transfer-20/matched/matched.json",
+          "sha256": "dbd2f9ee262c27ae92b6a20eb05070d20229db603f683e0a928785dcf750aad1"
+        },
+        "gradeRevision": "3491ea2127f8e0483d87de6f547322926d324109",
+        "grades": {
+          "path": "verification/experiments/java-pr-proof-transfer-20/engine-grades.json",
+          "sha256": "7acde487c278886e00fd6346bec979274da3d1de2925e52e3d8c5e631dde7147"
+        },
+        "field": "documentOrFragmentStructure",
+        "class": "M08",
+        "guard": "scenario >= 0 && scenario <= 3",
+        "jdk": {
+          "id": "jdk-21.0.13-9-LTS",
+          "lockTree": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "release": "f83f6dcc966043c93cd498ac8e7ee7c310852074970d62c702e4ad2710002898"
+        },
+        "callerClasses": {
+          "M08.class": "5df46af00e5cdeed82f6b1ed7921a1a20ca8eb25ebd564c7c6d22b823ce7a3ee"
+        },
+        "deployments": {
+          "parent": "762f6331da08a90934104e139a2774e4e4d89601c3cedea55a0e57b217a2adfe",
+          "fix": "1180d847e91b084ec148ad38fbcc51dfe81bdc455628128c4beffc7bca878d6b"
+        },
+        "prediction": {
+          "parent": false,
+          "fix": true
+        },
+        "remaining": {
+          "symbolicInputs": [],
+          "schedules": [],
+          "environment": [
+            "Other deployments and histories outside this driver require separate evidence."
+          ]
+        },
+        "role": "Intent",
+        "revisions": {
+          "parent": "6d8d487efc573b132df4e12b94f0f0eea1d31451",
+          "fix": "1eb02ea3948ea7bc2aaac4019f615736f266828f"
+        }
+      },
+      {
+        "profile": "bound-call/v1",
+        "claim": "consumer-change",
+        "control": "consumer-control",
+        "role": "Intent",
+        "scope": "The direct parser completes the registered nested-template document and the closed-template control.",
+        "launch": {
+          "path": "verification/projects/jhy/jsoup/2615/6d8d487efc573b132df4e12b94f0f0eea1d31451-1eb02ea3948ea7bc2aaac4019f615736f266828f/assessments/first-evidence-v1/call-path.json",
+          "sha256": "bad8af1a7bed8fd392807d6f33642d78f0d7185a461b8287e9989fc75c654c7c"
+        },
+        "collector": {
+          "job": "20261210-010252-first-evidence-call-direct-parser-0603aa59",
+          "source": "a3c8c4c9c87e1f6e44409c8da3d7adb1e8e173e4",
+          "receiptSha256": "96d56d48cef1814559eedb617deb33156bc1aa8e7df8d9ce40deabe70b77aea8",
+          "commands": [
+            "python3 verification/experiments/pr-first-attempt-evidence/jsoup_launch.py verification/projects/jhy/jsoup/2615/6d8d487efc573b132df4e12b94f0f0eea1d31451-1eb02ea3948ea7bc2aaac4019f615736f266828f/assessments/first-evidence-v1"
+          ],
+          "output": "verification/projects/jhy/jsoup/2615/6d8d487efc573b132df4e12b94f0f0eea1d31451-1eb02ea3948ea7bc2aaac4019f615736f266828f/assessments/first-evidence-v1/runs/20261210-010252-first-evidence-call-direct-parser-0603aa59/call-path.json",
+          "outputSha256": "d435e2e65fdaf89150805f808d5304f3d58cc0b01541ec108c77a999145ef6bf",
+          "collectionCommit": "01b200751fff56597e39f7ef9081b34af4c0bd91"
+        },
+        "challenge": "Requiring the facade rejects a valid direct parser call. The closed template must retain its documented shell.",
+        "remaining": {
+          "symbolicInputs": [],
+          "schedules": [],
+          "environment": [
+            "Additional histories in the original plan require their own observations."
+          ]
+        },
+        "prediction": {
+          "parent": true,
+          "fix": true
+        },
+        "revisions": {
+          "parent": "6d8d487efc573b132df4e12b94f0f0eea1d31451",
+          "fix": "1eb02ea3948ea7bc2aaac4019f615736f266828f"
+        }
+      }
+    ]
+  },
+  "limitations": [
+    "Disclosed successor assessment. Original first attempts retain their frozen scores."
+  ],
+  "environments": {
+    "compile": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "observation": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    }
+  }
+}

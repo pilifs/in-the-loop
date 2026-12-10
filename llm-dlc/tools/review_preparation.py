@@ -3,6 +3,7 @@ from contextlib import contextmanager
 from contextvars import ContextVar
 import hashlib
 import json
+import json
 import os
 from pathlib import Path
 import re
@@ -12,6 +13,7 @@ import tempfile
 from project_pr import Problem, folder
 
 _roots = ContextVar("review_read_roots", default=None)
+_repository = ContextVar("review_git_repository", default=None)
 
 
 def sha(path):
@@ -48,12 +50,14 @@ def delivered_run_member(pair, plan, job, path):
 
 
 @contextmanager
-def reading(stage, *origins):
+def reading(stage, *origins, repository=None):
     token = _roots.set((stage.resolve(), *(root.resolve() for root in origins)))
+    git = _repository.set(repository)
     try:
         yield
     finally:
         _roots.reset(token)
+        _repository.reset(git)
 
 
 def registered_read(directory, path):
@@ -67,6 +71,27 @@ def registered_read(directory, path):
         if path.resolve() == source.resolve() and source.resolve().is_relative_to(registered.resolve()):
             return True
     return False
+
+
+def git_root(directory):
+    """Git objects stay in the source repository while a review renders in its private tree."""
+    roots = _roots.get()
+    return (_repository.get() or roots[-1]) if roots and directory.resolve() == roots[0] else directory
+
+
+def qualification_inputs(root, plan):
+    """Transitive setup and caller references consumed by a registered receipt qualifier."""
+    extra = []
+    for rule in plan.get("firstEvidence",{}).get("rules",[]):
+        if ref := rule.get("launch"):
+            path = Path(ref["path"])
+            if path.is_absolute() or ".." in path.parts or sha(root/path) != ref["sha256"]:
+                raise Problem("the registered launch input differs before review preparation")
+            request = json.loads((root/path).read_bytes())
+            extra.extend([request,list(request.get("inputs",{}))])
+            if asset := request.get("asset"):
+                extra.append(str(Path(asset)/"comparison.json"))
+    return extra
 
 
 def expand(source, target):
@@ -165,7 +190,7 @@ def _freeze(root, pair, view, dest):
     for file in (case / "plan.json", case / "handoff.json", case / "review.json"):
         if file.exists():
             ids.update(re.findall(r'"(\d{8}-\d{6}-[a-zA-Z0-9._-]+)"', file.read_text()))
-    docs = [pair, plan]
+    docs = [pair, plan, *qualification_inputs(root,plan)]
     if (case / "handoff.json").is_file():
         docs.append(load(case / "handoff.json"))
     referenced_paths = set(input_paths(docs))
@@ -229,13 +254,13 @@ def input_identity(record):
     return hashlib.sha256(json.dumps(facts, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
 
-def prepare(frozen, destination):
+def prepare(frozen, destination, *, repository=None):
     """Reopen a frozen input. Failure leaves both that input and the visible review available for retry."""
     with new_private_directory(destination):
-        return _prepare(frozen, destination)
+        return _prepare(frozen, destination, repository=repository)
 
 
-def _prepare(frozen, destination):
+def _prepare(frozen, destination, *, repository=None):
     import project_review
     from project_evidence import JobOutput, load, write
     record = load(frozen / "input.json")
@@ -263,7 +288,7 @@ def _prepare(frozen, destination):
             if not capture.is_file() or not capture.resolve().is_relative_to(source.resolve()) or sha(capture) != digest:
                 raise Problem("frozen job output changed")
     case = localize(source, destination, rel, directory=True)
-    with reading(destination, source, Path(record["root"])):
+    with reading(destination, source, Path(record["root"]), repository=repository):
         review = project_review.render_candidate(destination, pair, record["view"])
         validate_members(case, review)
     declared = {Path(path).relative_to(rel).as_posix() for receipt in record["receipts"].values()

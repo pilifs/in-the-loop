@@ -1,0 +1,236 @@
+{
+  "schema": "project-routing/v1",
+  "url": "https://github.com/fasterxml/jackson-core/pull/1698",
+  "revisions": {
+    "parent": "e7acd64cc99bd346704423dc2bfea1ab0a08ddff",
+    "fix": "211cf2c5d91abbec38067f37efc1363cd4e88ee3"
+  },
+  "trees": {
+    "parent": "ecce2ed6fcd1ff006f7d84e4fce6b58229a62dc1",
+    "fix": "3d0dfd875ee98898f0ac9e7062f1f08c4b5515e5"
+  },
+  "changedFiles": 7,
+  "complete": true,
+  "rows": [
+    {
+      "id": "subject-54c12695335f",
+      "subject": "unresolved",
+      "consumer": "unknown",
+      "relation": "intent",
+      "method": "unknown",
+      "decision": "open",
+      "minimumInput": "complete pinned source or packaging evidence",
+      "rationale": [
+        "Identify this file's consumer from the pinned packaging or a built artifact."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "release-notes/VERSION-2.x",
+          "blob": "b3e4875b4759985711ef6fa29911011e28f9cdc7",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "release-notes/VERSION-2.x",
+          "blob": "825f1d29c275e23dca17bc350690a797e9ac7c28",
+          "mode": "100644",
+          "change": "M"
+        }
+      ],
+      "question": "What does the change to unresolved mean for unknown?"
+    },
+    {
+      "id": "subject-717b9bb83eab",
+      "subject": "shipped-runtime",
+      "consumer": "callers of the shipped API",
+      "relation": "intent",
+      "method": "original-jvm",
+      "decision": "build-proof",
+      "minimumInput": "original module, ordered dependencies and observation JVM",
+      "rationale": [
+        "The changed Java source belongs to the module's main implementation."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "src/main/java/com/fasterxml/jackson/core/json/ReaderBasedJsonParser.java",
+          "blob": "27ca60fbabb9f9450edcc8fd1ea08e690a49df66",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "jackson-core",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "39900d73fa91338d40997aa79ba1c9dd087384de"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "src/main/java/com/fasterxml/jackson/core/json/ReaderBasedJsonParser.java",
+          "blob": "1521304a12e647795af66ec4d335b8ab6325ac4a",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "jackson-core",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "39900d73fa91338d40997aa79ba1c9dd087384de"
+          }
+        },
+        {
+          "side": "parent",
+          "path": "src/main/java/com/fasterxml/jackson/core/json/UTF8DataInputJsonParser.java",
+          "blob": "07c8e47365a31cb04796d3136a16323961e30991",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "jackson-core",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "39900d73fa91338d40997aa79ba1c9dd087384de"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "src/main/java/com/fasterxml/jackson/core/json/UTF8DataInputJsonParser.java",
+          "blob": "fb8b373bc48e0f81f60ed9726971522298c90a7f",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "jackson-core",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "39900d73fa91338d40997aa79ba1c9dd087384de"
+          }
+        },
+        {
+          "side": "parent",
+          "path": "src/main/java/com/fasterxml/jackson/core/json/UTF8StreamJsonParser.java",
+          "blob": "5d4e7e870b2be6ae2fd355c3412c8eebd19d3ae3",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "jackson-core",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "39900d73fa91338d40997aa79ba1c9dd087384de"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "src/main/java/com/fasterxml/jackson/core/json/UTF8StreamJsonParser.java",
+          "blob": "5c049c62a5c048d7d4bd891693581aae117ebff0",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "jackson-core",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "39900d73fa91338d40997aa79ba1c9dd087384de"
+          }
+        },
+        {
+          "side": "parent",
+          "path": "src/main/java/com/fasterxml/jackson/core/json/async/NonBlockingUtf8JsonParserBase.java",
+          "blob": "024b5fe242987225bdd0e81539cdc6d70cb2f7ad",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "jackson-core",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "39900d73fa91338d40997aa79ba1c9dd087384de"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "src/main/java/com/fasterxml/jackson/core/json/async/NonBlockingUtf8JsonParserBase.java",
+          "blob": "cf2cde4189a4daaf3f222d5737a2c774079c8245",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "jackson-core",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "39900d73fa91338d40997aa79ba1c9dd087384de"
+          }
+        }
+      ],
+      "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+    },
+    {
+      "id": "subject-ce32392dd550",
+      "subject": "repository-test",
+      "consumer": "upstream test authors",
+      "relation": "intent",
+      "method": "pinned-source",
+      "decision": "scope",
+      "minimumInput": "test invocation or oracle in the pinned blobs",
+      "rationale": [
+        "The changed file is an upstream test source or fixture."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "src/test/java/com/fasterxml/jackson/core/ErrorReportConfigurationTest.java",
+          "blob": "ec60e1ee5bb80084606bf5fad91d0d0b4ff3a4fc",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "jackson-core",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "39900d73fa91338d40997aa79ba1c9dd087384de"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "src/test/java/com/fasterxml/jackson/core/ErrorReportConfigurationTest.java",
+          "blob": "6cb9333bf50456c13b7ac8b8202c464b392bdc57",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "jackson-core",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "39900d73fa91338d40997aa79ba1c9dd087384de"
+          }
+        },
+        {
+          "side": "parent",
+          "path": "src/test/java/com/fasterxml/jackson/core/read/ParserErrorHandlingTest.java",
+          "blob": "280b39df8262aa28356ed4a44d8ce0898dd1ed9e",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "jackson-core",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "39900d73fa91338d40997aa79ba1c9dd087384de"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "src/test/java/com/fasterxml/jackson/core/read/ParserErrorHandlingTest.java",
+          "blob": "3dcc3528342946180190673672b3c419f8c6c324",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "jackson-core",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "39900d73fa91338d40997aa79ba1c9dd087384de"
+          }
+        }
+      ],
+      "question": "Which source contract or test invocation changed?"
+    }
+  ],
+  "decision": "build-proof",
+  "auditRequested": false,
+  "decidedBy": "pinned Git tree classifier",
+  "firstBlocker": "Identify this file's consumer from the pinned packaging or a built artifact.",
+  "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+}

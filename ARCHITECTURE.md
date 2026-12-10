@@ -52,6 +52,8 @@ The runner stamps readiness and explicitly selected test-reader capabilities at 
 
 ## How a change is proven
 
+Generated project jobs carry the ordered worker key and the digest of each registered input. The runner and queue view reopen those files from the job's selected Git commit before allocating an attempt. A changed adapter, missing input or newly added caller file identifies the stale registration. The proof worker repeats the check in its exported checkout. [Project inputs](jobs/project_inputs.py)
+
 ### 1. Register an observable claim
 
 Start from the diff, upstream tests, documentation and the public behavior that motivated the change. The brief author may supply predictions. The domain agent identifies the public operation, how to construct the inputs, which call or sequence to make, and what to read afterward. For an intended difference, say where the revisions should disagree. For preservation, say which other inputs, outputs or side effects should agree. A later read from the same object can expose a difference that the method’s return value hides.
@@ -86,6 +88,12 @@ A symbolic integer interval can restrict the guard at the original compiled entr
 ### 4. Qualify, refine and report
 
 The project publisher freezes the evidence for a review and renders its JSON, Markdown and referenced outputs in a private directory. `review_preparation.prepare` reopens the frozen input, qualifies the rows and returns a manifest of the prepared files. The publisher installs them after their checks pass. A corrected renderer can reuse the original collector receipt. [Review preparation](llm-dlc/project-proof.md#what-a-review-says-first)
+
+The same publisher reopens finite selector populations, checked method rules and public caller controls through `project_first_evidence.py`. The plan pins the source, collector, qualifier, deployment and remaining dimensions. An observed selector has one revision and one deployed caller. Checker and original-JVM grades remain individually addressable. Reuse of a native verdict depends on its producing checker and applicable soundness fixes. A public launch can pin the classes reached by one call and the independently compiled caller. [Qualification](llm-dlc/tools/project_first_evidence.py)
+
+A new public comparison can declare its finite guard directly in `plan.json`. The ordinary worker supplies the original observations and the publisher checks the actual argument for each selector, deployment, caller and separate control. A complete selector population keeps symbolic and schedule obligations visible. The plan author records the plausible alternative before dispatch. [New public comparison contract](llm-dlc/project-proof.md#finite-domains-and-observer-controls)
+
+Setup resolves a member's role requirements against its family's immutable lock and records the result beside the member. A named test scope keeps the actual report, executed cases, changed members and skips for its own step. A re-pin retains earlier collected source proposals, with the current human grant read separately. [Setup records](jobs/README.md#setup-as-a-tool)
 
 A separate public-comparison assessment can register one retained attempt. The collector checks the original job owner, receipt digest, numbered registration, setup handoff and claim scope. Both publication paths freeze the original outputs and qualify them under the receiving assessment. The new review records which registration the job executed. [Retained attempt registration](llm-dlc/project-proof.md#what-a-review-says-first)
 

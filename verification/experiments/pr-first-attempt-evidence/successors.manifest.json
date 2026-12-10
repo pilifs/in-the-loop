@@ -1,0 +1,147 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "first-evidence-original-callers",
+  "created": "2026-12-10T01:02:52.011395+00:00",
+  "title": "Original caller-path readbacks for the three first readiness withdrawals",
+  "template": {},
+  "rows": [
+    {
+      "row": "case-01",
+      "override": {
+        "case": "pr-spring-framewo-37234-7fc7215ea7c6",
+        "purpose": "test",
+        "workload": "generic",
+        "title": "Bind the first-attempt caller and control for spring-framework #37234",
+        "description": "Reopen the exact setup roles, JDK and original archives. Run the frozen consumer and independent control and record which bytes actually supplied each required class.",
+        "needs": [
+          {
+            "job": "20261203-223644-pr-spring-framewo-37-pr-37234-landed-test-69a2ac9b"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "requires": [
+          "java",
+          "javac"
+        ],
+        "labels": {
+          "capability": [
+            "public:jvm",
+            "class-binding"
+          ]
+        },
+        "resources": {
+          "cpus": 2,
+          "memory": "1G",
+          "duration": "2m"
+        },
+        "steps": [
+          {
+            "name": "Read both registered original calls and their controls",
+            "phase": "test",
+            "run": "python3 verification/experiments/pr-first-attempt-evidence/caller_launch.py verification/projects/spring-projects/spring-framework/37234/2d478f7d9b7afa47e625a19a4f27a3b63b6f434f-85c8bb674cd7dbef46f172da8b7fc048f45f53be/assessments/first-evidence-v1"
+          }
+        ],
+        "outputs": [
+          {
+            "path": "verification/projects/spring-projects/spring-framework/37234/2d478f7d9b7afa47e625a19a4f27a3b63b6f434f-85c8bb674cd7dbef46f172da8b7fc048f45f53be/assessments/first-evidence-v1/runs",
+            "required": true
+          }
+        ]
+      }
+    },
+    {
+      "row": "case-07",
+      "override": {
+        "case": "pr-jsoup-2595-94f3e90b0809",
+        "purpose": "test",
+        "workload": "generic",
+        "title": "Bind the first-attempt caller and control for jsoup #2595",
+        "description": "Reopen the exact setup roles, JDK and original archives. Run the frozen consumer and independent control and record which bytes actually supplied each required class.",
+        "needs": [
+          {
+            "job": "20261203-224142-pr-jsoup-2595-a2efbe-pr-2595-landed-tests-3d83e65f"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "requires": [
+          "java",
+          "javac"
+        ],
+        "labels": {
+          "capability": [
+            "public:jvm",
+            "class-binding"
+          ]
+        },
+        "resources": {
+          "cpus": 2,
+          "memory": "1G",
+          "duration": "2m"
+        },
+        "steps": [
+          {
+            "name": "Read both registered original calls and their controls",
+            "phase": "test",
+            "run": "python3 verification/experiments/pr-first-attempt-evidence/caller_launch.py verification/projects/jhy/jsoup/2595/e333f6b60e216f31869aaad99e7146ee41dbae7b-444c5a5d9ebf958aa5e834841455bf74384b9297/assessments/first-evidence-v1"
+          }
+        ],
+        "outputs": [
+          {
+            "path": "verification/projects/jhy/jsoup/2595/e333f6b60e216f31869aaad99e7146ee41dbae7b-444c5a5d9ebf958aa5e834841455bf74384b9297/assessments/first-evidence-v1/runs",
+            "required": true
+          }
+        ]
+      }
+    },
+    {
+      "row": "case-10",
+      "override": {
+        "case": "pr-resilience4j-2510-a0c553a2fd0b",
+        "purpose": "test",
+        "workload": "generic",
+        "title": "Bind the first-attempt caller and control for resilience4j #2510",
+        "description": "Reopen the exact setup roles, JDK and original archives. Run the frozen consumer and independent control and record which bytes actually supplied each required class.",
+        "needs": [
+          {
+            "job": "20261203-224356-pr-resilience4j-2510-pr-2510-landed-tests-457ebe56"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "requires": [
+          "java",
+          "javac"
+        ],
+        "labels": {
+          "capability": [
+            "public:jvm",
+            "class-binding"
+          ]
+        },
+        "resources": {
+          "cpus": 2,
+          "memory": "1G",
+          "duration": "2m"
+        },
+        "steps": [
+          {
+            "name": "Read both registered original calls and their controls",
+            "phase": "test",
+            "run": "python3 verification/experiments/pr-first-attempt-evidence/caller_launch.py verification/projects/resilience4j/resilience4j/2510/a8a33164256ddb6e4bbc168f5c47ac34a348ee7f-158b64c235ecec44791923e4155d7e74e1217c30/assessments/first-evidence-v1"
+          }
+        ],
+        "outputs": [
+          {
+            "path": "verification/projects/resilience4j/resilience4j/2510/a8a33164256ddb6e4bbc168f5c47ac34a348ee7f-158b64c235ecec44791923e4155d7e74e1217c30/assessments/first-evidence-v1/runs",
+            "required": true
+          }
+        ]
+      }
+    }
+  ]
+}

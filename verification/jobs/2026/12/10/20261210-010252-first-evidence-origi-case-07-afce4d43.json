@@ -1,0 +1,54 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261210-010252-first-evidence-origi-case-07-afce4d43",
+  "title": "Bind the first-attempt caller and control for jsoup #2595",
+  "description": "Reopen the exact setup roles, JDK and original archives. Run the frozen consumer and independent control and record which bytes actually supplied each required class.",
+  "purpose": "test",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "public:jvm",
+      "class-binding"
+    ]
+  },
+  "case": "pr-jsoup-2595-94f3e90b0809",
+  "batch": {
+    "id": "first-evidence-original-callers",
+    "row": "case-07",
+    "work": "afce4d43b8128882fc3e6606bc0efea422e90fb3e2ab67d32bc886f5f80bd051"
+  },
+  "submitted": {
+    "at": "2026-12-10T01:02:52.011395+00:00"
+  },
+  "needs": [
+    {
+      "job": "20261203-224142-pr-jsoup-2595-a2efbe-pr-2595-landed-tests-3d83e65f"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "1G",
+    "duration": "2m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Read both registered original calls and their controls",
+      "phase": "test",
+      "run": "python3 verification/experiments/pr-first-attempt-evidence/caller_launch.py verification/projects/jhy/jsoup/2595/e333f6b60e216f31869aaad99e7146ee41dbae7b-444c5a5d9ebf958aa5e834841455bf74384b9297/assessments/first-evidence-v1"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/jhy/jsoup/2595/e333f6b60e216f31869aaad99e7146ee41dbae7b-444c5a5d9ebf958aa5e834841455bf74384b9297/assessments/first-evidence-v1/runs",
+      "required": true
+    }
+  ]
+}

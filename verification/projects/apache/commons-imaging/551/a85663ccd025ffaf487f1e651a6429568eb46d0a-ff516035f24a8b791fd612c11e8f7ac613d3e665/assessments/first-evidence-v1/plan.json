@@ -1,0 +1,141 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/apache/commons-imaging/pull/551",
+  "assessment": "first-evidence-v1",
+  "routingSha256": "4381da39b3c73b7b1057bdf9a788a5ab318e501e6e3f7b7a9f4a7d1b48a9dde7",
+  "revisions": {
+    "parent": "a85663ccd025ffaf487f1e651a6429568eb46d0a",
+    "fix": "ff516035f24a8b791fd612c11e8f7ac613d3e665"
+  },
+  "summary": "Check the charge and cause that a generic-array caller receives, the old fixed allowance at a small list boundary, the documented limit setting and the two test-JAR member lookups.",
+  "claims": [
+    {
+      "id": "central",
+      "role": "Intent",
+      "statement": "Check the charge and cause that a generic-array caller receives, the old fixed allowance at a small list boundary, the documented limit setting and the two test-JAR member lookups.",
+      "subjectId": "subject-6228bf3b8855",
+      "basis": "Original independent Transfer-20 question.",
+      "domain": "The original change question.",
+      "falsifier": "An observation of the actual policy or ordering on the original deployment.",
+      "control": "matched-oracle",
+      "blocker": "The registered readback measures preservation alone."
+    },
+    {
+      "id": "matched-domain",
+      "role": "Preservation",
+      "statement": "In the ordinary in-budget domain, the array factory is called once with n, the returned array length is n, and a separately created empty list accepts its first value.",
+      "subjectId": "subject-6228bf3b8855",
+      "domain": "In the ordinary in-budget domain, the array factory is called once with n, the returned array length is n, and a separately created empty list accepts its first value.",
+      "basis": "A caller that omits one branch or repeats an easy selector could appear to agree. Require exactly one readback for every value allowed by the compiled driver's registered guard.",
+      "falsifier": "A caller that omits one branch or repeats an easy selector could appear to agree. Require exactly one readback for every value allowed by the compiled driver's registered guard.",
+      "control": "matched-oracle"
+    },
+    {
+      "id": "matched-oracle",
+      "role": "Control",
+      "statement": "The separately registered control agrees with the original observations on both revisions.",
+      "subjectId": "subject-6228bf3b8855",
+      "domain": "In the ordinary in-budget domain, the array factory is called once with n, the returned array length is n, and a separately created empty list accepts its first value.",
+      "basis": "A caller that omits one branch or repeats an easy selector could appear to agree. Require exactly one readback for every value allowed by the compiled driver's registered guard.",
+      "falsifier": "A caller that omits one branch or repeats an easy selector could appear to agree. Require exactly one readback for every value allowed by the compiled driver's registered guard.",
+      "control": "matched-oracle"
+    }
+  ],
+  "questions": [
+    "Should the list budget include the parent's fixed 24-byte allowance, or only the per-slot charge? At capacity three the answer determines whether the change in admission is a regression."
+  ],
+  "originalPlan": {
+    "path": "verification/projects/apache/commons-imaging/551/a85663ccd025ffaf487f1e651a6429568eb46d0a-ff516035f24a8b791fd612c11e8f7ac613d3e665/plan.json",
+    "sha256": "77316dd1fb05ee4592a8abd85de656bc94b26c380cdd98b1b7826d4a39c0f003"
+  },
+  "firstEvidence": {
+    "version": "first-attempt-evidence/v1",
+    "implementationSha256": "ab9ed11bfe7c2d67de6f34a49d151c1862493ed3843ca3accc8bf3f1e29dc8e8",
+    "rules": [
+      {
+        "profile": "finite-selector/v1",
+        "claim": "matched-domain",
+        "control": "matched-oracle",
+        "scope": "In the ordinary in-budget domain, the array factory is called once with n, the returned array length is n, and a separately created empty list accepts its first value.",
+        "challenge": "A caller that omits one branch or repeats an easy selector could appear to agree. Require exactly one readback for every value allowed by the compiled driver's registered guard.",
+        "collector": {
+          "job": "20261205-020000-java-pr-proof-transf-matched-11-26b3df49",
+          "source": "9653d449eee2f10cf2fe157543478f6091ef85a6",
+          "receiptSha256": "3de5891d693921bcac84154b91f92a2bc77f2135651e89bf274169d394e4a254",
+          "commands": [
+            "python3 verification/experiments/java-pr-proof-transfer-20/execute.py verification/experiments/java-pr-proof-transfer-20/tasks/matched/11.json d981d2d59300575bcbc4d82327ae67c48ff66a9e7f53f54c5b2f90e93a99e51a"
+          ],
+          "output": "verification/experiments/java-pr-proof-transfer-20/measurements/matched/11/20261205-020000-java-pr-proof-transf-matched-11-26b3df49/result.json",
+          "outputSha256": "e462827f753b708571f5fe1eb6e6a42b3b5b5030218ce239af511db959282dd3"
+        },
+        "task": {
+          "path": "verification/experiments/java-pr-proof-transfer-20/tasks/matched/11.json",
+          "sha256": "d981d2d59300575bcbc4d82327ae67c48ff66a9e7f53f54c5b2f90e93a99e51a"
+        },
+        "driver": {
+          "path": "verification/experiments/java-pr-proof-transfer-20/matched/M11.java",
+          "sha256": "795de8fe4907c2dfd693498d6f932b2a351409036739fc746c430817a42c928a"
+        },
+        "registration": {
+          "path": "verification/experiments/java-pr-proof-transfer-20/matched/matched.json",
+          "sha256": "dbd2f9ee262c27ae92b6a20eb05070d20229db603f683e0a928785dcf750aad1"
+        },
+        "gradeRevision": "3491ea2127f8e0483d87de6f547322926d324109",
+        "grades": {
+          "path": "verification/experiments/java-pr-proof-transfer-20/engine-grades.json",
+          "sha256": "7acde487c278886e00fd6346bec979274da3d1de2925e52e3d8c5e631dde7147"
+        },
+        "field": "inBudgetAllocationAndList",
+        "class": "M11",
+        "guard": "n == 1 || n == 2",
+        "jdk": {
+          "id": "jdk-21.0.13-9-LTS",
+          "lockTree": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "release": "f83f6dcc966043c93cd498ac8e7ee7c310852074970d62c702e4ad2710002898"
+        },
+        "callerClasses": {
+          "M11.class": "fff2c1312b91e35a0e62cb2f84c69ed1ea8dcf61cbfe2b5e53b1ac4f794bef92"
+        },
+        "deployments": {
+          "parent": "ca8d80c2a5a10c25d9765ce9f4b50441dc573de6479a1adcf68b0587f05d66a6",
+          "fix": "1feea936f2d369dd5d1fa4afbbc77f4e23680d0d7898ae79ca8949b7f8e53133"
+        },
+        "prediction": {
+          "parent": true,
+          "fix": true
+        },
+        "remaining": {
+          "symbolicInputs": [],
+          "schedules": [],
+          "environment": [
+            "Other deployments and histories outside this driver require separate evidence."
+          ]
+        },
+        "role": "Preservation",
+        "revisions": {
+          "parent": "a85663ccd025ffaf487f1e651a6429568eb46d0a",
+          "fix": "ff516035f24a8b791fd612c11e8f7ac613d3e665"
+        }
+      }
+    ]
+  },
+  "limitations": [
+    "Disclosed successor assessment. Original first attempts retain their frozen scores."
+  ],
+  "environments": {
+    "compile": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "observation": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    }
+  }
+}
