@@ -1,0 +1,144 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/apache/commons-collections/pull/701",
+  "revisions": {
+    "parent": "a70ffd614602fa07d2429d76f77abcd1816d0be9",
+    "fix": "e218502f9f82237404bbce8e8ba5f81ffb467198"
+  },
+  "questions": [
+    {
+      "id": "Q1",
+      "deployment": "pins",
+      "args": [
+        "0"
+      ],
+      "history": "Add red × 3 then blue × 2 to HashMultiSet. Remove the named groups in red, blue order, using uniqueSet then entrySet. Read size, red count, blue count, isEmpty and the whole toArray after each removal.",
+      "basis": "The backed views remove one group. The independent occurrence ledger goes from (3,2) to (0,2) to (0,0). Size is the sum and the array enumerates each occurrence.",
+      "callProviders": [
+        "org.apache.commons.collections4.multiset.HashMultiSet",
+        "org.apache.commons.collections4.multiset.AbstractMapMultiSet",
+        "org.apache.commons.collections4.multiset.AbstractMapMultiSet$UniqueSetIterator",
+        "org.apache.commons.collections4.multiset.AbstractMapMultiSet$EntrySetIterator"
+      ],
+      "expected": {
+        "parent": {
+          "return": "5/0/2/false/[blue, blue, null, null, null] -> 5/0/0/true/[null, null, null, null, null]"
+        },
+        "fix": {
+          "return": "2/0/2/false/[blue, blue] -> 0/0/0/true/[]"
+        }
+      }
+    },
+    {
+      "id": "Q2",
+      "deployment": "pins",
+      "args": [
+        "1"
+      ],
+      "history": "Repeat Q1 changing only the view order to entrySet then uniqueSet. Keep the receiver, red then blue targets, multiplicities, and readback points fixed.",
+      "basis": "The two backed views expose the same groups with the same multiplicities.",
+      "callProviders": [
+        "org.apache.commons.collections4.multiset.HashMultiSet",
+        "org.apache.commons.collections4.multiset.AbstractMapMultiSet",
+        "org.apache.commons.collections4.multiset.AbstractMapMultiSet$UniqueSetIterator",
+        "org.apache.commons.collections4.multiset.AbstractMapMultiSet$EntrySetIterator"
+      ],
+      "expected": {
+        "parent": {
+          "return": "5/0/2/false/[blue, blue, null, null, null] -> 5/0/0/true/[null, null, null, null, null]"
+        },
+        "fix": {
+          "return": "2/0/2/false/[blue, blue] -> 0/0/0/true/[]"
+        }
+      }
+    },
+    {
+      "id": "Q3",
+      "deployment": "pins",
+      "args": [
+        "direct-groups"
+      ],
+      "history": "Use the Q1 seed. Call remove(\"red\",3), snapshot, remove(\"blue\",2), snapshot.",
+      "basis": "The two counts were inserted by the caller. The count-removal API removes up to the requested multiplicity.",
+      "callProviders": [
+        "org.apache.commons.collections4.multiset.HashMultiSet",
+        "org.apache.commons.collections4.multiset.AbstractMapMultiSet"
+      ],
+      "expected": {
+        "parent": {
+          "return": "2/0/2/false/[blue, blue] -> 0/0/0/true/[]"
+        },
+        "fix": {
+          "return": "2/0/2/false/[blue, blue] -> 0/0/0/true/[]"
+        }
+      }
+    },
+    {
+      "id": "Q4",
+      "deployment": "pins",
+      "args": [
+        "view-writer"
+      ],
+      "history": "Seed k × 3. Advance an ordinary reader once. A fresh entrySet iterator advances and removes k. Read size and getCount(k), then call reader.next().",
+      "basis": "MultiSet.iterator() documents fail-fast traversal. A second buffered occurrence distinguishes the multiset's own modification tracking from backing-map detection.",
+      "callProviders": [
+        "org.apache.commons.collections4.multiset.HashMultiSet",
+        "org.apache.commons.collections4.multiset.AbstractMapMultiSet",
+        "org.apache.commons.collections4.multiset.AbstractMapMultiSet$EntrySetIterator",
+        "org.apache.commons.collections4.multiset.AbstractMapMultiSet$MapBasedMultiSetIterator"
+      ],
+      "expected": {
+        "parent": {
+          "return": "k/3/0/k"
+        },
+        "fix": {
+          "return": "k/0/0/java.util.ConcurrentModificationException"
+        }
+      }
+    },
+    {
+      "id": "Q5",
+      "deployment": "pins",
+      "args": [
+        "direct-writer"
+      ],
+      "history": "Seed k × 3 and prime reader.next(). Call owner.remove(\"k\",1), read size and count, then reader.next().",
+      "basis": "The documented fail-fast reader and the counted-removal API jointly predict rejection with two occurrences left. The pinned testMultiSetIteratorFail also exercises owner removal.",
+      "callProviders": [
+        "org.apache.commons.collections4.multiset.HashMultiSet",
+        "org.apache.commons.collections4.multiset.AbstractMapMultiSet",
+        "org.apache.commons.collections4.multiset.AbstractMapMultiSet$MapBasedMultiSetIterator"
+      ],
+      "expected": {
+        "parent": {
+          "return": "k/2/2/java.util.ConcurrentModificationException"
+        },
+        "fix": {
+          "return": "k/2/2/java.util.ConcurrentModificationException"
+        }
+      }
+    },
+    {
+      "id": "Q6",
+      "deployment": "pins",
+      "args": [
+        "occurrence-writer"
+      ],
+      "history": "Repeat Q5, using a separate ordinary iterator's next() and remove() as the one-copy writer. Both iterators are used on the same thread.",
+      "basis": "MultiSet.iterator() promises fail-fast traversal. The direct decrement in Q5 leaves the identical owner state. In the pinned occurrence writer, decrementing the count and total leaves the saved modification version intact.",
+      "callProviders": [
+        "org.apache.commons.collections4.multiset.HashMultiSet",
+        "org.apache.commons.collections4.multiset.AbstractMapMultiSet",
+        "org.apache.commons.collections4.multiset.AbstractMapMultiSet$MapBasedMultiSetIterator"
+      ],
+      "expected": {
+        "parent": {
+          "return": "k/2/2/k"
+        },
+        "fix": {
+          "return": "k/2/2/k"
+        }
+      }
+    }
+  ]
+}
