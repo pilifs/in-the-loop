@@ -139,6 +139,9 @@ def register(authority, pair, view):
     if any("certificateDetails" in r for r in plan.get("firstEvidence", {}).get("rules", [])):
         import certificate_details
         basis["certificateDetailsSha256"] = certificate_details.IMPLEMENTATION
+    if plan.get("route", {}).get("kind") == "lean-kernel":
+        import project_lean
+        basis["leanQualifierSha256"] = hashlib.sha256(Path(project_lean.__file__).read_bytes()).hexdigest()
     logical = key([aggregate, basis])
     repo = authority.baseline()["repository"]
     with authority.lock(), authority.ledger() as ledger:
@@ -198,7 +201,7 @@ def apply(services, authority, event):
                 if read(frozen / "input.json")["inputSha256"] != snap["inputSha256"]:
                     raise WriterError("restored proof inputs differ from the authorized review")
             plan = read(frozen/"tree"/case/"plan.json")
-            review, manifest = (preparation.prepare(frozen, stage, repository=authority.root) if plan.get("firstEvidence") or plan.get("finiteDomains")
+            review, manifest = (preparation.prepare(frozen, stage, repository=authority.root) if plan.get("firstEvidence") or plan.get("finiteDomains") or plan.get("route", {}).get("kind") == "lean-kernel"
                                 else preparation.prepare(frozen, stage))
             files = {}
             for name, sha in manifest["files"].items():
@@ -207,6 +210,19 @@ def apply(services, authority, event):
                 if hashlib.sha256(data).hexdigest() != sha:
                     raise WriterError("prepared file changed before visibility")
                 files[str(case / name)] = data
+
+            if review.get("evidenceKind") == "lean-kernel/v1":
+                # A validated model can be reopened while this generation's application is pending.
+                import immutable
+                for attempt in review["attempts"]:
+                    ref = attempt.get("receipts", {}).get("model")
+                    if ref:
+                        raw = files.get(str(case / ref["path"]))
+                        if raw is None:
+                            raw = (stage / case / ref["path"]).read_bytes()
+                        if immutable.digest(raw) != ref["sha256"]:
+                            raise WriterError("validated model differs before durable registration")
+                        immutable.publish(authority.directory / "proof-receipts" / "models" / (ref["sha256"] + ".json"), raw)
 
             def fence(_):
                 if ledger.selected(cmd["aggregate"])["command"] != cmd["id"]:

@@ -1,0 +1,269 @@
+"""Prepare a release review from the ordinary project collector. No Lean or JVM runs here."""
+import json
+from pathlib import Path
+import sys
+
+from project_evidence import JobOutput, digest, load
+from project_pr import Problem, folder
+from assessment_evidence import original_bytes
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "lib/python"))
+import lean_kernel as kernel
+import immutable
+
+
+def require(value, why):
+    if not value:
+        raise Problem(why)
+
+
+def validate_attempt(root, pair, plan, reader):
+    """Validate the collector, registration, normalized theorem facts and both application identities."""
+    rec = reader.receipt
+    reg = plan["route"]["lean"]
+    case = folder(pair)
+    job = rec["id"]
+    attempt = rec["attempt"]["id"]
+    source = rec["sourceCommit"]
+    prefix = str(case / "runs" / job) + "/"
+    schema, data = {}, {}
+    def take(name):
+        if name not in data:
+            data[name] = reader.output(prefix + name)
+        return data[name]
+    def obj(name):
+        return json.loads(take(name))
+    def original(path):
+        if path not in schema:
+            schema[path] = source_blob(root, source, path)
+        return schema[path]
+    require(rec["status"] == "passed" and rec["fulfillment"]["state"] == "fulfilled"
+            and rec["job"]["spec"]["case"] == pair["entry"]
+            and all(s["network"]["enforced"] for s in rec["steps"]), "collector needs a fulfilled offline attempt")
+    require(original(str(case / "plan.json")) == (root / case / "plan.json").read_bytes(), "collector is for another plan")
+    recipe_bytes = original(reg["recipe"])
+    require(digest(recipe_bytes) == reg["recipeSha256"], "collector recipe differs from registration")
+    recipe = json.loads(recipe_bytes)
+    pin = json.loads(original("lib/lean/toolchain.json"))
+    locked = original(pin["lock"])
+    require(digest(locked) == pin["lockSha256"], "original tool lock differs")
+    tool, = [e for e in json.loads(locked)["entries"] if e["id"] == pin["id"]]
+    policy = json.loads(original("lib/lean/foundational-v1.json"))
+    model, both = obj("model.json"), obj("applications.json")
+    expected_work = kernel.key([digest(original(str(case / "plan.json"))), *[digest(original(p)) for p in
+        ("jobs/lean.py", "lib/python/lean_kernel.py", "lib/python/lean_application.py", "lib/lean/Inspect.lean",
+         "lib/lean/toolchain.json", "lib/lean/foundational-v1.json")]])
+    require(model["job"] == both["job"] == job and model["attempt"] == both["attempt"] == attempt
+            and both["planSha256"] == digest(original(str(case / "plan.json")))
+            and both["work"] == expected_work and both["modelSha256"] == digest(take("model.json"))
+            and model["registrationSha256"] == kernel.key(recipe), "collected attempt identity differs")
+    require(model["recipe"] == recipe["id"] == reg["recipeId"] and set(both["sides"]) == set(reg["sides"]),
+            "missing model or Java deployment")
+    for log in model["logs"].values():
+        for stream in ("stdout", "stderr"):
+            ref = log[stream]
+            require(Path(ref["file"]).name == ref["file"] and digest(take(ref["file"])) == ref["sha256"],
+                    "kernel output differs from its collector")
+    inp = model.get("inputs")
+    checked = model["run"] == "completed" and model["control"]["status"] == "false proposition rejected"
+    if inp:
+        expected = kernel.ident_inputs(recipe, {"id":pin["id"], "version":pin["version"], "tree":tool["tree"],
+                                               "executableSha256":pin["executableSha256"]})
+        expected.update(validatorSha256=digest(original("lib/python/lean_kernel.py")),
+                        inspectorSha256=digest(original("lib/lean/Inspect.lean")), policy=policy)
+        require(inp == expected and model["modelId"] == kernel.key(expected), "model identity differs from the pinned inputs")
+    else:
+        require(not checked, "completed kernel result lacks an installation identity")
+    require([{k:r[k] for k in ("name","type","module")} for r in model["declarations"]] == recipe["declarations"],
+            "actual declarations differ from the registered names and propositions")
+    if checked:
+        require(model["control"] == {**recipe["control"], "status":"false proposition rejected"}, "false control changed")
+        control = model["logs"]["control"]
+        diagnostic = (take(control["stdout"]["file"]) + take(control["stderr"]["file"])).decode()
+        require(control["exit"] == 1 and len([line for line in diagnostic.splitlines() if ": error" in line]) == 1
+                and kernel.FALSE.search(diagnostic), "expected control diagnostic missing")
+        require(model["logs"]["inspector"]["exit"] == 0, "trusted inspector did not compile")
+        for module in recipe["modules"]:
+            name = module["name"]
+            require(model["logs"]["compile-" + name]["exit"] == 0 and digest(take(name + ".lean")) == module["sha256"],
+                    f"{name}: compiled source differs")
+            expected_rows = [r for r in model["declarations"] if r["module"] == name]
+            if not expected_rows:
+                continue
+            inspection = model["logs"]["inspect-" + name]
+            facts = [json.loads(line[len("ITL_THEOREM "):]) for line in take(inspection["stdout"]["file"]).decode().splitlines()
+                     if line.startswith("ITL_THEOREM ")]
+            require(inspection["exit"] == 0 and [f["name"] for f in facts] == [r["name"] for r in expected_rows],
+                    f"{name}: missing or repeated theorem fact")
+            for row, fact in zip(expected_rows, facts):
+                deps, status = None, fact["statement"]
+                if status == "matched":
+                    deps = {a: kernel.dependency(a, policy) for a in sorted(set(fact["axioms"]))}
+                    status = "checked" if set(deps.values()) <= {"foundational"} else "additional dependency"
+                require(row["dependencies"] == deps and row["status"] == status, "declaration grade differs from transitive dependencies")
+    else:
+        require(all(r["status"] != "checked" for r in model["declarations"]), "an incomplete check claims a theorem")
+    for name, side in reg["sides"].items():
+        app = both["sides"][name]
+        require(app["applicationId"] == kernel.key({k:v for k,v in app.items() if k != "applicationId"})
+                and app["side"] == name and app["revision"] == plan["revisions"][name] == side["revision"]
+                and app["binderSha256"] == digest(original("lib/python/lean_application.py"))
+                and app["binding"] == {k:v for k,v in side.items() if k != "prepared"} and app["domain"] == side["domain"]
+                and app["modelId"] == model.get("modelId") and app["claim"] == side["claim"], "Java application identity differs")
+        if app["status"] == "qualified":
+            ev = app["evidence"]
+            require(checked and all(r["status"] == "checked" for r in model["declarations"])
+                    and side["required"] == [r["name"] for r in model["declarations"]]
+                    and ev["jarSha256"] == side["jarSha256"] and ev["member"] == side["member"]
+                    and ev["domain"] == side["domain"] and app["firstBlocker"] is None, "Java qualification lost a premise")
+        else:
+            require(app["status"] in ("open", "inapplicable") and app["firstBlocker"], "Java open result lacks a first blocker")
+    record = {"schema":"validated-lean-model/v1", "modelId": model.get("modelId"), "run":model["run"],
+              "inputs":inp, "control":model["control"], "declarations":model["declarations"], "firstBlocker":model["firstBlocker"]}
+    return record, both, data
+
+
+def source_blob(root, revision, path):
+    p = Path(path)
+    require(not p.is_absolute() and ".." not in p.parts, "invalid evidence source path")
+    return original_bytes(root, revision, p)
+
+
+def prepare(root, pair, plan, view):
+    case = folder(pair)
+    directory = root / case
+    reg = plan["route"]["lean"]
+    selection = plan["verificationBatch"]
+    path = root / "verification/batches" / (selection["name"] + ".json")
+    history = load(path)["rows"][selection["row"]]["history"] if path.is_file() else []
+    states = {r["id"]: r for r in view["jobs"]}
+    review = {"schema":"project-pr-review/v1", "evidenceKind":"lean-kernel/v1", "kind":pair["kind"], "workflow":"Proof Workflow","url":pair["url"],
+              "assessment":pair["assessment"],"revisions":plan["revisions"],"recipe":reg["recipeId"],
+              "previous":reg["previous"],"attempts":[],"state":"waiting for jobs","metrics":{}}
+    for generation in history:
+        job = generation["job"]
+        location = states.get(job, {}).get("result")
+        if location and location.get("where") in {"staged","staged-elsewhere"}:
+            location = None
+        try:
+            reader = JobOutput(root, job, location)
+        except Problem:
+            if location:
+                raise
+            review["attempts"].append({"job":job,"run":"awaiting collection"})
+            continue
+        rec = reader.receipt
+        entry = {"job":job,"attempt":rec["attempt"]["id"],"source":rec["sourceCommit"],"collectorSha256":digest(reader.raw),
+                 "collector":str(reader.directory/"result.json"),"startedAt":rec["startedAt"],"finishedAt":rec["finishedAt"]}
+        if rec["status"] != "passed":
+            stop = (rec.get("execution") or {}).get("stopped") or {}
+            why = stop.get("reason") if isinstance(stop,dict) else str(stop)
+            entry.update(run="timeout" if why == "timeout" else "interrupted" if rec["status"] in ("cancelled","oom","timeout")
+                         else "unresolved", firstBlocker=rec["summary"])
+            review["attempts"].append(entry)
+            continue
+        model, both, data = validate_attempt(root, pair, plan, reader)
+        # Freeze the exact collected bytes, even when collection landed on a sibling head.
+        run = Path("runs") / job
+        for name, raw in data.items():
+            immutable.publish(directory / run / name, raw)
+        documents = [("model",model), *both["sides"].items()]
+        refs = {}
+        for name, doc in documents:
+            raw = immutable.encoded(doc)
+            ident = digest(raw)
+            dest = Path("proofs") / ("models" if name == "model" else "applications") / (ident + ".json")
+            immutable.publish(directory / dest, raw)
+            refs[name] = {"path":str(dest),"sha256":ident}
+        entry.update(run=model["run"], firstBlocker=model["firstBlocker"], receipts=refs, raw=str(run/"model.json"))
+        review["attempts"].append(entry)
+        review.update(run=model["run"], model={**refs["model"],"id":model["modelId"]},
+                      declarations=model["declarations"], control=model["control"],
+                      sides={s:{**refs[s], **{k:a[k] for k in ("applicationId","revision","domain","status","firstBlocker")}}
+                             for s,a in both["sides"].items()})
+    if history and review["attempts"][-1]["run"] != "awaiting collection":
+        review["state"] = "reported"
+    review["metrics"] = {"attempts":len(review["attempts"]), "declarations":len(review.get("declarations",[])),
+                         "checked":sum(r["status"] == "checked" for r in review.get("declarations",[])),
+                         "qualifiedSides":sum(s["status"] == "qualified" for s in review.get("sides",{}).values())}
+    review["firstBlocker"] = next((s["firstBlocker"] for s in review.get("sides",{}).values() if s["firstBlocker"]),
+                                  next((a["firstBlocker"] for a in review["attempts"] if a.get("firstBlocker")),None))
+    claim, = plan["claims"]
+    review["claims"] = [{**claim, "sides":review.get("sides",{})}]
+    review["qualifiedQuestions"] = [{"id":claim["id"], "role":claim["role"], "statement":claim["statement"],
+                                     "domain":claim["domain"], "sides":review.get("sides",{}),
+                                     "verdict":"established" if review["metrics"]["qualifiedSides"] == 2 else "open",
+                                     "firstOperation":review["firstBlocker"]}]
+    review["primaryOutcome"] = "covered" if review["metrics"]["qualifiedSides"] == 2 else "open"
+    review["findings"] = []
+    return review
+
+
+def summary(review):
+    metrics = review["metrics"]
+    latest = next((a for a in reversed(review["attempts"]) if "raw" in a), {})
+    lines = [f"Model        {review['recipe']} · {metrics['checked']}/{metrics['declarations']} checked · " +
+             review.get("model",{}).get("path",review["state"])]
+    for name, side in review.get("sides",{}).items():
+        lines.append(f"Application  {name} {side['revision'][:12]} · {side['status']} · {side['path']}")
+    lines.append("Next         " + (review["firstBlocker"] or "No unmet premise in the registered domain") +
+                 (" · " + latest["raw"] if latest else ""))
+    return "\n".join(lines)
+
+
+def render(review):
+    lines = ["# " + review["recipe"], "", summary(review).replace("\n","  \n"), ""]
+    for name, s in review.get("sides", {}).items():
+        lines.extend([f"**{name.capitalize()}**. {s['domain']} [{s['status']} application]({s['path']})", ""])
+    if review.get("declarations"):
+        lines.extend(["| Declaration | Qualification | Transitive dependencies |","|---|---|---|"])
+        for r in review["declarations"]:
+            deps = r["dependencies"]
+            inventory = "unresolved" if deps is None else ", ".join(f"{n} ({k})" for n,k in deps.items()) or "empty set"
+            lines.append(f"| `{r['name']}` | {r['status']} | {inventory} |")
+    for a in review["attempts"]:
+        if a.get("raw"):
+            lines.extend(["",f"[Attempt {a['attempt']} and diagnostic files]({a['raw']})"])
+    lines.extend(["","[Machine-readable review](review.json)"])
+    return "\n".join(lines) + "\n"
+
+
+def reopen(root, path):
+    directory = path if path.is_dir() else path.parent
+    pair = load(directory/"comparison.json")
+    require(directory.resolve() == (root/folder(pair)).resolve(), "review belongs to a different project")
+    review = load(directory/"review.json")
+    require(review["assessment"] == pair["assessment"] and review["url"] == pair["url"]
+            and review["revisions"] == {"parent":pair["before"],"fix":pair["after"]}, "review binding changed")
+    latest = None
+    for a in review["attempts"]:
+        documents = {}
+        for name, ref in a.get("receipts", {}).items():
+            doc = kernel.checked(kernel.inside(directory, ref["path"]), ref["sha256"])
+            require(doc.stem == ref["sha256"], "receipt lookup does not name its content")
+            documents[name] = load(doc)
+        if "raw" in a:
+            raw = kernel.inside(directory,a["raw"])
+            model = load(raw)
+            require(model["job"] == a["job"] and model["attempt"] == a["attempt"]
+                    and model["declarations"] == documents["model"]["declarations"]
+                    and model["control"] == documents["model"]["control"]
+                    and model.get("modelId") == documents["model"]["modelId"], "reopened model attempt differs")
+            for log in model["logs"].values():
+                for stream in ("stdout","stderr"):
+                    kernel.checked(kernel.inside(raw.parent,log[stream]["file"]),log[stream]["sha256"])
+            both = load(raw.with_name("applications.json"))
+            require(both["modelSha256"] == kernel.sha(raw) and both["sides"] == {n:documents[n] for n in ("parent","fix")},
+                    "reopened Java receipts differ from the collected applications")
+            latest = documents, a["receipts"]
+    if latest:
+        documents, references = latest
+        require(review["declarations"] == documents["model"]["declarations"]
+                and review["model"] == {**references["model"], "id":documents["model"]["modelId"]},
+                "visible model differs from validated receipt")
+        for name, side in review["sides"].items():
+            require(all(side.get(k) == v for k,v in references[name].items()) and
+                    all(side[k] == documents[name][k] for k in ("applicationId","revision","domain","status","firstBlocker")),
+                    "visible application differs from its immutable receipt")
+    return review

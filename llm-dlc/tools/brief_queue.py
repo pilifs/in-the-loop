@@ -3886,7 +3886,7 @@ def cli_session_report(root: Path, args: argparse.Namespace):
 
 
 def cli_project_report(root: Path, args: argparse.Namespace):
-    if not project_pr.history(root, args.url):
+    if not project_pr.RELEASE_URL.fullmatch(args.url) and not project_pr.history(root, args.url):
         root = watcher_root(root)
     row = project_status(root, args.url, args.revision, live=args.command == "status", assessment=args.assessment)
     path = root / row["report"]

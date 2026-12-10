@@ -1,0 +1,80 @@
+{
+  "schema": "itl-setup-record/v1",
+  "batch": "lean-threeten-inputs",
+  "request": "verification/setups/lean-threeten-inputs/request.json",
+  "folder": "verification/setups/lean-threeten-inputs",
+  "askedBy": "Lean kernel first use",
+  "lock": {
+    "path": "verification/setups/lean-threeten-inputs/input-lock.json",
+    "state": "pinned",
+    "entries": 4
+  },
+  "resolveFrom": [],
+  "asked": [
+    {
+      "case": "threeten-floor-mod",
+      "source": "threetenbp",
+      "revisions": {
+        "parent": "cc6cbd71d14e44633d3afdcd89afa096a8f1d145",
+        "fix": "f0865ac1e3f5d06822560f09bc9c59f5138fa16f"
+      },
+      "task": "original-helpers",
+      "level": "builds"
+    }
+  ],
+  "ready": [
+    {
+      "case": "threeten-floor-mod",
+      "task": "original-helpers",
+      "level": "builds",
+      "key": "c558abe5f88f816240fa9f6c3fd3b9f22842f0b2203952fb083b7d0e54448dbf",
+      "operation": "verification/readiness/c558abe5f88f816240fa9f6c3fd3b9f22842f0b2203952fb083b7d0e54448dbf.json",
+      "job": {
+        "id": "20261210-155509-lean-threeten-inputs-threeten-floor-mod-o-37391357",
+        "state": "recorded-elsewhere",
+        "status": null
+      },
+      "receipt": "verification/readiness/receipts/c558abe5f88f816240fa9f6c3fd3b9f22842f0b2203952fb083b7d0e54448dbf.json",
+      "starts": {
+        "fetchRun": 0,
+        "offline": 1
+      },
+      "fetch": {
+        "files": 0,
+        "bytes": 0,
+        "seconds": 0,
+        "reused": 0,
+        "reusedBytes": 0,
+        "outside": {
+          "files": 0,
+          "bytes": 0
+        },
+        "doorAsked": {
+          "questions": 0,
+          "outside": 0
+        },
+        "unlistedMode": "warn",
+        "unlisted": [],
+        "redirects": [],
+        "downloadWaitSeconds": 0
+      },
+      "lock": [
+        "revision:threetenbp@cc6cbd71d14e44633d3afdcd89afa096a8f1d145",
+        "revision:threetenbp@f0865ac1e3f5d06822560f09bc9c59f5138fa16f",
+        "tool:lean-4.36.0"
+      ],
+      "bundle": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    }
+  ],
+  "withheld": [],
+  "judgments": [],
+  "rely": {
+    "may": [
+      "threeten-floor-mod original-helpers: ready at `builds` by receipt `c558abe5f88f`: the task ran through with no network on the base and the bundle the receipt names."
+    ],
+    "mayNot": [
+      "revision `cc6cbd71d14e44633d3afdcd89afa096a8f1d145` of threetenbp is pinned by its id alone: unsigned (no signature).",
+      "revision `f0865ac1e3f5d06822560f09bc9c59f5138fa16f` of threetenbp is pinned by its id alone: signed, key not held: not checked (key `4AEE18F83AFDEB23`)."
+    ]
+  }
+}

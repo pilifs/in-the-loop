@@ -966,6 +966,13 @@ def publish_current(root, pair, view):
 
 def render_candidate(root, pair, view):
     directory = root / folder(pair)
+    if load(directory / "plan.json").get("route", {}).get("kind") == "lean-kernel":
+        import project_lean
+        plan = registered_plan(directory, pair)
+        review = project_lean.prepare(root, pair, plan, view)
+        write(directory / "review.json", review)
+        atomic_text(directory / "review.md", project_lean.render(review))
+        return review
     review = collect(root, pair, view)
     plan = load(directory / "plan.json")
     import project_plan
