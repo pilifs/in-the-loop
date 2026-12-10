@@ -45838,6 +45838,14 @@
       "summary": "Merge the single-agent run in-the-loop-continuous-merged-pr-verific i...",
       "body": "The single-agent run in-the-loop-continuous-merged-pr-verific (session abaf5e8b-2258-41fb-b177-52fb6a14dcb7) worked in the workspace foundation-domain-streams while this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they were regenerated from the session files.",
       "log_sha256": "81b20eba9b4b334107c424a1a771cc2b9f554ccc5d7552a5cec704e200d663d5"
+    },
+    {
+      "change_id": "oyxpwsvsmlsxkoyozqrmplnpnvylrmzw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bring the script inventory up to the landed scripts",
+      "body": "The landing of the workspace foundation-domain-streams left verification/scripts.md and scripts.json behind the scripts under verification/ (added verification/experiments/continuous-merged-pr-verification/commissioning_controls.py). landing.py rendered them again with `jobs/script_inventory.py --write`, as it does when a landed line has a script the inventory lacks or lacks one it lists (VF-097 item 8), so that jobs/test_script_inventory.py holds on the line without anyone running it by hand.",
+      "log_sha256": "81b20eba9b4b334107c424a1a771cc2b9f554ccc5d7552a5cec704e200d663d5"
     }
   ],
   "logs": {
