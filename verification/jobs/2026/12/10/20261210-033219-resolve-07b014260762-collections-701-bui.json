@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261210-033219-resolve-07b014260762-collections-701-bui",
+  "title": "Resolve readiness 07b014260762: collections-701: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+  "description": "Makes the operation in verification/readiness/07b014260762a4dd60e31df3423d4a5c44e0a740905c5f5a7c23509e08c7d98e.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261210-034000-first-attempt-eviden-collections-701-land-3da4d0d6.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "07b014260762a4dd60e31df3423d4a5c44e0a740905c5f5a7c23509e08c7d98e"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261210-034000-first-attempt-eviden-collections-701-land-3da4d0d6"
+    ],
+    "paths": [
+      "verification/readiness/07b014260762a4dd60e31df3423d4a5c44e0a740905c5f5a7c23509e08c7d98e.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "collections-701",
+  "submitted": {
+    "at": "2026-12-10T03:32:19+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the first-attempt-evidence-hardening-setup run",
+    "phase": "watcher"
+  },
+  "source": {
+    "revision": "8567c06202008a00284f1cccac5eeb975360fac0"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "30m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/07b014260762a4dd60e31df3423d4a5c44e0a740905c5f5a7c23509e08c7d98e.json --receipt verification/readiness/receipts/07b014260762a4dd60e31df3423d4a5c44e0a740905c5f5a7c23509e08c7d98e.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/07b014260762a4dd60e31df3423d4a5c44e0a740905c5f5a7c23509e08c7d98e.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}
