@@ -1,0 +1,135 @@
+{
+ "accepts": "Parent after a sealed queue result, independent receipt and grade comparison, and inspection of the staged repair candidate before separate release authority.",
+ "blockers": [],
+ "costs": {
+  "executions": [
+   {
+    "actualUsd": 4.212471,
+    "basis": "the run's turns",
+    "for": "pr-junit-framework-6261-d9063c1f71f6",
+    "phase": "generate",
+    "run": "pr-junit-framework-6261-d9063c1f71f6-generate",
+    "turns": 3,
+    "unknownTurns": 0
+   },
+   {
+    "actualUsd": 1.863387,
+    "basis": "the run's turns",
+    "for": "pr-junit-framework-6261-d9063c1f71f6-brief",
+    "phase": "setup",
+    "run": "pr-junit-framework-6261-d9063c1f71f6-brief-setup",
+    "turns": 3,
+    "unknownTurns": 0
+   },
+   {
+    "actualUsd": 8.043657,
+    "basis": "the run's turns",
+    "for": "pr-junit-framework-6261-d9063c1f71f6-brief",
+    "phase": "domain",
+    "run": "pr-junit-framework-6261-d9063c1f71f6-brief",
+    "turns": 3,
+    "unknownTurns": 0
+   }
+  ],
+  "note": "each execution once, by its run; a turn that reported no cost and an execution with no cost record are counted and not priced",
+  "totals": {
+   "actualUsd": 14.119515,
+   "estimatedUsd": 0.0,
+   "executions": 3,
+   "referenced": 0,
+   "reservedUsd": 0.0,
+   "starts": 3,
+   "turns": 9,
+   "unknownTurns": 0,
+   "unpricedExecutions": 0
+  }
+ },
+ "decision": "Can the independent JUnit queue checkpoint publish the retained revision-1 receipt with zero replacement jobs, and can the inventory-corrected staging revision obtain its own covering receipt?",
+ "denominator": {
+  "byOutcome": {
+   "reported": 1
+  },
+  "members": 1,
+  "positions": 1
+ },
+ "exposures": [],
+ "family": "event-driven-commits-hardening",
+ "line": "3684229d6866ad02e189935bf6f0cb1a13a6e7e8",
+ "members": [
+  {
+   "arm": "writer03-checkpoint-recovery",
+   "assessment": "writer03-checkpoint-recovery",
+   "attempt": "reassessment",
+   "case": "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/writer03-checkpoint-recovery",
+   "entry": "pr-junit-framework-6261-d9063c1f71f6",
+   "label": "assisted",
+   "operation": "delegate",
+   "outcome": {
+    "effective": {
+     "checkout": "whole",
+     "checkoutWhy": "its view does not narrow: a view hides nothing unless it asks to (`narrow: true`)",
+     "generation": "238b6770ff1cb48c047db1685bae50dee7cbf5cbf1caa6bff9fbaddf46c45eb6",
+     "landed": {
+      "pr-junit-framework-6261-d9063c1f71f6-brief": "puwmmqlu Merge the single-agent run pr-junit-framework-6261-d9063c1f71f6-brief...",
+      "pr-junit-framework-6261-d9063c1f71f6-brief-setup": "lwtymrun Merge the single-agent run pr-junit-framework-6261-d9063c1f71f6-brief..."
+     },
+     "mode": "assisted-assets",
+     "requestedMode": "assisted-assets",
+     "runs": {
+      "domain": {
+       "client": "codex",
+       "legs": 1,
+       "model": "gpt-6.2-astra",
+       "run": "pr-junit-framework-6261-d9063c1f71f6-brief",
+       "session": "64302893-dfa2-443e-899d-631423e00961"
+      },
+      "generate": {
+       "client": "codex",
+       "legs": 1,
+       "model": "gpt-6.2-astra",
+       "run": "pr-junit-framework-6261-d9063c1f71f6-generate",
+       "session": "364efaed-79d2-4c53-9c70-934e3eaf9d34"
+      },
+      "setup": {
+       "client": "claude",
+       "legs": 1,
+       "model": "claude-opus-5-5",
+       "run": "pr-junit-framework-6261-d9063c1f71f6-brief-setup",
+       "session": "997d8351-edfa-4298-b831-83c72d40114c"
+      }
+     },
+     "toolRevision": "5bf16c1fac133c948f9c00dbdbf03682bd0bc11f",
+     "viewSha256": "c5b3945c8328778c228ff52286bf8f7ce9d06e670abc79ed6e2fe93f4c8f9c19"
+    },
+    "entry": "pr-junit-framework-6261-d9063c1f71f6-brief",
+    "evidence": {
+     "commit": "3684229d6866ad02e189935bf6f0cb1a13a6e7e8",
+     "review": "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/writer03-checkpoint-recovery/review.json",
+     "reviewSha256": "d750f392f6fc6d4a15169fddd7a395c103e473fecb8bcffdffd57786c17461cd"
+    },
+    "note": "reported; a reported review may still hold open proof obligations",
+    "state": "reported"
+   },
+   "position": "junit",
+   "requested": {
+    "mode": "assisted-assets",
+    "session": "fresh",
+    "view": "junit-first-receipt"
+   },
+   "slot": "junit--writer03-checkpoint-recovery",
+   "url": "https://github.com/junit-team/junit-framework/pull/6261",
+   "workType": "proof-case"
+  }
+ ],
+ "pairs": [],
+ "parent": "event-driven-commits-hardening",
+ "planSha256": "d33a945f59aa432c64a8b34dda27ba1b4afefe845e9ca957024233544bc82a16",
+ "round": "2",
+ "schema": "round-results/v1",
+ "sealSha256": "0692bcde6264098f768934b311f6c54c6ffffc8ffb08714c0e867e20170c90cd",
+ "sealedAt": "2026-12-10T00:30:27Z",
+ "waited": {
+  "since": "2026-12-09T23:29:38Z",
+  "until": "2026-12-10T00:30:27Z"
+ }
+}
