@@ -18,7 +18,7 @@ from queue_state import QUEUE
 
 
 def submit_project(root: Path, argument: str, get=None, *, assessment=None, revision=None, audit=False, reuse_from=None, routing_index=None,
-                   correction=None, inputs=None, pin_missing=False,
+                   correction=None, inputs=None, pin_missing=False, resolved=None, merge_origin=None,
                    _said, commit, enclosing_run, is_pull_request_list, log, make_entry, now, on_the_line, own_reviews, pinned_pair, project_status, queued,
                    reported_for, shown, standing, watcher_root, who, withdrawn_submission, locked, Landed) -> list[dict]:
     """INPUTS (worker_view.inputs): the declared view of a delegated case, which decides what the comparison record
@@ -44,6 +44,9 @@ def submit_project(root: Path, argument: str, get=None, *, assessment=None, revi
             raise Problem("prove expects a public GitHub PR URL or a file listing PR URLs")
         urls = [project_pr.canonical(f"https://github.com/{owner}/{repo}/pull/{number}")
                 for owner, repo, number in PULL.findall(source)]
+    if resolved is not None and (len(urls) != 1 or resolved.get("url") != urls[0] or resolved.get("kind") != "landed"
+                                 or not all(project_pr.SHA.fullmatch(str(resolved.get(k))) for k in ("before", "after"))):
+        raise Problem("the discovery receipt must resolve this submitted URL and both landed commits")
     frozen = {}
     if routing_index is not None:
         index = json.loads(Path(routing_index).read_bytes())
@@ -82,7 +85,7 @@ def submit_project(root: Path, argument: str, get=None, *, assessment=None, revi
                 except project_pr.Problem:
                     if not pin_missing:
                         raise
-                    original = pinned_pair(root, url, get or project_pr.github)
+                    original = pinned_pair(root, url, get or project_pr.github, **({"resolved": resolved} if resolved else {}))
                     if revision and not any(str(original.get(k, "")).startswith(revision) for k in ("after", "submittedHead")):
                         raise project_pr.Problem(f"the pull request resolves to {original.get('before')}..{original.get('after')}, "
                                                  f"not to the pinned revision {revision}") from None
@@ -113,7 +116,7 @@ def submit_project(root: Path, argument: str, get=None, *, assessment=None, revi
                     if isinstance(inputs.get("previousReport"), str):
                         record["previousReport"] = inputs["previousReport"]
             else:
-                record = project_pr.comparison(url, get or project_pr.github)
+                record = dict(resolved) if resolved is not None else project_pr.comparison(url, get or project_pr.github)
         except project_pr.Problem as exc:
             if pin_missing and isinstance(exc, project_pr.Unreachable):
                 raise   # a round's member (submit_member): an outage is nothing known about it, and no blocker of its own
@@ -123,6 +126,8 @@ def submit_project(root: Path, argument: str, get=None, *, assessment=None, revi
         except (KeyError, TypeError, AttributeError) as exc:
             record = {"schema": "project-pr-comparison/v1", "url": url,
                       "blocker": f"incomplete GitHub comparison metadata; recover the missing revision field ({exc})"}
+        if resolved and (record.get("before"), record.get("after")) != (resolved["before"], resolved["after"]):
+            raise Problem("the registered comparison differs from the retained merge receipt")
         if assessment and record.get("blocker"):
             record["assessment"] = assessment
             if reuse_from:
@@ -161,6 +166,8 @@ def submit_project(root: Path, argument: str, get=None, *, assessment=None, revi
                 if case not in parent.get("ownedCases", []):
                     queue_state.update_entry(parent, ownedCases=[*parent.get("ownedCases", []), case])
             if not path.is_file():
+                if merge_origin:
+                    record["mergeIntake"] = merge_origin
                 if parent_run:
                     record["parentRun"] = parent_run
                 previous = project_pr.history(root, url)

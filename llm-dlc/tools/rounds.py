@@ -371,7 +371,7 @@ def normalized(document) -> dict:
     for i, row in enumerate(rows, 1):
         if not isinstance(row, dict):
             raise Problem(f"position {i} is a table")
-        unknown = set(row) - {"position", "case", "url", "revisions", "workType", "writes", "after", "members", "producer", "note", "settings"}
+        unknown = set(row) - {"position", "case", "url", "revisions", "workType", "writes", "after", "members", "producer", "note", "settings", "mergeIntake"}
         if unknown:
             raise Problem(f"position {i} has no field {', '.join(sorted(unknown))}")
         key = row.get("position")
@@ -388,6 +388,14 @@ def normalized(document) -> dict:
         pins = row.get("revisions")
         if pins is not None and (not isinstance(pins, dict) or set(pins) != {"parent", "fix"} or not all(SHA.fullmatch(str(v)) for v in pins.values())):
             raise Problem(f"position {key}: `revisions` pins both full commits, {{\"parent\": SHA, \"fix\": SHA}}")
+        if "mergeIntake" in row:
+            from merge_intake import checked_link
+            try:
+                checked_link(row["mergeIntake"])
+                if not pins:
+                    raise ValueError("a merge-intake position needs both pins")
+            except (TypeError, ValueError) as exc:
+                raise Problem(f"position {key}: {exc}") from exc
         work = row.get("workType", "proof-case")
         if work not in WORK_TYPES:
             raise Problem(f"position {key}: `workType` is one of {', '.join(WORK_TYPES)}, not {work!r}")
@@ -494,6 +502,7 @@ def normalized(document) -> dict:
                           f"none works in the pair's own folder, so the other works inside the other's folder and cannot be hidden from it")
         positions.append({"position": key, "url": url, **({"revisions": {"parent": pins["parent"], "fix": pins["fix"]}} if pins else {}),
                           "workType": work, "writes": writes, "after": list(dict.fromkeys(after)), "members": out,
+                          **({"mergeIntake": row["mergeIntake"]} if "mergeIntake" in row else {}),
                           **({"settings": own_settings} if own_settings else {}),
                           **({"note": str(row["note"])} if row.get("note") else {})})
     names = {p["position"] for p in positions}
@@ -563,7 +572,7 @@ def declared(document) -> dict:
 def memberships(declaration: dict) -> list[dict]:
     """Every membership of a declaration, in the declared order: one row a slot."""
     return [{"position": p["position"], "url": p["url"], "revisions": p.get("revisions"), "workType": p["workType"],
-             "writes": p["writes"], "after": p["after"],
+             "writes": p["writes"], "after": p["after"], **({"mergeIntake": p["mergeIntake"]} if "mergeIntake" in p else {}),
              **({"settings": both} if (both := merged_settings(declaration.get("settings"), p.get("settings"))) else {}), **m}
             for p in declaration["positions"] for m in p["members"]]
 
@@ -690,6 +699,7 @@ def membership_record(declaration: dict, member: dict, entry: dict | None, *, fa
             **({"proofMode": member["proofMode"]} if member.get("proofMode") in ("two-pr-fork", "single-parent") else {}),
             "planSha256": declaration["planSha256"], "position": member["position"], "slot": member["slot"], "url": member["url"],
             "pinned": member.get("revisions"), "assessment": member["assessment"], "arm": member["arm"],
+            **({"mergeIntake": member["mergeIntake"]} if "mergeIntake" in member else {}),
             "attempt": member["attempt"], **({k: member[k] for k in ("of", "reason", "changedInputs", "repairInformed") if k in member}),
             # A rerun that knows of a repair is an assisted one, whatever its view is called, and is never read as a blind arm.
             # So is a case that shares a proving session: the session knows the cases it worked before.
@@ -701,7 +711,9 @@ def membership_record(declaration: dict, member: dict, entry: dict | None, *, fa
             **({"settings": member["settings"]} if member.get("settings") else {}),
             "operation": member["operation"], "workType": member["workType"], "writes": member["writes"], "after": member["after"],
             "requested": {"mode": member["mode"], "session": member["session"], "view": member["view"], "viewSha256": view["sha256"]},
-            "view": view, "entry": entry.get("name") if entry else None, "case": entry.get("project") if entry else None,
+            "view": view, "entry": entry.get("name") if entry else (member.get("existingIntake") or {}).get("entry"),
+            "case": entry.get("project") if entry else (member.get("existingIntake") or {}).get("case"),
+            **({"existingIntake": member["existingIntake"]} if member.get("existingIntake") else {}),
             **({"origin": {k: member[k] for k in ("review", "commit", "origin") if k in member}} if member["operation"] == "observe" else {}),
             "admitted": admitted, **({"refused": outcome} if outcome else {})}
 
@@ -715,6 +727,12 @@ def outcome_of(member_record: dict, entry: dict | None, where: str | None, facts
     member's named review) and `stopped(entry)` (a budget stop on record for it, or None)."""
     if member_record.get("refused"):
         return {"state": "refused", **member_record["refused"]}
+    if linked := member_record.get("existingIntake"):
+        seen = linked.get("publication") or facts.reported({"project": linked["case"]})
+        if seen:
+            return {"state": "observed", "evidence": seen, "note": "linked the original manual submission with zero new starts"}
+        return {"state": "blocked", "why": "the existing manual submission still owns this comparison",
+                "entry": linked["entry"], "next": "follow its publication in the project view", "newStarts": 0}
     if member_record["operation"] == "observe":
         seen = facts.observed(member_record)
         if seen:
@@ -812,6 +830,7 @@ def results(declaration: dict, records: dict[str, dict], outcomes: dict[str, dic
         o = outcomes[m["slot"]]
         rows.append({"position": m["position"], "slot": m["slot"], "url": m["url"], "assessment": m["assessment"], "arm": m["arm"],
                      "attempt": m["attempt"], "operation": m["operation"], "workType": m["workType"],
+                     **({"mergeIntake": m["mergeIntake"]} if "mergeIntake" in m else {}),
                      "requested": {"mode": m["mode"], "session": m["session"], "view": m["view"]},
                      "entry": (records.get(m["slot"]) or {}).get("entry"), "case": (records.get(m["slot"]) or {}).get("case"),
                      **{k: records[m["slot"]][k] for k in ("label", "provingSession", "forkLife") if (records.get(m["slot"]) or {}).get(k)},

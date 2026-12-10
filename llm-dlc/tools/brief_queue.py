@@ -1143,11 +1143,11 @@ def own_reviews(root: Path, name: str, directory: Path, before: dict) -> None:
         log(root, "wrote", name, project=str(directory), files=files)
 
 
-def pinned_pair(root: Path, url: str, get) -> dict:
+def pinned_pair(root: Path, url: str, get, *, resolved=None) -> dict:
     """Record a pull request's pinned pair with no entry of its own: for a round whose every membership of the pull
     request has an assessment key (two arms, neither of them `the original`). The comparison is the one `prove URL`
     would record, so a later ordinary submission finds it and queues its entry as usual."""
-    record = project_pr.comparison(url, get)
+    record = dict(resolved) if resolved is not None else project_pr.comparison(url, get)
     directory = project_pr.folder(record)
     path = root / directory / "comparison.json"
     if path.is_file():
@@ -1163,10 +1163,10 @@ def pinned_pair(root: Path, url: str, get) -> dict:
 
 
 def submit_project(root: Path, argument: str, get=None, *, assessment=None, revision=None, audit=False, reuse_from=None, routing_index=None,
-                   correction=None, inputs=None, pin_missing=False) -> list[dict]:
+                   correction=None, inputs=None, pin_missing=False, resolved=None, merge_origin=None) -> list[dict]:
     return project_submission.submit_project(root, argument, get, assessment=assessment, revision=revision,
                                              audit=audit, reuse_from=reuse_from, routing_index=routing_index,
-                                             correction=correction, inputs=inputs, pin_missing=pin_missing,
+                                             correction=correction, inputs=inputs, pin_missing=pin_missing, resolved=resolved, merge_origin=merge_origin,
                                              _said=_said, commit=commit, enclosing_run=enclosing_run,
                                              is_pull_request_list=is_pull_request_list, log=log,
                                              make_entry=make_entry, now=now, on_the_line=on_the_line,
@@ -1185,9 +1185,22 @@ def submit_member(root: Path, declaration: dict, member: dict, get=None) -> dict
     pins differ from what the pull request resolves to, or its comparison could not be recorded."""
     view = declaration["views"][member["view"]]
     pins = member.get("revisions")
-    before = {e["name"] for e in dead_letter.everywhere(read(root))}
+    chosen = {}
+    entries = list(dead_letter.everywhere(read(root)))
+    if "mergeIntake" in member:
+        import merge_intake
+        try:
+            chosen["resolved"] = merge_intake.reopen(root, declaration, member)
+            chosen["merge_origin"] = {"wave": [declaration["parent"], declaration["round"]], "slot": member["slot"], **member["mergeIntake"]}
+            linked = merge_intake.existing(root, chosen["resolved"], member.get("assessment"), chosen["merge_origin"], entries,
+                                           lambda case: round_handoff.Facts(sys.modules[__name__], root).reported({"project": case}))
+            if linked:
+                return {"linked": linked}
+        except (KeyError, OSError, TypeError, ValueError, merge_intake.Unavailable) as exc:
+            raise Problem(f"withheld merge intake: {exc}") from exc
+    before = {e["name"] for e in entries}
     rows = submit_project(root, member["url"], get, assessment=member["assessment"], inputs=worker_view.inputs(view), pin_missing=True,
-                          revision=pins["fix"] if pins and member["assessment"] else None)
+                          revision=pins["fix"] if pins and member["assessment"] else None, **chosen)
     row = rows[0]
     name = project_pr.run_name(row)
     entry = next((e for e in dead_letter.everywhere(read(root)) if e["name"] == name and e["state"] != "removed"), None)

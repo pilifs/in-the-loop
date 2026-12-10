@@ -1,0 +1,45 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261210-100235-merged-pr-intake-tre-pin-42f4e4a8",
+  "title": "Pin the inputs of the setup merged-pr-intake-trees",
+  "description": "The pin job of the setup request verification/setups/merged-pr-intake-trees/request.json (jobs/setup.py). It checks that every revision the request names is in this machine's mirror of its repository by its commit id, verifies signatures with the keys the batch's setup retained (one that fails blocks the pin, a missing one and one whose key is not held are recorded), and pins each tool distribution and JDK by its digest. It writes what it found; the input lock is composed from that. A source has no mirror on this machine, so its step may clone one from a source the machine allows.",
+  "purpose": "resolve",
+  "labels": {
+    "setup": [
+      "merged-pr-intake-trees"
+    ]
+  },
+  "expected": "every input is pinned: nothing blocks (pins.json says `pinned`, and lists each entry)",
+  "case": "pin",
+  "batch": {
+    "id": "merged-pr-intake-trees-pin",
+    "row": "pin",
+    "work": "42f4e4a834ec8f008fd6e5fd101654812136bb6076fd6c3920e734f04eea6090"
+  },
+  "submitted": {
+    "by": "Brief 07 project intake",
+    "at": "2026-12-10T10:02:35Z"
+  },
+  "requires": [
+    "git"
+  ],
+  "resources": {
+    "cpus": 1,
+    "memory": "1G",
+    "duration": "3m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "pin",
+      "phase": "fetch",
+      "run": "python3 jobs/setup.py pin verification/setups/merged-pr-intake-trees/request.json --run --out verification/setups/merged-pr-intake-trees/pins.json --inputs 682466ee366b845b66f976adea2aea517da23713e204677c11860668988239e5"
+    }
+  ],
+  "outputs": [
+    "verification/setups/merged-pr-intake-trees/pins.json"
+  ]
+}
