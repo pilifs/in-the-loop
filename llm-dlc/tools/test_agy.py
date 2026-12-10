@@ -205,8 +205,11 @@ class AgySafetyAndHooksTests(unittest.TestCase):
             catalog.parent.mkdir(parents=True)
             for path in (catalog, ordinary):
                 path.write_text("synthetic sample")
-            settings = lambda: agy_client.agy_settings(root, None, "read-only", root_of=lambda _: root,
+            settings = lambda mode="read-only": agy_client.agy_settings(root, None, mode, root_of=lambda _: root,
                                                         trace_state=catalog.parent, tmp_of=lambda _: root)
+            grant = "write_file(/srv/in-the-loop)"
+            self.assertIn(grant, settings("auto")["permissions"]["allow"])
+            self.assertNotIn(grant, settings()["permissions"]["allow"])
             self.assertIn(f"read_file({catalog})", str(settings()))
             doc = json.loads(config.read_bytes())
             hook = doc["llm-dlc-guard"]["PreToolUse"][0]["hooks"][0]

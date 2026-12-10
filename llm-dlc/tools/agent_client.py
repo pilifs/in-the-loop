@@ -457,7 +457,7 @@ def codex_argv(model: str, effort: str, last: Path, thread: str | None, cwd: Pat
     if sandbox == "auto":
         for setting in ('sandbox_mode="workspace-write"', 'approval_policy="on-request"', 'approvals_reviewer="auto_review"',
                         "sandbox_workspace_write.network_access=true",
-                        f"sandbox_workspace_write.writable_roots={json.dumps([str(TRACE_STATE)])}"):
+                        f"sandbox_workspace_write.writable_roots={json.dumps([str(TRACE_STATE), "/srv/in-the-loop"])}"):
             argv += ["-c", setting]
     else:
         argv += ["-c", f'sandbox_mode="{sandbox}"']

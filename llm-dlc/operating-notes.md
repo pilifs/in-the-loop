@@ -1334,3 +1334,5 @@ Since 2026-12-05 a brief can delegate its proofs in rounds and the queue works f
   commit that has it.
 - **Folders** (2026-11-15): the user plans to reorganize the folder structure; until then, move no folders.
 - **Workspaces at the end of work**: forgetting a workspace or removing its folder is done at the user's word.
+
+Managed Codex and Antigravity workers with workspace write access may write under `/srv/in-the-loop`, including Cargo build directories. Interactive Codex sessions on the proof host also grant this root through the user configuration. Linux ownership and ACLs still govern individual directories.

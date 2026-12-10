@@ -198,6 +198,9 @@ class ATurn(Fixture):
         self.assertNotIn("resume", argv)
         self.assertEqual(argv[argv.index("-m") + 1], "gpt-6.2-sol")  # Sol 6.2 for the brief's Opus 5.5
         self.assertIn('model_reasoning_effort="high"', argv)  # never the machine's own default
+        roots = json.loads(next(arg.split("=", 1)[1] for arg in argv if arg.startswith("sandbox_workspace_write.writable_roots=")))
+        self.assertIn("/srv/in-the-loop", roots)
+        self.assertIn(str(agent_client.TRACE_STATE), roots)
         self.assertIn('project_doc_fallback_filenames=["CLAUDE.md"]', argv)
         # the workspace-write sandbox, and nobody is there to answer a request to leave it: Codex's own review does
         # with the network open in it, as a Claude Code worker has it (the user's word, 2026-11-19)
@@ -249,6 +252,8 @@ class ATurn(Fixture):
         # and not its sandbox or its approvals: a resumed turn that is not given them again is read-only
         for setting in ('sandbox_mode="workspace-write"', 'approval_policy="on-request"', 'approvals_reviewer="auto_review"'):
             self.assertIn(setting, argv)
+        self.assertEqual([a for a in argv if "writable_roots" in a],
+                         [a for a in self.calls()[0]["argv"] if "writable_roots" in a])
         self.assertEqual([a for a in argv if "sandbox_mode" in a or "approv" in a],
                          [a for a in self.calls()[0]["argv"] if "sandbox_mode" in a or "approv" in a])
         self.assertEqual(self.calls()[1]["cwd"], str(self.cwd))
