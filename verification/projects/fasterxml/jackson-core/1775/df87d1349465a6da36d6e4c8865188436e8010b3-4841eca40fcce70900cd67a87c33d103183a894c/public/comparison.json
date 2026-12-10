@@ -1,0 +1,158 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/fasterxml/jackson-core/pull/1775",
+  "revisions": {
+    "parent": "df87d1349465a6da36d6e4c8865188436e8010b3",
+    "fix": "4841eca40fcce70900cd67a87c33d103183a894c"
+  },
+  "entry": "PublicCaller.observe",
+  "questions": [
+    {
+      "id": "q1",
+      "role": "Intent",
+      "args": [
+        "q1"
+      ],
+      "deployment": "pins",
+      "history": "Default factory, writeString(S), where S is 32 lowercase a characters then a double quote, Ł (U+0141), and z.",
+      "prediction": "Both emit the UTF-8 encoding of '\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\\\\"Łz\"' in full.",
+      "basis": "The quote needs a reverse solidus. Ł needs two UTF-8 bytes. The prefix and suffix have known lengths.",
+      "refutation": "An exception or a complete sink differing from the UTF-8 encoding of '\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\\\\"Łz\"'.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "2261616161616161616161616161616161616161616161616161616161616161615c22c5817a22"
+        },
+        "fix": {
+          "return": "2261616161616161616161616161616161616161616161616161616161616161615c22c5817a22"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "role": "Variation",
+      "args": [
+        "q2"
+      ],
+      "deployment": "pins",
+      "history": "Reverse only the order of the characters of S. Use the same factory, overload and sink.",
+      "prediction": "Both emit the UTF-8 encoding of '\"zŁ\\\\\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"' in full.",
+      "basis": "Reversal puts the first multibyte character immediately after z and the long run last.",
+      "refutation": "An exception or a complete sink differing from the UTF-8 encoding of '\"zŁ\\\\\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"'.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "227ac5815c22616161616161616161616161616161616161616161616161616161616161616122"
+        },
+        "fix": {
+          "return": "227ac5815c22616161616161616161616161616161616161616161616161616161616161616122"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "role": "Control",
+      "args": [
+        "q3"
+      ],
+      "deployment": "pins",
+      "history": "Default factory, writeBoolean(true).",
+      "prediction": "Both emit the UTF-8 encoding of 'true' in full.",
+      "basis": "The JSON boolean has four lowercase ASCII letters and no quotes.",
+      "refutation": "An exception or a complete sink differing from the UTF-8 encoding of 'true'.",
+      "control": "q4",
+      "expected": {
+        "parent": {
+          "return": "74727565"
+        },
+        "fix": {
+          "return": "74727565"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "role": "Control",
+      "args": [
+        "q4"
+      ],
+      "deployment": "pins",
+      "history": "Default factory, writeString(\"green\").",
+      "prediction": "Both emit the UTF-8 encoding of '\"green\"' in full.",
+      "basis": "The five ordinary ASCII characters require only the enclosing quotes.",
+      "refutation": "An exception or a complete sink differing from the UTF-8 encoding of '\"green\"'.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "22677265656e22"
+        },
+        "fix": {
+          "return": "22677265656e22"
+        }
+      }
+    },
+    {
+      "id": "q5",
+      "role": "Challenge",
+      "args": [
+        "q5"
+      ],
+      "deployment": "pins",
+      "history": "Default factory, writeString(\"\") (zero characters).",
+      "prediction": "Both emit the UTF-8 encoding of '\"\"' in full.",
+      "basis": "An empty JSON string has two delimiters and zero content.",
+      "refutation": "An exception or a complete sink differing from the UTF-8 encoding of '\"\"'.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "2222"
+        },
+        "fix": {
+          "return": "2222"
+        }
+      }
+    },
+    {
+      "id": "q6",
+      "role": "Challenge",
+      "args": [
+        "q6"
+      ],
+      "deployment": "pins",
+      "history": "Default factory, writeString of exactly 32 lowercase a characters.",
+      "prediction": "Both emit the UTF-8 encoding of '\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"' in full.",
+      "basis": "The value ends exactly at the 32-character scan threshold, with no escape to terminate the prefix.",
+      "refutation": "An exception or a complete sink differing from the UTF-8 encoding of '\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"'.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "22616161616161616161616161616161616161616161616161616161616161616122"
+        },
+        "fix": {
+          "return": "22616161616161616161616161616161616161616161616161616161616161616122"
+        }
+      }
+    },
+    {
+      "id": "q7",
+      "role": "Challenge",
+      "args": [
+        "q7"
+      ],
+      "deployment": "pins",
+      "history": "Repeat Q1 with JsonWriteFeature.ESCAPE_NON_ASCII enabled and every other setting held at its default.",
+      "prediction": "Both emit the UTF-8 encoding of '\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\\\\"\\\\u0141z\"' in full.",
+      "basis": "Escaping U+0141 adds a reverse solidus followed by u0141. This distinguishes respecting the feature even when a parser would recover the same string.",
+      "refutation": "An exception or a complete sink differing from the UTF-8 encoding of '\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\\\\"\\\\u0141z\"'.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "2261616161616161616161616161616161616161616161616161616161616161615c225c75303134317a22"
+        },
+        "fix": {
+          "return": "2261616161616161616161616161616161616161616161616161616161616161615c225c75303134317a22"
+        }
+      }
+    }
+  ]
+}

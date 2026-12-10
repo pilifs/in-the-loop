@@ -1,0 +1,1106 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/fasterxml/jackson-core/pull/1775",
+  "kind": "landed",
+  "summary": "Preserve exact UTF-8 root scalar output across the long String copy optimization.",
+  "revisions": {
+    "parent": "df87d1349465a6da36d6e4c8865188436e8010b3",
+    "fix": "4841eca40fcce70900cd67a87c33d103183a894c"
+  },
+  "compare": "https://github.com/fasterxml/jackson-core/compare/df87d1349465a6da36d6e4c8865188436e8010b3...4841eca40fcce70900cd67a87c33d103183a894c",
+  "submittedHead": "37bb309408b7070d82dd11a041a28f33aa8d4b01",
+  "targetTip": "df87d1349465a6da36d6e4c8865188436e8010b3",
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "Q1",
+      "role": "Intent",
+      "subjectId": "subject-717b9bb83eab",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "q3",
+      "domain": "Default factory, writeString(S), where S is 32 lowercase a characters then a double quote, Ł (U+0141), and z.",
+      "statement": "Both emit the UTF-8 encoding of '\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\\\\"Łz\"' in full.",
+      "basis": "The quote needs a reverse solidus. Ł needs two UTF-8 bytes. The prefix and suffix have known lengths.",
+      "falsifier": "An exception or a complete sink differing from the UTF-8 encoding of '\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\\\\"Łz\"'.",
+      "expected": {
+        "parent": {
+          "return": "2261616161616161616161616161616161616161616161616161616161616161615c22c5817a22"
+        },
+        "fix": {
+          "return": "2261616161616161616161616161616161616161616161616161616161616161615c22c5817a22"
+        }
+      },
+      "deployment": "pins",
+      "observerChallenge": {
+        "alternative": "Copy one character beyond the ASCII prefix and lose the quote escape.",
+        "observation": "After close, read the entire ByteArrayOutputStream and return its lowercase hexadecimal encoding. The exact expected result is registered for each pin.",
+        "independentControl": "Q3 writes true with writeBoolean(true) in a fresh generator.",
+        "remainingQuestion": "Does the scan improve throughput on matched workloads and JVMs, and does preservation extend to other configurations and segment boundaries?"
+      },
+      "sides": {
+        "parent": {
+          "claim": "q1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "2261616161616161616161616161616161616161616161616161616161616161615c22c5817a22"
+          },
+          "receipt": "runs/20261210-104856-pr-jackson-core-1775-review-55a2f924/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "q1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "2261616161616161616161616161616161616161616161616161616161616161615c22c5817a22"
+          },
+          "receipt": "runs/20261210-104856-pr-jackson-core-1775-review-55a2f924/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "Q2",
+      "role": "Variation",
+      "subjectId": "subject-717b9bb83eab",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "q3",
+      "domain": "Reverse only the order of the characters of S. Use the same factory, overload and sink.",
+      "statement": "Both emit the UTF-8 encoding of '\"zŁ\\\\\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"' in full.",
+      "basis": "Reversal puts the first multibyte character immediately after z and the long run last.",
+      "falsifier": "An exception or a complete sink differing from the UTF-8 encoding of '\"zŁ\\\\\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"'.",
+      "expected": {
+        "parent": {
+          "return": "227ac5815c22616161616161616161616161616161616161616161616161616161616161616122"
+        },
+        "fix": {
+          "return": "227ac5815c22616161616161616161616161616161616161616161616161616161616161616122"
+        }
+      },
+      "deployment": "pins",
+      "observerChallenge": {
+        "alternative": "Resume one position late after the early non-ASCII character.",
+        "observation": "After close, read the entire ByteArrayOutputStream and return its lowercase hexadecimal encoding. The exact expected result is registered for each pin.",
+        "independentControl": "Q3 writes true with writeBoolean(true) in a fresh generator.",
+        "remainingQuestion": "Does the scan improve throughput on matched workloads and JVMs, and does preservation extend to other configurations and segment boundaries?"
+      },
+      "sides": {
+        "parent": {
+          "claim": "q2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "227ac5815c22616161616161616161616161616161616161616161616161616161616161616122"
+          },
+          "receipt": "runs/20261210-104856-pr-jackson-core-1775-review-55a2f924/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "q2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "227ac5815c22616161616161616161616161616161616161616161616161616161616161616122"
+          },
+          "receipt": "runs/20261210-104856-pr-jackson-core-1775-review-55a2f924/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "Q3",
+      "role": "Control",
+      "subjectId": "subject-717b9bb83eab",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "q4",
+      "domain": "Default factory, writeBoolean(true).",
+      "statement": "Both emit the UTF-8 encoding of 'true' in full.",
+      "basis": "The JSON boolean has four lowercase ASCII letters and no quotes.",
+      "falsifier": "An exception or a complete sink differing from the UTF-8 encoding of 'true'.",
+      "expected": {
+        "parent": {
+          "return": "74727565"
+        },
+        "fix": {
+          "return": "74727565"
+        }
+      },
+      "deployment": "pins",
+      "observerChallenge": {
+        "alternative": "Quote every root scalar, including booleans.",
+        "observation": "After close, read the entire ByteArrayOutputStream and return its lowercase hexadecimal encoding. The exact expected result is registered for each pin.",
+        "independentControl": "Q4 writes a short ASCII string with a fresh generator.",
+        "remainingQuestion": "Does the scan improve throughput on matched workloads and JVMs, and does preservation extend to other configurations and segment boundaries?"
+      },
+      "sides": {
+        "parent": {
+          "claim": "q3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "74727565"
+          },
+          "receipt": "runs/20261210-104856-pr-jackson-core-1775-review-55a2f924/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "q3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "74727565"
+          },
+          "receipt": "runs/20261210-104856-pr-jackson-core-1775-review-55a2f924/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "Q4",
+      "role": "Control",
+      "subjectId": "subject-717b9bb83eab",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "q3",
+      "domain": "Default factory, writeString(\"green\").",
+      "statement": "Both emit the UTF-8 encoding of '\"green\"' in full.",
+      "basis": "The five ordinary ASCII characters require only the enclosing quotes.",
+      "falsifier": "An exception or a complete sink differing from the UTF-8 encoding of '\"green\"'.",
+      "expected": {
+        "parent": {
+          "return": "22677265656e22"
+        },
+        "fix": {
+          "return": "22677265656e22"
+        }
+      },
+      "deployment": "pins",
+      "observerChallenge": {
+        "alternative": "Pass the string through without delimiters.",
+        "observation": "After close, read the entire ByteArrayOutputStream and return its lowercase hexadecimal encoding. The exact expected result is registered for each pin.",
+        "independentControl": "Q3 writes true with writeBoolean(true) in a fresh generator.",
+        "remainingQuestion": "Does the scan improve throughput on matched workloads and JVMs, and does preservation extend to other configurations and segment boundaries?"
+      },
+      "sides": {
+        "parent": {
+          "claim": "q4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "22677265656e22"
+          },
+          "receipt": "runs/20261210-104856-pr-jackson-core-1775-review-55a2f924/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "q4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "22677265656e22"
+          },
+          "receipt": "runs/20261210-104856-pr-jackson-core-1775-review-55a2f924/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "q5",
+      "briefId": "Q5",
+      "role": "Challenge",
+      "subjectId": "subject-717b9bb83eab",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "q3",
+      "domain": "Default factory, writeString(\"\") (zero characters).",
+      "statement": "Both emit the UTF-8 encoding of '\"\"' in full.",
+      "basis": "An empty JSON string has two delimiters and zero content.",
+      "falsifier": "An exception or a complete sink differing from the UTF-8 encoding of '\"\"'.",
+      "expected": {
+        "parent": {
+          "return": "2222"
+        },
+        "fix": {
+          "return": "2222"
+        }
+      },
+      "deployment": "pins",
+      "observerChallenge": {
+        "alternative": "Skip the entire token when the clean prefix is empty.",
+        "observation": "After close, read the entire ByteArrayOutputStream and return its lowercase hexadecimal encoding. The exact expected result is registered for each pin.",
+        "independentControl": "Q3 writes true with writeBoolean(true) in a fresh generator.",
+        "remainingQuestion": "Does the scan improve throughput on matched workloads and JVMs, and does preservation extend to other configurations and segment boundaries?"
+      },
+      "sides": {
+        "parent": {
+          "claim": "q5",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "2222"
+          },
+          "receipt": "runs/20261210-104856-pr-jackson-core-1775-review-55a2f924/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "q5",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "2222"
+          },
+          "receipt": "runs/20261210-104856-pr-jackson-core-1775-review-55a2f924/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "q6",
+      "briefId": "Q6",
+      "role": "Challenge",
+      "subjectId": "subject-717b9bb83eab",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "q3",
+      "domain": "Default factory, writeString of exactly 32 lowercase a characters.",
+      "statement": "Both emit the UTF-8 encoding of '\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"' in full.",
+      "basis": "The value ends exactly at the 32-character scan threshold, with no escape to terminate the prefix.",
+      "falsifier": "An exception or a complete sink differing from the UTF-8 encoding of '\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"'.",
+      "expected": {
+        "parent": {
+          "return": "22616161616161616161616161616161616161616161616161616161616161616122"
+        },
+        "fix": {
+          "return": "22616161616161616161616161616161616161616161616161616161616161616122"
+        }
+      },
+      "deployment": "pins",
+      "observerChallenge": {
+        "alternative": "Drop the last byte of a wholly clean prefix.",
+        "observation": "After close, read the entire ByteArrayOutputStream and return its lowercase hexadecimal encoding. The exact expected result is registered for each pin.",
+        "independentControl": "Q3 writes true with writeBoolean(true) in a fresh generator.",
+        "remainingQuestion": "Does the scan improve throughput on matched workloads and JVMs, and does preservation extend to other configurations and segment boundaries?"
+      },
+      "sides": {
+        "parent": {
+          "claim": "q6",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "22616161616161616161616161616161616161616161616161616161616161616122"
+          },
+          "receipt": "runs/20261210-104856-pr-jackson-core-1775-review-55a2f924/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "q6",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "22616161616161616161616161616161616161616161616161616161616161616122"
+          },
+          "receipt": "runs/20261210-104856-pr-jackson-core-1775-review-55a2f924/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "q7",
+      "briefId": "Q7",
+      "role": "Challenge",
+      "subjectId": "subject-717b9bb83eab",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "q3",
+      "domain": "Repeat Q1 with JsonWriteFeature.ESCAPE_NON_ASCII enabled and every other setting held at its default.",
+      "statement": "Both emit the UTF-8 encoding of '\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\\\\"\\\\u0141z\"' in full.",
+      "basis": "Escaping U+0141 adds a reverse solidus followed by u0141. This distinguishes respecting the feature even when a parser would recover the same string.",
+      "falsifier": "An exception or a complete sink differing from the UTF-8 encoding of '\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\\\\"\\\\u0141z\"'.",
+      "expected": {
+        "parent": {
+          "return": "2261616161616161616161616161616161616161616161616161616161616161615c225c75303134317a22"
+        },
+        "fix": {
+          "return": "2261616161616161616161616161616161616161616161616161616161616161615c225c75303134317a22"
+        }
+      },
+      "deployment": "pins",
+      "observerChallenge": {
+        "alternative": "Emit literal UTF-8 for Ł despite the escape policy.",
+        "observation": "After close, read the entire ByteArrayOutputStream and return its lowercase hexadecimal encoding. The exact expected result is registered for each pin.",
+        "independentControl": "Q3 writes true with writeBoolean(true) in a fresh generator.",
+        "remainingQuestion": "Does the scan improve throughput on matched workloads and JVMs, and does preservation extend to other configurations and segment boundaries?"
+      },
+      "sides": {
+        "parent": {
+          "claim": "q7",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "2261616161616161616161616161616161616161616161616161616161616161615c225c75303134317a22"
+          },
+          "receipt": "runs/20261210-104856-pr-jackson-core-1775-review-55a2f924/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "q7",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "2261616161616161616161616161616161616161616161616161616161616161615c225c75303134317a22"
+          },
+          "receipt": "runs/20261210-104856-pr-jackson-core-1775-review-55a2f924/observations.json",
+          "deployment": "pins"
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261210-104856-pr-jackson-core-1775-review-55a2f924",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "c7ef09c7e9b440c29a9123f49073ded5ce7b35c4",
+      "finishedAt": "2026-12-10T18:02:29+00:00",
+      "receiptSha256": "e327bf79d08a29b66edde7c25a6f48d2106495ef240633aa1ed7a85f206036a4",
+      "specification": "../../../../../jobs/2026/12/10/20261210-104856-pr-jackson-core-1775-review-55a2f924.json",
+      "wallSeconds": 86.2,
+      "evidence": "runs/20261210-104856-pr-jackson-core-1775-review-55a2f924/execution.json"
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/pr-jackson-core-1775-0c856beed399/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-21.0.13-9-LTS",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/cfc72031f580f25e12517952b9764f3bde4a5bf7dd397041f2d793ac1bdafeff.json",
+        "job": "20261210-104856-pr-jackson-core-1775-pr-1775-landed-tests-4656eecf",
+        "jobStatus": "passed",
+        "conditions": [
+          {
+            "kind": "reconstructed-input",
+            "side": "both",
+            "by": [
+              "receipt cfa95d3d9eaa"
+            ],
+            "what": "an unreleased input is a reconstruction: jackson-bom at 9136ddb49861 (3.3.0-SNAPSHOT), rebuilt from the input's own repository at the revision chosen by the rule (the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for), and laid as the tree 7fe2a6f89048"
+          }
+        ]
+      },
+      {
+        "task": "rebuilt-inputs",
+        "level": "builds",
+        "receipt": "verification/readiness/receipts/cfa95d3d9eaa2a54eecc20e9bc5341b3b298d9a1305e38006833e1165f2cfaf2.json",
+        "job": "20261210-104856-pr-jackson-core-1775-pr-1775-rebuilt-inpu-f19308c2",
+        "jobStatus": "passed"
+      },
+      {
+        "task": "caller-runtime",
+        "level": "builds",
+        "receipt": "verification/readiness/receipts/6b6f230d2e7fc0aa0b5f7b3397a4737a4e607ba28315bbe13e1241cc3d47aaa2.json",
+        "job": "20261210-104856-pr-jackson-core-1775-pr-1775-caller-runti-71ea1a14",
+        "jobStatus": "passed",
+        "conditions": [
+          {
+            "kind": "reconstructed-input",
+            "side": "both",
+            "by": [
+              "receipt cfa95d3d9eaa"
+            ],
+            "what": "an unreleased input is a reconstruction: jackson-bom at 9136ddb49861 (3.3.0-SNAPSHOT), rebuilt from the input's own repository at the revision chosen by the rule (the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for), and laid as the tree 7fe2a6f89048"
+          }
+        ]
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "q3",
+      "q4"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 14
+    },
+    "timeToFirstUsefulSeconds": 26012.35768,
+    "maintainerQuestions": 0,
+    "openFormalSides": 0
+  },
+  "questions": [],
+  "priorWork": "Q1–Q7 reuse the byte sink, empty write context and generator close from verification/projects/fasterxml/jackson-core/1838/d5111cba1d2869cd1add583da3ddee1c83617d0c-2d37cb842e1dd2d02c76b8ed2f2266874891d1fb/public/caller/PublicCaller.java for upstream fix 2d37cb842e1dd2d02c76b8ed2f2266874891d1fb. This caller reads the closed sink directly and registers ordinary root scalar inputs.",
+  "planRevision": {
+    "revision": 1,
+    "planSha256": "da35fe2b33ba96d54b06bb5fa364bc4c930f1fc7da19616a9bece7a2f0d52142",
+    "frozenSha256": "7585b9801efb4228eff46b8d0e86f17e06a8332de29022dffc62eac936b88879",
+    "revisions": [
+      {
+        "revision": 1,
+        "by": {
+          "phase": "domain",
+          "run": "pr-jackson-core-1775-0c856beed399-domain"
+        },
+        "at": "2026-12-10T17:55:23Z",
+        "what": "Bind the seven scalar histories to the receipt-derived JVM launch and two defining classes.",
+        "why": "The two builds share a snapshot coordinate. Each launch needs its own artifact hashes and order.",
+        "kinds": [
+          "check",
+          "observation",
+          "other"
+        ],
+        "planSha256": "da35fe2b33ba96d54b06bb5fa364bc4c930f1fc7da19616a9bece7a2f0d52142",
+        "registers": [
+          "*"
+        ]
+      }
+    ]
+  },
+  "planSha256": "da35fe2b33ba96d54b06bb5fa364bc4c930f1fc7da19616a9bece7a2f0d52142",
+  "assessment": null,
+  "originalDeployment": "original-deployment.json",
+  "evidenceNotes": {
+    "path": "evidence-notes.md",
+    "sha256": "46611b90952e2497c2a910b736493d2c8a9e1842fbe7b7723093a2670082606e"
+  },
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/fasterxml/jackson-core/pull/1775",
+    "revisions": {
+      "parent": "df87d1349465a6da36d6e4c8865188436e8010b3",
+      "fix": "4841eca40fcce70900cd67a87c33d103183a894c"
+    },
+    "trees": {
+      "parent": "a04cc9608d340aea58b67a388442007ddecb232f",
+      "fix": "8c649329c95a56810a1c0e895d27c8e4ea0cdb91"
+    },
+    "changedFiles": 7,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-3971d0ae8fcb",
+        "subject": "repository-metadata",
+        "consumer": "Git users of the checkout",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "changed repository metadata",
+        "rationale": [
+          "Git reads this checkout's ignore patterns."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": ".gitignore",
+            "blob": "533b23a348fcc580162755ff3a3b6907a0e1067e",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": ".gitignore",
+            "blob": "422c5a706bc92a8fd96f22c937d2e9d3ba17ff38",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      },
+      {
+        "id": "subject-4ad396ecf24c",
+        "subject": "documentation",
+        "consumer": "API readers",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "changed source blobs",
+        "rationale": [
+          "The changed document is read as project documentation.",
+          "The changed release note or changelog is read as project documentation."
+        ],
+        "files": [
+          {
+            "side": "fix",
+            "path": "jmh/README.md",
+            "blob": "8eed4417778a4ad5234032e19faae020ace325af",
+            "mode": "100644",
+            "change": "A"
+          },
+          {
+            "side": "parent",
+            "path": "release-notes/VERSION",
+            "blob": "6615adaf56283841eaca8bf2be3c155f295f2bb7",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "release-notes/VERSION",
+            "blob": "1b996f10f23d576e2cf7e88d4469d83c44f21cbe",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      },
+      {
+        "id": "subject-f534c12bd008",
+        "subject": "ci-build",
+        "consumer": "build and CI users",
+        "relation": "intent",
+        "method": "artifact-check",
+        "decision": "build-proof",
+        "minimumInput": "resolved build configuration and packaged artifact for each changed module",
+        "rationale": [
+          "The changed input is consumed by a workflow or build system."
+        ],
+        "files": [
+          {
+            "side": "fix",
+            "path": "jmh/pom.xml",
+            "blob": "ce29accc0f8582a71935c5bdc227eb62e8aa74b9",
+            "mode": "100644",
+            "change": "A"
+          }
+        ],
+        "question": "What does the change to ci-build mean for build and CI users?"
+      },
+      {
+        "id": "subject-2355bb38dd9a",
+        "subject": "benchmark",
+        "consumer": "JMH benchmark runner",
+        "relation": "intent",
+        "method": "benchmark",
+        "decision": "focused",
+        "minimumInput": "both benchmark profiles, original library and a registered measurement protocol",
+        "rationale": [
+          "The declaring module depends on JMH and this class declares a JMH benchmark."
+        ],
+        "files": [
+          {
+            "side": "fix",
+            "path": "jmh/src/main/java/tools/jackson/core/jmh/StringWriteBench.java",
+            "blob": "0e506bad62bec1d3de1153240e620cd02fb6c205",
+            "mode": "100644",
+            "change": "A",
+            "module": {
+              "id": "jackson-core-jmh",
+              "type": "jar",
+              "path": "jmh/pom.xml",
+              "blob": "ce29accc0f8582a71935c5bdc227eb62e8aa74b9"
+            }
+          }
+        ],
+        "question": "What does the change to benchmark mean for JMH benchmark runner?"
+      },
+      {
+        "id": "subject-717b9bb83eab",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "src/main/java/tools/jackson/core/json/UTF8JsonGenerator.java",
+            "blob": "1ded158b9e82558c175855252a2031241bd752f1",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "jackson-core",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "d9a0db3ef98e93351cf207edb2488447cc71100d"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "src/main/java/tools/jackson/core/json/UTF8JsonGenerator.java",
+            "blob": "50cd8848ee0d627b79cec1ecb374517223467338",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "jackson-core",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "d9a0db3ef98e93351cf207edb2488447cc71100d"
+            }
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      },
+      {
+        "id": "subject-ce32392dd550",
+        "subject": "repository-test",
+        "consumer": "upstream test authors",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "test invocation or oracle in the pinned blobs",
+        "rationale": [
+          "The changed file is an upstream test source or fixture."
+        ],
+        "files": [
+          {
+            "side": "fix",
+            "path": "src/test/java/tools/jackson/core/unittest/write/StringBulkCopy1680Test.java",
+            "blob": "65707ad770abcb979d1a328587a2a426e61010b3",
+            "mode": "100644",
+            "change": "A",
+            "module": {
+              "id": "jackson-core",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "d9a0db3ef98e93351cf207edb2488447cc71100d"
+            }
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "q1",
+      "domain": "Default factory, writeString(S), where S is 32 lowercase a characters then a double quote, Ł (U+0141), and z.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "Both emit the UTF-8 encoding of '\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\\\\"Łz\"' in full.",
+      "basis": "The quote needs a reverse solidus. Ł needs two UTF-8 bytes. The prefix and suffix have known lengths.",
+      "falsifier": "An exception or a complete sink differing from the UTF-8 encoding of '\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\\\\"Łz\"'.",
+      "control": "q3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "2261616161616161616161616161616161616161616161616161616161616161615c22c5817a22"
+        },
+        "fix": {
+          "return": "2261616161616161616161616161616161616161616161616161616161616161615c22c5817a22"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261210-104856-pr-jackson-core-1775-review-55a2f924/observations.json",
+          "observed": {
+            "return": "2261616161616161616161616161616161616161616161616161616161616161615c22c5817a22"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261210-104856-pr-jackson-core-1775-review-55a2f924/observations.json",
+          "observed": {
+            "return": "2261616161616161616161616161616161616161616161616161616161616161615c22c5817a22"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "q2",
+      "domain": "Reverse only the order of the characters of S. Use the same factory, overload and sink.",
+      "role": "Variation",
+      "population": "new",
+      "statement": "Both emit the UTF-8 encoding of '\"zŁ\\\\\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"' in full.",
+      "basis": "Reversal puts the first multibyte character immediately after z and the long run last.",
+      "falsifier": "An exception or a complete sink differing from the UTF-8 encoding of '\"zŁ\\\\\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"'.",
+      "control": "q3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "227ac5815c22616161616161616161616161616161616161616161616161616161616161616122"
+        },
+        "fix": {
+          "return": "227ac5815c22616161616161616161616161616161616161616161616161616161616161616122"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261210-104856-pr-jackson-core-1775-review-55a2f924/observations.json",
+          "observed": {
+            "return": "227ac5815c22616161616161616161616161616161616161616161616161616161616161616122"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261210-104856-pr-jackson-core-1775-review-55a2f924/observations.json",
+          "observed": {
+            "return": "227ac5815c22616161616161616161616161616161616161616161616161616161616161616122"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "q3",
+      "domain": "Default factory, writeBoolean(true).",
+      "role": "Control",
+      "population": "new",
+      "statement": "Both emit the UTF-8 encoding of 'true' in full.",
+      "basis": "The JSON boolean has four lowercase ASCII letters and no quotes.",
+      "falsifier": "An exception or a complete sink differing from the UTF-8 encoding of 'true'.",
+      "control": "q4",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "74727565"
+        },
+        "fix": {
+          "return": "74727565"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261210-104856-pr-jackson-core-1775-review-55a2f924/observations.json",
+          "observed": {
+            "return": "74727565"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261210-104856-pr-jackson-core-1775-review-55a2f924/observations.json",
+          "observed": {
+            "return": "74727565"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "q4",
+      "domain": "Default factory, writeString(\"green\").",
+      "role": "Control",
+      "population": "new",
+      "statement": "Both emit the UTF-8 encoding of '\"green\"' in full.",
+      "basis": "The five ordinary ASCII characters require only the enclosing quotes.",
+      "falsifier": "An exception or a complete sink differing from the UTF-8 encoding of '\"green\"'.",
+      "control": "q3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "22677265656e22"
+        },
+        "fix": {
+          "return": "22677265656e22"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261210-104856-pr-jackson-core-1775-review-55a2f924/observations.json",
+          "observed": {
+            "return": "22677265656e22"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261210-104856-pr-jackson-core-1775-review-55a2f924/observations.json",
+          "observed": {
+            "return": "22677265656e22"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "q5",
+      "domain": "Default factory, writeString(\"\") (zero characters).",
+      "role": "Challenge",
+      "population": "new",
+      "statement": "Both emit the UTF-8 encoding of '\"\"' in full.",
+      "basis": "An empty JSON string has two delimiters and zero content.",
+      "falsifier": "An exception or a complete sink differing from the UTF-8 encoding of '\"\"'.",
+      "control": "q3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "2222"
+        },
+        "fix": {
+          "return": "2222"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261210-104856-pr-jackson-core-1775-review-55a2f924/observations.json",
+          "observed": {
+            "return": "2222"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261210-104856-pr-jackson-core-1775-review-55a2f924/observations.json",
+          "observed": {
+            "return": "2222"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "q6",
+      "domain": "Default factory, writeString of exactly 32 lowercase a characters.",
+      "role": "Challenge",
+      "population": "new",
+      "statement": "Both emit the UTF-8 encoding of '\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"' in full.",
+      "basis": "The value ends exactly at the 32-character scan threshold, with no escape to terminate the prefix.",
+      "falsifier": "An exception or a complete sink differing from the UTF-8 encoding of '\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"'.",
+      "control": "q3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "22616161616161616161616161616161616161616161616161616161616161616122"
+        },
+        "fix": {
+          "return": "22616161616161616161616161616161616161616161616161616161616161616122"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261210-104856-pr-jackson-core-1775-review-55a2f924/observations.json",
+          "observed": {
+            "return": "22616161616161616161616161616161616161616161616161616161616161616122"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261210-104856-pr-jackson-core-1775-review-55a2f924/observations.json",
+          "observed": {
+            "return": "22616161616161616161616161616161616161616161616161616161616161616122"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "q7",
+      "domain": "Repeat Q1 with JsonWriteFeature.ESCAPE_NON_ASCII enabled and every other setting held at its default.",
+      "role": "Challenge",
+      "population": "new",
+      "statement": "Both emit the UTF-8 encoding of '\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\\\\"\\\\u0141z\"' in full.",
+      "basis": "Escaping U+0141 adds a reverse solidus followed by u0141. This distinguishes respecting the feature even when a parser would recover the same string.",
+      "falsifier": "An exception or a complete sink differing from the UTF-8 encoding of '\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\\\\"\\\\u0141z\"'.",
+      "control": "q3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "2261616161616161616161616161616161616161616161616161616161616161615c225c75303134317a22"
+        },
+        "fix": {
+          "return": "2261616161616161616161616161616161616161616161616161616161616161615c225c75303134317a22"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261210-104856-pr-jackson-core-1775-review-55a2f924/observations.json",
+          "observed": {
+            "return": "2261616161616161616161616161616161616161616161616161616161616161615c225c75303134317a22"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261210-104856-pr-jackson-core-1775-review-55a2f924/observations.json",
+          "observed": {
+            "return": "2261616161616161616161616161616161616161616161616161616161616161615c225c75303134317a22"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    }
+  ],
+  "primaryOutcome": "covered",
+  "evidenceClasses": {
+    "finite original JVM": 7
+  },
+  "pairedProductProofs": 0,
+  "environmentAdmission": {
+    "eligible": [
+      "q1",
+      "q2",
+      "q3",
+      "q4",
+      "q5",
+      "q6",
+      "q7"
+    ],
+    "blocked": {},
+    "prepared": {
+      "compile": {
+        "requested": {
+          "task": "caller-runtime",
+          "match": "compatible",
+          "version": "21"
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "6b6f230d2e7fc0aa0b5f7b3397a4737a4e607ba28315bbe13e1241cc3d47aaa2",
+        "jobReceiptSha256": "4216630562900d7c0085bf50047044e9941fa844a0f2b9900c2274ea5b8ce80f",
+        "revisions": {
+          "parent": "df87d1349465a6da36d6e4c8865188436e8010b3",
+          "fix": "4841eca40fcce70900cd67a87c33d103183a894c"
+        }
+      },
+      "observation": {
+        "requested": {
+          "task": "caller-runtime",
+          "match": "compatible",
+          "version": "21"
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "6b6f230d2e7fc0aa0b5f7b3397a4737a4e607ba28315bbe13e1241cc3d47aaa2",
+        "jobReceiptSha256": "4216630562900d7c0085bf50047044e9941fa844a0f2b9900c2274ea5b8ce80f",
+        "revisions": {
+          "parent": "df87d1349465a6da36d6e4c8865188436e8010b3",
+          "fix": "4841eca40fcce70900cd67a87c33d103183a894c"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "limitation": "The seven exact root scalars cover these two deployments. Other lengths, settings, buffer boundaries and throughput remain open. Packaging the standalone JMH archive and verifying its embedded core and benchmark index are separate outstanding operations.",
+  "findings": []
+}

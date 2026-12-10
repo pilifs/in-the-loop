@@ -1,0 +1,282 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/fasterxml/jackson-core/pull/1775",
+  "revisions": {
+    "parent": "df87d1349465a6da36d6e4c8865188436e8010b3",
+    "fix": "4841eca40fcce70900cd67a87c33d103183a894c"
+  },
+  "routingSha256": "1b2bcf1c5b0d0a78f4af85b18a0376dde3589ee7ff627db1e5dc06c2de91e49c",
+  "brief": "llm-dlc/loops/pr-jackson-core-1775-0c856beed399-brief.md",
+  "summary": "Preserve exact UTF-8 root scalar output across the long String copy optimization.",
+  "entry": "For each input, use a fresh ByteArrayOutputStream and tools.jackson.core.json.JsonFactory. Call createGenerator(ObjectWriteContext.empty(), sink), write one root scalar, close, then read sink.toByteArray(). For machine comparison return all bytes encoded as lowercase hexadecimal without separators. Use default settings except in Q7.",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/fasterxml/jackson-core/1775/df87d1349465a6da36d6e4c8865188436e8010b3-4841eca40fcce70900cd67a87c33d103183a894c/public",
+    "module": ".",
+    "provider": "tools.jackson.core.json.JsonFactory",
+    "setupTask": "caller-runtime",
+    "runtimeSha256": "7dc30d989e6b0ac9e3538ece1cdde9087951d3c0db44c376ab050c708bf025c2"
+  },
+  "environments": {
+    "compile": {
+      "task": "caller-runtime",
+      "match": "compatible",
+      "version": "21"
+    },
+    "observation": {
+      "task": "caller-runtime",
+      "match": "compatible",
+      "version": "21"
+    }
+  },
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "Q1",
+      "role": "Intent",
+      "subjectId": "subject-717b9bb83eab",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "q3",
+      "domain": "Default factory, writeString(S), where S is 32 lowercase a characters then a double quote, Ł (U+0141), and z.",
+      "statement": "Both emit the UTF-8 encoding of '\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\\\\"Łz\"' in full.",
+      "basis": "The quote needs a reverse solidus. Ł needs two UTF-8 bytes. The prefix and suffix have known lengths.",
+      "falsifier": "An exception or a complete sink differing from the UTF-8 encoding of '\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\\\\"Łz\"'.",
+      "expected": {
+        "parent": {
+          "return": "2261616161616161616161616161616161616161616161616161616161616161615c22c5817a22"
+        },
+        "fix": {
+          "return": "2261616161616161616161616161616161616161616161616161616161616161615c22c5817a22"
+        }
+      },
+      "deployment": "pins",
+      "observerChallenge": {
+        "alternative": "Copy one character beyond the ASCII prefix and lose the quote escape.",
+        "observation": "After close, read the entire ByteArrayOutputStream and return its lowercase hexadecimal encoding. The exact expected result is registered for each pin.",
+        "independentControl": "Q3 writes true with writeBoolean(true) in a fresh generator.",
+        "remainingQuestion": "Does the scan improve throughput on matched workloads and JVMs, and does preservation extend to other configurations and segment boundaries?"
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "Q2",
+      "role": "Variation",
+      "subjectId": "subject-717b9bb83eab",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "q3",
+      "domain": "Reverse only the order of the characters of S. Use the same factory, overload and sink.",
+      "statement": "Both emit the UTF-8 encoding of '\"zŁ\\\\\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"' in full.",
+      "basis": "Reversal puts the first multibyte character immediately after z and the long run last.",
+      "falsifier": "An exception or a complete sink differing from the UTF-8 encoding of '\"zŁ\\\\\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"'.",
+      "expected": {
+        "parent": {
+          "return": "227ac5815c22616161616161616161616161616161616161616161616161616161616161616122"
+        },
+        "fix": {
+          "return": "227ac5815c22616161616161616161616161616161616161616161616161616161616161616122"
+        }
+      },
+      "deployment": "pins",
+      "observerChallenge": {
+        "alternative": "Resume one position late after the early non-ASCII character.",
+        "observation": "After close, read the entire ByteArrayOutputStream and return its lowercase hexadecimal encoding. The exact expected result is registered for each pin.",
+        "independentControl": "Q3 writes true with writeBoolean(true) in a fresh generator.",
+        "remainingQuestion": "Does the scan improve throughput on matched workloads and JVMs, and does preservation extend to other configurations and segment boundaries?"
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "Q3",
+      "role": "Control",
+      "subjectId": "subject-717b9bb83eab",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "q4",
+      "domain": "Default factory, writeBoolean(true).",
+      "statement": "Both emit the UTF-8 encoding of 'true' in full.",
+      "basis": "The JSON boolean has four lowercase ASCII letters and no quotes.",
+      "falsifier": "An exception or a complete sink differing from the UTF-8 encoding of 'true'.",
+      "expected": {
+        "parent": {
+          "return": "74727565"
+        },
+        "fix": {
+          "return": "74727565"
+        }
+      },
+      "deployment": "pins",
+      "observerChallenge": {
+        "alternative": "Quote every root scalar, including booleans.",
+        "observation": "After close, read the entire ByteArrayOutputStream and return its lowercase hexadecimal encoding. The exact expected result is registered for each pin.",
+        "independentControl": "Q4 writes a short ASCII string with a fresh generator.",
+        "remainingQuestion": "Does the scan improve throughput on matched workloads and JVMs, and does preservation extend to other configurations and segment boundaries?"
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "Q4",
+      "role": "Control",
+      "subjectId": "subject-717b9bb83eab",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "q3",
+      "domain": "Default factory, writeString(\"green\").",
+      "statement": "Both emit the UTF-8 encoding of '\"green\"' in full.",
+      "basis": "The five ordinary ASCII characters require only the enclosing quotes.",
+      "falsifier": "An exception or a complete sink differing from the UTF-8 encoding of '\"green\"'.",
+      "expected": {
+        "parent": {
+          "return": "22677265656e22"
+        },
+        "fix": {
+          "return": "22677265656e22"
+        }
+      },
+      "deployment": "pins",
+      "observerChallenge": {
+        "alternative": "Pass the string through without delimiters.",
+        "observation": "After close, read the entire ByteArrayOutputStream and return its lowercase hexadecimal encoding. The exact expected result is registered for each pin.",
+        "independentControl": "Q3 writes true with writeBoolean(true) in a fresh generator.",
+        "remainingQuestion": "Does the scan improve throughput on matched workloads and JVMs, and does preservation extend to other configurations and segment boundaries?"
+      }
+    },
+    {
+      "id": "q5",
+      "briefId": "Q5",
+      "role": "Challenge",
+      "subjectId": "subject-717b9bb83eab",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "q3",
+      "domain": "Default factory, writeString(\"\") (zero characters).",
+      "statement": "Both emit the UTF-8 encoding of '\"\"' in full.",
+      "basis": "An empty JSON string has two delimiters and zero content.",
+      "falsifier": "An exception or a complete sink differing from the UTF-8 encoding of '\"\"'.",
+      "expected": {
+        "parent": {
+          "return": "2222"
+        },
+        "fix": {
+          "return": "2222"
+        }
+      },
+      "deployment": "pins",
+      "observerChallenge": {
+        "alternative": "Skip the entire token when the clean prefix is empty.",
+        "observation": "After close, read the entire ByteArrayOutputStream and return its lowercase hexadecimal encoding. The exact expected result is registered for each pin.",
+        "independentControl": "Q3 writes true with writeBoolean(true) in a fresh generator.",
+        "remainingQuestion": "Does the scan improve throughput on matched workloads and JVMs, and does preservation extend to other configurations and segment boundaries?"
+      }
+    },
+    {
+      "id": "q6",
+      "briefId": "Q6",
+      "role": "Challenge",
+      "subjectId": "subject-717b9bb83eab",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "q3",
+      "domain": "Default factory, writeString of exactly 32 lowercase a characters.",
+      "statement": "Both emit the UTF-8 encoding of '\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"' in full.",
+      "basis": "The value ends exactly at the 32-character scan threshold, with no escape to terminate the prefix.",
+      "falsifier": "An exception or a complete sink differing from the UTF-8 encoding of '\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"'.",
+      "expected": {
+        "parent": {
+          "return": "22616161616161616161616161616161616161616161616161616161616161616122"
+        },
+        "fix": {
+          "return": "22616161616161616161616161616161616161616161616161616161616161616122"
+        }
+      },
+      "deployment": "pins",
+      "observerChallenge": {
+        "alternative": "Drop the last byte of a wholly clean prefix.",
+        "observation": "After close, read the entire ByteArrayOutputStream and return its lowercase hexadecimal encoding. The exact expected result is registered for each pin.",
+        "independentControl": "Q3 writes true with writeBoolean(true) in a fresh generator.",
+        "remainingQuestion": "Does the scan improve throughput on matched workloads and JVMs, and does preservation extend to other configurations and segment boundaries?"
+      }
+    },
+    {
+      "id": "q7",
+      "briefId": "Q7",
+      "role": "Challenge",
+      "subjectId": "subject-717b9bb83eab",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "q3",
+      "domain": "Repeat Q1 with JsonWriteFeature.ESCAPE_NON_ASCII enabled and every other setting held at its default.",
+      "statement": "Both emit the UTF-8 encoding of '\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\\\\"\\\\u0141z\"' in full.",
+      "basis": "Escaping U+0141 adds a reverse solidus followed by u0141. This distinguishes respecting the feature even when a parser would recover the same string.",
+      "falsifier": "An exception or a complete sink differing from the UTF-8 encoding of '\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\\\\"\\\\u0141z\"'.",
+      "expected": {
+        "parent": {
+          "return": "2261616161616161616161616161616161616161616161616161616161616161615c225c75303134317a22"
+        },
+        "fix": {
+          "return": "2261616161616161616161616161616161616161616161616161616161616161615c225c75303134317a22"
+        }
+      },
+      "deployment": "pins",
+      "observerChallenge": {
+        "alternative": "Emit literal UTF-8 for Ł despite the escape policy.",
+        "observation": "After close, read the entire ByteArrayOutputStream and return its lowercase hexadecimal encoding. The exact expected result is registered for each pin.",
+        "independentControl": "Q3 writes true with writeBoolean(true) in a fresh generator.",
+        "remainingQuestion": "Does the scan improve throughput on matched workloads and JVMs, and does preservation extend to other configurations and segment boundaries?"
+      }
+    }
+  ],
+  "sourceEvidence": [
+    {
+      "subjectId": "subject-3971d0ae8fcb",
+      "method": "pinned-source",
+      "scope": "Git adds /jmh/target to the ignore rules."
+    },
+    {
+      "subjectId": "subject-4ad396ecf24c",
+      "method": "pinned-source",
+      "scope": "The README describes a standalone benchmark and VERSION records the optimization."
+    },
+    {
+      "subjectId": "subject-f534c12bd008",
+      "method": "artifact-check",
+      "scope": "The landed standalone POM targets Java 17, uses JMH 1.37 and shades org.openjdk.jmh.Main into benchmarks.jar. The parent has no such module. An artifact result requires inspecting the packaged archive, generated benchmark index and selected core identity."
+    },
+    {
+      "subjectId": "subject-2355bb38dd9a",
+      "method": "benchmark",
+      "scope": "The harness first appears on the fix. A speed comparison requires the same landed harness built separately around each original core, with the embedded core verified. Timing remains open."
+    },
+    {
+      "subjectId": "subject-ce32392dd550",
+      "method": "pinned-source",
+      "scope": "The landed regression compares Writer output to UTF-8 output decoded as text, across positions, buffer boundaries and settings. A test pass needs an actual test report."
+    }
+  ],
+  "priorWork": "Q1–Q7 reuse the byte sink, empty write context and generator close from verification/projects/fasterxml/jackson-core/1838/d5111cba1d2869cd1add583da3ddee1c83617d0c-2d37cb842e1dd2d02c76b8ed2f2266874891d1fb/public/caller/PublicCaller.java for upstream fix 2d37cb842e1dd2d02c76b8ed2f2266874891d1fb. This caller reads the closed sink directly and registers ordinary root scalar inputs.",
+  "limitations": [
+    "The seven exact root scalars cover these two deployments. Other lengths, settings, buffer boundaries and throughput remain open. Packaging the standalone JMH archive and verifying its embedded core and benchmark index are separate outstanding operations."
+  ]
+}
